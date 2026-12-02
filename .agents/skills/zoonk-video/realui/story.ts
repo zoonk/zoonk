@@ -6,6 +6,12 @@ export type Lang = "en" | "pt";
 
 export const TODAY = "2026-11-03T12:00:00-03:00";
 
+export function daysLeft(date: string | null): number | null {
+  return date === null
+    ? null
+    : Math.round((Date.parse(`${date}T12:00:00-03:00`) - Date.parse(TODAY)) / 86_400_000);
+}
+
 export const story = {
   en: {
     career: {

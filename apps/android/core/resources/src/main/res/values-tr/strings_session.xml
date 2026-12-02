@@ -163,62 +163,14 @@
     </plurals>
     <string name="session_opening_slow">Sonraki adımını açıyoruz…</string>
     <string name="session_opening_very_slow">Bu işlem normalden uzun sürüyor. Kendiliğinden açılacak, tekrar dokunmana gerek yok.</string>
-    <string name="session_belt_step">%1$s, %2$s. seviye</string>
-    <!-- Under a level and its belt, such as "White belt, level 4": which belt comes next. {next} is a belt's name, such as "Yellow belt"; {count} is a belt's last level, 10. -->
-    <string name="session_next_belt">%1$s %2$s. seviyeden sonra gelir</string>
-    <!-- %1$s is the learner's Energy as a share, such as 70%. -->
-    <string name="session_energy_at">Enerji: %1$s</string>
-    <!-- %1$s is the learner's Energy as a share, such as 100%. -->
-    <string name="session_energy_max">Maksimum Enerji: %1$s</string>
-    <!-- %1$s is the buddy's name. -->
-    <string name="session_energy_glowing_brightest">%1$s en parlak haliyle ışıldıyor.</string>
-    <!-- %1$s is the buddy's name. -->
-    <string name="session_energy_glowing">%1$s artık ışıldıyor.</string>
-    <string name="session_energy_detail">Doğru cevaplarla artar. Bir gün ara verince biraz azalır.</string>
-    <string name="session_summary_eyebrow">Bugünkü çalışma</string>
     <string name="session_summary_done_for_now">Şimdilik bu kadar</string>
-    <string name="session_summary_done_under_minute">Bir dakikadan kısa sürede tamamlandı</string>
-    <!-- %1$s is how long the session took, such as "13 min". -->
-    <string name="session_summary_done_in">%1$s içinde tamamlandı</string>
-    <!-- After Stop for today; %1$s is the time studied, such as "13 min". -->
-    <string name="session_summary_so_far">Şu ana kadar %1$s</string>
-    <string name="session_summary_right">Doğru</string>
-    <!-- What TalkBack says for "3/5" right answers. -->
-    <string name="session_summary_right_spoken">%1$d doğru, toplam %2$d soru</string>
-    <!-- Right minus wrong on questions that take points off for a wrong answer. -->
-    <string name="session_summary_net">%1$s net</string>
     <string name="session_summary_preparation">Hazırlık</string>
     <string name="session_summary_progress">İlerleme</string>
-    <string name="session_summary_brain_power">Beyin Gücü</string>
-    <!-- Points earned, such as "+120". -->
-    <string name="session_summary_plus">+%1$s</string>
-    <string name="session_summary_up_from">%1$s düzeyinden yükseldi</string>
-    <string name="session_summary_down_from">%1$s düzeyinden düştü</string>
-    <string name="session_summary_skills_rose">Gelişen beceriler</string>
     <string name="session_summary_tomorrow">Yarın</string>
-    <string name="session_summary_earned_today">Bugün kazandıkların</string>
-    <string name="session_summary_rewards">Ödüller</string>
-    <!-- The learner's study buddy, by name, as TalkBack describes the picture. -->
-    <string name="session_summary_buddy_happy">%1$s, bugünkü çalışmadan memnun</string>
-    <!-- The day's only mission is done. -->
-    <string name="session_summary_mission_done">Tamamlandı</string>
-    <plurals name="session_summary_missions_done">
-        <item quantity="one">%d görevin tümü tamamlandı</item>
-        <item quantity="other">%d görevin tümü tamamlandı</item>
-    </plurals>
-    <plurals name="session_summary_levels_gained">
-        <item quantity="one">+%d seviye</item>
-        <item quantity="other">+%d seviye</item>
-    </plurals>
-    <!-- %1$s is how many questions in a row were right, such as "5". -->
-    <string name="session_summary_streak">Üst üste %1$s doğru</string>
     <string name="session_summary_see_mistakes">Yanlışlarını gör</string>
-    <string name="session_summary_keep_going">Devam et</string>
     <string name="session_summary_finish">Bitir</string>
     <string name="session_summary_save_note">Planını kaydet, bir dahaki gelişinde de burada olsun.</string>
     <string name="session_summary_create_account">Ücretsiz hesap oluştur</string>
-    <!-- Above the title of the session's next step. -->
-    <string name="session_next_eyebrow">Sıradaki</string>
     <string name="session_next_start">Başla</string>
     <string name="session_next_continue">Devam et</string>
     <string name="session_review_intro_title">Tekrarlar nasıl işler</string>

@@ -20,12 +20,11 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
 import com.zoonk.android.feature.mindmaps.MindMapReviewScreen
-import com.zoonk.android.feature.player.SessionEndActions
+import com.zoonk.android.feature.player.BlockStory
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
@@ -50,13 +49,13 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.session.CatchUpLine
-import com.zoonk.android.feature.session.DayMoment
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.SessionDayProgress
 import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.ownBrainPower
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.session.toDayStep
+import com.zoonk.android.feature.story.StoryTask
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -164,7 +163,6 @@ internal fun QuestionBlockContent(
                         BlockFinished(
                             phase.completion,
                             read.detail.isReview,
-                            app,
                             viewModel,
                             close,
                             navigator::open,
@@ -208,7 +206,7 @@ private fun MapReviewBlock(
         if (finished != null) {
             finished(completion)
         } else {
-            BlockFinished(completion, true, app, viewModel, close, navigator::open, showsReadouts = false)
+            BlockFinished(completion, true, viewModel, close, navigator::open)
         }
         return
     }
@@ -252,49 +250,35 @@ private fun blockKey(
     blockId: String,
 ): BlockKey? = runCatching { BlockKey(UUID.fromString(sessionId), UUID.fromString(blockId)) }.getOrNull()
 
-/** The block's result in place of its questions; [completion] null while it saves. [navigate] opens Plus and a finished chapter's map. */
 @Composable
 internal fun BlockFinished(
     completion: StudyBlockCompletion?,
     review: Boolean,
-    app: AppContainer,
     viewModel: QuestionBlockViewModel,
     onClose: () -> Unit,
     navigate: (AppRoute) -> Unit = {},
-    showsReadouts: Boolean = true,
 ) {
     val move by viewModel.sessionMove.collectAsStateWithLifecycle()
-    val onSeePlus = { navigate(AppRoute.Subscription) }
 
-    MomentAfterCeremony(app, completion?.ceremony, completion?.certificates.orEmpty().map { it.naming }, onSeePlus) { buddy ->
+    if (completion == null) {
         RunFinished(
             title = stringResource(if (review) R.string.practice_done_review else R.string.practice_done_title),
             action = stringResource(R.string.practice_continue),
-            saving = completion == null,
+            saving = true,
             onClose = onClose,
             headerTitle = stringResource(R.string.navigation_today),
-            actions =
-                completion?.let { done ->
-                    {
-                        SessionEndActions(
-                            move,
-                            completed = done.sessionCompleted,
-                            canStop = true,
-                            onStop = viewModel::stopSession,
-                            onContinue = viewModel::continueSession,
-                        )
-                    }
-                },
-        ) {
-            completion?.let {
-                if (showsReadouts) MomentReadouts(it.ownBrainPower, score = MomentScore(it.total.toInt(), it.correct.toInt()))
-                CatchUpLine(it.dayProgress.catchUp)
-                SessionDayProgress(it)
-                DayMoment(it, buddy.look, buddy.name)
-                it.finishedChapter?.let { finished -> FinishedChapterMoment(finished, app, navigate) }
-            }
-        }
+        ) {}
+        return
     }
+
+    BlockStory(
+        completion = completion,
+        task = if (review) StoryTask.Review else StoryTask.Practice,
+        move = move,
+        onContinue = viewModel::continueSession,
+        onClose = onClose,
+        navigate = navigate,
+    )
 }
 
 private val StudyBlockDetail.isReview get() = block.kind == StudyBlock.Kind.REVIEW
@@ -316,7 +300,7 @@ internal fun Runner(
     val draft = saved.answerFor(run.index, question)
 
     if (run.phase == RunPhase.Finishing) {
-        BlockFinished(null, detail.isReview, app, viewModel, onClose, navigator::open)
+        BlockFinished(null, detail.isReview, viewModel, onClose, navigator::open)
         return
     }
 
@@ -338,7 +322,9 @@ internal fun Runner(
         mainAction = mainAction,
         report = runReportTarget("question-block", question, run),
         progress = { RunSegments(questions, run) },
-        actions = { BlockActions(read, run, question, draft, viewModel, ask, onReportSaveFailure = saveReport::open) },
+        actions = {
+            BlockActions(read, run, question, draft, viewModel, ask, openLesson = { navigator.open(AppRoute.Lesson(it)) }, saveReport::open)
+        },
         verdict = questionRunVerdict(run.checked(question, detail.trueFalseWords), run.index, { viewModel.next(questions) }, ask),
     ) { part, inlineSet, _ ->
         if (run.phase == RunPhase.FinishReady) {
@@ -372,6 +358,7 @@ private fun BlockActions(
     draft: Answer?,
     viewModel: QuestionBlockViewModel,
     ask: @Composable () -> Unit,
+    openLesson: (lessonId: String) -> Unit,
     onReportSaveFailure: () -> Unit,
 ) {
     when (run.phase) {
@@ -390,7 +377,7 @@ private fun BlockActions(
 
         else -> {
             question?.let {
-                AnswerActions(read.questions, it, run, draft, viewModel, onReportSaveFailure = onReportSaveFailure, ask = ask)
+                AnswerActions(read.questions, it, run, draft, viewModel, ask, openLesson, onReportSaveFailure)
             }
         }
     }

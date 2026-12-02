@@ -71,6 +71,7 @@ import com.zoonk.android.feature.questions.CheckedQuestion
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
 import com.zoonk.android.feature.questions.DrillIdeas
+import com.zoonk.android.feature.questions.DrillLessonLink
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.DrillStartButton
 import com.zoonk.android.feature.questions.ItemSetText
@@ -409,7 +410,8 @@ internal fun RunQuestion(
     val previous = questions.getOrNull(run.index - 1)
 
     if (drill != null && run.stage == DrillStage.Ideas) {
-        IdeasPage(drill, asks = runTutorScope(question, run, blockId = null) != null, part, app, navigator)
+        val count = questions.count { it.mistakeId == question.mistakeId }
+        IdeasPage(drill, count, asks = runTutorScope(question, run, blockId = null) != null, part, app, navigator)
         return
     }
 
@@ -544,6 +546,7 @@ internal fun AnswerActions(
     draft: Answer?,
     controls: RunControls,
     ask: @Composable () -> Unit,
+    openLesson: (lessonId: String) -> Unit,
     onReportSaveFailure: () -> Unit,
     notSureOnEvery: Boolean = false,
 ) {
@@ -552,7 +555,10 @@ internal fun AnswerActions(
     val done = phase is RunPhase.Checked || answeredElsewhere
 
     if (!done && run.stage == DrillStage.Ideas) {
-        TaskActions(ask = ask) { width -> DrillStartButton(onStart = controls::startDrill, modifier = width) }
+        TaskActions(ask = ask) { width ->
+            question.drill?.let { DrillLessonLink(it, openLesson) }
+            DrillStartButton(onStart = controls::startDrill, modifier = width)
+        }
         return
     }
 
@@ -654,13 +660,14 @@ private val Drill.Lesson.tutorScope get() = TutorScope.Lesson(id)
 @Composable
 internal fun IdeasPage(
     drill: Drill,
+    count: Int,
     asks: Boolean,
     part: StepPart,
     app: AppContainer,
     navigator: AppNavigator,
 ) {
     val lesson = drill.lesson
-    if (part.showsScreen) DrillIdeas(drill, onOpenLesson = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) })
+    if (part.showsScreen) DrillIdeas(drill, count)
     if (part == StepPart.Turn && asks && lesson != null && canAskBeside(app)) {
         ScreenHelp(lesson.tutorScope, app, navigator, lessonTutorSuggestions(), quote = lesson.title)
     }

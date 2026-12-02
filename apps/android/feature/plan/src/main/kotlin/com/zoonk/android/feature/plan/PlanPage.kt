@@ -38,7 +38,6 @@ import com.zoonk.android.app.LocalNavigationSuiteType
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.ceremonies.CertificateCeremony
 import com.zoonk.android.feature.conversation.CallStarter
 import com.zoonk.android.feature.conversation.OpenStartedCall
 import com.zoonk.android.feature.feedback.FeedbackSheet
@@ -349,10 +348,6 @@ internal fun PlanPage(
             ),
         slotState = viewModel.slotState,
     )
-
-    if (claim.awarded.isNotEmpty()) {
-        CertificateCeremony(app, claim.awarded, claim::closeMoment, onSeePlus = { navigator.open(AppRoute.Subscription) }, app.timeSource)
-    }
 
     if (editing) {
         PlanEditor(

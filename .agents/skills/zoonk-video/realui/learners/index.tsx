@@ -9,6 +9,7 @@ import { type PlanActions } from "@repo/packages/learn/src/plan/plan-context.tsx
 import { type TodayActions } from "@repo/packages/learn/src/today/today-context.tsx";
 import { TodayScreen } from "@repo/packages/learn/src/today/today-screen.tsx";
 import { OnboardingShell, TabShell, actions, noop, type ViewProps } from "../learn/common";
+import { daysLeft } from "../story";
 import { getLearner } from "./learners";
 import {
   goalView,
@@ -136,7 +137,6 @@ const TODAY_ACTIONS = actions<TodayActions>({
 /** Today on the plan's first day, before any lesson. */
 function TodayTab({ q }: ViewProps) {
   const learner = getLearner(q.get("learner"));
-  const { targetLanguage } = learner.goal;
 
   return (
     <TabShell
@@ -145,7 +145,7 @@ function TodayTab({ q }: ViewProps) {
         id: learner.goalId,
         kind: learner.goal.kind,
         languageFlag: learner.goal.languageFlag,
-        targetDate: learner.goal.targetDate,
+        daysLeft: daysLeft(learner.goal.targetDate),
         targetLanguage: learner.goal.targetLanguage,
         targetRegion: learner.goal.targetRegion,
         displayName: learner.goal.displayName,
@@ -153,13 +153,7 @@ function TodayTab({ q }: ViewProps) {
       missions={{ done: 0, total: 3 }}
       tab="today"
     >
-      <TodayScreen
-        actions={TODAY_ACTIONS}
-        buddy={null}
-        language={targetLanguage ? { level: null, targetLanguage } : null}
-        readAt={0}
-        today={todayView(learner)}
-      />
+      <TodayScreen actions={TODAY_ACTIONS} buddy={null} readAt={0} today={todayView(learner)} />
     </TabShell>
   );
 }

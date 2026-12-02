@@ -130,9 +130,8 @@ fun chapterMindMapShown(
 }
 
 /**
- * Main's finish moment, after the day's moment: "Chapter finished" over the finished chapter's map
- * row. The map is owed when the chapter's lessons are written, so it opens drawing; Continue never
- * waits for it.
+ * The finished chapter's map row, under the story's "Chapter finished" screen. The map is owed when the chapter's lessons
+ * are written, so it opens drawing; Continue never waits for it.
  */
 @Composable
 fun FinishedChapterMoment(
@@ -145,17 +144,14 @@ fun FinishedChapterMoment(
     val read by app.mindMaps.chapter[ChapterKey(finished.goalId, finished.chapterId)].collectShown()
     val map = read.value?.takeIf { it.status != ChapterMindMap.Status.UNAVAILABLE } ?: return
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SectionLabel(stringResource(R.string.mindmaps_chapter_finished))
-        ConnectedMindMapRow(
-            map.facts.copy(title = finished.title),
-            finished.goalId,
-            MindMapPlace.Finish,
-            host,
-            navigate,
-            Modifier.bleed(LIST_ITEM_INSET),
-        )
-    }
+    ConnectedMindMapRow(
+        map.facts.copy(title = finished.title),
+        finished.goalId,
+        MindMapPlace.Finish,
+        host,
+        navigate,
+        modifier.bleed(LIST_ITEM_INSET),
+    )
 }
 
 /** A row that makes, follows and opens its map with the screen's maps for [goalId]. */

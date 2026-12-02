@@ -8,6 +8,14 @@ import { studyMapRefSchema } from "./map-review-contract";
 
 const idSchema = uuidSchema();
 
+export const alternativeStudyBlockPositionSchema = z
+  .int()
+  .nonnegative()
+  .nullable()
+  .describe(
+    "Position in blocks of the first pending non-lesson block available to start while a lesson waits, or null when none is available.",
+  );
+
 const checkpointDetails = {
   call: z
     .boolean()

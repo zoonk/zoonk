@@ -151,7 +151,6 @@
   "player_start_this_challenge": "8c1b6cbe5ee8b8a70dd2d65f6c92e8d54646cb932c8c019d417006403707ffa6",
   "player_start_this_lesson": "8a06e1ebf5cfd00eb1a14fc0d9421a303548fce39806e1a2f2d267142102afca",
   "player_stop_failed": "63865b30383fc1d7e6ba798dde382a8e91b31875bf4a5615d98e2029da2a6da1",
-  "player_stop_for_today": "472db717c3a08fd47b72a37c56badedffcba72e84ed5e09cd34798d3e1f5ed32",
   "player_summary": "662e443f1c50af361c3b3a3ef31819590792d7092b92938e7d2e658db059be66",
   "player_summary_ideas": "1693857678708108e9bde80eacae9c9432860ee9ab55def2f5928f61a3428820",
   "player_time_studied": "de809d138f482b1ab33389771eebbdf8d9351f3b123c45d02dfb518835869ec7",
@@ -396,7 +395,6 @@
     <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
     <string name="player_time_studied">%1$s学習済み</string>
     <string name="player_next_lesson">次のレッスン</string>
-    <string name="player_stop_for_today">今日はここまでにする</string>
     <string name="player_next_step_failed">次のステップを開けませんでした。もう一度お試しください。</string>
     <string name="player_stop_failed">学習を終了できませんでした。もう一度お試しください。</string>
     <string name="player_back_to_chapter">章に戻る</string>

@@ -159,8 +159,6 @@ struct LanguageUnitScreen: View {
             comment: "Title shown instead of a unit of a language plan until it can open")
       )
       .toolbar {
-        TutorAskToolbarItem(scope: .chapter(chapterId: chapterId))
-
         ToolbarItem(placement: .primaryAction) {
           Menu {
             Button {
@@ -224,7 +222,10 @@ struct LanguageUnitContent: View {
         practice
       }
     }
-    .bottomBar(note: unit.lessons.everyLessonDone ? practicing.note : nil) {
+    .bottomBar(
+      note: unit.lessons.everyLessonDone ? practicing.note : nil,
+      ask: .chapter(chapterId: unit.unit.chapterId)
+    ) {
       if unit.lessons.everyLessonDone, let goalId = unit.goalId {
         FinishedBarActions(
           next: unit.unit.nextChapterId.map { chapterId in

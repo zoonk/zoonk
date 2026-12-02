@@ -53,7 +53,6 @@
     <string name="today_step_locked">Locked until more free lessons come back</string>
     <!-- On the next block of Today, where a test can replace its chapter. -->
     <string name="today_take_the_test">Take the test</string>
-    <string name="today_step_often_tested">Often tested</string>
     <string name="today_step_being_written">Getting ready…</string>
 
     <string name="today_see_summary">See summary</string>

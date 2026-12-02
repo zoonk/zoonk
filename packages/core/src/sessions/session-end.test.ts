@@ -5,12 +5,16 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { markCertificateShown } from "../certificates/mark-certificate-shown";
+import { getTodayView } from "../view-models/today/get-today-view";
 import { getTodayStudySession } from "./_test-utils/open-today";
 import {
   SESSION_NOW,
@@ -56,6 +60,72 @@ describe("ending a session", () => {
     vi.useRealTimers();
   });
 
+  it.each([
+    { extraSeconds: 0, linkedSeconds: [35], minutes: 1 },
+    { extraSeconds: 50, linkedSeconds: [35, 40], minutes: 2 },
+  ])(
+    "shares Today's $minutes min with the summary after a skip",
+    async ({ extraSeconds, linkedSeconds, minutes }) => {
+      const user = await userFixture();
+      const { goal } = await sessionGoalFixture({ challengesDone: true, userId: user.id });
+
+      const session = await studySessionFixture({
+        endedAt: SESSION_NOW,
+        goalId: goal.id,
+        localDate: SESSION_TODAY,
+        status: "completed",
+        userId: user.id,
+      });
+
+      await Promise.all([
+        ...linkedSeconds.map((seconds, position) =>
+          studySessionBlockFixture({
+            completedAt: SESSION_NOW,
+            position,
+            sessionId: session.id,
+            startedAt: new Date(SESSION_NOW.getTime() - seconds * MS_PER_SECOND),
+            status: "completed",
+          }),
+        ),
+        studySessionBlockFixture({
+          payload: { skippedAt: SESSION_NOW.toISOString() },
+          position: linkedSeconds.length,
+          sessionId: session.id,
+          status: "skipped",
+        }),
+        ...linkedSeconds.map((seconds) =>
+          learningEventFixture({
+            contentIds: { studySessionId: session.id },
+            goalId: goal.id,
+            seconds,
+            userId: user.id,
+          }),
+        ),
+        learningEventFixture({ goalId: goal.id, seconds: extraSeconds, userId: user.id }),
+        learningEventFixture({
+          contentIds: { studySessionId: session.id },
+          goalId: goal.id,
+          kind: "session",
+          seconds: linkedSeconds.reduce((sum, seconds) => sum + seconds, 0),
+          userId: user.id,
+        }),
+      ]);
+
+      mockSession(user.id);
+
+      const [today, end] = await Promise.all([
+        getTodayView({ goalId: goal.id }),
+        getStudySessionSummary({ input: {}, sessionId: session.id }),
+      ]);
+
+      expect(
+        today.status === "ready" && today.today.session.week.days.find((day) => day.isToday),
+      ).toMatchObject({ completed: linkedSeconds.length, minutes, total: linkedSeconds.length });
+
+      expect(end).toMatchObject({ status: "ready", summary: { minutes } });
+    },
+  );
+
   it("stops for today: what was done counts, the rest waits on Today, and the summary says so far", async () => {
     const { lessons, session, user } = await setup();
     const [first, second] = session.blocks;
@@ -78,6 +148,7 @@ describe("ending a session", () => {
         brainPower: 40,
         contentIds: { lessonId: lessons[0]?.id ?? "", studySessionId: session.id },
         endedAt: new Date(),
+        goalId: session.goalId,
         seconds: 125,
         userId: user.id,
       }),

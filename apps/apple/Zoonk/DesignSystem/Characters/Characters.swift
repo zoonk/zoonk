@@ -20,25 +20,23 @@ struct BuddyFigure: View {
   let look: BuddyLook
   var height: CGFloat = 96
   var expression: BuddyExpression?
+  var reaction: ActReaction<BuddyAct>?
 
   var body: some View {
     let ink = BuddyArt(look: look, crop: .ink).viewBox
     let scale = height / BuddyArt(look: look).viewBox.height
 
-    BuddyCharacter(look: look, expression: expression, crop: .ink)
+    BuddyCharacter(look: look, expression: expression, crop: .ink, reaction: reaction)
       .frame(width: ink.width * scale, height: ink.height * scale)
   }
 }
 
-/// `reacts` where something just happened (the challenge opened, or its result came in); a revisit
-/// passes none, and he's still. `won` is his win: he lifts his shield whole.
+/// Still, unless a `cue` plays an act. `won` is his win: he lifts his shield whole.
 struct TricksterCharacter: View {
   var beaten = false
   var won = false
-  var reacts = false
   /// His shield's cracks from the learner's right answers: none, one or two.
   var cracks = 0
-  var delay: TimeInterval = .beat
   var cue: ActCue<TricksterAct>?
   /// Main's `view="face"`, for a mark the size of an icon.
   var faceOnly = false
@@ -46,9 +44,7 @@ struct TricksterCharacter: View {
   var body: some View {
     CharacterActor(
       art: TricksterArt(cracks: cracks, faceOnly: faceOnly),
-      expression: reacts ? .sly : beaten ? .defeated : won ? .smug : .sly,
-      reaction: reacts
-        ? ActReaction(act: beaten ? .defeat : won ? .triumph : .smug, delay: delay) : nil,
+      expression: beaten ? .defeated : won ? .smug : .sly,
       cue: cue)
   }
 

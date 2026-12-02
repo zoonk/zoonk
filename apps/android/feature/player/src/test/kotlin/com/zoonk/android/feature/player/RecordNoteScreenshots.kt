@@ -25,7 +25,6 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.audio.VoiceAnswerModel
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.previewSpeech
-import com.zoonk.android.feature.ceremonies.SessionCeremony
 import com.zoonk.android.feature.pronunciation.FakePronunciationApi
 import com.zoonk.android.feature.pronunciation.GOAL_ID
 import com.zoonk.android.feature.pronunciation.PronunciationApi
@@ -291,7 +290,6 @@ class RecordNoteScreenshots {
         val store = PronunciationStore(api, cache) { "UTC" }
         val model = PronunciationViewModel(rule.activity).apply { start(GOAL_ID, fake.words, store) }
         if (taken != null) runBlocking { model.round!!.record(model.round!!.attempt, RECORDING) }
-        val app = AppContainer.preview(rule.activity)
         rule.setContent {
             ZoonkTheme {
                 CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
@@ -301,7 +299,6 @@ class RecordNoteScreenshots {
                         previewSpeech(),
                         rememberAppNavigator(),
                         buddy = null,
-                        ceremony = { milestone, onClose -> SessionCeremony(app, milestone, onClose) },
                     )
                 }
             }

@@ -73,7 +73,7 @@ export const SCENARIOS: Scenario[] = [
     anchors: [],
     id: "settings.conditions.end",
     prerequisites: { persona: { name: "maya" } },
-    proof: "Tell us in your own words.",
+    proof: "Something else that helps",
     reach: [{ scroll: "end" }],
     screen: "/settings/about-you/conditions",
     sizes: PHONE_AND_LAPTOP,

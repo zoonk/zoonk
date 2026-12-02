@@ -69,7 +69,7 @@ export async function getFeatureNames(): Promise<Record<FeatureSlug, PageName>> 
       line: t("A rival to beat every week"),
       name: t({
         description:
-          "A page about the weekly challenge against a rival, and the bigger one at the end of each part of a plan.",
+          "A page about the Trickster, a rival the learner fights every week, and the bigger fight at the end of each part of a plan.",
         message: "Challenges",
       }),
     },

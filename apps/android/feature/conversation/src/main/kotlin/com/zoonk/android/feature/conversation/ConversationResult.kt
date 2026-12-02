@@ -50,6 +50,7 @@ import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
+import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.BrainPowerCount
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DiffKind
@@ -87,7 +88,7 @@ internal fun ConversationResult(
     onContinue: () -> Unit,
     onClose: () -> Unit,
     onSubscribe: () -> Unit,
-    dayMoment: @Composable () -> Unit = {},
+    page: StoryOpening? = null,
 ) {
     val feedback = (result.feedback as? LanguageConversationResultFeedback.LanguageCallFeedbackValue)?.value
     val language = conversation.targetLanguage
@@ -106,23 +107,22 @@ internal fun ConversationResult(
             }
             if (result.brainPower > 0) add(ResultStep(null) { EarnedStep(result.brainPower) })
         }
-    var index by rememberSaveable { mutableIntStateOf(0) }
+    var index by rememberSaveable { mutableIntStateOf(if (page?.returned == true) steps.lastIndex else 0) }
     val shown = index.coerceIn(0, steps.lastIndex)
 
     CallFrame(
-        title = { StepDots(steps.size, shown) },
+        title = { StepDots(steps.size + (page?.after ?: 0), shown) },
         onClose = onClose,
         bottomBar = {
             StepPagerActions(steps.size, shown, onIndexChange = { index = it }, nextLabel = steps.getOrNull(shown + 1)?.title) { main ->
-                Button(onClick = onContinue, modifier = main) { Text(stringResource(R.string.steps_continue)) }
+                Button(onClick = { page?.next?.invoke(steps.size) ?: onContinue() }, modifier = main) {
+                    Text(stringResource(R.string.steps_continue))
+                }
             }
         },
     ) {
         item(key = "step-$shown") {
-            Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                steps[shown].content(this)
-                if (shown == 0) dayMoment()
-            }
+            Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(20.dp)) { steps[shown].content(this) }
         }
     }
 }

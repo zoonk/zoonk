@@ -41,17 +41,7 @@
     <string name="reminders_line">Günlük çalışmanı bitirmediysen %1$s bir kez hatırlatırız.</string>
     <!-- Link to the Plan inside "One reminder on your study days…" -->
     <string name="reminders_study_days">çalışma günlerinde</string>
-    <!-- A card under a finished lesson's result, offering a daily study reminder on the phone. -->
-    <string name="reminders_offer_title">Çalışma hatırlatması ister misin?</string>
-    <!-- %1$s is a time of day, such as "7:00 PM". -->
-    <string name="reminders_offer_body">Çalışma günlerinde saat %1$s.</string>
     <string name="reminders_remind_me">Bana hatırlat</string>
-    <!-- Declines the offer, which isn't shown again. Portuguese: "Agora não" (ungendered). -->
-    <string name="reminders_no_thanks">Hayır, teşekkürler</string>
-    <!-- After the learner said yes to reminders on the phone. -->
-    <string name="reminders_on">Hatırlatmalar açık.</string>
-    <!-- After the learner chose email reminders instead. -->
-    <string name="reminders_email_on">E-posta hatırlatmaları açık.</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Zoonk bildirimleri kapalı.</string>
     <!-- Opens Android's notification settings for Zoonk. -->

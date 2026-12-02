@@ -16,7 +16,7 @@ import {
 } from "@repo/packages/learn/src/shell/learn-shell.tsx";
 import { type ComponentProps } from "react";
 import { ADAPTERS, StudioTabBar } from "../learn/common";
-import { story, type Lang } from "../story";
+import { daysLeft, story, type Lang } from "../story";
 
 export const NOOP = () => {};
 export const NOOP_ASYNC = async () => null;
@@ -44,7 +44,7 @@ export function switcherGoals(lang: Lang): ComponentProps<typeof GoalSwitcher>["
       id: "exam",
       kind: "exam",
       status: "active",
-      targetDate: s.exam.date,
+      daysLeft: daysLeft(s.exam.date),
       languageFlag: null,
       targetDateEstimated: false,
       targetRegion: null,
@@ -56,7 +56,7 @@ export function switcherGoals(lang: Lang): ComponentProps<typeof GoalSwitcher>["
       id: "language",
       kind: "language",
       status: "active",
-      targetDate: null,
+      daysLeft: null,
       languageFlag: null,
       targetDateEstimated: false,
       targetRegion: null,
@@ -68,7 +68,7 @@ export function switcherGoals(lang: Lang): ComponentProps<typeof GoalSwitcher>["
       id: "career",
       kind: "learn",
       status: "active",
-      targetDate: s.career.date,
+      daysLeft: daysLeft(s.career.date),
       languageFlag: null,
       targetDateEstimated: false,
       targetRegion: null,

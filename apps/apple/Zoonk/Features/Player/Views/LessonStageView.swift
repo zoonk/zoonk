@@ -329,7 +329,7 @@ struct LessonStageView: View {
       // A first miss's verdict leaves when the learner presses Try again or changes the answer,
       // which VoiceOver can't see: it hears this once, and Check is back.
       .announcesStatus(
-        state.phase == .playing && state.notice != .selfCorrect
+        state.phase == .playing && !state.isSelfCorrecting
           && state.selfCorrected.contains(step.id)
           ? String(localized: "Change your answer, then check it again.", table: "Player")
           : nil
@@ -409,10 +409,6 @@ private struct LessonStepNotes: View {
 extension LessonPlayerState.Notice {
   var line: String {
     switch self {
-    case .selfCorrect:
-      String(
-        localized: "Not quite. Look again and fix it yourself, then check.", table: "Player",
-        comment: "A wrong language answer the learner can fix once")
     case .answerNotSaved:
       String(
         localized: "Your answer here didn't save. Answer it again to finish the lesson.",
@@ -439,7 +435,13 @@ extension LessonPlayerState.Notice {
 extension LessonPlayerState {
   /// What the stage's notice says; a quick check shows its progress there instead.
   var noticeLine: String? {
-    quickCheckProgress == nil ? notice?.line : nil
+    guard quickCheckProgress == nil else { return nil }
+
+    return isSelfCorrecting
+      ? String(
+        localized: "Not quite. Look again and fix it yourself, then check.", table: "Player",
+        comment: "A wrong language answer the learner can fix once")
+      : notice?.line
   }
 }
 
@@ -503,7 +505,7 @@ struct LessonActionBar: View {
       }
 
       Group {
-        if state.phase == .playing, state.notice != .selfCorrect, let record = recordInBar?.button,
+        if state.phase == .playing, !state.isSelfCorrecting, let record = recordInBar?.button,
           recordInBar?.isChecking == false
         {
           record
@@ -607,7 +609,7 @@ struct LessonActionBar: View {
       return PrimaryAction(action: .check, title: checkTitle(step), isBusy: true)
     }
 
-    if state.phase == .playing, state.notice == .selfCorrect {
+    if state.phase == .playing, state.isSelfCorrecting {
       return PrimaryAction(
         action: .tryAgain,
         title: LocalizedStringResource(
@@ -772,7 +774,7 @@ private struct LessonNotice: View {
     } else if state.isSecondTry {
       Chip(
         Text(
-          "Second try", tableName: "Player",
+          "Again", tableName: "Player",
           comment:
             "Chip over a lesson question the learner missed earlier, now asked again at the lesson's end."
         ),
@@ -787,6 +789,7 @@ private struct LessonNotice: View {
         }
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .waitsForAnswer(state.phase == .playing)
       case .pictureReady:
         Label {
           Text(LessonPlayerState.Notice.pictureReady.line)
@@ -795,11 +798,12 @@ private struct LessonNotice: View {
         }
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .waitsForAnswer(state.phase == .playing)
       case .writingSkipped:
         skipped(.writingSkipped, systemImage: "pencil.slash")
       case .speakingSkipped:
         skipped(.speakingSkipped, systemImage: "mic.slash")
-      case .selfCorrect, nil:
+      case nil:
         EmptyView()
       }
     }
@@ -835,6 +839,14 @@ private struct LessonNotice: View {
       }
     }
     .typeStyle(.note)
+  }
+}
+
+extension View {
+  /// A line that asks for an answer is over once the answer is checked: it goes clear and keeps its
+  /// room, so nothing under it moves.
+  fileprivate func waitsForAnswer(_ isWaiting: Bool) -> some View {
+    opacity(isWaiting ? 1 : 0).accessibilityHidden(!isWaiting)
   }
 }
 

@@ -40,23 +40,7 @@
 }
 -->
 <resources>
-    <string name="missions_title">Missions du jour</string>
     <string name="missions_done">Missions terminées</string>
-    <!-- %1$s is a formatted number of points. -->
-    <string name="missions_earned">Tu as gagné +%1$s Puissance Mentale.</string>
-    <string name="missions_moment_all_done">Missions du jour terminées !</string>
-    <string name="missions_moment_one_done">Mission terminée !</string>
-    <plurals name="missions_moment_done">
-        <item quantity="one">%d mission terminée !</item>
-        <item quantity="many">%d missions terminées !</item>
-        <item quantity="other">%d missions terminées !</item>
-    </plurals>
-    <plurals name="missions_moment_more">
-        <item quantity="one">%1$d mission de plus pour +%2$s points de Puissance Mentale</item>
-        <item quantity="many">%1$d missions de plus pour +%2$s points de Puissance Mentale</item>
-        <item quantity="other">%1$d missions de plus pour +%2$s points de Puissance Mentale</item>
-    </plurals>
-    <string name="missions_just_done">Tout juste terminé</string>
     <string name="missions_brain_power">Puissance Mentale</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">PM</string>

@@ -41,17 +41,7 @@
     <string name="reminders_line">%1$sに、その日の学習がまだ終わっていなければ1回お知らせします。</string>
     <!-- Link to the Plan inside "One reminder on your study days…" -->
     <string name="reminders_study_days">学習する日</string>
-    <!-- A card under a finished lesson's result, offering a daily study reminder on the phone. -->
-    <string name="reminders_offer_title">学習リマインダーを受け取りますか？</string>
-    <!-- %1$s is a time of day, such as "7:00 PM". -->
-    <string name="reminders_offer_body">学習日の%1$sにお知らせします。</string>
     <string name="reminders_remind_me">リマインダーを設定する</string>
-    <!-- Declines the offer, which isn't shown again. Portuguese: "Agora não" (ungendered). -->
-    <string name="reminders_no_thanks">見送る</string>
-    <!-- After the learner said yes to reminders on the phone. -->
-    <string name="reminders_on">リマインダーをオンにしました。</string>
-    <!-- After the learner chose email reminders instead. -->
-    <string name="reminders_email_on">メールでのリマインダーはオンです。</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Zoonkの通知がオフになっています。</string>
     <!-- Opens Android's notification settings for Zoonk. -->

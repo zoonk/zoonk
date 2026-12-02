@@ -1,5 +1,8 @@
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
-import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
+import {
+  alternativeStudyBlockPositionSchema,
+  studyBlockSchema,
+} from "@zoonk/core/sessions/block-view-contract";
 import { questionAnswerSchema } from "@zoonk/core/sessions/completion-contract";
 import { missionSchema } from "@zoonk/core/sessions/mission-contract";
 import { sessionMinutesSchema } from "@zoonk/core/sessions/session-minutes";
@@ -57,7 +60,7 @@ export const studyWeekDaySchema = z
       .min(0)
       .meta({
         description:
-          "The time the learner actually studied this goal that day, rounded down to whole minutes, as the session summary counts it",
+          "Recorded time for this goal on this learner-local day, rounded down to whole minutes. Any positive time counts as at least one minute.",
       }),
     studied: z
       .boolean()
@@ -107,13 +110,7 @@ export const extraTimeSchema = z
 
 export const studySessionResponseSchema = z
   .object({
-    alternativePosition: z
-      .int()
-      .nonnegative()
-      .nullable()
-      .describe(
-        "Position of the first available non-lesson block other than the next block, or null when there is no next block or alternative.",
-      ),
+    alternativePosition: alternativeStudyBlockPositionSchema,
     blocks: z.array(studyBlockSchema),
     brainPower: z.number().int().min(0),
     catchUp: catchUpSchema,

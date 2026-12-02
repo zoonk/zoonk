@@ -41,17 +41,7 @@
     <string name="reminders_line">%1$s에 아직 학습을 마치지 않았다면 알림을 한 번 보내요.</string>
     <!-- Link to the Plan inside "One reminder on your study days…" -->
     <string name="reminders_study_days">공부하기로 한 날</string>
-    <!-- A card under a finished lesson's result, offering a daily study reminder on the phone. -->
-    <string name="reminders_offer_title">학습 알림을 받아 보실래요?</string>
-    <!-- %1$s is a time of day, such as "7:00 PM". -->
-    <string name="reminders_offer_body">학습하는 날 %1$s에 알려 드려요.</string>
     <string name="reminders_remind_me">알림 받기</string>
-    <!-- Declines the offer, which isn't shown again. Portuguese: "Agora não" (ungendered). -->
-    <string name="reminders_no_thanks">아니요, 괜찮아요</string>
-    <!-- After the learner said yes to reminders on the phone. -->
-    <string name="reminders_on">학습 알림을 켰어요.</string>
-    <!-- After the learner chose email reminders instead. -->
-    <string name="reminders_email_on">이메일 알림이 켜져 있어요.</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Zoonk 알림이 꺼져 있어요.</string>
     <!-- Opens Android's notification settings for Zoonk. -->

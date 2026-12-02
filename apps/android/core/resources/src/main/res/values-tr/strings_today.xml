@@ -180,7 +180,6 @@
     <!-- Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress. -->
     <string name="today_step_extra">Ekstra</string>
     <string name="today_step_skipped">Atlandı</string>
-    <string name="today_step_often_tested">Sınavlarda sık çıkar</string>
     <string name="today_step_being_written">Hazırlıyoruz…</string>
     <string name="today_see_summary">Özeti gör</string>
     <string name="today_waiting">Bugünkü dersleri hazırlıyoruz…</string>

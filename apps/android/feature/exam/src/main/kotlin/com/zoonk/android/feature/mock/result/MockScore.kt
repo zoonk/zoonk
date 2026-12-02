@@ -53,7 +53,6 @@ import kotlin.math.roundToInt
 internal fun ScoreStep(
     view: MockExam,
     result: MockResult,
-    dayMoment: @Composable () -> Unit,
     summary: (@Composable () -> Unit)?,
     review: (@Composable () -> Unit)?,
 ) {
@@ -63,8 +62,6 @@ internal fun ScoreStep(
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         ScoreHeader(view, result, missed)
         verdict?.let { Text(it, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium) }
-        // A miss's headline isn't followed by a celebration; the day's summary still shows the belt.
-        if (missed == null) dayMoment()
     }
     summary?.invoke()
     review?.invoke()

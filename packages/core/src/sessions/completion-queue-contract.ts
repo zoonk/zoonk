@@ -2,7 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { USAGE_PERIODS } from "../entitlements/contract";
 import { type StudyBlockView } from "./_utils/session-view";
-import { studyBlockSchema } from "./block-view-contract";
+import { alternativeStudyBlockPositionSchema, studyBlockSchema } from "./block-view-contract";
 import { openStudyBlockInputSchema } from "./open-block-contract";
 import { type SessionMinutes, sessionMinutesSchema } from "./session-minutes";
 
@@ -72,6 +72,7 @@ const nextStartAvailabilitySchema = z
 export type NextStartAvailability = z.infer<typeof nextStartAvailabilitySchema>;
 
 export type StudyCompletionQueue = {
+  alternativePosition: number | null;
   blocks: StudyBlockView[];
   dayProgress: StudyDayProgress;
   minutes: SessionMinutes;
@@ -93,6 +94,7 @@ export type StudyCompletionQueue = {
 
 export const studyCompletionQueueSchema = z
   .object({
+    alternativePosition: alternativeStudyBlockPositionSchema,
     blocks: z
       .array(studyBlockSchema)
       .meta({

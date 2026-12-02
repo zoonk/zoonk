@@ -77,6 +77,10 @@ struct MockResultView: View {
   let run: MockRun
   let view: MockView
 
+  private var ask: TutorScope? {
+    view.purpose == .placement ? nil : .mock(blockId: view.blockId)
+  }
+
   var body: some View {
     PaneSplit {
       ZoonkList {
@@ -89,7 +93,7 @@ struct MockResultView: View {
         planSections(answersInBar: false)
         reviewSections
       }
-      .bottomBar { actions }
+      .bottomBar(ask: ask) { actions }
     } single: {
       // Main's steps in order: the score with what supports it and the questions to review, then
       // each part, then the plan.
@@ -100,7 +104,7 @@ struct MockResultView: View {
         partSections
         planSections(answersInBar: true)
       }
-      .bottomBar {
+      .bottomBar(ask: ask) {
         if choices.plan.isAsking(view.adapt) {
           MockPlanAnswerButtons(run: run, inBar: true, answers: $choices.plan)
         } else {
@@ -120,10 +124,6 @@ struct MockResultView: View {
             Text("Details", tableName: "Mock")
           }
         }
-      }
-
-      if view.purpose != .placement {
-        TutorAskToolbarItem(scope: .mock(blockId: view.blockId))
       }
     }
     .sheet(isPresented: $choices.showsDetails) { details }

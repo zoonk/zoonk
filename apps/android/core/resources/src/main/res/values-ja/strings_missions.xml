@@ -40,19 +40,7 @@
 }
 -->
 <resources>
-    <string name="missions_title">今日のミッション</string>
     <string name="missions_done">ミッション達成</string>
-    <!-- %1$s is a formatted number of points. -->
-    <string name="missions_earned">脳力を+%1$s獲得しました。</string>
-    <string name="missions_moment_all_done">今日のミッションをすべて達成しました！</string>
-    <string name="missions_moment_one_done">ミッションを達成しました！</string>
-    <plurals name="missions_moment_done">
-        <item quantity="other">%d個のミッションを達成しました！</item>
-    </plurals>
-    <plurals name="missions_moment_more">
-        <item quantity="other">あと%1$dミッションで脳力+%2$s</item>
-    </plurals>
-    <string name="missions_just_done">たった今達成</string>
     <string name="missions_brain_power">脳力</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">脳力</string>

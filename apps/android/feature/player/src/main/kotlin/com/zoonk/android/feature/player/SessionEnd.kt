@@ -72,45 +72,12 @@ fun AppNavigator.leaveTaskFor(route: AppRoute) {
     if (route == AppRoute.Today) showRoot(AppTab.Today) else open(route)
 }
 
-/**
- * Main's `MomentActions`: Stop for today sits above Continue on narrower windows, so a quick second
- * tap after the last answer's Continue never stops the session. A finished session's Continue
- * opens its summary.
- */
 @Composable
-fun SessionEndActions(
-    move: SessionMove,
-    completed: Boolean,
-    canStop: Boolean,
-    onStop: () -> Unit,
-    onContinue: () -> Unit,
-) {
-    move.failed?.let { failed ->
-        Text(
-            stringResource(if (failed == SessionStep.Stop) R.string.player_stop_failed else R.string.player_next_step_failed),
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-    TaskActions { width ->
-        if (canStop && !completed) {
-            OutlinedButton(
-                busy = move.pending == SessionStep.Stop,
-                onClick = onStop,
-                enabled = !move.busy,
-                leadingIcon = { ButtonIcon(R.drawable.ic_stop_circle) },
-            ) {
-                Text(stringResource(R.string.player_stop_for_today))
-            }
-        }
-        Button(
-            busy = move.pending == SessionStep.Continue,
-            onClick = onContinue,
-            modifier = width,
-            enabled = !move.busy,
-        ) {
-            Text(stringResource(R.string.player_action_continue))
-        }
-    }
+fun SessionMoveFailure(failed: SessionStep) {
+    Text(
+        stringResource(if (failed == SessionStep.Stop) R.string.player_stop_failed else R.string.player_next_step_failed),
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }

@@ -20,7 +20,8 @@ export const MOTION_TIERS: readonly MotionTier[] = [
   {
     id: "feedback",
     rules: [
-      "It shows what the learner's own action did, as they do it: a press, a pick, a check turning blue, a disclosure or an overlay opening from its trigger, the lesson's screen turning.",
+      "It shows what the learner's own action did, as they do it: a press, a pick, a disclosure or an overlay opening from its trigger, the lesson's screen turning.",
+      "A check is feedback: the bar grows from the button, the answer takes its mark and a missed pick dips in place. Nothing above the bar moves, and nothing shakes.",
       "Quick (150ms) or base (200ms) on the ease-out: no spring, no overshoot, nothing to wait for.",
       "Whatever the keyboard does, and focus, changes at once.",
     ],
@@ -28,15 +29,25 @@ export const MOTION_TIERS: readonly MotionTier[] = [
     title: "Feedback",
   },
   {
-    id: "celebration",
+    id: "beat",
     rules: [
-      "Only when something is earned, from the action that earned it, once: a reload, a revisit or the way back shows the end state, still.",
-      "The only place for the spring, a number counting up, a meter filling from where it was and a burst, and where the buddy or the Trickster reacts, acting with its parts (`/design/characters`).",
-      "Louder as it's rarer, and never in the learner's way: Continue works from the first frame.",
+      "A task's end is a story, and each screen plays one beat when Continue opens it: its one object arrives (a number counts, a meter fills from where it was, a mark lands) and a character on the stage plays one act with its parts (`/design/characters`). Nothing else moves.",
+      "Once, with its sound and haptic: Back, a reload, a revisit and another device show the end state, still and silent.",
+      "Still within a second, and never in the learner's way: Continue works from the first frame.",
+    ],
+    summary: "One screen of the story a finished task tells.",
+    title: "A story's beat",
+  },
+  {
+    id: "peak",
+    rules: [
+      "A beat with one burst and a whole-body act, still within 1.5s.",
+      "Louder as it's rarer: a solid fill or a tint whose color is the reward, never a new color and never two bursts.",
+      "In a duel the Trickster is the screen's subject, so he plays one act per answer and one ending on his screen. He never loops.",
     ],
     summary:
-      "The rare moments something is earned: a level, Energy, missions, a challenge won, a task's end, a milestone.",
-    title: "Celebration",
+      "The rare screens: today's missions, a level, a milestone, a duel's end, the day's end.",
+    title: "A peak",
   },
 ];
 
@@ -67,7 +78,7 @@ export const MOTION_DURATIONS: readonly MotionToken[] = [
     cssVariable: "--transition-duration-pop",
     name: "Pop",
     reduced: "0: no swell.",
-    use: "Something already there swells once (`animate-pop`), such as Energy's bolt.",
+    use: "Something already there swells once (`animate-pop`).",
     utility: "duration-pop",
   },
   {
@@ -191,39 +202,39 @@ export const MOTION_PATTERNS: readonly MotionPattern[] = [
     how: "`CountUp`, in the fill's time on the ease-out, beside its meter filling; the value is on the page from the first frame, so nothing reflows.",
     id: "count",
     reduced: "The final number from the first frame.",
-    tier: "celebration",
+    tier: "beat",
     title: "A number counting up",
-    where:
-      "Brain Power at a task's end (its readout or tile), the missions' bonus, the summary's total.",
+    where: "Done's Brain Power, a result's readout or tile, the missions' bonus, the day's end.",
   },
   {
     communicates: "Something new is mine.",
     how: "`animate-settle`: it grows in from `--settle-from` (0.5) and lands on the spring.",
     id: "settle",
     reduced: "In place from the first frame.",
-    tier: "celebration",
+    tier: "beat",
     title: "Something earned lands",
-    where: "A new level's badge, a mission's check, a call's star. Never a character.",
+    where:
+      "A new level, a mission's mark, a call's star, a stop's check, the certificate. Never a character.",
   },
   {
     communicates: "How far it moved, from where it was.",
     how: "`animate-fill` with `origin-left` and `--fill-from` (where it was, as a share of its own length), in step with its number. Never past its value.",
     id: "fill",
     reduced: "Full from the first frame.",
-    tier: "celebration",
+    tier: "beat",
     title: "A meter filling",
     where:
-      "A belt's new tick, the missions' track: only where the moment knows where it was, never from a guessed start.",
+      "Done's answer marks, Energy's battery, the day's line of stops, a week's ring, the missions' track: only where the moment knows where it was, never from a guessed start.",
   },
   {
     communicates: "This one is rare.",
     how: "`Burst`: eight sparks out of one point and gone, in the moment's own color, on its last beat.",
     id: "burst",
     reduced: "None.",
-    tier: "celebration",
+    tier: "peak",
     title: "A burst, for the rarest moments",
     where:
-      "Today's missions all done, a new belt, the buddy's next stage. Never two in one moment.",
+      "A peak: today's missions all done, a level, a new belt, the buddy's next stage, a duel won. Never two on one screen.",
   },
 ];
 
@@ -231,38 +242,38 @@ export type CelebrationStep = { how: string; moment: string; often: string };
 
 export const CELEBRATION_LADDER: readonly CelebrationStep[] = [
   {
-    how: "Its Brain Power counts up (its readout or tile); the score and the rest hold still. The day's moment under it follows, beat by beat.",
+    how: "Done: its Brain Power counts up as the answers' marks fill, and the buddy plays one act. A result with a page of its own counts its Brain Power the same way.",
     moment: "A task's end: a lesson, a block, a practice, a drill, a call, a test",
     often: "Several a day",
   },
   {
-    how: "Its check lands as the buddy's face beside it smiles; its part of the missions' track fills.",
+    how: "Its own screen of the story: the mission's mark lands and the buddy is glad. Asked of the buddy in the chat, its check lands there and its part of the track fills.",
     moment: "A mission done",
     often: "Up to three a day",
   },
   {
-    how: "The day's Brain Power counts up under the buddy, proud of the day a beat later; what was celebrated where it was earned (the bonus, a belt's new levels) holds still. Once per day's result: opened again, it's still.",
-    moment: "The session's summary",
+    how: "Done for today: the week's rings close over the time studied and the day's Brain Power, which counts up. What a task's story already celebrated holds still. Once per day's result: opened again, it's still.",
+    moment: "The day's end",
     often: "Once a day",
   },
   {
-    how: "The level's badge lands and its tick fills; Energy's bolt pops once, its meter where Energy is.",
+    how: "Each on its own screen: the level lands on its stage with one burst; Energy's battery fills from where it was.",
     moment: "A level or a tenth of Energy reached",
     often: "A few a week",
   },
   {
-    how: "The Trickster acts out his defeat a beat in; the day's missions and level as above.",
-    moment: "A challenge won",
+    how: "The showdown: his shield breaks and he acts out his defeat as the prize counts up. What the fight earned follows, one screen each.",
+    moment: "A duel won",
     often: "A few a month",
   },
   {
-    how: "+50 lands and counts up as the whole buddy cheers beside it, stretching up as one burst flies from it.",
+    how: "The bonus counts up as the whole buddy cheers, stretching up as one burst flies from it.",
     moment: "Today's missions all done",
     often: "Once a day at most",
   },
   {
     how: "The buddy cheers on its stage in its new look as one burst flies from behind it; new glasses get no burst (violet is Brain Power's), and the buddy shows them off, proud.",
-    moment: "A milestone's ceremony: a new belt, the buddy's next stage, new glasses",
+    moment: "A milestone's screen: a new belt, the buddy's next stage, new glasses",
     often: "Weeks apart",
   },
 ];
@@ -270,7 +281,7 @@ export const CELEBRATION_LADDER: readonly CelebrationStep[] = [
 export const CHOREOGRAPHY_RULES: readonly string[] = [
   "One thing moves at a time, in the order the learner reads: the number with its meter, then what it earned lands, and the character reacts to it; a burst goes with the last beat.",
   "Each beat starts as the one before lands, about 250ms apart; things of one kind follow each other 100ms apart, three at most.",
-  "The last beat starts by 750ms, and everything is still within 1.5s of the screen showing, except a character's act, which lands within 2s.",
+  "The last beat starts by 750ms. A story's screen is still within a second and a peak within 1.5s; a character's act plays at its own length, and nothing waits for it.",
   "Nothing waits for an animation: Continue works from the first frame, and leaving mid-moment just leaves.",
 ];
 

@@ -47,7 +47,6 @@
     <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">Zobacz wynik</string>
     <string name="pattern_got_it">Masz tę zasadę opanowaną.</string>
-    <string name="pattern_keep_going">Znajomość zasady to pierwszy krok. Im częściej ją stosujesz, tym łatwiej ci idzie.</string>
     <!-- The button that closes the practice result or the typos note and leaves the screen. -->
     <string name="pattern_done">Zamknij</string>
     <string name="pattern_just_typos">To tylko literówki</string>

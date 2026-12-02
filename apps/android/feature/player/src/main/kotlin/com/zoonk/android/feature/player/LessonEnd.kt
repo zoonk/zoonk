@@ -33,7 +33,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
-import com.zoonk.android.feature.ceremonies.momentBuddy
 import com.zoonk.android.feature.certificates.CertificateName
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.player.engine.CompletionStatus
@@ -49,9 +48,9 @@ import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.session.CatchUpLine
-import com.zoonk.android.feature.session.DayMoment
 import com.zoonk.android.feature.session.SessionDayProgress
 import com.zoonk.android.feature.session.ownBrainPower
+import com.zoonk.android.feature.story.momentBuddy
 import com.zoonk.android.feature.subscription.LessonAllowance
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppRoute
@@ -301,149 +300,61 @@ private fun SlowDown(
     )
 }
 
-/** Main's `getLessonCelebration`: a lesson played in a session carries its ceremony in its block. */
-internal fun LibraryLessonCompletion.ceremonyMilestone(): Milestone? {
-    val block = studyBlock ?: return ceremony
-    return block.ceremony
-}
-
-/** Its certificates come the same way as its ceremony. */
-internal fun LibraryLessonCompletion.awardedCertificates(): List<CertificateName> =
-    (studyBlock?.certificates ?: certificates).map {
-        it.naming
-    }
-
-/** The lesson end's offer to check the learner's level, once its "Not now" is in hand. */
-class LevelCheck(
-    val dismissed: Boolean,
-    val dismissing: Boolean,
-    val failed: Boolean,
-    val onOpen: (AppRoute) -> Unit,
-    val onDismiss: () -> Unit,
-)
-
 @Composable
 fun LessonCompletionView(
     state: LessonPlayerState,
-    ending: LessonEnding,
-    buddy: LearnerSummaryBuddy? = null,
-    finishedChapter: FinishedChapterSlot? = null,
     onReportSaveFailure: () -> Unit = {},
-    levelCheck: LevelCheck? = null,
 ) {
     val completion = state.completion ?: return
-
-    if (completion.status == CompletionStatus.Ready) {
-        ResultPages(
-            withMoment = false,
-            columnModifier = Modifier.taskColumn(),
-            done = {
-                Text(
-                    stringResource(R.string.player_nothing_left_title),
-                    Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                Text(
-                    stringResource(R.string.player_nothing_left_description),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            },
-            next = {},
-        )
-        return
-    }
-
-    val saving = completion.status == CompletionStatus.Saving
     val title =
-        when {
-            saving -> R.string.player_saving_progress
-            completion.status == CompletionStatus.Failed -> R.string.player_lesson_not_saved
-            completion.testedOut -> R.string.player_already_knew
-            else -> R.string.player_lesson_complete
+        when (completion.status) {
+            CompletionStatus.Ready -> R.string.player_nothing_left_title
+            CompletionStatus.Failed -> R.string.player_lesson_not_saved
+            else -> R.string.player_saving_progress
         }
 
     ResultPages(
-        withMoment = completion.status == CompletionStatus.Saved,
+        withMoment = false,
         columnModifier = Modifier.taskColumn(),
         done = {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
                     stringResource(title),
                     Modifier.semantics { heading() },
-                    color = if (saving) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+                    color =
+                        if (completion.status ==
+                            CompletionStatus.Saving
+                        ) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            Color.Unspecified
+                        },
                     style = MaterialTheme.typography.headlineSmall,
                 )
+                when (completion.status) {
+                    CompletionStatus.Ready -> {
+                        Text(
+                            stringResource(R.string.player_nothing_left_description),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
 
-                if (completion.status == CompletionStatus.Failed) {
-                    SaveErrorText(
-                        failures = completion.saveFailures,
-                        firstFailureMessage = stringResource(R.string.player_save_failed),
-                        textStyle = MaterialTheme.typography.bodyLarge,
-                        onReport = onReportSaveFailure,
-                    )
+                    CompletionStatus.Failed -> {
+                        SaveErrorText(
+                            failures = completion.saveFailures,
+                            firstFailureMessage = stringResource(R.string.player_save_failed),
+                            textStyle = MaterialTheme.typography.bodyLarge,
+                            onReport = onReportSaveFailure,
+                        )
+                    }
+
+                    else -> {}
                 }
-                if (completion.status == CompletionStatus.Saved) {
-                    LessonReadouts(state)
-                    CatchUpLine(
-                        completion.result
-                            ?.studyBlock
-                            ?.dayProgress
-                            ?.catchUp,
-                    )
-                }
-            }
-            val result = completion.result
-            if (completion.status == CompletionStatus.Saved && result != null) {
-                result.studyBlock?.let { SessionDayProgress(it) }
-                val moment = buddy.momentBuddy()
-                DayMoment(result, moment.look, moment.name)
-                result.finishedChapter?.let { finishedChapter?.invoke(it) }
             }
         },
-        // On a spread the lesson's map sits under what was done; one column keeps it behind ⋮.
-        doneWhenSplit = { state.lessonMap?.let { LessonEndMap(it) } },
-        next = {
-            completion.result?.planReveal?.let { reveal ->
-                // Main's `LessonCompletionPlan`.
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionLabel(stringResource(R.string.onboarding_whats_next))
-                    ListRow(
-                        headline = {
-                            val ready = reveal.planReady
-                            Text(
-                                stringResource(
-                                    if (ready) R.string.onboarding_your_plan_ready else R.string.onboarding_reveal_building_title,
-                                ),
-                            )
-                        },
-                        modifier = Modifier.bleed(LIST_ITEM_INSET),
-                        leading = { if (reveal.planReady) DoneMark() else MarkIcon(R.drawable.ic_map) },
-                        supporting = { Text(reveal.goalTitle) },
-                    )
-                }
-            }
-            val offer = completion.result?.placementOffer
-            if (completion.status == CompletionStatus.Saved && offer != null && levelCheck != null && !levelCheck.dismissed) {
-                LevelCheckOffer(offer, levelCheck.dismissing, levelCheck.failed, levelCheck.onOpen, levelCheck.onDismiss)
-            }
-            if (completion.result?.planReveal == null && completion.status == CompletionStatus.Saved && ending.guest) {
-                ending.fit?.let { WhereItFits(it) }
-                Text(
-                    stringResource(R.string.player_guest_save_note),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        },
+        next = {},
     )
-}
-
-@Composable
-private fun LessonEndMap(map: StepContent.Map) {
-    HorizontalDivider()
-    SectionHeader(stringResource(R.string.player_lesson_map))
-    LessonMapView(map)
 }
 
 @Composable
@@ -467,133 +378,44 @@ internal fun LessonReadouts(
     MomentReadouts(brainPower, score = MomentScore(answered, correct), facts = listOfNotNull(studied))
 }
 
-/**
- * What the lesson's end does on its main button and on Enter: finish or try again, then the next
- * lesson, the guest's plan, or back. Null while it saves.
- */
 internal fun completionMainAction(
-    lesson: PlayableLesson,
     state: LessonPlayerState,
-    ending: LessonEnding,
     viewModel: LessonPlayerViewModel,
-    exits: LessonPlayerExits,
 ): (() -> Unit)? =
     when (state.completion?.status) {
         CompletionStatus.Ready, CompletionStatus.Failed -> {
             { viewModel.dispatch(LessonAction.CompletionRetried) }
         }
 
-        CompletionStatus.Saved -> {
-            when {
-                state.completion?.result?.planReveal != null -> {
-                    {
-                        state.completion?.result?.planReveal?.let {
-                            exits.replace(
-                                AppRoute.GoalSetup(it.goalId.toString()),
-                            )
-                        }
-                    }
-                }
-
-                ending.inSession -> {
-                    viewModel::continueSession
-                }
-
-                ending.guest -> {
-                    { exits.replace(guestPlan(lesson, ending)) }
-                }
-
-                ending.nextLessonId != null -> {
-                    { exits.replace(AppRoute.Lesson(ending.nextLessonId)) }
-                }
-
-                else -> {
-                    exits::close
-                }
-            }
-        }
-
-        CompletionStatus.Saving, null -> {
+        else -> {
             null
         }
     }
 
-/** "Build my plan" starts the lesson's course as a goal, from its chapter; without a course, from its title. */
-private fun guestPlan(
-    lesson: PlayableLesson,
-    ending: LessonEnding,
-): AppRoute =
-    ending.fit?.course?.let { AppRoute.CourseStart(it.id.toString(), it.startChapterId?.toString()) }
-        ?: AppRoute.StartGoal(goal = lesson.title)
-
-/** "Next lesson" with the way back to the chapter, or one Continue; Finish when nothing is left to answer. */
 @Composable
 fun CompletionActions(
-    lesson: PlayableLesson,
     state: LessonPlayerState,
-    ending: LessonEnding,
     viewModel: LessonPlayerViewModel,
-    exits: LessonPlayerExits,
 ) {
     val status = state.completion?.status ?: return
-    val main = completionMainAction(lesson, state, ending, viewModel, exits)
+    val main = completionMainAction(state, viewModel)
     val label =
-        when {
-            status == CompletionStatus.Ready -> R.string.player_finish
-            status == CompletionStatus.Failed -> R.string.player_try_again
-            state.completion?.result?.planReveal != null -> R.string.onboarding_see_plan
-            ending.guest -> R.string.player_build_my_plan
-            ending.nextLessonId != null -> R.string.player_next_lesson
+        when (status) {
+            CompletionStatus.Ready -> R.string.player_finish
+            CompletionStatus.Failed -> R.string.player_try_again
             else -> R.string.player_action_continue
         }
-    val back = if (lesson.targetLanguage != null) R.string.player_back_to_unit else R.string.player_back_to_chapter
-
-    if (status == CompletionStatus.Saved && state.completion?.result?.planReveal == null && ending.inSession) {
-        LessonSessionEnd(state, viewModel, exits)
-        return
-    }
-
-    if (status == CompletionStatus.Saved && state.completion?.result?.planReveal == null && ending.guest) {
-        TaskActions { width ->
-            OutlinedButton(onClick = { exits.replace(AppRoute.Login) }) {
-                Text(stringResource(R.string.player_create_account_to_save))
-            }
-            Button(onClick = { main?.invoke() }, enabled = main != null, modifier = width) { Text(stringResource(label)) }
-        }
-        return
-    }
 
     TaskActions { width ->
-        if (status == CompletionStatus.Saved && state.completion?.result?.planReveal == null && ending.nextLessonId != null) {
-            OutlinedButton(onClick = exits::close) { Text(stringResource(back)) }
+        Button(onClick = { main?.invoke() }, busy = status == CompletionStatus.Saving, enabled = main != null, modifier = width) {
+            Text(stringResource(label))
         }
-        Button(onClick = { main?.invoke() }, enabled = main != null, modifier = width) { Text(stringResource(label)) }
     }
-}
-
-@Composable
-private fun LessonSessionEnd(
-    state: LessonPlayerState,
-    viewModel: LessonPlayerViewModel,
-    exits: LessonPlayerExits,
-) {
-    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
-    val block = state.completion?.result?.studyBlock
-
-    LaunchedEffect(move.leaving) { move.leaving?.let(exits::replace) }
-
-    SessionEndActions(
-        move,
-        completed = block?.sessionCompleted == true,
-        canStop = block != null,
-        onStop = viewModel::stopSession,
-        onContinue = viewModel::continueSession,
-    )
 }
 
 /** Where a guest's lesson sits: its course and its place in its chapter (main's `GuestLessonFit`). */
 @Composable
-private fun WhereItFits(fit: LessonFit) {
+internal fun WhereItFits(fit: LessonFit) {
     val chapter = fit.chapter
     val lessons = chapter.lessonCount.toInt().coerceAtLeast(1)
     val locale = currentLocale()

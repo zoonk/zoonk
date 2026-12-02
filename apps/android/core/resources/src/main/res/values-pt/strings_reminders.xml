@@ -41,17 +41,7 @@
     <string name="reminders_line">Um lembrete nos seus %1$s, se você ainda não concluiu o estudo do dia.</string>
     <!-- Link to the Plan inside "One reminder on your study days…" -->
     <string name="reminders_study_days">dias de estudo</string>
-    <!-- A card under a finished lesson's result, offering a daily study reminder on the phone. -->
-    <string name="reminders_offer_title">Quer um lembrete para estudar?</string>
-    <!-- %1$s is a time of day, such as "7:00 PM". -->
-    <string name="reminders_offer_body">Às %1$s nos seus dias de estudo.</string>
     <string name="reminders_remind_me">Me lembrar</string>
-    <!-- Declines the offer, which isn't shown again. Portuguese: "Agora não" (ungendered). -->
-    <string name="reminders_no_thanks">Agora não</string>
-    <!-- After the learner said yes to reminders on the phone. -->
-    <string name="reminders_on">Os lembretes estão ativados.</string>
-    <!-- After the learner chose email reminders instead. -->
-    <string name="reminders_email_on">Os lembretes por e-mail estão ativados.</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">As notificações do Zoonk estão desativadas.</string>
     <!-- Opens Android's notification settings for Zoonk. -->

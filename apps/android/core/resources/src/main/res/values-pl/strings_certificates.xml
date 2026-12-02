@@ -16,7 +16,6 @@
   "certificates_certificate": "c3414c7078917413f6e6c188c096791635b8c3c3e313055b62d5493f69de0910",
   "certificates_change": "1bf894900e3f398680706b1dd898d74834bf12cd4bb239f75e6399e4c5ed33e4",
   "certificates_change_name": "6eb70cd6d3bb0c635543ac90dff6014d1acf9f050882898eb8ad05c7ae8da25f",
-  "certificates_continue": "9eb3966bc880ed8fb784a2906aed62ea55d9a75f71158264ea348740ffe60f2d",
   "certificates_continue_learning": "a290e6d1ae71f7a9ed6a47d2de7d328c9edd2e37f3cf7997d0620a3312f3530e",
   "certificates_copied": "1fc351e9d9f383473ff4c6dc2d9626bac3a69137ac5a168ba38dcc90044ca1af",
   "certificates_copy": "efaf5632d76efd31be385ce76832b6f93a84ce23af488fde4a69db33e9a25db4",
@@ -100,7 +99,6 @@
     <string name="certificates_continue_learning">Ucz się dalej</string>
     <string name="certificates_your_next">Twój kolejny certyfikat</string>
     <string name="certificates_gate_title">Certyfikaty wymagają subskrypcji</string>
-    <string name="certificates_see_yours">Zobacz certyfikat</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Zobacz certyfikat</string>
     <string name="certificates_view_several">Zobacz certyfikaty</string>
@@ -109,25 +107,8 @@
     <!-- The title of a full screen shown once, right after the learner finishes every lesson of a course. -->
     <string name="certificates_course_complete">Kurs ukończony!</string>
     <string name="certificates_level_complete">Poziom %1$s ukończony!</string>
-    <!-- The title when the learner earned two or more certificates at once. -->
-    <plurals name="certificates_earned">
-        <item quantity="one">%1$d zdobyty certyfikat</item>
-        <item quantity="few">%1$d zdobyte certyfikaty</item>
-        <item quantity="many">%1$d zdobytych certyfikatów</item>
-        <item quantity="other">%1$d zdobytego certyfikatu</item>
-    </plurals>
-    <!-- %1$s is the course's title. -->
-    <string name="certificates_course_ready">Twój certyfikat jest gotowy: %1$s.</string>
-    <!-- %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
-    <string name="certificates_language_ready">Twój certyfikat jest gotowy: %1$s %2$s.</string>
-    <!-- %1$s lists the certificates' names, such as "Spanish A2 and B1" or "Python and Spanish B1". -->
-    <string name="certificates_several_ready">Twoje certyfikaty są gotowe: %1$s.</string>
-    <!-- %1$s is the learner's name, as printed on their certificate. -->
-    <string name="certificates_on_your_certificate">Na twoim certyfikacie: %1$s</string>
     <!-- A short button beside the learner's name, to edit the name printed on their certificates. -->
     <string name="certificates_change">Zmień</string>
-    <!-- TalkBack's name for the Change button beside the learner's name. -->
-    <string name="certificates_change_name">Zmień imię i nazwisko na swoich certyfikatach</string>
     <!-- The label of a field where a learner without a name types it for the first time. -->
     <string name="certificates_name_label_new">Imię i nazwisko, które mają widnieć na certyfikacie</string>
     <!-- The label of the field with the learner's current name, when they change it. -->
@@ -141,11 +122,6 @@
     <string name="certificates_share">Udostępnij</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">Dodaj do profilu LinkedIn</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_one">Zapisano go w sekcji Certyfikaty.</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_several">Zapisano je w sekcji Certyfikaty.</string>
-    <string name="certificates_continue">Kontynuuj</string>
     <!-- The title of the screen showing one certificate. -->
     <string name="certificates_certificate">Certyfikat</string>
     <!-- Prints the certificate, or saves it as a PDF from the printing screen. -->

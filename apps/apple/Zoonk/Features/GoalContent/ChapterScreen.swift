@@ -40,8 +40,6 @@ struct ChapterScreen: View {
       }
       .barTitleAfterHero(chapter.value?.chapter.title ?? String(localized: untitledChapterTitle))
       .toolbar {
-        TutorAskToolbarItem(scope: .chapter(chapterId: chapterId))
-
         ToolbarItem(placement: .primaryAction) {
           Menu {
             Button {
@@ -134,7 +132,10 @@ private struct ChapterContent: View {
         referenceSection(mapFirst: false)
       }
     }
-    .bottomBar(note: lessons.everyLessonDone ? practicing.note : nil) {
+    .bottomBar(
+      note: lessons.everyLessonDone ? practicing.note : nil,
+      ask: .chapter(chapterId: chapter.chapter.chapterId)
+    ) {
       if lessons.everyLessonDone {
         FinishedBarActions(
           next: chapter.chapter.nextChapterId.map { chapterId in

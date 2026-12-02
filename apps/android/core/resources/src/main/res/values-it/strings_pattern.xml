@@ -46,7 +46,6 @@
     <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">Vedi il risultato</string>
     <string name="pattern_got_it">Hai capito questa regola.</string>
-    <string name="pattern_keep_going">Conoscere la regola è il primo passo. Più la usi, più è facile applicarla.</string>
     <!-- The button that closes the practice result or the typos note and leaves the screen. -->
     <string name="pattern_done">Chiudi</string>
     <string name="pattern_just_typos">Solo errori di battitura</string>

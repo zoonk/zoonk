@@ -156,18 +156,18 @@ export function VerdictBarHeader({ children, className, ...props }: React.Compon
 
 /**
  * The line's small label in the bar's tone, for a screen with its own word (a duel's "Hit!"). A
- * check's verdict is `VerdictBarVerdict`.
+ * check's verdict is `VerdictBarVerdict`. It takes no `className`: the word is one size on every
+ * screen, under the answer it labels.
  */
-export function VerdictBarWord({ children, className, ...props }: React.ComponentProps<"h2">) {
+export function VerdictBarWord({
+  children,
+  ...props
+}: Omit<React.ComponentProps<"h2">, "className">) {
   const tone = use(ToneContext);
 
   return (
     <h2
-      className={cn(
-        "min-w-0 text-sm leading-5 font-medium wrap-break-word",
-        WORD_CLASS[tone],
-        className,
-      )}
+      className={cn("min-w-0 text-sm leading-5 font-medium wrap-break-word", WORD_CLASS[tone])}
       data-slot="verdict-word"
       {...props}
     >
