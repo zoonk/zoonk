@@ -30,7 +30,6 @@ import { StatsCalendarSkeleton } from "../_components/stats-calendar";
 import { ActivityChart } from "../activity/activity-chart";
 import { DaysStudied } from "../activity/activity-stats";
 import { getScoreWeekdayShortLabel } from "../patterns/_utils/weekday";
-import { getBestDayName } from "../patterns/pattern-summary";
 
 const PERCENT = 100;
 const DASH = "–";
@@ -102,7 +101,17 @@ async function getBestDayValue(verdict: ScorePatternsData["dayVerdict"] | undefi
     });
   }
 
-  return (await getBestDayName(verdict ?? { kind: "notEnough" })) ?? DASH;
+  if (verdict?.kind === "even") {
+    const t = await getExtracted();
+
+    return t({
+      description:
+        "The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.",
+      message: "Same",
+    });
+  }
+
+  return DASH;
 }
 
 async function BestDayRow({ patterns }: { patterns: ScorePatternsData | null }) {

@@ -38,10 +38,10 @@
  * label edge while its fill still spans the column: the indent is inside the fill.
  */
 @utility row-bleed {
-  --row-reach: calc(--spacing(2.5) + var(--row-indent, 0px));
-  margin-inline: calc(var(--row-reach) * -1) calc(--spacing(2.5) * -1);
-  padding-inline: var(--row-reach) --spacing(2.5);
-  width: calc(100% + var(--row-reach) + --spacing(2.5));
+  --row-reach: calc(var(--spacing-bleed) + var(--row-indent, 0px));
+  margin-inline: calc(var(--row-reach) * -1) calc(var(--spacing-bleed) * -1);
+  padding-inline: var(--row-reach) var(--spacing-bleed);
+  width: calc(100% + var(--row-reach) + var(--spacing-bleed));
 }
 
 /* Rows under a row: everything in it starts at the list's label edge (craft E1: a 16px mark and a 12px gap), and its `row-bleed` rows reach back to the column. */
@@ -103,6 +103,8 @@
   --radius-xl: calc(var(--radius) + 4px);
   /* The frame's one inset from a tablet up (`FRAME_GUTTER_CLASS`): a page's and a task's sides, the bottom bar's room, the right column's and a task panel's sides. */
   --spacing-frame: 1.25rem;
+  /* How far a row's fill passes the column on each side (craft E7). In px, so a 16px gutter still holds it at the largest text. */
+  --spacing-bleed: 10px;
   /* A field's, a chip's and a row's height, and the button's beside them (`--control-height`). */
   --spacing-control: var(--control-height);
   --container-column: 40rem;
