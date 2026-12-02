@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatIsoDate, formatIsoDateRange, getMonthYearParts } from "./date-format";
+import {
+  formatIsoDate,
+  formatIsoDateRange,
+  formatTimeOfDay,
+  getMonthYearParts,
+} from "./date-format";
 
 const today = "2026-11-15";
 
@@ -129,4 +134,14 @@ describe(getMonthYearParts, () => {
       expect(getMonthYearParts({ isoDate: "2026-12-14", locale })).toStrictEqual(parts);
     },
   );
+});
+
+describe(formatTimeOfDay, () => {
+  it.each([
+    { expected: "7:30 PM", locale: "en", time: "19:30" },
+    { expected: "19:30", locale: "de", time: "19:30" },
+    { expected: "0:10", locale: "pt", time: "00:10" },
+  ])("writes $time on the clock $locale uses", ({ expected, locale, time }) => {
+    expect(formatTimeOfDay({ locale, time })).toBe(expected);
+  });
 });

@@ -181,10 +181,7 @@ function EmptyCertificates({ upNext }: { upNext: CertificateUpNext[] }) {
   }
 
   return (
-    <ul
-      aria-label={t("Your next certificate")}
-      className="flex w-full max-w-xl flex-col gap-12"
-    >
+    <ul aria-label={t("Your next certificate")} className="flex w-full max-w-xl flex-col gap-12">
       {upNext.map((item) => (
         <NextCertificate item={item} key={item.id} />
       ))}

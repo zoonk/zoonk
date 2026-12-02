@@ -18,7 +18,7 @@ type EventCatalog<
   >,
 > = Catalog;
 
-type PublicPageKind = "chapter" | "course" | "lesson";
+type PublicPageKind = "chapter" | "course" | "feature" | "lesson" | "solution";
 type StudyBlockKind = "checkpoint" | "learn" | "practice" | "produce" | "review";
 type MasteryState = "learning" | "mastered" | "new" | "solid";
 type MistakeCause = "gap" | "guess" | "misread" | "time" | "trap";

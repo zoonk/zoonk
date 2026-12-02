@@ -36,7 +36,6 @@ export type CompletedLessonsHrefs = {
 
 const GROUPS_TITLE_ID = "completed-lessons-groups";
 
-
 const MONTH_LENGTH = "YYYY-MM".length;
 
 function groupByMonth(lessons: readonly CompletedLesson[]) {
