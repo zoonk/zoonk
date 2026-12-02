@@ -24,7 +24,7 @@ const TONE_CLASS: Readonly<Record<BottomBarTone, string>> = {
  * and the buttons.
  */
 const BAND_CLASS = cn(
-  "@[70rem]/bottom-bar:py-frame scroll-fade-b pointer-events-auto max-h-[50dvh] w-full overflow-y-auto overscroll-contain pt-4",
+  "@[70rem]/bottom-bar:py-frame supports-[animation-timeline:scroll()]:scroll-fade-b pointer-events-auto max-h-[50dvh] w-full overflow-y-auto overscroll-contain pt-4",
   "max-w-[calc(var(--page-measure,100%)+2*var(--page-gutter))] px-(--page-gutter) @[70rem]/bottom-bar:pe-[max(var(--page-gutter),calc(var(--bottom-bar-corner)-100cqw+min(100cqw,var(--page-measure,100cqw)+2*var(--page-gutter))))]",
   "in-data-[column=task]:max-w-column in-data-[column=task]:mx-auto in-data-[column=task]:px-4 in-data-[column=task]:@[70rem]/bottom-bar:pe-[max(1rem,calc(var(--bottom-bar-corner)-(100cqw-var(--container-column))/2))]",
 );
