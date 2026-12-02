@@ -25,7 +25,7 @@ test("shows practice links on Today while the goal is paused", async ({ browser 
   await page.setViewportSize({ height: 844, width: 390 });
   await page.goto("/today");
 
-  await expect(page.getByText("This goal is paused.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Paused" })).toBeVisible();
   const practice = page.getByRole("region", { name: "Practice anytime" });
   await expect(practice.getByRole("link", { name: /Mistakes notebook/u })).toBeVisible();
   await page.context().close();
@@ -72,6 +72,7 @@ test.describe("Today without a session to start", () => {
       deviceDay,
     );
 
+    await page.locator('[data-slot="today-standing-row"]').click();
     await expect(page.getByText(`${weekday}: today`, { exact: true })).toBeAttached();
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
     await context.close();
@@ -232,7 +233,7 @@ test("an expanded day highlights only the current lesson on a touch screen", asy
   }
 });
 
-test("one tap acknowledges today's tip on a phone", async ({ browser }) => {
+test("today's tip opens from its row and is acknowledged on a phone", async ({ browser }) => {
   const { goal, user } = await createStudyDay({ reviewDone: true });
 
   const [insight] = await Promise.all([
@@ -253,11 +254,11 @@ test("one tap acknowledges today's tip on a phone", async ({ browser }) => {
     await page.goto("/today");
 
     const tip = page.getByRole("region", { name: "From your recent answers" });
-    const acknowledge = tip.getByRole("button", { name: "Got it" });
-    await acknowledge.tap();
+    await tip.getByRole("button").first().tap();
 
-    await expect(tip.getByRole("status")).toHaveText("Noted.");
-    await expect(page.getByRole("dialog", { name: "From your recent answers" })).toHaveCount(0);
+    const sheet = page.getByRole("dialog", { name: "From your recent answers" });
+    await sheet.getByRole("button", { name: "Got it" }).tap();
+    await expect(sheet.getByText("Noted.")).toBeVisible();
 
     await expect(
       prisma.memoryInsight.findUniqueOrThrow({ where: { id: insight.id } }),
