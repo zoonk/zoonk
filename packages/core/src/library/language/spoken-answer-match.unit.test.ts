@@ -94,6 +94,126 @@ describe(hasMissedStart, () => {
 });
 
 describe(matchSpokenAnswer, () => {
+  it.each([
+    {
+      correct: true,
+      expected: "My email address is alex@example.com",
+      heard: "My email address is alex at example dot com",
+    },
+    { correct: true, expected: "Is it alex at example dot com?", heard: "Is it alex@example.com?" },
+    { correct: true, expected: "Email alex@example.com", heard: "Email alex @example.com" },
+    { correct: true, expected: "Email alex@example.com", heard: "Email alex@ example.com" },
+    { correct: true, expected: "Email alex@example.com", heard: "Email alex @ example.com" },
+    { correct: true, expected: "Email alex @ example.com", heard: "Email alex@example.com" },
+    { correct: false, expected: "Email alex@example.com", heard: "Email alex @ example.org" },
+    {
+      correct: true,
+      expected: "My email is alex@example.com",
+      heard: "My email is alex at example.com",
+    },
+    {
+      correct: true,
+      expected: "My email is alex@example.com",
+      heard: "My email is alex at example. com",
+    },
+    {
+      correct: true,
+      expected: "My email is alex@example.co.uk",
+      heard: "My email is alex@example.co. uk",
+    },
+    {
+      correct: true,
+      expected: "My email is alex@example.co.uk. Please reply.",
+      heard: "My email is alex@example.co. uk please reply",
+    },
+    {
+      correct: true,
+      expected: "My email is alex@example.com. Can you reply?",
+      heard: "my email is alex@example.com. can you reply",
+    },
+    {
+      correct: true,
+      expected: "Email alex@example.com. Don't forget.",
+      heard: "Email alex@example.com. Don't forget.",
+    },
+    {
+      correct: true,
+      expected: "Email alex@example.com. Can not reply today.",
+      heard: "email alex@example.com. can’t reply today",
+    },
+    {
+      correct: true,
+      expected: "Email alex@example.com. Won’t reply today.",
+      heard: "email alex@example.com. will not reply today",
+    },
+    {
+      correct: true,
+      expected: "Email alex@example.com. Don't use sam@example.org.",
+      heard: "email alex at example dot com. do not use sam at example dot org",
+    },
+    {
+      correct: true,
+      expected: "My email is alex@example.co.uk. Please reply.",
+      heard: "my email is alex@example.co. UK. please reply",
+    },
+    {
+      correct: false,
+      expected: "My email is alex@example.co.uk",
+      heard: "my email is alex@example.co. us",
+    },
+    {
+      correct: false,
+      expected: "My email is alex@example.co",
+      heard: "my email is alex@example.co. uk",
+    },
+    {
+      correct: false,
+      expected: "My email is alex@example.com. Can you reply?",
+      heard: "my email is alex@example.com.can you reply",
+    },
+    {
+      correct: true,
+      expected: "Email alex.smith@example.com.",
+      heard: "Email alex period smith at example dot com.",
+    },
+    {
+      correct: true,
+      expected: "Send it to alex.smith+work@example.co.uk",
+      heard: "Send it to Alex dot Smith plus work at example dot co dot uk",
+    },
+    {
+      correct: false,
+      expected: "My email address is alex@example.com",
+      heard: "My email address is alex at example dot org",
+    },
+    {
+      correct: false,
+      expected: "Is it alex at example dot com?",
+      heard: "Is it alex@mail.example.com?",
+    },
+    {
+      correct: false,
+      expected: "My email address is alex@example.com",
+      heard: "My email address is alex example com",
+    },
+  ])("grades $heard against $expected as $correct", ({ correct, expected, heard }) => {
+    expect(matchSpokenAnswer({ expected, heard, language: "en" }).isCorrect).toBe(correct);
+  });
+
+  it("keeps ordinary words separate when comparing a sentence about a dot", () => {
+    const result = matchSpokenAnswer({
+      expected: "Look at the dot on the map",
+      heard: "Look at a dot on the map",
+      language: "en",
+    });
+
+    expect(result.normalizedHeard).toBe("look at a dot on the map");
+
+    expect(result.words.filter((word) => word.status !== "correct")).toStrictEqual([
+      { heard: "a", status: "different", text: "the" },
+    ]);
+  });
+
   it("accepts the sentence regardless of case and punctuation", () => {
     const match = matchSpokenAnswer({
       expected: "Is the apartment still available?",
