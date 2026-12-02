@@ -727,7 +727,7 @@ describe(lessonPlayerReducer, () => {
     expect(getLessonScreen(cleared).primary).toMatchObject({ action: "check", disabled: true });
   });
 
-  it("draws a missed question's return as its own segment and names its second try", () => {
+  it("draws a missed question's return as its own segment and marks it as asked again", () => {
     const missed = play([checkStep("quiz"), summaryStep("end")], answerCheck("quiz", false));
 
     expect(getLessonScreen(missed)).toMatchObject({

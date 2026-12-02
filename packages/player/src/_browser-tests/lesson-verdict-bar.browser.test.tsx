@@ -210,19 +210,19 @@ describe("a check's verdict in the bottom bar", () => {
     await expect.element(verdict().getByRole("button", { name: "Explain" })).toHaveFocus();
   });
 
-  it("names a question's second try when it comes back at the lesson's end", async () => {
+  it("says Again over a missed question when it comes back at the lesson's end", async () => {
     const lesson = buildLesson([teachingStep("check"), teachingStep("summary")]);
     renderLessonPlayer({ lesson });
 
     await page.getByRole("radio", { name: WRONG_OPTION }).click();
     await mainAction(/^Check/u).click();
     await expect.element(verdict().getByText("Not quite")).toBeVisible();
-    await expect.element(page.getByText("Second try")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Again", { exact: true })).not.toBeInTheDocument();
 
     await mainAction(/^Continue/u).click();
     await mainAction(/^Continue/u).click();
 
-    await expect.element(page.getByText("Second try")).toBeVisible();
+    await expect.element(page.getByText("Again", { exact: true })).toBeVisible();
     await expect.element(page.getByRole("radio", { name: WRONG_OPTION })).not.toBeChecked();
   });
 
