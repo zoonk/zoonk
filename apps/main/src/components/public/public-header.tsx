@@ -1,4 +1,5 @@
 import { LoginBarLink } from "@/components/login-bar-link";
+import { getMarketingPlace } from "@/lib/public/marketing-place";
 import { PublicBarAccount, PublicBarStart } from "./public-bar-learner";
 import { PublicNavLinks } from "./public-nav-links";
 import { PublicHomeLink, PublicTopBar } from "./public-top-bar";
@@ -23,7 +24,7 @@ export function PublicHeader({
           }
         />
       }
-      nav={<PublicNavLinks pathname={pathname} />}
+      nav={<PublicNavLinks {...getMarketingPlace(pathname)} />}
       start={<PublicBarStart visitor={<PublicHomeLink />} />}
     />
   );

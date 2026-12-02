@@ -67,12 +67,6 @@ msgctxt "WFoGUE"
 msgid "Source:"
 msgstr "Quelle:"
 
-#: src/activities/_components/activity-feedback.tsx
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "Rückmeldung zur Antwort"
-
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "iNWAkL"
 msgid "Your guess is close to the real value."
@@ -2817,7 +2811,7 @@ msgid "Position {position}: {item}. Tap to remove."
 msgstr "Position {position}: {item}. Zum Entfernen tippen."
 
 #: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-step-result.tsx
+#: src/lesson/feedback/lesson-explain.tsx
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -2931,6 +2925,16 @@ msgstr "Pausieren"
 msgctxt "J3ca41"
 msgid "Play"
 msgstr "Abspielen"
+
+#: src/components/prompt-audio-button.tsx
+msgctxt "B4oZhQ"
+msgid "Play again"
+msgstr ""
+
+#: src/components/prompt-audio-button.tsx
+msgctxt "RvCWZf"
+msgid "Play slowly"
+msgstr ""
 
 #: src/components/translation-step.tsx
 msgctxt "anLbqe"
@@ -3132,11 +3136,6 @@ msgid "Finish"
 msgstr "Abschließen"
 
 #: src/lesson/controls/ask-buddy-offer.tsx
-msgctxt "j5DG16"
-msgid "This one is tricky. {name} can explain it another way."
-msgstr "Das ist knifflig. {name} kann es dir anders erklären."
-
-#: src/lesson/controls/ask-buddy-offer.tsx
 msgctxt "zd4MuO"
 msgid "Taking your time? {name} can explain it another way."
 msgstr "Brauchst du etwas mehr Zeit? {name} kann es dir anders erklären."
@@ -3196,6 +3195,27 @@ msgctxt "I_NpAB"
 msgid "We couldn't explain it right now. Try again in a moment."
 msgstr "Wir konnten es gerade nicht erklären. Versuch es gleich noch einmal."
 
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "VM0Q1f"
+msgid "Right answer:"
+msgstr ""
+
+#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "yDk4bj"
+msgid "Also correct:"
+msgstr "Auch richtig:"
+
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "bqVpRG"
+msgid "Spelled:"
+msgstr "Schreibweise:"
+
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "Richtige Antwort"
+
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
@@ -3210,28 +3230,6 @@ msgstr "Genannt:"
 msgctxt "MhHpHs"
 msgid "Missing:"
 msgstr "Fehlt:"
-
-#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "lSkYzL"
-msgid "Saved to your mistakes · back at the end of this lesson"
-msgstr "In deinem Fehlerheft gespeichert · kommt am Ende dieser Lektion wieder"
-
-#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "GHR6FB"
-msgid "Saved to your mistakes"
-msgstr "In deinem Fehlerheft gespeichert"
-
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "Tdwaid"
-msgid "This question comes back at the end of the lesson"
-msgstr "Diese Frage kommt am Ende der Lektion wieder"
-
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "GVY4V5"
-msgid "{count} right in a row"
-msgstr "{count} richtige Antworten hintereinander"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "xdf2SR"
@@ -3269,32 +3267,27 @@ msgctxt "Jj2ROA"
 msgid "What we heard"
 msgstr "Was wir gehört haben"
 
-#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "yDk4bj"
-msgid "Also correct:"
-msgstr "Auch richtig:"
-
 #. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
-#: src/lesson/feedback/lesson-step-result.tsx
+#: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "FtNhyg"
 msgid "This question was updated after you started, so this answer doesn't count."
 msgstr "Diese Frage wurde aktualisiert, nachdem du angefangen hast, deshalb zählt diese Antwort nicht."
 
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "WGhDaL"
-msgid "This question was already checked a few times today, so this answer doesn't count. Compare it with this one:"
-msgstr "Diese Frage wurde heute schon ein paar Mal geprüft, deshalb zählt diese Antwort nicht. Vergleich sie mit dieser:"
+#. Under “Not checked this time”, over a sample answer the learner can compare theirs with.
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "anAJb5"
+msgid "This question was already checked a few times today, so this answer doesn't count."
+msgstr ""
 
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "bqVpRG"
-msgid "Spelled:"
-msgstr "Schreibweise:"
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "Tdwaid"
+msgid "This question comes back at the end of the lesson"
+msgstr "Diese Frage kommt am Ende der Lektion wieder"
 
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "Richtige Antwort"
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "Rückmeldung zur Antwort"
 
 #: src/lesson/lesson-aside.tsx
 #: src/lesson/steps/worked-example-content.tsx
@@ -3338,6 +3331,12 @@ msgstr "Wieder einschalten"
 msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
 msgstr "Kurzer Check · {current} von {total}"
+
+#. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
+#: src/lesson/lesson-notice.tsx
+msgctxt "AnlU8L"
+msgid "Second try"
+msgstr ""
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "KC15MC"
@@ -3406,6 +3405,11 @@ msgid "Made with AI. It may contain mistakes."
 msgstr "Mit KI erstellt. Kann Fehler enthalten."
 
 #: src/lesson/lesson-screen-menu.tsx
+msgctxt "DPBZhR"
+msgid "Sounds"
+msgstr ""
+
+#: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"
 msgid "Skip writing questions today"
 msgstr "Schreibaufgaben heute überspringen"
@@ -3414,16 +3418,6 @@ msgstr "Schreibaufgaben heute überspringen"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "Das weiß ich schon"
-
-#: src/lesson/lesson-stage.tsx
-msgctxt "s0oKCO"
-msgid "Listen again"
-msgstr "Hör noch einmal zu"
-
-#: src/lesson/lesson-stage.tsx
-msgctxt "wIdPyY"
-msgid "Not quite. Look again and fix it yourself, then check."
-msgstr "Noch nicht ganz. Schau noch einmal hin und korrigier es selbst. Prüf dann deine Antwort."
 
 #. Opens the figures shown at the start of a challenge.
 #: src/lesson/steps/challenge/challenge-conversation.tsx

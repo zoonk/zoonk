@@ -1,9 +1,8 @@
 import { Link } from "@/i18n/navigation";
+import { BRAND_NAME } from "@/lib/brand";
 import { TaskBody } from "@zoonk/learn/_components/task-layout";
 import { BackLink, PageTopBar } from "@zoonk/ui/components/page-top";
 import { cn } from "@zoonk/ui/lib/utils";
-
-const BRAND_NAME = "Zoonk";
 
 /** What a child set to `display: contents` puts back on the column itself. */
 export const COLUMN_CONTENT_CLASS = "mx-auto w-full max-w-(--column)";

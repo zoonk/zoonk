@@ -1,4 +1,6 @@
+import { MarketingNav, type MarketingSection } from "@/components/marketing/marketing-menus";
 import { Link } from "@/i18n/navigation";
+import { type MarketingSlug } from "@/lib/public/marketing-pages";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
@@ -49,15 +51,20 @@ export async function CoursesBarLink({
 }
 
 /**
- * So visitors and crawlers reach both from every public page. From 360 px wide both fit beside the
- * logo and "Log in" in every language; narrower than that, "Courses" gives way to the footer's. On a
- * phone a learner's goal takes the logo's place, so both links go in the account menu.
+ * So visitors and crawlers reach every Solutions and Features page from every public page. On a
+ * phone a learner's goal takes the logo's place, so the words go in the account menu.
  */
-export function PublicNavLinks({ pathname }: { pathname?: string }) {
+export function PublicNavLinks({
+  current,
+  section,
+}: {
+  current?: MarketingSlug;
+  section?: MarketingSection;
+}) {
   return (
     <>
-      <CoursesBarLink className="hidden min-[22.5rem]:inline-flex" />
-      <PricingBarLink current={pathname === "/pricing"} />
+      <MarketingNav current={current} section={section} />
+      <PricingBarLink className="hidden sm:inline-flex" current={section === "pricing"} />
     </>
   );
 }
