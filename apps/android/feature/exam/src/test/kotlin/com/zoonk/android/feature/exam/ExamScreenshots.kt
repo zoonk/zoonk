@@ -36,6 +36,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.LocalDate
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
@@ -218,7 +219,8 @@ class ExamScreenshots {
 
         val DAY_BEFORE =
             """
-            "stage":"dayBefore","daysLeft":1,"dayBefore":"review","sessionsDone":42,"prepared":true,
+            "stage":"dayBefore","daysLeft":1,"dayBefore":"review","sessionsDone":42,"prepared":true,"daysEstimated":false,
+            "days":[{"date":"${LocalDate.now().plusDays(1)}","label":null,"startTime":"13:30"}],"noticeDay":null,
             "checklist":["documents","blackPen","route","sleep"],"tools":["A basic calculator"]
             """.trimIndent()
 

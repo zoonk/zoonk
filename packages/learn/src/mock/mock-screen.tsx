@@ -8,7 +8,6 @@ import { useExtracted } from "next-intl";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { TaskActions } from "../_components/task-layout";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { type MomentCeremony } from "../session/moment-ceremony";
 import { TaskMainButton } from "../shell/task-frame";
 import { MockBreak } from "./mock-break";
 import { useRefreshPastMockDeadline } from "./mock-clock";
@@ -124,20 +123,18 @@ export function MockScreen({
   buddy,
   hrefs,
   mock,
-  renderCeremony,
 }: {
   actions: MockActions;
   ask?: React.ReactNode;
   buddy?: LearnBuddy | null;
   hrefs: MockHrefs;
   mock: MockView;
-  renderCeremony?: MomentCeremony;
 }) {
   const runner = useMockRunner({ actions, initial: mock });
   const openedFinished = useFirstValue(mock.status === "finished");
 
   return (
-    <MockProvider value={{ actions, ask, buddy, hrefs, renderCeremony, runner }}>
+    <MockProvider value={{ actions, ask, buddy, hrefs, runner }}>
       <CelebrationScope play={!openedFinished}>
         <MockStage />
       </CelebrationScope>

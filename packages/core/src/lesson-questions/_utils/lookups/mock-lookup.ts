@@ -2,7 +2,7 @@ import "server-only";
 import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { type Goal, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { mockConditionsSchema, mockResultSchema } from "../../../exams/mocks/mock-contract";
+import { mockConditionsSchema, readStoredMockResult } from "../../../exams/mocks/mock-contract";
 import { getMockProgress } from "../../../exams/view/_utils/mock-progress";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { toIsoDate } from "../../../plans/planner/plan-calendar";
@@ -19,7 +19,7 @@ export async function lookUpMocks(goal: Goal): Promise<GoalTutorLookUpResult> {
   });
 
   const finished = rows.flatMap((row, index) => {
-    const result = mockResultSchema.safeParse(row.result).data;
+    const result = readStoredMockResult(row.result);
     const conditions = mockConditionsSchema.safeParse(row.conditions).data;
 
     return result && row.finishedAt

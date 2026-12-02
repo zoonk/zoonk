@@ -19,6 +19,7 @@ export function StoryFrame({
   dots,
   exitHref,
   headerEnd,
+  headless = false,
   hosted = false,
   link,
 }: {
@@ -28,10 +29,21 @@ export function StoryFrame({
   dots: React.ReactNode;
   exitHref: string;
   headerEnd?: React.ReactNode;
+  /** Under a header the host keeps: only the stage and the bar. */
+  headless?: boolean;
   hosted?: boolean;
   /** The host's own link for the ✕, where the task runs outside the app's frame. */
   link?: StoryLink;
 }) {
+  if (headless) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col" data-slot="story-frame">
+        {children}
+        {bar}
+      </div>
+    );
+  }
+
   if (!hosted) {
     return (
       <TaskFrame

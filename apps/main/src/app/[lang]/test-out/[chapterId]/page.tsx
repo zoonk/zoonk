@@ -2,6 +2,7 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
@@ -111,20 +112,22 @@ async function TestOutBody({ params, searchParams }: Props) {
     const { recorded } = result;
 
     return (
-      <TestOutClient
-        buddy={buddy}
-        lessonsLeft={chapter?.lessonsLeft ?? null}
-        page={page}
-        recorded={{
-          changeId: recorded.canUndo ? recorded.changeId : null,
-          correct: recorded.correct,
-          passed: recorded.passed,
-          skippedLessons: recorded.lessonsSkipped,
-          total: recorded.total,
-          undone: recorded.undone,
-        }}
-        test={null}
-      />
+      <StoryHostView>
+        <TestOutClient
+          buddy={buddy}
+          lessonsLeft={chapter?.lessonsLeft ?? null}
+          page={page}
+          recorded={{
+            changeId: recorded.canUndo ? recorded.changeId : null,
+            correct: recorded.correct,
+            passed: recorded.passed,
+            skippedLessons: recorded.lessonsSkipped,
+            total: recorded.total,
+            undone: recorded.undone,
+          }}
+          test={null}
+        />
+      </StoryHostView>
     );
   }
 
@@ -138,17 +141,19 @@ async function TestOutBody({ params, searchParams }: Props) {
 
   return (
     <DrawnMath content={result.testOut.questions}>
-      <TestOutClient
-        buddy={buddy}
-        lessonsLeft={chapter?.lessonsLeft ?? null}
-        page={page}
-        recorded={null}
-        test={{
-          passMark: result.testOut.passMark,
-          questions: result.testOut.questions,
-          trueFalseLabels: result.testOut.trueFalseLabels,
-        }}
-      />
+      <StoryHostView>
+        <TestOutClient
+          buddy={buddy}
+          lessonsLeft={chapter?.lessonsLeft ?? null}
+          page={page}
+          recorded={null}
+          test={{
+            passMark: result.testOut.passMark,
+            questions: result.testOut.questions,
+            trueFalseLabels: result.testOut.trueFalseLabels,
+          }}
+        />
+      </StoryHostView>
     </DrawnMath>
   );
 }

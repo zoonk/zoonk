@@ -23,9 +23,9 @@ import {
   VerdictBarVerdict,
 } from "../../_components/verdict-bar";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
-import { DayMoment } from "../../session/day-moment";
-import { MomentAfterCeremony, type MomentCeremony } from "../../session/moment-ceremony";
 import { MomentHeader } from "../../session/moment-header";
+import { ResultHeaderTitle, ResultStory } from "../../session/story/result-story";
+import { getEarnedBeats } from "../../session/story/story-beats";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "../../shell/task-frame";
 import { RecordButton } from "../../speech/record-button";
 import { RecordCue } from "../../speech/record-cue";
@@ -75,35 +75,18 @@ function GradeVerdict({ grade, word }: { grade: PronunciationAnswerGrade; word: 
   );
 }
 
-function RoundResult({
-  buddy,
-  result,
-}: {
-  buddy?: LearnBuddy | null;
-  result: PronunciationRoundResult | null;
-}) {
+function RoundResult({ result }: { result: PronunciationRoundResult | null }) {
   const t = useExtracted();
 
   return (
-    <>
-      <MomentHeader title={result ? t("Practice done") : t("Nothing said this time")}>
-        {result && (
-          <MomentReadouts
-            brainPower={result.brainPower}
-            score={{ answered: result.total, correct: result.correct, spoken: true }}
-          />
-        )}
-      </MomentHeader>
-
+    <MomentHeader title={result ? t("Practice done") : t("Nothing said this time")}>
       {result && (
-        <DayMoment
-          buddy={buddy}
-          ceremony={result.ceremony}
-          missionMoment={result.missionMoment}
-          reached={result.reached}
+        <MomentReadouts
+          brainPower={result.brainPower}
+          score={{ answered: result.total, correct: result.correct, spoken: true }}
         />
       )}
-    </>
+    </MomentHeader>
   );
 }
 
@@ -149,13 +132,11 @@ export function PronunciationReviewScreen({
   actions,
   buddy,
   exitHref,
-  renderCeremony,
   reviews,
 }: {
   actions: PronunciationRoundActions;
   buddy?: LearnBuddy | null;
   exitHref: string;
-  renderCeremony?: MomentCeremony;
   reviews: PronunciationReviewsView;
 }) {
   const t = useExtracted();
@@ -175,27 +156,35 @@ export function PronunciationReviewScreen({
   if (step.kind === "result" || !current) {
     const result = step.kind === "result" ? step.result : null;
 
+    const wayOn = (
+      <TaskMainLink href={exitHref} toApp>
+        {total === 0 ? t("Continue studying") : t("Done")}
+      </TaskMainLink>
+    );
+
+    const earned = result
+      ? getEarnedBeats({
+          ceremony: result.ceremony,
+          certificates: result.certificates,
+          id: "pronunciation",
+          missions: result.missionMoment,
+          reached: result.reached,
+        })
+      : [];
+
     return (
-      <MomentAfterCeremony moments={result ?? null} render={renderCeremony}>
-        <TaskFrame
-          exitHref={exitHref}
-          exitToApp
-          footer={
-            <TaskActions>
-              <TaskMainLink href={exitHref} toApp>
-                {total === 0 ? t("Continue studying") : t("Done")}
-              </TaskMainLink>
-            </TaskActions>
-          }
-          headerTitle={<TaskHeaderTitle title={t("Say it again")} />}
-        >
-          {total === 0 ? (
-            <PronunciationReviewEmpty />
-          ) : (
-            <RoundResult buddy={buddy} result={result} />
-          )}
-        </TaskFrame>
-      </MomentAfterCeremony>
+      <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
+        {(page) => (
+          <TaskFrame
+            exitHref={exitHref}
+            exitToApp
+            footer={<TaskActions>{page.next ?? wayOn}</TaskActions>}
+            headerTitle={<ResultHeaderTitle page={page} title={t("Say it again")} />}
+          >
+            {total === 0 ? <PronunciationReviewEmpty /> : <RoundResult result={result} />}
+          </TaskFrame>
+        )}
+      </ResultStory>
     );
   }
 

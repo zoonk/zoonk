@@ -30,6 +30,29 @@ fun Readout(
     Text(text = readout(text, unitStyle(style)), modifier = modifier, style = readoutStyle(style), textAlign = textAlign)
 }
 
+/** A readout whose big part is [strong] where [text] holds it ("2 of 20 left", "more on Dec 31"), the rest its words. */
+@Composable
+fun Readout(
+    text: String,
+    strong: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.headlineSmall,
+) {
+    val unit = unitStyle(style).copy(fontWeight = FontWeight.Medium)
+    val at = text.indexOf(strong)
+    val shown =
+        buildAnnotatedString {
+            if (at < 0 || strong.isEmpty()) {
+                append(text)
+            } else {
+                withStyle(unit) { append(text, 0, at) }
+                append(strong)
+                withStyle(unit) { append(text, at + strong.length, text.length) }
+            }
+        }
+    Text(text = shown, modifier = modifier, style = readoutStyle(style))
+}
+
 /** A month as a readout (main's `MonthYear`): the month big and its [year] small, in the order [text] puts them. */
 @Composable
 fun MonthReadout(

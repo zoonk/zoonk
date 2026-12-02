@@ -8,6 +8,10 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { celebrateProgress } from "../milestones/celebrate-progress";
 import { assembleStory, withLiveAwards } from "../sessions/_utils/completion-story";
 import { type MissionMomentView } from "../sessions/completion-contract";
+import {
+  type StudyCompletionQueue,
+  studyCompletionQueueSchema,
+} from "../sessions/completion-queue-contract";
 import { type CompletionStory } from "../sessions/completion-story-contract";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { loadMissionMomentFacts } from "../sessions/missions/mission-moment";
@@ -30,6 +34,7 @@ type MistakePracticeSummary = ProgressCelebration & {
   hasMorePractice: boolean;
   /** The missions the run completed, for the end of its screen; null when it completed none. */
   missionMoment: MissionMomentView | null;
+  queue: StudyCompletionQueue | null;
   seconds: number;
   story: CompletionStory;
   total: number;
@@ -177,6 +182,32 @@ async function buildPracticeStory({
   });
 }
 
+async function finishPracticeBlock({
+  block,
+  timeZone,
+  unplayableMistakeIds = [],
+  userId,
+}: {
+  block: NonNullable<Awaited<ReturnType<typeof findPracticeBlock>>>;
+  timeZone: string;
+  unplayableMistakeIds?: string[];
+  userId: string;
+}): Promise<StudyCompletionQueue | null> {
+  await markUncheckedBlockMistakes({
+    blockId: block.block.id,
+    mistakeIds: unplayableMistakeIds,
+    userId,
+  });
+
+  const finished = await finishStudyBlock({
+    blockId: block.block.id,
+    input: { timeZone },
+    sessionId: block.session.id,
+  });
+
+  return finished.status === "ready" ? studyCompletionQueueSchema.parse(finished.completion) : null;
+}
+
 /** Send every answer so far after each answer and once more with ended=true on stop; retries count only fresh answers. */
 export async function finishMistakePractice(
   input: MistakePracticeFinishInput,
@@ -201,19 +232,14 @@ export async function finishMistakePractice(
 
   const { counted, progress, result, runId, storyProgress } = settled;
 
-  if (block) {
-    await markUncheckedBlockMistakes({
-      blockId: block.block.id,
-      mistakeIds: input.unplayableMistakeIds ?? [],
-      userId,
-    });
-
-    await finishStudyBlock({
-      blockId: block.block.id,
-      input: { timeZone },
-      sessionId: block.session.id,
-    });
-  }
+  const queue = block
+    ? await finishPracticeBlock({
+        block,
+        timeZone,
+        unplayableMistakeIds: input.unplayableMistakeIds,
+        userId,
+      })
+    : null;
 
   const source = runId ? { id: runId, kind: "mistakePractice" } : null;
 
@@ -253,7 +279,7 @@ export async function finishMistakePractice(
   const missionMoment = missionFacts?.moment ?? null;
 
   return {
-    result: { ...result, ...celebration, hasMorePractice, missionMoment, story },
+    result: { ...result, ...celebration, hasMorePractice, missionMoment, queue, story },
     status: "ready",
   };
 }

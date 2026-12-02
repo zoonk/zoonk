@@ -15,7 +15,8 @@ import { TaskActions } from "../../_components/task-layout";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { usePracticeVerb } from "../../conversation/tutor-offer-card";
-import { MomentAfterCeremony, type MomentCeremony } from "../../session/moment-ceremony";
+import { ResultHeaderTitle, ResultStory } from "../../session/story/result-story";
+import { getEarnedBeats } from "../../session/story/story-beats";
 import {
   TaskStudyBlockSkipItem,
   TaskStudyBlockSkipMenu,
@@ -40,25 +41,16 @@ type LanguagePatternActions = {
 
 const PERCENT = 100;
 
-function ContinueAction({ href }: { href: string }) {
+/** Opened from a day's block (`continueHref`), the result goes on to the day's next stop. */
+function WayOn({ continueHref, exitHref }: { continueHref?: string; exitHref: string }) {
   const t = useExtracted();
 
-  return (
-    <TaskActions>
-      <TaskMainLink href={href}>{t("Continue")}</TaskMainLink>
-    </TaskActions>
-  );
-}
-
-function DoneAction({ exitHref }: { exitHref: string }) {
-  const t = useExtracted();
-
-  return (
-    <TaskActions>
-      <TaskMainLink href={exitHref} toApp>
-        {t("Done")}
-      </TaskMainLink>
-    </TaskActions>
+  return continueHref ? (
+    <TaskMainLink href={continueHref}>{t("Continue")}</TaskMainLink>
+  ) : (
+    <TaskMainLink href={exitHref} toApp>
+      {t("Done")}
+    </TaskMainLink>
   );
 }
 
@@ -81,7 +73,11 @@ function TyposPattern({
     <TaskFrame
       exitHref={exitHref}
       exitToApp
-      footer={<DoneAction exitHref={exitHref} />}
+      footer={
+        <TaskActions>
+          <WayOn exitHref={exitHref} />
+        </TaskActions>
+      }
       headerTitle={<TaskHeaderTitle title={t("Mistake pattern")} />}
     >
       <TyposNote pattern={pattern} />
@@ -124,21 +120,18 @@ function RuleMenu({ pattern }: { pattern: MistakePatternView }) {
   );
 }
 
-/** Opened from a day's block (`continueHref`), the result goes on to the day's next stop. */
 export function LanguagePatternScreen({
   actions,
   buddy,
   continueHref,
   exitHref,
   pattern,
-  renderCeremony,
 }: {
   actions: LanguagePatternActions;
   buddy?: LearnBuddy | null;
   continueHref?: string;
   exitHref: string;
   pattern: MistakePatternView;
-  renderCeremony?: MomentCeremony;
 }) {
   const t = useExtracted();
   const practice = usePracticeVerb();
@@ -151,23 +144,30 @@ export function LanguagePatternScreen({
   }
 
   if (step.kind === "result") {
+    const { result } = step;
+    const wayOn = <WayOn continueHref={continueHref} exitHref={exitHref} />;
+
+    const earned = getEarnedBeats({
+      ceremony: result.ceremony,
+      certificates: result.certificates,
+      id: pattern.id,
+      missions: result.missionMoment ?? null,
+      reached: result.reached,
+    });
+
     return (
-      <MomentAfterCeremony moments={step.result} render={renderCeremony}>
-        <TaskFrame
-          exitHref={exitHref}
-          exitToApp
-          footer={
-            continueHref ? (
-              <ContinueAction href={continueHref} />
-            ) : (
-              <DoneAction exitHref={exitHref} />
-            )
-          }
-          headerTitle={<TaskHeaderTitle title={pattern.title} />}
-        >
-          <PatternDrillResult buddy={buddy} result={step.result} />
-        </TaskFrame>
-      </MomentAfterCeremony>
+      <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
+        {(page) => (
+          <TaskFrame
+            exitHref={exitHref}
+            exitToApp
+            footer={<TaskActions>{page.next ?? wayOn}</TaskActions>}
+            headerTitle={<ResultHeaderTitle page={page} title={pattern.title} />}
+          >
+            <PatternDrillResult result={result} />
+          </TaskFrame>
+        )}
+      </ResultStory>
     );
   }
 

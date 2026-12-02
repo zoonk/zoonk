@@ -18,11 +18,7 @@ import { PageSectionLabel } from "../_components/page";
 import { type MindMapActions } from "./mind-map-actions";
 import { MIND_MAP_ROW_CLASS, MindMapRow } from "./mind-map-row";
 
-type FinishedChapterMapProps = {
-  /** On a screen that already says the chapter finished: the row alone, named "Mind map". */
-  bare?: boolean;
-  chapter: FinishedChapter;
-};
+type FinishedChapterMapProps = { chapter: FinishedChapter };
 
 const FinishedChapterMapContext = createContext<ComponentType<FinishedChapterMapProps> | null>(
   null,
@@ -39,14 +35,8 @@ export function FinishedChapterMapProvider({
   return <FinishedChapterMapContext value={map}>{children}</FinishedChapterMapContext>;
 }
 
-/** After the day's moment, when the completion finished a chapter. */
-export function FinishedChapterMoment({
-  bare = false,
-  chapter,
-}: {
-  bare?: boolean;
-  chapter: FinishedChapter | null;
-}) {
+/** The finished chapter's map, on the screen that says the chapter finished: one row, "Mind map". */
+export function FinishedChapterMoment({ chapter }: { chapter: FinishedChapter | null }) {
   const ChapterMap = use(FinishedChapterMapContext);
 
   if (!chapter || !ChapterMap) {
@@ -54,7 +44,7 @@ export function FinishedChapterMoment({
   }
 
   // oxlint-disable-next-line react/static-components -- The host supplies a stable module-level component through context; nothing is created here.
-  return <ChapterMap bare={bare} chapter={chapter} />;
+  return <ChapterMap chapter={chapter} />;
 }
 
 function Unreachable({ onRetry, title }: { onRetry: () => void; title: string }) {
@@ -95,7 +85,6 @@ type FinishedChapterMapInput = FinishedChapterMapProps & { actions: MindMapActio
 
 function ReadChapterMap({
   actions,
-  bare = false,
   chapter,
   onRetry,
   plus,
@@ -103,7 +92,7 @@ function ReadChapterMap({
   const t = useExtracted();
   const labelId = useId();
   const [view, setView] = useState<ChapterMindMapView | "unreachable" | null>(null);
-  const title = bare ? t("Mind map") : chapter.title;
+  const title = t("Mind map");
 
   useEffect(() => {
     let current = true;
@@ -128,7 +117,7 @@ function ReadChapterMap({
 
   return (
     <section aria-labelledby={labelId} className="flex flex-col gap-1" data-slot="finished-chapter">
-      <PageSectionLabel className={cn(bare && "sr-only")} id={labelId}>
+      <PageSectionLabel className="sr-only" id={labelId}>
         {t("Chapter finished")}
       </PageSectionLabel>
       {view === null && <RowSkeleton title={title} />}
@@ -137,7 +126,7 @@ function ReadChapterMap({
         <MindMapRow
           actions={actions}
           onViewChange={setView}
-          place={bare ? "chapter" : "finish"}
+          place="chapter"
           plus={plus}
           view={view}
         />

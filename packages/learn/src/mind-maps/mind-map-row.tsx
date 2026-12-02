@@ -68,7 +68,7 @@ function RowText({ input, titleId }: { input: MindMapCopyInput; titleId: string 
   const quiet = place === "library" && isMaking(input.shown);
 
   return (
-    <ListRowContent aria-live="polite" className={cn(place === "finish" && "justify-start")}>
+    <ListRowContent aria-live="polite">
       <ListRowTitle className="wrap-break-word" id={titleId}>
         {place === "chapter" ? t("Mind map") : view.title}
       </ListRowTitle>
@@ -177,12 +177,8 @@ export function MindMapRowView({
     return null;
   }
 
-  // A lesson's end shows this one row on its own.
-  const alone = place === "finish";
   // The Mind maps page lists many chapters without a map: their names and actions, nothing more.
   const compact = place === "library";
-  // Alone, the text starts at the row's top, so the action sits on the title's line with it.
-  const trailing = alone ? "mt-1.5 self-start" : "self-center";
 
   const body = (
     <>
@@ -201,14 +197,14 @@ export function MindMapRowView({
           type="button"
         >
           {body}
-          <span className={cn(ACTION_CLASS, trailing)}>{t("Open")}</span>
+          <span className={cn(ACTION_CLASS, "self-center")}>{t("Open")}</span>
         </button>
       )}
 
       {!ready && (
         <div className={cn(LIST_ROW_CLASS, !compact && place !== "chapter" && MIND_MAP_ROW_CLASS)}>
           {body}
-          <span className={cn("flex shrink-0 items-center empty:hidden", alone && trailing)}>
+          <span className="flex shrink-0 items-center empty:hidden">
             <RowAction
               compact={compact}
               createDescribedBy={createDescribedBy}

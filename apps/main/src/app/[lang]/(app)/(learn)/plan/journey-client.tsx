@@ -5,8 +5,10 @@ import {
   setGoalStatusAction,
 } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
-import { claimCourseCertificateAction } from "@/components/learn/certificate-actions";
-import { SessionCertificates } from "@/components/learn/session-ceremony";
+import {
+  claimCourseCertificateAction,
+  markCertificateShownAction,
+} from "@/components/learn/certificate-actions";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { getGoalBasesAdvice } from "@/lib/goals/goal-bases-advice";
@@ -18,7 +20,6 @@ import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { answerHere, openingHere, stayingHere } from "@/lib/session/tap-answer";
 import { useTopicOutlineActions } from "@/lib/topic-outlines/use-topic-outline-actions";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
-import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
 import { type FieldMapView } from "@zoonk/core/view-models/map/map-contract";
 import { usePoll } from "@zoonk/learn/_utils/use-poll";
@@ -36,7 +37,6 @@ import {
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
-import { useState } from "react";
 
 function useGoalStatus({
   goalId,
@@ -250,19 +250,27 @@ export function JourneyClient({
   const arrival = useArrivalChoice();
   const outlineActions = useTopicOutlineActions(goalId);
 
-  const [claimed, setClaimed] = useState<OwnedCertificateFacts[]>([]);
-
-  /** Plays the moment for the ones not closed before, oldest first, then reads the plan again. */
+  /**
+   * The claim opens what it wrote: the new certificate's page, or Certificates for several. They
+   * count as seen from here, so the next task's story doesn't award them again.
+   */
   const claimCertificates = async () => {
     const held = await claimCourseCertificateAction(goalId);
     const unshown = (held ?? []).filter((facts) => facts.shownAt === null);
+    const [first] = unshown;
 
-    if (held && unshown.length === 0) {
-      router.refresh();
+    if (!held) {
+      return false;
     }
 
-    setClaimed(unshown);
-    return held !== null;
+    if (!first) {
+      router.refresh();
+      return true;
+    }
+
+    await Promise.all(unshown.map((facts) => markCertificateShownAction(facts.code)));
+    router.push(unshown.length > 1 ? "/certificates" : getCertificatePath(first.code));
+    return true;
   };
 
   const continueNextLevel = async (onContinue: () => Promise<boolean>) => {
@@ -330,16 +338,6 @@ export function JourneyClient({
         standing={languageStanding ?? preparation}
         tutor={{ buddy, href: "/buddy" }}
       />
-
-      {claimed.length > 0 && (
-        <SessionCertificates
-          certificates={claimed}
-          onClose={() => {
-            setClaimed([]);
-            router.refresh();
-          }}
-        />
-      )}
     </TopicOutlineProvider>
   );
 }

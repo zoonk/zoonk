@@ -3,6 +3,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { getFreePlanLimits } from "../entitlements/plan-limits";
 import { getTodayStudySession } from "./_test-utils/open-today";
 import { SESSION_NOW, sessionGoalFixture } from "./_test-utils/session-goal";
 import { getSessionPageView } from "./get-session-page-view";
@@ -75,6 +76,49 @@ describe("the narrow session page read", () => {
     );
 
     await expect(readDay(input)).resolves.toStrictEqual(before);
+  });
+
+  it("goes on past new lessons at the lesson cap, and holds one opened by name before any tap", async () => {
+    const { goal, user } = await setup();
+    const opened = await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
+
+    if (opened.status !== "ready") {
+      throw new Error("Expected the test-owned day to be opened");
+    }
+
+    const [lesson] = opened.session.blocks;
+    const checkpoint = opened.session.blocks.find((block) => block.kind === "checkpoint");
+
+    expect(opened.session.nextBlockId).toBe(lesson?.id);
+
+    await expect(getSessionPageView({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
+      held: null,
+      session: { nextBlockId: lesson?.id },
+    });
+
+    await prisma.usageRecord.createMany({
+      data: Array.from({ length: getFreePlanLimits().lessonsPer30Days ?? 0 }, () => ({
+        countedAt: SESSION_NOW,
+        kind: "lessonStart" as const,
+        targetId: crypto.randomUUID(),
+        userId: user.id,
+      })),
+    });
+
+    await expect(getSessionPageView({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
+      held: null,
+      session: { nextBlockId: checkpoint?.id, nextPosition: checkpoint?.position },
+    });
+
+    await expect(
+      getSessionPageView({ blockId: lesson?.id, timeZone: "UTC" }),
+    ).resolves.toMatchObject({
+      held: {
+        limit: { period: "rolling30Days", resource: "lessonStart", tier: "free" },
+        status: "limitReached",
+      },
+      session: { nextBlockId: lesson?.id },
+    });
   });
 
   it("never reveals another learner's goal or creates their day", async () => {

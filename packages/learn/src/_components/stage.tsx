@@ -2,6 +2,18 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CHIP_CLASS } from "./chip";
 
 /**
+ * A centered screen shares the room above and below its group. Up next (`start`) stands a set
+ * distance under the header instead, so its line and title hold their place while what's under
+ * the title changes (a sentence, a wait, a cap).
+ */
+const STAGE_ALIGN = {
+  center:
+    "grid-rows-[1fr_auto_auto_auto_minmax(6.25rem,auto)_1fr] justify-items-center px-6 text-center lg:grid-rows-[1fr_auto_auto_auto_minmax(7.5rem,auto)_1fr] [@media(height<36em)]:grid-rows-[1fr_auto_auto_auto_auto_1fr]",
+  start:
+    "grid-rows-[clamp(2rem,14dvh,9rem)_auto_auto_auto_auto_1fr] px-4 text-left [@media(height<36em)]:grid-rows-[0.5rem_auto_auto_auto_auto_1fr]",
+} as const;
+
+/**
  * A story screen's layout, between a task frame's header and its bar: one object in the middle of
  * the room, a title, then at most one label or one row of readouts. Every screen of a story draws
  * the same rooms (the one under the title is kept even when empty), so stepping through it moves
@@ -19,8 +31,8 @@ export function Stage({
   return (
     <div
       className={cn(
-        "max-w-column mx-auto grid min-h-0 w-full flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto_auto_auto_minmax(6.25rem,auto)_1fr] overflow-y-auto pb-16 lg:grid-rows-[1fr_auto_auto_auto_minmax(7.5rem,auto)_1fr] [@media(height<36em)]:grid-rows-[1fr_auto_auto_auto_auto_1fr] [@media(height<36em)]:pb-4",
-        align === "center" ? "justify-items-center px-6 text-center" : "px-4 text-left",
+        "max-w-column mx-auto grid min-h-0 w-full flex-1 grid-cols-[minmax(0,1fr)] overflow-y-auto pb-16 [@media(height<36em)]:pb-4",
+        STAGE_ALIGN[align],
         className,
       )}
       data-align={align}
@@ -67,7 +79,7 @@ export function StageTitle({ children, className, ...props }: React.ComponentPro
 
 /**
  * The line over Up next's title: the next stop's kind as a chip (the children) and, at the line's
- * end, how long it takes.
+ * end, how long it takes. It's as tall with the chip as without, so the title under it stays put.
  */
 export function StageKicker({
   children,
@@ -77,7 +89,10 @@ export function StageKicker({
 }: React.ComponentProps<"p"> & { detail?: React.ReactNode }) {
   return (
     <p
-      className={cn("row-start-3 flex w-full items-center justify-between gap-3", className)}
+      className={cn(
+        "row-start-3 flex min-h-6 w-full items-center justify-between gap-3",
+        className,
+      )}
       data-slot="stage-kicker"
       {...props}
     >

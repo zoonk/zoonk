@@ -9,9 +9,7 @@
   "focustest_done": "e2bbbf4b281e2e7f3753c111d330e44b2f3c4453f547ae69007eb61fddf9c084",
   "focustest_find_focus": "303825e12f5ecff7f558ada5774dba3183ce28b8a6d355606fc3de4628ed77c4",
   "focustest_find_start": "27ef2c5aa7630be220a3f0b1afc47dda58521f428f6ad8a727cd65cdb84414ef",
-  "focustest_from_basics": "4c71f01b361c28df4faa1e1259446899173372ba4321d172c9f6f66a73630a05",
   "focustest_in_progress": "4e8d2d2e472abe08caa1ce674fa72f375baac49dcb5f0d383f98a141ee16583e",
-  "focustest_lessons_skipped": "fa7312ac23c33a4b07498e5a2e2bfc8800e1fb8af974804b79345d54a94cef6a",
   "focustest_listening_not_checked": "75a360aa4c06c74d7ee9e0f2b674b3fa2084a2e387888032461b48884edb13eb",
   "focustest_many_unknown": "924bd120699b10eb2ef2e0b20b4e940cf7dd26cc14c8065b2999831a7c33ba7c",
   "focustest_not_known_yet": "eb393ac6139bafc65b1f665c699eb7defcc63727a04befd7260b563cf688ce98",
@@ -28,10 +26,7 @@
   "focustest_proposal_undone": "cd0334f6caf223bba9b26b3522e81dd2bfd7005a3e06997637a36cad15aac03d",
   "focustest_result_current": "e73def474c01f5a8b23a3220d74c784e00e108c227466a386cf80f87a402785a",
   "focustest_result_declined": "5d21c4ef6a455643a3d1c597f7827cfc25c5851851940ae8b8f9a79636fe0de6",
-  "focustest_result_description": "9b18ea0f0db9cf836e837fa99c569e291a42330a7bca48628198b0b5134eb3a2",
   "focustest_result_hand_picked": "95b6afadb088d56e297298cc0748228a650a31883f466517e9b21eeed537b339",
-  "focustest_result_title": "02eda58b09c12a81e51dff29f876947f7ccfb2de1880ab6cfcd6353a6f591a64",
-  "focustest_see_all_subjects": "faf628fb7047d23c8bca0e51800f2155a2f475492dc78c0917f9181f5f9dcd53",
   "focustest_see_my_result": "9d7f0e6cffb8c4c681514bcdc12438dc992fec60f7e31d05762b5263d64d31f0",
   "focustest_see_your_result": "4414a36982c6991f53ea7ec43c6918b348f89bc7b44e41e9938433d46dc3aced",
   "focustest_session_questions": "c80eee22db5910b09bcff60e5e9d3e5a3d7c9c4aea6410ab7428a1120d2e2c44",
@@ -39,7 +34,6 @@
   "focustest_skip_note": "f255670ddc1e62511925d746d079dcf7079b3c84776532f4f51b9816d971c0e7",
   "focustest_speaking_not_checked": "039a7989b0acf1ecf0e9f92cde5c71e493ee413780e0607138a11c0efde2a756",
   "focustest_start": "19c46c38c83d62e49b26bd997cbcd4778998c423e658a4c5c86de45cbe245752",
-  "focustest_starting_point_title": "a1098fb963666d2aa35c62db452534653c917d50423f924212fb147e897029c9",
   "focustest_subject_right": "71edfbf83be43034b03ab6fca4647999f7c0a00e2a7146041e8552241be2015f",
   "focustest_subjects": "aa8b9dfc77100c6bde05850deccefb0e99fb0ea03c29c145be13051fdad19758",
   "focustest_suggestion_body": "81e790d96280132db0b5b58ea88423098814a5452e488af316db1d2fe2668cc9",
@@ -66,31 +60,17 @@
     <string name="focustest_see_my_result">Zobacz swój wynik</string>
     <string name="focustest_many_unknown">Większość tego materiału jest dla ciebie nowa? To w porządku. Możesz tu przerwać i zacząć naukę.</string>
     <string name="focustest_answers_saved_title">Twoje odpowiedzi są zapisane</string>
-    <!-- The test's result: the exam subjects that need the most study time, most needed first. -->
-    <string name="focustest_result_title">Oto twoje priorytety</string>
-    <string name="focustest_result_description">Na podstawie twoich odpowiedzi i tego, co najbardziej liczy się na egzaminie. Priorytety nie wykluczają żadnego przedmiotu z planu.</string>
     <plurals name="focustest_also_skips">
         <item quantity="one">Twój plan pomija też %d lekcję o tym, co już znasz.</item>
         <item quantity="few">Twój plan pomija też %d lekcje o tym, co już znasz.</item>
         <item quantity="many">Twój plan pomija też %d lekcji o tym, co już znasz.</item>
         <item quantity="other">Twój plan pomija też %d lekcji o tym, co już znasz.</item>
     </plurals>
-    <!-- The test's result when it suggests no subjects to focus on: where the plan starts. -->
-    <string name="focustest_starting_point_title">Twój punkt wyjścia jest ustalony</string>
-    <plurals name="focustest_lessons_skipped">
-        <item quantity="one">Twój plan pomija %d lekcję, którą już znasz.</item>
-        <item quantity="few">Twój plan pomija %d lekcje, które już znasz.</item>
-        <item quantity="many">Twój plan pomija %d lekcji, które już znasz.</item>
-        <item quantity="other">Twój plan pomija %d lekcji, które już znasz.</item>
-    </plurals>
-    <string name="focustest_from_basics">W twoim planie każdy przedmiot zaczyna się od podstaw.</string>
     <string name="focustest_result_current">Twój plan przeznacza więcej czasu na te przedmioty.</string>
     <string name="focustest_result_hand_picked">Twój plan zachowuje wybrane przez ciebie priorytety. Oto, co proponuje test.</string>
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">Twój plan pozostał bez zmian. Oto, co proponuje test.</string>
     <string name="focustest_change_focus">Zmień priorytety</string>
-    <!-- Opens the list of every exam subject with how its Focus test questions went. -->
-    <string name="focustest_see_all_subjects">Zobacz wszystkie przedmioty</string>
     <string name="focustest_subjects">Przedmioty</string>
     <!-- Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons. -->
     <string name="focustest_session_questions">Zadawaj mi kilka dodatkowych pytań podczas nauki</string>

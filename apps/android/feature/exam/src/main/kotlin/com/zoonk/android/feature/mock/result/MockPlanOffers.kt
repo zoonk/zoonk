@@ -5,18 +5,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -31,15 +34,19 @@ import com.zoonk.android.data.SessionSource
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.StepTitle
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.Meter
+import com.zoonk.android.ui.components.GainMeter
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.formatPercent
-import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockAdapt
 import com.zoonk.api.models.MockPlanOfferInput.Offer
@@ -50,6 +57,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.text.DecimalFormat
+import java.text.NumberFormat
+import java.util.Locale
 import kotlin.math.roundToLong
 
 sealed interface OfferAnswer {
@@ -125,8 +135,8 @@ internal fun PlanStep(
     Column(Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // A title saying what moved already says it's the plan, so the chip would repeat it.
         when {
-            preparation != null -> Eyebrow(stringResource(R.string.mock_result_your_preparation))
-            !movedIsTitle -> Eyebrow(stringResource(R.string.mock_result_your_plan))
+            preparation != null -> StepLabel(stringResource(R.string.mock_result_your_preparation))
+            !movedIsTitle -> StepLabel(stringResource(R.string.mock_result_your_plan))
         }
         when {
             preparation != null -> PreparationReadout(preparation, MaterialTheme.typography.displayMedium)
@@ -153,7 +163,12 @@ internal fun MovedTopics(
     }
 }
 
-/** "14%", with where it came from under it: "Up from 12%". */
+@Composable
+private fun StepLabel(text: String) {
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+}
+
+/** Main's `PreparationReadout`: "18% prepared", with the points it moved signed at the end ("+4"); TalkBack hears where it came from. */
 @Composable
 internal fun PreparationReadout(
     preparation: MockResultPreparation,
@@ -161,36 +176,43 @@ internal fun PreparationReadout(
 ) {
     val locale = currentLocale()
     val before = formatPercent(preparation.before, locale)
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            formatPercent(preparation.after, locale),
-            style = style.withTabularFigures().copy(fontWeight = FontWeight.SemiBold),
-        )
-        Text(
-            stringResource(
-                if (preparation.after <
-                    preparation.before
-                ) {
-                    R.string.mock_result_down_from
-                } else {
-                    R.string.mock_result_up_from
-                },
-                before,
-            ),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.zoonkType.data,
-        )
+    val shown = stringResource(R.string.mock_result_prepared, formatPercent(preparation.after, locale))
+    val from =
+        stringResource(if (preparation.after < preparation.before) R.string.mock_result_down_from else R.string.mock_result_up_from, before)
+    val points = ((preparation.after - preparation.before) * PERCENT).roundToLong()
+
+    Row(
+        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$shown, $from" },
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        Readout(shown, Modifier.weight(1f), style = style)
+        if (points != 0L) {
+            Text(
+                formatSigned(points, locale),
+                Modifier.padding(bottom = 4.dp),
+                color = if (points > 0) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.data,
+            )
+        }
     }
 }
 
+private fun formatSigned(
+    value: Long,
+    locale: Locale,
+): String = NumberFormat.getIntegerInstance(locale).apply { (this as? DecimalFormat)?.positivePrefix = "+" }.format(value)
+
 @Composable
 internal fun PreparationMeter(preparation: MockResultPreparation) {
-    Meter(preparation.after.toFloat())
+    GainMeter(
+        before = minOf(preparation.before, preparation.after).toFloat(),
+        gained = (preparation.after - preparation.before).coerceAtLeast(0.0).toFloat(),
+    )
 }
 
 internal class OfferCopy(
     val title: String,
-    val line: String,
     val accept: String,
     val decline: String,
 )
@@ -211,28 +233,16 @@ private fun offerTitle(
 internal fun offerCopy(
     offer: Offer,
     adapt: MockAdapt,
-): OfferCopy {
-    val locale = currentLocale()
-    return when (offer) {
+): OfferCopy =
+    when (offer) {
         Offer.SKIP -> {
-            val topics = adapt.skip.topics
-            val named = topics.take(TOPICS_NAMED)
-            val more = topics.size - named.size
-            val names =
-                if (more > 0) {
-                    pluralStringResource(R.plurals.mock_result_topics_and_more, more, named.joinToString(", "), more)
-                } else {
-                    formatList(named, locale)
-                }
             OfferCopy(
                 title = offerTitle(offer, adapt),
-                line = stringResource(R.string.mock_result_skip_line, names),
                 accept = stringResource(R.string.mock_result_skip_them),
                 decline = stringResource(R.string.mock_result_keep_them),
             )
         }
     }
-}
 
 @Composable
 internal fun PlanChange(
@@ -248,12 +258,21 @@ internal fun PlanChange(
         open?.let { offer ->
             val copy = offerCopy(offer, adapt)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (showTitle) Text(copy.title, style = MaterialTheme.typography.bodyMedium)
-                    Text(copy.line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                }
+                if (showTitle) Text(copy.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                SkipRows(adapt.skip.topics)
                 answers?.invoke(offer)
             }
+        }
+    }
+}
+
+/** Main's `SkipRows`: each topic the offer would skip, marked with an amber minus. */
+@Composable
+private fun SkipRows(topics: List<String>) {
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        topics.forEachIndexed { index, topic ->
+            if (index > 0) ListDivider()
+            ListRow(headline = { Text(topic) }, leading = { MarkIcon(R.drawable.ic_remove, tint = MaterialTheme.zoonk.warning) })
         }
     }
 }

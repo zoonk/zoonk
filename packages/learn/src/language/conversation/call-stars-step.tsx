@@ -7,7 +7,6 @@ import { RotateCcwIcon, StarIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Stage, StageLabel, StageObject, StageTitle } from "../../_components/stage";
 import { BrainPowerCount } from "../../_components/stage-readouts";
-import { StepWithDayMoment } from "../../session/day-moment";
 import { ChallengeCallGate } from "./challenge-call-gate";
 import { useConversationTitle } from "./conversation-labels";
 
@@ -143,26 +142,22 @@ function CallTitle({ conversation }: { conversation: LanguageConversationView })
 
 export function StarsStep({
   conversation,
-  dayMoment,
   result,
 }: {
   conversation: LanguageConversationView;
-  dayMoment: React.ReactNode;
   result: Result;
 }) {
   return (
-    <StepWithDayMoment dayMoment={dayMoment}>
-      <Stage className="pb-6">
-        <StageObject className="h-auto lg:h-auto">
-          <Stars conversation={conversation} result={result} />
-        </StageObject>
-        {isBossCall(conversation) ? (
-          <BossVerdict conversation={conversation} result={result} />
-        ) : (
-          <CallTitle conversation={conversation} />
-        )}
-      </Stage>
-    </StepWithDayMoment>
+    <Stage className="pb-6">
+      <StageObject className="h-auto lg:h-auto">
+        <Stars conversation={conversation} result={result} />
+      </StageObject>
+      {isBossCall(conversation) ? (
+        <BossVerdict conversation={conversation} result={result} />
+      ) : (
+        <CallTitle conversation={conversation} />
+      )}
+    </Stage>
   );
 }
 

@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.memory
 
-import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.ANA
@@ -17,7 +16,6 @@ import com.zoonk.android.data.value
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Memory
 import com.zoonk.api.models.MemoryChangeReference
-import com.zoonk.api.models.MemoryExport
 import com.zoonk.api.models.MemoryFact
 import com.zoonk.api.models.MemoryFactDeletionChange
 import kotlinx.coroutines.CompletableDeferred
@@ -100,11 +98,6 @@ private class FakeMemoryApi : MemoryApi {
     ) {
         failure?.let { throw it }
     }
-
-    override suspend fun export(session: AuthenticatedSession): MemoryExport {
-        gate?.await()
-        throw failure ?: UnsupportedOperationException()
-    }
 }
 
 @RunWith(AndroidJUnit4::class)
@@ -161,7 +154,7 @@ class MemoryStoreTest {
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             try {
-                val screen = MemoryViewModel(loadedStore(), { null }, SavedStateHandle())
+                val screen = MemoryViewModel(loadedStore(), SavedStateHandle())
                 api.gate = CompletableDeferred()
 
                 screen.openEdit(FACT_ID)
@@ -194,14 +187,14 @@ class MemoryStoreTest {
             try {
                 val store = loadedStore()
                 val handle = SavedStateHandle()
-                val screen = MemoryViewModel(store, { null }, handle)
+                val screen = MemoryViewModel(store, handle)
                 api.failure = ApiException(ApiError.Unavailable, "INTERNAL_ERROR", 500)
 
                 screen.openEdit(FACT_ID)
                 screen.saveEdit("Studies before work")
                 advanceUntilIdle()
                 val restored =
-                    MemoryViewModel(store, { null }, SavedStateHandle.createHandle(handle.savedStateProvider().saveState(), null))
+                    MemoryViewModel(store, SavedStateHandle.createHandle(handle.savedStateProvider().saveState(), null))
 
                 assertEquals(FactEdit(FACT_ID), restored.factEdit)
             } finally {
@@ -219,7 +212,7 @@ class MemoryStoreTest {
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             try {
-                val screen = MemoryViewModel(loadedStore(), { null }, SavedStateHandle())
+                val screen = MemoryViewModel(loadedStore(), SavedStateHandle())
                 api.gate = CompletableDeferred()
                 api.failure = ApiException(ApiError.Unavailable, "INTERNAL_ERROR", 500)
 
@@ -244,7 +237,7 @@ class MemoryStoreTest {
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             try {
-                val screen = MemoryViewModel(loadedStore(), { null }, SavedStateHandle())
+                val screen = MemoryViewModel(loadedStore(), SavedStateHandle())
                 api.failure = ApiException(ApiError.Unavailable, "INTERNAL_ERROR", 500)
 
                 screen.openEdit(FACT_ID)
@@ -318,49 +311,4 @@ class MemoryStoreTest {
             api.failure = null
             assertEquals(MemoryUndo.Undone, store.undo(change).memoryUndo())
         }
-
-    @Test
-    fun aDownloadThatFailsWhileThePageIsRecreatedStillSaysSo() =
-        runTest {
-            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-            try {
-                val screen = MemoryViewModel(loadedStore(), { null }, SavedStateHandle())
-                api.failure = ApiException(ApiError.Network)
-
-                // No page shows while the download is out, as when the window is recreated.
-                screen.export(PICKED)
-                advanceUntilIdle()
-
-                assertTrue(screen.exportFailed)
-                assertFalse(screen.isExporting)
-            } finally {
-                Dispatchers.resetMain()
-            }
-        }
-
-    @Test
-    fun aDownloadThatFailsAfterThePageLeftSaysNothingOnReturn() =
-        runTest {
-            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-            try {
-                val screen = MemoryViewModel(loadedStore(), { null }, SavedStateHandle())
-                api.gate = CompletableDeferred()
-                api.failure = ApiException(ApiError.Network)
-
-                screen.export(PICKED)
-                runCurrent()
-                screen.visit.end()
-                api.gate!!.complete(Unit)
-                advanceUntilIdle()
-
-                assertFalse(screen.exportFailed)
-                assertFalse(screen.isExporting)
-            } finally {
-                Dispatchers.resetMain()
-            }
-        }
-
-    private companion object {
-        val PICKED: Uri = Uri.parse("content://com.android.providers.downloads.documents/document/1")
-    }
 }

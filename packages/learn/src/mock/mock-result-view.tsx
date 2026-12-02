@@ -6,8 +6,8 @@ import { StepCard } from "../_components/step-card";
 import { Steps, type StepsItem } from "../_components/steps";
 import { TaskAsideSection } from "../_components/task-layout";
 import { hasShareMoved } from "../_utils/share-moved";
-import { DayMoment } from "../session/day-moment";
-import { getCeremonyMoment } from "../session/moment-ceremony";
+import { ResultStory } from "../session/story/result-story";
+import { getEarnedBeats } from "../session/story/story-beats";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { useMockScreen } from "./mock-context";
 import { useMockTitle } from "./mock-labels";
@@ -34,15 +34,6 @@ import { useSpeakingItems } from "./mock-result-speaking";
 import { type MockResultPart, getResultAsideParts, getResultSteps } from "./mock-result-steps";
 import { MockReview } from "./mock-review";
 import { useMockVerdict } from "./use-mock-verdict";
-
-function MockDayMoment() {
-  const { buddy, runner } = useMockScreen();
-  const { ceremony, missionMoment, reached } = runner.view;
-
-  return (
-    <DayMoment buddy={buddy} ceremony={ceremony} missionMoment={missionMoment} reached={reached} />
-  );
-}
 
 function hasSummary(result: MockResult): boolean {
   return hasAnswerCounts(result) || hasBreakdown(result);
@@ -90,9 +81,6 @@ function ScoreStep({ result }: { result: MockResult }) {
             {verdict}
           </p>
         )}
-
-        {/* A miss's headline isn't followed by a celebration; the day's summary still shows the belt. */}
-        {!missed && <MockDayMoment />}
       </div>
 
       {hasSummary(result) && (
@@ -162,7 +150,7 @@ function useResultAside({
  * the screen's width.
  */
 function useResultSteps(result: MockResult) {
-  const { renderCeremony, runner } = useMockScreen();
+  const { runner } = useMockScreen();
   const essays = useEssayItems();
   const speaking = useSpeakingItems();
   const change = usePlanChange(runner.view.adapt);
@@ -201,42 +189,55 @@ function useResultSteps(result: MockResult) {
     speaking,
   };
 
-  const [first, ...rest] = getResultSteps(has).flatMap((step) =>
+  const items = getResultSteps(has).flatMap((step) =>
     parts[step.part].map((item) => ({ ...item, beside: step.beside })),
   );
 
-  const opening = first && {
-    ...first,
-    content: has.score ? (
-      first.content
-    ) : (
-      <>
-        {first.content}
-        <MockDayMoment />
-      </>
-    ),
-    moment: getCeremonyMoment({ moments: runner.view, render: renderCeremony }),
-  };
-
-  return { aside, items: opening ? [opening, ...rest] : [] };
+  return { aside, items };
 }
 
 function MockResultSteps({ result }: { result: MockResult }) {
   const title = useMockTitle();
-  const { ask, hrefs, runner } = useMockScreen();
+  const { ask, buddy, hrefs, runner } = useMockScreen();
   const { aside, items } = useResultSteps(result);
+  const { view } = runner;
+
+  const earned = getEarnedBeats({
+    ceremony: view.ceremony,
+    certificates: view.certificates,
+    id: view.blockId,
+    missions: view.missionMoment,
+    reached: view.reached,
+  });
 
   return (
-    <Steps
-      aside={aside}
-      ask={ask}
+    <ResultStory
+      buddy={buddy}
+      earned={earned}
       exitHref={hrefs.exit}
-      finalAction={<MockResultActions />}
-      finalSecondAction={<MockResultContinue />}
-      headerEnd={<MockResultDetails result={result} />}
-      items={items}
-      title={title(runner.view)}
-    />
+      goalId={view.goalId}
+      wayOn={
+        <>
+          <MockResultContinue />
+          <MockResultActions />
+        </>
+      }
+    >
+      {(page) => (
+        <Steps
+          after={page.after}
+          aside={aside}
+          ask={ask}
+          exitHref={hrefs.exit}
+          finalAction={page.next ?? <MockResultActions />}
+          finalSecondAction={page.next ? null : <MockResultContinue />}
+          headerEnd={<MockResultDetails result={result} />}
+          items={items}
+          startAtEnd={page.startAtEnd}
+          title={title(runner.view)}
+        />
+      )}
+    </ResultStory>
   );
 }
 

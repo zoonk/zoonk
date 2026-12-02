@@ -9,15 +9,18 @@ import kotlinx.serialization.json.jsonObject
 
 private const val ESSAY_ONE = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b31"
 internal const val ESSAY_TWO = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b32"
+private const val IRT_SCALE = """{"max":1000,"min":0}"""
 
 /** Two areas, one right of three: Mathematics went 1 of 2, Languages 0 of 1. */
 internal fun result(
     scoring: String = "raw",
     extra: String = "",
 ): String {
+    val mathScore = if (scoring == "irt") """{"high":710,"low":620,"scale":$IRT_SCALE,"score":660}""" else "null"
+    val languagesScore = if (scoring == "irt") """{"high":650,"low":570,"scale":$IRT_SCALE,"score":610}""" else "null"
     val fields =
-        """"areas":[{"correct":1,"name":"Mathematics","score":null,"secondsPerQuestion":95,"targetSecondsPerQuestion":60,"total":2},
-        {"correct":0,"name":"Languages","score":null,"secondsPerQuestion":30,"targetSecondsPerQuestion":null,"total":1}],
+        """"areas":[{"correct":1,"name":"Mathematics","score":$mathScore,"secondsPerQuestion":95,"targetSecondsPerQuestion":60,"total":2},
+        {"correct":0,"name":"Languages","score":$languagesScore,"secondsPerQuestion":30,"targetSecondsPerQuestion":null,"total":1}],
         "blank":0,"calibration":null,"coherence":null,"correct":1,"irt":null,"minutesUsed":20,"net":null,"plannedMinutes":60,
         "preparation":null,"previous":null,"scoring":"$scoring",
         "topics":[{"area":"Mathematics","correct":1,"name":"Addition","skillId":"s1","total":2},
@@ -57,7 +60,7 @@ internal const val HALF_POINTS =
 
 internal const val HALF_SHAPE = """"fullLength":false,"shape":{"area":null,"day":1,"kind":"half"}"""
 
-internal const val IRT = """"irt":{"high":680,"low":610,"score":645,"se":18,"theta":0.4},"previous":612"""
+internal const val IRT = """"irt":{"high":680,"low":610,"scale":$IRT_SCALE,"score":645,"se":18,"theta":0.4},"previous":612"""
 
 internal const val MISSED =
     """{"area":"Languages","citation":null,"context":null,"correctAnswer":"house","explanation":"A noun names a thing.",

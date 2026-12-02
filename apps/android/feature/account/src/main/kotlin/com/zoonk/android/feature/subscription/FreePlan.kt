@@ -55,7 +55,7 @@ import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.api.models.FreePlan
 
 /**
- * Main's FreePlan card: how a visitor starts, how a guest keeps going, or a Free account's use of it today.
+ * Main's FreePlan card: how a visitor starts or how a guest keeps going; a Free account sees `FreeAllowance` instead.
  * Only what it includes waits for [limits], so the rows above it are in place from the start and the card
  * beside it, which shares their heights, doesn't move when they arrive.
  */
@@ -70,9 +70,15 @@ internal fun freePlanRows(
         { if (currency != null) Text(money(0, currency, currentLocale()), style = MaterialTheme.typography.headlineMedium) },
         {
             when (viewer) {
-                PlanViewer.Visitor -> StartFree(stringResource(R.string.subscription_start_free)) { navigator.showRoot(AppTab.Today) }
-                PlanViewer.Guest -> StartFree(stringResource(R.string.limit_create_account)) { navigator.open(AppRoute.Login) }
-                PlanViewer.Free -> CurrentPlan()
+                PlanViewer.Visitor -> {
+                    StartFree(stringResource(R.string.subscription_start_free)) { navigator.showRoot(AppTab.Today) }
+                }
+
+                PlanViewer.Guest -> {
+                    StartFree(stringResource(R.string.limit_create_account)) { navigator.open(AppRoute.Login) }
+                }
+
+                PlanViewer.Free -> {}
             }
         },
         {
@@ -121,18 +127,6 @@ private fun ColumnScope.StartFree(
 ) {
     OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(label) }
     Note(stringResource(R.string.subscription_no_card_needed), Modifier.align(Alignment.CenterHorizontally))
-}
-
-/** In the button's place, as tall as the Plus card's button, so the two cards' rows line up. */
-@Composable
-private fun CurrentPlan() {
-    Box(Modifier.fillMaxWidth().heightIn(min = largeButtonHeight()), contentAlignment = Alignment.Center) {
-        Text(
-            stringResource(R.string.subscription_current_plan),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelLarge,
-        )
-    }
 }
 
 /** Main's PlusQuestions. [limits] answers the first question; without them it's left out. */

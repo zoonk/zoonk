@@ -29,13 +29,13 @@ class PlanCardsTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** TalkBack reads groups beside each other by their index: every group holding Plus's words ranks before Free's. */
+    /** TalkBack reads groups beside each other by their index: every group holding Plus's words ranks before Free's, as a guest sees the two plans. */
     @Test
     fun talkBackReadsAllOfPlusBeforeFree() {
         show(LoadState.Loaded(LIMITS))
 
         val plus = listOf("$9.99", "Subscribe", "Cancel anytime.", "Every goal").map(::readingRank)
-        val free = listOf("$0", "What you have now", "20 lessons a month").map(::readingRank)
+        val free = listOf("$0", "20 lessons a month").map(::readingRank)
 
         assertTrue("Plus reads before Free: $plus, $free", plus.max() < free.min())
     }
@@ -73,7 +73,7 @@ class PlanCardsTest {
     private fun Offer(
         free: LoadState<FreePlan>,
         offers: LoadState<PlusOffers> = LoadState.Loaded(OFFERS),
-        viewer: PlanViewer = PlanViewer.Free,
+        viewer: PlanViewer = PlanViewer.Guest,
     ) {
         ZoonkTheme {
             PlanOffer(

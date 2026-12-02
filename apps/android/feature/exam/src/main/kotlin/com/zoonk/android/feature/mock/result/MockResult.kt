@@ -6,12 +6,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -35,6 +29,8 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
+import com.zoonk.android.feature.exam.TitledSheet
+import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.runner.MockRun
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.MockRunnerViewModel
@@ -47,16 +43,13 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.LocalStepHeading
-import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.StepPagerActions
+import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.isWideLayout
-import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
-import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pageFold
@@ -297,7 +290,7 @@ internal fun MockResult(
             CelebrationScope(play = !viewModel.openedFinished) {
                 TaskScaffold(
                     onClose = if (placement) onContinue else navigator::closeTask,
-                    title = { StepDots(shown.size, position) },
+                    title = { StepsTitle(mockTitle(view.number), shown.size, position) },
                     actions = {
                         if (result != null && hasDetails(view, result, about)) {
                             TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
@@ -350,7 +343,10 @@ internal fun MockResult(
             }
 
             if (detailsOpen && result != null) {
-                DetailsSheet(onDismiss = { detailsOpen = false }) { ScoreDetails(view, result, about) }
+                TitledSheet(
+                    stringResource(R.string.mock_result_details),
+                    onDismiss = { detailsOpen = false },
+                ) { ScoreDetails(view, result, about) }
             }
         }
     }
@@ -438,25 +434,6 @@ private fun AsideSection(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(title)
         content()
-    }
-}
-
-/** Main's `DetailsDrawer`: the result's numbers and caveats, in a sheet over the step. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DetailsSheet(
-    onDismiss: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
-        Column(Modifier.padding(horizontal = 24.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(
-                stringResource(R.string.mock_result_details),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) { content() }
-        }
     }
 }
 

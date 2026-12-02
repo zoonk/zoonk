@@ -1,7 +1,6 @@
 "use client";
 
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
-import { IRT_SCALE } from "@zoonk/core/exams/scoring/irt";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -106,8 +105,8 @@ function RangeHeading({
         className="w-full"
         high={irt.high}
         low={irt.low}
-        max={IRT_SCALE.max}
-        min={IRT_SCALE.min}
+        max={irt.scale.max}
+        min={irt.scale.min}
         size="page"
       />
       <DeltaLine result={result} />
