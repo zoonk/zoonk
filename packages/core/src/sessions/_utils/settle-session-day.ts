@@ -167,7 +167,14 @@ async function completeIfFinished({
           );
         }
 
-        await tx.studySession.update({ data: { status }, where: { id: session.id } });
+        await tx.studySession.update({
+          data: {
+            ...(status === "completed" && { stopSummaryVisitId: null, summaryStopId: null }),
+            status,
+          },
+          where: { id: session.id },
+        });
+
         return { session: current, status };
       }
 
@@ -186,7 +193,7 @@ async function completeIfFinished({
       );
 
       await tx.studySession.update({
-        data: { endedAt: lastFinish, status },
+        data: { endedAt: lastFinish, status, stopSummaryVisitId: null, summaryStopId: null },
         where: { id: session.id },
       });
 

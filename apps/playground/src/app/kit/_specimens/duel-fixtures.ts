@@ -206,6 +206,7 @@ export function duelCompletion({
     finishedChapterId: null,
     fullMeal: { bonus: 0, paid: false },
     goalId: null,
+    held: null,
     localDate: "2026-09-30",
     milestones: [],
     minutes: { dailyGoal: 20, done: 10, left: 10, planned: 20 },

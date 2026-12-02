@@ -36,7 +36,6 @@ export function StoryUpNext({ extra, hosted, moment, story }: UpNextInput) {
     return null;
   }
 
-  const held = next.availability?.status === "limitReached";
   const lessonHref = getCompletionLessonHref(moment);
 
   const skipBlock = (block: Parameters<typeof toStudyBlockSkip>[0]) =>
@@ -69,8 +68,8 @@ export function StoryUpNext({ extra, hosted, moment, story }: UpNextInput) {
         },
         stop: navigation.stop,
       }}
-      alternative={held ? findAlternativeStudyBlock(moment) : null}
-      availability={next.availability ?? null}
+      alternative={moment.held ? findAlternativeStudyBlock(moment) : null}
+      availability={moment.held}
       block={next.block}
       blocks={moment.blocks}
       exitHref="/today"
