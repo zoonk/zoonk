@@ -1,8 +1,10 @@
-import "server-only";
+import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
 import { loadExamPrepAccess } from "../../sessions/_utils/load-exam-access";
-import { readSavedWeeklyFormat } from "./load-weekly-challenge";
+import "server-only";
 import { type OwnedChallenge, findChallengeBlock, getTodayBlock } from "./owned-challenge";
 import { arePhaseChallengesRequired, isPhaseChallengeLocked } from "./phase-challenge-access";
+import { isWeeklyCall } from "./weekly-call";
+import { readSavedWeeklyFormat } from "./weekly-conversation";
 
 async function findTodayBlock(challenge: OwnedChallenge) {
   return getTodayBlock({ block: await findChallengeBlock({ challenge }), today: challenge.today });
@@ -22,7 +24,7 @@ async function needsPlusForWeekly(challenge: OwnedChallenge): Promise<boolean> {
   const block = await findTodayBlock(challenge);
 
   if (!block) {
-    return false;
+    return getWeeklyActivity(challenge.item) === "conversation" && !(await isWeeklyCall(challenge));
   }
 
   const saved = await readSavedWeeklyFormat({ block, goal: challenge.goal });

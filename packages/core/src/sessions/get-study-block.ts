@@ -81,6 +81,14 @@ export async function getStudyBlock({
   return { detail: await loadStudyBlock(owned), status: "ready" };
 }
 
+function getAnswerTargets(payload: ReturnType<typeof readBlockPayload>, itemIds: string[]) {
+  const stored = { id: { in: payload.checkpointAnswers.map((answer) => answer.attemptId) } };
+
+  return payload.checkpoint?.weeklyActivity === "trickster"
+    ? [stored]
+    : [{ itemId: { in: itemIds } }, stored];
+}
+
 /** Caller must supply the authorized block snapshot. */
 function getSkipDay(session: Extract<OwnedStudyBlock, { status: "ready" }>["session"], now: Date) {
   return {
@@ -131,10 +139,7 @@ export async function loadStudyBlock(
       orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
       select: { answer: true, id: true, isCorrect: true, itemId: true },
       where: {
-        OR: [
-          { itemId: { in: storedItemIds } },
-          { id: { in: storedPayload.checkpointAnswers.map((answer) => answer.attemptId) } },
-        ],
+        OR: getAnswerTargets(storedPayload, storedItemIds),
         fromLesson: false,
         studySessionId: sessionId,
         userId: owned.userId,

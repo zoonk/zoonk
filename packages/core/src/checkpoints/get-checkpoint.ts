@@ -5,8 +5,10 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { loadMilestoneCounts } from "../milestones/award-milestones";
 import { parsePlanPhases } from "../plans/planner/plan-state";
+import { getFightWeek } from "../plans/planner/weekly-trickster-plan";
 import { findOwnedStudyBlock } from "../sessions/_utils/study-session-access";
 import { type BlockPayload, readBlockPayload } from "../sessions/block-payload";
+import { isTricksterDuel } from "../sessions/brain-power";
 import { type StudyBlockResult, loadStudyBlock } from "../sessions/get-study-block";
 import { getSession } from "../users/get-session";
 import { getAskablePassMark } from "./_utils/checkpoint-outcome";
@@ -34,11 +36,13 @@ function getRetry({
   item,
   playedOn,
   result,
+  weekly,
 }: {
   goal: Goal | null;
   item: Pick<PlanItem, "status"> | null;
   playedOn: Date;
   result: CheckpointView["result"];
+  weekly: boolean;
 }): CheckpointView["retry"] {
   if (!result || result.passed || !item) {
     return null;
@@ -49,6 +53,13 @@ function getRetry({
   }
 
   const today = getDateInTimeZone({ date: new Date(), timeZone: getAnswerTimeZone({ goal }) });
+
+  if (weekly) {
+    return getFightWeek({ scheduledFor: today }) === getFightWeek({ scheduledFor: playedOn })
+      ? "open"
+      : null;
+  }
+
   return playedOn.getTime() === today.getTime() ? "tomorrow" : "open";
 }
 
@@ -85,7 +96,8 @@ function getResult({
     ? savedScore.correctAnswers + savedScore.incorrectAnswers
     : answered.length;
 
-  const settled = payload.checkpoint?.kind === "weekly" ? null : payload.milestoneReward;
+  const settled =
+    payload.checkpoint && isTricksterDuel(payload.checkpoint) ? payload.milestoneReward : null;
 
   return {
     correct,
@@ -155,7 +167,10 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
       endedWithoutQuestions: payload.checkpointAbandoned,
       kind: checkpoint.kind,
       mock: checkpoint.mock,
-      nextPhase: phase ? (phases.find((next) => next.index === phase.index + 1) ?? null) : null,
+      nextPhase:
+        phase && checkpoint.kind !== "weekly"
+          ? (phases.find((next) => next.index === phase.index + 1) ?? null)
+          : null,
       passMark: getAskablePassMark({ payload, questions: detail.block.questions }),
       phase,
       planItemId,
@@ -163,11 +178,17 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
       reinforcementLessons: reinforcement.length,
       rematch: checkpoint.rematch,
       result,
-      retry:
-        checkpoint.kind === "weekly"
-          ? null
-          : getRetry({ goal: studySession.goal, item, playedOn: studySession.localDate, result }),
-      reward: getCheckpointReward({ counts, kind: checkpoint.kind }),
+      retry: isTricksterDuel(checkpoint)
+        ? getRetry({
+            goal: studySession.goal,
+            item,
+            playedOn: studySession.localDate,
+            result,
+            weekly: checkpoint.weeklyActivity === "trickster",
+          })
+        : null,
+      reward: getCheckpointReward({ counts, ...checkpoint }),
+      ...(checkpoint.weeklyActivity && { weeklyActivity: checkpoint.weeklyActivity }),
       sessionId: block.sessionId,
       status: detail.block.status,
       timeLimitMinutes: checkpoint.timeLimitMinutes,

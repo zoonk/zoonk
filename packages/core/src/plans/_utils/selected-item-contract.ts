@@ -1,4 +1,6 @@
+import { type PlanItem } from "@zoonk/db";
 import { z } from "zod";
+import { WEEKLY_ACTIVITIES } from "../../sessions/brain-power";
 import { type PlannedItem } from "../planner/plan-items";
 import { type SelectedItemFacts } from "../planner/selected-item-facts";
 
@@ -27,6 +29,7 @@ export const selectedItemFactsSchema = z
     schemaVersion: z.literal(1),
     skillIds: z.array(z.string()),
     teachingEnd: z.iso.date().optional(),
+    weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
   })
   .strict();
 
@@ -35,6 +38,10 @@ export type SavedItemFacts = z.infer<typeof selectedItemFactsSchema>;
 export function readSelectedItemFacts(value: unknown): SavedItemFacts | null {
   const parsed = selectedItemFactsSchema.safeParse(value);
   return parsed.success ? parsed.data : null;
+}
+
+export function getWeeklyActivity(item: Pick<PlanItem, "kind"> & { facts?: PlanItem["facts"] }) {
+  return item.kind === "mock" ? "mockExam" : readSelectedItemFacts(item.facts)?.weeklyActivity;
 }
 
 export function getSavedPhaseWorkMinutes({ parts }: SavedItemFacts): number {

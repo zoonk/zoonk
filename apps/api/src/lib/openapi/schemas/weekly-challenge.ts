@@ -1,6 +1,7 @@
 import { EXAM_DAY_CHECKLIST } from "@zoonk/core/checkpoints/weekly-challenge-rules";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { weeklyActivitySchema } from "./checkpoint-evidence";
 import { mockLeftOutSchema } from "./mock-left-out";
 import { logicalDateSchema } from "./study-sessions";
 
@@ -73,7 +74,7 @@ export const weeklyChallengeResponseSchema = z
           .boolean()
           .meta({
             description:
-              "A live call in the language the learner studies, on their current unit, instead of questions: the weekly challenge of a Plus learner who speaks at A2 or above. It has no pass mark; finishing it completes it",
+              "A live call in the language the learner studies. The weekly conversation is available with Plus at speaking level A2 or above.",
           }),
         checklist: z.array(z.enum(EXAM_DAY_CHECKLIST)),
         conditions: mockConditionsSchema.nullable(),
@@ -98,6 +99,7 @@ export const weeklyChallengeResponseSchema = z
           .nullable()
           .meta({ description: "The IANA zone of an exam's start time; null for study time" }),
         title: z.string().nullable().meta({ description: "Null while the challenge has no title" }),
+        weeklyActivity: weeklyActivitySchema.optional(),
       })
       .nullable(),
   })

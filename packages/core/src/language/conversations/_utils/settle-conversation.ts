@@ -65,6 +65,23 @@ async function findBlockContext(tx: TransactionClient, studyBlockId: string | nu
   return tx.studySessionBlock.findUnique({ where: { id: studyBlockId } });
 }
 
+async function finishConversationPlanItem(
+  tx: TransactionClient,
+  input: {
+    completedAt: Date;
+    passed: boolean | undefined;
+    payload: ReturnType<typeof readBlockPayload> | null;
+    planItemId: string | null;
+    userId: string;
+  },
+) {
+  const { completedAt, passed, payload, planItemId, userId } = input;
+
+  if (planItemId && (passed || payload?.checkpoint?.weeklyActivity === "conversation")) {
+    await completePlanItem(tx, { now: completedAt, planItemId, userId });
+  }
+}
+
 function readPlanItemId(payload: unknown): string | null {
   const planItemId = isJsonObject(payload) ? payload.planItemId : null;
   return typeof planItemId === "string" ? planItemId : null;
@@ -189,9 +206,13 @@ export async function settleConversation(
       }
     }
 
-    if (planItemId && checkpoint?.passed) {
-      await completePlanItem(tx, { now: lock.completedAt, planItemId, userId });
-    }
+    await finishConversationPlanItem(tx, {
+      completedAt: lock.completedAt,
+      passed: checkpoint?.passed,
+      payload,
+      planItemId,
+      userId,
+    });
 
     if (input.speakingEvidence) {
       await addSkillEvidence(tx, input.speakingEvidence);
