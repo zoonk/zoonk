@@ -41,8 +41,7 @@ export function CallIntro({ call }: { call: ChallengeCall }) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
   const { challenge } = useChallengeScreen();
-  const rematch = useRematchEyebrow();
-  const eyebrow = challenge.kind === "weekly" ? t("Weekly challenge") : rematch;
+  const eyebrow = useRematchEyebrow();
 
   return (
     <StepCard>
@@ -81,7 +80,10 @@ export function WonCallIntro() {
       <IntroHeading
         title={
           challenge.kind === "weekly"
-            ? t("Weekly challenge done")
+            ? t({
+                description: "A finished practice call in the language the learner studies.",
+                message: "Conversation done",
+              })
             : t({
                 description: "The learner passed this challenge, not just finished it.",
                 message: "Challenge passed",

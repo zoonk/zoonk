@@ -239,6 +239,23 @@ export const KIT_PIECES = [
     title: "The duel",
   },
   {
+    file: "packages/learn/src/challenge/duel-intro.tsx",
+    id: "duel-intro",
+    states: [
+      { id: "phase", label: "A phase's fight" },
+      { id: "weekly", label: "A weekly fight" },
+      { id: "rematch", label: "A rematch" },
+      { id: "weekly-rematch", label: "Weekly, a rematch" },
+      { id: "listening", label: "On recordings" },
+      { id: "upcoming", label: "Not open yet" },
+      { id: "tried", label: "Lost, rematch tomorrow" },
+      { id: "won", label: "Won" },
+    ],
+    summary:
+      "The Trickster's own screen before a fight: him, the title, his shield as the plates it takes to break and the prize. A weekly bout and a phase's fight are one screen, told apart by the plates and the prize. What he'll ask sits behind the header's menu on a phone and beside the screen from a laptop up.",
+    title: "The duel's intro",
+  },
+  {
     file: "packages/learn/src/checkpoints/trickster-shield.tsx",
     id: "duel-header",
     states: [

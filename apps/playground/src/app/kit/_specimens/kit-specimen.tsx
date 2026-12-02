@@ -4,6 +4,7 @@ import { type KitPieceId } from "@/design-system/kit";
 import { BeltSpecimen } from "./belt-specimen";
 import { DateLeafSpecimen } from "./date-leaf-specimen";
 import { DuelHeaderSpecimen } from "./duel-header-specimen";
+import { DuelIntroSpecimen } from "./duel-intro-specimen";
 import { DuelSpecimen } from "./duel-specimen";
 import { EnergySpecimen } from "./energy-specimen";
 import { GainMeterSpecimen } from "./gain-meter-specimen";
@@ -23,6 +24,7 @@ const SPECIMENS = {
   "date-leaf": DateLeafSpecimen,
   duel: DuelSpecimen,
   "duel-header": DuelHeaderSpecimen,
+  "duel-intro": DuelIntroSpecimen,
   energy: EnergySpecimen,
   explain: ExplainSpecimen,
   "gain-meter": GainMeterSpecimen,
