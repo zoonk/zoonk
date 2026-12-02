@@ -143,7 +143,7 @@ private fun RowScope.TakenColumn(
     val locale = currentLocale()
     val percent = formatPercent(mock.share.toDouble(), locale)
     val date = mockDate(mock.finishedAt)
-    val label = listOf(mockTitle(mock.number), mockSubject(mock.shape), date, percent).filter { it.isNotEmpty() }.joinToString()
+    val label = listOf(mockTitle(mock.number), mockSubject(mock.shape), percent, date).filter { it.isNotEmpty() }.joinToString()
     val track = MaterialTheme.colorScheme.surfaceContainerHigh
     val fill = MaterialTheme.colorScheme.tertiary
 
