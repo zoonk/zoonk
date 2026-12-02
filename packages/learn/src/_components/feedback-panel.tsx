@@ -20,7 +20,7 @@ const TONE_CLASS: Readonly<Record<FeedbackTone, string>> = {
 
 /**
  * A verdict and what comes with it. It scrolls itself into sight when it appears, so a verdict
- * under the fold or the pinned bar is still seen, unless its screen reveals it (`OwnFeedbackReveal`).
+ * under the fold or the pinned bar is still seen.
  */
 export function FeedbackPanel({ children, className, ...props }: React.ComponentProps<"section">) {
   return (
