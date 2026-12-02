@@ -5440,9 +5440,6 @@
     "Energy" : {
       "comment" : "A story screen's title: Energy rose."
     },
-    "For your first weekly fight with the Trickster." : {
-      "comment" : "What earned the glasses"
-    },
     "Lesson" : {
       "comment" : "A kind of study step"
     },
@@ -5513,6 +5510,9 @@
     },
     "time" : {
       "comment" : "Under a duration such as \"6 min\": how long the task just finished took."
+    },
+    "For finishing your first weekly Trickster fight." : {
+      "comment" : "What earned the glasses"
     }
   },
   "version" : "1.0"

@@ -46,7 +46,7 @@ private struct StoryBurst: View {
 
   var body: some View {
     if celebrates {
-      Burst(sparks: Self.sparks, delay: .beat)
+      Burst(sparks: Self.sparks, delay: .beat, holdsStill: true)
     }
   }
 }

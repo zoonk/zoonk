@@ -157,7 +157,7 @@ private struct LessonPlayerContent: View {
                 store.state?.progress ?? 0, format: .percent.precision(.fractionLength(0))))
           }
         )
-        .taskTitle(title, isShown: !endShowsTitle)
+        .taskTitle(title, isShown: !endShowsTitle && !isInStory)
         .taskClose { closeButton }
         .toolbar {
           if showsUnsavedAnswers {
@@ -520,6 +520,11 @@ private struct LessonPlayerContent: View {
   }
 
   /// A host's end titles the screen with the lesson's own name, as main's `completionTitled`.
+  /// Main's story bar holds only the way out and the story's dots.
+  private var isInStory: Bool {
+    store.state?.phase == .completed && store.state?.completion?.status == .saved
+  }
+
   private var endShowsTitle: Bool {
     guard ending != nil, let state = store.state, state.phase == .completed else { return false }
     return state.completion?.status == .saving || state.completion?.status == .saved
@@ -552,7 +557,8 @@ private struct LessonPlayerContent: View {
   /// goal, so there's none without one. It holds its place while the run says whether the learner
   /// saved the lesson (`saved` nil), so the bar never moves as it answers.
   private var lessonSave: (target: LessonSaveTarget, goalId: String, saved: Bool?)? {
-    guard !isHosted, !isRefused, let goalId = store.goalID, let lesson = store.lesson else {
+    guard !isHosted, !isRefused, !isInStory, let goalId = store.goalID, let lesson = store.lesson
+    else {
       return nil
     }
 

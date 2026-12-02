@@ -64,7 +64,7 @@ struct MilestoneCopy {
         comment: "What earned the glasses")
     case "aviator":
       String(
-        localized: "For your first weekly fight with the Trickster.", table: "Session",
+        localized: "For finishing your first weekly Trickster fight.", table: "Session",
         comment: "What earned the glasses")
     case "catEye":
       String(

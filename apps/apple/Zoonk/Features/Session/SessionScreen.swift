@@ -9,6 +9,8 @@ struct SessionScreen: View {
 
   var summarySessionID: String?
 
+  @State private var showsStoryBeat = false
+
   /// An exam goal's session questions can skip the Focus test's for today.
   private var examGoalID: String? {
     guard case .day(let view)? = today.today.value, view.goal.kind == .exam else {
@@ -22,7 +24,7 @@ struct SessionScreen: View {
     let playback = router.playback
     let sessionID = today.sessionID
     let isStopped = sessionID.map { playback.stoppedSessionID == $0 } ?? false
-    guard summarySessionID == nil, !isStopped,
+    guard summarySessionID == nil, !isStopped, !showsStoryBeat,
       playback.moment?.sessionCompleted != true
     else { return nil }
 
@@ -113,6 +115,7 @@ struct SessionScreen: View {
               .lonePage()
             }
           }
+          .onPreferenceChange(StoryShowsBeat.self) { showsStoryBeat = $0 }
           .studySkipOptions(skipSource)
           .navigationTitle(
             Text("Today", tableName: "Session", comment: "Session's title: today's study")
@@ -280,7 +283,8 @@ private struct SessionStory: View {
   private func upNext(_ end: StoryEnd) -> some View {
     if let day, day.nextBlock != nil {
       NextStopView(
-        day: day, sessionID: sessionID, goalID: day.goalId ?? today.day?.goal.id, story: end)
+        day: day, sessionID: sessionID, goalID: day.goalId ?? today.day?.goal.id, story: end,
+        testOut: moment.testChapterID.map { ($0, moment.testOutOffer == nil) })
     } else {
       ProgressView()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -299,6 +303,9 @@ private struct NextStopView: View {
   let goalID: String?
   /// The story this screen ends, for its dots and the way back to its earned screens.
   let story: StoryEnd?
+  /// The chapter whose test the story's task offers, and whether it's the one the next stop
+  /// starts.
+  let testOut: (chapterID: String, isNextChapter: Bool)?
 
   @State private var action = VisitRequest<(failed: Bool, stopFailed: Bool)>()
   /// Taps that left a lesson waiting here, so a retry the same run answers follows it again.
@@ -316,11 +323,15 @@ private struct NextStopView: View {
   @State private var isReviewIntroOpen = false
   @AccessibilityFocusState private var isStartFocused: Bool
 
-  init(day: StudyDay, sessionID: String?, goalID: String?, story: StoryEnd?) {
+  init(
+    day: StudyDay, sessionID: String?, goalID: String?, story: StoryEnd?,
+    testOut: (chapterID: String, isNextChapter: Bool)? = nil
+  ) {
     self.day = day
     self.sessionID = sessionID
     self.goalID = goalID
     self.story = story
+    self.testOut = testOut
   }
 
   /// The step a tap on another screen asked for, until it's done; else the day's next.
@@ -427,24 +438,55 @@ private struct NextStopView: View {
     if let next {
       let showsReviewIntro = next.kind == .review && next.maps == nil
 
-      Section {
-        UpNextTitle(
-          block: next,
-          line: showsReviewIntro && !next.capsules.isEmpty
-            && ReviewIntro.isEarly(goalID: goalID)
-            ? ReviewIntro.earlyLine : next.detail)
+      if let held {
+        // Main's `LockedWords`: the held stop keeps its line over the title, the cap's words take
+        // the title's place, and what stays free is a row that opens it.
+        Section {
+          LimitClock(limit: held) { now in
+            let words = held.words(.lessons, now: now)
 
-        if let lessonLine {
-          lessonLine
+            UpNextTitle(
+              block: next, line: words.line.map { String(localized: $0) },
+              title: words.title.map { Text($0) })
+          }
         }
+        .listRowBackground(Color.clear)
 
-        if showsReviewIntro {
-          ReviewIntro(block: next, isOpen: $isReviewIntroOpen)
+        if let alternative {
+          Section {
+            FreeStepRow(block: alternative, isOpening: isOpening) {
+              open(alternative)
+            }
+          }
         }
+      } else {
+        Section {
+          UpNextTitle(
+            block: next,
+            line: showsReviewIntro && !next.capsules.isEmpty
+              && ReviewIntro.isEarly(goalID: goalID)
+              ? ReviewIntro.earlyLine : next.detail)
+
+          if let lessonLine {
+            lessonLine
+          }
+
+          if showsReviewIntro {
+            ReviewIntro(block: next, isOpen: $isReviewIntroOpen)
+          }
+
+          if let testOut, lesson.canStart, !isLessonWorkRunning {
+            TestOutLine(isNextChapter: testOut.isNextChapter) {
+              router.open(.testOut(chapterId: testOut.chapterID))
+            }
+          }
+        }
+        .listRowBackground(Color.clear)
       }
-      .listRowBackground(Color.clear)
 
-      if case .refused(let refusal) = writing {
+      if held != nil {
+        EmptyView()
+      } else if case .refused(let refusal) = writing {
         Section {
           LessonUnavailableView(refusal: refusal, isNotice: true) {
             open(next)
@@ -494,7 +536,12 @@ private struct NextStopView: View {
       .disabled(isOpening)
     }
 
-    if let alternative, isLessonWorkRunning || isLessonUnavailable || isLessonFailed {
+    if held?.offersSubscription == true {
+      SubscribeButton()
+        .buttonStyle(.mainAction)
+    } else if held != nil {
+      EmptyView()
+    } else if let alternative, isLessonWorkRunning || isLessonUnavailable || isLessonFailed {
       mainButton(alternativeTitle(alternative), block: alternative)
     } else if let next, lesson.canStart, !isHeld {
       mainButton(continueTitle, block: next)
@@ -517,6 +564,16 @@ private struct NextStopView: View {
           "We couldn't open the next step. Try again.", table: "Session",
           comment: "Opening the next step failed"))
       : nil
+  }
+
+  /// A cap holding the next lesson, until it opens again. A guest's keeps the notice that asks
+  /// for the account.
+  private var held: HelpLimit? {
+    guard case .refused(let refusal) = writing, case .limitReached = refusal,
+      let limit = refusal.limit, !limit.isOpen(at: .now), !limit.needsAccount
+    else { return nil }
+
+    return limit
   }
 
   private var writing: LessonWriting? {
@@ -868,6 +925,8 @@ extension GenerationWait.Kind {
 private struct UpNextTitle: View {
   let block: StudyBlock
   let line: String?
+  /// In the stop's title's place, such as the words of a cap that holds it.
+  var title: Text?
 
   var body: some View {
     let kind = block.learnKind.name
@@ -886,7 +945,7 @@ private struct UpNextTitle: View {
           .foregroundStyle(.mutedForeground)
       }
 
-      Text(block.displayTitle)
+      (title ?? Text(block.displayTitle))
         .typeStyle(.heroTitle)
         .accessibilityAddTraits(.isHeader)
 
@@ -896,5 +955,32 @@ private struct UpNextTitle: View {
           .foregroundStyle(.mutedForeground)
       }
     }
+  }
+}
+
+/// Main's `FreeStep`: what stays free while a cap holds the next lesson, as a row that opens it.
+private struct FreeStepRow: View {
+  let block: StudyBlock
+  let isOpening: Bool
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      LabeledContent {
+        if isOpening {
+          ProgressView()
+        } else {
+          Text(studyDuration(minutes: block.estimatedMinutes))
+            .monospacedDigit()
+        }
+      } label: {
+        Label {
+          Text(block.displayTitle)
+        } icon: {
+          KindMark(kind: block.learnKind)
+        }
+      }
+    }
+    .disabled(isOpening)
   }
 }
