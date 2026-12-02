@@ -23,7 +23,6 @@ import {
   TaskBody,
   getTaskAsideRootProps,
 } from "../_components/task-layout";
-import { useSteady } from "../_utils/use-steady";
 import { goBackToApp } from "./app-history";
 import { type TaskExitConfirmation, type TaskExitDialog } from "./task-exit-dialog";
 
@@ -212,23 +211,9 @@ export function TaskMainLink({
   children,
   className,
   href,
-  steadyMs = 0,
   toApp = false,
-}: NoGlyph & {
-  children: React.ReactNode;
-  className?: string;
-  href: string;
-  steadyMs?: number;
-  toApp?: boolean;
-}) {
-  const isSteady = useSteady(steadyMs);
-
+}: NoGlyph & { children: React.ReactNode; className?: string; href: string; toApp?: boolean }) {
   const onClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!isSteady()) {
-      event.preventDefault();
-      return;
-    }
-
     const isPlainClick =
       event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 

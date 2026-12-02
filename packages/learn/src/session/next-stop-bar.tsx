@@ -15,7 +15,6 @@ import { ChangeSaveError } from "../_components/save-error";
 import { TaskActionBar } from "../_components/task-layout";
 import { isFocusLost } from "../_utils/is-focus-lost";
 import { useSlowWait } from "../_utils/use-slow-wait";
-import { SCREEN_STEADY_MS } from "../_utils/use-steady";
 import { WaitSlot, useWaitScreen } from "../wait/wait-screen";
 import { StopFailed } from "./action-failed";
 import { type NextStopActions, type NextStopTap } from "./next-stop";
@@ -78,7 +77,6 @@ function useStartState({
   block,
   isReady,
   stopping,
-  story,
   tap,
 }: {
   actions: NextStopActions;
@@ -86,7 +84,6 @@ function useStartState({
   isReady: boolean;
   /** "Stop for today" is on its way, so Start no longer answers: the bar takes the learner one way. */
   stopping: boolean;
-  story: StoryEnd | null;
   tap: NextStopTap | null;
 }) {
   const opening = tap?.state === "opening";
@@ -94,8 +91,6 @@ function useStartState({
   const start = useSessionAction({
     action: () => actions.start(block),
     enterKey: isReady && !opening && !stopping,
-    // After a story's Continue, Start stands where that button was.
-    steadyMs: story?.arrives ? SCREEN_STEADY_MS : 0,
   });
 
   const busy = start.isPending || opening;
@@ -209,15 +204,13 @@ export function NextStopActionBar({
   written: boolean;
 }) {
   const t = useExtracted();
-  // The story's Continue stood where these are, so a second tap meant for it never stops the day.
-  const stop = useSessionAction({ action: actions.stop, steadyMs: SCREEN_STEADY_MS });
+  const stop = useSessionAction({ action: actions.stop });
 
   const start = useStartState({
     actions,
     block,
     isReady: state !== "waiting",
     stopping: stop.isPending,
-    story,
     tap,
   });
 

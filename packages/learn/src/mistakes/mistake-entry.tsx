@@ -97,7 +97,7 @@ function OpenMistakeLessonButton({
   const { failed, isPending, run } = useSessionAction({ action });
 
   return (
-    <form action={() => void run()} className="contents">
+    <form action={run} className="contents">
       <Button busy={isPending} edge={edge} size="sm" type="submit" variant="ghost">
         {t("Open the lesson")}
       </Button>
