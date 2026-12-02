@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
@@ -17,6 +16,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.launch
@@ -47,7 +47,7 @@ class RemindersScreenshots {
         lateinit var navigator: AppNavigator
         show { navigator = it }
 
-        compose.onNodeWithContentDescription("Study days", substring = true).performClick()
+        compose.onNodeWithContentDescription("Study days", substring = true).tapForRender()
         compose.waitForIdle()
 
         assertEquals(AppTab.Plan, navigator.selectedTab)
