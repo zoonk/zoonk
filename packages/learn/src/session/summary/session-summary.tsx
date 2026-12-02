@@ -1,6 +1,7 @@
 "use client";
 
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { type ReminderOfferActions } from "../../reminders/reminder-offer";
 import { type StudySessionSummary } from "../session-types";
 import {
@@ -43,6 +44,10 @@ export function SessionSummary({
   stopped?: boolean;
   summary: StudySessionSummary;
 }) {
+  // Showing the offer claims it, so the page read again comes back without the reminder: the one
+  // this visit opened with stays.
+  const offered = useFirstValue(reminder);
+
   return (
     <SessionSummaryProvider
       value={{
@@ -52,7 +57,7 @@ export function SessionSummary({
         goalKind,
         localDate,
         mistakesHref,
-        reminder,
+        reminder: offered,
         reminderActions,
         signUpHref,
         stopped,
