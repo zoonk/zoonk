@@ -19,6 +19,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -217,6 +219,36 @@ class PlanScreenshots {
                     it.copy(plan = it.plan.copy(suggestedTime = PlanSuggestedTime(PlanSuggestedTime.Kind.EVERYTHING, 110)))
                 },
         )
+
+    @Test
+    @Config(qualifiers = "w411dp-h1900dp-night-xxhdpi")
+    fun examBelowItsSuggestionPhoneDark() = capture("plan-exam-suggestion-line-dark", dark = true, exam = examBelowSuggestion())
+
+    @Test
+    @Config(qualifiers = "w411dp-h3200dp-xhdpi")
+    fun examBelowItsSuggestionPhoneAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("plan-exam-suggestion-line-font200", exam = examBelowSuggestion())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1900dp-xxhdpi")
+    fun examBelowItsSuggestionSheetPhone() {
+        show(exam = examBelowSuggestion())
+        compose.waitForIdle()
+        compose.onNodeWithText("See").tapForRender()
+        compose.waitForIdle()
+        write("plan-exam-suggestion-sheet", compose.onAllNodes(isRoot()).onLast().captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
+    fun examBelowItsSuggestionExpanded() = capture("plan-exam-suggestion-panel", exam = examBelowSuggestion())
+
+    private fun examBelowSuggestion() =
+        examPage(dated = true).let {
+            it.copy(plan = it.plan.copy(suggestedTime = PlanSuggestedTime(PlanSuggestedTime.Kind.EVERYTHING, 130)))
+        }
 
     @Test
     @Config(qualifiers = "w411dp-h1900dp-xxhdpi")

@@ -628,6 +628,8 @@
     <string name="plan_adjust">Adjust</string>
     <string name="plan_go_to_today">Today</string>
     <string name="plan_suggestion">Plan suggestion</string>
+    <!-- Opens what a suggested change to the plan would change. -->
+    <string name="plan_see">See</string>
     <string name="plan_updated">Plan updated</string>
     <string name="plan_updated_sentence">Your plan is updated.</string>
     <string name="plan_see_changes">See what changes</string>
