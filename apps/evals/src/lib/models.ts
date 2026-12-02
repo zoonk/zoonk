@@ -101,6 +101,14 @@ const SPEECH_MODELS: { id: string; name: string }[] = [
   { id: "google/gemini-3.8-flash-tts", name: "gemini-3.8-flash-tts" },
   { id: "google/gemini-3.8-flash-lite-tts", name: "gemini-3.8-flash-lite-tts" },
   { id: "microsoft/mai-voice-2.1-flash", name: "mai-voice-2.1-flash" },
+  // Rejected on 2 Dec 2026 and listed only so their saved results and clips stay readable: they
+  // ignore the IPA hint for look-alike words, and none has an endpoint that rules out training on
+  // learner input, so production refuses to voice with them.
+  { id: "fish-audio/s3-pro", name: "s3-pro" },
+  { id: "assemblyai/tts-1", name: "assemblyai-tts-1" },
+  { id: "elevenlabs/eleven-flash-v2", name: "eleven-flash-v2" },
+  { id: "elevenlabs/eleven-v4-turbo", name: "eleven-v4-turbo" },
+  { id: "elevenlabs/eleven-v4", name: "eleven-v4" },
 ];
 
 const TRANSCRIPTION_MODELS: { id: string; name: string }[] = [
