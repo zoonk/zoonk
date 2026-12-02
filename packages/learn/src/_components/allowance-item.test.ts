@@ -1,6 +1,6 @@
 import { type AllowanceItem } from "@zoonk/core/entitlements/contract";
 import { describe, expect, it } from "vitest";
-import { findShownAllowance, toAllowance } from "./allowance-item";
+import { findShownAllowance } from "./allowance-item";
 
 function item(overrides: Partial<AllowanceItem>): AllowanceItem {
   return {
@@ -22,18 +22,6 @@ function free(overrides: Partial<AllowanceItem>) {
   return { items: [item(overrides)], tier: "free" as const };
 }
 
-describe(toAllowance, () => {
-  it("draws the cap that runs out first", () => {
-    expect(
-      toAllowance(item({ dailyLimit: 3, rollingLimit: 10, usedLast30Days: 9, usedToday: 1 })),
-    ).toStrictEqual({ left: 1, total: 10 });
-  });
-
-  it("has nothing to draw without a cap", () => {
-    expect(toAllowance(item({}))).toBeNull();
-  });
-});
-
 describe(findShownAllowance, () => {
   it("stays hidden while more than three are left", () => {
     expect(
@@ -42,6 +30,25 @@ describe(findShownAllowance, () => {
         kind: "upload",
       }),
     ).toBeNull();
+  });
+
+  it("draws the cap that runs out first", () => {
+    expect(
+      findShownAllowance({
+        allowance: free({
+          dailyLimit: 3,
+          remaining: 1,
+          rollingLimit: 10,
+          usedLast30Days: 9,
+          usedToday: 1,
+        }),
+        kind: "upload",
+      }),
+    ).toStrictEqual({ allowance: { left: 1, total: 10 }, limit: null });
+  });
+
+  it("has nothing to draw without a cap", () => {
+    expect(findShownAllowance({ allowance: free({ remaining: 2 }), kind: "upload" })).toBeNull();
   });
 
   it("draws what's left from three left, with no limit yet", () => {

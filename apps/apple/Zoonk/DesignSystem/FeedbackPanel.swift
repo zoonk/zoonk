@@ -1,40 +1,14 @@
 import SwiftUI
 
-/// Main's `FeedbackTone`: what a checked answer was.
-enum FeedbackTone {
-  case right
-  case neutral
-  case almost
-  case wrong
-
-  /// The verdict's words and glyph, which read on the page and on a panel.
-  var words: Color {
-    switch self {
-    case .right: .successText
-    case .neutral: Color(.foreground)
-    case .almost: .warningText
-    case .wrong: .destructiveText
-    }
-  }
-
-  var symbol: String {
-    switch self {
-    case .right: "checkmark"
-    case .neutral: "minus"
-    case .almost, .wrong: "xmark"
-    }
-  }
-}
-
 /// Main's `FeedbackVerdict`: the verdict in its tone's color, a quiet detail at its end.
 struct FeedbackVerdict<End: View>: View {
   let title: Text
-  let tone: FeedbackTone
+  let tone: VerdictTone
   var symbol: String?
   @ViewBuilder var end: () -> End
 
   init(
-    _ title: Text, tone: FeedbackTone, symbol: String? = nil,
+    _ title: Text, tone: VerdictTone, symbol: String? = nil,
     @ViewBuilder end: @escaping () -> End = { EmptyView() }
   ) {
     self.title = title
@@ -49,7 +23,7 @@ struct FeedbackVerdict<End: View>: View {
         title
       } icon: {
         // Main's `size-4` lucide mark: smaller than the words' own symbol, and as heavy as its ink.
-        Image(systemName: symbol ?? tone.symbol)
+        Image(systemName: symbol ?? (tone == .neutral ? "minus" : tone.symbol))
           .imageScale(.small)
           .fontWeight(.semibold)
       }

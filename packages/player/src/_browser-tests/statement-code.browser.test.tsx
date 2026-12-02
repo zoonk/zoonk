@@ -116,7 +116,6 @@ function openStatement() {
           refresh: vi.fn(),
           stop: vi.fn(),
         }}
-        blocks={[]}
         detail={DETAIL}
         exitHref="/today"
       />

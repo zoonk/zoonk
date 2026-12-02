@@ -8,12 +8,12 @@ import {
   FinishedChapterMapProvider,
 } from "@zoonk/learn/mind-maps/finished-chapter-map";
 
-function MainFinishedChapterMap({ chapter }: { chapter: FinishedChapter }) {
+function MainFinishedChapterMap({ bare, chapter }: { bare?: boolean; chapter: FinishedChapter }) {
   const actions = useMindMapActions(chapter.goalId);
   const learner = useLearnerSummary();
   const plus = learner.status === "ready" && learner.summary.tier === "plus";
 
-  return <FinishedChapterMap actions={actions} chapter={chapter} plus={plus} />;
+  return <FinishedChapterMap actions={actions} bare={bare} chapter={chapter} plus={plus} />;
 }
 
 /** Around the screens whose end can finish a chapter: only they load the map's code. */

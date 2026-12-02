@@ -127,6 +127,24 @@ const SHOTS: Readonly<Record<string, StageShot>> = {
   },
   first: { action: "Start", align: "start", body: <Next next={0} />, second: SECOND },
   last: { action: "Start", align: "start", body: <Next next={LAST_NEXT} />, second: SECOND },
+  later: {
+    align: "start",
+    body: (
+      <>
+        <StageObject>
+          <StopsLine
+            label="Tomorrow"
+            next={0}
+            state="later"
+            stops={[{ done: false, kind: "lesson" }]}
+          />
+        </StageObject>
+        <StageKicker>Tomorrow</StageKicker>
+        <StageTitle>More confined, more jittery</StageTitle>
+      </>
+    ),
+    finish: true,
+  },
   lesson: { action: "Start", align: "start", body: <Next next={LESSON_NEXT} />, second: SECOND },
   locked: {
     action: "Subscribe",

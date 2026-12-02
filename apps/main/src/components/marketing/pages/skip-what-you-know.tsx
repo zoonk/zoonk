@@ -6,7 +6,7 @@ import { PlanAfterMock } from "../scenes/mock-scenes";
 import { CareerPlan, LevelResult, PlacementResult } from "../scenes/plan-scenes";
 
 export async function getSkipWhatYouKnowPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
     art: <ChapterOneAgain />,

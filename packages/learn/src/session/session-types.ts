@@ -27,6 +27,11 @@ export type StudySessionSummary = Extract<
 
 export type StudyMomentView = StudyBlockCompletionView;
 
+/** Whether the queue's next start is admitted, said with the result before it. */
+export type NextStartAvailability = NonNullable<
+  NonNullable<StudyMomentView["next"]>["availability"]
+>;
+
 export type StudyQuestionAnswer = QuestionAnswer;
 
 export type StudyAnswerOutcome =

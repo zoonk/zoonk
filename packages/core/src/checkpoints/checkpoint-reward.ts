@@ -30,22 +30,20 @@ function getBossGlasses({
 export function getCheckpointReward({
   counts,
   kind,
+  mock = false,
   weeklyActivity,
 }: {
   counts: MilestoneCounts;
   kind: CheckpointKind;
+  mock?: boolean;
   weeklyActivity?: WeeklyActivity;
 }): CheckpointReward {
   if (kind === "weekly") {
     return {
-      badge: weeklyActivity === "trickster",
+      badge: weeklyActivity === "trickster" && !mock,
       brainPower: weeklyActivity === "conversation" ? 0 : BRAIN_POWER_BONUS.weeklyChallenge,
       glasses:
-        weeklyActivity !== "trickster" &&
-        weeklyActivity !== "conversation" &&
-        counts.bigChallenges === 0
-          ? "aviator"
-          : null,
+        weeklyActivity === "trickster" && !mock && counts.bigChallenges === 0 ? "aviator" : null,
       phaseComplete: false,
     };
   }

@@ -7,7 +7,7 @@ import { ExamDay } from "../scenes/exam-scenes";
 import { LessonStep } from "../scenes/lesson-step-scenes";
 
 export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
     art: <DayFillsUp />,

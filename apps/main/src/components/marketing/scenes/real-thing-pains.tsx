@@ -9,7 +9,7 @@ import { Mono, SceneBody, SceneCard, SceneRow, SceneRows } from "./scene-kit";
 const WEEKS = Array.from({ length: 8 }, (_, index) => index + 1);
 
 export async function EmptyTrack() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <Drawing className="max-w-136">
@@ -45,7 +45,7 @@ export async function FrozenReply() {
 }
 
 export async function UnmarkedEssay() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <Drawing className="max-w-120">
@@ -64,7 +64,7 @@ export async function UnmarkedEssay() {
 const DONE_CHAPTERS = 3;
 
 export async function DoneButUnsure() {
-  const [t, { topic }] = await Promise.all([getExtracted(), getExampleSet()]);
+  const [t, { topic }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
 
   return (
     <Drawing className="max-w-lg">
@@ -90,7 +90,7 @@ export async function DoneButUnsure() {
 }
 
 export async function EmptyFrame() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <Drawing className="max-w-120">

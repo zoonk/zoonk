@@ -121,7 +121,7 @@ export const TASK_ASIDE_PLACE_CLASS = "lg:fixed lg:right-0 lg:w-[calc(var(--task
 export const TASK_ASIDE_HEADER_CLASS =
   "px-frame flex h-13 shrink-0 items-center justify-between gap-3 pr-16 xl:h-15";
 
-export function TaskAsideHeader({
+function TaskAsideHeader({
   className,
   meta,
   title,

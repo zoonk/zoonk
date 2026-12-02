@@ -5,6 +5,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,8 +18,10 @@ import {
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
+import { keepBlockStory } from "./_utils/completion-story";
 import { addExtraStudyBlock } from "./add-extra-study-block";
 import { finishStudyBlock } from "./finish-study-block";
+import { getStudyBlockStory } from "./get-study-block-story";
 import { getStudySession } from "./get-study-session";
 import { getStudySessionSummary } from "./get-study-session-summary";
 import { scoreLessonAnswers } from "./score-lesson-answers";
@@ -317,6 +320,78 @@ describe("ending a session", () => {
     await expect(
       prisma.followUp.findMany({ orderBy: { kind: "asc" }, where: { userId: user.id } }),
     ).resolves.toStrictEqual(owed);
+  });
+
+  it("stores the earned certificate's sheet and reads it after acknowledgment", async () => {
+    const { session, user } = await setup();
+    const certificate = await certificateFixture({ userId: user.id });
+
+    const block = await studySessionBlockFixture({
+      completedAt: new Date(),
+      kind: "learn",
+      payload: {
+        storyFacts: {
+          brainPower: { after: 15, before: 0 },
+          certificateCodes: [certificate.code],
+          energy: { after: 1, before: 0 },
+          opening: {
+            brainPower: 15,
+            correct: 1,
+            id: "done",
+            kind: "done",
+            netScore: null,
+            seconds: 40,
+            taskKind: "learn",
+            total: 1,
+          },
+        },
+      },
+      sessionId: session.id,
+      status: "completed",
+    });
+
+    const { story } = await keepBlockStory({ blockId: block.id, userId: user.id });
+    const earned = story?.beats.find(({ kind }) => kind === "certificate");
+
+    expect(earned).toMatchObject({
+      certificate: {
+        code: certificate.code,
+        title: certificate.title,
+        topics: ["Light and matter"],
+      },
+      code: certificate.code,
+    });
+
+    await expect(
+      prisma.studySessionBlock.findUnique({ where: { id: block.id } }),
+    ).resolves.toMatchObject({ payload: { story } });
+
+    await markCertificateShown(certificate.code);
+    await prisma.user.update({ data: { name: "Ana Silva" }, where: { id: user.id } });
+
+    await expect(
+      getStudyBlockStory({ blockId: block.id, sessionId: session.id }),
+    ).resolves.toMatchObject({
+      status: "ready",
+      story: {
+        beats: [
+          { kind: "done" },
+          {
+            certificate: {
+              code: certificate.code,
+              recipientName: "Ana Silva",
+              shownAt: expect.any(String),
+              title: certificate.title,
+              topics: ["Light and matter"],
+            },
+            code: certificate.code,
+            id: earned?.id,
+            kind: "certificate",
+            shownAt: expect.any(String),
+          },
+        ],
+      },
+    });
   });
 
   it("brings back a certificate whose moment was lost, until the learner closes it", async () => {

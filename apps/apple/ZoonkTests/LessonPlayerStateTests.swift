@@ -135,6 +135,51 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.firstVerdicts, [step.id: false], "the first verdict still counts")
   }
 
+  func testAFirstMissStaysOpenAndItsFirstChangeDoesWhatTryAgainDoes() throws {
+    var state = LessonPlayerState(lessonId: "lesson", steps: [try step(fillBlank)])
+    let step = try XCTUnwrap(state.currentStep)
+    let built = LessonAnswer.fillBlank(userAnswers: ["est"])
+    state.select(built, for: step.id)
+    state.resolve(
+      step.id, result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(built, step: step))))
+
+    XCTAssertEqual(state.missedTry?.isCorrect, false, "its blanks show their marks")
+    XCTAssertEqual(ShownVerdict(state)?.fixing, true, "the bar says Not quite")
+    XCTAssertNil(ShownVerdict(state)?.result, "with no answer shown")
+
+    state.select(built, for: step.id)
+    XCTAssertEqual(state.notice, .selfCorrect, "the same answer leaves the verdict where it is")
+
+    state.select(.fillBlank(userAnswers: ["suis"]), for: step.id)
+    XCTAssertNil(state.notice)
+    XCTAssertNil(state.missedTry)
+    XCTAssertNil(ShownVerdict(state), "Check is back")
+
+    var pressed = LessonPlayerState(lessonId: "lesson", steps: [step])
+    pressed.select(built, for: step.id)
+    pressed.resolve(
+      step.id, result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(built, step: step))))
+    pressed.tryAgain()
+    XCTAssertNil(pressed.notice)
+    XCTAssertEqual(pressed.currentAnswer, built, "Try again gives the answer back to change")
+  }
+
+  func testAMissedQuestionHasItsOwnSegmentAndComesBackAsASecondTry() throws {
+    var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
+    state.continueLesson()
+    state.continueLesson()
+    XCTAssertFalse(state.isSecondTry)
+
+    try answerCheck(&state, optionId: "wrong")
+    XCTAssertEqual(state.segments, [.read, .read, .wrong, .ahead, .returns])
+    state.continueLesson()
+    state.continueLesson()
+
+    XCTAssertEqual(state.currentStep?.id, "check")
+    XCTAssertTrue(state.isSecondTry)
+    XCTAssertEqual(state.segments, [.read, .read, .wrong, .read, .current])
+  }
+
   func testALateVerdictForAScreenTheLearnerLeftChangesNothing() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
     state.continueLesson()

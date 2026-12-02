@@ -21,6 +21,7 @@ struct PatternScreen: View {
   @State private var saveFailures = 0
   @State private var showsSaveReport = false
   @State private var showsRule = false
+  @State private var isExplaining = false
   /// One id for this drill, sent again by Try again, so a retry after a lost response counts once.
   @State private var requestId = UUID().uuidString.lowercased()
 
@@ -153,15 +154,40 @@ struct PatternScreen: View {
       question: question, translation: item.translation, labels: .trueFalse, result: result,
       draft: $draft)
 
-    return PracticeTaskLayout(segments: segments(pattern, index: index), index: index) {
+    let checkedQuestion = result.map {
+      CheckedQuestion(
+        answer: $0.answer, question: question, labels: .trueFalse, isCorrect: $0.isCorrect,
+        correctAnswer: $0.correctAnswer, explanation: item.feedback)
+    }
+
+    let goOn = PracticeMainButton(
+      title: isLast
+        ? LocalizedStringResource(
+          "See result", table: "Practice",
+          comment: "Ends a pattern drill to see its result.")
+        : LocalizedStringResource(
+          "Continue", table: "Practice", comment: "Moves on after a grade."),
+      isBusy: isSaving
+    ) {
+      isExplaining = false
+      if isLast {
+        Task { await save(pattern) }
+      } else {
+        checked = nil
+        draft = nil
+        step = .question(index + 1)
+      }
+    }
+
+    return PracticeTaskLayout(
+      segments: segments(pattern, index: index), index: index,
+      band: checkedQuestion.map { checked in
+        BarBand(checked, explain: checked.explains() ? { isExplaining = true } : nil) {}
+      }
+    ) {
       asked.stimulus
     } response: {
       asked.response
-
-      if let result {
-        PracticeFeedbackPanel(
-          verdict: PracticeVerdict(isCorrect: result.isCorrect), explanation: item.feedback)
-      }
     } actions: {
       if saveFailures > 0, !isSaving {
         PracticeSaveError(
@@ -170,23 +196,7 @@ struct PatternScreen: View {
       }
 
       if result != nil {
-        PracticeMainButton(
-          title: isLast
-            ? LocalizedStringResource(
-              "See result", table: "Practice",
-              comment: "Ends a pattern drill to see its result.")
-            : LocalizedStringResource(
-              "Continue", table: "Practice", comment: "Moves on after a grade."),
-          isBusy: isSaving
-        ) {
-          if isLast {
-            Task { await save(pattern) }
-          } else {
-            checked = nil
-            draft = nil
-            step = .question(index + 1)
-          }
-        }
+        goOn
       } else {
         PracticeMainButton(
           title: LocalizedStringResource(
@@ -199,12 +209,17 @@ struct PatternScreen: View {
         }
       }
     }
-    .announcesStatus(
-      result.map {
-        [String(localized: PracticeVerdict(isCorrect: $0.isCorrect).label), item.feedback]
-          .compactMap(\.self).joinedSentences()
+    .environment(\.answerArrives, true)
+    .announcesStatus(checkedQuestion?.announcement)
+    .sheet(isPresented: $isExplaining) {
+      if let checkedQuestion {
+        PracticeExplainSheet(close: { isExplaining = false }) {
+          PracticeExplainView(checked: checkedQuestion)
+        } bar: {
+          PracticeActionRow { goOn }
+        }
       }
-    )
+    }
     .navigationTitle(
       Text("Mistake pattern", tableName: "Practice", comment: "Title of a mistake pattern screen.")
     )

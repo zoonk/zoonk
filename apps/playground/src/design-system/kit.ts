@@ -1,3 +1,5 @@
+import { STORY_STATES } from "./story-states";
+
 /**
  * The shared pieces screens are composed from, each with every state it draws. `/kit` shows them in
  * a phone or a desktop frame, and `/kit/show?piece=…&state=…` shows one alone.
@@ -69,6 +71,14 @@ export const KIT_PIECES = [
     title: "Stage",
   },
   {
+    file: "packages/learn/src/session/story/story.tsx",
+    id: "story",
+    states: STORY_STATES,
+    summary:
+      "What a finished task earned, one screen per thing in the order core sends: Done, a level, Energy, missions, a milestone, a certificate, a chapter, then Up next or the day's end. Each screen plays once as Continue opens it; Back and a later read are still.",
+    title: "Story",
+  },
+  {
     file: "packages/learn/src/_components/stops-line.tsx",
     id: "stops",
     states: [
@@ -80,6 +90,7 @@ export const KIT_PIECES = [
       { id: "waiting", label: "Waiting" },
       { id: "failed", label: "Failed" },
       { id: "locked", label: "Locked" },
+      { id: "later", label: "Another day" },
       { id: "many", label: "Many stops" },
       { id: "stopped", label: "Stopped early" },
     ],

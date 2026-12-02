@@ -8,10 +8,12 @@ import { PublicVisitorActions } from "./public-visitor-actions";
 /** Static: a visitor's bar is in the HTML, and the learner summary in the browser swaps in a learner's. */
 export function PublicHeader({
   hideStart,
+  menus,
   ownStart,
   pathname,
 }: {
   hideStart?: boolean;
+  menus?: boolean;
   ownStart?: boolean;
   pathname?: string;
 }) {
@@ -24,7 +26,7 @@ export function PublicHeader({
           }
         />
       }
-      nav={<PublicNavLinks {...getMarketingPlace(pathname)} />}
+      nav={<PublicNavLinks menus={menus} {...getMarketingPlace(pathname)} />}
       start={<PublicBarStart visitor={<PublicHomeLink />} />}
     />
   );

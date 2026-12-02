@@ -8,8 +8,9 @@ import { ChangeSaveError } from "../_components/save-error";
 import { TITLE_ROW_CLASS, TRUNCATED_TITLE_CLASS } from "../_components/title-row";
 import { useFormatDuration } from "../_utils/time-format";
 import { useSessionAction } from "../session/use-session-action";
-import { ROW_MARK_CLASS, getRowClass } from "./today-block-row";
+import { getRowClass } from "./today-block-row";
 import { useTodayScreen } from "./today-context";
+import { ROW_MARK_CLASS } from "./today-row-mark";
 import { getHeldMinutes } from "./today-time";
 
 /**

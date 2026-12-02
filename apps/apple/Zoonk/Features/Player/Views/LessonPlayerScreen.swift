@@ -5,6 +5,7 @@ final class LessonPlayerDependencies {
   let api: LessonPlayerAPI
   let cache: AppCache
   let preferences: Resource<LearningPreferences>
+  let saveSounds: @MainActor (Bool) async -> Bool
   let blockFinished: @MainActor (_ sessionID: String, BlockMoment) -> Void
   let sessionStarted: @MainActor (_ sessionID: String) -> Void
   let runStarting: @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void
@@ -12,6 +13,7 @@ final class LessonPlayerDependencies {
 
   init(
     api: LessonPlayerAPI, cache: AppCache, preferences: Resource<LearningPreferences>,
+    saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
     blockFinished: @escaping @MainActor (_ sessionID: String, BlockMoment) -> Void,
     sessionStarted: @escaping @MainActor (_ sessionID: String) -> Void,
     runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void = {
@@ -21,6 +23,7 @@ final class LessonPlayerDependencies {
     self.api = api
     self.cache = cache
     self.preferences = preferences
+    self.saveSounds = saveSounds
     self.blockFinished = blockFinished
     self.sessionStarted = sessionStarted
     self.runStarting = runStarting
@@ -91,6 +94,7 @@ struct LessonPlayerScreen: View {
             router.openStudy(destination == .changed ? .today : destination)
           },
           api: player.api, cache: player.cache, preferences: player.preferences,
+          saveSounds: player.saveSounds,
           lessonResource: player.lesson(id: lessonId, hostedAs: host),
           canRecord: recording.input != nil, blockFinished: player.blockFinished,
           sessionStarted: player.sessionStarted, runStarting: player.runStarting),
@@ -178,6 +182,19 @@ private struct LessonPlayerContent: View {
             screenMenuItems(state)
           }
         }
+    }
+    .sheet(isPresented: isShowingExplainSheet, onDismiss: store.explainSheetClosed) {
+      if let state = store.state, let step = state.currentStep, let shown = ShownVerdict(state) {
+        VerdictExplainSheet(close: store.closeExplain) {
+          LessonExplainView(shown: shown, store: store, recap: state.recap)
+        } bar: {
+          LessonActionBar(
+            store: store, state: state, step: step, promptAudio: store.promptAudio.prompt,
+            isInExplain: true)
+        }
+        .environment(store.work(for: step.id, round: state.rounds[step.id] ?? 0))
+        .environment(store.promptAudio)
+      }
     }
     .sheet(isPresented: isShowingAskSheet) {
       LessonAskPanel(store: store, isBeside: false)
@@ -405,6 +422,16 @@ private struct LessonPlayerContent: View {
     }
   }
 
+  private var isShowingExplainSheet: Binding<Bool> {
+    Binding {
+      store.explaining != nil && !store.isSpread
+    } set: { isShown in
+      if !isShown {
+        store.closeExplain()
+      }
+    }
+  }
+
   private var guestEnding: LessonGuestEnding? {
     guard store.endsAsGuest, let lesson = store.lesson else {
       return nil
@@ -424,6 +451,19 @@ private struct LessonPlayerContent: View {
         Image(systemName: "sparkles")
       }
     }
+
+    // iOS 27's toolbar overflow menu shows a Toggle disabled, so the switch is a button whose
+    // speaker says whether sounds are on.
+    Button {
+      store.setSoundsEnabled(!store.soundsEnabled)
+    } label: {
+      Label {
+        Text("Sounds", tableName: "Player")
+      } icon: {
+        Image(systemName: store.soundsEnabled ? "speaker.wave.2" : "speaker.slash")
+      }
+    }
+    .accessibilityAddTraits(store.soundsEnabled ? [.isToggle, .isSelected] : .isToggle)
 
     if state.canSkipWriting {
       Button {

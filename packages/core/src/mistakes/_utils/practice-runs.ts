@@ -145,6 +145,7 @@ export function loadCountedRuns(
       brainPower: true,
       contentIds: true,
       correctAnswers: true,
+      endedAt: true,
       id: true,
       incorrectAnswers: true,
       seconds: true,
@@ -171,10 +172,9 @@ export async function matchRun(
   const fresh = credited.filter((answer) => !counted.has(answer.id));
   const members = new Set([...(run ? readRunAnswerIds(run) : []), ...fresh.map(({ id }) => id)]);
 
-  const runAnswers =
-    fresh.length > 0 && !members.isSubsetOf(ids)
-      ? await findAnswers(tx, { id: { in: [...members] }, userId })
-      : credited.filter(({ id }) => members.has(id));
+  const runAnswers = members.isSubsetOf(ids)
+    ? credited.filter(({ id }) => members.has(id))
+    : await findAnswers(tx, { id: { in: [...members] }, userId });
 
   return { fresh, run: run ?? null, runAnswers };
 }

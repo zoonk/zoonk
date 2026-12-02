@@ -3,7 +3,8 @@
 import { CountUp } from "@zoonk/ui/components/count-up";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
-import { useFormatter } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
+import { Readout } from "./finish-readout";
 
 /** Brain Power earned, as a readout's figure: violet, counting up from the press that earned it. */
 export function BrainPowerCount({ delayMs, points }: { delayMs?: number; points: number }) {
@@ -13,6 +14,22 @@ export function BrainPowerCount({ delayMs, points }: { delayMs?: number; points:
     <span className="text-brain-text" data-slot="brain-power-count">
       <CountUp delayMs={delayMs} format={(value) => `+${format.number(value)}`} value={points} />
     </span>
+  );
+}
+
+/** Brain Power as a stage's readout: counted up on the press that earned it, still when seen again. */
+export function StageBrainPower({ arrives, points }: { arrives: boolean; points: number }) {
+  const t = useExtracted();
+  const format = useFormatter();
+
+  return (
+    <Readout label={t("Brain Power")} size="stage">
+      {arrives ? (
+        <BrainPowerCount points={points} />
+      ) : (
+        <span className="text-brain-text">{`+${format.number(points)}`}</span>
+      )}
+    </Readout>
   );
 }
 

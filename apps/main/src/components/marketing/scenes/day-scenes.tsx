@@ -40,7 +40,7 @@ async function getMissedRows(plan: "career" | "exam"): Promise<MissedRow[]> {
 
 export async function MissedDay({ plan }: { plan: "career" | "exam" }) {
   const [t, minutes, rows] = await Promise.all([
-    getExtracted(),
+    getExtracted("marketing"),
     getMinutesFormatter(),
     getMissedRows(plan),
   ]);
@@ -79,7 +79,7 @@ export async function MissedDay({ plan }: { plan: "career" | "exam" }) {
 }
 
 export async function ReminderScene() {
-  const [t, calendar] = await Promise.all([getExtracted(), getSceneCalendar()]);
+  const [t, calendar] = await Promise.all([getExtracted("marketing"), getSceneCalendar()]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -120,7 +120,7 @@ export async function ReminderScene() {
 }
 
 export async function ReviewToday({ rows }: { rows?: readonly string[] }) {
-  const [t, minutes] = await Promise.all([getExtracted(), getMinutesFormatter()]);
+  const [t, minutes] = await Promise.all([getExtracted("marketing"), getMinutesFormatter()]);
 
   const titles = rows ?? [
     t("Changes in a row multiply"),
@@ -202,7 +202,7 @@ export async function ReviewTimeline({
 }: {
   items?: readonly { meaning: string; word: string }[];
 }) {
-  const [t, { words }] = await Promise.all([getExtracted(), getLanguageWords()]);
+  const [t, { words }] = await Promise.all([getExtracted("marketing"), getLanguageWords()]);
   const [first, second] = items ?? words;
   const today = t("Today");
 

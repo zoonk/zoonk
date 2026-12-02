@@ -7,7 +7,7 @@ import { CertificateScene } from "../scenes/proof-scenes";
 import { EmptyFrame } from "../scenes/real-thing-pains";
 
 export async function getCertificatesPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
     art: <EmptyFrame />,

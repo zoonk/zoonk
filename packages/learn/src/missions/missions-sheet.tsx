@@ -3,9 +3,48 @@
 import { isFullMeal } from "@zoonk/core/sessions/missions";
 import { useExtracted, useFormatter } from "next-intl";
 import { ListGroup } from "../_components/list-group";
+import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useTodayScreen } from "../today/today-context";
 import { MissionsFace } from "../today/today-missions-face";
-import { MissionRow } from "./missions-card";
+import { MissionStepLine, useMissionName, useMissionStateLabel } from "./mission-copy";
+import { type MissionLinks, type MissionView, useMissionOpen } from "./mission-links";
+import { MissionListRow } from "./mission-list";
+import { MissionMark } from "./mission-mark";
+
+function MissionRow({
+  buddy,
+  links,
+  mission,
+  weeklyCall,
+}: {
+  buddy: LearnBuddy | null;
+  links: MissionLinks;
+  mission: MissionView;
+  weeklyCall?: boolean;
+}) {
+  const missionName = useMissionName(buddy, { weeklyCall });
+  const stateLabel = useMissionStateLabel(buddy);
+  const done = mission.status === "done";
+  const opens = done || mission.waitReason ? undefined : mission.opens;
+  const target = useMissionOpen({ links, opens });
+
+  return (
+    <MissionListRow
+      detail={done ? null : <MissionStepLine mission={mission} />}
+      mark={<MissionMark buddy={buddy} done={done} kind={mission.kind} />}
+      muted={done || Boolean(mission.waitReason)}
+      name={missionName(mission)}
+      stateLabel={stateLabel({
+        asks: Boolean(links.askBuddy),
+        done,
+        kind: mission.kind,
+        opens,
+        waitReason: mission.waitReason,
+      })}
+      target={target}
+    />
+  );
+}
 
 /**
  * The day's missions behind Today's row: the buddy wearing them as a ring beside what doing them all

@@ -42,7 +42,6 @@ function HeldStep({ entry }: { entry: DayEntry }) {
       exitHref={SESSION_EXIT_HREF}
       generationId={null}
       lesson="ready"
-      lessonsComing={shown.day.lessonsComing}
       minutesLeft={shown.day.minutes.left}
       notWritten={null}
       sessionBar={shown.day.sessionBar}
