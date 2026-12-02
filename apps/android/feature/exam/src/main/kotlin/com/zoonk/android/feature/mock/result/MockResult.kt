@@ -30,6 +30,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.exam.TitledSheet
+import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.runner.MockRun
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.MockRunnerViewModel
@@ -44,8 +45,8 @@ import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.LocalStepHeading
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.StepPagerActions
+import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.barButtonEnd
@@ -289,7 +290,7 @@ internal fun MockResult(
             CelebrationScope(play = !viewModel.openedFinished) {
                 TaskScaffold(
                     onClose = if (placement) onContinue else navigator::closeTask,
-                    title = { StepDots(shown.size, position) },
+                    title = { StepsTitle(mockTitle(view.number), shown.size, position) },
                     actions = {
                         if (result != null && hasDetails(view, result, about)) {
                             TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
