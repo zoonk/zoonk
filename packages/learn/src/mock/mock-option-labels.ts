@@ -115,7 +115,6 @@ function countQuestions(option: Pick<MockOptionView, "questions" | "sections">):
     : option.questions;
 }
 
-/** The written test is sized in essays, as the chooser names it, never in questions it doesn't ask. */
 export function useMockOptionQuestions() {
   const t = useExtracted();
 
