@@ -7,7 +7,6 @@ import { DETAIL_PRIMARY_CLASS } from "../_components/detail-page";
 import { EnterLink } from "../_components/enter-button";
 import {
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
@@ -28,10 +27,6 @@ export function useMockEntryDescription({ bySubject }: { bySubject: boolean }): 
 export function MockEntryRow({ hrefs, view }: { hrefs: MockEntryHrefs; view: MockOptionsView }) {
   const t = useExtracted();
   const target = getMockEntryTarget({ hrefs, view });
-
-  const description = useMockEntryDescription({
-    bySubject: view.options.some((option) => option.kind === "area"),
-  });
 
   if (!target) {
     return null;
@@ -54,7 +49,6 @@ export function MockEntryRow({ hrefs, view }: { hrefs: MockEntryHrefs; view: Moc
               })
             : t("Take a mock exam")}
         </ListRowTitle>
-        {!target.resume && <ListRowDescription>{description}</ListRowDescription>}
       </ListRowContent>
     </ListRowLink>
   );
