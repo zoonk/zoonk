@@ -3214,7 +3214,7 @@ msgstr "Não conseguimos explicar agora. Tente de novo em instantes."
 #: src/lesson/feedback/lesson-explain.tsx
 msgctxt "VM0Q1f"
 msgid "Right answer:"
-msgstr "Resposta correta:"
+msgstr "Resposta certa:"
 
 #. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
 #: src/lesson/feedback/lesson-explain.tsx
