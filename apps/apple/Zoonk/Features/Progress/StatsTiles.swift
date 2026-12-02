@@ -247,28 +247,3 @@ private struct StatTileRows: Layout {
     return row.map { subviews[$0].sizeThatFits(proposal).height }.max() ?? 0
   }
 }
-
-/// Ringed so White shows on a light page and Black on a dark one.
-struct BeltDot: View {
-  let belt: ProgressBelt
-  @ScaledMetric(relativeTo: .caption) private var size = 10.0
-
-  var body: some View {
-    Circle()
-      .fill(belt.color)
-      .strokeBorder(Color.mutedForeground.opacity(0.35), lineWidth: 1)
-      .frame(width: size, height: size)
-      .accessibilityHidden(true)
-  }
-}
-
-struct StatsLine: View {
-  let text: Text
-
-  var body: some View {
-    text
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-      .frame(maxWidth: 560, alignment: .leading)
-  }
-}

@@ -201,7 +201,7 @@ struct StatsCalendar: View {
   }
 
   private var grid: some View {
-    Canvas { context, _ in
+    Canvas { context, size in
       for (index, day) in visibleDays.enumerated() {
         let path = Path(roundedRect: square(index), cornerRadius: 2)
         context.fill(path, with: .color(shades[0]))
@@ -221,12 +221,20 @@ struct StatsCalendar: View {
           with: .color(Color(.systemBackground)), lineWidth: 1)
       }
 
+      var labelsEnd = -Double.infinity
+
       for (week, text, isLast) in monthLabels {
         let label = context.resolve(
           Text(text).font(TypeStyle.small.monospaced().font(in: context.environment))
             .foregroundStyle(Color.faint))
+        let width = label.measure(in: size).width
         let x = Double(week) * step + (isLast ? cell : 0)
+        let start = isLast ? x - width : x
+
+        guard start >= labelsEnd + 4 else { continue }
+
         context.draw(label, at: CGPoint(x: x, y: 0), anchor: isLast ? .topTrailing : .topLeading)
+        labelsEnd = start + width
       }
     }
     .frame(idealWidth: gridWidth(step: step), maxWidth: gridWidth(step: step))

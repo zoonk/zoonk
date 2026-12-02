@@ -26,27 +26,3 @@ struct BeltTicks: View {
     .accessibilityHidden(true)
   }
 }
-
-/// Main's `LevelBadge`: the level's number on its belt's color.
-struct LevelBadge: View {
-  let belt: ProgressBelt
-  let level: Int
-
-  @ScaledMetric(relativeTo: .body) private var size = 40.0
-
-  private var isLight: Bool {
-    [.white, .yellow, .orange].contains(belt)
-  }
-
-  var body: some View {
-    Text(level, format: .number)
-      .typeStyle(.body.weight(.semibold).monospaced())
-      .foregroundStyle(isLight ? Color.black.opacity(0.8) : .white)
-      .frame(width: size, height: size)
-      .background(belt.color, in: .circle)
-      .overlay {
-        Circle().strokeBorder(.primary.opacity(0.1))
-      }
-      .accessibilityHidden(true)
-  }
-}

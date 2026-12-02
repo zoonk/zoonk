@@ -520,7 +520,8 @@ private struct RewardRows: View {
             } title: {
               Text(levelName(belt, stripes.after.level))
             } icon: {
-              BeltDot(belt: belt)
+              Belt(belt: belt)
+                .frame(width: 22)
             }
 
             // The ticks hold still: each level already landed at the end of the block that reached it.

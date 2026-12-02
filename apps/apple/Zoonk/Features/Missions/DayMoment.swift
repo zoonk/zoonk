@@ -219,7 +219,8 @@ struct LevelRow: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 12) {
-        LevelBadge(belt: belt, level: level)
+        Belt(belt: belt)
+          .frame(width: 40)
           .settles(delay: delay)
 
         VStack(alignment: .leading, spacing: 2) {

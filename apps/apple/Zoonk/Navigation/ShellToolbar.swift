@@ -219,7 +219,8 @@ private struct LevelLabel: View {
 
   var body: some View {
     HStack(spacing: 6) {
-      BeltDot(belt: belt)
+      Belt(belt: belt)
+        .frame(width: 22)
 
       if inWords {
         Text(

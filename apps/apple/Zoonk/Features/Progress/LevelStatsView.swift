@@ -5,7 +5,7 @@ struct LevelStatsView: View {
 
   var body: some View {
     StatsContent(state: progress.level.state, retry: { await progress.level.refresh() }) { level in
-      BeltProgression(level: level)
+      LevelProgression(level: level)
     }
     .loads(progress.level)
   }
@@ -18,103 +18,110 @@ extension LevelProgress {
   }
 }
 
-/// Main's belt panel: the belt and its number with the learner's Brain Power, the drawn belt, and
-/// what the next number takes. Under it, every belt.
-private struct BeltProgression: View {
-  @Environment(\.horizontalSizeClass) private var sizeClass
-
+/// Main's `LevelProgression`: the level and belt as one readout with the learner's Brain Power,
+/// the belt with a stripe per level, what the next level takes, and every belt.
+private struct LevelProgression: View {
   let level: LevelProgress
 
-  /// White and black would wash the panel white or gray, so their panel stays neutral.
-  private var isNeutral: Bool {
-    level.belt == .white || level.belt == .black
-  }
-
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      VStack(alignment: .leading, spacing: 16) {
-        HStack(alignment: .firstTextBaseline) {
-          Text(beltAndNumber(level.belt, level.level))
-            .typeStyle(.section)
-            .frame(maxWidth: .infinity, alignment: .leading)
+    VStack(alignment: .leading, spacing: 20) {
+      FlowLayout(spacing: 16) {
+        BigQuantity(
+          String(
+            localized: "\(level.level) \(String(localized: level.belt.localizedTitle))",
+            table: "Progress", locale: .appLanguage,
+            comment:
+              "The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number."
+          ))
 
+        Text(
+          "\(level.totalBrainPower.formatted(.number.locale(.appLanguage))) BP",
+          tableName: "Progress",
+          comment:
+            "The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”."
+        )
+        .typeStyle(.rowTitle.monospaced())
+        .foregroundStyle(.brainText)
+      }
+      .accessibilityElement(children: .combine)
+
+      LevelBelt(
+        belt: level.belt, level: level.level, share: level.isMaxLevel ? nil : level.share,
+        marked: true
+      )
+      .frame(maxWidth: 320)
+      .frame(maxWidth: .infinity)
+    }
+
+    NextLevel(level: level)
+
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(alignment: .firstTextBaseline) {
+        Text("Belts", tableName: "Progress", comment: "Title of the belts on the Level page")
+          .typeStyle(.sectionTitle)
+          .accessibilityAddTraits(.isHeader)
+
+        Spacer(minLength: 12)
+
+        if let next = level.nextBelt {
           Text(
-            "\(level.totalBrainPower.formatted(.number.locale(.appLanguage))) Brain Power (BP)",
+            "\(String(localized: next.belt.shortTitle)) at \(next.startBrainPower.formatted(.number.locale(.appLanguage))) BP",
             tableName: "Progress",
             comment:
-              "The learner's Brain Power atop the Level page, with the unit's short form from the style guide in parentheses, so learners link the two. Where the short form is the full name, leave the parentheses out."
+              "Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”."
           )
-          .typeStyle(.rowTitle)
-          .monospacedDigit()
-          .foregroundStyle(.brainText)
-        }
-        .accessibilityElement(children: .combine)
-
-        BeltDrawing(level: level, isWide: sizeClass == .regular)
-
-        nextLine
-          .typeStyle(.body)
+          .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
+        }
       }
-      .padding(sizeClass == .regular ? 24 : 16)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .background {
-        RoundedRectangle(cornerRadius: 16, style: .continuous)
-          .fill(isNeutral ? Color.muted : Color.card)
-          .overlay {
-            if !isNeutral {
-              RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(level.belt.color.opacity(0.1))
-            }
-          }
-      }
-      .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
 
       BeltRack(current: level.belt)
-        // A section's gap from the panel; the line under it is the rack's own.
-        .padding(.top, 12)
-
-      // On a belt's tenth level the panel already names the next belt.
-      if let next = level.nextBelt, level.level < 10 {
-        StatsLine(
-          text: Text(
-            "\(String(localized: next.belt.localizedTitle)) comes after level \(10), at \(next.startBrainPower.formatted(.number.locale(.appLanguage))) Brain Power",
-            tableName: "Progress",
-            comment:
-              "{next} is a belt's name, such as \"Yellow belt\". {count} is a belt's last level, 10."
-          ))
-      }
     }
   }
+}
 
-  @ViewBuilder
-  private var nextLine: some View {
-    if level.nextBelt == nil, level.isMaxLevel {
+/// The next number to reach, or on a belt's tenth the next belt, and how much Brain Power is left.
+private struct NextLevel: View {
+  let level: LevelProgress
+
+  var body: some View {
+    if level.isMaxLevel {
       Label {
         Text("Every belt earned", tableName: "Progress")
       } icon: {
         StatusMark(status: .done)
       }
-    } else if level.level == 10, let next = level.nextBelt {
-      Text(
-        "\(level.bpToNextLevel.formatted(.number.locale(.appLanguage))) Brain Power to \(String(localized: next.belt.localizedTitle))",
-        tableName: "Progress",
-        comment:
-          "What the next belt takes, at a belt's tenth number, as in 96 Brain Power to Yellow belt")
+      .typeStyle(.rowTitle)
     } else {
-      Text(
-        "\(level.bpToNextLevel.formatted(.number.locale(.appLanguage))) Brain Power to level \(level.level + 1)",
-        tableName: "Progress")
-    }
-  }
+      VStack(alignment: .leading, spacing: 12) {
+        HStack(alignment: .firstTextBaseline) {
+          Group {
+            if level.level == 10, let next = level.nextBelt {
+              Text(next.belt.localizedTitle)
+            } else {
+              Text(
+                "Level \(level.level + 1)", tableName: "Progress",
+                comment: "The next level to reach, on the Level page")
+            }
+          }
+          .typeStyle(.sectionTitle)
+          .accessibilityAddTraits(.isHeader)
 
-  private func beltAndNumber(_ belt: ProgressBelt, _ number: Int) -> String {
-    String(
-      localized: "\(String(localized: belt.localizedTitle))\u{00A0}· Level \(number)",
-      table: "Progress",
-      locale: .appLanguage,
-      comment:
-        "A belt and a level inside it, from 1 to 10, as in “Yellow belt · Level 2”. It heads the Level page."
-    )
+          Spacer(minLength: 12)
+
+          Text(
+            "\(level.bpToNextLevel.formatted(.number.locale(.appLanguage))) BP to go",
+            tableName: "Progress",
+            comment:
+              "How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”."
+          )
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
+        }
+
+        Meter(value: level.share, fill: .brain, height: 8)
+      }
+      .accessibilityElement(children: .combine)
+    }
   }
 }

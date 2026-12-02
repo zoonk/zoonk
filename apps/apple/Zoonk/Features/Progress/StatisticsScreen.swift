@@ -76,8 +76,8 @@ struct StatisticsScreen: View {
 }
 
 private struct StatsOverview: View {
-  @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(ProgressStore.self) private var progress
+  @Environment(AppRouter.self) private var router
 
   var body: some View {
     content
@@ -97,36 +97,44 @@ private struct StatsOverview: View {
         async let patterns: Void = progress.patterns.refresh()
         _ = await (activity, level, energy, score, patterns)
       }
-    } else if let activity = progress.activity.value,
-      activity.summary.learningDays > 0 || progress.level.value != nil
-    {
-      StatsPage {
-        PageHeader(
-          Text(AppTab.statistics.title))
+    } else {
+      let activity = progress.activity.value
+      let studied = (activity?.summary.learningDays ?? 0) > 0 || progress.level.value != nil
 
-        OverviewTiles(
-          activity: activity.summary, energy: progress.energy.value, level: progress.level.value,
-          score: progress.score.value?.performance)
+      let page = StatsPage {
+        PageHeader(Text(AppTab.statistics.title))
 
-        ActivityCalendar(days: activity.days)
+        VStack(alignment: .leading, spacing: 16) {
+          DaysStudied(days: activity?.summary.learningDays ?? 0)
+          ActivityCalendar(days: activity?.days ?? [])
+        }
 
-        if sizeClass == .regular {
-          StatsColumns(minimumWidth: 860) {
-            ScoreTrend(score: progress.score.value)
-              .frame(maxWidth: .infinity, alignment: .topLeading)
-            PatternsOverview(patterns: progress.patterns.value)
-              .frame(maxWidth: .infinity, alignment: .topLeading)
-          }
-        } else {
-          PatternsLinkRow(patterns: progress.patterns.value)
+        DividedRows {
+          LevelStatRow(level: progress.level.value)
+          EnergyStatRow(energy: studied ? progress.energy.value : nil)
+          RightAnswersStatRow(score: progress.score.value?.performance)
+          BestDayStatRow(patterns: progress.patterns.value)
         }
       }
-    } else {
-      StatsEmpty()
+
+      if studied {
+        page
+      } else {
+        page.bottomBar {
+          Button {
+            router.showRoot(of: .today)
+          } label: {
+            Text(
+              "Start a lesson", tableName: "Progress",
+              comment: "Main action on Statistics before any lesson")
+          }
+          .buttonStyle(.mainAction)
+        }
+      }
     }
   }
 
-  /// Whether every read has an answer, so the overview draws once instead of tile by tile.
+  /// Whether every read has an answer, so the overview draws once instead of row by row.
   private var isSettled: Bool {
     func settled<Value>(_ state: LoadState<Value>) -> Bool {
       switch state {
@@ -141,70 +149,198 @@ private struct StatsOverview: View {
   }
 }
 
-private struct OverviewTiles: View {
-  let activity: ActivitySummary
-  let energy: EnergyProgress?
-  let level: LevelProgress?
-  let score: ScorePerformance?
-
-  @ScaledMetric(relativeTo: .body) private var minimumWidth = 150.0
+/// Main's `DaysStudied`: the page's one readout.
+struct DaysStudied: View {
+  let days: Int
 
   var body: some View {
-    StatTileGrid(columns: [4, 2, 1], minimumWidth: minimumWidth) {
+    BigQuantity(
+      String(
+        localized: "\(days) days studied", table: "Progress", locale: .appLanguage,
+        comment: "The readout over a calendar of study days"))
+  }
+}
+
+/// Main's `StatRow`: a stat's mark, its name, its fact drawn small and its value, opening its page.
+private struct StatRow<Mark: View, Drawing: View>: View {
+  let section: StatsSection
+  let title: Text
+  /// "–" while there's nothing to show.
+  let value: String
+  @ViewBuilder let mark: Mark
+  @ViewBuilder let drawing: Drawing
+
+  @ScaledMetric(relativeTo: .body) private var valueWidth = 48.0
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  var body: some View {
+    StatsSectionLink(section: section) {
+      HStack(spacing: 12) {
+        ListRow(title) {
+          mark
+        } trailing: {
+          HStack(spacing: 12) {
+            if !dynamicTypeSize.isAccessibilitySize {
+              drawing
+                .frame(width: 80)
+            }
+
+            Text(verbatim: value)
+              .typeStyle(.rowTitle)
+              .foregroundStyle(Color(.foreground))
+              .frame(minWidth: valueWidth, alignment: .trailing)
+          }
+        }
+
+        DisclosureChevron()
+      }
+      .contentShape(.rect)
+      .modifier(
+        StatsSelection(
+          section: section, shape: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)))
+    }
+    .buttonStyle(.plain)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(title)
+    .accessibilityValue(Text(verbatim: value))
+    .accessibilityAddTraits(.isButton)
+  }
+}
+
+private struct StatRowMeter: View {
+  let share: Double?
+  let color: Color
+
+  var body: some View {
+    MeterParts(
+      parts: [MeterParts.Part(fill: share.map { .share($0, color: color) } ?? .track)],
+      height: 6)
+  }
+}
+
+private let dash = "–"
+
+private struct LevelStatRow: View {
+  let level: LevelProgress?
+
+  var body: some View {
+    StatRow(
+      section: .level, title: Text(StatsSection.level.title),
+      value: level.map { "\($0.level)" } ?? dash
+    ) {
       if let level {
-        TileLink(section: .level) {
-          StatTile(
-            label: Text(StatsSection.level.title),
-            value: Text(level.level, format: .number),
-            icon: { BeltDot(belt: level.belt) },
-            detail: Text(level.belt.localizedTitle)
-          )
-        }
+        Belt(belt: level.belt).frame(width: 24)
+      } else {
+        Image(systemName: "circle").foregroundStyle(.faint)
       }
-
-      if let energy {
-        TileLink(section: .energy) {
-          StatTile(
-            label: Text(StatsSection.energy.title),
-            value: Text(verbatim: wholePercent(energy.currentEnergy)),
-            systemImage: "bolt.fill", tone: .energy)
-        }
-      }
-
-      TileLink(section: .activity) {
-        StatTile(
-          label: Text(
-            "Days studied", tableName: "Progress",
-            comment: "Tile: how many days the learner studied"),
-          value: Text(activity.learningDays, format: .number),
-          systemImage: "calendar.badge.checkmark", tone: .success)
-      }
-
-      TileLink(section: .score) {
-        StatTile(
-          label: Text(StatsSection.score.title),
-          value: Text(verbatim: score.map { metricPercent($0.score) } ?? "–"),
-          systemImage: "chart.line.uptrend.xyaxis", tone: .success)
-      }
+    } drawing: {
+      StatRowMeter(
+        share: level.flatMap {
+          $0.isMaxLevel ? nil : Double($0.progressInLevel) / Double(max($0.bpPerLevel, 1))
+        }, color: .brain)
     }
   }
 }
 
-private struct TileLink<Tile: View>: View {
-  let section: StatsSection
-  @ViewBuilder let tile: Tile
+private struct EnergyStatRow: View {
+  let energy: EnergyProgress?
 
   var body: some View {
-    let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-
-    StatsSectionLink(section: section) {
-      tile
-        .environment(\.statTileOpens, true)
-        .contentShape([.interaction, .hoverEffect], shape)
-        .hoverEffect(.highlight)
-        .modifier(StatsSelection(section: section, shape: shape))
+    StatRow(
+      section: .energy, title: Text(StatsSection.energy.title),
+      value: energy.map { wholePercent($0.currentEnergy) } ?? dash
+    ) {
+      EnergyBattery(share: (energy?.currentEnergy ?? 0) / 100).frame(width: 24)
+    } drawing: {
+      EmptyView()
     }
-    .buttonStyle(.plain)
+  }
+}
+
+private struct RightAnswersStatRow: View {
+  let score: ScorePerformance?
+
+  var body: some View {
+    StatRow(
+      section: .score,
+      title: Text(
+        "Right answers", tableName: "Progress",
+        comment: "Statistics row: the share of answers right"),
+      value: score.map { metricPercent($0.score) } ?? dash
+    ) {
+      Image(systemName: "checkmark.circle").foregroundStyle(.success)
+    } drawing: {
+      StatRowMeter(share: score.map { $0.score / 100 }, color: .success)
+    }
+  }
+}
+
+private struct BestDayStatRow: View {
+  let patterns: ScorePatterns?
+
+  var body: some View {
+    StatRow(
+      section: .patterns,
+      title: Text(
+        "Best day", tableName: "Progress", comment: "The day of the week the learner answers best"),
+      value: value
+    ) {
+      Image(systemName: "crown").foregroundStyle(.mutedForeground)
+    } drawing: {
+      StatRowBars(patterns: patterns)
+    }
+  }
+
+  private var value: String {
+    guard let patterns else { return dash }
+
+    if case .best(let day) = patterns.dayVerdict {
+      return day.weekday.localizedShortTitle()
+    }
+
+    return patterns.bestDayName ?? dash
+  }
+}
+
+/// Main's `StatRowBars`: seven bars, one a weekday from Monday, scaled from the lowest share to the
+/// highest, the best one solid; grey bars stand in for the week before there are answers.
+private struct StatRowBars: View {
+  let patterns: ScorePatterns?
+
+  private static let empty = [0.6, 0.3, 0.5, 0.35, 0.8, 0.5, 0.4]
+  private static let week: [ProgressWeekday] = [
+    .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
+  ]
+
+  var body: some View {
+    let shares: [Double?] = Self.week.map { weekday in
+      guard let day = patterns?.weekdays.first(where: { $0.weekday == weekday }),
+        day.performance.totalAnswers > 0
+      else { return nil }
+      return day.performance.score / 100
+    }
+    let known = shares.compactMap(\.self)
+    let isEmpty = known.isEmpty
+    let low = known.min() ?? 0
+    let range = (known.max() ?? 0) - low
+    let best = patterns?.dayVerdict.best.flatMap { best in Self.week.firstIndex(of: best.weekday) }
+
+    HStack(alignment: .bottom, spacing: 0) {
+      ForEach(0..<7, id: \.self) { index in
+        let share = isEmpty ? Self.empty[index] : shares[index]
+        let scaled = isEmpty || range == 0 ? (share ?? 0) : ((share ?? low) - low) / range
+
+        if index > 0 { Spacer(minLength: 0) }
+
+        RoundedRectangle(cornerRadius: 2, style: .continuous)
+          .fill(
+            isEmpty ? Color.surface3 : index == best ? Color.success : Color.success.opacity(0.35)
+          )
+          .frame(width: 6, height: 5 + scaled * 13)
+      }
+    }
+    .frame(height: 20, alignment: .bottom)
+    .accessibilityHidden(true)
   }
 }
 
@@ -218,176 +354,11 @@ private struct StatsSelection<Outline: InsettableShape>: ViewModifier {
     let isShown = sectionOpen?.shown == section
 
     content
-      .overlay {
+      .background {
         if isShown {
-          shape.fill(.selectedTint)
+          shape.fill(.selectedTint).padding(-6)
         }
       }
       .accessibilityAddTraits(isShown ? .isSelected : [])
   }
-}
-
-private struct ScoreTrend: View {
-  let score: ScoreProgress?
-
-  var body: some View {
-    StatsBlock(
-      title: Text(
-        "Score\u{00A0}· 90 days", tableName: "Progress",
-        comment: "Title of the Score trend on the overview"),
-      trailing: number
-    ) {
-      if let score {
-        ScoreTrendChart(score: score)
-      } else {
-        Text(
-          "Your score shows after your first answers.", tableName: "Progress",
-          comment: "In place of the Score trend before the learner has answers"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-      }
-    }
-  }
-}
-
-extension ScoreTrend {
-  @ViewBuilder
-  fileprivate var number: some View {
-    if let score {
-      Text(metricPercent(score.performance.score))
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
-    }
-  }
-}
-
-private struct PatternsOverview: View {
-  let patterns: ScorePatterns?
-
-  var body: some View {
-    StatsBlock(
-      title: Text(
-        "Patterns\u{00A0}· 90 days", tableName: "Progress",
-        comment: "Title of the patterns on the overview"),
-      trailing: seeAll
-    ) {
-      VStack(alignment: .leading, spacing: 8) {
-        VStack(spacing: 0) {
-          row(Text(LocalizedStringResource.bestDay), value: patterns?.bestDayName)
-          Divider()
-          row(Text(LocalizedStringResource.bestTime), value: patterns?.bestTimeName)
-        }
-        .padding(.horizontal)
-        .panel(cornerRadius: 16)
-
-        if patterns.needsAnswers {
-          PatternsHint()
-        }
-      }
-    }
-  }
-
-  private var seeAll: some View {
-    StatsSectionLink(section: .patterns) {
-      HStack(spacing: 4) {
-        Text("See all", tableName: "Progress", comment: "Opens every pattern from the overview")
-        Image(systemName: "chevron.forward")
-          .imageScale(.small)
-      }
-      .typeStyle(.body)
-    }
-    .buttonStyle(.borderless)
-  }
-
-  private func row(_ label: Text, value: String?) -> some View {
-    LabeledContent {
-      Text(value ?? .notYet)
-        .foregroundStyle(.primary)
-    } label: {
-      label
-    }
-    .typeStyle(.body)
-    .padding(.vertical, 12)
-  }
-}
-
-/// Main's phone row: both patterns under its title, and what fills a "Not yet" under the row.
-private struct PatternsLinkRow: View {
-  let patterns: ScorePatterns?
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      StatsSectionLink(section: .patterns) {
-        HStack(spacing: 12) {
-          VStack(alignment: .leading, spacing: 2) {
-            Text(StatsSection.patterns.title)
-              .typeStyle(.rowTitle)
-              .foregroundStyle(Color(.foreground))
-
-            Group {
-              Text(fact(.bestDay, patterns?.bestDayName))
-              Text(fact(.bestTime, patterns?.bestTimeName))
-            }
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-
-          Image(systemName: "chevron.forward")
-            .typeStyle(.note.weight(.semibold))
-            .foregroundStyle(.faint)
-            .accessibilityHidden(true)
-        }
-        // Main's flat row on the page, not a box.
-        .padding(.vertical, 11)
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .contentShape(.rect)
-        .modifier(
-          StatsSelection(
-            section: .patterns, shape: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-          ))
-      }
-      .buttonStyle(.plain)
-
-      if patterns.needsAnswers {
-        PatternsHint()
-      }
-    }
-  }
-
-  private func fact(_ label: LocalizedStringResource, _ value: String?) -> String {
-    [String(localized: label), value ?? .notYet].joinedFacts()
-  }
-}
-
-/// What makes an empty pattern fill.
-private struct PatternsHint: View {
-  var body: some View {
-    Text("Answer more questions to see when you do best.", tableName: "Progress")
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-      .frame(maxWidth: .infinity, alignment: .leading)
-  }
-}
-
-extension Optional where Wrapped == ScorePatterns {
-  /// Main's `needsAnswers`: a pattern still says "Not yet".
-  fileprivate var needsAnswers: Bool {
-    guard let patterns = self else { return true }
-    return patterns.dayVerdict == .notEnough || patterns.timeVerdict == .notEnough
-  }
-}
-
-extension String {
-  fileprivate static var notYet: String {
-    String(localized: "Not yet", table: "Progress", comment: "A stat without a value yet")
-  }
-}
-
-extension LocalizedStringResource {
-  fileprivate static let bestDay = LocalizedStringResource(
-    "Best day", table: "Progress", comment: "The day of the week the learner answers best")
-  fileprivate static let bestTime = LocalizedStringResource(
-    "Best time", table: "Progress", comment: "The part of the day the learner answers best")
 }
