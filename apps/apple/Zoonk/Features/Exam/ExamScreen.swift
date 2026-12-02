@@ -151,8 +151,14 @@ struct ExamList: View {
       } label: {
         if options.running != nil {
           Text("Continue", tableName: "Exam", comment: "A running mock")
+        } else if exam.nextMock != nil {
+          Text(
+            "Take an extra mock", tableName: "Exam",
+            comment:
+              "Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming."
+          )
         } else {
-          Text("New mock exam", tableName: "Exam", comment: "Opens the mock chooser")
+          Text("Take a mock exam", tableName: "Exam")
         }
       }
       .buttonStyle(.mainAction)
