@@ -11,7 +11,7 @@ import { type TricksterActName } from "@zoonk/ui/components/trickster-actor";
 
 export const CHARACTER_RULES: readonly string[] = [
   "A character never moves as a single unit: no hop, pop, landing, tip, slide or fade of the whole buddy or the whole Trickster, its face in the navigation included. Inside an act its body may squash, stretch or lean on its feet, as long as it reads natural, while its face and loose parts do their own thing.",
-  "It acts with its parts, eyes first: the eyes lead (a blink, a glance), the brows and mouth follow, then the head and the arms, and the loose parts (antennae, a tail, a crown) last, swinging past their stop.",
+  "It acts with its parts, eyes first: the eyes lead (a blink, a glance), the brows and mouth follow, then the head and the arms, and the loose parts (each kind's own: Zu's and Beep's antennae, Noodle's folds, Otto's lower tentacles, the Trickster's tail and crown) last, swinging past their stop. Every buddy plays every act with its own parts.",
   "An expression swaps the whole face, as a 2D animator replaces a drawing, while the eyes are shut or a part is squashed, so the change reads as one motion. The arms never mirror each other: one starts a frame later and goes less far.",
   "It reacts where it appears because something happened (the learner's work earned something, a challenge was decided, its answer came in): its act plays once, on the moment's beat (`reaction`, as `useCelebration` says). In the big celebrations its whole body reacts. A reload, a revisit or the way back draws the act's landing still, so the server draws the final pose and nothing flashes.",
   "It holds still where it only illustrates a screen or is small: the sidebar and the tab bar, Today and its missions card, list rows and marks, pickers, empty states.",
@@ -138,7 +138,8 @@ export const CHARACTER_PARTS: readonly CharacterPart[] = [
   },
   {
     moves: "Loose parts: they lag behind what drives them and follow through on `ease-follow`.",
-    parts: "`antenna-left`, `antenna-right`, `antenna`; the Trickster's `tail`, `crown`",
+    parts:
+      "Zu's `antenna-left` and `antenna-right`, Beep's `antenna`, Noodle's `folds`, Otto's `tentacle-left`, `tentacle-middle` and `tentacle-right`; the Trickster's `tail`, `crown`",
   },
 ];
 

@@ -174,12 +174,11 @@ export default function CharactersPage() {
       </DocHeader>
 
       <DocSection
-        intro="Each act plays from its own start. Slow it to 10% to judge it frame by frame; with reduced motion an act only changes the face."
+        intro="Each act plays from its own start, on every buddy, stage and pair of glasses: pick them above the buddy. Slow it to 10% to judge it frame by frame; with reduced motion an act only changes the face."
         title="Acting"
       >
-        <div className="grid gap-4 xl:grid-cols-3">
-          <BuddyStage beltColor="orange" energy={SPECIMEN_ENERGY} kind="zu" name="Zu" />
-          <BuddyStage beltColor="blue" energy={SPECIMEN_ENERGY} kind="otto" name="Otto" />
+        <div className="grid gap-4 lg:grid-cols-2">
+          <BuddyStage energy={SPECIMEN_ENERGY} />
           <TricksterStage />
         </div>
       </DocSection>

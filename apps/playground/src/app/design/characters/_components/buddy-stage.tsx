@@ -3,9 +3,9 @@
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { type ActorHandle, type BuddyActName, BuddyActor } from "@zoonk/ui/components/buddy-actor";
 import { type BeltColor } from "@zoonk/utils/belt-level";
-import { type BuddyKind } from "@zoonk/utils/buddy";
+import { type BuddyGlasses, type BuddyKind } from "@zoonk/utils/buddy";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Stage, stageRate, useStageSwitches } from "./stage";
+import { Stage, StageChoice, stageRate, useStageSwitches } from "./stage";
 
 const ACTS: readonly { label: string; name: BuddyActName; start: BuddyExpression }[] = [
   { label: "Blink", name: "blink", start: "happy" },
@@ -16,19 +16,34 @@ const ACTS: readonly { label: string; name: BuddyActName; start: BuddyExpression
   { label: "Proud", name: "proud", start: "happy" },
 ];
 
-export function BuddyStage({
-  beltColor,
-  energy,
-  kind,
-  name,
-}: {
-  beltColor: BeltColor;
-  energy: number;
-  kind: BuddyKind;
-  name: string;
-}) {
+const KINDS: readonly { label: string; value: BuddyKind }[] = [
+  { label: "Zu", value: "zu" },
+  { label: "Beep", value: "beep" },
+  { label: "Noodle", value: "noodle" },
+  { label: "Otto", value: "otto" },
+];
+
+const STAGES: readonly { label: string; value: BeltColor }[] = [
+  { label: "Baby", value: "white" },
+  { label: "Young", value: "orange" },
+  { label: "Adult", value: "blue" },
+];
+
+const GLASSES: readonly { label: string; value: BuddyGlasses }[] = [
+  { label: "Round", value: "round" },
+  { label: "Star", value: "star" },
+  { label: "Aviator", value: "aviator" },
+  { label: "Cat-eye", value: "catEye" },
+  { label: "Retro", value: "retro" },
+  { label: "Monocle", value: "monocle" },
+];
+
+export function BuddyStage({ energy }: { energy: number }) {
   const actor = useRef<ActorHandle<BuddyActName>>(null);
   const switches = useStageSwitches();
+  const [kind, setKind] = useState<BuddyKind>("zu");
+  const [beltColor, setBeltColor] = useState<BeltColor>("orange");
+  const [glasses, setGlasses] = useState<BuddyGlasses>("round");
   const [take, setTake] = useState<{ act: BuddyActName; id: number } | null>(null);
   const start = ACTS.find((act) => act.name === take?.act)?.start ?? "happy";
   const rate = stageRate(switches.slow);
@@ -46,8 +61,15 @@ export function BuddyStage({
   return (
     <Stage
       acts={ACTS}
+      controls={
+        <div className="flex flex-col gap-1.5">
+          <StageChoice choices={KINDS} label="Buddy" onChange={setKind} value={kind} />
+          <StageChoice choices={STAGES} label="Stage" onChange={setBeltColor} value={beltColor} />
+          <StageChoice choices={GLASSES} label="Glasses" onChange={setGlasses} value={glasses} />
+        </div>
+      }
       current={take?.act ?? null}
-      name={name}
+      name="The buddy"
       onPlay={(act) => setTake((previous) => ({ act, id: (previous?.id ?? 0) + 1 }))}
       switches={switches}
     >
@@ -56,6 +78,7 @@ export function BuddyStage({
         className="h-56"
         energy={energy}
         expression={start}
+        glasses={glasses}
         key={take?.id ?? 0}
         kind={kind}
         ref={actor}
