@@ -25,8 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.richtext.RichInlineText
@@ -291,7 +292,15 @@ fun VerdictExplainRow(
  * line, Explain and the buttons. Main's `height < 36em`, where `em` is the reader's own text size, so one rule holds both.
  */
 @Composable
-fun isShortForText(): Boolean = LocalConfiguration.current.screenHeightDp < SHORT_SCREEN_EMS * BODY_EM * LocalDensity.current.fontScale
+fun isShortForText(): Boolean = windowHeight().value < SHORT_SCREEN_EMS * BODY_EM * LocalDensity.current.fontScale
+
+/** The window's height, which a split screen or a free-form window makes shorter than the display. */
+@Composable
+fun windowHeight(): Dp =
+    with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.height
+            .toDp()
+    }
 
 /** The bar's tint over the page, so what scrolls under it never shows through. */
 @Composable

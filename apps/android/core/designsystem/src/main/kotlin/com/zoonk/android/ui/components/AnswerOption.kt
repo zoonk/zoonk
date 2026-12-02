@@ -226,7 +226,7 @@ fun AnswerOption(
             if (marked) {
                 {
                     val verdict = keyGlyph.takeIf { key == AnswerKey.None && result != null }
-                    AnswerMark(picked, several, optionStyle, onPicture = stacked, verdict, Modifier.drawnIn { drawn.value })
+                    AnswerMark(picked, several, optionStyle, onPicture = stacked, verdict) { drawn.value }
                 }
             } else {
                 null
@@ -269,7 +269,7 @@ private fun AnswerMark(
     line: TextStyle,
     onPicture: Boolean,
     verdict: Painter?,
-    verdictModifier: Modifier,
+    drawn: () -> Float,
 ) {
     Box(
         Modifier
@@ -279,7 +279,7 @@ private fun AnswerMark(
     ) {
         if (!onPicture) Text(" ", style = line)
         if (verdict != null) {
-            Icon(verdict, contentDescription = null, modifier = verdictModifier.size(16.dp), tint = LocalContentColor.current)
+            Icon(verdict, contentDescription = null, modifier = Modifier.drawnIn(drawn).size(16.dp), tint = LocalContentColor.current)
         } else if (several) {
             Checkbox(checked = picked, onCheckedChange = null, modifier = Modifier.controlInk(vertically = true))
         } else {

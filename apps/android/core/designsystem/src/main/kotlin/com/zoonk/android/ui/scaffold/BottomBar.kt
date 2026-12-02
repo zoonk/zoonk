@@ -50,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -66,6 +65,7 @@ import com.zoonk.android.ui.components.LocalButtonSize
 import com.zoonk.android.ui.components.barColor
 import com.zoonk.android.ui.components.isWideLayout
 import com.zoonk.android.ui.components.markColor
+import com.zoonk.android.ui.components.windowHeight
 import com.zoonk.android.ui.theme.ZoonkMotion
 
 /**
@@ -178,7 +178,7 @@ private fun BarBand(
     columnMargin: Dp,
     foldEnd: Dp,
 ) {
-    val half = LocalConfiguration.current.screenHeightDp.dp * BAND_SHARE
+    val half = windowHeight() * BAND_SHARE
     Box(
         Modifier
             .fillMaxWidth()
