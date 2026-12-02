@@ -11,6 +11,9 @@ import { LearnNoGoal } from "../_components/learn-no-goal";
 import { LearnNotFound } from "../_components/learn-not-found";
 import { SavedLessonsClient } from "./saved-lessons-client";
 
+/** The same read as the completed lessons page, so its count is that page's and the link opens warm. */
+const MAX_COMPLETED = 1000;
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t("Saved lessons") };
@@ -42,7 +45,7 @@ async function SavedLessonsBody() {
 
   const [result, completed] = await Promise.all([
     listCurrentUserSavedLessons({ goalId: goal.id }),
-    listCurrentUserCompletedLessons({ goalId: goal.id, limit: 1, offset: 0 }),
+    listCurrentUserCompletedLessons({ goalId: goal.id, limit: MAX_COMPLETED, offset: 0 }),
   ]);
 
   if (result.status !== "ready") {
@@ -58,10 +61,7 @@ async function SavedLessonsBody() {
     <SavedLessonsClient
       completed={
         completed.status === "ready"
-          ? {
-              count: completed.filter?.total ?? completed.lessons.length,
-              latestTitle: completed.lessons[0]?.title ?? null,
-            }
+          ? { count: completed.lessons.length, latestTitle: completed.lessons[0]?.title ?? null }
           : { count: 0, latestTitle: null }
       }
       goalId={goal.id}
