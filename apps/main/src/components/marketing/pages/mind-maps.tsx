@@ -3,8 +3,8 @@ import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { ReviewToday } from "../scenes/day-scenes";
 import { ChapterMindMap, MindMap } from "../scenes/mind-map-scenes";
-import { TutorChat } from "../scenes/practice-scenes";
 import { ScatteredNotes } from "../scenes/sticks-pains";
+import { TutorChat } from "../scenes/tutor-chat-scenes";
 
 export async function getMindMapsPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
@@ -49,7 +49,7 @@ export async function getMindMapsPage(): Promise<MarketingPageContent> {
     description: t(
       "Every Zoonk lesson and chapter has a mind map: the big idea in the middle and its parts around it, on one page. Part of every study plan. Start free.",
     ),
-    example: goals["school-and-college"],
+    example: goals["exam-prep"],
     lead: t(
       "Each lesson and each chapter has a mind map: the big idea in the middle and its parts around it, on one page.",
     ),

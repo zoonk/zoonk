@@ -1,7 +1,5 @@
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { VerdictBarFix, VerdictBarStruck } from "@zoonk/learn/_components/verdict-bar";
-import { TricksterArt } from "@zoonk/learn/checkpoints/trickster-art";
-import { cn } from "@zoonk/ui/lib/utils";
 import { AwardIcon, LockIcon, ShareIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import {
@@ -14,8 +12,6 @@ import {
   SceneRows,
   SceneTitle,
 } from "./scene-kit";
-
-const WIN_AT = 7;
 
 function Criterion({ name, share, value }: { name: string; share: number; value: string }) {
   return (
@@ -110,64 +106,6 @@ export async function VersionChange() {
             );
           })}
         </SceneRows>
-      </SceneBody>
-    </SceneCard>
-  );
-}
-
-export async function ChallengeScene() {
-  const t = await getExtracted();
-
-  const pips = [
-    "right",
-    "right",
-    "wrong",
-    "right",
-    "right",
-    "right",
-    "now",
-    "ahead",
-    "ahead",
-    "ahead",
-  ];
-
-  const won = pips.filter((pip) => pip === "right").length;
-
-  return (
-    <SceneCard>
-      <SceneHead title={t("Challenge · Chapter 3")} />
-      <SceneBody>
-        <div className="flex items-center gap-5">
-          <TricksterArt className="size-24 sm:size-28" />
-          <div className="min-w-0">
-            <p className="text-readout text-4xl">
-              {won}
-              <span className="text-muted-foreground text-base font-medium tracking-[-0.01em]">{` ${t("of {count} to win", { count: String(WIN_AT) })}`}</span>
-            </p>
-            <p className="text-muted-foreground mt-1 text-sm">
-              {t("Lose, and you can ask for a rematch.")}
-            </p>
-          </div>
-        </div>
-        <div className="mt-6 flex gap-1.5">
-          {pips.map((pip, index) => (
-            <span
-              className={cn(
-                "h-2.5 flex-1 rounded-full",
-                pip === "right" && "bg-success",
-                pip === "wrong" && "bg-destructive",
-                pip === "now" && "ring-success ring-[1.5px] ring-inset",
-                pip === "ahead" && "bg-surface-3",
-              )}
-              // oxlint-disable-next-line react/no-array-index-key -- Ten fixed questions.
-              key={index}
-            />
-          ))}
-        </div>
-        <div className="mt-2 flex justify-between">
-          <Mono>{1}</Mono>
-          <Mono>{pips.length}</Mono>
-        </div>
       </SceneBody>
     </SceneCard>
   );

@@ -15,16 +15,7 @@ import {
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
-import {
-  Kind,
-  Mono,
-  SceneBody,
-  SceneCard,
-  SceneHead,
-  SceneRow,
-  SceneRows,
-  WrongMark,
-} from "./scene-kit";
+import { Mono, SceneBody, SceneCard, SceneHead, SceneRow, SceneRows, WrongMark } from "./scene-kit";
 
 type OptionState = "right" | "wrong" | null;
 
@@ -149,58 +140,6 @@ export async function MistakeCauses() {
         prompt={t("Only answer when you're sure. Saying you're not sure is fine.")}
         title={t("Read a value off a graph")}
       />
-    </SceneCard>
-  );
-}
-
-function Bubble({ children, mine = false }: { children: ReactNode; mine?: boolean }) {
-  return (
-    <p
-      className={cn(
-        "max-w-[85%] rounded-2xl px-4 py-2.5 text-base leading-6",
-        mine
-          ? "bg-primary text-primary-foreground self-end rounded-br-md"
-          : "bg-muted self-start rounded-bl-md",
-      )}
-    >
-      {children}
-    </p>
-  );
-}
-
-export async function TutorChat() {
-  const t = await getExtracted();
-
-  return (
-    <SceneCard>
-      <SceneHead title={t("Ask")} />
-      <SceneBody>
-        <div className="bg-muted/60 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium">
-          <Kind kind="lesson" />
-          <span className="min-w-0 truncate">
-            {t("About: A jacket's price goes up 20%, then drops 20%…")}
-          </span>
-        </div>
-        <div className="mt-4 flex flex-col gap-3">
-          <Bubble mine>{t("Why isn't it the same price? It went up 20 and down 20.")}</Bubble>
-          <Bubble>
-            {t(
-              "The 20% off is taken from the higher price. Try it with $100: up to $120, then 20% of $120 is $24, so it ends at $96.",
-            )}
-          </Bubble>
-          <Bubble mine>{t("Oh. So the second change is always on the new price?")}</Bubble>
-        </div>
-        <div className="mt-5 flex items-center gap-3 border-t pt-4">
-          <NotebookPenIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
-          <p className="text-muted-foreground min-w-0 grow text-sm">
-            {t("Remembered: you mix up percent changes in a row")}
-          </p>
-          <span className="text-muted-foreground flex items-center gap-1 text-xs font-medium">
-            <Undo2Icon aria-hidden="true" className="size-3.5" />
-            {t("Undo")}
-          </span>
-        </div>
-      </SceneBody>
     </SceneCard>
   );
 }

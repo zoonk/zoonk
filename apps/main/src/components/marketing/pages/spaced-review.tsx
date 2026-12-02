@@ -1,12 +1,15 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
+import { getLanguageDay } from "../language-day";
 import { type MarketingPageContent } from "../marketing-page";
-import { LessonStep, ReviewTimeline, ReviewToday } from "../scenes/day-scenes";
+import { ReviewTimeline, ReviewToday } from "../scenes/day-scenes";
 import { MistakeNotebook } from "../scenes/exam-scenes";
+import { LanguageLessonStep } from "../scenes/lesson-step-scenes";
 import { FadingWords } from "../scenes/sticks-pains";
 
 export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals, day] = await Promise.all([getExtracted(), getExampleGoals(), getLanguageDay()]);
+  const topics = day.steps.slice(1).map((step) => step.title);
 
   return {
     art: <FadingWords />,
@@ -20,14 +23,14 @@ export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
         pain: t("I don't know when to review."),
       },
       {
-        art: <ReviewToday />,
+        art: <ReviewToday rows={topics} />,
         body: t("Your day has a short review of what's due, next to what's new."),
         fix: t("A few minutes of review in each day."),
         link: { label: t("How the study plan works"), slug: "study-plan" },
         pain: t("Reviewing takes all my time."),
       },
       {
-        art: <MistakeNotebook />,
+        art: <MistakeNotebook rows={topics.slice(0, 2)} />,
         body: t(
           "A wrong answer also goes to your notebook, and leaves it only when you get it right on a later day.",
         ),
@@ -36,7 +39,7 @@ export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
         pain: t("The ones I miss are the ones I never review."),
       },
       {
-        art: <LessonStep />,
+        art: <LanguageLessonStep />,
         body: t("A review asks you a question, like a lesson does, so you remember by using it."),
         fix: t("Reviews ask, they don't just show."),
         pain: t("Flashcards feel like a chore."),

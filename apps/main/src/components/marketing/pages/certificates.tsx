@@ -1,8 +1,9 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
+import { ChallengeScene } from "../scenes/challenge-scenes";
 import { CareerPlan, LevelResult } from "../scenes/plan-scenes";
-import { CertificateScene, ChallengeScene } from "../scenes/proof-scenes";
+import { CertificateScene } from "../scenes/proof-scenes";
 import { EmptyFrame } from "../scenes/real-thing-pains";
 
 export async function getCertificatesPage(): Promise<MarketingPageContent> {
@@ -32,8 +33,8 @@ export async function getCertificatesPage(): Promise<MarketingPageContent> {
         pain: t("Starting a course proves nothing."),
       },
       {
-        art: <ChallengeScene />,
-        body: t("Each part of a course ends with a challenge you have to win."),
+        art: <ChallengeScene fight="part" />,
+        body: t("Each part of a course ends with a bigger challenge, and you have to win it."),
         fix: t("Each part ends with a challenge."),
         link: { label: t("How challenges work"), slug: "challenges" },
         pain: t("Anyone can click through a course."),

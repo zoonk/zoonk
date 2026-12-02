@@ -1,9 +1,8 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
+import { ChallengeLost, ChallengeScene } from "../scenes/challenge-scenes";
 import { ReviewTimeline } from "../scenes/day-scenes";
-import { CallScene } from "../scenes/language-scenes";
-import { CertificateScene, ChallengeScene } from "../scenes/proof-scenes";
 import { DoneButUnsure } from "../scenes/real-thing-pains";
 
 export async function getChallengesPage(): Promise<MarketingPageContent> {
@@ -13,54 +12,78 @@ export async function getChallengesPage(): Promise<MarketingPageContent> {
     art: <DoneButUnsure />,
     beats: [
       {
-        art: <ChallengeScene />,
+        art: <ChallengeScene fight="week" />,
         body: t(
-          "The questions cover the part you just finished. Get seven of ten right to win. Lose, and you can ask for a rematch.",
+          "Each week brings five questions on what you studied, against a rival. Get four right to win.",
         ),
-        fix: t("Ten questions, and a rival to beat."),
+        fix: t("A short challenge every week."),
         pain: t("Quizzes are too easy to count."),
       },
       {
-        art: <CallScene />,
-        body: t("In a language plan, each challenge is a call where you use what the part taught."),
-        fix: t("In a language, the challenge is a conversation."),
-        link: { label: t("How conversation practice works"), slug: "conversation-practice" },
-        pain: t("Grammar quizzes don't prove I can speak."),
+        art: <ChallengeScene fight="part" />,
+        body: t(
+          "When you finish a part of your plan, the challenge that week is ten questions on all of it. Get seven right to win.",
+        ),
+        fix: t("A bigger one at the end of each part."),
+        pain: t("One quiz doesn't tell me I know the whole chapter."),
       },
       {
-        art: <ReviewTimeline />,
+        art: <ChallengeLost />,
+        body: t(
+          "A win pays a prize. A loss keeps every point you earned, and you can try again the same week.",
+        ),
+        fix: t("Lose, and keep what you earned."),
+        pain: t("If I lose, the week was for nothing."),
+      },
+      {
+        art: (
+          <ReviewTimeline
+            items={[
+              { meaning: t("Light acts like both"), word: t("Wave or particle") },
+              { meaning: t("Position and speed, never both exactly"), word: t("Uncertainty") },
+            ]}
+          />
+        ),
         body: t("What you learned comes back in your days, a little before you'd forget it."),
         fix: t("And it keeps coming back after you win."),
         link: { label: t("How spaced review works"), slug: "spaced-review" },
         pain: t("I win, then forget it a month later."),
       },
-      {
-        art: <CertificateScene />,
-        body: t("Finish every part of a course and you earn a certificate for it."),
-        fix: t("Finish the course, earn a certificate."),
-        link: { label: t("How certificates work"), slug: "certificates" },
-        pain: t("I want something to show at the end."),
-      },
     ],
     description: t(
-      "Each part of your Zoonk plan ends with a challenge: ten questions against a rival, seven to win, and a rematch if you lose. Part of every plan. Start free.",
+      "Every Zoonk plan has a challenge each week: five questions against a rival, four to win, and ten at the end of each part of your plan. Lose, and try again the same week. Start free.",
     ),
     example: goals["learn-anything"],
     lead: t(
-      "Each part of your plan ends with ten questions against a rival. Get seven right to win. Lose, and you can ask for a rematch.",
+      "Every week, five questions against a rival: get four right to win. At the end of each part of your plan, the challenge grows to ten, seven to win.",
     ),
-    pain: t("I finish a chapter and can't tell if I learned it."),
-    promise: t("Challenges at the end of each part of your plan."),
+    pain: t("I study all week and can't tell if it stuck."),
+    promise: t("A challenge every week, against a rival."),
     questions: [
+      {
+        answer: t(
+          "One a week. In a week when a part of your plan ends, the bigger challenge takes its place.",
+        ),
+        id: "how-often",
+        question: t("How often is there a challenge?"),
+      },
       {
         answer: t("Someone who'd like you to lose. You'll meet them in your first challenge."),
         id: "rival",
         question: t("Who is the rival?"),
       },
       {
-        answer: t("Ask for a rematch whenever you're ready."),
+        answer: t("You keep the points you earned, and you can try again the same week."),
         id: "lose",
         question: t("What if I lose?"),
+      },
+      {
+        answer: t(
+          "Yes, the same challenge each week, on what you studied. Once your speaking reaches A2, a subscription adds a conversation each week, as a lesson of its own.",
+        ),
+        id: "language",
+        pricing: true,
+        question: t("Do language plans have challenges?"),
       },
       {
         answer: t("Yes. They're part of every plan."),

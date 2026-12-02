@@ -3,7 +3,7 @@ import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { MistakeNotebook } from "../scenes/exam-scenes";
-import { MindMap } from "../scenes/mind-map-scenes";
+import { MatrixMindMap } from "../scenes/mind-map-scenes";
 import { MaterialScene, SchoolPlan } from "../scenes/plan-scenes";
 import { FileHeap } from "../scenes/sticks-pains";
 
@@ -32,14 +32,14 @@ export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
         pain: t("The exam is in two weeks."),
       },
       {
-        art: <MindMap />,
+        art: <MatrixMindMap />,
         body: t("Each lesson and chapter from your material gets a mind map, on one page."),
         fix: t("Each chapter on one page."),
         link: { label: t("How mind maps work"), slug: "mind-maps" },
         pain: t("My slides are a wall of text."),
       },
       {
-        art: <MistakeNotebook />,
+        art: <MistakeNotebook rows={[t("Determinants"), t("Matrix multiplication")]} />,
         body: t(
           "Your material becomes lessons with questions, and every miss comes back until you get it right.",
         ),
