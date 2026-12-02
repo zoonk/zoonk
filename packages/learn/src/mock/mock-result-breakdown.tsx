@@ -1,18 +1,21 @@
 "use client";
 
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
+import { IRT_SCALE } from "@zoonk/core/exams/scoring/irt";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { StepRow, StepRows } from "../_components/step-card";
+import { type Subject } from "../_components/subject-label";
 import { useFormatRange } from "../_utils/range";
+import { AreaDot, getAreaSubjects } from "../exam/exam-areas";
 import { FoldRow, focusRevealedRow } from "../today/today-fold-row";
+import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
 import { ResultSection } from "./mock-result-section";
 
@@ -92,21 +95,44 @@ function TopicRows({ topics }: { topics: readonly Topic[] }) {
   );
 }
 
-function AreaRow({ area, topics }: { area: Area; topics: readonly Topic[] }) {
+/** A subject's name with its dot, its range as a band on the score's scale, and the range. */
+function AreaFacts({ area, subject }: { area: Area; subject: Subject }) {
   const rightOf = useRightOf();
   const range = useMockRange();
-  const score = area.score ? range(area.score) : rightOf(area);
 
-  const scoreClass = cn(
-    "shrink-0 tabular-nums",
-    area.score ? "text-readout text-sm" : "font-mono text-xs",
+  return (
+    <>
+      <AreaDot subject={subject} />
+      <span className="min-w-0 flex-1 font-medium">{area.name}</span>
+      {area.score && (
+        <BandScale
+          className="w-20 shrink-0 sm:w-36"
+          high={area.score.high}
+          low={area.score.low}
+          max={IRT_SCALE.max}
+          min={IRT_SCALE.min}
+        />
+      )}
+      <span className="w-[8ch] shrink-0 text-right font-mono text-xs tabular-nums">
+        {area.score ? range(area.score) : rightOf(area)}
+      </span>
+    </>
   );
+}
 
+function AreaRow({
+  area,
+  subject,
+  topics,
+}: {
+  area: Area;
+  subject: Subject;
+  topics: readonly Topic[];
+}) {
   if (topics.length === 0) {
     return (
-      <StepRow className="justify-between">
-        <span className="min-w-0 font-medium">{area.name}</span>
-        <span className={scoreClass}>{score}</span>
+      <StepRow className="gap-4">
+        <AreaFacts area={area} subject={subject} />
       </StepRow>
     );
   }
@@ -114,9 +140,8 @@ function AreaRow({ area, topics }: { area: Area; topics: readonly Topic[] }) {
   return (
     <li className="border-border border-b last:border-b-0">
       <Collapsible>
-        <CollapsibleTrigger className="focus-visible:ring-ring/50 flex min-h-12 w-full items-center gap-3 rounded-lg py-3 text-left text-sm outline-none focus-visible:ring-[3px]">
-          <span className="min-w-0 flex-1 font-medium">{area.name}</span>
-          <span className={scoreClass}>{score}</span>
+        <CollapsibleTrigger className="focus-visible:ring-ring/50 flex min-h-12 w-full items-center gap-4 rounded-lg py-3 text-left text-sm outline-none focus-visible:ring-[3px]">
+          <AreaFacts area={area} subject={subject} />
           <FoldChevron />
         </CollapsibleTrigger>
         <CollapsibleContent>
@@ -127,6 +152,12 @@ function AreaRow({ area, topics }: { area: Area; topics: readonly Topic[] }) {
       </Collapsible>
     </li>
   );
+}
+
+/** The widest range first: the subject the estimate is least sure of. */
+function byWidth(first: Area, second: Area): number {
+  const width = (area: Area) => (area.score ? area.score.high - area.score.low : 0);
+  return width(second) - width(first);
 }
 
 export function hasBreakdown(result: MockResult): boolean {
@@ -144,13 +175,16 @@ export function MockResultBreakdown({ result }: { result: MockResult }) {
     );
   }
 
+  const subjects = getAreaSubjects(result.areas.map(({ name }) => name));
+
   return (
     <ResultSection rows title={t("By subject")}>
       <StepRows>
-        {result.areas.map((area) => (
+        {result.areas.toSorted(byWidth).map((area) => (
           <AreaRow
             area={area}
             key={area.name}
+            subject={subjects.get(area.name) ?? "general"}
             topics={result.topics.filter((topic) => topic.area === area.name)}
           />
         ))}

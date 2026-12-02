@@ -106,10 +106,10 @@ test.describe("Exam goal", () => {
         .click();
 
       await expect(
-        page.getByRole("heading", { level: 1, name: /^Mock exam 2\s*\d+–\d+$/u }),
+        page.getByRole("heading", { level: 1, name: /^Mock exam 2\s*\d+–\d+ estimated$/u }),
       ).toBeVisible();
 
-      const review = page.getByRole("region", { name: "Questions to review" });
+      const review = page.getByRole("region", { name: "To review" });
 
       await expect(
         review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u }),
