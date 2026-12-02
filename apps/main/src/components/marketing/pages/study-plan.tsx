@@ -22,7 +22,7 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
         pain: t("Planning takes longer than studying."),
       },
       {
-        art: <MissedDay />,
+        art: <MissedDay plan="exam" />,
         body: t(
           "What's left moves into the next days. If you fall behind, you choose: add time, keep your time, or see what changes first.",
         ),
