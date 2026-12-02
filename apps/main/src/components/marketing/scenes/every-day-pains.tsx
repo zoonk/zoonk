@@ -6,7 +6,6 @@ import { Drawing, TextLines } from "./drawing-kit";
 import { Mono, SceneBar, WrongMark, getSceneCalendar } from "./scene-kit";
 
 const WORKDAYS = 5;
-/** Monday to Friday, counted from Sunday as 0. */
 const WORKWEEK = Array.from({ length: WORKDAYS }, (_, index) => index + 1);
 const DEAD_FROM = 3;
 const VIDEO_WATCHED = 192_000;
@@ -16,7 +15,6 @@ const FADE_PER_COURSE = 0.2;
 const CHAPTER = 1;
 const HOUR_HEIGHT_REM = 2.75;
 
-/** Study plan's pain: a plan written on Sunday, dead by Wednesday. */
 export async function DeadPlan() {
   const [t, calendar] = await Promise.all([getExtracted(), getSceneCalendar()]);
 
@@ -45,7 +43,6 @@ export async function DeadPlan() {
   );
 }
 
-/** Short lessons' pain: an hour-long video, three minutes in. */
 export async function LongVideo() {
   const t = await getExtracted();
 
@@ -68,7 +65,6 @@ export async function LongVideo() {
   );
 }
 
-/** Skip what you know's pain: the same first chapter, every time. */
 export async function ChapterOneAgain() {
   const t = await getExtracted();
 
@@ -91,7 +87,6 @@ export async function ChapterOneAgain() {
   );
 }
 
-/** Study reminders' pain: the day fills up, and study falls off the end. */
 export async function DayFillsUp() {
   const [t, calendar] = await Promise.all([getExtracted(), getSceneCalendar()]);
 

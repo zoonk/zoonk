@@ -15,7 +15,6 @@ function MindMapLeaves({ leaves }: { leaves: string[] }) {
   );
 }
 
-/** The idea in the middle, its parts branching off it, as a mind map draws them. */
 function MindMapCard({
   branches,
   center,
@@ -50,7 +49,6 @@ function MindMapCard({
   );
 }
 
-/** A lesson as one page: the idea in the middle, its parts around it. */
 export async function MindMap() {
   const t = await getExtracted();
 
@@ -70,7 +68,6 @@ export async function MindMap() {
   );
 }
 
-/** A chapter as one page: its lessons as the branches, each with the idea it adds. */
 export async function ChapterMindMap() {
   const t = await getExtracted();
 

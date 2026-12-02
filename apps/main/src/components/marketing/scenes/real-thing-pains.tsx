@@ -7,7 +7,6 @@ import { Mono, SceneBody, SceneCard, SceneRow, SceneRows } from "./scene-kit";
 
 const WEEKS = Array.from({ length: 8 }, (_, index) => index + 1);
 
-/** Mock exams' pain: nothing between today and exam day, and no score until then. */
 export async function EmptyTrack() {
   const t = await getExtracted();
 
@@ -36,7 +35,6 @@ export async function EmptyTrack() {
   );
 }
 
-/** Conversation practice's pain: the question, and nothing to say back. */
 export async function FrozenReply() {
   return (
     <Drawing className="max-w-lg py-6">
@@ -45,7 +43,6 @@ export async function FrozenReply() {
   );
 }
 
-/** Writing feedback's pain: an essay handed in, and nothing written back. */
 export async function UnmarkedEssay() {
   const t = await getExtracted();
 
@@ -63,7 +60,6 @@ export async function UnmarkedEssay() {
   );
 }
 
-/** Challenges' pain: a chapter ticked off, and no way to tell what stuck. */
 export async function DoneButUnsure() {
   const t = await getExtracted();
 
@@ -90,7 +86,6 @@ export async function DoneButUnsure() {
   );
 }
 
-/** Certificates' pain: a finished course, and an empty frame. */
 export async function EmptyFrame() {
   const t = await getExtracted();
 

@@ -1,7 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 
-/** A word or topic as a card laid at an angle, for a drawing of too much at once. */
 function TiltedChip({
   children,
   className,
@@ -116,16 +115,13 @@ export function Heap({
   );
 }
 
-/** A drawing's frame: the width a pain drawing takes beside the hero's heading. */
 export function Drawing({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("relative mx-auto w-full max-w-xl", className)}>{children}</div>;
 }
 
-/** A voice's bars, each centered on the line, drawn once as a path. */
 const WAVE_PATH =
   "M2 11v6 M6 8v12 M10 4v20 M14 9v10 M18 2v24 M22 6v16 M26 10v8 M30 5v18 M34 1v26 M38 8v12 M42 11v6 M46 6v16 M50 3v22 M54 9v10 M58 7v14 M62 10v8 M66 5v18 M70 2v24 M74 8v12 M78 11v6";
 
-/** Speech, drawn as the bars of a voice. */
 export function Wave({
   className,
   tone = "text-foreground/45",
@@ -146,7 +142,6 @@ export function Wave({
   );
 }
 
-/** A reply nobody has written: three dots in an empty bubble. */
 export function EmptyReply({ className }: { className?: string }) {
   return (
     <div
@@ -162,7 +157,6 @@ export function EmptyReply({ className }: { className?: string }) {
   );
 }
 
-/** How wide each line of a drawn text runs, in turn, so a block of lines looks written. */
 const LINE_WIDTHS = [
   { width: 94 },
   { width: 88 },
@@ -173,7 +167,6 @@ const LINE_WIDTHS = [
   { width: 58 },
 ];
 
-/** Lines of text, drawn as gray bars, for a page whose words don't matter. */
 export function TextLines({ className, count }: { className?: string; count: number }) {
   return (
     <span className={cn("flex flex-col gap-2.5", className)}>
@@ -188,5 +181,4 @@ export function TextLines({ className, count }: { className?: string; count: num
   );
 }
 
-/** A score, a time or an answer nobody knows yet. */
 export const UNKNOWN = "?";

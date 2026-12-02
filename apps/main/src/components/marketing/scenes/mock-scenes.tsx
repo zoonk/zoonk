@@ -23,7 +23,6 @@ import {
   SceneTitle,
 } from "./scene-kit";
 
-/** A practice exam's result: the estimated range, each section, and what comes next. */
 export async function MockResult() {
   const [t, { exam }] = await Promise.all([getExtracted(), getExampleSet()]);
   const { mock } = exam;
@@ -84,7 +83,6 @@ export async function MockResult() {
   );
 }
 
-/** A practice exam before it starts: its size, its clock and the parts it's made of. */
 const BREAK_MINUTES = 10;
 
 export async function MockStart() {
@@ -146,7 +144,6 @@ export async function MockStart() {
   );
 }
 
-/** What a practice exam changed in the plan. */
 export async function PlanAfterMock() {
   const [t, { exam }] = await Promise.all([getExtracted(), getExampleSet()]);
 
@@ -199,10 +196,8 @@ export async function PlanAfterMock() {
   );
 }
 
-/** An example's practice exams so far, as the share of right answers. */
 const MOCK_RESULTS = [{ value: 58 }, { value: 64 }, { value: 71 }];
 
-/** The weeks between the next practice exam and the exam, drawn as ticks. */
 const WEEKS_TO_EXAM = 5;
 
 function MockBar({ label, value }: { label: string; value: number }) {
@@ -220,7 +215,6 @@ function MockBar({ label, value }: { label: string; value: number }) {
   );
 }
 
-/** Each practice exam as a bar of right answers, the next one dashed, and the exam at the end. */
 export async function MockTrend() {
   const [t, { exam }] = await Promise.all([getExtracted(), getExampleSet()]);
 
@@ -244,10 +238,7 @@ export async function MockTrend() {
           </span>
           <span className="flex grow items-end justify-between gap-1 pb-6">
             {Array.from({ length: WEEKS_TO_EXAM }, (_, week) => (
-              <span
-                className="bg-surface-3 h-9 w-1.5 rounded-full"
-                key={week}
-              />
+              <span className="bg-surface-3 h-9 w-1.5 rounded-full" key={week} />
             ))}
           </span>
           <span className="flex shrink-0 flex-col items-center gap-1.5">

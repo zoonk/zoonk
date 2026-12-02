@@ -40,7 +40,6 @@ export function PublicTopBar({
         )}
       >
         <div className="flex min-w-0 items-center">{start ?? <PublicHomeLink />}</div>
-        {/* On a phone the words sit beside "Log in" at the thumb's side; from `sm` they're the grid's middle. */}
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:contents">
           {nav && <nav className="max-sm:signed-in:hidden flex shrink-0 items-center">{nav}</nav>}
           <div className="flex shrink-0 items-center gap-2 sm:col-start-3 sm:justify-self-end">

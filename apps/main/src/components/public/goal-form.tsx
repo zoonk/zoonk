@@ -17,7 +17,6 @@ import { type ReactNode, useId, useRef, useState, useTransition } from "react";
 import { PageStartMark } from "./page-start";
 import { useSendGoal } from "./use-send-goal";
 
-/** An ending for the sentence, shown under the box with its mark. */
 export type GoalFormExample = { id: string; mark: ReactNode; words: string };
 
 /**

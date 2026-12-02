@@ -51,7 +51,6 @@ export async function getLanguageWords() {
   };
 }
 
-/** A question someone asks out loud, and the reply nobody has. */
 export async function SpokenQuestion() {
   const { language, question } = await getLanguageWords();
 
@@ -93,8 +92,6 @@ function Stars({ count }: { count: number }) {
   );
 }
 
-/** A practice call: who you talk to, what the call is for, help at hand, and how it went. */
-/** One thing the call is for, ticked once it's been said. */
 function CallGoal({ children, done = false }: { children: ReactNode; done?: boolean }) {
   return (
     <li
@@ -173,7 +170,6 @@ export async function CallScene() {
   );
 }
 
-/** A slip marked on the exact word, the rule behind it, and a sound to say again. */
 export async function SlipAndRule() {
   const [t, { heard, slip }] = await Promise.all([getExtracted(), getLanguageWords()]);
 

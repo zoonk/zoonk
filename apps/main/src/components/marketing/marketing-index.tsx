@@ -109,7 +109,6 @@ async function SolutionRow({
   );
 }
 
-/** Which of these is me: each solution led by what people say, its name the way in. */
 export async function SolutionsIndexPage() {
   const [t, locale, names, pains, goals] = await Promise.all([
     getExtracted(),
@@ -192,7 +191,6 @@ function FeatureTile({
   );
 }
 
-/** What a plan does: each feature as a tile topped by a small drawing of itself. */
 export async function FeaturesIndexPage() {
   const [t, locale, names, groups, goals] = await Promise.all([
     getExtracted(),

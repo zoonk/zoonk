@@ -16,7 +16,6 @@ import { type ReactNode } from "react";
 import { FeatureMark, SolutionMark } from "./marketing-marks";
 import { getFeatureGroupNames, getFeatureNames, getSolutionNames } from "./marketing-names";
 
-/** Where a public page sits, so its word in the header is marked and its row in a menu too. */
 export type MarketingSection = "features" | "pricing" | "solutions";
 
 const SOLUTIONS_MENU_ID = "solutions-menu";
@@ -37,10 +36,7 @@ const TRIGGER_CLASS = cn(
   "[&:has(+[popover]:popover-open)]:bg-muted [&:has(+[popover]:popover-open)]:text-foreground [&:has(+[popover]:popover-open)_[data-slot=menu-chevron]]:rotate-180",
 );
 
-/**
- * A sheet from the bottom on a phone, under the thumb; a panel under the header from `sm`. It
- * holds every row in the HTML, so search engines and a visitor without scripts reach each page.
- */
+/** Every row is in the HTML, so search engines and a visitor without scripts reach each page. */
 const MENU_CLASS = cn(
   "bg-popover text-popover-foreground m-0 overflow-y-auto overscroll-contain border p-0 shadow-lg not-supports-[selector(:popover-open)]:hidden",
   "inset-x-0 top-auto bottom-0 max-h-[85dvh] w-full max-w-none rounded-t-2xl border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] backdrop:bg-black/40",
@@ -145,7 +141,6 @@ function MenuFoot({ children }: { children: ReactNode }) {
 
 const FOOT_BUTTON_CLASS = cn(buttonVariants({ size: "lg", variant: "outline" }), "w-full");
 
-/** From `sm`, the menu ends with a row to its index page; a phone has the sheet's foot instead. */
 function MenuAllRow({ children, href }: { children: ReactNode; href: "/features" | "/solutions" }) {
   return (
     <div className="mx-2 hidden border-t pt-2 pb-2 sm:block">
@@ -294,10 +289,6 @@ async function SiteMenu({ current, pageKey }: { current?: MarketingSlug; pageKey
   );
 }
 
-/**
- * The public header's words: Solutions and Features open their menus, then Pricing from `sm`.
- * Courses lives in the footer and the narrow menu.
- */
 export async function MarketingNav({
   current,
   section,

@@ -1,7 +1,6 @@
 import { getExtracted } from "next-intl/server";
 import { type MarketingQuestion } from "../marketing-page";
 
-/** The question every page that shows lessons answers the same way. */
 export async function getAiLessonsQuestion(): Promise<MarketingQuestion> {
   const t = await getExtracted();
 

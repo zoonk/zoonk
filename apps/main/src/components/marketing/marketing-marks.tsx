@@ -26,7 +26,6 @@ const SOLUTION_ICONS: Readonly<Record<SolutionSlug, LucideIcon>> = {
   "school-and-college": BackpackIcon,
 };
 
-/** A feature the app draws as a kind of study wears that kind's mark; the rest a neutral icon. */
 const FEATURE_MARKS: Readonly<Record<FeatureSlug, LearnKind | LucideIcon>> = {
   certificates: AwardIcon,
   challenges: "challenge",

@@ -8,7 +8,6 @@ import { XIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type CSSProperties, type ReactNode } from "react";
 
-/** A piece of the product as the app draws it, at the size a page shows it. */
 export function SceneCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn(SURFACE_CLASS, "min-w-0 overflow-hidden", className)} data-slot="scene">
@@ -17,7 +16,6 @@ export function SceneCard({ children, className }: { children: ReactNode; classN
   );
 }
 
-/** The card's top line: what it is, and a chip saying it's an example. */
 export async function SceneHead({ title, trail }: { title: string; trail?: ReactNode }) {
   const t = await getExtracted();
 
@@ -87,7 +85,6 @@ export function Mono({ children, className }: { children: ReactNode; className?:
   );
 }
 
-/** A number the eye lands on first, with its unit small beside it. */
 export function Readout({
   className,
   unit,
@@ -119,12 +116,11 @@ export function WrongMark({ className }: { className?: string }) {
   );
 }
 
-/** An empty ring: a row not started yet. */
 export function TodoMark() {
   return <span className="border-input size-3 rounded-full border-[1.5px]" />;
 }
 
-/** A share of a whole, drawn as the app's meter. `from` and `share` are 0 to 1. */
+/** `from` and `share` are 0 to 1. */
 export function SceneBar({
   className,
   from = 0,
@@ -143,7 +139,6 @@ export function SceneBar({
   );
 }
 
-/** Weekdays and times of day in the page's language, for drawings that show a week or a clock. */
 export async function getSceneCalendar() {
   const locale = await getAppLocale();
 

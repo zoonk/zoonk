@@ -9,7 +9,6 @@ import { type ReactNode } from "react";
 import { TextLines, UNKNOWN, Wave } from "./scenes/drawing-kit";
 import { Readout, WrongMark, getSceneCalendar } from "./scenes/scene-kit";
 
-/** Where each review lands on the line: sooner after a miss, then further apart. */
 const REVIEW_DOTS = [{ left: 0 }, { left: 14 }, { left: 36 }, { left: 76 }];
 const CHALLENGE_QUESTIONS = 10;
 const CHALLENGE_RIGHT = 6;
@@ -73,7 +72,6 @@ function MindMapMini() {
   );
 }
 
-/** Each feature drawn small, as the top of its tile: the product's own piece, a word at most. */
 export async function FeatureMini({ slug }: { slug: FeatureSlug }) {
   const [t, calendar] = await Promise.all([getExtracted(), getSceneCalendar()]);
 

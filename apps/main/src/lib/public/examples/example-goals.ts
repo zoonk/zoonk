@@ -25,7 +25,6 @@ function formatExamGoal({
   );
 }
 
-/** One example goal for each Solutions page, in this page's language and for its country. */
 export async function getExampleGoals(): Promise<Record<SolutionSlug, string>> {
   const [locale, set, examDate] = await Promise.all([
     getAppLocale(),

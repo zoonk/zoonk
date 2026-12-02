@@ -24,7 +24,6 @@ const REVIEW_MINUTES = 6;
 const LESSON_MINUTES = 8;
 const STEP_MINUTES = 4;
 
-/** A missed day: what's left comes first, and a choice when it adds up. */
 export async function MissedDay() {
   const [t, minutes] = await Promise.all([getExtracted(), getMinutesFormatter()]);
 
@@ -61,7 +60,6 @@ export async function MissedDay() {
   );
 }
 
-/** A lesson's screen: one thing to do, a few minutes in all. */
 export async function LessonStep() {
   const [t, minutes] = await Promise.all([getExtracted(), getMinutesFormatter()]);
 
@@ -98,7 +96,6 @@ export async function LessonStep() {
   );
 }
 
-/** A reminder email at the time the learner picked. */
 export async function ReminderScene() {
   const [t, calendar] = await Promise.all([getExtracted(), getSceneCalendar()]);
 
@@ -140,7 +137,6 @@ export async function ReminderScene() {
   );
 }
 
-/** Review on the plan's day: what comes back today, and when it comes back next. */
 export async function ReviewToday({ rows }: { rows?: readonly [string, string, string] }) {
   const [t, minutes] = await Promise.all([getExtracted(), getMinutesFormatter()]);
 
@@ -217,7 +213,6 @@ function ReviewLane({
   );
 }
 
-/** Two words' reviews: one spreads from days to months, the other comes back sooner after a miss. */
 export async function ReviewTimeline({
   items,
 }: {

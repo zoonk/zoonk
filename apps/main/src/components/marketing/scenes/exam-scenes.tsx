@@ -22,7 +22,6 @@ import {
   getSceneCalendar,
 } from "./scene-kit";
 
-/** The days left and the exam's date, or the count of topics for an exam with no shared date. */
 export async function ExamCountdown({ size = "text-5xl" }: { size?: string }) {
   const [t, locale, examDate, { exam }] = await Promise.all([
     getExtracted(),
@@ -81,7 +80,6 @@ function SubjectRow({ label, share }: { label: string; share: number }) {
   );
 }
 
-/** The exam's subjects, each with how much of it is studied, and one subject's topics. */
 export async function ExamSubjects() {
   const [t, { exam }] = await Promise.all([getExtracted(), getExampleSet()]);
   const [firm] = exam.mock.firm;
@@ -160,7 +158,6 @@ function LifeStep({
   );
 }
 
-/** The notebook: a mistake's three states, and the mistakes still to fix. */
 export async function MistakeNotebook({ rows }: { rows?: readonly string[] }) {
   const [t, { exam }, calendar] = await Promise.all([
     getExtracted(),

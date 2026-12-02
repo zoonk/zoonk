@@ -22,7 +22,6 @@ type ExampleDays = { examDay: string | null; today: string };
 /** A sitting days away makes a poor example ("the SAT in December" with four days left), so the example starts three weeks out. */
 const EXAMPLE_LEAD_DAYS = 21;
 
-/** The first day an example's sitting may fall on. */
 function getEarliestExampleDay(today: string): string {
   return addIsoDays({ day: today, days: EXAMPLE_LEAD_DAYS });
 }
@@ -54,7 +53,6 @@ async function getExampleDays({ course, timeZone }: DatedExamExample): Promise<E
   }
 }
 
-/** The exam example's next sitting, so the goal box never suggests a date that's gone. */
 async function getExampleExamDay(exam: DatedExamExample): Promise<Date> {
   const { examDay, today } = await getExampleDays(exam);
 
@@ -66,7 +64,6 @@ async function getExampleExamDay(exam: DatedExamExample): Promise<Date> {
 
 export type ExampleExamDate = { daysLeft: number; isoDate: string };
 
-/** The exam example's next sitting and the days until it, or none for an exam with no shared date. */
 export async function getExampleExamDate(): Promise<ExampleExamDate | null> {
   const { exam } = await getExampleSet();
 

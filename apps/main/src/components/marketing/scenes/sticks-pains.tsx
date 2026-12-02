@@ -7,7 +7,6 @@ import { Drawing, Heap } from "./drawing-kit";
 import { Mono, WrongMark, getSceneCalendar } from "./scene-kit";
 
 const WORKDAYS = 5;
-/** Monday to Friday, counted from Sunday as 0. */
 const WORKWEEK = Array.from({ length: WORKDAYS }, (_, index) => index + 1);
 const LAST_DAY = WORKDAYS - 1;
 const FADE_PER_DAY = 0.22;
@@ -18,7 +17,6 @@ const PAPERS = [
   { date: "2026-04-02", marks: [true, true, true, false, false, true], turn: -0.6 },
 ];
 
-/** Each line of a paper as a share of its width; the missed one is written out instead. */
 const LINE_WIDTHS = [
   { width: 70 },
   { width: 52 },
@@ -28,7 +26,6 @@ const LINE_WIDTHS = [
   { width: 76 },
 ];
 
-/** Mistake review's pain: three tests weeks apart, and the same miss on each. */
 export async function ThreePapers() {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
 
@@ -83,7 +80,6 @@ export async function ThreePapers() {
   );
 }
 
-/** Spaced review's pain: what you learned on Monday, fading by Friday. */
 export async function FadingWords() {
   const [t, calendar] = await Promise.all([getExtracted(), getSceneCalendar()]);
   const days = WORKWEEK.map((weekday) => calendar.day(weekday));
@@ -107,7 +103,6 @@ export async function FadingWords() {
   );
 }
 
-/** Personal tutor's pain: a question asked, and no answer. */
 export async function UnansweredQuestion() {
   const [t, calendar] = await Promise.all([getExtracted(), getSceneCalendar()]);
 
@@ -128,7 +123,6 @@ export async function UnansweredQuestion() {
   );
 }
 
-/** Mind maps' pain: notes that don't connect. */
 export async function ScatteredNotes() {
   const t = await getExtracted();
 
@@ -159,7 +153,6 @@ export async function ScatteredNotes() {
   );
 }
 
-/** Nine files in three loose rows, each side hung from its own edge so a long name stays in. */
 const FILE_SPOTS = [
   { left: 0, top: 2, turn: -6 },
   { right: 0, top: 0, turn: 4 },
@@ -172,7 +165,6 @@ const FILE_SPOTS = [
   { right: 12, top: 84, turn: 3 },
 ];
 
-/** Your own material's pain: files everywhere, none of them a plan. */
 export async function FileHeap() {
   const t = await getExtracted();
 

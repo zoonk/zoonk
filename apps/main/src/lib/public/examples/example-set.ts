@@ -7,7 +7,6 @@ type ExamDayRow = {
 
 type MockScore = { label: string; range: string };
 
-/** The goal box's example, with the month of the exam's next sitting. */
 type DatedExamGoal = {
   /** Its researched exam days come first while the Library course is published. */
   course?: { brandSlug: string; courseSlug: string };
@@ -19,7 +18,6 @@ type DatedExamGoal = {
   timeZone: string;
 };
 
-/** The goal box's example, for exams with no shared date, like concursos. */
 type UndatedExamGoal = { goal: string };
 
 /** One country's exam, written in the page's language, since only that page shows it. */
@@ -29,7 +27,6 @@ type ExamExample = (DatedExamGoal | UndatedExamGoal) & {
   headline: string;
   mock: {
     firm: readonly string[];
-    /** How long the real exam runs, when the country's exam has one length. */
     minutes?: number;
     mistakes: number;
     name: string;
@@ -37,7 +34,6 @@ type ExamExample = (DatedExamGoal | UndatedExamGoal) & {
     questions?: string;
     review: readonly string[];
     scores: readonly [MockScore, ...MockScore[]];
-    /** The whole exam's estimated range, for an exam scored as a total of its sections. */
     total?: string;
   };
   /** A dozen or more of the exam's real topics, the first ones most often met, for a heap of everything at once. */

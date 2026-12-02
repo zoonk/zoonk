@@ -64,7 +64,6 @@ export function getMarketingHref(slug: MarketingSlug) {
   return isSolutionSlug(slug) ? getSolutionHref(slug) : getFeatureHref(slug);
 }
 
-/** Every Solutions and Features address, index pages first, for the sitemap. */
 export const MARKETING_PATHS: readonly string[] = [
   "/solutions",
   ...SOLUTION_SLUGS.map((slug) => getSolutionHref(slug)),

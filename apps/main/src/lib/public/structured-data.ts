@@ -68,7 +68,6 @@ export function courseJsonLd({
   };
 }
 
-/** A list of pages, such as a chapter's lessons or an index page's pages. */
 export function itemListJsonLd({ items, name, url }: Named & { items: Named[] }): JsonLdObject {
   return {
     "@context": SCHEMA_CONTEXT,

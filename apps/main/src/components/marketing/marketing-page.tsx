@@ -23,13 +23,10 @@ import { FeatureMark, SolutionMark } from "./marketing-marks";
 import { getFeatureNames, getSolutionNames } from "./marketing-names";
 
 type MarketingBeat = {
-  /** What the drawing shows, drawn with the product's own pieces. */
   art: ReactNode;
   body: string;
-  /** The answer, in ink. */
   fix: string;
   link?: { label: string; slug: MarketingSlug };
-  /** One more thing the visitor says, in gray and quotes. */
   pain: string;
 };
 
@@ -37,17 +34,13 @@ type MarketingBeat = {
 export type MarketingQuestion = { answer: string; id: string; pricing?: boolean; question: string };
 
 export type MarketingPageContent = {
-  /** The pain drawn: what the visitor lives with before Zoonk. */
   art: ReactNode;
   beats: readonly MarketingBeat[];
-  /** The search result's description. */
   description: string;
-  /** The example goal the page's sentence is filled with. */
   example: string;
   lead: string;
   /** The page's name and promise in ink, with the words people search for. */
   promise: string;
-  /** The visitor's own sentence, in gray and quotes. */
   pain: string;
   questions: readonly MarketingQuestion[];
   siblings: { slugs: readonly MarketingSlug[]; title: string };
@@ -55,7 +48,6 @@ export type MarketingPageContent = {
   title: string;
 };
 
-/** A couplet: the visitor's sentence, then ours. */
 const COUPLET_TITLE_CLASS =
   "text-[2.5rem] leading-[2.75rem] font-semibold tracking-[-0.04em] text-balance sm:text-[3.5rem] sm:leading-[3.75rem] xl:text-[4rem] xl:leading-[4.25rem]";
 
@@ -174,7 +166,6 @@ async function getMarketingName(slug: MarketingSlug) {
   return names[slug];
 }
 
-/** Rows to the pages this one works with: every page links to its siblings, for visitors and search. */
 async function SiblingRows({ slugs }: { slugs: readonly MarketingSlug[] }) {
   const [solutions, features] = await Promise.all([getSolutionNames(), getFeatureNames()]);
 
@@ -209,7 +200,6 @@ async function SiblingRows({ slugs }: { slugs: readonly MarketingSlug[] }) {
   );
 }
 
-/** A page's last call: the same question as Home, with this page's example. */
 export async function LastCall({ example }: { example: string }) {
   const t = await getExtracted();
 
@@ -231,11 +221,6 @@ export async function LastCall({ example }: { example: string }) {
   );
 }
 
-/**
- * Every Solutions and Features page: the visitor's sentence and ours as the `h1`, the pain drawn,
- * four more couplets each shown with the product's own pieces, the pages it works with, the
- * questions people ask, and the same way to start at the top and the bottom.
- */
 export async function MarketingPage({
   content,
   slug,

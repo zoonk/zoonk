@@ -7,7 +7,6 @@ import { getExtracted } from "next-intl/server";
 
 type PageName = { line: string; name: string };
 
-/** The menus' rows: a name, and one line that tells it from its siblings. */
 export async function getSolutionNames(): Promise<Record<SolutionSlug, PageName>> {
   const t = await getExtracted();
 
@@ -48,7 +47,6 @@ export async function getSolutionNames(): Promise<Record<SolutionSlug, PageName>
   };
 }
 
-/** What a visitor says before they find Zoonk: each Solutions page opens with it. */
 export async function getSolutionPains(): Promise<Record<SolutionSlug, string>> {
   const t = await getExtracted();
 

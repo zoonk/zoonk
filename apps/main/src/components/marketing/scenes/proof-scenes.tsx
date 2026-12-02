@@ -35,7 +35,6 @@ function Criterion({ name, share, value }: { name: string; share: number; value:
   );
 }
 
-/** An essay scored by its criteria, a language error quoted and fixed, and what the rewrite changed. */
 export async function EssayFeedback() {
   const t = await getExtracted();
 
@@ -70,7 +69,6 @@ export async function EssayFeedback() {
   );
 }
 
-/** A rewrite against the version before it, criterion by criterion. */
 export async function VersionChange() {
   const t = await getExtracted();
 
@@ -117,7 +115,6 @@ export async function VersionChange() {
   );
 }
 
-/** The end of a part of the plan: ten questions and a rival who wants you to lose. */
 export async function ChallengeScene() {
   const t = await getExtracted();
 
@@ -176,7 +173,6 @@ export async function ChallengeScene() {
   );
 }
 
-/** A certificate for a finished level, ready to share, and what opening it takes. */
 export async function CertificateScene() {
   const t = await getExtracted();
 
@@ -209,7 +205,6 @@ export async function CertificateScene() {
   );
 }
 
-/** Language errors quoted from the essay, each struck, fixed and given its one-line rule. */
 export async function EssayErrors() {
   const t = await getExtracted();
 

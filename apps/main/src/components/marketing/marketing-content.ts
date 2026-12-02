@@ -24,7 +24,6 @@ import { getStudyRemindersPage } from "./pages/study-reminders";
 import { getWritingFeedbackPage } from "./pages/writing-feedback";
 import { getYourOwnMaterialPage } from "./pages/your-own-material";
 
-/** Each Solutions and Features page's words and drawings, by its slug. */
 export const MARKETING_CONTENT: Readonly<
   Record<MarketingSlug, () => Promise<MarketingPageContent>>
 > = {

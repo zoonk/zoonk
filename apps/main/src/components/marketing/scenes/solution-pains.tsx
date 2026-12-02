@@ -16,7 +16,6 @@ const SLIDE_TURN_DEG = 2.5;
 const WEEK = Array.from({ length: 7 }, (_, index) => index);
 const DONE_DAYS = 5;
 
-/** Exam prep's pain: everything on the exam in one heap, and the days counting down. */
 export async function ExamHeap() {
   const { exam } = await getExampleSet();
 
@@ -36,7 +35,6 @@ const CARD_SPOTS = [
   { className: "left-[68%] top-4", turn: -3 },
 ];
 
-/** Language learning's pain: the words you know, and the moment someone talks to you. */
 export async function FlashcardsAndQuestion() {
   const { cards, language } = await getLanguageWords();
 
@@ -67,7 +65,6 @@ export async function FlashcardsAndQuestion() {
   );
 }
 
-/** Long course names down the drawing, each side anchored to its own edge so none runs off. */
 const COURSE_SPOTS = [
   { left: 0, top: 0, turn: -4 },
   { right: 0, top: 14, turn: 5 },
@@ -77,7 +74,6 @@ const COURSE_SPOTS = [
   { right: 4, top: 80, turn: 4 },
 ];
 
-/** Career change's pain: every skill the job asks for, at once. */
 export async function CareerHeap() {
   const [t, { career }] = await Promise.all([getExtracted(), getExampleSet()]);
   const words = [career.skipped, ...career.topics.map((topic) => topic.title)];
@@ -93,7 +89,6 @@ export async function CareerHeap() {
   );
 }
 
-/** Grow your business's pain: ideas tried at random, and a flat line. */
 export async function GuessworkChart() {
   const t = await getExtracted();
 
@@ -132,7 +127,6 @@ export async function GuessworkChart() {
   );
 }
 
-/** School's pain: a stack of slides, and the exam two weeks away. */
 export async function SlideStack() {
   const t = await getExtracted();
 
@@ -165,7 +159,6 @@ export async function SlideStack() {
   );
 }
 
-/** Any subject's pain: week one done, then nothing. */
 export async function StalledWeeks() {
   const t = await getExtracted();
   const weeks = [t("Week 1"), t("Week 2"), t("Week 3"), t("Week 4")];

@@ -78,7 +78,6 @@ async function PlanList({
   );
 }
 
-/** A career change as a plan: the skill the test skipped, the one today, the ones after. */
 export async function CareerPlan() {
   const { career } = await getExampleSet();
   const [next, ...later] = career.topics;
@@ -118,7 +117,6 @@ export async function BusinessPlan() {
   );
 }
 
-/** A course from scratch: its first chapters numbered, the rest counted. */
 export async function TopicCourse() {
   const [t, { topic }] = await Promise.all([getExtracted(), getExampleSet()]);
 
@@ -150,7 +148,6 @@ export async function TopicCourse() {
 
 const SHORT_ANSWER_MINUTES = 5;
 
-/** A question answered in a few minutes' read. */
 export async function ShortAnswer() {
   const [t, minutes] = await Promise.all([getExtracted(), getMinutesFormatter()]);
 
@@ -170,7 +167,6 @@ export async function ShortAnswer() {
   );
 }
 
-/** A plan from the class's own material, sized to the days before the exam. */
 export async function SchoolPlan() {
   const t = await getExtracted();
 
@@ -208,7 +204,6 @@ const FILE_ICONS = {
   slides: PresentationIcon,
 };
 
-/** What a learner hands in, and the plan it becomes. */
 export async function MaterialScene() {
   const t = await getExtracted();
 
@@ -247,7 +242,6 @@ export async function MaterialScene() {
   );
 }
 
-/** The short test at the start: what you already know is skipped. */
 export async function PlacementResult() {
   const [t, { career }] = await Promise.all([getExtracted(), getExampleSet()]);
   const [first, second] = career.topics;
@@ -286,7 +280,6 @@ export async function PlacementResult() {
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
-/** A language level test: where you start on the scale everyone uses. */
 export async function LevelResult() {
   const t = await getExtracted();
 

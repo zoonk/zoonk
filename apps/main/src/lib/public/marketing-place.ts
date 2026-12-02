@@ -2,7 +2,6 @@ import { type MarketingSlug, isFeatureSlug, isSolutionSlug } from "./marketing-p
 
 type MarketingPlace = { current?: MarketingSlug; section?: "features" | "pricing" | "solutions" };
 
-/** Which header word a public page marks, and which menu row, read from its unprefixed path. */
 export function getMarketingPlace(pathname?: string): MarketingPlace {
   if (pathname === "/pricing") {
     return { section: "pricing" };

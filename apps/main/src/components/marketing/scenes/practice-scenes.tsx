@@ -57,7 +57,6 @@ function Option({ children, state }: { children: ReactNode; state: OptionState }
   );
 }
 
-/** A miss as the redesigned check shows it: the right answer heaviest, one reason, and "Saved". */
 export async function SavedMiss() {
   const t = await getExtracted();
 
@@ -126,7 +125,6 @@ function CauseCard({
   );
 }
 
-/** Three saved mistakes, each with why it was missed and the practice that gets. */
 export async function MistakeCauses() {
   const t = await getExtracted();
 
@@ -170,7 +168,6 @@ function Bubble({ children, mine = false }: { children: ReactNode; mine?: boolea
   );
 }
 
-/** Asking about the question you're on: the question as context, the answer, and what it keeps. */
 export async function TutorChat() {
   const t = await getExtracted();
 
@@ -208,7 +205,6 @@ export async function TutorChat() {
   );
 }
 
-/** What asking remembers about the learner, each line with its own undo. */
 export async function TutorMemory() {
   const t = await getExtracted();
 

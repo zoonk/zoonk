@@ -28,7 +28,6 @@ const GROUP_TITLE_CLASS = "text-compact flex min-h-9 items-end pb-1 opacity-80";
 const LIST_LINK_CLASS =
   "hover:text-foreground focus-visible:ring-ring/50 relative inline-flex min-h-9 items-center rounded-md outline-none focus-visible:ring-[3px]";
 
-/** The footer's line on every public page: where else to go, the language, and the year. */
 export async function FooterLine({
   centered = false,
   pathname,
