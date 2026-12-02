@@ -1,6 +1,7 @@
 import { getAppLocale } from "@/i18n/locale";
 import { getExampleExamDate, getExampleSet } from "@/lib/public/examples/get-example-set";
 import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { DateLeaf } from "@zoonk/ui/components/date-leaf";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronDownIcon, RotateCcwIcon } from "lucide-react";
@@ -9,7 +10,6 @@ import { ExampleDayCard } from "../example-card";
 import { toExampleSteps } from "../example-steps";
 import {
   Mono,
-  Readout,
   SceneBar,
   SceneBody,
   SceneCard,
@@ -32,21 +32,25 @@ export async function ExamCountdown({ size = "text-5xl" }: { size?: string }) {
 
   if (!examDate) {
     return (
-      <Readout
-        className={size}
-        unit={t({ description: "Follows a number of an exam's topics.", message: "topics" })}
-        value={String(exam.topics.length)}
-      />
+      <BigQuantity className={size}>
+        {t({
+          description: "How many topics an exam covers: the number drawn large.",
+          message: "{count, plural, one {# topic} other {# topics}}",
+          values: { count: exam.topics.length },
+        })}
+      </BigQuantity>
     );
   }
 
   return (
     <div className="flex items-end justify-between gap-4">
-      <Readout
-        className={size}
-        unit={t({ description: "Follows a number of days until an exam.", message: "days left" })}
-        value={String(examDate.daysLeft)}
-      />
+      <BigQuantity className={size}>
+        {t({
+          description: "The days until an exam: the number drawn large.",
+          message: "{days, plural, one {# day left} other {# days left}}",
+          values: { days: examDate.daysLeft },
+        })}
+      </BigQuantity>
       <DateLeaf isoDate={examDate.isoDate} locale={locale} />
     </div>
   );
@@ -197,10 +201,13 @@ export async function MistakeNotebook({ rows }: { rows?: readonly string[] }) {
           />
         </ol>
         <div className="mt-7 flex items-end justify-between border-t pt-5">
-          <Readout
-            unit={t({ description: "Follows a number of mistakes.", message: "to fix" })}
-            value={String(titles.length + 1)}
-          />
+          <BigQuantity className="text-4xl">
+            {t({
+              description: "How many mistakes are still to fix: the number drawn large.",
+              message: "{count, plural, one {# to fix} other {# to fix}}",
+              values: { count: titles.length + 1 },
+            })}
+          </BigQuantity>
           <Mono>{t("1 fixed")}</Mono>
         </div>
         <div className="mt-2.5 flex gap-0.5">

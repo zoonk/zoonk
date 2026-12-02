@@ -2,6 +2,7 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { VerdictBarFix, VerdictBarStruck } from "@zoonk/learn/_components/verdict-bar";
 import { AwardIcon, LockIcon, ShareIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { type ReactNode } from "react";
 import {
   Mono,
   SceneBar,
@@ -12,6 +13,23 @@ import {
   SceneRows,
   SceneTitle,
 } from "./scene-kit";
+
+const MARKS = {
+  fix: (chunks: ReactNode) => <VerdictBarFix>{chunks}</VerdictBarFix>,
+  struck: (chunks: ReactNode) => <VerdictBarStruck>{chunks}</VerdictBarStruck>,
+};
+
+function feedbackSentence(chunks: ReactNode) {
+  return <p className="text-base leading-7">{chunks}</p>;
+}
+
+function errorSentence(chunks: ReactNode) {
+  return <p className="text-base leading-6 font-medium">{chunks}</p>;
+}
+
+function ruleLine(chunks: ReactNode) {
+  return <p className="text-muted-foreground mt-1 text-sm">{chunks}</p>;
+}
 
 function Criterion({ name, share, value }: { name: string; share: number; value: string }) {
   return (
@@ -46,13 +64,13 @@ export async function EssayFeedback() {
           <Criterion name={t("Language")} share={0.6} value="3/5" />
         </SceneRows>
         <div className="bg-muted/60 mt-4 rounded-lg px-4 py-3">
-          <p className="text-base leading-7">
-            {t("Their")} <VerdictBarStruck>{t("affect")}</VerdictBarStruck>{" "}
-            <VerdictBarFix>{t("effect")}</VerdictBarFix> {t("on prices was small.")}
-          </p>
-          <p className="text-muted-foreground mt-1 text-sm">
-            {t("“Effect” is the noun; “affect” is the verb.")}
-          </p>
+          {t.rich({
+            description:
+              "A sentence from a learner's essay written in your language, then the rule it breaks. <struck> is the learner's wrong word and <fix> the correction right after it. Write a mistake learners writing in your language really make, with a rule that explains it; it needn't match the English mistake.",
+            message:
+              "<sentence>Their <struck>affect</struck> <fix>effect</fix> on prices was small.</sentence><rule>“Effect” is the noun; “affect” is the verb.</rule>",
+            values: { ...MARKS, rule: ruleLine, sentence: feedbackSentence },
+          })}
         </div>
         <SceneRows className="mt-3">
           <SceneRow lead={<DoneMark className="size-3.5" />}>
@@ -147,41 +165,44 @@ export async function EssayErrors() {
   const t = await getExtracted("marketing");
 
   const errors = [
-    {
-      after: t("effect"),
-      before: t("affect"),
-      end: t("on prices was small."),
-      rule: t("“Effect” is the noun; “affect” is the verb."),
-      start: t("Their"),
-    },
-    {
-      after: t("was"),
-      before: t("were"),
-      end: t("published in 2020."),
-      rule: t("“Each” takes a singular verb."),
-      start: t("Each of the studies"),
-    },
-    {
-      after: t("Its"),
-      before: t("It's"),
-      end: t("impact grew every year."),
-      rule: t("“Its” shows whose; “it's” means “it is”."),
-      start: "",
-    },
-  ];
+    [
+      "affect",
+      t.rich({
+        description:
+          "A sentence from a learner's essay written in your language, then the rule it breaks. <struck> is the learner's wrong word and <fix> the correction right after it. Write a mistake learners writing in your language really make, with a rule that explains it; it needn't match the English mistake.",
+        message:
+          "<sentence>Their <struck>affect</struck> <fix>effect</fix> on prices was small.</sentence><rule>“Effect” is the noun; “affect” is the verb.</rule>",
+        values: { ...MARKS, rule: ruleLine, sentence: errorSentence },
+      }),
+    ],
+    [
+      "were",
+      t.rich({
+        description:
+          "A sentence from a learner's essay written in your language, then the rule it breaks. <struck> is the learner's wrong word and <fix> the correction right after it. Write a mistake learners writing in your language really make, with a rule that explains it; it needn't match the English mistake.",
+        message:
+          "<sentence>Each of the studies <struck>were</struck> <fix>was</fix> published in 2020.</sentence><rule>“Each” takes a singular verb.</rule>",
+        values: { ...MARKS, rule: ruleLine, sentence: errorSentence },
+      }),
+    ],
+    [
+      "its",
+      t.rich({
+        description:
+          "A sentence from a learner's essay written in your language, then the rule it breaks. <struck> is the learner's wrong word and <fix> the correction right after it. Write a mistake learners writing in your language really make, with a rule that explains it; it needn't match the English mistake.",
+        message:
+          "<sentence><struck>It's</struck> <fix>Its</fix> impact grew every year.</sentence><rule>“Its” shows whose; “it's” means “it is”.</rule>",
+        values: { ...MARKS, rule: ruleLine, sentence: errorSentence },
+      }),
+    ],
+  ] as const;
 
   return (
     <SceneCard>
       <SceneHead title={t("Language")} trail={<Mono>{t("3 marked")}</Mono>} />
-      {errors.map((error) => (
-        <div className="border-b px-5 py-4 last:border-b-0 sm:px-6" key={error.rule}>
-          <p className="text-base leading-6 font-medium">
-            {error.start && `${error.start} `}
-            <VerdictBarStruck>{error.before}</VerdictBarStruck>{" "}
-            <VerdictBarFix>{error.after}</VerdictBarFix>
-            {` ${error.end}`}
-          </p>
-          <p className="text-muted-foreground mt-1 text-sm">{error.rule}</p>
+      {errors.map(([key, error]) => (
+        <div className="border-b px-5 py-4 last:border-b-0 sm:px-6" key={key}>
+          {error}
         </div>
       ))}
     </SceneCard>

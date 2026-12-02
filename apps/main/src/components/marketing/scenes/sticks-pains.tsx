@@ -6,6 +6,7 @@ import { getExtracted } from "next-intl/server";
 import { Drawing, Heap, WORKDAYS, WORKWEEK } from "./drawing-kit";
 import { getLanguageWords } from "./language-scenes";
 import { Mono, WrongMark, getSceneCalendar } from "./scene-kit";
+import { getUploadNames } from "./upload-names";
 
 const LAST_DAY = WORKDAYS - 1;
 const FADE_PER_DAY = 0.22;
@@ -175,7 +176,7 @@ const FILE_SPOTS = [
 ];
 
 export async function FileHeap() {
-  const t = await getExtracted("marketing");
+  const files = await getUploadNames();
 
   return (
     <Drawing>
@@ -183,14 +184,14 @@ export async function FileHeap() {
         className="h-72 sm:h-88"
         spots={FILE_SPOTS}
         words={[
-          "syllabus.pdf",
-          "lecture-07.pptx",
+          files.syllabus,
+          files.lecture("07"),
           "IMG_2041.jpg",
-          t("notes-final-FINAL.docx"),
-          "lecture-08.pptx",
+          files.notes,
+          files.lecture("08"),
           "IMG_2042.jpg",
-          t("past-exam.pdf"),
-          "lecture-09.pptx",
+          files.pastExam,
+          files.lecture("09"),
           "IMG_2043.jpg",
         ]}
       />

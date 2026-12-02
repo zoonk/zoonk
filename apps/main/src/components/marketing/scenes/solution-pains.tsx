@@ -1,11 +1,12 @@
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { Drawing, Heap, TextLines, UNKNOWN } from "./drawing-kit";
 import { ExamCountdown } from "./exam-scenes";
 import { SpokenQuestion, getLanguageWords } from "./language-scenes";
-import { Mono, Readout } from "./scene-kit";
+import { Mono } from "./scene-kit";
 
 const SLIDE_COUNT = 5;
 const SLIDES = Array.from({ length: SLIDE_COUNT }, (_, index) => index);
@@ -120,7 +121,15 @@ export async function GuessworkChart() {
         ))}
       </div>
       <div className="mt-8 border-t pt-5">
-        <Readout className="text-5xl" unit={t("new customers this month")} value="0" />
+        <BigQuantity className="text-5xl">
+          {t({
+            description:
+              "A small business's count of new customers this month: the number drawn large.",
+            message:
+              "{count, plural, =0 {# new customers this month} one {# new customer this month} other {# new customers this month}}",
+            values: { count: 0 },
+          })}
+        </BigQuantity>
         <div className="mt-6 flex h-28 items-end gap-2">
           {[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3].map((height, index) => (
             // oxlint-disable-next-line react/no-array-index-key -- A fixed row of weeks.
@@ -157,7 +166,13 @@ export async function SlideStack() {
         ))}
       </div>
       <div className="mt-6 flex items-end justify-between border-t pt-5">
-        <Readout className="text-5xl" unit={t("days to the exam")} value="14" />
+        <BigQuantity className="text-5xl">
+          {t({
+            description: "The days until a student's exam: the number drawn large.",
+            message: "{days, plural, one {# day to the exam} other {# days to the exam}}",
+            values: { days: 14 },
+          })}
+        </BigQuantity>
         <Mono>{t("12 lectures")}</Mono>
       </div>
     </Drawing>

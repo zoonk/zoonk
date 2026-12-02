@@ -85,27 +85,6 @@ export function Mono({ children, className }: { children: ReactNode; className?:
   );
 }
 
-export function Readout({
-  className,
-  unit,
-  value,
-}: {
-  className?: string;
-  unit?: string;
-  value: string;
-}) {
-  return (
-    <span className={cn("text-readout text-4xl", className)}>
-      {value}
-      {unit && (
-        <span className="text-muted-foreground text-[max(0.4em,0.8125rem)] font-medium tracking-[-0.01em]">
-          {` ${unit}`}
-        </span>
-      )}
-    </span>
-  );
-}
-
 export function Kind({ kind }: { kind: LearnKind }) {
   return <KindMark kind={kind} />;
 }
