@@ -35,6 +35,9 @@ struct MarkedRow<Mark: View, Content: View, End: View>: View {
   /// Side by side; a mark without text, such as a ring, centers instead.
   var alignment = VerticalAlignment.firstTextBaseline
   var stackedSpacing: CGFloat?
+  /// When the content and the end can't share a line, the end moves under the content instead of
+  /// squeezing it, as a narrow row on main wraps.
+  var endWraps = false
   @ViewBuilder let mark: Mark
   @ViewBuilder let content: Content
   @ViewBuilder let end: End
@@ -51,18 +54,36 @@ struct MarkedRow<Mark: View, Content: View, End: View>: View {
 
           content
         }
-      } else {
-        HStack(alignment: alignment, spacing: 12) {
-          mark
+      } else if endWraps {
+        ViewThatFits(in: .horizontal) {
+          beside
 
-          content
+          HStack(alignment: .top, spacing: 12) {
+            mark
+
+            VStack(alignment: .leading, spacing: 8) {
+              content
+              end
+            }
             .frame(maxWidth: .infinity, alignment: .leading)
-
-          end
+          }
         }
+      } else {
+        beside
       }
     }
     .layoutStacks(isStacked)
+  }
+
+  private var beside: some View {
+    HStack(alignment: alignment, spacing: 12) {
+      mark
+
+      content
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+      end
+    }
   }
 }
 

@@ -16,7 +16,7 @@ struct FocusSubjectRows: View {
       ForEach(rows) { row in
         let subject = subjects.first { $0.key == row.subject.key }
 
-        MarkedRow(alignment: .center, stackedSpacing: 8) {
+        MarkedRow(alignment: .center, stackedSpacing: 8, endWraps: true) {
           RowSymbol("scope")
             .foregroundStyle(Color.warning)
         } content: {
@@ -61,7 +61,7 @@ struct FocusOtherSubjects: View {
         ForEach(others) { subject in
           let unchecked = subject.state == .notChecked
 
-          MarkedRow(alignment: .center, stackedSpacing: 8) {
+          MarkedRow(alignment: .center, stackedSpacing: 8, endWraps: true) {
             if unchecked {
               RowSymbol("pencil.line")
                 .foregroundStyle(.mutedForeground)
@@ -138,11 +138,15 @@ private struct AnswerCells: View {
   let wrong: Int
   let unknown: Int
 
+  @Environment(\.colorScheme) private var colorScheme
+
   var body: some View {
+    // Main's "not known yet" cell: faint in light, stronger in dark to read on the darker page.
+    let unknownTone = Color.mutedForeground.opacity(colorScheme == .dark ? 0.55 : 0.3)
     let tones =
       Array(repeating: Color.success, count: max(right, 0))
       + Array(repeating: Color.destructive, count: max(wrong, 0))
-      + Array(repeating: Color.mutedForeground.opacity(0.3), count: max(unknown, 0))
+      + Array(repeating: unknownTone, count: max(unknown, 0))
 
     FlowLayout(spacing: 4, rowAlignment: .trailing, rowSpacing: 4) {
       ForEach(Array(tones.enumerated()), id: \.offset) { _, tone in
