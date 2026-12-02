@@ -4,7 +4,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { ShortcutKbd, TooltipKbd } from "@zoonk/ui/components/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@zoonk/ui/components/tooltip";
 import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
-import { PauseIcon, Volume2Icon } from "lucide-react";
+import { PauseIcon, SnailIcon, Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type PromptAudio } from "../player-audio-context";
 
@@ -58,5 +58,40 @@ export function PromptAudioButton({
         <TooltipKbd shortcut="audio" />
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+/**
+ * A question asked by ear, at its top: the sound again, large, and the same sound slowed down. The
+ * bar's own button (`PromptAudioButton`) holds the audio key, so these answer a press only.
+ */
+export function PromptAudioControls({ audio }: { audio: PromptAudio }) {
+  const t = useExtracted();
+  const PlayIcon = audio.playing === "normal" ? PauseIcon : Volume2Icon;
+  const SlowIcon = audio.playing === "slow" ? PauseIcon : SnailIcon;
+
+  return (
+    <div className="flex items-center gap-3" data-slot="prompt-audio-controls">
+      <Button
+        aria-label={audio.playing === "normal" ? t("Pause") : t("Play again")}
+        className="size-14 rounded-full [&_svg]:size-6"
+        onClick={audio.toggle}
+        size="icon"
+        type="button"
+      >
+        <PlayIcon aria-hidden="true" />
+      </Button>
+
+      <Button
+        aria-label={audio.playing === "slow" ? t("Pause") : t("Play slowly")}
+        className="size-11 rounded-full"
+        onClick={audio.toggleSlow}
+        size="icon"
+        type="button"
+        variant="outline"
+      >
+        <SlowIcon aria-hidden="true" />
+      </Button>
+    </div>
   );
 }

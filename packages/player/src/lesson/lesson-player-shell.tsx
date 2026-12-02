@@ -1,7 +1,6 @@
 "use client";
 
 import { MainActionSlotProvider } from "@zoonk/learn/_components/main-action-slot";
-import { OwnFeedbackReveal } from "@zoonk/learn/_components/reveal-when-shown";
 import { getTaskAsideRootProps } from "@zoonk/learn/_components/task-layout";
 import { type SaveLesson, useLessonSaves } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { getLessonCelebration } from "@zoonk/learn/session/lesson-celebration";
@@ -33,7 +32,6 @@ import { LessonSounds } from "./lesson-sounds";
 import { LessonStage } from "./lesson-stage";
 import { getScreenRef, useKeptScreens } from "./use-kept-screens";
 import { useLessonKeyboard } from "./use-lesson-keyboard";
-import { useRevealFeedback } from "./use-reveal-feedback";
 import { useScreenTurn, useScreenTurns } from "./use-screen-turns";
 import { useSkipUnanswerableSteps } from "./use-skip-unanswerable-steps";
 import { useSwipeNavigation } from "./use-swipe-navigation";
@@ -141,6 +139,7 @@ function LessonScreen({
 }) {
   const runtime = useLessonPlayer();
   const [left, setLeft] = useState(runtime);
+  const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
   const audioUrl = usePromptAudioUrl(step);
 
   if (isShown && left !== runtime) {
@@ -153,9 +152,14 @@ function LessonScreen({
         <PlayerAudioProvider audioUrl={audioUrl}>
           <MainActionSlotProvider>
             <div className="flex flex-1 flex-col" data-screen={screenKey}>
-              <LessonStage isShown={isShown} step={step} turn={turn} />
+              <LessonStage
+                isShown={isShown}
+                onBoardMisses={setBoardMisses}
+                step={step}
+                turn={turn}
+              />
             </div>
-            {isShown && <LessonActionBar />}
+            {isShown && <LessonActionBar boardMisses={boardMisses} />}
           </MainActionSlotProvider>
         </PlayerAudioProvider>
       </LessonPlayerRuntimeContext>
@@ -198,7 +202,6 @@ function LessonPlayerFrame() {
 
   useLessonKeyboard();
   useSkipUnanswerableSteps();
-  useRevealFeedback(mainRef);
   useSwipeNavigation({ onBack: turns.back, onForward: turns.forward, ref: mainRef });
 
   return (
@@ -236,9 +239,7 @@ function LessonPlayerFrame() {
         tabIndex={-1}
       >
         <div className="flex min-h-full flex-col">
-          <OwnFeedbackReveal>
-            <LessonContent />
-          </OwnFeedbackReveal>
+          <LessonContent />
         </div>
       </main>
 
