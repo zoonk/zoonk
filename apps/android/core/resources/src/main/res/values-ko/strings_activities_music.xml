@@ -10,7 +10,6 @@
   "activities_music_bar_of": "76105c495cc8f66b0bf299904fbf9242d8492d4bb95ace0b72148e06ae939108",
   "activities_music_bars": "ce121d53f9d3df39d43f6879c1466037722487a10fa90a509afe84044487bbff",
   "activities_music_bpm": "02c6d0ae555c20d1130e3c7d0faf1d3f7e17f94796397cd7c5a75d44397f7454",
-  "activities_music_by_ear": "b2d32b0e969e7534c7d224255c60fc636d914f9542f5c969f0529db26c436fed",
   "activities_music_can_listen_now": "8a7e01827242631cb40ed4f0d54275cc7e04c6cad12183a82ed63013a8afc331",
   "activities_music_cant_listen_now": "4a97e02ef1c599f98c3872f97c82f953199d67e0b2dfdec3394fb6ebfa3c4875",
   "activities_music_check_sound_again": "fa03155c9af4861c76538509c3dfc81f8b58a9f6366af5812d5a32a37cecb9d8",
@@ -104,7 +103,6 @@
     <string name="activities_music_chord_major7">%1$s 메이저 세븐스</string>
     <string name="activities_music_chord_minor7">%1$s 마이너 세븐스</string>
     <!-- The title while the notes to find are only heard, not named. -->
-    <string name="activities_music_by_ear">듣고 찾기</string>
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
         <item quantity="other">음 %d개</item>

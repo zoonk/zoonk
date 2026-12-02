@@ -10,7 +10,6 @@
   "activities_music_bar_of": "8b5cc0284b5451e8bebb730df750a4e8a17e29e5e7f79f7148898718bb69f167",
   "activities_music_bars": "501879b3ed07844b944d15ef27599f4245863ba9c607ade74b49750344c67285",
   "activities_music_bpm": "ffb81c62825f7a55ac456093fef780438df0afb4c6f90d9a27bf6f9bab67799a",
-  "activities_music_by_ear": "12a3303ac51818a1f666fbc6a8d609d17180f3b89253c590e69477350bbb7e8e",
   "activities_music_can_listen_now": "43a904b7e5caed6f49e50fc930e16836a777fa526e92707f3928bd6211dbba70",
   "activities_music_cant_listen_now": "6c839e4f49f519c68658df3e691fe7d42dbec10f5f59d56c068d8145f7c4ef13",
   "activities_music_check_sound_again": "092d6f03ee6d3157cdff62a089ec7b1c1d2c75ae6ba15f505e6c40594e685abe",
@@ -104,7 +103,6 @@
     <string name="activities_music_chord_major7">%1$s majör yedili</string>
     <string name="activities_music_chord_minor7">%1$s minör yedili</string>
     <!-- The title while the notes to find are only heard, not named. -->
-    <string name="activities_music_by_ear">Kulaktan</string>
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
         <item quantity="one">%d nota</item>

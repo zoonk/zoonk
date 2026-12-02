@@ -888,6 +888,7 @@ internal fun StepWayOut(
     icon: Int,
     label: String,
     leadsTo: String? = null,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val click = onClick
@@ -901,7 +902,9 @@ internal fun StepWayOut(
                 }
             }
         } ?: Modifier
-    OutlinedButton(onClick = onClick, modifier = says, size = ButtonSize.Large, leadingIcon = { ButtonIcon(icon) }) { Text(label) }
+    OutlinedButton(onClick = onClick, modifier = says, enabled = enabled, size = ButtonSize.Large, leadingIcon = { ButtonIcon(icon) }) {
+        Text(label)
+    }
 }
 
 data class ChoiceOption(

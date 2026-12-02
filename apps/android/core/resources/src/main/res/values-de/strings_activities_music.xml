@@ -10,7 +10,6 @@
   "activities_music_bar_of": "a96133244b254b02156ad61b9452ea4539973bc934cb20cf027cf51a12af1bb1",
   "activities_music_bars": "12e0ae8f7b9dd37f04dbafc8307f0a8db00e1352e17c11a75088ddf5cfd37b7a",
   "activities_music_bpm": "00acbb10c22ce0c7650747539f9d56315006d4b7eadb06eded61f679eb515683",
-  "activities_music_by_ear": "3449157757c87226fbe55b1793a9d86f39237afe9a2010b778c5f75fcaf49962",
   "activities_music_can_listen_now": "699f416316d161021a389fe43df1efdedac34699c8ea5aa93da1c52c424aab22",
   "activities_music_cant_listen_now": "fc0ea7a5621621b4b07ea5fa946de68582dc4291d5a21c02f90fb99a2a8aeb9b",
   "activities_music_check_sound_again": "52221b90aa1acd3030da64613bb8720dffb0d5e60cc9f6cc7a4c8c0321de00dc",
@@ -104,7 +103,6 @@
     <string name="activities_music_chord_major7">%1$s Dur-Septakkord</string>
     <string name="activities_music_chord_minor7">%1$s Moll-Septakkord</string>
     <!-- The title while the notes to find are only heard, not named. -->
-    <string name="activities_music_by_ear">Nach Gehör</string>
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
         <item quantity="one">%d Ton</item>

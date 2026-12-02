@@ -10,7 +10,6 @@
   "activities_music_bar_of": "4987ef1136bdb067d483d6cc3027b617a1373cdd44987ca20c31b43548c5d950",
   "activities_music_bars": "a36361383221865eead3a512f5b6455fa750573f7321810ec339c3ba05e118b2",
   "activities_music_bpm": "ddd3f7e6569bc0a0dcf589aff653c900ec18018ff042b87c7a8354429f7e8d7e",
-  "activities_music_by_ear": "0e6dd2d0073cc4f8946689bfa25b2291c9a754b49caf63b3e9069b3d6f4ba84c",
   "activities_music_can_listen_now": "1fc59ca003608595b49e401ab6b3e03b4a0f706aec84fcf88197923b7a568882",
   "activities_music_cant_listen_now": "b04a7e285d4c026d3aba37adc811406fbacf054d37e7de96177a9a5e656d2781",
   "activities_music_check_sound_again": "7dc1dcfb742277ea25b7c73b9af5f79d53589401b0894e7c026b3894d0af5884",
@@ -104,7 +103,6 @@
     <string name="activities_music_chord_major7">%1$s majeur septième</string>
     <string name="activities_music_chord_minor7">%1$s mineur septième</string>
     <!-- The title while the notes to find are only heard, not named. -->
-    <string name="activities_music_by_ear">À l’oreille</string>
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
         <item quantity="one">%d note</item>

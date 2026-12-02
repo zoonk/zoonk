@@ -10,7 +10,6 @@
   "activities_music_bar_of": "8ffbf7ad17bb03f18cbe7b7df5e134f9643458e587cfe02c39f8a5c60e57b4cb",
   "activities_music_bars": "da03b76234d2fce7d28ab32d2040784f155bb90932f977e3519a0309f9585a4a",
   "activities_music_bpm": "cb0beb49b74a8b11ebf321ae08c63cd1a640cc8eebb14d973b4e2dd70bc8a734",
-  "activities_music_by_ear": "d4caf36d2ba08f021ea1d6a30f5b59614d130ec6ad5e17ec17212bb562237ff9",
   "activities_music_can_listen_now": "4f834791fa3a07bae106ed9728f3959fc7589e7ab4a9eb9eb50dfa78f1031362",
   "activities_music_cant_listen_now": "07059c94a3e1ce3a4b6d5da730c1bd6155464e192c1e55a854f3808d619084ef",
   "activities_music_check_sound_again": "dc5e8252d8cdcd60065e674e6da824acbf85838bdf3c2ca077f94198e0f68449",
@@ -104,7 +103,6 @@
     <string name="activities_music_chord_major7">%1$s durowy z septymą wielką</string>
     <string name="activities_music_chord_minor7">%1$s molowy z septymą małą</string>
     <!-- The title while the notes to find are only heard, not named. -->
-    <string name="activities_music_by_ear">Ze słuchu</string>
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
         <item quantity="one">%d dźwięk</item>

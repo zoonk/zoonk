@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.activities.music
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -33,15 +34,19 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.steps.StepWayOut
 import com.zoonk.android.ui.components.OutlinedIconButton
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.PlayableLibraryStepActivityContentKeyboardFretboardFields
+import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheck
 import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentKeyboardFretboardValue as KeyboardFretboardContent
 
@@ -55,6 +60,13 @@ val keyboardFretboardRenderer =
             }
         },
         canvas = { KeyboardFretboardActivity(it) },
+        explain =
+            ActivityExplain({ checked ->
+                val content = (checked.content as KeyboardFretboardContent).value
+                !checked.isCorrect &&
+                    PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO !in content.fields.instruments &&
+                    (content.check is InteractionCheckValue || content.fields.byEar == true)
+            }) { KeyboardFretboardExplain(it) },
     )
 
 private fun fields(content: ActivityStepContent) = (content as KeyboardFretboardContent).value.fields
@@ -70,11 +82,17 @@ private class Board(
     val showsGuitar = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.GUITAR in fields.instruments
     val showsPiano = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO in fields.instruments
     val isInteraction = (props.content as KeyboardFretboardContent).value.check is InteractionCheckValue
+    private val isChoice = (props.content as KeyboardFretboardContent).value.check is ChoiceCheck
+
+    /** A sound asked by ear brings its play button and its help, which stay, held, through the check. */
+    val asksByEar = byEar && props.phase != ActivityPhase.Explore
+
+    /** A sound named by ear is heard, not played: its keys wait for the explore. */
+    val showsKeyboard = props.phase == ActivityPhase.Explore || !byEar || !isChoice
 
     /** A target found by ear shows once answered, even when the question only asked to name it. */
     val showsAnswer = props.isChecked && (isInteraction || byEar)
     val isRevealed = props.phase != ActivityPhase.Answering
-    val showsSoundAsText = byEar && !props.isChecked
     val spell = KeyboardFretboard.spelling(listOf(target, start))
     val expected = KeyboardFretboard.expectedPitches(props.expected, target.pitches)
     val initialPitches = KeyboardFretboard.initialPitches(props.answer, isInteraction, byEar, start, target, props.isExploring)
@@ -122,15 +140,23 @@ private fun PianoBoard(
         board = board,
         notes = shown.map(board.spell),
         isRevealed = board.isRevealed,
+        isChecked = props.isChecked,
         labels = labels,
         onPlayTarget = { audio.play(KeyboardFretboard.targetSound(board.target), MusicInstrument.Piano) }.takeIf { board.playsTarget },
-        onHear = {
-            audio.play(
-                MusicSound.together(shown.map { KeyboardFretboard.KEYBOARD_FROM + it }, gap = KeyboardFretboard.CHORD_GAP),
-                MusicInstrument.Piano,
-            )
-        },
+        onHear =
+            {
+                audio.play(
+                    MusicSound.together(shown.map { KeyboardFretboard.KEYBOARD_FROM + it }, gap = KeyboardFretboard.CHORD_GAP),
+                    MusicInstrument.Piano,
+                )
+            }.takeIf { board.showsKeyboard },
     )
+
+    if (!board.showsKeyboard) {
+        SoundName(board, props, audio.isUnavailable, labels)
+        ListenWayOut(board, props, audio.isUnavailable)
+        return
+    }
 
     PianoKeyboard(
         label = pianoLabel(props.isChecked, pressed.map(board.spell), labels),
@@ -142,8 +168,10 @@ private fun PianoBoard(
         enabled = !props.isLocked,
     )
 
-    if (board.showsSoundAsText) SoundAsText(board.target, props, audio.isUnavailable, labels)
+    ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.SoundAsText)
     if (board.showsGuitar) GuitarMirror(shown, board.spell, isChecked = board.showsAnswer, labels = labels)
+    ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.Instruction)
+    ListenWayOut(board, props, audio.isUnavailable)
 }
 
 @Composable
@@ -199,6 +227,7 @@ private fun GuitarOnlyBoard(
         board = board,
         notes = played.map(board.spell),
         isRevealed = board.isRevealed,
+        isChecked = props.isChecked,
         labels = labels,
         onPlayTarget = { audio.play(KeyboardFretboard.targetSound(board.target), MusicInstrument.Guitar) }.takeIf { board.playsTarget },
         onHear = {
@@ -218,22 +247,29 @@ private fun GuitarOnlyBoard(
                 contentDescription = strings
                 isTraversalGroup = true
             },
-        onChange = if (props.isChecked) null else ::change,
-        enabled = !props.isLocked,
+        onChange = ::change,
+        enabled = !props.isLocked && !props.isChecked,
     )
 
-    if (!props.isChecked) FretWindow(firstFret, enabled = !props.isLocked) { firstFret = it }
-    if (board.showsSoundAsText) SoundAsText(board.target, props, audio.isUnavailable, labels)
+    ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.SoundAsText)
+    FretWindow(firstFret, enabled = !props.isLocked && !props.isChecked) { firstFret = it }
+    ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.Instruction)
+    ListenWayOut(board, props, audio.isUnavailable)
+}
 
-    if (board.showsAnswer) {
-        GuitarMirror(
-            board.expected,
-            board.spell,
-            isChecked = true,
-            labels = labels,
-            caption = stringResource(R.string.activities_music_answer_on_guitar),
-        )
-    }
+/** Main's `KeyboardFretboardExplain`: a hand shape that plays the answer, for a neck that keeps the learner's own notes on it. */
+@Composable
+private fun KeyboardFretboardExplain(checked: ActivityChecked) {
+    val target = NoteTarget.of(fields(checked.content).target) ?: return
+    val start = fields(checked.content).start?.let(NoteTarget::of)
+    GuitarMirror(
+        KeyboardFretboard.expectedPitches(checked.expected, target.pitches),
+        KeyboardFretboard.spelling(listOf(target, start)),
+        isChecked = true,
+        labels = rememberMusicLabels(),
+        caption = stringResource(R.string.activities_music_answer_on_guitar),
+        divided = false,
+    )
 }
 
 @Composable
@@ -270,15 +306,16 @@ private fun KeyboardFretboardHeader(
     board: Board,
     notes: List<String>,
     isRevealed: Boolean,
+    isChecked: Boolean,
     labels: MusicLabels,
     onPlayTarget: (() -> Unit)?,
-    onHear: () -> Unit,
+    onHear: (() -> Unit)?,
 ) {
     val isHidden = board.byEar && !isRevealed
     val title =
         when {
             isHidden -> {
-                stringResource(R.string.activities_music_by_ear)
+                stringResource(R.string.activities_music_your_notes)
             }
 
             board.target is NoteTarget.Chord -> {
@@ -298,55 +335,116 @@ private fun KeyboardFretboardHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
-            Text(
-                if (notes.isEmpty()) noNotes else labels.displayList(notes),
-                Modifier.semantics {
-                    contentDescription = spoken
-                    liveRegion = LiveRegionMode.Polite
-                },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+        if (onHear != null) {
+            Column(Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
+                Text(
+                    if (notes.isEmpty()) noNotes else labels.displayList(notes),
+                    Modifier.semantics {
+                        contentDescription = spoken
+                        liveRegion = LiveRegionMode.Polite
+                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            onPlayTarget?.takeIf { isHidden }?.let { MusicSoundButton(stringResource(R.string.activities_music_play_sound), it) }
-            MusicSoundButton(
-                stringResource(if (isHidden) R.string.activities_music_hear_your_notes else R.string.activities_music_hear_it),
-                onHear,
-                enabled = notes.isNotEmpty(),
-            )
+            onPlayTarget?.takeIf { board.asksByEar }?.let { MusicSoundButton(stringResource(R.string.activities_music_play_sound), it) }
+            onHear?.let {
+                MusicSoundButton(
+                    stringResource(if (board.asksByEar) R.string.activities_music_hear_your_notes else R.string.activities_music_hear_it),
+                    it,
+                    enabled = notes.isNotEmpty() && !(board.asksByEar && isChecked),
+                )
+            }
         }
     }
 }
 
-/** Main's "I can't talk now", for a sound: a learner who can't listen reads its notes, at once when the sound can't play. */
+private enum class HelpLine { SoundAsText, Instruction }
+
+/**
+ * What helps a learner answer by ear: the sound's notes as text for one who can't listen (at once when the sound can't play),
+ * or how to answer. It leaves at the check and keeps its room, so nothing under it moves.
+ */
 @Composable
-private fun SoundAsText(
-    target: NoteTarget,
+private fun ByEarHelp(
+    board: Board,
+    props: ActivityProps,
+    isSoundUnavailable: Boolean,
+    labels: MusicLabels,
+    part: HelpLine,
+    modifier: Modifier = Modifier,
+) {
+    if (!board.asksByEar) return
+    val readsSound = props.cantListen || isSoundUnavailable
+    val held = modifier.then(if (props.isChecked) Modifier.reservesRoom() else Modifier)
+
+    when {
+        part == HelpLine.SoundAsText && readsSound -> {
+            val spoken = stringResource(R.string.activities_music_sound_notes, labels.spokenList(board.target.spelling))
+            Text(
+                stringResource(R.string.activities_music_sound_notes, labels.displayList(board.target.spelling)),
+                held.semantics {
+                    contentDescription = spoken
+                    liveRegion = LiveRegionMode.Polite
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+
+        part == HelpLine.Instruction && !readsSound -> {
+            Text(
+                stringResource(R.string.activities_music_play_then_pick),
+                held,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+
+        else -> {}
+    }
+}
+
+/** Main's `KeyboardSoundName`: a sound named by ear gets its name at the check, in the room its help had. */
+@Composable
+private fun SoundName(
+    board: Board,
     props: ActivityProps,
     isSoundUnavailable: Boolean,
     labels: MusicLabels,
 ) {
-    if (props.cantListen || isSoundUnavailable) {
-        val spoken = stringResource(R.string.activities_music_sound_notes, labels.spokenList(target.spelling))
+    val name =
+        when (val target = board.target) {
+            is NoteTarget.Chord -> labels.chord(target.root, target.quality)
+            is NoteTarget.Notes -> pluralStringResource(R.plurals.activities_music_note_count, target.notes.size, target.notes.size)
+        }
+    Box(contentAlignment = Alignment.CenterStart) {
+        ByEarHelp(board, props, isSoundUnavailable, labels, HelpLine.SoundAsText)
+        ByEarHelp(board, props, isSoundUnavailable, labels, HelpLine.Instruction)
         Text(
-            stringResource(R.string.activities_music_sound_notes, labels.displayList(target.spelling)),
-            Modifier.semantics {
-                contentDescription = spoken
-                liveRegion = LiveRegionMode.Polite
-            },
-            style = MaterialTheme.typography.bodyMedium,
+            name,
+            if (props.isChecked) Modifier else Modifier.reservesRoom(),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
         )
     }
+}
 
-    if (props.isLocked || props.phase != ActivityPhase.Answering) return
+/** Main's "I can't listen now": it stays through the check, off, so nothing under it moves. */
+@Composable
+private fun ListenWayOut(
+    board: Board,
+    props: ActivityProps,
+    isSoundUnavailable: Boolean,
+) {
+    if (!board.asksByEar) return
 
     if (props.cantListen || !isSoundUnavailable) {
         StepWayOut(
             if (props.cantListen) R.drawable.ic_hearing else R.drawable.ic_hearing_disabled,
             stringResource(if (props.cantListen) R.string.activities_music_can_listen_now else R.string.activities_music_cant_listen_now),
+            enabled = !props.isLocked && !props.isChecked,
         ) { props.onCantListenChange(!props.cantListen) }
     }
 }
@@ -358,6 +456,7 @@ private fun GuitarMirror(
     isChecked: Boolean,
     labels: MusicLabels,
     caption: String? = null,
+    divided: Boolean = true,
 ) {
     if (pitches.isEmpty()) return
 
@@ -370,7 +469,7 @@ private fun GuitarMirror(
         }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        HorizontalDivider(Modifier.padding(bottom = 4.dp))
+        if (divided) HorizontalDivider(Modifier.padding(bottom = 4.dp))
         ActivityCanvasLabel(title)
         if (voicing == null) {
             Text(

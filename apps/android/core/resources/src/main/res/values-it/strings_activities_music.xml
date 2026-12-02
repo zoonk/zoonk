@@ -10,7 +10,6 @@
   "activities_music_bar_of": "99a7cf9ec1908d1ca85ac3c8811e9b6e5de3aea1133bd1809d12beac3ebb4cd2",
   "activities_music_bars": "613b8036916e5e21bf222c9579b167b1df2c76ba8aa32babc88950499c96f784",
   "activities_music_bpm": "c2663de65070f76ef8d1f20e2c1a2fe2f700c9569e3135ca57feb22283663271",
-  "activities_music_by_ear": "3cdc1d288df07900f62e7b5752ca4067f1780d6ec230a79942359cad35f19443",
   "activities_music_can_listen_now": "166f91d6e3a636937e0937f358e12d4e653964673e64456481e093f8dc79d0a0",
   "activities_music_cant_listen_now": "9a9cfa95b4a949c2bf7da654f58d904b923892a9bdce8fadb5eb2acb0cc6c38d",
   "activities_music_check_sound_again": "0bc3cf3946e2eaf1f8bd988fad3ea384dc5a020b85b48f40956fb50d335ce922",
@@ -104,7 +103,6 @@
     <string name="activities_music_chord_major7">%1$s settima maggiore</string>
     <string name="activities_music_chord_minor7">%1$s minore settima</string>
     <!-- The title while the notes to find are only heard, not named. -->
-    <string name="activities_music_by_ear">A orecchio</string>
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
         <item quantity="one">%d nota</item>

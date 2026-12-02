@@ -10,7 +10,6 @@
   "activities_music_bar_of": "6205a404fe4bb549fa173b70c8d11f7707613e4fcc0a30f216082105495722a6",
   "activities_music_bars": "7d389acd6cf7cefc3919ddc57cd786888d174c7e6b0373f799f4e3b59b74b16b",
   "activities_music_bpm": "05e62f73d4fdad8c6b146cefe2090319dd186a218c52ebccb7e55bb272e89d03",
-  "activities_music_by_ear": "cb18eb7904556b9688a367de5aaa316fad9bd0a5e4feaa0d4e647a90604db841",
   "activities_music_can_listen_now": "26196827c3645a64a50944db059b0e72dfec26b13a2a25b386e93fb380d9c2bc",
   "activities_music_cant_listen_now": "e698445d4cc5a3c676f5e48760ce0a03197eb70d61c6ed359794e33967fbe542",
   "activities_music_check_sound_again": "f5b296533abc2e09a0c4473c94142f87001fb4a6cb19f7eb5a8184f982876971",
@@ -104,7 +103,6 @@
     <string name="activities_music_chord_major7">%1$s con séptima mayor</string>
     <string name="activities_music_chord_minor7">%1$s menor con séptima</string>
     <!-- The title while the notes to find are only heard, not named. -->
-    <string name="activities_music_by_ear">De oído</string>
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
         <item quantity="one">%d nota</item>
