@@ -60,7 +60,7 @@ function CheckedStep({ result, step }: { result: StepResult | undefined; step: P
             aria-hidden="true"
             className="relative translate-y-1 text-sm leading-none tabular-nums"
           >
-            <span className="text-muted-foreground decoration-destructive-text absolute bottom-full left-1/2 -translate-x-1/2 text-xs leading-none line-through decoration-[1.5px]">
+            <span className="text-muted-foreground decoration-destructive-text absolute bottom-full left-1/2 -translate-x-1/2 text-xs leading-none line-through decoration-1">
               {had}
             </span>
             <span className="text-success-text font-semibold">{position}</span>
