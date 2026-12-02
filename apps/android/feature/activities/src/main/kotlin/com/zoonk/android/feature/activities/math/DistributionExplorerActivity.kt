@@ -72,7 +72,9 @@ private fun DistributionExplorerActivity(props: ActivityProps) {
     val fields = content.fields
     val distribution = fields.distribution
     val locale = currentLocale()
-    var handles by rememberSaveable { mutableStateOf(fields.handles.from to fields.handles.to) }
+    // A right answer was read with the handles on the right range, so a reopened curve puts them back there.
+    val starting = if (props.isCorrect == true) fields.target else fields.handles
+    var handles by rememberSaveable { mutableStateOf(starting.from to starting.to) }
     val (low, high) = handles
     val domain = distributionDomain(fields).let { snapDomain(it, handleStep(fields, it)) }
     val step = handleStep(fields, distributionDomain(fields))
@@ -141,7 +143,9 @@ private fun DistributionExplorerActivity(props: ActivityProps) {
             percent(percentBetween(distribution, fields.target)),
         )
 
-    ActivityCanvas(description = listOfNotNull(shape, shares, targetLabel.takeIf { props.isChecked }).joinSentences()) {
+    val showsTarget = props.isChecked && handles != fields.target.from to fields.target.to
+
+    ActivityCanvas(description = listOfNotNull(shape, shares, targetLabel.takeIf { showsTarget }).joinSentences()) {
         ActivityCanvasHeader(readout = {
             ActivityReadout(percent(between), Modifier.clearAndSetSemantics {}, color = MaterialTheme.zoonk.vizAccent)
         }) {
@@ -167,7 +171,7 @@ private fun DistributionExplorerActivity(props: ActivityProps) {
             distribution = distribution,
             domain = domain,
             handles = handles,
-            target = fields.target.takeIf { props.isChecked },
+            target = fields.target.takeIf { showsTarget },
             targetLabel = targetLabel,
             format = format,
         ) { x, pillCenter ->
