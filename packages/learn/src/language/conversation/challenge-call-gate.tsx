@@ -12,7 +12,13 @@ export function useChallengeCallGateTitle(): string {
  * `words` is for a screen whose bar holds "Subscribe"; in place, the gate brings its own.
  * `untitled` is in place on a screen whose title already says the call needs a subscription.
  */
-export function ChallengeCallGate({ form }: { form: "inPlace" | "untitled" | "words" }) {
+export function ChallengeCallGate({
+  className,
+  form,
+}: {
+  className?: string;
+  form: "inPlace" | "untitled" | "words";
+}) {
   const t = useExtracted();
   const title = useChallengeCallGateTitle();
   const line = t("Your plan goes on without it.");
@@ -20,6 +26,8 @@ export function ChallengeCallGate({ form }: { form: "inPlace" | "untitled" | "wo
   return form === "words" ? (
     <GateWords line={line} title={title} />
   ) : (
-    <SubscribeGate title={form === "untitled" ? undefined : title}>{line}</SubscribeGate>
+    <SubscribeGate className={className} title={form === "untitled" ? undefined : title}>
+      {line}
+    </SubscribeGate>
   );
 }
