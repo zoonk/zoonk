@@ -74,13 +74,14 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import kotlin.time.Instant
 
-/** A checked screen shows [answer] graded [isCorrect] against the fixture's expected end state. */
+/** A checked screen shows [answer] graded [isCorrect] against the fixture's expected end state, with core's right answer and reason when [graded]. */
 private class Shot(
     val fixture: String,
     val answer: ActivityAnswer?,
     val isCorrect: Boolean,
     val name: String = fixture,
     val entered: Boolean = false,
+    val graded: Pair<String?, String?>? = null,
 )
 
 private const val UNSAFE_PATTERN = "(a+)+"
@@ -114,7 +115,12 @@ private val shots =
         ActivityFixtures.names
             .filter { it.substringBefore('.') in activityRenderers }
             .sorted()
-            .mapNotNull { name -> ActivityFixtures.missed(name)?.let { Shot(name, it, false, "$name-missed", entered = true) } }
+            .mapNotNull { name ->
+                ActivityFixtures
+                    .missed(
+                        name,
+                    )?.let { Shot(name, it, false, "$name-missed", entered = true, graded = ActivityFixtures.missedCheck(name)) }
+            }
 
 /**
  * Review screenshots of each activity template, answering, checked and explored, written only on demand:
@@ -186,7 +192,12 @@ class ActivityScreenshots {
                 LessonAction.CheckStarted("act"),
                 LessonAction.CheckResolved(
                     "act",
-                    checkResult(shot.isCorrect, expected = ActivityFixtures.expected(shot.fixture)).toStepResult(null),
+                    checkResult(
+                        shot.isCorrect,
+                        feedback = shot.graded?.second,
+                        expected = ActivityFixtures.expected(shot.fixture),
+                        correctAnswer = shot.graded?.first,
+                    ).toStepResult(null),
                     counts = true,
                 ),
             ).fold(answered) { state, action -> reduce(state, action, 0) }
