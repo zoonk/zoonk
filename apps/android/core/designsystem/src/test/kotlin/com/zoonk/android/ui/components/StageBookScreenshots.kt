@@ -78,7 +78,12 @@ class StageBookScreenshots {
             }
         }
         compose.unfoldBook(folds)
-        val bitmap = compose.onAllNodes(isRoot()).onLast().captureRender().asAndroidBitmap()
+        val bitmap =
+            compose
+                .onAllNodes(isRoot())
+                .onLast()
+                .captureRender()
+                .asAndroidBitmap()
         writeRender(File(folder, "$name.png").apply { parentFile?.mkdirs() }, bitmap)
     }
 }
