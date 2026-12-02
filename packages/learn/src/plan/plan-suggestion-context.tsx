@@ -15,7 +15,10 @@ import {
   SuggestionActions,
   SuggestionContent,
   SuggestionHeader,
+  SuggestionLine,
+  SuggestionOpen,
   SuggestionResult,
+  SuggestionSummary,
 } from "../_components/suggestion";
 import { type PlanCertificates } from "../journey/course-certificate";
 import { type GoalStatusControl } from "../journey/goal-actions";
@@ -151,7 +154,10 @@ export function SlotUndo({ item }: { item: SlotItem }) {
   );
 }
 
-/** A change to the plan is one card at every width: what it changes, and its answers, in place. */
+/**
+ * A change to the plan: on a phone one line that asks it and opens what it changes in a sheet; in
+ * the panel beside the page, the whole card. Its answer takes the line's place.
+ */
 export function PlanChangeSuggestion({
   children,
   item,
@@ -167,7 +173,26 @@ export function PlanChangeSuggestion({
 
   return (
     <Suggestion answered={answer !== null} label={t("Plan suggestion")}>
-      <SlotContent everyWidth>
+      <SuggestionLine>
+        {answer ? (
+          <>
+            <SuggestionResult>{answer.text}</SuggestionResult>
+            {undo}
+          </>
+        ) : (
+          <>
+            <SuggestionSummary>{title}</SuggestionSummary>
+            <SuggestionOpen>
+              {t({
+                description: "Opens what a suggested change to the plan would change.",
+                message: "See",
+              })}
+            </SuggestionOpen>
+          </>
+        )}
+      </SuggestionLine>
+
+      <SlotContent>
         <SuggestionHeader>{answer ? t("Plan updated") : title}</SuggestionHeader>
 
         {answer ? (

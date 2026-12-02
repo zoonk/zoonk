@@ -53,6 +53,36 @@ function BarsMeaning({ syllabus }: { syllabus: SyllabusSectionView }) {
   return syllabus.goal.kind === "exam" ? null : <CoverageLegend />;
 }
 
+/**
+ * How far into the subject, as its bar. One the plan leaves out is an empty dashed track, as the
+ * phases the time can't reach are; its reason is on the subject's page and said aloud here.
+ */
+function SubjectMeter({
+  notPlanned,
+  progress,
+}: {
+  notPlanned: boolean;
+  progress: ReturnType<ReturnType<typeof useSubjectProgress>>;
+}) {
+  if (progress.bar) {
+    return <CoverageBar {...progress.bar} />;
+  }
+
+  if (notPlanned) {
+    return (
+      <span className="flex items-center">
+        <span
+          aria-hidden="true"
+          className="border-foreground/35 rounded-meter h-1.5 w-full border border-dashed"
+        />
+        <span className="sr-only">{progress.label}</span>
+      </span>
+    );
+  }
+
+  return <ListRowDescription>{progress.label}</ListRowDescription>;
+}
+
 function SubjectRow({
   href,
   isModule,
@@ -87,11 +117,7 @@ function SubjectRow({
           {subject.questions !== null && subject.questions > 0 && questionCount(subject.questions)}
         </span>
 
-        {progress.bar ? (
-          <CoverageBar {...progress.bar} />
-        ) : (
-          <ListRowDescription>{progress.label}</ListRowDescription>
-        )}
+        <SubjectMeter notPlanned={notPlanned} progress={progress} />
       </span>
 
       <ListRowTrailing className={SHARE_CLASS}>

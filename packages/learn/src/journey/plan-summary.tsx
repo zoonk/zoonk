@@ -251,6 +251,7 @@ export function PlanSummary({
   onAdjust,
   onOpenPath,
   standing,
+  suggestion,
 }: {
   className?: string;
   examHref: string | null;
@@ -258,6 +259,8 @@ export function PlanSummary({
   onAdjust: () => void;
   onOpenPath: (() => void) | null;
   standing: JourneyStanding | null;
+  /** What the plan suggests now, above where the learner stands, as the first thing to answer. */
+  suggestion?: React.ReactNode;
 }) {
   const t = useExtracted();
   const { paused = false, plan } = usePlanScreen();
@@ -282,6 +285,8 @@ export function PlanSummary({
       </div>
 
       {!paused && <PlanMeter onOpen={onOpenPath} />}
+
+      {suggestion && <div className="mt-4 empty:hidden">{suggestion}</div>}
 
       {status && (
         <div className="mt-4">

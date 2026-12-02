@@ -121,7 +121,7 @@ function JourneyBody({
     </>
   );
 
-  const summary = (className: string) => (
+  const summary = (className: string, suggestion?: React.ReactNode) => (
     <PlanSummary
       className={className}
       examHref={links.exam}
@@ -129,6 +129,7 @@ function JourneyBody({
       onAdjust={() => editor.open()}
       onOpenPath={structure ? () => setPhasesOpen(true) : null}
       standing={standing}
+      suggestion={suggestion}
     />
   );
 
@@ -172,8 +173,7 @@ function JourneyBody({
           <PlanTestedOutChange />
 
           <div className="flex flex-col gap-4 empty:hidden min-[72rem]:hidden">
-            {summary("")}
-            <PlanSuggestionSlot />
+            {summary("", <PlanSuggestionSlot />)}
           </div>
 
           {!structure && <PendingRedoSection />}
