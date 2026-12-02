@@ -17,6 +17,13 @@ export const activityRenderers: {
     template: "areaModel",
   }),
   argumentBuilder: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./argument-builder/argument-builder-explain").then(
+          (module) => module.ArgumentBuilderExplain,
+        ),
+      when: () => true,
+    },
     load: () =>
       import("./argument-builder/argument-builder-activity").then(
         (module) => module.ArgumentBuilderActivity,

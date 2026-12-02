@@ -16,8 +16,7 @@ import { ACTIVITY_COLOR } from "../_utils/activity-colors";
 import { expectedInteraction } from "../_utils/activity-expected";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { ArgumentCandidates } from "./argument-candidates";
-import { type ArgumentPart, ArgumentSlot, ArgumentText, ArgumentWhy } from "./argument-parts";
-import { ArgumentReview } from "./argument-review";
+import { type ArgumentPart, ArgumentSlot, ArgumentText } from "./argument-parts";
 
 type ArgumentBuilderProps = ActivityRendererProps<"argumentBuilder">;
 type Picks = Record<ArgumentPart, string | null>;
@@ -120,10 +119,7 @@ export function ArgumentBuilderActivity({
             result={resultOf(picks.evidence)}
           >
             {pickedEvidence && (
-              <>
-                <ArgumentText citation={pickedEvidence.citation} text={pickedEvidence.quote} />
-                {isChecked && <ArgumentWhy text={pickedEvidence.why} />}
-              </>
+              <ArgumentText citation={pickedEvidence.citation} text={pickedEvidence.quote} />
             )}
           </ArgumentSlot>
 
@@ -144,12 +140,7 @@ export function ArgumentBuilderActivity({
             part="reasoning"
             result={resultOf(picks.reasoning)}
           >
-            {pickedReasoning && (
-              <>
-                <ArgumentText text={pickedReasoning.text} />
-                {isChecked && <ArgumentWhy text={pickedReasoning.why} />}
-              </>
-            )}
+            {pickedReasoning && <ArgumentText text={pickedReasoning.text} />}
           </ArgumentSlot>
         </div>
 
@@ -162,21 +153,12 @@ export function ArgumentBuilderActivity({
           />
         )}
 
-        {!isChecked && openPart === null && (
-          <ActivityCanvasLabel className="text-center">
+        {openPart === null && (
+          <ActivityCanvasLabel className={cn("text-center", isChecked && "invisible")}>
             {t("Your argument is ready. Check it, or take a part out to change it.")}
           </ActivityCanvasLabel>
         )}
       </ActivityDragDrop>
-
-      {isChecked && (
-        <ArgumentReview
-          evidence={fields.evidence}
-          picks={picks}
-          reasoning={fields.reasoning}
-          strongIds={strongIds ?? []}
-        />
-      )}
 
       <ActivityTextAlternative>
         {t(
