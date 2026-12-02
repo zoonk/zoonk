@@ -109,14 +109,12 @@ function Countdown() {
     return null;
   }
 
-  const unit = t(
-    {
-      description:
-        "After the number of days until the exam, which is drawn large before it, as in “14 days left”. The number isn't part of this text.",
-      message: "{days, plural, one {day left} other {days left}}",
-    },
-    { days },
-  );
+  const unit = t({
+    description:
+      "After the number of days until the exam, which is drawn large before it, as in “14 days left”. The number isn't part of this text.",
+    message: "{days, plural, one {day left} other {days left}}",
+    values: { days },
+  });
 
   return (
     <p className="min-w-0" data-slot="exam-countdown">
