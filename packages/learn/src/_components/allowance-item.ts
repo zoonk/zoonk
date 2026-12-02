@@ -18,7 +18,7 @@ type Caps = Pick<
 >;
 
 /** A limit shows from this many left, before the learner runs out. */
-const SHOWS_FROM = 3;
+export const SHOWS_FROM = 3;
 
 /** The cap that runs out first, as cells: how many it gives and how many are left. */
 export function toAllowance(item: Caps): Allowance | null {
