@@ -299,7 +299,6 @@
   "onboarding_start_over_description": "0f1802a92ba34d0c8a7f0b5a8cbb813801f0afbf7117fd3fa6c9f2e41f78fb59",
   "onboarding_start_over_title": "f8749f8c11012767b8da3a7ac17935745ad75d245452f9b78a6c5cc0bf4c971b",
   "onboarding_start_title": "ec53ad7e1e53cceeb8b2ee6d751ffbac15fb1fa9f0f0063bd112c2eb15aa68d8",
-  "onboarding_step_of": "b9b5932abcf969b93fc09d1c01a6ae71bd78028f93aeb58b8b4fd14ca4bd4989",
   "onboarding_study_days": "026e7b8db10836437112ab77820218656c615e83ce1795004d9f1e635e953b05",
   "onboarding_study_material": "fff6f3e1bbcc831315ca5d60ee14f9154569f97f165a60d947d0f14560ca5a5b",
   "onboarding_subjects_description": "69a6ee41a17b48e82b3c33757df4a1bfa833519f88715c42165547a66efa7208",
@@ -695,8 +694,6 @@
     <string name="onboarding_decide_later">Decidir más tarde</string>
     <string name="onboarding_buddy_title">Elegir tu compa</string>
     <string name="onboarding_buddy_description">Tu compa crece mientras aprendes.</string>
-    <!-- Screen reader name of the step dots, like "Step 2 of 6". -->
-    <string name="onboarding_step_of">Paso %1$d de %2$d</string>
     <string name="onboarding_more">Más</string>
     <string name="onboarding_finish_later">Terminar después</string>
     <string name="onboarding_finish_later_description">Tus respuestas se guardan</string>
