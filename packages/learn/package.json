@@ -56,6 +56,7 @@
     "./_components/save-error": "./src/_components/save-error.tsx",
     "./_components/setting-rows": "./src/_components/setting-rows.tsx",
     "./_components/sheet-header": "./src/_components/sheet-header.tsx",
+    "./_components/sheet-row": "./src/_components/sheet-row.tsx",
     "./_components/side-detail": "./src/_components/side-detail.tsx",
     "./_components/sortable-list": "./src/_components/sortable-list.tsx",
     "./_components/sources-chip": "./src/_components/sources-chip.tsx",

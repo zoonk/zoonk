@@ -2,7 +2,7 @@ import { type FeedbackContext, type FeedbackMessageInput } from "@zoonk/core/fee
 
 export type FeedbackFormContext = Pick<
   FeedbackContext,
-  "contentId" | "contentKind" | "reportType" | "screen"
+  "contentId" | "contentKind" | "reportType" | "screen" | "topic"
 >;
 
 export type FeedbackFormRequest = {

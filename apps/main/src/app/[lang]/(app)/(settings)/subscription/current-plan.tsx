@@ -5,14 +5,14 @@ import { type getWebPlusSubscription } from "@zoonk/core/subscriptions/get-web-p
 import { type Subscription } from "@zoonk/db";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { Page } from "@zoonk/learn/_components/page";
+import { SheetRow } from "@zoonk/learn/_components/sheet-row";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { isWebManagedSubscriptionProvider } from "@zoonk/utils/subscription";
-import { CircleAlertIcon, CircleCheckIcon, CirclePauseIcon } from "lucide-react";
+import { CircleAlertIcon, CircleCheckIcon, CirclePauseIcon, ListChecksIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { CancelPlusButton } from "./cancel-plus-button";
-import { IncludedSheet } from "./included-sheet";
 import { KeepPlusButton } from "./keep-plus-button";
 import { type PlanDateKind, PlanDateReadout } from "./plan-date-line";
 import { ManagedSourceRow, WebsiteRow } from "./plan-source-row";
@@ -176,9 +176,13 @@ export async function CurrentPlan({
             <ManagedSourceRow provider={subscription.provider} />
           )}
           {web && <WebsiteRow action={<WebAction planEnding={state === "ending"} web={web} />} />}
-          <IncludedSheet count={PLUS_BENEFIT_COUNT}>
+          <SheetRow
+            icon={<ListChecksIcon aria-hidden="true" />}
+            title={t("What's included")}
+            trailing={PLUS_BENEFIT_COUNT}
+          >
             <PlusBenefits summaryAs="section" />
-          </IncludedSheet>
+          </SheetRow>
         </ListGroup>
       </div>
 
