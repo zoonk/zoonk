@@ -23,7 +23,9 @@ import {
 
 /**
  * Each writer passed 64 key checks in level-test-confirmations/fable-vs-terra. Readers differed
- * on which questions tested the intended level, so the shared bank keeps Fable first.
+ * on which questions tested the intended level, so the shared bank keeps Fable first. On 8 cases x 2
+ * runs (2 Dec 2026), Gemini 4 Neon cost $342/1k with a 178 s p50 and the key solve found a wrong
+ * key and 6 keys with two defensible answers in 64 questions; Amazon Ergo 1.0 had 1 and 7.
  */
 const defaultModel = "anthropic/claude-fable-5.2";
 
