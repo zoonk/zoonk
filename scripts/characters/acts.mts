@@ -101,7 +101,6 @@ ${tracks.map((track) => `${swiftTrack(track)},`).join("\n")}
 export function swiftSource(): string {
   return `// ${HEADER}
 
-/// The Trickster's acts, as main's \`TRICKSTER_ACTS\`.
 enum TricksterAct: CaseIterable, Hashable, Sendable {
 ${lines(
   NAMES.map((name) => `case ${name}`),
@@ -217,7 +216,6 @@ ${kotlinImports()
   .map((path) => `import ${path}`)
   .join("\n")}
 
-/** The Trickster's acts, as main's \`TRICKSTER_ACTS\`. */
 enum class TricksterAct { ${NAMES.map((name) => pascalCase(name)).join(", ")} }
 
 internal object TricksterActs {
@@ -234,7 +232,6 @@ ${NAMES.map((name) => kotlinAct(name)).join("\n\n")}
 `;
 }
 
-/** Writes the Apple and Android tables of the Trickster's acts under `root`. */
 export function writeActs(root: string) {
   for (const [path, source] of [
     [SWIFT_FILE, swiftSource()],

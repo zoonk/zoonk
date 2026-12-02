@@ -4,7 +4,6 @@ enum TricksterExpression: CaseIterable, Hashable, Sendable {
   case sly, smug, defeated
 
   var poses: [CharacterPart: PartPose] {
-    // The fracture shows once the shield broke; its glint and sparks only while they pass.
     switch self {
     case .sly:
       [.shieldFracture: .hidden, .shieldGlint: .hidden, .shieldSparks: .hidden]
@@ -166,7 +165,6 @@ struct TricksterArt: CharacterArt {
     }
   }
 
-  /// Where `flinch` flares them: the crack a right answer just made, or the shield's middle.
   private static let sparkCenters: [CGPoint] = [
     CGPoint(x: 29, y: 110), CGPoint(x: 40.7, y: 102.5), CGPoint(x: 15, y: 116.8),
   ]

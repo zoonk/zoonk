@@ -12,7 +12,6 @@ import { Stage, stageRate, useStageSwitches } from "./stage";
 
 type Take = "blink" | "defeat" | "flinch" | "sly" | "smug" | "smugThenDefeat" | "triumph";
 
-/** Each take plays with the sound the duel gives its moment, and the cracks his shield has by then. */
 const ACTS: readonly {
   cracks: 0 | 1 | 2;
   label: string;

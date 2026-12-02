@@ -30,7 +30,6 @@ function haptics(name: SoundName): string {
   return labels.join(", then ");
 }
 
-/** Plays `select` ten times in a row, as a learner picks through a lesson, to judge it on the fiftieth tap. */
 function repeat(name: SoundName, silent: boolean) {
   for (let time = 0; time < REPEAT_TIMES; time += 1) {
     setTimeout(() => playSound(name, { silent }), time * REPEAT_GAP_MS);

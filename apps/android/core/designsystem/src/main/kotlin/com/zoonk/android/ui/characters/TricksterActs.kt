@@ -30,7 +30,6 @@ import com.zoonk.android.ui.characters.CharacterPart.ShieldSparks
 import com.zoonk.android.ui.characters.CharacterPart.Sweat
 import com.zoonk.android.ui.characters.CharacterPart.Tail
 
-/** The Trickster's acts, as main's `TRICKSTER_ACTS`. */
 enum class TricksterAct { Blink, Defeat, Flinch, Sly, Smug, Triumph }
 
 internal object TricksterActs {

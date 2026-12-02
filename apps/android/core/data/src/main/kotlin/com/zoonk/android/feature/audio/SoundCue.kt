@@ -4,7 +4,6 @@ package com.zoonk.android.feature.audio
 
 import com.zoonk.android.R
 
-/** Every sound the app plays, each with its haptic, as main's `SOUNDS`. */
 enum class SoundCue(
     val resource: Int,
     val lengthMillis: Int,

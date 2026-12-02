@@ -75,11 +75,6 @@ const SLY = {
   ],
 } as const;
 
-/**
- * A right answer lands with the `crack` sound: the shield recoils as three sparks flare at the new
- * crack, his eyes find it, he winces as the arm jolts a beat later, his brows jump, the crown hops
- * and the tail curls last. He lands sly, so the face swaps from smug inside the wince.
- */
 const FLINCH = {
   frames: 18,
   swapAt: 4,

@@ -1,10 +1,5 @@
 import { type SoundName } from "@zoonk/ui/lib/sounds";
 
-/**
- * The notes live in `@zoonk/ui/lib/sound-score`, `pnpm sounds` renders them for every app, and
- * `/design/sounds` plays each one.
- */
-
 export const SOUND_GROUPS: readonly { names: readonly SoundName[]; title: string }[] = [
   { names: ["select", "right", "miss", "done"], title: "Every lesson" },
   { names: ["mission", "level", "fanfare", "day"], title: "Progress" },

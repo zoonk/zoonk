@@ -55,7 +55,6 @@ function lengthOf(decay: number): number {
   return Math.ceil(decay * 1.05 * RATE);
 }
 
-/** Partials over one pitch, each fading at its own rate; the pitch may slide or wobble. */
 function partials({
   attack,
   glide,
@@ -113,7 +112,6 @@ function lowpass(samples: Float64Array, cutoff: number): Float64Array {
   return out;
 }
 
-/** A two-pole band around `center`, for the clicks and the shards' hiss. */
 function bandpass(samples: Float64Array, center: number, resonance: number): Float64Array {
   const omega = (2 * Math.PI * center) / RATE;
   const alpha = Math.sin(omega) / (2 * resonance);
@@ -169,7 +167,6 @@ function mix(target: Float64Array, source: Float64Array, offset: number, gain = 
   }
 }
 
-/** A warm wooden bar: the fundamental, a quiet octave and the bar's fourth partial, which fades fast. */
 function mallet(note: Note): Float64Array {
   return partials({
     attack: 0.004,
@@ -184,7 +181,6 @@ function mallet(note: Note): Float64Array {
   });
 }
 
-/** A small glockenspiel bar, a hair detuned against itself so it shimmers. */
 function bell(note: Note): Float64Array {
   return partials({
     attack: 0.002,
@@ -202,7 +198,6 @@ function woodClick(seed: number): Float64Array {
   return lowpass(burst({ center: 1800, decay: 0.006, resonance: 0.8, seconds: 0.012, seed }), 3000);
 }
 
-/** A soft wooden tap that stays on its pitch. */
 function wood(note: Note): Float64Array {
   const body = partials({
     attack: 0.0015,
@@ -218,7 +213,6 @@ function wood(note: Note): Float64Array {
   return body;
 }
 
-/** A pick's tap: a short, rounded tock with only a breath of click, soft enough to hear fifty times. */
 function tap(note: Note): Float64Array {
   const body = partials({
     attack: 0.002,
@@ -233,7 +227,6 @@ function tap(note: Note): Float64Array {
   return lowpass(body, 3500);
 }
 
-/** A wooden knock on a metal rim: lower, with a faint ring. */
 function knock(note: Note): Float64Array {
   const body = partials({
     attack: 0.0015,
@@ -249,7 +242,6 @@ function knock(note: Note): Float64Array {
   return lowpass(body, 4000);
 }
 
-/** A plucked string: each harmonic quieter and shorter than the one under it. */
 function pluck(note: Note): Float64Array {
   const harmonics = Array.from({ length: 9 }, (_unused, index) => {
     const number = index + 1;
@@ -272,7 +264,6 @@ function pluck(note: Note): Float64Array {
   );
 }
 
-/** A dry ceramic crack: four quick ticks of filtered noise and a small tock under them. */
 function crack(note: Note): Float64Array {
   const out = new Float64Array(Math.ceil(0.06 * RATE));
 
@@ -305,7 +296,6 @@ function crack(note: Note): Float64Array {
   return lowpass(lowpass(out, 5500), 7000);
 }
 
-/** The shield in pieces: a short hiss and glassy pings scattering and thinning out. */
 function shards(note: Note): Float64Array {
   const out = new Float64Array(Math.ceil((note.decay + 0.25) * RATE));
   const random = noise(42);
@@ -368,7 +358,6 @@ function voice(note: Note): Float64Array {
 const COMBS = [557, 593, 641, 677];
 const ALLPASSES = [223, 173];
 
-/** A small, soft room: four damped combs into two allpasses. */
 function room(dry: Float64Array, amount: number): Float64Array {
   if (amount === 0) {
     return dry;

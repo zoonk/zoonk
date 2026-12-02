@@ -74,7 +74,6 @@ const SHIELD_CRACKS = [
   "M9.7 121.5 L16 119.4 L15.3 114 L19.3 112",
 ];
 
-/** Where a right answer's sparks flare: the newest crack, or the shield's middle before the first. */
 const SPARK_CENTERS = [
   [29, 110],
   [40.7, 102.5],
@@ -460,7 +459,6 @@ function ShieldDrawing({
   );
 }
 
-/** Hidden until `flinch` flares them at the crack a right answer just made. */
 function ShieldSparks({ cracks }: { cracks: number }) {
   const [x, y] = SPARK_CENTERS[cracks] ?? SPARK_CENTERS[0];
 

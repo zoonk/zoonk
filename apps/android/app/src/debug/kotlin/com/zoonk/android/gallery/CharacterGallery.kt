@@ -92,7 +92,6 @@ internal fun Acts() {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             BuddyActor(BuddyLook(BuddyKind.Zu, belt = Belt.Orange, energy = 70.0), Modifier.size(120.dp), state = buddy)
-            // One crack, so Flinch's sparks flare where a right answer marked the shield.
             CharacterActor(
                 remember { TricksterDrawing(cracks = 1) },
                 TricksterExpression.Sly,

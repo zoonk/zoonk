@@ -57,7 +57,6 @@ class TricksterDrawing(
             }
         }
 
-    /** The fracture shows once the shield broke; its glint and sparks only while they pass. */
     private fun hiddenShieldMarks(part: CharacterPart): PartPose? =
         when (part) {
             CharacterPart.ShieldFracture, CharacterPart.ShieldGlint, CharacterPart.ShieldSparks -> PartPose.Hidden
@@ -128,7 +127,6 @@ class TricksterDrawing(
         }
     }
 
-    /** Where `Flinch` flares them: the crack a right answer just made, or the shield's middle before the first. */
     private fun ArtPainter.sparks() {
         val center = ShieldShapes.sparkCenters[cracks.coerceIn(0, ShieldShapes.sparkCenters.lastIndex)]
 

@@ -11,11 +11,9 @@ export type SoundNote = {
   at: number;
   decay: number;
   gain?: number;
-  /** Slides from `pitch` to this one over `glideSeconds`. */
   glide?: string;
   glideSeconds?: number;
   pitch?: string;
-  /** A wobble in pitch: the Trickster's laugh. */
   vibrato?: boolean;
   voice: Voice;
 };
