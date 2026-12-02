@@ -1,8 +1,6 @@
-import { getCheckpointMinutes } from "../../checkpoints/checkpoint-minutes";
-import { CHECKPOINT_QUESTIONS } from "../../checkpoints/checkpoint-rules";
 import { getPlannedBossMinutes } from "./boss-minutes";
 import { type ExamBossDays, listBossEvents, withBossEvents } from "./exam-boss-days";
-import { type MockDays, getExamMockDays, getMockWeeks, isMockDay, isMockWeek } from "./mock-days";
+import { type MockDays, getExamMockDays, isMockDay } from "./mock-days";
 import { type MockFunding, getFundedMinutes } from "./mock-funding";
 import {
   type StudyCalendar,
@@ -10,16 +8,15 @@ import {
   daysBetween,
   fromIsoDate,
   getStudyMinutes,
-  hasStudyTimeAfterWeeklyEvent,
   toIsoDate,
 } from "./plan-calendar";
 import { type ExamWindow, findExamWindow, getDayLearningShare } from "./plan-phases";
-import { DAYS_PER_WEEK, type PlanSettings, type PracticeBias } from "./plan-state";
+import { type PlanSettings, type PracticeBias } from "./plan-state";
 import { getBossKey } from "./plan-units";
 import { type DayShape, type FixedEvent } from "./schedule-units";
 import { getShortExamEvents, isLightDayBefore, isShortExam, mockEvent } from "./short-exam-plan";
 
-export const WEEKLY_CHECKPOINT_MINUTES = getCheckpointMinutes(CHECKPOINT_QUESTIONS);
+export { WEEKLY_CHECKPOINT_MINUTES, createLearnDays } from "./learn-days";
 
 export const DAY_BEFORE_EXAM_MINUTES = 15;
 
@@ -57,56 +54,6 @@ function fixedEvent(
   event: Omit<FixedEvent, "replacesDay"> & { replacesDay?: boolean },
 ): FixedEvent {
   return { replacesDay: false, ...event };
-}
-
-function getWeeklyEvent({ date, minutes, mock }: { date: Date; minutes: number; mock: boolean }) {
-  if (mock) {
-    return mockEvent({ date, fullLength: false, minutes, replacesDay: true });
-  }
-
-  const key = `checkpoint:${toIsoDate(date)}`;
-  return fixedEvent({ key, kind: "checkpoint", minutes, title: "" });
-}
-
-export function createLearnDays({
-  calendar,
-  checkpointMinutes = WEEKLY_CHECKPOINT_MINUTES,
-  eventWeekday,
-  mockMinutes = null,
-  practiceBias,
-  start,
-  planStart = start,
-  targetDate,
-}: CalendarInput & {
-  checkpointMinutes?: number;
-  eventWeekday: number;
-  mockMinutes?: number | null;
-  start: Date;
-  planStart?: Date;
-  targetDate: Date | null;
-}): (date: Date) => DayShape {
-  const firstCheckpoint = addDays(start, DAYS_PER_WEEK);
-  const every = mockMinutes === null ? 1 : getMockWeeks({ calendar, minutes: mockMinutes });
-  const weekly = { minutes: mockMinutes ?? checkpointMinutes, mock: mockMinutes !== null };
-  const requiredRoom = targetDate === null && !weekly.mock ? weekly.minutes : 0;
-
-  return (date) => {
-    const open = targetDate === null || date < targetDate;
-
-    const isCheckpointDay =
-      date >= firstCheckpoint &&
-      date.getUTCDay() === eventWeekday &&
-      hasStudyTimeAfterWeeklyEvent({ calendar, date, minutes: requiredRoom }) &&
-      isMockWeek({ date, every, firstMockDay: firstCheckpoint });
-
-    return {
-      events: open && isCheckpointDay ? [getWeeklyEvent({ ...weekly, date })] : [],
-      minutes: open ? getStudyMinutes({ calendar, date }) : 0,
-      open,
-      phase: null,
-      share: getDayLearningShare({ date, open, practiceBias, start: planStart }),
-    };
-  };
 }
 
 function getPhaseCheckpointDay({

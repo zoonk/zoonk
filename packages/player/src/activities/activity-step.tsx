@@ -24,7 +24,6 @@ import { ActivityBadge } from "./_components/activity-badge";
 import { ActivityCheckQuestion } from "./_components/activity-check-question";
 import { ActivityChoiceCheck } from "./_components/activity-choice-check";
 import { ActivityDataNote } from "./_components/activity-data-note";
-import { ActivityFeedback } from "./_components/activity-feedback";
 import { CanvasKeysContext, CanvasQuestionContext } from "./_utils/canvas-question";
 import { activityRenderers } from "./activity-registry";
 import { type ActivityStepProps } from "./activity-renderer";
@@ -237,16 +236,6 @@ export function ActivityStep({
             places={places}
           />
         </QuestionKeys>
-      )}
-
-      {phase === "checked" && isCorrect !== null && (
-        <ActivityFeedback
-          answer={shownAnswer}
-          content={content}
-          display={display}
-          isCorrect={isCorrect}
-          showsNumbers={!answersOnCanvas}
-        />
       )}
     </InteractiveStepLayout>
   );

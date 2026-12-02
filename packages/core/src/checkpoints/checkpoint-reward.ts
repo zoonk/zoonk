@@ -1,8 +1,11 @@
 import { type BuddyGlasses } from "@zoonk/db";
 import { type MilestoneCounts } from "../milestones/milestone-rules";
-import { BRAIN_POWER_BONUS, type CheckpointKind } from "../sessions/brain-power";
+import {
+  BRAIN_POWER_BONUS,
+  type CheckpointKind,
+  type WeeklyActivity,
+} from "../sessions/brain-power";
 
-/** Bosses pay on a win; weekly challenges pay on completion. */
 export type CheckpointReward = {
   badge: boolean;
   brainPower: number;
@@ -27,15 +30,22 @@ function getBossGlasses({
 export function getCheckpointReward({
   counts,
   kind,
+  weeklyActivity,
 }: {
   counts: MilestoneCounts;
   kind: CheckpointKind;
+  weeklyActivity?: WeeklyActivity;
 }): CheckpointReward {
   if (kind === "weekly") {
     return {
-      badge: false,
-      brainPower: BRAIN_POWER_BONUS.weeklyChallenge,
-      glasses: counts.bigChallenges === 0 ? "aviator" : null,
+      badge: weeklyActivity === "trickster",
+      brainPower: weeklyActivity === "conversation" ? 0 : BRAIN_POWER_BONUS.weeklyChallenge,
+      glasses:
+        weeklyActivity !== "trickster" &&
+        weeklyActivity !== "conversation" &&
+        counts.bigChallenges === 0
+          ? "aviator"
+          : null,
       phaseComplete: false,
     };
   }

@@ -1,37 +1,123 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
-import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { type SoundName, vibrationPattern } from "@zoonk/ui/lib/sounds";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { wavClip } from "../_test-utils/speech-clips";
 import { buildLesson } from "../preview/preview-lesson";
 import { explanationStep, teachingStep } from "../preview/preview-steps";
 
+const RIGHT_OPTION = "Where the electron is most likely to be found";
+const WRONG_OPTION = "The electron's exact path";
+
+/** Each sound's clip has its own length, which is how a played buffer says which sound it was. */
+const CLIP_MS: Partial<Record<SoundName, number>> = { done: 40, miss: 30, right: 20, select: 10 };
+
+function soundOf(source: unknown): string | undefined {
+  const seconds = source instanceof AudioBufferSourceNode ? (source.buffer?.duration ?? 0) : 0;
+  return Object.entries(CLIP_MS).find(([, length]) => length === Math.round(seconds * 1000))?.[0];
+}
+
+function clipFor(url: string): Blob | null {
+  const name = /\/sounds\/(?<name>\w+)\.wav$/u.exec(url)?.groups?.name;
+  const ms = Object.entries(CLIP_MS).find(([sound]) => sound === name)?.[1];
+  return ms ? wavClip(ms / 1000) : null;
+}
+
+/**
+ * The player package serves no sound files, so each clip is answered here. A pick's tick is left
+ * out of what was heard: it is dropped when its clip isn't decoded yet, which a test can't time.
+ */
+function listen() {
+  const realFetch = globalThis.fetch;
+
+  vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+    const clip = typeof input === "string" ? clipFor(input) : null;
+    return clip ? Promise.resolve(new Response(clip)) : realFetch(input, init);
+  });
+
+  const starts = vi.spyOn(AudioBufferSourceNode.prototype, "start");
+  const vibrate = vi.spyOn(navigator, "vibrate");
+
+  return {
+    felt: () => vibrate.mock.calls.map(([pattern]) => pattern),
+    heard: () =>
+      starts.mock.contexts.map((source) => soundOf(source)).filter((name) => name !== "select"),
+  };
+}
+
+function lesson() {
+  return buildLesson([
+    teachingStep("check"),
+    explanationStep({ text: "An orbital describes probability.", title: "Orbitals" }),
+  ]);
+}
+
 describe("lesson sounds", () => {
+  let moments: ReturnType<typeof listen>;
+
+  beforeEach(() => {
+    moments = listen();
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("does not play a second chime when Previous returns to a right answer", async () => {
-    const notes = vi.spyOn(OscillatorNode.prototype, "start");
+  it("answers a pick and a right answer once each, and stays quiet when Previous returns to it", async () => {
+    renderLessonPlayer({ lesson: lesson(), soundsEnabled: true });
 
-    renderLessonPlayer({
-      lesson: buildLesson([
-        teachingStep("check"),
-        explanationStep({ text: "An orbital describes probability.", title: "Orbitals" }),
-      ]),
-      soundsEnabled: true,
-    });
-
-    await page
-      .getByRole("radio", { name: "Where the electron is most likely to be found" })
-      .click();
+    await page.getByRole("radio", { name: RIGHT_OPTION }).click();
+    expect(moments.felt()).toStrictEqual([vibrationPattern("select")]);
 
     await page.getByRole("button", { name: /^Check/u }).click();
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
-    expect(notes).toHaveBeenCalledTimes(2);
+    await expect.poll(() => moments.heard()).toStrictEqual(["right"]);
+    expect(moments.felt()).toStrictEqual([vibrationPattern("select"), vibrationPattern("right")]);
 
     await page.getByRole("button", { name: /^Continue/u }).click();
     await expect.element(page.getByRole("heading", { name: "Orbitals" })).toBeVisible();
     await page.getByRole("button", { name: "Previous screen" }).click();
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
-    expect(notes).toHaveBeenCalledTimes(2);
+
+    expect(moments.heard()).toStrictEqual(["right"]);
+    expect(moments.felt()).toHaveLength(2);
+  });
+
+  it("answers a miss with its own sound", async () => {
+    renderLessonPlayer({ lesson: lesson(), soundsEnabled: true });
+
+    await page.getByRole("radio", { name: WRONG_OPTION }).click();
+    await page.getByRole("button", { name: /^Check/u }).click();
+    await expect.element(page.getByRole("status").filter({ hasText: "Not quite" })).toBeVisible();
+
+    await expect.poll(() => moments.heard()).toStrictEqual(["miss"]);
+    expect(moments.felt()).toStrictEqual([vibrationPattern("select"), vibrationPattern("miss")]);
+  });
+
+  it("turns the sounds off from the lesson's menu, keeps the haptic and saves the choice", async () => {
+    const saveSounds = vi.fn(() => Promise.resolve());
+    const steps = lesson();
+
+    renderLessonPlayer({
+      adapters: buildAdapters(steps, { saveSounds }),
+      lesson: steps,
+      soundsEnabled: true,
+    });
+
+    await page.getByRole("button", { name: "Screen options" }).click();
+
+    const sounds = page.getByRole("menuitemcheckbox", { name: "Sounds" });
+    await expect.element(sounds).toBeChecked();
+    await sounds.click();
+    await expect.element(sounds).not.toBeChecked();
+    expect(saveSounds).toHaveBeenCalledExactlyOnceWith(false);
+
+    await userEvent.keyboard("{Escape}");
+    await page.getByRole("radio", { name: WRONG_OPTION }).click();
+    await page.getByRole("button", { name: /^Check/u }).click();
+    await expect.element(page.getByRole("status").filter({ hasText: "Not quite" })).toBeVisible();
+
+    expect(moments.felt()).toContainEqual(vibrationPattern("miss"));
+    expect(moments.heard()).toStrictEqual([]);
   });
 });

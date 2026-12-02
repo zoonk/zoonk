@@ -5,6 +5,7 @@ import { z } from "zod";
 import { writingBlockSchema, writingPacingSchema } from "../exams/essays/writing-contract";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
+import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { CAPSULE_FORMATS } from "./capsules";
 import { completionStorySchema } from "./completion-story-contract";
 import { mockIdentitySchema, returningLessonSchema } from "./day-block";
@@ -47,6 +48,7 @@ const checkpointSchema = z.object({
   /** A boss lost on an earlier day, back after reinforcement lessons. */
   rematch: z.boolean().default(false),
   timeLimitMinutes: z.number().int().nullable(),
+  weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
   written: z.literal(true).optional(),
 });
 

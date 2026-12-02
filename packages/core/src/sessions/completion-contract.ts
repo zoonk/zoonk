@@ -8,6 +8,7 @@ import {
 } from "../certificates/certificate-contract";
 import { type CheckpointOutcome } from "../checkpoints/_utils/checkpoint-outcome";
 import { type ReminderOffer, reminderOfferSchema } from "../reminders/study-reminder-contract";
+import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { type StudyCompletionQueue, studyCompletionQueueShape } from "./completion-queue-contract";
 import { type CompletionStory, completionStorySchema } from "./completion-story-contract";
 import { type QuestionAnswer } from "./contract";
@@ -156,6 +157,7 @@ const checkpointResultSchema = z.object({
   passMark: countSchema,
   passed: z.boolean(),
   total: countSchema,
+  weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
 });
 
 /** Lesson-player completion uses the same contract when the lesson belongs to a session block. */

@@ -1,5 +1,5 @@
-import "server-only";
 import { type Goal, type GoalKind } from "@zoonk/db";
+import "server-only";
 import { type Allowance } from "../../entitlements/contract";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { loadGoalDateKind } from "../../exams/_utils/goal-date-estimate";
@@ -44,6 +44,7 @@ import { hasStudiedOn } from "./_utils/studied-on-day";
 import { withTodayNext } from "./_utils/today-next";
 import { hasPronunciationDue } from "./_utils/today-pronunciation";
 import { type TodayNoticeKind, pickTodayNotice } from "./today-notice";
+import { type TodayWeeklyChallenge, type WeeklyActivityCard } from "./weekly-activity-card";
 
 type TodayGoal = {
   displayName: string;
@@ -68,18 +69,6 @@ type TodayProgress =
       status: PlanStatus | null;
       value: number;
     };
-
-type TodayWeeklyChallenge = {
-  access: "open" | "plusRequired" | "preparing";
-  call: boolean;
-  date: Date | null;
-  kind: "mixed" | "mock";
-  /** An unsaved selected challenge stays visible without an intro action until Open persists it. */
-  planItemId: string | null;
-  questions: number | null;
-  timeLimitMinutes: number | null;
-  title: string | null;
-};
 
 export type TodayView = {
   allowance?: Allowance | null;
@@ -113,6 +102,7 @@ export type TodayView = {
   uploadRequest: GoalUploadRequest | null;
   /** The authenticated viewer who produced this read, retained across delayed delivery. */
   userId: string;
+  weeklyActivities?: WeeklyActivityCard[];
   weeklyChallenge: TodayWeeklyChallenge | null;
 };
 
@@ -334,7 +324,8 @@ async function readAdmittedToday({
       suggestedGoal,
       uploadRequest,
       userId,
-      weeklyChallenge: around.challenge,
+      weeklyActivities: around.weekly.activities,
+      weeklyChallenge: around.weekly.legacy,
     },
   };
 }

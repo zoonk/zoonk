@@ -256,12 +256,20 @@ const languageEntries = LANGUAGE_KINDS.map((kind) =>
   }),
 );
 
+const listeningByEar = entry({
+  group: "Language",
+  id: "language-listening-sound",
+  label: "listening: by ear",
+  screen: (id) => languageStep("listening", undefined, { id, sound: true }),
+});
+
 export const previewEntries: readonly PreviewEntry[] = [
   ...activityEntries,
   ...engineModeEntries,
   ...screenEntries,
   ...pictureEntries,
   ...languageEntries,
+  listeningByEar,
 ];
 
 export function getPreviewEntry(id: string): PreviewEntry | null {

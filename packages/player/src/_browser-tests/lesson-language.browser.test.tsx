@@ -142,10 +142,8 @@ describe("language lesson screens", () => {
     await pickWords(["orbit"]);
     await page.getByRole("button", { name: /^Check/u }).click();
 
-    await expect
-      .element(verdict("Not quite. Look again and fix it yourself, then check."))
-      .toBeVisible();
-
+    await expect.element(verdict("Not quite")).toBeVisible();
+    await page.getByRole("button", { name: /^Try again/u }).click();
     await page.getByRole("button", { name: "Blank 1: orbit. Tap to remove." }).click();
     await pickWords(["cloud"]);
     await page.getByRole("button", { name: /^Check/u }).click();
@@ -302,7 +300,7 @@ describe("language lesson screens", () => {
     );
   });
 
-  it("waits on Continue while the board is played, then names a first wrong try under the verdict", async () => {
+  it("waits on Continue while the board is played, then names a first wrong try in Explain", async () => {
     renderLessonPlayer({ lesson: buildLesson([languageStep("matchColumns")]) });
     const next = page.getByRole("button", { name: /^Continue/u });
     await expect.element(next).toBeDisabled();
@@ -316,8 +314,14 @@ describe("language lesson screens", () => {
     await matchCard("Neutron").click();
     await matchCard("No charge").click();
 
+    await verdict("Not quite").getByRole("button", { name: "Explain" }).click();
+
     await expect
-      .element(verdict("Not quite").getByText("Electron → Positive charge", { exact: true }))
+      .element(
+        page
+          .getByRole("region", { name: "Explain" })
+          .getByText("Electron → Positive charge", { exact: true }),
+      )
       .toBeVisible();
 
     await expect
@@ -403,7 +407,7 @@ describe("language lesson screens", () => {
     await page.getByRole("radio", { name: /^rent/iu }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
     await expect.element(verdict("Correct!")).toBeVisible();
-    await expectCount(page.getByRole("radio"), 1);
+    await expectCount(page.getByRole("radio"), 3);
 
     await expect
       .element(page.getByRole("radio", { name: /^rent/iu }))

@@ -10,7 +10,7 @@ export function getProtectedBlockAnswer({
   kind: StudySessionBlock["kind"];
   payload: BlockPayload;
 }): { attemptId: string } | { itemIds: string[] } | null {
-  if (kind === "checkpoint") {
+  if (kind === "checkpoint" && payload.checkpoint?.weeklyActivity !== "trickster") {
     const itemIds = getBlockItemIds(payload);
     return itemIds.length > 0 ? { itemIds } : null;
   }

@@ -262,6 +262,7 @@ export function useLessonPlayerActions({
       },
       startRecording: () => dispatch({ type: "recordingStarted" }),
       submitSpokenAnswer: (input) => void submitSpokenAnswer(input),
+      tryAgain: () => dispatch({ type: "tryAgain" }),
     }),
     [
       check,
