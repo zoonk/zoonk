@@ -26650,6 +26650,16 @@
               }
             }
           },
+          "402": {
+            "description": "The free plan's lessons are used up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Request forbidden",
             "content": {
@@ -26672,6 +26682,16 @@
           },
           "409": {
             "description": "The block is finished (error code BLOCK_FINISHED), a phase challenge waits for earlier work in the same session (error code EARLIER_FIRST, with details.reason `lessons` or `challenge`; complete or skip that work, then start again), or a non-mock challenge needs questions (error code QUESTIONS_NEEDED: POST /challenges/{planItemId}/generations, follow the run until it ends, then start it again with `afterWriting`). A written test requiring an exam choice answers `EXAM_CHOICE_REQUIRED` with `details.choiceGroups`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
             "content": {
               "application/json": {
                 "schema": {

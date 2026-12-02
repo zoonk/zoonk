@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -126,6 +127,48 @@ describe("a lesson's combined study opening", () => {
         where: { key: session.id, kind: "prepareSession", userId: user.id },
       }),
     ).resolves.toBe(1);
+  });
+
+  it("activates only one of two written blocks competing for the last free start", async () => {
+    const { block, opening, session, user } = await setup();
+    const { lesson } = await playableLessonFixture();
+
+    const second = await studySessionBlockFixture({
+      lessonId: lesson.id,
+      position: 1,
+      sessionId: session.id,
+    });
+
+    await usageRecordsFixture({ count: 19, kind: "lessonStart", userId: user.id });
+
+    const attempts = await Promise.all([
+      openStudyBlock(opening),
+      openStudyBlock({ ...opening, target: { blockId: second.id, kind: "block" } }),
+    ]);
+
+    expect(
+      attempts.filter((attempt) => attempt.status === "ready" && attempt.opening.kind === "lesson"),
+    ).toHaveLength(1);
+
+    expect(
+      attempts.filter(
+        (attempt) => attempt.status === "ready" && attempt.lessonRefusal?.status === "limitReached",
+      ),
+    ).toHaveLength(1);
+
+    const blocks = await prisma.studySessionBlock.findMany({
+      select: { startedAt: true, status: true },
+      where: { id: { in: [block.id, second.id] } },
+    });
+
+    expect(blocks).toStrictEqual(
+      expect.arrayContaining([
+        { startedAt: expect.any(Date), status: "active" },
+        { startedAt: null, status: "pending" },
+      ]),
+    );
+
+    await expect(claims(user.id)).resolves.toStrictEqual({ runs: 0, usage: 20 });
   });
 
   it("continues an admitted run without repeating a now-invalid opening", async () => {

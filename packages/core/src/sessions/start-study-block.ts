@@ -1,7 +1,10 @@
 import "server-only";
 import { type StudySessionBlock, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import { getAllowanceCacheTag } from "../cache/tags";
 import { isPhaseChallengeLocked } from "../checkpoints/_utils/phase-challenge-access";
+import { type UsageDecision } from "../entitlements/contract";
 import { type WritingNeedsChoice } from "../exams/essays/writing-contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { captureSessionSnapshot } from "./_utils/capture-snapshot";
@@ -18,11 +21,14 @@ type StartedStudyBlock = Pick<
   "id" | "kind" | "lessonId" | "startedAt" | "status"
 >;
 
+export type LessonBlockRefusal = Exclude<UsageDecision, { status: "allowed" }>;
+
 /** On questionsNeeded, requestChallengeQuestions must finish before retrying Start. */
 export type StartStudyBlockResult =
   | { block: StartedStudyBlock; status: "ready" }
   | { status: "blockFinished" }
   | { reason: "challenge" | "lessons"; status: "earlierFirst" }
+  | { refusal: LessonBlockRefusal; status: "lessonRefused" }
   | { status: "notFound" }
   | { status: "plusRequired" }
   | { status: "preparing" }
@@ -34,11 +40,13 @@ export type StartStudyBlockResult =
 /** Requires ownership; fills checkpoint questions before starting, and owes the session's preparation. */
 export async function startStudyBlock({
   blockId,
+  expectedLessonId,
   input,
   sessionId,
   showsMapReview,
 }: {
   blockId: string;
+  expectedLessonId?: string;
   input: StudyBlockStartInput;
   sessionId: string;
   showsMapReview?: boolean;
@@ -74,6 +82,7 @@ export async function startStudyBlock({
     prisma.$transaction(async (tx) =>
       startBlockInTransaction({
         blockId,
+        expectedLessonId,
         input,
         session,
         showsMapReview,
@@ -101,6 +110,10 @@ export async function startStudyBlock({
 
   if (result.opened) {
     trackSessionStarted(result.session);
+  }
+
+  if ("lessonClaimed" in result && result.lessonClaimed) {
+    revalidateCacheTags([getAllowanceCacheTag(userId)]);
   }
 
   return { block: result.block, status: "ready" };

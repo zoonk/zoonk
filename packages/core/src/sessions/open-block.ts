@@ -130,9 +130,15 @@ async function openSavedSession({
   return { day, session: view, status: "ready" };
 }
 
-type BlockOpenContext = { showsMapReview?: boolean; timeZone: string | undefined; userId: string };
+type BlockOpenContext = {
+  expectedLessonId?: string;
+  showsMapReview?: boolean;
+  timeZone: string | undefined;
+  userId: string;
+};
 
 async function openNext({
+  expectedLessonId,
   showsMapReview,
   target,
   timeZone,
@@ -174,8 +180,13 @@ async function openNext({
   }
 
   if (next) {
+    if (selection.availability.status === "limitReached" && expectedLessonId === undefined) {
+      return openingResult({ blockId: next.id, kind: "session", sessionId: session.id });
+    }
+
     return openSessionBlock({
       block: next,
+      expectedLessonId,
       goalId: owned.session.goalId,
       sessionId: session.id,
       showsMapReview,
@@ -208,6 +219,7 @@ async function openNext({
 }
 
 async function openTappedBlock({
+  expectedLessonId,
   showsMapReview,
   target,
   timeZone,
@@ -250,6 +262,7 @@ async function openTappedBlock({
 
   return openSessionBlock({
     block,
+    expectedLessonId,
     goalId: saved.goalId,
     sessionId: opened.session.id,
     showsMapReview,
@@ -312,10 +325,14 @@ async function openMission({
  * Starting it, when the screen doesn't start it itself, prepares the session's next lessons.
  */
 export async function openStudyBlock({
+  expectedLessonId,
   showsMapReview,
   target,
   timeZone,
-}: OpenStudyBlockInput & { showsMapReview?: boolean }): Promise<OpenStudyBlockResult> {
+}: OpenStudyBlockInput & {
+  expectedLessonId?: string;
+  showsMapReview?: boolean;
+}): Promise<OpenStudyBlockResult> {
   if (target.kind === "mission") {
     return openMission({ target, timeZone });
   }
@@ -329,6 +346,6 @@ export async function openStudyBlock({
   const userId = actor.user.id;
 
   return target.kind === "next"
-    ? openNext({ showsMapReview, target, timeZone, userId })
-    : openTappedBlock({ showsMapReview, target, timeZone, userId });
+    ? openNext({ expectedLessonId, showsMapReview, target, timeZone, userId })
+    : openTappedBlock({ expectedLessonId, showsMapReview, target, timeZone, userId });
 }

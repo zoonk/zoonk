@@ -1,6 +1,7 @@
 import { type ExtraStudyBlockResult } from "@zoonk/core/sessions/add-extra-study-block";
 import { type StartStudyBlockResult } from "@zoonk/core/sessions/start-study-block";
 import { createErrorResponse, errors, httpStatus } from "./api-errors";
+import { usageDecisionError } from "./lesson-player-errors";
 
 export const studySessionErrorCodes = {
   alreadyAnswered: "ALREADY_ANSWERED",
@@ -24,7 +25,7 @@ export const studySessionErrorCodes = {
 type ExtraTimeReason = Extract<ExtraStudyBlockResult, { status: "unavailable" }>["reason"];
 
 type StudySessionRefusal =
-  | Extract<StartStudyBlockResult, { status: "earlierFirst" }>
+  | Extract<StartStudyBlockResult, { status: "earlierFirst" | "lessonRefused" }>
   | { reason: ExtraTimeReason; status: "unavailable" }
   | {
       status:
@@ -91,6 +92,10 @@ const REFUSALS = {
 } as const;
 
 export function studySessionError(refusal: StudySessionRefusal) {
+  if (refusal.status === "lessonRefused") {
+    return usageDecisionError(refusal.refusal);
+  }
+
   if (refusal.status === "unauthorized") {
     return errors.unauthorized();
   }
