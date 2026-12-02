@@ -201,7 +201,8 @@ function missedPick(content: ActivityStepContent): ActivityAnswer | null {
   return null;
 }
 
-function missedActivity(content: ActivityStepContent): ActivityAnswer | null {
+/** An activity's answer that the check marks wrong, as the preview's miss and the native apps' board sweeps hold it. */
+export function missedActivity(content: ActivityStepContent): ActivityAnswer | null {
   if (content.check.kind === "choice") {
     const wrong = content.check.options.find((option) => !option.isCorrect);
     return wrong ? { kind: "choice", optionId: wrong.id } : null;

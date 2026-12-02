@@ -14,6 +14,7 @@
     "./mind-maps/mind-map-deck": "./src/mind-maps/mind-map-deck.ts",
     "./mind-maps/mind-map-reader": "./src/mind-maps/mind-map-reader.tsx",
     "./preview/player-preview": "./src/preview/player-preview.tsx",
+    "./preview/preview-answers": "./src/preview/preview-answers.ts",
     "./preview/preview-catalog": "./src/preview/preview-catalog.ts",
     "./questions/ask-tutor": "./src/questions/ask-tutor.tsx",
     "./questions/item-tutor": "./src/questions/item-tutor.tsx",
