@@ -2145,65 +2145,6 @@
         }
       }
     },
-    "Finish your first weekly challenge" : {
-      "comment" : "How the aviator glasses are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine erste wöchentliche Herausforderung abschließen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa tu primer desafío semanal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminer ton premier Défi hebdomadaire"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa la tua prima sfida settimanale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初めての週間チャレンジを終える"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 주간 챌린지 끝내기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukończ swoje pierwsze wyzwanie tygodnia"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conclua seu primeiro Desafio semanal"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk haftalık meydan okumanı tamamla"
-          }
-        }
-      }
-    },
     "First steps" : {
       "localizations" : {
         "de" : {
@@ -5561,6 +5502,9 @@
           }
         }
       }
+    },
+    "Finish your first weekly Trickster fight" : {
+      "comment" : "How the aviator glasses are earned"
     }
   },
   "version" : "1.0"
