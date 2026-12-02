@@ -32,6 +32,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performImeAction
@@ -87,6 +88,7 @@ import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.android.ui.testing.captureScreenRender
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -101,6 +103,9 @@ import com.zoonk.api.models.PlanFinishPrecision
 import com.zoonk.api.models.PlanFinishReason
 import com.zoonk.api.models.PlanPhaseChaptersInner
 import com.zoonk.api.models.PlanTimeAdvice
+import com.zoonk.api.models.ProfileQuestion
+import com.zoonk.api.models.ProfileQuestionView
+import com.zoonk.api.models.ProfileQuestionViewSaved
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TodayUploadRequest
 import kotlinx.coroutines.CoroutineScope
@@ -222,6 +227,24 @@ class OnboardingScreenshots {
         compose.onNode(hasText(count) and hasClickAction()).tapForRender()
         compose.onNodeWithText(topics.last()).assertIsDisplayed()
         write("reveal-topics-left-out-open-$name", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    /** A question about the learner keeps to its title and answers; skipping the rest is in the More menu. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun profileQuestionMenu() {
+        val questions =
+            listOf(ProfileQuestion.WATCH, ProfileQuestion.READ).map {
+                ProfileQuestionView(it, emptyList(), ProfileQuestionViewSaved(emptyList(), emptyList(), ""), null, 1)
+            }
+        val view = setupView(listOf("watch", "read", "plan")).let { it.copy(profile = it.profile.copy(questions = questions)) }
+        val api = FakeOnboardingApi().apply { setup = { view } }
+        compose.setContent { ZoonkTheme { Surface { Setup(api) } } }
+        compose.waitForIdle()
+        write("setup-profile-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
+        compose.onNodeWithContentDescription("More").tapForRender()
+        compose.waitForIdle()
+        write("setup-profile-menu-phone-screen", compose.captureScreenRender().asAndroidBitmap())
     }
 
     /** Questions still being written wait for the learner's Start, so it's tapped first. */
