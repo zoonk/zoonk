@@ -165,13 +165,13 @@ export async function writePlan({
     throw new PlanConflictError();
   }
 
-  await clearChangedTestFocus({ areas: plan.state.settings.focusAreas, goal: context.goal, tx });
-
+  const { goal } = context;
+  const examGoal = await clearChangedTestFocus({ areas: plan.state.settings.focusAreas, goal, tx });
   const goalUpdate = getGoalUpdate({ context, state: plan.state });
 
-  if (goalUpdate) {
-    await tx.goal.update({ data: goalUpdate, where: { id: context.goal.id } });
-  }
+  const updatedGoal = goalUpdate
+    ? await tx.goal.update({ data: goalUpdate, where: { id: goal.id } })
+    : examGoal;
 
   const keptUndo = keepsOpenUndo
     ? await carryOpenUndo({ context, testOutReschedule: keepsOpenUndo === "testOut", tx })
@@ -203,8 +203,6 @@ export async function writePlan({
     tx,
   });
 
-  const { goal } = context;
-
   if (goal.kind === "learn") {
     await applyStartsToNewLessons({ context, items: plan.items, tx });
   }
@@ -235,9 +233,8 @@ export async function writePlan({
 
   await saveProposalPreviews({ previews: plan.previews, tx });
 
-  if (goal.kind === "exam") {
-    const updated = await tx.goal.findUniqueOrThrow({ where: { id: goal.id } });
-    await keepSummaryCurrent({ goal: updated, plan: plan.state, tx });
+  if (updatedGoal?.kind === "exam") {
+    await keepSummaryCurrent({ goal: updatedGoal, plan: plan.state, tx });
   }
 }
 
