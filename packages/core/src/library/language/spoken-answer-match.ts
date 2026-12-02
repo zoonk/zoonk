@@ -29,10 +29,11 @@ const DIGIT_GROUP = /^\p{Nd}+$/u;
 
 const EMAIL_LOCAL_PART = String.raw`[\da-z]+(?:(?:[._+-]|\s+(?:dot|period|plus|underscore|hyphen)\s+)[\da-z]+)*`;
 const EMAIL_DOMAIN_LABEL = String.raw`[\da-z]+(?:(?:-|\s+hyphen\s+)[\da-z]+)*`;
-const EMAIL_DOMAIN = String.raw`${EMAIL_DOMAIN_LABEL}(?:(?:\.\s*|\s+(?:dot|period)\s+)${EMAIL_DOMAIN_LABEL})+?`;
+const EMAIL_DOMAIN_CONTINUATION = String.raw`(?:\.(?:[ \t]+(?=(?-i:[\da-z])))?|\s+(?:dot|period)\s+)${EMAIL_DOMAIN_LABEL}`;
+const EMAIL_DOMAIN = String.raw`${EMAIL_DOMAIN_LABEL}(?:${EMAIL_DOMAIN_CONTINUATION})+?`;
 
 const ENGLISH_EMAIL_ADDRESS = new RegExp(
-  String.raw`(?<![\w.'’+@-])(?<address>${EMAIL_LOCAL_PART}(?:@|\s+at\s+)${EMAIL_DOMAIN})(?![\w+@-]|\.\w|\s+(?:dot|period)\s+\w)`,
+  String.raw`(?<![\w.'’+@-])(?<address>${EMAIL_LOCAL_PART}(?:@|\s+at\s+)${EMAIL_DOMAIN})(?![\w+@-]|${EMAIL_DOMAIN_CONTINUATION})`,
   "giu",
 );
 
