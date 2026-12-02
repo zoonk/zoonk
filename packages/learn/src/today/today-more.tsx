@@ -16,7 +16,7 @@ import { useBuddyName } from "../buddies/use-buddy-name";
 import { ExtraTimeButton } from "../session/extra-time-button";
 import { useTodayScreen } from "./today-context";
 import { EarlierLessons } from "./today-earlier-lessons";
-import { getChallengeEventKind, useWeekdayLabel } from "./today-week-challenge";
+import { getChallengeEventKind, useWeekdayLabel, useWeeklyName } from "./today-week-challenge";
 import { useDayState, useHasNextBlock, useTodayPastDate, useUpNextLessons } from "./use-today-copy";
 
 function MoreTime() {
@@ -46,6 +46,7 @@ function MoreTime() {
 function ChallengeRow() {
   const t = useExtracted();
   const weekdayLabel = useWeekdayLabel();
+  const weeklyName = useWeeklyName();
   const { actions, today } = useTodayScreen();
   const challenge = today.weeklyChallenge;
 
@@ -60,9 +61,12 @@ function ChallengeRow() {
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>
-          {challenge.kind === "mock"
-            ? t("See {day}'s mock exam", { day: weekdayLabel(challenge.date) })
-            : t("See {day}'s challenge", { day: weekdayLabel(challenge.date) })}
+          {t({
+            description:
+              'A row on Today once the day is done, opening the week\'s item, like "The Trickster on Saturday" or "Mock exam on Saturday".',
+            message: "{name} on {day}",
+            values: { day: weekdayLabel(challenge.date), name: weeklyName(challenge) },
+          })}
         </ListRowTitle>
       </ListRowContent>
     </ListRowLink>

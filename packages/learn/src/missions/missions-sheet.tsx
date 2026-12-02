@@ -14,7 +14,7 @@ import { MissionRow } from "./missions-card";
 export function MissionsSheet() {
   const t = useExtracted();
   const format = useFormatter();
-  const { actions, buddy, missions } = useTodayScreen();
+  const { actions, buddy, missions, today } = useTodayScreen();
 
   if (!missions) {
     return null;
@@ -41,7 +41,12 @@ export function MissionsSheet() {
         <ul>
           {missions.missions.map((mission) => (
             <li key={mission.kind}>
-              <MissionRow buddy={buddy} links={actions.missionLinks} mission={mission} />
+              <MissionRow
+                buddy={buddy}
+                links={actions.missionLinks}
+                mission={mission}
+                weeklyCall={today.weeklyChallenge?.call}
+              />
             </li>
           ))}
         </ul>
