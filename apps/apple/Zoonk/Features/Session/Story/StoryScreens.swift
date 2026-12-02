@@ -287,6 +287,9 @@ private struct StoryEnergyScreen: View {
 
   /// The beat fills the last tenth it rose by.
   private static let step = 10
+  /// Main's `text-readout text-[4.5rem]` under the battery.
+  private static let number = TypeStyle(
+    size: 72, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
 
   var body: some View {
     DuelStage(
@@ -299,9 +302,7 @@ private struct StoryEnergyScreen: View {
         )
         .frame(width: 176)
         Text(energy.reached, format: .number)
-          .typeStyle(.readout)
-          .font(.system(size: 72, weight: .semibold, design: .rounded))
-          .monospacedDigit()
+          .typeStyle(Self.number)
           .foregroundStyle(Color(.foreground))
       }
     } readouts: {

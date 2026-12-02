@@ -46,6 +46,8 @@ struct StopsLine: View {
         }
       }
     }
+    // Room for the next stop's halo, which reaches past its mark.
+    .padding(.horizontal, 8)
     .frame(maxWidth: .infinity)
     .task {
       guard plays, !filled else { return }

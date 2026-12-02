@@ -424,10 +424,11 @@ private struct NextStopView: View {
         .padding(.vertical, 16)
     }
     .listRowBackground(Color.clear)
-    .listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 0))
+    .listRowInsets(.init(top: 0, leading: 16, bottom: 0, trailing: 16))
   }
 
   private var stopState: StopsLine.NextState {
+    if held != nil { return .locked }
     if case .refused = writing { return .locked }
     if isLessonFailed || failed { return .failed }
     if isLessonWorkRunning { return .waiting }
@@ -567,14 +568,26 @@ private struct NextStopView: View {
       : nil
   }
 
-  /// A cap holding the next lesson, until it opens again. A guest's keeps the notice that asks
-  /// for the account.
+  /// A cap holding the next lesson, until it opens again: the one a start was refused with, or the
+  /// one Today already locks the lesson by. A guest's keeps the notice that asks for the account.
   private var held: HelpLimit? {
-    guard case .refused(let refusal) = writing, case .limitReached = refusal,
-      let limit = refusal.limit, !limit.isOpen(at: .now), !limit.needsAccount
+    guard let limit = refusedLimit ?? cappedLimit, !limit.isOpen(at: .now), !limit.needsAccount
     else { return nil }
 
     return limit
+  }
+
+  private var refusedLimit: HelpLimit? {
+    guard case .refused(let refusal) = writing, case .limitReached = refusal else { return nil }
+    return refusal.limit
+  }
+
+  private var cappedLimit: HelpLimit? {
+    guard let next, let view = today.day, view.session.id == day.id,
+      view.cappedPositions.contains(next.position)
+    else { return nil }
+
+    return view.allowance?.shown("lessonStart")?.limit
   }
 
   private var writing: LessonWriting? {
