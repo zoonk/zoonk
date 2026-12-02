@@ -11,6 +11,7 @@ import {
 import { RadioInput } from "@zoonk/ui/components/radio-input";
 import { cn } from "@zoonk/ui/lib/utils";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
+import { PauseIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { EnterButton, EnterLink } from "../../_components/enter-button";
@@ -23,6 +24,7 @@ import {
   ListRowDescription,
   ListRowLeading,
   ListRowTitle,
+  ListRowTrailing,
 } from "../../_components/list-group";
 import { SheetHeader } from "../../_components/sheet-header";
 import { StatusRegion } from "../../_components/status-region";
@@ -277,9 +279,17 @@ export function PracticeConversation({
           <KindDot kind="conversation" />
         </ListRowLeading>
         <ListRowContent>
-          <ListRowTitle>{t("Practice a conversation")}</ListRowTitle>
-          <ListRowDescription>{t("Calls are paused")}</ListRowDescription>
+          <ListRowTitle className="text-muted-foreground">
+            {t("Practice a conversation")}
+          </ListRowTitle>
         </ListRowContent>
+        <ListRowTrailing>
+          <PauseIcon aria-hidden="true" className="size-3.5 fill-current" />
+          {t({
+            description: "On a row whose calls can't start right now because calls are paused",
+            message: "Paused",
+          })}
+        </ListRowTrailing>
       </ListRow>
     );
   }

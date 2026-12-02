@@ -90,13 +90,9 @@ test.describe("Content country", () => {
       };
 
       await page.goto("/plan");
-      const properties = page.getByRole("region", { exact: true, name: "Your plan" });
-      const row = properties.getByRole("button", { name: /^Country/u });
-      await expect(row).toHaveText(/Portugal$/u);
-      await expect(properties.getByText("Português (Brasil)")).toBeVisible();
-
-      await row.click();
-      const editor = page.getByRole("dialog", { name: "Adjust your plan" });
+      await page.getByRole("button", { name: "Adjust plan" }).click();
+      const editor = page.getByRole("dialog", { name: "Adjust plan" });
+      await expect(editor.getByText("Português (Brasil)")).toBeVisible();
       await editor.getByRole("button", { name: "Portugal" }).click();
 
       const picker = page.getByRole("dialog", { name: "Country" });
@@ -116,9 +112,9 @@ test.describe("Content country", () => {
       await expect(picker).toBeHidden();
       await expect.poll(readCountry).toBe("DE");
 
+      await expect(editor.getByRole("button", { name: "Alemanha" })).toBeVisible();
+      await expect(editor.getByText("Português (Brasil)")).toHaveCount(0);
       await page.keyboard.press("Escape");
-      await expect(row).toHaveText(/Alemanha$/u);
-      await expect(properties.getByText("Português (Brasil)")).toHaveCount(0);
 
       await expect(page.getByText("Getting your new plan ready")).toBeVisible();
       await expect(page.locator('[data-slot="journey"]')).toBeVisible();

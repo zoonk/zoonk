@@ -45,6 +45,19 @@ function patternFixture({
 }
 
 describe("a language unit's page", () => {
+  it("points a unit at the one the plan teaches after it, and the last at none", async () => {
+    const { arriving, renting, user } = await languageGoalFixture();
+    mockSession(user.id);
+
+    const [first, last] = await Promise.all([
+      getLanguageUnitView({ chapterId: arriving.id }),
+      getLanguageUnitView({ chapterId: renting.id }),
+    ]);
+
+    expect(first).toMatchObject({ unit: { unit: { nextChapterId: renting.id, position: 1 } } });
+    expect(last).toMatchObject({ unit: { unit: { nextChapterId: null, position: 2 } } });
+  });
+
   it("waits after a failed unit test until a lesson in that unit is studied", async () => {
     freezeClock();
     const { goal, lessons, renting, user } = await languageGoalFixture();

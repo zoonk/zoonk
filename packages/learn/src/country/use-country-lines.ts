@@ -6,7 +6,7 @@ import { useExtracted } from "next-intl";
 export type LessonVariety = { language: string; region: string };
 
 /** "Português (Brasil)": named in its own language, like the country names core sends beside it. */
-export function getLessonVarietyName(variety: LessonVariety): string {
+function getLessonVarietyName(variety: LessonVariety): string {
   return getVarietyName({ ...variety, userLanguage: variety.language });
 }
 

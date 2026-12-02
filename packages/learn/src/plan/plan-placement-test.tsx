@@ -1,56 +1,40 @@
 "use client";
 
 import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
+import { FastForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
   ListRowContent,
-  ListRowDescription,
+  ListRowIcon,
+  ListRowLeading,
   ListRowLink,
   ListRowTitle,
+  ListRowTrailing,
 } from "../_components/list-group";
-import { FactSegments } from "../_components/task-meta";
-import { useFormatMomentDate } from "../_utils/iso-date";
 import { useTestFacts } from "../placement-test/use-test-facts";
 import { usePlanScreen } from "./plan-context";
-import { useSkippedLessonsSentences } from "./use-skipped-lessons-sentences";
 
 type PlacementTestRow = NonNullable<PlanView["placementTest"]>;
-type CourseRow = Extract<PlacementTestRow, { kind: "learn" }>;
 
-function useRowFacts() {
+/** What the row's end says: how far into it, or that a result waits behind it. */
+function useRowEnd() {
   const t = useExtracted();
   const facts = useTestFacts();
-  const formatDate = useFormatMomentDate();
-  const { skipped } = useSkippedLessonsSentences();
 
-  const result = (test: PlacementTestRow, invitation: string, minutes: number | undefined) =>
-    test.result
-      ? [skipped(test.result.lessonsSkipped), formatDate(test.result.finishedAt)]
-      : [invitation, minutes ? facts.about(minutes) : null];
-
-  const course = (test: CourseRow) =>
-    test.attempt
-      ? [
-          t("In progress"),
-          facts.nextQuestion({ answered: test.attempt.answered, total: test.attempt.questions }),
-        ]
-      : result(test, t("Skip lessons you already know"), test.offer?.estimatedMinutes);
-
-  return (test: PlacementTestRow) => {
-    if (test.kind === "learn") {
-      return course(test);
+  return function rowEnd(test: PlacementTestRow): string | null {
+    if (test.kind === "learn" && test.attempt) {
+      return facts.nextQuestion({ answered: test.attempt.answered, total: test.attempt.questions });
     }
 
-    if (test.state !== "continue") {
-      return result(test, t("Find your level and skip what you know"), test.estimatedMinutes);
+    if (test.kind === "language" && test.state === "continue") {
+      return test.answered !== undefined && test.total !== undefined
+        ? facts.nextQuestion({ answered: test.answered, total: test.total })
+        : null;
     }
 
-    return [
-      t("In progress"),
-      test.answered !== undefined &&
-        test.total !== undefined &&
-        facts.nextQuestion({ answered: test.answered, total: test.total }),
-    ];
+    return test.result
+      ? t({ description: "A row's end: the test's result opens from it.", message: "Result" })
+      : null;
   };
 }
 
@@ -64,7 +48,7 @@ export function PlanPlacementTest({
 }) {
   const t = useExtracted();
   const { plan } = usePlanScreen();
-  const rowFacts = useRowFacts();
+  const rowEnd = useRowEnd();
   const test = plan.placementTest;
 
   if (!test || (test.state === "start" && test.estimatedMinutes === 0)) {
@@ -73,14 +57,17 @@ export function PlanPlacementTest({
 
   return (
     <ListRowLink href={test.kind === "language" ? levelTestHref : placementTestHref}>
+      <ListRowLeading>
+        <ListRowIcon>
+          <FastForwardIcon />
+        </ListRowIcon>
+      </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>
           {test.kind === "language" ? t("Level test") : t("Test what you know")}
         </ListRowTitle>
-        <ListRowDescription>
-          <FactSegments facts={rowFacts(test)} />
-        </ListRowDescription>
       </ListRowContent>
+      <ListRowTrailing className="font-sans">{rowEnd(test)}</ListRowTrailing>
     </ListRowLink>
   );
 }

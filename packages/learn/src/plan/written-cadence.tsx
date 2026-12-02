@@ -1,9 +1,9 @@
 "use client";
 
 import { type WrittenPractice } from "@zoonk/core/plans/written-practice-contract";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { PenLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId } from "react";
+import { SelectRow } from "../_components/select-row";
 import { usePlanScreen } from "./plan-context";
 import { usePlanChange } from "./use-plan-change";
 import { useTappedChoice } from "./use-tapped-choice";
@@ -43,7 +43,6 @@ export function WrittenCadenceChoice({
   practice: WrittenPractice;
 }) {
   const t = useExtracted();
-  const labelId = useId();
   const words = useWrittenCadenceWords();
   const choice = useTappedChoice(practice.cadence);
 
@@ -52,34 +51,27 @@ export function WrittenCadenceChoice({
   );
 
   // The parts' names come from the notice, so none is set mid-sentence in a language's own casing.
-  const title = t("When to practice writing");
-
   return (
-    <section aria-labelledby={labelId} className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium" id={labelId}>
-        {title}
-      </h3>
+    <SelectRow
+      icon={<PenLineIcon />}
+      label={t("When to practice writing")}
+      onChange={(value) => {
+        const cadence = cadences.find((option) => option === value);
 
-      <NativeSelect
-        aria-labelledby={labelId}
-        disabled={pending}
-        focusableWhenDisabled
-        onChange={(event) => {
-          const cadence = cadences.find((option) => option === event.target.value);
-
-          if (cadence && cadence !== practice.cadence) {
-            onChange(cadence, choice.pick(cadence));
-          }
-        }}
-        value={choice.shown}
-      >
-        {cadences.map((cadence) => (
-          <NativeSelectOption key={cadence} value={cadence}>
-            {cadence === "weekly" ? t("Every week (recommended)") : words.label(cadence)}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </section>
+        if (cadence) {
+          onChange(cadence, choice.pick(cadence));
+        }
+      }}
+      pending={pending}
+      shown={words.label(choice.shown)}
+      value={choice.shown}
+    >
+      {cadences.map((cadence) => (
+        <option key={cadence} value={cadence}>
+          {cadence === "weekly" ? t("Every week (recommended)") : words.label(cadence)}
+        </option>
+      ))}
+    </SelectRow>
   );
 }
 

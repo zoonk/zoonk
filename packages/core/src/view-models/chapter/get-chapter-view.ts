@@ -136,6 +136,7 @@ export async function getChapterView({
       goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
       lessons: lessonStates,
       mistakes: { open: openMistakes },
+      nextChapterId: area.nextChapterId,
       skills: area.skills,
       summaries: buildChapterSummaries({ lessons, states: lessonStates }),
       testOut: { available: area.state !== "done" && !blockedTestOutChapters.has(chapterId) },

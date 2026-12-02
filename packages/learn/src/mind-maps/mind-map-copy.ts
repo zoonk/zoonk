@@ -5,8 +5,9 @@ import { useExtracted } from "next-intl";
 import { type MindMapShown } from "./use-mind-map-request";
 
 /**
- * Where the row sits changes only its words: the chapter page names it "Mind map", the moment a
- * chapter ends and the Mind maps page name the chapter. The Mind maps page (`library`) uses the
+ * Where the row sits changes only its words: the chapter page names it "Mind map" and says no more
+ * until there's a cost or a wait to tell, the moment a chapter ends and the Mind maps page name the
+ * chapter. The Mind maps page (`library`) uses the
  * row only for maps not made yet.
  */
 export type MindMapRowPlace = "chapter" | "finish" | "library";
@@ -43,9 +44,7 @@ function useAvailableLine({ place, plus, view }: MindMapCopyInput): string | nul
     return null;
   }
 
-  return place === "finish"
-    ? t("A mind map of its main ideas")
-    : t("Its main ideas in one picture");
+  return place === "finish" ? t("A mind map of its main ideas") : null;
 }
 
 export type MindMapCopyInput = {
@@ -62,11 +61,7 @@ function useReadyLine({ place, view }: MindMapCopyInput): string | null {
     return t("Shown as text");
   }
 
-  if (place === "finish") {
-    return t("Mind map ready");
-  }
-
-  return place === "chapter" ? t("Its main ideas in one picture") : null;
+  return place === "finish" ? t("Mind map ready") : null;
 }
 
 export function useStateLines(input: MindMapCopyInput): {

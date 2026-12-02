@@ -141,13 +141,15 @@ test.describe("Exam date", () => {
     try {
       await page.goto("/plan");
 
-      const editDate = page
-        .getByRole("region", { exact: true, name: "Your plan" })
+      await page.getByRole("button", { name: "Adjust plan" }).click();
+
+      const dateRow = page
+        .getByRole("dialog", { name: "Adjust plan" })
         .getByRole("button", { name: /^Exam date/u });
 
-      await editDate.click();
+      await dateRow.click();
 
-      const editor = page.getByRole("dialog", { name: "Adjust your plan" });
+      const editor = page.getByRole("dialog", { name: "Exam date" });
       const date = editor.getByLabel("Exam date");
       const offerText = `The official exam date is ${longDate(noticeDay)}. Use it?`;
       const offer = editor.getByText(offerText, { exact: true });
@@ -156,15 +158,20 @@ test.describe("Exam date", () => {
       await expect(offer).toBeVisible();
 
       await editor.getByRole("button", { name: "Use this date" }).click();
-      await expect(offer).toBeHidden({ timeout: REPLAN_TIMEOUT_MS });
-      await expect(date).toHaveValue(noticeDay);
+      await expect(editor).toBeHidden({ timeout: REPLAN_TIMEOUT_MS });
       await expect.poll(() => readTargetDate(goal.id)).toBe(noticeDay);
+
+      await dateRow.click();
+      await expect(date).toHaveValue(noticeDay);
+      await expect(offer).toBeHidden();
 
       await date.fill(laterDay);
       await editor.getByRole("button", { name: "Save" }).click();
-      await expect(offer).toBeVisible({ timeout: REPLAN_TIMEOUT_MS });
-      await expect(editor.getByRole("button", { name: "Save" })).toBeDisabled();
+      await expect(editor).toBeHidden({ timeout: REPLAN_TIMEOUT_MS });
       await expect.poll(() => readTargetDate(goal.id)).toBe(laterDay);
+
+      await dateRow.click();
+      await expect(offer).toBeVisible();
     } finally {
       await page.context().close();
     }

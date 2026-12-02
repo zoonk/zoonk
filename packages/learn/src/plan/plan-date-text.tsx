@@ -17,7 +17,11 @@ export function useFormatPlanDate() {
   return (
     isoDate: string,
     { precision = "day", weekday = false }: { precision?: DatePrecision; weekday?: boolean } = {},
-  ): string => formatDate(isoDate, PRECISION_ROLES[precision], { weekday });
+  ): string =>
+    formatDate(isoDate, PRECISION_ROLES[precision], {
+      weekday,
+      ...(precision === "month" && { year: "always" as const }),
+    });
 }
 
 /**
@@ -53,7 +57,7 @@ export function PlanDateText({
 
   return (
     <span className={dateClass} data-slot="plan-date">
-      <span aria-hidden="true">{t("~{date}", { date })}</span>
+      <span aria-hidden="true">{date}</span>
       <span className="sr-only">
         {t({
           description:

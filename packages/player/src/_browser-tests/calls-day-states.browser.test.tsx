@@ -38,7 +38,7 @@ describe("calls with partial or empty days", () => {
 
   it.each(["learn", "language"] as const)("names only the omitted %s event", async (kind) => {
     goal.kind = kind;
-    render(<PhaseName phase={PHASE} open={false} />);
+    render(<PhaseName phase={PHASE} />);
 
     await expect
       .element(
