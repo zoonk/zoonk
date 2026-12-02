@@ -197,6 +197,14 @@
       return try? JSONDecoder().decode(DayResult.MissionMoment.self, from: Data(json.utf8))
     }
 
+    /// Core's story gives the level the learner's Brain Power; the fallback from a result's
+    /// fields can't.
+    private static func coreLevel(_ beat: StoryBeat) -> StoryBeat {
+      guard case .level(let level) = beat else { return beat }
+      return .level(
+        StoryBeat.Level(id: level.id, brainPower: 1240, color: level.color, level: level.level))
+    }
+
     var body: some View {
       let certificates = codes.compactMap { store.certificate(code: $0)?.facts }
       let day = DayResult(
@@ -211,7 +219,8 @@
         Story(
           beats: [.done(done)]
             + StoryBeat.earned(
-              from: day, chapter: ("debug-chapter", "Why prices move"), id: "debug-\(round)"),
+              from: day, chapter: ("debug-chapter", "Why prices move"), id: "debug-\(round)"
+            ).map(Self.coreLevel),
           live: true, onDone: { round += 1 }
         )
         .id(round)
