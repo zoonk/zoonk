@@ -256,7 +256,7 @@ struct MockResultView: View {
     } else {
       if let preparation {
         Section {
-          MockPreparationRow(preparation: preparation)
+          MockPreparationRow(preparation: preparation, style: .readout)
         } header: {
           SectionTitle(MockPlanWords.preparation)
         }
@@ -351,19 +351,31 @@ private struct MockAnswersSection: View {
 
     return [
       Part(
-        id: 0, label: Text("Right", tableName: "Mock", comment: "Right answers"),
+        id: 0,
+        label: Text(
+          "right", tableName: "Mock",
+          comment: "After a count of a mock exam's answers, like “22 right”."),
         count: counts.right, color: Color.success),
       Part(
-        id: 1, label: Text("Wrong", tableName: "Mock", comment: "Wrong answers"),
+        id: 1,
+        label: Text(
+          "wrong", tableName: "Mock",
+          comment: "After a count of a mock exam's answers, like “9 wrong”."),
         count: counts.wrong, color: Color.destructive),
       Part(
-        id: 2, label: Text("Partly right", tableName: "Mock", comment: "Partly right answers"),
+        id: 2,
+        label: Text(
+          "partly right", tableName: "Mock",
+          comment: "After a count of a mock exam's answers, like “2 partly right”."),
         count: Double(counts.partial), color: Color.mutedForeground),
       Part(
-        id: 3, label: Text("Blank", tableName: "Mock", comment: "Blank answers"),
+        id: 3,
+        label: Text(
+          "blank", tableName: "Mock",
+          comment: "After a count of a mock exam's answers, like “3 blank”."),
         count: Double(counts.blank), color: nil),
     ]
-    .filter { $0.id != 2 || $0.count > 0 }
+    .filter { $0.id < 2 || $0.count > 0 }
   }
 
   private var blankCountsAsWrong: Bool { result.net == nil && result.blank > 0 }
@@ -383,7 +395,7 @@ private struct MockAnswersSection: View {
             )
             .accessibilityHidden(true)
 
-            FlowLayout(spacing: 12) {
+            FlowLayout(spacing: 20, rowSpacing: 4) {
               ForEach(parts) { part in
                 HStack(spacing: 6) {
                   Circle()
@@ -391,10 +403,12 @@ private struct MockAnswersSection: View {
                     .strokeBorder(
                       part.color == nil ? Color.mutedForeground : Color.clear, lineWidth: 1
                     )
-                    .frame(width: 6, height: 6)
+                    .frame(width: 8, height: 8)
                     .accessibilityHidden(true)
+                  Text(part.count, format: .number.locale(.appLanguage))
+                    .typeStyle(.note.monospaced())
+                    .foregroundStyle(Color(.foreground))
                   part.label.foregroundStyle(.mutedForeground)
-                  Text(part.count, format: .number).monospacedDigit()
                 }
                 .typeStyle(.note)
                 .accessibilityElement(children: .combine)
@@ -440,8 +454,6 @@ private struct MockScoreSections: View {
   private var scoreSection: some View {
     Section {
       VStack(alignment: .leading, spacing: 6) {
-        Chip(Text(MockLabels.title(number: view.number)))
-          .padding(.bottom, 6)
         if let missed = result.points?.missedMinimum {
           Text(missed.title)
             .typeStyle(.pageTitle)
@@ -449,10 +461,24 @@ private struct MockScoreSections: View {
           Text(missed.line)
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
+        } else if let irt = result.irt {
+          BigQuantity(
+            String(
+              localized: "\(MockLabels.range(low: irt.low, high: irt.high)) estimated",
+              table: "Mock",
+              comment:
+                "A mock exam's estimated score range, like “450–570 estimated”: the range large, the word small after it."
+            ),
+            style: .momentReadout)
+
+          BandScale(
+            low: irt.low, high: irt.high, min: irt.scale.min, max: irt.scale.max, size: .page
+          )
+          .padding(.vertical, 10)
         } else {
           Text(score.value)
             .typeStyle(.momentReadout)
-          Text(detail)
+          Text(score.label)
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
         }
@@ -469,9 +495,9 @@ private struct MockScoreSections: View {
 
         if let verdict {
           Text(verdict)
-            .typeStyle(.body.weight(.medium))
+            .typeStyle(.reading.weight(.medium))
             .foregroundStyle(Color(.foreground))
-            .padding(.top, 4)
+            .padding(.top, 18)
         }
       }
       .padding(.vertical, 4)
@@ -544,24 +570,12 @@ private struct MockScoreSections: View {
     }
   }
 
+  /// A range leads on its own, so only the other scores take a line that names the number.
   private var score: (label: String, value: String) {
     if let points = result.points {
       return (
         String(localized: "Points", table: "Mock", comment: "Label of a mock's score in points"),
         MockLabels.points(points.earned, of: points.asked)
-      )
-    }
-
-    if let irt = result.irt {
-      return (
-        view.examName.map {
-          String(
-            localized: "Estimated score · \($0)", table: "Mock",
-            comment:
-              "Over a score range on a mock exam's result. The exam's name goes last, after the separator, with no article before it."
-          )
-        } ?? String(localized: "Estimated score", table: "Mock", comment: "An IRT score's label"),
-        MockLabels.range(low: irt.low, high: irt.high)
       )
     }
 
@@ -581,9 +595,6 @@ private struct MockScoreSections: View {
         locale: .appLanguage, comment: "Right answers of the questions")
     )
   }
-
-  /// One line that names the number.
-  private var detail: String { score.label }
 
   private var delta: (text: String, up: Bool)? {
     // The change measures right answers, never points, so a points headline can't take it.
@@ -668,22 +679,30 @@ private struct MockScoreSections: View {
   }
 }
 
+/// Main's `MockResultBreakdown`: each subject's dot, where its range sits on its scale and the
+/// range, the widest first since that's the one the estimate is least sure of.
 private struct MockAreaSection: View {
   let result: MockResult
   @Binding var opened: Set<String>
 
+  @ScaledMetric(relativeTo: .footnote) private var bandWidth = 80.0
+  @ScaledMetric(relativeTo: .footnote) private var figureWidth = 64.0
+
   var body: some View {
+    let subjects = ExamAreas.subjects(result.areas.map(\.name))
+
     Section {
-      ForEach(result.areas, id: \.name) { area in
+      ForEach(result.areas.sorted { width($0) > width($1) }, id: \.name) { area in
         let topics = result.topics.filter { $0.area == area.name }
+        let subject = subjects[area.name] ?? nil
 
         if topics.isEmpty {
-          row(area)
+          row(area, subject: subject)
         } else {
           DisclosureGroup(isExpanded: $opened.contains("area:\(area.name)")) {
             MockTopicRows(topics: topics, opened: $opened.contains("topics:\(area.name)"))
           } label: {
-            row(area)
+            row(area, subject: subject)
           }
         }
       }
@@ -692,9 +711,24 @@ private struct MockAreaSection: View {
     }
   }
 
-  private func row(_ area: MockResult.Area) -> some View {
-    VStack(alignment: .leading, spacing: 6) {
-      LabeledContent {
+  private func width(_ area: MockResult.Area) -> Double {
+    area.score.map { $0.high - $0.low } ?? 0
+  }
+
+  private func row(_ area: MockResult.Area, subject: CourseCategory?) -> some View {
+    HStack(spacing: 12) {
+      AreaDot(subject: subject)
+
+      Text(area.name)
+        .fontWeight(.medium)
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+      if let score = area.score {
+        BandScale(low: score.low, high: score.high, min: score.scale.min, max: score.scale.max)
+          .frame(width: bandWidth)
+      }
+
+      Group {
         if let score = area.score {
           Text(MockLabels.range(low: score.low, high: score.high))
         } else {
@@ -702,14 +736,12 @@ private struct MockAreaSection: View {
             "\(MockLabels.number(area.correct)) of \(area.total)", tableName: "Mock",
             comment: "An area's right answers")
         }
-      } label: {
-        Text(area.name)
       }
-      .monospacedDigit()
-
-      Meter(value: area.correct, total: Double(max(area.total, 1)), fill: .success)
-        .accessibilityHidden(true)
+      .typeStyle(.data)
+      .foregroundStyle(Color(.foreground))
+      .frame(minWidth: figureWidth, alignment: .trailing)
     }
+    .accessibilityElement(children: .combine)
   }
 }
 
@@ -1076,27 +1108,47 @@ private struct MockMovedTopics: View {
   }
 }
 
+/// Main's `PreparationReadout` over its `PreparationMeter`: how prepared the learner is now, large,
+/// with the points it moved; the meter's lighter part is what this mock added.
 private struct MockPreparationRow: View {
   let preparation: MockResult.Preparation
+  var style = TypeStyle.momentReadout
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      Text(verbatim: percent(preparation.after))
-        .typeStyle(.readout)
-      Meter(value: preparation.after, total: 1, fill: .success)
-      Text(
-        preparation.after > preparation.before
-          ? String(
-            localized: "Up from \(percent(preparation.before))", table: "Mock",
-            comment: "Preparation went up from this percent")
-          : String(
-            localized: "Down from \(percent(preparation.before))", table: "Mock",
-            comment: "Preparation went down from this percent")
-      )
-      .typeStyle(.data)
-      .foregroundStyle(.mutedForeground)
+    let points = Int(((preparation.after - preparation.before) * 100).rounded())
+
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(alignment: .lastTextBaseline, spacing: 16) {
+        BigQuantity(
+          String(
+            localized: "\(percent(preparation.after)) prepared", table: "Mock",
+            comment: "How prepared the learner is for the exam, like “18% prepared”."),
+          style: style)
+
+        Spacer(minLength: 0)
+
+        if points != 0 {
+          Text(points, format: .number.sign(strategy: .always()).locale(.appLanguage))
+            .typeStyle(.note.monospaced())
+            .foregroundStyle(points > 0 ? Color.successText : .mutedForeground)
+            .accessibilityHidden(true)
+        }
+      }
+
+      GainMeter(
+        before: min(preparation.before, preparation.after),
+        gained: max(0, preparation.after - preparation.before))
     }
+    .padding(.vertical, 4)
     .accessibilityElement(children: .combine)
+    .accessibilityValue(
+      preparation.after < preparation.before
+        ? Text(
+          "Down from \(percent(preparation.before))", tableName: "Mock",
+          comment: "Preparation went down from this percent")
+        : Text(
+          "Up from \(percent(preparation.before))", tableName: "Mock",
+          comment: "Preparation went up from this percent"))
   }
 
   private func percent(_ share: Double) -> String {
@@ -1185,17 +1237,18 @@ private struct MockSkipRows: View {
   var body: some View {
     Group {
       if answers.isAsking(adapt) {
-        VStack(alignment: .leading, spacing: 4) {
-          Text(
-            "Skip \(adapt.skip.lessons) lessons you already know?", tableName: "Mock",
-            comment: "Offer to take lessons the mock exam showed the learner knows off the plan"
-          )
-          .typeStyle(.body.weight(.semibold))
-          Text(
-            "You got everything right in \(topicNames).", tableName: "Mock",
-            comment: "Why the mock exam offers to skip lessons; the argument names the topics"
-          )
-          .foregroundStyle(.mutedForeground)
+        Text(
+          "Skip \(adapt.skip.lessons) lessons you already know?", tableName: "Mock",
+          comment: "Offer to take lessons the mock exam showed the learner knows off the plan"
+        )
+        .typeStyle(.rowTitle.weight(.semibold))
+        .accessibilityAddTraits(.isHeader)
+
+        ForEach(adapt.skip.topics, id: \.self) { topic in
+          ListRow(Text(topic)) {
+            RowSymbol("minus")
+              .foregroundStyle(Color.warning)
+          }
         }
 
         if answers.answer == .failed {
@@ -1217,17 +1270,6 @@ private struct MockSkipRows: View {
       }
     }
     .announcesStatus(statusLine)
-  }
-
-  private var topicNames: String {
-    let topics = adapt.skip.topics
-
-    return topics.count > 3
-      ? String(
-        localized:
-          "\(topics.prefix(3).formatted(.list(type: .and))) and \(topics.count - 3) more topics",
-        table: "Mock", locale: .appLanguage, comment: "Three topics' names and how many more")
-      : topics.formatted(.list(type: .and))
   }
 
   /// After a yes, what changed; a no says the plan stays, since it saves nothing and the step would
@@ -1263,6 +1305,10 @@ private struct MockReviewSection: View {
       ForEach(items) { item in
         DisclosureGroup(isExpanded: $opened.contains("review:\(item.id)")) {
           VStack(alignment: .leading, spacing: 8) {
+            FactSegments(facts: facts(item))
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+              .accessibilityHidden(true)
             if let context = item.context {
               LessonTextBlocks(context).typeStyle(.reading).foregroundStyle(.mutedForeground)
             }
@@ -1289,22 +1335,23 @@ private struct MockReviewSection: View {
             }
           }
         } label: {
-          // What it asked, then which question it was and how it went, in a word for every
-          // outcome: the list holds right answers marked "Not sure" too.
-          VStack(alignment: .leading, spacing: 2) {
+          // The mark says how it went at a glance; which question it was shows once it opens, and
+          // VoiceOver hears it with the question.
+          HStack(spacing: 12) {
+            OutcomeMark(outcome: item.outcome)
             LessonRichText(item.question)
-              .typeStyle(.body.weight(.medium))
-            FactSegments(facts: facts(item))
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
+              .lineLimit(1)
           }
+          .accessibilityElement(children: .combine)
+          .accessibilityValue(
+            Text(verbatim: facts(item).map { $0.spoken ?? $0.text }.joined(separator: ", ")))
         }
         .id(item.id)
         .onScrollVisibilityChange(threshold: 0.5) { rows?.update(item.id, isShown: $0) }
       }
     } header: {
       SectionTitle(
-        Text("Questions to review", tableName: "Mock", comment: "The mock's questions to review")
+        Text("To review", tableName: "Mock", comment: "The mock's questions to review")
       ) {
         Text(items.count, format: .number)
       }
@@ -1352,6 +1399,20 @@ private struct MockReviewSection: View {
     return [place, section.map(MockLabels.sectionTitle) ?? item.area, outcome]
       .compactMap { $0.map { FactSegments.Fact(text: $0) } }
       + (item.unsure ? [.unsure] : [])
+  }
+}
+
+/// How one question went, as main's review row marks it.
+private struct OutcomeMark: View {
+  let outcome: MockReviewItem.Outcome
+
+  var body: some View {
+    switch outcome {
+    case .blank: RowSymbol("circle.dashed").foregroundStyle(.mutedForeground)
+    case .partial: RowSymbol("circle.lefthalf.filled").foregroundStyle(.mutedForeground)
+    case .right: RowSymbol("checkmark").foregroundStyle(Color.successText)
+    case .wrong: RowSymbol("xmark").foregroundStyle(Color.destructiveText)
+    }
   }
 }
 
