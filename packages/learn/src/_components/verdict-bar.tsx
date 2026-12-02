@@ -261,45 +261,32 @@ export function VerdictBarSave({ save }: { save: VerdictSave }) {
   );
 }
 
-type AnswerMark = "missed" | "right";
-
 /**
- * The bar's heaviest line, three lines at most: the right answer after a blue check, or after a
- * pink-red ✕ the point a part-right answer left out.
+ * The bar's heaviest line, three lines at most, in plain text on the reason's edge: the right
+ * answer, or with `missing` the point a part-right answer left out. It takes no mark of its own: a
+ * check under "Not quite" would read as "you were right", so the verdict's mark is the bar's only
+ * one. A sentence the learner wrote, built or said shows where it went wrong (`VerdictBarStruck`,
+ * `VerdictBarFix`).
  */
 export function VerdictBarAnswer({
   children,
   className,
-  mark = "right",
+  missing = false,
   ...props
-}: React.ComponentProps<"p"> & { mark?: AnswerMark }) {
+}: React.ComponentProps<"p"> & { missing?: boolean }) {
   const t = useExtracted();
 
   return (
     <p
       className={cn(
-        "mt-3 flex items-start gap-2 text-xl leading-7 font-semibold tracking-[-0.02em]",
+        "mt-3 line-clamp-3 min-w-0 text-xl leading-7 font-semibold tracking-[-0.02em] wrap-break-word [@media(height<36em)]:line-clamp-1",
         className,
       )}
       data-slot="verdict-answer"
       {...props}
     >
-      <span
-        className={cn(
-          "flex h-lh w-5 shrink-0 items-center justify-center",
-          mark === "right" ? "text-success-text" : "text-destructive-text",
-        )}
-      >
-        {mark === "right" ? (
-          <CheckIcon aria-hidden="true" className="size-5" />
-        ) : (
-          <XIcon aria-hidden="true" className="size-5" />
-        )}
-        <span className="sr-only">{mark === "right" ? t("Right answer:") : t("Missing:")}</span>
-      </span>
-      <span className="line-clamp-3 min-w-0 wrap-break-word [@media(height<36em)]:line-clamp-1">
-        {children}
-      </span>
+      <span className="sr-only">{missing ? t("Missing:") : t("Right answer:")} </span>
+      {children}
     </p>
   );
 }
