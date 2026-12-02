@@ -403,23 +403,10 @@ final class PlacementTestRenderTests: XCTestCase {
     let clients = APIClientFactory.live(baseURL: URL(string: "https://api.zoonk.test")!)
     let learner = LearnerSummaryStore(
       api: LearnerSummaryAPI(clients: clients), cache: AppCache(session: .preview()))
-    let mission = StudyMission(
-      detail: nil, done: 1, kind: .practice, minutes: nil, opens: nil, status: .done,
-      total: 1, waitReason: nil)
-    let nextMission = StudyMission(
-      detail: nil, done: 0, kind: .review, minutes: nil, opens: nil, status: .todo,
-      total: 1, waitReason: nil)
-    let moment = DayResult(
-      ceremony: nil, certificates: [],
-      missionMoment: .init(
-        completed: [.practice], fullMeal: .init(bonus: 50, paid: false),
-        missions: [mission, nextMission]),
-      reached: nil)
     try await capture(
-      "level-check-offer", title: "Mission done!", detail: "Take the test"
+      "level-check-offer", title: "This looks easy for you", detail: "Take the test"
     ) {
       ZoonkList {
-        DayMomentSections(result: moment)
         Section {
           LevelCheckOfferCard(
             offer: LevelCheckOffer(goalId: goalID, kind: .quick), isDismissing: false,

@@ -11,6 +11,8 @@ final class SessionPlayback {
   /// Start; nil for the day's next step.
   private(set) var shownBlockID: String?
   private(set) var moment: BlockMoment?
+  /// The story a lesson told about `moment` as it saved, which the session tells in its place.
+  private(set) var lessonBeats: [StoryBeat]?
   private(set) var stoppedSessionID: String?
 
   func nextBlock(in day: StudyDay) -> StudyBlock? {
@@ -22,6 +24,7 @@ final class SessionPlayback {
     playingBlockID = blockID
     shownBlockID = nil
     moment = nil
+    lessonBeats = nil
     stoppedSessionID = nil
   }
 
@@ -29,17 +32,29 @@ final class SessionPlayback {
     playingBlockID = nil
     shownBlockID = blockID
     moment = nil
+    lessonBeats = nil
     stoppedSessionID = nil
   }
 
   func finish(_ completion: BlockMoment?) {
     playingBlockID = nil
     moment = completion
+    lessonBeats = nil
   }
 
-  /// "See summary" from the moment that completed the session.
-  func seeSummary() {
+  /// A day's lesson just saved: the session tells its story and ends it on Up next.
+  func finish(lesson completion: BlockMoment, beats: [StoryBeat]) {
+    playingBlockID = nil
+    shownBlockID = nil
+    stoppedSessionID = nil
+    moment = completion
+    lessonBeats = beats
+  }
+
+  /// The story's last Continue: the session shows the day as it now stands.
+  func closeStory() {
     moment = nil
+    lessonBeats = nil
   }
 
   func stop(sessionID: String) {
@@ -59,6 +74,7 @@ final class SessionPlayback {
     playingBlockID = nil
     shownBlockID = nil
     moment = nil
+    lessonBeats = nil
     stoppedSessionID = nil
   }
 }

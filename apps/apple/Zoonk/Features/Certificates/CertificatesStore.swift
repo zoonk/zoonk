@@ -12,9 +12,6 @@ final class CertificatesStore {
   @ObservationIgnored private let api: any CertificatesAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let saves: LearnerSaves
-  /// Moments the learner closed here, so a certificate that a result and its retry both carry
-  /// plays once. One left through See Plus isn't, so it plays again after the next task.
-  @ObservationIgnored private var closedMoments: Set<String> = []
 
   init(api: any CertificatesAPIClient, cache: AppCache) {
     self.api = api
@@ -47,20 +44,9 @@ final class CertificatesStore {
     list.value?.first { $0.id == code }
   }
 
-  /// The ones whose moment wasn't closed here yet. The learner's list gains them.
-  func claimMoments(_ earned: [CertificateFacts]) -> [CertificateFacts] {
-    let new = earned.filter { !closedMoments.contains($0.code) }
-
-    if !new.isEmpty {
-      cache.invalidate([.certificates])
-    }
-
-    return new
-  }
-
-  /// Continue closes them for good: they stop coming back with results.
+  /// A story showed them: they stop coming back with results, and the learner's list gains them.
   func closeMoments(_ codes: [String]) {
-    closedMoments.formUnion(codes)
+    cache.invalidate([.certificates])
 
     for code in codes {
       Task { await markShown(code) }
@@ -77,8 +63,8 @@ final class CertificatesStore {
     }
   }
 
-  /// A failed mark only means the moment may play again after the learner's next task. Like
-  /// main's, it refreshes nothing: only results show the mark, and `closedMoments` skips it there.
+  /// A failed mark only means the certificate may show again after the learner's next task. Like
+  /// main's, it refreshes nothing: only results show the mark.
   private func markShown(_ code: String) async {
     _ = await cache.mutate { identity in
       try await api.markShown(token: identity.bearerToken, code: code)

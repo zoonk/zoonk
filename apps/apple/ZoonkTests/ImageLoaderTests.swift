@@ -24,18 +24,23 @@ final class ImageLoaderTests: XCTestCase {
       loader.requiresSession(URL(string: "https://api.zoonk.test/v1/courses/course-id")!))
   }
 
-  func testLoadsWithTheSessionAndReusesThePictureForThatSession() async throws {
+  /// The cache may let any picture go under memory pressure, so these check what the loader
+  /// decides (the request and the key it keeps the picture under), never that it's still kept.
+  func testLoadsWithTheSessionAndKeepsThePictureForThatSessionOnly() async throws {
     let fetcher = ImageFetchRecorder(status: 200)
     let loader = ImageLoader(
       apiBaseURL: URL(string: "https://api.zoonk.test")!, fetch: fetcher.fetch)
 
-    let firstImage = await loader.image(for: privateURL, token: "session-a")
-    let secondImage = await loader.image(for: privateURL, token: "session-a")
+    let image = await loader.image(for: privateURL, token: "session-a")
 
-    XCTAssertNotNil(firstImage)
-    XCTAssertNotNil(secondImage)
+    XCTAssertNotNil(image)
     let authorizations = await fetcher.authorizations
     XCTAssertEqual(authorizations, ["Bearer session-a"])
+    XCTAssertEqual(
+      loader.key(privateURL, token: "session-a"), loader.key(privateURL, token: "session-a"))
+    XCTAssertNotEqual(
+      loader.key(privateURL, token: "session-a"), loader.key(privateURL, token: "session-b"))
+    XCTAssertNil(loader.key(privateURL, token: nil), "Expected no key without the session")
   }
 
   func testAnotherSessionDoesNotReuseThePreviousSessionsPicture() async {
@@ -50,20 +55,20 @@ final class ImageLoaderTests: XCTestCase {
     XCTAssertEqual(authorizations, ["Bearer session-a", "Bearer session-b"])
   }
 
-  func testKeepsAPublicPictureInMemoryForEverySessionWithoutSendingIt() async {
+  func testKeepsAPublicPictureForEverySessionWithoutSendingIt() async {
     let fetcher = ImageFetchRecorder(status: 200)
     let loader = ImageLoader(
       apiBaseURL: URL(string: "https://api.zoonk.test")!, fetch: fetcher.fetch)
     let publicURL = URL(string: "https://cdn.zoonk.test/courses/cover.png")!
 
-    XCTAssertNil(loader.cachedImage(for: publicURL, token: nil))
-    _ = await loader.image(for: publicURL, token: "session-a")
-    let again = await loader.image(for: publicURL, token: "session-b")
+    let image = await loader.image(for: publicURL, token: "session-a")
 
-    XCTAssertNotNil(again)
-    XCTAssertNotNil(loader.cachedImage(for: publicURL, token: nil))
+    XCTAssertNotNil(image)
     let authorizations = await fetcher.authorizations
     XCTAssertEqual(authorizations, [nil])
+    XCTAssertEqual(loader.key(publicURL, token: "session-a"), loader.key(publicURL, token: nil))
+    XCTAssertEqual(
+      loader.key(publicURL, token: "session-a"), loader.key(publicURL, token: "session-b"))
   }
 
   func testOverlappingLoadsOfOnePictureShareOneRequest() async {
@@ -94,8 +99,10 @@ final class ImageLoaderTests: XCTestCase {
 
     XCTAssertEqual(thumbnail.cgImage?.width, 100)
     XCTAssertEqual(thumbnail.cgImage?.height, 50)
-    XCTAssertEqual(full.cgImage?.width, 400, "Expected each size to be kept apart")
-    XCTAssertEqual(loader.cachedImage(for: url, token: nil, maxPixelSize: 100), thumbnail)
+    XCTAssertEqual(full.cgImage?.width, 400)
+    XCTAssertNotEqual(
+      loader.key(url, token: nil, maxPixelSize: 100), loader.key(url, token: nil),
+      "Expected each size to be kept apart")
   }
 
   func testRefusedPictureKeepsTheFallback() async {

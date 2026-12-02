@@ -207,29 +207,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(session.sessionBar, SessionBar(completed: 2, total: 2))
     XCTAssertEqual(session.daySegments.map(\.mark), [.done, .done])
     XCTAssertEqual(session.foldedMinutes(showing: []), 9, "A hidden extra keeps its own time")
-
-    let extra = blockJSON(
-      position: 2, kind: "learn", status: "completed", id: "b2", lessonID: "l2", planItemID: nil,
-      checkpoint: nil
-    )
-    .replacingOccurrences(of: "\"extra\":false", with: "\"extra\":true")
-    let lesson = blockJSON(
-      position: 0, kind: "learn", status: "completed", id: "b0", lessonID: "l0", planItemID: nil,
-      checkpoint: nil)
-    let moment: BlockMoment = try decode(
-      """
-      {"blockId":"b2","brainPower":10,"ceremony":null,"certificates":[],
-      "blocks":[\(lesson),\(extra)],
-      "dayProgress":{"catchUp":null,"lead":"complete","lessonsComing":false,"percent":100},
-      "sessionBar":{"completed":1,"total":1},"sessionId":"s1","localDate":"2026-09-30","goalId":null,
-      "finishedChapterId":null,"alternativePosition":null,"deferredLessonsCount":0,
-      "minutes":{"dailyGoal":30,"done":10,"left":0,"planned":30},
-      "next":null,"completedMissions":[],"correct":1,"fullMeal":{"bonus":0,"paid":false},
-      "missions":[],"nextBlockId":null,"reached":null,"sessionCompleted":true,"total":1}
-      """)
-
-    XCTAssertEqual(moment.daySegments, [.done])
-    XCTAssertNil(moment.finishedSegment, "An extra fills no part of the day")
   }
 
   func testFinishingTheDaysLastBlockMarksItDoneWhileAnExtraIsNext() throws {
@@ -280,30 +257,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(try day(completed: 1, total: 4, hitGoal: false, minutes: 90).share, 0.25)
     XCTAssertEqual(try day(completed: 0, total: 0, hitGoal: false, minutes: 40).share, 0)
     XCTAssertEqual(try day(completed: 2, total: 3, hitGoal: true, minutes: 5).share, 1)
-  }
-
-  func testABlockDoneBeforeTheNextOneFillsItsOwnPartOfTheMomentsMeter() throws {
-    let lesson = blockJSON(
-      position: 0, kind: "learn", status: "pending", id: "b0", lessonID: "l0", planItemID: nil,
-      checkpoint: nil)
-    let review = blockJSON(
-      position: 1, kind: "review", status: "completed", id: "b1", lessonID: nil, planItemID: nil,
-      checkpoint: nil)
-    let moment: BlockMoment = try decode(
-      """
-      {"blockId":"b1","brainPower":10,"ceremony":null,"certificates":[],
-      "blocks":[\(lesson),\(review)],
-      "dayProgress":{"catchUp":null,"lead":"done","lessonsComing":false,"percent":50},
-      "sessionBar":{"completed":1,"total":2},"sessionId":"s1","localDate":"2026-09-30","goalId":null,
-      "finishedChapterId":null,"alternativePosition":null,"deferredLessonsCount":0,
-      "minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},
-      "next":{"block":\(lesson),"opensInPlayer":false,"target":{"kind":"block","blockId":"b0"}},
-      "completedMissions":[],"correct":1,"fullMeal":{"bonus":0,"paid":false},"missions":[],
-      "nextBlockId":"b0","reached":null,"sessionCompleted":false,"total":1}
-      """)
-
-    XCTAssertEqual(moment.daySegments, [.current, .done])
-    XCTAssertEqual(moment.finishedSegment, 1)
   }
 
   func testOnlyLessonsBeingWrittenOrAwaitingPreparationGetAReservedSegment() throws {
@@ -834,16 +787,6 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(destination, .today)
     let reads = await api.todayReads
     XCTAssertEqual(reads, 2, "earlier work shows on Today")
-  }
-
-  func testAMilestoneCeremonyShowsOnceOnTheSessionScreen() {
-    let api = StudyAPIStub()
-    let cache = signedInCache()
-    let store = StudySessionStore(api: api, cache: cache, today: TodayStore(api: api, cache: cache))
-    let belt = Milestone(id: "m1", key: "yellow", kind: "belt")
-
-    XCTAssertTrue(store.claimCeremony(belt))
-    XCTAssertFalse(store.claimCeremony(belt), "the block's moment and the summary carry it")
   }
 
   func testStoppingForTodayEndsTheBlockAndShowsTheSummary() async {

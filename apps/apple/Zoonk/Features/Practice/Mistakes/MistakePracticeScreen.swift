@@ -123,15 +123,13 @@ struct MistakePracticeScreen: View {
     case .ended(let summary):
       PracticeDoneView(
         summary: summary, answered: state.answerIds.count, right: state.rightAnswers,
-        reached: state.reached, inDay: scope.blockId != nil,
+        inDay: scope.blockId != nil,
         canPracticeAgain: scope.offersPracticeAgain(hasMorePractice: summary?.hasMorePractice),
         isLoadingAgain: again.isRunning, againFailed: again.outcome != nil,
         again: practiceAgain
       ) {
         dismiss()
       }
-      .completionMoments(
-        certificates: summary?.certificates ?? [], ceremony: summary?.ceremony?.value1)
     default:
       if let step = state.step {
         if let lesson = step.entry.lesson {
@@ -660,7 +658,6 @@ private struct PracticeDoneView: View {
   /// The run's own answers, known here, so every batch ends on its score.
   let answered: Int
   let right: Int
-  let reached: PracticeReached
   /// A day's step goes on into the day; any other run goes back where it came from.
   let inDay: Bool
   let canPracticeAgain: Bool
@@ -670,50 +667,44 @@ private struct PracticeDoneView: View {
   let close: () -> Void
 
   var body: some View {
-    PracticeTaskLayout(isResult: true) {
-      PracticeResultTitle(
-        title: LocalizedStringResource(
-          "Practice done", table: "Practice", comment: "End of a practice run."),
-        detail: nil)
-      PracticeResultNumbers(
-        correct: answered > 0 ? right : nil, total: answered,
-        brainPower: summary?.brainPower ?? 0,
-        day: day)
-    } actions: {
-      if againFailed {
-        SaveFailureNotice(failures: 1) {}
-      }
-
-      PracticeActionRow {
-        if canPracticeAgain {
-          PracticeSecondaryButton(
-            title: LocalizedStringResource(
-              "Practice again", table: "Practice",
-              comment:
-                "Beside Done at the end of a practice of mistakes: starts another round right away."
-            ),
-            icon: nil, isBusy: isLoadingAgain, action: again)
-        }
-
-        PracticeMainButton(
-          title: inDay
-            ? LocalizedStringResource(
-              "Continue", table: "Practice", comment: "Moves on after a grade.")
-            : LocalizedStringResource(
-              "Done", table: "Practice", comment: "Leaves a finished screen."),
-          action: close)
-      }
-    }
+    Story(
+      beats: beats, live: true,
+      lastActions: { AnyView(actions) },
+      lastNote: againFailed ? BarNote(SaveFailureNotice<FailureLine>.answersKept) : nil)
   }
 
-  /// The level and Energy reached are the run's own, counted as each answer came.
-  private var day: DayResult {
-    let completion = summary.flatMap { DayResult($0) }
-    return DayResult(
-      ceremony: completion?.ceremony, certificates: completion?.certificates ?? [],
-      missionMoment: completion?.missionMoment,
-      reached: DayResult.Reached(
-        energy: reached.energy,
-        level: reached.level.map { DayResult.Reached.Level(color: $0.color, level: $0.level) }))
+  /// Core's story; a run whose end didn't save tells its own score alone.
+  private var beats: [StoryBeat] {
+    if let story = summary.flatMap({ CompletionStory($0.story) }) {
+      return story.shownBeats
+    }
+
+    return [
+      .done(
+        StoryBeat.Done(
+          id: "done:mistakes", brainPower: summary?.brainPower ?? 0, correct: right,
+          total: answered, netScore: nil, seconds: nil, taskKind: .practice))
+    ]
+  }
+
+  @ViewBuilder
+  private var actions: some View {
+    if canPracticeAgain {
+      PracticeSecondaryButton(
+        title: LocalizedStringResource(
+          "Practice again", table: "Practice",
+          comment:
+            "Beside Done at the end of a practice of mistakes: starts another round right away."
+        ),
+        icon: nil, isBusy: isLoadingAgain, action: again)
+    }
+
+    PracticeMainButton(
+      title: inDay
+        ? LocalizedStringResource(
+          "Continue", table: "Practice", comment: "Moves on after a grade.")
+        : LocalizedStringResource(
+          "Done", table: "Practice", comment: "Leaves a finished screen."),
+      action: close)
   }
 }

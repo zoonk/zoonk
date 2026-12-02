@@ -81,7 +81,18 @@ struct MockResultView: View {
     view.purpose == .placement ? nil : .mock(blockId: view.blockId)
   }
 
+  /// The report, then what the mock earned, one screen each; the way on is the last screen's.
   var body: some View {
+    ResultStory(
+      earned: StoryBeat.earned(from: view.day, id: "mock:\(view.blockId)"), goalID: view.goalId
+    ) { next in
+      page(next: next)
+    } wayOn: {
+      storyActions
+    }
+  }
+
+  private func page(next: (() -> Void)?) -> some View {
     PaneSplit {
       ZoonkList {
         scoreSections
@@ -93,7 +104,13 @@ struct MockResultView: View {
         planSections(answersInBar: false)
         reviewSections
       }
-      .bottomBar(ask: ask) { actions }
+      .bottomBar(ask: ask) {
+        if let next {
+          ResultContinueButton(action: next)
+        } else {
+          actions
+        }
+      }
     } single: {
       // Main's steps in order: the score with what supports it and the questions to review, then
       // each part, then the plan.
@@ -107,6 +124,8 @@ struct MockResultView: View {
       .bottomBar(ask: ask) {
         if choices.plan.isAsking(view.adapt) {
           MockPlanAnswerButtons(run: run, inBar: true, answers: $choices.plan)
+        } else if let next {
+          ResultContinueButton(action: next)
         } else {
           actions
         }
@@ -114,7 +133,6 @@ struct MockResultView: View {
     }
     .announcesStatus(gradesEssays ? MockEssaySections.grading : nil)
     .navigationTitle(MockLabels.title(number: view.number))
-    .completionMoments(view.day)
     .toolbar {
       if hasDetails {
         ToolbarItem(placement: .topBarTrailing) {
@@ -147,11 +165,6 @@ struct MockResultView: View {
   private var scoreSections: some View {
     if let result = view.result, showsScore {
       MockScoreSections(view: view, result: result, part: .score)
-
-      // A missed minimum's headline isn't followed by a celebration; the day's summary still shows it.
-      if result.points?.missedMinimum == nil {
-        DayMomentSections(result: view.day)
-      }
     }
   }
 
@@ -198,25 +211,16 @@ struct MockResultView: View {
     }
   }
 
-  /// Each part's result. Without a score, the day's moment follows the first, as it ends main's
-  /// first step.
+  /// Each part's result.
   @ViewBuilder
   private var partSections: some View {
     ForEach(Array(view.essays.enumerated()), id: \.element.id) { index, essay in
       MockEssaySections(
         run: run, essay: essay, number: index + 1, total: view.essays.count)
-
-      if index == 0, !showsScore {
-        DayMomentSections(result: view.day)
-      }
     }
 
     if let speaking = view.speaking {
       MockSpeakingSection(paper: speaking) { choices.speakingTask = $0 }
-
-      if view.essays.isEmpty, !showsScore {
-        DayMomentSections(result: view.day)
-      }
     }
   }
 
@@ -314,6 +318,35 @@ struct MockResultView: View {
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
+    }
+  }
+
+  /// The way on, on the story's last screen.
+  @ViewBuilder
+  private var storyActions: some View {
+    if let mockId = view.mistakesToPractice {
+      PracticeSecondaryButton(
+        title: LocalizedStringResource(
+          "Continue", table: "Mock", comment: "Leaves a mock's result"),
+        icon: nil
+      ) {
+        dismiss()
+      }
+
+      PracticeMainButton(
+        title: LocalizedStringResource(
+          "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
+          comment: "Opens practice on the mistakes that are ready to fix.")
+      ) {
+        router.open(.mistakePractice(.mock(mockId)))
+      }
+    } else {
+      PracticeMainButton(
+        title: LocalizedStringResource(
+          "Continue", table: "Mock", comment: "Leaves a mock's result")
+      ) {
+        dismiss()
+      }
     }
   }
 

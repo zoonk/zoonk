@@ -1,0 +1,320 @@
+import SwiftUI
+
+/// What the story hands its first screen (a result's own page), which draws its own bar.
+struct StoryOpening {
+  /// How many screens follow the page.
+  let after: Int
+  /// To the first of them; nil when none follows.
+  let next: (() -> Void)?
+  /// Whether Back brought the learner here, so the page is still.
+  let returned: Bool
+  /// The story's dots with the first one lit; nil for a story of one screen.
+  let dots: StepDots?
+}
+
+/// What the story hands its last screen (Up next, the day's end), which draws its own bar.
+struct StoryEnd {
+  /// Whether Continue just opened it, so it may play its one beat.
+  let arrives: Bool
+  /// To the story's last earned screen; nil when there is none to go back to.
+  let back: (() -> Void)?
+  /// The story's dots with the last one lit; nil for a story of one screen.
+  let dots: StepDots?
+}
+
+/// Main's `Story`: what a finished task earned, one screen per beat in the order core sent them,
+/// then `end`'s screen (Up next) or `onDone`. A result with a page of its own opens the story with
+/// it (`opening`). A screen plays its beat (motion, sound, haptic) once, when Continue first opens
+/// it in a `live` story: Back, a screen seen again and a story read back later are still and
+/// silent, and that one opens on its last screen.
+struct Story: View {
+  @Environment(BuddyStore.self) private var buddyStore
+  @Environment(CertificatesStore.self) private var certificates
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(SettingsStore.self) private var settings
+  @Environment(StudySessionStore.self) private var sessions
+  @Environment(\.celebrates) private var celebrates
+
+  let beats: [StoryBeat]
+  var goalID: String?
+  var testedOut = false
+  var rematch: DuelRematch?
+  let live: Bool
+  /// False where the task already played Done's sound as it finished.
+  var openingSound = true
+  var opening: ((StoryOpening) -> AnyView)?
+  var end: ((StoryEnd) -> AnyView)?
+  /// The last screen's own actions in place of Continue, where the story ends on them.
+  var lastActions: (() -> AnyView)?
+  /// A note over `lastActions`, such as one of them failing.
+  var lastNote: BarNote?
+  /// A screen's own second action beside Continue, such as a duel's review of its answers.
+  var secondAction: ((StoryBeat) -> AnyView?)?
+  /// The last Continue of a story with no `end` and no `lastActions`.
+  var onDone: () -> Void = {}
+
+  @State private var position: Position?
+  @State private var furthest = Self.opening
+  /// Screens the learner has opened in this story, marked shown and reported once.
+  @State private var opened: Set<Int> = []
+  @State private var certificateShown: CertificateCode?
+  @State private var isWearing = false
+  @State private var glassesChosen = false
+
+  private static let opening = -1
+
+  private struct Position: Equatable {
+    var index: Int
+    var arrives: Bool
+  }
+
+  private var hasEnd: Bool { end != nil }
+  private var hasOpening: Bool { opening != nil }
+  private var last: Int { beats.count - (hasEnd ? 0 : 1) }
+  private var total: Int { (hasOpening ? 1 : 0) + beats.count + (hasEnd ? 1 : 0) }
+  private var lead: Int { hasOpening ? 1 : 0 }
+  private var soundsEnabled: Bool { settings.preferences.value?.soundsEnabled ?? true }
+
+  private var start: Position {
+    Position(index: hasOpening ? Self.opening : live ? 0 : max(last, 0), arrives: live)
+  }
+
+  private var facts: StoryFacts {
+    StoryFacts(
+      buddy: learner.summary.value?.buddy ?? BuddyLook(), buddyName: learner.buddyDisplayName,
+      goalID: goalID, testedOut: testedOut, rematch: rematch, soundsEnabled: soundsEnabled)
+  }
+
+  var body: some View {
+    let position = position ?? start
+
+    content(position)
+      .task {
+        guard self.position == nil else { return }
+        self.position = start
+        furthest = start.index
+
+        if start.index != Self.opening {
+          arrive(at: start.index, plays: live && openingSound)
+        }
+      }
+      .onChange(of: position.index) {
+        AccessibilityNotification.ScreenChanged().post()
+      }
+      .sheet(item: $certificateShown) { certificate in
+        CertificateSheet(code: certificate.id)
+          .zoonkSheet()
+      }
+  }
+
+  @ViewBuilder
+  private func content(_ position: Position) -> some View {
+    let index = position.index
+
+    if index == Self.opening, let opening {
+      opening(
+        StoryOpening(
+          after: total - 1, next: total > 1 ? { go(to: 0) } : nil,
+          returned: furthest > Self.opening, dots: dots(at: 0)))
+    } else if index >= 0, index < beats.count {
+      beatScreen(beats[index], index: index, arrives: position.arrives)
+        .preference(key: StoryShowsBeat.self, value: true)
+    } else if let end {
+      end(
+        StoryEnd(
+          arrives: position.arrives,
+          back: beats.isEmpty && !hasOpening ? nil : { go(to: beats.count - 1) },
+          dots: dots(at: lead + beats.count)))
+    }
+  }
+
+  private func dots(at current: Int) -> StepDots? {
+    total > 1 ? StepDots(current: current, total: total) : nil
+  }
+
+  private func beatScreen(_ beat: StoryBeat, index: Int, arrives: Bool) -> some View {
+    PracticeTaskLayout(
+      isResult: true, note: index == last && !hasEnd ? lastNote : nil, centersContent: true
+    ) {
+      StoryBeatScreen(beat: beat, facts: facts, arrives: arrives)
+        .environment(\.celebrates, celebrates && arrives)
+        .id(beat.id)
+    } actions: {
+      bar(beat, index: index)
+    }
+    .taskProgressBar(dots(at: lead + index))
+  }
+
+  // MARK: - Bar
+
+  /// Back, the screen's own second action, then Continue or the story's last actions.
+  @ViewBuilder
+  private func bar(_ beat: StoryBeat, index: Int) -> some View {
+    let isLast = index == last && !hasEnd
+    let glasses = glassesChoice(beat)
+    let next = { index < last ? go(to: index + 1) : onDone() }
+    // A story that ends on its own actions has no Continue to run after the choice: they take
+    // its place.
+    let leave = isLast && lastActions != nil ? { glassesChosen = true } : next
+
+    PracticeActionRow {
+      StepBackButton(
+        label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen")
+      ) {
+        go(to: index - 1)
+      }
+      .disabled(index == 0 && !hasOpening)
+
+      if glasses != nil {
+        PracticeSecondaryButton(
+          title: LocalizedStringResource(
+            "Not now", table: "Session",
+            comment: "Moves on from new glasses without putting them on the buddy"),
+          icon: nil, action: leave)
+      }
+
+      if let second = secondAction?(beat) {
+        second
+      }
+
+      if case .certificate(let certificate) = beat {
+        PracticeSecondaryButton(
+          title: LocalizedStringResource(
+            "View", table: "Session", comment: "Opens the certificate the learner just earned."),
+          icon: nil
+        ) {
+          certificateShown = CertificateCode(id: certificate.code)
+        }
+      }
+
+      if isLast, let lastActions, glasses == nil {
+        lastActions()
+      } else if let glasses {
+        PracticeMainButton(
+          title: LocalizedStringResource(
+            "Wear them", table: "Session",
+            comment:
+              "Puts the new glasses on the learner's buddy. The buddy wears them, not the learner."),
+          isBusy: isWearing
+        ) {
+          Task {
+            isWearing = true
+            _ = await buddyStore.save(glasses)
+            isWearing = false
+            leave()
+          }
+        }
+      } else {
+        PracticeMainButton(
+          title: LocalizedStringResource(
+            "Continue", table: "Session", comment: "Moves to the story's next screen"),
+          action: next)
+      }
+    }
+    .id(beat.id)
+  }
+
+  /// New glasses the learner can put on the buddy here, until they choose.
+  private func glassesChoice(_ beat: StoryBeat) -> BuddyChoice? {
+    guard !glassesChosen, case .milestone(let milestone) = beat,
+      milestone.milestoneKind == "glasses",
+      let glasses = BuddyGlasses(rawValue: milestone.key),
+      let summary = learner.summary.value, summary.buddy.kind != .unrecognized
+    else { return nil }
+
+    return BuddyChoice(kind: summary.buddy.kind, name: summary.buddyName, glasses: glasses)
+  }
+
+  // MARK: - Walk
+
+  private func go(to index: Int) {
+    let fresh = live && index > furthest
+    furthest = max(furthest, index)
+    position = Position(index: index, arrives: fresh)
+    arrive(at: index, plays: fresh)
+  }
+
+  /// Marks what the screen shows as seen, and on the press that first opens it plays its sound
+  /// and reports it.
+  private func arrive(at index: Int, plays: Bool) {
+    guard index >= 0, opened.insert(index).inserted else { return }
+
+    if index < beats.count {
+      markShown(beats[index])
+    }
+
+    guard live else { return }
+
+    UsageAnalytics.track(
+      .storyScreenShown(
+        length: total, position: lead + index + 1,
+        screen: index < beats.count ? beats[index].screen : "next"))
+
+    if plays, index < beats.count, let sound = beats[index].sound {
+      Sounds.shared.play(sound, silent: !soundsEnabled)
+    }
+  }
+
+  private func markShown(_ beat: StoryBeat) {
+    switch beat {
+    case .milestone(let milestone) where milestone.shownAt == nil:
+      Task { await sessions.markShown(milestone.milestone) }
+    case .certificate(let certificate) where certificate.shownAt == nil:
+      certificates.closeMoments([certificate.code])
+    default:
+      break
+    }
+  }
+}
+
+/// True while a story shows one of its earned screens, whose bar holds only the way out and the
+/// dots: a host's own menu waits for the story's last screen.
+struct StoryShowsBeat: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
+  }
+}
+
+private struct CertificateCode: Identifiable {
+  let id: String
+}
+
+/// Main's `ResultStory`: a result with a page of its own (a mock's report, a call's stars, a test's
+/// score), then what the task earned, one screen each. The page's way on moves to the last screen
+/// there is: while earned screens follow, the page gets `next` for its Continue.
+struct ResultStory<Page: View, WayOn: View>: View {
+  let earned: [StoryBeat]
+  var goalID: String?
+  /// False for a result read back later, which opens still and silent.
+  var live = true
+  /// A note over the way on, such as one of its actions failing.
+  var lastNote: BarNote?
+  @ViewBuilder let page: (_ next: (() -> Void)?) -> Page
+  @ViewBuilder let wayOn: () -> WayOn
+
+  var body: some View {
+    Story(
+      beats: earned, goalID: goalID, live: live,
+      opening: { opening in
+        AnyView(
+          page(opening.next)
+            .environment(\.celebrates, !opening.returned)
+            .taskProgressBar(opening.dots))
+      },
+      lastActions: { AnyView(wayOn()) }, lastNote: lastNote)
+  }
+}
+
+/// The Continue a result's page shows while earned screens follow it.
+struct ResultContinueButton: View {
+  let action: () -> Void
+
+  var body: some View {
+    PracticeMainButton(
+      title: LocalizedStringResource(
+        "Continue", table: "Session", comment: "Moves to the story's next screen"),
+      action: action)
+  }
+}
