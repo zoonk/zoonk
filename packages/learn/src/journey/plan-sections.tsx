@@ -117,7 +117,7 @@ function MoreRow({
   icon: React.ReactNode;
 }) {
   return (
-    <ListRowLink href={href}>
+    <ListRowLink className="lg:hidden" href={href}>
       <ListRowLeading>
         <ListRowIcon>{icon}</ListRowIcon>
       </ListRowLeading>
@@ -128,16 +128,31 @@ function MoreRow({
   );
 }
 
-/** From `lg` the sidebar holds the same ways in. */
-export function MoreSection({ links }: { links: MoreLinks }) {
+/**
+ * What else the plan holds, one row each. `children` lead it at every width; from `lg` the sidebar
+ * holds the links, so only those rows stay.
+ */
+export function MoreSection({
+  children,
+  hasChildren,
+  links,
+}: {
+  children?: React.ReactNode;
+  hasChildren: boolean;
+  links: MoreLinks;
+}) {
   const t = useExtracted();
 
-  if (!links.exam && !links.savedLessons && !links.completedLessons && !links.mindMaps) {
+  const hasLinks = Boolean(
+    links.exam || links.savedLessons || links.completedLessons || links.mindMaps,
+  );
+
+  if (!hasLinks && !hasChildren) {
     return null;
   }
 
   return (
-    <PageSection aria-labelledby="plan-more-title" className="lg:hidden">
+    <PageSection aria-labelledby="plan-more-title" className={cn(!hasChildren && "lg:hidden")}>
       <PageSectionHeader>
         <PageSectionTitle id="plan-more-title">
           {t({
@@ -148,6 +163,7 @@ export function MoreSection({ links }: { links: MoreLinks }) {
       </PageSectionHeader>
 
       <ListGroup>
+        {children}
         {links.savedLessons && (
           <MoreRow href={links.savedLessons} icon={<BookmarkIcon />}>
             {t("Saved lessons")}

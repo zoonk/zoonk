@@ -38,13 +38,15 @@ import {
   PATH_ROW_LEADING_CLASS,
   PathRowBody,
 } from "../../journey/journey-phase-events";
-import {
-  PHASE_END_CLASS,
-  PhaseMark,
-  PhaseTitleText,
-  usePhaseRowName,
-} from "../../journey/path-phase-row";
+import { PHASE_END_CLASS, PhaseTitleText, usePhaseRowName } from "../../journey/path-phase-row";
 import { PhaseWhen } from "../../journey/phase-when";
+import {
+  PhaseNode,
+  RailProvider,
+  findPlacePhase,
+  railProps,
+  usePhaseRail,
+} from "../../journey/rail";
 import { usePlanScreen } from "../../plan/plan-context";
 import { LeftOutTopicsLine } from "../../syllabus/left-out-topics";
 import { namesModules } from "../../syllabus/names-modules";
@@ -54,13 +56,22 @@ import { SubjectTopics } from "../../syllabus/subject-topics";
 import { hasSyllabusSection } from "../../syllabus/syllabus-section";
 import { useNotPlannedReason } from "../../syllabus/topic-note";
 
-function PhaseRow({ alignChevron, phase }: { alignChevron: boolean; phase: PlanPhaseView }) {
+function PhaseRow({
+  alignChevron,
+  edge,
+  phase,
+}: {
+  alignChevron: boolean;
+  edge?: "end" | "start";
+  phase: PlanPhaseView;
+}) {
   const phaseRowName = usePhaseRowName();
+  const rail = railProps(usePhaseRail(phase), edge);
 
   const row = (
     <>
       <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-        <PhaseMark phase={phase} />
+        <PhaseNode state={phase.state} />
       </span>
       <PathRowBody value={<PhaseWhen className={PHASE_END_CLASS} phase={phase} />}>
         <span className="font-medium">
@@ -73,7 +84,7 @@ function PhaseRow({ alignChevron, phase }: { alignChevron: boolean; phase: PlanP
 
   if (!hasPhaseTopics(phase)) {
     return (
-      <div className={PATH_ROW_CLASS} data-slot="path-row">
+      <div className={PATH_ROW_CLASS} data-slot="path-row" {...rail}>
         {row}
         {alignChevron && <ListRowChevronSpace />}
       </div>
@@ -82,23 +93,35 @@ function PhaseRow({ alignChevron, phase }: { alignChevron: boolean; phase: PlanP
 
   return (
     <Collapsible>
-      <CollapsibleTrigger className={cn(PATH_ROW_CLASS, "hover:bg-muted/70")} data-slot="path-row">
+      <CollapsibleTrigger
+        className={cn(PATH_ROW_CLASS, "hover:bg-muted/70")}
+        data-slot="path-row"
+        {...rail}
+      >
         {row}
         <FoldChevron />
       </CollapsibleTrigger>
 
-      <CollapsibleContent className={ROW_FOLD_CLASS}>
-        <div className="nested-rows flex flex-col pb-2" data-slot="path-nested">
+      <CollapsibleContent>
+        <div className="flex flex-col" data-slot="path-nested">
           <JourneyChapters
             chapters={phase.chapters}
             leftOut={phase.leftOut}
             links={null}
-            phase={null}
+            phase={phase}
           />
         </div>
       </CollapsibleContent>
     </Collapsible>
   );
+}
+
+function getEdge({ position, total }: { position: number; total: number }) {
+  if (position === 0) {
+    return "start";
+  }
+
+  return position === total - 1 ? "end" : undefined;
 }
 
 function RevealPath() {
@@ -126,13 +149,19 @@ function RevealPath() {
           phase={null}
         />
       ) : (
-        <ol className="flex flex-col [&>li+li]:border-t" data-slot="journey-path-list">
-          {plan.phases.map((phase) => (
-            <li key={phase.index}>
-              <PhaseRow alignChevron={alignChevron} phase={phase} />
-            </li>
-          ))}
-        </ol>
+        <RailProvider value={{ place: findPlacePhase(plan.phases) }}>
+          <ol className="flex flex-col" data-slot="journey-path-list">
+            {plan.phases.map((phase, position) => (
+              <li key={phase.index}>
+                <PhaseRow
+                  alignChevron={alignChevron}
+                  edge={getEdge({ position, total: plan.phases.length })}
+                  phase={phase}
+                />
+              </li>
+            ))}
+          </ol>
+        </RailProvider>
       )}
     </PageSection>
   );

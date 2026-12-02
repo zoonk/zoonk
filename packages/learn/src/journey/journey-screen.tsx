@@ -8,7 +8,6 @@ import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
 import { type AlphabetLink } from "../language/units/alphabet-row";
 import { PlanExamOverBar } from "../plan/exam-over-actions";
-import { PlanChoiceLines } from "../plan/plan-choice-lines";
 import {
   type PlanActions,
   type PlanGoal,
@@ -20,7 +19,6 @@ import { PlanEditor } from "../plan/plan-editor";
 import { type PlanEditorSection } from "../plan/plan-editor-sections";
 import { PlanFocusTest } from "../plan/plan-focus-test";
 import { PlanPlacementTest } from "../plan/plan-placement-test";
-import { PlanProperties } from "../plan/plan-properties";
 import { PlanRebuildNotice } from "../plan/plan-rebuild-notice";
 import { PlanSheetHosts } from "../plan/plan-sheet-hosts";
 import { PlanSuggestionProvider, PlanSuggestionSlot } from "../plan/plan-suggestion";
@@ -30,26 +28,24 @@ import { PageWithAside } from "../shell/learn-shell";
 import { SyllabusSection, hasSyllabusSection } from "../syllabus/syllabus-section";
 import { type SyllabusSectionView } from "../syllabus/syllabus-section-view";
 import { GoalMenuDialogs, type GoalStatusControl, useGoalMenu } from "./goal-actions";
-import { type JourneyStanding, PlanNumbers } from "./journey-hero";
 import { type JourneyPathLinks, getPlanLibraryCourse } from "./journey-links";
 import { AdjustPlanButton, JourneyMenu } from "./journey-menu";
 import { PendingRedoSection } from "./journey-phase-events";
-import { PlanHeader, usePlanDaysLeft } from "./plan-header";
-import { PlanRoadmap } from "./plan-roadmap";
+import { PlanHeader } from "./plan-header";
 import { MoreSection, PathSection, PhasesSheet } from "./plan-sections";
+import { PlanSummary } from "./plan-summary";
 import { ResumeGoalBar } from "./resume-goal-bar";
+import { type JourneyStanding } from "./standing-sheet";
 
 export type { PlanEnd } from "../plan/plan-suggestion-context";
 export type { PlanActions, PlanChangeReply, PlanTutor } from "../plan/plan-context";
-export type { JourneyStanding } from "./journey-hero";
+export type { JourneyStanding } from "./standing-sheet";
 export type { GoalStatusControl, GoalStatusOutcome } from "./goal-actions";
 export type { StudyNext } from "./study-next";
 
 const WRITING_REFRESH_MS = 10_000;
 
-const IN_COLUMN_CLASS = "min-[72rem]:hidden";
 const IN_ASIDE_CLASS = "hidden min-[72rem]:flex";
-const IN_ASIDE_BLOCK_CLASS = "hidden min-[72rem]:block";
 
 export type JourneyLinks = JourneyPathLinks & {
   completedLessons: string | null;
@@ -115,6 +111,8 @@ function JourneyBody({
   const courseHref = course && links.course(course);
   const structure = hasSyllabusSection(syllabus) ? syllabus : null;
 
+  const hasTestRow = Boolean(plan.focusTest || plan.placementTest);
+
   const focusTest = (
     <>
       <PlanFocusTest />
@@ -122,20 +120,17 @@ function JourneyBody({
     </>
   );
 
-  const numbers = (variant: "stats" | "tiles", className: string) =>
-    standing && (
-      <PlanNumbers
-        className={className}
-        examHref={links.exam}
-        logbookHref={links.logbook}
-        onAdjust={() => editor.open()}
-        standing={standing}
-        status={plan.status}
-        variant={variant}
-      />
-    );
+  const summary = (className: string) => (
+    <PlanSummary
+      className={className}
+      examHref={links.exam}
+      logbookHref={links.logbook}
+      onAdjust={() => editor.open()}
+      onOpenPath={structure ? () => setPhasesOpen(true) : null}
+      standing={standing}
+    />
+  );
 
-  const daysLeft = usePlanDaysLeft();
   const examOver = goal.kind === "exam" && plan.status?.kind === "pastDate";
   // The bottom bar is the page's own main action; without it, a suggestion's answer is the one.
   const hasMainAction = goalStatus !== null && (goalStatus.status === "paused" || examOver);
@@ -153,12 +148,13 @@ function JourneyBody({
       <PageWithAside
         aside={
           <>
-            {numbers("stats", IN_ASIDE_BLOCK_CLASS)}
+            {summary(IN_ASIDE_CLASS)}
             <PageHasMainAction value={hasMainAction}>
               <PlanSuggestionSlot className="hidden min-[72rem]:block" />
             </PageHasMainAction>
-            <MoreSection links={links} />
-            <PlanProperties className={IN_ASIDE_CLASS} examHref={links.exam} onOpen={editor.open} />
+            <MoreSection hasChildren={structure !== null && hasTestRow} links={links}>
+              {structure && focusTest}
+            </MoreSection>
           </>
         }
         asideClassName="sm:max-[72rem]:grid sm:max-[72rem]:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] sm:max-[72rem]:items-start sm:max-[72rem]:gap-x-10"
@@ -166,7 +162,7 @@ function JourneyBody({
         bottomBar={goalStatus && <JourneyBottomBar examOver={examOver} goalStatus={goalStatus} />}
       >
         <Page data-slot="journey">
-          <PlanHeader subtitle={daysLeft}>
+          <PlanHeader>
             <AdjustPlanButton onAdjust={() => editor.open()} />
             <JourneyMenu courseHref={courseHref} examHref={links.exam} goal={goalMenu} />
           </PlanHeader>
@@ -174,19 +170,8 @@ function JourneyBody({
           <PlanRebuildNotice />
           <PlanTestedOutChange />
 
-          {!paused && (
-            <>
-              <PlanRoadmap
-                className="sm:hidden"
-                density="compact"
-                onOpen={structure ? () => setPhasesOpen(true) : null}
-              />
-              <PlanRoadmap className="hidden sm:flex" density="full" links={links} />
-            </>
-          )}
-
           <div className="flex flex-col gap-4 empty:hidden min-[72rem]:hidden">
-            {numbers("tiles", "")}
+            {summary("")}
             <PlanSuggestionSlot />
           </div>
 
@@ -194,16 +179,6 @@ function JourneyBody({
 
           {structure ? (
             <>
-              {/* Above the subjects, not among them: neither is a subject with a preparation. */}
-              <div className="flex flex-col gap-2 empty:hidden">
-                {focusTest}
-                {/* Unpicked choices are the suggestion's; from 72rem the aside's properties name the pick. */}
-                <PlanChoiceLines
-                  choices={plan.examChoices.filter((choice) => choice.subjects.length > 0)}
-                  className={IN_COLUMN_CLASS}
-                  onChange={() => editor.open("choices")}
-                />
-              </div>
               <PendingRedoSection />
               <SyllabusSection subjectHref={links.subject} syllabus={structure} />
             </>

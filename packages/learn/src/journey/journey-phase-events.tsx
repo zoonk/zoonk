@@ -20,11 +20,15 @@ import { usePlanScreen } from "../plan/plan-context";
 import { NearPlanDate, PlanDateText } from "../plan/plan-date-text";
 import { type JourneyPathLinks } from "./journey-links";
 import { getChallengeDate } from "./phase-dates";
+import { RAIL_ROW_CLASS, type RailState, railProps } from "./rail";
 
-export const PATH_ROW_CLASS =
-  "row-bleed data-highlighted:bg-muted data-highlighted:hover:bg-muted held-pressed:bg-muted flex min-h-11 items-center gap-3 rounded-lg py-1.5 text-left text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+export const PATH_ROW_CLASS = cn(
+  "row-bleed data-highlighted:bg-muted data-highlighted:hover:bg-muted held-pressed:bg-muted focus-visible:ring-ring/50 flex min-h-11 items-center gap-3 rounded-lg py-1.5 text-left text-sm transition-colors outline-none focus-visible:ring-[3px]",
+  RAIL_ROW_CLASS,
+);
 
-export const PATH_ROW_LEADING_CLASS = "flex size-4 shrink-0 items-center justify-center";
+export const PATH_ROW_LEADING_CLASS =
+  "relative z-10 flex size-4 shrink-0 items-center justify-center";
 
 export function PathRowBody({
   children,
@@ -59,10 +63,18 @@ const EVENT_DATE_CLASS = "text-muted-foreground text-xs";
 
 const PENDING_REDOS_TITLE_ID = "plan-redos-title";
 
-function EventRow({ children, href }: { children: React.ReactNode; href: string | null }) {
+function EventRow({
+  children,
+  href,
+  rail = null,
+}: {
+  children: React.ReactNode;
+  href: string | null;
+  rail?: RailState | null;
+}) {
   if (!href) {
     return (
-      <div className={PATH_ROW_CLASS} data-slot="path-row">
+      <div className={PATH_ROW_CLASS} data-slot="path-row" {...railProps(rail)}>
         {children}
         <ListRowChevronSpace />
       </div>
@@ -70,7 +82,7 @@ function EventRow({ children, href }: { children: React.ReactNode; href: string 
   }
 
   return (
-    <LearnLink className={EVENT_ROW_CLASS} data-slot="path-row" href={href}>
+    <LearnLink className={EVENT_ROW_CLASS} data-slot="path-row" href={href} {...railProps(rail)}>
       {children}
       <RowChevron />
     </LearnLink>
@@ -127,10 +139,12 @@ export function CheckpointRow({
   checkpoint,
   links,
   phase,
+  rail = null,
 }: {
   checkpoint: PlanPhaseCheckpointView;
   links: JourneyPathLinks;
   phase: PlanPhaseView;
+  rail?: RailState | null;
 }) {
   const t = useExtracted();
   const { goal, paused, plan, today } = usePlanScreen();
@@ -142,7 +156,10 @@ export function CheckpointRow({
   const date = planned && when === "date" ? getChallengeDate({ phase, plan }) : null;
 
   return (
-    <EventRow href={checkpoint.planItemId ? links.challenge(checkpoint.planItemId) : null}>
+    <EventRow
+      href={checkpoint.planItemId ? links.challenge(checkpoint.planItemId) : null}
+      rail={isDone && rail ? "walked" : rail}
+    >
       <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
         <PhaseCheckpointMark />
       </span>
@@ -161,14 +178,6 @@ export function CheckpointRow({
         <span className={cn("font-medium", isDone && "text-muted-foreground")}>
           {goal.kind === "language" ? t("Call") : t("The Trickster")}
         </span>
-
-        {!isDone && (
-          <span className="text-muted-foreground text-xs">
-            {goal.kind === "language"
-              ? t("A live call where you get your point across")
-              : t("Questions on this phase, with no hints")}
-          </span>
-        )}
       </PathRowBody>
     </EventRow>
   );

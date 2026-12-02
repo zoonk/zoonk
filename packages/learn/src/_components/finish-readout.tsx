@@ -59,7 +59,7 @@ export function Readout({
 }
 
 /** The month big, its year small with its own unit ("2026년"), in the locale's order. */
-function MonthYear({ isoDate }: { isoDate: string }) {
+export function MonthYear({ isoDate }: { isoDate: string }) {
   const locale = useAppLocale();
 
   return getMonthYearParts({ isoDate, locale }).map((part, index) =>

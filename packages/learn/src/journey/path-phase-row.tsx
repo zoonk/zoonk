@@ -3,62 +3,14 @@
 import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { StatusMark } from "../_components/status-mark";
-import { useIsoToday } from "../_utils/iso-date";
 import { usePlanScreen } from "../plan/plan-context";
-import { useFormatPlanDate } from "../plan/plan-date-text";
 import { usePhaseName } from "../plan/use-phase-name";
 import { LeftOutTopicsLine } from "../syllabus/left-out-topics";
 import { namesModules } from "../syllabus/names-modules";
 import { ReasonText } from "../syllabus/topic-note";
-import { CurrentPhaseMark } from "./current-phase-mark";
 
 /** A row's end: when the phase ends, on the edge every row's value ends on. */
 export const PHASE_END_CLASS = "text-muted-foreground text-right text-xs";
-
-export function PhaseMark({ phase }: { phase: PlanPhaseView }) {
-  if (phase.state === "done") {
-    return <StatusMark status="done" />;
-  }
-
-  if (phase.state === "current") {
-    return (
-      <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">
-        <CurrentPhaseMark />
-      </span>
-    );
-  }
-
-  return <StatusMark status="todo" />;
-}
-
-function PhaseResume({ phase }: { phase: PlanPhaseView }) {
-  const t = useExtracted();
-  const formatPlanDate = useFormatPlanDate();
-  const today = useIsoToday();
-  const { paused } = usePlanScreen();
-
-  const resumes = phase.chapters
-    .filter((chapter) => chapter.state !== "done")
-    .flatMap((chapter) => chapter.nextDate ?? [])
-    .toSorted()[0];
-
-  if (paused || !resumes) {
-    return null;
-  }
-
-  return (
-    <span className="text-muted-foreground text-xs">
-      {resumes === today
-        ? t("Continues today")
-        : t({
-            description: 'When this phase continues. {date} is a day, like "May 5".',
-            message: "Continues {date}",
-            values: { date: formatPlanDate(resumes) },
-          })}
-    </span>
-  );
-}
 
 function isLeftOut(phase: PlanPhaseView): boolean {
   return (
@@ -75,7 +27,12 @@ function PhaseLeftOut({ phase }: { phase: PlanPhaseView }) {
   const { goal } = usePlanScreen();
 
   if (phase.state === "leftOut") {
-    return <ReasonText isModule={namesModules(goal.kind)} reason={phase.notPlannedReason} />;
+    // The skipped mark says a phase the learner knows or took out; only time is said in words.
+    return (
+      <span className={cn(phase.notPlannedReason !== "time" && "sr-only")}>
+        <ReasonText isModule={namesModules(goal.kind)} reason={phase.notPlannedReason} />
+      </span>
+    );
   }
 
   if (phase.state === "unfinished" && lessons > 0) {
@@ -101,14 +58,8 @@ function PhaseLeftOut({ phase }: { phase: PlanPhaseView }) {
   );
 }
 
-function PhaseMeta({ open, phase }: { open: boolean; phase: PlanPhaseView }) {
-  if (isLeftOut(phase)) {
-    return <PhaseLeftOut phase={phase} />;
-  }
-
-  const lessonsLeft = phase.lessonsDone < phase.lessonsTotal;
-
-  return phase.state === "current" && !open && lessonsLeft ? <PhaseResume phase={phase} /> : null;
+function PhaseMeta({ phase }: { phase: PlanPhaseView }) {
+  return isLeftOut(phase) ? <PhaseLeftOut phase={phase} /> : null;
 }
 
 function usePhaseState() {
@@ -172,12 +123,10 @@ export function PhaseTitleText({ name }: { name: string }) {
 export function PhaseName({
   byPlace = false,
   isNext = false,
-  open,
   phase,
 }: {
   byPlace?: boolean;
   isNext?: boolean;
-  open: boolean;
   phase: PlanPhaseView;
 }) {
   const phaseName = usePhaseName();
@@ -188,7 +137,12 @@ export function PhaseName({
 
   return (
     <>
-      <span className={cn("font-medium", phase.state === "done" && "text-muted-foreground")}>
+      <span
+        className={cn(
+          "font-semibold tracking-[-0.01em]",
+          (phase.state === "done" || phase.state === "leftOut") && "text-muted-foreground",
+        )}
+      >
         {byPlace && !phase.milestone && phase.state !== "current" ? (
           <>
             <span className="in-data-panel-open:hidden">
@@ -203,7 +157,7 @@ export function PhaseName({
         )}
         {state && <span className="sr-only">{state}</span>}
       </span>
-      <PhaseMeta open={open} phase={phase} />
+      <PhaseMeta phase={phase} />
     </>
   );
 }
