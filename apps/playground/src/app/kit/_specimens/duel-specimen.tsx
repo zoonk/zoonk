@@ -22,11 +22,14 @@ const HREFS = { continue: "", exit: "/kit" };
 const HIT = true;
 const MISS = false;
 
-/** Verdicts so far; a playable duel starts after them. */
-const LIVE: Readonly<Record<string, { answered: readonly boolean[]; size: FightSize }>> = {
+type LiveDuel = { answered: readonly boolean[]; quiet?: boolean; size: FightSize };
+
+/** Verdicts so far; a playable duel starts after them. `quiet` is the Sounds setting turned off. */
+const LIVE: Readonly<Record<string, LiveDuel>> = {
   live: { answered: [], size: "phase" },
   "near-loss": { answered: [HIT, MISS, HIT, MISS, HIT, HIT, MISS], size: "phase" },
   "near-win": { answered: [HIT, HIT, MISS, HIT, HIT, HIT, HIT], size: "phase" },
+  quiet: { answered: [HIT, HIT, MISS, HIT, HIT, HIT, HIT], quiet: true, size: "phase" },
   weekly: { answered: [], size: "weekly" },
 };
 
@@ -62,7 +65,15 @@ function wait(ms: number) {
   });
 }
 
-function Screen({ actions, checkpoint }: { actions: DuelActions; checkpoint: DuelCheckpoint }) {
+function Screen({
+  actions,
+  checkpoint,
+  quiet = false,
+}: {
+  actions: DuelActions;
+  checkpoint: DuelCheckpoint;
+  quiet?: boolean;
+}) {
   return (
     <LearnProvider adapters={ADAPTERS}>
       <CheckpointScreen
@@ -70,14 +81,14 @@ function Screen({ actions, checkpoint }: { actions: DuelActions; checkpoint: Due
         buddy={BUDDY}
         checkpoint={checkpoint}
         hrefs={HREFS}
-        soundsEnabled
+        soundsEnabled={!quiet}
       />
     </LearnProvider>
   );
 }
 
 /** The real duel with a grader in the page: it plays to either end, sounds and showdown included. */
-function Live({ answered, size }: { answered: readonly boolean[]; size: FightSize }) {
+function Live({ answered, quiet, size }: LiveDuel) {
   const checkpoint = useMemo(() => duelCheckpoint({ answered, size }), [answered, size]);
   const verdicts = useRef([...answered]);
 
@@ -97,7 +108,7 @@ function Live({ answered, size }: { answered: readonly boolean[]; size: FightSiz
     [checkpoint],
   );
 
-  return <Screen actions={actions} checkpoint={checkpoint} />;
+  return <Screen actions={actions} checkpoint={checkpoint} quiet={quiet} />;
 }
 
 const STILL: DuelActions = { answer: async () => null, finish: async () => null };
@@ -147,5 +158,5 @@ export function DuelSpecimen({ state }: { state: string }) {
   }
 
   const live = LIVE[state] ?? LIVE.live;
-  return live ? <Live answered={live.answered} size={live.size} /> : null;
+  return live ? <Live {...live} /> : null;
 }

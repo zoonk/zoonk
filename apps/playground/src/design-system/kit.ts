@@ -229,6 +229,7 @@ export const KIT_PIECES = [
       { id: "weekly-miss", label: "Weekly, a block" },
       { id: "near-win", label: "Play the win" },
       { id: "near-loss", label: "Play the loss" },
+      { id: "quiet", label: "Play the win, sounds off" },
       { id: "won", label: "Won, opened again" },
       { id: "lost", label: "Lost, opened again" },
       { id: "weekly-won", label: "Weekly won" },
