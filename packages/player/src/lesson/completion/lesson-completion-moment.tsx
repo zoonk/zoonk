@@ -190,7 +190,6 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
       exitHref={routes.exit}
       facts={{
         buddy: buddy ?? null,
-        certificates: block?.certificates ?? result.certificates,
         goalId: (block?.finishedChapter ?? result.finishedChapter)?.goalId ?? null,
         testedOut: completion.testedOut,
       }}

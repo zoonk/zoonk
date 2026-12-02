@@ -18,7 +18,6 @@ export const STORY_STATES = [
   { id: "stage", label: "The buddy grew" },
   { id: "glasses", label: "New glasses" },
   { id: "certificate", label: "Certificate" },
-  { id: "certificate-unnamed", label: "Certificate, unnamed" },
   { id: "chapter", label: "Chapter" },
   { id: "chapter-uncounted", label: "Chapter, no count" },
   { id: "next-lesson", label: "Up next, a lesson" },

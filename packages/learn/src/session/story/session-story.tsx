@@ -101,7 +101,6 @@ export function SessionStory({
       exitHref={exitHref}
       facts={{
         buddy,
-        certificates: moment.certificates,
         goalId: moment.goalId ?? moment.finishedChapter?.goalId ?? null,
         rematch,
         testedOut,
@@ -143,7 +142,7 @@ export function StoryReadback({
       beats={beats}
       renderEnd={renderEnd}
       exitHref={exitHref}
-      facts={{ buddy, certificates: [], goalId, testedOut: false }}
+      facts={{ buddy, goalId, testedOut: false }}
       live={false}
       track={track}
     />

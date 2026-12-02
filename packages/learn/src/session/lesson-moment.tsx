@@ -80,7 +80,6 @@ export function LessonMoment({
         exitHref={exitHref}
         facts={{
           buddy,
-          certificates: result.certificates,
           goalId: result.finishedChapter?.goalId ?? null,
           testedOut: completion.testedOut,
         }}

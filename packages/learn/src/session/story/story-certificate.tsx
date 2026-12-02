@@ -2,7 +2,6 @@
 
 import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { AwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { BlankCertificateSheet } from "../../certificates/certificate-blank-sheet";
 import { useCertificateName, useCertificateSentence } from "../../certificates/certificate-labels";
@@ -13,38 +12,17 @@ import { useStoryHost } from "./story-host";
 const SHEET_CLASS =
   "mb-4 w-80 max-w-full lg:w-96 [@media(height<36em)]:mb-0 [@media(height<36em)]:w-40";
 
-/** A certificate whose facts this result didn't carry: its shape, with no name it can't vouch for. */
-function UnnamedSheet() {
-  return (
-    <span
-      className={cn(
-        "border-border bg-card flex aspect-297/210 flex-col items-center justify-center gap-3.5 rounded-xl border shadow-sm",
-        SHEET_CLASS,
-      )}
-      data-slot="story-certificate"
-    >
-      <span className="bg-foreground text-background flex size-14 items-center justify-center rounded-full">
-        <AwardIcon aria-hidden="true" className="size-7" />
-      </span>
-    </span>
-  );
-}
-
 /** The certificate itself, as a story screen's object. */
 export function StageCertificate({
   arrives = false,
   facts,
 }: {
   arrives?: boolean;
-  facts: OwnedCertificateFacts | null;
+  facts: OwnedCertificateFacts;
 }) {
   const sentence = useCertificateSentence();
   const links = useStoryHost()?.certificateLinks;
-  const open = facts && !facts.locked && links ? links(facts) : null;
-
-  if (!facts) {
-    return <UnnamedSheet />;
-  }
+  const open = !facts.locked && links ? links(facts) : null;
 
   return (
     <span
@@ -60,17 +38,13 @@ export function StageCertificate({
   );
 }
 
-export function useCertificateWords(facts: OwnedCertificateFacts | null): {
-  label: string | null;
+export function useCertificateWords(facts: OwnedCertificateFacts): {
+  label: string;
   title: string;
 } {
   const t = useExtracted();
   const certificateName = useCertificateName();
   const levelName = useLevelName();
-
-  if (!facts) {
-    return { label: null, title: t("Certificate earned") };
-  }
 
   if (facts.kind === "languageLevel") {
     return {

@@ -172,7 +172,7 @@ function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
       <Story
         beats={[toDuelBeat(facts, checkpoint.blockId)]}
         exitHref={hrefs.exit}
-        facts={{ buddy: buddy ?? null, certificates: [], goalId: null, rematch, testedOut: false }}
+        facts={{ buddy: buddy ?? null, goalId: null, rematch, testedOut: false }}
         lastActions={<ContinueLink />}
         live={false}
         track={track}

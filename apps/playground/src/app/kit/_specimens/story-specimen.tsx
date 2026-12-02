@@ -12,7 +12,6 @@ import { ADAPTERS, BUDDY, ignore } from "../../design/moments/celebration-specim
 import { BEATS, DONE, LONG, MISSION } from "./story-beat-fixtures";
 import {
   type Availability,
-  CERTIFICATE,
   DAY,
   DAY_MS,
   GOAL_ID,
@@ -122,7 +121,7 @@ function Told({ beats, live }: { beats: readonly StoryBeat[]; live: boolean }) {
     <Story
       beats={beats}
       exitHref="/kit"
-      facts={{ buddy: BUDDY, certificates: [CERTIFICATE], goalId: null, testedOut: false }}
+      facts={{ buddy: BUDDY, goalId: null, testedOut: false }}
       live={live}
       onDone={succeed}
       track={ignore}

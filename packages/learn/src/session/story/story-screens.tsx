@@ -111,13 +111,7 @@ function MilestoneScreen({
   );
 }
 
-function CertificateScreen({
-  arrives,
-  facts,
-}: {
-  arrives: boolean;
-  facts: OwnedCertificateFacts | null;
-}) {
+function CertificateScreen({ arrives, facts }: { arrives: boolean; facts: OwnedCertificateFacts }) {
   const words = useCertificateWords(facts);
 
   return (
@@ -126,7 +120,7 @@ function CertificateScreen({
         <StageCertificate arrives={arrives} facts={facts} />
       </StageObject>
       <StageTitle>{words.title}</StageTitle>
-      {words.label && <StageLabel>{words.label}</StageLabel>}
+      <StageLabel>{words.label}</StageLabel>
     </>
   );
 }
@@ -165,7 +159,6 @@ function ChapterScreen({
 
 export type StoryScreenFacts = {
   buddy: LearnBuddy | null;
-  certificates: readonly OwnedCertificateFacts[];
   goalId: string | null;
   /** When a lost duel comes back, said under its showdown. */
   rematch?: DuelRematch | null;
@@ -217,12 +210,7 @@ export function BeatScreen({
     case "milestone":
       return <MilestoneScreen arrives={arrives} beat={beat} buddy={facts.buddy} />;
     case "certificate":
-      return (
-        <CertificateScreen
-          arrives={arrives}
-          facts={facts.certificates.find((certificate) => certificate.code === beat.code) ?? null}
-        />
-      );
+      return <CertificateScreen arrives={arrives} facts={beat.certificate} />;
     case "chapter":
       return <ChapterScreen arrives={arrives} beat={beat} goalId={facts.goalId} />;
     default:

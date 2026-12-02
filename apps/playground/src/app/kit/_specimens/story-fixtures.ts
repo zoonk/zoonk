@@ -4,9 +4,7 @@ import {
   type StudyMomentView,
   type StudySessionSummary,
 } from "@zoonk/learn/session/session-types";
-import { CERTIFICATE_CODE } from "./story-beat-fixtures";
-
-type OwnedCertificateFacts = StudyMomentView["certificates"][number];
+import { CERTIFICATE } from "./story-beat-fixtures";
 
 export const GOAL_ID = "5b1c8f0e-6c1d-4a51-9f7e-1d2f3a4b5c6d";
 const SESSION_ID = "7c2d9a1f-7d2e-4b62-8a8f-2e3a4b5c6d7e";
@@ -171,27 +169,6 @@ export function moment({
     total: 10,
   };
 }
-
-export const CERTIFICATE: OwnedCertificateFacts = {
-  canDo: [],
-  category: "science",
-  code: CERTIFICATE_CODE,
-  completedOn: "2026-12-01",
-  courseId: "30000000-0000-4000-8000-000000000001",
-  courseLevel: "beginner",
-  kind: "course",
-  language: "en",
-  lessonsStudied: 42,
-  lessonsTestedOut: 3,
-  level: null,
-  locked: true,
-  minutes: 380,
-  recipientName: "Ana Souza",
-  shownAt: null,
-  targetLanguage: null,
-  title: "Chemistry: the basics",
-  topics: ["Atoms", "Bonds", "Reactions"],
-};
 
 export const MONDAY = Date.parse("2026-11-30T00:00:00Z");
 export const DAY_MS = 86_400_000;

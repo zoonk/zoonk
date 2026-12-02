@@ -1,3 +1,4 @@
+import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import {
   type CompletionStory,
   type StoryBeat,
@@ -15,7 +16,7 @@ type DoneBeat = Extract<StoryBeat, { kind: "done" }>;
 export type LegacyResult = {
   brainPower: number;
   ceremony: { id: string; key: string; kind: string; shownAt: string | null } | null;
-  certificates: readonly { code: string }[];
+  certificates: readonly OwnedCertificateFacts[];
   correct: number;
   finishedChapter: { chapterId: string; title: string } | null;
   id: string;
@@ -24,8 +25,6 @@ export type LegacyResult = {
     fullMeal: { bonus: number; paid: boolean };
     missions: Mission[];
   } | null;
-  /** A mistakes practice's count, which takes the score's place. */
-  mistakesFixed?: number;
   netScore: number | null;
   reached: Reached;
   seconds: number | null;
@@ -85,7 +84,6 @@ function getLegacyBeats(result: LegacyResult): StoryBeat[] {
       correct: result.correct,
       id: `done:${id}`,
       kind: "done",
-      mistakesFixed: result.mistakesFixed,
       netScore: result.netScore,
       seconds: result.seconds,
       taskKind: result.taskKind,
@@ -102,6 +100,7 @@ function getLegacyBeats(result: LegacyResult): StoryBeat[] {
     ...(certificate
       ? [
           {
+            certificate,
             code: certificate.code,
             id: `certificate:${certificate.code}`,
             kind: "certificate" as const,
@@ -132,6 +131,11 @@ function isSaidByBelt(beat: StoryBeat, beats: readonly StoryBeat[]): boolean {
   );
 }
 
+/** A story's beats that get a screen, in the order they show. */
+export function getShownBeats(beats: readonly StoryBeat[]): StoryBeat[] {
+  return beats.filter((beat) => !isSaidByBelt(beat, beats));
+}
+
 /**
  * A result's screens in the order they show: core's story as it sent it, or the same story read
  * from the fields an older response has.
@@ -143,8 +147,7 @@ export function getStoryBeats({
   legacy: LegacyResult;
   story: CompletionStory | undefined;
 }): StoryBeat[] {
-  const beats = story?.beats ?? getLegacyBeats(legacy);
-  return beats.filter((beat) => !isSaidByBelt(beat, beats));
+  return getShownBeats(story?.beats ?? getLegacyBeats(legacy));
 }
 
 /** Whether a missions screen is the day's last mission landing, which is a peak of its own. */
@@ -178,7 +181,7 @@ type BlockResult = {
   blockId: string;
   brainPower: number;
   ceremony: LegacyResult["ceremony"];
-  certificates: readonly { code: string }[];
+  certificates: readonly OwnedCertificateFacts[];
   completedMissions: Mission["kind"][];
   correct: number;
   finishedChapter: LegacyResult["finishedChapter"];
@@ -219,7 +222,7 @@ export function getBlockStoryBeats({
 type LessonResult = {
   brainPower: number;
   ceremony: LegacyResult["ceremony"];
-  certificates: readonly { code: string }[];
+  certificates: readonly OwnedCertificateFacts[];
   finishedChapter: LegacyResult["finishedChapter"];
   reached: Reached;
   seconds: number;

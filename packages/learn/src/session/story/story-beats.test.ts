@@ -15,6 +15,27 @@ const MILESTONE_ID = "0198f4a2-0000-7000-8000-000000000001";
 const CHAPTER_ID = "0198f4a2-0000-7000-8000-000000000002";
 const COMPLETION_ID = "0198f4a2-0000-7000-8000-000000000003";
 
+const CERTIFICATE: LegacyResult["certificates"][number] = {
+  canDo: [],
+  category: "science",
+  code: "ABCDEFGHIJ",
+  completedOn: "2026-12-01",
+  courseId: "0198f4a2-0000-7000-8000-000000000004",
+  courseLevel: "beginner",
+  kind: "course",
+  language: "en",
+  lessonsStudied: 42,
+  lessonsTestedOut: 3,
+  level: null,
+  locked: false,
+  minutes: 380,
+  recipientName: "Ana Souza",
+  shownAt: null,
+  targetLanguage: null,
+  title: "Chemistry: the basics",
+  topics: ["Atoms"],
+};
+
 function legacy(fields: Partial<LegacyResult> = {}): LegacyResult {
   return {
     brainPower: 12,
@@ -85,7 +106,7 @@ describe(getStoryBeats, () => {
     const beats = getStoryBeats({
       legacy: legacy({
         ceremony: { id: MILESTONE_ID, key: "pixel", kind: "glasses", shownAt: null },
-        certificates: [{ code: "ABCDEFGHIJ" }],
+        certificates: [CERTIFICATE],
         finishedChapter: { chapterId: CHAPTER_ID, title: "Atoms" },
         missions: {
           completed: ["somethingNew"],
@@ -253,9 +274,14 @@ describe(getBeatSound, () => {
     expect(getBeatSound({ id: "energy", kind: "energy", reached: 80 })).toBe("mission");
     expect(getBeatSound(BELT)).toBe("fanfare");
 
-    expect(getBeatSound({ code: "ABCDEFGHIJ", id: "certificate", kind: "certificate" })).toBe(
-      "fanfare",
-    );
+    expect(
+      getBeatSound({
+        certificate: CERTIFICATE,
+        code: CERTIFICATE.code,
+        id: "certificate",
+        kind: "certificate",
+      }),
+    ).toBe("fanfare");
   });
 
   it("plays the level's sound for the day's last mission and the mission's for any other", () => {

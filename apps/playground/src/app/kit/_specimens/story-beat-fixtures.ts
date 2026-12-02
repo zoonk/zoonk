@@ -1,7 +1,5 @@
 import { type StoryBeat } from "@zoonk/learn/session/story/story-beats";
 
-export const CERTIFICATE_CODE = "ZK7Q2M9X4T";
-
 export const DONE: StoryBeat = {
   brainPower: 12,
   correct: 8,
@@ -75,8 +73,30 @@ const BUDDY_STAGE: StoryBeat = {
   shownAt: null,
 };
 
+export const CERTIFICATE: Extract<StoryBeat, { kind: "certificate" }>["certificate"] = {
+  canDo: [],
+  category: "science",
+  code: "ZK7Q2M9X4T",
+  completedOn: "2026-12-01",
+  courseId: "30000000-0000-4000-8000-000000000001",
+  courseLevel: "beginner",
+  kind: "course",
+  language: "en",
+  lessonsStudied: 42,
+  lessonsTestedOut: 3,
+  level: null,
+  locked: true,
+  minutes: 380,
+  recipientName: "Ana Souza",
+  shownAt: null,
+  targetLanguage: null,
+  title: "Chemistry: the basics",
+  topics: ["Atoms", "Bonds", "Reactions"],
+};
+
 const CERTIFICATE_BEAT: StoryBeat = {
-  code: CERTIFICATE_CODE,
+  certificate: CERTIFICATE,
+  code: CERTIFICATE.code,
   id: "certificate",
   kind: "certificate",
   shownAt: null,
@@ -93,7 +113,6 @@ const CHAPTER: StoryBeat = {
 export const BEATS: Readonly<Record<string, readonly StoryBeat[]>> = {
   belt: [BELT],
   certificate: [CERTIFICATE_BEAT],
-  "certificate-unnamed": [{ ...CERTIFICATE_BEAT, code: "ZZZZZZZZZZ", id: "certificate:unnamed" }],
   chapter: [CHAPTER],
   "chapter-uncounted": [{ ...CHAPTER, id: "chapter:uncounted", lessons: undefined }],
   "done-hard": [{ ...DONE, brainPower: 4, correct: 3, id: "done:hard", marks: undefined }],
