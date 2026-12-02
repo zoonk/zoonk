@@ -411,7 +411,7 @@ private fun CauseEffectChainExplain(checked: ActivityChecked) {
                                 Text(
                                     stringResource(R.string.activities_sorting_missed_link),
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                                 )
                             }
                             fields.links.firstOrNull { it.from == link.from && it.to == link.to }?.let { RichText(it.why) }
