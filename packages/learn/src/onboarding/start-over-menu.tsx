@@ -19,7 +19,7 @@ import {
 } from "@zoonk/ui/components/dropdown-menu";
 import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { LearnLink } from "../learn-link";
 import { goBackToApp } from "../shell/app-history";
 import { useOnboardingHost } from "./onboarding-host";
@@ -30,10 +30,12 @@ type MenuProps = {
   disabled: boolean;
   /** Shown only on the questions about the learner. */
   onDeclineProfile?: () => void;
+  /** Skips the rest of the questions about the learner, for now. */
+  onSkipProfile?: () => void;
   onStartOver: () => void;
 };
 
-function OnboardingBarMenu({ disabled, onDeclineProfile, onStartOver }: MenuProps) {
+function OnboardingBarMenu({ disabled, onDeclineProfile, onSkipProfile, onStartOver }: MenuProps) {
   const t = useExtracted();
   const host = useOnboardingHost();
 
@@ -66,6 +68,18 @@ function OnboardingBarMenu({ disabled, onDeclineProfile, onStartOver }: MenuProp
           {t("Finish later")}
           <span className="text-muted-foreground text-xs">{t("Your answers are kept")}</span>
         </DropdownMenuItem>
+
+        {onSkipProfile && (
+          <DropdownMenuItem className={MENU_ROW_CLASS} disabled={disabled} onClick={onSkipProfile}>
+            {t({
+              description: "Skips every remaining question about the learner in this setup.",
+              message: "Skip all",
+            })}
+            <span className="text-muted-foreground text-xs">
+              {t("Skip the rest of the questions about you")}
+            </span>
+          </DropdownMenuItem>
+        )}
 
         {onDeclineProfile && (
           <DropdownMenuItem
@@ -134,31 +148,6 @@ export function StartOverMenuSkeleton() {
   );
 }
 
-function SkipProfileButton({ disabled, onSkip }: { disabled: boolean; onSkip: () => void }) {
-  const t = useExtracted();
-  const descriptionId = useId();
-
-  return (
-    <>
-      <Button
-        aria-describedby={descriptionId}
-        disabled={disabled}
-        onClick={onSkip}
-        size="bar"
-        variant="ghost"
-      >
-        {t({
-          description: "Skips every remaining question about the learner in this setup.",
-          message: "Skip all",
-        })}
-      </Button>
-      <span className="sr-only" id={descriptionId}>
-        {t("Skip the rest of the questions about you")}
-      </span>
-    </>
-  );
-}
-
 export function StepsBarEnd({
   canSkipAll,
   disabled,
@@ -174,13 +163,11 @@ export function StepsBarEnd({
   profile: boolean;
 }) {
   return (
-    <div className="flex items-center gap-1">
-      {canSkipAll && <SkipProfileButton disabled={disabled} onSkip={() => onSkipProfile(false)} />}
-      <StartOverMenu
-        disabled={disabled}
-        onDeclineProfile={profile ? () => onSkipProfile(true) : undefined}
-        onStartOver={onStartOver}
-      />
-    </div>
+    <StartOverMenu
+      disabled={disabled}
+      onDeclineProfile={profile ? () => onSkipProfile(true) : undefined}
+      onSkipProfile={canSkipAll ? () => onSkipProfile(false) : undefined}
+      onStartOver={onStartOver}
+    />
   );
 }
