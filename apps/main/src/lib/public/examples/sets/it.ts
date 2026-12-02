@@ -32,9 +32,31 @@ export const it: ExampleSet = {
     },
     sittings: ["2027-06-16"],
     timeZone: "Europe/Rome",
+    topics: [
+      "Derivate",
+      "Limiti",
+      "Analisi del testo",
+      "Integrali",
+      "Prima guerra mondiale",
+      "Probabilità",
+      "Studio di funzione",
+      "Geometria analitica",
+      "Il tema argomentativo",
+      "Dante",
+      "Leopardi",
+      "Equazioni differenziali",
+      "Statistica",
+      "Il Novecento",
+    ],
   },
   exams:
     "la maturità, il test di medicina, un concorso pubblico, l'esame della patente o una verifica a scuola",
+  goals: {
+    anything: "capire la fisica quantistica",
+    business: "trovare i miei primi 10 clienti",
+    language: "parlare inglese per vivere a Londra",
+    school: "passare l'esame di algebra lineare",
+  },
   move: "london",
   topic: {
     chapters: [

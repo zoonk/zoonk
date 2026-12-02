@@ -1,7 +1,7 @@
+import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
-import { getLocaleExampleSet } from "./locale-example-sets";
 
 type RenderChunks = (chunks: ReactNode) => ReactNode;
 

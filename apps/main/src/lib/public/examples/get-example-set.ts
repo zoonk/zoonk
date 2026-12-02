@@ -1,5 +1,5 @@
 import { getCourseExamDaysByRoute } from "@zoonk/core/catalog/course-exam-days-by-route";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { logError } from "@zoonk/utils/logger";
 import { unstable_rethrow } from "next/navigation";
@@ -19,6 +19,14 @@ function exampleDay(isoDate: string): Date {
 
 type ExampleDays = { examDay: string | null; today: string };
 
+/** A sitting days away makes a poor example ("the SAT in December" with four days left), so the example starts three weeks out. */
+const EXAMPLE_LEAD_DAYS = 21;
+
+/** The first day an example's sitting may fall on. */
+export function getEarliestExampleDay(today: string): string {
+  return addIsoDays({ day: today, days: EXAMPLE_LEAD_DAYS });
+}
+
 /** Cached so the page stays prerendered; the default cache lifetime works it out again soon after the day changes. */
 async function getCachedExampleDays({
   course,
@@ -29,7 +37,9 @@ async function getCachedExampleDays({
   const found = course ? await getCourseExamDaysByRoute(course) : null;
 
   const today = getIsoDay({ now: new Date(), timeZone: found?.timeZone ?? timeZone });
-  return { examDay: found?.days.find((day) => day > today) ?? null, today };
+  const earliest = getEarliestExampleDay(today);
+
+  return { examDay: found?.days.find((day) => day >= earliest) ?? null, today };
 }
 
 async function getExampleDays({ course, timeZone }: DatedExamExample): Promise<ExampleDays> {
@@ -48,5 +58,25 @@ async function getExampleDays({ course, timeZone }: DatedExamExample): Promise<E
 export async function getExampleExamDay(exam: DatedExamExample): Promise<Date> {
   const { examDay, today } = await getExampleDays(exam);
 
-  return exampleDay(examDay ?? getNextSitting({ sittings: exam.sittings, today }));
+  // `getNextSitting` takes the first sitting after the day it's given.
+  const dayBefore = addIsoDays({ day: getEarliestExampleDay(today), days: -1 });
+
+  return exampleDay(examDay ?? getNextSitting({ sittings: exam.sittings, today: dayBefore }));
+}
+
+export type ExampleExamDate = { daysLeft: number; isoDate: string };
+
+/** The exam example's next sitting and the days until it, or none for an exam with no shared date. */
+export async function getExampleExamDate(): Promise<ExampleExamDate | null> {
+  const { exam } = await getExampleSet();
+
+  if (!("sittings" in exam)) {
+    return null;
+  }
+
+  const { today } = await getExampleDays(exam);
+  const examDay = await getExampleExamDay(exam);
+  const isoDate = examDay.toISOString().slice(0, "YYYY-MM-DD".length);
+
+  return { daysLeft: daysBetweenIsoDays({ from: today, to: isoDate }), isoDate };
 }

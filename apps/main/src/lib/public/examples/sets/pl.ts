@@ -32,9 +32,31 @@ export const pl: ExampleSet = {
     },
     sittings: ["2027-05-04"],
     timeZone: "Europe/Warsaw",
+    topics: [
+      "Funkcja kwadratowa",
+      "Ciągi",
+      '"Lalka" Prusa',
+      "Planimetria",
+      "Genetyka",
+      "Prawdopodobieństwo",
+      "Trygonometria",
+      "Stereometria",
+      "Rozprawka",
+      "Romantyzm",
+      "Logarytmy",
+      "Statystyka",
+      "Pozytywizm",
+      "Funkcja liniowa",
+    ],
   },
   exams:
     "matura, egzamin ósmoklasisty, egzamin zawodowy, egzamin na aplikację albo sprawdzian w szkole",
+  goals: {
+    anything: "zrozumieć fizykę kwantową",
+    business: "zdobyć pierwszych 10 klientów",
+    language: "mówić po angielsku w Londynie",
+    school: "zdać egzamin z algebry liniowej",
+  },
   move: "london",
   topic: {
     chapters: [

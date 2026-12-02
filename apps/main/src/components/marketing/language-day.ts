@@ -1,7 +1,7 @@
 import { type DayListStep } from "@/components/public/day-list";
+import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
 import { toExampleSteps } from "./example-steps";
-import { getExampleSet } from "./landing-examples";
 
 type LanguageDay = { name: string; steps: DayListStep[] };
 

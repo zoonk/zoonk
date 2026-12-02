@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
-import { GOAL_PARAM } from "@/lib/public/public-hrefs";
+import { GOAL_PARAM, getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import {
   GoalField,
@@ -17,20 +17,67 @@ import { type ReactNode, useId, useRef, useState, useTransition } from "react";
 import { PageStartMark } from "./page-start";
 import { useSendGoal } from "./use-send-goal";
 
+/** An ending for the sentence, shown under the box with its mark. */
+export type GoalFormExample = { id: string; mark: ReactNode; words: string };
+
+/**
+ * An example opens the start screen with its words in the box. With scripts it writes them into
+ * this box instead, so the visitor can send them or change them first.
+ */
+function GoalExampleRow({
+  example,
+  onPick,
+  picked,
+  sentence,
+}: {
+  example: GoalFormExample;
+  onPick: (example: GoalFormExample) => void;
+  picked: boolean;
+  sentence: string;
+}) {
+  return (
+    <li>
+      <a
+        data-picked={picked || undefined}
+        className="text-muted-foreground hover:text-foreground hover:bg-muted/60 data-picked:bg-muted data-picked:text-foreground focus-visible:ring-ring/50 flex min-h-11 items-center gap-3.5 rounded-lg px-3 py-2.5 outline-none focus-visible:ring-[3px]"
+        href={getGoalStartHref(example.words)}
+        // oxlint-disable-next-line zoonk/held-press-control -- A plain press fills the form in place; a modified press or a page without scripts keeps the link's own navigation to the start.
+        onClick={(event) => {
+          if (!event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
+            event.preventDefault();
+            onPick(example);
+          }
+        }}
+        rel="nofollow"
+      >
+        <span aria-hidden="true" className="flex shrink-0 [&_svg]:size-4">
+          {example.mark}
+        </span>
+        <span className="text-reading min-w-0">
+          {sentence} {example.words}
+        </span>
+      </a>
+    </li>
+  );
+}
+
 /**
  * Without scripts it's a plain GET form that only fills onboarding's box: reading a goal always
- * starts from a tap. The button sits beside the words only when the example fits there on one line,
- * and what the visitor types never moves it.
+ * starts from a tap. On a phone the button has its own row from the start, and from `sm` it sits
+ * beside the words when the example fits there on one line, so what the visitor types or picks
+ * never moves what's under it.
  */
 export function GoalForm({
   action,
   example,
+  examples,
   id,
   note,
   noteClassName,
 }: {
   action: string;
   example: ReactNode;
+  examples?: GoalFormExample[];
   id: string;
   note?: ReactNode;
   noteClassName?: string;
@@ -46,6 +93,21 @@ export function GoalForm({
   const send = useSendGoal();
   const [sending, startSending] = useTransition();
   const reset = useResetWhenDone();
+  const [picked, setPicked] = useState<string | null>(null);
+
+  const pick = (choice: GoalFormExample) => {
+    const field = fieldRef.current;
+
+    if (!field) {
+      return;
+    }
+
+    field.value = choice.words;
+    field.focus();
+    field.setSelectionRange(choice.words.length, choice.words.length);
+    setHasGoal(true);
+    setPicked(choice.id);
+  };
 
   return (
     <div className="flex w-full flex-col gap-4" key={reset.key}>
@@ -53,7 +115,7 @@ export function GoalForm({
       <GoalField
         action={action}
         aria-busy={sending}
-        className="flex-wrap justify-end"
+        className="flex-col items-stretch sm:flex-row sm:flex-wrap sm:items-end sm:justify-end"
         id={id}
         method="get"
         onSubmit={(event) => {
@@ -79,7 +141,14 @@ export function GoalForm({
               id={fieldId}
               name={GOAL_PARAM}
               onFocus={() => router.prefetch("/start")}
-              onInput={(event) => setHasGoal(Boolean(event.currentTarget.value.trim()))}
+              onInput={(event) => {
+                const words = event.currentTarget.value;
+                setHasGoal(Boolean(words.trim()));
+
+                setPicked((current) =>
+                  examples?.find((item) => item.id === current)?.words === words ? current : null,
+                );
+              }}
               // A blank placeholder makes `:placeholder-shown` say whether the box is empty.
               placeholder=" "
               readOnly={sending}
@@ -91,13 +160,27 @@ export function GoalForm({
 
         <GoalFieldSubmit
           busy={sending}
-          className="self-end"
+          className="w-full sm:w-auto sm:self-end"
           data-action-name="build-plan"
           disabled={mounted && !hasGoal}
         >
           {t("Build my plan")}
         </GoalFieldSubmit>
       </GoalField>
+
+      {examples && examples.length > 0 && (
+        <ul aria-label={t("Examples")} className="-mt-2 flex flex-col">
+          {examples.map((item) => (
+            <GoalExampleRow
+              example={item}
+              key={item.id}
+              onPick={pick}
+              picked={picked === item.id}
+              sentence={t("I want to")}
+            />
+          ))}
+        </ul>
+      )}
 
       {note && (
         <p className={cn("text-muted-foreground text-compact -mt-1", noteClassName)} id={lineId}>

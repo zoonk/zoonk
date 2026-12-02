@@ -68,22 +68,19 @@ export function courseJsonLd({
   };
 }
 
-export function lessonListJsonLd({
-  lessons,
-  name,
-  url,
-}: Named & { lessons: Named[] }): JsonLdObject {
+/** A list of pages, such as a chapter's lessons or an index page's pages. */
+export function itemListJsonLd({ items, name, url }: Named & { items: Named[] }): JsonLdObject {
   return {
     "@context": SCHEMA_CONTEXT,
     "@type": "ItemList",
-    itemListElement: lessons.map((lesson, index) => ({
+    itemListElement: items.map((item, index) => ({
       "@type": "ListItem",
-      name: lesson.name,
+      name: item.name,
       position: index + 1,
-      url: lesson.url,
+      url: item.url,
     })),
     name,
-    numberOfItems: lessons.length,
+    numberOfItems: items.length,
     url,
   };
 }
@@ -132,3 +129,17 @@ export const HOME_JSON_LD: JsonLdObject[] = [
     url: `${SITE_URL}/`,
   },
 ];
+
+export function faqJsonLd(
+  questions: readonly { answer: string; question: string }[],
+): JsonLdObject {
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "FAQPage",
+    mainEntity: questions.map((item) => ({
+      "@type": "Question",
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+      name: item.question,
+    })),
+  };
+}

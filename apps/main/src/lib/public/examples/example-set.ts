@@ -37,7 +37,11 @@ type ExamExample = (DatedExamGoal | UndatedExamGoal) & {
     questions?: string;
     review: readonly string[];
     scores: readonly [MockScore, ...MockScore[]];
+    /** The whole exam's estimated range, for an exam scored as a total of its sections. */
+    total?: string;
   };
+  /** A dozen or more of the exam's real topics, the first ones most often met, for a heap of everything at once. */
+  topics: readonly string[];
 };
 
 export type DatedExamExample = Extract<ExamExample, { sittings: unknown }>;
@@ -61,11 +65,27 @@ type TopicExample = {
   subjects: string;
 };
 
+/**
+ * Home's examples beside the exam's (`exam.goal`) and the career change's (`career.goal`), one for
+ * each Solutions page. Each is written to follow the goal box's "I want to", for this country.
+ */
+type GoalExamples = {
+  /** Something people there learn out of curiosity: the Any subject page's course. */
+  anything: string;
+  /** A first step in their own business, taught as a skill and never promised as a result. */
+  business: string;
+  /** A language other than the page's own, for the situations of `move`. */
+  language: string;
+  /** A school or university exam in a subject, not a national exam. */
+  school: string;
+};
+
 export type ExampleSet = {
   career: CareerExample;
   exam: ExamExample;
   /** The exams people there study for, ending with a school test, as examples of "any exam": "concurso, Enem, OAB, vestibular ou prova da escola". */
   exams: string;
+  goals: GoalExamples;
   /** A page never suggests learning the language it's written in, so English pages move to Mexico City to speak Spanish. */
   move: "london" | "mexico-city";
   topic: TopicExample;
