@@ -105,8 +105,8 @@ describe(getMonthYearParts, () => {
     {
       locale: "pt",
       parts: [
-        { small: false, text: "dez. de" },
-        { small: true, text: " 2026" },
+        { small: false, text: "dez." },
+        { small: true, text: " de 2026" },
       ],
     },
     {
