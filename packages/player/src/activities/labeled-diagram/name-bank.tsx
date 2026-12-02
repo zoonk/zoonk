@@ -59,10 +59,13 @@ function NameChip({
 export function NameBank({
   activeNumber,
   extraNames,
+  isLocked,
   names,
   onPlace,
 }: {
   activeNumber: number | null;
+  /** Checked, the names left over stay where they were, so the spots under them hold still. */
+  isLocked: boolean;
   /** How many names belong to no spot, so the learner knows some are left over. */
   extraNames: number;
   names: readonly string[];
@@ -88,7 +91,7 @@ export function NameBank({
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-muted-foreground text-xs">
+      <p className={cn("text-muted-foreground text-xs", isLocked && "invisible")}>
         {activeNumber === null
           ? t("Every spot has a name. Pick a spot to change it.")
           : t("Pick a name for spot {number}, or drag it onto any spot.", {
@@ -105,10 +108,19 @@ export function NameBank({
         )}
       </p>
 
-      <ul aria-label={t("Names")} className="flex flex-wrap gap-2" ref={listRef}>
+      <ul
+        aria-label={isLocked ? t("Names left over") : t("Names")}
+        className="flex flex-wrap gap-2"
+        inert={isLocked}
+        ref={listRef}
+      >
         {names.map((name, index) => (
           <li key={name}>
-            <NameChip activeNumber={activeNumber} name={name} onPlace={() => place(name, index)} />
+            <NameChip
+              activeNumber={isLocked ? null : activeNumber}
+              name={name}
+              onPlace={() => place(name, index)}
+            />
           </li>
         ))}
       </ul>

@@ -76,3 +76,24 @@ export function mixUpFeedback({
       ?.feedback ?? null
   );
 }
+
+/** The spots whose wrong name is one the lesson explains, with that explanation. */
+export function diagramMixUps({
+  answer,
+  fields,
+}: {
+  answer: ActivityAnswer | null;
+  fields: {
+    mixUps: readonly { feedback: string; labels: readonly string[] }[];
+    parts: readonly { label: string }[];
+  };
+}): { feedback: string; placed: string; slot: DiagramSlot }[] {
+  const placements = answer?.kind === "assignment" ? answer.pairs : {};
+
+  return diagramSlots(fields.parts).flatMap((slot) => {
+    const placed = placements[slot.key];
+    const feedback = mixUpFeedback({ correct: slot.label, mixUps: fields.mixUps, placed });
+
+    return placed && feedback ? [{ feedback, placed, slot }] : [];
+  });
+}

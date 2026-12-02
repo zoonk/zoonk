@@ -2,6 +2,7 @@ import {
   type ActivityRendererMap,
   defineActivityRenderer,
 } from "./_utils/define-activity-renderer";
+import { diagramMixUps } from "./labeled-diagram/labeled-diagram-model";
 
 export const scienceRenderers: ActivityRendererMap<
   "combinationGrid" | "labeledDiagram" | "moleculeBuilder" | "processOrder"
@@ -14,6 +15,13 @@ export const scienceRenderers: ActivityRendererMap<
     template: "combinationGrid",
   }),
   labeledDiagram: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./labeled-diagram/labeled-diagram-explain").then(
+          (module) => module.LabeledDiagramExplain,
+        ),
+      when: ({ answer, content }) => diagramMixUps({ answer, fields: content.fields }).length > 0,
+    },
     load: () =>
       import("./labeled-diagram/labeled-diagram-activity").then(
         (module) => module.LabeledDiagramActivity,
