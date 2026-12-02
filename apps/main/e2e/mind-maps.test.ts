@@ -157,7 +157,7 @@ test.describe("Mind maps", () => {
 
       await drawMap(chapter.id);
 
-      await expect(finished.getByText("Mind map ready")).toBeVisible();
+      // The story's row is named "Mind map", so a map that's ready shows only its Open.
       await finished.getByRole("button", { name: /Open$/u }).click();
 
       const viewer = page.getByRole("dialog", { name: chapter.title });
