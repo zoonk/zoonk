@@ -7,7 +7,12 @@ import { QuestionTitle } from "../../_components/question-title";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { type ListeningQuestions } from "../../listening/listening-stimulus";
 import { DrillAnswerNotes } from "../../mistakes/drill/drill-answer-notes";
-import { DrillIdeas, DrillNote, DrillStartButton } from "../../mistakes/drill/drill-intro";
+import {
+  DrillIdeas,
+  DrillLessonLink,
+  DrillNote,
+  DrillStartButton,
+} from "../../mistakes/drill/drill-intro";
 import { type Drill, type LessonHref, isIdeaFirst } from "../../mistakes/drill/drill-types";
 import { initialOrderAnswer } from "../../questions/initial-order-answer";
 import { ItemSetStimulus } from "../../questions/item-set-stimulus";
@@ -48,6 +53,8 @@ export function useBlockDrill({ detail, index }: { detail: StudyBlockDetail; ind
   }
 
   return {
+    /** How many of the block's questions this drill brings back. */
+    count: detail.questions.filter((other) => other.mistakeId === question?.mistakeId).length,
     drill,
     first,
     stage: current.stage,
@@ -207,7 +214,7 @@ export function BlockQuestion({
   const { drill, stage } = blockDrill;
 
   if (drill && stage === "idea") {
-    return <DrillIdeas drill={drill} lessonHref={lessonHref} />;
+    return <DrillIdeas count={blockDrill.count} drill={drill} />;
   }
 
   return (
@@ -244,6 +251,7 @@ type BlockActionsProps = {
   ask?: React.ReactNode;
   blockDrill: BlockDrill;
   draft: DraftAnswer;
+  lessonHref: LessonHref | null;
   question: StudyQuestion;
   run: Run;
 };
@@ -278,6 +286,7 @@ export function BlockQuestionActions(props: BlockActionsProps) {
   if (props.blockDrill.stage === "idea") {
     return (
       <>
+        <DrillLessonLink drill={props.blockDrill.drill} lessonHref={props.lessonHref} />
         <DrillStartButton onStart={props.blockDrill.start} />
         {props.ask}
       </>

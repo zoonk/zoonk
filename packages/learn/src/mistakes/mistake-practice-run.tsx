@@ -112,10 +112,12 @@ function QuestionMenu({ run }: { run: Run }) {
 /** A failed save says so on the bar itself, with its Try again, so the note over the bar stays quiet. */
 function PracticeBar({
   askButton,
+  lessonHref,
   run,
   step,
 }: {
   askButton: React.ReactNode;
+  lessonHref: LessonHref | null;
   run: Run;
   step: NonNullable<Run["step"]>;
 }) {
@@ -129,7 +131,7 @@ function PracticeBar({
         <AnswersSaveError failures={run.state.failures} onRetry={run.retry} />
       )}
       <QuestionActions>
-        <PracticeStepActions ask={askButton} run={run} step={step} />
+        <PracticeStepActions ask={askButton} lessonHref={lessonHref} run={run} step={step} />
       </QuestionActions>
     </TaskActionBar>
   );
@@ -220,7 +222,7 @@ function PracticeBody({
         />
       </TaskBody>
 
-      <PracticeBar askButton={askButton} run={run} step={run.step} />
+      <PracticeBar askButton={askButton} lessonHref={lessonHref} run={run} step={run.step} />
     </MainActionSlotProvider>
   );
 }

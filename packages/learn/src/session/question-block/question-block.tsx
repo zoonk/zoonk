@@ -223,6 +223,7 @@ export function QuestionBlock({
                 ask={phase.kind !== "alreadyAnswered" && askButton}
                 blockDrill={blockDrill}
                 draft={draft}
+                lessonHref={lessonHref}
                 question={question}
                 run={run}
               />
