@@ -185,13 +185,11 @@
   "plan_days_left": "2da468cc146fe539accb546e8d90174a598d2d7ada927673f45b4f3074485c57",
   "plan_days_left_estimate": "8e05c7548a5043125f84c2a47f7e3154f6babbd09bcd52ef2019a93c134c445a",
   "plan_days_left_estimate_spoken": "77a9065d465b3762d19733c9383f75a07c046792ce85607d399bd96f86a41c1f",
-  "plan_deadline": "da446bd87b0b49f23d1690f36aef3337db945c710e90644c854b57ff8f4a3c8d",
   "plan_different_choices": "d5c175fb70f07e394060ba6ee4faccb951d3c30da971abda25109394de5cf766",
   "plan_done": "fdf9462ace8982b9333ed30a0103204664d58a77ad209328f14a70b7bf0b482e",
   "plan_done_of_total": "8bf93457faf7a7f50b2f4d41407b3f8d05543b9723aa1da2a054a9cebd92772d",
   "plan_done_suffix": "14871c459873a97d8a59979fca4d0a644716c814b18dd4360142cabca6739a62",
   "plan_editor_close": "f3a80f744a169ff2271caee361cd283e33d1efa6a6e897ca6c1a090c9897df70",
-  "plan_editor_title": "d3eff1b7fce58c4ce16e9174a3d88fa6a3f6f84389b60c663e0a8aa1a238449f",
   "plan_effect_fewer": "fcc3c0a456b836144f842e839408a911ff8d6ea0af2a2ff2667b96761a152379",
   "plan_effect_fewer_before_end_date": "9ac3c08340cf945803458c7e8e42ad2ade03a4f665f07ffeae595c908c5ae0c6",
   "plan_effect_fewer_before_exam": "1573f8ee84661ea306e21c9f49c91c5befacd73ba988bfb73accb8bd3482c47b",
@@ -364,7 +362,6 @@
   "plan_phase_number": "a87adcd54ad109df095fd86ec1c56f02a368d853ae8891ef58f6ef3ed9b52267",
   "plan_phase_practice": "768f1230ca5c4f925a40f1f6bf37a65a2f5e60b46f7f03f3e83883b0e370bcfc",
   "plan_phases_done": "d0802b8400e6b54f10181f18f7dff8ab01ba8283b78a1e8b0c96e1ad8872a779",
-  "plan_pick_date": "ca752b2443e5c89df3a3d514c31892da56ce41a70a9da72888f15d307e1a8fac",
   "plan_practice": "135fb409ec46d7282214d29f87132e30ecacb8025d739c8fe368b157dc79e301",
   "plan_preparation": "b01c145379ed1c32a7c827f2b607daa82e4b32ecc0ad8c117c7c57789f44b2de",
   "plan_prerequisites": "1f381f65738722df28f2ef859cea203028c5227f5c74a7f396ceb3af6e63cbc8",
@@ -1048,15 +1045,12 @@
     <string name="plan_change_named">%1$s: %2$s.</string>
     <string name="plan_change_such_as">%1$s, como %2$s.</string>
     <string name="plan_change_undone">Cambio deshecho. Tu plan volvió a estar como antes.</string>
-    <string name="plan_editor_title">Ajustar tu plan</string>
     <string name="plan_editor_close">Cerrar</string>
     <string name="plan_undo">Deshacer</string>
     <!-- Under a plan change that was made, when undoing it failed; its button tries the undo again. -->
     <string name="plan_undo_failed">No pudimos deshacer este cambio.</string>
-    <string name="plan_deadline">Fecha de finalización</string>
     <string name="plan_named_month_note">Por ahora, %1$s. Elige el día cuando lo sepas.</string>
     <string name="plan_no_deadline_note">Sin fecha límite: estudias todo a tu ritmo. Con una fecha límite, tu plan se ajusta para cubrir lo más importante a tiempo.</string>
-    <string name="plan_pick_date">Elegir una fecha</string>
     <string name="plan_save">Guardar</string>
     <string name="plan_use_this_date">Usar esta fecha</string>
     <!-- %1$s is a group of the exam's either/or subjects, such as Foreign language. -->

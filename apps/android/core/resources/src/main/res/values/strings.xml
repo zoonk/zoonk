@@ -93,6 +93,10 @@
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">Close sheet</string>
     <string name="daily_time_suggested">%1$s (suggested)</string>
+    <!-- TalkBack's label for the minus button that lowers the daily study time one step. -->
+    <string name="daily_time_less">Less time</string>
+    <!-- TalkBack's label for the plus button that raises the daily study time one step. -->
+    <string name="daily_time_more">More time</string>
     <!-- When the sources were last checked: %1$s is a month and year, like "Oct 2026", never a day. -->
     <string name="citation_sources_chip">Sources · Checked %1$s</string>
     <string name="citation_checked_by">%1$s · Checked %2$s</string>

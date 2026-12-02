@@ -886,11 +886,11 @@ class OnboardingScreenshots {
     fun noStudyDaysPhone() {
         compose.setContent { ZoonkTheme { Surface { FINISH_SCREENS.first().second() } } }
         compose.waitForIdle()
-        listOf("Mon", "Tue", "Wed", "Thu", "Fri").forEach {
-            compose.onNodeWithText(it).tapForRender()
+        listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday").forEach {
+            compose.onNodeWithContentDescription(it).tapForRender()
             compose.waitForIdle()
         }
-        // The chips fade as each is switched off; the picture is of where they settle.
+        // The days fade as each is switched off; the picture is of where they settle.
         compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()
         write("time-no-days-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())

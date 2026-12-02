@@ -176,6 +176,10 @@
 
     <string name="plan_your_plan">Your plan</string>
     <string name="plan_exam_date">Exam date</string>
+    <!-- A row's label in Adjust plan beside when the plan ends, like "Finish  Jul 2027". -->
+    <string name="plan_finish_row">Finish</string>
+    <!-- The title of the sheet where the learner picks the day their plan should end by. -->
+    <string name="plan_finish_by">Finish by</string>
     <string name="plan_daily_study_time">Daily study time</string>
     <string name="plan_study_days">Study days</string>
     <string name="plan_mock_exams">Mock exams</string>
@@ -485,15 +489,12 @@
     <string name="plan_change_such_as">%1$s, such as %2$s.</string>
     <string name="plan_change_undone">Undone. Your plan is back as it was.</string>
 
-    <string name="plan_editor_title">Adjust your plan</string>
     <string name="plan_editor_close">Close</string>
     <string name="plan_undo">Undo</string>
     <!-- Under a plan change that was made, when undoing it failed; its button tries the undo again. -->
     <string name="plan_undo_failed">Couldn\'t undo this change.</string>
-    <string name="plan_deadline">End date</string>
     <string name="plan_named_month_note">%1$s for now. Pick the day when you know it.</string>
     <string name="plan_no_deadline_note">No deadline: you study everything at your own pace. With a deadline, your plan fits what matters most by then.</string>
-    <string name="plan_pick_date">Pick a date</string>
     <string name="plan_save">Save</string>
     <string name="plan_use_this_date">Use this date</string>
     <!-- %1$s is a group of the exam's either/or subjects, such as Foreign language. -->

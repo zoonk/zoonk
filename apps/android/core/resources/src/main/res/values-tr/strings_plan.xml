@@ -185,13 +185,11 @@
   "plan_days_left": "255f2e6ae1068b95dc04df8294b94776361b24917981d7b592d26f81b17dba77",
   "plan_days_left_estimate": "e51fcd21117e5367e7135c85749edac9e2a0a8a9dbfbb320b7bf93bb7aa6c2e3",
   "plan_days_left_estimate_spoken": "795126f478f49067d8385c5bff1e4a80d94c76a0060a046dbc24700e30e25a79",
-  "plan_deadline": "459158ed7868ff18250bb68eff6e5874153b940b61b67c2c5f8b70fa50b98d97",
   "plan_different_choices": "7167f299b356eb64b1055fcf9589e339ab97e73c4350170de981fdd105907c2a",
   "plan_done": "ad6b281b3323645bda8a0317c3420c5eaab3a966710596b1fce47c51888bd954",
   "plan_done_of_total": "d2a4ac223e447e4cd835eafce65c13076f5505b0a947da4b3e88aa6eb77c3e60",
   "plan_done_suffix": "0663106d6c80ebdcef1e2dc726420f229178074942d614bd817c80aaadb928b8",
   "plan_editor_close": "07b00516bd1196af47da2bc897d63e06b86ec9e57d66eb779606479e872ea560",
-  "plan_editor_title": "0819a6d177f80f067edd15a3f847b4719a804e645ad53c1ccf224a06142fcde8",
   "plan_effect_fewer": "bee5f5a061544551419788933406290d476c5c17492827d456c6c171464a7b96",
   "plan_effect_fewer_before_end_date": "f7953d53dcedcc581b5e678ff0aff3117c5cbd183ec148174ceb338883d0eaa3",
   "plan_effect_fewer_before_exam": "0b508dc4f7c489569755029af6a8965181d15197d19f4f4c1cb15d15bf8946c7",
@@ -364,7 +362,6 @@
   "plan_phase_number": "aa7d8bceebbe725201e92228a8c09cb655cd674c36c3009feb0221801c5db805",
   "plan_phase_practice": "5c705ea416b0acefb6692391a8bb4b4c6bc3f6003b0dd8555597a2dc42ad7ad1",
   "plan_phases_done": "e63c391020bb20498d9181f3c1376297b8feb5a29152028d183b2699bf126757",
-  "plan_pick_date": "d9b667c68ac6c549c98a3e3465b98cc7f4f20e462d4333fed6d1271087357ff1",
   "plan_practice": "71fc3dcc0516eee1fcb1770f5f75ee67891643ffc0880f04fc1a4816d00178e0",
   "plan_preparation": "2c61b5ab79edc1d3d6c155bbbd52b164015ee17717d1323f5a8770414f90532a",
   "plan_prerequisites": "45d24ae9ef8c86f56c610c3bac2c8b6518f6086baad5b60d966dd74cd5b5192e",
@@ -1001,15 +998,12 @@
     <string name="plan_change_named">%1$s: %2$s.</string>
     <string name="plan_change_such_as">%1$s, örneğin %2$s.</string>
     <string name="plan_change_undone">Geri alındı. Planın önceki hâline döndü.</string>
-    <string name="plan_editor_title">Planını ayarla</string>
     <string name="plan_editor_close">Kapat</string>
     <string name="plan_undo">Geri al</string>
     <!-- Under a plan change that was made, when undoing it failed; its button tries the undo again. -->
     <string name="plan_undo_failed">Bu değişiklik geri alınamadı.</string>
-    <string name="plan_deadline">Bitiş tarihi</string>
     <string name="plan_named_month_note">Şimdilik %1$s. Gün belli olunca seç.</string>
     <string name="plan_no_deadline_note">Son tarih yok: her şeyi kendi temponda çalışırsın. Son tarih belirlersen planın o zamana kadar en önemli konuları kapsar.</string>
-    <string name="plan_pick_date">Tarih seç</string>
     <string name="plan_save">Kaydet</string>
     <string name="plan_use_this_date">Bu tarihi kullan</string>
     <!-- %1$s is a group of the exam's either/or subjects, such as Foreign language. -->

@@ -13,8 +13,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.ui.components.MenuSelect
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.SelectionChip
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanSteering
 import com.zoonk.api.models.WrittenPractice
@@ -94,22 +96,18 @@ internal fun WrittenCadenceChoice(
         }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        MenuSelect(
-            // The parts' names come from the notice, so none is set mid-sentence in a language's own casing.
+        // The parts' names come from the notice, so none is set mid-sentence in a language's own casing.
+        SelectRow(
+            icon = R.drawable.ic_edit,
             label = stringResource(R.string.plan_when_to_practice_writing),
+            shown = cadenceLabel(shown),
             options = cadences,
-            value = shown,
             optionLabel = {
-                if (it ==
-                    WrittenPractice.Cadence.WEEKLY
-                ) {
-                    stringResource(R.string.plan_cadence_weekly_recommended)
-                } else {
-                    cadenceLabel(it)
-                }
+                if (it == WrittenPractice.Cadence.WEEKLY) stringResource(R.string.plan_cadence_weekly_recommended) else cadenceLabel(it)
             },
-            onPick = { if (it != practice.cadence) onChange(it) },
-            enabled = !pending,
+            onPick = { if (it != shown) onChange(it) },
+            modifier = Modifier.bleed(LIST_ITEM_INSET),
+            pending = pending,
         )
         if (failed) SaveFailedText()
     }

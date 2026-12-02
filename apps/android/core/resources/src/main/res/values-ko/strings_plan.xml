@@ -185,13 +185,11 @@
   "plan_days_left": "05105f5181b4244c7a5b1467737accc372466aedfc16c5a246694ea206bd0521",
   "plan_days_left_estimate": "cbdd8feae56f2371f3f067403b3534ee54dbdcc77b6bba1606ec992886e41f0d",
   "plan_days_left_estimate_spoken": "175dc9da8acddbcfcb1d57d908a1e029a5af6db65e4580df457842f406f6d436",
-  "plan_deadline": "47afba4046ef36e333d08592d6c728cf4f611e625303515d117fbc2c7a44573a",
   "plan_different_choices": "1fbe64d6e109925ee2e62394ab23fae9048c51939dc4ec93253747518c6b9db2",
   "plan_done": "95dcbc298331d9f9a5f19848269c4edd39e011405dc1e45a0464e55ce92d77a3",
   "plan_done_of_total": "cd446a74fb4ceaf8828bf71b24f44ca24e300934cfa900483732295ace8579b4",
   "plan_done_suffix": "e67b3cfa16d73598f7aaf8dcbf12468be7ddc35ca7bbe175e88fbf5755d38913",
   "plan_editor_close": "201f8542ee92dd47c968891ad94af540683b3e76b6dfdce9dc53bdeaf47c3bc3",
-  "plan_editor_title": "2602730e11c64d6d9c6f5ee7bc49cc5b10e63a643dac7986d7f31d8d65336d87",
   "plan_effect_fewer": "ae64ab69fb12d81381a603391c8355d286c5a6ec09a180f92f7b226833460999",
   "plan_effect_fewer_before_end_date": "5a8e5bfdad28c0fe8d3f5d093063f622252ea1d7bc462a974bc23024c0337167",
   "plan_effect_fewer_before_exam": "bd7ad3a9e321067a0de62608a0fb342589fbb0d80548403029bc4a783d6aa355",
@@ -364,7 +362,6 @@
   "plan_phase_number": "4e5b1091a61ae3203f4c9427f20f7435bd16b7cad35b66633ada3e6779c83d44",
   "plan_phase_practice": "ae5564bb341248607b5e93dd1c9b99894ac686f044ce4e114df20725f5118246",
   "plan_phases_done": "3eeb4017963767e31b89e97a7fb5f48dea3a4b4502c9836e21899eb96efef4c6",
-  "plan_pick_date": "eb532db5e94c3a385ef182f076e8408f4cc2c6988aa9e8ab5d1da336acdf97f0",
   "plan_practice": "3f75d573fe8afe21882475861d4b0c91d96b699e7ada872af69e0d8aeace8f77",
   "plan_preparation": "4a363660c6614cbff8f4b637c273ed8a3cf84725b9abaa4aa5c8c4b9508fcf0f",
   "plan_prerequisites": "d4a13e8d505d469845d07a310ace8d825e01d0836079b354cdc11b5e9345ae4f",
@@ -954,15 +951,12 @@
     <string name="plan_change_named">%1$s: %2$s.</string>
     <string name="plan_change_such_as">%1$s, 예를 들어 %2$s.</string>
     <string name="plan_change_undone">변경을 취소했어요. 계획이 원래대로 돌아갔어요.</string>
-    <string name="plan_editor_title">계획 조정하기</string>
     <string name="plan_editor_close">닫기</string>
     <string name="plan_undo">실행 취소</string>
     <!-- Under a plan change that was made, when undoing it failed; its button tries the undo again. -->
     <string name="plan_undo_failed">변경 사항을 되돌리지 못했어요.</string>
-    <string name="plan_deadline">종료일</string>
     <string name="plan_named_month_note">우선 %1$s로 정해 뒀어요. 날짜를 알게 되면 선택하세요.</string>
     <string name="plan_no_deadline_note">마감일이 없으면 원하는 속도로 모든 내용을 공부해요. 마감일이 있으면 그날까지 가장 중요한 내용을 공부할 수 있도록 계획을 맞춰요.</string>
-    <string name="plan_pick_date">날짜 선택</string>
     <string name="plan_save">저장</string>
     <string name="plan_use_this_date">이 날짜로 설정하기</string>
     <!-- %1$s is a group of the exam's either/or subjects, such as Foreign language. -->

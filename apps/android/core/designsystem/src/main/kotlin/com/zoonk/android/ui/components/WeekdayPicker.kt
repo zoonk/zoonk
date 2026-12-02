@@ -5,35 +5,36 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.theme.disabledEmphasis
-import com.zoonk.android.ui.theme.zoonk
 import java.time.DayOfWeek
-import java.util.Locale
 
 /**
- * Main's `WeekdayToggle` grid: the week's seven days in one row of equal boxes, Monday to Sunday as the plan's
- * week runs in every language, each the same box on or off. A weekday is 0 for Sunday to 6 for Saturday, as the
- * plan counts them. On, a day is the pick's soft fill with its name in ink; off, its bare, faint name, so on and off
- * are told apart without reading. Medium or high contrast gives both their line.
+ * Main's `WeekdayToggle` row: the week's seven days, Monday to Sunday as the plan's week runs in every language,
+ * each a round toggle under its first letter. A study day is filled, a day off a dashed ring, so the week reads at a
+ * glance; TalkBack says each day's name in full. A weekday is 0 for Sunday to 6 for Saturday, as the plan counts them.
  */
 @Composable
 fun WeekdayPicker(
@@ -42,59 +43,63 @@ fun WeekdayPicker(
     modifier: Modifier = Modifier,
     isEnabled: (weekday: Int) -> Boolean = { true },
 ) {
-    val locale = currentLocale()
-
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val names = dayNames(maxWidth, locale)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DAY_GAP)) {
+    BoxWithConstraints(modifier.widthIn(max = WEEK_WIDTH).fillMaxWidth()) {
+        // Each circle grows with the text, as marks do, but never past a seventh of the row.
+        val size = min(DAY_SIZE * glyphScale(), (maxWidth - DAY_GAP * (DAYS_PER_WEEK - 1)) / DAYS_PER_WEEK)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             MONDAY_TO_SUNDAY.forEach { weekday ->
-                DayToggle(weekday, names, isOn(weekday), isEnabled(weekday), { onToggle(weekday, it) }, Modifier.weight(1f))
+                DayToggle(weekday, isOn(weekday), isEnabled(weekday), { onToggle(weekday, it) }, size)
             }
         }
     }
 }
 
-/** Short names ("Mon") while they fit a seventh of the row, narrow ones ("M") at large text sizes. */
-@Composable
-private fun dayNames(
-    width: Dp,
-    locale: Locale,
-): Map<DayOfWeek, String> {
-    val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelLarge
-    val names = weekdayNames(locale)
-    val cell = with(LocalDensity.current) { ((width - DAY_GAP * (DAYS_PER_WEEK - 1)) / DAYS_PER_WEEK - DAY_PADDING * 2).toPx() }
-    val fits = names.picker.values.all { measurer.measure(it, style).size.width <= cell }
-    return if (fits) names.picker else names.narrow
-}
-
 @Composable
 private fun DayToggle(
     weekday: Int,
-    names: Map<DayOfWeek, String>,
     on: Boolean,
     enabled: Boolean,
     onToggle: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
+    size: androidx.compose.ui.unit.Dp,
 ) {
     val locale = currentLocale()
+    val names = weekdayNames(locale)
     val day = DayOfWeek.of(if (weekday == 0) DAYS_PER_WEEK else weekday)
     val colors = MaterialTheme.colorScheme
-    val content = if (on) colors.onSurface else MaterialTheme.zoonk.faint
+    val ink = if (on) colors.surface else colors.onSurfaceVariant
+    val fill = colors.onSurface
+    val ring = colors.outline
 
-    Surface(
-        checked = on,
-        onCheckedChange = onToggle,
-        modifier = modifier.heightIn(min = 48.dp).semantics { contentDescription = weekdayNames(locale).full.getValue(day) },
-        enabled = enabled,
-        shape = MaterialTheme.shapes.small,
-        color = if (on) MaterialTheme.zoonk.selectedTint else Color.Transparent,
-        contentColor = if (enabled) content else content.disabledEmphasis(),
-        border = pickedBorder(),
+    // The tap reaches past a small circle to the 48dp a finger needs.
+    Box(
+        Modifier
+            .sizeIn(minWidth = size, minHeight = 48.dp)
+            .toggleable(value = on, enabled = enabled, role = Role.Checkbox, onValueChange = onToggle)
+            .semantics { contentDescription = names.full.getValue(day) },
+        contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.padding(horizontal = DAY_PADDING), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(size)
+                .clip(CircleShape)
+                .drawBehind {
+                    if (on) {
+                        drawCircle(fill)
+                    } else {
+                        val stroke = 1.dp.toPx()
+                        drawCircle(
+                            ring,
+                            radius = (this.size.minDimension - stroke) / 2,
+                            style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH.toPx(), DASH.toPx()))),
+                        )
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
             Text(
-                text = names.getValue(day),
+                text = names.narrow.getValue(day),
+                modifier = Modifier.clearAndSetSemantics {},
+                color = if (enabled) ink else ink.disabledEmphasis(),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Clip,
@@ -108,5 +113,6 @@ private val MONDAY_TO_SUNDAY = listOf(1, 2, 3, 4, 5, 6, 0)
 
 /** Main's `max-w-sm`. */
 private val WEEK_WIDTH = 384.dp
+private val DAY_SIZE = 40.dp
 private val DAY_GAP = 4.dp
-private val DAY_PADDING = 4.dp
+private val DASH = 3.dp
