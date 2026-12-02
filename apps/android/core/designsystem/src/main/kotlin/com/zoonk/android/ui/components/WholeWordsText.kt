@@ -42,7 +42,6 @@ fun WholeWordsText(
     )
 }
 
-/** A line height in sp stays put when the size steps down; as a share of the size it steps with it. */
 private fun TextStyle.lineHeightInEm(): TextStyle =
     if (lineHeight.isSp && fontSize.isSp) copy(lineHeight = (lineHeight.value / fontSize.value).em) else this
 
@@ -67,7 +66,6 @@ private data class WholeWords(
     }
 }
 
-/** A line that ends inside a word, between two letters of a script that puts spaces between its words. */
 private fun TextLayoutResult.breaksAWord(text: AnnotatedString): Boolean =
     (0 until lineCount - 1).any { line ->
         val end = getLineEnd(line)
