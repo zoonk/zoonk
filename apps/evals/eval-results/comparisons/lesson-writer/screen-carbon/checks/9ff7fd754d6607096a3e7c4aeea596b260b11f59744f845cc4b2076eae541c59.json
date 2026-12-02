@@ -1,0 +1,13 @@
+{
+  "blockingProblems": [],
+  "caseId": "en-python-range-beginner",
+  "costUsd": 0,
+  "name": "code checks",
+  "passed": 5,
+  "problems": [
+    "Screen 2: Shows emphasis marks the app can't pair, so learners see them: \"`range(1, 5)` gives only `1`, `2`, `3`, and `4`, because **`range(start, stop)`** starts at `start` and stops right before `stop`. So to reach `5`, you write `range(1, 6)`. Subtracting `start` from `stop` tells you how many numbers you get.\"."
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 6
+}

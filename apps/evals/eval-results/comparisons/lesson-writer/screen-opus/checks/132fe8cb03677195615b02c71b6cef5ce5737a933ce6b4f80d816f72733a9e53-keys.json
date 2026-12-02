@@ -1,0 +1,12 @@
+{
+  "caseId": "en-percent-change-beginner",
+  "costUsd": 0.07396,
+  "name": "answer keys",
+  "passed": 3,
+  "problems": [
+    "{\"itemLocator\":\"screens[9]\",\"keyedAnswer\":\"11.1%; the 11% distractor is explained as comparing the missing money to the old pay.\",\"kind\":\"factualError\",\"workedAnswer\":\"The keyed raise is correct: $300 ÷ $2,700 × 100 ≈ 11.1%. But comparing the missing $300 to the old pay of $3,000 gives 10%, not 11%. The 11% distractor instead adds the $30 shortfall after the offered raise as 1% of the old pay to the offered 10%.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 4
+}

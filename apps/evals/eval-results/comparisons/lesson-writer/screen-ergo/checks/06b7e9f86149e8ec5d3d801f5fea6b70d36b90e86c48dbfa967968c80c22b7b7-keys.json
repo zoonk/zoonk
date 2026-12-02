@@ -1,0 +1,12 @@
+{
+  "caseId": "pt-glicolise-from-slides",
+  "costUsd": 0.030463999999999998,
+  "name": "answer keys",
+  "passed": 1,
+  "problems": [
+    "{\"itemLocator\":\"screens[4]\",\"keyedAnswer\":\"No citoplasma\",\"kind\":\"factualError\",\"workedAnswer\":\"The keyed location is correct, but the explanation defines cytoplasm as the cell interior outside mitochondria. Cytoplasm excludes the nucleus and includes mitochondria. More precisely, glycolytic enzymes break down glucose in the cytosol; the cytoplasm is the location, not the agent.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 2
+}

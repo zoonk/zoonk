@@ -1,0 +1,12 @@
+{
+  "caseId": "pt-precisao-sensores",
+  "costUsd": 0.053248000000000004,
+  "name": "answer keys",
+  "passed": 5,
+  "problems": [
+    "{\"itemLocator\":\"screens[5]\",\"keyedAnswer\":\"O sensor D.\",\"kind\":\"factualError\",\"workedAnswer\":\"D is correct, but its readings exceed the 100.0 g reference by 3.0, 3.1, and 3.2 g. The explanation should say “at least 3.0 g above,” not “more than 3.0 g above.”\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 6
+}

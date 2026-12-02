@@ -1,0 +1,12 @@
+{
+  "caseId": "en-python-range-beginner",
+  "costUsd": 0.05616,
+  "name": "answer keys",
+  "passed": 2,
+  "problems": [
+    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"expectedOutput: \\\"1\\\\n2\\\\n3\\\\n4\\\\n5\\\"\",\"kind\":\"wrongKey\",\"workedAnswer\":\"The loop correctly prints 1 through 5, but print(n) adds a newline after every number, including 5. The exact expected output is \\\"1\\\\n2\\\\n3\\\\n4\\\\n5\\\\n\\\".\"}"
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 3
+}

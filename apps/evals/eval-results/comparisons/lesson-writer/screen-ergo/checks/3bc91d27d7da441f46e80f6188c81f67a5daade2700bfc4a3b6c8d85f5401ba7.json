@@ -1,0 +1,13 @@
+{
+  "blockingProblems": [],
+  "caseId": "pt-demanda-ovos-deslocamento",
+  "costUsd": 0,
+  "name": "code checks",
+  "passed": 5,
+  "problems": [
+    "Screen 3: Writes money as \"US$ 7,00\" while screen 1 writes \"US$ 4\". Write a currency one way on every screen: the same mark, and cents on every amount or on none."
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 6
+}

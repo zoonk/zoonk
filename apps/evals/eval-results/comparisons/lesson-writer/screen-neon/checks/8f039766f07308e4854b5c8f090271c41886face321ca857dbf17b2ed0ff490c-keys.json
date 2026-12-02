@@ -1,0 +1,12 @@
+{
+  "caseId": "en-particle-in-a-box-advanced",
+  "costUsd": 0.133232,
+  "name": "answer keys",
+  "passed": 4,
+  "problems": [
+    "{\"itemLocator\":\"screens[10]\",\"keyedAnswer\":\"It grows by a factor of 4, and the larger energy gap emits higher-energy photons with shorter wavelengths.\",\"kind\":\"factualError\",\"workedAnswer\":\"The keyed choice is correct: (6/3)² = 4 for the confinement contribution. The diagram, however, depicts CdSe emission as an E₂ → E₁ transition within a single box ladder. That gap would quadruple, turning a 650 nm red photon into a 162.5 nm ultraviolet photon, not a blue one. CdSe emission comes from electron–hole recombination; confinement increases the optical gap without quadrupling the entire gap.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 5
+}
