@@ -6,6 +6,7 @@ import { type PlanRevealDays } from "@zoonk/core/view-models/today/get-plan-reve
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useState } from "react";
 import { usePoll } from "../../_utils/use-poll";
+import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { type GenerationFirstLesson, type GenerationRun } from "../../generation/generation-run";
 import { type PlanActions, type PlanGoal, PlanScreenProvider } from "../../plan/plan-context";
 import { PlanSheetHosts } from "../../plan/plan-sheet-hosts";
@@ -26,6 +27,7 @@ const POLL_MS = 3000;
 
 export function PlanReveal({
   actions,
+  buddy,
   firstLesson,
   focusTestHref,
   goal,
@@ -41,6 +43,7 @@ export function PlanReveal({
   toToday,
 }: {
   actions: OnboardingActions;
+  buddy?: LearnBuddy | null;
   firstLesson: GenerationFirstLesson | null;
   focusTestHref: string;
   goal: PlanGoal;
@@ -167,6 +170,7 @@ export function PlanReveal({
         >
           <PlanSheetHosts>
             <RevealBody
+              buddy={buddy}
               goalId={goalId}
               isGuest={isGuest}
               markRevealed={markRevealed}

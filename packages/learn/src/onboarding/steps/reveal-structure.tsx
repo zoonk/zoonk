@@ -73,7 +73,7 @@ function PhaseRow({
       <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
         <PhaseNode state={phase.state} />
       </span>
-      <PathRowBody value={<PhaseWhen className={PHASE_END_CLASS} phase={phase} />}>
+      <PathRowBody value={<PhaseWhen className={PHASE_END_CLASS} monthly phase={phase} />}>
         <span className="font-medium">
           <PhaseTitleText name={phaseRowName(phase)} />
         </span>

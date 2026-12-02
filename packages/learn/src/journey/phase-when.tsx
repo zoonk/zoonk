@@ -80,14 +80,17 @@ export function usePhaseEndSpoken() {
  * the end, so the date stands alone in the data face: "Sat, Dec 12" in the phase the learner is in,
  * "Jan 2027" or "2031" after it; a phase whose work has no place yet reads "Later" in words.
  * `labelled` names it in words: "Ends Jan 2027". An estimate is read aloud as "Ends around …".
+ * `monthly` gives every phase its month and year, for a plan seen whole before it starts.
  */
 export function PhaseWhen({
   className,
   labelled = false,
+  monthly = false,
   phase,
 }: {
   className?: string;
   labelled?: boolean;
+  monthly?: boolean;
   phase: PlanPhaseView;
 }) {
   const t = useExtracted();
@@ -119,11 +122,13 @@ export function PhaseWhen({
     );
   }
 
+  const precision = monthly && end.precision === "day" ? "month" : end.precision;
+
   const date = formatPlanDate(end.isoDate, {
-    precision: end.precision,
+    precision,
     weekday:
       phase.state === "current" &&
-      end.precision === "day" &&
+      precision === "day" &&
       !isInAnotherYear({ isoDate: end.isoDate, today }),
   });
 
@@ -136,7 +141,7 @@ export function PhaseWhen({
       )}
       data-slot="phase-when"
     >
-      <span aria-hidden="true">{labelled ? endsWords(date, end.precision) : date}</span>
+      <span aria-hidden="true">{labelled ? endsWords(date, precision) : date}</span>
       <span className="sr-only">{phaseEndSpoken(phase)}</span>
     </span>
   );

@@ -1,36 +1,26 @@
 "use client";
 
-import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { getLessonShare as getLessonsShare } from "@zoonk/core/view-models/syllabus/lesson-share";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { isoDateToUtc } from "@zoonk/utils/date-format";
-import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { MonthYear } from "../_components/finish-readout";
-import { type PhasePart, PhasesMeter } from "../_components/phases-meter";
 import { type Standing, StandingRow } from "../_components/standing-row";
-import { useFormatIsoDate } from "../_utils/iso-date";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
 import { useLevelRangeFacts } from "../language/level-test/level-test-parts";
 import { LevelValue } from "../language/progress/level-value";
-import { getPhaseWeight } from "../plan/phase-weight";
 import { usePlanScreen } from "../plan/plan-context";
 import { type PlanStatus, usePlanStatusText } from "../plan/plan-status-label";
-import { usePhaseRowName } from "./path-phase-row";
+import { PlanEndReadout, PlanMeter, READOUT_CLASS } from "./plan-top";
 import { ScheduleDetails } from "./schedule-details";
-import { getPlanDaysLeft, showsPausedSchedule } from "./schedule-state";
+import { showsPausedSchedule } from "./schedule-state";
 import {
   type JourneyStanding,
   NumberSheet,
   StandingBody,
   useStandingTitle,
 } from "./standing-sheet";
-import { getLessonShare, useRoadmapFinish } from "./use-roadmap";
-
-const READOUT_CLASS = "text-readout text-4xl leading-none";
 
 /** How far: "3% done", "14% prepared", or a language's level "A1 → B1+". Opens what it counts. */
 function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: JourneyStanding }) {
@@ -89,116 +79,6 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
       type="button"
     >
       <span className={READOUT_CLASS}>{readout}</span>
-    </button>
-  );
-}
-
-/** Until when: the days left to a date the learner or the exam set, else the month the plan finishes. */
-function EndReadout() {
-  const t = useExtracted();
-  const { goal, paused = false, plan, today } = usePlanScreen();
-  const finish = useRoadmapFinish();
-  const { targetDate, targetDateEstimated } = plan.schedule;
-  const exam = goal.kind === "exam";
-  const days = getPlanDaysLeft({ exam, paused, targetDate, today });
-
-  if (days !== null && (exam || !targetDateEstimated)) {
-    return (
-      <span className={cn(READOUT_CLASS, "shrink-0")} data-slot="plan-end-readout">
-        <BigQuantity>
-          {t("{days, plural, =0 {Today} one {# day left} other {# days left}}", { days })}
-        </BigQuantity>
-      </span>
-    );
-  }
-
-  if (!finish) {
-    return null;
-  }
-
-  return (
-    <span className="flex shrink-0 items-baseline gap-1.5" data-slot="plan-end-readout">
-      <FlagIcon aria-hidden="true" className="text-muted-foreground size-3.5 self-center" />
-      <span className="sr-only">{t("You finish")}</span>
-      <span className={READOUT_CLASS}>
-        <MonthYear isoDate={finish.isoDate} />
-      </span>
-    </span>
-  );
-}
-
-/** A phase left out because the learner knows it or took it out isn't ahead of them. */
-function isDrawn(phase: PlanPhaseView): boolean {
-  return phase.state !== "leftOut" || phase.notPlannedReason === "time";
-}
-
-/** The phases the meter draws: the ones the plan holds, and the ones its time can't reach dashed. */
-function usePhaseParts(): { current: PlanPhaseView | null; parts: PhasePart[] } {
-  const { plan } = usePlanScreen();
-  const phases = plan.phases.filter((phase) => phase.kind !== "afterExam" && isDrawn(phase));
-
-  return {
-    current: phases.find((phase) => phase.state === "current") ?? null,
-    parts: phases.map((phase) => ({
-      current: phase.state === "current",
-      key: phase.index,
-      share: getLessonShare(phase),
-      uncovered: phase.state === "leftOut",
-      weight: getPhaseWeight(phase),
-    })),
-  };
-}
-
-/** The exam's day under the meter's end, in full: it's a fixed day, not an estimate. */
-function ExamDayLabel() {
-  const formatDate = useFormatIsoDate();
-  const finish = useRoadmapFinish();
-
-  return finish ? (
-    <span className="font-mono tabular-nums">
-      {formatDate(finish.isoDate, "row", { year: "always" })}
-    </span>
-  ) : null;
-}
-
-/**
- * The phases as one meter, each as wide as its days. For an exam it's the door to the whole path:
- * the current phase's name and the exam's day under it.
- */
-function PlanMeter({ onOpen }: { onOpen: (() => void) | null }) {
-  const t = useExtracted();
-  const phaseRowName = usePhaseRowName();
-  const { current, parts } = usePhaseParts();
-
-  if (parts.length === 0) {
-    return null;
-  }
-
-  const meter = <PhasesMeter parts={parts} />;
-
-  if (!onOpen) {
-    return <div className="mt-3">{meter}</div>;
-  }
-
-  return (
-    <button
-      aria-haspopup="dialog"
-      className="hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -mx-2.5 mt-1 flex min-h-11 flex-col gap-2 rounded-lg px-2.5 py-2 text-left transition-colors outline-none focus-visible:ring-[3px]"
-      data-slot="plan-meter"
-      onClick={onOpen}
-      type="button"
-    >
-      <span className="sr-only">{t("Your path")}</span>
-      {meter}
-      <span className="text-muted-foreground flex w-full items-center justify-between gap-3 text-xs">
-        <span className="text-foreground min-w-0 truncate font-medium">
-          {current && phaseRowName(current)}
-        </span>
-        <span className="flex shrink-0 items-center gap-2">
-          <ExamDayLabel />
-          <RowChevron />
-        </span>
-      </span>
     </button>
   );
 }
@@ -281,7 +161,7 @@ export function PlanSummary({
     >
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
         {standing && <StandingReadout onOpen={() => setOpen("standing")} standing={standing} />}
-        <EndReadout />
+        <PlanEndReadout />
       </div>
 
       {!paused && <PlanMeter onOpen={onOpenPath} />}
