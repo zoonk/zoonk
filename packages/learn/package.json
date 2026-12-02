@@ -40,6 +40,7 @@
     "./_components/notice-card": "./src/_components/notice-card.tsx",
     "./_components/numbered-line": "./src/_components/numbered-line.tsx",
     "./_components/page": "./src/_components/page.tsx",
+    "./_components/progress-ring": "./src/_components/progress-ring.tsx",
     "./_components/picture-box": "./src/_components/picture-box.ts",
     "./_components/progress-cells": "./src/_components/progress-cells.tsx",
     "./_components/question-actions": "./src/_components/question-actions.tsx",

@@ -1,6 +1,10 @@
 import { splitQuantity } from "@zoonk/ui/lib/quantity-parts";
 import { cn } from "@zoonk/ui/lib/utils";
 
+/** A readout's unit: small and muted beside its number. */
+export const QUANTITY_UNIT_CLASS =
+  "text-muted-foreground text-[max(0.45em,0.8125rem)] font-medium tracking-[-0.01em]";
+
 export function BigQuantity({ children, className }: { children: string; className?: string }) {
   return (
     <span className={cn("text-readout font-sans", className)} data-slot="big-quantity">
@@ -8,10 +12,7 @@ export function BigQuantity({ children, className }: { children: string; classNa
         part.numeric ? (
           part.text
         ) : (
-          <span
-            className="text-muted-foreground text-[max(0.45em,0.8125rem)] font-medium tracking-[-0.01em]"
-            key={index}
-          >
+          <span className={QUANTITY_UNIT_CLASS} key={index}>
             {part.text}
           </span>
         ),
