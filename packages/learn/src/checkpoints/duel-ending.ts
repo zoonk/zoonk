@@ -10,15 +10,11 @@ export function getShieldCracks({ broken, segments }: { broken: number; segments
   return broken * 2 >= segments ? 2 : 1;
 }
 
-/**
- * What an answer does in a duel: his act and its sound. The answer that decides the duel plays the
- * same as any other, and the ending waits for the showdown.
- */
+/** The answer that decides the duel plays the same as any other: the ending waits for the showdown. */
 export function getAnswerBeat(isCorrect: boolean): { act: TricksterActName; sound: SoundName } {
   return isCorrect ? { act: "flinch", sound: "crack" } : { act: "smug", sound: "knock" };
 }
 
-/** How a duel ends on the showdown: his act and its sound. */
 export function getEndingBeat(won: boolean): { act: TricksterActName; sound: SoundName } {
   return won ? { act: "defeat", sound: "shatter" } : { act: "triumph", sound: "encore" };
 }

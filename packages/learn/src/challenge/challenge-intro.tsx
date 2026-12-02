@@ -13,13 +13,11 @@ import { useChallengeScreen } from "./challenge-context";
 import { IntroHeading, useQuestionsFact } from "./challenge-intro-parts";
 import { ChallengeTopics, useTopicsTitle } from "./challenge-topics";
 
-/** A fight against the Trickster, which draws its own screen; a call, a mock and a plain set don't. */
 export function useIsDuelIntro(): boolean {
   const { challenge } = useChallengeScreen();
   return !challenge.mock && !challenge.call && isTricksterDuel(challenge);
 }
 
-/** A set of questions with no duel: what it asks, how many and what it gives. */
 function QuestionsIntro() {
   const t = useExtracted();
   const { challenge } = useChallengeScreen();

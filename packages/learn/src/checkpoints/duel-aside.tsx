@@ -14,7 +14,6 @@ import { TricksterArt } from "./trickster-art";
 import { TricksterShieldPlates, TricksterShieldRings } from "./trickster-shield";
 import { useDuelCount, useDuelQuestions, useIsDuel } from "./use-duel-count";
 
-/** On a computer the Trickster stands in the side panel and takes each answer there. */
 function useAsideReactions() {
   const { duel } = useCheckpointScreen();
   const trickster = useRef<ActorHandle<TricksterActName>>(null);

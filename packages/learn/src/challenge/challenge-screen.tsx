@@ -66,7 +66,6 @@ function QuestionsIntroScreen() {
   );
 }
 
-/** A fight against the Trickster opens on his own screen, which fills the window. */
 function DuelIntroScreen({ soundsEnabled }: { soundsEnabled: boolean }) {
   const { hrefs } = useChallengeScreen();
   const aside = useDuelIntroAside();
@@ -106,7 +105,6 @@ export function ChallengeScreen({
   hrefs: ChallengeHrefs;
   moved: { changeId: string; effect: PlanChangeView["effect"] | null } | null;
   rereading?: boolean;
-  /** The learner's Sounds setting, for the Trickster's theme. */
   soundsEnabled: boolean;
   writing?: ChallengeWriting | null;
 }) {

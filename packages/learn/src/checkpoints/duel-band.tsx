@@ -17,7 +17,6 @@ import { useDuelCount, useIsDuel } from "./use-duel-count";
 
 const STREAK_FROM = 2;
 
-/** The answer that decided the fight says how, in the shield's words. */
 export function DuelDecisionLine({ decision }: { decision: DuelDecision }) {
   const t = useExtracted();
 
@@ -34,10 +33,6 @@ export function DuelDecisionLine({ decision }: { decision: DuelDecision }) {
       });
 }
 
-/**
- * How far the fight is from its end, as one number that counts down. The answer that decides it
- * says so instead, and the ending itself plays on the showdown.
- */
 function DuelCount({ isCorrect }: { isCorrect: boolean }) {
   const t = useExtracted();
   const { broken, chances, decision, misses, plates } = useDuelCount();
@@ -69,9 +64,8 @@ function DuelCount({ isCorrect }: { isCorrect: boolean }) {
 }
 
 /**
- * A duel's answer as a beat of the fight, in the bar: he takes the hit or blocks it beside the
- * score it changed. No "Correct" or "Not quite", and never the right answer, which waits for the
- * end. On a computer he reacts in the side panel, beside the same score, so the band is its words.
+ * A duel's answer is a beat of the fight: no "Correct" or "Not quite", and never the right answer,
+ * which waits for the end. On a computer he reacts in the side panel, so the band is its words.
  */
 function BattleBand({ isCorrect }: { isCorrect: boolean }) {
   const t = useExtracted();
@@ -137,7 +131,6 @@ function BattleBand({ isCorrect }: { isCorrect: boolean }) {
   );
 }
 
-/** The bar's band once an answer is checked: a beat of the fight, or a plain verdict where there's no duel. */
 export function DuelBand({ isCorrect }: { isCorrect: boolean }) {
   const isDuel = useIsDuel();
 

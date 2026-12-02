@@ -138,7 +138,6 @@ function DuelAction() {
   );
 }
 
-/** After a check the bar is the fight's beat, and the answer the learner gave stays above it. */
 function DuelBar() {
   const { duel } = useCheckpointScreen();
   const { feedback } = duel.state;
@@ -161,7 +160,6 @@ function DuelBar() {
   );
 }
 
-/** Each answer's sound plays once, as its verdict lands: the shield's in a duel. */
 function useAnswerSound() {
   const { duel, soundsEnabled } = useCheckpointScreen();
   const isDuel = useIsDuel();
@@ -184,7 +182,6 @@ function useAnswerSound() {
   }, [feedback, isDuel, soundsEnabled]);
 }
 
-/** A duel opened again after its last answer: how the fight stands, and the way on to its ending. */
 function DuelOver() {
   const t = useExtracted();
   const isDuel = useIsDuel();

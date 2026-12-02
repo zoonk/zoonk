@@ -31,7 +31,6 @@ test.describe("A checkpoint from today's session", () => {
 
     await playDuel(page);
 
-    // The duel ends on the Trickster's own screen, and what the day earned comes after it.
     const won = page.getByRole("heading", { level: 1, name: "You beat the Trickster!" });
     await expect(won).toBeVisible();
 

@@ -12,10 +12,6 @@ export function useIsDuel(): boolean {
   return isTricksterDuel(checkpoint);
 }
 
-/**
- * The fight's two counts: his shield's plates, one broken per right answer, and the misses that
- * lose it. `beat` is what the answer on screen just did.
- */
 export function useDuelCount() {
   const { checkpoint, duel } = useCheckpointScreen();
   const { feedback, streak } = duel.state;

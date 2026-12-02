@@ -13,12 +13,10 @@ import { getEndingBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
 import { TricksterShieldPlates } from "./trickster-shield";
 
-/** When a lost duel can be fought again, or that a later one was won. */
 export type DuelRematch = { passed: boolean; title: string };
 
 export type DuelShowdownFacts = {
   answered: number;
-  /** A win's badge. */
   badge: boolean;
   /** What the learner earned: the prize on a win, their own answers' Brain Power on a loss. */
   brainPower: number;
@@ -27,8 +25,6 @@ export type DuelShowdownFacts = {
   passMark: number;
   rematch: DuelRematch | null;
 };
-
-const HIM_CLASS = "size-56 sm:size-56 lg:size-64 [@media(height<36em)]:size-28";
 
 const BUDDY_CLASS =
   "[--buddy-height:--spacing(24)] lg:[--buddy-height:--spacing(28)] [@media(height<36em)]:[--buddy-height:--spacing(14)]";
@@ -48,10 +44,7 @@ function BrainPower({ arrives, points }: { arrives: boolean; points: number }) {
   );
 }
 
-/**
- * His shield as the fight left it: a plate for each right answer it took to win, blue where one
- * landed. Beside two other readouts on a phone it's narrower, so the row holds.
- */
+/** Beside two other readouts on a phone the plates are narrower, so the row holds. */
 function Shield({ broken, label, segments }: { broken: number; label: string; segments: number }) {
   return (
     <Readout label={label} size="stage">
@@ -122,7 +115,7 @@ function Won({
           reaction={arrives ? { act: "cheer", delayMs: BEAT_MS * 2 } : undefined}
         />
         <TricksterArt
-          className={HIM_CLASS}
+          size="stage"
           cracks={2}
           outcome="won"
           reaction={arrives ? { act: getEndingBeat(true).act } : undefined}
@@ -154,7 +147,7 @@ function Lost({ arrives, facts }: { arrives: boolean; facts: DuelShowdownFacts }
     <>
       <StageObject>
         <TricksterArt
-          className={HIM_CLASS}
+          size="stage"
           cracks={getShieldCracks({ broken: facts.correct, segments: facts.passMark })}
           outcome="lost"
           reaction={arrives ? { act: getEndingBeat(false).act } : undefined}
@@ -182,12 +175,7 @@ function Lost({ arrives, facts }: { arrives: boolean; facts: DuelShowdownFacts }
   );
 }
 
-/**
- * How a duel ended, for a `Stage`: the Trickster's own screen. A win breaks his shield with the
- * buddy cheering beside it and shows the prize; a loss is his laugh, what the learner still earned,
- * how close they came and when the rematch is. `arrives` plays the ending once, for the press that
- * opened it; a screen read back later is still.
- */
+/** `arrives` plays the ending once, for the press that opened it; a screen read back later is still. */
 export function DuelShowdown({
   arrives,
   buddy,

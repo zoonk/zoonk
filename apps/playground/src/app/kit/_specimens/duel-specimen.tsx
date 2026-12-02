@@ -4,7 +4,7 @@ import { CheckpointProvider } from "@zoonk/learn/checkpoints/checkpoint-context"
 import { CheckpointDuelView } from "@zoonk/learn/checkpoints/checkpoint-duel-view";
 import { CheckpointScreen } from "@zoonk/learn/checkpoints/checkpoint-screen";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import { ADAPTERS, BUDDY } from "../../design/moments/celebration-specimens";
 import {
   type DuelActions,
@@ -24,7 +24,6 @@ const MISS = false;
 
 type LiveDuel = { answered: readonly boolean[]; quiet?: boolean; size: FightSize };
 
-/** Verdicts so far; a playable duel starts after them. `quiet` is the Sounds setting turned off. */
 const LIVE: Readonly<Record<string, LiveDuel>> = {
   live: { answered: [], size: "phase" },
   "near-loss": { answered: [HIT, MISS, HIT, MISS, HIT, HIT, MISS], size: "phase" },
@@ -33,7 +32,6 @@ const LIVE: Readonly<Record<string, LiveDuel>> = {
   weekly: { answered: [], size: "weekly" },
 };
 
-/** Verdicts with the last one on screen, as the bar shows it. */
 const BEATS: Readonly<Record<string, { size: FightSize; verdicts: readonly boolean[] }>> = {
   deciding: { size: "phase", verdicts: [HIT, HIT, MISS, HIT, HIT, MISS, HIT, HIT, HIT] },
   hit: { size: "phase", verdicts: [HIT, HIT, HIT] },
@@ -87,26 +85,22 @@ function Screen({
   );
 }
 
-/** The real duel with a grader in the page: it plays to either end, sounds and showdown included. */
 function Live({ answered, quiet, size }: LiveDuel) {
-  const checkpoint = useMemo(() => duelCheckpoint({ answered, size }), [answered, size]);
+  const checkpoint = duelCheckpoint({ answered, size });
   const verdicts = useRef([...answered]);
 
-  const actions = useMemo<DuelActions>(
-    () => ({
-      answer: async ({ answer }) => {
-        const isCorrect = "selectedIndex" in answer && answer.selectedIndex === RIGHT_OPTION;
-        await wait(GRADING_MS);
-        verdicts.current = [...verdicts.current, isCorrect];
-        return { isCorrect, reinforcementLessons: null, transcript: null };
-      },
-      finish: async () => {
-        await wait(GRADING_MS);
-        return duelCompletion({ checkpoint, verdicts: verdicts.current });
-      },
-    }),
-    [checkpoint],
-  );
+  const actions: DuelActions = {
+    answer: async ({ answer }) => {
+      const isCorrect = "selectedIndex" in answer && answer.selectedIndex === RIGHT_OPTION;
+      await wait(GRADING_MS);
+      verdicts.current = [...verdicts.current, isCorrect];
+      return { isCorrect, reinforcementLessons: null, transcript: null };
+    },
+    finish: async () => {
+      await wait(GRADING_MS);
+      return duelCompletion({ checkpoint, verdicts: verdicts.current });
+    },
+  };
 
   return <Screen actions={actions} checkpoint={checkpoint} quiet={quiet} />;
 }
@@ -117,7 +111,6 @@ async function ignore() {
   // A still picture: nothing to send.
 }
 
-/** One answer's beat held on screen, to look at. */
 function Beat({ size, verdicts }: { size: FightSize; verdicts: readonly boolean[] }) {
   const checkpoint = duelCheckpoint({ size });
 

@@ -15,6 +15,11 @@ type DuelOutcome = "lost" | "won";
 
 const STILL = { lost: "smug", won: "defeated" } as const;
 
+const SIZE_CLASS = {
+  inline: "size-28 sm:size-32",
+  stage: "size-56 lg:size-64 [@media(height<36em)]:size-28",
+} as const;
+
 /**
  * The Trickster behind his shield. A decided duel draws how it ended: the shield in two halves at
  * his feet, or whole in front of him. `reaction` is the act this moment plays once (an answer's
@@ -27,17 +32,19 @@ export function TricksterArt({
   outcome,
   reaction,
   ref,
+  size = "inline",
 }: {
   className?: string;
   cracks?: 0 | 1 | 2;
   outcome?: DuelOutcome;
   reaction?: Reaction<TricksterActName>;
   ref?: React.Ref<ActorHandle<TricksterActName>>;
+  size?: keyof typeof SIZE_CLASS;
 }) {
   return (
     <span className="relative flex shrink-0" data-slot="trickster-art">
       <TricksterActor
-        className={cn("size-28 sm:size-32", className)}
+        className={cn(SIZE_CLASS[size], className)}
         cracks={cracks}
         expression={outcome && !reaction ? STILL[outcome] : "sly"}
         reaction={reaction}

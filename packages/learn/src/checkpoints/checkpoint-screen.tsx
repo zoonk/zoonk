@@ -47,7 +47,6 @@ export function CheckpointScreen({
   checkpoint: CheckpointView;
   hrefs: CheckpointHrefs;
   renderCeremony?: MomentCeremony;
-  /** The learner's Sounds setting. */
   soundsEnabled: boolean;
 }) {
   const given = useAnswersGiven(actions);

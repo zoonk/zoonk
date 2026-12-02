@@ -14,7 +14,6 @@ export type DuelBeat = "block" | "hit";
 /** A plate that slams in from above its size, a ring that lands from nothing. */
 const SLAM_CLASS = "animate-settle [--settle-from:2.4]";
 
-/** `band` is the count beside the Trickster after an answer, where the hit lands. */
 type MeterSize = "band" | "header";
 
 const PLATES_CLASS: Readonly<Record<MeterSize, string>> = {

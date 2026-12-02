@@ -143,7 +143,6 @@ function useShowdownFacts(): DuelShowdownFacts | null {
   );
 }
 
-/** The ending's sound plays once, for the Continue that opened it. */
 function useEndingSound({ live, won }: { live: boolean; won: boolean }) {
   const { soundsEnabled } = useCheckpointScreen();
   const played = useRef(false);
@@ -165,7 +164,6 @@ function hasEarnedMore(completion: StudyBlockCompletionView | null): boolean {
   );
 }
 
-/** What the duel's block earned besides its ending: the day's missions, a level, a new belt. */
 function EarnedScreen({ title }: { title: string }) {
   const { hrefs } = useCheckpointScreen();
 

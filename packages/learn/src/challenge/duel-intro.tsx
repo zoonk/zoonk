@@ -18,8 +18,6 @@ import { type TaskFrameAside } from "../shell/task-frame";
 import { useChallengeScreen } from "./challenge-context";
 import { TopicRows, useTopicsTitle } from "./challenge-topics";
 
-const HIM_CLASS = "size-56 sm:size-56 lg:size-64 [@media(height<36em)]:size-28";
-
 /** His theme plays once, for the press that opened a fight the learner can start. */
 function useThemeSound(soundsEnabled: boolean) {
   const { challenge } = useChallengeScreen();
@@ -38,20 +36,20 @@ function Him() {
   const { passMark, result, status } = challenge;
 
   if (status === "done") {
-    return <TricksterArt className={HIM_CLASS} cracks={2} outcome="won" />;
+    return <TricksterArt size="stage" cracks={2} outcome="won" />;
   }
 
   if (status === "tried" && result && passMark) {
     return (
       <TricksterArt
-        className={HIM_CLASS}
+        size="stage"
         cracks={getShieldCracks({ broken: result.correct, segments: passMark })}
         outcome="lost"
       />
     );
   }
 
-  return <TricksterArt className={HIM_CLASS} reaction={{ act: "sly" }} />;
+  return <TricksterArt size="stage" reaction={{ act: "sly" }} />;
 }
 
 function useQuestionsLine() {
@@ -66,10 +64,6 @@ function useQuestionsLine() {
       : t("{count, plural, one {# question} other {# questions}}", { count });
 }
 
-/**
- * The fight's size, drawn: a plate for each right answer it takes to win, blue where a try already
- * landed one, with the rule and the number of questions under its two ends.
- */
 function Shield() {
   const t = useExtracted();
   const { challenge } = useChallengeScreen();
@@ -132,11 +126,7 @@ function Prize() {
   );
 }
 
-/**
- * The Trickster's own screen before a fight, on a `Stage`: him, the title, his shield as the plates
- * it takes to break and the prize. A weekly bout and a phase's fight are the same screen, told
- * apart by the plates and the prize.
- */
+/** A weekly bout and a phase's fight are one screen, told apart by the plates and the prize. */
 export function DuelIntro({ soundsEnabled }: { soundsEnabled: boolean }) {
   const t = useExtracted();
   const { challenge } = useChallengeScreen();
@@ -166,14 +156,12 @@ export function DuelIntro({ soundsEnabled }: { soundsEnabled: boolean }) {
   );
 }
 
-/** What he'll ask sits in the panel beside the screen where there is one. */
 export function useDuelIntroAside(): TaskFrameAside | null {
   const title = useTopicsTitle();
 
   return title ? { children: <TopicRows />, label: title, title } : null;
 }
 
-/** On a phone what he'll ask waits behind the header's "…", with the fight's skip. */
 export function DuelIntroMenu() {
   const title = useTopicsTitle();
   const [open, setOpen] = useState(false);

@@ -102,7 +102,6 @@ function question(index: number, answered: boolean | undefined): Question {
   };
 }
 
-/** `answered` are the verdicts of the questions already answered, in order. */
 export function duelCheckpoint({
   answered = [],
   result = null,
@@ -142,7 +141,6 @@ export function duelCheckpoint({
   };
 }
 
-/** A duel in the middle of an answer's beat: the last verdict is the one on screen. */
 export function duelState(verdicts: readonly boolean[]): DuelState {
   const last = verdicts.length - 1;
   const isCorrect = verdicts[last] ?? false;
