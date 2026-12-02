@@ -2,6 +2,7 @@ import { type FeatureSlug } from "@/lib/public/marketing-pages";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { VerdictBarFix, VerdictBarStruck } from "@zoonk/learn/_components/verdict-bar";
 import { TricksterArt } from "@zoonk/learn/checkpoints/trickster-art";
+import { TricksterShieldPlates } from "@zoonk/learn/checkpoints/trickster-shield";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowRightIcon, AwardIcon, BellIcon, FastForwardIcon, RotateCcwIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -10,8 +11,8 @@ import { TextLines, UNKNOWN, Wave } from "./scenes/drawing-kit";
 import { Readout, WrongMark, getSceneCalendar } from "./scenes/scene-kit";
 
 const REVIEW_DOTS = [{ left: 0 }, { left: 14 }, { left: 36 }, { left: 76 }];
-const CHALLENGE_QUESTIONS = 10;
-const CHALLENGE_RIGHT = 6;
+const WEEKLY_TO_WIN = 4;
+const WEEKLY_BROKEN = 3;
 
 function Parts({ done, now = 1, total }: { done: number; now?: number; total: number }) {
   return (
@@ -186,16 +187,8 @@ export async function FeatureMini({ slug }: { slug: FeatureSlug }) {
       return (
         <span className="flex items-center gap-3">
           <TricksterArt className="size-12 sm:size-12" />
-          <span className="flex gap-1">
-            {Array.from({ length: CHALLENGE_QUESTIONS }, (_, index) => (
-              <span
-                className={cn(
-                  "h-5 w-1.5 rounded-full",
-                  index < CHALLENGE_RIGHT ? "bg-success" : "bg-surface-3",
-                )}
-                key={index}
-              />
-            ))}
+          <span className="w-24">
+            <TricksterShieldPlates broken={WEEKLY_BROKEN} segments={WEEKLY_TO_WIN} />
           </span>
         </span>
       );

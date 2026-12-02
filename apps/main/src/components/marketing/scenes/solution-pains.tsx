@@ -44,17 +44,22 @@ export async function FlashcardsAndQuestion() {
         {cards.map((card, index) => (
           <span
             className={cn(
-              "bg-card ring-border absolute flex h-18 w-[31%] flex-col justify-center rounded-xl px-3 ring-1 ring-inset sm:h-24 sm:px-4.5",
+              "bg-card ring-border absolute flex h-18 w-[31%] flex-col justify-center gap-0.5 rounded-xl px-2.5 ring-1 ring-inset sm:h-24 sm:px-4.5",
               CARD_SPOTS[index]?.className,
             )}
             key={card.word}
             style={{ transform: `rotate(${CARD_SPOTS[index]?.turn ?? 0}deg)` }}
           >
-            <span className="flex items-center justify-between gap-1 text-sm font-semibold tracking-[-0.01em] sm:text-lg">
-              <span lang={language}>{card.word}</span>
-              <DoneMark className="size-4" />
+            <span
+              className="truncate text-sm font-semibold tracking-[-0.01em] sm:text-lg"
+              lang={language}
+            >
+              {card.word}
             </span>
-            <span className="text-muted-foreground text-xs sm:text-sm">{card.meaning}</span>
+            <span className="text-muted-foreground flex items-center justify-between gap-1 text-xs sm:text-sm">
+              <span className="truncate">{card.meaning}</span>
+              <DoneMark className="size-3.5 shrink-0 sm:size-4" />
+            </span>
           </span>
         ))}
       </div>

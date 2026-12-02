@@ -129,8 +129,7 @@ export async function checkDuelQuestion(page: Page, number: number) {
   }).toPass({ timeout: 10_000 });
 
   await page.keyboard.press("Enter");
-  const decides = number === CHECKPOINT_PASS_MARK;
-  await expect(page.getByRole("status")).toHaveText(decides ? /^Correct!/u : "Correct!");
+  await expect(page.getByRole("status")).toHaveText(/^Hit!/u);
 }
 
 export async function answerDuelQuestion(page: Page, number: number) {

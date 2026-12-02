@@ -1,72 +1,33 @@
 "use client";
 
 import { type CheckpointQuestion } from "@zoonk/core/checkpoints/checkpoint-contract";
-import { BrainIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { playSound, preloadSounds } from "@zoonk/ui/lib/sounds";
+import { useExtracted } from "next-intl";
+import { useEffect, useRef } from "react";
 import { QuestionActions, QuestionMainAction } from "../_components/question-actions";
 import { QuestionTitle } from "../_components/question-title";
-import { StepRow, StepRows } from "../_components/step-card";
-import { TaskHeaderSegments, TaskHeaderTitle, type TaskSegment } from "../_components/task-header";
-import { TaskMeta } from "../_components/task-meta";
+import { TaskHeaderSegments, TaskHeaderTitle } from "../_components/task-header";
+import { TaskActionBar } from "../_components/task-layout";
+import { useAnswerAboveBar } from "../_utils/use-answer-above-bar";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { ItemSupport } from "../questions/item-text";
 import { NumericAnswerField } from "../questions/numeric-answer-field";
 import { TypedAnswerField } from "../questions/typed-answer-field";
 import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
-import { type TaskFrameAside } from "../shell/task-frame";
 import { useCheckpointScreen } from "./checkpoint-context";
-import { getCurrentQuestion, getDuelScore } from "./checkpoint-duel-state";
-import { DuelOver, Verdict } from "./checkpoint-duel-verdict";
 import { NoVerdictStep } from "./checkpoint-empty";
 import { CheckpointFrame, useCheckpointError } from "./checkpoint-frame";
 import { useChallengeName } from "./checkpoint-labels";
 import { CheckpointOptions } from "./checkpoint-options";
-import { getShieldCracks } from "./duel-ending";
+import { useDuelAside } from "./duel-aside";
+import { DuelBand, DuelDecisionLine } from "./duel-band";
+import { getAnswerBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
-import { type DuelBeat, TricksterShield, TricksterShieldPlates } from "./trickster-shield";
-import { useVerdictReactions } from "./use-verdict-reactions";
+import { TricksterShield } from "./trickster-shield";
+import { useDuelCount, useDuelQuestions, useIsDuel } from "./use-duel-count";
 
 const PERCENT = 100;
-
-function useDuelNumbers() {
-  const { checkpoint, duel } = useCheckpointScreen();
-  const score = getDuelScore({ checkpoint, state: duel.state });
-  const question = getCurrentQuestion({ checkpoint, state: duel.state });
-
-  const visibleIds = new Set(checkpoint.questions.map((candidate) => candidate.itemId));
-  const removedVerdicts = Object.entries(duel.state.verdicts).filter(([id]) => !visibleIds.has(id));
-
-  const position = question
-    ? removedVerdicts.length +
-      checkpoint.questions.findIndex((candidate) => candidate.itemId === question.itemId)
-    : score.answered - 1;
-
-  const visibleSegments = checkpoint.questions.map((candidate, index): TaskSegment => {
-    const verdict = duel.state.verdicts[candidate.itemId];
-
-    if (verdict !== undefined) {
-      return verdict ? "right" : "wrong";
-    }
-
-    return index + removedVerdicts.length === position ? "current" : "ahead";
-  });
-
-  const segments: TaskSegment[] = [
-    ...removedVerdicts.map(([, correct]): TaskSegment => (correct ? "right" : "wrong")),
-    ...visibleSegments,
-  ];
-
-  return { position, question, score, segments, total: score.questions };
-}
-
-function getDuelBeat(feedback: { isCorrect: boolean } | null): DuelBeat | null {
-  if (!feedback) {
-    return null;
-  }
-
-  return feedback.isCorrect ? "hit" : "block";
-}
 
 function getVerdictResult(verdict: { isCorrect: boolean } | null) {
   if (!verdict) {
@@ -122,10 +83,9 @@ function DuelAnswer({
 }
 
 function QuestionCard({ question }: { question: CheckpointQuestion }) {
-  const { checkpoint, duel } = useCheckpointScreen();
+  const { duel } = useCheckpointScreen();
   const { feedback } = duel.state;
   const verdict = feedback?.itemId === question.itemId ? { isCorrect: feedback.isCorrect } : null;
-  const { decision } = getDuelScore({ checkpoint, state: duel.state });
 
   return (
     <div className="flex flex-col gap-4" data-slot="checkpoint-question">
@@ -133,7 +93,6 @@ function QuestionCard({ question }: { question: CheckpointQuestion }) {
       <QuestionTitle text={question.question} />
 
       <DuelAnswer question={question} verdict={verdict} />
-      {verdict && <Verdict decision={decision} isCorrect={verdict.isCorrect} />}
     </div>
   );
 }
@@ -162,16 +121,16 @@ function DuelRecording({ question }: { question: CheckpointQuestion }) {
   );
 }
 
+/** Once an answer is checked the main action is Continue: the fight's beat never holds the learner. */
 function DuelAction() {
   const { duel } = useCheckpointScreen();
-  const { question, score } = useDuelNumbers();
+  const { question } = useDuelQuestions();
   const { feedback, pending, selected } = duel.state;
   const answered = !question || feedback !== null;
-  const nextAction = score.done ? "seeResult" : "next";
 
   return (
     <QuestionMainAction
-      action={answered ? nextAction : "confirm"}
+      action={answered ? "continue" : "check"}
       busy={pending}
       disabled={!answered && !selected}
       onPress={() => void (answered ? duel.next() : duel.confirm())}
@@ -179,128 +138,101 @@ function DuelAction() {
   );
 }
 
-function PrizeRow() {
-  const t = useExtracted();
-  const { checkpoint } = useCheckpointScreen();
-  const points = useFormatter().number(checkpoint.reward.brainPower);
-  const isWeekly = checkpoint.kind === "weekly";
+function DuelBar() {
+  const { duel } = useCheckpointScreen();
+  const { feedback } = duel.state;
+  const error = useCheckpointError();
+  const bar = useAnswerAboveBar();
+  const tone = feedback?.isCorrect ? "right" : "wrong";
 
   return (
-    <StepRows>
-      <StepRow>
-        <BrainIcon aria-hidden="true" />
-        <span className="min-w-0 flex-1 font-medium">
-          {isWeekly
-            ? t({
-                description:
-                  "Heading of a reward row: the Brain Power that finishing this weekly challenge earns. Not something still to finish.",
-                message: "Finishing",
-              })
-            : t({
-                description:
-                  "Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.",
-                message: "Winning",
-              })}
-        </span>
-        <span className="text-brain-text shrink-0 font-mono text-xs tabular-nums">
-          {t("+{points}", { points })}
-        </span>
-      </StepRow>
-    </StepRows>
+    <TaskActionBar
+      arrives
+      band={feedback && <DuelBand isCorrect={feedback.isCorrect} />}
+      note={error}
+      ref={bar}
+      tone={feedback ? tone : undefined}
+    >
+      <QuestionActions>
+        <DuelAction />
+      </QuestionActions>
+    </TaskActionBar>
   );
 }
 
-function TricksterPanel() {
-  const t = useExtracted();
-  const { checkpoint } = useCheckpointScreen();
-  const { score, total } = useDuelNumbers();
-  const trickster = useVerdictReactions();
-  const broken = Math.min(score.correct, checkpoint.passMark);
-  const toGo = checkpoint.passMark - broken;
+function useAnswerSound() {
+  const { duel, soundsEnabled } = useCheckpointScreen();
+  const isDuel = useIsDuel();
+  const played = useRef<string | null>(null);
+  const { feedback } = duel.state;
 
-  return (
-    <>
-      <div className="flex flex-col gap-4">
-        <TricksterArt
-          breaks={score.decision === "won"}
-          className="size-26 sm:size-26"
-          cracks={getShieldCracks({ broken, segments: checkpoint.passMark })}
-          ref={trickster}
-        />
+  useEffect(() => {
+    preloadSounds(isDuel ? ["crack", "knock", "shatter", "encore"] : ["right", "miss", "done"]);
+  }, [isDuel]);
 
-        <section className="flex flex-col gap-3">
-          <h3 className="text-sm font-medium">{t("The Trickster's shield")}</h3>
-          <TricksterShieldPlates broken={score.correct} segments={checkpoint.passMark} />
-          <TaskMeta
-            facts={[
-              score.decision === "won" && t("You won"),
-              score.decision === "lost" && t("He won"),
-              !score.decision &&
-                toGo > 0 &&
-                t({
-                  description: "Right answers the learner still needs to beat the Trickster.",
-                  message: "{count, plural, one {# more to win} other {# more to win}}",
-                  values: { count: toGo },
-                }),
-              !score.decision &&
-                t(
-                  "{count, plural, =0 {No questions left} one {# question left} other {# questions left}}",
-                  { count: total - score.answered },
-                ),
-            ]}
-          />
-        </section>
-      </div>
+  useEffect(() => {
+    if (!feedback || played.current === feedback.itemId) {
+      return;
+    }
 
-      {score.decision !== "lost" && <PrizeRow />}
-    </>
-  );
+    played.current = feedback.itemId;
+    const plain = feedback.isCorrect ? "right" : "miss";
+    const sound = isDuel ? getAnswerBeat(feedback.isCorrect).sound : plain;
+    playSound(sound, { silent: !soundsEnabled });
+  }, [feedback, isDuel, soundsEnabled]);
 }
 
-function useDuelAside(): TaskFrameAside {
+function DuelOver() {
   const t = useExtracted();
-  const { checkpoint } = useCheckpointScreen();
-  const name = useChallengeName(checkpoint);
-  const isBoss = checkpoint.kind !== "weekly";
+  const isDuel = useIsDuel();
+  const { broken, decision, plates } = useDuelCount();
 
-  return {
-    children: isBoss ? <TricksterPanel /> : <PrizeRow />,
-    label: name,
-    meta: isBoss
-      ? t("{count, plural, one {# right to win} other {# right to win}}", {
-          count: checkpoint.passMark,
-        })
-      : null,
-    title: name,
-  };
+  if (!isDuel || !decision) {
+    return (
+      <p className="text-foreground text-reading leading-6" role="status">
+        {t("Every question is answered.")}
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-4 py-8 text-center" role="status">
+      <span aria-hidden="true" className="with-aside:hidden flex">
+        <TricksterArt cracks={getShieldCracks({ broken, segments: plates })} />
+      </span>
+      <p className="text-xl leading-7 font-semibold tracking-[-0.02em]">
+        <DuelDecisionLine decision={decision} />
+      </p>
+    </div>
+  );
 }
 
 export function CheckpointDuelView() {
   const t = useExtracted();
-  const { checkpoint, duel } = useCheckpointScreen();
-  const { feedback } = duel.state;
-  const { position, question, score, segments, total } = useDuelNumbers();
+  const { checkpoint } = useCheckpointScreen();
+  const { position, question, score, segments, total } = useDuelQuestions();
+  const { beat, broken, chances, decision, misses, plates } = useDuelCount();
   const aside = useDuelAside();
-  const error = useCheckpointError();
   const name = useChallengeName(checkpoint);
-  const isBoss = checkpoint.kind !== "weekly";
+  const isDuel = useIsDuel();
   const empty = total === 0;
   const current = Math.min(position + 1, total);
   const label = t("Question {current, number} of {total, number}", { current, total });
   const value = total > 0 ? (score.answered / total) * PERCENT : 0;
   useScreenAtTop(question?.itemId ?? "over");
+  useAnswerSound();
 
   const shieldThenQuestions = (
     <>
       <TricksterShield
-        beat={getDuelBeat(feedback)}
-        broken={score.correct}
-        chances={total - checkpoint.passMark + 1}
+        beat={beat}
+        broken={broken}
+        chances={chances}
         className="with-aside:hidden"
-        held={score.decision === "lost"}
+        held={decision === "lost"}
         label={label}
-        misses={score.answered - score.correct}
-        segments={checkpoint.passMark}
+        misses={misses}
+        segments={plates}
         value={value}
       />
       <div className="without-aside:hidden">
@@ -309,19 +241,14 @@ export function CheckpointDuelView() {
     </>
   );
 
-  const progress = isBoss ? { bar: shieldThenQuestions } : { label, segments, value };
+  const progress = isDuel ? { bar: shieldThenQuestions } : { label, segments, value };
 
   return (
     <CheckpointFrame
       aside={empty ? null : aside}
-      footer={
-        <QuestionActions>
-          <DuelAction />
-        </QuestionActions>
-      }
-      footerNote={error}
+      bar={<DuelBar />}
       headerEnd={<TaskStudyBlockSkipMenu disabled={score.answered > 0} />}
-      headerTitle={<TaskHeaderTitle title={name} />}
+      headerTitle={<TaskHeaderTitle spoken={isDuel} title={name} />}
       progress={empty ? undefined : progress}
     >
       {question && <DuelRecording question={question} />}

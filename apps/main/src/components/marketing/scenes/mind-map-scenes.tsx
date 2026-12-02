@@ -83,3 +83,22 @@ export async function ChapterMindMap() {
     />
   );
 }
+
+export async function MatrixMindMap() {
+  const t = await getExtracted();
+
+  return (
+    <MindMapCard
+      branches={[
+        { leaves: [t("(2×3)(3×2) gives a 2×2")], title: t("The inside sizes must match") },
+        {
+          leaves: [t("Each entry is a row of the first times a column of the second")],
+          title: t("Row times column"),
+        },
+        { leaves: [t("AB is usually not BA")], title: t("Order matters") },
+      ]}
+      center={t("Matrix multiplication")}
+      title={t("Mind map · Matrix multiplication")}
+    />
+  );
+}

@@ -71,7 +71,7 @@ export const pt: ExampleSet = {
     anything: "entender física quântica",
     business: "conseguir meus primeiros 10 clientes",
     language: "falar inglês para morar em Londres",
-    school: "passar na prova de cálculo",
+    school: "passar na prova de álgebra linear",
   },
   move: "london",
   topic: {

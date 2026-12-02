@@ -4,6 +4,7 @@ import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { SCREEN_STEADY_MS } from "../../_utils/use-steady";
 import { LearnLink } from "../../learn-link";
 import { SavePlanNote } from "../../onboarding/save-plan-note";
 import { TaskMainLink } from "../../shell/task-frame";
@@ -35,7 +36,7 @@ export function FinishLink({ className }: { className?: string }) {
   const { exitHref } = useSessionSummary();
 
   return (
-    <TaskMainLink className={className} href={exitHref}>
+    <TaskMainLink className={className} href={exitHref} steadyMs={SCREEN_STEADY_MS}>
       {t("Finish")}
     </TaskMainLink>
   );

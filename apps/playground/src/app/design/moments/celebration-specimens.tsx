@@ -9,7 +9,6 @@ import {
   StepHeader,
   StepTitleNumber,
 } from "@zoonk/learn/_components/step-card";
-import { TricksterArt } from "@zoonk/learn/checkpoints/trickster-art";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { DayMoment, StepWithDayMoment } from "@zoonk/learn/session/day-moment";
 import { MomentSavingTitle } from "@zoonk/learn/session/moment-header";
@@ -79,12 +78,6 @@ const PRACTICE_MISSIONS: MissionMomentView = {
     { done: 0, kind: "somethingNew", minutes: 8, status: "todo", total: 1 },
   ],
 };
-
-const CHALLENGE_DONE: MissionMomentView["missions"] = [
-  { done: 1, kind: "review", status: "done", total: 1 },
-  { done: 1, kind: "challenge", status: "done", total: 1 },
-  { done: 0, kind: "practice", minutes: 6, status: "todo", total: 1 },
-];
 
 function BlockEnd({ children, title }: { children?: React.ReactNode; title: string }) {
   return (
@@ -256,30 +249,6 @@ export function MockEndSpecimen() {
           ceremony={null}
           missionMoment={MOCK_MISSIONS}
           reached={{ energy: 90, level: { color: "yellow", level: 4 } }}
-        />
-      </div>
-    </LearnProvider>
-  );
-}
-
-export function ChallengeWonSpecimen() {
-  return (
-    <LearnProvider adapters={ADAPTERS}>
-      <div className="max-w-column flex flex-col items-start gap-6">
-        <TricksterArt cracks={2} outcome="won" reacts />
-        <div className="flex flex-col items-start gap-3">
-          <p className="text-title">You beat the Trickster!</p>
-          <MomentReadouts brainPower={0} score={{ answered: 6, correct: 5 }} />
-        </div>
-        <DayMoment
-          buddy={BUDDY}
-          ceremony={null}
-          missionMoment={{
-            completed: ["challenge"],
-            fullMeal: { bonus: BONUS, paid: false },
-            missions: CHALLENGE_DONE,
-          }}
-          reached={NOTHING_REACHED}
         />
       </div>
     </LearnProvider>

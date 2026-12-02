@@ -33,14 +33,15 @@ test("Today waits for a scheduled written test and lets the learner open it once
   await page.goto("/today");
 
   const row = page.getByRole("listitem").filter({ hasText: "Mock exam" });
+  const preparing = row.getByRole("status", { name: "Loading" });
   const start = page.getByRole("button", { exact: true, name: "Start" });
-  await expect(row.getByText("Getting ready…", { exact: true })).toBeVisible();
+  await expect(preparing).toBeVisible();
   await expect(start).toBeHidden();
   await expect(prisma.mockExam.count({ where: { userId: day.user.id } })).resolves.toBe(0);
 
   await addWrittenExamPrompts(day);
   await page.reload();
-  await expect(row.getByText("Getting ready…", { exact: true })).toBeHidden();
+  await expect(preparing).toBeHidden();
   await start.click();
   await expect(page).not.toHaveURL(/\/today$/u);
 

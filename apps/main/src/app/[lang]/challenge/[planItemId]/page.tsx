@@ -8,6 +8,7 @@ import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
 import { withQuery } from "@/lib/with-query";
 import { getChallenge } from "@zoonk/core/checkpoints/get-challenge";
+import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
@@ -72,10 +73,10 @@ async function ChallengeContent({ params, searchParams }: Props) {
     });
   }
 
-  const skip = await readStudyBlockSkip(
-    challenge.blockId,
-    (block) => block.planItemId === planItemId,
-  );
+  const [skip, profile] = await Promise.all([
+    readStudyBlockSkip(challenge.blockId, (block) => block.planItemId === planItemId),
+    getLearningProfile(),
+  ]);
 
   return (
     <MainLearnProvider>
@@ -84,6 +85,7 @@ async function ChallengeContent({ params, searchParams }: Props) {
           challenge={challenge}
           moved={movedBy ? { changeId: movedBy, effect: result.moved ?? null } : null}
           sessionId={sessionId}
+          soundsEnabled={profile?.soundsEnabled ?? true}
         />
       </TaskStudyBlockSkip>
     </MainLearnProvider>

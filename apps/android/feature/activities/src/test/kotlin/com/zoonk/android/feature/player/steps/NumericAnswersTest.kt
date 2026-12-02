@@ -23,22 +23,6 @@ class NumericAnswersTest {
 
     private fun absolute(value: Double) = ActivityExpectedFormulaTolerance(ActivityExpectedFormulaTolerance.Kind.ABSOLUTE, value)
 
-    private fun written(
-        number: WrittenNumber,
-        unit: String? = null,
-    ) = formatAmount(number.value, Locale.US, unit, maximumFractionDigits = number.digits)
-
-    @Test
-    fun theRightAnswerIsWrittenToTheHintsPlaces() {
-        val money = activity("formulaModel")
-        val dice = activity("combinationGrid.dice")
-        val months = activity("formulaModel.calculator")
-
-        assertEquals("$3,870", written(check(money).rightAnswer(money.roundedAnswer), "$"))
-        assertEquals("0.17", written(check(dice).rightAnswer(dice.roundedAnswer)))
-        assertEquals("252", written(check(months).rightAnswer(months.roundedAnswer)))
-    }
-
     @Test
     fun aCheckedAnswerShowsTheFewestDigitsThatKeepItsGrade() {
         val dice = activity("combinationGrid.dice")

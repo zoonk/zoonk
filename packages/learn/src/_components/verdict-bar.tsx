@@ -139,47 +139,46 @@ function VerdictMark() {
 
 /**
  * The verdict's line: its mark, the word, and what ends it (a count, a streak, the notebook's
- * mark). `character` stands before it where one reacts to the answer (a duel's Trickster): then the
- * character is the band's object and the line sits beside it.
+ * mark).
  */
-export function VerdictBarHeader({
-  character,
-  children,
-  className,
-  ...props
-}: React.ComponentProps<"div"> & { character?: React.ReactNode }) {
+export function VerdictBarHeader({ children, className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div className={cn("flex items-center gap-4", className)} data-slot="verdict-header" {...props}>
-      {character && (
-        <span
-          aria-hidden="true"
-          className="relative flex size-32 shrink-0 items-center justify-center [@media(height<36em)]:size-16"
-          data-slot="verdict-character"
-        >
-          {character}
-        </span>
-      )}
-
-      <div className="flex min-h-5 min-w-0 flex-1 items-center gap-2">
-        <VerdictMark />
-        {children}
-      </div>
+    <div
+      className={cn("flex min-h-5 min-w-0 items-center gap-2", className)}
+      data-slot="verdict-header"
+      {...props}
+    >
+      <VerdictMark />
+      {children}
     </div>
+  );
+}
+
+/**
+ * The line's small label in the bar's tone, for a screen with its own word (a duel's "Hit!"). A
+ * check's verdict is `VerdictBarVerdict`.
+ */
+export function VerdictBarWord({ children, className, ...props }: React.ComponentProps<"h2">) {
+  const tone = use(ToneContext);
+
+  return (
+    <h2
+      className={cn(
+        "min-w-0 text-sm leading-5 font-medium wrap-break-word",
+        WORD_CLASS[tone],
+        className,
+      )}
+      data-slot="verdict-word"
+      {...props}
+    >
+      {children}
+    </h2>
   );
 }
 
 /** The word for one of the checks' verdicts, as the line's small label; its tone is `VERDICT_TONE`'s. */
 export function VerdictBarVerdict({ verdict }: { verdict: Verdict }) {
-  const tone = use(ToneContext);
-
-  return (
-    <h2
-      className={cn("min-w-0 text-sm leading-5 font-medium wrap-break-word", WORD_CLASS[tone])}
-      data-slot="verdict-word"
-    >
-      {useVerdictWord(verdict)}
-    </h2>
-  );
+  return <VerdictBarWord>{useVerdictWord(verdict)}</VerdictBarWord>;
 }
 
 /** What ends the verdict's line. A second one (a count, then the notebook's mark) follows the first. */
