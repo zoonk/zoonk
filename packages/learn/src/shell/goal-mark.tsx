@@ -18,7 +18,6 @@ function getFirstLetter(title: string): string {
 const GOAL_TILE_CLASS =
   "bg-muted text-foreground ring-input text-2xs grid size-4 shrink-0 place-items-center rounded-sm leading-none font-semibold uppercase ring-1 ring-inset";
 
-/** `className` sizes it, such as a goal's slot on a page. */
 export function GoalMark({ className, goal }: { className?: string; goal: GoalMarkGoal }) {
   if (isFlagCode(goal.languageFlag)) {
     return <Flag className={cn("w-4 shrink-0", className)} code={goal.languageFlag} />;
