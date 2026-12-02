@@ -5101,6 +5101,9 @@
           }
         }
       }
+    },
+    "Play the sound, then pick." : {
+      "comment" : "Before a sound to name by ear, above its choices"
     }
   },
   "version" : "1.0"

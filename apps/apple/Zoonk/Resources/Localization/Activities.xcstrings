@@ -1731,71 +1731,6 @@
         }
       }
     },
-    "%lld of %lld in the right group" : {
-      "comment" : "After checking a sorting activity",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld von %2$lld in der richtigen Gruppe"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld in the right group"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %2$lld en el grupo correcto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld sur %2$lld dans le bon groupe"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld su %2$lld nel gruppo giusto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正しく分類できた数：%1$lld / %2$lld"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "올바르게 분류한 항목 %1$lld/%2$lld개"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld z %2$lld we właściwej grupie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %2$lld no grupo certo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld / %2$lld öğe doğru grupta"
-          }
-        }
-      }
-    },
     "%lld of %lld links" : {
       "comment" : "How many cause-effect links the learner made, of how many there are",
       "localizations" : {
@@ -3558,6 +3493,7 @@
       }
     },
     "Best reply:" : {
+      "comment" : "Before why the best reply of a conversation fits",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8228,7 +8164,7 @@
       }
     },
     "Stronger evidence" : {
-      "comment" : "After the check: the strong quote",
+      "comment" : "In Explain: the strong quote, after a weak one was picked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8287,7 +8223,7 @@
       }
     },
     "Stronger reasoning" : {
-      "comment" : "After the check: the strong reasoning",
+      "comment" : "In Explain: the strong reasoning, after a weak one was picked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8695,65 +8631,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld. adım yanlış."
-          }
-        }
-      }
-    },
-    "The wrong step. %@" : {
-      "comment" : "VoiceOver after the check: the step that was wrong, then its correction",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der falsche Schritt. %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El paso incorrecto. %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’étape incorrecte. %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il passaggio sbagliato. %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "間違っているステップです。%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "틀린 풀이 과정. %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Błędny krok. %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O passo errado. %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yanlış adım. %@"
           }
         }
       }
@@ -10310,7 +10187,7 @@
       }
     },
     "Your first pick: %@" : {
-      "comment" : "After the check: the move the learner first picked on a step, which was wrong",
+      "comment" : "Under a solved step: the move the learner first picked on it, which was wrong",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10836,6 +10713,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seçimin"
+          }
+        }
+      }
+    },
+    "Corrected: %@" : {
+      "comment" : "VoiceOver in Explain: what the wrong step of a worked answer should say"
+    },
+    "Step %lld, where you had it: %@" : {
+      "comment" : "VoiceOver: a checked step of a process the learner put in its right place",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld, where you had it: %2$@"
+          }
+        }
+      }
+    },
+    "Step %lld, you had it at %lld: %@" : {
+      "comment" : "VoiceOver: a checked step of a process that had to move, with the place the learner gave it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld, you had it at %2$lld: %3$@"
+          }
+        }
+      }
+    },
+    "The wrong step" : {
+      "comment" : "VoiceOver after the check: the step of a worked answer that was wrong"
+    },
+    "Your answer: %@" : {
+      "comment" : "VoiceOver in Explain: the reply the learner picked"
+    },
+    "Your answer: %@, correct answer: %@" : {
+      "comment" : "VoiceOver in Explain: a name the learner put on the wrong spot, then the right one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your answer: %1$@, correct answer: %2$@"
           }
         }
       }
