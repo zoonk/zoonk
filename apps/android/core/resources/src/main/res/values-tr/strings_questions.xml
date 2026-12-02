@@ -7,6 +7,7 @@
   "questions_drill_not_sure": "941f729f6be17382c7da16fc180cb6365abf714de2a808b988aad5e9a13ff356",
   "questions_drill_not_sure_praise": "cf5515ad003cb8962830b64675caef57a292b5c157221b1c421d0908b799510a",
   "questions_drill_open_lesson": "819a3e71e6a6f34d36c06b775c283eab7a5fbf7b2d1806842f3c5d4bd8fa1bea",
+  "questions_drill_redo": "3c054e573091d81e8de2001503d328dd4bab545ca08444d6fe9b11538ef07424",
   "questions_drill_spot_the_trap": "fb83bb3dc739516254165106a632c1cf45bfd21bfd6a8f1924f3e3a41c1d34bb",
   "questions_drill_start": "bbe316ef29a81cefa29a5168a576ef8b91f4d122916b6dac9339b3a5569c549a",
   "questions_drill_trap": "171c3390581acc2327b4296ae9f505c37275c388f9076d41603a25be3e953a40",
@@ -114,4 +115,9 @@ Marks the learner's answer as wrong. -->
     <string name="questions_drill_trap">Tuzak:</string>
     <string name="questions_drill_not_sure">Emin değilim</string>
     <string name="questions_drill_open_lesson">Dersi gözden geçir</string>
+    <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->
+    <plurals name="questions_drill_redo">
+        <item quantity="one">%1$s soru tekrar edilecek</item>
+        <item quantity="other">%1$s soru tekrar edilecek</item>
+    </plurals>
 </resources>

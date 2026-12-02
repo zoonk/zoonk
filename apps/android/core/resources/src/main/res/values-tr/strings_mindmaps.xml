@@ -11,6 +11,7 @@
   "mindmaps_chapter_finished": "585286dd586e53cef5b0ef447e3f09bce94a08ad43af468189f1751690114eee",
   "mindmaps_chapter_map": "d3b9a3717e10688d8d38d9309eb3b9994f9eab4bf5d5c94b996bac789b9ce9ae",
   "mindmaps_chapter_number": "c5cc22be9a5cb6fcbb06499c047a87f7dac8cc9d5e982ce13f95cea9c4d67e6c",
+  "mindmaps_chapters_with_no_map": "3df28a0eb388fe9ada74aea71c4c02e93568b2e7c4b75e28de3ebdeda7fd92c9",
   "mindmaps_count": "2d6a09adf096ceb24bbc34644a8817f9813e077a3919f56e4ef33775cef31b40",
   "mindmaps_create": "03191730764d64d8b6a55a0688d1329343d34b7435d02efb7e37a15f5919c385",
   "mindmaps_create_all": "5ffa65390045d120111c95785eb1acedf660f1c164c8aa185e7b04ec79eee8b2",
@@ -25,6 +26,7 @@
   "mindmaps_finish_review": "0b825e2b6734d9b6a7adcd072a57b3066f921969bf046f4b83d788c1e9eb0e25",
   "mindmaps_fit": "13ce7ea637bbd0381a39ca82b622679f58a53abfb0c3e68542dd559d79e512ca",
   "mindmaps_in_short": "510935e0b38e3a3470604c09f491aaa500aa08dad6b824f8660861ff1b97a43a",
+  "mindmaps_left_today": "cc511750b7cd2e757df5ceddb24d85b32e7582b9f1823893c8820f05435647b4",
   "mindmaps_lesson_map": "5bb30d0f45ecfde2b8e0f03f070e7671246641fbaf58a83675ef2e4e0b52df30",
   "mindmaps_lesson_maps": "f4c611dc71251ad1457882b1bd26d88a105f9b0f4deb3a81c5f80d628387c997",
   "mindmaps_lessons_count_free": "954fb3210cd4df678b8bf750eaaf1e3872e484ea46c29ad6d7c40419ade5e29e",
@@ -203,6 +205,16 @@
     <plurals name="mindmaps_being_made">
         <item quantity="one">%1$s harita hazırlıyoruz. Bu sırada buradan ayrılabilirsin.</item>
         <item quantity="other">%1$s harita hazırlıyoruz. Bu sırada buradan ayrılabilirsin.</item>
+    </plurals>
+    <!-- Beside the cells of new mind maps a free learner has left today, as in "2 left today". -->
+    <plurals name="mindmaps_left_today">
+        <item quantity="one">Bugün %1$s harita kaldı</item>
+        <item quantity="other">Bugün %1$s yeni harita kaldı</item>
+    </plurals>
+    <!-- At the cap on new mind maps: the row the chapters without a map fold behind. %1$d is how many. -->
+    <plurals name="mindmaps_chapters_with_no_map">
+        <item quantity="one">Haritasız ünite: %1$d</item>
+        <item quantity="other">%1$d haritası olmayan ünite</item>
     </plurals>
     <!-- Saves a map to study again. -->
     <string name="mindmaps_save">Kaydet</string>

@@ -12,7 +12,9 @@
   "player_language_move_earlier": "439ead68a8016d7dc3bba497cbc8c1467fd18fa89dbe14a2663a5dfa420bc696",
   "player_language_move_later": "62cd2d7c6a8e5c4fb2aac89e1e065113b8c8b63e975df714cbaa4411d0ee1143",
   "player_language_pick_words": "497224a3a92f0c1f46e09e9513475a2161cfa0b8ba759b73536d720364b4a65a",
+  "player_language_play_again": "dbb466fd6b197ede2122d4a0bd6236d339dff0149ed82ecf83ead01759d07125",
   "player_language_play_pronunciation": "c61cd1b3edde5233f772395a143ec3a1d9f0d9b707098456e08164c6c5b4b990",
+  "player_language_play_slowly": "91652c1cb8e0d3ba0d184531b11ecab0cd137ec7313d9c4b836aa62f01b92d51",
   "player_language_position": "df8511a228f42025999c8b860614a88a107a29f37b17c7f1c8ed02b75eac1d11",
   "player_language_pronunciation_tip": "53280989b781adb3fafc1e68fc17f49f2046a61da460e142c8b2c7065ee75c30",
   "player_language_remove": "563d07f384f7196e2a52ddb65c27a4d45f8b494faf40113697dcb2eeb398e869",
@@ -32,6 +34,10 @@
     <string name="player_language_which_means_this">Hangisi bu anlama geliyor?</string>
     <string name="player_language_what_do_you_hear">Ne duyuyorsun?</string>
     <string name="player_language_play_pronunciation">Telaffuzu dinle</string>
+    <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
+    <string name="player_language_play_slowly">Yavaşça oynat</string>
+    <!-- Screen reader name of the large button at the top of a question asked by ear, which plays its sentence again. -->
+    <string name="player_language_play_again">Yeniden oynat</string>
     <!-- Screen reader name of a vocabulary screen; %1$s is the word. -->
     <string name="player_language_vocabulary">Kelime: %1$s</string>
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->
