@@ -292,6 +292,7 @@ internal fun WebPlusPlan(
                 headline = { Text(stringResource(R.string.subscription_through_website)) },
                 onClick = manage,
                 leading = { MarkIcon(R.drawable.ic_credit_card) },
+                supporting = { Text(stringResource(R.string.subscription_manage_website)) },
                 trailing = { MarkIcon(R.drawable.ic_open_in_new, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             )
             if (state != PlusState.Unpaid) {
