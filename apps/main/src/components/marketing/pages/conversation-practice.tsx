@@ -77,7 +77,11 @@ export async function getConversationPracticePage(): Promise<MarketingPageConten
     ],
     siblings: {
       slugs: ["language-learning", "mistake-review", "spaced-review", "certificates", "study-plan"],
-      title: t("What conversation practice works with"),
+      title: t({
+        description:
+          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
+        message: "What conversation practice works with",
+      }),
     },
     title: t("Conversation practice out loud, before the real one | Zoonk"),
   };

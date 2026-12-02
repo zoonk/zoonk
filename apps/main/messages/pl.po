@@ -3845,10 +3845,11 @@ msgctxt "marketing.cNW_xu"
 msgid "Can I type instead of speaking?"
 msgstr "Czy mogę pisać zamiast mówić?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.1t2yMb"
 msgid "What conversation practice works with"
-msgstr "Z czym współpracuje ćwiczenie rozmów"
+msgstr "Co warto połączyć z ćwiczeniem rozmów"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.dDDp0-"
@@ -4742,10 +4743,11 @@ msgctxt "marketing.31mzWl"
 msgid "Does the written part count?"
 msgstr "Czy część pisemna jest uwzględniana?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.UMu81q"
 msgid "What a mock exam works with"
-msgstr "Z czym współpracuje egzamin próbny"
+msgstr "Co warto połączyć z egzaminem próbnym"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.NddFuf"
@@ -4866,10 +4868,11 @@ msgctxt "marketing.XNDwp1"
 msgid "Can I take back what it remembers?"
 msgstr "Czy mogę cofnąć to, co pamięta?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.2IJ7R4"
 msgid "What asking works with"
-msgstr "O co możesz pytać"
+msgstr "Co warto połączyć z zadawaniem pytań"
 
 #. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -5233,10 +5236,11 @@ msgctxt "marketing.KAUvDu"
 msgid "Does it work for languages?"
 msgstr "Czy sprawdza się w nauce języków?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.iN8AVt"
 msgid "What skipping works with"
-msgstr "Z czym można łączyć pomijanie znanych zagadnień"
+msgstr "Co warto połączyć z pomijaniem znanych treści"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.WIwbaO"
@@ -5338,10 +5342,11 @@ msgctxt "marketing.q0dyqp"
 msgid "Is spaced review free?"
 msgstr "Czy powtórki są bezpłatne?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.FV_xcJ"
 msgid "What spaced review works with"
-msgstr "Z czym łączą się powtórki?"
+msgstr "Co warto połączyć z powtórką"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.j0vKdM"
@@ -5443,10 +5448,11 @@ msgctxt "marketing.OWfbws"
 msgid "Can I have more than one plan for free?"
 msgstr "Czy mogę mieć więcej niż jeden plan za darmo?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.y42rpc"
 msgid "What your study plan works with"
-msgstr "Z czym działa twój plan nauki"
+msgstr "Co warto połączyć z planem nauki"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.5aBPzo"
@@ -5678,10 +5684,11 @@ msgctxt "marketing.FEYb06"
 msgid "Is writing feedback free?"
 msgstr "Czy informacja zwrotna do wypracowania jest bezpłatna?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.QkhEGd"
 msgid "What writing feedback works with"
-msgstr "Z jakimi egzaminami działa informacja zwrotna do wypracowania"
+msgstr "Co warto połączyć z informacją zwrotną do wypracowań"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.fui3JK"
@@ -5793,10 +5800,11 @@ msgctxt "marketing.6PcsMr"
 msgid "Is uploading free?"
 msgstr "Czy przesyłanie plików jest bezpłatne?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.Sz3MdU"
 msgid "What your own material works with"
-msgstr "Z czym działają twoje materiały"
+msgstr "Co warto połączyć z własnymi materiałami"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.tyem9A"

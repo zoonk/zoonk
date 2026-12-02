@@ -3845,10 +3845,11 @@ msgctxt "marketing.cNW_xu"
 msgid "Can I type instead of speaking?"
 msgstr "声に出さずに入力してもいいですか？"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.1t2yMb"
 msgid "What conversation practice works with"
-msgstr "会話練習に対応している機能"
+msgstr "会話練習とあわせて使いたい機能"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.dDDp0-"
@@ -4742,10 +4743,11 @@ msgctxt "marketing.31mzWl"
 msgid "Does the written part count?"
 msgstr "筆記試験も採点されますか？"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.UMu81q"
 msgid "What a mock exam works with"
-msgstr "模試でできること"
+msgstr "模試とあわせて使いたい機能"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.NddFuf"
@@ -4866,10 +4868,11 @@ msgctxt "marketing.XNDwp1"
 msgid "Can I take back what it remembers?"
 msgstr "覚えていることを取り消せますか？"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.2IJ7R4"
 msgid "What asking works with"
-msgstr "質問できる内容"
+msgstr "質問機能とあわせて使いたい機能"
 
 #. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -5233,10 +5236,11 @@ msgctxt "marketing.KAUvDu"
 msgid "Does it work for languages?"
 msgstr "語学にも使えますか？"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.iN8AVt"
 msgid "What skipping works with"
-msgstr "スキップ機能と組み合わせて使えるもの"
+msgstr "スキップ機能とあわせて使いたい機能"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.WIwbaO"
@@ -5338,10 +5342,11 @@ msgctxt "marketing.q0dyqp"
 msgid "Is spaced review free?"
 msgstr "間隔を空けた復習は無料で使えますか？"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.FV_xcJ"
 msgid "What spaced review works with"
-msgstr "間隔を空けた復習は何と一緒に使えますか"
+msgstr "復習とあわせて使いたい機能"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.j0vKdM"
@@ -5443,10 +5448,11 @@ msgctxt "marketing.OWfbws"
 msgid "Can I have more than one plan for free?"
 msgstr "無料で複数の学習計画を作れますか？"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.y42rpc"
 msgid "What your study plan works with"
-msgstr "学習計画と一緒に使えるもの"
+msgstr "学習計画とあわせて使いたい機能"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.5aBPzo"
@@ -5678,10 +5684,11 @@ msgctxt "marketing.FEYb06"
 msgid "Is writing feedback free?"
 msgstr "ライティングのフィードバックは無料ですか？"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.QkhEGd"
 msgid "What writing feedback works with"
-msgstr "ライティングのフィードバックに対応している試験"
+msgstr "ライティングのフィードバックとあわせて使いたい機能"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.fui3JK"
@@ -5793,10 +5800,11 @@ msgctxt "marketing.6PcsMr"
 msgid "Is uploading free?"
 msgstr "アップロードは無料ですか？"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.Sz3MdU"
 msgid "What your own material works with"
-msgstr "自分の資料で使えるもの"
+msgstr "自分の資料とあわせて使いたい機能"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.tyem9A"

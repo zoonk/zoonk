@@ -80,7 +80,11 @@ export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
     ],
     siblings: {
       slugs: ["mistake-review", "language-learning", "exam-prep", "study-plan", "short-lessons"],
-      title: t("What spaced review works with"),
+      title: t({
+        description:
+          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
+        message: "What spaced review works with",
+      }),
     },
     title: t("Spaced review: remember what you learn | Zoonk"),
   };

@@ -100,7 +100,11 @@ export async function getMockExamsPage(): Promise<MarketingPageContent> {
         "study-plan",
         "spaced-review",
       ],
-      title: t("What a mock exam works with"),
+      title: t({
+        description:
+          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
+        message: "What a mock exam works with",
+      }),
     },
     title: t("Mock exams timed like the real exam | Zoonk"),
   };

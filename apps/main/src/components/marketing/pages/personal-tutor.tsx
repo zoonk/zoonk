@@ -104,7 +104,11 @@ export async function getPersonalTutorPage(): Promise<MarketingPageContent> {
         "mind-maps",
         "study-plan",
       ],
-      title: t("What asking works with"),
+      title: t({
+        description:
+          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
+        message: "What asking works with",
+      }),
     },
     title: t({
       description:
