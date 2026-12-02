@@ -2,13 +2,16 @@
 <!-- eloqnt-fingerprints-v1
 {
   "pronunciation_continue": "4a967383a4ec715c85d7b589e7569500bf48aebfe1306ae3e5dd79741695aa06",
+  "pronunciation_continue_studying": "ca6f5b4b1bc36151faa465bbdd5900532d7f06de3e73fc90cfa7fb7fc9eca46b",
   "pronunciation_done": "8151d0cf7253591faa66d19209bd9eaddab54635292d8d102f94be6802df2ab8",
+  "pronunciation_hear_again": "b05ba6665501cbc20148718b1f32d42c955113063d2a2441f26de1ede046102d",
   "pronunciation_heard": "c60fbc5685073a17194aa46b5ab02a2f7f386155657ce3b3774091b8e6b77a9a",
   "pronunciation_listen": "6dde94a2e746075b1cfad4d418f42c2efdcac434f4ee4e7dbb60db5745d19536",
   "pronunciation_listen_slowly": "2b809c2b642d0a6634cdecfff93ee1e96d075bae4b36a9e7afc48fa148b3fb2d",
   "pronunciation_microphone_off": "3162228be97a65691a350e54a4defc4d04aa1589c0b2c7c77b6a8fc0f8d0dc78",
   "pronunciation_microphone_unavailable": "a70e6f7d7f5e2c54795b37b230ef72f8c1c4d22d74ad5484b46daded5267f67f",
-  "pronunciation_no_words": "93062d3f0f8ee6903c5f459ca65feaaadd281d1888360f0c9ce5f35295785900",
+  "pronunciation_no_words": "43c8a9078d5f477f2efc7e5caeb9cfa2f863ac251d43af72fa1e9c57ce4d3649",
+  "pronunciation_no_words_detail": "836508b49c7a73a845f3038a22d3144e714aeb546c298075bf28d04cb9eb4389",
   "pronunciation_nothing_said": "5a072b0e13aad1bb4ddb293b4dd7bfaa2b59975a86fd3c03635fa833e1b12758",
   "pronunciation_options": "84ff2034a0daf93af9701dcaf8dd8db3b1234eb174b85cabc801a662f08a53ae",
   "pronunciation_position": "f1b5a4d619eac5264c34232d5522fe0c41bc382046e6197f0e3b9e94ae7de464",
@@ -28,6 +31,8 @@
     <string name="pronunciation_position">Wort %1$s von %2$s</string>
     <string name="pronunciation_listen">Anhören</string>
     <string name="pronunciation_listen_slowly">Langsam anhören</string>
+    <!-- Screen reader name of the speaker button at the bar's start that plays the word to say again. -->
+    <string name="pronunciation_hear_again">Wort noch einmal anhören</string>
     <!-- %1$s is the word spelled the way it sounds in the learner's language, shown in a fixed-width font. -->
     <string name="pronunciation_say_it_like">Sag es wie %1$s</string>
     <string name="pronunciation_options">Seitenoptionen</string>
@@ -45,7 +50,10 @@
     <string name="pronunciation_save_failed">Das hat nicht geklappt. Deine Antworten bleiben erhalten.</string>
     <!-- Retries saving the round. -->
     <string name="pronunciation_save_retry">Noch einmal versuchen</string>
-    <string name="pronunciation_no_words">Heute gibt es keine Wörter zum Wiederholen.</string>
+    <string name="pronunciation_no_words">Heute musst du keine Wörter noch einmal aussprechen</string>
+    <string name="pronunciation_no_words_detail">Wörter, deren Aussprache dir schwerfiel, findest du hier wieder.</string>
+    <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
+    <string name="pronunciation_continue_studying">Weiterlernen</string>
     <string name="pronunciation_practice_done">Übung abgeschlossen</string>
     <string name="pronunciation_nothing_said">Dieses Mal nichts gesagt</string>
     <!-- Closes the finished round. -->

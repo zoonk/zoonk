@@ -9,8 +9,10 @@
   "player_action_see_answer": "78c7a248baa23de09dc7a8f412ec1868e707a0b53150131bd9429cb13ed64ab3",
   "player_action_see_how_it_went": "32db5aec309e0fa2a9769a8d8c3c7027a6056058a6849b1367380b364e06dd70",
   "player_action_start": "3442ccbca3221c7c4efd89bc1ca776098ea2442b28353581aada78c2c6a60a73",
+  "player_action_try_again": "c80b4f15d51d645654f14ee50d58477e24754d3c98cb2e3f643573c80830c098",
   "player_activity_example_data": "ba7e0a3455fe423ce884ffc0d4fb638324553e1e1456265592718d6960387e4f",
   "player_activity_source": "91e31df5ed37f885af53f6d7119592427ce5708777387793830b515520650d98",
+  "player_again": "95ea08fd2f66fc811cfc41b53811739d6c25b45a16b27a34c1dba8aa7d93b6e4",
   "player_ai_note": "7b586434692e8d5561a6d49f93e84deb6a43be7e5b0ad26d7797530d76542cfa",
   "player_already_knew": "65a76faa876042fc1cf38f42b77915a2a573a016ca9770ab054d81913c6e5c28",
   "player_also_correct_label": "5705193257c42e2b8c2b6c4e84f5f8eb78f1018f34641ca86c32ffcba0d00c8d",
@@ -156,6 +158,7 @@
   "player_time_studied": "90900aa4993095195ff3b1a35f6be396b52cbdb430c9a7a6ca5f2ed99c096b62",
   "player_try_again": "143b4053cb00f929da1efac948a68f7339f44f937f3b116de40d81fa1e715773",
   "player_turn_back_on": "f5213d75ea0dcd48773fa5e4ee581c8e41f0c739c526f7ef1c59164c0bf52322",
+  "player_unchecked_already_checked": "be82f97fa4dba36d4b338665f0a8fb2e8eb8b1b872e8bcc97148365e51939b69",
   "player_unchecked_updated": "aca0bcf35d5a877e4625a7eadf36abf6b3c7cd9953412b5330be08197020ed9a",
   "player_unsupported_description": "2b338b7368a4665f2191517bad1f8a34ef798836f2faa0273b331b2d4f9477d2",
   "player_unsupported_title": "01d38248565d8461696d73aa9dad5fd60174b1b2d280de8f95e8e63241427fb3",
@@ -216,6 +219,10 @@
     <string name="player_action_see_answer">Ver resposta</string>
     <string name="player_action_see_how_it_went">Ver resultado</string>
     <string name="player_action_start">Começar</string>
+    <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
+    <string name="player_action_try_again">Tentar de novo</string>
+    <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
+    <string name="player_again">De novo</string>
     <string name="player_previous_screen">Tela anterior</string>
     <string name="player_quick_check">Teste rápido · %1$s de %2$s</string>
     <string name="player_notice_answer_not_saved">Sua resposta aqui não foi salva. Responda de novo para concluir a aula.</string>
@@ -248,6 +255,8 @@
     <string name="player_offer_no_thanks">Agora não</string>
     <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
     <string name="player_ask_something_else">Perguntar outra coisa</string>
+    <!-- Under "Not checked this time": the learner already checked this question a few times today, so their answer isn't graded either way. -->
+    <string name="player_unchecked_already_checked">Essa pergunta já foi conferida algumas vezes hoje, então esta resposta não conta.</string>
     <plurals name="player_key_points">
         <item quantity="one">%1$s de %2$s ponto principal</item>
         <item quantity="many">%1$s de %2$s pontos principais</item>

@@ -7,6 +7,7 @@
   "questions_drill_not_sure": "e030ccffcbfaea93ef84aaf6ab7674d350c45931cb158ea96d4c7759d33db7d4",
   "questions_drill_not_sure_praise": "78f8f8d4e3f126bfb114f4ccff54fc5de1990ec50fa138dbf5e82c2d9820b9c1",
   "questions_drill_open_lesson": "6bb6957d5fd122c6a30802eacc461471a9a8ac2eaf0db060a64b157aa772d037",
+  "questions_drill_redo": "c4351570328c5307cbf4ab2e01bcef30bde19cc1710b313d6c72831fa617f37b",
   "questions_drill_spot_the_trap": "6e91ebaff6f6938c838d9522d3f5fcd0b876db911099b394f44d9d8bebc88d3d",
   "questions_drill_start": "7c565608d2ac13fe4360f2d20b21d0368d4ffba91671fab56a83d3f58f205419",
   "questions_drill_trap": "88c96f0974a860560d30231b5f3d0457c6f9e659ac36fa3478ff4a7865d69fe2",
@@ -114,4 +115,9 @@ Marks the learner's answer as wrong. -->
     <string name="questions_drill_trap">Die Falle:</string>
     <string name="questions_drill_not_sure">Ich bin mir nicht sicher</string>
     <string name="questions_drill_open_lesson">Lektion noch einmal ansehen</string>
+    <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->
+    <plurals name="questions_drill_redo">
+        <item quantity="one">%1$s Frage zum Wiederholen</item>
+        <item quantity="other">%1$s Fragen zum Wiederholen</item>
+    </plurals>
 </resources>

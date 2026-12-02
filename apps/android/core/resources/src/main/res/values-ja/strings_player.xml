@@ -9,8 +9,10 @@
   "player_action_see_answer": "4268d5b5ad73fa744dc91d6bbf90b75ad33ca6f38d7eca67055e8b66ccb35d9b",
   "player_action_see_how_it_went": "816cf33ed055a9d03f819d71d1697bfe6c99583b4a6ee03b18fcfd3b7a06706b",
   "player_action_start": "1649d6a9ba65d883b9e2f2dd0afadd74846ad3f7ee19a5b3f4535986967d842a",
+  "player_action_try_again": "a9eb09b2d4a926bcc66e6c2d2f6c748e5bc3fd9c1b63a56b184a846a06e4b35b",
   "player_activity_example_data": "45cbbfc72222a02fa6cc59e0f2f8c0ff7865ff7b303bd9d2b6789fd53cd27ffa",
   "player_activity_source": "c8c37cef0f2841eda6a34b9e745285f1e356e1e3332b91a017680af8de1f52f2",
+  "player_again": "289abe48b19eb8436e2b2c85cab78c697465a1b7ea4eb0da9c70441abb47ddc1",
   "player_ai_note": "1b427d9de684bf3b3ee6b31f980af6da1c0e072bc973f305dfe32e001822e4d2",
   "player_already_knew": "9e0ebc0f29ee9d507ac776c046adbdd8cccd21e9d32a8f742c428a7763b271bd",
   "player_also_correct_label": "689f540528983d09072a7dbd27e56470d207fae5cf9b5830db4fb9f884d163d0",
@@ -156,6 +158,7 @@
   "player_time_studied": "de809d138f482b1ab33389771eebbdf8d9351f3b123c45d02dfb518835869ec7",
   "player_try_again": "98c42e59730cf58e9c534343d929414f919eb4b3d2e66179d23be4828287cd4e",
   "player_turn_back_on": "872169422f9fba93d783be85a9daf1e2824482bbf8e608159f3200d4146cbc9e",
+  "player_unchecked_already_checked": "7a5102af10bfb2f22b8fb4b393552eee9ef36e5dd5c7b4ef07f82c3f08185d09",
   "player_unchecked_updated": "02b2fd227ff9b38072057147a46520e2aecc40a16ab0372a19216e0ab045ea4d",
   "player_unsupported_description": "f0c129d5ffa57d89e812b44d6733afbe25e4830e9a084b5d8d0903fa88ceee57",
   "player_unsupported_title": "f74c9b10dfc0b655b3a58d69592c006f58895955c7e2f33f8ce0dd683290ff65",
@@ -216,6 +219,10 @@
     <string name="player_action_see_answer">答えを見る</string>
     <string name="player_action_see_how_it_went">結果を見る</string>
     <string name="player_action_start">始める</string>
+    <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
+    <string name="player_action_try_again">もう一度試す</string>
+    <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
+    <string name="player_again">もう一度</string>
     <string name="player_previous_screen">前の画面へ</string>
     <string name="player_quick_check">ミニテスト · %1$s/%2$s</string>
     <string name="player_notice_answer_not_saved">この問題の回答が保存されませんでした。レッスンを完了するには、もう一度答えてください。</string>
@@ -248,6 +255,8 @@
     <string name="player_offer_no_thanks">いいえ</string>
     <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
     <string name="player_ask_something_else">ほかのことを聞く</string>
+    <!-- Under "Not checked this time": the learner already checked this question a few times today, so their answer isn't graded either way. -->
+    <string name="player_unchecked_already_checked">今日はこの問題の答え合わせがすでに何度か行われているため、この答えはカウントされません。</string>
     <plurals name="player_key_points">
         <item quantity="other">要点%1$s個 / 全%2$s個</item>
     </plurals>

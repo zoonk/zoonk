@@ -38,8 +38,13 @@
   "activities_geometry_element_phosphorus": "88933c6081f25086d9da41b4d192ae45cc31f40cdce3cc36cf8eb10aa77b7c9a",
   "activities_geometry_element_silicon": "41057dd9a1d132231c15311435e5b801e1e6afbfc2e56a164848a684662b23da",
   "activities_geometry_element_sulfur": "02c91ac210e1492a58900c2ce86444310669cc0f9e8d339fbbffa2e6140feecc",
+  "activities_geometry_line_axis_down": "7c3a76ba11016d261f62f8959969854a042f1ab92264aab0d70f3dc2fa92e6fb",
+  "activities_geometry_line_axis_same": "b7fdc9474bf244f368021be8359b0cb6a25ccd4d77646fa37c49f59b23cb9787",
+  "activities_geometry_line_axis_up": "e6dd9332ee88c625c5d685aa725fb021d36756a66d67be1134eca28201856b0d",
   "activities_geometry_line_before": "5fce03df3e82528371b3da9b99d340941093b94617997f3442e9a502a44bb80d",
   "activities_geometry_line_description": "91feea512a74bb8e11ff1388a5c0ddaf97148ac8fdff6cc865310b40e3f47253",
+  "activities_geometry_line_hint_sideways": "dd1c5c0b1f710b1ee45f9e108259518a62d80d833d0f2e692d7b39914a9f463d",
+  "activities_geometry_line_hint_up_down": "003dde0b1e8f8983ac47a97f971bd4fe5cd8f8c8b979bf0e85dd9724144ca856",
   "activities_geometry_line_move": "4be8a3b918167d64408234b66ed2b15249f48d59ee789a994f163e887dde14df",
   "activities_geometry_line_moved_down": "7c548427b0d8dcda54e7531feca02367a89d7fbe04aea6d326fdd54fe3400525",
   "activities_geometry_line_moved_left": "ab8d7c7b4234c60de0832d821ac30745fa96027fd2af62461522736c75a7e5fb",
@@ -251,6 +256,16 @@
     <string name="activities_geometry_line_moved_up">%1$s: przesunięto w górę.</string>
     <!-- A line on a chart dragged down, like "Cost moved down." -->
     <string name="activities_geometry_line_moved_down">%1$s: przesunięto w dół.</string>
+    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: up". -->
+    <string name="activities_geometry_line_axis_up">%1$s: w górę</string>
+    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: down". -->
+    <string name="activities_geometry_line_axis_down">%1$s: w dół</string>
+    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: no change". -->
+    <string name="activities_geometry_line_axis_same">%1$s: bez zmian</string>
+    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves sideways. -->
+    <string name="activities_geometry_line_hint_sideways">Przeciągnij uchwyt linii w lewo lub w prawo.</string>
+    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves up and down. -->
+    <string name="activities_geometry_line_hint_up_down">Przeciągnij uchwyt linii w górę lub w dół.</string>
     <!-- Beside the dashed line showing where a line was before the learner moved it. -->
     <string name="activities_geometry_line_before">Wcześniej</string>
     <!-- Beside the dashed line showing how the line really moved, after checking the answer. -->

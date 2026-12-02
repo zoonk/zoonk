@@ -7,6 +7,7 @@
   "questions_drill_not_sure": "72a16d8cbcee2f75a36ef61495dbae08e73a27967f7eecf4306d20ce8985b2b0",
   "questions_drill_not_sure_praise": "a1817a538cab84782ed293ccaa4ca982b625c7abef363a1dea1ea25e4bf7b492",
   "questions_drill_open_lesson": "3f349b3fec1344e5d428e02e746f8de27a32171022dd43da11846b952e5409a1",
+  "questions_drill_redo": "8c0f30ec390190944b93ba80399da8eb13806ad6583f6f652c5439fd341ab23a",
   "questions_drill_spot_the_trap": "87685a98a12777df8f5ef6a20a218dec0a5209613118f212f6218ccc1c68ff41",
   "questions_drill_start": "c4eb2dd5aa0dc21f9a14d81db8ddc6858db5fbd988deec0e9fa39bfa1b4a4310",
   "questions_drill_trap": "34b791d073480a2ddd7bc01990049a1b302f35985000e9200dd3b676acdf4ba6",
@@ -111,4 +112,8 @@ Marks the learner's answer as wrong. -->
     <string name="questions_drill_trap">함정:</string>
     <string name="questions_drill_not_sure">잘 모르겠어요</string>
     <string name="questions_drill_open_lesson">레슨 복습하기</string>
+    <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->
+    <plurals name="questions_drill_redo">
+        <item quantity="other">다시 풀 문제 %1$s개</item>
+    </plurals>
 </resources>

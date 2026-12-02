@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="focustest_title">Focus test</string>
     <string name="focustest_find_focus">Find what to study most</string>
     <string name="focustest_find_start">Already know some of this?</string>
@@ -62,12 +62,12 @@
     <string name="focustest_not_today">Not today</string>
     <string name="focustest_not_today_failed">That didn\'t save. Try again.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
-    <plurals name="focustest_title_focus">
+    <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="one">Focus on this subject</item>
         <item quantity="other">Focus on these %d subjects</item>
     </plurals>
     <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
-    <plurals name="focustest_title_suggests">
+    <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
         <item quantity="one">The test suggests this subject</item>
         <item quantity="other">The test suggests these %d subjects</item>
     </plurals>
@@ -87,7 +87,7 @@
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">Your plan\'s focus</string>
     <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
-    <plurals name="focustest_chip_current">
+    <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="one">This subject</item>
         <item quantity="other">These %d</item>
     </plurals>

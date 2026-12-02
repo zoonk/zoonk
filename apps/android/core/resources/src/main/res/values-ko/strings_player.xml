@@ -9,8 +9,10 @@
   "player_action_see_answer": "661274ab1fdacf3af0434aea195c32329bd9c9d03955a125431292c822b48bc1",
   "player_action_see_how_it_went": "21ec15c4e4b2d30f40deffb86a5f0f26ac37db1e19dd22c4b126148ce2b88ea8",
   "player_action_start": "e2c9701c7258a63bd5a61ac0139cdd61e391ba01568124b9ac04bbf6ef7c98f6",
+  "player_action_try_again": "9e6a07cbe79b3c52a4508770809d7cfc872819a9312e03ee9b3f01e72979b1cb",
   "player_activity_example_data": "dd723799ce152b28251c1420f1343a4e2fa415986c49e53562ffdfb29bce035b",
   "player_activity_source": "a0694ea0103e19e0d81b5a56e32addc6f2bc81e053fbc25f3b58b6a90c469b91",
+  "player_again": "708f56f3c14994bcbe661832cfa13d2370e71a35323e631745103ee10ed4d502",
   "player_ai_note": "dc7150bd60c7b94ef3b18c2d66de66bd56a554a1c7f55f241aebe46f699a8c34",
   "player_already_knew": "6be34cb2030e9c01a7aaa37eb6f8f3e60c12ea0194476f0f4631e361007c6e50",
   "player_also_correct_label": "324a336c160c877c6df95944528598464882cce6c8c484dd981541acd4a8c09e",
@@ -156,6 +158,7 @@
   "player_time_studied": "8d717833957281ebf127c7c0f566d662795543a96bcf9a0decffa53dbd368118",
   "player_try_again": "95737d2eb9a6f0f443a636e4cc818c39e187a282219e4a7012c86b1e02f40484",
   "player_turn_back_on": "15c4c3fb952b165e2b481342edfc1d6e04b2a86f657202a2ee6895f3d815bb60",
+  "player_unchecked_already_checked": "b3e7a5e8420033b4214bab8a0fbb906bdb38ebcdd8d31fb59f637287ae2950c6",
   "player_unchecked_updated": "b8d5cec5d35c66705b66c37f91dfb90aa2dc878183cd4c261dcb8185325a79f7",
   "player_unsupported_description": "ba3e4ee6698e7eb45899e17034258d11d69cad844cf284dcfd983695ff208be9",
   "player_unsupported_title": "970ae6f689371e20dba9d5915a4073f9bd6af0ae6c52c862a1e4b6ce99030213",
@@ -216,6 +219,10 @@
     <string name="player_action_see_answer">정답 보기</string>
     <string name="player_action_see_how_it_went">결과 보기</string>
     <string name="player_action_start">시작하기</string>
+    <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
+    <string name="player_action_try_again">다시 시도</string>
+    <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
+    <string name="player_again">다시</string>
     <string name="player_previous_screen">이전 화면</string>
     <string name="player_quick_check">간단한 점검 · %1$s/%2$s</string>
     <string name="player_notice_answer_not_saved">이 문제의 답안이 저장되지 않았어요. 레슨을 마치려면 다시 답해 주세요.</string>
@@ -248,6 +255,8 @@
     <string name="player_offer_no_thanks">아니요, 괜찮아요</string>
     <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
     <string name="player_ask_something_else">다른 질문하기</string>
+    <!-- Under "Not checked this time": the learner already checked this question a few times today, so their answer isn't graded either way. -->
+    <string name="player_unchecked_already_checked">오늘 이미 이 문제를 몇 번 확인해서, 이번 답은 점수에 반영되지 않아요.</string>
     <plurals name="player_key_points">
         <item quantity="other">핵심 내용 %1$s/%2$s개</item>
     </plurals>

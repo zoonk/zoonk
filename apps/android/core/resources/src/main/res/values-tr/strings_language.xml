@@ -39,8 +39,10 @@
   "language_unit_continue": "7b38f0f909ee0aacdc5a3efaf7361544014bf8bd92b88cb075b65823449cf799",
   "language_unit_grammar_tips": "0e0b3388a8a1bc5ae998514c4414e324ec0e228cc4f8626094f9d63d178dcb83",
   "language_unit_mistakes": "44fc45071f8e63445e7a601454634189e2f3a3eebcc5794e6e5586484659a1bb",
+  "language_unit_number": "fd42c0f33153ba17d288100b41d6b48e79f241ffe2317b487367c2438aade68a",
   "language_unit_objectives": "c4b909a47b4fe941724454e4736d34bf9920fa94f345b153ba52e9ffb5783321",
   "language_unit_practice": "6dc18d64f605dde66e81b35d0ce15b1e0c55a6dbf5874214b13730f92a4f2b45",
+  "language_unit_practice_nothing": "55d478c76d2257a1540bf89d0fda3dbb88cd24c3799efef297853efff5d07c38",
   "language_unit_reference": "bf172d96a8d8b2553d58dcdfb225078f032b322f8fb0b90292afe789530b771d",
   "language_unit_start": "ebfc464a75518a2e04dba46b7469476fe016e2aefef9fb56176106729ffff853",
   "language_unit_summary": "069c082228090b7e64f237a7bfc4cad340e501eb86e9bc4daef5d83387fb99ac",
@@ -49,11 +51,13 @@
 }
 -->
 <resources>
-    <!-- How much of the unit is done, the unit being the subject: "33% done". -->
+    <!-- Under a unit's lessons meter: where it sits in the course, like "Unit 3". -->
+    <string name="language_unit_number">Ünite %1$s</string>
     <string name="language_unit_start">Başla</string>
     <string name="language_unit_continue">Devam et</string>
     <string name="language_unit_objectives">Bu ünitenin sonunda</string>
     <string name="language_unit_practice">Alıştırma yap</string>
+    <string name="language_unit_practice_nothing">Bu ünitede henüz çalışılacak bir şey yok.</string>
     <string name="language_unit_mistakes">Yanlışların</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->
     <string name="language_unit_reference">Başvuru kaynakları</string>

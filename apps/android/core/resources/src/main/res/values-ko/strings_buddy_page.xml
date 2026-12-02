@@ -8,11 +8,13 @@
   "buddy_page_count": "8146fe280d870d38686d1c963a7c2c8084c5a869aa7597155f9a2d13e5c1cc27",
   "buddy_page_energy_named": "6943ef5652b55f6a87e5283d5cacbeb697d02111373ac17781361cd20c98cf9f",
   "buddy_page_glasses_description": "b89bad04225b147cd6b13183d1834d26f1bea4519e9a15fed4152e3435eb052e",
+  "buddy_page_glasses_named": "74e67ccd17dcaddcc6a2d678e2b3d254e3c39d0d1bb12a4cba5363069604906e",
   "buddy_page_goal_greeting": "7576fa5c84cd0439c940b887a98d64d694a15e135679baf95143c2c2b3b6c467",
   "buddy_page_goal_label": "eb875645e31391b6e3405b746d7945e98d0d361bb62e19e732824e0c30d0fb26",
   "buddy_page_goal_placeholder": "782e3def5ee378111ae28f798db33a2c9d47f399af408ec522ef4aa897020f47",
   "buddy_page_greeting": "a1f7a867ac64ebac9e6afc5402f1bf13d6afa9ee3820bec0ef9852f6cad62e0c",
   "buddy_page_new_conversation": "ed23d73cc7dfc80b8a3ae950582c4c604daa20f48f03885f824397dd4b5e6e1b",
+  "buddy_page_past_conversations": "5a9ebc9f36374fdc1296a95cc9da047fd1283a3f0b7ac1a12b3543a6d3b93bdc",
   "buddy_page_placeholder": "9d7c4d53a0fc88d844fe8f2728dfffd75e71c4bad809740f4b81e7b8d46a5672",
   "buddy_page_remembers": "d09e1f99e35e8870b6fffedc2514aeabbf111b96249bed6e127002c01b23e6bf",
   "buddy_page_save_failed": "da96c6c1c1a3c2a5618882c626aa1f8552550013539c2b1eec617cb81f6011b8",
@@ -28,6 +30,9 @@
     <string name="buddy_page_change">%1$s 바꾸기</string>
     <string name="buddy_page_choose">짝꿍 고르기</string>
     <string name="buddy_page_weekly_summary">주간 요약</string>
+    <!-- Names the glasses the learner has collected for their study buddy, as a menu item that opens them; %1$s is the buddy's name. A name, not an action. -->
+    <string name="buddy_page_glasses_named">%1$s의 안경</string>
+    <string name="buddy_page_past_conversations">지난 채팅</string>
     <string name="buddy_page_count">%1$s/%2$s</string>
     <string name="buddy_page_save_failed">저장하지 못했어요. 다시 시도해 보세요.</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
@@ -49,7 +54,6 @@
     <string name="buddy_page_conversations_more_failed">채팅을 더 불러오지 못했어요. 다시 시도해 보세요.</string>
     <!-- The title of the buddy's Energy meter; %1$s is the buddy's name. -->
     <string name="buddy_page_energy_named">%1$s의 에너지</string>
-    <!-- %1$s is a belt, like "Orange belt". -->
     <string name="buddy_page_remembers">%1$s(이)가 기억하는 것</string>
     <!-- Under the buddy's glasses: the learner picks a pair they've earned, and the buddy wears it. -->
     <string name="buddy_page_glasses_description">얻은 안경 중에서 하나를 골라 보세요.</string>

@@ -9,22 +9,36 @@
   "recap_most_improved_value": "dd588a8c348b8deace49006e749f14b35341a0f56eeca4a14aec8646347ab0a5",
   "recap_new_topics": "7158d5e0fe7a8d3c22ddca37e96f0b14ae39af8c6f8fc5121402a30a9eade68c",
   "recap_phase_finished": "858356e895f497267d74fb3e49b0f6c4a2b946500f9d29306d01eafeeb8d3a15",
+  "recap_questions_count": "e934ca398123d3438321b24b81c96e1a29b81fd64a7fb4212bcb87bdcd6ec85f",
+  "recap_questions_more": "a51d3cb028677fb601f43a7d60bd8d29ad2c7fd9b8eb116cffc39d61a0654f3e",
   "recap_quiet_week": "e572f6a278de369f8d667240bc371488f8f00d2928818300b8681a53dfa5fbdf",
   "recap_reviews_done": "bc12e78101b6b98cb5597ef428fc6c8880847584052af00c36e84adf8c2f3b1e",
+  "recap_start": "9421f603aa8ca5b79588bdd777639dc11021a1a82b0600ff9c5fe1cbb3358e46",
+  "recap_time_more": "6a8fb75a03312f58d8ba6c3b339a260d28b3205162cca38805232b1044ed0930",
+  "recap_trap_hunter_badge_count": "1f17a45da1cd865e5f9ffb09bb1484b0490325889f6d6bfd8b9bde0a0159ee90",
   "recap_up_next": "1f326e91d49f79bb316c6d499b74fcc297d18ae70ceee25d38c367187b605100",
   "recap_what_a_week": "74b94fb819888651ab35ea93c464d53140d4e166e5bcd31912dc531415929d2e",
   "recap_what_a_week_name": "77f5dd97dc9c6705209c5a787fd3a089b444d61909f0b50c6d37cb2658be211e"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <plurals name="recap_days_studied">
         <item quantity="one">%d dia de estudo</item>
         <item quantity="many">%d dias de estudo</item>
         <item quantity="other">%d dias de estudo</item>
     </plurals>
+    <!-- Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”. -->
+    <string name="recap_time_more">%1$s a mais</string>
+    <!-- Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”. -->
+    <string name="recap_questions_more">%1$s a mais</string>
+    <!-- The week's questions as a large number with its word, such as “106 questions”. -->
+    <plurals name="recap_questions_count">
+        <item quantity="one">%1$s pergunta</item>
+        <item quantity="many">%1$s perguntas</item>
+        <item quantity="other">%1$s perguntas</item>
+    </plurals>
     <!-- %1$s is the name of a part of the learner's plan they finished this week, such as "Foundations". -->
     <string name="recap_phase_finished">Você concluiu %1$s.</string>
-    <!-- %1$s is the week's dates, such as "Oct 20 – 26". -->
     <!-- %1$s is the learner's first name. -->
     <string name="recap_what_a_week_name">Que semana, %1$s!</string>
     <string name="recap_what_a_week">Que semana!</string>
@@ -35,8 +49,14 @@
     <string name="recap_reviews_done">Revisões feitas</string>
     <string name="recap_mistakes_fixed">Erros corrigidos</string>
     <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
+    <plurals name="recap_trap_hunter_badge_count" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Insígnia de caça a pegadinhas</item>
+        <item quantity="many">Insígnias de caça a pegadinhas</item>
+        <item quantity="other">Insígnias de caça a pegadinhas</item>
+    </plurals>
     <string name="recap_most_improved">Maior evolução</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · de %2$s para %3$s</string>
     <string name="recap_up_next">A seguir</string>
+    <string name="recap_start">Começar</string>
 </resources>

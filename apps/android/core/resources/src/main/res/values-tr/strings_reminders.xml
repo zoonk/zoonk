@@ -2,18 +2,14 @@
 <!-- eloqnt-fingerprints-v1
 {
   "reminders_cancel": "79f8def944e0e859ce42d770c81e5a83463cb8120676d08a8585050c0787d8ea",
+  "reminders_change": "fb32751ef4a6aef1bab3fc7e99f0752ffffa80257eb09977e707ff5f06f5906b",
   "reminders_channel_description": "04ec539f9bdb1d0ffa4ac0d2d3cf58539277294a6dbb121bf9fd1b87e188ad1b",
   "reminders_channel_name": "6a17432697e217a52ac214cb4e078e4a4357c7463603ad99c4591b2e9889cb5d",
   "reminders_email": "8d9a99a8c15b98d03e475959b19bcd379ee8dfbe83af35cc54aaf8d16ef52d90",
   "reminders_email_instead": "b72031fe6916709f11a07b043dcf95005fbbc541484d48e94e2e82123ba5c38b",
   "reminders_email_needs_account": "fcc99fe0add9f8a76ac2a6ce2919c9f3c3693d8d1a6679ec38ec1246190f55f4",
-  "reminders_email_on": "2e01f58c40b779f03492964539598aa422bbae9ccb54cce0a486c92d38d7cbac",
-  "reminders_no_thanks": "43299ab3fcafea42a5f4b61da42c487e49efe5e66618a90ef796ec44638e21eb",
   "reminders_not_now": "97db0e11bbb687b9ef12256f6e5e199690d47440eed7abbf4af24eb6804d377a",
   "reminders_notifications_off": "e8bba6c0ad80bb494c0e4c7069b083c107e257b27a73a56709926f8bf493e055",
-  "reminders_offer_body": "8b0faa3119b6ed53a23ea1889d8d599a33b671995f06814edf53363acdc0a0bd",
-  "reminders_offer_title": "e5dfccc59bed7f4ddef0a45e79817aedca6ae71fecef07c67d397dddde6a3822",
-  "reminders_on": "d2c3445ba9f53f7faa8c5823a393deccda5e7a381174a1396c4de5fe320ad325",
   "reminders_open_settings": "2f613a29ae32c31b61d124d5003ed3eb1d87c4ba5b20d38d681c0f9c170f454f",
   "reminders_permission_body": "8c7f8ea341458672fddd2bfbba95640f6f92b3c34700f9b5712003c6747c45f2",
   "reminders_permission_continue": "59ecbf433506726837d92b9faf81ffa63d5f2ff51e42738c600f7cc44791392d",
@@ -21,8 +17,11 @@
   "reminders_push": "886b3cc3da33430701bb671c6d6e5dcc1d80130512bb272f074f0995d26e4c6a",
   "reminders_quiet": "8fd553c65db141d0eb514460c23f50d5c633f175f35b45a9ce4b7ab46b1c616d",
   "reminders_remind_me": "0afa86587f02b93d695daee48985484dcf4a57197a636f0ec400cf47d9526242",
+  "reminders_row_detail": "e9ee166e8994d0cb172290bb85552ad27b6258f06e8a6546338dc25371486282",
   "reminders_save": "9e604950a370a4c0faef4fe6b10ec17869b682d45306de18547127525a398ddf",
   "reminders_save_failed": "3f258696356444290a1b403aea58187994fa318a43d633ca38884866702e13ad",
+  "reminders_study_days_label": "138c95fdf01d3481db441f55e1b32fea48e8dd4b9940b0d67a4a3f8d64bb8f90",
+  "reminders_study_days_open": "8d23b4c080096785216da0ad45010bebfffcbb1c519c93d5216aa69ea5fc4161",
   "reminders_this_device": "d87fff155b56ba9d059aa0e4f32e2f401989ddccef1ab44a38458fea7e596f00",
   "reminders_time": "11972025c5144c6104076ec4845cc60dd849ce2f29f719122be2470ad7d33650",
   "reminders_time_title": "2aad43010734d81afe0f962d63f10802a9e5dd1a0db5e855ad271b640a4a6301",
@@ -35,9 +34,9 @@
     <string name="reminders_channel_name">Çalışma hatırlatmaları</string>
     <!-- Under the channel's name in Android's settings. -->
     <string name="reminders_channel_description">Günlük çalışmanı bitirmediysen çalışma günlerinde bir kez hatırlatırız.</string>
-    <!-- Under the reminders page's title: what reminders do; %1$s is the link "study days", which opens the Plan. -->
-    <!-- Link to the Plan inside "One reminder on your study days…" -->
     <string name="reminders_remind_me">Bana hatırlat</string>
+    <!-- Under "Remind me" on the day's end: when the study reminder comes. -->
+    <string name="reminders_row_detail">Çalışma günlerinde</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Zoonk bildirimleri kapalı.</string>
     <!-- Opens Android's notification settings for Zoonk. -->
@@ -57,6 +56,12 @@
     <string name="reminders_title">Hatırlatmalar</string>
     <!-- The time of day a reminder goes out, not an amount of time. -->
     <string name="reminders_time">Saat</string>
+    <!-- Opens the list of times to pick when the study reminder goes out. -->
+    <string name="reminders_change">Değiştir</string>
+    <!-- Small label over the seven weekday marks on Reminders: the days the learner's plan has them study. -->
+    <string name="reminders_study_days_label">Çalıştığın günler</string>
+    <!-- Names the row of study day marks on Reminders, which opens the plan to change them, such as "Study days: Monday, Tuesday. Change them in your plan". -->
+    <string name="reminders_study_days_open">Çalışma günleri: %1$s. Planından değiştir</string>
     <string name="reminders_email">E-posta hatırlatmaları</string>
     <!-- Guests have no email address yet. -->
     <string name="reminders_email_needs_account">E-posta hatırlatmaları almak için hesap oluştur</string>

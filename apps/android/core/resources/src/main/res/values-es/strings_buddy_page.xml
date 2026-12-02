@@ -8,11 +8,13 @@
   "buddy_page_count": "7667921acb46e446c9332dd169c1a8684badfa9390152db5999ebdf98013e56d",
   "buddy_page_energy_named": "2587fde7c2e8329f9c32e8d19d826a5909c607efc0e05bc89d3b4eca3c3a365f",
   "buddy_page_glasses_description": "bc05e509b1c1b9d78aafe012aecc8a90c6b5b8d259f713d7928dd90afddd2451",
+  "buddy_page_glasses_named": "4ca5c746d31d1407a954ea74f27d184a4812c9c38a72b8deb7c450d60557bd52",
   "buddy_page_goal_greeting": "482e41f66f31ef1091535d5300541e0d73bbe2e9a9019138c4c951524ef13731",
   "buddy_page_goal_label": "b0c81b485214ebcb14e2768d54d88eba2fca8f468a54d128cc3b9b28ac4f3859",
   "buddy_page_goal_placeholder": "8da342f207d6ea27c45c1f572a25b514a3670249e811e89692f898dce00188cd",
   "buddy_page_greeting": "5d5827091c200fe6929b2cf166017e3cd3ef4d5f78625d4e116af91ce679a910",
   "buddy_page_new_conversation": "03347a94db120f3e6ef625f6d81933d29ce92b449c248c213c69e7bea0269e3c",
+  "buddy_page_past_conversations": "11eddd3f679d643b0261308871c5c4c3cdb9ea7d507f56a4902a66d18a4eded4",
   "buddy_page_placeholder": "1f55601784ea0086c12ef541b582debbd703cd1aaad3737bdff2488b7fbf69f5",
   "buddy_page_remembers": "3a7662edf1d41bcc5313f083af80ba7a04ec6b5ebc93ccc646f371116658de01",
   "buddy_page_save_failed": "b3e9f99b160d3427891fe875be3e6f89dbd65c71e3f4a3a75e911eaf221b19de",
@@ -28,6 +30,9 @@
     <string name="buddy_page_change">Cambiar a %1$s</string>
     <string name="buddy_page_choose">Elegir tu compa</string>
     <string name="buddy_page_weekly_summary">Resumen semanal</string>
+    <!-- Names the glasses the learner has collected for their study buddy, as a menu item that opens them; %1$s is the buddy's name. A name, not an action. -->
+    <string name="buddy_page_glasses_named">Lentes de %1$s</string>
+    <string name="buddy_page_past_conversations">Chats anteriores</string>
     <string name="buddy_page_count">%1$s de %2$s</string>
     <string name="buddy_page_save_failed">No se pudo guardar. Inténtalo de nuevo.</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
@@ -49,7 +54,6 @@
     <string name="buddy_page_conversations_more_failed">No se pudieron cargar más chats. Inténtalo de nuevo.</string>
     <!-- The title of the buddy's Energy meter; %1$s is the buddy's name. -->
     <string name="buddy_page_energy_named">Energía de %1$s</string>
-    <!-- %1$s is a belt, like "Orange belt". -->
     <string name="buddy_page_remembers">Lo que %1$s recuerda</string>
     <!-- Under the buddy's glasses: the learner picks a pair they've earned, and the buddy wears it. -->
     <string name="buddy_page_glasses_description">Elige un par que hayas ganado.</string>

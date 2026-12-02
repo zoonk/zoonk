@@ -30,6 +30,7 @@
   "activities_math_balance_take_right": "e2ded367f648d89b815dfeb0d0084ac7f74be201ded2374b714bf596457f998b",
   "activities_math_balance_undo": "63f7c3fa08c9ae8a221a1392e8dab6440139db735f149e2484288b28410e5217",
   "activities_math_chance_description": "8708cccb0716b65bc0acab9ecf3971509acf249fb5657c70d6e05b04700d3829",
+  "activities_math_chance_exact": "b4fb73b60ec23ce7a7ee89f684c64714ba7d1e297705de30ff97f7bda6948f15",
   "activities_math_chance_no": "d7017db4f16205470359643dba69a067958ac09eca9d43ae363bd758fa537469",
   "activities_math_chance_pick_first": "e9d6e5c9797e00a19658daa46bec5ee679fcc04b25f2cffbeae701021616ee9a",
   "activities_math_chance_runs": "3ff3e0f92b85b6fe5f7f5792ffa8614f3e9d1b39586e0effb5d54edd37d399bc",
@@ -202,7 +203,8 @@
     <string name="activities_math_chance_your_guess">Ton estimation : %1$s</string>
     <!-- Shown where the simulation's chart will be, before the learner checks a guess. -->
     <string name="activities_math_chance_pick_first">Choisis ton estimation, puis vérifie-la pour lancer la simulation.</string>
-    <!-- Once the runs are in: the event, how often it came up, and its exact chance, like "Exactly 5 heads in 24% of the runs. The exact chance is 25%." -->
+    <!-- Once the runs are in, beside "Run again": the event's exact chance, like "The exact chance is 25%." -->
+    <string name="activities_math_chance_exact">La probabilité exacte est de %1$s.</string>
     <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s : %2$s dans %3$s des répétitions.</string>
     <!-- Under a chart of runs with two outcomes, the bar for runs where the event happened. -->

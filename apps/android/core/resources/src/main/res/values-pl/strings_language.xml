@@ -39,8 +39,10 @@
   "language_unit_continue": "7f0a72f448f1b19419fef4a3e61f5113dc3ed621d9b196d86853069eb1ad21f9",
   "language_unit_grammar_tips": "2d5024849c578b5ccd25ee9f80d8d6bcd06ab46f6eff3614526832db1f65f67d",
   "language_unit_mistakes": "72dbea75d60fd3518b377a76f6da08981991e2e60a8474a6c3b5e910ae5bb924",
+  "language_unit_number": "d32cb0fe63048396fd587b2455b82c6dff1e194ea416dcb6fe04412900a6ace3",
   "language_unit_objectives": "8991992365b570f4aa8ea5ccdb0af98e169ab70962775aa4aaa06aab1d2583d8",
   "language_unit_practice": "d55f72e5b89391f925c7abdfab0c2eed7acee4640c482c176ddcf60b14cb7b1c",
+  "language_unit_practice_nothing": "4962928491a87409e4488a11b4b93238206acedf331d49c3884cff29ebd40e5b",
   "language_unit_reference": "2cd62d580f019f3a296436a50d6ab90186cfba15e35adc6b5382543e03d7a382",
   "language_unit_start": "0b90d435c78d6ef7d84e2968edc59300632a2738dacd58dec285dfe49988ce7e",
   "language_unit_summary": "5fe4a19a4a17e6cb3cb544fd9f543fe40c66046405b0d81e1adcf12ab8688c88",
@@ -49,11 +51,13 @@
 }
 -->
 <resources>
-    <!-- How much of the unit is done, the unit being the subject: "33% done". -->
+    <!-- Under a unit's lessons meter: where it sits in the course, like "Unit 3". -->
+    <string name="language_unit_number">Dział %1$s</string>
     <string name="language_unit_start">Zacznij</string>
     <string name="language_unit_continue">Kontynuuj</string>
     <string name="language_unit_objectives">Po ukończeniu tego działu</string>
     <string name="language_unit_practice">Ćwicz</string>
+    <string name="language_unit_practice_nothing">W tym dziale nie ma jeszcze nic do przećwiczenia.</string>
     <string name="language_unit_mistakes">Twoje błędy</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->
     <string name="language_unit_reference">Materiały pomocnicze</string>

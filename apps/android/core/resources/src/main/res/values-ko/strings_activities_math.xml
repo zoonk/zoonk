@@ -30,6 +30,7 @@
   "activities_math_balance_take_right": "f464c37a13c90d19baa7e8c0b2110eeb95db5a90a8743f6771c392b76a2e4ae6",
   "activities_math_balance_undo": "3731cfd322e1e7fbef6f3d9451168b0c8a622ca86c4e9591da575174c5e5b59d",
   "activities_math_chance_description": "3e7f3989d93640976f377c3083be7e25829bf5984ac9c7b2ee0b454d57e6bbb4",
+  "activities_math_chance_exact": "c0ac962079ecdc347e9e0d9d6fa5dc33078f66a95ca3cdfd26c337dafcb16a75",
   "activities_math_chance_no": "65d56753be917cc81e4edc5a7ff5e4df96ec5b45accecaed5b4b206b203fc58d",
   "activities_math_chance_pick_first": "a27f1be05772ab5c8a7e05ab67e540803a0605cd8f44331b74dcf83c2e80fbc6",
   "activities_math_chance_runs": "3034841f26092c6a25f25ff23618e257b10792ff1fd7b5044a27a2f723ff4468",
@@ -200,7 +201,8 @@
     <string name="activities_math_chance_your_guess">내 예상: %1$s</string>
     <!-- Shown where the simulation's chart will be, before the learner checks a guess. -->
     <string name="activities_math_chance_pick_first">예상 확률을 고른 뒤 확인을 눌러 시뮬레이션을 실행하세요.</string>
-    <!-- Once the runs are in: the event, how often it came up, and its exact chance, like "Exactly 5 heads in 24% of the runs. The exact chance is 25%." -->
+    <!-- Once the runs are in, beside "Run again": the event's exact chance, like "The exact chance is 25%." -->
+    <string name="activities_math_chance_exact">정확한 확률은 %1$s예요.</string>
     <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s: %2$s. 전체 실험의 %3$s에서 나왔어요.</string>
     <!-- Under a chart of runs with two outcomes, the bar for runs where the event happened. -->

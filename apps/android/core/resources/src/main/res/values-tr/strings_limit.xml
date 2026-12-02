@@ -6,10 +6,23 @@
   "limit_create_account": "c554dd10688178a5f5e0e1214c0c3905c614a477e3ee465ae3dbda5849cb409f",
   "limit_explanations_day": "a5f83b33fe11c46d1e0c48ebfbebb3860d8282a78f25129bebd360fd7c658e31",
   "limit_explanations_used": "bd473a58d2160ba703b06e09667b1dda42e982d35767bbd2bb8e4a43b25cd77b",
+  "limit_free_lessons": "906ef5879bed4556f5d1b4b96d486a73a8a09b0b563aeec2ea31a4d8c010aa5f",
   "limit_goals_used": "35848798605ea22366d5fa6681fff9e520a10b29d610aa41eb0887ff3a4555a2",
   "limit_help_day": "7890ef1ab844e85e77c2c65f39d67476dbabe507d45e2bc6943ee07552479ac0",
   "limit_help_guest": "03be53c19deea2591bcd088dcb3cf19fdef21537e6698e5124601500f024f218",
   "limit_help_used": "bc560ee4a35e32865a2e462b392e2d5a5a1368f25e37011c3b49c293e5db679e",
+  "limit_label_call_time": "069e4640f63a4d0353de4d1ca0a8f0e0a095e98e042c116b5b63a1e56f95cf9c",
+  "limit_label_early_lessons": "ece5b3643639158fcf3f8bf0f3a92153ec45b248efea11a52544198657a4ce13",
+  "limit_label_explanations": "e9fcf36085bcf3f4eb8dcdf56ecd1441d16f5276d2c9d199aaea3ba3ff4d3afd",
+  "limit_label_limit": "3978508ef258b7d987a25462d0463c09c629621e8cabc9a44a60609d25c52b32",
+  "limit_label_maps": "fb2c9909bce8b6ee142b719f04904863c45401eb3d2ee9609fc449cae7318e50",
+  "limit_label_messages": "b61884c41c880a40131f68788a121f0dac4d9852fbb8c4f4af1efd55ceb42570",
+  "limit_label_new_lessons": "156d4cd6fcc5a650545c402a09575a13f3c46598c031d1942e223ab534c9c7dd",
+  "limit_label_questions": "45c9562a31ca78397b2a458d4cf74cabf0415761cbe1df6ce78aeb43ef55d67c",
+  "limit_label_runs": "af22d9ea98738451b656c32e6938ab1734f9036504bc770dc51da080cfc9f7e2",
+  "limit_label_uploads": "df8648215ea6458d5091cf5efb8bf926c1063bd23cd2a5c1a8acdb9b60c5fd59",
+  "limit_left": "9bef4b7d08f484ddcba67fed71ef38a37c939320644ee917167bc399d970ff61",
+  "limit_left_of_total": "04aba82b478301e75a05f3032cd62decce523e034d265612794d54864ccff551",
   "limit_lesson_ready": "ebfb6e8e1ff1bb3fb3b671c12c7313b6783c0bb17e4fefdfea29ee990e151d8c",
   "limit_lessons_day": "26cc5c7e6c13699cc7c7d240c0b6be874ae8bd0b94fafb9595551a70f3e8800f",
   "limit_lessons_free": "d123a4f073b7749b3c25a65163d7fef97385d9f872b1e55b8318db4202553057",
@@ -38,6 +51,12 @@
   "limit_questions_day": "9414a84de8a267a6049e0737df1b9cf7c0d825ebc8953f341643b21f8dd76d18",
   "limit_questions_used": "cb3677106a49741d48e2d8ec63f5a03aba2b98e16f3f33e497b39626c3632d1b",
   "limit_quick_explanations_used": "f557bf77ef6df9d439e77688013f94bcf5167e555712d8a4d6447626bd003508",
+  "limit_readout_later_today": "46a94636ff730d946ba552c44cf4855f2263e69a66fd7f27d0937c22291908fc",
+  "limit_readout_on": "3f93ac3a89fb8b3492e5bc2a6d1722a9f1b0314ba7867271159257463f8e8882",
+  "limit_readout_tomorrow": "045f25fd5b274076ff60a00e70d0d744f892e97dc5c8dc42ec8f425ed73d976e",
+  "limit_readout_when": "0489ecfb121e5e80e1c3287595471133d00a76ab92ca658d9b3c0d0ead8d6888",
+  "limit_row_later_today": "33364ad66b8ce1e8a565225f4bf286951ddf99b2b77a3a6b6acb8051094f4d03",
+  "limit_row_tomorrow": "e9646c7bf97888931f846bc502d7784019d0209b4d02d11f8c0a73d6823bc012",
   "limit_runs_day": "d6209b7ce3e540371dc969d2684d01af3acaf0f950539a88fe1ab7b121449ac9",
   "limit_runs_used": "3ddfb91fe40cdc72e04441c22bf19f2b4ba982cf3676a62fb5efa6b3aa4468d3",
   "limit_sentence": "b2ba71e50648d586b8f76853a2215cc9f0d7ede270ffbec2cbd0a7619864ef9b",
@@ -120,4 +139,45 @@
     <string name="limit_outlines_day">Bugün daha fazla erken erişim dersi yok</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">Erken erişim derslerini kullandın</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it. -->
+    <string name="limit_row_tomorrow">Yarın</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it. -->
+    <string name="limit_row_later_today">Bugün ilerleyen saatlerde</string>
+    <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
+    <string name="limit_readout_when">daha fazla %1$s</string>
+    <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->
+    <string name="limit_readout_tomorrow">yarın</string>
+    <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day. -->
+    <string name="limit_readout_later_today">bugün daha sonra</string>
+    <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
+    <string name="limit_readout_on">%1$s günü daha fazla</string>
+    <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
+    <string name="limit_left_of_total">%1$s / %2$s kaldı</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_free_lessons">Ücretsiz dersler</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_new_lessons">Yeni dersler</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_messages">Mesajlar</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_explanations">Açıklamalar</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_questions">Sorular</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_runs">Kod çalıştırma</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_uploads">Yüklemeler</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_maps">Yeni haritalar</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_call_time">Sohbet süresi</string>
+    <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
+    <string name="limit_label_early_lessons">Erken dersler</string>
+    <!-- On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back. -->
+    <string name="limit_label_limit">Limit doldu</string>
+    <!-- On Today's row of free lessons, beside their cells: how many are left, as in "2 left". -->
+    <plurals name="limit_left">
+        <item quantity="one">%1$s kaldı</item>
+        <item quantity="other">%1$s kaldı</item>
+    </plurals>
 </resources>

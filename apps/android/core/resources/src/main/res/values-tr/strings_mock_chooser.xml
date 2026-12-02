@@ -2,9 +2,12 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "2d65b7865b2fd54ad90d6b00a2e136806483c82586598ab10f67f746609998e1",
+  "mock_chooser_an_essay": "401bbf7465c125e39490fc55549ab2262b020a88d83e2b5795b1fcc9a5a3252e",
   "mock_chooser_both_tests": "50ccf96c58111328efdabcff5c118519da40417fbc245c582492a51a5ed738e6",
   "mock_chooser_day": "362d4b4b34578ac3ecc7d633518be97d873cbb1be4c2961330b566a376e79d35",
   "mock_chooser_day_without": "e966729c55f8dbe03b257ef9a74a413a582fe137219f3acda51e2e5240b662c4",
+  "mock_chooser_essay": "cc37bd2d80c1d11226e07d99e129e81a1ec46e23575555e30531cdd2a47bac5b",
+  "mock_chooser_essays": "bbca7e33608cd7182a8403dcef3046a99089ee21995303256114e0ff1a09ef62",
   "mock_chooser_exam_tests": "628b2ae861cf6d74998ca05f7296f917f529d4fa3fce9df260b9d44af95af320",
   "mock_chooser_failed": "931046e9d49fbeb43b8af6f88776bb90e72b1ec9bd51faa94b7ae46e459ccb03",
   "mock_chooser_full_exam": "8acfff91716edbecfcd969c8bca0096e4fb2b9a7fac4d6436afd16164077e616",
@@ -52,4 +55,13 @@
     <string name="mock_chooser_full_exam_without">Sınavın tamamı, %1$s hariç</string>
     <string name="mock_chooser_failed">Deneme sınavını başlatamadık. Tekrar dene.</string>
     <string name="mock_chooser_last_mock">Son deneme sınavın</string>
+    <!-- A mock exam option that is only the exam's written part, an essay. -->
+    <string name="mock_chooser_essay">Kompozisyon</string>
+    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
+    <plurals name="mock_chooser_essays">
+        <item quantity="one">%1$d kompozisyon</item>
+        <item quantity="other">%1$d kompozisyonluk</item>
+    </plurals>
+    <!-- Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
+    <string name="mock_chooser_an_essay">kompozisyon</string>
 </resources>

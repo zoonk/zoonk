@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "savedlessons_empty": "d414e518e55d812352de74548bc3dc1190668ffcbf8996eaff8132707464b711",
+  "savedlessons_empty": "8b632ea5d639ecdfc6a49baeb8616dc6dda1a10c7714d2d23a9470a86d959863",
   "savedlessons_no_longer_available": "f9733fe79e94340707f41deb54dfb5c91f899ea3b5f4edb3a0304f666eb5ec93",
   "savedlessons_remove": "e69a0807ae45a15954f62bb7b8184c6d39c59fa8b1d7118fc259aab9e1d6568e",
   "savedlessons_remove_failed": "9eb49b36f69f097d59a72d3f6dc8ae4b5defbfe5a08eac43c8b8f58d919e2b3f",
@@ -24,7 +24,8 @@
     <string name="savedlessons_saved_named">「%1$s」は保存済み</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">保存済みから削除</string>
-    <string name="savedlessons_empty">まだ保存したレッスンはありません。レッスンのブックマークをタップすると、ここに保存できます。</string>
+    <!-- Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
+    <string name="savedlessons_empty">どのレッスンでもブックマークをタップしてください。</string>
     <string name="savedlessons_no_longer_available">利用できなくなりました</string>
     <string name="savedlessons_remove">保存を解除する</string>
     <!-- What screen readers say for Remove, naming the lesson. -->
