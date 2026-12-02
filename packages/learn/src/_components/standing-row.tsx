@@ -4,13 +4,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CalendarCheckIcon, CalendarClockIcon, FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type StudySession } from "../session/session-types";
-import {
-  ListRowButton,
-  ListRowContent,
-  ListRowIcon,
-  ListRowTitle,
-  ListRowTrailing,
-} from "./list-group";
+import { ListRowIcon } from "./list-group";
 import { WeekDayRing } from "./week-row";
 
 type WeekDay = StudySession["week"]["days"][number];
@@ -70,50 +64,37 @@ function WeekRings({
   );
 }
 
-/**
- * Where the learner stands, as one row on Today and the Plan: a calendar mark, the standing as the
- * row's words (`children`: "Up to date", "Behind", "Day 1"), and the week as seven rings. It opens
- * the week's sheet. A screen reader gets the week as a count of the days studied.
- */
-export function StandingRow({
-  children,
-  className,
-  days,
-  localDate,
-  markedDate,
-  standing = "onTrack",
-  ...props
-}: Omit<React.ComponentProps<typeof ListRowButton>, "chevron"> & {
-  days: readonly WeekDay[];
-  localDate: Date;
-  markedDate?: Date | null;
-  standing?: Standing;
-}) {
-  const t = useExtracted();
+/** Where the learner stands, as the row's mark: amber when behind. */
+export function StandingMark({ standing = "onTrack" }: { standing?: Standing }) {
   const Mark = MARK[standing];
 
   return (
-    <ListRowButton
-      className={cn("flex-wrap gap-y-2", className)}
-      data-standing={standing}
-      {...props}
-    >
-      <ListRowIcon className={cn(standing === "behind" && "text-warning-text")}>
-        <Mark aria-hidden="true" />
-      </ListRowIcon>
+    <ListRowIcon className={cn(standing === "behind" && "text-warning-text")}>
+      <Mark aria-hidden="true" />
+    </ListRowIcon>
+  );
+}
 
-      <ListRowContent>
-        <ListRowTitle>{children}</ListRowTitle>
-      </ListRowContent>
+/** The week at the row's end; a screen reader gets it as a count of the days studied. */
+export function StandingRings({
+  days,
+  localDate,
+  markedDate,
+}: {
+  days: readonly WeekDay[];
+  localDate: Date;
+  markedDate?: Date | null;
+}) {
+  const t = useExtracted();
 
-      <ListRowTrailing>
-        <WeekRings days={days} localDate={localDate} markedDate={markedDate} />
-        <span className="sr-only">
-          {t("{count, plural, one {# day studied this week} other {# days studied this week}}", {
-            count: days.filter((day) => day.studied).length,
-          })}
-        </span>
-      </ListRowTrailing>
-    </ListRowButton>
+  return (
+    <>
+      <WeekRings days={days} localDate={localDate} markedDate={markedDate} />
+      <span className="sr-only">
+        {t("{count, plural, one {# day studied this week} other {# days studied this week}}", {
+          count: days.filter((day) => day.studied).length,
+        })}
+      </span>
+    </>
   );
 }

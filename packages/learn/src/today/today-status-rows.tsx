@@ -1,14 +1,6 @@
 "use client";
 
 import { isFullMeal } from "@zoonk/core/sessions/missions";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerFooter,
-  DrawerPopup,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@zoonk/ui/components/drawer";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChartNoAxesColumnIcon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -19,16 +11,14 @@ import { AllowanceCells } from "../_components/limit-row";
 import { useComesBackDay, useLimitLabels } from "../_components/limit-row-words";
 import {
   ListGroup,
-  ListRowButton,
   ListRowContent,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "../_components/list-group";
-import { SheetHeader } from "../_components/sheet-header";
-import { StandingRow } from "../_components/standing-row";
+import { SheetRow } from "../_components/sheet-row";
+import { StandingMark, StandingRings } from "../_components/standing-row";
 import { useLearnRoutes } from "../learn-context";
 import { MissionsSheet } from "../missions/missions-sheet";
 import { getLessonAllowance } from "./today-cap";
@@ -37,32 +27,6 @@ import { MissionsFace } from "./today-missions-face";
 import { TodayWeekSheet } from "./today-week-sheet";
 import { useStanding } from "./use-standing";
 import { useDayState } from "./use-today-copy";
-
-/** A row that opens a sheet: the row is the sheet's trigger, and the sheet is titled by its row. */
-export function SheetRow({
-  children,
-  footer,
-  row,
-  title,
-}: {
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-  row: React.ReactElement;
-  title: React.ReactNode;
-}) {
-  return (
-    <Drawer>
-      <DrawerTrigger render={row} />
-      <DrawerPopup>
-        <SheetHeader>
-          <DrawerTitle>{title}</DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="flex flex-col gap-6 pt-2">{children}</DrawerContent>
-        {footer && <DrawerFooter>{footer}</DrawerFooter>}
-      </DrawerPopup>
-    </Drawer>
-  );
-}
 
 function useLessonsLeftWords() {
   const t = useExtracted();
@@ -77,7 +41,7 @@ function useLessonsLeftWords() {
 }
 
 /** The free lessons, from three left: cells, what's left or the day more come back. */
-export function TodayLimitRow() {
+function TodayLimitRow() {
   const t = useExtracted();
   const { today } = useTodayScreen();
   const labels = useLimitLabels();
@@ -90,30 +54,23 @@ export function TodayLimitRow() {
     return null;
   }
 
-  const label = labels.freeLessons;
-
   const when = shown.limit ? comesBack : leftWords(shown.allowance.left);
 
   return (
     <SheetRow
       footer={<EnterLink href={routes.upgrade}>{t("Subscribe")}</EnterLink>}
-      row={
-        <ListRowButton data-slot="today-limit-row">
-          <ListRowLeading>
-            <ListRowIcon>
-              <LockIcon />
-            </ListRowIcon>
-          </ListRowLeading>
-          <ListRowContent>
-            <ListRowTitle>{label}</ListRowTitle>
-          </ListRowContent>
-          <ListRowTrailing className="shrink-0 gap-3">
-            <AllowanceCells allowance={shown.allowance} />
-            {when && <span>{when}</span>}
-          </ListRowTrailing>
-        </ListRowButton>
+      icon={
+        <ListRowIcon>
+          <LockIcon />
+        </ListRowIcon>
       }
-      title={label}
+      title={labels.freeLessons}
+      trailing={
+        <span className="flex items-center gap-3">
+          <AllowanceCells allowance={shown.allowance} />
+          {when && <span>{when}</span>}
+        </span>
+      }
     >
       <LessonAllowance allowance={shown.allowance} limit={shown.limit} />
     </SheetRow>
@@ -144,7 +101,7 @@ function TodaySummaryRow() {
   );
 }
 
-export function TodayMissionsRow() {
+function TodayMissionsRow() {
   const t = useExtracted();
   const { missions } = useTodayScreen();
 
@@ -153,31 +110,19 @@ export function TodayMissionsRow() {
   }
 
   const won = isFullMeal(missions.missions) && missions.fullMeal.earned;
-  const title = won ? t("Missions done") : t("Missions");
 
   return (
     <SheetRow
-      title={t("Today's missions")}
-      row={
-        <ListRowButton data-slot="today-missions-row">
-          <ListRowLeading>
-            <MissionsFace />
-          </ListRowLeading>
-          <ListRowContent>
-            <ListRowTitle>{title}</ListRowTitle>
-          </ListRowContent>
-          <ListRowTrailing className="shrink-0">
-            <BrainPowerAmount earned={won} points={missions.fullMeal.bonus} />
-          </ListRowTrailing>
-        </ListRowButton>
-      }
+      icon={<MissionsFace />}
+      title={won ? t("Missions done") : t("Missions")}
+      trailing={<BrainPowerAmount earned={won} points={missions.fullMeal.bonus} />}
     >
       <MissionsSheet />
     </SheetRow>
   );
 }
 
-export function TodayStandingRow() {
+function TodayStandingRow() {
   const { today } = useTodayScreen();
   const standing = useStanding();
   const { days } = today.session.week;
@@ -189,20 +134,19 @@ export function TodayStandingRow() {
 
   return (
     <SheetRow
+      icon={<StandingMark standing={standing.kind} />}
       title={standing.title}
-      row={
-        <StandingRow
-          data-slot="today-standing-row"
+      trailing={
+        <StandingRings
           days={days}
           localDate={localDate}
           markedDate={today.weeklyActivities?.[0]?.date}
-          standing={standing.kind}
-        >
-          {standing.title}
-        </StandingRow>
+        />
       }
     >
-      <TodayWeekSheet />
+      <div className="flex flex-col gap-6">
+        <TodayWeekSheet />
+      </div>
     </SheetRow>
   );
 }
