@@ -7,7 +7,7 @@ import { MistakeCauses, SavedMiss } from "../scenes/practice-scenes";
 import { ThreePapers } from "../scenes/sticks-pains";
 
 export async function getMistakeReviewPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
     art: <ThreePapers />,

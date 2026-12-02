@@ -43,7 +43,7 @@ export function TricksterShieldPlates({
   segments: number;
   size?: MeterSize;
 }) {
-  const t = useExtracted();
+  const t = useExtracted("tricksterShield");
   const cracked = Math.min(broken, segments);
 
   return (

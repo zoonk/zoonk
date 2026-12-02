@@ -26,7 +26,7 @@ const LINE_WIDTHS = [
 ];
 
 export async function ThreePapers() {
-  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
 
   return (
     <Drawing className="max-w-136">
@@ -109,7 +109,7 @@ export async function FadingWords() {
 }
 
 export async function UnansweredQuestion() {
-  const [t, calendar] = await Promise.all([getExtracted(), getSceneCalendar()]);
+  const [t, calendar] = await Promise.all([getExtracted("marketing"), getSceneCalendar()]);
 
   return (
     <Drawing className="flex max-w-lg flex-col gap-4 py-4">
@@ -129,7 +129,7 @@ export async function UnansweredQuestion() {
 }
 
 export async function ScatteredNotes() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   const notes = [
     { className: "left-[2%] top-[4%]", text: t("Percent change"), turn: -6 },
@@ -171,7 +171,7 @@ const FILE_SPOTS = [
 ];
 
 export async function FileHeap() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <Drawing>

@@ -24,7 +24,7 @@ import {
 } from "./scene-kit";
 
 export async function MockResult() {
-  const [t, { exam }] = await Promise.all([getExtracted(), getExampleSet()]);
+  const [t, { exam }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
   const { mock } = exam;
   const [first] = mock.scores;
   const sections = mock.total ? mock.scores : mock.scores.slice(1);
@@ -87,7 +87,7 @@ const BREAK_MINUTES = 10;
 
 export async function MockStart() {
   const [t, { exam }, minutes] = await Promise.all([
-    getExtracted(),
+    getExtracted("marketing"),
     getExampleSet(),
     getMinutesFormatter(),
   ]);
@@ -145,7 +145,7 @@ export async function MockStart() {
 }
 
 export async function PlanAfterMock() {
-  const [t, { exam }] = await Promise.all([getExtracted(), getExampleSet()]);
+  const [t, { exam }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
 
   return (
     <SceneCard>
@@ -216,7 +216,7 @@ function MockBar({ label, value }: { label: string; value: number }) {
 }
 
 export async function MockTrend() {
-  const [t, { exam }] = await Promise.all([getExtracted(), getExampleSet()]);
+  const [t, { exam }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
 
   return (
     <SceneCard>

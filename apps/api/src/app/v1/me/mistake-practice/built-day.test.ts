@@ -173,6 +173,15 @@ describe("mistake practice from a built study day", () => {
     );
 
     expect(finish.status).toBe(200);
+
+    await expect(finish.json()).resolves.toMatchObject({
+      story: {
+        beats: [expect.objectContaining({ kind: "done", mistakesFixed: 2, total: 2 })],
+        completionId: block.id,
+        version: 1,
+      },
+    });
+
     await expect(row()).resolves.toStrictEqual(completed);
   });
 });

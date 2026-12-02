@@ -8,7 +8,7 @@ import { UnansweredQuestion } from "../scenes/sticks-pains";
 import { TutorChat } from "../scenes/tutor-chat-scenes";
 
 export async function getPersonalTutorPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
   const limits = getFreePlanLimits();
 
   return {

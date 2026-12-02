@@ -32,6 +32,7 @@ export async function learnSiteMessages(locale: string): Promise<LearnMessages> 
     goalSwitcher,
     limits,
     planPhases,
+    tricksterShield,
   } = await learnMessages(locale);
 
   return {
@@ -44,5 +45,6 @@ export async function learnSiteMessages(locale: string): Promise<LearnMessages> 
     goalSwitcher,
     limits,
     planPhases,
+    tricksterShield,
   };
 }

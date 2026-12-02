@@ -8,7 +8,7 @@ import { MaterialScene, SchoolPlan } from "../scenes/plan-scenes";
 import { FileHeap } from "../scenes/sticks-pains";
 
 export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
   const limits = getFreePlanLimits();
 
   return {

@@ -15,7 +15,7 @@ import { Mono, SceneBody, SceneCard, SceneRow, SceneRows, TodoMark } from "./sce
  * Mexico City, English for one that moves to London. Only the meanings are in the page's language.
  */
 export async function getLanguageWords() {
-  const [t, { move }] = await Promise.all([getExtracted(), getExampleSet()]);
+  const [t, { move }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
   const spanish = move === "mexico-city";
 
   return {
@@ -107,7 +107,7 @@ function CallGoal({ children, done = false }: { children: ReactNode; done?: bool
 }
 
 export async function CallScene() {
-  const [t, { call }] = await Promise.all([getExtracted(), getLanguageWords()]);
+  const [t, { call }] = await Promise.all([getExtracted("marketing"), getLanguageWords()]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -171,7 +171,7 @@ export async function CallScene() {
 }
 
 export async function SlipAndRule() {
-  const [t, { heard, slip }] = await Promise.all([getExtracted(), getLanguageWords()]);
+  const [t, { heard, slip }] = await Promise.all([getExtracted("marketing"), getLanguageWords()]);
 
   return (
     <SceneCard>

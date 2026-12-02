@@ -2,7 +2,10 @@ import "server-only";
 import { type Milestone, type TransactionClient, prisma } from "@zoonk/db";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
-import { CHECKPOINT_LEDGER_KINDS } from "../checkpoints/_utils/checkpoint-results";
+import {
+  CHECKPOINT_LEDGER_KINDS,
+  WEEKLY_TRICKSTER_LEDGER_KIND,
+} from "../checkpoints/_utils/checkpoint-results";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoints/checkpoint-rules";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { type BrainPowerReward } from "./milestone-reward";
@@ -21,7 +24,7 @@ export async function loadMilestoneCounts(
   userId: string,
   db: TransactionClient = prisma,
 ): Promise<MilestoneCounts> {
-  const [bosses, bigChallenges, capsulesOpened, fullMeals] = await Promise.all([
+  const [bosses, weekly, capsulesOpened, fullMeals] = await Promise.all([
     db.learningEvent.findMany({
       select: { correctAnswers: true, incorrectAnswers: true, lessonKind: true },
       where: {
@@ -31,10 +34,22 @@ export async function loadMilestoneCounts(
         userId,
       },
     }),
-    db.learningEvent.count({
-      take: GLASSES_TARGETS.bigChallenges,
-      where: { endedAt: { not: null }, lessonKind: CHECKPOINT_LEDGER_KINDS.weekly, userId },
-    }),
+    db.$queryRaw<{ earned: boolean }[]>`
+      SELECT EXISTS (
+        SELECT 1 FROM learning_events
+        WHERE user_id = ${userId}::uuid
+          AND ended_at IS NOT NULL
+          AND kind = 'checkpoint'
+          AND (
+            lesson_kind = ${WEEKLY_TRICKSTER_LEDGER_KIND}
+            OR (lesson_kind = ${CHECKPOINT_LEDGER_KINDS.weekly}
+              AND content_ids->>'conversationId' IS NULL)
+          )
+      ) OR EXISTS (
+        SELECT 1 FROM milestones
+        WHERE user_id = ${userId}::uuid AND kind = 'glasses' AND key = 'aviator'
+      ) AS earned
+    `,
     db.learningEvent.count({
       take: GLASSES_TARGETS.capsulesOpened,
       where: { kind: "review", lessonKind: CAPSULE_LEDGER_KIND, userId },
@@ -50,7 +65,7 @@ export async function loadMilestoneCounts(
   );
 
   return {
-    bigChallenges,
+    bigChallenges: weekly[0]?.earned ? GLASSES_TARGETS.bigChallenges : 0,
     bossesWon: Math.min(won.length, GLASSES_TARGETS.bossesWon),
     capsulesOpened,
     finalBossesWon: Math.min(

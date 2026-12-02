@@ -25,19 +25,7 @@ function labelFits(button: HTMLButtonElement) {
   );
 }
 
-function naturalChipWidth(button: HTMLButtonElement, grid: HTMLElement): number {
-  const probe = button.cloneNode(true) as HTMLButtonElement;
-
-  probe.style.cssText =
-    "position:absolute; visibility:hidden; width:max-content; padding-inline:0; white-space:nowrap";
-
-  grid.append(probe);
-  const { width } = probe.getBoundingClientRect();
-  probe.remove();
-  return width;
-}
-
-describe("Study day chips", () => {
+describe("Study day toggles", () => {
   beforeAll(async () => {
     const font = new FontFace(FONT, `url("${fontUrl.href}")`, { weight: "100 900" });
     document.fonts.add(await font.load());
@@ -48,7 +36,7 @@ describe("Study day chips", () => {
   });
 
   it.each(cases)(
-    "fits whole $locale weekday labels in equal chips at $width px",
+    "keeps the $locale week on one row of equal circles inside $width px",
     ({ locale, width }) => {
       const { container } = render(
         <NextIntlClientProvider locale={getFormattingLocale(locale)} timeZone="UTC">
@@ -59,26 +47,28 @@ describe("Study day chips", () => {
       );
 
       const buttons = [...container.querySelectorAll("button")];
-      const grid = buttons[0]?.parentElement;
-
-      if (!grid) {
-        throw new Error("The study day grid is missing");
-      }
-
-      const gap = Number(getComputedStyle(grid).columnGap.replace(/px$/u, ""));
-      const track = (width - (buttons.length - 1) * gap) / buttons.length;
-      const wraps = buttons.some((button) => naturalChipWidth(button, grid) > track);
+      const frame = container.querySelector("div[lang]")?.getBoundingClientRect();
       const boxes = buttons.map((button) => button.getBoundingClientRect());
-      const rowCounts = new Map<number, number>();
+      const first = boxes[0];
 
-      for (const box of boxes) {
-        rowCounts.set(box.top, (rowCounts.get(box.top) ?? 0) + 1);
-        expect(box.width).toBeCloseTo(boxes[0]?.width ?? 0, 1);
+      if (!frame || !first) {
+        throw new Error("The study days are missing");
       }
 
       expect(buttons).toHaveLength(7);
-      expect([...rowCounts.values()]).toStrictEqual(wraps ? [4, 3] : [7]);
+
+      for (const box of boxes) {
+        expect(box.top).toBeCloseTo(first.top, 1);
+        expect(box.width).toBeCloseTo(first.width, 1);
+        expect(box.height).toBeCloseTo(box.width, 1);
+        expect(box.left).toBeGreaterThanOrEqual(frame.left);
+        expect(box.right).toBeLessThanOrEqual(frame.right + 0.5);
+      }
+
+      const named = buttons.every((button) => (button.getAttribute("aria-label") ?? "").length > 1);
+
       expect(buttons.every((button) => labelFits(button))).toBe(true);
+      expect(named).toBe(true);
     },
   );
 });

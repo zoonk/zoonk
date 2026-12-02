@@ -25,7 +25,7 @@ import {
 } from "./scene-kit";
 
 async function LessonCount({ count }: { count: number }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <Mono>
@@ -49,7 +49,7 @@ async function PlanList({
   title: string;
   trail?: ReactNode;
 }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <SceneCard>
@@ -100,7 +100,7 @@ export async function CareerPlan() {
 
 /** A business goal taught as skills, with the lessons each takes; nothing promises a result. */
 export async function BusinessPlan() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <PlanList
@@ -118,7 +118,7 @@ export async function BusinessPlan() {
 }
 
 export async function TopicCourse() {
-  const [t, { topic }] = await Promise.all([getExtracted(), getExampleSet()]);
+  const [t, { topic }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
 
   return (
     <SceneCard>
@@ -149,7 +149,7 @@ export async function TopicCourse() {
 const SHORT_ANSWER_MINUTES = 5;
 
 export async function ShortAnswer() {
-  const [t, minutes] = await Promise.all([getExtracted(), getMinutesFormatter()]);
+  const [t, minutes] = await Promise.all([getExtracted("marketing"), getMinutesFormatter()]);
 
   return (
     <SceneCard>
@@ -168,7 +168,7 @@ export async function ShortAnswer() {
 }
 
 export async function SchoolPlan() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <SceneCard>
@@ -205,7 +205,7 @@ const FILE_ICONS = {
 };
 
 export async function MaterialScene() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   const files = [
     { icon: "doc", name: "syllabus.pdf" },
@@ -243,7 +243,7 @@ export async function MaterialScene() {
 }
 
 export async function PlacementResult() {
-  const [t, { career }] = await Promise.all([getExtracted(), getExampleSet()]);
+  const [t, { career }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
   const [first, second] = career.topics;
 
   return (
@@ -281,7 +281,7 @@ export async function PlacementResult() {
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 export async function LevelResult() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <SceneCard>
