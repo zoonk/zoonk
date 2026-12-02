@@ -35,7 +35,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.ceremonies.MomentBuddy
 import com.zoonk.android.feature.missions.MissionMark
 import com.zoonk.android.feature.missions.missionName
 import com.zoonk.android.feature.session.toDayMission

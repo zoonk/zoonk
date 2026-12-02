@@ -174,7 +174,6 @@
     <!-- Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress. -->
     <string name="today_step_extra">追加分</string>
     <string name="today_step_skipped">スキップ</string>
-    <string name="today_step_often_tested">よく出題される</string>
     <string name="today_step_being_written">準備しています…</string>
     <string name="today_see_summary">まとめを見る</string>
     <string name="today_waiting">今日のレッスンを準備しています…</string>

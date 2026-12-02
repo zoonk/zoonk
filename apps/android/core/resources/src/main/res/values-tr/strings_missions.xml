@@ -40,21 +40,7 @@
 }
 -->
 <resources>
-    <string name="missions_title">Bugünkü görevler</string>
     <string name="missions_done">Görevler tamamlandı</string>
-    <!-- %1$s is a formatted number of points. -->
-    <string name="missions_earned">+%1$s Beyin Gücü kazandın.</string>
-    <string name="missions_moment_all_done">Bugünkü görevler tamamlandı!</string>
-    <string name="missions_moment_one_done">Görev tamamlandı!</string>
-    <plurals name="missions_moment_done">
-        <item quantity="one">%d görev tamamlandı!</item>
-        <item quantity="other">%d görev tamamlandı!</item>
-    </plurals>
-    <plurals name="missions_moment_more">
-        <item quantity="one">%1$d görev daha tamamla, +%2$s Beyin Gücü kazan</item>
-        <item quantity="other">%1$d görev daha tamamla, +%2$s Beyin Gücü kazan</item>
-    </plurals>
-    <string name="missions_just_done">Az önce tamamlandı</string>
     <string name="missions_brain_power">Beyin Gücü</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">BG</string>

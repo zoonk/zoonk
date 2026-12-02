@@ -100,7 +100,6 @@
     <string name="certificates_continue_learning">学習を続ける</string>
     <string name="certificates_your_next">次の証明書</string>
     <string name="certificates_gate_title">証明書を受け取るにはサブスクリプションが必要です</string>
-    <string name="certificates_see_yours">証明書を見る</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">証明書を見る</string>
     <string name="certificates_view_several">証明書を見る</string>
@@ -109,22 +108,8 @@
     <!-- The title of a full screen shown once, right after the learner finishes every lesson of a course. -->
     <string name="certificates_course_complete">コース修了！</string>
     <string name="certificates_level_complete">%1$s修了！</string>
-    <!-- The title when the learner earned two or more certificates at once. -->
-    <plurals name="certificates_earned">
-        <item quantity="other">証明書を%1$d枚取得</item>
-    </plurals>
-    <!-- %1$s is the course's title. -->
-    <string name="certificates_course_ready">%1$sの証明書ができました。</string>
-    <!-- %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
-    <string name="certificates_language_ready">%1$s %2$sの証明書ができました。</string>
-    <!-- %1$s lists the certificates' names, such as "Spanish A2 and B1" or "Python and Spanish B1". -->
-    <string name="certificates_several_ready">%1$sの証明書ができました。</string>
-    <!-- %1$s is the learner's name, as printed on their certificate. -->
-    <string name="certificates_on_your_certificate">証明書に載る名前：%1$sさん</string>
     <!-- A short button beside the learner's name, to edit the name printed on their certificates. -->
     <string name="certificates_change">変更する</string>
-    <!-- TalkBack's name for the Change button beside the learner's name. -->
-    <string name="certificates_change_name">証明書に記載する名前を変更する</string>
     <!-- The label of a field where a learner without a name types it for the first time. -->
     <string name="certificates_name_label_new">証明書に記載する名前</string>
     <!-- The label of the field with the learner's current name, when they change it. -->
@@ -138,10 +123,6 @@
     <string name="certificates_share">共有する</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">LinkedInに追加する</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_one">「証明書」に保存されています。</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_several">「証明書」に保存されています。</string>
     <string name="certificates_continue">続ける</string>
     <!-- The title of the screen showing one certificate. -->
     <string name="certificates_certificate">証明書</string>

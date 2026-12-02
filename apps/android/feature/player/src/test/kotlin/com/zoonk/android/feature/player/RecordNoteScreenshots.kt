@@ -25,7 +25,6 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.audio.VoiceAnswerModel
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.previewSpeech
-import com.zoonk.android.feature.ceremonies.SessionCeremony
 import com.zoonk.android.feature.pronunciation.FakePronunciationApi
 import com.zoonk.android.feature.pronunciation.GOAL_ID
 import com.zoonk.android.feature.pronunciation.PronunciationApi

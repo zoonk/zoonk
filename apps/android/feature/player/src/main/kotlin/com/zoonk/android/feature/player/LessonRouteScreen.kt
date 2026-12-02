@@ -62,8 +62,6 @@ import com.zoonk.android.feature.account.accountFailure
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.catalog.toUuidOrNull
-import com.zoonk.android.feature.ceremonies.CertificateCeremony
-import com.zoonk.android.feature.ceremonies.SessionCeremony
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport

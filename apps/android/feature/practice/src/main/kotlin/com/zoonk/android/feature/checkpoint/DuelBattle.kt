@@ -54,8 +54,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.audio.Sounds
-import com.zoonk.android.feature.ceremonies.MomentBuddy
 import com.zoonk.android.feature.practice.LocalRunAsideShown
+import com.zoonk.android.feature.story.MomentBuddy
 import com.zoonk.android.feature.story.StageBrainPower
 import com.zoonk.android.ui.characters.ActReaction
 import com.zoonk.android.ui.characters.BuddyAct

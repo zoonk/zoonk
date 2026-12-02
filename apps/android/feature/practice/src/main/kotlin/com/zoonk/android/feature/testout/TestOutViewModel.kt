@@ -19,7 +19,7 @@ import com.zoonk.android.feature.practice.UndoState
 import com.zoonk.android.feature.practice.resumableAnswers
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
-import com.zoonk.android.feature.session.ReachedFacts
+import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.ChapterTestOutRecord
 import com.zoonk.api.models.ChapterTestOutResult

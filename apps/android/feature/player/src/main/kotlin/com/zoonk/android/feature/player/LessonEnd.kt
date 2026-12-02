@@ -33,7 +33,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
-import com.zoonk.android.feature.ceremonies.momentBuddy
 import com.zoonk.android.feature.certificates.CertificateName
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.player.engine.CompletionStatus
@@ -49,9 +48,9 @@ import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.session.CatchUpLine
-import com.zoonk.android.feature.session.DayMoment
 import com.zoonk.android.feature.session.SessionDayProgress
 import com.zoonk.android.feature.session.ownBrainPower
+import com.zoonk.android.feature.story.momentBuddy
 import com.zoonk.android.feature.subscription.LessonAllowance
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppRoute

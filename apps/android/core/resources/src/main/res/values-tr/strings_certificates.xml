@@ -100,7 +100,6 @@
     <string name="certificates_continue_learning">Öğrenmeye devam et</string>
     <string name="certificates_your_next">Sıradaki sertifikan</string>
     <string name="certificates_gate_title">Sertifikalar için abonelik gerekiyor</string>
-    <string name="certificates_see_yours">Sertifikayı gör</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Sertifikayı görüntüle</string>
     <string name="certificates_view_several">Sertifikaları görüntüle</string>
@@ -109,23 +108,8 @@
     <!-- The title of a full screen shown once, right after the learner finishes every lesson of a course. -->
     <string name="certificates_course_complete">Kurs tamamlandı!</string>
     <string name="certificates_level_complete">%1$s tamamlandı!</string>
-    <!-- The title when the learner earned two or more certificates at once. -->
-    <plurals name="certificates_earned">
-        <item quantity="one">%1$d sertifika kazandın</item>
-        <item quantity="other">%1$d sertifika kazandın</item>
-    </plurals>
-    <!-- %1$s is the course's title. -->
-    <string name="certificates_course_ready">%1$s için sertifikan hazır.</string>
-    <!-- %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
-    <string name="certificates_language_ready">%1$s %2$s sertifikan hazır.</string>
-    <!-- %1$s lists the certificates' names, such as "Spanish A2 and B1" or "Python and Spanish B1". -->
-    <string name="certificates_several_ready">%1$s sertifikaların hazır.</string>
-    <!-- %1$s is the learner's name, as printed on their certificate. -->
-    <string name="certificates_on_your_certificate">Sertifikandaki ad: %1$s</string>
     <!-- A short button beside the learner's name, to edit the name printed on their certificates. -->
     <string name="certificates_change">Değiştir</string>
-    <!-- TalkBack's name for the Change button beside the learner's name. -->
-    <string name="certificates_change_name">Sertifikalarındaki adını değiştir</string>
     <!-- The label of a field where a learner without a name types it for the first time. -->
     <string name="certificates_name_label_new">Sertifikanda görünecek adın</string>
     <!-- The label of the field with the learner's current name, when they change it. -->
@@ -139,10 +123,6 @@
     <string name="certificates_share">Paylaş</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">LinkedIn’e ekle</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_one">Sertifikalar bölümüne kaydedildi.</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_several">Sertifikalar bölümüne kaydedildi.</string>
     <string name="certificates_continue">Devam et</string>
     <!-- The title of the screen showing one certificate. -->
     <string name="certificates_certificate">Sertifika</string>

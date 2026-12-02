@@ -50,7 +50,6 @@
     <string name="ceremony_glasses_monocle_detail">Son meydan okumayı kazandığın için.</string>
     <string name="ceremony_glasses_new">Yeni gözlük!</string>
     <string name="ceremony_glasses_new_detail">Arkadaşınla birlikte gelir.</string>
-    <string name="ceremony_continue">Devam et</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
     <string name="ceremony_wear">Tak</string>
     <string name="ceremony_not_now">Sonraya bırak</string>

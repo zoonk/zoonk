@@ -26,8 +26,6 @@ import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.audio.Sounds
-import com.zoonk.android.feature.ceremonies.MomentBuddy
-import com.zoonk.android.feature.ceremonies.momentBuddy
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.components.Button

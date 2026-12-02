@@ -29,7 +29,6 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.catalog.toUuidOrNull
-import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.LessonColumnBeforeFold
@@ -56,10 +55,8 @@ import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.practice.runReportTarget
 import com.zoonk.android.feature.questions.MistakeNote
-import com.zoonk.android.feature.session.DayMoment
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.StudyBlockSkipAction
-import com.zoonk.android.feature.session.missionMomentFacts
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryBeat

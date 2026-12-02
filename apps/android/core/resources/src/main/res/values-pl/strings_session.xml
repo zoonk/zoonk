@@ -177,18 +177,6 @@
     </plurals>
     <string name="session_opening_slow">Otwieramy kolejny krok…</string>
     <string name="session_opening_very_slow">To trwa dłużej niż zwykle. Kolejny krok otworzy się sam, nie musisz klikać ponownie.</string>
-    <string name="session_belt_step">%1$s, poziom %2$s</string>
-    <!-- Under a level and its belt, such as "White belt, level 4": which belt comes next. {next} is a belt's name, such as "Yellow belt"; {count} is a belt's last level, 10. -->
-    <string name="session_next_belt">%1$s czeka na ciebie po poziomie %2$s</string>
-    <!-- %1$s is the learner's Energy as a share, such as 70%. -->
-    <string name="session_energy_at">Energia: %1$s</string>
-    <!-- %1$s is the learner's Energy as a share, such as 100%. -->
-    <string name="session_energy_max">Maksymalna Energia: %1$s</string>
-    <!-- %1$s is the buddy's name. -->
-    <string name="session_energy_glowing_brightest">%1$s lśni pełnym blaskiem.</string>
-    <!-- %1$s is the buddy's name. -->
-    <string name="session_energy_glowing">%1$s teraz lśni.</string>
-    <string name="session_energy_detail">Poprawne odpowiedzi ją zwiększają. Dzień przerwy trochę ją obniża.</string>
     <string name="session_summary_done_for_now">Na razie wystarczy</string>
     <string name="session_summary_preparation">Przygotowanie</string>
     <string name="session_summary_progress">Postępy</string>
@@ -197,8 +185,6 @@
     <string name="session_summary_finish">Zakończ</string>
     <string name="session_summary_save_note">Zapisz plan, żeby wrócić do niego następnym razem.</string>
     <string name="session_summary_create_account">Utwórz bezpłatne konto</string>
-    <!-- Above the title of the session's next step. -->
-    <string name="session_next_eyebrow">Następny krok</string>
     <string name="session_next_start">Zacznij</string>
     <string name="session_next_continue">Kontynuuj</string>
     <string name="session_review_intro_title">Jak działają powtórki</string>

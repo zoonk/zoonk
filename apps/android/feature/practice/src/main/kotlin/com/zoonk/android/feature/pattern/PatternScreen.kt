@@ -47,7 +47,6 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.catalog.toUuidOrNull
-import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.LessonTitle
@@ -70,14 +69,12 @@ import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.Verdict
 import com.zoonk.android.feature.questions.verdict
-import com.zoonk.android.feature.session.DayMoment
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
-import com.zoonk.android.feature.session.ReachedFacts
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
-import com.zoonk.android.feature.session.missionMomentFacts
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.story.Earned
+import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.earnedBeats
 import com.zoonk.android.feature.story.storyMissions

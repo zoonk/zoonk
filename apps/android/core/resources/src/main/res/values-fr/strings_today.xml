@@ -186,7 +186,6 @@
     <!-- Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress. -->
     <string name="today_step_extra">En plus</string>
     <string name="today_step_skipped">Passé</string>
-    <string name="today_step_often_tested">Souvent évalué</string>
     <string name="today_step_being_written">Préparation en cours…</string>
     <string name="today_see_summary">Voir le résumé</string>
     <string name="today_waiting">Préparation des leçons du jour…</string>
