@@ -13,6 +13,8 @@ enum FeedbackFormState: Equatable, Sendable {
 final class FeedbackFormStore {
   var email: String
   var message = ""
+  /// Nil where the form doesn't ask what the message is, which only Help does.
+  var topic: FeedbackTopic?
   private(set) var state = FeedbackFormState.idle
 
   /// The account's email, empty for a visitor or a guest, who types one to be answered at.
@@ -25,8 +27,10 @@ final class FeedbackFormStore {
     api: any FeedbackAPIClient,
     context: FeedbackContext? = nil,
     defaultEmail: String? = nil,
-    token: String? = nil
+    token: String? = nil,
+    asksTopic: Bool = false
   ) {
+    topic = asksTopic ? .question : nil
     self.api = api
     self.context = context
     self.token = token
@@ -73,7 +77,7 @@ final class FeedbackFormStore {
         FeedbackSubmission(
           context: context,
           email: normalizedEmail.isEmpty ? nil : normalizedEmail,
-          message: normalizedMessage),
+          message: normalizedMessage, topic: topic),
         token: token)
       state = .sent
     } catch is CancellationError {
