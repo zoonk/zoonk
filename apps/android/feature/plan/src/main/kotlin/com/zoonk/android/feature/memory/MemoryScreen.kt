@@ -1,7 +1,5 @@
 package com.zoonk.android.feature.memory
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -54,14 +51,11 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.components.AlertDialog
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.SectionHeader
@@ -78,7 +72,7 @@ import com.zoonk.api.models.MemoryFact
 import com.zoonk.api.models.MemorySource
 import kotlinx.coroutines.launch
 
-/** Main's memory page: the switch, what Zoonk remembers by label, and the download. */
+/** Main's memory page: the switch, and what Zoonk remembers by label. */
 @Composable
 fun MemoryScreen(
     app: AppContainer,
@@ -96,8 +90,7 @@ fun MemoryScreen(
             ),
             learner.value?.buddy?.name,
         )
-    val files = LocalContext.current.applicationContext.contentResolver
-    val screen = viewModel { MemoryViewModel(app.memory, files::openOutputStream, createSavedStateHandle()) }
+    val screen = viewModel { MemoryViewModel(app.memory, createSavedStateHandle()) }
     val scope = rememberCoroutineScope()
     VisitOf(screen.visit)
 
@@ -154,10 +147,6 @@ private fun Loaded(
     navigator: AppNavigator,
     buddyName: String,
 ) {
-    val export =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-            if (uri != null) screen.export(uri)
-        }
     val groups =
         MemoryCategory.entries
             .filterNot { it == MemoryCategory.UNKNOWN_DEFAULT_OPEN_API }
@@ -218,30 +207,6 @@ private fun Loaded(
         memory.facts.find { it.id == edit.id }?.let { fact ->
             key(edit.id) { EditFactDialog(fact, edit, onClose = screen::closeEdit, onSave = screen::saveEdit) }
         }
-    }
-
-    ListRow(
-        headline = { Text(stringResource(R.string.memory_download)) },
-        trailing = {
-            val spoken = stringResource(R.string.memory_download_your_memory)
-            OutlinedButton(
-                onClick = { export.launch(EXPORT_FILE_NAME) },
-                modifier = Modifier.semantics { contentDescription = spoken },
-                busy = screen.isExporting,
-                leadingIcon = { ButtonIcon(R.drawable.ic_download) },
-                size = ButtonSize.Small,
-            ) {
-                Text(stringResource(R.string.settings_download))
-            }
-        },
-    )
-    if (screen.exportFailed) {
-        Text(
-            text = stringResource(R.string.settings_download_failed),
-            modifier = Modifier.padding(horizontal = LIST_ITEM_INSET).semantics { liveRegion = LiveRegionMode.Polite },
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-        )
     }
 
     Text(
@@ -382,7 +347,6 @@ private val ICON = 16.dp
 
 /** Core's `MAX_MEMORY_STATEMENT_LENGTH`. */
 private const val MAX_STATEMENT_LENGTH = 300
-private const val EXPORT_FILE_NAME = "zoonk-memory.json"
 
 /** Memory's column, its margins included; its rows' words sit on the page's margin, as its way back does. */
 private val COLUMN_WIDTH = 640.dp
