@@ -29,6 +29,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -255,7 +256,10 @@ internal fun RunFrame(
                         }
                     },
                 note = note,
-                barBand = verdict?.band,
+                barBand =
+                    verdict?.let { shown ->
+                        { CompositionLocalProvider(LocalRunAsideShown provides asideShown(hasAside, fold)) { shown.band() } }
+                    },
                 barTone = verdict?.tone,
                 barArrives = verdict?.arrives == true,
                 // A passage takes the rail over the run's own pane, as main's aside; across a fold both go on the page before it.
@@ -314,6 +318,9 @@ internal data class RunVerdict(
     val arrives: Boolean,
     val band: @Composable () -> Unit,
 )
+
+/** Whether the run's aside shows (beside it, or on the page before a fold), for a verdict that leaves to it what it shows. */
+internal val LocalRunAsideShown = compositionLocalOf { false }
 
 /** Whether a run's own [hasAside] shows: beside the run, or across a fold on the page before it. */
 @Composable

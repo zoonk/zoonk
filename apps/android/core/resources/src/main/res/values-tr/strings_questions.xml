@@ -16,7 +16,6 @@
   "questions_entry_integer": "6d906c3462f1e5e134c7a4bb2a4046e4de1265808707017fc506aa00cf12a0ca",
   "questions_entry_round_to_whole": "8badea92aeabd11e6427490bbf14a42c73e40cc3e0cfa3f54814af5550ff9b8f",
   "questions_false": "0f42e0117cb2cf0eee51952fd5d10607b6776a15465af7c81a9b170a9a40311a",
-  "questions_feedback_label": "ac6f368ec892fae7e0bc0542f215c89d0930db1188c297583736b670fe9ae745",
   "questions_invalid_fraction": "e5602db17cc324332d381540401928608b381fae989b8110f6dbc4327e6581c3",
   "questions_invalid_integer": "0ecfbd9bdb84237ca339c57cc7783678fbb8a7c5b996a70794963f2d7bb889f2",
   "questions_invalid_number": "15fade3da8c42f092727d7010bd4f6535fc6421ceedb2d2c9f5bf954a50a9812",
@@ -89,7 +88,6 @@
     <string name="questions_invalid_number">%1$s gibi bir sayı yaz.</string>
     <string name="questions_invalid_fraction">2/3 gibi bir kesir ya da %1$s gibi bir sayı yaz.</string>
     <string name="questions_invalid_integer">12 gibi bir tam sayı yaz.</string>
-    <string name="questions_feedback_label">Cevap değerlendirmesi</string>
     <string name="questions_correct">Doğru!</string>
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->

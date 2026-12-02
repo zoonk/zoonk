@@ -16,7 +16,6 @@
   "questions_entry_integer": "5de16fc709c02f018eb5f0156e47c26037718bc0a241f19d0691fbb66c607b1a",
   "questions_entry_round_to_whole": "0d17c8386eb72ef7448cfc34140717aaf773f51c71ea9d8970ae4dc151f121f6",
   "questions_false": "1ba342d3d91ba49a5e6ca0f0950f2becdf48b7d714d6565ce93581b6a58f5741",
-  "questions_feedback_label": "c37f7d8049f4241cc08ec8b10d1318d8af49bfbdbd06fa71d2c0c1a2e973c8ee",
   "questions_invalid_fraction": "4aa580f793dc35818a92562f208078b03e99e65673a1799ad31df5e72558fb7c",
   "questions_invalid_integer": "8cab87b43db0b680ce3530a5d04e3acaa94fd87579616fb3dfe0a2076c323de3",
   "questions_invalid_number": "ce2607b91df2ea3dc826b863693902a802089f6968a2decf440a6d488f003e51",
@@ -87,7 +86,6 @@
     <string name="questions_invalid_number">%1$s 같은 숫자를 입력하세요.</string>
     <string name="questions_invalid_fraction">2/3 같은 분수나 %1$s 같은 숫자를 입력하세요.</string>
     <string name="questions_invalid_integer">12 같은 정수를 입력하세요.</string>
-    <string name="questions_feedback_label">답안 피드백</string>
     <string name="questions_correct">정답이에요!</string>
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->

@@ -92,6 +92,20 @@ fun VerdictHeader(
     }
 }
 
+/** Main's `VerdictBarWord`: the verdict's word alone, for a band that shows its tone another way (a duel's Trickster). */
+@Composable
+fun VerdictWord(
+    word: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = word,
+        modifier = modifier.semantics { heading() },
+        color = LocalVerdictTone.current.wordColor(),
+        style = MaterialTheme.zoonkType.verdictLabel,
+    )
+}
+
 @Composable
 private fun VerdictMark(tone: FeedbackTone) {
     val size = VERDICT_MARK * glyphScale()

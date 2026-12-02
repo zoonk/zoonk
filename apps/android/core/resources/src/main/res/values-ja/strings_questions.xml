@@ -16,7 +16,6 @@
   "questions_entry_integer": "5b7c62dd116028e4939a85cf0ae5f5c3040fca4497543ca0dc8769b9b14af760",
   "questions_entry_round_to_whole": "efca2b64dfcfb7b9d2044795393af70649ef68d40b8278aea94b1f67d3d25237",
   "questions_false": "903219b7bea6e96bf5ececf77ed939c48008ddb50f845e4182e5c9ef7e1a46b9",
-  "questions_feedback_label": "d950a821df341a5733a090e90f4062822b74f601cb2e463e0d03edb0e73df253",
   "questions_invalid_fraction": "b9ff2e768614606dac675ac62af7c85b3260f595f213e27fd7766f14dc8dc8c8",
   "questions_invalid_integer": "9c47ca06387b27c5d53fa99ccb8e8b122a232ea599de95574ce41e6c23a951ca",
   "questions_invalid_number": "802adc47dfe17cf9888b054f60de27e46504bf201924c59dc5a356241e761475",
@@ -87,7 +86,6 @@
     <string name="questions_invalid_number">%1$sのような数を入力してください。</string>
     <string name="questions_invalid_fraction">2/3のような分数か、%1$sのような数を入力してください。</string>
     <string name="questions_invalid_integer">12のような整数を入力してください。</string>
-    <string name="questions_feedback_label">回答へのフィードバック</string>
     <string name="questions_correct">正解です！</string>
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->

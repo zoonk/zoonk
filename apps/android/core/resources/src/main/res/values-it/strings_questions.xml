@@ -16,7 +16,6 @@
   "questions_entry_integer": "93785f1af66ff8386d8a73e3de2d331e1e9ecb2d07cb6f03505f0a932da67986",
   "questions_entry_round_to_whole": "6862ad152038a1e10f1e909eb500095facf4186fe6acd666bd09446dfd4a91ef",
   "questions_false": "2d905561958e19e5721f71a8d8e545478b8ef87b8491a1dba92b9234f8e48b9c",
-  "questions_feedback_label": "8811c0a259e7f81c5d68a90d7a849fbe2b797ae428ddf2ea255d4642fa1d5a27",
   "questions_invalid_fraction": "2495f053daa82243a59138405d29879e0fb4b539e6c06b3dfa8bf3d7e93c3f9d",
   "questions_invalid_integer": "30e8071284756330100b38c5234f998a91a3295b88ca8fff1880d612ec9e7abf",
   "questions_invalid_number": "9c6f0a137a3754fbc74e339bdc5de5f238d2df8b504cf77e372de3f6665f961c",
@@ -91,7 +90,6 @@
     <string name="questions_invalid_number">Inserisci un numero, come %1$s.</string>
     <string name="questions_invalid_fraction">Inserisci una frazione, come 2/3, o un numero, come %1$s.</string>
     <string name="questions_invalid_integer">Inserisci un numero intero, come 12.</string>
-    <string name="questions_feedback_label">Commenti sulla risposta</string>
     <string name="questions_correct">Esatto!</string>
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->

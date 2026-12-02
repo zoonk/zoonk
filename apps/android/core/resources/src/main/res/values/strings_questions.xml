@@ -34,7 +34,6 @@
     <string name="questions_invalid_number">Type a number, like %1$s.</string>
     <string name="questions_invalid_fraction">Type a fraction, like 2/3, or a number, like %1$s.</string>
     <string name="questions_invalid_integer">Type a whole number, like 12.</string>
-    <string name="questions_feedback_label">Answer feedback</string>
     <string name="questions_correct">Correct!</string>
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->

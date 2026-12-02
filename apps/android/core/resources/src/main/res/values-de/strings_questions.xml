@@ -16,7 +16,6 @@
   "questions_entry_integer": "e908199333708bdf1dd370066dff6ee1b9acb1decea869623c03b031b9596511",
   "questions_entry_round_to_whole": "7940465a01325e2ac8562ebe5ffa09ecc76f296ff5954c6b88f0a40aa2e65629",
   "questions_false": "eb938ed0d62b29a3c82e4a3feeb478c117770ff20aa0856ae3fdbf735b3616ca",
-  "questions_feedback_label": "04986548176f308b4b769d3f2d289d987b678172c728e378d8bd4e346c5532e6",
   "questions_invalid_fraction": "aaa19a833dffb617cf765e08cbf9b21fde5ab3baced64a89b99affb45fe62d54",
   "questions_invalid_integer": "b42a572c1801ad65afb809cc934244670c9bcfe4f13defc5536eb012f1ed720d",
   "questions_invalid_number": "ef9e00e36bad32dc9c4e8336768a0842c25542588c044b6cae781f69e44080f0",
@@ -89,7 +88,6 @@
     <string name="questions_invalid_number">Gib eine Zahl ein, zum Beispiel %1$s.</string>
     <string name="questions_invalid_fraction">Gib einen Bruch wie 2/3 oder eine Zahl wie %1$s ein.</string>
     <string name="questions_invalid_integer">Gib eine ganze Zahl ein, zum Beispiel 12.</string>
-    <string name="questions_feedback_label">Rückmeldung zur Antwort</string>
     <string name="questions_correct">Richtig!</string>
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->
