@@ -9,17 +9,72 @@ extension View {
   /// others leave on its line (`BarLines`). In a wide window (`WideBar`) the lines end at the bar's
   /// end, each button at its own width instead. Its one line (`note`) floats over the screen just
   /// above the bar, so the bar and its buttons never move when it shows.
+  ///
+  /// After a check the bar is the verdict (`band`): it grows upward in the verdict's tint, so the
+  /// screen above gets shorter and the buttons stay where they were. `BarBand.arrives` plays that
+  /// rise for the verdict a press just earned; a verdict shown again is still.
   func bottomBar<Actions: View>(
-    note: BarNote? = nil, @ViewBuilder _ actions: () -> Actions
+    note: BarNote? = nil, band: BarBand? = nil, @ViewBuilder _ actions: () -> Actions
   ) -> some View {
-    modifier(BottomBarPlacement(note: note, actions: actions()))
+    modifier(BottomBarPlacement(note: note, band: band, actions: actions()))
+  }
+}
+
+/// What a bottom bar holds over its buttons after a check: a `VerdictBar` in its tone.
+struct BarBand {
+  let tone: VerdictTone
+  var arrives = false
+  let content: AnyView
+
+  init(tone: VerdictTone, arrives: Bool = false, @ViewBuilder content: () -> some View) {
+    self.tone = tone
+    self.arrives = arrives
+    self.content = AnyView(content())
+  }
+}
+
+/// A band over a bar's buttons, short on a screen short for its text.
+struct BarBandView: View {
+  let band: BarBand
+  /// The height of the page the bar is on.
+  let pageHeight: CGFloat
+
+  /// Main's `em` in its `height < 36em`: the reader's own text size.
+  @ScaledMetric(relativeTo: .body) private var em = 16.0
+
+  var body: some View {
+    band.content
+      .environment(\.verdictBarIsShort, pageHeight > 0 && pageHeight < 36 * em)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .transition(.move(edge: .bottom).combined(with: .opacity))
+  }
+}
+
+extension View {
+  /// The bar rises into a verdict a press just earned; one shown again is still.
+  func bandArrival(_ band: BarBand?) -> some View {
+    modifier(BandArrival(band: band))
+  }
+}
+
+private struct BandArrival: ViewModifier {
+  let band: BarBand?
+
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  func body(content: Content) -> some View {
+    content.animation(
+      band?.arrives == true && !reduceMotion ? .easeOut(duration: 0.2) : nil, value: band?.tone)
   }
 }
 
 /// Reads the screen's readable columns for the bar.
 private struct BottomBarPlacement<Actions: View>: ViewModifier {
   let note: BarNote?
+  let band: BarBand?
   let actions: Actions
+
+  @State private var pageHeight: CGFloat = 0
 
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.isTaskScreen) private var isTask
@@ -36,6 +91,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
         $0.barNoteLines(isWide: isWide).barColumn(column, listMargins: listMargins, isTask: isTask)
       }
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
+      .onGeometryChange(for: CGFloat.self, of: \.size.height) { pageHeight = $0 }
       .safeAreaBar(edge: .bottom) {
         Group(subviews: actions) { buttons in
           // A bar whose buttons all hide takes no room unless it has a note.
@@ -43,28 +99,37 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
             bar
           }
         }
+        .bandArrival(band)
       }
       // A soft edge would fade the page above the bar's hairline, over the backing it ends at.
       .scrollEdgeEffectStyle(.hard, for: .bottom)
   }
 
   private var bar: some View {
-    // Main's bar: a second action too long to share the row ("Ich weiß es noch nicht"), or any
-    // beside a way back, sits on its own line above the main action.
-    BarLines(spacing: 8, isWide: isWide) {
-      actions
+    VStack(spacing: 0) {
+      if let band {
+        BarBandView(band: band, pageHeight: pageHeight)
+          .barColumn(column, listMargins: listMargins, isTask: isTask)
+          .padding(.top, 16)
+      }
+
+      // Main's bar: a second action too long to share the row ("Ich weiß es noch nicht"), or any
+      // beside a way back, sits on its own line above the main action.
+      BarLines(spacing: 8, isWide: isWide) {
+        actions
+      }
+      .buttonSizing(.flexible)
+      .controlSize(.large)
+      .layoutAnchor("bar")
+      .environment(\.mainActionFillsRow, !isWide)
+      .environment(\.mainActionMinWidth, isWide ? WideBar.mainActionMinWidth : nil)
+      .frame(maxWidth: .infinity)
+      .barColumn(column, listMargins: listMargins, isTask: isTask)
+      .scenePadding(.vertical)
     }
-    .buttonSizing(.flexible)
-    .controlSize(.large)
-    .layoutAnchor("bar")
-    .environment(\.mainActionFillsRow, !isWide)
-    .environment(\.mainActionMinWidth, isWide ? WideBar.mainActionMinWidth : nil)
-    .frame(maxWidth: .infinity)
-    .barColumn(column, listMargins: listMargins, isTask: isTask)
-    .scenePadding(.vertical)
     .background(ListMarginsReader { listMargins = $0 })
     .keepsOffFold()
-    .barBackdrop(hairline: note == nil)
+    .barBackdrop(hairline: note == nil, tone: band?.tone)
   }
 }
 
@@ -91,11 +156,19 @@ extension View {
 extension View {
   /// Main's bar: the page's background from its hairline to the screen's edge. The system's edge
   /// effect alone leaves a list's section header sharp under the buttons, drawn above it.
-  func barBackdrop(hairline: Bool = true) -> some View {
+  /// With a verdict's `tone` it takes the tone's tint and a line in its color instead.
+  func barBackdrop(hairline: Bool = true, tone: VerdictTone? = nil) -> some View {
     background {
       Color(.background)
+        .overlay {
+          if let tone { tone.tint }
+        }
         .overlay(alignment: .top) {
-          if hairline { Divider() }
+          if let tone {
+            Rectangle().fill(tone.line).frame(height: 3)
+          } else if hairline {
+            Divider()
+          }
         }
         .ignoresSafeArea(edges: .bottom)
     }

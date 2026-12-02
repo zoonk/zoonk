@@ -60,7 +60,7 @@ struct AnswerOption: View {
             pickKey(key)
           }
           answerContent
-          ChoiceMark(kind: picks, isPicked: isPicked)
+          endMark(hasKey: key != nil)
         }
 
         VStack(alignment: .leading, spacing: 12) {
@@ -69,7 +69,7 @@ struct AnswerOption: View {
               pickKey(key)
             }
             Spacer(minLength: 0)
-            ChoiceMark(kind: picks, isPicked: isPicked)
+            endMark(hasKey: key != nil)
           }
           answerContent
         }
@@ -80,6 +80,19 @@ struct AnswerOption: View {
     .modifier(PickKey(index: isLocked ? nil : (shortcut ?? marker).map { $0 - 1 }))
     .choiceTraits(picks, isPicked: isPicked)
     .modifier(SpokenResult(text: spokenResult))
+  }
+
+  /// Without a key to show it, the verdict's mark takes the pick mark's room once checked.
+  private func endMark(hasKey: Bool) -> some View {
+    let showsVerdict = !hasKey && result != nil
+
+    return ChoiceMark(kind: picks, isPicked: isPicked)
+      .opacity(showsVerdict ? 0 : 1)
+      .overlay {
+        if showsVerdict, let result {
+          VerdictMark(result: result)
+        }
+      }
   }
 
   /// Once locked the key answers nothing, so it hides in its room, which shows the verdict's mark
@@ -357,6 +370,9 @@ struct VerdictMark: View {
   @Environment(\.typeStyle) private var lineStyle
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
+  @Environment(\.answerArrives) private var arrives
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var drawn = 1.0
 
   /// Main's 16px icon in its 20px room, growing with the words.
   @ScaledMetric(relativeTo: .subheadline) private var size = 16.0
@@ -365,13 +381,22 @@ struct VerdictMark: View {
   var body: some View {
     let capHeight = lineStyle.uiFont(dynamicTypeSize, legibility: legibility).capHeight
 
+    // Main's `draw`: the mark's strokes draw in as the verdict arrives, a right one from its end.
     VerdictGlyph(result: result)
+      .trim(from: result == .right ? 1 - drawn : 0, to: result == .right ? 1 : drawn)
       .stroke(style: StrokeStyle(lineWidth: size / 12, lineCap: .round, lineJoin: .round))
       .frame(width: size, height: size)
       .frame(width: room)
       // Beside text, it centers on the first line's capitals, as the choice mark does.
       .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
       .accessibilityHidden(true)
+      .onAppear {
+        guard arrives, !reduceMotion else { return }
+        drawn = 0
+        withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.2)) {
+          drawn = 1
+        }
+      }
   }
 }
 

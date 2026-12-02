@@ -154,14 +154,29 @@ struct TutorAskButton: View {
 struct TutorAskLabel: View {
   @Environment(LearnerSummaryStore.self) private var summary
 
+  /// The buddy has something for this screen: it glances once as the offer arrives, and its name
+  /// says what.
+  var offers = false
+
   var body: some View {
     Label {
-      Text(
-        "Ask \(summary.buddyDisplayName)", tableName: "Tutor",
-        comment: "Opens the buddy's panel; the argument is the buddy's name")
+      if offers {
+        Text(
+          "Ask \(summary.buddyDisplayName). \(summary.buddyDisplayName) can explain this another way.",
+          tableName: "Tutor",
+          comment:
+            "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name."
+        )
+      } else {
+        Text(
+          "Ask \(summary.buddyDisplayName)", tableName: "Tutor",
+          comment: "Opens the buddy's panel; the argument is the buddy's name")
+      }
     } icon: {
       let buddy = summary.summary.value?.buddy ?? BuddyLook()
-      BuddyFace(kind: buddy.kind, glasses: buddy.glasses)
+      BuddyFace(
+        kind: buddy.kind, glasses: buddy.glasses,
+        cue: offers ? ActCue(id: 1, act: .glance) : nil)
     }
   }
 }

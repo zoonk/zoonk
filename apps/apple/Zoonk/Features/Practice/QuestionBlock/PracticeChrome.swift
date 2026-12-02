@@ -23,24 +23,27 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
   private let actions: () -> Actions
   /// The bar's note over its buttons, as the bottom bar's, so the buttons never move when it shows.
   private var note: BarNote?
+  /// A check's verdict over the buttons, as the bottom bar's `band`.
+  private var band: BarBand?
 
   /// `note` is the bar's one line, right over its buttons, as `bottomBar`'s. `fillsHeight`: one
   /// column is at least the screen's height, so a word bank waits at its bottom, as in a lesson.
   init(
     isResult: Bool = false, segments: [TaskSegment]? = nil, index: Int = 0, note: BarNote? = nil,
-    fillsHeight: Bool = false,
+    band: BarBand? = nil, fillsHeight: Bool = false,
     @ViewBuilder stimulus: @escaping () -> Stimulus,
     @ViewBuilder response: @escaping () -> Response,
     @ViewBuilder actions: @escaping () -> Actions
   ) {
     self.init(
       kind: isResult ? .result : .spread, segments: segments, index: index, note: note,
-      fillsHeight: fillsHeight, stimulus: stimulus, response: response, actions: actions)
+      band: band, fillsHeight: fillsHeight, stimulus: stimulus, response: response,
+      actions: actions)
   }
 
   fileprivate init(
     kind: PracticeTaskKind, segments: [TaskSegment]?, index: Int, note: BarNote? = nil,
-    fillsHeight: Bool = false,
+    band: BarBand? = nil, fillsHeight: Bool = false,
     stimulus: @escaping () -> Stimulus,
     response: @escaping () -> Response,
     actions: @escaping () -> Actions
@@ -49,6 +52,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
     self.segments = segments
     self.index = index
     self.note = note
+    self.band = band
     self.fillsHeight = fillsHeight
     self.stimulus = stimulus
     self.response = response
@@ -69,7 +73,8 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
       if kind == .oneDecision {
         QuestionColumn(
           readableWidth: PracticeLayout.readableWidth, spacing: 20,
-          note: actionsHidden ? nil : note, usesPracticeBar: !actionsHidden
+          note: actionsHidden ? nil : note, band: actionsHidden ? nil : band,
+          usesPracticeBar: !actionsHidden
         ) {
           EmptyView()
         } content: {
@@ -82,7 +87,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
         QuestionSpread(
           readableWidth: PracticeLayout.readableWidth, spacing: 20, isSpread: kind == .spread,
           fillsHeight: fillsHeight, note: actionsHidden ? nil : note,
-          usesPracticeBar: !actionsHidden
+          band: actionsHidden ? nil : band, usesPracticeBar: !actionsHidden
         ) {
           EmptyView()
         } stimulus: {
@@ -131,6 +136,7 @@ private struct PracticeBar: ViewModifier {
   let readableWidth: CGFloat
   let isWide: Bool
   let hasNote: Bool
+  var tone: VerdictTone?
 
   func body(content: Content) -> some View {
     content
@@ -141,7 +147,7 @@ private struct PracticeBar: ViewModifier {
       // The bottom bar's inset, so a run's actions sit where every screen's do.
       .scenePadding()
       .frame(maxWidth: .infinity)
-      .barBackdrop(hairline: !hasNote)
+      .barBackdrop(hairline: !hasNote, tone: tone)
   }
 }
 
@@ -185,6 +191,7 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
   var fillsHeight = false
   /// The bar's one line, over the page with the actions.
   var note: BarNote?
+  var band: BarBand?
   var usesPracticeBar = false
   @ViewBuilder let header: () -> Header
   @ViewBuilder let stimulus: () -> Stimulus
@@ -197,13 +204,13 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
         .pageHeader(header)
     } secondary: {
       QuestionColumn(
-        readableWidth: readableWidth, spacing: spacing, note: note,
+        readableWidth: readableWidth, spacing: spacing, note: note, band: band,
         usesPracticeBar: usesPracticeBar, header: { EmptyView() }, content: response,
         actions: actions)
     } single: {
       QuestionColumn(
         readableWidth: readableWidth, spacing: spacing, fillsHeight: fillsHeight, note: note,
-        usesPracticeBar: usesPracticeBar, header: header
+        band: band, usesPracticeBar: usesPracticeBar, header: header
       ) {
         stimulus()
         response()
@@ -224,10 +231,14 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
   let spacing: CGFloat
   var fillsHeight = false
   var note: BarNote?
+  /// A check's verdict over the practice bar's buttons, in its tone.
+  var band: BarBand?
   var usesPracticeBar = false
   @ViewBuilder let header: () -> Header
   @ViewBuilder let content: () -> Content
   @ViewBuilder let actions: () -> Actions
+
+  @State private var pageHeight: CGFloat = 0
 
   private var isWide: Bool { WideBar.isWide(windowWidth: windowWidth, isStacked: isStacked) }
 
@@ -242,11 +253,21 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
         .scenePadding(.horizontal)
         .frame(maxWidth: .infinity)
     }
+    .onGeometryChange(for: CGFloat.self, of: \.size.height) { pageHeight = $0 }
     .safeAreaBar(edge: .bottom) {
       if usesPracticeBar {
-        actions()
-          .modifier(
-            PracticeBar(readableWidth: readableWidth, isWide: isWide, hasNote: note != nil))
+        VStack(spacing: 16) {
+          if let band {
+            BarBandView(band: band, pageHeight: pageHeight)
+          }
+
+          actions()
+        }
+        .modifier(
+          PracticeBar(
+            readableWidth: readableWidth, isWide: isWide, hasNote: note != nil, tone: band?.tone)
+        )
+        .bandArrival(band)
       } else {
         actions()
       }

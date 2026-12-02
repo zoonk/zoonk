@@ -333,7 +333,7 @@ enum PracticeVerdict: Equatable {
     }
   }
 
-  var tone: FeedbackTone {
+  var tone: VerdictTone {
     switch self {
     case .right: .right
     case .wrong: .wrong

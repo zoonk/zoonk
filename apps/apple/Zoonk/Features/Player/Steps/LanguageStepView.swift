@@ -143,12 +143,15 @@ extension LanguageExercise {
 @Observable
 final class LessonPromptAudio {
   private(set) var playing: URL?
+  /// The prompt the screen in view shows, which Explain's foot replays too.
+  private(set) var prompt: URL?
   @ObservationIgnored private var task: Task<Void, Never>?
 
   /// The screen in view, or the prompt it shows, changed: the last prompt stops and this one plays
   /// once, on its own.
   func enter(prompt: URL?, audio: LessonAudio) {
     stop(audio: audio)
+    self.prompt = prompt
 
     if let prompt {
       play(prompt, audio: audio, autoplay: true)
@@ -385,66 +388,19 @@ extension LessonAudio {
   }
 }
 
-/// What a check adds to a word bank's step. Where the bank waits at the bottom it goes right above
-/// the bank, in the room the bank leaves, so the bank holds still; elsewhere it goes under the bank.
-struct WordBankAdded {
-  let view: AnyView
-  let isAbove: Bool
-}
-
-extension EnvironmentValues {
-  @Entry var wordBankAdded: WordBankAdded?
-}
-
-extension View {
-  /// Puts what a check adds into this turn's word bank, where `place` has it with the bank.
-  func wordBankAdded(_ added: some View, at place: CheckAddedPlace) -> some View {
-    environment(
-      \.wordBankAdded,
-      place == .underScreen
-        ? nil : WordBankAdded(view: AnyView(added), isAbove: place == .aboveBank)
-    )
-  }
-}
-
 /// Where the stage gives the turn spare height (one column), the bank sits at its bottom, so it
 /// stays put while the answer grows.
 struct LessonWordBank<Tiles: View>: View {
-  @Environment(\.wordBankAdded) private var added
-
   @ViewBuilder let tiles: Tiles
 
-  private enum Part {
-    case added, tiles
-  }
-
-  /// One keyed list, so the added part only changes place when the page changes shape (the ask
-  /// panel opening beside the lesson): what the learner did in it, such as a dismissed offer, stays.
-  private var parts: [Part] {
-    guard let added else {
-      return [.tiles]
-    }
-
-    return added.isAbove ? [.added, .tiles] : [.tiles, .added]
-  }
-
   var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      ForEach(parts, id: \.self) { part in
-        switch part {
-        case .added:
-          added?.view
-        case .tiles:
-          FlowLayout(spacing: 8) {
-            tiles
-          }
-          .accessibilityElement(children: .contain)
-          .accessibilityLabel(
-            Text("Word bank", tableName: "Player", comment: "The words to build an answer from")
-          )
-        }
-      }
+    FlowLayout(spacing: 8) {
+      tiles
     }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(
+      Text("Word bank", tableName: "Player", comment: "The words to build an answer from")
+    )
     .frame(maxHeight: .infinity, alignment: .bottom)
   }
 }
@@ -495,16 +451,19 @@ private struct FillBlankView: View {
     }
   }
 
+  /// Checked, a blank's line takes its verdict's color. A first miss's blanks keep their marks while
+  /// the answer stays open to change.
   @ViewBuilder
   private func blank(_ index: Int) -> some View {
     let word = blanks[index]
-
-    if context.result != nil {
-      let isRight =
-        (exercise.content.answers ?? []).indices.contains(index)
+    let isRight = context.result.map { _ in
+      (exercise.content.answers ?? []).indices.contains(index)
         && exercise.content.answers?[index].lowercased() == word.lowercased()
+    }
 
+    if let isRight, context.isLocked {
       blankWord(word, line: isRight ? .success : .destructive)
+        .dipsOnMiss(!isRight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
           Text(
@@ -518,16 +477,19 @@ private struct FillBlankView: View {
         answers[index] = ""
         context.select(answers.allSatisfy(\.isEmpty) ? nil : .fillBlank(userAnswers: answers))
       } label: {
-        blankWord(word, line: .mutedForeground)
+        blankWord(word, line: isRight.map { $0 ? .success : .destructive } ?? .mutedForeground)
       }
       .buttonStyle(.plain)
+      .dipsOnMiss(isRight == false)
       .disabled(context.isLocked || word.isEmpty)
       .accessibilityLabel(
         word.isEmpty
           ? Text("Blank \(index + 1)", tableName: "Player", comment: "An empty blank in a sentence")
           : Text(
             "Blank \(index + 1): \(word). Tap to remove.", tableName: "Player",
-            comment: "A filled blank in a sentence"))
+            comment: "A filled blank in a sentence")
+      )
+      .accessibilityValue(isRight.map { CheckedWord.verdict(isRight: $0) } ?? Text(verbatim: ""))
     }
   }
 
@@ -654,8 +616,17 @@ struct ArrangeWordsView<WayOut: View>: View {
       ForEach(Array(arranged.enumerated()), id: \.element) { position, index in
         let word = exercise.wordBankOptions[index].word
 
-        if let marks {
+        if let marks, context.isLocked {
           CheckedWord(word: word, isRight: marks[position])
+        } else if let marks {
+          // A first miss's words keep their marks, and a tap still takes one back.
+          Button {
+            remove(at: position)
+          } label: {
+            CheckedWord(word: word, isRight: marks[position])
+          }
+          .buttonStyle(.plain)
+          .accessibilityFocused($focus, equals: .placed(index))
         } else {
           Button {
             remove(at: position)

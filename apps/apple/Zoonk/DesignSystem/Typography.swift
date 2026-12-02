@@ -98,6 +98,11 @@ extension TypeStyle {
     size: 11.5, relativeTo: .caption2, weight: .medium, tracking: 0.04, isUppercase: true)
   /// A checked answer's verdict, main's `FeedbackVerdict` (550), in its tone's word color.
   static let verdict = TypeStyle(size: 15, relativeTo: .subheadline, weight: .medium)
+  /// The verdict bar's word, main's `text-sm font-medium`: a small label, never a title.
+  static let verdictWord = TypeStyle(size: 14, relativeTo: .subheadline, weight: .medium)
+  /// The verdict bar's heaviest line, main's `text-xl font-semibold`: the right answer.
+  static let verdictAnswer = TypeStyle(
+    size: 20, relativeTo: .title3, weight: .semibold, tracking: -0.02, lineHeight: 1.4)
   /// The word on a checked answer option, main's `ANSWER_TAG_CLASS` (550).
   static let tag = TypeStyle(size: 11.5, relativeTo: .caption2, weight: .medium)
   /// A chip's word, main's `CHIP_CLASS`.

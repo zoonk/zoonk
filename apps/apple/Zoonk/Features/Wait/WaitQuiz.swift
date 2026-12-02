@@ -79,7 +79,9 @@ struct WaitQuiz: View {
           let verdict = LessonVerdict.guess(isRight: isRight(picked))
 
           VStack(alignment: .leading, spacing: 4) {
-            FeedbackVerdict(Text(verdict.title), tone: verdict.tone, symbol: verdict.symbol)
+            FeedbackVerdict(
+              Text(verdict.title), tone: verdict.tone,
+              symbol: verdict.tone == .neutral ? "sparkles" : nil)
 
             Text(card.reveal)
           }

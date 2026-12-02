@@ -624,7 +624,7 @@
 
       ForEach(
         [
-          ("Correct", FeedbackTone.right), ("Not graded", .neutral), ("Almost", .almost),
+          ("Correct", VerdictTone.right), ("Not graded", .neutral), ("Almost", .almost),
           ("Not quite", .wrong),
         ], id: \.0
       ) { title, tone in

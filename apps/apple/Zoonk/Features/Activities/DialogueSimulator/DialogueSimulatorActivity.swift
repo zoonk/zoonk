@@ -71,8 +71,7 @@ private struct DialogueCanvas: View {
         },
         selectedId: selectedId,
         isChecked: isChecked,
-        isLocked: isChecked,
-        keepsEveryOption: true
+        isLocked: isChecked
       ) { id in
         context.setAnswer(id == selectedId ? nil : .selection([id]))
       }
