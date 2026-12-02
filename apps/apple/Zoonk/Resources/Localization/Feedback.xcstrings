@@ -1007,6 +1007,53 @@
           }
         }
       }
+    },
+    "%lld places" : {
+      "comment" : "At the end of the Follow Zoonk row on the Help form: how many blog and social media profiles it lists.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld place"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld places"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Blog" : {
+      "comment" : "Zoonk's blog, in the Follow Zoonk list"
+    },
+    "Follow Zoonk" : {
+      "comment" : "A row on the Help form that opens the list of Zoonk's blog and social media profiles."
+    },
+    "Help" : {
+      "comment" : "Title of the Help form in Settings"
+    },
+    "Idea" : {
+      "comment" : "A kind of message on the Help form: an idea for Zoonk."
+    },
+    "Problem" : {
+      "comment" : "A kind of message on the Help form: something in Zoonk that went wrong."
+    },
+    "Question" : {
+      "comment" : "A kind of message on the Help form: a question about Zoonk."
+    },
+    "We answer by email." : {},
+    "What went wrong, and what were you doing?" : {},
+    "What would make Zoonk better for you?" : {},
+    "What's your message about?" : {
+      "comment" : "Names the Question, Problem and Idea choices on the Help form."
     }
   },
   "version" : "1.0"

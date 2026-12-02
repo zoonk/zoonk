@@ -27,6 +27,7 @@ private struct RevealPath: View {
 
   var body: some View {
     let phases = context.plan.phases
+    let rail = PathRail(phases: phases)
 
     if let only = phases.first {
       PageSection {
@@ -38,41 +39,57 @@ private struct RevealPath: View {
           LeftOutTopicsRows(
             names: only.leftOutTopics, isUnfolded: $open.contains("leftOut:\(only.index)"))
         } else {
-          ForEach(phases) { phase in
+          ForEach(Array(phases.enumerated()), id: \.element.id) { position, phase in
             RevealPhaseRow(
-              context: context, phase: phase, isExpanded: $open.contains("phase:\(phase.index)"),
+              context: context, phase: phase, rail: rail.state(phase),
+              edge: PathRail.edge(position: position, total: phases.count),
+              isExpanded: $open.contains("phase:\(phase.index)"),
               showsLeftOut: $open.contains("leftOut:\(phase.index)"))
           }
+          .railPath()
         }
       } header: {
-        SectionTitle(
-          Text(
-            "Your path", tableName: "Plan", comment: "Section of the plan's phases and chapters"))
+        // Main's is read aloud only: the readouts above already lead into the path.
+        Color.clear
+          .frame(height: 0)
+          .accessibilityElement()
+          .accessibilityLabel(
+            Text(
+              "Your path", tableName: "Plan",
+              comment: "Section of the plan's phases and chapters")
+          )
+          .accessibilityAddTraits(.isHeader)
       }
     }
   }
 }
 
 /// Every chapter of the phase, then the topics the plan's date leaves out, with no challenge: the
-/// Plan says when each comes.
+/// Plan says when each comes. Its node sits on the path's rail, with its month.
 private struct RevealPhaseRow: View {
   let context: PlanContext
   let phase: PlanPhase
+  let rail: RailState
+  let edge: RailEdge?
   @Binding var isExpanded: Bool
   @Binding var showsLeftOut: Bool
 
   var body: some View {
-    let label = PlanPhaseLabel(context: context, phase: phase, description: line)
+    let label = PlanPhaseLabel(
+      context: context, phase: phase, description: line, rail: (rail, edge), monthly: true)
 
     if !phase.hasPhaseTopics {
       label
     } else {
       DisclosureGroup(isExpanded: $isExpanded) {
-        ForEach(phase.chapters.filter { !$0.isWritingAhead }) { chapter in
-          PlanChapterRow(context: context, chapter: chapter, opens: false)
-        }
+        Group {
+          ForEach(phase.chapters.filter { !$0.isWritingAhead }) { chapter in
+            PlanChapterRow(context: context, chapter: chapter, opens: false)
+          }
 
-        LeftOutTopicsRows(names: phase.leftOutTopics, isUnfolded: $showsLeftOut)
+          LeftOutTopicsRows(names: phase.leftOutTopics, isUnfolded: $showsLeftOut)
+        }
+        .railBeside(edge == .end ? nil : rail == .walked ? .walked : .ahead)
       } label: {
         label
       }

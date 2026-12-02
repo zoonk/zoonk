@@ -1152,65 +1152,6 @@
         }
       }
     },
-    "a day" : {
-      "comment" : "Under the plan's time a day, as in \"15 min a day\"",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pro Tag"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "al día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "par jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "al giorno"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1日あたり"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하루"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dziennie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "por dia"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "günde"
-          }
-        }
-      }
-    },
     "A quick test can skip lessons you already know." : {
       "comment" : "A lesson end's offer to take the quick test of what the learner knows",
       "localizations" : {
@@ -1442,173 +1383,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yaklaşık %@"
-          }
-        }
-      }
-    },
-    "About %lld days" : {
-      "comment" : "How long until a goal's estimated date",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Etwa %lld Tag"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Etwa %lld Tage"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "About %lld day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "About %lld days"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Aproximadamente %lld día"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Aproximadamente %lld días"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Environ %lld jour"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Environ %lld jours"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Circa %lld giorno"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Circa %lld giorni"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "約%lld日"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "약 %lld일"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Około %lld dnia"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Około %lld dni"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Cerca de %lld dia"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Cerca de %lld dias"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Yaklaşık %lld gün"
-                }
-              }
-            }
           }
         }
       }
@@ -6566,65 +6340,6 @@
         }
       }
     },
-    "Find your level and skip what you know" : {
-      "comment" : "The level test's line on a language plan",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finde dein Level und überspringe, was du schon kennst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encontrar tu nivel y saltar lo que ya sabes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trouver ton niveau et sauter ce que tu connais"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trova il tuo livello e salta ciò che sai già"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レベルを診断して、知っている内容をスキップする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "레벨을 확인하고 아는 내용 건너뛰기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprawdź swój poziom i pomiń to, co już znasz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descubra seu nível e pule o que já sabe"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seviyeni öğren ve bildiklerini atla"
-          }
-        }
-      }
-    },
     "Finding lessons in the Library…" : {
       "comment" : "What the wait is doing while a plan is built",
       "localizations" : {
@@ -8683,7 +8398,7 @@
       }
     },
     "In progress" : {
-      "comment" : "The plan's test row while a test is open\nVoiceOver: the step of a wait that's running",
+      "comment" : "VoiceOver: the step of a wait that's running",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13410,65 +13125,6 @@
         }
       }
     },
-    "Quick explanation · %@" : {
-      "comment" : "The kind of an example goal: a short explanation of one question, and its length",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kurze Erklärung · %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explicación rápida · %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explication rapide · %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spiegazione rapida · %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "クイック解説・%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "짧은 설명 · %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szybkie wyjaśnienie · %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explicação rápida · %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kısa açıklama · %@"
-          }
-        }
-      }
-    },
     "Quiz while you wait" : {
       "comment" : "Eyebrow over a question shown while the learner waits for their course. The quiz is a short side game of questions shown while the learner waits for their course. Use the same word for it in every string about it.",
       "localizations" : {
@@ -15238,65 +14894,6 @@
         }
       }
     },
-    "Skip lessons you already know" : {
-      "comment" : "The test's line on a plan before it's taken",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lektion überspringen, die du schon kennst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saltar las lecciones que ya conoces"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sauter les leçons que tu connais déjà"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salta le lezioni che conosci già"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すでに知っているレッスンをスキップする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이미 아는 레슨 건너뛰기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pomiń lekcje, które już znasz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pule aulas que você já conhece"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaten bildiğin dersleri atla"
-          }
-        }
-      }
-    },
     "Skip this question" : {
       "localizations" : {
         "de" : {
@@ -16733,7 +16330,7 @@
       }
     },
     "Study your own material" : {
-      "comment" : "Title of the way a guest gets an account to add material",
+      "comment" : "Title over adding material: a guest's way to an account, or the uploads limit",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17082,65 +16679,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bize biraz daha anlat"
-          }
-        }
-      }
-    },
-    "Tell us in your own words. We'll build the plan." : {
-      "comment" : "Under the start flow's first title",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erzähl es uns in deinen eigenen Worten. Wir erstellen den Plan."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuéntanos con tus propias palabras. Crearemos el plan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dis-le-nous avec tes mots. On préparera ton plan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raccontacelo con parole tue. Al piano pensiamo noi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自分の言葉で教えてください。それをもとに学習計画を作ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "자유롭게 적어 주세요. 계획은 저희가 만들게요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opisz swój cel własnymi słowami. Ułożymy plan."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conte com suas palavras. A gente cria o plano."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kendi sözlerinle anlat. Planını biz hazırlayalım."
           }
         }
       }
@@ -18199,65 +17737,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz %@ düzeyi için yeterli soru yok."
-          }
-        }
-      }
-    },
-    "These goals share your daily time. You can change all of this later." : {
-      "comment" : "Under several understood goals",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Ziele teilen sich deine tägliche Lernzeit. Du kannst das alles später ändern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estos objetivos comparten tu tiempo diario. Puedes cambiar todo esto después."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ces objectifs se partagent ta durée quotidienne. Tu pourras modifier tout ça plus tard."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo tempo giornaliero si divide tra questi obiettivi. Puoi modificare tutto più avanti."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1日の学習時間をこれらの目標に振り分けます。どの設定もあとで変更できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하루 학습 시간을 이 목표들에 나눠 써요. 나중에 모두 바꿀 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dzielimy twój dzienny czas nauki między te cele. Wszystko to możesz później zmienić."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esses objetivos dividem seu tempo diário. Você pode mudar tudo isso depois."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günlük çalışma süren bu hedefler arasında bölünür. Bunların hepsini daha sonra değiştirebilirsin."
           }
         }
       }
@@ -19514,124 +18993,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geri al"
-          }
-        }
-      }
-    },
-    "until the exam" : {
-      "comment" : "Under the days left before the exam on the plan's reveal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bis zur Prüfung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "para el examen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "avant l’examen"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "all’esame"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "試験まで"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시험까지"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "do egzaminu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "até a prova"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sınava kadar"
-          }
-        }
-      }
-    },
-    "until your date" : {
-      "comment" : "Under the days left before the learner's date on the plan's reveal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bis zu deinem Termin"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "para la fecha que elegiste"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "avant la date prévue"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "alla data che hai scelto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目標の日まで"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "목표 날짜까지"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "do wybranej daty"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "até a data escolhida"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hedef tarihine kadar"
           }
         }
       }
@@ -24320,65 +23681,6 @@
         }
       }
     },
-    "You can change all of this later." : {
-      "comment" : "Under an understood goal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kannst das alles später ändern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puedes cambiar todo esto después."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu pourras modifier tout ça plus tard."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puoi cambiare tutto più avanti."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この内容はすべて後から変更できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 내용은 모두 나중에 바꿀 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Możesz to wszystko później zmienić."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você pode mudar tudo isso depois."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunların hepsini daha sonra değiştirebilirsin."
-          }
-        }
-      }
-    },
     "You can start with the basics of music today: reading notes, rhythm and training your ear." : {
       "comment" : "Why playing an instrument is a waitlist for now",
       "localizations" : {
@@ -27151,6 +26453,47 @@
           }
         }
       }
+    },
+    "%lld uploads left" : {
+      "comment" : "Beside the cells of uploads a free learner has left, as in “2 uploads left”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld upload left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld uploads left"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Result" : {
+      "comment" : "A row's end: the test's result opens from it."
+    },
+    "Building your plan stopped" : {
+      "comment" : "Title when a goal's plan stopped building, over the steps and Try again"
+    },
+    "Not reached" : {
+      "comment" : "VoiceOver: a step of a wait that stopped before getting to it"
+    },
+    "These goals share your daily time." : {
+      "comment" : "Under several understood goals"
+    },
+    "Quick explanation, %@" : {
+      "comment" : "Spoken for an example question's length: a short explanation"
+    },
+    "**%@** a day" : {
+      "comment" : "The plan's time a day on its reveal, the time drawn large, like \"15 min a day\""
     }
   },
   "version" : "1.0"

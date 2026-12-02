@@ -165,11 +165,7 @@ private struct GoalStartFlow: View {
             StepHeader(title: gate.title, description: gate.line)
               .announcesAlert(gate.said)
           } else {
-            StepHeader(
-              title: Text("What's your goal?", tableName: "Onboarding"),
-              description: Text(
-                "Tell us in your own words. We'll build the plan.", tableName: "Onboarding",
-                comment: "Under the start flow's first title"))
+            StepHeader(title: Text("What's your goal?", tableName: "Onboarding"))
 
             GoalEntrySections(
               words: $words, error: error,

@@ -49,20 +49,7 @@ private struct SavedLessonsList: View {
       }
 
       if open.isEmpty, gone.isEmpty {
-        StateMessage {
-          Label {
-            Text(
-              "Nothing saved yet", tableName: "SavedLessons",
-              comment: "Title when the learner hasn't saved a lesson for this goal")
-          } icon: {
-            Image(systemName: "bookmark")
-          }
-        } description: {
-          Text(
-            "Tap the bookmark on a lesson to keep it here.", tableName: "SavedLessons",
-            comment: "Explains how a lesson gets on the saved lessons page, before there's any")
-        }
-        .lonePage()
+        NothingSaved(goalId: goalId)
       } else {
         ZoonkList {
           Section {
@@ -129,6 +116,110 @@ private struct SavedLessonsList: View {
       ProgressView()
         .lonePage()
     }
+  }
+}
+
+/// Main's `NothingSaved`: where saving happens, drawn, and the lessons already finished, where
+/// there's something to save.
+private struct NothingSaved: View {
+  @Environment(AppRouter.self) private var router
+  @Environment(CompletedLessonsStore.self) private var completed
+
+  let goalId: String
+
+  var body: some View {
+    let finished = completed.lessons(CompletedLessonsQuery(goalId: goalId))
+    let page = finished.value
+    let count = page.map { $0.filter?.total ?? $0.lessons.count } ?? 0
+
+    ZoonkList {
+      Section {
+        PageHeader(
+          Text("Saved lessons", tableName: "SavedLessons"),
+          supporting: Text(
+            "Tap the bookmark in any lesson.", tableName: "SavedLessons",
+            comment:
+              "Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed."
+          ))
+      }
+
+      Section {
+        BookmarkHint(title: page?.lessons.first?.title)
+          .listRowBackground(Color.clear)
+          .listRowSeparator(.hidden)
+      }
+
+      if count > 0 {
+        Section {
+          Button {
+            router.open(.completedLessons)
+          } label: {
+            ListRow(Text("Completed lessons", tableName: "SavedLessons")) {
+              RowSymbol("clock.arrow.circlepath")
+            } trailing: {
+              Text(count, format: .number)
+            }
+            .disclosureChevron()
+          }
+        }
+      }
+    }
+    .loads(finished, refreshable: false)
+  }
+}
+
+/// A lesson's top bar, drawn small with its bookmark ringed, shows where saving happens.
+private struct BookmarkHint: View {
+  let title: String?
+
+  @ScaledMetric(relativeTo: .body) private var ring = 36.0
+
+  var body: some View {
+    let card = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+
+    VStack(spacing: 0) {
+      HStack(spacing: 12) {
+        Image(systemName: "xmark")
+          .foregroundStyle(.mutedForeground)
+
+        Text(title ?? "")
+          .typeStyle(.rowTitle)
+          .foregroundStyle(Color(.foreground))
+          .lineLimit(1)
+          .frame(maxWidth: .infinity)
+
+        Image(systemName: "bookmark")
+          .foregroundStyle(.energy)
+          .frame(width: ring, height: ring)
+          .background(Color.energy.opacity(0.15), in: .circle)
+          .overlay(Circle().strokeBorder(Color.energy.opacity(0.4), lineWidth: 2))
+
+        Image(systemName: "ellipsis")
+          .foregroundStyle(.mutedForeground)
+      }
+      .typeStyle(.rowTitle)
+      .padding(.horizontal, 16)
+      .frame(minHeight: 56)
+
+      Divider()
+
+      Canvas { context, size in
+        for (index, share) in [0.66, 0.92, 0.8, 0.5].enumerated() {
+          context.fill(
+            Path(
+              roundedRect: CGRect(
+                x: 0, y: Double(index) * 20, width: size.width * share, height: 8),
+              cornerRadius: 4),
+            with: .color(.surface3))
+        }
+      }
+      .frame(height: 68)
+      .padding(20)
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .frame(maxWidth: 448)
+    .overlay(card.strokeBorder(Color.border))
+    .accessibilityHidden(true)
   }
 }
 

@@ -161,6 +161,8 @@ struct ExamView: Hashable, Decodable, Sendable {
   var passMarks: PassMarks?
   var prepared: Bool
   var progress: Progress?
+  /// The mocks the plan still holds before the exam, after the next one.
+  var remainingPlannedMocks: Int?
   var result: Result?
   var runningMocks: [RunningMock]
   var scoring: Scoring

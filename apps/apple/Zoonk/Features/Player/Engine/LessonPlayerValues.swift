@@ -86,10 +86,10 @@ enum LessonRunRefusal: Hashable, Sendable, Error {
   }
 
   /// The day's cap, a guest's for good, or a monthly cap, where each use comes back 30 days after
-  /// it was made and `availableAt` is when the next one does.
+  /// it was made, `availableAt` is when the next one does and `total` how many the 30 days give.
   enum Period: Hashable, Sendable {
     case day, total
-    case last30Days(availableAt: Date?)
+    case last30Days(availableAt: Date?, total: Int?)
   }
 
   case failed

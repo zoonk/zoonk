@@ -33,7 +33,6 @@ struct StatTile<Icon: View, Value: View>: View {
 
   @Environment(\.statTileOpens) private var opens
   @Environment(\.statTileLone) private var lone
-  @Environment(\.statTileTitled) private var labelIsTitle
 
   var body: some View {
     VStack(alignment: .leading, spacing: lone ? 10 : 6) {
@@ -51,8 +50,8 @@ struct StatTile<Icon: View, Value: View>: View {
             DisclosureChevron()
           }
         }
-        .typeStyle(labelIsTitle ? .sectionTitle : .label)
-        .foregroundStyle(labelIsTitle ? Color(.foreground) : .faint)
+        .typeStyle(.label)
+        .foregroundStyle(.faint)
       }
 
       value
@@ -165,8 +164,6 @@ extension EnvironmentValues {
   @Entry var statTileOpens = false
   /// Main's lone stat: a grid of one tile draws it as its block's readout, with no box around it.
   @Entry var statTileLone = false
-  /// Main's plan tiles title their number as a section does, where a stats tile labels it.
-  @Entry var statTileTitled = false
 }
 
 /// Main's `StatTiles`: every row one height, so tiles of one grid match, and a lone tile drawn as
@@ -245,30 +242,5 @@ private struct StatTileRows: Layout {
   private func rowHeight(_ row: Range<Int>, subviews: Subviews, width: CGFloat) -> CGFloat {
     let proposal = ProposedViewSize(width: itemWidth(in: row, width: width), height: nil)
     return row.map { subviews[$0].sizeThatFits(proposal).height }.max() ?? 0
-  }
-}
-
-/// Ringed so White shows on a light page and Black on a dark one.
-struct BeltDot: View {
-  let belt: ProgressBelt
-  @ScaledMetric(relativeTo: .caption) private var size = 10.0
-
-  var body: some View {
-    Circle()
-      .fill(belt.color)
-      .strokeBorder(Color.mutedForeground.opacity(0.35), lineWidth: 1)
-      .frame(width: size, height: size)
-      .accessibilityHidden(true)
-  }
-}
-
-struct StatsLine: View {
-  let text: Text
-
-  var body: some View {
-    text
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-      .frame(maxWidth: 560, alignment: .leading)
   }
 }

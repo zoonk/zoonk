@@ -580,7 +580,6 @@ struct MockView: Hashable, Decodable, Sendable {
   var current: MockCurrent?
   var essays: [MockEssay]
   var examDocument: ExamDocument
-  var examName: String?
   var examQuestions: Int?
   var goalId: String?
   var leftOut: [MockLeftOut]

@@ -207,6 +207,8 @@ extension EnvironmentValues {
 struct WaitHeading: View {
   let title: Text
   var description: Text?
+  /// Main's `WaitHeading buddy`: a wait that stopped is a moment of its own.
+  var buddy: BuddyExpression?
 
   @Environment(\.isWaitAside) private var isAside
 
@@ -227,7 +229,7 @@ struct WaitHeading: View {
         .listRowBackground(Color.clear)
       }
     } else {
-      StepHeader(title: title, description: description)
+      StepHeader(title: title, description: description, buddy: buddy)
     }
   }
 }

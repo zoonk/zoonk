@@ -1231,12 +1231,12 @@ private func today(session: StudyDay, planChange: TodayView.PlanChange? = nil) t
   -> TodayView
 {
   TodayView(
-    earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
+    allowance: nil, earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
     goal: try decode(
       #"{"dateEstimated":false,"daysLeft":null,"id":"g1","kind":"learn","title":"Goal"}"#),
     insight: nil, mockFunding: nil, notice: nil,
     planChange: planChange, progress: nil, session: session, sourceChange: nil,
-    studiedToday: false, suggestedGoal: nil, uploadRequest: nil, weeklyChallenge: nil)
+    studiedToday: false, suggestedGoal: nil, uploadRequest: nil, weeklyActivities: nil)
 }
 
 private func moment(blockID: String, nextBlockID: String?) throws -> BlockMoment {
@@ -1304,48 +1304,6 @@ final class SuggestedGoalAnswerTests: XCTestCase {
     XCTAssertNil(answer.answering)
     XCTAssertEqual(
       router.tasks, [.startGoal(goal: "Microeconomics")], "The next visit's opens Setup")
-  }
-}
-
-@MainActor
-final class BuddyMissionTapTests: XCTestCase {
-  /// A tap, Zu's page left and back while it opens, a tap again: the first tap finishing belongs
-  /// to the visit that left, so the next visit's stays busy and opens its mission once.
-  func testATapFromAVisitThatLeftLeavesTheNextVisitsTapAlone() async throws {
-    let opening = try opening(#"{"blockId":"b1","kind":"session","sessionId":"s1"}"#)
-    let api = StudyAPIStub(openings: [opening, opening], holdsOpening: true)
-    let cache = signedInCache()
-    let consumed = cache.resource(audience: .signedIn, domains: [.userProgress]) { _ in 1 }
-    await consumed.load()
-    let today = TodayStore(api: api, cache: cache)
-    let tap = BuddyMissionTap()
-    var opened = 0
-    let places = TutorPlaces { _ in opened += 1 }
-    let row = BuddyMissionTap.Row(blockID: "b1", isFirstStep: false)
-
-    tap.open(row, today: today, places: places) {}
-    try await api.waitForHeldCall()
-    tap.cancel()
-    let cleared = tap.opening == nil
-    XCTAssertTrue(cleared, "The next visit starts with no tap")
-
-    guard cleared else {
-      return
-    }
-
-    tap.open(row, today: today, places: places) {}
-    try await api.waitForHeldCall(count: 2)
-    await api.releaseHeldCall()
-    try await waitForTestCondition("The first opening did not finish") {
-      await api.completedOpenings == 1 && consumed.isInvalidated
-    }
-    XCTAssertEqual(tap.opening, row, "The next visit's tap is still opening")
-    XCTAssertEqual(opened, 0, "The first visit's tap opens nothing")
-
-    await api.releaseHeldCall()
-    try await waitForTestCondition("The opening never finished") { tap.opening == nil }
-    XCTAssertNil(tap.opening)
-    XCTAssertEqual(opened, 1, "The next visit's tap opens its mission")
   }
 }
 

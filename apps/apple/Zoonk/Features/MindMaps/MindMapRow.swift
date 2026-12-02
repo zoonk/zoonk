@@ -204,7 +204,8 @@ struct MindMapRow: View {
   private var lines: [String] {
     switch place {
     case .chapter:
-      return [waitDetail ?? stateLine(ready: Self.mainIdeas)].compactMap(\.self)
+      // Main's chapter row says no more than its name until there's a cost or a wait to tell.
+      return [waitDetail ?? stateLine(ready: nil)].compactMap(\.self)
     case .finish:
       if let waitLine, let waitDetail {
         return [waitLine, waitDetail]
@@ -252,8 +253,7 @@ struct MindMapRow: View {
     case .create:
       if map.lessonsToWrite == 0 {
         return place == .finish
-          ? String(localized: "A mind map of its main ideas", table: "MindMaps")
-          : Self.mainIdeas
+          ? String(localized: "A mind map of its main ideas", table: "MindMaps") : nil
       }
 
       return isPlus
@@ -318,10 +318,6 @@ struct MindMapRow: View {
   }
 
   private var isPlus: Bool { learner.summary.value?.tier == .plus }
-
-  private static let mainIdeas = String(
-    localized: "Its main ideas in one picture", table: "MindMaps",
-    comment: "What a chapter's mind map is")
 
   @ViewBuilder
   private var action: some View {

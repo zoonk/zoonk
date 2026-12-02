@@ -65,7 +65,7 @@ final class TodayVisitTests: XCTestCase {
     }
 
     return TodayView(
-      earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
+      allowance: nil, earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
       goal: try decode(
         #"{"dateEstimated":false,"daysLeft":null,"id":"\#(PageServer.goalID)","kind":"exam","title":"ENEM"}"#
       ),
@@ -88,7 +88,7 @@ final class TodayVisitTests: XCTestCase {
         "state":"rest","week":{"days":[],"nextStudyDate":null},"status":"active"}
         """#),
       sourceChange: nil, studiedToday: false, suggestedGoal: nil, uploadRequest: nil,
-      weeklyChallenge: nil)
+      weeklyActivities: nil)
   }
 }
 

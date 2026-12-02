@@ -1988,65 +1988,6 @@
         }
       }
     },
-    "hello@zoonk.com" : {
-      "comment" : "An email address, not a phrase: keep it unless the style guide gives the language its own inbox",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hello@zoonk.com"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "contacto@zoonk.com"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hello@zoonk.com"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hello@zoonk.com"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hello@zoonk.com"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hello@zoonk.com"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hello@zoonk.com"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "contato@zoonk.com"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hello@zoonk.com"
-          }
-        }
-      }
-    },
     "Is Plus really unlimited?" : {
       "localizations" : {
         "de" : {
@@ -2336,128 +2277,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Satın alma işleminde kullandığın Apple Hesabı ile giriş yaptığından emin ol, sonra tekrar dene."
-          }
-        }
-      }
-    },
-    "Manage in App Store" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Im App Store verwalten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Administrar en el App Store"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gérer dans l’App Store"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestisci su App Store"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Storeで管理する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Store에서 관리하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zarządzaj w App Store"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerenciar na App Store"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Store’da yönet"
-          }
-        }
-      }
-    },
-    "Manage in Google Play" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Google Play verwalten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manage in Google Play"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Administrar en Google Play"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gérer sur Google Play"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestisci su Google Play"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Playで管理する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Play에서 관리하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zarządzaj w Google Play"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerenciar no Google Play"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Play’de yönet"
           }
         }
       }
@@ -8455,64 +8274,100 @@
         }
       }
     },
-    "Zoonk added Plus to your account. To change it, write to us." : {
+    "%lld days left" : {
+      "comment" : "On the Plus card of the subscription page, beside the big date: how many days are left until it.",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk hat Plus für dein Konto freigeschaltet. Um das zu ändern, schreib uns."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk agregó Plus a tu cuenta. Para hacer cambios, escríbenos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk a ajouté Plus à ton compte. Pour modifier cet abonnement, écris-nous."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk ha attivato Plus sul tuo account. Per modificare l’abbonamento, scrivici."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ZoonkがアカウントにPlusを追加しました。変更するには、お問い合わせください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk가 계정에 Plus를 추가했어요. 변경하려면 문의해 주세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk włączył pakiet Plus na twoim koncie. Aby to zmienić, napisz do nas."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Zoonk adicionou o Plus à sua conta. Para mudar isso, escreva para a gente."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk hesabına Plus ekledi. Değiştirmek için bize yaz."
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld day left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld days left"
+                }
+              }
+            }
           }
         }
       }
-    }
+    },
+    "Added by Zoonk" : {
+      "comment" : "On the subscription page, labels Plus that Zoonk added to the learner's account for free."
+    },
+    "Manage" : {
+      "comment" : "At the end of the “Through the website” row: opens the website, where Plus bought there is changed."
+    },
+    "Payment failed" : {
+      "comment" : "Beside Plus on the subscription page when the last renewal payment didn't go through."
+    },
+    "Update payment" : {
+      "comment" : "At the end of the “Through the website” row when the last renewal payment failed: opens the website to fix it."
+    },
+    "What's included" : {},
+    "renews" : {
+      "comment" : "Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”."
+    },
+    "until" : {
+      "comment" : "Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”."
+    },
+    "**%lld** of %lld left" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "**%1$lld** of %2$lld left"
+          }
+        }
+      }
+    },
+    "Call time" : {
+      "comment" : "On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "Code runs" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "Early lessons" : {
+      "comment" : "On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back."
+    },
+    "Explanations" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "Free lessons" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "Later today" : {
+      "comment" : "On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it."
+    },
+    "Limit reached" : {
+      "comment" : "On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back."
+    },
+    "Messages" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "New lessons" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "New maps" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "Questions" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "Tomorrow" : {
+      "comment" : "On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it."
+    },
+    "Uploads" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "more **later today**" : {},
+    "more **tomorrow**" : {},
+    "more on **%@**" : {}
   },
   "version" : "1.0"
 }

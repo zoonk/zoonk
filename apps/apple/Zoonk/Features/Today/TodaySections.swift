@@ -69,7 +69,7 @@ struct TodayMoreSection: View {
       if hasRows(state) {
         Section {
           if state == .ahead {
-            TodayChallengeRow(view: view)
+            TodayWeeklyRows(view: view)
 
             Button {
               router.select(.buddy)
@@ -197,30 +197,40 @@ struct TodayMoreSection: View {
   }
 }
 
-struct TodayChallengeRow: View {
+/// Main's `WeeklyRows`: once the day is done early, the week's items still ahead, each opening
+/// its challenge.
+struct TodayWeeklyRows: View {
   @Environment(AppRouter.self) private var router
 
   let view: TodayView
 
   var body: some View {
-    if let challenge = view.weeklyChallenge, let planItemID = challenge.planItemId,
-      let dateText = challenge.date, dateText >= view.session.localDate,
-      studyDate(dateText) != nil
-    {
-      let day = PlanDate.weekdayName(dateText)
-
-      Button {
-        router.open(.challenge(planItemId: planItemID))
-      } label: {
-        Label {
-          challenge.kind == "mock"
-            ? Text("See \(day)'s mock exam", tableName: "Today", comment: "The week's mock")
-            : Text("See \(day)'s challenge", tableName: "Today", comment: "The week's challenge")
-        } icon: {
-          KindMark(kind: challenge.kind == "mock" ? .mock : .challenge)
+    ForEach(ahead, id: \.activity) { weekly in
+      if let planItemID = weekly.planItemId, let date = weekly.date {
+        Button {
+          router.open(.challenge(planItemId: planItemID))
+        } label: {
+          ListRow(
+            Text(
+              "\(weekly.name) on \(PlanDate.weekdayName(date).labelCased())", tableName: "Today",
+              comment:
+                "A row on Today once the day is done, opening the week's item, like \"The Trickster on Saturday\", \"Conversation on Saturday\" or \"Mock exam on Saturday\"."
+            )
+          ) {
+            KindDot(kind: weekly.learnKind == .review ? .mock : weekly.learnKind)
+          } trailing: {
+            EmptyView()
+          }
+          .disclosureChevron()
         }
+        .tint(.primary)
       }
-      .tint(.primary)
+    }
+  }
+
+  private var ahead: [TodayView.WeeklyActivity] {
+    (view.weeklyActivities ?? []).filter { weekly in
+      weekly.date.map { $0 >= view.session.localDate } ?? false
     }
   }
 }
@@ -300,7 +310,7 @@ struct TodayPlanChangeSection: View {
       } else if isBehind, let behind = change.behind {
         missedDays(behind)
       } else {
-        proposalCard
+        proposalRow
       }
 
       if failed, !answersInSheet {
@@ -335,39 +345,15 @@ struct TodayPlanChangeSection: View {
     return words.title
   }
 
-  /// Main's card: the question and its reason, with what changes and the answers in its sheet.
-  private var proposalCard: some View {
-    TodaySuggestionCard(mark: change.source == "notice" ? .symbol("doc.badge.clock") : .sparkle) {
-      VStack(alignment: .leading, spacing: 4) {
-        SuggestionHeader(Text(title))
-
-        if change.source != "focusTest", let why = words.why {
-          // Main's `keepHyphenatedWords`: a name like "An-Nahl" wraps whole, never half on a line.
-          SuggestionDescription(Text(why.replacing(/(\p{L})-(?=\p{L})/) { "\($0.1)\u{2011}" }))
-        }
-      }
-
-      ButtonRow(wraps: true) {
-        SuggestionOpen(
-          isOpen: $isOpen, note: failed ? BarNote(SuggestionSaveError.message) : nil,
-          label: Text("See what changes", tableName: "Today")
-        ) {
-          proposal
-        } actions: {
-          proposalAnswers
-        }
-
-        if !keepsMine {
-          Button {
-            answer(.declined)
-          } label: {
-            Text("Not now", tableName: "Today", comment: "Declines a proposed plan change")
-          }
-          .buttonStyle(.outline)
-          .disabled(isSaving)
-        }
-      }
-      .controlSize(.small)
+  /// Main's row: the question, with its reason, what changes and the answers in its sheet.
+  private var proposalRow: some View {
+    SuggestionRow(
+      mark: change.source == "notice" ? .symbol("doc.badge.clock") : .sparkle, title: Text(title),
+      isOpen: $isOpen, note: failed ? BarNote(SuggestionSaveError.message) : nil
+    ) {
+      proposal
+    } actions: {
+      proposalAnswers
     }
   }
 
@@ -376,6 +362,11 @@ struct TodayPlanChangeSection: View {
     let today = view.session.localDate
 
     SuggestionHeader(Text(title))
+
+    if change.source != "focusTest", let why = words.why {
+      // Main's `keepHyphenatedWords`: a name like "An-Nahl" wraps whole, never half on a line.
+      SuggestionDescription(Text(why.replacing(/(\p{L})-(?=\p{L})/) { "\($0.1)\u{2011}" }))
+    }
 
     PlanEffectDiff(
       effect: change.effect, today: today,
@@ -663,125 +654,6 @@ struct MissedDaysChoices: Equatable {
   }
 }
 
-struct TodayMissionsSection: View {
-  @Environment(AppRouter.self) private var router
-  @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-  @Environment(\.isPaneSplit) private var isPaneSplit
-
-  @State private var showsMissions = false
-
-  let view: TodayView
-  let busy: TodayDayView.Tap?
-  let failed: TodayDayView.Tap?
-  let open: (StudyBlock) -> Void
-
-  private var missions: [StudyMission] { view.session.missions }
-
-  var body: some View {
-    let earned = view.session.fullMeal.earned
-    let listed = horizontalSizeClass == .regular || isPaneSplit
-
-    PageSection(isPanel: true) {
-      MissionsSummary(
-        missions: missions, bonus: view.session.fullMeal.bonus, earned: earned,
-        isOpen: listed ? nil : $showsMissions
-      )
-      .rowSeparatorHiddenBelow()
-
-      if !earned, listed || showsMissions {
-        ForEach(Array(missions.enumerated()), id: \.offset) { _, mission in
-          let block = view.session.blocks.first { mission.opens($0) }
-          let tap = block.map { TodayDayView.Tap.mission($0.position) }
-
-          MissionRow(
-            mission: mission, buddyName: learner.buddyDisplayName,
-            isBusy: tap != nil && busy == tap, failed: tap != nil && failed == tap
-          ) {
-            go(mission)
-          }
-          .disabled(busy != nil && busy != tap)
-        }
-      }
-    } header: {
-      EmptyView()
-    }
-  }
-
-  /// A place of its own saves the day itself on its first answer (core's `saveDayBeforeActivity`).
-  private func go(_ mission: StudyMission) {
-    guard let opens = mission.opens else {
-      return
-    }
-
-    switch opens.kind {
-    case "block":
-      if let block = view.session.blocks.first(where: { mission.opens($0) }) {
-        open(block)
-      }
-    case "pronunciation":
-      router.open(.pronunciation(goalId: view.goal.id))
-    case "call":
-      if let chapterID = opens.chapterId {
-        router.open(.languageUnit(chapterId: chapterID))
-      }
-    case "buddy":
-      router.select(.buddy)
-    case "mockChooser":
-      router.open(.mockChooser)
-    case "areaPractice":
-      if let areaID = opens.areaId {
-        router.open(.chapter(chapterId: areaID))
-      }
-    default:
-      router.select(.plan)
-    }
-  }
-}
-
-struct TodayWeekSection: View {
-  let view: TodayView
-
-  private var week: StudyWeek { view.session.week }
-
-  private var title: Text {
-    Text("This week", tableName: "Today", comment: "The week's header")
-  }
-
-  var body: some View {
-    // Main's `useWeekDate`: the week marks the current day even while a lesson carries the
-    // previous day's session.
-    let localDate = week.days.first(where: \.isToday)?.date ?? view.session.localDate
-
-    PageSection {
-      WeekDaysRow(target: 44) {
-        ForEach(week.days, id: \.date) { day in
-          WeekDayMark(
-            day: day, localDate: localDate,
-            challenge: view.weeklyChallenge.flatMap { $0.date == day.date ? $0 : nil },
-            isExam: view.goal.kind == .exam
-          )
-        }
-      }
-      .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-      .padding(.vertical, 4)
-
-      // A challenge in a later week waits for its week: the Plan says when the next one is.
-      if let challenge = view.weeklyChallenge, let dateText = challenge.date,
-        week.days.contains(where: { $0.date == dateText }), let date = studyDate(dateText)
-      {
-        WeekChallengeRow(challenge: challenge, date: date)
-      }
-
-      if week.days.contains(where: { $0.isMissed(on: localDate) }) {
-        MissedDayKey()
-      }
-    } header: {
-      SectionTitle(title)
-    }
-  }
-}
-
 /// Beside the title the count stands alone, as main's; under the words, where it reads as a line
 /// of its own, it says what it counts.
 private struct MistakesCount: View {
@@ -804,395 +676,40 @@ private struct MistakesCount: View {
   }
 }
 
-/// Main's key under the week: the one day drawing a reader can't guess, a missed study day.
-private struct MissedDayKey: View {
-  var body: some View {
-    HStack(spacing: 6) {
-      GoalRing(share: 0, track: .missed, size: 14) {}
-        .accessibilityHidden(true)
-
-      Text(
-        String(localized: "not studied", table: "Today", comment: "A day's status").labelCased())
-    }
-    .typeStyle(.meta)
-    .foregroundStyle(.mutedForeground)
-    .rowSeparatorHiddenBelow()
-  }
-}
-
-/// A mock the learner's plan doesn't include leaves its day to a full review of every topic; one the
-/// plan adds only once the day opens has nothing to open yet.
-private struct WeekChallengeRow: View {
-  @Environment(AppRouter.self) private var router
-
-  let challenge: TodayView.WeeklyChallenge
-  let date: Date
-
-  private var day: String { PlanDate.weekdayName(PlanDate.isoDate(date)) }
-
-  var body: some View {
-    if challenge.kind == "mock" && challenge.requiresPlus {
-      Label {
-        VStack(alignment: .leading, spacing: 2) {
-          Text("Review", tableName: "Today", comment: "A review block")
-          Text(
-            "\(day)\u{00A0}· every topic", tableName: "Today",
-            comment: "When a review of every topic is; the argument is a weekday"
-          )
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        }
-      } icon: {
-        KindMark(kind: .review)
-      }
-    } else if let planItemID = challenge.planItemId {
-      Button {
-        router.open(.challenge(planItemId: planItemID))
-      } label: {
-        label
-      }
-      .tint(.primary)
-    } else {
-      label
-    }
-  }
-
-  private var label: some View {
-    Label {
-      VStack(alignment: .leading, spacing: 2) {
-        challenge.kind == "mock"
-          ? Text("Mock exam", tableName: "Today", comment: "The week's mock")
-          : Text("Weekly challenge", tableName: "Today", comment: "The week's challenge")
-        FactSegments(facts)
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-      }
-    } icon: {
-      KindMark(kind: challenge.kind == "mock" ? .mock : .challenge)
-    }
-  }
-
-  private var facts: [String] {
-    var parts = [day]
-
-    if challenge.call {
-      parts.append(weeklyCallLine)
-    }
-
-    if let questions = challenge.questions, questions > 0 {
-      parts.append(
-        String(
-          localized: "\(questions) questions", table: "Today",
-          locale: .appLanguage, comment: "How many questions the week's challenge asks"))
-    }
-
-    if let minutes = challenge.timeLimitMinutes {
-      parts.append(studyDuration(minutes: minutes))
-    }
-
-    return parts
-  }
-}
-
-private struct WeekDayMark: View {
-  let day: StudyWeek.Day
-  let localDate: String
-  /// The week's challenge, when it falls on this day.
-  let challenge: TodayView.WeeklyChallenge?
-  let isExam: Bool
-
-  @ScaledMetric(relativeTo: .title3) private var ringSize = 26.0
-  @State private var isShown = false
-
-  var body: some View {
-    let weekday = PlanDate.weekdayName(day.date)
-
-    Button {
-      isShown = true
-    } label: {
-      VStack(spacing: 4) {
-        ring
-          .frame(width: ringSize, height: ringSize)
-          .layoutAnchor("week-ring")
-
-        Text(PlanDate.weekdayLetter(day.date))
-          .typeStyle(.small.weight(day.isToday ? .bold : .regular))
-          .foregroundStyle(day.isToday ? Color(.foreground) : .mutedForeground)
-      }
-      // The whole day is the target, so its tap reaches past the ring.
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .contentShape(.rect)
-    }
-    .buttonStyle(.plain)
-    .weekDayMark(width: ringSize)
-    .accessibilityLabel(label(weekday: weekday))
-    .popover(isPresented: $isShown, arrowEdge: .top) {
-      TodayFactsPopover(
-        title: weekday.labelCased(), facts: time.map { [.init(text: $0)] },
-        factsStyle: Color(.foreground),
-        note: note,
-        challenge: challengeLine)
-    }
-  }
-
-  /// Main's `useDayTime`.
-  private var time: String? {
-    if day.minutes > 0 {
-      return day.goalMinutes > 0
-        ? String(
-          localized:
-            "\(studyDuration(minutes: day.minutes)) of \(studyDuration(minutes: day.goalMinutes)) studied",
-          table: "Today", comment: "A day's time studied of the time its plan gave it")
-        : String(
-          localized: "\(studyDuration(minutes: day.minutes)) studied", table: "Today",
-          comment: "Time studied on a day; the argument is a duration like '23 min'")
-    }
-
-    return day.goalMinutes > 0
-      ? String(
-        localized: "\(studyDuration(minutes: day.goalMinutes)) planned", table: "Today",
-        comment: "The time a day's plan gives it, on a day not studied yet")
-      : nil
-  }
-
-  private var challengeLine: (kind: LearnKind, name: String)? {
-    guard let challengeKind, let challengeName else {
-      return nil
-    }
-
-    return (challengeKind, challengeName.labelCased())
-  }
-
-  /// Main's `useDayNote`: the day's status, unless its time already says it.
-  private var note: String? {
-    let saidByTime =
-      !day.hitGoal && (day.minutes > 0 || (day.goalMinutes > 0 && day.kind == "study" && !isMissed))
-    return saidByTime ? nil : status.labelCased()
-  }
-
-  private var ring: some View {
-    WeekDayRing(day: day, localDate: localDate, size: ringSize) {
-      if let kind = challengeKind, day.share == 0 {
-        KindMark(kind: kind)
-      }
-    }
-  }
-
-  private var isMissed: Bool {
-    day.isMissed(on: localDate)
-  }
-
-  /// A mock the learner's plan doesn't include leaves its day to a full review of every topic.
-  private var challengeKind: LearnKind? {
-    guard let challenge else {
-      return nil
-    }
-
-    if challenge.kind == "mock" {
-      return challenge.requiresPlus ? .review : .mock
-    }
-
-    return .challenge
-  }
-
-  private func label(weekday: String) -> Text {
-    guard let challengeName else {
-      return Text(
-        "\(weekday): \(status)", tableName: "Today",
-        comment: "A day of the week, then how it went or the challenge it holds")
-    }
-
-    return day.date > localDate
-      ? Text(
-        "\(weekday): \(challengeName)", tableName: "Today",
-        comment: "A day of the week, then how it went or the challenge it holds")
-      : Text(
-        "\(weekday): \(challengeName), \(status)", tableName: "Today",
-        comment: "A day of the week, the challenge it holds, such as a mock exam, and how it went")
-  }
-
-  private var challengeName: String? {
-    switch challengeKind {
-    case .review:
-      String(
-        localized: "review", table: "Today",
-        comment: "A day's challenge in a spoken day label: a review of every topic")
-    case .mock:
-      String(
-        localized: "mock exam", table: "Today", comment: "A day's challenge in a spoken day label")
-    case .challenge:
-      String(
-        localized: "weekly challenge", table: "Today",
-        comment: "A day's challenge in a spoken day label")
-    default:
-      nil
-    }
-  }
-
-  private var status: String {
-    day.status(on: localDate, isExam: isExam)
-  }
-}
-
-struct TodayProgressSection: View {
-  @Environment(AppRouter.self) private var router
-  @Environment(PlanStore.self) private var plans
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
-  let view: TodayView
-
-  var body: some View {
-    if view.goal.kind == .language {
-      let standing = plans.languageStanding(goalId: view.goal.id)
-
-      card(
-        // A space holds the title's line until the language's level is read.
-        title: Text(standing.value?.levelTitle ?? " "),
-        value: standing.value?.levelValue(
-          dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight),
-        detail: nil
-      ) {
-        EmptyView()
-      }
-      .loads(standing, refreshable: false)
-    } else if let progress = view.progress {
-      if progress.measure == "preparation" {
-        card(
-          title: Text(
-            "Preparation", tableName: "Today", comment: "Title of an exam's preparation card"),
-          value: Text(
-            verbatim: progress.value.formatted(
-              .percent.precision(.fractionLength(0)).locale(.appLanguage))),
-          detail: weekGain(progress.weekGain ?? 0)
-        ) {
-          EmptyView()
-        }
-      } else if let lessons = progress.lessons {
-        card(
-          title: Text(
-            "Progress", tableName: "Today", comment: "Title of the goal's progress card"),
-          value: Text(verbatim: goalProgressPercent(progress.value)),
-          detail: nil,
-          spoken: Text(
-            "The share of your plan's lessons you've studied or already knew.", tableName: "Plan",
-            comment: "What the goal's progress number is made of")
-        ) {
-          if lessons.total > 0 {
-            CoverageBar(studied: Double(lessons.done) / Double(lessons.total))
-          }
-        }
-      }
-    }
-  }
-
-  private func card(
-    title: Text, value: Text?, detail: Text?, spoken: Text? = nil,
-    @ViewBuilder content: () -> some View
-  ) -> some View {
-    PageSection {
-      Button {
-        router.select(.plan)
-      } label: {
-        VStack(alignment: .leading, spacing: 10) {
-          VStack(alignment: .leading, spacing: 2) {
-            if let value {
-              value
-                .typeStyle(.readout)
-            }
-
-            if let detail {
-              detail
-                .typeStyle(.note)
-                .foregroundStyle(.mutedForeground)
-            }
-          }
-
-          content()
-
-          // Main's: the words, then the chevron that says the card opens the Plan.
-          HStack(spacing: 4) {
-            Text("See plan", tableName: "Today", comment: "Opens the Plan")
-
-            Image(systemName: "chevron.forward")
-              .imageScale(.small)
-              .accessibilityHidden(true)
-          }
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(.rect)
-      }
-      .tint(.primary)
-      .layoutCellControl("button")
-      .accessibilityValue(spoken ?? Text(verbatim: ""))
-    } header: {
-      SectionTitle(title)
-    }
-  }
-
-  /// Nothing in a week without a whole point either way.
-  private func weekGain(_ gain: Double) -> Text? {
-    let points = Int((gain * 100).rounded())
-
-    if points == 0 {
-      return nil
-    }
-
-    return points > 0
-      ? Text("+\(points) this week", tableName: "Today", comment: "Preparation gained this week")
-        .foregroundStyle(.successText)
-      : Text("\(points) this week", tableName: "Today", comment: "Preparation lost this week")
-  }
-}
-
 struct TodayPracticeSection: View {
   @Environment(ExamStore.self) private var exam
   @Environment(LearnerSummaryStore.self) private var learner
 
-  let view: TodayView
-  let language: LanguageTodayView?
+  let goalID: String
+  var language: LanguageTodayView?
 
   var body: some View {
     let places = learner.summary.value?.places
 
     PageSection {
       if places?.exam == true {
-        TodayMockRow(options: exam.mockOptions(goalId: view.goal.id))
+        TodayMockRow(options: exam.mockOptions(goalId: goalID))
       }
 
-      if let speaking = language?.speaking {
+      if language?.speaking != nil {
         PageLink(route: .speaking) {
-          HStack {
-            Label {
-              VStack(alignment: .leading, spacing: 2) {
-                Text(
-                  "Exam-style speaking", tableName: "Today",
-                  comment: "Opens the exam's speaking tasks")
-                Text(
-                  "\(speaking.title) tasks on a call", tableName: "Today",
-                  comment:
-                    "The speaking paper's exam and level, as in B1 Preliminary tasks on a call"
-                )
-                .typeStyle(.note)
-                .foregroundStyle(.mutedForeground)
-              }
-            } icon: {
-              KindMark(kind: .conversation)
-            }
-
+          ListRow(
+            Text(
+              "Exam-style speaking", tableName: "Today",
+              comment: "Opens the exam's speaking tasks")
+          ) {
+            Image(systemName: "mic")
+          } trailing: {
+            EmptyView()
           }
         }
       }
 
       PageLink(route: .mistakes) {
         ListRow(
-          Text("Mistakes notebook", tableName: "Today", comment: "Opens the mistakes notebook"),
-          description: Text(
-            "Redo what you got wrong", tableName: "Today", comment: "The notebook's line")
+          Text("Mistakes notebook", tableName: "Today", comment: "Opens the mistakes notebook")
         ) {
-          KindMark(kind: .mistakes)
+          Image(systemName: LearnKind.mistakes.systemImage)
         } trailing: {
           if let ready = places?.readyMistakes, ready > 0 {
             MistakesCount(ready: ready)
@@ -1202,14 +719,10 @@ struct TodayPracticeSection: View {
 
       if places?.savedLessons == true {
         PageLink(route: .savedLessons) {
-          ListRow(
-            Text(
-              "Saved lessons", tableName: "Today"),
-            description: Text(
-              "Lessons you want to do again", tableName: "Today",
-              comment: "The line under Saved lessons in Practice anytime.")
-          ) {
-            KindMark(kind: .lesson, symbol: AppTab.savedLessons.systemImage)
+          ListRow(Text("Saved lessons", tableName: "Today")) {
+            Image(systemName: AppTab.savedLessons.systemImage)
+          } trailing: {
+            EmptyView()
           }
         }
       }
@@ -1219,12 +732,11 @@ struct TodayPracticeSection: View {
           ListRow(
             Text(
               "Completed lessons", tableName: "Today",
-              comment: "Opens the page of the lessons the learner finished"),
-            description: Text(
-              "Do a lesson again", tableName: "Today",
-              comment: "The line under Completed lessons in Practice anytime.")
+              comment: "Opens the page of the lessons the learner finished")
           ) {
-            KindMark(kind: .lesson, symbol: AppTab.completedLessons.systemImage)
+            Image(systemName: AppTab.completedLessons.systemImage)
+          } trailing: {
+            EmptyView()
           }
         }
       }
@@ -1299,35 +811,22 @@ private struct TodayMockRow: View {
       Button {
         router.open(.mock(blockId: running.id))
       } label: {
-        label(
-          title: Text("Continue your mock exam", tableName: "Today", comment: "A running mock"),
-          detail: Text(
-            "It's where you left it", tableName: "Today", comment: "Under a running mock"))
+        label(Text("Continue your mock exam", tableName: "Today", comment: "A running mock"))
       }
       .tint(.primary)
     } else {
       NavigationLink(value: AppRoute.mockChooser) {
-        label(
-          title: Text("Take a mock exam", tableName: "Today", comment: "Opens the mock chooser"),
-          detail: value.map(description))
+        label(Text("Take a mock exam", tableName: "Today", comment: "Opens the mock chooser"))
       }
     }
   }
 
-  private func label(title: Text, detail: Text?) -> some View {
-    ListRow(title, description: detail) {
-      KindMark(kind: .mock)
+  private func label(_ title: Text) -> some View {
+    ListRow(title) {
+      Image(systemName: LearnKind.mock.systemImage)
+    } trailing: {
+      EmptyView()
     }
-  }
-
-  private func description(_ value: MockOptions) -> Text {
-    value.options.contains { $0.kind == .area }
-      ? Text(
-        "Whenever you want: a full exam day, half a day or one subject", tableName: "Today",
-        comment: "When and how long the learner's mock exams can be, by subject too")
-      : Text(
-        "Whenever you want: a full exam day or half a day", tableName: "Today",
-        comment: "When and how long the learner's mock exams can be")
   }
 }
 

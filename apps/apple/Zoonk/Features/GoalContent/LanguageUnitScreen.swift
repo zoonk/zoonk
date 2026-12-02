@@ -63,6 +63,8 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
     let chapterId: String
     let description: String?
     let levelRange: String?
+    /// The plan's next unit after this one, which a finished unit offers.
+    let nextChapterId: String?
     let objectives: [String]
     let position: Int?
     let title: String
@@ -191,10 +193,12 @@ struct LanguageUnitScreen: View {
 
 struct LanguageUnitContent: View {
   @Environment(AppRouter.self) private var router
+  @Environment(GoalContentStore.self) private var store
   @Environment(\.legibilityWeight) private var legibilityWeight
   /// Above the split: folding iPhone Duo recreates its panes, and the call's picker is in one.
   @State private var callMinutes: Int?
   @State private var callSetup = PracticeCallSetup()
+  @State private var practicing = VisitRequest<PracticeEnd>()
   /// Above the split too, so folding keeps the lessons the plan leaves out open.
   @State private var showsLeftOut: Bool?
   @ScaledMetric(relativeTo: .body) private var markSize = 14.0
@@ -218,8 +222,26 @@ struct LanguageUnitContent: View {
         practice
       }
     }
-    .bottomBar(ask: .chapter(chapterId: unit.unit.chapterId)) {
-      if let next = unit.lessons.first(where: { $0.state == .next }) {
+    .bottomBar(
+      note: unit.lessons.everyLessonDone ? practicing.note : nil,
+      ask: .chapter(chapterId: unit.unit.chapterId)
+    ) {
+      if unit.lessons.everyLessonDone, let goalId = unit.goalId {
+        FinishedBarActions(
+          next: unit.unit.nextChapterId.map { chapterId in
+            (
+              Text("Next unit", tableName: "Plan", comment: "Opens the plan's next language unit"),
+              { router.open(.languageUnit(chapterId: chapterId)) }
+            )
+          }, isPracticing: practicing.isRunning
+        ) {
+          practicing.practice(
+            areaId: unit.unit.chapterId, goalId: goalId, store: store, router: router,
+            nothingToPractice: String(
+              localized: "Nothing to practice in this unit yet.", table: "Plan",
+              comment: "Says the unit has nothing to practice"))
+        }
+      } else if let next = unit.lessons.first(where: { $0.state == .next }) {
         Button {
           router.open(.lesson(lessonId: next.lessonId))
         } label: {
@@ -252,6 +274,7 @@ struct LanguageUnitContent: View {
     }
     .onDisappear {
       callSetup.start.leave()
+      practicing.leave()
     }
   }
 
@@ -261,7 +284,17 @@ struct LanguageUnitContent: View {
     let done = lessons.filter { $0.state == .done }.count
 
     Section {
-      PageHeader(Text(unit.unit.title), facts: facts)
+      PageHeader(Text(unit.unit.title))
+
+      if !lessons.isEmpty {
+        LessonsMeter(lessons: lessons, place: place)
+          .listRowSeparator(.hidden)
+      } else if let place {
+        Text(verbatim: place)
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
+          .listRowSeparator(.hidden)
+      }
     }
 
     if !lessons.isEmpty {
@@ -312,12 +345,14 @@ struct LanguageUnitContent: View {
           } label: {
             ListRow(
               Text(
-                "Already know this?", tableName: "Plan", comment: "Offers the chapter's test-out"),
-              description: Text(
-                "Take the test and skip the unit", tableName: "Plan",
-                comment: "What the unit's test-out does")
+                "Already know this?", tableName: "Plan", comment: "Offers the chapter's test-out")
             ) {
-              KindDot(kind: .practice)
+              Image(systemName: "forward")
+                .foregroundStyle(.mutedForeground)
+                .accessibilityHidden(true)
+            } trailing: {
+              Text("Take the test", tableName: "Plan", comment: "What the test-out row opens")
+                .typeStyle(.meta)
             }
             .disclosureChevron()
           }
@@ -558,23 +593,6 @@ struct LanguageUnitContent: View {
     case .words: Text("Words", tableName: "Plan", comment: "A language skill")
     case .writing: Text("Writing", tableName: "Plan", comment: "A language skill")
     }
-  }
-
-  /// Where the unit sits, then all its lessons and their time; the lesson list counts how many of
-  /// the plan's are done.
-  private var facts: [String] {
-    let lessons = unit.lessons
-    let minutes = lessons.reduce(0) { $0 + $1.minutes }
-
-    return [
-      place,
-      lessons.isEmpty
-        ? nil
-        : String(
-          localized: "\(lessons.count) lessons", table: "Plan",
-          locale: .appLanguage, comment: "How many lessons a chapter has"),
-      minutes > 0 ? planDurationText(minutes: Double(minutes)) : nil,
-    ].compactMap { $0 }
   }
 
   /// A unit outside the learner's plan has no number.

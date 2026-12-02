@@ -51,14 +51,8 @@ struct PronunciationScreen: View {
     case .idle, .loading:
       ProgressView()
     case .empty, .failed(.notFound):
-      StateMessage {
-        Label {
-          Text("Nothing to say again", tableName: "Voice", comment: "No pronunciation round found")
-        } icon: {
-          Image(systemName: "waveform")
-        }
-      }
-      .lonePage()
+      PronunciationEmpty()
+        .lonePage()
     case .failed:
       PageLoadFailure {
         Label {
@@ -444,17 +438,9 @@ private struct PronunciationResultView: View {
 
   var body: some View {
     if isEmpty {
-      StateMessage {
-        Label {
-          Text(
-            "No words to say again today.", tableName: "Voice",
-            comment: "Nothing due in a pronunciation round")
-        } icon: {
-          Image(systemName: "checkmark.circle")
-        }
-      }
-      .bottomBar { doneButton }
-      .lonePage()
+      PronunciationEmpty()
+        .bottomBar { doneButton }
+        .lonePage()
     } else {
       // The round's own result, then what it earned, one screen each.
       ResultStory(earned: StoryBeat.earned(from: day, id: "pronunciation")) { next in
@@ -539,5 +525,67 @@ private struct PronunciationResultView: View {
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)
+  }
+}
+
+/// Main's `PronunciationReviewEmpty`: the mic, what comes here, and where a hard word would wait,
+/// drawn empty.
+private struct PronunciationEmpty: View {
+  @ScaledMetric(relativeTo: .largeTitle) private var circle = 80.0
+
+  var body: some View {
+    ZoonkList {
+      Section {
+        VStack(alignment: .leading, spacing: 24) {
+          Image(systemName: "mic")
+            .typeStyle(.readout)
+            .foregroundStyle(.success)
+            .frame(width: circle, height: circle)
+            .background(Color.success.opacity(0.1), in: .circle)
+            .accessibilityHidden(true)
+
+          VStack(alignment: .leading, spacing: 8) {
+            Text("No words to say again today", tableName: "Voice")
+              .typeStyle(.pageTitle)
+              .foregroundStyle(Color(.foreground))
+              .accessibilityAddTraits(.isHeader)
+
+            Text("Words that were hard to say come back here.", tableName: "Voice")
+              .typeStyle(.reading)
+              .foregroundStyle(.mutedForeground)
+          }
+
+          VStack(spacing: 12) {
+            ForEach(0..<3, id: \.self) { _ in
+              GhostWord()
+            }
+          }
+          .accessibilityHidden(true)
+        }
+        .listRowBackground(Color.clear)
+      }
+    }
+  }
+}
+
+/// Where a hard word would wait: its sound, its line and its mic.
+private struct GhostWord: View {
+  @ScaledMetric(relativeTo: .body) private var height = 56.0
+  @ScaledMetric(relativeTo: .body) private var lineWidth = 104.0
+
+  var body: some View {
+    HStack(spacing: 16) {
+      Image(systemName: "waveform")
+      Capsule().fill(Color.surface3).frame(width: lineWidth, height: 8)
+      Spacer(minLength: 0)
+      Image(systemName: "mic")
+    }
+    .typeStyle(.rowTitle)
+    .foregroundStyle(Color.faint.opacity(0.7))
+    .padding(.horizontal, 20)
+    .frame(height: height)
+    .overlay(
+      RoundedRectangle(cornerRadius: 16, style: .continuous)
+        .strokeBorder(Color.input, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
   }
 }

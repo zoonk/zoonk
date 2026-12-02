@@ -48,6 +48,13 @@ struct ProfileEditorView: View {
           }
         }
 
+        if !isRequiredSetup {
+          Section {
+            CertificateNamePreview(name: name)
+              .listRowBackground(Color.clear)
+          }
+        }
+
         Section {
           FormField(
             title: Text("Name", tableName: "Account", comment: "Profile name field label"),
@@ -72,8 +79,6 @@ struct ProfileEditorView: View {
                 "Use 150 characters or fewer.", tableName: "Account"
               )
               .foregroundStyle(.destructiveText)
-            } else if !isRequiredSetup {
-              NameHint()
             }
           }
 

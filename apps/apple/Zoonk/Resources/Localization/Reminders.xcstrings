@@ -470,65 +470,6 @@
         }
       }
     },
-    "One reminder on your %@, if you're not done for the day." : {
-      "comment" : "Under the reminders page's title: what reminders do; the argument is the link “study days”",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Erinnerung an deinen %@, wenn du für heute noch nicht fertig bist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un recordatorio en tus %@, si aún no terminas de estudiar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un rappel les %@, si tu n’as pas fini d’étudier pour la journée."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un promemoria nei tuoi %@, se non hai ancora finito per oggi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@に、その日の学習が終わっていなければ1回お知らせします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하루 학습을 아직 마치지 않았다면 %@에 한 번 알려 드려요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jedno przypomnienie w %@, jeśli do tego czasu nie skończysz nauki na dziś."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um lembrete nos seus %@, se você ainda não terminou o estudo do dia."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günlük çalışman bitmediyse %@ bir kez hatırlatırız."
-          }
-        }
-      }
-    },
     "Open Settings" : {
       "comment" : "Opens the system's notification settings for the app",
       "localizations" : {
@@ -882,65 +823,6 @@
         }
       }
     },
-    "study days" : {
-      "comment" : "Link to the Plan inside “One reminder on your study days…”",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lerntagen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "días de estudio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "jours d’étude"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "giorni di studio"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習する日"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "공부하는 날"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dni nauki"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dias de estudo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "çalışma günlerinde"
-          }
-        }
-      }
-    },
     "Study reminder" : {
       "comment" : "Shown on the Lock Screen for a study reminder when notification previews are hidden",
       "localizations" : {
@@ -1059,7 +941,7 @@
       }
     },
     "Time" : {
-      "comment" : "Row for the time reminders go out",
+      "comment" : "Row for the time reminders go out\nThe time of day a study reminder goes out, not an amount of time",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1233,6 +1115,15 @@
           }
         }
       }
+    },
+    "Change" : {
+      "comment" : "Opens the times to pick when the study reminder goes out"
+    },
+    "Study days" : {
+      "comment" : "Small label over the seven weekday marks on Reminders: the days the learner's plan has them study."
+    },
+    "Study days: %@. Change them in your plan" : {
+      "comment" : "Names the row of study day marks on Reminders, which opens the plan to change them, such as “Study days: Monday, Tuesday. Change them in your plan”."
     }
   },
   "version" : "1.0"

@@ -738,18 +738,26 @@
   /// Each value a date's place on the Plan's path shows: a date in the data face, words in the
   /// text face at the date's size.
   private struct PlanPathDates: View {
+    private static func row(_ phase: PlanPhase, end: PhaseEnd) -> some View {
+      ListRow(Text(phase.label)) {
+        StatusMark(status: phase.mark)
+      } trailing: {
+        end.when.foregroundStyle(.mutedForeground)
+      }
+    }
+
     var body: some View {
       Group {
-        RoadmapPhaseRow(
-          phase: Self.phase(0),
+        Self.row(
+          Self.phase(0),
           end: PhaseEnd("2027-02-16", estimate: false, grain: .day, today: "2026-11-14"))
-        RoadmapPhaseRow(
-          phase: Self.phase(1),
+        Self.row(
+          Self.phase(1),
           end: PhaseEnd("2027-06-01", estimate: true, grain: .month, today: "2026-11-14"))
-        RoadmapPhaseRow(
-          phase: Self.phase(2),
+        Self.row(
+          Self.phase(2),
           end: PhaseEnd("2030-05-01", estimate: true, grain: .year, today: "2026-11-14"))
-        RoadmapPhaseRow(phase: Self.phase(3), end: .later)
+        Self.row(Self.phase(3), end: .later)
 
         // A phase with a line under its name, and a folded one, as the path draws them.
         ListRow(
@@ -881,7 +889,8 @@
     let opensIn: TimeInterval
 
     static func refusal(opensIn: TimeInterval = 20) -> LessonRunRefusal {
-      .limitReached(tier: .free, period: .last30Days(availableAt: .now.addingTimeInterval(opensIn)))
+      .limitReached(
+        tier: .free, period: .last30Days(availableAt: .now.addingTimeInterval(opensIn), total: 20))
     }
 
     var body: some View {
@@ -905,7 +914,7 @@
     }
 
     private static let view = TodayView(
-      earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
+      allowance: nil, earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
       goal: decode(
         #"{"dateEstimated":false,"daysLeft":120,"id":"g1","kind":"exam","title":"ENEM 2027"}"#),
       insight: nil, mockFunding: nil, notice: nil,
@@ -922,7 +931,7 @@
         "state":"underway","week":{"days":[],"nextStudyDate":null},"status":"unstarted"}
         """#),
       sourceChange: nil, studiedToday: false, suggestedGoal: nil, uploadRequest: nil,
-      weeklyChallenge: nil)
+      weeklyActivities: nil)
 
     private static let change: TodayView.PlanChange = decode(
       #"""

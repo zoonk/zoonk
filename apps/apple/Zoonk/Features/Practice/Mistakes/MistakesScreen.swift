@@ -39,8 +39,15 @@ struct MistakesScreen: View {
           PageHeader(title)
         }
 
+        if let counts = open.value?.counts, counts.open + counts.fixed > 0 {
+          Section {
+            MistakesTally(fixed: counts.fixed, open: counts.open)
+              .listRowBackground(Color.clear)
+          }
+        }
+
         if !isBeside {
-          picker(counts: shown.value?.counts)
+          picker()
         }
 
         if !showsFixedHere {
@@ -52,14 +59,15 @@ struct MistakesScreen: View {
       .loads(shown)
     }
     .bottomBar {
-      if (open.value?.availability.ready ?? 0) > 0 {
+      if let ready = open.value?.availability.ready, ready > 0 {
         Button {
           hooks.navigate(.mistakePractice(.notebook))
         } label: {
           Text(
-            LocalizedStringResource(
-              "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
-              comment: "Opens practice on the mistakes that are ready to fix."))
+            "Practice \(ready) mistakes", tableName: "Practice",
+            comment:
+              "Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”."
+          )
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
@@ -79,11 +87,13 @@ struct MistakesScreen: View {
     Text("Mistakes notebook", tableName: "Practice", comment: "Title of the mistakes notebook.")
   }
 
-  private func picker(counts: Components.Schemas.MistakeList.CountsPayload?) -> some View {
+  private func picker() -> some View {
     Section {
       Picker(selection: $showsFixed) {
-        listName(fixed: false, counts: counts).tag(false)
-        listName(fixed: true, counts: counts).tag(true)
+        Text("To fix", tableName: "Practice", comment: "Notebook list of open mistakes.")
+          .tag(false)
+        Text("Fixed", tableName: "Practice", comment: "Notebook list of fixed mistakes.")
+          .tag(true)
       } label: {
         Text(
           "Mistakes", tableName: "Practice",
@@ -131,6 +141,77 @@ struct MistakesScreen: View {
       Section {
         PatternRow(pattern: noticed) { hooks.navigate(.pattern(patternId: noticed.id)) }
       }
+    }
+  }
+}
+
+/// A topic's mistakes as dots, pink to fix and blue fixed; past five, one dot and the count.
+private struct MistakeDots: View {
+  let count: Int
+  let fixed: Bool
+
+  var body: some View {
+    let dot = Circle().fill(fixed ? Color.success : .destructive).frame(width: 8, height: 8)
+
+    HStack(spacing: count > 5 ? 6 : 4) {
+      if count > 5 {
+        dot
+        Text(count, format: .number)
+      } else {
+        ForEach(0..<count, id: \.self) { _ in dot }
+      }
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(count, format: .number))
+  }
+}
+
+/// Main's `MistakesTally`: how many are left to fix, large, the fixed ones beside it, and a cell a
+/// mistake, the fixed ones first; past 24 the cells become one meter.
+private struct MistakesTally: View {
+  let fixed: Int
+  let open: Int
+
+  var body: some View {
+    let total = fixed + open
+
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(alignment: .lastTextBaseline, spacing: 12) {
+        BigQuantity(
+          String(
+            localized: "\(open) to fix", table: "Practice",
+            comment:
+              "The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”."
+          ))
+
+        Spacer(minLength: 0)
+
+        if fixed > 0 {
+          Text(
+            "\(fixed) fixed", tableName: "Practice",
+            comment:
+              "Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”."
+          )
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
+        }
+      }
+      .accessibilityElement(children: .combine)
+
+      Group {
+        if total > 24 {
+          MeterParts(
+            parts: [
+              .init(weight: Double(fixed), fill: .color(.success)),
+              .init(weight: Double(open), fill: .color(.destructive)),
+            ], height: 8, gap: 0)
+        } else {
+          MeterParts(
+            parts: (0..<total).map { .init(fill: .color($0 < fixed ? .success : .destructive)) },
+            height: 8, gap: 4)
+        }
+      }
+      .accessibilityHidden(true)
     }
   }
 }
@@ -200,7 +281,7 @@ private struct MistakeListSections: View {
           }
         } header: {
           SectionTitle(Text(group.name)) {
-            Text(group.mistakes.count, format: .number).monospacedDigit()
+            MistakeDots(count: group.mistakes.count, fixed: fixed)
           }
         }
       }

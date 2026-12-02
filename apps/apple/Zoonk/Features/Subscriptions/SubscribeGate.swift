@@ -115,13 +115,21 @@ struct LimitWords: Equatable {
   }
 }
 
-/// Main's limit notices: the words, then the way on. A guest creates an account, a free learner
-/// subscribes, and a subscriber or a short break has only the words.
+/// Main's limit notices, as the limit's row (`LimitRow`): what's limited, the allowance as cells
+/// where the screen knows it, the day more comes back and the way on. VoiceOver hears the same as a
+/// sentence. A short break, a missing account or words a screen wrote itself have nothing to draw,
+/// so the words are the row's. A guest creates an account, a free learner subscribes, and a
+/// subscriber or a short break has no way on.
 struct LimitNotice: View {
   let limit: HelpLimit
   /// Read at the gate's clock, so words about a day or a short break's wait follow it while the
   /// notice is open.
   let words: (Date) -> LimitWords
+  /// What's limited, which names the row; nil where the screen wrote its own words.
+  var kind: HelpLimit.Kind??
+  var allowance: Allowance?
+  /// A lock unless the row says another, such as the paperclip for uploads.
+  var mark = "lock"
   /// `.large` where its way on takes a large action's place, such as Run.
   var actionSize = ControlSize.small
 
@@ -134,32 +142,55 @@ struct LimitNotice: View {
     self.init(limit: limit) { _ in words }
   }
 
-  init(limit: HelpLimit, kind: HelpLimit.Kind? = nil, actionSize: ControlSize = .small) {
+  init(
+    limit: HelpLimit, kind: HelpLimit.Kind? = nil, allowance: Allowance? = nil,
+    mark: String = "lock", actionSize: ControlSize = .small
+  ) {
     self.init(limit: limit) { now in limit.words(kind, now: now) }
+    self.kind = .some(kind)
+    self.allowance = allowance
+    self.mark = mark
     self.actionSize = actionSize
   }
 
   var body: some View {
     LimitClock(limit: limit) { now in
-      notice(words(now), isOpen: limit.isOpen(at: now))
+      row(words(now), now: now)
     }
   }
 
-  /// Once the day has come, the screen's own action is the way on, so the notice offers nothing, in
-  /// the room it had.
-  private func notice(_ words: LimitWords, isOpen: Bool) -> some View {
-    HeldSlot(gated: !isOpen) {
-      VStack(alignment: .leading, spacing: 8) {
-        GateWords(title: words.title.map(Text.init), line: words.line.map(Text.init))
+  private func row(_ words: LimitWords, now: Date) -> some View {
+    let isOpen = limit.isOpen(at: now)
+    let when = limit.comesBackDay(now: now)
+    let label = kind.flatMap { limit.rowLabel($0) }
+    let drawn = label != nil && when != nil && !isOpen
 
-        if !isOpen {
-          LimitWayOn(limit: limit)
-            .buttonStyle(.outline)
-            .controlSize(actionSize)
-        }
+    return LimitRow(
+      mark: limit.isShortBreak ? "timer" : isOpen ? "lock.open" : mark,
+      label: drawn ? label.map { Text($0) } : nil,
+      said: said(words, muted: !drawn),
+      allowance: drawn ? allowance : nil,
+      when: drawn ? when.map { Text($0) } : nil
+    ) {
+      if !isOpen {
+        LimitWayOn(limit: limit)
+          .buttonStyle(.outline)
+          .controlSize(actionSize)
       }
     }
-    .accessibilityElement(children: .contain)
+  }
+
+  /// What stopped and its one line, the line muted after the title where nothing is drawn.
+  private func said(_ words: LimitWords, muted: Bool) -> Text? {
+    switch (words.title, words.line) {
+    case (let title?, let line?):
+      muted
+        ? Text("\(Text(title)) \(Text(line).font(nil).foregroundStyle(.mutedForeground))")
+        : Text("\(Text(title)) \(Text(line))")
+    case (let title?, nil): Text(title)
+    case (nil, let line?): Text(line)
+    case (nil, nil): nil
+    }
   }
 }
 
@@ -237,6 +268,134 @@ extension HelpLimit {
       LimitWords(title: Self.usedUpTitle(kind))
     case .limitReached(.day, let tier):
       LimitWords(title: Self.todayTitle(kind), line: Self.moreTomorrow(tier))
+    }
+  }
+
+  /// Main's `useComesBackDay`: the day a used-up cap comes back, in a word or two for a limit's
+  /// row ("Tomorrow", "Dec 27"), with nothing once it's back, for a guest or for a cap that never
+  /// comes back.
+  func comesBackDay(now: Date = .now, calendar: Calendar = .current) -> String? {
+    let tomorrow = String(
+      localized: "Tomorrow", table: "Subscriptions",
+      comment:
+        "On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it."
+    )
+
+    switch self {
+    case .limitReached(.day, let tier) where tier != .guest:
+      return tomorrow
+    case .usedUp(let tier, let availableAt?) where tier != .guest:
+      switch Self.openingDay(availableAt, now: now, calendar: calendar) {
+      case .open: return nil
+      case .tomorrow: return tomorrow
+      case .today:
+        return String(
+          localized: "Later today", table: "Subscriptions",
+          comment:
+            "On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it."
+        )
+      case .on:
+        return PlanDate.moment(availableAt, year: .never, now: now, timeZone: calendar.timeZone)
+      }
+    default:
+      return nil
+    }
+  }
+
+  /// Main's `useComesBackReadout`: when more comes back, as the readout beside what's left ("more
+  /// on Dec 27", "more tomorrow"), its day the strong run.
+  func comesBackReadout(now: Date = .now, calendar: Calendar = .current) -> AttributedString? {
+    switch self {
+    case .limitReached(.day, let tier) where tier != .guest:
+      return AttributedString(localized: "more **tomorrow**", table: "Subscriptions")
+    case .usedUp(let tier, let availableAt?) where tier != .guest:
+      switch Self.openingDay(availableAt, now: now, calendar: calendar) {
+      case .open:
+        return nil
+      case .tomorrow:
+        return AttributedString(localized: "more **tomorrow**", table: "Subscriptions")
+      case .today:
+        return AttributedString(localized: "more **later today**", table: "Subscriptions")
+      case .on:
+        let day = PlanDate.moment(availableAt, year: .never, now: now, timeZone: calendar.timeZone)
+        return AttributedString(localized: "more on **\(day)**", table: "Subscriptions")
+      }
+    default:
+      return nil
+    }
+  }
+
+  /// Main's `useLimitLabels`: what each cap limits, in a word or two, for its row.
+  func rowLabel(_ kind: Kind?) -> LocalizedStringResource? {
+    switch kind {
+    case .lessons where isMonthly:
+      LocalizedStringResource(
+        "Free lessons", table: "Subscriptions",
+        comment:
+          "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+      )
+    case .lessons:
+      LocalizedStringResource(
+        "New lessons", table: "Subscriptions",
+        comment:
+          "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+      )
+    case .messages:
+      LocalizedStringResource(
+        "Messages", table: "Subscriptions",
+        comment:
+          "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+      )
+    case .explanations, .quickExplanations:
+      LocalizedStringResource(
+        "Explanations", table: "Subscriptions",
+        comment:
+          "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+      )
+    case .mindMaps:
+      LocalizedStringResource(
+        "New maps", table: "Subscriptions",
+        comment:
+          "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+      )
+    case .previews:
+      LocalizedStringResource(
+        "Early lessons", table: "Subscriptions",
+        comment:
+          "On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back."
+      )
+    case .uploads:
+      LocalizedStringResource(
+        "Uploads", table: "Subscriptions",
+        comment:
+          "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+      )
+    case .questions:
+      LocalizedStringResource(
+        "Questions", table: "Subscriptions",
+        comment:
+          "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+      )
+    case .callTime:
+      LocalizedStringResource(
+        "Call time", table: "Subscriptions",
+        comment:
+          "On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back."
+      )
+    case .runs:
+      LocalizedStringResource(
+        "Code runs", table: "Subscriptions",
+        comment:
+          "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+      )
+    case .goals:
+      nil
+    case nil:
+      LocalizedStringResource(
+        "Limit reached", table: "Subscriptions",
+        comment:
+          "On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back."
+      )
     }
   }
 

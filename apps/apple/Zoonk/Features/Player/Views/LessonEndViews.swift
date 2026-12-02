@@ -617,6 +617,8 @@ private struct LessonUnavailableBody: View {
             .controlSize(.small)
         }
       }
+    } else if case .limitReached(tier: .free, let period) = refusal {
+      freeLessonsGate(period)
     } else {
       GateScreen(title: Text(title), symbol: symbol, held: refusal.limit?.isOpen(at: now) == false)
       {
@@ -635,16 +637,6 @@ private struct LessonUnavailableBody: View {
             }
             .buttonStyle(.ghost)
             .controlSize(.small)
-          } else if case .limitReached(tier: .free, _) = refusal {
-            Button {
-              router.open(.mistakes)
-            } label: {
-              Text(
-                LocalizedStringResource(
-                  "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
-                  comment: "Opens practice on the mistakes that are ready to fix."))
-            }
-            .buttonStyle(.ghost)
           }
         }
       }
@@ -656,6 +648,44 @@ private struct LessonUnavailableBody: View {
           retry()
         }
       }
+    }
+  }
+
+  /// Main's free lessons' gate: the buddy asleep over what ran out, the lessons left as cells with
+  /// the day more come back, and the bar's two ways on. Once the next lesson is back the buddy wakes
+  /// and the cells go, since none of them says what's open now.
+  private func freeLessonsGate(_ period: LessonRunRefusal.Period) -> some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: 0) {
+          TitleBuddy(expression: isReady ? nil : .sleepy)
+
+          Text(title)
+            .typeStyle(.pageTitle)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+        }
+
+        if case .last30Days(_, let total?) = period, !isReady {
+          LessonAllowance(allowance: Allowance(left: 0, total: total), limit: refusal.limit)
+        }
+      }
+      .taskColumn(alignment: .leading)
+    }
+    .bottomBar {
+      Button {
+        router.open(.mistakes)
+      } label: {
+        Text(
+          LocalizedStringResource(
+            "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
+            comment: "Opens practice on the mistakes that are ready to fix."))
+      }
+      .buttonStyle(.outline)
+
+      action
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
     }
   }
 
@@ -742,6 +772,8 @@ private struct LessonUnavailableBody: View {
       return String(
         localized: "Everything you learned comes with you.", table: "Player",
         comment: "A guest used the lessons they can try; signing up keeps their progress")
+    case .limitReached(.free, _):
+      return noticeLine.map { String(localized: $0) }
     case .limitReached:
       let stillFree = String(
         localized: "You can still review and practice your mistakes.", table: "Player")
@@ -836,7 +868,7 @@ extension LessonRunRefusal {
     switch self {
     case .slowDown(let until):
       .slowDown(until: until)
-    case .limitReached(let tier, .last30Days(let availableAt)):
+    case .limitReached(let tier, .last30Days(let availableAt, _)):
       .usedUp(tier: tier.learnerTier, availableAt: availableAt)
     case .limitReached(let tier, let period):
       .limitReached(period: period.helpPeriod, tier: tier.learnerTier)

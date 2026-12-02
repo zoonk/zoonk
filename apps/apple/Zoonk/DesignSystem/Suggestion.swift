@@ -316,6 +316,80 @@ struct SuggestionOpen<Content: View, Actions: View>: View {
   }
 }
 
+/// Main's `SuggestionRow`: a suggestion as one row of a page's list, its mark and its words. With
+/// an `action` it's answered in the row, as a tip's "Got it"; without, the row opens the whole
+/// suggestion in its sheet, its answers in the sheet's bar. `isOpen` keeps the sheet open across a
+/// fold where the screen owns that state.
+struct SuggestionRow<Action: View, Content: View, Actions: View>: View {
+  let mark: SuggestionMark.Kind
+  let title: Text
+  var isOpen: Binding<Bool>?
+  var note: BarNote?
+  /// Runs once the sheet is gone, so a choice made in it can open another sheet.
+  var onDismiss: (() -> Void)?
+  @ViewBuilder let action: Action
+  @ViewBuilder let content: Content
+  @ViewBuilder let actions: Actions
+
+  @State private var isOpenHere = false
+
+  private var shown: Binding<Bool> { isOpen ?? $isOpenHere }
+
+  var body: some View {
+    if Action.self != EmptyView.self {
+      ListRow(title) {
+        SuggestionMark(kind: mark)
+      } trailing: {
+        action
+          .buttonStyle(.outline)
+          .controlSize(.small)
+      }
+    } else {
+      Button {
+        shown.wrappedValue = true
+      } label: {
+        ListRow(title) {
+          SuggestionMark(kind: mark)
+        } trailing: {
+          EmptyView()
+        }
+        .disclosureChevron()
+      }
+      .tint(.primary)
+      .sheet(isPresented: shown, onDismiss: onDismiss) {
+        SuggestionSheet {
+          SuggestionSheetBody(note: note) {
+            content
+          } actions: {
+            actions
+          }
+        }
+        .zoonkSheet()
+      }
+    }
+  }
+}
+
+extension SuggestionRow where Content == EmptyView, Actions == EmptyView {
+  init(mark: SuggestionMark.Kind, title: Text, @ViewBuilder action: () -> Action) {
+    self.init(
+      mark: mark, title: title, action: action, content: { EmptyView() },
+      actions: { EmptyView() })
+  }
+}
+
+extension SuggestionRow where Action == EmptyView {
+  init(
+    mark: SuggestionMark.Kind, title: Text, isOpen: Binding<Bool>? = nil, note: BarNote? = nil,
+    onDismiss: (() -> Void)? = nil, @ViewBuilder content: () -> Content,
+    @ViewBuilder actions: () -> Actions
+  ) {
+    self.init(
+      mark: mark, title: title, isOpen: isOpen, note: note, onDismiss: onDismiss,
+      action: { EmptyView() }, content: content, actions: actions)
+  }
+}
+
 /// `SuggestionOpen`'s "View", for a screen that presents the sheet itself, above panes that a
 /// resize or a fold rebuilds.
 struct SuggestionViewButton: View {

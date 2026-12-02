@@ -72,21 +72,16 @@ private struct BuddyContent: View {
   @Environment(SessionStore.self) private var session
   @Environment(LearnerSummaryStore.self) private var summary
   @Environment(\.tutorPlaces) private var places
-  @Environment(\.isCoveredByTask) private var isCovered
 
   let status: BuddyStatus
   let goalId: String?
 
-  @State private var isDayShown = false
   @State private var isListShown = false
   @State private var isEditing = false
   @State private var isWearing = false
   @State private var goalDraft = ""
   @State private var faceCue: ActCue<BuddyAct>?
-  @State private var missionTap = BuddyMissionTap()
-  /// Asking from the day waits for its sheet to close, then puts the cursor in the composer.
-  @State private var asksAfterDay = false
-  @State private var composerFocus = 0
+  @ScaledMetric(relativeTo: .caption) private var batteryWidth = 28.0
   /// Says the editor's save failed, while the learner is on the page.
   @State private var saving = VisitRequest<Bool>()
 
@@ -149,31 +144,7 @@ private struct BuddyContent: View {
       thread(listsBeside: isBeside)
     }
     .barTitleAfterHero(name)
-    .taskOptions(
-      label: Text(
-        "More about \(name)", tableName: "Buddy",
-        comment: "The buddy's menu; the argument is its name")
-    ) {
-      menuItems
-    }
     .modifier(LoadsList(list: list))
-    .sheet(isPresented: $isDayShown, onDismiss: focusComposerAfterDay) {
-      let day = BuddyDayView(status: status, name: name, tap: missionTap) {
-        asksAfterDay = true
-        isDayShown = false
-      }
-
-      NavigationStack {
-        day
-          .navigationTitle(day.title)
-          .navigationSubtitle(day.subtitle)
-          .navigationBarTitleDisplayMode(.inline)
-          .sheetClose { isDayShown = false }
-      }
-      .presentationDetents([.medium, .large])
-      .closesOnNavigation()
-      .zoonkSheet()
-    }
     .sheet(isPresented: $isListShown) {
       if let goalId {
         let list = conversationList(goalId: goalId, inSheet: true)
@@ -202,16 +173,6 @@ private struct BuddyContent: View {
       BuddyGlassesPicker(status: status)
         .zoonkSheet()
     }
-    .onChange(
-      of: BuddyDayOpening(
-        goalID: status.today?.goalId, localDate: status.today?.localDate, inSheet: isDayShown)
-    ) { previous, opening in
-      if previous.goalID != opening.goalID || previous.localDate != opening.localDate
-        || previous.inSheet && !opening.inSheet
-      {
-        missionTap.cancel()
-      }
-    }
     .onChange(of: conversation?.isAsking ?? false) { _, isAsking in
       if isAsking {
         react(.glance)
@@ -223,13 +184,7 @@ private struct BuddyContent: View {
         react(.smile)
       }
     }
-    .onChange(of: isCovered) {
-      if isCovered {
-        missionTap.cancel()
-      }
-    }
     .onDisappear {
-      missionTap.cancel()
       saving.leave()
     }
     .onChange(
@@ -245,13 +200,6 @@ private struct BuddyContent: View {
       if isMissing {
         router.buddyConversation = nil
       }
-    }
-  }
-
-  private func focusComposerAfterDay() {
-    if asksAfterDay {
-      asksAfterDay = false
-      composerFocus += 1
     }
   }
 
@@ -338,48 +286,39 @@ private struct BuddyContent: View {
       })
   }
 
-  /// The buddy's face, its name as the page's title and its Energy after the name on one row, as
-  /// main's; where the list isn't beside it, its button ends the row: the bar has no room left on a
-  /// phone.
+  /// The learner said something: the buddy shrinks to a face on one row with its name and Energy.
+  /// Before that it stands over them in the conversation's head, as main's `BuddyHeader`.
+  private var hasAsked: Bool {
+    guard let conversation else {
+      return goalId == nil
+    }
+
+    return !conversation.turns.isEmpty || conversation.asking != nil
+  }
+
   private func thread(listsBeside: Bool) -> some View {
-    conversationView
+    conversationView(listsBeside: listsBeside)
       .safeAreaBar(edge: .top) {
-        PageHeader(Text(name)) {
-          face
-        } beside: {
-          // Beside the name it reads as the buddy's status, not as one of the row's buttons.
-          energyButton
-            .fixedSize()
-        } trailing: {
-          if !listsBeside, list?.value != nil {
-            Button {
-              isListShown = true
-            } label: {
-              Label {
-                Text(
-                  "Conversations", tableName: "Buddy",
-                  comment:
-                    "The list of the learner's separate conversations with their buddy, and the button that opens it."
-                )
-              } icon: {
-                Image(systemName: "bubble.left.and.bubble.right")
-              }
-              .labelStyle(.iconOnly)
+        if hasAsked {
+          HStack(spacing: 10) {
+            face
+            nameMenu(listsBeside: listsBeside)
+            Spacer(minLength: 12)
+
+            if goalId != nil {
+              energyButton
             }
-            .buttonStyle(.ghost.icon.endsRow)
-            .controlSize(.small)
           }
+          .listRowEdges()
+          .padding(.top, 12)
+          .padding(.bottom, 8)
         }
-        .listRowEdges()
-        // A list's first row sits this far under the bar, so the title is where every page's is.
-        .padding(.top, 12)
-        .padding(.bottom, 8)
       }
       .pageColumn()
   }
 
   @ViewBuilder
-  private var conversationView: some View {
+  private func conversationView(listsBeside: Bool) -> some View {
     if let goalId {
       if let scope {
         let mistakes = practice.mistakes(goalId: goalId, fixed: false)
@@ -391,9 +330,8 @@ private struct BuddyContent: View {
             "Ask anything", tableName: "Buddy",
             comment: "Placeholder of the buddy's composer: it answers and changes the plan"),
           isPage: true,
-          composerFocus: composerFocus
         ) {
-          greeting
+          greeting(listsBeside: listsBeside)
         }
         // Another conversation starts at its own end, with nothing of this one's scroll.
         .id(scope)
@@ -422,8 +360,16 @@ private struct BuddyContent: View {
   }
 
   /// The hello says the buddy is an AI (EU AI Act art. 50; Decreto 12.880/2026 art. 11 for minors).
-  private var greeting: some View {
+  private func greeting(listsBeside: Bool) -> some View {
     VStack(alignment: .leading, spacing: 12) {
+      if !hasAsked {
+        StandingBuddy(look: look, cue: faceCue) {
+          nameMenu(listsBeside: listsBeside)
+        } energy: {
+          energyButton
+        }
+      }
+
       Text(
         "Hi! I'm \(name), your AI study buddy. Ask me anything, or tell me what to change in your plan.",
         tableName: "Buddy",
@@ -511,51 +457,82 @@ private struct BuddyContent: View {
       .frame(width: 32, height: 32)
   }
 
-  private var energyTitle: Text {
-    Text(
-      "\(name)'s Energy", tableName: "Buddy",
-      comment: "The buddy's Energy; the argument is its name")
-  }
-
-  /// Main's Energy on the buddy's row: its value, or a faint dash before the first lesson.
-  private var energyValue: Text {
-    guard let current = status.energy.current else {
-      return Text(verbatim: "–").foregroundStyle(.faint)
-    }
-
-    return Text(
-      (current / 100).formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage)))
-  }
-
+  /// Its Energy as a battery, opening the Energy page; a dash before the first lesson.
   private var energyButton: some View {
     Button {
-      isDayShown = true
+      places.open(.energy)
     } label: {
-      Label {
-        energyValue
-      } icon: {
-        Image(systemName: "bolt.fill")
-          .foregroundStyle(.energy)
+      HStack(spacing: 8) {
+        EnergyBattery(share: (status.energy.current ?? 0) / 100)
+          .frame(width: batteryWidth)
+
+        Group {
+          if let current = status.energy.current {
+            Text(
+              (current / 100).formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
+            )
+          } else {
+            Text(verbatim: "–").foregroundStyle(.faint)
+          }
+        }
+        .typeStyle(.data)
+        .foregroundStyle(.mutedForeground)
       }
-      .labelStyle(.titleAndIcon)
-      .typeStyle(.note)
-      .monospacedDigit()
-      .foregroundStyle(.mutedForeground)
-      .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+      .frame(minHeight: 44)
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(energyTitle)
-    .accessibilityValue(
-      status.energy.current == nil
-        ? Text("Not yet", tableName: "Progress", comment: "A stat without a value yet")
-        : energyValue
-    )
-    .accessibilityHint(
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(
       Text(
-        "Shows \(name)'s day", tableName: "Buddy",
-        comment: "VoiceOver hint of the buddy's day line; the argument is the buddy's name")
+        "\(name)'s Energy", tableName: "Buddy",
+        comment: "The buddy's Energy; the argument is its name")
     )
+    .accessibilityValue(
+      status.energy.current.map {
+        Text(($0 / 100).formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage)))
+      } ?? Text("Not yet", tableName: "Progress", comment: "A stat without a value yet")
+    )
+    .accessibilityAddTraits(.isLink)
+  }
+
+  /// The name, opening what's the buddy's own: who it is, its glasses, what it remembers, its
+  /// weekly summary, and where the list isn't beside the page, the past conversations.
+  private func nameMenu(listsBeside: Bool) -> some View {
+    Menu {
+      menuItems
+
+      if !listsBeside, list?.value != nil {
+        Button {
+          isListShown = true
+        } label: {
+          Label {
+            Text(
+              "Past conversations", tableName: "Buddy",
+              comment: "Opens the list of the learner's earlier conversations with their buddy")
+          } icon: {
+            Image(systemName: "bubble.left.and.bubble.right")
+          }
+        }
+      }
+    } label: {
+      HStack(spacing: 4) {
+        Text(name)
+          .typeStyle(.section)
+          .foregroundStyle(Color(.foreground))
+          .lineLimit(1)
+
+        Image(systemName: "chevron.down")
+          .typeStyle(.note)
+          .fontWeight(.semibold)
+          .foregroundStyle(.mutedForeground)
+      }
+      .frame(minHeight: 44)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .heroTitle()
+    .accessibilityAddTraits(.isHeader)
   }
 
   @ViewBuilder
@@ -619,12 +596,6 @@ private struct BuddyContent: View {
   }
 }
 
-private struct BuddyDayOpening: Equatable {
-  let goalID: String?
-  let localDate: String?
-  let inSheet: Bool
-}
-
 /// Reads the list only for a learner who has one.
 private struct LoadsList: ViewModifier {
   let list: Resource<BuddyConversations>?
@@ -635,5 +606,32 @@ private struct LoadsList: ViewModifier {
     } else {
       content
     }
+  }
+}
+
+/// Main's `BuddyHeader` before the learner says anything: the whole buddy standing over its name and
+/// its Energy.
+private struct StandingBuddy<Name: View, Energy: View>: View {
+  let look: BuddyLook
+  let cue: ActCue<BuddyAct>?
+  @ViewBuilder let name: Name
+  @ViewBuilder let energy: Energy
+
+  @ScaledMetric(relativeTo: .largeTitle) private var height = 120.0
+
+  var body: some View {
+    let ink = BuddyArt(look: look, crop: .ink).viewBox
+    let scale = height / BuddyArt(look: look).viewBox.height
+
+    VStack(spacing: -8) {
+      BuddyCharacter(look: look, crop: .ink, cue: cue)
+        .frame(width: ink.width * scale, height: ink.height * scale)
+        .padding(.bottom, 16)
+        .accessibilityHidden(true)
+
+      name
+      energy
+    }
+    .frame(maxWidth: .infinity)
   }
 }

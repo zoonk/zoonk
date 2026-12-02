@@ -4,7 +4,6 @@ struct MemoryView: View {
   /// A fact the learner gave in About you is changed there, on its question.
   let editProfile: (ProfileQuestion) -> Void
 
-  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SettingsStore.self) private var settings
   @State private var editing: MemoryFact?
   @State private var statement = ""
@@ -14,24 +13,29 @@ struct MemoryView: View {
     ZoonkList {
       Section {
         PageHeader(
-          Text("Memory", tableName: "Settings", comment: "Title of the Memory page"),
-          supporting: Text(
-            "What Zoonk remembers to give you examples and plans that fit your life.",
-            tableName: "Settings"))
+          Text("Memory", tableName: "Settings", comment: "Title of the Memory page"))
       }
 
       if let memory = settings.memory.value {
         Section {
-          SettingToggle(
-            isOn: enabledBinding(memory.enabled),
-            title: Text(
-              "Use memory", tableName: "Settings", comment: "Switch that turns memory on or off"),
-            description: Text(
-              "Personal examples, plans that fit your week and calls with \(learner.buddyDisplayName) that remember what you share",
-              tableName: "Settings",
-              comment:
-                "What memory does while it's on; the placeholder is the learner's buddy name, Zu unless they renamed it."
-            ))
+          // Main's `MemoryIntro`: the page's one line, with memory's switch at its end.
+          HStack(alignment: .top, spacing: 16) {
+            Text(
+              "What Zoonk remembers to give you examples and plans that fit your life.",
+              tableName: "Settings"
+            )
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Toggle(isOn: enabledBinding(memory.enabled)) {
+              Text(
+                "Use memory", tableName: "Settings", comment: "Switch that turns memory on or off")
+            }
+            .labelsHidden()
+            .tint(.success)
+          }
+          .listRowBackground(Color.clear)
         } footer: {
           SectionFooter {
             if let deleted = changes.deletedFact {
@@ -77,19 +81,14 @@ struct MemoryView: View {
           }
         }
 
-        Section {
-          DataExportRow(
-            title: Text("A copy of your memory", tableName: "Settings"),
-            spokenAction: Text("Download your memory", tableName: "Settings"),
-            filename: "zoonk-memory"
-          ) {
-            await settings.exportMemory()
-          }
-        } footer: {
-          SectionFooter {
-            Text(
-              "Zoonk doesn't keep health, religion or other sensitive details unless you ask it to.",
-              tableName: "Settings")
+        if !memory.facts.isEmpty {
+          Section {
+          } footer: {
+            SectionFooter {
+              Text(
+                "Zoonk doesn't keep health, religion or other sensitive details unless you ask it to.",
+                tableName: "Settings")
+            }
           }
         }
       }
@@ -291,20 +290,21 @@ private struct MemoryFactRow: View {
   let delete: () -> Void
 
   var body: some View {
-    // The options sit on the row's center, as a row's end does beside a title and its note.
-    HStack {
-      ListRow(
-        Text(fact.statement),
-        description: fact.source.map { source in
-          Text(
-            "\(source.name)\u{00A0}· \(PlanDate.momentDay(fact.createdAt))",
-            tableName: "Settings",
-            comment: "Where a remembered fact came from and its day, as in “From a chat · Oct 11”")
-        } ?? Text(verbatim: PlanDate.momentDay(fact.createdAt)))
+    HStack(alignment: .firstTextBaseline, spacing: 12) {
+      Image(systemName: fact.source == .noticed ? "eye" : "bubble.left")
+        .typeStyle(.small)
+        .foregroundStyle(.mutedForeground)
+        .accessibilityHidden(true)
 
-      Spacer(minLength: 0)
+      Text(fact.statement)
+        .typeStyle(.body)
+        .frame(maxWidth: .infinity, alignment: .leading)
 
       Menu {
+        Section {
+          sourceLine
+        }
+
         Button(action: edit) {
           Label {
             Text("Edit", tableName: "Settings", comment: "Corrects a remembered fact")
@@ -330,6 +330,7 @@ private struct MemoryFactRow: View {
       }
       .buttonStyle(.ghost.icon.endsRow)
       .controlSize(.small)
+      .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
     }
     .swipeActions {
       Button(role: .destructive, action: delete) {
@@ -340,6 +341,18 @@ private struct MemoryFactRow: View {
         }
       }
     }
+  }
+}
+
+extension MemoryFactRow {
+  /// Where the fact came from and its day, as in “From a chat · Oct 11”.
+  fileprivate var sourceLine: Text {
+    fact.source.map { source in
+      Text(
+        "\(source.name)\u{00A0}· \(PlanDate.momentDay(fact.createdAt))",
+        tableName: "Settings",
+        comment: "Where a remembered fact came from and its day, as in “From a chat · Oct 11”")
+    } ?? Text(verbatim: PlanDate.momentDay(fact.createdAt))
   }
 }
 

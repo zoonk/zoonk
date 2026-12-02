@@ -11,6 +11,13 @@ enum FeedbackContentKind: String, Equatable, Sendable {
   case step
 }
 
+/// What a Help message is: the learner picks it, and the box's prompt follows.
+enum FeedbackTopic: String, CaseIterable, Equatable, Sendable {
+  case question
+  case problem
+  case idea
+}
+
 enum FeedbackReportType: String, Equatable, Sendable {
   case saveFailure
 }
@@ -41,11 +48,15 @@ struct FeedbackSubmission: Equatable, Sendable {
   let context: FeedbackContext?
   let email: String?
   let message: String
+  var topic: FeedbackTopic?
 
-  init(context: FeedbackContext? = nil, email: String?, message: String) {
+  init(
+    context: FeedbackContext? = nil, email: String?, message: String, topic: FeedbackTopic? = nil
+  ) {
     self.context = context
     self.email = email
     self.message = message
+    self.topic = topic
   }
 }
 
@@ -74,7 +85,7 @@ struct FeedbackAPI: FeedbackAPIClient, @unchecked Sendable {
   }
 
   func submit(_ submission: FeedbackSubmission, token: String?) async throws {
-    let context = makeContextPayload(submission.context)
+    let context = makeContextPayload(submission.context, topic: submission.topic)
 
     try await perform(token: token) { client in
       let output = try await client.createFeedback(
@@ -120,7 +131,7 @@ struct FeedbackAPI: FeedbackAPIClient, @unchecked Sendable {
   }
 
   private func makeContextPayload(
-    _ context: FeedbackContext?
+    _ context: FeedbackContext?, topic: FeedbackTopic?
   ) -> Components.Schemas.FeedbackSubmission.ContextPayload {
     .init(
       appVersion: appVersion,
@@ -128,7 +139,8 @@ struct FeedbackAPI: FeedbackAPIClient, @unchecked Sendable {
       contentKind: context?.contentKind.map(makeContentKindPayload),
       platform: .ios,
       reportType: context?.reportType.map { _ in .saveFailure },
-      screen: context?.screen)
+      screen: context?.screen,
+      topic: topic.flatMap { .init(rawValue: $0.rawValue) })
   }
 
   private func makeContentKindPayload(

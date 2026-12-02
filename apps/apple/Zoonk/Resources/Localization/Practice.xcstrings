@@ -2348,65 +2348,6 @@
         }
       }
     },
-    "Also came up in" : {
-      "comment" : "Heading over the other answers a pattern came up in.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kam auch vor in"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "También apareció en"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aussi repéré dans"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "È emerso anche in"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "同じ傾向が見られた回答"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "같은 실수 패턴이 나온 다른 답변"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pojawił się też w"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Também apareceu em"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şu cevaplarda da görüldü"
-          }
-        }
-      }
-    },
     "Answer feedback" : {
       "comment" : "VoiceOver name of the feedback panel.",
       "localizations" : {
@@ -11246,7 +11187,7 @@
       }
     },
     "Today" : {
-      "comment" : "A challenge planned for today.",
+      "comment" : "A challenge planned for today.\nA mock exam's day is today",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11370,7 +11311,7 @@
       }
     },
     "Tomorrow" : {
-      "comment" : "A challenge planned for tomorrow.",
+      "comment" : "A challenge planned for tomorrow.\nA mock exam's day is tomorrow",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14254,65 +14195,6 @@
         }
       }
     },
-    "Your result only shows at the end, like on exam day." : {
-      "comment" : "What a mock exam challenge is.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Ergebnis siehst du erst am Ende, genau wie bei der Prüfung."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu resultado solo se muestra al final, como el día del examen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton résultat ne s’affiche qu’à la fin, comme le jour de l’examen."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vedrai il tuo risultato solo alla fine, come il giorno dell’esame."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本番と同じように、結果は最後にだけ表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "실제 시험처럼 결과는 끝난 뒤에만 볼 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wynik zobaczysz dopiero na końcu, tak jak w dniu egzaminu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu resultado só aparece no final, como no dia da prova."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sınav gününde olduğu gibi, sonucunu yalnızca en sonda görürsün."
-          }
-        }
-      }
-    },
     "Right answer:" : {},
     "%lld more and he wins" : {
       "comment" : "In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first."
@@ -14471,7 +14353,153 @@
           }
         }
       }
-    }
+    },
+    "%lld days" : {
+      "comment" : "How far off a mock exam is, large, as in “26 days”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld fixed" : {
+      "comment" : "Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld fixed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld fixed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld questions · %@" : {
+      "comment" : "A mock part's size: its questions, then its time, as in “45 questions · 1 hr”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld question · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld questions · %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld to fix" : {
+      "comment" : "The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld to fix"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld to fix"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld×" : {
+      "comment" : "A small badge beside a mistake pattern's title: how many times it came up, such as “2×”."
+    },
+    "A wrong answer cancels a right one, so leave a statement blank when you're not sure." : {},
+    "A wrong answer costs %@ of a right one, so leave a question blank when you're less than %@ sure." : {
+      "comment" : "The arguments are percentages, like “25%”.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A wrong answer costs %1$@ of a right one, so leave a question blank when you're less than %2$@ sure."
+          }
+        }
+      }
+    },
+    "Change date" : {
+      "comment" : "Opens a mock's date sheet"
+    },
+    "Full length" : {
+      "comment" : "A mock as long as the exam"
+    },
+    "Half length" : {
+      "comment" : "A mock half the exam's length"
+    },
+    "Opens %@" : {
+      "comment" : "When a scheduled mock exam opens, as in “Opens 1:30 PM”."
+    },
+    "Practice %lld mistakes" : {
+      "comment" : "Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Practice %lld mistake"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Practice %lld mistakes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Questions" : {
+      "comment" : "A mock's unnamed part"
+    },
+    "You see your result at the end." : {}
   },
   "version" : "1.0"
 }

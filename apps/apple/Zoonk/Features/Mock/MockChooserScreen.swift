@@ -72,7 +72,6 @@ private struct MockChooser: View {
   @Environment(ExamStore.self) private var exam
   @Environment(AppRouter.self) private var router
   @Environment(\.stacksContent) private var isStacked
-  @Environment(\.horizontalSizeClass) private var sizeClass
   @State private var picked: String?
   @State private var starting = VisitRequest<ChooserStatus>()
 
@@ -90,9 +89,10 @@ private struct MockChooser: View {
   private var isOpen: Bool { view.access == .open }
   private var isWaitingForChoice: Bool { pickedOption.flatMap(pendingChoice) != nil }
   private var severalDays: Bool { view.options.filter { $0.kind == .full }.count > 1 }
-  /// Nothing is picked when the page opens, so one tap on Start never begins a five-hour exam.
+  /// The shortest whole-exam size is picked as the page opens, so Start is never a dead end.
   private var pickedOption: MockOption? {
-    view.options.first { $0.id == picked }
+    let id = picked ?? (view.options.first { $0.kind == .half } ?? view.options.first)?.id
+    return view.options.first { $0.id == id }
   }
 
   private var isPreparing: Bool {
@@ -103,7 +103,6 @@ private struct MockChooser: View {
   }
 
   /// Main's choice rows put the size under the words on a phone.
-  private var sizeUnderWords: Bool { sizeClass == .compact || isStacked }
 
   var body: some View {
     Group {
@@ -309,7 +308,7 @@ private struct MockChooser: View {
             return true
           }
         )
-        .id(picked)
+        .id(pickedOption?.id)
       }
     }
 
@@ -356,67 +355,60 @@ private struct MockChooser: View {
   }
 
   /// An exam taken as one test reads its options as it always did; its sections say nothing new.
+  /// Main's `useMockChoices`: the name with what the mock covers marked after it, its size at the
+  /// end and its length to scale under the words.
   private func optionRow(_ option: MockOption, objectiveTitled: Bool = false) -> some View {
     var shown = option
     if tests < 2 { shown.sections = nil }
 
-    return choiceRow(
-      isPicked: option.id == pickedOption?.id,
-      title: MockLabels.optionName(shown, severalDays: severalDays, tests: tests),
-      detail: objectiveTitled ? nil : optionDetail(shown),
-      note: rowLimit(option),
-      trailing: optionSize(shown)
-    ) {
+    let subjects = ExamAreas.subjects(view.options.flatMap(\.areas))
+    let longest = view.options.map(\.minutes).max() ?? option.minutes
+    let detail = objectiveTitled ? nil : optionDetail(shown)
+    let size = [
+      String(
+        localized: "\(MockLabels.questions(shown)) questions", table: "Mock",
+        comment: "The number of questions in a mock exam."),
+      MockLabels.duration(minutes: option.minutes),
+    ]
+
+    return ChoiceRow(isPicked: option.id == pickedOption?.id) {
       picked = option.id
-    }
-  }
-
-  /// The size, then how long learners usually take when that's under the limit (main's
-  /// `useMockOptionSizeAndPace`).
-  private func optionSize(_ option: MockOption) -> [String] {
-    let size = String(
-      localized:
-        "\(MockLabels.questions(option)) questions\u{00A0}· \(MockLabels.duration(minutes: option.minutes))",
-      table: "Mock", locale: .appLanguage,
-      comment: "A mock exam's size: its number of questions, then its time limit.")
-
-    guard let usual = MockLabels.usualMinutes(option) else {
-      return [size]
-    }
-
-    let pace = String(
-      localized: "usually \(MockLabels.duration(minutes: usual))", table: "Mock",
-      comment: "After a mock exam's size and time limit: about how long learners usually take.")
-
-    return [size, pace]
-  }
-
-  /// Main's `ChoiceRows`: the words, the mock's size under them on a phone or before the row's
-  /// mark, and the mark at the end, empty until the row is picked, so the rows read as choices.
-  private func choiceRow(
-    isPicked: Bool, title: String, detail: String?, note: String? = nil, trailing: [String],
-    action: @escaping () -> Void
-  ) -> some View {
-    let size = FactSegments(trailing)
-      .typeStyle(.data)
-      .foregroundStyle(.mutedForeground)
-
-    return ChoiceRow(isPicked: isPicked, action: action) {
-      HStack(spacing: 12) {
+    } words: {
+      AccessibilityStack(alignment: .top, spacing: 12, stackedSpacing: 4) {
         VStack(alignment: .leading, spacing: 2) {
-          ChoiceWords(
-            title: Text(title), detail: detail.flatMap { $0.isEmpty ? nil : Text($0) },
-            note: note.map { Text($0) })
+          let title = Text(MockLabels.optionName(shown, severalDays: severalDays, tests: tests))
 
-          if sizeUnderWords {
-            size
+          HStack(spacing: 8) {
+            title
+              .layoutPart(.label, text: title)
+              .typeStyle(ChoiceWords.titleStyle)
+              .foregroundStyle(Color(.foreground))
+
+            OptionMarks(option: option, subjects: subjects)
+              .accessibilityHidden(detail?.isEmpty == false)
           }
+
+          ForEach(
+            [detail, rowLimit(option)].compactMap { $0?.isEmpty == false ? $0 : nil }, id: \.self
+          ) {
+            line in
+            Text(line)
+              .layoutPart(.note, text: Text(line))
+              .typeStyle(.meta)
+              .foregroundStyle(.mutedForeground)
+          }
+
+          DurationBar(minutes: option.minutes, longest: longest)
+            .padding(.top, 8)
+            .padding(.bottom, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
-        if !sizeUnderWords {
-          size
+        VStack(alignment: isStacked ? .leading : .trailing, spacing: 4) {
+          ForEach(size, id: \.self) { Text($0) }
         }
+        .typeStyle(.data)
+        .foregroundStyle(.mutedForeground)
       }
     }
     .disabled(busy)
@@ -484,6 +476,36 @@ private struct MockChooser: View {
       case .failed: return .failed
       case .obsolete: return nil
       }
+    }
+  }
+}
+
+/// Main's `OptionMarks`: what a mock covers after its name, each subject as its dot and a pen for
+/// a written part; VoiceOver hears them as a list. A one-subject mock is its subject's dot.
+private struct OptionMarks: View {
+  let option: MockOption
+  let subjects: [String: CourseCategory?]
+
+  var body: some View {
+    let areas = option.kind == .area ? [] : option.areas
+    let written = !option.written.isEmpty || option.kind == .written
+
+    if option.kind == .area, let area = option.areas.first ?? option.area {
+      AreaDot(subject: subjects[area] ?? nil)
+    } else if !areas.isEmpty || written {
+      HStack(spacing: 6) {
+        ForEach(areas, id: \.self) { area in
+          AreaDot(subject: subjects[area] ?? nil)
+        }
+
+        if written {
+          Image(systemName: "pencil.line")
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
+        }
+      }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(Text((areas + option.written).formatted(.list(type: .and))))
     }
   }
 }

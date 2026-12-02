@@ -173,6 +173,13 @@ struct PlanAllowance: Equatable, Sendable {
   var newGoalsToday = Cap()
   /// Over the last 30 days.
   var newGoalsMonthly = Cap()
+  /// Each kind's caps, as Today reads them.
+  var items: LearnerAllowance?
+
+  /// A free learner's uploads from three left, with the limit once none are.
+  var shownUploads: (allowance: Allowance, limit: HelpLimit?)? {
+    items?.shown("upload")
+  }
 }
 
 extension LearningPreferences {
@@ -230,6 +237,15 @@ extension PlanAllowance {
       newGoalsToday: Cap(limit: goals?.dailyLimit, used: goals?.usedToday ?? 0),
       newGoalsMonthly: Cap(
         limit: goals?.rollingLimit, used: goals?.usedLast30Days ?? 0,
-        availableAt: goals?.availableAt))
+        availableAt: goals?.availableAt),
+      items: LearnerAllowance(
+        tier: allowance.tier.rawValue,
+        items: allowance.items.map { item in
+          LearnerAllowance.Item(
+            kind: item.kind.rawValue, remaining: item.remaining, dailyLimit: item.dailyLimit,
+            rollingLimit: item.rollingLimit, totalLimit: item.totalLimit,
+            usedToday: item.usedToday ?? 0, usedLast30Days: item.usedLast30Days ?? 0,
+            usedTotal: item.usedTotal ?? 0, availableAt: item.availableAt)
+        }))
   }
 }

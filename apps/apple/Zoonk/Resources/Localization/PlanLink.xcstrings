@@ -1009,6 +1009,58 @@
           }
         }
       }
+    },
+    "%lld of %lld" : {
+      "comment" : "How many goals the learner follows of how many they can, as in “3 of 3”",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "**%lld** hr of study" : {
+      "comment" : "A shared plan's study time in hours, its number drawn large"
+    },
+    "**%lld** min of study" : {
+      "comment" : "A shared plan's study time under an hour, its number drawn large"
+    },
+    "**%lld** phases" : {
+      "comment" : "How many phases a shared plan has, its number drawn large",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "**%lld** phase"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "**%lld** phases"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Make room" : {
+      "comment" : "Opens the sheet that pauses a goal to make room for a shared plan"
+    },
+    "This plan" : {
+      "comment" : "Under the dashed slot of a shared plan that doesn't fit"
+    },
+    "This plan: %@" : {
+      "comment" : "Spoken for the dashed slot of the shared plan that doesn't fit"
+    },
+    "Your goals" : {
+      "comment" : "Over the goals that fill every slot"
     }
   },
   "version" : "1.0"

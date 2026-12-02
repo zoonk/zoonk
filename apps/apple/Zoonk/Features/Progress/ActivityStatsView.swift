@@ -10,46 +10,171 @@ struct ActivityStatsView: View {
       hasNumbers: { $0.summary.learningDays > 0 },
       retry: { await progress.activity.refresh() }
     ) { activity in
-      ActivityTiles(summary: activity.summary)
-      ActivityCalendar(days: activity.days)
+      ActivityPeriods(days: activity.days)
     }
     .loads(progress.activity)
   }
 }
 
-private struct ActivityTiles: View {
-  let summary: ActivitySummary
-  @ScaledMetric(relativeTo: .body) private var minimumWidth = 150.0
+enum ActivityPeriod: CaseIterable, Hashable {
+  case month
+  case quarter
+  case year
+
+  /// Calendar weeks, the current one included.
+  var weeks: Int {
+    switch self {
+    case .month: 5
+    case .quarter: 13
+    case .year: 53
+    }
+  }
+
+  var title: Text {
+    switch self {
+    case .month:
+      Text("Past month", tableName: "Progress", comment: "Activity's period: the last five weeks")
+    case .quarter:
+      Text("Past 3 months", tableName: "Progress", comment: "Activity's period: the last 13 weeks")
+    case .year:
+      Text("Past year", tableName: "Progress", comment: "Activity's period: the last 53 weeks")
+    }
+  }
+
+  /// The last `weeks` calendar weeks of `days`, which start on a Sunday, so a view starts on one.
+  func days(_ days: [ActivityProgressDay]) -> [ActivityProgressDay] {
+    guard !days.isEmpty else { return [] }
+    let currentWeekStart = (days.count - 1) / 7 * 7
+    return Array(days[max(0, currentWeekStart - (weeks - 1) * 7)...])
+  }
+}
+
+/// Main's `ActivityPeriods`: the same page over a month, three months or a year, the menu beside
+/// the readout picking one.
+private struct ActivityPeriods: View {
+  let days: [ActivityProgressDay]
+
+  @State private var period = ActivityPeriod.month
 
   var body: some View {
-    StatTileGrid(columns: [3, 2, 1], minimumWidth: minimumWidth) {
-      StatTile(
-        label: Text(
-          "Days studied", tableName: "Progress",
-          comment:
-            "Tile: how many days the learner studied"),
-        value: Text(summary.learningDays, format: .number),
-        systemImage: "calendar.badge.checkmark", tone: .success)
+    let shown = period.days(days)
+    let studied = shown.filter { $0.lessonCompletions > 0 }
 
-      StatTile(
-        label: Text(
-          "Lessons", tableName: "Progress", comment: "Tile: how many lessons the learner finished"),
-        value: Text(summary.totalLessonCompletions, format: .number),
-        systemImage: "book", tone: .success)
+    VStack(alignment: .leading, spacing: 16) {
+      HStack(alignment: .lastTextBaseline, spacing: 12) {
+        DaysStudied(days: studied.count)
+          .frame(maxWidth: .infinity, alignment: .leading)
 
-      StatTile(
-        label: Text(
-          "Time", tableName: "Progress",
-          comment:
-            "Tile: how long the learner has studied in total"),
-        quantity: progressLearningTime(summary.totalLearningSeconds),
-        systemImage: "clock")
+        Menu {
+          Picker(selection: $period) {
+            ForEach(ActivityPeriod.allCases, id: \.self) { item in
+              item.title.tag(item)
+            }
+          } label: {
+            EmptyView()
+          }
+        } label: {
+          HStack(spacing: 4) {
+            period.title
+            Image(systemName: "chevron.down").imageScale(.small)
+          }
+          .typeStyle(.smallButton)
+          .foregroundStyle(Color(.foreground))
+        }
+        .accessibilityLabel(
+          Text("Period", tableName: "Progress", comment: "Names Activity's menu of periods")
+        )
+        .accessibilityValue(period.title)
+      }
+
+      if period == .year {
+        ActivityCalendar(days: shown)
+      } else {
+        VStack(alignment: .leading, spacing: 12) {
+          ActivityWeeks(days: shown, label: period.title, size: period == .month ? .page : .row)
+        }
+      }
     }
+
+    ActivityTotals(
+      lessons: studied.reduce(0) { $0 + $1.lessonCompletions },
+      seconds: studied.reduce(0) { $0 + $1.timeSpentSeconds })
+  }
+}
+
+/// What the studied days add up to, under their calendar.
+private struct ActivityTotals: View {
+  let lessons: Int
+  let seconds: Int
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 24) {
+      Divider()
+
+      FlowLayout(spacing: 40) {
+        BigQuantity(
+          String(
+            localized: "\(lessons) lessons", table: "Progress", locale: .appLanguage,
+            comment: "Activity's total of lessons finished in the period"))
+        BigQuantity(progressLearningTime(seconds))
+      }
+    }
+  }
+}
+
+/// A month or three as a row a week, today outlined.
+private struct ActivityWeeks: View {
+  let days: [ActivityProgressDay]
+  let label: Text
+  let size: WeekGrid.Size
+
+  var body: some View {
+    let maximumSeconds = days.map(\.timeSpentSeconds).max() ?? 0
+    let today = PlanDate.today()
+
+    VStack(alignment: .leading, spacing: 12) {
+      WeekGrid(
+        days: days.map { $0.calendarDay(maximumSeconds: maximumSeconds, today: today) },
+        shades: ActivityCalendar.shades, label: label, size: size)
+
+      ActivityLegend()
+        .frame(maxWidth: 448, alignment: .trailing)
+    }
+  }
+}
+
+/// What a darker day means.
+private struct ActivityLegend: View {
+  var body: some View {
+    HStack(spacing: 4) {
+      Text("Study time", tableName: "Progress")
+        .foregroundStyle(Color(.foreground))
+        .padding(.trailing, 4)
+      Text("Less", tableName: "Progress")
+
+      ForEach(ActivityCalendar.shades.indices, id: \.self) { index in
+        RoundedRectangle(cornerRadius: 2, style: .continuous)
+          .fill(ActivityCalendar.shades[index])
+          .frame(width: 10, height: 10)
+      }
+
+      Text("More", tableName: "Progress")
+    }
+    .typeStyle(.small)
+    .foregroundStyle(.mutedForeground)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text("Activity from less to more", tableName: "Progress"))
   }
 }
 
 struct ActivityCalendar: View {
   let days: [ActivityProgressDay]
+
+  /// Blue means studied, as everywhere in the app.
+  static let shades = [
+    Color.surface3, Color.success.opacity(0.25), Color.success.opacity(0.45),
+    Color.success.opacity(0.7), Color.success,
+  ]
 
   var body: some View {
     let maximumSeconds = days.map(\.timeSpentSeconds).max() ?? 0
@@ -75,10 +200,7 @@ struct ActivityCalendar: View {
         "More", tableName: "Progress",
         comment:
           "The dark end of a heatmap's legend: more activity."),
-      shades: [
-        Color.surface3, Color.success.opacity(0.25), Color.success.opacity(0.45),
-        Color.success.opacity(0.7), Color.success,
-      ],
+      shades: Self.shades,
       days: days.map { $0.calendarDay(maximumSeconds: maximumSeconds, today: today) },
       chartTitle: String(
         localized: "Activity by day", table: "Progress",

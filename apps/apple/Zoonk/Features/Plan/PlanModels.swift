@@ -503,6 +503,8 @@ struct PlanPhase: Decodable, Equatable, Identifiable, Sendable {
   let mocks: Mocks
   /// Exam phases come without a name; see `PlanPhase.title`.
   let name: String?
+  /// Its study time, which sizes it beside the others while it has no dates.
+  var hours: Double?
   /// How finely its end is known: a phase years away names only its year.
   let precision: PlanForecast.Precision?
   let startDate: String?
@@ -1261,6 +1263,25 @@ enum PlanDate {
   static func weekday(_ isoDate: String) -> String {
     date(isoDate)?
       .formatted(Date.FormatStyle(locale: .appLanguage, timeZone: .gmt).weekday(.abbreviated)) ?? ""
+  }
+
+  /// A date leaf's three lines: "NOV", "14", "Sun".
+  static func leaf(_ isoDate: String) -> (month: String, day: String, weekday: String) {
+    guard let date = date(isoDate) else {
+      return ("", "", "")
+    }
+
+    let style = Date.FormatStyle(locale: .appLanguage, timeZone: .gmt)
+    return (
+      date.formatted(style.month(.abbreviated)).uppercased(),
+      date.formatted(style.day()),
+      date.formatted(style.weekday(.abbreviated))
+    )
+  }
+
+  /// "2027": the year of a moment, in the learner's time zone.
+  static func year(_ moment: Date) -> String {
+    moment.formatted(.dateTime.year().locale(.appLanguage))
   }
 }
 

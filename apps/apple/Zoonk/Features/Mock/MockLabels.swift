@@ -91,6 +91,12 @@ enum MockLabels {
           comment: "A mock exam of every test of an exam")
     }
 
+    if option.kind == .written {
+      return String(
+        localized: "Essay", table: "Mock",
+        comment: "A mock exam option that is only the exam's written part, an essay.")
+    }
+
     if option.kind == .area {
       return option.areas.first ?? option.area
         ?? String(localized: "One subject", table: "Mock", comment: "A one-subject mock")
@@ -160,14 +166,6 @@ enum MockLabels {
 
   static func duration(minutes: Int) -> String {
     studyDuration(minutes: minutes)
-  }
-
-  /// How long learners usually take, to the nearest five minutes, when that's under the time
-  /// limit; the API gives the limit itself when no estimate covers the whole mock (main's
-  /// `usualMinutes`).
-  static func usualMinutes(_ option: MockOption) -> Int? {
-    let rounded = max(5, Int((Double(option.estimatedMinutes) / 5).rounded()) * 5)
-    return option.estimatedMinutes < option.minutes && rounded < option.minutes ? rounded : nil
   }
 
   static func number(_ value: Double, locale: Locale = .appLanguage) -> String {

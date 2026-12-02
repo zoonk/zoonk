@@ -2163,65 +2163,6 @@
         }
       }
     },
-    "Its main ideas in one picture" : {
-      "comment" : "What a chapter's mind map is",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Wichtigste aus dem Kapitel in einem Bild"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sus ideas principales en una imagen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ses idées principales en une image"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le idee principali del capitolo in un’immagine"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この章のポイントを1枚の図に"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "핵심 내용을 한 장의 그림으로"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Główne zagadnienia rozdziału na jednym obrazku"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As principais ideias do capítulo em uma imagem"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ana kavramları tek bir görselde"
-          }
-        }
-      }
-    },
     "Its picture had mistakes, so here's the mind map as text." : {
       "comment" : "A map whose picture failed its check, shown as its outline",
       "localizations" : {
@@ -5288,6 +5229,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planındaki üniteler hazır oldukça zihin haritalarıyla birlikte burada görünür."
+          }
+        }
+      }
+    },
+    "%lld chapters with no map" : {
+      "comment" : "The one row the chapters without a map fold behind once no new map can start",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld chapter with no map"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld chapters with no map"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld left today" : {
+      "comment" : "Beside the cells of mind maps a free learner can still start today, as in “2 left today”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld left today"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld left today"
+                }
+              }
+            }
           }
         }
       }
