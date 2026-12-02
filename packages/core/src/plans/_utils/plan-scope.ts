@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Plan, type PlanItem } from "@zoonk/db";
+import { type Goal, type Plan, type PlanItem, type TransactionClient } from "@zoonk/db";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
 import { type PlanGraphSkill, parsePlanGraph } from "../planner/plan-state";
@@ -72,15 +72,20 @@ function listUnwritten({
  * learner removed or held back for good. A merged graph entry keeps its own area and estimate under
  * the skill it merged into; otherwise a skill's first entry stands for it, as a re-plan resolves it.
  */
-export async function loadPlanScope({
-  goal,
-  plan,
-}: {
-  goal: ScopeGoal;
-  plan: Pick<Plan, "graph" | "settings"> & { items: readonly ScopeItem[] };
-}): Promise<PlanScope> {
+export async function loadPlanScope(
+  db: TransactionClient,
+  {
+    goal,
+    plan,
+  }: { goal: ScopeGoal; plan: Pick<Plan, "graph" | "settings"> & { items: readonly ScopeItem[] } },
+): Promise<PlanScope> {
   const graph = parsePlanGraph(plan.graph);
-  const survivorOf = await loadSkillSurvivors(graph.skills.map((skill) => skill.skillId));
+
+  const survivorOf = await loadSkillSurvivors(
+    graph.skills.map((skill) => skill.skillId),
+    db,
+  );
+
   const removed = getSkippedSkillIds({ graph, settings: plan.settings });
 
   const kept = graph.skills.flatMap((skill) =>
@@ -102,6 +107,7 @@ export async function loadPlanScope({
 
   // An award reads the course start the plan saved, never the goal's details the learner can edit.
   const loaded = await loadGoalPlannerLessons({
+    db,
     goal: {
       examBlueprintId: goal.examBlueprintId,
       kind: goal.kind,

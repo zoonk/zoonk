@@ -1,21 +1,23 @@
 import "server-only";
-import { type CourseFormat, type GenerationStatus, prisma } from "@zoonk/db";
+import {
+  type CourseFormat,
+  type GenerationStatus,
+  type TransactionClient,
+  prisma,
+} from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { MASTERY_LEVELS } from "../../library/courses/course-levels";
 import { type PlanGraph } from "../../plans/planner/plan-state";
 import { type CourseOutlineChapter } from "./course-plan-graph";
 import { getExamCourseSkills } from "./exam-course-skills";
 
-export async function loadCourseOutline({
-  courseId,
-  userId,
-}: {
-  courseId: string;
-  userId: string | null;
-}): Promise<CourseOutlineChapter[]> {
+export async function loadCourseOutline(
+  { courseId, userId }: { courseId: string; userId: string | null },
+  db: TransactionClient = prisma,
+): Promise<CourseOutlineChapter[]> {
   const visible = libraryRowsVisibleTo(userId);
 
-  const placements = await prisma.courseChapter.findMany({
+  const placements = await db.courseChapter.findMany({
     include: {
       chapter: {
         select: {
