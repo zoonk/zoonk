@@ -3778,12 +3778,12 @@ msgstr "모의고사 {mock} 이어서 풀기: {answered, number}/{questions, num
 #: src/exam/mock-columns.tsx
 msgctxt "ORjfyF"
 msgid "Next mock exam, {date}, {count, plural, one {# question} other {# questions}}"
-msgstr "다음 모의고사 · {date} · 문제 {count, plural, other {#개}}"
+msgstr "다음 모의고사 · {date} · 문제 {count, plural, other {#개}}"
 
 #: src/exam/mock-columns.tsx
 msgctxt "GlxDiY"
 msgid "Next mock exam, {count, plural, one {# question} other {# questions}}"
-msgstr "다음 모의고사 · 문제 {count, plural, other {#개}}"
+msgstr "다음 모의고사 · 문제 {count, plural, other {#개}}"
 
 #: src/exam/mock-columns.tsx
 msgctxt "xh4xZ2"

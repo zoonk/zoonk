@@ -3773,7 +3773,7 @@ msgstr "Examen blanc {number}"
 #: src/exam/mock-columns.tsx
 msgctxt "FY0BTG"
 msgid "Continue {mock}: {answered, number} of {questions, number} answered"
-msgstr "Continuer {mock} : {answered, number} réponses sur {questions, number}"
+msgstr "Continuer {mock} : {answered, number} réponses sur {questions, number}"
 
 #: src/exam/mock-columns.tsx
 msgctxt "ORjfyF"
