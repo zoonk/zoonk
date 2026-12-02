@@ -82,7 +82,8 @@ export async function findMockSitting(
   );
 }
 
-async function findScheduledMock({
+/** The mock a study block holds, for the learner who owns the block. */
+export async function findScheduledMock({
   id,
   userId,
 }: {

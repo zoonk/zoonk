@@ -169,13 +169,18 @@ async function describePersona({
 
   const route =
     opening &&
-    { "lesson-writing": "learn", "mock-in-progress": "mock", "plan-building": "start" }[
-      opening.kind
-    ];
+    {
+      "call-result": "conversation",
+      "lesson-writing": "learn",
+      "mock-answered": "mock",
+      "mock-in-progress": "mock",
+      "mock-ready": "challenge",
+      "plan-building": "start",
+    }[opening.kind];
 
   const path = route && opening ? `/${route}/${opening.id}` : "";
   const url = getMainPageUrl({ locale: goal.language, path });
-  const waiting = opening && opening.kind !== "mock-in-progress";
+  const waiting = opening?.kind === "lesson-writing" || opening?.kind === "plan-building";
 
   const capture =
     waiting && `pnpm pr:capture after ${new URL(url).pathname} --email ${email} --wait`;
