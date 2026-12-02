@@ -4,8 +4,8 @@ import { type ExamDay } from "@zoonk/core/exams/view/exam-view-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { DateLeaf } from "@zoonk/ui/components/date-leaf";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
-import { useExtracted, useFormatter } from "next-intl";
-import { DaysLeft } from "../_components/days-left";
+import { useExtracted } from "next-intl";
+import { DaysLeft, useDaysLeftText } from "../_components/days-left";
 import { DetailsDrawer } from "../_components/details-drawer";
 import { FactSegments } from "../_components/task-meta";
 import { useFormatIsoDate, useIsoToday } from "../_utils/iso-date";
@@ -100,8 +100,7 @@ function DayLeaves() {
 }
 
 function Countdown() {
-  const format = useFormatter();
-  const t = useExtracted();
+  const daysLeftText = useDaysLeftText();
   const { exam } = useExamScreen();
   const days = exam.daysLeft;
 
@@ -109,18 +108,11 @@ function Countdown() {
     return null;
   }
 
-  const unit = t({
-    description:
-      "After the number of days until the exam, which is drawn large before it, as in “14 days left”. The number isn't part of this text.",
-    message: "{days, plural, one {day left} other {days left}}",
-    values: { days },
-  });
-
   return (
     <p className="min-w-0" data-slot="exam-countdown">
       <span aria-hidden="true">
         <BigQuantity className="text-6xl">
-          {`${exam.daysEstimated ? "~" : ""}${format.number(days)} ${unit}`}
+          {daysLeftText(days, { estimated: exam.daysEstimated })}
         </BigQuantity>
       </span>
       <span className="sr-only">
