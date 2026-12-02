@@ -57,9 +57,9 @@ private struct CompletedLessonsList: View {
     .lessonSaveVisit()
   }
 
-  private var title: Text {
-    Text(
-      "Completed lessons", tableName: "CompletedLessons",
+  private var title: LocalizedStringResource {
+    LocalizedStringResource(
+      "Completed lessons", table: "CompletedLessons",
       comment: "Title of the page listing the lessons the learner finished")
   }
 

@@ -12,9 +12,9 @@ enum RailState {
 }
 
 extension Color {
-  /// The rail ahead of the learner: the faint ink of an upcoming mark, which shows on a sheet's
-  /// glass as on the page.
-  fileprivate static let railAhead = Color(.foreground).opacity(0.2)
+  /// The rail ahead of the learner, main's `surface-3`: opaque, so it shows on a sheet's glass as on
+  /// the page, and two rows' halves that meet past their insets read as one line.
+  fileprivate static let railAhead = Color.surface3
 }
 
 enum RailEdge {
@@ -95,8 +95,9 @@ extension View {
   }
 
   /// A path row whose mark sits on the rail: the halves above and below its mark. Nil draws none.
-  func railNode(_ state: RailState?, edge: RailEdge? = nil) -> some View {
-    modifier(RailNode(state: state, edge: edge))
+  /// A row with no mark of its own (`hasNode` false) has the line run straight through.
+  func railNode(_ state: RailState?, edge: RailEdge? = nil, hasNode: Bool = true) -> some View {
+    modifier(RailNode(state: state, edge: edge, hasNode: hasNode))
   }
 
   /// A row folded open under a path row, such as a phase's chapters, so the line doesn't break
@@ -113,6 +114,7 @@ private let railRowInset = 16.0
 private struct RailNode: ViewModifier {
   let state: RailState?
   let edge: RailEdge?
+  let hasNode: Bool
 
   @Environment(\.stacksContent) private var isStacked
   @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
@@ -124,7 +126,7 @@ private struct RailNode: ViewModifier {
     content
       .background(alignment: .leading) {
         if let state, !isStacked {
-          VStack(spacing: nodeRoom) {
+          VStack(spacing: hasNode ? nodeRoom : 0) {
             half(edge == .start ? nil : state == .ahead ? .railAhead : .success)
             half(edge == .end ? nil : state == .walked ? .success : .railAhead)
           }

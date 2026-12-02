@@ -9,7 +9,7 @@ struct StatsPage<Content: View>: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
         if let section {
-          PageHeader(Text(section.title))
+          PageHeader(section.title)
         }
 
         content

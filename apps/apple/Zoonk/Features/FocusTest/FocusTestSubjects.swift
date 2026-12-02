@@ -30,14 +30,16 @@ struct FocusSubjectRows: View {
         }
         .frame(minHeight: 40)
         .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
-        .listRowSeparator(.hidden)
-        .listRowBackground(
+        .background {
+          // Around the row's words, not its cell: on a lone page the cell ends where they do.
           RoundedRectangle(cornerRadius: 16, style: .continuous)
             .fill(Color.warning.opacity(0.1))
-            .padding(.vertical, 4)
-            .padding(.horizontal, 10)
-        )
+            .padding(.horizontal, -10)
+            .padding(.vertical, -4)
+        }
+        .accessibilityElement(children: .combine)
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
       }
     }
   }

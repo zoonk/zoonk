@@ -102,7 +102,7 @@ private struct StatsOverview: View {
       let studied = (activity?.summary.learningDays ?? 0) > 0 || progress.level.value != nil
 
       let page = StatsPage {
-        PageHeader(Text(AppTab.statistics.title))
+        PageHeader(AppTab.statistics.title)
 
         VStack(alignment: .leading, spacing: 16) {
           DaysStudied(days: activity?.summary.learningDays ?? 0)

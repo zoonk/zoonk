@@ -5890,7 +5890,7 @@
       }
     },
     "What you have now" : {
-      "comment" : "On the Free card, in the button's place, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan.",
+      "comment" : "On the Free card, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8367,7 +8367,27 @@
     },
     "more **later today**" : {},
     "more **tomorrow**" : {},
-    "more on **%@**" : {}
+    "more on **%@**" : {},
+    "%lld of %lld left" : {
+      "comment" : "On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld left"
+          }
+        }
+      }
+    },
+    "Goals at once" : {
+      "comment" : "On the Free card of the subscription page, names how many goals a learner can follow at the same time."
+    },
+    "Lessons" : {
+      "comment" : "On the Free card of the subscription page, names the lessons a learner can start in 30 days."
+    },
+    "Uploads today" : {
+      "comment" : "On the Free card of the subscription page, names the files a learner can upload today."
+    }
   },
   "version" : "1.0"
 }

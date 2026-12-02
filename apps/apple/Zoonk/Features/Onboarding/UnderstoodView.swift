@@ -754,9 +754,9 @@ private struct RowEditor: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text(row.label)
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
+      if field.editor == .text {
+        caption
+      }
 
       switch field.editor {
       case .text where !row.aimChoices.isEmpty:
@@ -786,12 +786,13 @@ private struct RowEditor: View {
           .onSubmit(save)
         }
       case .date:
+        // A picker's own label names it once: hidden, a compact picker can draw a short date.
         DatePicker(selection: $date, in: dateRange, displayedComponents: .date) {
-          Text(row.label)
+          caption
         }
       case .time:
         DatePicker(selection: $date, displayedComponents: .hourAndMinute) {
-          Text(row.label)
+          caption
         }
       }
 
@@ -807,6 +808,12 @@ private struct RowEditor: View {
     .onAppear(perform: start)
     .onChange(of: canSave, initial: true) { edit.canSave = canSave }
     .onChange(of: isSaving, initial: true) { edit.isSaving = isSaving }
+  }
+
+  private var caption: some View {
+    Text(row.label)
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
   }
 
   private var canSave: Bool {

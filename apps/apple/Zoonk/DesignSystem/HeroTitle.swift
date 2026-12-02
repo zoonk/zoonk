@@ -60,7 +60,7 @@ private struct BarTitleAfterHero: ViewModifier {
         if !head.headsItself {
           ZoonkList {
             Section {
-              PageHeader(Text(title), supporting: head.line.map { Text($0) })
+              PageHeader(title, supporting: head.line.map { Text($0) })
                 .environment(\.isHeroTitleShown, .constant(true))
             }
           }

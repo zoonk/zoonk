@@ -2461,65 +2461,6 @@
         }
       }
     },
-    "Getting the easy ones right counts more" : {
-      "comment" : "IRT scoring",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richtige Antworten auf leichte Fragen zählen mehr"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acertar las preguntas fáciles vale más"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les bonnes réponses aux questions faciles rapportent plus"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rispondere bene alle domande facili conta di più"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "簡単な問題の正解がより重視されます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "쉬운 문제를 맞히는 게 더 중요해요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poprawne odpowiedzi na łatwe pytania liczą się bardziej"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acertar as questões fáceis vale mais"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kolay soruları doğru cevaplamak puanı daha çok etkiler"
-          }
-        }
-      }
-    },
     "How did it go?" : {
       "comment" : "Asks for the official result\nAsks how the exam went, once it's over",
       "localizations" : {
@@ -6069,7 +6010,8 @@
     },
     "Tomorrow" : {
       "comment" : "The exam is tomorrow"
-    }
+    },
+    "Easy questions count more" : {}
   },
   "version" : "1.0"
 }

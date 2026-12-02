@@ -202,25 +202,25 @@ struct TodayDayView: View {
 
   /// Main's `useDayTitle`: the day's title says where the day stands, a day off, a done day, a
   /// return after days away.
-  private var dayTitle: Text {
+  private var dayTitle: LocalizedStringResource {
     if view.hasOnlySkippedBlocks {
-      return Text("Nothing left for today", tableName: "Today")
+      return LocalizedStringResource("Nothing left for today", table: "Today")
     }
 
     if view.isDayOff {
-      return Text(
-        "Day off", tableName: "Today", comment: "Today's title on a day the plan has no study.")
+      return LocalizedStringResource(
+        "Day off", table: "Today", comment: "Today's title on a day the plan has no study.")
     }
 
     if view.session.state == .done {
-      return Text(
-        "Done for today", tableName: "Today", comment: "Today's title once the day's list is done")
+      return LocalizedStringResource(
+        "Done for today", table: "Today", comment: "Today's title once the day's list is done")
     }
 
     return view.isWelcomeBack
-      ? Text(
-        "Welcome back", tableName: "Today", comment: "Today's title on a return after days away")
-      : Text("Today", tableName: "Today", comment: "Today tab's title")
+      ? LocalizedStringResource(
+        "Welcome back", table: "Today", comment: "Today's title on a return after days away")
+      : LocalizedStringResource("Today", table: "Today", comment: "Today tab's title")
   }
 
   /// Once the day ends, show time actually studied rather than the plan's estimate.

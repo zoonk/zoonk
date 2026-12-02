@@ -61,7 +61,7 @@ extension View {
 
 private struct SubscriptionHeader: View {
   var body: some View {
-    PageHeader(Text("Subscription", tableName: "Subscriptions"))
+    PageHeader(LocalizedStringResource("Subscription", table: "Subscriptions"))
   }
 }
 
@@ -130,7 +130,8 @@ struct SubscriptionView: View {
     SubscriptionStoreView(productIDs: AppStoreSubscriptionProduct.productIDs) {
       SubscriptionMarketingContent(
         freePlan: settings.freePlan,
-        viewer: settings.allowance.value?.tier == .free ? .free : .subscribed)
+        viewer: settings.allowance.value?.tier == .free ? .free : .subscribed,
+        allowance: settings.allowance.value)
     }
     .subscriptionStoreControlStyle(.prominentPicker)
     .subscriptionStoreButtonLabel(.multiline)
@@ -337,10 +338,15 @@ private enum PlusViewer {
 private struct SubscriptionMarketingContent: View {
   let freePlan: Resource<FreePlan>
   let viewer: PlusViewer
+  var allowance: PlanAllowance?
 
   var body: some View {
+    let current = viewer == .free ? allowance.flatMap(FreeAllowanceCard.init) : nil
+
     VStack(alignment: .leading, spacing: 24) {
       SubscriptionHeader()
+
+      current
 
       VStack(alignment: .leading, spacing: 8) {
         Text(
@@ -364,7 +370,7 @@ private struct SubscriptionMarketingContent: View {
 
       switch freePlan.state {
       case .loaded(let limits):
-        if viewer != .subscribed {
+        if viewer != .subscribed, current == nil {
           FreePlanCard(limits: limits, viewer: viewer)
         }
 
@@ -963,18 +969,7 @@ private struct FreePlanCard: View {
           }
 
           Divider()
-        case .free:
-          Text(
-            "What you have now", tableName: "Subscriptions",
-            comment:
-              "On the Free card, in the button's place, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan."
-          )
-          .typeStyle(.body.weight(.medium))
-          .foregroundStyle(.mutedForeground)
-          .frame(maxWidth: .infinity, minHeight: ZoonkButtonStyle.height(.large))
-
-          Divider()
-        case .visitor, .subscribed:
+        case .visitor, .free, .subscribed:
           EmptyView()
         }
 
@@ -1008,6 +1003,8 @@ private struct FreePlanCard: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     } label: {
       Text("Free", tableName: "Subscriptions", comment: "The free plan's name")
+        .typeStyle(.section)
+        .accessibilityAddTraits(.isHeader)
     }
   }
 
@@ -1019,6 +1016,122 @@ private struct FreePlanCard: View {
 
   private func item(_ title: Text) -> some View {
     CheckItem(title: title)
+  }
+}
+
+/// Main's `FreeAllowance`: the Free plan a learner is on, leading in the Free card's place, each
+/// allowance drawn as cells with what's left of it.
+private struct FreeAllowanceCard: View {
+  private struct Line: Identifiable {
+    let id: String
+    let title: Text
+    let allowance: Allowance
+  }
+
+  private let lines: [Line]
+
+  init?(_ plan: PlanAllowance) {
+    let items = plan.items?.items ?? []
+
+    func item(_ kind: String, total: (LearnerAllowance.Item) -> Int?) -> Allowance? {
+      guard let item = items.first(where: { $0.kind == kind }), let left = item.remaining,
+        let total = total(item)
+      else {
+        return nil
+      }
+
+      return Allowance(left: left, total: total)
+    }
+
+    let goals = plan.activeGoals.limit.map { limit in
+      Allowance(left: max(0, limit - plan.activeGoals.used), total: limit)
+    }
+
+    lines = [
+      item("lessonStart", total: \.rollingLimit).map {
+        Line(
+          id: "lessons",
+          title: Text(
+            "Lessons", tableName: "Subscriptions",
+            comment:
+              "On the Free card of the subscription page, names the lessons a learner can start in 30 days."
+          ), allowance: $0)
+      },
+      goals.map {
+        Line(
+          id: "goals",
+          title: Text(
+            "Goals at once", tableName: "Subscriptions",
+            comment:
+              "On the Free card of the subscription page, names how many goals a learner can follow at the same time."
+          ), allowance: $0)
+      },
+      item("upload", total: \.dailyLimit).map {
+        Line(
+          id: "uploads",
+          title: Text(
+            "Uploads today", tableName: "Subscriptions",
+            comment:
+              "On the Free card of the subscription page, names the files a learner can upload today."
+          ), allowance: $0)
+      },
+    ].compactMap(\.self)
+
+    if lines.isEmpty {
+      return nil
+    }
+  }
+
+  var body: some View {
+    GroupBox {
+      VStack(alignment: .leading, spacing: 20) {
+        ForEach(lines) { line in
+          VStack(alignment: .leading, spacing: 10) {
+            AccessibilityStack(alignment: .firstTextBaseline, spacing: 12, stackedSpacing: 2) {
+              line.title
+                .typeStyle(.body.weight(.medium))
+
+              Spacer(minLength: 0)
+
+              Text(
+                "\(line.allowance.left) of \(line.allowance.total) left",
+                tableName: "Subscriptions",
+                comment:
+                  "On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”."
+              )
+              .typeStyle(.data)
+              .foregroundStyle(.mutedForeground)
+            }
+            .accessibilityElement(children: .combine)
+
+            AllowanceCells(allowance: line.allowance, size: .screen)
+              .accessibilityHidden(true)
+          }
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.top, 8)
+    } label: {
+      AccessibilityStack(alignment: .firstTextBaseline, spacing: 12, stackedSpacing: 4) {
+        Text("Free", tableName: "Subscriptions", comment: "The free plan's name")
+          .typeStyle(.section)
+          .accessibilityAddTraits(.isHeader)
+
+        Spacer(minLength: 0)
+
+        Label {
+          Text(
+            "What you have now", tableName: "Subscriptions",
+            comment:
+              "On the Free card, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan."
+          )
+        } icon: {
+          Image(systemName: "checkmark.circle")
+        }
+        .typeStyle(.note.weight(.medium))
+        .labelStyle(.titleAndIcon)
+      }
+    }
   }
 }
 

@@ -181,28 +181,28 @@ struct FocusTestCheckpoint: View {
   }
 
   /// The result is the headline: the subjects to focus on, or where the plan starts.
-  private func title(rows: Int, lessonsSkipped: Int) -> Text {
+  private func title(rows: Int, lessonsSkipped: Int) -> LocalizedStringResource {
     guard rows > 0 else {
       return lessonsSkipped > 0
-        ? Text(
-          "Your plan skips \(lessonsSkipped) lessons you already know", tableName: "FocusTest",
+        ? LocalizedStringResource(
+          "Your plan skips \(lessonsSkipped) lessons you already know", table: "FocusTest",
           comment: "Title of the Focus test's result with no subjects to focus on")
-        : Text(
-          "Your plan starts from the basics", tableName: "FocusTest",
+        : LocalizedStringResource(
+          "Your plan starts from the basics", table: "FocusTest",
           comment:
             "Title of the Focus test's result with no subjects to focus on and nothing to skip")
     }
 
     switch focus?.state {
     case .handPicked, .declined:
-      return Text(
-        "The test suggests these \(rows) subjects", tableName: "FocusTest",
+      return LocalizedStringResource(
+        "The test suggests these \(rows) subjects", table: "FocusTest",
         comment:
           "Title of the Focus test's result when the plan doesn't follow it: the learner chose their own focus or said Not now"
       )
     case .current, .ifTimeShort, .proposed, .suggested, nil:
-      return Text(
-        "Focus on these \(rows) subjects", tableName: "FocusTest",
+      return LocalizedStringResource(
+        "Focus on these \(rows) subjects", table: "FocusTest",
         comment: "Title of the Focus test's result: the subjects to give more time")
     }
   }

@@ -13,7 +13,9 @@ struct PrivacyView: View {
   var body: some View {
     ZoonkList {
       Section {
-        PageHeader(Text("Privacy", tableName: "Settings", comment: "Title of the Privacy page"))
+        PageHeader(
+          LocalizedStringResource(
+            "Privacy", table: "Settings", comment: "Title of the Privacy page"))
       }
 
       Section {

@@ -138,7 +138,7 @@ private struct ChapterContent: View {
     ) {
       if lessons.everyLessonDone {
         FinishedBarActions(
-          next: chapter.chapter.nextChapterId.map { chapterId in
+          next: chapter.nextChapterId.map { chapterId in
             (
               Text("Next chapter", tableName: "Plan", comment: "Opens the plan's next chapter"),
               { router.open(.chapter(chapterId: chapterId)) }
@@ -169,7 +169,7 @@ private struct ChapterContent: View {
 
   private var header: some View {
     Section {
-      PageHeader(Text(chapter.chapter.title))
+      PageHeader(chapter.chapter.title)
 
       if !lessons.isEmpty {
         LessonsMeter(lessons: lessons, place: place)

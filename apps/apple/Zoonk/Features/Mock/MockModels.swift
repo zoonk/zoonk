@@ -665,13 +665,11 @@ struct MockOption: Hashable, OmittableAPIContent, Sendable, Identifiable {
   /// `needsChoice` when its written questions wait for an exam choice.
   var availability: WritingAvailability?
   var areas: [String]
-  var covers: [String]?
   var day: Int?
   var estimatedMinutes: Int
   var kind: MockShape.Kind
   var leftOut: [MockLeftOut]
   var minutes: Int
-  var objectiveOnly: Bool
   var pacing: MockView.Pacing?
   var questions: Int
   var sections: [Section]?
