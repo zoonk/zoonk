@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -129,9 +131,21 @@ private fun NumericBox(
     label: String,
     submit: () -> Unit,
 ) {
+    // A degree closes up on its number, as main's does ("180°"); any other unit stands at the field's edge.
+    val degree = unit?.takeIf { it.position == NumericUnit.Position.Suffix && it.symbol == DEGREE }
+    val unitColor = MaterialTheme.colorScheme.onSurfaceVariant
     OutlinedTextField(
         state = field,
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+        outputTransformation =
+            degree?.let {
+                OutputTransformation {
+                    if (length > 0) {
+                        append(it.symbol)
+                        addStyle(SpanStyle(color = unitColor), length - it.symbol.length, length)
+                    }
+                }
+            },
         readOnly = locked,
         textStyle = MaterialTheme.typography.titleLarge.withTabularFigures(),
         // Material shows a prefix or suffix only once the label floats; a unit stays in view, as on main.
@@ -141,7 +155,7 @@ private fun NumericBox(
                     it.position == NumericUnit.Position.Prefix
                 }?.let { { Text(it.symbol, style = MaterialTheme.typography.bodyLarge) } },
         trailingIcon =
-            unit?.takeIf { it.position == NumericUnit.Position.Suffix }.let { suffix ->
+            unit?.takeIf { it.position == NumericUnit.Position.Suffix && it != degree }.let { suffix ->
                 if (suffix == null && mark == null) return@let null
                 {
                     Row(
@@ -235,6 +249,8 @@ private fun MarkIcon(mark: AnswerMark) {
         tint = if (mark == AnswerMark.Correct) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.error,
     )
 }
+
+private const val DEGREE = "°"
 
 /** Main's answer field (`ANSWER_GROUP_CLASS`): `h-14`, taller than a form's field. */
 private val ANSWER_FIELD_HEIGHT = 56.dp
