@@ -1,6 +1,7 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
+import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { AUTH_LOGIN_EXPIRED_ERROR } from "@zoonk/utils/origin";
@@ -11,6 +12,7 @@ import { E2E_MAIN_APP_URL } from "./e2e/main-app-url";
 import { AUTH_BASE_PATH } from "./src/lib/auth-base-path";
 
 const isE2E = process.env.E2E_TESTING === "true";
+const catalogs = getBuildCatalogs({ app: "api", e2e: isE2E });
 
 const AUTH_PAGE = "/auth/:page(login|otp|setup|untrusted-origin)";
 const LOCALE = `(?<locale>${SUPPORTED_LOCALES.join("|")})`;
@@ -130,7 +132,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["pdfjs-dist"],
   turbopack: {
     resolveAlias: { ...e2eAliases },
-    rules: { ...tailwindRules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
+    rules: { ...tailwindRules, ...catalogs.rules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
   },
   typedRoutes: true,
   typescript: { ignoreBuildErrors: true },
@@ -148,7 +150,7 @@ const withNextIntl = createNextIntlPlugin({
     messages: {
       format: "po",
       locales: [],
-      path: ["./messages", "../../packages/player/messages"],
+      path: catalogs.paths,
       precompile: process.env.NODE_ENV !== "development",
       sourceLocale: "en",
     },
