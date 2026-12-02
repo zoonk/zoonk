@@ -103,6 +103,7 @@ function ReadChapterMap({
   const t = useExtracted();
   const labelId = useId();
   const [view, setView] = useState<ChapterMindMapView | "unreachable" | null>(null);
+  const title = bare ? t("Mind map") : chapter.title;
 
   useEffect(() => {
     let current = true;
@@ -130,8 +131,8 @@ function ReadChapterMap({
       <PageSectionLabel className={cn(bare && "sr-only")} id={labelId}>
         {t("Chapter finished")}
       </PageSectionLabel>
-      {view === null && <RowSkeleton title={chapter.title} />}
-      {view === "unreachable" && <Unreachable onRetry={onRetry} title={chapter.title} />}
+      {view === null && <RowSkeleton title={title} />}
+      {view === "unreachable" && <Unreachable onRetry={onRetry} title={title} />}
       {view !== null && view !== "unreachable" && (
         <MindMapRow
           actions={actions}
