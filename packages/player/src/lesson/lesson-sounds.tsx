@@ -1,7 +1,7 @@
 "use client";
 
+import { playSound, preloadSounds } from "@zoonk/ui/lib/sounds";
 import { useEffect, useRef } from "react";
-import { playLessonSound } from "./_utils/lesson-sounds";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 
 export function LessonSounds() {
@@ -12,17 +12,21 @@ export function LessonSounds() {
   const isCorrect = stepId ? state.results[stepId]?.isCorrect : undefined;
 
   useEffect(() => {
+    preloadSounds(["right", "miss", "done"]);
+  }, []);
+
+  useEffect(() => {
     const phaseChanged = previousPhase.current !== state.phase;
     previousPhase.current = state.phase;
 
-    if (!soundsEnabled || !phaseChanged || state.reviewing) {
+    if (!phaseChanged || state.reviewing) {
       return;
     }
 
     if (state.phase === "completed") {
-      playLessonSound("finish");
-    } else if (state.phase === "feedback" && isCorrect) {
-      playLessonSound("correct");
+      playSound("done", { silent: !soundsEnabled });
+    } else if (state.phase === "feedback" && isCorrect !== undefined) {
+      playSound(isCorrect ? "right" : "miss", { silent: !soundsEnabled });
     }
   }, [isCorrect, soundsEnabled, state.phase, state.reviewing]);
 

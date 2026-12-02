@@ -46,6 +46,7 @@ import com.zoonk.android.feature.activities.code.CodeSandbox
 import com.zoonk.android.feature.activities.code.LiveCodeLanguageApi
 import com.zoonk.android.feature.activities.code.LiveCodeRuns
 import com.zoonk.android.feature.audio.ExoAudioOutput
+import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.buddy.BuddyStore
@@ -287,6 +288,7 @@ class AppContainer private constructor(
             sessions = sessions,
             scope = scope,
         )
+    val sounds = Sounds(context, speech)
 
     // Lesson player (L4).
     val lessonPlayer = LessonPlayerStore(LiveLessonPlayerApi(api), cache)

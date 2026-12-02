@@ -6,6 +6,9 @@ import AVFoundation
 enum SharedAudioSession {
   private static var users: Set<ObjectIdentifier> = []
 
+  /// A player or a recorder of the app's own has the session.
+  static var isInUse: Bool { !users.isEmpty }
+
   static func activate(for user: AnyObject) throws {
     try AVAudioSession.sharedInstance().setActive(true)
     users.insert(ObjectIdentifier(user))

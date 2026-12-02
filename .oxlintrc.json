@@ -299,6 +299,14 @@
       }
     },
     {
+      "files": ["packages/ui/src/lib/sound-score.ts", "scripts/sounds/synth.mts"],
+      "rules": {
+        "eslint/max-lines": "off",
+        "eslint/no-bitwise": "off",
+        "eslint/no-magic-numbers": "off"
+      }
+    },
+    {
       "files": ["packages/ui/src/components/**/*-acts.ts"],
       "rules": { "eslint/max-lines": "off", "eslint/no-magic-numbers": "off" }
     },

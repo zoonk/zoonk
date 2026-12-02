@@ -298,7 +298,7 @@ internal fun PlayingLesson(
             blockSkip = if (endSlot == null) lessonBlockSkip(route, app, navigator, viewModel.blockSessionId) else StudyBlockSkipAction(),
             stepReport = stepReport.takeIf { endSlot == null },
         )
-        LessonSounds(state, enabled = profile.value?.soundsEnabled ?: true)
+        LessonSounds(state, app.sounds, enabled = profile.value?.soundsEnabled ?: true)
     }
 }
 

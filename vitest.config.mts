@@ -22,6 +22,7 @@ export default defineConfig({
       "scripts/perf/*.test.mts",
       "scripts/*.test.mts",
       "scripts/pr/*.test.mts",
+      "scripts/sounds/*.test.mts",
       "scripts/theme/*.test.mts",
       "scripts/verify/*.test.mts",
       "scripts/worktree/*.test.mts",

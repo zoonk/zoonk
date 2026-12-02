@@ -1,5 +1,6 @@
 "use client";
 
+import { holdSounds } from "@zoonk/ui/lib/sounds";
 import { createContext, use, useEffect, useMemo } from "react";
 import { type HelpLimit } from "../_components/help-limit-notice";
 
@@ -92,6 +93,8 @@ function createSpeechPlayer(
     const element = getAudio();
 
     return new Promise<PlaybackEnd>((resolve) => {
+      const releaseSounds = holdSounds();
+
       const tell = () => {
         if (onTime && current === playback && Number.isFinite(element.duration)) {
           onTime({
@@ -105,6 +108,7 @@ function createSpeechPlayer(
         element.removeEventListener("ended", onEnded);
         element.removeEventListener("error", onError);
         element.removeEventListener("timeupdate", tell);
+        releaseSounds();
 
         if (current?.finish === finish) {
           current = null;
