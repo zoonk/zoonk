@@ -175,7 +175,8 @@ export function VerdictBarVerdict({ verdict }: { verdict: Verdict }) {
   );
 }
 
-const END_CLASS = "text-muted-foreground ms-auto text-xs font-medium";
+/** What ends the verdict's line. A second one (a count, then the notebook's mark) follows the first. */
+const END_CLASS = "text-muted-foreground ms-auto text-xs font-medium [[data-verdict-end]~&]:ms-1";
 
 /** A count at the row's end ("2 of 3"), in the data face. */
 export function VerdictBarCount({ className, ...props }: React.ComponentProps<"p">) {
@@ -183,6 +184,7 @@ export function VerdictBarCount({ className, ...props }: React.ComponentProps<"p
     <p
       className={cn(END_CLASS, "shrink-0 font-mono tabular-nums", className)}
       data-slot="verdict-count"
+      data-verdict-end=""
       {...props}
     />
   );
@@ -196,6 +198,7 @@ export function VerdictBarStreak({ count }: { count: number }) {
     <p
       className={cn(END_CLASS, "flex shrink-0 items-center gap-1.5 font-mono tabular-nums")}
       data-slot="verdict-streak"
+      data-verdict-end=""
     >
       <ZapIcon aria-hidden="true" className="size-4" />
       <span aria-hidden="true">{count}</span>
@@ -249,6 +252,7 @@ export function VerdictBarSave({ save }: { save: VerdictSave }) {
         save === "pending" && "invisible",
       )}
       data-slot="verdict-save"
+      data-verdict-end=""
     >
       {save === "fixed" ? (
         <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
