@@ -100,7 +100,11 @@ export function SessionBlockClient({
   return (
     <TaskStudyBlockSkip
       block={detail.block}
-      offer={toStudyBlockSkip(detail.block, { goalId: goal.id, localDate: session.localDate })}
+      offer={toStudyBlockSkip(detail.block, {
+        goalId: goal.id,
+        localDate: session.localDate,
+        sessionId: session.id,
+      })}
     >
       <QuestionBlock
         actions={{

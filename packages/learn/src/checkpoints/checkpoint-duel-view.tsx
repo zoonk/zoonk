@@ -244,7 +244,7 @@ export function CheckpointDuelView() {
     <CheckpointFrame
       aside={empty ? null : aside}
       bar={<DuelBar />}
-      headerEnd={<TaskStudyBlockSkipMenu disabled={score.answered > 0} />}
+      headerEnd={<TaskStudyBlockSkipMenu canSkip={score.answered === 0} />}
       headerTitle={<TaskHeaderTitle spoken={isDuel} title={name} />}
       progress={empty ? undefined : progress}
     >
