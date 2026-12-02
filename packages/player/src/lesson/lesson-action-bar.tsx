@@ -182,7 +182,7 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
         />
       </MainActionSlot>
 
-      <TutorAskButton />
+      <TutorAskButton suggestion={screen.struggleOffer ? "simpler" : undefined} />
     </QuestionActions>
   );
 }
