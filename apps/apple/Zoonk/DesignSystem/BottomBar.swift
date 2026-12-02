@@ -33,18 +33,17 @@ struct BarBand {
   }
 }
 
-/// A band over a bar's buttons, short on a screen short for its text.
+/// A band over a bar's buttons, short in a window short for its text.
 struct BarBandView: View {
   let band: BarBand
-  /// The height of the page the bar is on.
-  let pageHeight: CGFloat
 
+  @Environment(\.windowHeight) private var windowHeight
   /// Main's `em` in its `height < 36em`: the reader's own text size.
   @ScaledMetric(relativeTo: .body) private var em = 16.0
 
   var body: some View {
     band.content
-      .environment(\.verdictBarIsShort, pageHeight > 0 && pageHeight < 36 * em)
+      .environment(\.verdictBarIsShort, windowHeight > 0 && windowHeight < 36 * em)
       .frame(maxWidth: .infinity, alignment: .leading)
       .transition(.move(edge: .bottom).combined(with: .opacity))
   }
@@ -74,8 +73,6 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   let band: BarBand?
   let actions: Actions
 
-  @State private var pageHeight: CGFloat = 0
-
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.isTaskScreen) private var isTask
   @Environment(\.windowWidth) private var windowWidth
@@ -91,7 +88,6 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
         $0.barNoteLines(isWide: isWide).barColumn(column, listMargins: listMargins, isTask: isTask)
       }
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
-      .onGeometryChange(for: CGFloat.self, of: \.size.height) { pageHeight = $0 }
       .safeAreaBar(edge: .bottom) {
         Group(subviews: actions) { buttons in
           // A bar whose buttons all hide takes no room unless it has a note.
@@ -108,7 +104,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   private var bar: some View {
     VStack(spacing: 0) {
       if let band {
-        BarBandView(band: band, pageHeight: pageHeight)
+        BarBandView(band: band)
           .barColumn(column, listMargins: listMargins, isTask: isTask)
           .padding(.top, 16)
       }
@@ -202,26 +198,30 @@ enum WideBar {
 }
 
 extension View {
-  /// Measures the window for the bars in it (`windowWidth`): on the window's root, so a sheet's bar
-  /// follows the window as main's follows the viewport.
-  func measuresWindowWidth() -> some View {
-    modifier(WindowWidthReader())
+  /// Measures the window for the bars in it (`windowWidth`, `windowHeight`): on the window's root,
+  /// so a sheet's bar follows the window as main's follows the viewport.
+  func measuresWindow() -> some View {
+    modifier(WindowReader())
   }
 }
 
-private struct WindowWidthReader: ViewModifier {
-  @State private var width: CGFloat = 0
+private struct WindowReader: ViewModifier {
+  @State private var size = CGSize.zero
 
   func body(content: Content) -> some View {
     content
-      .environment(\.windowWidth, width)
-      .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+      .environment(\.windowWidth, size.width)
+      .environment(\.windowHeight, size.height)
+      .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
   }
 }
 
 extension EnvironmentValues {
   /// The window's width, as main's breakpoints read the viewport's.
   @Entry var windowWidth: CGFloat = 0
+  /// The window's height, as main's `height` queries read the viewport's: never the page left above
+  /// a bar, which a verdict's band shortens.
+  @Entry var windowHeight: CGFloat = 0
   /// In a narrow bottom bar, the main action takes the room its row's other buttons
   /// leave.
   @Entry var mainActionFillsRow = false

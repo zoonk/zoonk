@@ -238,8 +238,6 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
   @ViewBuilder let content: () -> Content
   @ViewBuilder let actions: () -> Actions
 
-  @State private var pageHeight: CGFloat = 0
-
   private var isWide: Bool { WideBar.isWide(windowWidth: windowWidth, isStacked: isStacked) }
 
   var body: some View {
@@ -253,12 +251,11 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
         .scenePadding(.horizontal)
         .frame(maxWidth: .infinity)
     }
-    .onGeometryChange(for: CGFloat.self, of: \.size.height) { pageHeight = $0 }
     .safeAreaBar(edge: .bottom) {
       if usesPracticeBar {
         VStack(spacing: 16) {
           if let band {
-            BarBandView(band: band, pageHeight: pageHeight)
+            BarBandView(band: band)
           }
 
           actions()

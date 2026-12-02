@@ -431,18 +431,15 @@ extension View {
 private struct WaitBarPlacement<Extra: View>: ViewModifier {
   let bar: WaitBar<Extra>
 
-  @State private var pageHeight: CGFloat = 0
-
   func body(content: Content) -> some View {
     let band = bar.band
 
     content
-      .onGeometryChange(for: CGFloat.self, of: \.size.height) { pageHeight = $0 }
       .safeAreaBar(edge: .bottom) {
         if !bar.isEmpty || band != nil {
           VStack(spacing: 16) {
             if let band {
-              BarBandView(band: band, pageHeight: pageHeight)
+              BarBandView(band: band)
             }
 
             if !bar.isEmpty {
