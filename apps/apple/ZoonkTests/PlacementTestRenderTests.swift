@@ -421,7 +421,7 @@ final class PlacementTestRenderTests: XCTestCase {
       attempt: nil, estimatedMinutes: 20, kind: .learn,
       result: PlacementTestResult(finishedAt: .now, lessonsSkipped: 1127), state: .result)
     let row = try XCTUnwrap(PlanTestRow(goalId: goalID, plan: plan))
-    try await capture("plan-test-row", title: "Test what you know", detail: "1,127") {
+    try await capture("plan-test-row", title: "Test what you know", detail: "Result") {
       ZoonkList { row }
     }
   }

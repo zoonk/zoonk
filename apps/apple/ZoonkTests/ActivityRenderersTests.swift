@@ -416,9 +416,11 @@ final class ActivityRenderersTests: XCTestCase {
       learnerLinks: [link("plow", "dust")], isChecked: true, isGuided: true)
     XCTAssertEqual(guided.map(\.state), [.correct], "checked in place")
 
-    let graded = fields.shownLinks(
-      learnerLinks: [link("plow", "dust"), link("dust", "plow")], isChecked: true, isGuided: false)
-    XCTAssertEqual(graded.map(\.state), [.correct, .incorrect, .missed])
+    let made = [link("plow", "dust"), link("dust", "plow")]
+    let graded = fields.shownLinks(learnerLinks: made, isChecked: true, isGuided: false)
+    XCTAssertEqual(graded.map(\.state), [.correct, .incorrect], "the board adds no link at the check")
+    XCTAssertEqual(
+      fields.compared(made).map(\.state), [.correct, .incorrect, .missed], "Explain names the missed")
   }
 
   func testCauseEffectLinksAreASet() throws {
@@ -567,21 +569,18 @@ final class ActivityRenderersTests: XCTestCase {
 
   /// Main's dialogue keeps every reply once checked, so each one says why it fits or doesn't.
   @MainActor
-  func testCheckedDialogueKeepsEveryReplyAndItsWhy() async throws {
+  func testCheckedDialogueExplainsEveryReply() async throws {
     try await readsWhatVoiceOverReads()
     let dialogue = try content(
       #"{"template":"dialogueSimulator","prompt":"Reply.","check":{"kind":"interaction","explanation":"x"},"fields":{"language":"es","lines":[{"speaker":"them","text":"Hola","translation":"Hi"}],"replies":[{"id":"polite","isBest":true,"text":"Buenos días","translation":"Good morning","why":"Polite."},{"id":"blunt","isBest":false,"text":"Dame","translation":"Give me","why":"Rude."},{"id":"stiff","isBest":false,"text":"Saludos","translation":"Greetings","why":"Too formal."}],"scene":"A pharmacy."}}"#
     )
-    let window = try show(
-      ActivityRenderer.dialogueSimulator.canvas(
-        ActivityCanvasContext(
-          template: dialogue.template, payload: dialogue.payload, check: nil,
-          phase: .checked(isCorrect: false), answer: .selection(["blunt"]), setAnswer: { _ in },
-          complete: { _ in })
-      )
-      .zoonkStyles())
+    let explain = try XCTUnwrap(
+      ActivityRenderer.dialogueSimulator.explain(
+        ActivityChecked(
+          content: dialogue, answer: .selection(["blunt"]), isCorrect: false, work: nil)))
+    let window = try show(explain.zoonkStyles())
 
-    try await waitForTestCondition("The checked dialogue never drew") {
+    try await waitForTestCondition("The checked dialogue's Explain never drew") {
       self.spoken(in: window).contains { $0.contains("Rude.") }
     }
     let said = spoken(in: window).joined(separator: "\n")
