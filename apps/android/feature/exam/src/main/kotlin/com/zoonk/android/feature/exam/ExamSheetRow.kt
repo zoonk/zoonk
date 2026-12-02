@@ -52,7 +52,7 @@ internal fun ExamSheetRow(
 /** Main's `DetailsDrawer`: a sheet under its [title], over the page. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TitledSheet(
+fun TitledSheet(
     title: String,
     onDismiss: () -> Unit,
     content: @Composable () -> Unit,
