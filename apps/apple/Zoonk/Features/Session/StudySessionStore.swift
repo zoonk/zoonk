@@ -11,7 +11,6 @@ final class StudySessionStore {
   @ObservationIgnored private var summaries: [String: Resource<SessionSummary>] = [:]
   @ObservationIgnored private var recaps: [String: Resource<WeeklyRecap>] = [:]
   /// Ceremonies already shown here, so a milestone a block and the summary both carry shows once.
-  @ObservationIgnored private var shownCeremonies: Set<String> = []
 
   @ObservationIgnored private let saves: LearnerSaves
 
@@ -116,12 +115,7 @@ final class StudySessionStore {
     today.apply(completion, sessionID: sessionID)
   }
 
-  /// True once per milestone.
-  func claimCeremony(_ milestone: Milestone) -> Bool {
-    shownCeremonies.insert(milestone.id).inserted
-  }
-
-  /// A failed mark only means the ceremony may show again.
+  /// A failed mark only means the milestone's screen may show again.
   func markShown(_ milestone: Milestone) async {
     _ = await cache.mutate { identity in
       try await api.markMilestoneShown(token: identity.bearerToken, milestoneID: milestone.id)

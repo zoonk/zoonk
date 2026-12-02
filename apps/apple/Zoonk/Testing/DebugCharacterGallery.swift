@@ -1,10 +1,10 @@
 #if DEBUG
   import SwiftUI
 
-  /// `ZOONK_DEBUG_CHARACTERS=ceremony` opens a milestone's ceremony instead, `=moments` a
-  /// result's missions, and `=certificates` the award moment of the certificates the local API
-  /// serves for the codes in `ZOONK_DEBUG_CERTIFICATES`, oldest first and comma-separated. Both are
-  /// also launch arguments (`-ZOONK_DEBUG_CHARACTERS moments`).
+  /// `ZOONK_DEBUG_CHARACTERS=story` opens a task's story instead, every screen it can earn: a
+  /// level, Energy, the missions, a milestone (a new one each round), the certificates the local
+  /// API serves for the codes in `ZOONK_DEBUG_CERTIFICATES` (comma-separated) and a chapter. Also a
+  /// launch argument (`-ZOONK_DEBUG_CHARACTERS story`).
   struct DebugCharacterGallery: ViewModifier {
     private let mode = debugLaunchValue("ZOONK_DEBUG_CHARACTERS")
 
@@ -12,12 +12,8 @@
       if let mode {
         content.fullScreenCover(isPresented: .constant(true)) {
           Group {
-            if mode == "ceremony" {
-              CeremonyPreview()
-            } else if mode == "moments" {
-              MomentsPreview()
-            } else if mode == "certificates" {
-              CertificatesPreview()
+            if mode == "story" {
+              StoryPreview()
             } else {
               Gallery()
             }
@@ -173,8 +169,9 @@
     }
   }
 
-  private struct CeremonyPreview: View {
-    @State private var index = 0
+  private struct StoryPreview: View {
+    @Environment(CertificatesStore.self) private var store
+    @State private var round = 0
 
     private let milestones = [
       Milestone(id: "debug-belt", key: "orange", kind: "belt"),
@@ -183,97 +180,43 @@
       Milestone(id: "debug-black-belt", key: "black", kind: "belt"),
     ]
 
-    var body: some View {
-      MilestoneCeremony(milestone: milestones[index % milestones.count]) {
-        index += 1
-      }
-      .id(index)
-    }
-  }
-  /// All of them at once, then each alone. See Plus moves on too.
-  private struct CertificatesPreview: View {
-    @Environment(CertificatesStore.self) private var store
-    @State private var index = 0
-
     private let codes =
       (debugLaunchValue("ZOONK_DEBUG_CERTIFICATES") ?? "")
       .split(separator: ",").map(String.init)
 
-    var body: some View {
-      let facts = codes.compactMap { store.certificate(code: $0)?.facts }
-      let shown = [facts] + (facts.count > 1 ? facts.map { [$0] } : [])
-
-      Group {
-        if facts.count == codes.count, !facts.isEmpty {
-          CertificateCeremony(
-            certificates: shown[index % shown.count], onSeePlus: { index += 1 }
-          ) {
-            index += 1
-          }
-          .id(index)
-        } else {
-          ProgressView()
-        }
-      }
-      .loads(store.list)
-    }
-  }
-
-  private struct MomentsPreview: View {
-    private enum Variant: String, CaseIterable {
-      case oneDone = "One mission done"
-      case allDone = "All missions done"
-      case reached = "Level and Energy"
-      case maxEnergy = "Max Energy"
-    }
-
-    @State private var variant = Variant.oneDone
-
-    private func result(_ variant: Variant) -> DayResult? {
-      let paid = variant == .allDone
-      let moment = """
+    private func missions(paid: Bool) -> DayResult.MissionMoment? {
+      let json = """
         {"completed": ["review"], "fullMeal": {"bonus": 50, "paid": \(paid)},
           "missions": [
             {"detail": null, "done": 1, "kind": "review", "minutes": 5, "opens": null,
              "status": "done", "total": 1, "waitReason": null},
             {"detail": null, "done": \(paid ? 1 : 0), "kind": "somethingNew", "minutes": 10,
              "opens": null, "status": "\(paid ? "done" : "todo")", "total": 1,
-             "waitReason": null},
-            {"detail": null, "done": \(paid ? 2 : 1), "kind": "practice", "minutes": 4,
-             "opens": null, "status": "\(paid ? "done" : "todo")", "total": 2,
              "waitReason": null}]}
         """
-      let json =
-        switch variant {
-        case .oneDone, .allDone:
-          #"{"ceremony": null, "certificates": [], "reached": null, "missionMoment": \#(moment)}"#
-        case .reached:
-          """
-          {"ceremony": null, "certificates": [], "missionMoment": null,
-           "reached": {"energy": 80, "level": {"color": "yellow", "level": 3}}}
-          """
-        case .maxEnergy:
-          #"{"ceremony": null, "certificates": [], "missionMoment": null, "reached": {"energy": 100, "level": null}}"#
-        }
-      return try? JSONDecoder().decode(DayResult.self, from: Data(json.utf8))
+      return try? JSONDecoder().decode(DayResult.MissionMoment.self, from: Data(json.utf8))
     }
 
     var body: some View {
-      NavigationStack {
-        List {
-          Picker(selection: $variant) {
-            ForEach(Variant.allCases, id: \.self) { Text(verbatim: $0.rawValue).tag($0) }
-          } label: {
-            Text(verbatim: "Moment")
-          }
+      let certificates = codes.compactMap { store.certificate(code: $0)?.facts }
+      let day = DayResult(
+        ceremony: milestones[round % milestones.count], certificates: certificates,
+        missionMoment: missions(paid: round.isMultiple(of: 2)),
+        reached: DayResult.Reached(energy: 80, level: .init(color: "yellow", level: 3)))
+      let done = StoryBeat.Done(
+        id: "debug-done-\(round)", brainPower: 24, correct: 7, total: 9, netScore: nil,
+        seconds: 360, taskKind: .learn)
 
-          if let result = result(variant) {
-            DayMomentSections(result: result)
-              .id(variant)
-          }
-        }
-        .navigationTitle(Text(verbatim: "Moments"))
+      NavigationStack {
+        Story(
+          beats: [.done(done)]
+            + StoryBeat.earned(
+              from: day, chapter: ("debug-chapter", "Why prices move"), id: "debug-\(round)"),
+          live: true, onDone: { round += 1 }
+        )
+        .id(round)
       }
+      .loads(store.list)
     }
   }
 #endif

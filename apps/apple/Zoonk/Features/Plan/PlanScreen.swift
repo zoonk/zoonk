@@ -205,7 +205,6 @@ private struct PlanContent: View {
   @State private var adjusting: AdjustPlanSheet.Section?
   @State private var sheet: PlanSheet?
   @State private var isReporting = false
-  @State private var claimed: [CertificateFacts] = []
   @State private var slotAnswer: PlanSlotAnswer?
   @State private var slotChecks = PlanSlotChecks()
   @State private var alphabetSkip = VisitRequest<Bool>()
@@ -301,7 +300,6 @@ private struct PlanContent: View {
     }
     .modifier(PlanToolbar(context: context))
     .planSheets($sheet, context: context, syllabus: syllabus, slotAnswer: $slotAnswer)
-    .completionMoments(certificates: claimed)
     .loads(planEnd, refreshable: false)
     .sheet(item: $adjusting) { section in
       AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store)
@@ -410,17 +408,17 @@ private struct PlanContent: View {
     goal.kind == .exam || plan.end != nil ? [store.planEnd(goalId: goal.id)] : []
   }
 
-  /// The learner asked for them, so when every moment already played, the certificate opens
-  /// instead.
+  /// The claim opens what it wrote: the new certificate, or Certificates for several. They count
+  /// as seen from here, so the next task's story doesn't award them again.
   private func claimCertificate() async -> PlanClaim? {
     switch await certificates.claim(goalID: goal.id) {
     case .done(let claimed) where !claimed.isEmpty:
       let unshown = claimed.filter { !$0.wasShown }.map(\.facts)
+      let opened = unshown.isEmpty ? claimed.map(\.facts) : unshown
+      certificates.closeMoments(unshown.map(\.code))
 
-      if !unshown.isEmpty {
-        return .moments(unshown)
-      } else if let only = claimed.first, claimed.count == 1 {
-        return .certificate(code: only.facts.code)
+      if let only = opened.first, opened.count == 1 {
+        return .certificate(code: only.code)
       } else {
         return .certificates
       }
@@ -431,7 +429,6 @@ private struct PlanContent: View {
 
   private func show(_ claim: PlanClaim) {
     switch claim {
-    case .moments(let facts): claimed = facts
     case .certificate(let code): sheet = .certificate(code: code)
     case .certificates: router.present(.account(.certificates))
     case .unchanged: break
@@ -464,8 +461,6 @@ private struct PlanContent: View {
 
 /// What claiming the plan's certificates earned, for the Plan to show.
 enum PlanClaim {
-  /// Moments that haven't played yet.
-  case moments([CertificateFacts])
   case certificate(code: String)
   case certificates
   case unchanged

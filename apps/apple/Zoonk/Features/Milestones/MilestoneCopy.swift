@@ -1,0 +1,87 @@
+import Foundation
+
+/// A milestone's title and the line under it, on the story's milestone screen.
+struct MilestoneCopy {
+  let milestone: Milestone
+  /// The buddy's name, as the learner sees it.
+  let buddy: String
+
+  var title: String {
+    switch milestone.kind {
+    case "belt":
+      beltName(milestone.key).map {
+        String(localized: "\($0)!", table: "Session", comment: "A new belt's ceremony title")
+      } ?? String(localized: "A new belt!", table: "Session", comment: "A new belt's ceremony")
+    case "buddyStage":
+      String(
+        localized: "\(buddy) grew up!", table: "Session", comment: "The buddy's new stage")
+    case "glasses":
+      glassesTitle
+    default:
+      String(localized: "A new badge!", table: "Session", comment: "A badge's ceremony")
+    }
+  }
+
+  var detail: String {
+    switch milestone.kind {
+    case "belt":
+      String(
+        localized: "Your Brain Power earned it.", table: "Session",
+        comment: "What earned a new belt")
+    case "buddyStage":
+      milestone.key == "adult"
+        ? String(
+          localized: "\(buddy) is fully grown, thanks to your Brain Power.",
+          table: "Session", comment: "The buddy's last stage")
+        : String(
+          localized: "Your Brain Power helped \(buddy) grow.",
+          table: "Session", comment: "The buddy's next stage")
+    case "glasses":
+      glassesDetail
+    default:
+      ""
+    }
+  }
+
+  private var glassesTitle: String {
+    switch milestone.key {
+    case "star": String(localized: "Star glasses!", table: "Session", comment: "Glasses earned")
+    case "aviator":
+      String(localized: "Aviator glasses!", table: "Session", comment: "Glasses earned")
+    case "catEye":
+      String(localized: "Cat-eye glasses!", table: "Session", comment: "Glasses earned")
+    case "retro": String(localized: "Retro glasses!", table: "Session", comment: "Glasses earned")
+    case "monocle": String(localized: "A monocle!", table: "Session", comment: "Glasses earned")
+    default: String(localized: "New glasses!", table: "Session", comment: "Glasses earned")
+    }
+  }
+
+  private var glassesDetail: String {
+    switch milestone.key {
+    case "star":
+      String(
+        localized: "For winning your first challenge.", table: "Session",
+        comment: "What earned the glasses")
+    case "aviator":
+      String(
+        localized: "For your first weekly fight with the Trickster.", table: "Session",
+        comment: "What earned the glasses")
+    case "catEye":
+      String(
+        localized: "For finishing every mission on 7 different days.", table: "Session",
+        comment: "What earned the glasses")
+    case "retro":
+      String(
+        localized: "For finishing 50 reviews.", table: "Session",
+        comment: "What earned the glasses")
+    case "monocle":
+      String(
+        localized: "For winning your plan's last challenge.", table: "Session",
+        comment: "What earned the glasses")
+    default:
+      String(
+        localized: "They come with your buddy.", table: "Session",
+        comment: "What earned the glasses")
+    }
+  }
+}

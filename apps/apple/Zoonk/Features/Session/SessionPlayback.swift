@@ -37,8 +37,8 @@ final class SessionPlayback {
     moment = completion
   }
 
-  /// "See summary" from the moment that completed the session.
-  func seeSummary() {
+  /// The story's last Continue: the session shows the day as it now stands.
+  func closeStory() {
     moment = nil
   }
 

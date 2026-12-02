@@ -17,7 +17,6 @@ struct LessonCompletionView: View {
   let completion: LessonPlayerState.Completion
   let correct: Int
   let answered: Int
-  let soundsEnabled: Bool
   var guestEnding: LessonGuestEnding?
   /// A spread shows the lesson's map under what was done; one column keeps it in the menu.
   var lesson: PlayableLesson?
@@ -36,16 +35,10 @@ struct LessonCompletionView: View {
 
   var body: some View {
     end
-      .completionMoments(day)
       .feedbackSheet(
         isPresented: $showsSaveReport,
         context: FeedbackContext(screen: "lesson-end", reportType: .saveFailure), isReport: true
       )
-      .onChange(of: completion.status) { _, status in
-        if status == .saved {
-          Sounds.shared.play(.done, silent: !soundsEnabled)
-        }
-      }
       .onDisappear {
         stopping.leave()
         offerDismissal.leave()
@@ -54,18 +47,127 @@ struct LessonCompletionView: View {
 
   @ViewBuilder
   private var end: some View {
-    if let ending, completion.status == .saving || completion.status == .saved {
+    if let ending, completion.status == .saving {
       ending.content(completion, correct, answered)
-        .bottomBar {
-          Button(action: ending.done) {
-            Text("Done", tableName: "Player")
+        .bottomBar { endingDone(ending).disabled(true) }
+    } else if let ending, completion.status == .saved {
+      // The host's own page, then what the lesson earned, one screen each.
+      ResultStory(
+        earned: StoryBeat.earned(
+          from: completion.summary?.day,
+          chapter: completion.summary?.finishedChapter.map { ($0.chapterId, $0.title) },
+          id: "lesson:\(lesson?.id ?? "")"),
+        goalID: completion.summary?.finishedChapter?.goalId
+      ) { next in
+        ending.content(completion, correct, answered)
+          .bottomBar {
+            if let next {
+              ResultContinueButton(action: next)
+            } else {
+              endingDone(ending)
+            }
           }
-          .buttonStyle(.mainAction)
-          .keyboardShortcut(.defaultAction)
-          .disabled(completion.status == .saving)
-        }
+      } wayOn: {
+        PracticeMainButton(
+          title: LocalizedStringResource("Done", table: "Player"), action: ending.done)
+      }
+    } else if completion.status == .saved, let summary = completion.summary {
+      story(summary)
     } else {
       lessonEnd
+    }
+  }
+
+  private func endingDone(_ ending: LessonEndSlot) -> some View {
+    Button(action: ending.done) {
+      Text("Done", tableName: "Player")
+    }
+    .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
+  }
+
+  /// A saved lesson tells its story; what it leads to (a test, a level check, the plan, a guest's
+  /// account) is its last page, and without any the last screen holds the way on.
+  private func story(_ summary: LessonCompletionSummary) -> some View {
+    Story(
+      beats: beats(summary), goalID: summary.finishedChapter?.goalId ?? summary.block?.goalId,
+      testedOut: completion.testedOut, live: true,
+      end: hasLeads ? { end in AnyView(leads(end)) } : nil,
+      lastActions: hasLeads ? nil : { AnyView(storyActions) },
+      lastNote: stopFailure)
+  }
+
+  private func beats(_ summary: LessonCompletionSummary) -> [StoryBeat] {
+    if let story = summary.story {
+      return story.shownBeats
+    }
+
+    let id = summary.block?.blockId ?? lesson?.id ?? "lesson"
+    let done = StoryBeat.Done(
+      id: "done:\(id)", brainPower: summary.brainPower, correct: correct, total: answered,
+      netScore: nil, seconds: summary.seconds, taskKind: .learn)
+
+    return [.done(done)]
+      + StoryBeat.earned(
+        from: summary.day, chapter: summary.finishedChapter.map { ($0.chapterId, $0.title) },
+        id: id)
+  }
+
+  private var hasLeads: Bool {
+    block?.testChapterID != nil
+      || (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
+      || planReveal != nil || guestEnding != nil
+  }
+
+  /// The page after the story when the lesson leads somewhere: its offers over the way on.
+  private func leads(_ end: StoryEnd) -> some View {
+    page {
+      testOut
+      levelCheckOffer
+      planRevealRow
+      guestEndingView
+    }
+    .taskProgressBar(end.dots)
+    .bottomBar(note: stopFailure) {
+      if let back = end.back {
+        StepBackButton(
+          label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen"),
+          action: back)
+      }
+
+      actionBar
+    }
+  }
+
+  /// The way on in the story's bar: "Stop for today" inside a day, then Continue.
+  @ViewBuilder
+  private var storyActions: some View {
+    if let moment = block, !moment.sessionCompleted {
+      PracticeSecondaryButton(
+        title: LocalizedStringResource(
+          "Stop for today", table: "Session", comment: "Ends the session for today"),
+        icon: .stop, isBusy: isStopping
+      ) {
+        stopForToday(sessionID: moment.sessionId)
+      }
+    }
+
+    PracticeMainButton(
+      title: LocalizedStringResource(
+        "Continue", table: "Player", comment: "Leaves the finished lesson"),
+      isDisabled: isStopping, action: goOn)
+  }
+
+  /// The next lesson opens in the player when it's ready; anything else is the session's to open.
+  private func goOn() {
+    if let moment = block, let next = moment.next, !moment.sessionCompleted,
+      next.opensInPlayer, let lessonID = next.block.lessonId, let blockID = next.block.id
+    {
+      router.dismissTask()
+      router.openStudy(
+        .instantLesson(lessonID: lessonID, sessionID: moment.sessionId, opening: .block(blockID)))
+    } else {
+      close()
     }
   }
 
@@ -73,7 +175,6 @@ struct LessonCompletionView: View {
     PaneSplit {
       page {
         moment
-        dayMoment
 
         if let lesson, let summary = lesson.summary {
           LessonMapSection(title: lesson.title, summary: summary)
@@ -90,7 +191,6 @@ struct LessonCompletionView: View {
     } single: {
       page {
         moment
-        dayMoment
         testOut
         levelCheckOffer
         planRevealRow
@@ -135,16 +235,7 @@ struct LessonCompletionView: View {
           comment: "Under the title of a finished lesson whose save failed, above Try again"),
         onReport: { showsSaveReport = true })
     case .saved:
-      if let summary = completion.summary {
-        Group {
-          readouts(summary)
-
-          if let block = summary.block {
-            DayProgressBlock(moment: block)
-          }
-        }
-        .celebratesOnce(id: summary)
-      }
+      EmptyView()
     }
   }
 
@@ -190,17 +281,6 @@ struct LessonCompletionView: View {
         comment: "Under the title of a lesson opened again with every step answered"
       )
       .foregroundStyle(.mutedForeground)
-    }
-  }
-
-  private var day: DayResult? {
-    completion.status == .saved ? completion.summary?.day : nil
-  }
-
-  @ViewBuilder
-  private var dayMoment: some View {
-    if let day {
-      DayMomentSections(result: day, chapter: completion.summary?.finishedChapter)
     }
   }
 
@@ -340,19 +420,7 @@ struct LessonCompletionView: View {
             .keyboardShortcut(nil)
           }
 
-          Button {
-            if let moment = completion.summary?.block, let next = moment.next,
-              next.opensInPlayer, let lessonID = next.block.lessonId, let blockID = next.block.id
-            {
-              router.dismissTask()
-              router.openStudy(
-                .instantLesson(
-                  lessonID: lessonID, sessionID: moment.sessionId,
-                  opening: .block(blockID)))
-            } else {
-              close()
-            }
-          } label: {
+          Button(action: goOn) {
             Text("Continue", tableName: "Player", comment: "Leaves the finished lesson")
           }
           .disabled(completion.status == .saving || isStopping)
@@ -416,22 +484,6 @@ struct LessonCompletionView: View {
 
       return outcome
     }
-  }
-
-  /// A lesson opened outside a day also says its time (B2's R1).
-  private func readouts(_ summary: LessonCompletionSummary) -> some View {
-    LessonReadouts(
-      correct: correct, answered: answered, brainPower: summary.brainPower,
-      studied: summary.block == nil ? studied(summary.seconds) : nil)
-  }
-
-  private func studied(_ seconds: Int) -> String? {
-    guard seconds > 0 else { return nil }
-
-    return String(
-      localized: "\(progressLearningTime(seconds)) studied",
-      table: "Player",
-      comment: "The study time this lesson counted; the argument is a duration like '4 min'")
   }
 }
 

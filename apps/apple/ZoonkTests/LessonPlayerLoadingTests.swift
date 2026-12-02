@@ -992,7 +992,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     }
 
     XCTAssertEqual(
-      summary.brainPower, 62, "a new level wins the moment, so the missions' bonus counts here")
+      summary.brainPower, 12, "the missions' bonus is their own screen's, not the lesson's")
     XCTAssertEqual(summary.block?.minutes.left, 20)
     XCTAssertEqual(summary.block?.sessionBar, SessionBar(completed: 1, total: 3))
     XCTAssertEqual(

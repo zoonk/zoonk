@@ -165,11 +165,10 @@ struct QuestionBlockView: View {
 
     Group {
       if case .finished(let completion) = phase {
-        BlockFinishedView(kind: run.detail.block.kind, completion: completion) { dismiss() }
-          // In a session, the session's next stop shows them.
-          .completionMoments(
-            certificates: onFinished == nil ? completion.certificates : [],
-            ceremony: onFinished == nil ? completion.ceremony?.value1 : nil)
+        // In a session, the session's screen tells the block's story and ends on Up next.
+        if onFinished == nil {
+          BlockFinishedView(completion: completion) { dismiss() }
+        }
       } else {
         PracticeTaskLayout(
           segments: run.state.segments, index: run.state.index,
@@ -615,47 +614,15 @@ private struct PracticeVerdictEnd: View {
   }
 }
 
+/// A block played outside its session: its story, then back to where it opened.
 private struct BlockFinishedView: View {
-  let kind: PracticeBlock.Kind
   let completion: Components.Schemas.StudyBlockCompletion
   let close: () -> Void
 
   var body: some View {
     let moment = try? StudyJSON.recode(completion, as: BlockMoment.self)
 
-    PracticeTaskLayout(isResult: true) {
-      PracticeResultTitle(title: title)
-      PracticeResultNumbers(
-        correct: completion.correct, total: completion.total,
-        brainPower: completion.ownBrainPower)
-
-      if let moment {
-        if let catchUp = moment.dayProgress.catchUp {
-          CatchUpLine(catchUp: catchUp)
-        }
-
-        DayProgressBlock(moment: moment)
-
-        if !moment.day.isEmpty {
-          DayMomentSections(result: moment.day)
-        }
-      }
-    } actions: {
-      PracticeMainButton(
-        title: LocalizedStringResource(
-          "Continue", table: "Practice", comment: "Moves on after a grade."), action: close)
-    }
-  }
-
-  private var title: LocalizedStringResource {
-    switch kind {
-    case .learn:
-      LocalizedStringResource(
-        "Lesson complete", table: "Practice", comment: "End of a lesson block.")
-    case .review:
-      LocalizedStringResource("Review done", table: "Practice", comment: "End of a review block.")
-    default:
-      LocalizedStringResource("Practice done", table: "Practice", comment: "End of a practice run.")
-    }
+    Story(
+      beats: moment?.storyBeats ?? [], goalID: moment?.goalId, live: true, onDone: close)
   }
 }

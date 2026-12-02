@@ -452,49 +452,6 @@ extension MindMapLimit {
   }
 }
 
-/// Main's finish moment: once a write finished a chapter, "Chapter finished" and the row of its map,
-/// after the day's moment. Continue never waits for it.
-struct FinishedChapterSection: View {
-  @Environment(MindMapsStore.self) private var store
-
-  let chapter: Components.Schemas.FinishedChapter
-
-  var body: some View {
-    MindMapRowSection(
-      goalId: chapter.goalId, map: store.map(goalId: chapter.goalId, chapterId: chapter.chapterId),
-      place: .finish, placeholder: Text(chapter.title), loadsMap: true
-    ) {
-      SectionLabel(
-        Text(
-          "Chapter finished", tableName: "MindMaps",
-          comment: "Over the map of the chapter the learner just finished"))
-    }
-  }
-}
-
-/// A chapter's map row read on its own, as where the chapter ends. Its title and slot hold its
-/// place while it loads, so nothing under it moves; a chapter that gets no map leaves no row.
-struct MindMapRowSection<Header: View>: View {
-  let goalId: String
-  let map: Resource<ChapterMindMap>
-  let place: MindMapRow.Place
-  let placeholder: Text
-  /// Where the screen doesn't load the map itself.
-  var loadsMap = false
-  @ViewBuilder let header: Header
-
-  var body: some View {
-    if map.value?.status != .unavailable {
-      Section {
-        MindMapRowContent(
-          goalId: goalId, map: map, place: place, placeholder: placeholder, loadsMap: loadsMap)
-      } header: {
-        header
-      }
-    }
-  }
-}
-
 /// The row inside a section of its own or one it shares, as the chapter page's "For reference".
 struct MindMapRowContent: View {
   let goalId: String

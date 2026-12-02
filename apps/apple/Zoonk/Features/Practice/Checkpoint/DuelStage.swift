@@ -86,6 +86,18 @@ struct StageBrainPower: View {
   }
 }
 
+/// A time as a stage readout, "6 min", never under a minute.
+struct StageTimeReadout: View {
+  let minutes: Int
+  let label: Text
+
+  var body: some View {
+    StageReadout(label: label) {
+      BigQuantity(studyDuration(minutes: max(1, minutes)))
+    }
+  }
+}
+
 struct DuelRematch: Equatable {
   let passed: Bool
   let title: String
