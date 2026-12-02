@@ -60,65 +60,6 @@
         }
       }
     },
-    "At %@ on your study days." : {
-      "comment" : "What the reminder offer promises, before and after it's on; the argument is a time",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An deinen Lerntagen um %@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A las %@ en tus días de estudio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À %@, les jours d’étude."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle %@ nei tuoi giorni di studio."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習する日の%@にお知らせします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "공부하는 날 %@에 알려 드려요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O %@ w dni nauki."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Às %@ nos seus dias de estudo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çalışma günlerinde saat %@."
-          }
-        }
-      }
-    },
     "Create an account to get email reminders" : {
       "localizations" : {
         "de" : {
@@ -290,123 +231,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "E-posta hatırlatmaları"
-          }
-        }
-      }
-    },
-    "Email reminders are on." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E-Mail-Erinnerungen sind aktiviert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los recordatorios por correo están activados."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les rappels par e-mail sont activés."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I promemoria via email sono attivi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メールでのリマインダーはオンです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이메일 알림이 켜져 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przypomnienia e-mail są włączone."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os lembretes por e-mail estão ativados."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E-posta hatırlatmaları açık."
-          }
-        }
-      }
-    },
-    "No thanks" : {
-      "comment" : "Declines the reminder offer",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nein, danke"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No, gracias"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non merci"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No, grazie"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "見送る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아니요, 괜찮아요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie, dziękuję"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agora não"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hayır, teşekkürler"
           }
         }
       }
@@ -764,65 +588,6 @@
         }
       }
     },
-    "Reminders are on." : {
-      "comment" : "Push study reminders were just turned on",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erinnerungen sind aktiviert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los recordatorios están activados."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les rappels sont activés."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I promemoria sono attivi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リマインダーをオンにしました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "학습 알림을 켰어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przypomnienia są włączone."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os lembretes estão ativados."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hatırlatmalar açık."
-          }
-        }
-      }
-    },
     "Study reminder" : {
       "comment" : "Shown on the Lock Screen for a study reminder when notification previews are hidden",
       "localizations" : {
@@ -941,7 +706,7 @@
       }
     },
     "Time" : {
-      "comment" : "Row for the time reminders go out\nThe time of day a study reminder goes out, not an amount of time",
+      "comment" : "The time of day a study reminder goes out, not an amount of time",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1058,64 +823,6 @@
         }
       }
     },
-    "Want a study reminder?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sollen wir dich ans Lernen erinnern?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Quieres un recordatorio para estudiar?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu veux un rappel pour étudier ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vuoi un promemoria per studiare?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習リマインダーを受け取りますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "학습 알림을 받아 보실래요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chcesz przypomnienia o nauce?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quer um lembrete para estudar?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çalışma hatırlatması ister misin?"
-          }
-        }
-      }
-    },
     "Change" : {
       "comment" : "Opens the times to pick when the study reminder goes out"
     },
@@ -1124,6 +831,15 @@
     },
     "Study days: %@. Change them in your plan" : {
       "comment" : "Names the row of study day marks on Reminders, which opens the plan to change them, such as “Study days: Monday, Tuesday. Change them in your plan”."
+    },
+    "As a notification, on your study days" : {
+      "comment" : "Under “Remind me”: how the study reminder arrives and on which days."
+    },
+    "By email, on your study days" : {
+      "comment" : "Under “Remind me”: how the study reminder arrives and on which days."
+    },
+    "Reminder time" : {
+      "comment" : "The time study reminders go out"
     }
   },
   "version" : "1.0"
