@@ -6,7 +6,7 @@ import { TutorMessage, useTutorIdentity } from "../conversation/tutor-identity";
 import { GoalBox } from "../onboarding/entry/goal-box";
 import { useGoalExamples } from "../onboarding/entry/goal-examples";
 import { GoalFieldSubmit, useGoalFieldAction } from "../onboarding/entry/goal-field";
-import { BUDDY_COLUMN_CLASS, BuddyHeader } from "./buddy-header";
+import { BUDDY_COLUMN_CLASS, BuddyHeader, BuddyHeaderName } from "./buddy-header";
 import { type BuddyStatusView, toLearnBuddy } from "./buddy-status-view";
 
 /** As many as fit a phone's width in two lines, drawn as the buddy's own chips. */
@@ -52,7 +52,11 @@ export function BuddyGoalStart({
 
   return (
     <div className={BUDDY_COLUMN_CLASS} data-slot="buddy-goal-start">
-      <BuddyHeader buddy={buddy} name={identity.name} />
+      <BuddyHeader
+        buddy={buddy}
+        name={identity.name}
+        nameMenu={<BuddyHeaderName className="px-2">{identity.name}</BuddyHeaderName>}
+      />
 
       <TutorMessage identity={identity} page>
         <p>{greeting}</p>

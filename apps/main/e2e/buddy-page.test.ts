@@ -334,7 +334,7 @@ test.describe("Buddy tab", () => {
       });
 
       await page.goto("/buddy");
-      const menu = page.getByRole("button", { name: "More about Zu" });
+      const menu = page.getByRole("button", { exact: true, name: "Zu" });
       await menu.click();
       await page.getByRole("menuitem", { name: "Change Zu" }).click();
 

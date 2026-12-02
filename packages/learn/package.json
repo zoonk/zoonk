@@ -164,6 +164,7 @@
     "./mind-maps/mind-maps-screen": "./src/mind-maps/mind-maps-screen.tsx",
     "./mind-maps/use-mind-map-saves": "./src/mind-maps/use-mind-map-saves.ts",
     "./missions/brain-power-reward": "./src/missions/brain-power-reward.tsx",
+    "./missions/mission-links": "./src/missions/mission-links.ts",
     "./missions/mission-moment": "./src/missions/mission-moment.tsx",
     "./mistakes/mistake-practice-run": "./src/mistakes/mistake-practice-run.tsx",
     "./mistakes/mistakes-notebook": "./src/mistakes/mistakes-notebook.tsx",
