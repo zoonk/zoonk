@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -140,7 +141,8 @@ private fun LineCrossingActivity(props: ActivityProps) {
     val showsAnswer = props.isChecked && fields.lines.any { offsetOf(it) != realOffsetOf(it) }
     val numeric = content.check as? NumericCheckValue
     val readsX = numeric?.value?.output == "x"
-    val changes = joinSentences(changeText(fields.yLabel, yChange), changeText(fields.xLabel, xChange))
+    // Each change is a label and a value, not a sentence, so TalkBack pauses between them on a line of its own.
+    val changes = listOf(changeText(fields.yLabel, yChange), changeText(fields.xLabel, xChange)).joinToString("\n")
     val locale = currentLocale()
 
     fun move(
@@ -191,14 +193,24 @@ private fun LineCrossingActivity(props: ActivityProps) {
         )
 
         if (moved) {
-            Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                ChangeRow(fields.yLabel, yChange, isVertical = true)
-                ChangeRow(fields.xLabel, xChange, isVertical = false)
+            FlowRow(
+                Modifier.clearAndSetSemantics {},
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                ChangeRow(fields.yLabel, yChange)
+                ChangeRow(fields.xLabel, xChange)
             }
         } else {
             // Checked, the drag hint keeps its room; the chart draws what happened beside the learner's line.
             ActivityCanvasLabel(
-                stringResource(R.string.activities_geometry_line_hint),
+                stringResource(
+                    if (axis == PlaceOrientation.Horizontal) {
+                        R.string.activities_geometry_line_hint_sideways
+                    } else {
+                        R.string.activities_geometry_line_hint_up_down
+                    },
+                ),
                 if (props.isChecked) Modifier.reservesRoom() else Modifier,
             )
         }
@@ -472,18 +484,17 @@ private fun LineKnob(
     }
 }
 
-/** The chart's x axis reads left to right in every language, so its arrows never mirror. */
+/** Main's change: an axis's value went up or down, as its arrow and its label. */
 @Composable
 private fun ChangeRow(
     axisLabel: String,
     change: Change,
-    isVertical: Boolean,
 ) {
     val icon =
         when (change) {
             Change.Same -> R.drawable.ic_remove
-            Change.Up -> if (isVertical) R.drawable.ic_arrow_upward else R.drawable.ic_east
-            Change.Down -> if (isVertical) R.drawable.ic_arrow_downward else R.drawable.ic_west
+            Change.Up -> R.drawable.ic_arrow_upward
+            Change.Down -> R.drawable.ic_arrow_downward
         }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp))
@@ -498,9 +509,9 @@ private fun changeText(
 ): String =
     stringResource(
         when (change) {
-            Change.Down -> R.string.activities_geometry_line_goes_down
-            Change.Same -> R.string.activities_geometry_line_stays
-            Change.Up -> R.string.activities_geometry_line_goes_up
+            Change.Down -> R.string.activities_geometry_line_axis_down
+            Change.Same -> R.string.activities_geometry_line_axis_same
+            Change.Up -> R.string.activities_geometry_line_axis_up
         },
         axisLabel,
     )

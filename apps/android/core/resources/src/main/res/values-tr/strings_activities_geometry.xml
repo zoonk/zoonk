@@ -40,16 +40,12 @@
   "activities_geometry_element_sulfur": "f19c80ae0b631164bc4fb5b59ca0d192a90df6a161892b97b6eed1c117b8859a",
   "activities_geometry_line_before": "6d1f467e29e777725abcd2c14f87a1b94a0d47666aced00f41fe72de6699d56d",
   "activities_geometry_line_description": "1b32d3844db3220005bef0f2cb41603cbee63a4e56cd946945c09521f1f7f65c",
-  "activities_geometry_line_goes_down": "38dbd1509b992f178deb56dfd3777e49987dc7715fa2823b8b8853c85cd1e0e6",
-  "activities_geometry_line_goes_up": "fcbed213bf025f5b0da1726853c9228e8edbae4aa96af1fb6726c4097b86dd87",
-  "activities_geometry_line_hint": "08e94082e4e340f89305cdd52c2dc74e844583472656d36f3a475e1a8438613b",
   "activities_geometry_line_move": "bc6e97266e5984e8baeff3ca23848f9392e2c034fc2dd87a832c7d369fe069c3",
   "activities_geometry_line_moved_down": "cd7da943ad871d1e4f5257e1826fb7c13476bafe0aa41e5d0b34166b10270476",
   "activities_geometry_line_moved_left": "22d97ed910f8ed62ab8db7a2e82ffc68a20269ebc403ed642dd78a2fb959f388",
   "activities_geometry_line_moved_right": "cd8a0f1d4c4ae084bead1758f17213c787b005cf62a580063562f33cca08da47",
   "activities_geometry_line_moved_up": "11a9448a6ecbae0c63163e5535d32e44967032bc7011e008ebcf9777bfb4b8c5",
   "activities_geometry_line_new_crossing": "a0467a10978b8e7e1e1e4b622c151504fc8cd0fe51cb6090565aa1a80e1d71bb",
-  "activities_geometry_line_stays": "1bc2d466305bb4b34d62aca37b292931bc9305be679137907b5ff36d702dd09d",
   "activities_geometry_line_unmoved": "2eb76a6263286a60aff429169a62e20a53c3119eb25e4812d2b812c787ab2226",
   "activities_geometry_line_unmoved_line": "9e32f573f579e0b9825d98db8925b648d576c56ac104d526b67b8935468a367c",
   "activities_geometry_line_what_happened": "6f1e3fd866887347dd66bfd126e13bf91bf2d50b96a0be6e0354b77ef5c018a2",
@@ -243,14 +239,6 @@
     <string name="activities_geometry_line_moved_up">%1$s yukarı kaydı.</string>
     <!-- A line on a chart dragged down, like "Cost moved down." -->
     <string name="activities_geometry_line_moved_down">%1$s aşağı kaydı.</string>
-    <!-- How a chart axis's value where two lines cross changed, like "Price per dozen goes up." -->
-    <string name="activities_geometry_line_goes_up">%1$s artar.</string>
-    <!-- How a chart axis's value where two lines cross changed, like "Eggs sold goes down." -->
-    <string name="activities_geometry_line_goes_down">%1$s azalır.</string>
-    <!-- How a chart axis's value where two lines cross changed, like "Eggs sold stays the same." -->
-    <string name="activities_geometry_line_stays">%1$s aynı kalır.</string>
-    <!-- A hint under a chart of two lines, before the learner moves either. -->
-    <string name="activities_geometry_line_hint">Bir çizgiyi tutamacından sürükle.</string>
     <!-- Beside the dashed line showing where a line was before the learner moved it. -->
     <string name="activities_geometry_line_before">Önce</string>
     <!-- Beside the dashed line showing how the line really moved, after checking the answer. -->
