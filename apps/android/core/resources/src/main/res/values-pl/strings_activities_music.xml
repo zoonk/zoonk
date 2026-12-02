@@ -10,7 +10,6 @@
   "activities_music_bar_of": "8ffbf7ad17bb03f18cbe7b7df5e134f9643458e587cfe02c39f8a5c60e57b4cb",
   "activities_music_bars": "da03b76234d2fce7d28ab32d2040784f155bb90932f977e3519a0309f9585a4a",
   "activities_music_bpm": "cb0beb49b74a8b11ebf321ae08c63cd1a640cc8eebb14d973b4e2dd70bc8a734",
-  "activities_music_by_ear": "d4caf36d2ba08f021ea1d6a30f5b59614d130ec6ad5e17ec17212bb562237ff9",
   "activities_music_can_listen_now": "4f834791fa3a07bae106ed9728f3959fc7589e7ab4a9eb9eb50dfa78f1031362",
   "activities_music_cant_listen_now": "07059c94a3e1ce3a4b6d5da730c1bd6155464e192c1e55a854f3808d619084ef",
   "activities_music_check_sound_again": "dc5e8252d8cdcd60065e674e6da824acbf85838bdf3c2ca077f94198e0f68449",
@@ -28,7 +27,6 @@
   "activities_music_frets": "9fad439eec2e9fea7698b38c3ed218829cf7d46fcca8a73f91eef424d2aa91a1",
   "activities_music_get_ready": "686cf2caceda5c875709a0cb2a98613f09cb84295330cb2fe06482ba2759bf16",
   "activities_music_guitar_strings": "d77cec8c76524edb4fa09cf8e2c61c384f978d2bcffe6252e05043a3bf78e4b7",
-  "activities_music_hear_it": "4801c6fa599a5472725cc71207d290f61f869b573d7c517729c297438d263209",
   "activities_music_hear_your_notes": "6ab03786453d3e0260988f4b89a545b30b0f77cd4a2c2b8cf4925899c708bb0c",
   "activities_music_higher_frets": "5e15017098e502dead78b3fa62375ad9b655191140092209cfa1caf40e0af1f2",
   "activities_music_listen_first": "dcd29c66df0a2e3bf66a57f4b4452db147429239f7133dabd3611209c5d21f08",
@@ -104,7 +102,6 @@
     <string name="activities_music_chord_major7">%1$s durowy z septymą wielką</string>
     <string name="activities_music_chord_minor7">%1$s molowy z septymą małą</string>
     <!-- The title while the notes to find are only heard, not named. -->
-    <string name="activities_music_by_ear">Ze słuchu</string>
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
         <item quantity="one">%d dźwięk</item>
@@ -119,7 +116,6 @@
     <!-- Plays the chord or notes to find by ear. -->
     <string name="activities_music_play_sound">Odtwórz dźwięk</string>
     <!-- Plays the notes on the keys. -->
-    <string name="activities_music_hear_it">Posłuchaj</string>
     <!-- On a screen to find a sound by ear: shows the sound's notes as text instead, for the rest of the day. -->
     <string name="activities_music_cant_listen_now">Pokaż nazwy dźwięków</string>
     <!-- After "I can't listen now": goes back to finding sounds by ear. -->

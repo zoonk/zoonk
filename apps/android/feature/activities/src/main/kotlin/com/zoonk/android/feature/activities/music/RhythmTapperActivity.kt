@@ -78,6 +78,7 @@ import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.joinSentences
@@ -182,19 +183,24 @@ private fun RhythmPractice(
     RhythmStatus(fields, round = run.position?.round?.takeIf { run.phase == RhythmRun.Phase.Tapping })
     RhythmGrid(fields, run.position, results?.hits)
 
-    if (!props.isChecked) {
+    // The count sits under the grid in room held from the start, so it lands without moving anything.
+    Box(Modifier.heightIn(min = FEEDBACK_ROOM)) { results?.let { RhythmFeedback(it) } }
+
+    // Checked, the pad and what's under it keep their room, so the count above them holds still.
+    val isBusy = run.isRunning || run.phase == RhythmRun.Phase.Listening
+    Column(
+        if (props.isChecked) Modifier.reservesRoom() else Modifier,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         RhythmTapPad(
             isActive = run.isRunning,
             isCountingIn = run.phase == RhythmRun.Phase.CountIn,
             focus = pad,
             onTap = run::tap,
         )
-    }
-
-    if (!props.isChecked && !run.isRunning && run.phase != RhythmRun.Phase.Listening) {
         RhythmControls(
             hasTried = taps != null,
-            enabled = !props.isLocked,
+            enabled = !props.isLocked && !props.isChecked && !isBusy,
             onListen = { run.start(RhythmKind.Listen) },
             onStart = {
                 props.onAnswerChange(null)
@@ -202,10 +208,9 @@ private fun RhythmPractice(
                 pad.requestFocus()
             },
             onCheckSound = onCheckSound,
+            modifier = if (isBusy) Modifier.reservesRoom() else Modifier,
         )
     }
-
-    results?.let { RhythmFeedback(it) }
 }
 
 @Composable
@@ -402,8 +407,9 @@ private fun RhythmControls(
     onListen: () -> Unit,
     onStart: () -> Unit,
     onCheckSound: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onListen, enabled = enabled, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                 ButtonIcon(R.drawable.ic_headphones)
@@ -537,3 +543,6 @@ private val STEP_GAP = 2.dp
 private val BEAT_GAP = 6.dp
 private val RESULT_DOT = 8.dp
 private val LEGEND_DOT = 10.dp
+
+/** Main's `min-h-10`: two lines of the count, held before a try. */
+private val FEEDBACK_ROOM = 40.dp

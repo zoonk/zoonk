@@ -434,7 +434,7 @@ private struct Tomorrow: View {
       }
 
       if let offer = Binding($reminderOffer) {
-        ReminderOfferCard(offer: offer)
+        ReminderOfferRow(offer: offer)
           .padding(.top, 16)
       }
     }

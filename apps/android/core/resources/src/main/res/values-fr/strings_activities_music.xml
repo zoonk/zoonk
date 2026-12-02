@@ -10,7 +10,6 @@
   "activities_music_bar_of": "4987ef1136bdb067d483d6cc3027b617a1373cdd44987ca20c31b43548c5d950",
   "activities_music_bars": "a36361383221865eead3a512f5b6455fa750573f7321810ec339c3ba05e118b2",
   "activities_music_bpm": "ddd3f7e6569bc0a0dcf589aff653c900ec18018ff042b87c7a8354429f7e8d7e",
-  "activities_music_by_ear": "0e6dd2d0073cc4f8946689bfa25b2291c9a754b49caf63b3e9069b3d6f4ba84c",
   "activities_music_can_listen_now": "1fc59ca003608595b49e401ab6b3e03b4a0f706aec84fcf88197923b7a568882",
   "activities_music_cant_listen_now": "b04a7e285d4c026d3aba37adc811406fbacf054d37e7de96177a9a5e656d2781",
   "activities_music_check_sound_again": "7dc1dcfb742277ea25b7c73b9af5f79d53589401b0894e7c026b3894d0af5884",
@@ -28,7 +27,6 @@
   "activities_music_frets": "7323e7afd645688ed6bf689a840f8a996abc38036880abb56d2bdc9808b2d8e3",
   "activities_music_get_ready": "093ed448a39c0271bfb8682949a3dbe27811657624c1b4563827661cb79dca5f",
   "activities_music_guitar_strings": "897156c928c49e8bacc4ca3745869f3e15ee3010c3dd9f0867b918eda2245fe0",
-  "activities_music_hear_it": "ed915b7fcb12bb4f6bba68674af5ad961635b1a9a4297daef822b1c2f6d2123b",
   "activities_music_hear_your_notes": "d5d4104fcba7be0f50e0a2f13823040d06042a4f53682a39d890b2bb4caea629",
   "activities_music_higher_frets": "e9921c69c16ce110a4355ae0fecf4638c4a4dc56be9180921950e3d593958644",
   "activities_music_listen_first": "f15cfe82b1dc5b8097534730d25a1c24fa34295ce4d2ce3ad5489f2ce4804ab9",
@@ -104,7 +102,6 @@
     <string name="activities_music_chord_major7">%1$s majeur septième</string>
     <string name="activities_music_chord_minor7">%1$s mineur septième</string>
     <!-- The title while the notes to find are only heard, not named. -->
-    <string name="activities_music_by_ear">À l’oreille</string>
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
         <item quantity="one">%d note</item>
@@ -118,7 +115,6 @@
     <!-- Plays the chord or notes to find by ear. -->
     <string name="activities_music_play_sound">Jouer le son</string>
     <!-- Plays the notes on the keys. -->
-    <string name="activities_music_hear_it">Écouter</string>
     <!-- On a screen to find a sound by ear: shows the sound's notes as text instead, for the rest of the day. -->
     <string name="activities_music_cant_listen_now">Je ne peux pas écouter maintenant</string>
     <!-- After "I can't listen now": goes back to finding sounds by ear. -->
