@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/lib/brand";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -16,8 +17,6 @@ import {
   WrongMark,
   getSceneCalendar,
 } from "./scene-kit";
-
-const BRAND_NAME = "Zoonk";
 
 const MISSED_DAY_MINUTES = 30;
 const REVIEW_MINUTES = 6;

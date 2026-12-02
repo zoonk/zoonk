@@ -1,11 +1,10 @@
 import { Link } from "@/i18n/navigation";
+import { BRAND_NAME } from "@/lib/brand";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { PUBLIC_CONTAINER_CLASS } from "./landing-styles";
 import { PublicTopBarSurface } from "./public-top-bar-surface";
-
-const BRAND_NAME = "Zoonk";
 
 /** Named by the brand it shows, so screen readers and voice control call it what the page calls it. */
 export function PublicHomeLink() {
