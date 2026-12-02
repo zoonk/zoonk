@@ -251,7 +251,6 @@ class BuddyViewModelTest {
         )
     }
 
-
     private class ProfileApi(
         private val fails: Boolean,
     ) : LearningProfileApi {

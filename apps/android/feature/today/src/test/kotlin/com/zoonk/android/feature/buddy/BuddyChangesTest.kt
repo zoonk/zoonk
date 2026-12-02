@@ -102,7 +102,6 @@ class BuddyChangesTest {
         }
     }
 
-
     private class ProfileApi(
         private val held: CompletableDeferred<Unit>,
         private val fails: Boolean,

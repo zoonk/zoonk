@@ -372,10 +372,19 @@ private fun BuddyNameMenu(
     var open by rememberSaveable { mutableStateOf(false) }
 
     Box {
+        val editLabel =
+            if (status.buddy.picked) {
+                stringResource(
+                    R.string.buddy_page_change,
+                    name,
+                )
+            } else {
+                stringResource(R.string.buddy_page_choose)
+            }
         BuddyNameButton(name, onOpen = { open = true })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text(if (status.buddy.picked) stringResource(R.string.buddy_page_change, name) else stringResource(R.string.buddy_page_choose)) },
+                text = { Text(editLabel) },
                 onClick = {
                     open = false
                     onEdit()
