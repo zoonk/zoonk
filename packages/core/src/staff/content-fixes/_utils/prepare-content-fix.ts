@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { getScreenReadingTexts, holdsQuote } from "../../../library/steps/question-bases";
@@ -337,7 +337,7 @@ export async function resolveContentFix(
  * What applying a resolved fix also does, which the approver reads. Approving only resolves it: a
  * word's effects read every lesson of its language, too slow for that transaction.
  */
-async function withEffects(
+export async function withEffects(
   db: TransactionClient,
   { changeEffects, changes, media, unit }: ResolvedFix,
 ): Promise<PreparedFix> {
@@ -354,23 +354,4 @@ async function withEffects(
   ];
 
   return { changes, effects: uniqueEffects(effects), media, unit };
-}
-
-/**
- * Resolves a batch's fixes from one snapshot, so a shared row another writer changes between two
- * reads of a fix, such as a word getting its recording, can't refuse it. Effects are read after.
- */
-export async function prepareContentFixes(
-  batch: readonly (readonly ChangeResolver[])[],
-): Promise<(Refusal | { fix: PreparedFix; ok: true })[]> {
-  const resolved = await prisma.$transaction(
-    (tx) => Promise.all(batch.map((resolvers) => resolveContentFix(tx, resolvers))),
-    { isolationLevel: "RepeatableRead" },
-  );
-
-  return Promise.all(
-    resolved.map(async (result) =>
-      result.ok ? { fix: await withEffects(prisma, result.fix), ok: true as const } : result,
-    ),
-  );
 }

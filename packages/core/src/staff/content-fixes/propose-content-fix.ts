@@ -17,10 +17,10 @@ import {
   type ChangeResolver,
   type PreparedFix,
   inverseChanges,
-  prepareContentFixes,
   proposedChange,
   targetsOf,
 } from "./_utils/prepare-content-fix";
+import { prepareContentFixes } from "./_utils/prepare-content-fixes";
 import { reviewBudgetProblem } from "./_utils/review-budget";
 import { getStaffSessionUser } from "./_utils/staff-session";
 import { getContentFixBatchReviewUrl } from "./batches";
