@@ -9,6 +9,8 @@ struct DisclosureChevron: View {
   @ScaledMetric(relativeTo: .body) private var systemInset = 5.0 / 3
 
   var foldIsOpen: Bool?
+  /// Unseen, holding a sibling row's chevron column (`ListRowTrailing`).
+  var holdsRoom = false
 
   var body: some View {
     Image(systemName: foldIsOpen == nil ? "chevron.forward" : "chevron.down")
@@ -18,8 +20,9 @@ struct DisclosureChevron: View {
       .imageScale(.small)
       .foregroundStyle(Color(.tertiaryLabel))
       .padding(.trailing, systemInset)
+      .opacity(holdsRoom ? 0 : 1)
       .accessibilityHidden(true)
-      .layoutPart(.end)
+      .layoutPart(holdsRoom ? .holder : .end)
   }
 }
 

@@ -127,7 +127,7 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
           .fixedSize()
       }
     }
-    .modifier(ListRowTrailing(isRow: true))
+    .modifier(ListRowTrailing())
     .layoutStacks(isStacked)
     .layoutRow(piece)
   }
