@@ -23,12 +23,11 @@ import {
   MockPlanDecline,
   MockPlanStep,
   type PlanChange,
-  PreparationMeter,
-  PreparationReadout,
   hasPlanChange,
   usePlanChange,
 } from "./mock-result-plan";
 import { useMissedMinimum } from "./mock-result-points";
+import { PreparationMeter, PreparationReadout } from "./mock-result-preparation";
 import { ScoreHeading } from "./mock-result-score";
 import { ResultSection } from "./mock-result-section";
 import { useSpeakingItems } from "./mock-result-speaking";
@@ -139,8 +138,8 @@ function useResultAside({
 
         {preparation && (
           <TaskAsideSection title={t("Your preparation")}>
-            <p className="flex flex-col items-start gap-1.5 [&>span:first-child]:text-3xl">
-              <PreparationReadout change={preparation} />
+            <p className="w-full">
+              <PreparationReadout change={preparation} className="text-4xl" />
             </p>
             <PreparationMeter change={preparation} />
           </TaskAsideSection>
