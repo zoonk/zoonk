@@ -152,10 +152,10 @@ for (const { name, serverZone, withCookie } of SCENARIOS) {
         page,
         path: `/start/${goal.id}`,
         target: (current) =>
-          current.getByText("until the exam").filter({ visible: true }).locator(".."),
+          current.locator('[data-slot="plan-end-readout"]').filter({ visible: true }),
       });
 
-      expect(server.join("\n")).toContain(`${DAYS_TO_EXAM} days`);
+      expect(server.join("\n")).toContain(`${DAYS_TO_EXAM} days left`);
       expect(hydrated).toStrictEqual(server);
       expect(errors).toStrictEqual([]);
 

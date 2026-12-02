@@ -137,7 +137,8 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
     await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
-    await page.getByRole("button", { exact: true, name: "Skip all" }).click();
+    await page.getByRole("button", { exact: true, name: "More" }).click();
+    await page.getByRole("menuitem", { name: "Skip all" }).click();
 
     await expect(page.getByRole("heading", { name: "Choose your buddy" })).toBeVisible();
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
@@ -158,7 +159,7 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(time).toBeVisible();
 
     await page.getByLabel("Time a day", { exact: true }).selectOption("30");
-    await page.getByRole("button", { exact: true, name: "Sat" }).click();
+    await page.getByRole("button", { exact: true, name: "Saturday" }).click();
     await page.getByRole("switch", { name: "Different time on weekends" }).click();
     await page.getByLabel("Weekend time", { exact: true }).selectOption("60");
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
@@ -297,7 +298,9 @@ test("a learner who starts another goal from Today lands on it, never on the goa
   await page.getByRole("textbox", { name: "What you do now" }).fill("Teacher");
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
-  await page.getByRole("button", { exact: true, name: "Skip all" }).click();
+  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await page.getByRole("button", { exact: true, name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Skip all" }).click();
 
   await expect(page.getByRole("heading", { name: "Building your plan" })).toBeVisible();
   await mapGoalSkills({ goalId: created.id });

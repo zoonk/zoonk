@@ -210,10 +210,10 @@ test.describe("Library lesson player", () => {
     try {
       await page.goto(`/content/chapters/${chapterId}`);
       const lessons = page.getByRole("region", { name: "Lessons" });
-      await expect(lessons.getByText("0 of 2", { exact: true })).toBeVisible();
+      await expect(page.getByRole("img", { name: "0 of 2 lessons done" })).toBeVisible();
 
       const started = waitForLessonStart(page, first.id);
-      await lessons.getByRole("link", { name: /^Up next 1\. An almost empty atom/u }).click();
+      await lessons.getByRole("link", { name: /^Up next An almost empty atom/u }).click();
 
       await expect(page).toHaveURL(new RegExp(`/learn/${first.id}$`, "u"));
       await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
@@ -233,7 +233,7 @@ test.describe("Library lesson player", () => {
 
       await page.getByRole("link", { name: "Back to chapter" }).click();
       await expect(page).toHaveURL(new RegExp(`/content/chapters/${chapterId}$`, "u"));
-      await expect(lessons.getByText("1 of 2", { exact: true })).toBeVisible();
+      await expect(page.getByRole("img", { name: "1 of 2 lessons done" })).toBeVisible();
     } finally {
       await context.close();
     }
