@@ -11,7 +11,6 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { TaskAsideContent, TaskAsideHeader } from "../_components/task-layout";
 import { useFormatDuration } from "../_utils/time-format";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { BlockMark } from "./block-mark";
@@ -67,13 +66,4 @@ export function useSessionQueueAside({ left, rows }: SessionQueueView): TaskFram
   const children = <SessionQueue rows={rows} />;
 
   return { children, label: t("Today"), title: timeLeft };
-}
-
-export function SessionQueueAsideContent({ aside }: { aside: TaskFrameAside }) {
-  return (
-    <TaskAsideContent className="without-aside:hidden with-aside:top-0 with-aside:group-data-aside/task:px-0 with-aside:group-data-aside/task:pt-0">
-      <TaskAsideHeader meta={aside.meta} title={aside.title} />
-      <div className="px-6">{aside.children}</div>
-    </TaskAsideContent>
-  );
 }

@@ -113,7 +113,6 @@ function openQuestion(select: OptionSelect) {
           refresh: vi.fn(),
           stop: vi.fn(),
         }}
-        blocks={[]}
         detail={detail(select)}
         exitHref="/today"
       />

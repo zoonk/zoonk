@@ -5,7 +5,7 @@ import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { pressAnswerKey } from "./answer-key";
 import { expect, test } from "./fixtures";
-import { createStudyDay, openAs, pressUntil } from "./study-day";
+import { createStudyDay, openAs, pressThrough } from "./study-day";
 
 /** Core signs links with this key wherever no secret is set, these servers included. */
 const LOCAL_UNSUBSCRIBE_SECRET = "zoonk-local-study-reminder-unsubscribe";
@@ -48,8 +48,14 @@ function readReminder(userId: string) {
 }
 
 test.describe("Study reminders", () => {
-  test("turns email reminders on from the offer on the day's summary", async ({ browser }) => {
-    const { lesson, user } = await createStudyDay({ reviewDone: true });
+  test("turns email reminders on from Tomorrow's row at the day's end", async ({ browser }) => {
+    const { lesson, session, user } = await createStudyDay({ reviewDone: true });
+
+    await prisma.studySessionBlock.updateMany({
+      data: { status: "completed" },
+      where: { kind: "practice", sessionId: session.id },
+    });
+
     const page = await openAs(browser, user);
     await page.goto("/today");
 
@@ -66,23 +72,29 @@ test.describe("Study reminders", () => {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("heading", { level: 2, name: "Lesson complete" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Want a study reminder?" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: "Lesson complete" })).toBeVisible();
 
-    await pressUntil(
-      () => page.getByRole("button", { name: "Stop for today" }).click({ timeout: 1000 }),
-      page.getByRole("heading", { level: 1, name: "Done for now" }),
+    const remind = page.getByRole("switch", { name: "Remind me" });
+
+    await pressThrough(
+      page,
+      () => page.keyboard.press("Enter"),
+      page.getByRole("heading", { level: 1, name: "Done for today" }),
     );
 
-    const offer = page.getByRole("region", { name: "Want a study reminder?" });
+    await expect(remind).toHaveCount(0);
 
-    await offer.getByLabel("Reminder time").selectOption("20:30");
-    await expect(offer).toContainText(`An email to ${user.email} on your study days.`);
-    await offer.getByRole("button", { name: "Remind me" }).click();
+    // The last screen holds Finish, so Enter stops there instead of leaving the day's end.
+    await pressThrough(
+      page,
+      () => page.keyboard.press("Enter"),
+      page.getByRole("link", { name: "Finish" }),
+    );
 
-    const reminder = page.getByRole("region", { name: "Email reminders are on." });
-    await expect(reminder).toContainText(`An email to ${user.email} on your study days.`);
-    await expect(reminder.getByLabel("Reminder time")).toHaveValue("20:30");
+    await page.getByLabel("Reminder time").selectOption("20:30");
+    await expect(page.getByText("By email, on your study days")).toBeVisible();
+    await remind.click();
+    await expect(remind).toBeChecked();
 
     await expect
       .poll(() => readReminder(user.id))

@@ -14,6 +14,7 @@ import { SecondChoiceSpecimen } from "./second-choice-specimen";
 import { StageSpecimen } from "./stage-specimen";
 import { StandingRowSpecimen } from "./standing-row-specimen";
 import { StopsSpecimen } from "./stops-specimen";
+import { StorySpecimen } from "./story-specimen";
 import { ExplainSpecimen, VerdictBarSpecimen } from "./verdict-bar-specimen";
 import { WeekGridSpecimen } from "./week-grid-specimen";
 
@@ -34,6 +35,7 @@ const SPECIMENS = {
   stage: StageSpecimen,
   "standing-row": StandingRowSpecimen,
   stops: StopsSpecimen,
+  story: StorySpecimen,
   "verdict-bar": VerdictBarSpecimen,
   "week-grid": WeekGridSpecimen,
 } satisfies Record<KitPieceId, Specimen>;

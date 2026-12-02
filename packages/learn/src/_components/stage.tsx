@@ -52,10 +52,12 @@ export function StageTitle({ children, className, ...props }: React.ComponentPro
   return (
     <h1
       className={cn(
-        "text-title row-start-4 mt-6 lg:mt-10 lg:text-5xl lg:leading-[1.1] lg:tracking-[-0.03em] [@media(height<36em)]:mt-3 [[data-slot=stage-kicker]~&]:mt-3",
+        "text-title row-start-4 mt-6 outline-none lg:mt-10 lg:text-5xl lg:leading-[1.1] lg:tracking-[-0.03em] [@media(height<36em)]:mt-3 [[data-slot=stage-kicker]~&]:mt-3",
         className,
       )}
       data-slot="stage-title"
+      // A story moves focus here as each screen opens, so a screen reader says where it is.
+      tabIndex={-1}
       {...props}
     >
       {children}

@@ -155,7 +155,7 @@ function PhaseTimeText({
   ) : null;
 }
 
-function PhaseStatusText({ status }: { status: PhaseStatus }) {
+export function PhaseStatusText({ status }: { status: PhaseStatus }) {
   const t = useExtracted();
 
   const text = {

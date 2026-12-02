@@ -43,7 +43,7 @@ describe("exact lesson mistake practice", () => {
     await userEvent.keyboard("{Enter>8}{/Enter}");
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
     await userEvent.keyboard("{Enter}");
-    await expect.element(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     expect(actions.finish).toHaveBeenCalledWith({ answerIds: ["saved-answer"] });
   });
 
@@ -71,7 +71,7 @@ describe("exact lesson mistake practice", () => {
     );
 
     await page.getByRole("button", { name: "Leave. What you answered counts." }).click();
-    await expect.element(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     expect(actions.finish).toHaveBeenCalledWith({ answerIds: ["saved-answer"] });
   });
 
@@ -169,7 +169,7 @@ describe("exact lesson mistake practice", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
     await page.getByRole("button", { name: /^Continue/u }).click();
-    await expect.element(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     expect(actions.finish).toHaveBeenCalledExactlyOnceWith({ answerIds: [] });
   });
 
@@ -407,7 +407,23 @@ const SUMMARY = {
   missionMoment: null,
   reached: { energy: null, level: null },
   seconds: 30,
-  story: { beats: [], completionId: COMPLETION_ID, version: 1 as const },
+  story: {
+    beats: [
+      {
+        brainPower: 0,
+        correct: 1,
+        id: `done:${COMPLETION_ID}`,
+        kind: "done" as const,
+        mistakesFixed: 1,
+        netScore: null,
+        seconds: 30,
+        taskKind: "practice" as const,
+        total: 1,
+      },
+    ],
+    completionId: COMPLETION_ID,
+    version: 1 as const,
+  },
   total: 1,
 };
 
@@ -465,15 +481,20 @@ describe("the end of a mistake practice run", () => {
       .not.toBeInTheDocument();
   });
 
-  it("scores a batch from its own answers when the finish counted nothing new", async () => {
+  it("ends on the mistakes its saved story says it fixed", async () => {
     openPractice(teachingStep("typedAnswer"), {
-      finish: vi
-        .fn<Actions["finish"]>()
-        .mockResolvedValue({ ...SUMMARY, brainPower: 0, correct: 0, total: 0 }),
+      finish: vi.fn<Actions["finish"]>().mockResolvedValue(SUMMARY),
     });
 
     await answerAndContinue();
-    await expect.element(page.getByText(/of 1 right/u)).toBeVisible();
+    await expect.element(page.getByText("1 mistake fixed")).toBeVisible();
+  });
+
+  it("counts the mistakes a run fixed from its own answers when its finish didn't save", async () => {
+    openPractice(teachingStep("typedAnswer"));
+
+    await answerAndContinue();
+    await expect.element(page.getByText("1 mistake fixed")).toBeVisible();
   });
 
   it("goes on to the day's next stop from a day's block", async () => {

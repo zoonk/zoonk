@@ -16,6 +16,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { startCourseWithLevel } from "./course-start";
 import { expect, test } from "./fixtures";
+import { pressThrough } from "./study-day";
 
 async function createPublicLesson() {
   const id = uniqueTag();
@@ -117,7 +118,15 @@ test.describe("A visitor from a public lesson page", () => {
 
     expect(guest.user.isAnonymous).toBe(true);
 
-    await page.getByRole("button", { name: "Build my plan" }).click();
+    const build = page.getByRole("button", { name: "Build my plan" });
+
+    await pressThrough(
+      page,
+      () => page.getByRole("button", { name: /^Continue/u }).click({ timeout: 1000 }),
+      build,
+    );
+
+    await build.click();
     await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}$`, "u"));
     await startCourseWithLevel(page);
     await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);

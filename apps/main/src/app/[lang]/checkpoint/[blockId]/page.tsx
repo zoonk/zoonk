@@ -2,6 +2,7 @@ import { AuthGateScreen } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { MainStoryHost } from "@/components/session/main-story-host";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
@@ -139,12 +140,14 @@ async function CheckpointContent({ params, searchParams }: Props) {
     <MainLearnProvider>
       <TaskStudyBlockSkip offer={skip}>
         <DrawnMath content={checkpoint}>
-          <CheckpointClient
-            buddy={buddy}
-            checkpoint={checkpoint}
-            continueHref={sessionReturn.continueHref}
-            soundsEnabled={profile?.soundsEnabled ?? true}
-          />
+          <MainStoryHost buddy={buddy} soundsEnabled={profile?.soundsEnabled ?? true}>
+            <CheckpointClient
+              buddy={buddy}
+              checkpoint={checkpoint}
+              continueHref={sessionReturn.continueHref}
+              soundsEnabled={profile?.soundsEnabled ?? true}
+            />
+          </MainStoryHost>
         </DrawnMath>
       </TaskStudyBlockSkip>
     </MainLearnProvider>

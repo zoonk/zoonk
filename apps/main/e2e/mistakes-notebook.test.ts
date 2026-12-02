@@ -91,7 +91,7 @@ test.describe("Mistakes notebook", () => {
       .toStrictEqual({ status: "open" });
 
     await page.getByRole("button", { name: "Leave. What you answered counts." }).click();
-    await expect(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     await page.getByRole("link", { name: "Done" }).click();
     await expect(tally(page, "1 fixed")).toBeVisible();
     await expect(tally(page, "1 to fix")).toBeVisible();
@@ -118,8 +118,7 @@ test.describe("Mistakes notebook", () => {
 
     await page.getByRole("button", { name: "Leave. What you answered counts." }).click();
 
-    const done = page.getByRole("status").filter({ hasText: "Practice done" });
-    await expect(done.getByRole("heading", { level: 2, name: "Practice done" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Practice complete" })).toBeVisible();
 
     await expect
       .poll(() =>
@@ -172,7 +171,7 @@ test.describe("Mistakes notebook", () => {
 
     await other.getByRole("button", { name: "Leave. What you answered counts." }).click();
 
-    await expect(other.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    await expect(other.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     await other.getByRole("link", { name: "Done" }).click();
     await expect(tally(other, "2 to fix")).toBeVisible();
 
@@ -216,7 +215,7 @@ test.describe("Mistakes notebook", () => {
     await expect(explain).toBeHidden();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
-    await expect(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     await expect(page.getByText(/mistakes? fixed/u)).toHaveCount(0);
     await expect(page.getByText(/of 1 right/u)).toBeVisible();
     await expect(page.getByRole("link", { name: /^Done/u })).toBeVisible();

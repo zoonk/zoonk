@@ -1,8 +1,6 @@
 "use client";
 
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
-import { GenerationTimelineDescription } from "@zoonk/ui/components/generation-timeline";
-import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { EnterButton } from "../_components/enter-button";
@@ -12,19 +10,14 @@ import {
 } from "../_components/lesson-not-written-notice";
 import { FollowedRun } from "../generation/generation-follower";
 import { type LessonKind } from "../generation/generation-kinds";
-import {
-  type GenerationRun,
-  UNNAMED_RUN,
-  toAwaitedRun,
-  toHeldRun,
-} from "../generation/generation-run";
-import { GenerationFailureNotice, GenerationWait } from "../generation/generation-wait";
+import { type GenerationRun, UNNAMED_RUN, toAwaitedRun } from "../generation/generation-run";
+import { GenerationFailureNotice } from "../generation/generation-wait";
 import { useReportStopped } from "../generation/use-report-stopped";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
-import { LessonWaitStatus } from "../wait/lesson-wait-status";
 import { WaitContent } from "../wait/wait-screen";
 import { type NextStopActions, type NextStopLesson, type NextStopTap } from "./next-stop";
+import { WritingSteps } from "./next-stop-steps";
 import { type DayStep } from "./session-types";
 import { useBlockTitle } from "./use-block-copy";
 import { useSessionAction } from "./use-session-action";
@@ -46,38 +39,7 @@ function useHeldRunId({ generationId, held }: { generationId: string | null; hel
   return held ? followed : generationId;
 }
 
-function WritingProgress({
-  barHasMainAction,
-  held,
-  kind,
-  run,
-  since,
-}: {
-  barHasMainAction: boolean;
-  held: boolean;
-  kind: LessonKind;
-  run: GenerationRun;
-  since: number;
-}) {
-  const t = useExtracted();
-
-  return (
-    <GenerationWait
-      barHasMainAction={barHasMainAction}
-      kind={kind}
-      run={held ? toHeldRun(run) : run}
-      since={since}
-    >
-      {!held && (
-        <GenerationTimelineDescription className="text-sm">
-          {t("Your lesson is usually ready in a few minutes.")}
-        </GenerationTimelineDescription>
-      )}
-    </GenerationWait>
-  );
-}
-
-/** The lesson's writing as the wait screen shows it: a strip over the quiz, or its progress. */
+/** The lesson's writing as Up next shows it: its steps on one line, over the wait's quiz when it has one. */
 export function Waiting({
   actions,
   barHasMainAction,
@@ -101,7 +63,6 @@ export function Waiting({
 }) {
   const held = lesson === "ready";
   const runId = useHeldRunId({ generationId, held });
-  const since = useMountTime().getTime();
 
   if (failed) {
     const failure = (
@@ -118,31 +79,21 @@ export function Waiting({
   const content = (run: GenerationRun) => {
     const shown = toAwaitedRun(run);
 
+    const line =
+      shown.status === "failed" ? (
+        <GenerationFailureNotice
+          barHasMainAction={barHasMainAction}
+          failure={shown.failure ?? "connection"}
+          retry={shown.retry}
+        />
+      ) : (
+        <WritingSteps held={held} kind={kind} run={shown} />
+      );
+
     return (
       <>
         <ReportStopped onStopped={onRunStopped} run={run} />
-        <WaitContent
-          progress={
-            <WritingProgress
-              barHasMainAction={barHasMainAction}
-              held={held}
-              kind={kind}
-              run={shown}
-              since={since}
-            />
-          }
-          status={
-            shown.status === "failed" ? (
-              <GenerationFailureNotice
-                barHasMainAction={barHasMainAction}
-                failure={shown.failure ?? "connection"}
-                retry={shown.retry}
-              />
-            ) : (
-              <LessonWaitStatus holding={held} kind={kind} run={shown} since={since} />
-            )
-          }
-        />
+        <WaitContent progress={line} status={line} />
       </>
     );
   };
