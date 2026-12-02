@@ -1,53 +1,56 @@
 "use client";
 
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
+import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";
 import { DetailContinueLink } from "../_components/detail-page";
-import { FactSegments } from "../_components/task-meta";
-import { useFormatDuration } from "../_utils/time-format";
+import { FinishedBar } from "../_components/finished-bar";
+import { getPlanLessons } from "../_components/lesson-list";
+import { LessonsMeter, isEveryLessonDone } from "../_components/lessons-meter";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
 import { LearnPageBar } from "../shell/learn-bar";
 import { useChapterScreen } from "./chapter-context";
 
-function ChapterFacts() {
-  const t = useExtracted();
-  const formatDuration = useFormatDuration();
-  const { chapter } = useChapterScreen();
-  const { lessons } = chapter;
-  const minutes = lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
-
-  const facts = [
-    t("Chapter {number, number}", { number: chapter.chapter.position }),
-    lessons.length > 0 &&
-      t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons.length }),
-    minutes > 0 && formatDuration(minutes),
-  ].filter(Boolean);
-
-  return (
-    <DetailFacts>
-      <FactSegments facts={facts} />
-    </DetailFacts>
-  );
-}
-
 export function ChapterHeader() {
+  const t = useExtracted();
   const { chapter } = useChapterScreen();
 
   return (
     <DetailHero>
       <DetailHeroText>
         <DetailTitle>{chapter.chapter.title}</DetailTitle>
-        <ChapterFacts />
+        <LessonsMeter
+          lessons={chapter.lessons}
+          place={t("Chapter {number, number}", { number: chapter.chapter.position })}
+        />
       </DetailHeroText>
     </DetailHero>
   );
 }
 
 export function ChapterBottomBar() {
-  const { ask, chapter, hrefs } = useChapterScreen();
-  const { lessons } = chapter;
+  const t = useExtracted();
+  const { actions, ask, chapter, hrefs } = useChapterScreen();
+  const lessons = getPlanLessons(chapter.lessons);
   const next = lessons.find((lesson) => lesson.state === "next");
+
+  if (isEveryLessonDone(chapter.lessons)) {
+    return (
+      <FinishedBar
+        ask={ask}
+        next={
+          chapter.nextChapterId
+            ? {
+                href: `${hrefs.chapterBasePath}/${chapter.nextChapterId}`,
+                label: t("Next chapter"),
+              }
+            : null
+        }
+        nothingToPractice={t("Nothing to practice in this chapter yet.")}
+        onPractice={actions.practice}
+      />
+    );
+  }
 
   if (!next && !ask) {
     return null;

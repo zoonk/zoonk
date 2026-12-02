@@ -1,0 +1,150 @@
+"use client";
+
+import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
+import { cn } from "@zoonk/ui/lib/utils";
+import { CheckIcon, FastForwardIcon } from "lucide-react";
+import { createContext, use } from "react";
+
+/**
+ * Where a row sits against the learner's place on the path: `walked` is behind it (the line blue
+ * above and below), `place` is the place itself (blue above, gray below), `ahead` is still to come.
+ */
+export type RailState = "ahead" | "place" | "walked";
+
+/**
+ * The path drawn as one line through every row's mark, blue as far as the learner has come. A row
+ * draws its own half above and half below the mark (`data-rail`), so a row that opens or folds
+ * keeps the line whole; the first row has no half above and the last none below (`data-rail-edge`).
+ */
+export const RAIL_ROW_CLASS = cn(
+  "relative",
+  "before:bg-surface-3 after:bg-surface-3 before:absolute before:inset-s-[calc(var(--row-reach)+7px)] before:top-0 before:h-1/2 before:w-0.5 after:absolute after:inset-s-[calc(var(--row-reach)+7px)] after:bottom-0 after:h-1/2 after:w-0.5",
+  "not-data-rail:before:hidden not-data-rail:after:hidden",
+  "data-[rail=place]:before:bg-success data-[rail=walked]:before:bg-success data-[rail=walked]:after:bg-success",
+  "data-[rail-edge=end]:after:hidden data-[rail-edge=start]:before:hidden",
+);
+
+/** The line beside a row that isn't a path row, such as a fold, so the path doesn't break there. */
+export function RailLine({ state }: { state: RailState | null }) {
+  if (!state) {
+    return null;
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "absolute inset-y-0 inset-s-[7px] w-0.5",
+        state === "walked" ? "bg-success" : "bg-surface-3",
+      )}
+      data-slot="rail-line"
+    />
+  );
+}
+
+export function railProps(state: RailState | null, edge?: "end" | "start") {
+  return { "data-rail": state ?? undefined, "data-rail-edge": state ? edge : undefined };
+}
+
+/** A phase's node: a blue check once done, a blue ring while the learner is in it, a gray ring after. */
+export function PhaseNode({ state }: { state: PlanPhaseView["state"] }) {
+  if (state === "leftOut") {
+    return (
+      <span
+        aria-hidden="true"
+        className="bg-background flex size-4 items-center justify-center rounded-full"
+        data-slot="phase-node"
+      >
+        <FastForwardIcon className="text-muted-foreground size-3 fill-current" />
+      </span>
+    );
+  }
+
+  if (state === "done") {
+    return (
+      <span
+        aria-hidden="true"
+        className="bg-success text-background flex size-4 items-center justify-center rounded-full"
+        data-slot="phase-node"
+      >
+        <CheckIcon className="size-3" strokeWidth={3} />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "bg-background size-3.5 rounded-full border-[2.5px]",
+        state === "current" ? "border-success" : "border-surface-3",
+      )}
+      data-slot="phase-node"
+    />
+  );
+}
+
+/** A chapter's node: a small dot, blue once done. */
+export function ChapterNode({ done }: { done: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "ring-background size-1.5 rounded-full ring-2",
+        done ? "bg-success" : "bg-surface-3",
+      )}
+      data-slot="chapter-node"
+    />
+  );
+}
+
+/**
+ * The phase that holds the learner's place: the one with the next chapter, else the phase they're
+ * in. Rows before it are walked; rows after it are ahead.
+ */
+export function findPlacePhase(phases: readonly PlanPhaseView[]): number | null {
+  const withNext = phases.find((phase) =>
+    phase.chapters.some((chapter) => chapter.state === "current"),
+  );
+
+  return (withNext ?? phases.find((phase) => phase.state === "current"))?.index ?? null;
+}
+
+/** Null outside a path drawn as a rail, such as a phase's sheet, whose rows draw no line. */
+const RailContext = createContext<{ place: number | null } | null>(null);
+
+export const RailProvider = RailContext.Provider;
+
+/** Where a phase sits against the learner's place: before it, holding it, or after it. */
+export function usePhaseRail(phase: Pick<PlanPhaseView, "index" | "state">): RailState | null {
+  const rail = use(RailContext);
+
+  if (!rail) {
+    return null;
+  }
+
+  if (phase.state === "done" || (rail.place !== null && phase.index < rail.place)) {
+    return "walked";
+  }
+
+  return phase.index === rail.place ? "place" : "ahead";
+}
+
+/** A chapter's row on the rail, from its phase's: inside the place's phase, done is walked and next is the place. */
+export function getChapterRail({
+  phaseRail,
+  state,
+}: {
+  phaseRail: RailState | null;
+  state: "current" | "done" | "upcoming";
+}): RailState | null {
+  if (phaseRail !== "place") {
+    return phaseRail;
+  }
+
+  if (state === "done") {
+    return "walked";
+  }
+
+  return state === "current" ? "place" : "ahead";
+}

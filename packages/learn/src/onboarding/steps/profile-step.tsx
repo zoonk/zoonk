@@ -120,7 +120,6 @@ function ProfileStep({
   precheck: readonly string[];
   question: ProfileQuestionView;
 }) {
-  const t = useExtracted();
   const exclusiveLabels = useExclusiveLabels();
   const title = useProfileQuestionTitle(question.id);
   const description = useProfileQuestionDescription(question.id, "onboarding");
@@ -153,7 +152,6 @@ function ProfileStep({
       }}
       pending={pending}
       skipLabel={question.id === "addressForm" ? exclusiveLabels.ratherNot : undefined}
-      subject={t("About you")}
       title={title}
     >
       <ProfileQuestionBody

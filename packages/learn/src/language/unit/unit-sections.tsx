@@ -1,6 +1,7 @@
 "use client";
 
 import { type LanguageUnitView } from "@zoonk/core/view-models/language/language-view-contract";
+import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import {
@@ -38,7 +39,9 @@ export function UnitObjectives({ view }: { view: LanguageUnitView }) {
               <CanDoMark done={finished} />
             </ListRowLeading>
             <ListRowContent>
-              <ListRowTitle className="font-normal">{objective}</ListRowTitle>
+              <ListRowTitle className={cn("font-normal", !finished && "text-muted-foreground")}>
+                {objective}
+              </ListRowTitle>
             </ListRowContent>
           </li>
         ))}

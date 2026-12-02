@@ -9,6 +9,7 @@ import {
   HistoryIcon,
   LibraryIcon,
   NetworkIcon,
+  TimerIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
@@ -31,6 +32,7 @@ import { PATH_ROW_CLASS, PATH_ROW_LEADING_CLASS } from "./journey-phase-events";
 type MoreLinks = Pick<JourneyPathLinks, "exam"> & {
   completedLessons: string | null;
   mindMaps: string | null;
+  mocks: string | null;
   savedLessons: string | null;
 };
 
@@ -117,7 +119,7 @@ function MoreRow({
   icon: React.ReactNode;
 }) {
   return (
-    <ListRowLink href={href}>
+    <ListRowLink className="lg:hidden" href={href}>
       <ListRowLeading>
         <ListRowIcon>{icon}</ListRowIcon>
       </ListRowLeading>
@@ -128,16 +130,31 @@ function MoreRow({
   );
 }
 
-/** From `lg` the sidebar holds the same ways in. */
-export function MoreSection({ links }: { links: MoreLinks }) {
+/**
+ * What else the plan holds, one row each. `children` lead it at every width; from `lg` the sidebar
+ * holds the links, so only those rows stay.
+ */
+export function MoreSection({
+  children,
+  hasChildren,
+  links,
+}: {
+  children?: React.ReactNode;
+  hasChildren: boolean;
+  links: MoreLinks;
+}) {
   const t = useExtracted();
 
-  if (!links.exam && !links.savedLessons && !links.completedLessons && !links.mindMaps) {
+  const hasLinks = Boolean(
+    links.exam || links.mocks || links.savedLessons || links.completedLessons || links.mindMaps,
+  );
+
+  if (!hasLinks && !hasChildren) {
     return null;
   }
 
   return (
-    <PageSection aria-labelledby="plan-more-title" className="lg:hidden">
+    <PageSection aria-labelledby="plan-more-title" className={cn(!hasChildren && "lg:hidden")}>
       <PageSectionHeader>
         <PageSectionTitle id="plan-more-title">
           {t({
@@ -148,6 +165,12 @@ export function MoreSection({ links }: { links: MoreLinks }) {
       </PageSectionHeader>
 
       <ListGroup>
+        {children}
+        {links.mocks && (
+          <MoreRow href={links.mocks} icon={<TimerIcon />}>
+            {t("Mock exams")}
+          </MoreRow>
+        )}
         {links.savedLessons && (
           <MoreRow href={links.savedLessons} icon={<BookmarkIcon />}>
             {t("Saved lessons")}

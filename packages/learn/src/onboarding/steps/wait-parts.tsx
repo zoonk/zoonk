@@ -17,8 +17,16 @@ import {
   useOnboardingScreen,
 } from "../onboarding-host";
 
-/** The progress view's heading: the page's title, or a block's title in the aside. */
-export function WaitHeading({ description, title }: { description: ReactNode; title: string }) {
+/** The progress view's heading: the page's title (under `buddy`), or a block's title in the aside. */
+export function WaitHeading({
+  buddy,
+  description,
+  title,
+}: {
+  buddy?: ReactNode;
+  description: ReactNode;
+  title: string;
+}) {
   const place = useWaitPlace();
 
   if (place === "aside") {
@@ -32,6 +40,7 @@ export function WaitHeading({ description, title }: { description: ReactNode; ti
 
   return (
     <OnboardingHeading>
+      {buddy}
       <OnboardingTitle>{title}</OnboardingTitle>
       <OnboardingDescription>{description}</OnboardingDescription>
     </OnboardingHeading>

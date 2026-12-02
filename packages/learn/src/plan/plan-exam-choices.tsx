@@ -2,12 +2,13 @@
 
 import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { safeAsync } from "@zoonk/utils/error";
 import { SignpostIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useTransition } from "react";
+import { ListGroup } from "../_components/list-group";
 import { useChangeSaveFailed } from "../_components/save-error";
+import { SelectRow } from "../_components/select-row";
 import {
   Suggestion,
   SuggestionActions,
@@ -72,51 +73,38 @@ function useExamChoice({ onChange }: { onChange?: (change: PlanChangeView) => vo
   return { choose, isPending: request.busy };
 }
 
-function OneOptionChoice({
-  choice,
-  choose,
-  isPending,
-  labelId,
-}: {
-  choice: ExamChoiceView;
-  choose: ReturnType<typeof useExamChoice>["choose"];
-  isPending: boolean;
-  labelId: string;
-}) {
+/** A choice of one, as a row in the sheet's list. */
+function OneOptionChoice({ choice }: { choice: ExamChoiceView }) {
   const t = useExtracted();
+  const { choose, isPending } = useExamChoice();
   const [saved = ""] = choice.subjects;
   const tapped = useTappedChoice(saved);
+  const picked = choice.options.find((option) => option.name === tapped.shown);
 
   return (
-    <NativeSelect
-      aria-labelledby={labelId}
-      disabled={isPending}
-      focusableWhenDisabled
-      onChange={(event) => {
-        const { value } = event.target;
-
-        if (value !== saved) {
-          choose({ group: choice.group, subjects: [value] }, tapped.pick(value));
-        }
-      }}
+    <SelectRow
+      icon={<SignpostIcon />}
+      label={choice.group}
+      onChange={(value) => choose({ group: choice.group, subjects: [value] }, tapped.pick(value))}
+      pending={isPending}
+      shown={picked ? (picked.shortName ?? picked.name) : t("Not set")}
       value={tapped.shown}
     >
       {!tapped.shown && (
-        <NativeSelectOption disabled value="">
+        <option disabled value="">
           {t("Not set")}
-        </NativeSelectOption>
+        </option>
       )}
-
       {choice.options.map((option) => (
-        <NativeSelectOption key={option.name} value={option.name}>
+        <option key={option.name} value={option.name}>
           {option.shortName ?? option.name}
-        </NativeSelectOption>
+        </option>
       ))}
-    </NativeSelect>
+    </SelectRow>
   );
 }
 
-function ExamChoice({ choice }: { choice: ExamChoiceView }) {
+function ManyOptionsChoice({ choice }: { choice: ExamChoiceView }) {
   const labelId = useId();
   const { choose, isPending } = useExamChoice();
 
@@ -126,19 +114,15 @@ function ExamChoice({ choice }: { choice: ExamChoiceView }) {
         {choice.group}
       </h3>
 
-      {choice.take > 1 ? (
-        <div className="flex flex-col gap-3">
-          <ExamPickLimit take={choice.take} />
+      <div className="flex flex-col gap-3">
+        <ExamPickLimit take={choice.take} />
 
-          <ExamChoicePicks
-            choice={choice}
-            onSave={(subjects) => choose({ group: choice.group, subjects })}
-            pending={isPending}
-          />
-        </div>
-      ) : (
-        <OneOptionChoice choice={choice} choose={choose} isPending={isPending} labelId={labelId} />
-      )}
+        <ExamChoicePicks
+          choice={choice}
+          onSave={(subjects) => choose({ group: choice.group, subjects })}
+          pending={isPending}
+        />
+      </div>
     </section>
   );
 }
@@ -146,7 +130,23 @@ function ExamChoice({ choice }: { choice: ExamChoiceView }) {
 export function PlanExamChoices() {
   const { plan } = usePlanScreen();
 
-  return plan.examChoices.map((choice) => <ExamChoice choice={choice} key={choice.group} />);
+  const single = plan.examChoices.filter((choice) => choice.take <= 1);
+  const many = plan.examChoices.filter((choice) => choice.take > 1);
+
+  return (
+    <>
+      {single.length > 0 && (
+        <ListGroup>
+          {single.map((choice) => (
+            <OneOptionChoice choice={choice} key={choice.group} />
+          ))}
+        </ListGroup>
+      )}
+      {many.map((choice) => (
+        <ManyOptionsChoice choice={choice} key={choice.group} />
+      ))}
+    </>
+  );
 }
 
 export function ExamChoiceSuggestion({ item }: { item: Extract<SlotItem, { kind: "choice" }> }) {
