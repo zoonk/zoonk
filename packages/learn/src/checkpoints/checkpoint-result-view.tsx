@@ -1,32 +1,26 @@
 "use client";
 
 import { type StudyBlockCompletionView } from "@zoonk/core/sessions/completion-contract";
-import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
-import { playSound } from "@zoonk/ui/lib/sounds";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
 import { MomentReadouts } from "../_components/moment-readouts";
-import { QuestionActions, QuestionBack, QuestionMainAction } from "../_components/question-actions";
-import { Stage } from "../_components/stage";
 import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
 import { Steps } from "../_components/steps";
 import { useTaskAsideShown } from "../_components/task-header";
-import { TaskActionBar } from "../_components/task-layout";
-import { SCREEN_STEADY_MS, useSteady } from "../_utils/use-steady";
+import { useLearnAnalytics } from "../learn-context";
 import { DayMoment } from "../session/day-moment";
 import { getCeremonyMoment } from "../session/moment-ceremony";
-import { pickDayMoment } from "../session/pick-day-moment";
+import { SessionStory } from "../session/story/session-story";
+import { Story } from "../session/story/story";
+import { type StoryBeat, getBlockStoryBeats } from "../session/story/story-beats";
 import { TaskMainLink } from "../shell/task-frame";
 import { useCheckpointScreen } from "./checkpoint-context";
 import { NoVerdictStep } from "./checkpoint-empty";
-import { CheckpointFrame } from "./checkpoint-frame";
 import {
   CheckpointReviewDrawer,
   CheckpointReviewSection,
   useReviewedAnswers,
 } from "./checkpoint-review";
-import { getEndingBeat } from "./duel-ending";
-import { DuelShowdown, type DuelShowdownFacts } from "./duel-showdown";
+import { type DuelShowdownFacts } from "./duel-showdown";
 import {
   useCheckpointOutcome,
   useEarnedBrainPower,
@@ -63,11 +57,7 @@ function ContinueLink() {
   const t = useExtracted();
   const { hrefs } = useCheckpointScreen();
 
-  return (
-    <TaskMainLink href={hrefs.continue} steadyMs={SCREEN_STEADY_MS}>
-      {t("Continue")}
-    </TaskMainLink>
-  );
+  return <TaskMainLink href={hrefs.continue}>{t("Continue")}</TaskMainLink>;
 }
 
 function PlainScore() {
@@ -143,95 +133,70 @@ function useShowdownFacts(): DuelShowdownFacts | null {
   );
 }
 
-function useEndingSound({ live, won }: { live: boolean; won: boolean }) {
-  const { soundsEnabled } = useCheckpointScreen();
-  const played = useRef(false);
-
-  useEffect(() => {
-    if (live && !played.current) {
-      played.current = true;
-      playSound(getEndingBeat(won).sound, { silent: !soundsEnabled });
-    }
-  }, [live, soundsEnabled, won]);
+/** The showdown as a story's one screen, from what the checkpoint itself says of its outcome. */
+function toDuelBeat(facts: DuelShowdownFacts, blockId: string): StoryBeat {
+  return {
+    answered: facts.answered,
+    badgeId: facts.badge ? blockId : null,
+    brainPower: facts.brainPower,
+    correct: facts.correct,
+    id: `duel:${blockId}`,
+    kind: "duelOutcome",
+    outcome: facts.outcome,
+    passMark: facts.passMark,
+    seconds: null,
+  };
 }
 
-function hasEarnedMore(completion: StudyBlockCompletionView | null): boolean {
-  return (
-    completion !== null &&
-    (completion.ceremony !== null ||
-      completion.certificates.length > 0 ||
-      pickDayMoment(getDayMomentFacts(completion)) !== null)
-  );
+function ShowdownReview() {
+  return useReviewedAnswers().length > 0 ? <CheckpointReviewDrawer /> : null;
 }
 
-function EarnedScreen({ title }: { title: string }) {
-  const { hrefs } = useCheckpointScreen();
-
-  return (
-    <Steps
-      exitHref={hrefs.exit}
-      finalAction={<ContinueLink />}
-      items={[
-        {
-          content: (
-            <StepCard className="gap-6">
-              <StepHeader>
-                <StepTitle>{title}</StepTitle>
-              </StepHeader>
-              <EarnedMoment />
-            </StepCard>
-          ),
-          id: "earned",
-          moment: useEarnedCeremony(),
-        },
-      ]}
-    />
-  );
+function renderReview(beat: StoryBeat) {
+  return beat.kind === "duelOutcome" ? <ShowdownReview /> : null;
 }
 
 /**
- * A duel ends on the Trickster's own screen. It plays once, for the learner who just finished it;
- * a result opened again is still and silent.
+ * A duel ends on the Trickster's own screen, the first of its story: what the fight earned follows
+ * one screen at a time, then the day's next stop. It plays once, for the learner who just finished
+ * it; a result opened again is that one screen, still and silent.
  */
 function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
-  const t = useExtracted();
-  const { buddy, duel } = useCheckpointScreen();
+  const { buddy, checkpoint, duel, hrefs } = useCheckpointScreen();
+  const { track } = useLearnAnalytics();
   const { completion } = duel.state;
-  const live = completion !== null;
-  const won = facts.outcome === "won";
-  const more = hasEarnedMore(completion);
-  const [earnedOpen, setEarnedOpen] = useState(false);
-  const hasReview = useReviewedAnswers().length > 0;
-  const isSteady = useSteady(SCREEN_STEADY_MS);
-  useEndingSound({ live, won });
+  const rematch = facts.rematch;
 
-  if (earnedOpen) {
-    return <EarnedScreen title={won ? t("You beat the Trickster!") : t("Not this time")} />;
+  if (!completion) {
+    return (
+      <Story
+        beats={[toDuelBeat(facts, checkpoint.blockId)]}
+        exitHref={hrefs.exit}
+        facts={{ buddy: buddy ?? null, certificates: [], goalId: null, rematch, testedOut: false }}
+        lastActions={<ContinueLink />}
+        live={false}
+        track={track}
+      />
+    );
   }
 
+  const told = getBlockStoryBeats({ result: completion, taskKind: "checkpoint" });
+  const showdown = told.some((beat) => beat.kind === "duelOutcome");
+
   return (
-    <CheckpointFrame
-      bar={
-        <TaskActionBar>
-          <QuestionActions>
-            <QuestionBack disabled />
-            {hasReview && <CheckpointReviewDrawer />}
-            {more ? (
-              <QuestionMainAction action="continue" onPress={() => setEarnedOpen(isSteady())} />
-            ) : (
-              <ContinueLink />
-            )}
-          </QuestionActions>
-        </TaskActionBar>
+    <SessionStory
+      beats={
+        showdown
+          ? told
+          : [toDuelBeat(facts, checkpoint.blockId), ...told.filter((beat) => beat.kind !== "done")]
       }
-      fit="always"
-    >
-      <CelebrationScope play={live}>
-        <Stage data-duel={facts.outcome}>
-          <DuelShowdown arrives={live} buddy={buddy ?? null} facts={facts} />
-        </Stage>
-      </CelebrationScope>
-    </CheckpointFrame>
+      buddy={buddy ?? null}
+      exitHref={hrefs.exit}
+      lastActions={<ContinueLink />}
+      moment={completion}
+      rematch={rematch}
+      secondAction={renderReview}
+    />
   );
 }
 

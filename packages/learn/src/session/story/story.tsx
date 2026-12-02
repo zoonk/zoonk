@@ -119,6 +119,7 @@ function BeatBar({
   link: Link = LearnLink,
   onBack,
   onNext,
+  secondAction,
 }: {
   beat: StoryBeat;
   busy: boolean;
@@ -129,17 +130,24 @@ function BeatBar({
   link?: StoryLink;
   onBack: () => void;
   onNext: () => void;
+  secondAction: React.ReactNode;
 }) {
   const t = useExtracted();
   const host = useStoryHost();
-  const glasses = useGlassesChoice({ beat, onNext });
+  const [chosen, setChosen] = useState(false);
+  // A story that ends on links has no Continue to run after the choice: the links take its place.
+  const leave = lastActions ? () => setChosen(true) : onNext;
+  const choice = useGlassesChoice({ beat, onNext: leave });
+  const glasses = chosen ? null : choice;
 
   return (
     <TaskActionBar note={failed ? <NextStepFailed /> : lastNote}>
       <QuestionActions>
         <QuestionBack disabled={!canGoBack} onClick={onBack} />
 
-        {glasses && <QuestionSecondAction onClick={onNext}>{t("Not now")}</QuestionSecondAction>}
+        {glasses && <QuestionSecondAction onClick={leave}>{t("Not now")}</QuestionSecondAction>}
+
+        {secondAction}
 
         {beat.kind === "certificate" && host && (
           <Link className={SECOND_LINK_CLASS} href={host.certificatePath(beat.code)}>
@@ -208,6 +216,7 @@ export function Story({
   onDone,
   openingSound = true,
   renderEnd,
+  secondAction,
   track,
 }: {
   beats: readonly StoryBeat[];
@@ -230,6 +239,8 @@ export function Story({
   openingSound?: boolean;
   /** The story's last screen (Up next, a lesson's own end), which draws its own frame. */
   renderEnd?: (end: StoryEnd) => React.ReactNode;
+  /** A screen's own second action beside Continue, such as a duel's review of its answers. */
+  secondAction?: (beat: StoryBeat) => React.ReactNode;
   track: TrackEvent;
 }) {
   const host = useStoryHost();
@@ -314,6 +325,7 @@ export function Story({
           link={link}
           onBack={() => go(index - 1)}
           onNext={() => (index < last ? go(index + 1) : done.run())}
+          secondAction={secondAction?.(beat)}
         />
       }
       dots={dots}

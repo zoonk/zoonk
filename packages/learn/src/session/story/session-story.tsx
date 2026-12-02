@@ -8,6 +8,7 @@ import { type StudyBlock, type StudyMomentView } from "../session-types";
 import { Story, type StoryEnd } from "./story";
 import { type StoryBeat } from "./story-beats";
 import { useStoryHost } from "./story-host";
+import { type StoryScreenFacts } from "./story-screens";
 
 const OWN_START_SCREENS: ReadonlySet<StudyBlock["screen"]> = new Set([
   "challenge",
@@ -49,11 +50,14 @@ export function SessionStory({
   exitHref,
   headerEnd,
   hosted = false,
+  lastActions,
   moment,
   offer,
   onContinue,
   onStartTestOut,
   openingSound = true,
+  rematch,
+  secondAction,
   testedOut = false,
 }: {
   beats: readonly StoryBeat[];
@@ -61,12 +65,16 @@ export function SessionStory({
   exitHref: string;
   headerEnd?: ReactNode;
   hosted?: boolean;
+  /** The last screen's own way on, where the host leaves by a link instead of `onContinue`. */
+  lastActions?: ReactNode;
   moment: StudyMomentView;
   /** An offer to check the learner's level, after a run of easy lessons. */
   offer?: ReactNode;
-  onContinue: () => Promise<boolean>;
+  onContinue?: () => Promise<boolean>;
   onStartTestOut?: (chapterId: string) => Promise<TestOutStart>;
   openingSound?: boolean;
+  rematch?: StoryScreenFacts["rematch"];
+  secondAction?: (beat: StoryBeat) => ReactNode;
   testedOut?: boolean;
 }) {
   const host = useStoryHost();
@@ -95,14 +103,17 @@ export function SessionStory({
         buddy,
         certificates: moment.certificates,
         goalId: moment.goalId ?? moment.finishedChapter?.goalId ?? null,
+        rematch,
         testedOut,
       }}
       headerEnd={headerEnd}
       hosted={hosted}
+      lastActions={lastActions}
       live
       onDone={onContinue}
       openingSound={openingSound}
       renderEnd={upNext ? (story) => upNext({ extra, hosted, moment, story }) : undefined}
+      secondAction={secondAction}
       track={track}
     />
   );

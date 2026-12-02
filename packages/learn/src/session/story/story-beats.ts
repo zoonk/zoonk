@@ -5,6 +5,7 @@ import {
 import { type Mission } from "@zoonk/core/sessions/missions";
 import { type Reached } from "@zoonk/core/sessions/reached";
 import { type SoundName } from "@zoonk/ui/lib/sounds";
+import { getEndingBeat } from "../../checkpoints/duel-ending";
 
 export type { StoryBeat } from "@zoonk/core/sessions/completion-story-contract";
 
@@ -155,8 +156,9 @@ export function isEveryMissionDone(beat: Extract<StoryBeat, { kind: "missions" }
 export function getBeatSound(beat: StoryBeat): SoundName {
   switch (beat.kind) {
     case "done":
-    case "duelOutcome":
       return "done";
+    case "duelOutcome":
+      return getEndingBeat(beat.outcome === "won").sound;
     case "level":
     case "chapter":
       return "level";

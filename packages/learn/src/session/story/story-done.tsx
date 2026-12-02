@@ -193,30 +193,3 @@ export function DoneScreen({
     </>
   );
 }
-
-/** A duel's result, drawn as a finished challenge until it has a screen of its own. */
-export function DuelOutcomeScreen({
-  arrives,
-  beat,
-  buddy,
-}: {
-  arrives: boolean;
-  beat: Beat<"duelOutcome">;
-  buddy: LearnBuddy | null;
-}) {
-  return (
-    <DoneScreen
-      arrives={arrives}
-      buddy={buddy}
-      facts={{
-        brainPower: beat.brainPower,
-        correct: beat.correct,
-        netScore: null,
-        seconds: beat.seconds,
-        taskKind: "checkpoint",
-        total: beat.answered,
-      }}
-      testedOut={false}
-    />
-  );
-}

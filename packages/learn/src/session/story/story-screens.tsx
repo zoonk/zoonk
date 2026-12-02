@@ -11,12 +11,13 @@ import { toBeltColor } from "../../_utils/use-belt-name";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { type LearnBuddy, resolveLearnBuddy } from "../../buddies/use-buddy-name";
 import { toBuddyGlasses, useCeremonyCopy } from "../../ceremonies/use-ceremony-copy";
+import { type DuelRematch, DuelShowdown } from "../../checkpoints/duel-showdown";
 import { FinishedChapterMoment } from "../../mind-maps/finished-chapter-map";
 import { type StoryBeat } from "./story-beats";
 import { StageBurst } from "./story-burst";
 import { StageCertificate, useCertificateWords } from "./story-certificate";
 import { StageChapter } from "./story-chapter";
-import { DoneScreen, DuelOutcomeScreen, STORY_BUDDY_CLASS } from "./story-done";
+import { DoneScreen, STORY_BUDDY_CLASS } from "./story-done";
 import { MissionsBeat } from "./story-missions";
 
 type Beat<Kind extends StoryBeat["kind"]> = Extract<StoryBeat, { kind: Kind }>;
@@ -166,6 +167,8 @@ export type StoryScreenFacts = {
   buddy: LearnBuddy | null;
   certificates: readonly OwnedCertificateFacts[];
   goalId: string | null;
+  /** When a lost duel comes back, said under its showdown. */
+  rematch?: DuelRematch | null;
   testedOut: boolean;
 };
 
@@ -190,7 +193,21 @@ export function BeatScreen({
         />
       );
     case "duelOutcome":
-      return <DuelOutcomeScreen arrives={arrives} beat={beat} buddy={facts.buddy} />;
+      return (
+        <DuelShowdown
+          arrives={arrives}
+          buddy={facts.buddy}
+          facts={{
+            answered: beat.answered,
+            badge: beat.badgeId !== null,
+            brainPower: beat.brainPower,
+            correct: beat.correct,
+            outcome: beat.outcome,
+            passMark: beat.passMark,
+            rematch: beat.outcome === "lost" ? (facts.rematch ?? null) : null,
+          }}
+        />
+      );
     case "level":
       return <LevelScreen arrives={arrives} beat={beat} />;
     case "energy":
