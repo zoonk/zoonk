@@ -150,7 +150,7 @@ private fun RowTitle(
             append(title)
             marks.forEach {
                 append(" ")
-                appendInlineContent(it)
+                appendInlineContent(it, " ")
             }
         }
     val tint = MaterialTheme.colorScheme.onSurfaceVariant

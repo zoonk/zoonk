@@ -299,7 +299,6 @@
   "onboarding_start_over_description": "482dd6739670763b343dd564be1163df13b4d7a2e50bc7d648f5f78d2569f3b7",
   "onboarding_start_over_title": "0b71241c71c6f2d74ca46b2dffb069f29004637cce94fe371a1531e9abc98818",
   "onboarding_start_title": "853c19de032e11724d4493c5c107ef20fa3f96701ee2dc30e1f466215a430bc3",
-  "onboarding_step_of": "4d7a62127539677da313615e8df65fc34b88fdf7a8603bd766feefe52e9d1a57",
   "onboarding_study_days": "75014fcea13bf0ad8e3c135eff36e2d99b76c50ec2eef0db64bee68e686e6fb0",
   "onboarding_study_material": "b150107ef993454c49438a1c649a37df38658681d0efb4efafb221135ba754da",
   "onboarding_subjects_description": "db25bc4a18f66d6349bb80906c56df0bc73db38d560808ae4b25a8b4aa3a26db",
@@ -695,8 +694,6 @@
     <string name="onboarding_decide_later">Decidir depois</string>
     <string name="onboarding_buddy_title">Escolha seu colega</string>
     <string name="onboarding_buddy_description">Seu colega cresce enquanto você aprende.</string>
-    <!-- Screen reader name of the step dots, like "Step 2 of 6". -->
-    <string name="onboarding_step_of">Etapa %1$d de %2$d</string>
     <string name="onboarding_more">Mais</string>
     <string name="onboarding_finish_later">Terminar depois</string>
     <string name="onboarding_finish_later_description">Suas respostas ficam salvas</string>

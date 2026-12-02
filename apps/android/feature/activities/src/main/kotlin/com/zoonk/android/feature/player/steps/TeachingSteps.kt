@@ -537,14 +537,17 @@ internal fun CheckView(
             // On a spread the question heads the learner's page, right over the answers it asks for.
             QuestionText(check.question)
             val pictured = screen.step?.takeIf { check.options.any { it.picture != null } }
-            // A picture's name lands on it at the check; its width sets the columns from the start, so the check keeps them.
+            // A picture's name lands on it at the check and wraps there, as main's does, in main's two columns. Only a
+            // learner's larger text makes one column, when a name wouldn't fit, measured from the start so the check keeps it.
             val optionName: (@Composable (ChoiceOption) -> Unit)? =
                 if (pictured != null) {
                     { PictureOptionName(it.text) }
                 } else {
                     null
                 }
-            var crowded by remember(pictured?.id) { mutableStateOf(false) }
+            val largeText = LocalDensity.current.fontScale > 1f
+            var overflows by remember(pictured?.id) { mutableStateOf(false) }
+            val crowded = largeText && overflows
             ChoiceOptions(
                 options = check.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
                 selectedId = (answer as? LessonAnswer.Check)?.optionId,
@@ -555,7 +558,7 @@ internal fun CheckView(
                 columns = if (pictured != null && !crowded) 2 else 1,
                 stacked = pictured != null,
                 optionReadingContent = optionName,
-                onReadingOverflow = { crowded = true },
+                onReadingOverflow = { overflows = true },
                 optionContent =
                     if (pictured != null) {
                         { option ->
@@ -563,7 +566,7 @@ internal fun CheckView(
                                 pictured,
                                 check.options.first { it.id == option.id },
                                 name = optionName?.takeIf { result != null }?.let { name -> { name(option) } },
-                            ) { crowded = true }
+                            ) { overflows = true }
                         }
                     } else {
                         { RichInlineText(text = it.text) }

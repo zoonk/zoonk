@@ -362,8 +362,6 @@
     <string name="onboarding_decide_later">Decide later</string>
     <string name="onboarding_buddy_title">Choose your buddy</string>
     <string name="onboarding_buddy_description">Your buddy grows as you learn.</string>
-    <!-- Screen reader name of the step dots, like "Step 2 of 6". -->
-    <string name="onboarding_step_of">Step %1$d of %2$d</string>
     <string name="onboarding_more">More</string>
     <string name="onboarding_finish_later">Finish later</string>
     <string name="onboarding_finish_later_description">Your answers are kept</string>

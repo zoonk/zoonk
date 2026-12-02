@@ -299,7 +299,6 @@
   "onboarding_start_over_description": "0ad03e0db5cbfa6098d66fa2756e737d22569d376c63ac59992b4ca0440d395a",
   "onboarding_start_over_title": "4b7a16682b14a0a4693676b44d618baa8b177ea5aef277162e548998af9f63d5",
   "onboarding_start_title": "f4d8f63f1e78c5f251f926b38d662e634a9b424efe387c212aa0f0f2d1409dbd",
-  "onboarding_step_of": "04c72883bc2c08c79421ee240eb8818ff186ea1fb0db686ebf3f2af9d8903602",
   "onboarding_study_days": "40625aae3b47d08b61bde97e9013a6cf59d6c0eb107bf74f59c5f6db1ed9cecc",
   "onboarding_study_material": "cdc4055f3c47b51431bbd84b2a68c89cbfcb2b3b3de1f3380dd97c7a8bec38cd",
   "onboarding_subjects_description": "f11c84d168f18128664ac12af8440bf808e3b3feb0c5b8132dd33e0d3a919ef9",
@@ -695,8 +694,6 @@
     <string name="onboarding_decide_later">Décider plus tard</string>
     <string name="onboarding_buddy_title">Choisis ton binôme</string>
     <string name="onboarding_buddy_description">Ton binôme grandit à mesure que tu apprends.</string>
-    <!-- Screen reader name of the step dots, like "Step 2 of 6". -->
-    <string name="onboarding_step_of">Étape %1$d sur %2$d</string>
     <string name="onboarding_more">Plus</string>
     <string name="onboarding_finish_later">Terminer plus tard</string>
     <string name="onboarding_finish_later_description">Tes réponses sont conservées</string>

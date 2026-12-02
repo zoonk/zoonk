@@ -25,12 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -52,6 +46,7 @@ import com.zoonk.android.feature.plan.formatPlanDate
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -148,7 +143,7 @@ private fun RowScope.TakenColumn(
     val locale = currentLocale()
     val percent = formatPercent(mock.share.toDouble(), locale)
     val date = mockDate(mock.finishedAt)
-    val label = listOf(mockTitle(mock.number), mockSubject(mock.shape), date, percent).filter { it.isNotEmpty() }.joinToString()
+    val label = listOf(mockTitle(mock.number), mockSubject(mock.shape), percent, date).filter { it.isNotEmpty() }.joinToString()
     val track = MaterialTheme.colorScheme.surfaceContainerHigh
     val fill = MaterialTheme.colorScheme.tertiary
 
@@ -237,16 +232,7 @@ private fun RowScope.NextColumn(
             Modifier
                 .fillMaxWidth()
                 .height(BAR_HEIGHT)
-                .drawBehind {
-                    val width = 2.dp.toPx()
-                    drawRoundRect(
-                        edge,
-                        topLeft = Offset(width / 2, width / 2),
-                        size = Size(size.width - width, size.height - width),
-                        cornerRadius = CornerRadius(BAR_CORNER.toPx()),
-                        style = Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
-                    )
-                },
+                .dashedBorder(2.dp, edge, BAR_SHAPE),
             contentAlignment = Alignment.BottomCenter,
         ) {
             Icon(

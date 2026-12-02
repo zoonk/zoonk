@@ -1,23 +1,18 @@
 package com.zoonk.android.feature.mock.chooser
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -26,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,17 +42,16 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.exam.AreaDot
-import com.zoonk.android.feature.exam.areaSubjects
 import com.zoonk.android.feature.mock.DurationBar
 import com.zoonk.android.feature.mock.MockPreparingNote
 import com.zoonk.android.feature.mock.MockSummaryRow
@@ -68,10 +63,13 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
@@ -79,7 +77,9 @@ import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DetailPage
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.android.ui.theme.balanced
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.ExamAreaColorKey
 import com.zoonk.api.models.MockOption
 import com.zoonk.api.models.MockOptionSectionsInner
 import com.zoonk.api.models.MockOptions
@@ -115,7 +115,7 @@ internal fun PracticeChooser(
     val leads = { it: MockOption ->
         if (tests > 1) it.kind != MockOption.Kind.HALF && it.kind != MockOption.Kind.AREA else it.kind != MockOption.Kind.AREA
     }
-    val look = ChoiceLook(longest = options.maxOfOrNull { it.minutes } ?: 0L, subjects = areaSubjects(options.flatMap { it.areas }))
+    val look = ChoiceLook(longest = options.maxOfOrNull { it.minutes } ?: 0L, colors = view.areaColors)
     val examChoices = practiceChoices(options.filter(leads), severalDays, tests, look, refusal = refusal)
     val subjectChoices = practiceChoices(options.filterNot(leads), severalDays, 0, look, refusal = refusal)
     val blocked = option?.hasWrittenTest() == true && refusal is MockStartOutcome.GradesUsed
@@ -360,7 +360,7 @@ internal data class RowChoice(
 /** What every row in the chooser draws against: the longest mock, and each area's dot. */
 private data class ChoiceLook(
     val longest: Long,
-    val subjects: Map<String, Subject>,
+    val colors: Map<String, ExamAreaColorKey>,
 )
 
 @Composable
@@ -380,7 +380,7 @@ private fun practiceChoices(
             description = mockOptionDetail(shown, severalDays),
             questions = mockOptionQuestions(option),
             minutes = option.minutes,
-            marks = { OptionMarks(option, look.subjects) },
+            marks = { OptionMarks(option, look.colors) },
             note = rowLimit(option, refusal),
         )
     }
@@ -389,19 +389,21 @@ private fun practiceChoices(
 @Composable
 private fun OptionMarks(
     option: MockOption,
-    subjects: Map<String, Subject>,
+    colors: Map<String, ExamAreaColorKey>,
 ) {
     val areas = if (option.kind == MockOption.Kind.AREA) listOfNotNull(option.areas.firstOrNull() ?: option.area) else option.areas
     val written = option.kind != MockOption.Kind.AREA && (option.written.isNotEmpty() || option.kind == MockOption.Kind.WRITTEN)
     if (areas.isEmpty() && !written) return
-    val spoken = formatList(areas + option.written, currentLocale())
+    // The written part's own name repeats the areas, and a written option's label already says it's the essay.
+    val essay = stringResource(R.string.mock_chooser_an_essay).takeIf { written && option.kind != MockOption.Kind.WRITTEN }
+    val spoken = formatList(areas + listOfNotNull(essay), currentLocale())
 
     Row(
-        Modifier.semantics { contentDescription = spoken },
+        if (spoken.isEmpty()) Modifier.clearAndSetSemantics {} else Modifier.semantics { contentDescription = spoken },
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        areas.forEach { AreaDot(subjects[it] ?: Subject.General) }
+        areas.forEach { AreaDot(colors[it]) }
         if (written) {
             Icon(
                 painterResource(R.drawable.ic_edit),
@@ -423,9 +425,9 @@ private fun ChoiceRows(
     onPick: (String) -> Unit,
 ) {
     // A pick is a radio, which main lets Enter pass to the screen's Start; the arrows move it.
-    Column(Modifier.selectableGroup().onPreviewKeyEvent { event -> enterTakes(event, onEnter) }) {
+    Column(Modifier.bleed(LIST_ITEM_INSET).selectableGroup().onPreviewKeyEvent { event -> enterTakes(event, onEnter) }) {
         choices.forEachIndexed { index, choice ->
-            if (index > 0) HorizontalDivider()
+            if (index > 0) ListDivider(besideHighlight = choice.key == picked || choices[index - 1].key == picked)
             ChoiceRow(choice, selected = choice.key == picked, longest = longest) { onPick(choice.key) }
         }
     }
@@ -442,47 +444,52 @@ private fun ChoiceRow(
     // At large text the counts move under the bar, so the name keeps its whole words.
     val stacked = LocalDensity.current.fontScale >= STACK_SCALE
     val dataStyle = MaterialTheme.zoonkType.data.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize)
+    val interaction = remember { MutableInteractionSource() }
+    val size: @Composable () -> Unit = {
+        Text(choice.questions, style = dataStyle)
+        Text(minutesText(choice.minutes), style = dataStyle)
+    }
 
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .onFocusChanged { if (it.isFocused && !selected) onClick() }
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    ListRow(
+        headline = {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 Text(choice.label, style = MaterialTheme.typography.bodyLarge.balanced())
                 choice.marks()
             }
-            DurationBar(choice.minutes, longest, Modifier.padding(top = 10.dp, bottom = 4.dp))
-            if (stacked) {
-                Text(choice.questions, color = MaterialTheme.colorScheme.onSurfaceVariant, style = dataStyle)
-                Text(minutesText(choice.minutes), color = MaterialTheme.colorScheme.onSurfaceVariant, style = dataStyle)
-            }
-            choice.description?.let {
-                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            }
+        },
+        modifier =
+            Modifier
+                .onFocusChanged { if (it.isFocused && !selected) onClick() }
+                .selectable(
+                    selected = selected,
+                    interactionSource = interaction,
+                    indication = null,
+                    role = Role.RadioButton,
+                    onClick = onClick,
+                ),
+        interactionSource = interaction,
+        highlighted = selected,
+        highlightColor = MaterialTheme.zoonk.selectedTint,
+        supporting = {
+            DurationBar(choice.minutes, longest, Modifier.padding(top = 8.dp, bottom = 2.dp))
+            if (stacked) size()
+            choice.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             choice.note?.let {
-                Text(
-                    it,
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
+                Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
+            }
+        },
+        meta =
+            if (stacked) {
+                null
+            } else {
+                (
+                    {
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) { size() }
+                    }
                 )
-            }
-        }
-        if (!stacked) {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(choice.questions, color = MaterialTheme.colorScheme.onSurfaceVariant, style = dataStyle)
-                Text(minutesText(choice.minutes), color = MaterialTheme.colorScheme.onSurfaceVariant, style = dataStyle)
-            }
-        }
-        RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk())
-    }
+            },
+        trailing = { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk()) },
+    )
 }
 
 private val READ_AGAIN = 15.seconds

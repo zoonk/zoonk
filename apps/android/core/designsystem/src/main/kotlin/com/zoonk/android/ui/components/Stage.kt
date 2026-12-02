@@ -25,19 +25,33 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measured
+import androidx.compose.ui.layout.VerticalAlignmentLine
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.window.core.layout.WindowSizeClass
+import com.zoonk.android.ui.scaffold.PageFold
+import com.zoonk.android.ui.scaffold.PageSpan
+import com.zoonk.android.ui.scaffold.isOnBookPage
+import com.zoonk.android.ui.scaffold.onPageSpan
+import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -85,16 +99,23 @@ fun Stage(
     val window = windowAdaptiveInfo().windowSizeClass
     val tablet =
         window.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) &&
-            window.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
-    BoxWithConstraints(modifier.fillMaxSize()) {
+            window.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND) &&
+            !isOnBookPage()
+    var span by remember { mutableStateOf<PageSpan?>(null) }
+    BoxWithConstraints(modifier.fillMaxSize().onPageSpan { span = it }) {
         val short = maxHeight < SHORT_STAGE
         val center = align == StageAlign.Center
         val room = maxHeight
+        val fold = pageFold(maxWidth, span)
         CompositionLocalProvider(
             LocalStageAlign provides align,
             LocalStageShort provides short,
             LocalStageWide provides (tablet && !short),
         ) {
+            if (fold != null) {
+                BookStage(fold, room, center, content)
+                return@CompositionLocalProvider
+            }
             Column(
                 Modifier
                     .fillMaxSize()
@@ -127,6 +148,64 @@ fun Stage(
     }
 }
 
+/**
+ * The stage on an open book, as the shared foldables rule lays a story out: its [StageObject] centered on the page
+ * before the fold, and its title, lines and readouts on the page after it, as wide as on a phone.
+ */
+@Composable
+private fun BookStage(
+    fold: PageFold,
+    room: Dp,
+    center: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Layout(
+        content = { BookPageScope.content() },
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = room),
+    ) { measurables, constraints ->
+        val margin = BOOK_MARGIN.roundToPx()
+        val before = fold.start.roundToPx()
+        val after = fold.end.roundToPx()
+        val pageWidth = { page: Int -> (page - margin * 2).coerceIn(0, STAGE_WIDTH.roundToPx()) }
+        val shown = measurables.indexOfFirst { it.layoutId == STAGE_OBJECT }
+        val thing = measurables.getOrNull(shown)?.measure(Constraints(maxWidth = pageWidth(before)))
+        val words =
+            measurables.filterIndexed { index, _ -> index != shown }.map {
+                it.measure(
+                    Constraints(
+                        maxWidth =
+                            pageWidth(constraints.maxWidth - after),
+                    ),
+                )
+            }
+        val wordsHeight = words.sumOf { it.height }
+        val top = (room * START_SHARE).coerceIn(32.dp, 144.dp).roundToPx()
+        val height = maxOf(constraints.minHeight, thing?.height ?: 0, wordsHeight + if (center) 0 else top)
+        layout(constraints.maxWidth, height) {
+            thing?.placeRelative((before - thing.width) / 2, (height - thing.height) / 2)
+            var y = if (center) (height - wordsHeight) / 2 else top
+            words.forEach {
+                it.placeRelative(after + margin, y)
+                y += it.height
+            }
+        }
+    }
+}
+
+/** A book's stage places its pieces itself, so a piece's own column alignment and weight don't apply there. */
+private object BookPageScope : ColumnScope {
+    override fun Modifier.weight(
+        weight: Float,
+        fill: Boolean,
+    ): Modifier = this
+
+    override fun Modifier.align(alignment: Alignment.Horizontal): Modifier = this
+
+    override fun Modifier.alignBy(alignmentLine: VerticalAlignmentLine): Modifier = this
+
+    override fun Modifier.alignBy(alignmentLineBlock: (Measured) -> Int): Modifier = this
+}
+
 @Composable
 fun StageObject(
     burst: Boolean = false,
@@ -142,6 +221,7 @@ fun StageObject(
         }
     Box(
         Modifier
+            .layoutId(STAGE_OBJECT)
             .fillMaxWidth()
             .then(if (height != null) Modifier.height(height) else Modifier.padding(top = 8.dp))
             .padding(bottom = if (start || short) 0.dp else 8.dp)
@@ -157,21 +237,22 @@ fun StageTitle(
 ) {
     val center = LocalStageAlign.current == StageAlign.Center
     val wide = stageIsWide()
-    Text(
+    WholeWordsText(
         text,
-        modifier
-            .padding(
-                top =
-                    when {
-                        stageIsShort() || !center -> 12.dp
-                        wide -> 40.dp
-                        else -> 24.dp
-                    },
-            ).fillMaxWidth()
-            .semantics {
-                heading()
-                liveRegion = LiveRegionMode.Polite
-            },
+        modifier =
+            modifier
+                .padding(
+                    top =
+                        when {
+                            stageIsShort() || !center -> 12.dp
+                            wide -> 40.dp
+                            else -> 24.dp
+                        },
+                ).fillMaxWidth()
+                .semantics {
+                    heading()
+                    liveRegion = LiveRegionMode.Polite
+                },
         style =
             MaterialTheme.typography.headlineMedium.let {
                 if (wide) it.copy(fontSize = 48.sp, lineHeight = 52.8.sp, letterSpacing = (-0.03).em) else it
@@ -277,4 +358,6 @@ fun StageReadout(
 private val SHORT_STAGE = 560.dp
 private val STAGE_FOOT = 100.dp
 private val STAGE_WIDTH = 480.dp
+private val BOOK_MARGIN = 24.dp
+private const val STAGE_OBJECT = "stage-object"
 private const val START_SHARE = 0.14f

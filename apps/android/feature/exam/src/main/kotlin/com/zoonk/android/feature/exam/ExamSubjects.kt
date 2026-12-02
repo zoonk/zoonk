@@ -18,7 +18,6 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
@@ -28,7 +27,6 @@ import com.zoonk.api.models.ExamView
 internal fun ExamSubjects(exam: ExamView) {
     val trends = exam.progress?.subjects.orEmpty()
     if (trends.isEmpty()) return
-    val subjects = areaSubjects(trends.map { it.name })
     val locale = currentLocale()
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -40,7 +38,7 @@ internal fun ExamSubjects(exam: ExamView) {
 
                 ListRow(
                     headline = { Text(trend.name) },
-                    leading = { AreaDot(subjects[trend.name] ?: Subject.General) },
+                    leading = { AreaDot(trend.colorKey) },
                     trailing = {
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Meter(latest, Modifier.width(METER_WIDTH))

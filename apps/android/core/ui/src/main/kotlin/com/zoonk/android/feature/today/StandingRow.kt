@@ -54,7 +54,6 @@ fun StandingRow(
         headline = { Text(title) },
         modifier = modifier.semantics { contentDescription = "$title, $said" },
         onClick = onClick,
-        chevron = true,
         leading = {
             Icon(
                 painterResource(
@@ -68,7 +67,7 @@ fun StandingRow(
                 tint = if (standing == Standing.Behind) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        trailing = { WeekRings(days, weekDate, markedDate) },
+        meta = { WeekRings(days, weekDate, markedDate) },
     )
 }
 
