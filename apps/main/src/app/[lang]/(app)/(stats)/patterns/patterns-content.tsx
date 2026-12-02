@@ -28,6 +28,19 @@ function renderUnit(chunks: React.ReactNode) {
 async function PatternsFinding({ patterns }: { patterns: ScorePatternsData }) {
   const [t, dayName] = await Promise.all([getExtracted(), getBestDayName(patterns.dayVerdict)]);
 
+  if (patterns.dayVerdict.kind === "even") {
+    return (
+      <p className="text-readout text-5xl" data-slot="patterns-finding">
+        {t.rich({
+          description:
+            "The patterns page's readout when the learner scores about the same on every weekday: “Every day” big, then a small label.",
+          message: "<big>Every day</big><small> about the same</small>",
+          values: { big: renderDay, small: renderUnit },
+        })}
+      </p>
+    );
+  }
+
   if (!dayName) {
     return (
       <p className="text-lg font-medium" data-slot="patterns-finding">
@@ -42,7 +55,7 @@ async function PatternsFinding({ patterns }: { patterns: ScorePatternsData }) {
       <span className="text-readout text-5xl">
         {t.rich({
           description:
-            "The weekday the learner answers best on, big, then a small label, such as “Friday best day”. On an even week, {day} is “Any day”.",
+            "The weekday the learner answers best on, big, then a small label, such as “Friday best day”.",
           message: "<big>{day}</big><small> best day</small>",
           values: { big: renderDay, day: dayName, small: renderUnit },
         })}
