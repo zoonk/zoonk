@@ -12,8 +12,15 @@
   "tutor_about_subject": "587b7312696a553a886d54e402f886f8c5b17573168124e6d43eb6f2ce9dfa36",
   "tutor_answer_failed": "c3cd11498dd54b41e4262391c14c08e14d79164b1c95a75aa821625c33c7f768",
   "tutor_ask": "59535619a20b04f59e18d7ebeaad5657a6a1cb16e5c80cef157140047f9d36a2",
+  "tutor_ask_answer": "6f35e9b1597406d492791a90803c494f4f85492288d4c720e9d71c2ff58199e5",
+  "tutor_ask_chapter": "2c0b225f97aae02a088a8fab2ea66ecd934df3264be3585f605d8b271b1c9652",
   "tutor_ask_for_help": "67369a362951ef6cad291865dca17b78b3e96d601cdf749b41574bb8abd95c97",
+  "tutor_ask_mock": "4421028a0a2f9023361aa5a025d5d85a2a3bf2583b668ae403b2dff2762d3973",
+  "tutor_ask_module": "fd401c830ea8a3f267826fbd51d6b619951636de3c59206fa62f22bce8dc7ef1",
+  "tutor_ask_plan": "31e376549564968038e9943694373051e347c9081b1064963d2f02f425d3e99d",
+  "tutor_ask_question": "3ae2f5bd4fac07614e0bbd90b774613d63ae46243481c5ba122f8b752517c40b",
   "tutor_ask_screen": "a8a0c82aa8cf09d425965ab89533659daa23f96a86cbbbd6362451f9e698ad96",
+  "tutor_ask_subject": "7a61f1886a1ab55e8a1697962827caf9ccb35882183de2a670cb642ef002eb2b",
   "tutor_check_again": "fe9069f0bb77e81ea3f4575a6145755c65630ee2819cf6bae7b88754adeb5ced",
   "tutor_close": "82c7a586aac5330be66b587dc9ae69ecf22464ffad9625701581980ceb015374",
   "tutor_deepen_added": "813a00a8cda3f5aa21b60427d36b877f00e05fbfaa0f3f240cd097245cea43d0",
@@ -136,6 +143,13 @@
     <string name="tutor_ask">Preguntar a %1$s</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">Pedir ayuda</string>
+    <string name="tutor_ask_chapter">Preguntar a %1$s sobre este capítulo</string>
+    <string name="tutor_ask_mock">Preguntar a %1$s sobre este simulacro</string>
+    <string name="tutor_ask_plan">Preguntar a %1$s sobre tu plan</string>
+    <string name="tutor_ask_subject">Preguntar a %1$s sobre esta materia</string>
+    <string name="tutor_ask_module">Preguntar a %1$s sobre este módulo</string>
+    <string name="tutor_ask_answer">Pregunta a %1$s sobre tu respuesta</string>
+    <string name="tutor_ask_question">Pregunta a %1$s sobre esta pregunta</string>
     <string name="tutor_ask_screen">Pregunta a %1$s sobre esta pantalla</string>
     <string name="tutor_description_answer">Pregunta sobre tu respuesta</string>
     <string name="tutor_description_step">Pregunta sobre esta pantalla</string>

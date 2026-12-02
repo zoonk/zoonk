@@ -150,13 +150,13 @@ test.describe("Today's mistakes", () => {
     ).toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
-    await expect(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Practice again/u })).toHaveCount(0);
 
     // The day goes on to its next stop, as its other blocks do.
     await page.getByRole("link", { name: /^Continue/u }).click();
     await expect(page).toHaveURL(/\/session$/u);
-    await expect(page.getByText("Up next")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Stop for today" })).toBeVisible();
 
     await page.goto("/today");
     await page.getByRole("button", { name: "2 done" }).click();
@@ -189,7 +189,7 @@ test.describe("Today's mistakes", () => {
 
     await page.getByRole("link", { name: /^Continue/u }).click();
     await expect(page).toHaveURL(/\/session$/u);
-    await expect(page.getByText("Up next")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Stop for today" })).toBeVisible();
 
     await page.goto("/today");
     await page.getByRole("button", { name: "2 done" }).click();

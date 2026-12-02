@@ -306,7 +306,7 @@ internal fun UnitPage(
             if (finished || next != null || ask != null) {
                 val note = if (finished) unitPracticeMessage(practice?.outcome) else null
                 BottomBar(note = note?.let { { BarNoteText(it) } }) {
-                    TaskActions { main ->
+                    TaskActions(ask = ask) { main ->
                         when {
                             finished -> {
                                 FinishedActions(
@@ -328,7 +328,6 @@ internal fun UnitPage(
                                 }
                             }
                         }
-                        ask?.invoke()
                     }
                 }
             }

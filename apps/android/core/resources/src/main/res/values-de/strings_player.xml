@@ -14,7 +14,6 @@
   "player_ai_note": "b0004c73467bd55c155dd64826e31248d0309bc4282ab5665575a078ff94ce85",
   "player_already_knew": "9a4b9df1bea7a234d07c51f0b6441694f1bd10e9070adfb6d0aba07266ea04df",
   "player_also_correct_label": "b668333b4e0b32cab88dd6c699d5d06725580669c631dafe709fce3093152e26",
-  "player_answer_feedback": "01d8fe06002ec55304ca3833c1a5caf49e281df362c4751d9e2bd33cfefb04b9",
   "player_answer_options": "9b4a48b2b7c5acebc46d88fcc4faddaa2169a082db98abd1fb0e6325c4d6ef6e",
   "player_ask_something_else": "9dbf3c265653656e8d2d3dc53ecda4b649c6c03464539a56cec631b2c5990e8c",
   "player_back": "0269238484808365c690fc814dd841f16d50bbeff49f02bc0fea5977baed6448",
@@ -238,7 +237,6 @@
     <string name="player_verdict_unchecked">Diesmal nicht geprüft</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">Diese Frage wurde aktualisiert, nachdem du angefangen hast, deshalb zählt diese Antwort nicht.</string>
-    <string name="player_answer_feedback">Feedback zur Antwort</string>
     <string name="player_spelled">Geschrieben:</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
     <string name="player_also_correct_label">Auch richtig:</string>

@@ -11,7 +11,7 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type Page, expect, test } from "./fixtures";
-import { pressUntil } from "./study-day";
+import { pressThrough } from "./study-day";
 
 const COURSE_TITLE = "Atoms up close";
 const MOCK_POSITION = 10_000;
@@ -79,15 +79,19 @@ async function createFinishedLevelExamGoal(userId: string) {
   return goal;
 }
 
+/** The lesson's story reaches the certificate after what else the lesson earned. */
 async function finishLastLesson(page: Page, lessonId: string) {
   await page.goto(`/learn/${lessonId}`);
   await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
   const next = page.getByRole("button", { name: /^Continue/u });
   await next.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Lesson complete" })).toBeVisible();
 
-  const moment = page.getByRole("dialog", { name: "Beginner complete!" });
-  await expect(moment).toBeVisible();
-  return moment;
+  await pressThrough(
+    page,
+    () => next.click({ timeout: 1000 }),
+    page.getByRole("heading", { level: 1, name: "Beginner complete!" }),
+  );
 }
 
 function readCertificate(goalId: string) {
@@ -111,17 +115,13 @@ test.describe("Course certificates", () => {
       }),
     ]);
 
-    const moment = await finishLastLesson(page, lesson.id);
-    await expect(moment.getByText(`On your certificate: ${name.name}`)).toBeVisible();
+    await finishLastLesson(page, lesson.id);
+
+    await expect(
+      page.getByRole("img", { name: `${name.name} completed ${COURSE_TITLE} · Beginner` }),
+    ).toBeVisible();
 
     const certificate = await readCertificate(goal.id);
-
-    // The moment ignores a tap in its first half second, meant for the screen before it.
-    await pressUntil(() => moment.getByRole("button", { name: /^Continue/u }).click(), moment, {
-      visible: false,
-    });
-
-    await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
     await expect
       .poll(async () => {
@@ -149,17 +149,22 @@ test.describe("Course certificates", () => {
     }
   });
 
-  test("a free learner's certificate waits behind the gate and stays theirs, and leaving keeps its moment", async ({
+  test("a free learner's certificate waits behind the gate and stays theirs", async ({
     browser,
     noProgressUser,
     userWithoutProgress: page,
   }) => {
     const { goal, lesson } = await createLastLessonGoal(noProgressUser.id);
-    const moment = await finishLastLesson(page, lesson.id);
+    await finishLastLesson(page, lesson.id);
 
-    await expect(moment.getByRole("button", { name: "Share" })).toBeHidden();
+    await expect
+      .poll(async () => {
+        const row = await readCertificate(goal.id);
+        return row.shownAt;
+      })
+      .not.toBeNull();
 
-    await moment.getByRole("link", { name: "See certificate" }).click();
+    await page.getByRole("link", { name: "View" }).click();
 
     await expect(
       page.getByRole("heading", { level: 1, name: "Certificates need a subscription" }),
@@ -168,7 +173,6 @@ test.describe("Course certificates", () => {
     await expect(page.getByRole("button", { name: "Share" })).toBeHidden();
 
     const certificate = await readCertificate(goal.id);
-    expect(certificate.shownAt).toBeNull();
 
     await page.getByRole("link", { name: "Subscribe" }).click();
     await expect(page).toHaveURL(/\/subscription$/u);

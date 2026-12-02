@@ -123,9 +123,14 @@ describe("lesson screens", () => {
           summary: { ideas: [{ text: "Electrons live in clouds." }], shape: "hub" },
         }),
         slots: {
-          completion: () => <h2>Block done</h2>,
-          completionHeader: ({ completion, menu }) =>
-            completion.status === "saved" ? <header aria-label="Today">{menu}</header> : null,
+          completion: ({ menu }) => (
+            <>
+              <div aria-label="Today" role="group">
+                {menu}
+              </div>
+              <h2>Block done</h2>
+            </>
+          ),
         },
       });
 
@@ -133,7 +138,7 @@ describe("lesson screens", () => {
       await continueFromMap();
       await expect.element(page.getByRole("heading", { name: "Block done" })).toBeVisible();
 
-      const header = page.getByRole("banner", { name: "Today" });
+      const header = page.getByRole("group", { name: "Today" });
       await expect.element(header.getByRole("button", { name: "Screen options" })).toBeVisible();
       await header.getByRole("button", { name: "Screen options" }).click();
       await page.getByRole("menuitem", { name: "Lesson map" }).click();

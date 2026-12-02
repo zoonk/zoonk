@@ -333,7 +333,7 @@ enum PracticeVerdict: Equatable {
     }
   }
 
-  var tone: FeedbackTone {
+  var tone: VerdictTone {
     switch self {
     case .right: .right
     case .wrong: .wrong
@@ -344,33 +344,16 @@ enum PracticeVerdict: Equatable {
 
 struct PracticeFeedbackPanel<Notes: View>: View {
   let verdict: PracticeVerdict
-  var streak = 0
   var correctAnswerText: RichInline?
-  /// A match checked pair by pair names the pairs the learner mixed up first.
-  var misses: MatchMisses?
   var explanation: String?
   var workedSteps: [String] = []
-  var citation: PracticeCitation?
   @ViewBuilder var notes: () -> Notes
 
   @Environment(\.legibilityWeight) private var legibilityWeight
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      FeedbackVerdict(Text(verdict.label), tone: verdict.tone) {
-        if streak >= 3 {
-          Label {
-            Text(
-              "\(streak) right in a row", tableName: "Practice",
-              comment: "Hyperdrive's quiet mark beside a right answer's verdict.")
-          } icon: {
-            Image(systemName: "chevron.up.2")
-          }
-          .typeStyle(.data)
-        }
-      }
-
-      misses
+      FeedbackVerdict(Text(verdict.label), tone: verdict.tone)
 
       if let correctAnswerText {
         Text(PracticeAnswerText.rightAnswerLine(correctAnswerText), legibility: legibilityWeight)
@@ -382,10 +365,6 @@ struct PracticeFeedbackPanel<Notes: View>: View {
 
       if !workedSteps.isEmpty {
         WorkedStepsView(steps: workedSteps)
-      }
-
-      if let citation {
-        CitationNote(citation: citation)
       }
 
       notes()
@@ -401,14 +380,12 @@ struct PracticeFeedbackPanel<Notes: View>: View {
 
 extension PracticeFeedbackPanel where Notes == EmptyView {
   init(
-    verdict: PracticeVerdict, streak: Int = 0, correctAnswerText: RichInline? = nil,
-    misses: MatchMisses? = nil, explanation: String? = nil, workedSteps: [String] = [],
-    citation: PracticeCitation? = nil
+    verdict: PracticeVerdict, correctAnswerText: RichInline? = nil, explanation: String? = nil,
+    workedSteps: [String] = []
   ) {
     self.init(
-      verdict: verdict, streak: streak, correctAnswerText: correctAnswerText,
-      misses: misses, explanation: explanation, workedSteps: workedSteps,
-      citation: citation, notes: { EmptyView() })
+      verdict: verdict, correctAnswerText: correctAnswerText, explanation: explanation,
+      workedSteps: workedSteps, notes: { EmptyView() })
   }
 }
 

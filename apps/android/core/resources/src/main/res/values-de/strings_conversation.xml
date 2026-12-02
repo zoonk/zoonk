@@ -60,7 +60,6 @@
   "conversation_goal_not_yet": "a92fc2c64094760ce1596b32785481b327a1e24596a24648f37b4a42bda96b83",
   "conversation_goals": "a4bea659b85414875d90fcb0825df7d4ccd6ced95956f383fa1d0a0253c9abfb",
   "conversation_goals_met": "92fb89831e0e5b57f8bf9b7319b8c04db934abcf7169d8f01a1d33ca6a84d250",
-  "conversation_goals_tile": "9c0f6b847e0065d73fb38a9491df4dc1a3c9e5da1141bc9258e38c47a420f411",
   "conversation_help": "3a3fbff574dff046233853794846de94b56e41334d70a0fa8e97d9fa4e4ddad9",
   "conversation_ielts_mock": "f22394d7c9ba1b554efe5397d03174ae108fd629912bfbf23bf217eafcbb719e",
   "conversation_in_progress": "477d35ac79545084d3b910b7fcd892f88f43878b1c8eb2dcd1def6df27c2135f",
@@ -121,7 +120,6 @@
   "conversation_send": "e6961e497dfa9a1ff330601a40e5d0b6b606a866da7e91d473e5506183539ed1",
   "conversation_sound_note": "bad2c858174d082de9682764379aa900b6301776b17922e74b75e526c52cde49",
   "conversation_stars": "b14a53934175d7308c76707c9f7d505009f1488cea3d85c3702a1fe79b813547",
-  "conversation_stars_rule": "cd608c10c226a942fa8a2acc5a653a5d15eebfc1995b7fa93cf5a0b400413e8d",
   "conversation_start": "adf228123002b43c6c459a8ccc416d590cee1156206f6f7346b37bf220328ed4",
   "conversation_start_failed": "6510ab840850e11122fb2f8cb5b4f39fb527bb6a397f903ef031a8c033422cbd",
   "conversation_start_preparing": "997e5dd65b804951f9742adc44a3809a7d78c0e33d53dd109be0c6f3966dd535",
@@ -268,10 +266,8 @@
     </plurals>
     <string name="conversation_challenge_passed">Herausforderung bestanden</string>
     <string name="conversation_not_this_time">Diesmal noch nicht</string>
-    <string name="conversation_goals_tile">Ziele</string>
     <string name="conversation_brain_power">Brain Power</string>
     <string name="conversation_try_again_later">Beim nächsten Lernen noch einmal</string>
-    <string name="conversation_stars_rule">Ein Stern fürs Abschließen, einer dafür, dass du alles vermittelt hast, und einer für ein Gespräch ohne Hilfe.</string>
     <string name="conversation_went_well">Was gut lief</string>
     <string name="conversation_said_well">Sätze, die du gut formuliert hast</string>
     <string name="conversation_to_improve">Was du verbessern kannst</string>

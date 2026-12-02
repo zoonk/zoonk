@@ -4,9 +4,7 @@ import { type MistakePracticeAnswerResult } from "@zoonk/core/mistakes/answer-mi
 import { type FinishMistakePracticeResult } from "@zoonk/core/mistakes/finish-mistake-practice";
 import { type MistakePracticeResult } from "@zoonk/core/mistakes/get-mistake-practice";
 import { type QuestionAnswer } from "@zoonk/core/sessions/contract";
-import { NOTHING_REACHED, type Reached } from "@zoonk/core/sessions/reached";
 import { type TaskSegment } from "../_components/task-header";
-import { mergeReached } from "../_utils/merge-reached";
 import { initialOrderAnswer } from "../questions/initial-order-answer";
 import { type AnswerSender, isIdeaFirst, isUnchangedAnswer } from "./drill/drill-types";
 
@@ -84,9 +82,10 @@ type PracticePhase =
 type PracticeState = {
   answerIds: string[];
   failures: number;
+  /** Mistakes this run took out of the notebook. */
+  fixed: number;
   index: number;
   phase: PracticePhase;
-  reached: Reached;
   steps: PracticeStep[];
   verdicts: PracticeVerdict[];
 };
@@ -136,9 +135,9 @@ export function createPracticeState(practice: readonly PracticeEntry[]): Practic
   return {
     answerIds: [],
     failures: 0,
+    fixed: 0,
     index: 0,
     phase: getOpeningPhase(steps[0]),
-    reached: NOTHING_REACHED,
     steps,
     verdicts: [],
   };
@@ -172,6 +171,7 @@ function answered(state: PracticeState, action: Extract<PracticeAction, { type: 
       ? [...state.answerIds, action.feedback.answerId]
       : state.answerIds,
     failures: 0,
+    fixed: state.fixed + action.feedback.fixedMistakeIds.length,
     phase: {
       ...phase,
       answer: action.spoken
@@ -181,7 +181,6 @@ function answered(state: PracticeState, action: Extract<PracticeAction, { type: 
       kind: "feedback" as const,
       spoken: action.spoken,
     },
-    reached: mergeReached(state.reached, action.feedback.reached),
     verdicts: [
       ...state.verdicts,
       action.feedback.lessonResult?.checked === false
@@ -239,13 +238,7 @@ export function practiceReducer(state: PracticeState, action: PracticeAction): P
     case "end":
       return { ...state, phase: { kind: "ending" } };
     case "ended":
-      return {
-        ...state,
-        phase: { kind: "ended", summary: action.summary },
-        reached: action.summary
-          ? mergeReached(state.reached, action.summary.reached)
-          : state.reached,
-      };
+      return { ...state, phase: { kind: "ended", summary: action.summary } };
     case "finishFailed":
       return state.phase.kind === "ending"
         ? { ...state, failures: state.failures + 1, phase: { kind: "finishFailed" } }
@@ -266,10 +259,15 @@ export function canPracticeAgain(state: PracticeState): boolean {
 }
 
 /** The run's own score, from its answers: a batch whose answers earn nothing new still has one. */
-export function getPracticeScore(state: PracticeState): { answered: number; correct: number } {
+export function getPracticeScore(state: PracticeState): {
+  answered: number;
+  correct: number;
+  fixed: number;
+} {
   return {
     answered: state.answerIds.length,
     correct: state.verdicts.filter((verdict) => verdict === "right").length,
+    fixed: state.fixed,
   };
 }
 

@@ -10,11 +10,6 @@ struct LessonOption: Identifiable {
   var picture: LessonStepImage?
 }
 
-/// Main's `PlayerChoiceSceneOptions`: number keys pick them on a hardware keyboard, and once
-/// checked only the right option and a wrong pick stay, unless it was a guess or every option says
-/// something after the check (`keepsEveryOption`). A picture option keeps its key, its verdict once
-/// checked, and its mark in its picture's top corners, each on the page's color so it reads over any
-/// picture.
 struct LessonOptionList: View {
   @Environment(\.lessonScreenHeight) private var screenHeight
   @Environment(\.hasHardwareKeyboard) private var hasKeyboard
@@ -25,7 +20,6 @@ struct LessonOptionList: View {
   let isLocked: Bool
   /// A guess is never wrong: a missed pick says "Your guess".
   var isGuess = false
-  var keepsEveryOption = false
   /// Picture options are still being drawn: a missing picture shows its placeholder.
   var picturesPending = false
   let select: (String) -> Void
@@ -38,10 +32,7 @@ struct LessonOptionList: View {
   }
 
   private var shown: [(marker: Int, option: LessonOption)] {
-    options.enumerated().compactMap { index, option in
-      isChecked && result(option) == nil && !isGuess && !keepsEveryOption
-        ? nil : (index + 1, option)
-    }
+    options.enumerated().map { index, option in (index + 1, option) }
   }
 
   var body: some View {

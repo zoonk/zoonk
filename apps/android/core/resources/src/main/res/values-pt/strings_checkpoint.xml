@@ -5,22 +5,13 @@
   "checkpoint_answers": "0188b51f6121cf698d4306248c50527bf89d796761edaa70f440c3cb69db9fac",
   "checkpoint_badge": "2e0b2bde172cc525f8e757af1c2c607ced320145ae4e28812dc7229f9f1379c9",
   "checkpoint_beat": "68a2c4e4e1f9dc787550af57c9b550e70fa0a37a33e677480344243725f13384",
-  "checkpoint_broken": "deb4c5f603ba346fad301a1c9c31763a0a7ade3edf8e9e0362883d3b6c2f7f35",
-  "checkpoint_broken_all": "66f9d1a41e4f9208877c4e1b147b63fe670d9448646f77be0c3a6791a897b487",
-  "checkpoint_confirm": "452650635b7df3497534ad8b1b9e8cf1e6f555543b301483c8e7600493fc9d4f",
   "checkpoint_every_answered": "d446083b0c131a48e3b38ba2feda24a45d735489c0bc999dfd85a3f1a44bc7ad",
   "checkpoint_final": "ecfbe972d69a15278814704945c327e7baee7c7ae1b9ca140ec821894746b458",
   "checkpoint_finishing": "06a326da61b879a40470cb4e458ddac98d3dcfb3268785b61a8c3a644af21d82",
-  "checkpoint_held": "ad60b103ce7757e7f12d8369200f8018d56a97b126476d3170a5ad49d6a99f01",
-  "checkpoint_lost_line": "5ec0583cf8fe526d46c25b3b109e70a0e10e99bb97fb18a1e122fc5a6f73eb45",
-  "checkpoint_needed_to_win": "8af32e5c5bdc5ff48ac3399165ddc32aaac2554ee2f555999184a1eb2c3107b7",
   "checkpoint_new_try_next": "25842898b475edffddb70c5f565adb2bec5baadd219713d2e816a8a74031e54e",
   "checkpoint_new_try_tomorrow": "ef9efe2e25c660af0d4c3cc50b7e4cb09a613d43dae2c72824ff980276ef722f",
-  "checkpoint_next": "4e470161301a674e7a478297c7603e2561b90a6299ce7d6129e1ef4d2cb7bdfd",
   "checkpoint_next_phase": "2417d1414ad8177de406443edf63f88658238949895f25d5299981b88037fbe3",
   "checkpoint_next_phase_open": "861d8a206aad658b6e6fb9350e1edc97ffe7f738022ec0473c47d731de3d4658",
-  "checkpoint_no_hints_boss": "13791e4c0e54eedb5005acd423513091d4493c26b41aa3a8b07f8cc46a2a3d82",
-  "checkpoint_no_hints_weekly": "db67901afe279639eae076175ecc7512d7f12ad6fa48a95c3b355331259e6862",
   "checkpoint_no_questions_left": "dfd3185db6d8225ae0d2641c2895867c8e9bafe7b4edeb8853fd8aa95feada0e",
   "checkpoint_not_this_time": "efcb23a9f729eaa669052aaef6916c4336ced6ce59405bd020bc1e43429c4d9d",
   "checkpoint_nothing_lost": "580060cc1b9c784ff3c5863cfe38725349cb7f3f7d8f12399844ad43d34665c2",
@@ -41,17 +32,13 @@
   "checkpoint_review": "66cdb6a2fffc98a4b6c3330df07f062cb0a5ba6a7512a50ba8c8f7c3cccfdc26",
   "checkpoint_rewards": "284e88905170e98451fa4bca5cc6ff191d702b0a9a32a3b32fb4e44ef6a283bb",
   "checkpoint_right_to_win": "7c78200d030e22e1d012cd133ba25fb6bfb0dbf52947e056ec89b3145dacf604",
-  "checkpoint_see_result": "8786a754d43022725b759f23608c0481d5235701a5afed64af9793692ef7c676",
   "checkpoint_shield": "7e57f3d8c621a1306b09e40a9cc2734b0175062318f69c62d7eba01b5f790765",
   "checkpoint_shield_value": "98a0134dabcaec7e1aa47c84d172d25c01d4bcd2ef34989022ede98632999679",
-  "checkpoint_to_go": "1cf828525d3228815f2e5782dcfdbda63fd772fd20ee38fe047068b47155c82b",
   "checkpoint_trickster": "6fc3316cee5379c5a6c36f6673e364e31c6e6a80119199f894397c7bb88548c4",
   "checkpoint_weekly": "a92306ae14f6a749c73936c7725c2529e1bfdc173c50d7bc1fa8516782f7fafb",
   "checkpoint_weekly_done": "5c3d68e06c75e8ebc66e8ff5ce2079acce68229b3f170286f7f830ee45b359fa",
   "checkpoint_whats_next": "70051114efb861089478ca78f4b8dd3e9b32368d4bc2cf5837c397c845c78b16",
-  "checkpoint_why_later": "9702a98740fa484b7582a73d4debfa4b687a56020da4c1128b0b3717eaa5ef37",
-  "checkpoint_winning": "12f0bb016c9adda07aa4c3613f862a53f4d4b2260d56101a036cc3468e64f6ea",
-  "checkpoint_won_line": "9a4bf606a02e10f7a0bceb2ef6659ee3c8b929d1d152e63986ba5662d6392b2c"
+  "checkpoint_winning": "12f0bb016c9adda07aa4c3613f862a53f4d4b2260d56101a036cc3468e64f6ea"
 }
 -->
 <resources>
@@ -61,12 +48,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase">Desafio da fase %1$s</string>
     <string name="checkpoint_phase_plain">Desafio da fase</string>
-    <string name="checkpoint_confirm">Confirmar</string>
-    <string name="checkpoint_next">Próximo</string>
-    <string name="checkpoint_see_result">Ver resultado</string>
-    <string name="checkpoint_why_later">Você vai entender por quê no final.</string>
-    <string name="checkpoint_won_line">O escudo dele quebrou. Você venceu!</string>
-    <string name="checkpoint_lost_line">O escudo dele resistiu desta vez.</string>
     <string name="checkpoint_retry_tomorrow">Revanche amanhã.</string>
     <plurals name="checkpoint_retry_after_lessons">
         <item quantity="one">Revanche amanhã, depois de %d aula curta.</item>
@@ -81,20 +62,6 @@
         <item quantity="many">%1$d de %2$d quebradas</item>
         <item quantity="other">%1$d de %2$d quebradas</item>
     </plurals>
-    <plurals name="checkpoint_to_go">
-        <item quantity="one">Falta %d</item>
-        <item quantity="many">Faltam %d</item>
-        <item quantity="other">Faltam %d</item>
-    </plurals>
-    <!-- The shield wasn't broken: the boss won. -->
-    <string name="checkpoint_held">Resistiu</string>
-    <!-- The whole shield is broken: the learner won. -->
-    <string name="checkpoint_broken_all">Quebrado</string>
-    <plurals name="checkpoint_broken">
-        <item quantity="one">%d quebrada</item>
-        <item quantity="many">%d quebradas</item>
-        <item quantity="other">%d quebradas</item>
-    </plurals>
     <string name="checkpoint_no_questions_left">Nenhuma pergunta restante</string>
     <plurals name="checkpoint_questions_left">
         <item quantity="one">%d pergunta restante</item>
@@ -107,8 +74,6 @@
         <item quantity="many">%d acertos para vencer</item>
         <item quantity="other">%d acertos para vencer</item>
     </plurals>
-    <string name="checkpoint_no_hints_boss">Sem dicas. Depois de cada resposta, você vai saber se acertou ou errou. No final, vai entender por quê e conhecer as armadilhas que ele preparou.</string>
-    <string name="checkpoint_no_hints_weekly">Sem dicas. Depois de cada resposta, você vai saber se acertou ou errou e, no final, vai entender por quê.</string>
     <string name="checkpoint_winning">Ao vencer</string>
     <string name="checkpoint_finishing">Ao concluir</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
@@ -120,11 +85,6 @@
     <string name="checkpoint_weekly_done">Desafio semanal concluído</string>
     <string name="checkpoint_beat">Você venceu o Pegadinha!</string>
     <string name="checkpoint_not_this_time">Não foi dessa vez</string>
-    <plurals name="checkpoint_needed_to_win">
-        <item quantity="one">Você precisava de %d acerto para vencer.</item>
-        <item quantity="many">Você precisava de %d acertos para vencer.</item>
-        <item quantity="other">Você precisava de %d acertos para vencer.</item>
-    </plurals>
     <string name="checkpoint_rewards">Recompensas</string>
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase_complete">Fase %1$s concluída</string>

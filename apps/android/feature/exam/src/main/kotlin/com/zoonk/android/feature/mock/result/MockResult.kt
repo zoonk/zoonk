@@ -54,7 +54,6 @@ import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.StepPagerActions
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.barButtonEnd
 import com.zoonk.android.ui.components.isWideLayout
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.stepHeading
@@ -259,6 +258,7 @@ internal fun MockResult(
                             current?.let { if (it.id !in left) left = left + it.id }
                             reachedId = shown[to].id
                         },
+                        ask = { TutorAskButton(TutorScope.Mock(blockId), app, navigator) },
                     ) { main ->
                         if (asking != null) {
                             val (copy, offer) = asking
@@ -302,7 +302,6 @@ internal fun MockResult(
                         if (result != null && hasDetails(view, result, about)) {
                             TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
                         }
-                        Box(Modifier.barButtonEnd()) { TutorAskButton(TutorScope.Mock(blockId), app, navigator) }
                     },
                     bottomBar = actions.takeUnless { nextAfterFold },
                     aside =

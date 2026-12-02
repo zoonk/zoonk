@@ -18,7 +18,6 @@
   "pronunciation_say_it_like": "bea98d8cb3b2de0b26f25da7a97ba60f7528596c7894b72845a4ec901e13e4d1",
   "pronunciation_see_how": "83d925a448c1d653d9bfebdaa011035ab90d70736c7ca3e1c2635280dbea766d",
   "pronunciation_skip": "9e701d017456d321ee5d3a433c41488cac1dc0803ee6fdf59d8c82dd7855c174",
-  "pronunciation_sounded_right": "48cca9f1737fe6a0c1838f5e7efbff75620c7dc151acac1f12a4cd4ee72a141c",
   "pronunciation_title": "d82334a471d3290d936c0a49f6eb0a7019288a5553d33466e207a2a309715361",
   "pronunciation_try_again": "79194533775ee01147f4dd3aa804ece7f1af4a53d085a0acccd37d930c9e8beb"
 }
@@ -35,7 +34,6 @@
     <string name="pronunciation_skip">Pular</string>
     <string name="pronunciation_microphone_off">Para falar a palavra, permita que o Zoonk acesse o microfone nas Configurações. Você pode pular por enquanto.</string>
     <string name="pronunciation_microphone_unavailable">Não dá para usar seu microfone, então pule esta palavra.</string>
-    <string name="pronunciation_sounded_right">Soou certo</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">A gente ouviu “%1$s”</string>
     <!-- Says the same word again. -->

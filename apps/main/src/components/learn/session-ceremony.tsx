@@ -1,6 +1,7 @@
 "use client";
 
 import { saveBuddyAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
+import { useBrowserOrigin } from "@/lib/http/use-browser-origin";
 import {
   type CertificateFacts,
   type OwnedCertificateFacts,
@@ -9,19 +10,10 @@ import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { MilestoneCeremony } from "@zoonk/learn/ceremonies/milestone-ceremony";
 import { CertificateMoment } from "@zoonk/learn/certificates/certificate-moment";
 import { type EarnedMoments } from "@zoonk/learn/session/moment-ceremony";
-import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificateLinks } from "@zoonk/utils/certificate-links";
 import { useState } from "react";
 import { markCertificateShownAction, saveCertificateNameAction } from "./certificate-actions";
 import { markMilestoneShownAction } from "./milestone-actions";
-
-/** Links come from the browser's own origin, so a preview's point at the preview; the server has none. */
-function useBrowserOrigin(): string | null {
-  return useBrowserValue(
-    () => globalThis.location.origin,
-    () => null,
-  );
-}
 
 export function SessionCertificates({
   beforeCeremony = false,

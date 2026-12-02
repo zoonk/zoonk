@@ -60,7 +60,6 @@
   "conversation_goal_not_yet": "8aacdbf391b52e687f82440b4def66eeae13acc0f7287b274ae1f497c59fb2a0",
   "conversation_goals": "2470e1f1d170e5073d6f8e04c578ed6875a9ca9adad6c906a92837a9315e68a0",
   "conversation_goals_met": "e3133b922559caa731a75f50abe59ad7b9a51f3ec8cd1195536db9a803c776cd",
-  "conversation_goals_tile": "c86cb9a2671ab253e07377f20e331e70bac1663097481a97bff7cf895b10f7f4",
   "conversation_help": "af4e3e79017894e01e1aa387a80246cad4e90b11e0ae16b3f91566711ca304c0",
   "conversation_ielts_mock": "15a9e1b6b8d3b1c22cf6a57dd5ebee5dd312f8505305cc93f17cc7f49fda37b7",
   "conversation_in_progress": "9bef4ff1b0d23f96f426b5fa504941e12e97a0f5bee354b12f32241049d37666",
@@ -121,7 +120,6 @@
   "conversation_send": "f54be1cba36df2bf32f9291214511a4e6346236266124bf2a1d45fb8a3bc095b",
   "conversation_sound_note": "71a5336b007b1262693829eb67dd3ce205313a033570404f01e8276e34cb7eaf",
   "conversation_stars": "cc9aa602319477eb0943df3648bd04c54a3fb3bc00472e2969498c979ee86e72",
-  "conversation_stars_rule": "2119cb6c5b8581a7f7c45c143087288117dccc3291b65c16b43e61d9f5d9c785",
   "conversation_start": "829fcf69767c40da690b46b7710d285d475e43200191194aac6c27e1bfe411e9",
   "conversation_start_failed": "b8853b9fac1ca7d18db8867aa0f24fcb7b0d1c395d8c1a5ce283727c2dd1bb1a",
   "conversation_start_preparing": "7c74e9cc415cda303c82f679260370e4b14dced8b42189ec786a789a6c05f41b",
@@ -269,10 +267,8 @@
     </plurals>
     <string name="conversation_challenge_passed">Desafio concluído</string>
     <string name="conversation_not_this_time">Não foi desta vez</string>
-    <string name="conversation_goals_tile">Objetivos</string>
     <string name="conversation_brain_power">Poder Mental</string>
     <string name="conversation_try_again_later">Revanche na próxima vez que você estudar</string>
-    <string name="conversation_stars_rule">Uma estrela por terminar, uma por conseguir comunicar tudo e uma por não usar a Ajuda.</string>
     <string name="conversation_went_well">O que foi bem</string>
     <string name="conversation_said_well">Frases que você falou bem</string>
     <string name="conversation_to_improve">Para melhorar</string>

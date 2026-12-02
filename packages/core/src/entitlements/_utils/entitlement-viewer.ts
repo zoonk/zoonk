@@ -1,6 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
-import { findActiveSubscription, hasActiveSubscription } from "../../auth/subscription";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import {
+  findActiveSubscription,
+  findActiveSubscriptionForUser,
+  hasActiveSubscription,
+} from "../../auth/subscription";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { getSession } from "../../users/get-session";
 import { type EntitlementTier } from "../contract";
@@ -26,9 +30,12 @@ export async function getEntitlementViewer(): Promise<EntitlementViewer | null> 
   return { isGuest: false, tier, userId };
 }
 
-/** Internal, for workflows: `userId` must come from the learner's own write. Same fresh check. */
-export async function getEntitlementViewerFor(userId: string): Promise<EntitlementViewer | null> {
-  const user = await prisma.user.findUnique({
+/** Internal fresh check for a learner ID from a session or the learner's own write. */
+export async function getEntitlementViewerFor(
+  userId: string,
+  tx?: TransactionClient,
+): Promise<EntitlementViewer | null> {
+  const user = await (tx ?? prisma).user.findUnique({
     select: { isAnonymous: true },
     where: { id: userId },
   });
@@ -41,9 +48,11 @@ export async function getEntitlementViewerFor(userId: string): Promise<Entitleme
     return { isGuest: true, tier: "guest", userId };
   }
 
-  const tier = (await findActiveSubscription(userId)) ? "plus" : "free";
+  const subscription = tx
+    ? await findActiveSubscriptionForUser({ client: tx, now: new Date(), userId })
+    : await findActiveSubscription(userId);
 
-  return { isGuest: false, tier, userId };
+  return { isGuest: false, tier: subscription ? "plus" : "free", userId };
 }
 
 /** Display reads only; writes and workflow starts must use the fresh getEntitlementViewer check. */

@@ -47,10 +47,8 @@ function review({
           finish: async () => ({ status: "failed" }),
           lessonMaps,
           save: async () => true,
-          stop: async () => true,
         }}
         block={{ id: blockId, status: "active" }}
-        blocks={[]}
         deck={deck}
         exitHref="/today"
         hrefs={{ chapter: "/chapters", exit: "/today", lesson: "/learn" }}

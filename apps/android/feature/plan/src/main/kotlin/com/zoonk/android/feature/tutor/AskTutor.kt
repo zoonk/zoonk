@@ -28,12 +28,12 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 
 /**
- * Main's "Ask {buddy}" after a task's main action, as on a lesson's screen: the buddy's face in a
- * square, its words as the tooltip, opening the conversation about [scope] under its [quote].
+ * Main's "Ask {buddy}" after a bar's main action, on a lesson, a result, a chapter's or a subject's page: the buddy's face
+ * in a square, its name as the tooltip and what it's asked about for TalkBack, opening the conversation about [scope] under
+ * its [quote].
  */
 @Composable
 fun TutorAskButton(
@@ -64,11 +64,12 @@ fun TutorAskButton(
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val identity = tutorIdentity(summary.value)
-    val label = identity.askText()
+    val name = identity.askText()
+    val label = askLabel(scope, identity)
 
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(label) } },
+        tooltip = { PlainTooltip { Text(name) } },
         state = rememberTooltipState(),
     ) {
         BadgedBox(badge = { if (nudged) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {

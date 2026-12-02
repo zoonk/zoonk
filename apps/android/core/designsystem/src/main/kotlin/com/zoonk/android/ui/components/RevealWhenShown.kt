@@ -28,9 +28,6 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
-/** Whether the screen brings its own feedback into view, as the lesson player does to keep its question in sight too. */
-val LocalOwnFeedbackReveal = staticCompositionLocalOf { false }
-
 /**
  * A page a [revealWhenShown] scrolls by main's rule ([reveal]): its [scroll], the box it shows ([revealPage]) and the
  * parts a reveal never leaves as a sliver at its top ([keptWhole]).

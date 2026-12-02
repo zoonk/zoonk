@@ -5,22 +5,13 @@
   "checkpoint_answers": "dffcda18b1e579742bee99d5668bcd8290d5a1330ea8d78214d3acb9cbe160c3",
   "checkpoint_badge": "bb04d2bccff96bd2989c1eb096a147da7e0bd7bf3e21e71d9824d6c56c577124",
   "checkpoint_beat": "47b31a45fe7e464375fc26b7200ec19a2b1e0ae739ca8573ad72a3e22fc386aa",
-  "checkpoint_broken": "7c114f5ee955935d4f48532f2f855a5d5916a2c55285dc1f272eb13a667eb71f",
-  "checkpoint_broken_all": "179779e4dde20f451c030b7a8fae114f559d26c17e86540432e58885064b9da6",
-  "checkpoint_confirm": "6119f45653d8bd2b129f7e361d1fdb25100cfb882bebbeadb578477a3150d8ad",
   "checkpoint_every_answered": "c7eab8ee130d4d1f81968db4cd2666874371a9354af653cb0d9b791046a65dda",
   "checkpoint_final": "ac63c4e51583637da016a62efc3fe6e566b15ba4f175bf87e670ee1b7f3b39f9",
   "checkpoint_finishing": "82c95546b48eeae2df3d607ed9aa2b89d5537f82b80f1a9481e7002108171fdd",
-  "checkpoint_held": "15e7b23e860c015d88f962c566ef2e7d62813664a3d7e0623198e9d1a1fe95b1",
-  "checkpoint_lost_line": "6d35cb9958b1a67b9620bf12b266c958f83bf78df491348c8af167556b24dfbb",
-  "checkpoint_needed_to_win": "df0f77f4f2a3be0d249e28e125b9c385db9963e6f5d0fb91c30c5986256fa5fc",
   "checkpoint_new_try_next": "6ff8638cf45e0d0e9b1c722ca37c546b36c022d1a03997eb5bbe9588086fc514",
   "checkpoint_new_try_tomorrow": "118c696330d7a291d465d5c4693c28c3a0354a2386cc97cdd364a73fda95f995",
-  "checkpoint_next": "adc0e22fcdb224b36f1281f412299a7952df98125cdc6e43efaa82d85e8ec40e",
   "checkpoint_next_phase": "5f2361eec9b5001180048b15222ea054e87dccdf758a713f4c0b50aab4f24f87",
   "checkpoint_next_phase_open": "60794a3e47384d2424183b943f48f2d75e3a2d889d7c18555478c1324ef10cfc",
-  "checkpoint_no_hints_boss": "be81c334e44b1be4d8fe9374bf7824c9055a56dab87b5e0f654c9ceb0056a32d",
-  "checkpoint_no_hints_weekly": "1a3145f8a86795b4eab036c0a891d7cbc118cb526c0822f129107669e7c75a7c",
   "checkpoint_no_questions_left": "813ba353daa5862462377be824b3d210620dad6917d8bbdadd69d64758df3408",
   "checkpoint_not_this_time": "ca0860ff4b5d6c8dee52c89541d7f7aa251b46b4ce68dcc6c79de144ca4c072c",
   "checkpoint_nothing_lost": "c5ed01079d7c1bfd341e4646b3d4681733f283a0d1f0c8baee64fa9403708520",
@@ -41,17 +32,13 @@
   "checkpoint_review": "99713eb7c8f4dd05ad1e0333e647dffaff10cc4d515243899c35e79b570cb41a",
   "checkpoint_rewards": "2192af6a53970dc6bd45cf06f50042c6627f1f4d2b640a4b956740260f5e7361",
   "checkpoint_right_to_win": "7815f14d073074f2b3ab6324ecf3f028897e58b2fe3149956592ab56b8d21ca6",
-  "checkpoint_see_result": "695f11f9a21cc57482316fc9da671255a7c98a651cb2f523b3f7ed8d5d2c13a8",
   "checkpoint_shield": "5733f4f3474101d0e2442e0e35be543554cb8e5ca9ad32c2cab1d746c1ae00af",
   "checkpoint_shield_value": "2bfb4435800f2a64e31f38d622d98fb167d572f59e3b371f480982536debf892",
-  "checkpoint_to_go": "a01bd84c5daad48be81deab21ba74b11d47ff66ba1befa4a63688e8bb7701412",
   "checkpoint_trickster": "07ada7e0de2e939b2eb65ba0218b40a0dc0aacf50511e6f7acf60fbf62d32c13",
   "checkpoint_weekly": "37ffa47a3b6e6d918582fd0a28f9f34e18085aa38bebda85592725bf0ac33b22",
   "checkpoint_weekly_done": "128861164732b10d70906019ab80352a9cacbe6863b4289975ced76bd91d6ce8",
   "checkpoint_whats_next": "ce4da114e46421f4ee5e7ce55bb2162bf524b98039c81739ed78b62c42f098a2",
-  "checkpoint_why_later": "0e472d33ef82902fee13f41c6016b29dfec87542613defcfec37159c261e19ab",
-  "checkpoint_winning": "ab646c515301d65aed76ef4f3c8e39ae1c3c00dfb3f8ef6d38d7ee13dd5f6b11",
-  "checkpoint_won_line": "82e4d2630881b26e2fa3650a7b0880ed280c073e673950ba242acec1ce96c8f3"
+  "checkpoint_winning": "ab646c515301d65aed76ef4f3c8e39ae1c3c00dfb3f8ef6d38d7ee13dd5f6b11"
 }
 -->
 <resources>
@@ -61,12 +48,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase">%1$s. aşama meydan okuması</string>
     <string name="checkpoint_phase_plain">Aşama meydan okuması</string>
-    <string name="checkpoint_confirm">Onayla</string>
-    <string name="checkpoint_next">Sonraki</string>
-    <string name="checkpoint_see_result">Sonucu gör</string>
-    <string name="checkpoint_why_later">Nedenini en sonda göreceksin.</string>
-    <string name="checkpoint_won_line">Kalkanı kırıldı. Kazandın!</string>
-    <string name="checkpoint_lost_line">Bu kez kalkanı dayandı.</string>
     <string name="checkpoint_retry_tomorrow">Yarın rövanş var.</string>
     <plurals name="checkpoint_retry_after_lessons">
         <item quantity="one">Yarın %d kısa dersten sonra rövanş var.</item>
@@ -79,18 +60,6 @@
         <item quantity="one">%1$d / %2$d plaka kırıldı</item>
         <item quantity="other">%1$d / %2$d plaka kırıldı</item>
     </plurals>
-    <plurals name="checkpoint_to_go">
-        <item quantity="one">%d kaldı</item>
-        <item quantity="other">%d kaldı</item>
-    </plurals>
-    <!-- The shield wasn't broken: the boss won. -->
-    <string name="checkpoint_held">Dayandı</string>
-    <!-- The whole shield is broken: the learner won. -->
-    <string name="checkpoint_broken_all">Kırıldı</string>
-    <plurals name="checkpoint_broken">
-        <item quantity="one">%d plaka kırıldı</item>
-        <item quantity="other">%d plaka kırıldı</item>
-    </plurals>
     <string name="checkpoint_no_questions_left">Soru kalmadı</string>
     <plurals name="checkpoint_questions_left">
         <item quantity="one">%d soru kaldı</item>
@@ -101,8 +70,6 @@
         <item quantity="one">Kazanmak için %d doğru cevap gerekli</item>
         <item quantity="other">Kazanmak için %d doğru cevap gerekli</item>
     </plurals>
-    <string name="checkpoint_no_hints_boss">İpucu yok. Her cevaptan sonra doğru mu yanlış mı olduğunu, en sonda da nedenini ve Hilebaz’ın kurduğu tuzakları göreceksin.</string>
-    <string name="checkpoint_no_hints_weekly">İpucu yok. Her cevaptan sonra doğru mu yanlış mı olduğunu, en sonda da nedenini göreceksin.</string>
     <string name="checkpoint_winning">Kazanınca</string>
     <string name="checkpoint_finishing">Tamamlayınca</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
@@ -114,10 +81,6 @@
     <string name="checkpoint_weekly_done">Haftalık meydan okuma tamamlandı</string>
     <string name="checkpoint_beat">Hilebaz’ı yendin!</string>
     <string name="checkpoint_not_this_time">Bu kez olmadı</string>
-    <plurals name="checkpoint_needed_to_win">
-        <item quantity="one">Kazanmak için %d doğru cevaba ihtiyacın vardı.</item>
-        <item quantity="other">Kazanmak için %d doğru cevaba ihtiyacın vardı.</item>
-    </plurals>
     <string name="checkpoint_rewards">Ödüller</string>
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase_complete">%1$s. aşama tamamlandı</string>

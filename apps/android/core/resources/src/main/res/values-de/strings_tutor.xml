@@ -12,8 +12,15 @@
   "tutor_about_subject": "19314fd258a430bda7cee32cd36a46c9f852bcdbddee06af521f00226e404c45",
   "tutor_answer_failed": "dfe86faa3bf5fc3965a3a5e1cd281082e8b80fbf4cb5834f8656e60fc94a2f70",
   "tutor_ask": "edc82a240b72e8258056355d5efbd1224bb709d7507fed75b2153e5be81e4851",
+  "tutor_ask_answer": "933b9cb1b5c5867cdc2902e8307b63b8be69fe59d90676a2bad48cbe099b8934",
+  "tutor_ask_chapter": "aa564ce50d82423409fd1acd25022ff5a23668ed3160db6d76cfd29f54f9e8d6",
   "tutor_ask_for_help": "64dc83860b4f9bd817daf2b3af6fcf275c363f3708f5e28e242a35a21299ace7",
+  "tutor_ask_mock": "ae908cd0b5f8c9a6559b03a8291870541fbd5939dbcdcb3e5b0b673023739006",
+  "tutor_ask_module": "97c30455d4c29629b0ec1e7d69e75feab10b85eb5662506d89c4db02a43f8c5d",
+  "tutor_ask_plan": "a25ccb079e2debeb683640d662445113b379caf5a683253e5a8842e4e29b33c4",
+  "tutor_ask_question": "343057fdb09128e80004c8ab5ce0877158c9e0e0ea63f56481fbdcbb96030cf2",
   "tutor_ask_screen": "f70ccf1ffd1b60b7d11cb270dbb6c0b50427ed68f6ec4adba5832834ea12914a",
+  "tutor_ask_subject": "4c236b2d7dda7c88bf1960179e2887f10796f80d42e42a0368dff16a415fabaf",
   "tutor_check_again": "2d7f8a5b89dc8d94e699d34d71cc64398145d90d1d29e4f74ca09f53756593d4",
   "tutor_close": "f0369ef5cc9a3c0e27f8ae5c94eba49b8b2168154eb3c8669881b7920a4def7a",
   "tutor_deepen_added": "96f6606fbec6755f2b6e958aecc0a30deb01947f4d040accfc445d90bb642382",
@@ -136,6 +143,13 @@
     <string name="tutor_ask">Frag %1$s</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">Um Hilfe bitten</string>
+    <string name="tutor_ask_chapter">Frag %1$s zu diesem Kapitel</string>
+    <string name="tutor_ask_mock">Frag %1$s zu dieser Probeprüfung</string>
+    <string name="tutor_ask_plan">Frag %1$s zu deinem Plan</string>
+    <string name="tutor_ask_subject">Frag %1$s etwas zu diesem Fach</string>
+    <string name="tutor_ask_module">Frag %1$s etwas zu diesem Modul</string>
+    <string name="tutor_ask_answer">Frag %1$s zu deiner Antwort</string>
+    <string name="tutor_ask_question">Frag %1$s zu dieser Frage</string>
     <string name="tutor_ask_screen">Frag %1$s zu dieser Seite</string>
     <string name="tutor_description_answer">Frag etwas zu deiner Antwort</string>
     <string name="tutor_description_step">Frag zu dieser Seite</string>

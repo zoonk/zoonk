@@ -7,6 +7,23 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.limitWords
 
 @Composable
+internal fun askLabel(
+    scope: TutorScope,
+    identity: TutorIdentity,
+): String =
+    identity.askText(
+        when (scope) {
+            is TutorScope.Chapter -> R.string.tutor_ask_chapter
+            is TutorScope.Mock -> R.string.tutor_ask_mock
+            is TutorScope.Plan -> R.string.tutor_ask_plan
+            is TutorScope.Subject -> if (scope.module) R.string.tutor_ask_module else R.string.tutor_ask_subject
+            is TutorScope.Answer -> R.string.tutor_ask_answer
+            is TutorScope.Item -> if (scope.answered) R.string.tutor_ask_answer else R.string.tutor_ask_question
+            is TutorScope.Lesson, is TutorScope.Step -> R.string.tutor_ask_screen
+        },
+    )
+
+@Composable
 internal fun descriptionLabel(scope: TutorScope): String =
     stringResource(
         when (scope) {

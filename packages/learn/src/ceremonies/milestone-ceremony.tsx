@@ -2,7 +2,6 @@
 
 import { beltColorClasses } from "@zoonk/ui/components/belt-indicator";
 import { BuddyActor } from "@zoonk/ui/components/buddy-actor";
-import { Burst, type Spark } from "@zoonk/ui/components/burst";
 import { DialogDescription, DialogTitle } from "@zoonk/ui/components/dialog";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -12,6 +11,7 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import { toBeltColor } from "../_utils/use-belt-name";
 import { type LearnBuddy, resolveLearnBuddy, useBuddyName } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
+import { StageBurst } from "../session/story/story-burst";
 import { useCeremonyClosing } from "./ceremony-closing";
 import { CeremonyBar, CeremonyFrame, useCeremonyFrame } from "./ceremony-frame";
 import { type CeremonyMilestone, toBuddyGlasses, useCeremonyCopy } from "./use-ceremony-copy";
@@ -59,18 +59,6 @@ function stageClass(belt: BeltColor | null): string {
   return cn(beltColorClasses[belt], "opacity-20 dark:opacity-25");
 }
 
-/** In px from the stage's middle. */
-const STAGE_SPARKS: readonly Spark[] = [
-  { size: 13, x: -128, y: -50 },
-  { size: 10, x: -68, y: -118 },
-  { size: 14, x: 18, y: -136 },
-  { size: 10, x: 98, y: -96 },
-  { size: 13, x: 136, y: -8 },
-  { size: 10, x: 104, y: 82 },
-  { size: 12, x: -12, y: 132 },
-  { size: 10, x: -108, y: 84 },
-];
-
 function CeremonyArt({
   buddy: learnerBuddy,
   milestone,
@@ -92,9 +80,7 @@ function CeremonyArt({
           stageClass(milestone.kind === "belt" ? belt : null),
         )}
       />
-      {milestone.kind !== "glasses" && (
-        <Burst className="text-brain top-1/2 left-1/2" delayMs={BEAT_MS} sparks={STAGE_SPARKS} />
-      )}
+      {milestone.kind !== "glasses" && <StageBurst />}
       <BuddyActor
         beltColor={milestone.kind === "belt" && belt ? belt : buddy.beltColor}
         className="relative [--buddy-height:--spacing(47)] sm:[--buddy-height:--spacing(56)]"

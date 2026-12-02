@@ -109,6 +109,7 @@ enum AnalyticsEvent: Equatable {
 
   case activityAbandoned(lessonID: String, screen: Int, stepKind: String, wrongInARow: Int)
   case activityUsed(lessonID: String, template: String)
+  case answerExplained(lessonID: String, stepKind: String, verdict: String)
   case callEnded(CallEnded)
   case ceremonyShown(Ceremony)
   case generationWaited(WaitSegment)
@@ -146,6 +147,7 @@ enum AnalyticsEvent: Equatable {
     switch self {
     case .activityAbandoned: "Activity Abandoned"
     case .activityUsed: "Activity Used"
+    case .answerExplained: "Answer Explained"
     case .callEnded: "Call Ended"
     case .ceremonyShown: "Ceremony Shown"
     case .generationWaited: "Generation Waited"
@@ -182,6 +184,8 @@ enum AnalyticsEvent: Equatable {
       ]
     case .activityUsed(let lessonID, let template):
       ["lesson_id": lessonID, "template": template]
+    case .answerExplained(let lessonID, let stepKind, let verdict):
+      ["lesson_id": lessonID, "step_kind": stepKind, "verdict": verdict]
     case .callEnded(let call):
       [
         "conversation_kind": call.conversationKind.analyticsName, "delegations": call.delegations,

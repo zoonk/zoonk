@@ -1,8 +1,10 @@
 "use client";
 
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
+  BookOpenIcon,
   ExternalLinkIcon,
   EyeIcon,
   HandIcon,
@@ -10,11 +12,13 @@ import {
   type LucideIcon,
   RotateCcwIcon,
   TriangleAlertIcon,
+  XIcon,
 } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { Callout } from "../../_components/callout";
 import { EnterButton } from "../../_components/enter-button";
 import { LessonSummaryIdeas } from "../../_components/lesson-summary-ideas";
+import { LessonRichText } from "../../rich-text/lesson-rich-text";
 import { type Drill, type LessonHref } from "./drill-types";
 import { useDrillLine } from "./use-drill-line";
 
@@ -59,25 +63,97 @@ export function DrillStartButton({ onStart }: { onStart: () => void }) {
   return <EnterButton onClick={onStart}>{t("Start the questions")}</EnterButton>;
 }
 
-/** A content gap's lesson ideas, on a screen of their own before its questions; its host pins `DrillStartButton`. */
-export function DrillIdeas({ drill, lessonHref }: { drill: Drill; lessonHref: LessonHref | null }) {
-  const drillLine = useDrillLine();
+/** In the bar beside `DrillStartButton`: the lesson the idea comes from, kept open beside the practice. */
+export function DrillLessonLink({
+  drill,
+  lessonHref,
+}: {
+  drill: Drill | null;
+  lessonHref: LessonHref | null;
+}) {
+  const t = useExtracted();
+  const lesson = drill?.kind === "reteach" ? drill.lesson : null;
+
+  if (!lesson || !lessonHref) {
+    return null;
+  }
+
+  return (
+    <a
+      className={cn(
+        buttonVariants({ size: "xl", variant: "outline" }),
+        "max-w-full shrink-0 max-lg:px-4",
+      )}
+      data-slot="question-second-action"
+      href={lessonHref(lesson.id)}
+      rel="noopener"
+      target="_blank"
+    >
+      <BookOpenIcon aria-hidden="true" data-icon="inline-start" />
+      {t("Go over the lesson")}
+      <span className="sr-only">{t("(opens in a new tab)")}</span>
+    </a>
+  );
+}
+
+const MOST_MARKS = 5;
+
+/** The questions this idea brings back, one mark each while they fit on a line, and their count. */
+function RedoCount({ count }: { count: number }) {
+  const t = useExtracted();
+  const format = useFormatter();
+
+  return (
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {count <= MOST_MARKS && (
+        <span aria-hidden="true" className="flex gap-2">
+          {Array.from({ length: count }, (_, index) => (
+            <span
+              className="bg-destructive/9 text-destructive-text ring-destructive/40 flex size-11 items-center justify-center rounded-xl ring-1 ring-inset"
+              key={index}
+            >
+              <XIcon className="size-4" />
+            </span>
+          ))}
+        </span>
+      )}
+
+      <BigQuantity>
+        {t("{count, plural, one {{amount} question to redo} other {{amount} questions to redo}}", {
+          amount: format.number(count),
+          count,
+        })}
+      </BigQuantity>
+    </p>
+  );
+}
+
+/**
+ * A content gap's idea on a screen of its own before its questions: how many it brings back, the
+ * lesson's title, then the idea in large text (a list when the lesson has several). Its host pins
+ * `DrillLessonLink` and `DrillStartButton`.
+ */
+export function DrillIdeas({ count, drill }: { count: number; drill: Drill }) {
   const lesson = drill.kind === "reteach" ? drill.lesson : null;
 
   if (!lesson) {
     return null;
   }
 
+  const [idea, ...more] = lesson.ideas;
+
   return (
-    <section className="flex flex-col items-start gap-5">
-      <div className="flex flex-col gap-1.5">
-        <h2 className="text-title">{lesson.title}</h2>
-        <p className="text-muted-foreground">{drillLine(drill)}</p>
-      </div>
+    <section className="flex flex-col items-start gap-6">
+      {count > 0 && <RedoCount count={count} />}
+      <h2 className="text-title">{lesson.title}</h2>
 
-      <LessonSummaryIdeas ideas={lesson.ideas} />
-
-      {lessonHref && <LessonLink lesson={lesson} lessonHref={lessonHref} />}
+      {idea && more.length === 0 ? (
+        <p className="text-xl leading-8 lg:text-2xl lg:leading-9">
+          <LessonRichText text={idea} />
+        </p>
+      ) : (
+        <LessonSummaryIdeas ideas={lesson.ideas} />
+      )}
     </section>
   );
 }

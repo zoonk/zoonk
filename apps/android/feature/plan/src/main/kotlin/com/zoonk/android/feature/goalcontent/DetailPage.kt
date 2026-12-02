@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.goalcontent
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -43,9 +42,8 @@ import com.zoonk.android.ui.scaffold.supportingPaneBeside
  * Main's detail page: [hero] heads it, its title marked with `pageTitle()`, which the top app bar
  * shows once it has scrolled under the bar. Where the page splits into panes, [aside] runs beside it
  * behind a hairline (main's aside from 72rem, an unfolded book's second page); otherwise [content]
- * places what it needs of it in the page. [ask] sits in the bar at every width, as the buddy's face on a narrow page, then
- * the page's "⋯", [menu]; its one main action, [action], in the bottom bar at the foot of the page's own column, never
- * under the aside.
+ * places what it needs of it in the page. The top bar holds the page's "⋯", [menu]; its one main action, [action], and the
+ * buddy's [ask] after it share the bottom bar at the foot of the page's own column, never under the aside.
  */
 @Composable
 internal fun DetailPage(
@@ -109,15 +107,7 @@ private fun DetailPageContent(
     val page: @Composable (Boolean) -> Unit = { beside ->
         Column(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = listPadding) { items(beside) }
-            // Main's `BottomBarActions`: the page's main action, then the buddy's ask last.
-            if (action != null || ask != null) {
-                BottomBar {
-                    TaskActions { main ->
-                        action?.invoke(main)
-                        ask?.invoke()
-                    }
-                }
-            }
+            if (action != null || ask != null) BottomBar { TaskActions(ask = ask) { main -> action?.invoke(main) } }
         }
     }
 

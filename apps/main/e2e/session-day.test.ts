@@ -13,6 +13,7 @@ import {
   carryLessons,
   createStudyDay,
   openAs,
+  pressThrough,
   pressUntil,
   saveMissions,
   waitForLessonStart,
@@ -26,7 +27,30 @@ const LEFT_OPEN_MS = 11 * 60_000;
 const DEAD_RUN_ID = "wrun_01M8982VDS3WKDANEEEB0P3DWK";
 
 async function expectMoment(page: Page, title: string) {
-  await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+}
+
+/**
+ * A finished task's story ends on Up next, which offers the day's next stop beside "Stop for today".
+ * Continue is clicked, since Enter there would press Up next's Start once it stands in its place.
+ */
+async function continueToUpNext(page: Page) {
+  const stop = page.getByRole("button", { name: "Stop for today" });
+
+  await pressThrough(
+    page,
+    () => page.getByRole("button", { name: /^Continue/u }).click({ timeout: 1000 }),
+    stop,
+  );
+
+  return stop;
+}
+
+/** The day's end shows its screens one at a time, and the last one holds Finish. */
+async function continueToFinish(page: Page) {
+  const finish = page.getByRole("link", { name: "Finish" });
+  await pressThrough(page, () => page.keyboard.press("Enter"), finish);
+  return finish;
 }
 
 async function acceptLessonWriting(page: Page) {
@@ -171,12 +195,10 @@ async function finishLesson(page: Page, started: Promise<unknown>) {
 async function playLesson(page: Page, started: Promise<unknown>) {
   await finishLesson(page, started);
 
+  await continueToUpNext(page);
+
   await pressUntil(
-    () =>
-      page
-        .getByRole("button", { name: /^Continue/u })
-        .or(page.getByRole("link", { name: /^Continue/u }))
-        .click({ timeout: 1000 }),
+    () => page.keyboard.press("Enter"),
     page.getByRole("heading", { name: /^Practice one/u }),
   );
 }
@@ -202,12 +224,13 @@ async function playPractice(page: Page) {
   await expect(page).toHaveURL((url) => url.pathname === "/session");
   await answerRight(page, /^Practice one/u);
   await answerRight(page, /^Practice two/u);
-  await expectMoment(page, "Practice done");
+  await expectMoment(page, "Practice complete");
   await expect(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
 
-  await pressUntil(
+  await pressThrough(
+    page,
     () => page.keyboard.press("Enter"),
-    page.getByRole("heading", { level: 1, name: /^Done in /u }),
+    page.getByRole("heading", { level: 1, name: "Done for today" }),
   );
 }
 
@@ -281,8 +304,9 @@ test.describe("Today's session", () => {
     await answerPlacement(page);
 
     await playCapsules(page);
-    await expectMoment(page, "Review done");
+    await expectMoment(page, "Review complete");
     const started = waitForLessonStart(page, lesson.id);
+    await continueToUpNext(page);
 
     await pressUntil(
       () => page.keyboard.press("Enter"),
@@ -292,9 +316,8 @@ test.describe("Today's session", () => {
     await playLesson(page, started);
     await playPractice(page);
 
-    // Finish waits out an Enter meant for the screen before it.
-    const finish = page.getByRole("link", { name: "Finish" });
-    await pressUntil(() => page.keyboard.press("Enter"), finish, { visible: false });
+    await continueToFinish(page);
+    await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/today$/u);
     await replayFromToday(page, lesson);
     await page.context().close();
@@ -323,12 +346,13 @@ test.describe("Today's session", () => {
 
     const page = await openAs(browser, user);
     await page.goto("/session");
-    await expect(page.getByRole("heading", { level: 1, name: /^Done in /u })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Done for today" })).toBeVisible();
+    await page.goto("/today");
     await page.getByRole("button", { name: "Keep learning" }).click();
     await expect(page).toHaveURL(new RegExp(`/learn/${bonus.id}\\?session=`, "u"));
     await page.goto("/today");
     await page.getByRole("link", { name: "Today's summary" }).click();
-    await expect(page.getByRole("link", { name: "Finish" })).toBeVisible();
+    await continueToFinish(page);
     await page.goto("/today");
     const started = waitForLessonStart(page, bonus.id);
     await page.getByRole("link", { name: /^Continue/u }).click();
@@ -341,7 +365,7 @@ test.describe("Today's session", () => {
     await pressUntil(() => proceed.click(), proceed, { visible: false });
     await expect(page).toHaveURL(/\/today$/u);
     await page.getByRole("link", { name: "Today's summary" }).click();
-    await expect(page.getByRole("link", { name: "Finish" })).toBeVisible();
+    await continueToFinish(page);
     await page.context().close();
   });
 
@@ -365,7 +389,7 @@ test.describe("Today's session", () => {
     await expect(testQuestion).toHaveCount(0);
 
     await playCapsules(page);
-    await expectMoment(page, "Review done");
+    await expectMoment(page, "Review complete");
 
     await expect(
       prisma.attempt.count({ where: { itemId: placementItemId, userId: user.id } }),
@@ -430,10 +454,11 @@ test.describe("Today's session", () => {
     await start.press("Enter");
     await startFromIntro(page);
     await playCapsules(page);
-    await expectMoment(page, "Review done");
+    await expectMoment(page, "Review complete");
+    const stop = await continueToUpNext(page);
 
     await pressUntil(
-      () => page.getByRole("button", { name: "Stop for today" }).click({ timeout: 1000 }),
+      () => stop.click({ timeout: 1000 }),
       page.getByRole("heading", { level: 1, name: "Done for now" }),
     );
 
@@ -444,10 +469,9 @@ test.describe("Today's session", () => {
 
     expect(blocks.map((block) => block.status)).toStrictEqual(["completed", "pending", "pending"]);
 
-    // Finish waits out a press meant for the screen before it.
-    const finish = page.getByRole("link", { name: "Finish" });
-    await pressUntil(() => finish.click({ timeout: 1000 }), finish, { visible: false });
+    await page.getByRole("link", { name: "Finish" }).click();
     await expect(page).toHaveURL(/\/today$/u);
+    await expect(page.getByRole("listitem").filter({ hasText: "Review, done" })).toBeVisible();
 
     await page
       .getByRole("button", { name: /^Continue/u })
@@ -465,7 +489,7 @@ test.describe("Today's session", () => {
     const { user } = await createStudyDay({ reviewDone: true, writtenLesson: false });
     const page = await openAs(browser, user);
     const { asked, runId } = await acceptLessonWriting(page);
-    const writing = page.getByRole("progressbar", { name: "Writing your lesson" });
+    const writing = page.getByRole("list", { name: "Writing your lesson" });
 
     await page.goto("/session");
     const start = page.getByRole("main").getByRole("button", { exact: true, name: "Start" });
@@ -513,7 +537,7 @@ test.describe("Today's session", () => {
     await page.clock.install();
     await page.goto("/session");
     const retry = page.getByRole("button", { name: "Try again" });
-    await expect(page.getByText("Something went wrong on our side")).toBeVisible();
+    await expect(page.getByText("This lesson didn't finish writing.")).toBeVisible();
     await expectHydrated(retry);
 
     // Each check sets its next one once its read answers, so the clock moves until two have run.
@@ -535,14 +559,14 @@ test.describe("Today's session", () => {
 
     const [ready, failure] = await Promise.all([
       recordText(page, "Your lesson is ready."),
-      recordText(page, "Something went wrong on our side"),
+      recordText(page, "This lesson didn't finish writing."),
     ]);
 
     await retry.click();
     await expect(page).toHaveURL((url) => url.searchParams.get("generation") === runId);
     expect(asked).toStrictEqual(["POST"]);
 
-    await expect(page.getByRole("progressbar", { name: "Writing your lesson" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Writing your lesson" })).toBeVisible();
     await expect(retry).toHaveCount(0);
     expect(await ready()).toStrictEqual([false]);
     expect(await failure()).toStrictEqual([true, false]);
@@ -569,7 +593,7 @@ test.describe("Today's session", () => {
 
     await page.goto(`/session?block=${block.id}`);
     const retry = page.getByRole("button", { name: "Try again" });
-    await expect(page.getByText("Something went wrong on our side")).toBeVisible();
+    await expect(page.getByText("This lesson didn't finish writing.")).toBeVisible();
     await expectHydrated(retry);
     const ready = await recordText(page, "Your lesson is ready.");
 
@@ -607,9 +631,9 @@ test.describe("Today's session", () => {
 
     await page.goto("/session");
 
-    await expect(page.getByText("Something went wrong on our side")).toBeVisible();
+    await expect(page.getByText("This lesson didn't finish writing.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-    await expect(page.getByRole("progressbar", { name: "Writing your lesson" })).toHaveCount(0);
+    await expect(page.getByRole("list", { name: "Writing your lesson" })).toHaveCount(0);
 
     await expect
       .poll(async () => {
@@ -681,7 +705,7 @@ test.describe("Today's session", () => {
     await confirmLessonWriter({ lessonId: lesson.id, page, runId });
     await page.goto("/session");
 
-    await expect(page.getByRole("progressbar", { name: "Writing your lesson" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Writing your lesson" })).toBeVisible();
 
     await expect(
       page.getByRole("list", { name: "Writing your lesson" }).getByRole("listitem"),

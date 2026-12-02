@@ -4,15 +4,10 @@ struct LessonRecapView: View {
   let recap: LessonRecap
   @Binding var isExpanded: Bool
 
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   var body: some View {
     DisclosureGroup(isExpanded: $isExpanded) {
-      VStack(alignment: .leading, spacing: 12) {
-        content
-      }
-      .typeStyle(.body)
-      .padding(.top, 8)
+      LessonRecapContent(recap: recap)
+        .padding(.top, 8)
     } label: {
       Label {
         VStack(alignment: .leading, spacing: 4) {
@@ -34,12 +29,47 @@ struct LessonRecapView: View {
     }
   }
 
-  private var title: String? {
-    switch recap.step.content {
+  private var title: String? { recap.title }
+}
+
+struct LessonRecapSection: View {
+  let recap: LessonRecap
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(
+        "From the lesson", tableName: "Player",
+        comment: "Heading of the row under a question that recaps the screen it comes after"
+      )
+      .typeStyle(.body.weight(.medium))
+      .foregroundStyle(.mutedForeground)
+      .accessibilityAddTraits(.isHeader)
+
+      LessonRecapContent(recap: recap)
+    }
+  }
+}
+
+extension LessonRecap {
+  var title: String? {
+    switch step.content {
     case .explanation(let explanation): explanation.title
     case .workedExample(let example): example.title
     default: nil
     }
+  }
+}
+
+private struct LessonRecapContent: View {
+  let recap: LessonRecap
+
+  @Environment(\.legibilityWeight) private var legibilityWeight
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      content
+    }
+    .typeStyle(.body)
   }
 
   @ViewBuilder

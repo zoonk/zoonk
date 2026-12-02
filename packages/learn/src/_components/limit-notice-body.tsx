@@ -13,7 +13,7 @@ import {
 } from "./help-limit-notice";
 import { LimitRow } from "./limit-row";
 import { useComesBackDay } from "./limit-row-words";
-import { SaidLine, SubscribeAction } from "./subscribe-gate";
+import { SaidLine, SignUpMainLink, SubscribeAction, SubscribeMainLink } from "./subscribe-gate";
 
 export function needsAccount(limit: NoticeLimit): boolean {
   return (
@@ -23,6 +23,15 @@ export function needsAccount(limit: NoticeLimit): boolean {
 
 export function hasWayOn(limit: NoticeLimit): boolean {
   return needsAccount(limit) || subscribingLifts(limit);
+}
+
+/** `LimitMainAction` for a row that holds other actions too. */
+export function LimitMainLink({ limit }: { limit: NoticeLimit }) {
+  if (needsAccount(limit)) {
+    return <SignUpMainLink />;
+  }
+
+  return subscribingLifts(limit) ? <SubscribeMainLink /> : null;
 }
 
 function toWayOn({

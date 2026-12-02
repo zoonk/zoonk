@@ -12,8 +12,15 @@
   "tutor_about_subject": "6b06574a84b1686b5f2df4b9a3da55424fbfda8934124a8ab320bf22dd3c036b",
   "tutor_answer_failed": "ac57f2b55220f11db8ee9ebbeb8945a97bfd2f7bd20e34439fe9ca234cf2010a",
   "tutor_ask": "312a1784eb4da4b0be243fda0a0ce6820e529c9d4a2edb4fed0f0245cafd40c5",
+  "tutor_ask_answer": "b206fbc5e1e327a12388f608777bcc06f86944a0c4296fbf8a01d8ea6ca9086c",
+  "tutor_ask_chapter": "b45737d3815aaec02dbd74af1fdba03264a91d73a6389ced1973e5014be464aa",
   "tutor_ask_for_help": "ff3fa95bcffde4b82fff68585ce3bc3a4da30beb79f7a8051ef7de3ec324563a",
+  "tutor_ask_mock": "5b1c0e4cebac5080ea00dd1c8ac46e5cbda7007cea8d8a716fab4b4b53c1b08a",
+  "tutor_ask_module": "70bec13fdce51fcf461a06f557a3fe23b936407038e76f2d024a9364556fb0eb",
+  "tutor_ask_plan": "0c75c2c098fd9aae0a84b11eb61a132b865536c7a62d721d858be62ab6c04b07",
+  "tutor_ask_question": "d033e749326b589299ccd929407664c0ab1c56c83be9b58aadda038b3c3122b6",
   "tutor_ask_screen": "4576e96cab50ce0df3fdf23ff94c9c51b610b692bb3f37f8cc017702ca7e9aac",
+  "tutor_ask_subject": "0774f52ae2114dfd80f2001255ddd65cb0a63f0d63cdc9362f87ba21c1a226c8",
   "tutor_check_again": "70f2fbab54f42317f557d87f4683bb9c6ab49dfe4a9b289a2122353ddeeeea4d",
   "tutor_close": "4355b1a2d6c9fec46b3e9022f15d2a394446a5711994fec11bc89910fa8cf611",
   "tutor_deepen_added": "4140f27ad2606099a704822911b52ee817a814d9e8c49541d9395461dc308eb8",
@@ -136,6 +143,13 @@
     <string name="tutor_ask">Zapytaj. Odpowie %1$s</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">Poproś o pomoc</string>
+    <string name="tutor_ask_chapter">Zapytaj o ten rozdział: %1$s</string>
+    <string name="tutor_ask_mock">Zapytaj o ten egzamin próbny: %1$s</string>
+    <string name="tutor_ask_plan">Zapytaj o swój plan: %1$s</string>
+    <string name="tutor_ask_subject">Zapytaj o ten przedmiot: %1$s</string>
+    <string name="tutor_ask_module">Zapytaj o ten moduł. Odpowie %1$s</string>
+    <string name="tutor_ask_answer">Zapytaj o swoją odpowiedź. Odpowie %1$s</string>
+    <string name="tutor_ask_question">Zapytaj o to pytanie. Odpowie %1$s</string>
     <string name="tutor_ask_screen">Zapytaj o ten ekran. Odpowie %1$s</string>
     <string name="tutor_description_answer">Zapytaj o swoją odpowiedź</string>
     <string name="tutor_description_step">Zapytaj o ten ekran</string>

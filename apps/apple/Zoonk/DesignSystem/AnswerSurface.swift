@@ -10,6 +10,10 @@ enum AnswerTone {
   case wrong
 }
 
+extension EnvironmentValues {
+  @Entry var answerArrives = false
+}
+
 extension View {
   /// An answer option's or a tile's ground: at rest the stronger line; the learner's pick the pick's
   /// soft fill in the line's place, never a ring; checked, a ring in its verdict's color on that
@@ -37,11 +41,42 @@ private struct AnswerSurface: ViewModifier {
       .background(fill(tone, isPressed: isPressed), in: shape)
       .overlay(shape.strokeBorder(line, lineWidth: lineWidth(tone)))
       .contentShape(shape)
+      .dipsOnMiss(tone == .wrong)
   }
 
   /// A pick's line comes back only when the device asks for more contrast.
   private var line: Color {
     tone == .picked && contrast != .increased ? .clear : stroke(tone)
+  }
+}
+
+extension View {
+  func dipsOnMiss(_ isMiss: Bool) -> some View {
+    modifier(MissDip(isMiss: isMiss))
+  }
+}
+
+private struct MissDip: ViewModifier {
+  let isMiss: Bool
+
+  @Environment(\.answerArrives) private var arrives
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var isDipping = false
+
+  func body(content: Content) -> some View {
+    content
+      .scaleEffect(isDipping ? 0.98 : 1)
+      .onChange(of: isMiss, initial: true) { _, isMiss in
+        guard isMiss, arrives, !reduceMotion else { return }
+
+        withAnimation(.easeOut(duration: 0.08)) {
+          isDipping = true
+        } completion: {
+          withAnimation(.easeOut(duration: 0.12)) {
+            isDipping = false
+          }
+        }
+      }
   }
 }
 

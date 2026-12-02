@@ -60,7 +60,6 @@
   "conversation_goal_not_yet": "a4bd66508867a16a34feae470048b20ceb670750e1bf65ccfa52413e6fd16203",
   "conversation_goals": "f75ca96c94c6bc2a9cb89f1de5776c4e8637db9ee420959c5678c2b72b4c6042",
   "conversation_goals_met": "1458db12176b95e20d90f723f72fd2b0eeb2a3b3b07553bdc32ae4d6ce2d3814",
-  "conversation_goals_tile": "288e44f02a7730f7bd8a4e7b89d9c661009c3d7c2cdf92f303ebc7f3be05cdd9",
   "conversation_help": "336bf6a36f9301e0f6395751d2bfc2c27606f19891b6a472d264250041b18344",
   "conversation_ielts_mock": "2fd80213b35bc3c5fdba4335c03a0d4683f0c677e00d5104d38140e2f99a5184",
   "conversation_in_progress": "98aaf8ee40602955042c71104e6da1f2b5c9882d5a618ccb631525ac589b6efb",
@@ -121,7 +120,6 @@
   "conversation_send": "3ac2512b5ff404b943a999e5aa0cc370bd9ec590ea25a01a13a434af0e87df34",
   "conversation_sound_note": "eda6d46749f2b928c28d84c63f2614fc2015aa4bb780b721ad12eb38ca5c6078",
   "conversation_stars": "7cd748ac93e056d31326dff13d6329b4e9139a464fc1f297df438dd9307aae85",
-  "conversation_stars_rule": "7582c0e18ed5077ab5cb62d15558fd7bd73ca1792d735b9a50f43bd1f0eec2a3",
   "conversation_start": "2d7b808bc6af3be4f140151a56421ff6240b64f1b1011ca516c041c4dd1d0447",
   "conversation_start_failed": "7b0827cab0ab01df94bdfa3d0cc848b3784bd579c8018edaa81d52fa356f374a",
   "conversation_start_preparing": "e41558c2eedcae147e1304b6b5cc2bca4e1bdc0c60ee264e5ad93ffa11035429",
@@ -269,10 +267,8 @@
     </plurals>
     <string name="conversation_challenge_passed">Desafío superado</string>
     <string name="conversation_not_this_time">Esta vez no</string>
-    <string name="conversation_goals_tile">Objetivos</string>
     <string name="conversation_brain_power">Poder Mental</string>
     <string name="conversation_try_again_later">Revancha la próxima vez que estudies</string>
-    <string name="conversation_stars_rule">Una estrella por terminar, otra por comunicarlo todo y otra por no usar Ayuda.</string>
     <string name="conversation_went_well">Lo que salió bien</string>
     <string name="conversation_said_well">Frases que dijiste bien</string>
     <string name="conversation_to_improve">Por mejorar</string>
