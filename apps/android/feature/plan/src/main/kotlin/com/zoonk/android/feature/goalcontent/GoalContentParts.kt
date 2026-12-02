@@ -51,6 +51,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.NotFoundMessage
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.StatusMark
@@ -263,6 +264,27 @@ internal fun ContinueButton(
     Button(onClick = onClick, modifier = modifier, size = ButtonSize.Large) {
         Text(stringResource(if (started) R.string.goalcontent_continue else R.string.goalcontent_start))
     }
+}
+
+/**
+ * Main's `FinishedBar`: a finished chapter's or unit's way on, the plan's next one ([onNext], named [nextLabel]) as the
+ * main action with practice beside it. At the plan's last one, practice is the main action.
+ */
+@Composable
+internal fun FinishedActions(
+    nextLabel: String,
+    practicing: Boolean,
+    onPractice: () -> Unit,
+    onNext: (() -> Unit)?,
+    main: Modifier,
+) {
+    val practice = stringResource(R.string.goalcontent_practice)
+    if (onNext == null) {
+        Button(onClick = onPractice, modifier = main, busy = practicing) { Text(practice) }
+        return
+    }
+    OutlinedButton(onClick = onPractice, busy = practicing) { Text(practice) }
+    Button(onClick = onNext, modifier = main) { Text(nextLabel) }
 }
 
 /**

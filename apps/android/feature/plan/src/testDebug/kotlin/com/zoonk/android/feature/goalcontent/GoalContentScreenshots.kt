@@ -36,8 +36,7 @@ import com.zoonk.android.feature.mindmaps.MindMapShown
 import com.zoonk.android.feature.mindmaps.chapterMindMap
 import com.zoonk.android.feature.mindmaps.facts
 import com.zoonk.android.feature.plan.plan
-import com.zoonk.android.feature.tutor.AskTutor
-import com.zoonk.android.feature.tutor.AskTutorAppearance
+import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalPrivatePictures
@@ -48,6 +47,7 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.AreaPractice
 import com.zoonk.api.models.AreaPracticeInput
+import com.zoonk.api.models.ChapterLesson
 import com.zoonk.api.models.GoalChapter
 import com.zoonk.api.models.Syllabus
 import com.zoonk.api.models.SyllabusSubject
@@ -191,13 +191,13 @@ class GoalContentScreenshots {
 
         /** The page's own tools, as the screens add them: Ask the buddy and Report a problem. */
         @Composable
-        fun tools(scope: TutorScope): Pair<@Composable () -> Unit, @Composable (AskTutorAppearance) -> Unit> {
+        fun tools(scope: TutorScope): Pair<@Composable () -> Unit, @Composable () -> Unit> {
             val context = LocalContext.current
             val app = remember { AppContainer.preview(context) }
             val navigator = rememberAppNavigator()
             return Pair(
                 { ReportProblemMenu(app, FeedbackTarget(screen = "screenshots")) },
-                { AskTutor(scope, app, navigator, appearance = it) },
+                { TutorAskButton(scope, app, navigator) },
             )
         }
 
@@ -284,16 +284,27 @@ class GoalContentScreenshots {
             )
 
         @Composable
-        fun Chapter() {
+        fun Chapter(done: Boolean = false) {
             val (menu, ask) = tools(TutorScope.Chapter(chapterId(3)))
             val context = LocalContext.current
             val pictures =
                 remember { PrivatePictures(AppContainer.preview(context).images, AuthenticatedSession("ana", "token-a", "local-a")) }
             val map = chapterMindMap("ready").facts
             CompositionLocalProvider(LocalPrivatePictures provides pictures) {
+                val chapter =
+                    goalChapter().let {
+                        if (done) {
+                            it.copy(
+                                lessons = it.lessons.map { lesson -> lesson.copy(state = ChapterLesson.State.DONE) },
+                                nextChapterId = UUID.fromString(chapterId(4)),
+                            )
+                        } else {
+                            it
+                        }
+                    }
                 ChapterPage(
-                    goalChapter(),
-                    PracticeState(outcome = PracticeOutcome.Failed),
+                    chapter,
+                    if (done) PracticeState() else PracticeState(outcome = PracticeOutcome.Failed),
                     ChapterActions({}, {}, {}, {}),
                     menu,
                     ask,
@@ -362,6 +373,7 @@ class GoalContentScreenshots {
                 "subject-written-needs-choice" to { WrittenSubject(::waitingForAChoice) },
                 "subject-module" to { Subject("basics") },
                 "chapter" to { Chapter() },
+                "chapter-done" to { Chapter(done = true) },
                 "chapter-not-found" to {
                     val store =
                         remember {

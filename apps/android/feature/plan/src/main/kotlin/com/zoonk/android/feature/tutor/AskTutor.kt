@@ -31,41 +31,6 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 
-enum class AskTutorAppearance { Button, Icon }
-
-/**
- * Main's "Ask {buddy}" on a chapter, subject, mock or plan page: it opens the conversation about it
- * in a sheet, which keeps its draft and answer while the page is open.
- */
-@Composable
-fun AskTutor(
-    scope: TutorScope,
-    app: AppContainer,
-    navigator: AppNavigator,
-    modifier: Modifier = Modifier,
-    appearance: AskTutorAppearance = AskTutorAppearance.Button,
-) {
-    val summary by app.learnerSummary.summary.collectShown()
-    val identity = tutorIdentity(summary.value)
-    val label = askLabel(scope, identity)
-    var open by rememberSaveable { mutableStateOf(false) }
-
-    when (appearance) {
-        AskTutorAppearance.Button -> {
-            OutlinedButton(onClick = { open = true }, modifier = modifier.semantics { contentDescription = label }) {
-                if (identity.look != null) TutorAvatar(identity, BUTTON_AVATAR_SIZE, Modifier.padding(end = 8.dp))
-                Text(identity.askText())
-            }
-        }
-
-        AskTutorAppearance.Icon -> {
-            IconButton(onClick = { open = true }, modifier = modifier.semantics { contentDescription = label }) { TutorAskIcon(identity) }
-        }
-    }
-
-    if (open) TutorSheet(scope, app, navigator, identity, onDismiss = { open = false })
-}
-
 /**
  * Main's "Ask {buddy}" after a task's main action, as on a lesson's screen: the buddy's face in a
  * square, its words as the tooltip, opening the conversation about [scope] under its [quote].

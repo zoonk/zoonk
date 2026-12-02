@@ -49,8 +49,7 @@ import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.language.LanguageUnitScreen
 import com.zoonk.android.feature.mindmaps.ChapterMindMapRow
 import com.zoonk.android.feature.mindmaps.chapterMindMapShown
-import com.zoonk.android.feature.tutor.AskTutor
-import com.zoonk.android.feature.tutor.AskTutorAppearance
+import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -137,7 +136,7 @@ fun ChapterScreen(
                     store = app.goalContent,
                     navigator = navigator,
                     menu = { ReportProblemMenu(report) },
-                    ask = { AskTutor(TutorScope.Chapter(route.chapterId), app, navigator, appearance = it) },
+                    ask = { TutorAskButton(TutorScope.Chapter(route.chapterId), app, navigator) },
                     mindMap = { ChapterMapSlot(chapterMindMapShown(key, app)) { ChapterMindMapRow(key, app, navigator::open, it) } },
                 )
             }
@@ -157,7 +156,7 @@ internal fun ChapterContent(
     store: GoalContentStore,
     navigator: AppNavigator,
     menu: (@Composable () -> Unit)? = null,
-    ask: (@Composable (AskTutorAppearance) -> Unit)? = null,
+    ask: (@Composable () -> Unit)? = null,
     mindMap: @Composable () -> ChapterMapSlot? = { null },
 ) {
     val resource = store.chapter[key]
@@ -187,6 +186,7 @@ internal fun ChapterContent(
                     openLesson = { navigator.open(AppRoute.Lesson(it.toString())) },
                     testOut = { navigator.open(AppRoute.TestOut(key.chapterId.toString())) },
                     practice = practice::practice,
+                    openChapter = { navigator.open(AppRoute.Chapter(it.toString())) },
                 ),
         )
     }
@@ -197,6 +197,7 @@ internal data class ChapterActions(
     val openLesson: (UUID) -> Unit,
     val testOut: () -> Unit,
     val practice: () -> Unit,
+    val openChapter: (UUID) -> Unit = {},
 )
 
 internal data class PracticeState(
@@ -249,12 +250,14 @@ internal fun ChapterPage(
     practice: PracticeState,
     actions: ChapterActions,
     menu: (@Composable () -> Unit)? = null,
-    ask: (@Composable (AskTutorAppearance) -> Unit)? = null,
+    ask: (@Composable () -> Unit)? = null,
     mindMap: ChapterMapSlot? = null,
 ) {
     val shownMap = mindMap?.takeIf { it.shown }
     val lessons = remember(chapter.lessons) { chapter.lessons.map { it.listed() } }
     val next = chapter.lessons.firstOrNull { it.state == ChapterLesson.State.NEXT }
+    val finished = lessons.planLessons().let { planned -> planned.isNotEmpty() && planned.all { it.done } }
+    val nextChapter = chapter.nextChapterId
 
     DetailPage(
         title = chapter.chapter.title,
@@ -263,8 +266,22 @@ internal fun ChapterPage(
         ask = ask,
         menu = menu,
         action =
-            next?.let {
-                { modifier -> ContinueButton(started = lessons.any { it.done }, onClick = { actions.openLesson(it.lessonId) }, modifier) }
+            when {
+                finished -> { modifier ->
+                    FinishedActions(
+                        nextLabel = stringResource(R.string.goalcontent_next_chapter),
+                        practicing = practice.running,
+                        onPractice = actions.practice,
+                        onNext = nextChapter?.let { { actions.openChapter(it) } },
+                        main = modifier,
+                    )
+                }
+
+                next != null -> { modifier ->
+                    ContinueButton(started = lessons.any { it.done }, onClick = { actions.openLesson(next.lessonId) }, modifier)
+                }
+
+                else -> null
             },
         aside = {
             ChapterProgress(lessons.planLessons())

@@ -12,15 +12,8 @@
   "tutor_about_subject": "d085ae4a9b6934572af19810037a48aa35cec0d11a83041cb820918f899b4456",
   "tutor_answer_failed": "e668233d93855725065c107a7639c70f5ba6a645bfd49ed4ad2d9830845fa04a",
   "tutor_ask": "03c7eb043ecb7fa940943a12956f44e715dfddff43b0f99ea52fe5de679613fe",
-  "tutor_ask_answer": "207cfc9be0c05764002dcec3228746689cd6d09e2917a240c4cfc158a583f156",
-  "tutor_ask_chapter": "4dc55bb774c73b47d36d8cf975590b2a026802a398bb1e591dd11c9fd9fb9075",
   "tutor_ask_for_help": "6b1a5484ba1fc43c74137bf0bd4f700c65442507fd2619e1bf6075e7acfbcb0f",
-  "tutor_ask_mock": "e2a04a76adc0ec9649cae621ff24f5328e9eb5b791ca5589d73aaeb8078c0231",
-  "tutor_ask_module": "56638b1be0325059e8940fdbcc70e9f6469653d7c14b1ff5c92904ce78037abc",
-  "tutor_ask_plan": "29c8d1dafdf1587193a6d5d7496a1938c9dba12da55b7f3f8db37a8ea0dc3f7b",
-  "tutor_ask_question": "36434844cf5a30a101568b5acc93b5b96382c2b8b06c1555139b7487b0b49684",
   "tutor_ask_screen": "c60b2432317f42905200c7b5d8300f648abdb4318e6932812fe1c8b874829de1",
-  "tutor_ask_subject": "533f8364100db4b994da0f36b482dc51b2ab92b45fa7b58aaa41c0c9336565cb",
   "tutor_check_again": "dd500981b68b96cb1bba1ee6fa9358588c00da3c9d2cf5ef623577256f3ca14a",
   "tutor_close": "73b606a3257767c97ab3792bcd883005f10699c6d216465fc274c9e5a6845327",
   "tutor_deepen_added": "52a275906492bd1d2cdce05d5e47898c75444c7967e1ccf8c325bc73511ab29f",
@@ -143,13 +136,6 @@
     <string name="tutor_ask">%1$s에게 물어보기</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">도움 요청하기</string>
-    <string name="tutor_ask_chapter">%1$s에게 이 단원에 대해 질문하기</string>
-    <string name="tutor_ask_mock">%1$s에게 이 모의고사에 대해 질문하기</string>
-    <string name="tutor_ask_plan">%1$s에게 내 계획에 대해 질문하기</string>
-    <string name="tutor_ask_subject">%1$s에게 이 과목에 대해 질문하기</string>
-    <string name="tutor_ask_module">이 모듈에 대해 %1$s님에게 질문하기</string>
-    <string name="tutor_ask_answer">%1$s에게 내 답에 대해 물어보기</string>
-    <string name="tutor_ask_question">%1$s에게 이 문제에 대해 물어보기</string>
     <string name="tutor_ask_screen">%1$s에게 이 화면에 대해 물어보기</string>
     <string name="tutor_description_answer">내 답에 대해 질문해 보세요</string>
     <string name="tutor_description_step">이 화면에 대해 질문해 보세요</string>

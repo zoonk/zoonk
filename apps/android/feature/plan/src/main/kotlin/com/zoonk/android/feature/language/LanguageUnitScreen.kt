@@ -38,13 +38,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
@@ -57,15 +60,21 @@ import com.zoonk.android.feature.conversation.PracticeConversation
 import com.zoonk.android.feature.conversation.rememberPracticeCallState
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
+import com.zoonk.android.feature.goalcontent.ChapterKey
+import com.zoonk.android.feature.goalcontent.ChapterViewModel
 import com.zoonk.android.feature.goalcontent.DetailHero
+import com.zoonk.android.feature.goalcontent.FinishedActions
+import com.zoonk.android.feature.goalcontent.PracticeOutcome
+import com.zoonk.android.feature.goalcontent.PracticeState
 import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.feature.questions.ItemText
-import com.zoonk.android.feature.tutor.AskTutor
-import com.zoonk.android.feature.tutor.AskTutorAppearance
+import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.Facts
@@ -161,7 +170,6 @@ private fun UnitEntry(
         title = unit?.unit?.title,
         actions = {
             if (unit != null) {
-                AskTutor(TutorScope.Chapter(chapterId.toString()), app, navigator, appearance = AskTutorAppearance.Icon)
                 ReportProblemMenu(app, FeedbackTarget("unit", FeedbackSubmissionContext.ContentKind.CHAPTER, chapterId))
             }
         },
@@ -174,7 +182,26 @@ private fun UnitEntry(
             val current = load
             when {
                 unit != null -> {
-                    UnitPage(unit, upNext, actions, listState)
+                    val goalId = unit.goalId
+                    val practice =
+                        goalId?.let {
+                            viewModel(
+                                key = "unit-$it-$chapterId",
+                            ) { ChapterViewModel(app.goalContent, ChapterKey(it, chapterId)) }
+                        }
+                    practice?.let {
+                        VisitOf(it.visit)
+                        ActOn(it.opened, navigator::open)
+                    }
+                    UnitPage(
+                        unit,
+                        upNext,
+                        actions,
+                        listState,
+                        ask = { TutorAskButton(TutorScope.Chapter(chapterId.toString()), app, navigator) },
+                        practice = practice?.state,
+                        onPractice = practice?.let { it::practice },
+                    )
                 }
 
                 current is LoadState.Failed && current.error != ApiError.NotFound -> {
@@ -218,6 +245,9 @@ internal fun UnitPage(
     upNext: Boolean,
     actions: UnitActions,
     listState: LazyListState = rememberLazyListState(),
+    ask: (@Composable () -> Unit)? = null,
+    practice: PracticeState? = null,
+    onPractice: (() -> Unit)? = null,
 ) {
     val lessons = remember(unit) { unit.lessons.map { it.listed() } }
     val padding = PaddingValues(horizontal = pageListMargin(), vertical = 24.dp)
@@ -270,22 +300,58 @@ internal fun UnitPage(
                     if (hasReference(unit)) item(key = "reference") { UnitReference(unit, expanded) }
                 }
             }
-            // The unit's one main action, in the bar as on a subject's and a chapter's page.
-            next?.let { lesson ->
-                BottomBar {
+            val planned = lessons.planLessons()
+            val finished = onPractice != null && planned.isNotEmpty() && planned.all { it.done }
+            // Main's `UnitBottomBar`: the next lesson, or once the unit is done the way on, then the buddy's ask.
+            if (finished || next != null || ask != null) {
+                val note = if (finished) unitPracticeMessage(practice?.outcome) else null
+                BottomBar(note = note?.let { { BarNoteText(it) } }) {
                     TaskActions { main ->
-                        Button(onClick = { openLesson(lesson.id) }, modifier = main) {
-                            Text(
-                                stringResource(
-                                    if (lessons.any { it.done }) R.string.language_unit_continue else R.string.language_unit_start,
-                                ),
-                            )
+                        when {
+                            finished -> {
+                                FinishedActions(
+                                    nextLabel = stringResource(R.string.goalcontent_next_unit),
+                                    practicing = practice?.running == true,
+                                    onPractice = onPractice,
+                                    onNext = unit.unit.nextChapterId?.let { { actions.open(AppRoute.Chapter(it.toString())) } },
+                                    main = main,
+                                )
+                            }
+
+                            next != null -> {
+                                Button(onClick = { openLesson(next.id) }, modifier = main) {
+                                    Text(
+                                        stringResource(
+                                            if (lessons.any { it.done }) R.string.language_unit_continue else R.string.language_unit_start,
+                                        ),
+                                    )
+                                }
+                            }
                         }
+                        ask?.invoke()
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun unitPracticeMessage(outcome: PracticeOutcome?): String? =
+    when (outcome) {
+        PracticeOutcome.NothingToPractice -> stringResource(R.string.language_unit_practice_nothing)
+        PracticeOutcome.Failed -> stringResource(R.string.goalcontent_practice_failed)
+        is PracticeOutcome.Opened, null -> null
+    }
+
+@Composable
+private fun BarNoteText(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable

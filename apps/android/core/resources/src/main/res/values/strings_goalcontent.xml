@@ -154,6 +154,10 @@
     <string name="goalcontent_chapter_number">Chapter %1$s</string>
     <string name="goalcontent_progress">Progress</string>
     <string name="goalcontent_practice">Practice</string>
+    <!-- A finished chapter's main action: opens the chapter the plan teaches after it. -->
+    <string name="goalcontent_next_chapter">Next chapter</string>
+    <!-- A finished language unit's main action: opens the unit the plan teaches after it. -->
+    <string name="goalcontent_next_unit">Next unit</string>
     <string name="goalcontent_practice_chapter">Practice this chapter</string>
     <string name="goalcontent_practice_nothing">Nothing to practice in this chapter yet.</string>
     <string name="goalcontent_practice_failed">That didn\'t work. Try again in a moment.</string>

@@ -5,13 +5,6 @@
     <string name="tutor_ask">Ask %1$s</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">Ask for help</string>
-    <string name="tutor_ask_chapter">Ask %1$s about this chapter</string>
-    <string name="tutor_ask_mock">Ask %1$s about this mock exam</string>
-    <string name="tutor_ask_plan">Ask %1$s about your plan</string>
-    <string name="tutor_ask_subject">Ask %1$s about this subject</string>
-    <string name="tutor_ask_module">Ask %1$s about this module</string>
-    <string name="tutor_ask_answer">Ask %1$s about your answer</string>
-    <string name="tutor_ask_question">Ask %1$s about this question</string>
     <string name="tutor_ask_screen">Ask %1$s about this screen</string>
 
     <string name="tutor_description_answer">Ask about your answer</string>

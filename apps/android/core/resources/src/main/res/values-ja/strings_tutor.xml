@@ -12,15 +12,8 @@
   "tutor_about_subject": "ba65c2b0dc5676657293f1aaa31723b0b1580c4db95fc57fbc6c5f35c6919ad5",
   "tutor_answer_failed": "e0185006ccb9bce4108b7656983d71baf1a2fca8d0472004e4e00b67eaff7da7",
   "tutor_ask": "ffbec453909786e3c9a0cc7450d8a9104a04eb6393c9655dda00d437d3d1cade",
-  "tutor_ask_answer": "807c01b17623bcb6efed4a6736e37dc49c920430c2dbc07ee480345bbb24cea4",
-  "tutor_ask_chapter": "89569d866ee9d1a9b4dc5de2429e7d1bd0c4cc403b7b85402c9d5ffc69f97e00",
   "tutor_ask_for_help": "e3935d59db75130a8555bfc5a2e883f18d8e9db9cab8465c7847aecc8c1ec7db",
-  "tutor_ask_mock": "536649a577955e29d0e6668fa8b5cc10400141c3dceaca33c40a3371145007d8",
-  "tutor_ask_module": "fa94df940474ebeb6e86628364cfa49c3f9c8766525adc6f63a3ad92eaf3ddca",
-  "tutor_ask_plan": "ed73b71804021f9dbbefa3f7a10c7bf6c90488e9c6714fd93179654ce41ae432",
-  "tutor_ask_question": "06c520d8870abfa49db96d6614aa35524b021e81d3aa23d725449d93d2444e47",
   "tutor_ask_screen": "5f36102809ef0491d6238a801f382aca6ffb4d6b4f561edccd8fa6b9e3e29dc8",
-  "tutor_ask_subject": "f28e3227db9bbeae103738f3893e9d75bf86e253adc28e47d0751bd4255cbad2",
   "tutor_check_again": "65ac143127c7822e7684cf655fff735e71863c3cd1fae39497a0b860982f44ff",
   "tutor_close": "bb727c8fdb6edd28bbd31c2c814defe5d8267fe595a79965e3c383ce618f2fe1",
   "tutor_deepen_added": "7e07f4dce617cfb06dd58cd44147fa2ed00cb446d79e1e0f5a532ac50c5a2ca1",
@@ -143,13 +136,6 @@
     <string name="tutor_ask">%1$sに聞く</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">相談する</string>
-    <string name="tutor_ask_chapter">この章について%1$sに質問する</string>
-    <string name="tutor_ask_mock">この模試について%1$sに質問する</string>
-    <string name="tutor_ask_plan">学習計画について%1$sに質問する</string>
-    <string name="tutor_ask_subject">この科目について%1$sに質問する</string>
-    <string name="tutor_ask_module">%1$sにこのモジュールについて質問する</string>
-    <string name="tutor_ask_answer">回答について%1$sに質問する</string>
-    <string name="tutor_ask_question">この問題について%1$sに質問する</string>
     <string name="tutor_ask_screen">この画面について%1$sに質問する</string>
     <string name="tutor_description_answer">回答について質問できます</string>
     <string name="tutor_description_step">この画面について質問できます</string>
