@@ -1,6 +1,8 @@
+import { type ContentFixUnit } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { MAX_BATCH_FIXES } from "./batches";
+import { examGraphEffect, languageGraphEffect } from "./graph-effects";
 import { FIX_HANDLERS } from "./handlers/registry";
 
 const MAX_REASON_LENGTH = 2000;
@@ -85,7 +87,8 @@ const screenModelSchema = z.enum(["Step", "StepVariant"]);
 
 const effectSchema = z.discriminatedUnion("kind", [
   z.object({ id: idSchema, kind: z.literal("structureAddressKept") }),
-  z.object({ kind: z.literal("existingPlanGraphsKept") }),
+  z.object({ kind: z.literal(examGraphEffect.kind) }),
+  z.object({ kind: z.literal(languageGraphEffect.kind) }),
   z.object({ count: z.int(), kind: z.literal("optionPicturesUnlinked"), stepId: idSchema }),
   z.object({ id: idSchema, kind: z.literal("itemSetReplaced"), replacementId: idSchema }),
   z.object({ id: idSchema, kind: z.literal("itemSetRestored") }),
@@ -195,4 +198,20 @@ const effectSchema = z.discriminatedUnion("kind", [
 export type ContentFixEffect = z.infer<typeof effectSchema>;
 
 /** `ContentFix.effects`: what approving also does. */
-export const contentFixEffectsSchema = z.array(effectSchema).meta({ id: "ContentFixEffects" });
+const contentFixEffectsSchema = z.array(effectSchema).meta({ id: "ContentFixEffects" });
+
+export function readContentFixEffects({
+  effects,
+  unit,
+}: {
+  effects: unknown;
+  unit: ContentFixUnit;
+}): ContentFixEffect[] {
+  return contentFixEffectsSchema
+    .parse(effects)
+    .map((effect) =>
+      unit === "examSkillGraph" && effect.kind === languageGraphEffect.kind
+        ? { kind: examGraphEffect.kind }
+        : effect,
+    );
+}

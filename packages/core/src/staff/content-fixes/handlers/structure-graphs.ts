@@ -4,6 +4,7 @@ import { toExamOutline } from "../../../library/curriculum/exam-curriculum-outli
 import { prunePlanNoticeGraph } from "../../../library/curriculum/prune-plan-notice-graph";
 import { type PlanGraph, planGraphSchema } from "../../../plans/planner/plan-state";
 import { type Json, toJson } from "../_utils/resolved-change";
+import { examGraphEffect, languageGraphEffect } from "../graph-effects";
 import { collectionHandler } from "./collection-handler";
 import { idSchema } from "./fix-handler";
 
@@ -186,7 +187,7 @@ async function outlineProblem(
 }
 
 const GRAPH_RULES =
-  "setGraph: { graph, primaryCourseId? }, the whole plan graph. Its skills and courses are public, unmerged and in its language; phases, weights (1-5 or null) and option and extra skills are checked. Existing plans keep their graph copies; only future plans use it.";
+  "setGraph: { graph, primaryCourseId? }, the whole plan graph. Its skills and courses are public, unmerged and in its language; phases, weights (1-5 or null) and option and extra skills are checked.";
 
 export const examGraph = collectionHandler({
   load: async (db, id, value) => {
@@ -224,7 +225,7 @@ export const examGraph = collectionHandler({
         graph: row.graph,
         ...(next.primaryCourseId === undefined ? {} : { primaryCourseId: row.primaryCourseId }),
       }),
-      effects: [{ kind: "existingPlanGraphsKept" as const }],
+      effects: [{ kind: examGraphEffect.kind }],
       problem: pruned?.dropped.length
         ? "The graph includes skills outside the notice. Put exam strategy in extraSkills."
         : problem,
@@ -234,7 +235,7 @@ export const examGraph = collectionHandler({
   },
   model: "ExamSkillGraph",
   op: "setGraph",
-  rules: GRAPH_RULES,
+  rules: `${GRAPH_RULES} ${examGraphEffect.text}`,
   schema: graphSchema,
   table: sql`exam_skill_graphs`,
   write: async (tx, id, value) => {
@@ -260,7 +261,7 @@ export const languageGraph = collectionHandler({
         graph: row.graph,
         ...(next.primaryCourseId === undefined ? {} : { primaryCourseId: row.primaryCourseId }),
       }),
-      effects: [{ kind: "existingPlanGraphsKept" as const }],
+      effects: [{ kind: languageGraphEffect.kind }],
       problem: await graphProblem(db, next.graph, primaryCourseId, null, toJson(row.graph)),
       roots: {},
       unit: { id, kind: "languageSkillGraph" },
@@ -268,7 +269,7 @@ export const languageGraph = collectionHandler({
   },
   model: "LanguageSkillGraph",
   op: "setGraph",
-  rules: GRAPH_RULES,
+  rules: `${GRAPH_RULES} ${languageGraphEffect.text}`,
   schema: graphSchema,
   table: sql`language_skill_graphs`,
   write: async (tx, id, value) => {
