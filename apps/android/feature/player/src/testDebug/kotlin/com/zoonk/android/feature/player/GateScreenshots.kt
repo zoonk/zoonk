@@ -16,9 +16,11 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.feature.audio.RecordButton
 import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.player.engine.LessonRefusal
+import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
@@ -116,23 +118,40 @@ class GateScreenshots {
     fun lessonGone() = capture("gate-lesson-gone-phone") { Access(LessonRefusal.NotFound) }
 
     @Test
+    @Config(qualifiers = PHONE)
+    fun inPlacePhone() = capture("gate-in-place-phone") { InPlaceNotices() }
+
+    @Test
+    @Config(qualifiers = PHONE_DARK)
+    fun inPlacePhoneDark() = capture("gate-in-place-phone-dark") { InPlaceNotices() }
+
+    @Test
     @Config(qualifiers = PHONE_TALL, fontScale = 2f)
-    fun inPlace() =
-        capture("gate-in-place-phone-font200") {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                listOf(
-                    free(Instant.now().plus(9, ChronoUnit.DAYS)) to LimitSubject.Lessons,
-                    Limit.Reached(LimitTier.Free, LimitPeriod.Day) to LimitSubject.Explanations,
-                    Limit.Reached(LimitTier.Guest, LimitPeriod.Day) to LimitSubject.Messages,
-                    Limit.Reached(LimitTier.Plus, LimitPeriod.Rolling30Days, Instant.now().plus(9, ChronoUnit.DAYS)) to LimitSubject.Help,
-                    Limit.SignUpRequired to LimitSubject.Help,
-                    free(Instant.now().plus(9, ChronoUnit.DAYS)) to LimitSubject.Uploads,
-                    Limit.Reached(LimitTier.Free, LimitPeriod.Day) to LimitSubject.Questions,
-                ).forEach { (limit, subject) ->
-                    LimitNotice(limit, subject, onCreateAccount = {}, onSubscribe = {})
-                    HorizontalDivider()
-                }
+    fun inPlace() = capture("gate-in-place-phone-font200") { InPlaceNotices() }
+
+    @Composable
+    private fun InPlaceNotices() =
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            listOf(
+                free(Instant.now().plus(9, ChronoUnit.DAYS)) to LimitSubject.Lessons,
+                Limit.Reached(LimitTier.Free, LimitPeriod.Day) to LimitSubject.Explanations,
+                Limit.Reached(LimitTier.Guest, LimitPeriod.Day) to LimitSubject.Messages,
+                Limit.Reached(LimitTier.Plus, LimitPeriod.Rolling30Days, Instant.now().plus(9, ChronoUnit.DAYS)) to LimitSubject.Help,
+                Limit.SignUpRequired to LimitSubject.Help,
+                Limit.SlowDown(90, Instant.now().plusSeconds(90)) to LimitSubject.Messages,
+                Limit.Reached(LimitTier.Free, LimitPeriod.Day) to LimitSubject.Questions,
+            ).forEach { (limit, subject) ->
+                LimitNotice(limit, subject, onCreateAccount = {}, onSubscribe = {})
+                HorizontalDivider()
             }
+            LimitNotice(
+                free(Instant.now().plus(1, ChronoUnit.DAYS)),
+                LimitSubject.Uploads,
+                onCreateAccount = {},
+                onSubscribe = {},
+                allowance = ShownAllowance(0, 3, null),
+                mark = R.drawable.ic_attach_file,
+            )
         }
 
     // One record button per picture, as a spoken step shows one.

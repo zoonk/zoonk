@@ -95,17 +95,12 @@ fun SubscribeGate(
     }
 }
 
-/**
- * [GateWords] over the gate's buttons, read out when it appears. With [wordsGated], the words keep their
- * height after its gate lifts, so the button that takes the way on's place takes its box too.
- */
+/** [GateWords] over the gate's buttons, read out when it appears. */
 @Composable
-internal fun GateLayout(
+private fun GateLayout(
     title: String?,
     line: String?,
     modifier: Modifier = Modifier,
-    wordsGated: Boolean? = null,
-    said: String? = null,
     buttons: (@Composable () -> Unit)?,
 ) {
     Column(
@@ -113,11 +108,7 @@ internal fun GateLayout(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.Start,
     ) {
-        if (wordsGated == null) {
-            GateWords(title, line, said = said)
-        } else {
-            HeldSlot(gated = wordsGated) { GateWords(title, line, said = said) }
-        }
+        GateWords(title, line)
         buttons?.let {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { it() }
         }

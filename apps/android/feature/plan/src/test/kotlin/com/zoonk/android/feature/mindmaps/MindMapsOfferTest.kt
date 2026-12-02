@@ -14,6 +14,8 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -37,6 +39,8 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.onAllNodesSaying
+import com.zoonk.android.ui.testing.onNodeSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalMindMaps
@@ -105,10 +109,7 @@ class MindMapsOfferTest {
         }
     }
 
-    private fun waitFor(
-        text: String,
-        substring: Boolean = false,
-    ) = compose.waitUntil(10_000) { compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodesSaying(text).fetchSemanticsNodes().isNotEmpty() }
 
     /** A stop already past when the page opens still gates it, and asks for no read: only a day still to come arms one. */
     @Test
@@ -132,7 +133,7 @@ class MindMapsOfferTest {
 
         clock.passOpening()
         waitFor("Create all")
-        compose.onNodeWithText("You've used your mind maps").assertDoesNotExist()
+        compose.onNodeSaying("You've used your mind maps").assertDoesNotExist()
         compose.onNodeWithText("You can try again now.").assertDoesNotExist()
         assertEquals(2, api.lists)
         assertEquals(emptyList<Any>(), api.created)
@@ -159,7 +160,7 @@ class MindMapsOfferTest {
         allowed = true
         scope.launch { store.list[UUID.fromString(GOAL)].refresh() }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Create").fetchSemanticsNodes().size == 3 }
-        compose.onNodeWithText("You've used your mind maps").assertDoesNotExist()
+        compose.onNodeSaying("You've used your mind maps").assertDoesNotExist()
     }
 
     /** The device's clock is ahead of the server's: Create all's own stop, already past here, keeps its gate through the list read after it. */
@@ -214,7 +215,7 @@ class MindMapsOfferTest {
         allowanceBack = true
         scope.launch { store.list[UUID.fromString(GOAL)].refresh() }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Create").fetchSemanticsNodes().size == 3 }
-        compose.onNodeWithText("You've used your mind maps").assertDoesNotExist()
+        compose.onNodeSaying("You've used your mind maps").assertDoesNotExist()
     }
 
     /** A row refused for the cap on maps stops the page's other Creates and Create all, until a later read lets a map start. */
@@ -241,7 +242,7 @@ class MindMapsOfferTest {
         compose.onAllNodesWithText("Create").assertCountEquals(0)
         compose.onNodeWithText("Create all").assertDoesNotExist()
         // The page's stop says it once; the tapped row doesn't repeat it.
-        compose.onAllNodesWithText("You've used your mind maps").assertCountEquals(1)
+        compose.onAllNodesSaying("You've used your mind maps").assertCountEquals(1)
 
         allowanceBack = true
         scope.launch { store.list[UUID.fromString(GOAL)].refresh() }
@@ -340,7 +341,7 @@ class MindMapsOfferTest {
         waitFor("You've used your mind maps")
         compose.waitForIdle()
 
-        compose.onAllNodesWithText("You've used your mind maps").assertCountEquals(1)
+        compose.onAllNodesSaying("You've used your mind maps").assertCountEquals(1)
     }
 
     /** The refused row's own day passing can't reopen it: the offer still stops every map until a read lifts it. */
