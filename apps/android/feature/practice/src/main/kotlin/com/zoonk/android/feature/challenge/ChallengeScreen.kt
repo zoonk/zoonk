@@ -525,7 +525,14 @@ private fun Intro(
         }
 
         call != null && challenge.status == Challenge.Status.DONE -> {
-            IntroHeading(title = stringResource(if (weekly) R.string.checkpoint_weekly_done else R.string.challenge_call_passed))
+            if (weekly) {
+                IntroHeading(
+                    title = call.title ?: stringResource(R.string.challenge_call_title),
+                    eyebrow = stringResource(R.string.conversation_weekly),
+                )
+            } else {
+                IntroHeading(title = stringResource(R.string.challenge_call_passed))
+            }
             result?.let {
                 val correct = it.correct.toInt()
                 Facts(listOf(pluralStringResource(R.plurals.challenge_call_result, correct, correct, it.total.toInt())))
@@ -535,7 +542,7 @@ private fun Intro(
         call != null -> {
             IntroHeading(
                 title = call.title ?: stringResource(R.string.challenge_call_title),
-                eyebrow = if (weekly) stringResource(R.string.checkpoint_weekly) else rematch,
+                eyebrow = if (weekly) stringResource(R.string.conversation_weekly) else rematch,
                 detail = stringResource(R.string.challenge_call_detail),
             )
             Facts(
