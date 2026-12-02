@@ -29,6 +29,13 @@ export const scienceRenderers: ActivityRendererMap<
     template: "labeledDiagram",
   }),
   moleculeBuilder: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./molecule-builder/molecule-builder-explain").then(
+          (module) => module.MoleculeBuilderExplain,
+        ),
+      when: ({ content, isCorrect }) => content.check.kind !== "interaction" || !isCorrect,
+    },
     load: () =>
       import("./molecule-builder/molecule-builder-activity").then(
         (module) => module.MoleculeBuilderActivity,
