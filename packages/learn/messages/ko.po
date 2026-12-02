@@ -709,7 +709,7 @@ msgstr "한도 도달"
 #: src/_components/limit-row-words.ts
 msgctxt "limits.Dd0lx1"
 msgid "New maps"
-msgstr "새 지도"
+msgstr "새 마인드맵"
 
 #. On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
@@ -819,9 +819,7 @@ msgctxt "N2IrpM"
 msgid "Confirm"
 msgstr "확인"
 
-#. A row's label beside when the plan ends, like "Finish  Jul 2027".
 #: src/_components/question-actions.tsx
-#: src/plan/plan-date.tsx
 #: src/session/question-block/block-finish-ready.tsx
 #: src/session/summary/day-end.tsx
 #: src/session/summary/day-stopped.tsx
@@ -2747,11 +2745,11 @@ msgctxt "87sCkU"
 msgid "His shield held"
 msgstr "방패가 버텼어요"
 
-#. In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first.
+#. In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Call him by the name the rest of the app gives him. The number is drawn large wherever your language puts it.
 #: src/checkpoints/duel-band.tsx
-msgctxt "3KbNEP"
-msgid "{count, plural, one {# more and he wins} other {# more and he wins}}"
-msgstr "{count, plural, other {#번 더 틀리면 트릭스터 승리}}"
+msgctxt "0AJeBG"
+msgid "{count, plural, one {# more and the Trickster wins} other {# more and the Trickster wins}}"
+msgstr "{count, plural, other {#번 더 틀리면 트릭스터가 이겨요}}"
 
 #. In a quiz duel against a character called the Trickster: the learner's right answer hit his shield. One short word, as in a game.
 #: src/checkpoints/duel-band.tsx
@@ -10541,6 +10539,13 @@ msgctxt "3VeTk-"
 msgid "{month} for now. Pick the day when you know it."
 msgstr "우선 {month}로 정해 뒀어요. 날짜를 알게 되면 선택하세요."
 
+#. A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”).
+#: src/plan/plan-date.tsx
+msgctxt "planFinishRow"
+msgid "Finish"
+msgstr "종료일"
+
+#. The title of the sheet where the learner picks the date their plan should end by: name that date, never a button (German “Enddatum”, Portuguese “Data de término”).
 #: src/plan/plan-date.tsx
 msgctxt "HoIkXu"
 msgid "Finish by"
@@ -12618,6 +12623,7 @@ msgctxt "Qv3p-N"
 msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}}"
 msgstr "{completed, plural, =0 {#/{total} 완료} other {#/{total} 완료}}"
 
+#. The study time left today, such as “25 min left”: {time} is always a duration, drawn large wherever your language puts it.
 #: src/session/session-queue.tsx
 #: src/session/summary/day-stopped.tsx
 #: src/today/today-day-progress.tsx
