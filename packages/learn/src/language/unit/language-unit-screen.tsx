@@ -3,19 +3,15 @@
 import { type LanguageUnitView } from "@zoonk/core/view-models/language/language-view-contract";
 import { BookOpenTextIcon, LanguagesIcon, NotebookTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import {
-  DetailAside,
-  DetailAsideSection,
-  DetailContent,
-  DetailLayout,
-} from "../../_components/detail-page";
+import { DetailAside, DetailContent, DetailLayout } from "../../_components/detail-page";
 import { Disclosure } from "../../_components/disclosure";
 import { KindDot } from "../../_components/kind-tile";
-import { LessonList, LessonProgress, getPlanLessons } from "../../_components/lesson-list";
+import { LessonList } from "../../_components/lesson-list";
 import { LessonSummaries } from "../../_components/lesson-summaries";
 import { ListGroup, ListRowIcon } from "../../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
 import { type TestOutStart, TestOutStartRow } from "../../_components/test-out-start-link";
+import { type AreaPracticeOutcome } from "../../_utils/use-practice-run";
 import { type CallStartOutcome } from "../conversation/use-call-start";
 import { PracticeConversation } from "./practice-conversation";
 import { UnitBar, UnitBottomBar, UnitHeader } from "./unit-header";
@@ -24,6 +20,7 @@ import { UnitPracticeRows } from "./unit-rows";
 import { UnitGrammarTips, UnitObjectives, UnitWords } from "./unit-sections";
 
 type LanguageUnitActions = {
+  practice: () => Promise<AreaPracticeOutcome>;
   startConversation: (minutes: number) => Promise<CallStartOutcome>;
   startTestOut: () => Promise<TestOutStart>;
 };
@@ -33,10 +30,10 @@ type LanguageUnitHrefs = {
   lesson: (lessonId: string) => string;
   pattern: (patternId: string) => string;
   pronunciation: string;
+  unit: (chapterId: string) => string;
 };
 
 const PRACTICE_TITLE_ID = "unit-practice-title";
-const PROGRESS_TITLE_ID = "unit-progress-title";
 const EXTRAS_TITLE_ID = "unit-extras-title";
 
 function UnitExtras({
@@ -143,27 +140,6 @@ function UnitPractice({
   );
 }
 
-function UnitProgress({ unit }: { unit: LanguageUnitView }) {
-  const t = useExtracted();
-  const lessons = getPlanLessons(unit.lessons);
-  const done = lessons.filter((lesson) => lesson.done).length;
-
-  if (lessons.length === 0) {
-    return null;
-  }
-
-  return (
-    <DetailAsideSection
-      className="hidden min-[72rem]:flex"
-      detail={t("{done, number} of {total, number}", { done, total: lessons.length })}
-      title={t("Progress")}
-      titleId={PROGRESS_TITLE_ID}
-    >
-      <LessonProgress lessons={lessons} />
-    </DetailAsideSection>
-  );
-}
-
 export function LanguageUnitScreen({
   actions,
   ask,
@@ -185,7 +161,6 @@ export function LanguageUnitScreen({
     <DetailLayout
       aside={
         <>
-          <UnitProgress unit={unit} />
           <UnitPractice actions={actions} hrefs={hrefs} unit={unit} />
           <UnitExtras renderLessonText={renderLessonText} unit={unit} />
         </>
@@ -196,7 +171,14 @@ export function LanguageUnitScreen({
           {ask}
         </UnitBar>
       }
-      bottomBar={<UnitBottomBar lessonHref={hrefs.lesson} view={unit} />}
+      bottomBar={
+        <UnitBottomBar
+          lessonHref={hrefs.lesson}
+          onPractice={actions.practice}
+          unitHref={hrefs.unit}
+          view={unit}
+        />
+      }
       data-slot="language-unit"
     >
       <DetailAside>

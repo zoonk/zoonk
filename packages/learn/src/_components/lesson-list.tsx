@@ -7,7 +7,6 @@ import {
   CollapsibleTrigger,
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
-import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -203,23 +202,5 @@ export function LessonList({
 
       {left.length > 0 && <LeftOutLessons lessonHref={lessonHref} lessons={left} />}
     </PageSection>
-  );
-}
-
-export function LessonProgress({
-  lessons,
-}: {
-  lessons: readonly Pick<ListedLesson, "lessonId" | "state">[];
-}) {
-  return (
-    <MeterParts as="span" data-slot="lesson-progress">
-      {lessons.map((lesson) => (
-        <MeterPart
-          as="span"
-          className={cn(lesson.state === "done" && "bg-success")}
-          key={lesson.lessonId}
-        />
-      ))}
-    </MeterParts>
   );
 }

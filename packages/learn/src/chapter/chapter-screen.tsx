@@ -7,6 +7,7 @@ import { DetailAside, DetailContent, DetailLayout } from "../_components/detail-
 import { Disclosure } from "../_components/disclosure";
 import { LessonList } from "../_components/lesson-list";
 import { LessonSummaries } from "../_components/lesson-summaries";
+import { isEveryLessonDone } from "../_components/lessons-meter";
 import { ListGroup, ListRowIcon } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { SectionLabel } from "../_components/section-label";
@@ -18,7 +19,7 @@ import {
   ChapterScreenProvider,
   useChapterScreen,
 } from "./chapter-context";
-import { ChapterBar, ChapterBottomBar, ChapterHeader, useChapterFinished } from "./chapter-header";
+import { ChapterBar, ChapterBottomBar, ChapterHeader } from "./chapter-header";
 import {
   ChapterMapAside,
   ChapterMapProvider,
@@ -89,7 +90,7 @@ function ChapterPractice() {
   const { actions, chapter } = useChapterScreen();
   const canTestOut = chapter.testOut.available;
   // A finished chapter's bar offers practice itself.
-  const showsMistakes = !useChapterFinished() && chapter.mistakes.open > 0;
+  const showsMistakes = !isEveryLessonDone(chapter.lessons) && chapter.mistakes.open > 0;
 
   if (!canTestOut && !showsMistakes) {
     return null;
