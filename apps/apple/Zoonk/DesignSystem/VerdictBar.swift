@@ -231,6 +231,8 @@ struct VerdictBarAnswer: View {
 }
 
 struct VerdictBarReason<Content: View>: View {
+  /// None where the reason is the whole explanation, with no Explain to hold the rest.
+  var lineLimit: Int? = 4
   @ViewBuilder let content: Content
 
   @Environment(\.verdictBarIsShort) private var isShort
@@ -241,7 +243,7 @@ struct VerdictBarReason<Content: View>: View {
       content
         .typeStyle(.reading)
         .foregroundStyle(Color(.foreground))
-        .lineLimit(4)
+        .lineLimit(lineLimit)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 8)
     }
