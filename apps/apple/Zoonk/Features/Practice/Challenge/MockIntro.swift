@@ -5,6 +5,7 @@ import SwiftUI
 /// once it can start.
 struct MockIntro: View {
   @Environment(AppRouter.self) private var router
+  @Environment(\.stacksContent) private var isStacked
   @State private var showsParts = false
 
   let challenge: Components.Schemas.Challenge
@@ -126,13 +127,14 @@ struct MockIntro: View {
     }
   }
 
+  /// At accessibility sizes the size's figures go under the bar instead of beside it.
   private var shapeRowBody: some View {
     HStack(alignment: .top, spacing: 12) {
       RowSymbol("timer")
         .foregroundStyle(Color.warning)
 
       VStack(alignment: .leading, spacing: 10) {
-        HStack(spacing: 10) {
+        FlowLayout(spacing: 10, rowSpacing: 6) {
           Text(shapeName)
             .typeStyle(.rowTitle)
             .foregroundStyle(Color(.foreground))
@@ -144,26 +146,36 @@ struct MockIntro: View {
           DurationBar(
             minutes: minutes, longest: challenge.fullLength ? minutes : minutes * 2, strong: true)
         }
+
+        if isStacked {
+          shapeFacts(alignment: .leading)
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
 
-      VStack(alignment: .trailing, spacing: 6) {
-        if let questions = challenge.questions, questions > 0 {
-          Text(
-            "\(questions) questions", tableName: "Practice",
-            comment: "How many questions a test asks."
-          )
-        }
-
-        if let minutes = challenge.minutes {
-          Text(verbatim: studyDuration(minutes: minutes))
-        }
+      if !isStacked {
+        shapeFacts(alignment: .trailing)
       }
-      .typeStyle(.data)
-      .foregroundStyle(.mutedForeground)
     }
     .padding(.vertical, 12)
     .accessibilityElement(children: .combine)
+  }
+
+  private func shapeFacts(alignment: HorizontalAlignment) -> some View {
+    VStack(alignment: alignment, spacing: 6) {
+      if let questions = challenge.questions, questions > 0 {
+        Text(
+          "\(questions) questions", tableName: "Practice",
+          comment: "How many questions a test asks."
+        )
+      }
+
+      if let minutes = challenge.minutes {
+        Text(verbatim: studyDuration(minutes: minutes))
+      }
+    }
+    .typeStyle(.data)
+    .foregroundStyle(.mutedForeground)
   }
 
   /// A day's name would list parts it may not ask, so only a one-subject mock is named.
