@@ -19,7 +19,7 @@ import {
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { fetch } from "undici";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchCompletingChain, isMissingIssuerError } from "./issuer-certificates";
 
 const { fetch: realFetch } = await vi.importActual<{ fetch: typeof fetch }>("undici");
@@ -216,7 +216,6 @@ describe(fetchCompletingChain, () => {
   }
 
   beforeAll(async () => {
-    vi.mocked(fetch).mockImplementation(realFetch);
     originalAuthorities = getCACertificates("default");
     root = issueCertificate({ ca: true, name: "Test Root" });
     intermediate = issueCertificate({ ca: true, issuer: root, name: "Test Intermediate" });
@@ -256,6 +255,10 @@ describe(fetchCompletingChain, () => {
     );
 
     [caPort, documentPort] = await Promise.all([listen(caServer), listen(documentServer)]);
+  });
+
+  beforeEach(() => {
+    vi.mocked(fetch).mockImplementation(realFetch);
   });
 
   afterAll(async () => {

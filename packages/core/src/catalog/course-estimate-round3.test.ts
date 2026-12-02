@@ -16,6 +16,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { startCourseWithPlan } from "../goals/_test-utils/start-course-with-plan";
+import { readEveryLearnersPace } from "../plans/_test-utils/keep-pace-own";
 import { resolveMergedSkills } from "../plans/_utils/planner-inputs";
 import { findBeyondNoticeSkillIds } from "../plans/planner/beyond-notice-skills";
 import { loadCourseEstimateData } from "./_utils/course-estimate-data";
@@ -195,6 +196,7 @@ describe("honest course estimates", () => {
   });
 
   it("shows lesson durations at the same sampled pace that determines the calendar", async () => {
+    readEveryLearnersPace();
     vi.setSystemTime(new Date("2000-09-28T12:00:00Z"));
     const [{ chapters, course }, user] = await Promise.all([sharedSkillCourse(), userFixture()]);
     const lesson = chapters[0]!.lessons[0]!;

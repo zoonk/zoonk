@@ -20,7 +20,6 @@ import {
 import { chooseExamOption } from "../exams/choices/choose-exam-option";
 import { replanGoalsWaitingOnSkills } from "../library/curriculum/replan-waiting-goals";
 import { endLessonsAsk } from "../lookahead/lessons-ask";
-import { keepPaceOwn } from "../plans/_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { getTodayView } from "../view-models/today/get-today-view";
@@ -137,10 +136,9 @@ async function endAsk(goalId: string) {
 }
 
 describe("an exam day that waited on lessons", () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-    await keepPaceOwn();
   });
 
   afterEach(() => {

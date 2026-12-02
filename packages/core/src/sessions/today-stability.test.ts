@@ -14,7 +14,6 @@ import { mockSession } from "../_test-utils/mock-session";
 import { markPlanSourcesChanged } from "../learner/_utils/mark-learner-changed";
 import { replanGoalsWaitingOnSkills } from "../library/curriculum/replan-waiting-goals";
 import { askForLessons, endLessonsAsk, followWrittenLessons } from "../lookahead/lessons-ask";
-import { keepPaceOwn } from "../plans/_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { readSelectedItemFacts } from "../plans/_utils/selected-item-contract";
 import { changeGoalPlan } from "../plans/change-goal-plan";
@@ -222,11 +221,9 @@ function learnLessonIds(session: Awaited<ReturnType<typeof readToday>>): string[
 }
 
 describe("today's session the learner was shown", () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-    // Exact allocations use this learner's pace, independent of other tests' completed lessons.
-    await keepPaceOwn();
   });
 
   afterEach(() => {
