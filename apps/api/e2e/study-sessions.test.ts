@@ -11,6 +11,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -110,7 +111,9 @@ async function expectEarlierFirst({
   expect(after).toStrictEqual(before);
 }
 
-async function createGoal(userId: string) {
+async function createGoal(userId: string, { written = false } = {}) {
+  const ratios = { canDo: "You'll compare ratios", title: "Ratios" };
+
   const [goal, skills, lessons] = await Promise.all([
     goalFixture({
       createdAt: new Date(Date.now() - 30 * MS_PER_DAY),
@@ -121,7 +124,9 @@ async function createGoal(userId: string) {
     Promise.all([skillFixture({ name: "Discounts" }), skillFixture({ name: "Ratios" })]),
     Promise.all([
       libraryLessonFixture({ canDo: "You'll work out a discount", title: "Discounts" }),
-      libraryLessonFixture({ canDo: "You'll compare ratios", title: "Ratios" }),
+      written
+        ? playableLessonFixture({ lesson: ratios }).then(({ lesson }) => lesson)
+        : libraryLessonFixture(ratios),
     ]),
   ]);
 
@@ -473,7 +478,7 @@ test.describe("Study sessions API", () => {
 
   test("returns the same next-lesson hold before a tap and in a completion queue", async () => {
     const { api, userId } = await createBearerLearner({ baseURL, prefix: "held-lesson" });
-    const { goal } = await createGoal(userId);
+    const { goal } = await createGoal(userId, { written: true });
     const day = await openStudyDay({ api, goalId: goal.id });
     const [review, lesson, practice] = day.blocks;
 
@@ -518,6 +523,51 @@ test.describe("Study sessions API", () => {
       held: finished.held,
       nextBlockId: lesson.id,
     });
+
+    const stopped = await api.post(`/v1/study-sessions/${day.id}/stops`, { data: {} });
+    expect(stopped.ok()).toBe(true);
+
+    const continueDay = () =>
+      api.post("/v1/study-block-openings", {
+        data: { target: { kind: "next", sessionId: day.id } },
+      });
+
+    const attempts = await Promise.all([continueDay(), continueDay()]);
+
+    expect(attempts.map((attempt) => attempt.status())).toStrictEqual([200, 200]);
+
+    await expect(Promise.all(attempts.map((attempt) => attempt.json()))).resolves.toStrictEqual([
+      { blockId: lesson.id, kind: "session", sessionId: day.id },
+      { blockId: lesson.id, kind: "session", sessionId: day.id },
+    ]);
+
+    await expect(getDay()).resolves.toMatchObject({
+      blocks: expect.arrayContaining([
+        expect.objectContaining({ id: lesson.id, status: "pending" }),
+      ]),
+      held: finished.held,
+    });
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: lesson.id } }),
+    ).resolves.toMatchObject({ startedAt: null, status: "pending" });
+
+    const directStart = await api.post(`/v1/study-sessions/${day.id}/blocks/${lesson.id}/starts`, {
+      data: {},
+    });
+
+    expect(directStart.status()).toBe(402);
+
+    await expect(directStart.json()).resolves.toMatchObject({
+      error: { code: "USAGE_LIMIT_REACHED", details: { limit: finished.held?.limit } },
+    });
+
+    await prisma.studySessionBlock.update({
+      data: { startedAt: new Date(), status: "active" },
+      where: { id: lesson.id },
+    });
+
+    await expect(getDay()).resolves.toMatchObject({ held: finished.held });
 
     await api.dispose();
   });

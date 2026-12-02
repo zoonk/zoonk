@@ -70,6 +70,12 @@ test.describe("A free learner out of lessons", () => {
 
     await expectUsedUp(page);
 
+    await page.getByRole("button", { name: "Stop for today" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Done for now" })).toBeVisible();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await expectUsedUp(page);
+    await expect(page).toHaveURL(`/session?block=${lesson.id}`);
+
     await expect(
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: lesson.id } }),
     ).resolves.toMatchObject({ startedAt: null, status: "pending" });

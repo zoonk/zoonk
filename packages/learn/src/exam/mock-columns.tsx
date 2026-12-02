@@ -72,7 +72,7 @@ function TakenColumn({ labeled, mock }: { labeled: boolean; mock: ExamMockSummar
   const date = formatDay(mock.finishedAt);
   const subject = getMockSubject(mock);
   const name = t("Mock exam {number}", { number: String(mock.number) });
-  const label = [name, subject, date, percent].filter(Boolean).join(", ");
+  const label = [name, subject, percent, date].filter(Boolean).join(", ");
 
   const content = (
     <>

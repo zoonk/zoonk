@@ -37,13 +37,11 @@ function LevelScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"level"> 
         <StageBurst />
       </StageObject>
       <StageTitle>{t("Level {level}", { level: format.number(beat.level) })}</StageTitle>
-      {beat.brainPower > 0 && (
-        <StageLabel tone="brain">
-          <BrainIcon aria-hidden="true" />
-          {format.number(beat.brainPower)}
-          <span className="sr-only">{t("Brain Power")}</span>
-        </StageLabel>
-      )}
+      <StageLabel tone="brain">
+        <BrainIcon aria-hidden="true" />
+        {format.number(beat.brainPower)}
+        <span className="sr-only">{t("Brain Power")}</span>
+      </StageLabel>
     </>
   );
 }

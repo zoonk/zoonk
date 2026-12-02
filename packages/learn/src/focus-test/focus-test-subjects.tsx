@@ -32,7 +32,10 @@ function AnswerCells({ subject }: { subject: FocusTestSubject }) {
   const cells = [
     ...Array.from({ length: subject.right }, () => "bg-success"),
     ...Array.from({ length: chosen - subject.right }, () => "bg-destructive"),
-    ...Array.from({ length: subject.dontKnow }, () => "bg-muted-foreground/30"),
+    ...Array.from(
+      { length: subject.dontKnow },
+      () => "bg-muted-foreground/30 dark:bg-muted-foreground/55",
+    ),
   ];
 
   return (

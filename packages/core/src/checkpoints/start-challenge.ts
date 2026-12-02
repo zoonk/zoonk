@@ -47,7 +47,8 @@ async function startBlock({
     return { status: started.status === "finished" ? "blockFinished" : started.status };
   }
 
-  return startStudyBlock({ blockId: block.id, input, sessionId: block.sessionId });
+  const start = await startStudyBlock({ blockId: block.id, input, sessionId: block.sessionId });
+  return start.status === "lessonRefused" ? { status: "notFound" } : start;
 }
 
 /** Creates today's session if absent, then starts or resumes the challenge; refuses challenges outside it. */
