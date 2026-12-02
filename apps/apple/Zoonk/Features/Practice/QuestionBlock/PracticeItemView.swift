@@ -493,57 +493,35 @@ struct OrderItemView: View {
 
   var body: some View {
     let steps = question.options
-    if result != nil {
-      let answer = result?.answer ?? question.answerToSubmit(draft)
-      let placed: [Int] = if case .order(let order) = answer { order } else { [] }
+    let text = { (index: Int) in steps.indices.contains(index) ? steps[index] : nil }
 
-      VStack(alignment: .leading, spacing: 8) {
-        ForEach(placed.isEmpty ? Array(steps.indices) : placed, id: \.self) { index in
-          if steps.indices.contains(index) {
-            let place = placed.firstIndex(of: index)
-            let mark = stepResult(index, place: place)
-            AnswerOption(
-              marker: place.map { $0 + 1 }, isPicked: place != nil, result: mark,
-              text: LessonRichText.typeset(steps[index]), action: nil
-            )
-            .accessibilityValue(placeValue(place, result: mark))
-          }
-        }
-      }
+    // The process board's drawing: checked, the steps stand in the right order, each that moved
+    // with the place the learner gave it struck. A check that keeps the right order back leaves
+    // the learner's order as it was, unmarked.
+    if let result {
+      let placed: [Int] = if case .order(let order) = result.answer { order } else { [] }
+      let shown = correctOrder ?? (placed.isEmpty ? Array(steps.indices) : placed)
+
+      OrderSteps(
+        order: shown, selectedId: $selectedId, text: text,
+        checked: { step in check(step, placed: placed, shown: shown) }, onReorder: { _ in })
     } else if case .order(let order) = question.answerToSubmit(draft) {
       OrderSteps(
-        order: order, selectedId: $selectedId,
-        text: { steps.indices.contains($0) ? steps[$0] : nil },
-        onReorder: { draft = .order($0) }
+        order: order, selectedId: $selectedId, text: text, onReorder: { draft = .order($0) }
       )
       .disabled(isLocked)
     }
   }
 
-  /// The badge that shows a checked step's place is hidden from VoiceOver, so its value carries the
-  /// place and, as main's and Android's do, whether it's the right one.
-  private func placeValue(_ place: Int?, result: AnswerOptionResult?) -> Text {
-    guard let place else { return Text(verbatim: "") }
-
-    switch result {
-    case .right:
-      return Text(
-        "Place \(place + 1), right place", tableName: "Practice",
-        comment: "VoiceOver value of a checked ordering step the learner put in its right place.")
-    case .wrong:
-      return Text(
-        "Place \(place + 1), wrong place", tableName: "Practice",
-        comment: "VoiceOver value of a checked ordering step the learner put in a wrong place.")
-    case .guess, nil:
-      return Text(
-        "Place \(place + 1)", tableName: "Practice",
-        comment: "VoiceOver value of a step placed in an ordering question.")
-    }
+  private var correctOrder: [Int]? {
+    if case .order(let order) = result?.correctAnswer { order } else { nil }
   }
 
-  private func stepResult(_ index: Int, place: Int?) -> AnswerOptionResult? {
-    guard let place, case .order(let correctOrder) = result?.correctAnswer else { return nil }
-    return place == correctOrder.firstIndex(of: index) ? .right : .wrong
+  private func check(_ step: Int, placed: [Int], shown: [Int]) -> OrderStepCheck? {
+    guard let position = shown.firstIndex(of: step).map({ $0 + 1 }) else { return nil }
+    let had = placed.firstIndex(of: step).map { $0 + 1 }
+    return correctOrder == nil
+      ? .held(at: position) : OrderStepCheck(position: position, had: had)
   }
 }
 

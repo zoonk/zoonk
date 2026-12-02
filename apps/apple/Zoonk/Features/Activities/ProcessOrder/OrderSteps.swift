@@ -1,11 +1,17 @@
 import SwiftUI
 
 /// Where a checked step belongs, and where the learner had put it (1-based, nil when they hadn't).
+/// A check that keeps the right order back (a checkpoint until it ends) marks no step.
 struct OrderStepCheck: Hashable {
   let position: Int
   let had: Int?
+  var isRevealed = true
 
   var isRight: Bool { had == position }
+
+  static func held(at position: Int) -> OrderStepCheck {
+    OrderStepCheck(position: position, had: position, isRevealed: false)
+  }
 }
 
 struct OrderSteps<ID: Hashable & LosslessStringConvertible>: View {
@@ -47,31 +53,37 @@ struct OrderSteps<ID: Hashable & LosslessStringConvertible>: View {
   }
 
   private func checkedRow(_ id: ID, label: String, check: OrderStepCheck) -> some View {
-    Button {
+    let mark: ActivityTileMark = !check.isRevealed ? .plain : check.isRight ? .right : .missed
+
+    return Button {
     } label: {
       ProcessStepRow(
-        position: check.position, icon: icon(id), mark: check.isRight ? .right : .missed,
-        end: check.isRight ? .right : .had(check.had)
+        position: check.position, icon: icon(id), mark: mark,
+        end: !check.isRevealed ? .had(nil) : check.isRight ? .right : .had(check.had)
       ) {
         LessonRichText(label)
           .typeWeight(.medium)
       }
     }
-    .buttonStyle(ActivityTileStyle(mark: check.isRight ? .right : .missed))
+    .buttonStyle(ActivityTileStyle(mark: mark))
     .disabled(true)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
-      check.isRight
+      !check.isRevealed
         ? Text(
-          "Step \(check.position), where you had it: \(LessonRichText.spoken(label))",
-          tableName: "Activities",
-          comment: "VoiceOver: a checked step of a process the learner put in its right place")
-        : Text(
-          "Step \(check.position), you had it at \(check.had ?? 0): \(LessonRichText.spoken(label))",
-          tableName: "Activities",
-          comment:
-            "VoiceOver: a checked step of a process that had to move, with the place the learner gave it"
-        ))
+          "\(check.position). \(LessonRichText.spoken(label))", tableName: "Activities",
+          comment: "VoiceOver: a step's place in the learner's order, then the step")
+        : check.isRight
+          ? Text(
+            "Step \(check.position), where you had it: \(LessonRichText.spoken(label))",
+            tableName: "Activities",
+            comment: "VoiceOver: a checked step of a process the learner put in its right place")
+          : Text(
+            "Step \(check.position), you had it at \(check.had ?? 0): \(LessonRichText.spoken(label))",
+            tableName: "Activities",
+            comment:
+              "VoiceOver: a checked step of a process that had to move, with the place the learner gave it"
+          ))
   }
 
   private func row(_ id: ID, label: String, index: Int) -> some View {

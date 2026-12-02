@@ -30,18 +30,19 @@ final class PhaseEndTests: XCTestCase {
 
     XCTAssertEqual(
       plan.phaseEnd(plan.phases[0]),
-      PhaseEnd("2027-01-22", estimate: true, grain: .day, today: "2027-01-04"),
+      end("2027-01-22", estimate: true, current: true),
       "the challenge's day, after the last lesson's, ends the phase")
-    XCTAssertEqual(plan.phaseEnd(plan.phases[0])?.shown, "~Jan 22")
-    XCTAssertEqual(plan.phaseEnd(plan.phases[0])?.line, "Ends ~Jan 22")
-    XCTAssertEqual(plan.phaseEnd(plan.phases[0])?.spoken, "Ends around Jan 22")
-    XCTAssertEqual(plan.phaseEnd(plan.phases[1])?.shown, "~Feb 5")
+    XCTAssertEqual(plan.phaseEnd(plan.phases[0])?.shown, "Fri, Jan 22")
+    XCTAssertEqual(plan.phaseEnd(plan.phases[0])?.line, "Ends Fri, Jan 22")
+    XCTAssertEqual(plan.phaseEnd(plan.phases[0])?.spoken, "Ends around Fri, Jan 22")
     XCTAssertEqual(
-      plan.phaseEnd(plan.phases[2])?.shown, "~Apr",
-      "past six weeks from this week's start, only the month")
-    XCTAssertEqual(plan.phaseEnd(plan.phases[2])?.line, "Ends ~Apr")
+      plan.phaseEnd(plan.phases[1])?.shown, "Feb 2027",
+      "a phase ahead by its month and year, however near")
+    XCTAssertEqual(plan.phaseEnd(plan.phases[2])?.shown, "Apr 2027")
+    XCTAssertEqual(plan.phaseEnd(plan.phases[2])?.line, "Ends Apr 2027")
+    XCTAssertEqual(plan.phaseEnd(plan.phases[2])?.spoken, "Ends around Apr 2027")
     XCTAssertEqual(
-      plan.phaseEnd(plan.phases[3])?.shown, "~Jun",
+      plan.phaseEnd(plan.phases[3])?.shown, "Jun 2027",
       "the last phase shows its end too, though the finish row shows the plan's")
   }
 
@@ -53,11 +54,12 @@ final class PhaseEndTests: XCTestCase {
     ])
 
     XCTAssertNil(plan.phaseEnd(plan.phases[0]), "nothing for a phase behind")
-    XCTAssertEqual(plan.phaseEnd(plan.phases[1])?.shown, "Feb 16")
-    XCTAssertEqual(plan.phaseEnd(plan.phases[1])?.spoken, "Ends Feb 16")
-    XCTAssertEqual(plan.phaseEnd(plan.phases[1])?.line, "Ends Feb 16")
+    XCTAssertEqual(plan.phaseEnd(plan.phases[1])?.shown, "Tue, Feb 16")
+    XCTAssertEqual(plan.phaseEnd(plan.phases[1])?.spoken, "Ends Tue, Feb 16")
+    XCTAssertEqual(plan.phaseEnd(plan.phases[1])?.line, "Ends Tue, Feb 16")
     XCTAssertEqual(
-      plan.phaseEnd(plan.phases[2])?.shown, "Nov 10", "the last phase ends on its own day")
+      plan.phaseEnd(plan.phases[2])?.shown, "Nov 2027",
+      "a booked day ahead is still said by its month and year")
   }
 
   func testALastPhaseWithoutADayOfItsOwnEndsWithThePlan() throws {
@@ -66,7 +68,7 @@ final class PhaseEndTests: XCTestCase {
       phase(1, kind: "learn", state: "upcoming", end: nil),
     ])
 
-    XCTAssertEqual(plan.phaseEnd(plan.phases[1])?.shown, "~Nov")
+    XCTAssertEqual(plan.phaseEnd(plan.phases[1])?.shown, "Nov 2027")
   }
 
   // The web's shapes (`packages/learn/src/journey/phase-dates.test.ts`), on this plan's week of
@@ -76,7 +78,8 @@ final class PhaseEndTests: XCTestCase {
     let plan = try plan(phases: [phase(0, kind: "foundations", state: "current", end: "2027-01-10")]
     )
 
-    XCTAssertEqual(plan.phaseEnd(plan.phases[0]), end("2027-01-10", estimate: false))
+    XCTAssertEqual(
+      plan.phaseEnd(plan.phases[0]), end("2027-01-10", estimate: false, current: true))
   }
 
   func testAPhaseBehindTheLearnerOrLeftOutHasNoDate() throws {
@@ -92,35 +95,38 @@ final class PhaseEndTests: XCTestCase {
     XCTAssertNil(plan.phaseEnd(plan.phases[2]))
   }
 
-  func testAnEstimateIsSaidByItsDayUpTo42DaysFromThePlansWeekAndByItsMonthAfter() throws {
+  func testAPhaseAheadIsSaidByItsMonthHoweverNearItEnds() throws {
     let plan = try plan(phases: [
       phase(0, kind: "learn", state: "current", end: "2027-01-10"),
       phase(1, kind: "learn", state: "upcoming", end: "2027-02-15"),
       phase(2, kind: "learn", state: "upcoming", end: "2027-02-16"),
     ])
 
-    XCTAssertEqual(plan.phaseEnd(plan.phases[1]), end("2027-02-15", estimate: true))
+    XCTAssertEqual(plan.phaseEnd(plan.phases[1]), end("2027-02-15", estimate: true, grain: .month))
     XCTAssertEqual(plan.phaseEnd(plan.phases[2]), end("2027-02-16", estimate: true, grain: .month))
   }
 
   func testALearningPhaseUnderWayHasItsOwnDayWhileNoChallengeIsAhead() throws {
     let plan = try plan(phases: [phase(0, kind: "learn", state: "current", end: "2027-01-20")])
 
-    XCTAssertEqual(plan.phaseEnd(plan.phases[0]), end("2027-01-20", estimate: false))
+    XCTAssertEqual(
+      plan.phaseEnd(plan.phases[0]), end("2027-01-20", estimate: false, current: true))
   }
 
-  func testAFarEstimatedEndOfThePhaseUnderWayIsSaidByItsMonthLikeOneAhead() throws {
+  func testAFarEstimatedEndOfThePhaseUnderWayIsSaidByItsDay() throws {
     let plan = try plan(phases: [
       phase(0, kind: "learn", state: "current", end: "2027-04-20", challenge: "2027-05-01")
     ])
 
-    XCTAssertEqual(plan.phaseEnd(plan.phases[0]), end("2027-05-01", estimate: true, grain: .month))
+    XCTAssertEqual(
+      plan.phaseEnd(plan.phases[0]), end("2027-05-01", estimate: true, current: true))
   }
 
   func testAFarEndOfThePhaseUnderWayThatIsntAnEstimateKeepsItsDay() throws {
     let plan = try plan(phases: [phase(0, kind: "learn", state: "current", end: "2027-08-14")])
 
-    XCTAssertEqual(plan.phaseEnd(plan.phases[0]), end("2027-08-14", estimate: false))
+    XCTAssertEqual(
+      plan.phaseEnd(plan.phases[0]), end("2027-08-14", estimate: false, current: true))
   }
 
   func testAChallengeOnItsPhasesLastDayKeepsThatDay() throws {
@@ -128,7 +134,8 @@ final class PhaseEndTests: XCTestCase {
       phase(0, kind: "learn", state: "current", end: "2027-01-20", challenge: "2027-01-20")
     ])
 
-    XCTAssertEqual(plan.phaseEnd(plan.phases[0]), end("2027-01-20", estimate: true))
+    XCTAssertEqual(
+      plan.phaseEnd(plan.phases[0]), end("2027-01-20", estimate: true, current: true))
   }
 
   func testAPhaseIsLeftAtItsLastLessonOnceItsChallengeIsBehind() throws {
@@ -138,7 +145,8 @@ final class PhaseEndTests: XCTestCase {
         challengeState: "done")
     ])
 
-    XCTAssertEqual(plan.phaseEnd(plan.phases[0]), end("2027-01-20", estimate: false))
+    XCTAssertEqual(
+      plan.phaseEnd(plan.phases[0]), end("2027-01-20", estimate: false, current: true))
   }
 
   func testAPhaseAfterTheExamIsEstimatedLikeALearningPhase() throws {
@@ -147,7 +155,7 @@ final class PhaseEndTests: XCTestCase {
       phase(1, kind: "afterExam", state: "upcoming", end: "2027-02-01"),
     ])
 
-    XCTAssertEqual(plan.phaseEnd(plan.phases[1]), end("2027-02-01", estimate: true))
+    XCTAssertEqual(plan.phaseEnd(plan.phases[1]), end("2027-02-01", estimate: true, grain: .month))
   }
 
   func testTheLastPhaseBeforeTheExamEndsWithThePlanWhateverComesAfter() throws {
@@ -157,7 +165,7 @@ final class PhaseEndTests: XCTestCase {
         phase(1, kind: "afterExam", state: "upcoming", end: nil),
       ], estimateEnd: "2027-02-01")
 
-    XCTAssertEqual(plan.phaseEnd(plan.phases[0]), end("2027-02-01", estimate: true))
+    XCTAssertEqual(plan.phaseEnd(plan.phases[0]), end("2027-02-01", estimate: true, grain: .month))
   }
 
   func testAPhaseStillBeingPlannedHasNoDate() throws {
@@ -192,11 +200,11 @@ final class PhaseEndTests: XCTestCase {
     XCTAssert(plan.roadmapFinish(isExam: true)! == ("2027-11-14", true, .day))
   }
 
-  func testTheFinishIsThePlansOwnEndAboutSaidByItsMonthWhenFar() throws {
+  func testTheFinishIsThePlansOwnEndAboutSaidByItsMonthHoweverNear() throws {
     let near = try goalPlanFixture(estimateEnd: "2027-02-10")
     let far = try goalPlanFixture(estimateEnd: "2027-11-14")
 
-    XCTAssert(near.roadmapFinish(isExam: false)! == ("2027-02-10", true, .day))
+    XCTAssert(near.roadmapFinish(isExam: false)! == ("2027-02-10", true, .month))
     XCTAssert(far.roadmapFinish(isExam: false)! == ("2027-11-14", true, .month))
   }
 
@@ -212,7 +220,7 @@ final class PhaseEndTests: XCTestCase {
     XCTAssert(near.roadmapFinish(isExam: false)! == ("2027-02-10", true, .month))
   }
 
-  func testThePhaseUnderWayIsSaidByHowNearItIsUnlessItEndsWhereThePlanFinishes() throws {
+  func testThePhaseUnderWayIsSaidByItsDayWhereverItEnds() throws {
     let phases = [
       phase(0, kind: "learn", state: "current", end: "2027-02-12", challenge: "2027-02-13")
     ]
@@ -220,8 +228,8 @@ final class PhaseEndTests: XCTestCase {
     let finishing = try goalPlanFixture(
       phases: phases, estimateEnd: "2027-02-13", precision: "month")
 
-    XCTAssertEqual(own.phaseEnd(own.phases[0])?.shown, "~Feb 13")
-    XCTAssertEqual(finishing.phaseEnd(finishing.phases[0])?.shown, "~Feb")
+    XCTAssertEqual(own.phaseEnd(own.phases[0])?.shown, "Sat, Feb 13")
+    XCTAssertEqual(finishing.phaseEnd(finishing.phases[0])?.shown, "Sat, Feb 13")
   }
 
   func testAPlanFinishingPastTheYearsItLaysOutEndsOpen() throws {
@@ -239,7 +247,8 @@ final class PhaseEndTests: XCTestCase {
     ])
 
     let end = try XCTUnwrap(plan.phaseEnd(plan.phases[1]))
-    XCTAssertEqual(end.shown, "~2030")
+    XCTAssertEqual(end.shown, "2030")
+    XCTAssertEqual(end.line, "Ends 2030")
     XCTAssertEqual(end.spoken, "Ends around 2030")
   }
 
@@ -263,7 +272,8 @@ final class PhaseEndTests: XCTestCase {
       phase(0, kind: "foundations", state: "current", end: "2027-01-20", challenge: "2027-01-22")
     ])
 
-    XCTAssertEqual(plan.phaseEnd(plan.phases[0]), end("2027-01-22", estimate: true))
+    XCTAssertEqual(
+      plan.phaseEnd(plan.phases[0]), end("2027-01-22", estimate: true, current: true))
   }
 
   func testAnExamPhaseAheadEndingOnItsChallengesDayIsAnEstimateAsTheChallengesRowIs() throws {
@@ -303,11 +313,15 @@ final class PhaseEndTests: XCTestCase {
       phases: [phase(0, kind: "foundations", state: "current", end: "2027-01-10")],
       targetDate: "2027-11-14", targetDateEstimated: true)
 
-    XCTAssertEqual(plan.phaseEnd(plan.phases[0]), end("2027-01-10", estimate: true))
+    XCTAssertEqual(
+      plan.phaseEnd(plan.phases[0]), end("2027-01-10", estimate: true, current: true))
   }
 
-  private func end(_ isoDate: String, estimate: Bool, grain: DateGrain = .day) -> PhaseEnd {
-    PhaseEnd(isoDate, estimate: estimate, grain: grain, today: "2027-01-04")
+  /// The phase under way is said by its day with its weekday, as main's `PhaseWhen`.
+  private func end(
+    _ isoDate: String, estimate: Bool, grain: DateGrain = .day, current: Bool = false
+  ) -> PhaseEnd {
+    PhaseEnd(isoDate, estimate: estimate, grain: grain, today: "2027-01-04", weekday: current)
   }
 
   private func phase(

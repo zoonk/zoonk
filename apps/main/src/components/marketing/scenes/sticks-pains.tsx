@@ -56,7 +56,11 @@ export async function ThreePapers() {
                 >
                   {line === 3 ? (
                     <span className="truncate text-xs font-semibold sm:text-sm">
-                      {t("% change")}
+                      {t({
+                        description:
+                          "The topic of a missed question, in a narrow card on a phone: keep it as short as the English.",
+                        message: "% change",
+                      })}
                     </span>
                   ) : (
                     <span

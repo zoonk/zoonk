@@ -21,7 +21,7 @@ export async function SceneHead({ title, trail }: { title: string; trail?: React
 
   return (
     <div className="flex items-center gap-2 border-b px-5 py-3.5 sm:px-6">
-      <span className="min-w-0 grow truncate text-sm font-semibold">{title}</span>
+      <span className="line-clamp-2 min-w-0 grow text-sm font-semibold text-pretty">{title}</span>
       {trail ?? <span className={CHIP_CLASS}>{t("Example")}</span>}
     </div>
   );

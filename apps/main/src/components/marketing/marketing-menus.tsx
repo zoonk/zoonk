@@ -301,7 +301,7 @@ export async function MarketingNav({
 
   return (
     <>
-      <span className="hidden items-center min-[22.5rem]:flex [&>button:first-of-type]:[anchor-name:--solutions-word]">
+      <span className="hidden items-center sm:flex [&>button:first-of-type]:[anchor-name:--solutions-word]">
         <MenuTrigger current={section === "solutions"} href="/solutions" menuId={SOLUTIONS_MENU_ID}>
           {t("Solutions")}
         </MenuTrigger>
@@ -313,7 +313,7 @@ export async function MarketingNav({
         <FeaturesMenu current={current} pageKey={pageKey} />
       </span>
 
-      <span className="flex items-center min-[22.5rem]:hidden">
+      <span className="flex items-center sm:hidden">
         <MenuTrigger current={false} href="/solutions" menuId={SITE_MENU_ID}>
           {t("Menu")}
         </MenuTrigger>
