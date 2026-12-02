@@ -31,9 +31,6 @@
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
     <string name="practice_net_hint">A wrong answer cancels a right one. Not sure? Leave it blank.</string>
-    <string name="practice_pause_text">A few misses in a row. A short break often helps, and everything you did today counts.</string>
-    <string name="practice_pause_stop">Stop for today</string>
-    <string name="practice_pause_failed">We couldn\'t stop the session. Try again.</string>
     <string name="practice_done_title">Practice done</string>
     <string name="practice_done_review">Review done</string>
 </resources>

@@ -17,9 +17,6 @@
   "practice_net_tally": "66732a0b7a12322ee2ff9fa204c0c15392b517c17600bf1bd0d3000471fbddb1",
   "practice_net_wrong": "355ad1ffd5f1217667ce64b1914f4aaacaff13ead53f83463966af9e58e09deb",
   "practice_next": "5f03a455487d7af03dc5a112100cf4e94170bfdcceb230cb932f339b9bf56cd7",
-  "practice_pause_failed": "0b39b76377c1e52b4eb3108a93a8f76e80d3e3b1cbd2d81039d5dc86a6a6be32",
-  "practice_pause_stop": "3f5c54990ffb3414bb69cd90169992029c1707c22d1e5bad9ef92a880f565b01",
-  "practice_pause_text": "3b923785d2e80ff38d4b9ad90076633ff6ccc3612a0c4cea15f6d3bdacc882da",
   "practice_progress": "ec4a6c86d92a50fe9723f08d798007031c4708aa73b8de760a1c9cc06d187b89",
   "practice_save_error": "ef24919fed92ca180d002b565fa932de3f76cdd927edf1a7c25e2ee4a0f7aa78",
   "practice_save_error_repeat": "1b912e22001918f2f308c8b8fbae2ec9aa65940cc8c451f2ce7864d935e99e36",
@@ -58,9 +55,6 @@
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
     <string name="practice_net_hint">하나 틀리면 정답 하나가 차감돼요. 확신이 없나요? 답을 비워 두세요.</string>
-    <string name="practice_pause_text">몇 문제 연속으로 틀렸어요. 잠깐 쉬어 가면 도움이 될 때가 많아요. 오늘 한 공부는 모두 의미가 있어요.</string>
-    <string name="practice_pause_stop">오늘 학습 마치기</string>
-    <string name="practice_pause_failed">학습을 중단하지 못했어요. 다시 시도해 보세요.</string>
     <string name="practice_done_title">연습 완료</string>
     <string name="practice_done_review">복습 완료</string>
 </resources>

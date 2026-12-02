@@ -41,6 +41,8 @@ import com.zoonk.android.feature.practice.RunSegments
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.practice.answerAction
 import com.zoonk.android.feature.practice.answerFor
+import com.zoonk.android.feature.practice.checked
+import com.zoonk.android.feature.practice.questionRunVerdict
 import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.practice.runReportTarget
@@ -324,6 +326,9 @@ internal fun Runner(
             else -> answerAction(questions, question, run, draft, viewModel)
         }
 
+    val blockId = detail.block.id.toString()
+    val ask: @Composable () -> Unit = { question?.let { RunAskButton(it, run, blockId, app, navigator) } }
+
     RunFrame(
         title = blockTitle(detail.block.toDayStep()),
         question = question,
@@ -333,7 +338,8 @@ internal fun Runner(
         mainAction = mainAction,
         report = runReportTarget("question-block", question, run),
         progress = { RunSegments(questions, run) },
-        actions = { BlockActions(read, run, question, draft, viewModel, app, navigator, onReportSaveFailure = saveReport::open) },
+        actions = { BlockActions(read, run, question, draft, viewModel, ask, onReportSaveFailure = saveReport::open) },
+        verdict = questionRunVerdict(run.checked(question, detail.trueFalseWords), run.index, { viewModel.next(questions) }, ask),
     ) { part, inlineSet, _ ->
         if (run.phase == RunPhase.FinishReady) {
             if (part.showsScreen) FinishReady()
@@ -352,7 +358,7 @@ internal fun Runner(
                     draft = draft,
                     onDraft = { answer -> saved = Draft(run.index, question.itemId, answer) },
                     netScored = isNetScored(question, detail),
-                ) { if ((run.phase as? RunPhase.Checked)?.feedback?.pauseSuggested == true) PauseSuggestion(viewModel) }
+                )
             }
         }
     }
@@ -365,8 +371,7 @@ private fun BlockActions(
     question: Question?,
     draft: Answer?,
     viewModel: QuestionBlockViewModel,
-    app: AppContainer,
-    navigator: AppNavigator,
+    ask: @Composable () -> Unit,
     onReportSaveFailure: () -> Unit,
 ) {
     when (run.phase) {
@@ -385,16 +390,7 @@ private fun BlockActions(
 
         else -> {
             question?.let {
-                AnswerActions(read.questions, it, run, draft, viewModel, onReportSaveFailure = onReportSaveFailure, ask = {
-                    RunAskButton(
-                        it,
-                        run,
-                        read.detail.block.id
-                            .toString(),
-                        app,
-                        navigator,
-                    )
-                })
+                AnswerActions(read.questions, it, run, draft, viewModel, onReportSaveFailure = onReportSaveFailure, ask = ask)
             }
         }
     }

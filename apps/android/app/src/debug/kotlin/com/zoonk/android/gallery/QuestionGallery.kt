@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerCheck
 import com.zoonk.android.feature.questions.AnswerFeedback
+import com.zoonk.android.feature.questions.CheckedQuestion
 import com.zoonk.android.feature.questions.Citation
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
@@ -27,9 +28,10 @@ import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.PlacementNote
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
-import com.zoonk.android.feature.questions.QuestionFeedback
+import com.zoonk.android.feature.questions.QuestionExplain
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.questions.QuestionVerdict
 import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.Select
 import com.zoonk.android.feature.questions.TrueFalseWords
@@ -154,7 +156,7 @@ internal fun QuestionMath() {
             QuestionTitle(math.question)
             QuestionAnswer(math, TrueFalseWords.TrueFalse, false, null, null, true, {}, {})
         }
-        QuestionFeedback(
+        QuestionVerdictSample(
             question = math,
             answer = Answer.Choice(3),
             feedback =
@@ -274,7 +276,7 @@ internal fun QuestionFields() {
 @Composable
 internal fun QuestionFeedbacks() {
     Samples {
-        QuestionFeedback(
+        QuestionVerdictSample(
             question = numeric.copy(citation = citation),
             answer = Answer.Numeric(64.0),
             feedback =
@@ -287,13 +289,13 @@ internal fun QuestionFeedbacks() {
                 ),
             words = TrueFalseWords.TrueFalse,
         ) { DrillAnswerNotes(drill = null, notSure = false, trap = "15% off isn't 15 reais off.") }
-        QuestionFeedback(
+        QuestionVerdictSample(
             question = choice,
             answer = Answer.Choice(1),
             feedback = AnswerFeedback(isCorrect = true, hyperdrive = AnswerFeedback.Hyperdrive(4), mistakeFixed = true),
             words = TrueFalseWords.TrueFalse,
         )
-        QuestionFeedback(
+        QuestionVerdictSample(
             question = statement,
             answer = Answer.DontKnow,
             feedback = AnswerFeedback(isCorrect = false, blank = true),
@@ -350,5 +352,21 @@ private fun Sample(
             QuestionTitle(question.question, graded = graded)
             answer()
         }
+    }
+}
+
+/** A checked question's verdict as its bar shows it, then what its Explain adds. */
+@Composable
+private fun QuestionVerdictSample(
+    question: Question,
+    answer: Answer,
+    feedback: AnswerFeedback,
+    words: TrueFalseWords,
+    notes: @Composable () -> Unit = {},
+) {
+    val checked = CheckedQuestion(question, answer, feedback, words)
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        QuestionVerdict(checked, onExplain = {})
+        QuestionExplain(checked, notes)
     }
 }

@@ -1,11 +1,14 @@
 package com.zoonk.android.feature.mistakes
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -13,6 +16,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -26,9 +30,11 @@ import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.LessonExplain
 import com.zoonk.android.feature.player.LessonVerdict
 import com.zoonk.android.feature.player.LocalLessonSpeech
+import com.zoonk.android.feature.player.ResultNext
 import com.zoonk.android.feature.player.ShownVerdict
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.screen
+import com.zoonk.android.feature.player.explains
 import com.zoonk.android.feature.player.language.PromptAudioBarButton
 import com.zoonk.android.feature.player.language.PromptAudioEffect
 import com.zoonk.android.feature.player.language.rememberLessonLanguage
@@ -53,22 +59,27 @@ import com.zoonk.android.feature.practice.PAGE_SPACING
 import com.zoonk.android.feature.practice.RunFrame
 import com.zoonk.android.feature.practice.RunMeter
 import com.zoonk.android.feature.practice.RunPhase
+import com.zoonk.android.feature.practice.RunVerdict
 import com.zoonk.android.feature.practice.SaveErrorText
+import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.DrillStartButton
 import com.zoonk.android.feature.questions.MistakeNote
 import com.zoonk.android.feature.questions.NotSureButton
+import com.zoonk.android.feature.questions.hasDrillAnswerNotes
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.FeedbackPanel
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
+import com.zoonk.android.ui.components.VerdictExplainActions
+import com.zoonk.android.ui.components.VerdictExplainSheet
+import com.zoonk.android.ui.components.VerdictSave
 
 @Composable
 internal fun MistakeSegments(state: PracticeState) {
@@ -148,6 +159,45 @@ internal fun MistakeLessonQuestion(
     val promptStep = task.step.takeIf { viewModel.todayChoicesRead && !ideas }
     val boardMisses = rememberBoardMisses(state.run.index)
     language.prompt?.let { PromptAudioEffect(promptStep, lesson, viewModel.cantTalk, viewModel.cantListen, it) }
+    val ask: @Composable () -> Unit = {
+        if (ideas) {
+            task.drill.lesson?.let { IdeasAskButton(it, app, navigator) }
+        } else if (task.tutorAvailable) {
+            val given = lesson.answers[task.step.id] ?: lesson.results[task.step.id]?.answerText?.let(LessonAnswer::Spoken)
+            val answer = given?.toApi().takeIf { state.lessonGrade?.lessonResult?.checked == true }
+            val scope =
+                if (answer != null) {
+                    TutorScope.Answer(task.lessonId, task.step.id, task.step.position + 1, answer, task.mistakeId)
+                } else {
+                    TutorScope.Step(task.lessonId, task.step.id, task.step.position + 1, task.mistakeId)
+                }
+            TutorAskButton(scope, app, navigator, quote = task.missedQuestion)
+        }
+    }
+    val shown = lesson.shownVerdict(viewModel.cantTalk, viewModel.cantListen)
+    val graded = state.run.phase as? RunPhase.Checked
+    val notSure = state.run.answers[state.run.index]?.blank == true
+    val drillNotes = hasDrillAnswerNotes(task.drill, notSure, state.lessonGrade?.trap)
+    val mistakeNote = graded?.feedback?.takeIf { it.fixedCount > 1 || it.requiresLaterDay }
+    val verdict =
+        practiceVerdict(
+            shown,
+            graded?.feedback,
+            index = state.run.index,
+            language = task.language,
+            boardMisses = boardMisses.value,
+            notes =
+                if (drillNotes || mistakeNote != null) {
+                    {
+                        if (drillNotes) DrillAnswerNotes(task.drill, notSure = notSure, trap = state.lessonGrade?.trap)
+                        mistakeNote?.let { MistakeNote(it) }
+                    }
+                } else {
+                    null
+                },
+            onContinue = actions::runPrimary,
+            ask = ask,
+        )
     RunFrame(
         title = stringResource(R.string.mistakes_practice_title),
         question = null,
@@ -164,10 +214,7 @@ internal fun MistakeLessonQuestion(
         },
         actions = {
             if (ideas) {
-                TaskActions { width ->
-                    DrillStartButton(viewModel::startDrill, width)
-                    task.drill.lesson?.let { IdeasAskButton(it, app, navigator) }
-                }
+                TaskActions(ask = ask) { width -> DrillStartButton(viewModel::startDrill, width) }
             } else {
                 if (state.run.phase == RunPhase.AnswerFailed) {
                     SaveErrorText(
@@ -176,7 +223,7 @@ internal fun MistakeLessonQuestion(
                         onReport = saveReport::open,
                     )
                 }
-                TaskActions { width ->
+                TaskActions(ask = ask) { width ->
                     if (!checked) {
                         NotSureButton(
                             onClick = { viewModel.checkLesson(dontKnow = true) },
@@ -197,22 +244,10 @@ internal fun MistakeLessonQuestion(
                             Text(stringResource(primaryLabel))
                         }
                     }
-                    if (task.tutorAvailable) {
-                        val given = lesson.answers[task.step.id] ?: lesson.results[task.step.id]?.answerText?.let(LessonAnswer::Spoken)
-                        val answer = given?.toApi().takeIf { state.lessonGrade?.lessonResult?.checked == true }
-                        val scope =
-                            if (answer !=
-                                null
-                            ) {
-                                TutorScope.Answer(task.lessonId, task.step.id, task.step.position + 1, answer, task.mistakeId)
-                            } else {
-                                TutorScope.Step(task.lessonId, task.step.id, task.step.position + 1, task.mistakeId)
-                            }
-                        TutorAskButton(scope, app, navigator, quote = task.missedQuestion)
-                    }
                 }
             }
         },
+        verdict = verdict,
     ) { part, _, _ ->
         CompositionLocalProvider(
             LocalLessonSpeech provides app.speech,
@@ -235,16 +270,6 @@ internal fun MistakeLessonQuestion(
                     DrillNote(task.drill, openLesson, answered = checked)
                 }
                 StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
-                if (part.showsTurn) {
-                    PracticeVerdict(lesson.shownVerdict(viewModel.cantTalk, viewModel.cantListen), task.language, boardMisses.value) {
-                        DrillAnswerNotes(
-                            task.drill,
-                            notSure = state.run.answers[state.run.index]?.blank == true,
-                            trap = state.lessonGrade?.trap,
-                        )
-                        (state.run.phase as? RunPhase.Checked)?.let { graded -> MistakeNote(graded.feedback) }
-                    }
-                }
             }
         }
     }
@@ -254,23 +279,70 @@ internal fun MistakeLessonQuestion(
 private val LESSON_BANK_GAP = 16.dp
 
 /**
- * The notebook's task owns its bar, so here the lesson's verdict and what Explain holds sit under the question, in the
- * notebook's own feedback card, with its [notes].
+ * The lesson's verdict in the notebook's bar (main's `PracticeVerdict`), with the notebook's own mark at its line's end, and
+ * Explain over the run for the rest: the lesson's Explain, then the screen's [notes]. Its foot is the way back, [onContinue]
+ * and the buddy's [ask].
  */
 @Composable
-private fun PracticeVerdict(
+private fun practiceVerdict(
     shown: ShownVerdict?,
+    feedback: AnswerFeedback?,
+    index: Int,
     language: String,
     boardMisses: (@Composable () -> Unit)?,
-    notes: @Composable () -> Unit,
-) {
-    if (shown == null) {
-        notes()
-        return
+    notes: (@Composable () -> Unit)?,
+    onContinue: () -> Unit,
+    ask: @Composable () -> Unit,
+): RunVerdict? {
+    var explaining by rememberSaveable { mutableStateOf<Int?>(null) }
+    var seen by rememberSaveable { mutableStateOf<Int?>(null) }
+    val row = remember { FocusRequester() }
+    shown ?: return null
+    val arrives = remember(index) { seen != index }
+    SideEffect { seen = index }
+    val explains = notes != null || shown.explains(language, boardMisses != null, recap = false)
+    val save =
+        when {
+            feedback == null -> null
+            feedback.fixedCount > 0 -> VerdictSave.Fixed
+            feedback.savedToNotebook -> VerdictSave.Saved
+            else -> null
+        }
+
+    if (explains && explaining == index) {
+        val close: () -> Unit = {
+            explaining = null
+            row.requestFocus()
+        }
+        VerdictExplainSheet(
+            onDismiss = close,
+            actions = {
+                VerdictExplainActions(onBack = close, ask = ask) { width ->
+                    Button(
+                        onClick = {
+                            explaining = null
+                            onContinue()
+                        },
+                        modifier = width,
+                    ) { Text(stringResource(R.string.practice_continue)) }
+                }
+            },
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                LessonExplain(shown, boardMisses, recap = {}, explainAnswer = {})
+                notes?.invoke()
+            }
+        }
     }
-    FeedbackPanel(stringResource(R.string.player_answer_feedback)) {
-        LessonVerdict(shown, next = null, hyperdriveStreak = null, language = language, onExplain = null, whole = true)
-        LessonExplain(shown, boardMisses, recap = {}, explainAnswer = {}, asked = true)
-        notes()
+
+    return RunVerdict(shown.tone, arrives) {
+        LessonVerdict(
+            shown,
+            next = ResultNext(save = save, willReturn = false),
+            hyperdriveStreak = null,
+            language = language,
+            onExplain = if (explains) ({ explaining = index }) else null,
+            explainFocus = row,
+        )
     }
 }

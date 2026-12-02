@@ -109,6 +109,13 @@ fun DrillNote(
     }
 }
 
+/** Whether [DrillAnswerNotes] has anything to say: praise for a no-guessing drill's "I'm not sure", or the answer's trap. */
+fun hasDrillAnswerNotes(
+    drill: Drill?,
+    notSure: Boolean,
+    trap: String?,
+): Boolean = (notSure && drill?.kind == Drill.Kind.NoGuessing) || trap != null
+
 /** What a drill says once answered: a good "not sure", the trap it hid. */
 @Composable
 fun DrillAnswerNotes(
