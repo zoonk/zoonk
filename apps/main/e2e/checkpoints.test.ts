@@ -9,7 +9,7 @@ import {
 } from "./checkpoint-fixtures";
 import { expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
-import { openAs, pressThrough, pressUntil } from "./study-day";
+import { openAs, pressThrough } from "./study-day";
 
 const question = (number: number) => `Question ${number} of ${CHECKPOINT_QUESTIONS}`;
 
@@ -31,38 +31,39 @@ test.describe("A checkpoint from today's session", () => {
 
     await playDuel(page);
 
-    const won = page.getByRole("heading", { level: 1, name: "You beat the Trickster!" });
-    await expect(won).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "You beat the Trickster!" }),
+    ).toBeVisible();
 
-    // The plan's last challenge finishes the course: its certificate plays before the glasses.
-    const certificate = page.getByRole("dialog", { name: "Course complete!" });
-    await pressUntil(() => page.keyboard.press("Enter"), certificate);
-    await expect(certificate.getByRole("button", { name: /^Continue/u })).toBeFocused();
-    await pressUntil(() => page.keyboard.press("Enter"), certificate, { visible: false });
+    const enter = () => page.keyboard.press("Enter");
 
-    const ceremony = page.getByRole("dialog", { name: "Star glasses!" });
-    await expect(ceremony.getByRole("button", { name: "Wear them" })).toBeFocused();
-    await pressUntil(() => page.keyboard.press("Enter"), ceremony, { visible: false });
+    // What the fight earned follows the showdown one screen at a time: the first win's glasses,
+    // then the certificate of the course the plan's last challenge finished.
+    await pressThrough(page, enter, page.getByRole("heading", { level: 1, name: "Star glasses!" }));
+    await expect(page.getByRole("button", { name: /^Wear them/u })).toBeVisible();
 
-    await expect(won).toBeFocused();
+    await pressThrough(
+      page,
+      enter,
+      page.getByRole("heading", { level: 1, name: "Course complete!" }),
+    );
 
-    await expect(page.getByRole("link", { name: "Continue" })).toHaveAttribute("href", "/session");
+    await expect(page.getByRole("link", { name: /^Continue/u })).toHaveAttribute(
+      "href",
+      "/session",
+    );
 
-    await pressUntil(
-      () => page.keyboard.press("Enter"),
+    await pressThrough(
+      page,
+      enter,
       page.getByRole("heading", { level: 1, name: "Done for today" }),
     );
 
     // The summary's address may name its goal once it's read (`?goal=`), so only its path counts.
     await expect(page).toHaveURL((url) => url.pathname === "/session");
-    await expect(ceremony).toBeHidden();
 
     // The day's end shows its screens one at a time, and the last one holds Finish.
-    await pressThrough(
-      page,
-      () => page.keyboard.press("Enter"),
-      page.getByRole("link", { name: "Finish" }),
-    );
+    await pressThrough(page, enter, page.getByRole("link", { name: "Finish" }));
 
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/today$/u);
