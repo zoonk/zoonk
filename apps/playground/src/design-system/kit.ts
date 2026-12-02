@@ -120,6 +120,18 @@ export const KIT_PIECES = [
       "A belt drawn as a belt: tied and stitched with a white stripe per level on its rank bar, or as a small knotted mark in its color, folded while it's still ahead.",
     title: "Belt",
   },
+  {
+    file: "packages/ui/src/components/energy-battery.tsx",
+    id: "energy",
+    states: [
+      { id: "live", label: "Try it" },
+      { id: "levels", label: "Every charge" },
+      { id: "marks", label: "In a row" },
+    ],
+    summary:
+      "Energy as a battery on its side that fills in amber: five cells as a screen's object, one fill as a row's mark, and the charge it gained filling in once.",
+    title: "Energy battery",
+  },
 ] as const satisfies readonly KitPiece[];
 
 export type KitPieceId = (typeof KIT_PIECES)[number]["id"];

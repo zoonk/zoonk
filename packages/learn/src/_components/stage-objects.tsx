@@ -1,6 +1,7 @@
 "use client";
 
 import { LevelBelt } from "@zoonk/ui/components/belt";
+import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BeltColor } from "@zoonk/utils/belt-level";
 import { getFormattingLocale } from "@zoonk/utils/locale";
@@ -10,7 +11,6 @@ import { useFormatWeekday } from "../_utils/iso-date";
 import { useAppLocale } from "../_utils/locale";
 import { type StudySession } from "../session/session-types";
 import { GainMeter } from "./gain-meter";
-import { ProgressRing } from "./progress-ring";
 import { WeekDayLetter, WeekDayRing, useWeekDayStatus } from "./week-row";
 
 type Arrives = { delayMs: number } | null;
@@ -38,22 +38,22 @@ export function StageLevel({
 
 const PERCENT = 100;
 
-/** Energy as a story screen's object: its ring with the number inside, filling from `from` once. */
+/** Energy as a story screen's object: its battery over the number, charging from `from` once. */
 export function StageEnergy({ energy, from }: { energy: number; from?: number }) {
   const format = useFormatter();
 
   return (
     <div
-      className="relative mb-4 flex size-48 items-center justify-center [@media(height<36em)]:mb-0 [@media(height<36em)]:size-28"
+      className="mb-2 flex flex-col items-center gap-4 [@media(height<36em)]:mb-0 [@media(height<36em)]:gap-1"
       data-slot="stage-energy"
     >
-      <ProgressRing
-        className="absolute inset-0 size-full [&_circle]:stroke-[7.5]"
-        fillsFrom={from === undefined ? undefined : from / PERCENT}
+      <EnergyBattery
+        className="w-44 lg:w-56 [@media(height<36em)]:w-24"
+        from={from === undefined ? undefined : from / PERCENT}
         share={energy / PERCENT}
-        tone="energy"
+        size="object"
       />
-      <span className="text-readout relative text-[4.5rem] [@media(height<36em)]:text-[2.5rem]">
+      <span className="text-readout text-[4.5rem] leading-none [@media(height<36em)]:text-[2.5rem]">
         {format.number(energy)}
       </span>
     </div>

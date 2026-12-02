@@ -268,7 +268,6 @@
   --animate-spark: spark var(--transition-duration-burst) var(--ease-out) forwards;
   --animate-draw: draw var(--transition-duration-base) var(--ease-out) backwards;
   --animate-dip: dip var(--transition-duration-base) var(--ease-out);
-  --animate-ring: ring var(--transition-duration-fill) var(--ease-out) backwards;
 }
 
 /* What each token means and where it goes: `apps/playground/src/design-system/color.ts`. */
@@ -679,7 +678,6 @@
     --animate-spark: none;
     --animate-draw: none;
     --animate-dip: none;
-    --animate-ring: none;
     --press-scale: 1;
   }
 
@@ -825,13 +823,6 @@
 @keyframes dip {
   40% {
     scale: 0.98;
-  }
-}
-
-/* A ring's arc growing from the share it had (`--ring-from`, a dash offset) to the one it's drawn at. */
-@keyframes ring {
-  from {
-    stroke-dashoffset: var(--ring-from);
   }
 }
 
