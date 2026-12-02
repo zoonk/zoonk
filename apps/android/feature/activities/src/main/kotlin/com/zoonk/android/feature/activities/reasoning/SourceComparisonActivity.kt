@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,6 +36,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -111,13 +113,21 @@ private fun SourceComparisonActivity(props: ActivityProps) {
                 )
             }
         }
-        if (props.isChecked) {
-            val passages = fields.sources.flatMap { it.passages }
-            Legend(
-                found = passages.any { it.isTarget && it.id in marked },
-                missed = passages.any { it.isTarget && it.id !in marked },
-                wrong = passages.any { !it.isTarget && it.id in marked },
-            )
+        // The legend's line is held from the start; with nothing missed or wrong it stays empty.
+        val line =
+            with(LocalDensity.current) {
+                MaterialTheme.typography.bodySmall.lineHeight
+                    .toDp()
+            }
+        Box(Modifier.heightIn(min = line)) {
+            if (props.isChecked) {
+                val passages = fields.sources.flatMap { it.passages }
+                Legend(
+                    found = passages.any { it.isTarget && it.id in marked },
+                    missed = passages.any { it.isTarget && it.id !in marked },
+                    wrong = passages.any { !it.isTarget && it.id in marked },
+                )
+            }
         }
     }
 }
