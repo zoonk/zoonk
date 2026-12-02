@@ -17,6 +17,8 @@ const TICK_CLEARANCE = 28;
 const TAIL_GAP = 6;
 const TAIL_RISE = 14;
 const MIN_TAIL_ROOM = 34;
+const TARGET_LABEL_DROP = 52;
+const TARGET_CHAR_WIDTH = 7;
 
 function pillWidth(label: string): number {
   return label.length * CHAR_WIDTH + 2 * PILL_PADDING;
@@ -144,19 +146,38 @@ export function DistributionTails({
   );
 }
 
-export function DistributionTarget({ target }: { target: { from: number; to: number } }) {
+/** The right range and its share, named under the handles in room the chart holds from the start. */
+export function DistributionTarget({
+  label,
+  target,
+}: {
+  label: string;
+  target: { from: number; to: number };
+}) {
   const { x, y } = usePlotScales();
   const [bottom, top] = y.range;
+  const [left, right] = x.range;
   const [from, to] = [x.toPixel(target.from), x.toPixel(target.to)];
+  const half = (label.length * TARGET_CHAR_WIDTH) / 2;
+  const center = Math.min(Math.max((from + to) / 2, left + half), right - half);
 
   return (
-    <path
-      aria-hidden="true"
-      className="stroke-success"
-      d={`M${from} ${bottom} V${top} M${to} ${bottom} V${top}`}
-      strokeDasharray="4 3"
-      strokeWidth={2}
-    />
+    <g aria-hidden="true" className="in-data-arrives:animate-settle [--settle-from:1]">
+      <path
+        className="stroke-success"
+        d={`M${from} ${bottom} V${top} M${to} ${bottom} V${top}`}
+        strokeDasharray="4 3"
+        strokeWidth={2}
+      />
+      <text
+        className="fill-success-text font-semibold tabular-nums"
+        textAnchor="middle"
+        x={center}
+        y={bottom + TARGET_LABEL_DROP}
+      >
+        {label}
+      </text>
+    </g>
   );
 }
 
