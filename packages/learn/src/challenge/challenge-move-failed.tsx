@@ -15,9 +15,7 @@ export function useMoveFailed(): React.ReactNode {
   if (move.refusal?.kind === "moveBeforeNextMonday") {
     return (
       <ChangeSaveError>
-        {t(
-          "A weekly challenge or mock exam can move only to a day on or after next Monday. It stays where it is.",
-        )}
+        {t("This can move only to a day on or after next Monday. It stays where it is.")}
       </ChangeSaveError>
     );
   }
@@ -25,7 +23,9 @@ export function useMoveFailed(): React.ReactNode {
   if (move.refusal?.kind === "mockCollision") {
     return (
       <ChangeSaveError>
-        {t("That day already has a weekly challenge or mock exam, so this one stays where it is.")}
+        {t(
+          "That day already has The Trickster, a conversation or a mock exam, so this one stays where it is.",
+        )}
       </ChangeSaveError>
     );
   }
