@@ -22,6 +22,9 @@ type PlaybackEnd = "ended" | "failed" | "stopped";
 
 type PlaybackOwner = object;
 
+/** The pace of every "slowly" button. */
+export const SLOW_RATE = 0.7;
+
 /** Where a clip is, in the clip's own time: a slower `rate` stretches both alike. */
 export type PlaybackTime = { elapsedMs: number; totalMs: number };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { setSoundsEnabledAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
 import { LESSON_FEEDBACK_SLOTS } from "@/components/feedback/lesson-feedback-slots";
 import { LearningLink } from "@/components/learn/learning-link";
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
@@ -98,6 +99,7 @@ function createAdapters({
     requestExampleLine,
     runCode: requestCodeRun,
     ...(goalId && { saveLesson: saveLessonIn(goalId) }),
+    ...(learnerId && { saveSounds: setSoundsEnabledAction }),
     startLesson: (input) =>
       startLibraryLesson({
         lessonId,

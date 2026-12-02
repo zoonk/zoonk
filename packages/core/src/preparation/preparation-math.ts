@@ -48,7 +48,12 @@ export type PreparationComponents = {
     supported: number | null;
     value: number | null;
   };
-  mocks: { kind: PreparationTestKind; taken: number; value: number | null };
+  mocks: {
+    activity?: "fullReview" | "mockExam" | "trickster";
+    kind: PreparationTestKind;
+    taken: number;
+    value: number | null;
+  };
   retention: { studiedSkills: number; value: number | null };
 };
 

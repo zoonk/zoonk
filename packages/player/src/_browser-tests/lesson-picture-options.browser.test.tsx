@@ -24,7 +24,7 @@ async function checkAnswer(expected: "Correct!" | "Not quite") {
 }
 
 describe("picture options", () => {
-  it("picks a picture by what it looks like, and keeps only the named right one once checked", async () => {
+  it("picks a picture by what it looks like, and names every picture once checked", async () => {
     renderLessonPlayer({ lesson: buildLesson([pictureCheckStep()]) });
 
     await expect.element(page.getByRole("img", { name: GOTHIC?.picture.alt })).toBeVisible();
@@ -33,10 +33,10 @@ describe("picture options", () => {
     await option(GOTHIC?.picture.alt ?? "").click();
     await checkAnswer("Correct!");
 
+    await expectCount(page.getByRole("radio"), 3);
     await expect.element(page.getByText("Gothic", { exact: true })).toBeVisible();
-    await expectCount(page.getByRole("radio"), 1);
-    await expect.element(page.getByText("Romanesque", { exact: true })).not.toBeInTheDocument();
-    await expect.element(page.getByText("Baroque", { exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByText("Romanesque", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Baroque", { exact: true })).toBeVisible();
   });
 
   it("picks with a number key, and marks a wrong pick next to the right one", async () => {

@@ -1,7 +1,5 @@
 import "server-only";
-import { loadSessionWeeklyChallenge } from "../../checkpoints/_utils/load-weekly-challenge";
 import { isNetScored } from "../../checkpoints/weekly-challenge-rules";
-import { getMockPaperSkillIds } from "../../exams/mocks/_utils/plan-weekly-mock";
 import { getGoalField } from "../../library/items/item-field";
 import {
   type AlphabetIntro,
@@ -10,7 +8,7 @@ import {
 import { getItemKey } from "../../plans/planner/plan-items";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { type PlannedLesson, type SessionBuildInput, buildSessionBlocks } from "../session-builder";
-import { listDayCheckpoints, loadDayBosses } from "./day-checkpoints";
+import { listDayCheckpoints, loadDayBosses, loadDayWeeklyActivities } from "./day-checkpoints";
 import { pickDayLessons } from "./day-lessons";
 import { isMockOnlyDay } from "./day-mock";
 import { loadDayPlan } from "./day-plan";
@@ -167,22 +165,7 @@ export async function loadSessionBuildInput(
           plan,
         }),
       ),
-      loadSessionWeeklyChallenge({
-        goal,
-        includesMockExams: access.includesMockExams,
-        items: plan.items,
-        mockFunding: context.selection?.state.settings.mockFunding,
-        mockSkillIds: getMockPaperSkillIds({
-          graph: plan.graph,
-          skillIds: plan.goalPlan.skills.map((skill) => skill.id),
-        }),
-        now,
-        readSubscription: context.readSubscription,
-        skillIds: plan.textSkillIds,
-        structure: plan.structure,
-        today: localDate,
-        userId,
-      }),
+      loadDayWeeklyActivities({ context, includesMockExams: access.includesMockExams, plan }),
       loadDayWriting({ context, includesMockExams: access.includesMockExams, plan }),
     ]);
 

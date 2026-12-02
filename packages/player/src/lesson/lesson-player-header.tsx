@@ -32,7 +32,7 @@ function LessonClose() {
   const t = useExtracted();
   const { linkComponent, routes } = useLessonPlayerConfig();
   const { screen } = useLessonPlayer();
-  const { isPaused } = useLessonInteraction();
+  const { explaining, isPaused } = useLessonInteraction();
   const buddy = useTutorBuddy();
 
   const confirm = screen.unsentAnswer
@@ -47,7 +47,7 @@ function LessonClose() {
   return (
     <TaskClose
       confirm={confirm}
-      escHeld={isPaused || Boolean(buddy?.docked)}
+      escHeld={isPaused || Boolean(buddy?.docked) || explaining !== null}
       href={routes.exit}
       link={linkComponent}
     />

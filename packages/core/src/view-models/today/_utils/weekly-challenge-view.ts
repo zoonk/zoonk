@@ -1,10 +1,8 @@
-import "server-only";
 import { prisma } from "@zoonk/db";
-import {
-  type SavedWeeklyFormat,
-  findNextWeeklyItem,
-} from "../../../checkpoints/_utils/load-weekly-challenge";
+import { findNextWeeklyItem } from "../../../checkpoints/_utils/load-weekly-challenge";
 import { loadMockCard } from "../../../checkpoints/_utils/mock-card";
+import "server-only";
+import { type SavedWeeklyFormat } from "../../../checkpoints/_utils/weekly-conversation";
 import { getChallengeAccess } from "../../../checkpoints/challenge-contract";
 import { MIN_CHECKPOINT_QUESTIONS } from "../../../checkpoints/checkpoint-rules";
 import {
@@ -15,10 +13,13 @@ import {
 } from "../../../checkpoints/get-weekly-challenge";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { readExamBlueprint } from "../../../library/exams/read-exam-blueprint";
+import { getWeeklyActivity } from "../../../plans/_utils/selected-item-contract";
+import { getStartOfWeek } from "../../../plans/planner/plan-calendar";
 import { type SelectedDayPlan } from "../../../sessions/_utils/selected-day-plan";
 import { type SessionPlanItem } from "../../../sessions/_utils/session-plan-item";
 import { type DayView } from "../../../sessions/day-view";
 import { type TodayView } from "../get-today-view";
+import { type TodayWeeklyChallenge } from "../weekly-activity-card";
 
 function toWeeklyChallenge(result: WeeklyChallengeResult): TodayView["weeklyChallenge"] {
   if (result.status !== "ready" || !result.challenge) {
@@ -36,6 +37,7 @@ function toWeeklyChallenge(result: WeeklyChallengeResult): TodayView["weeklyChal
     questions: challenge.questions,
     timeLimitMinutes: challenge.conditions?.timeLimitMinutes ?? null,
     title: challenge.title,
+    ...(challenge.weeklyActivity && { weeklyActivity: challenge.weeklyActivity }),
   };
 }
 
@@ -53,6 +55,7 @@ async function readSelectedCard({
 }): Promise<TodayView["weeklyChallenge"]> {
   const { goal } = selection.context;
   const isMock = item.kind === "mock";
+  const weeklyActivity = getWeeklyActivity(item);
 
   const blueprint =
     isMock && goal.examBlueprintId ? await readExamBlueprint(goal.examBlueprintId) : null;
@@ -86,6 +89,7 @@ async function readSelectedCard({
     planItemId: item.id,
     timeLimitMinutes: card?.conditions.timeLimitMinutes ?? null,
     title: item.titleSnapshot.trim() || null,
+    ...(weeklyActivity && { weeklyActivity }),
   };
 }
 
@@ -112,36 +116,20 @@ function readHiddenWeeklyFormat({
   });
 }
 
-/** Internal: Today already resolved the owned goal and its authoritative day. */
-export async function readTodayWeeklyChallenge({
+async function readTodayWeeklyChallenge({
   goalId,
+  item,
   selection,
   timeZone,
   session,
 }: {
   goalId: string;
+  item: SessionPlanItem;
   selection?: SelectedDayPlan | null;
   timeZone?: string;
   session: DayView;
 }): Promise<TodayView["weeklyChallenge"]> {
-  const items: readonly SessionPlanItem[] = selection
-    ? selection.items
-    : await prisma.planItem.findMany({
-        orderBy: { position: "asc" },
-        where: { kind: { in: ["checkpoint", "mock"] }, plan: { goalId }, status: "todo" },
-      });
-
-  const item = findNextWeeklyItem({
-    includesMockExams: session.examAccess.includesMockExams,
-    items,
-    today: session.localDate,
-  });
-
-  if (!item) {
-    return null;
-  }
-
-  const block = session.blocks.find(
+  const block = session.blocks.findLast(
     (candidate) => candidate.planItemId === item.id && candidate.checkpoint?.kind === "weekly",
   );
 
@@ -158,6 +146,7 @@ export async function readTodayWeeklyChallenge({
       questions: block.questions,
       timeLimitMinutes: block.checkpoint.timeLimitMinutes,
       title: item.titleSnapshot.trim() || null,
+      ...(block.checkpoint.weeklyActivity && { weeklyActivity: block.checkpoint.weeklyActivity }),
     };
   }
 
@@ -170,4 +159,74 @@ export async function readTodayWeeklyChallenge({
     : await readHiddenWeeklyFormat({ item, selection, timeZone });
 
   return readSelectedCard({ item, saved, selection, session });
+}
+
+function toActivityCard({ call, kind, weeklyActivity, ...card }: TodayWeeklyChallenge) {
+  if (weeklyActivity) {
+    return { ...card, activity: weeklyActivity };
+  }
+
+  const activity = call ? ("conversation" as const) : ("trickster" as const);
+  return { ...card, activity: kind === "mock" ? ("mockExam" as const) : activity };
+}
+
+export async function readTodayWeeklyActivities({
+  goalId,
+  selection,
+  timeZone,
+  session,
+}: Omit<Parameters<typeof readTodayWeeklyChallenge>[0], "item">) {
+  const items: readonly SessionPlanItem[] = selection
+    ? selection.items
+    : await prisma.planItem.findMany({
+        orderBy: { position: "asc" },
+        where: {
+          OR: [
+            { status: "todo" },
+            {
+              kind: "boss",
+              scheduledFor: { gte: getStartOfWeek(session.localDate) },
+              status: "done",
+            },
+          ],
+          kind: { in: ["boss", "checkpoint", "mock"] },
+          plan: { goalId },
+        },
+      });
+
+  const item = findNextWeeklyItem({
+    includesMockExams: session.examAccess.includesMockExams,
+    items,
+    today: session.localDate,
+  });
+
+  const legacy = item
+    ? await readTodayWeeklyChallenge({ goalId, item, selection, session, timeZone })
+    : null;
+
+  const conversation = items.find(
+    (entry) =>
+      entry.status === "todo" &&
+      entry.scheduledFor &&
+      entry.scheduledFor >= session.localDate &&
+      getWeeklyActivity(entry) === "conversation",
+  );
+
+  const activities: NonNullable<TodayView["weeklyActivities"]> = legacy
+    ? [toActivityCard(legacy)]
+    : [];
+
+  if (conversation && !legacy?.call) {
+    activities.push({
+      access: "open",
+      activity: "conversation",
+      date: conversation.scheduledFor,
+      planItemId: conversation.id,
+      questions: 0,
+      timeLimitMinutes: null,
+      title: conversation.titleSnapshot.trim() || null,
+    });
+  }
+
+  return { activities, legacy };
 }

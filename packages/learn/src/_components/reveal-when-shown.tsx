@@ -1,18 +1,11 @@
 "use client";
 
 import { getScrollBehavior } from "@zoonk/ui/lib/scroll-behavior";
-import { createContext, use, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { getReveal } from "../_utils/reveal-feedback";
-
-const RevealedByScreen = createContext(false);
 
 /** What the scroll may not leave as a sliver under the header: the question's title and its answers. */
 const PROTECTED_PARTS = 'h1, h2, [data-slot="answer-option"], [data-slot="match-entry"]';
-
-/** Around a screen that scrolls its own feedback into sight, as the lesson player does. */
-export function OwnFeedbackReveal({ children }: { children: React.ReactNode }) {
-  return <RevealedByScreen value>{children}</RevealedByScreen>;
-}
 
 function scrollerOf(element: HTMLElement): HTMLElement {
   for (let node = element.parentElement; node; node = node.parentElement) {
@@ -86,9 +79,4 @@ export function RevealWhenShown() {
   }, []);
 
   return <span hidden ref={marker} />;
-}
-
-/** A verdict's reveal, unless its screen reveals its own feedback (`OwnFeedbackReveal`). */
-export function RevealFeedbackWhenShown() {
-  return use(RevealedByScreen) ? null : <RevealWhenShown />;
 }

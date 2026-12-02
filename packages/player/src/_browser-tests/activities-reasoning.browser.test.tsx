@@ -303,7 +303,7 @@ describe("reasoning activities", () => {
     );
   });
 
-  it("match pairs: after a wrong pair the first card stays picked, and the result names the miss under a board that marks its pair", async () => {
+  it("match pairs: after a wrong pair the first card stays picked, and Explain names the miss beside a board that marks its pair", async () => {
     openActivity({ template: "matchPairs" });
     await matchCards("embarazada", "success");
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
@@ -317,6 +317,7 @@ describe("reasoning activities", () => {
     await matchCards("éxito", "success");
     await matchCards("librería", "bookstore");
     await expectVerdict("Not quite");
+    await page.getByRole("button", { name: "Explain" }).click();
 
     await expect.element(page.getByText("embarazada → success", { exact: true })).toBeVisible();
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { useTaskFootHeight } from "@zoonk/learn/_components/task-foot-height";
 import {
   TASK_ASIDE_HEADER_CLASS,
@@ -257,9 +258,10 @@ export function TutorConversationLink({ fallback = null }: { fallback?: React.Re
 
 /**
  * One size in every state, so a miss never resizes the main action beside it. On a phone it's the
- * buddy's face alone, leaving the row's room to the main action.
+ * buddy's face alone, leaving the row's room to the main action. `suggestion` is what the buddy
+ * opens ready to answer: another way to explain an idea the learner keeps missing.
  */
-export function TutorAskButton() {
+export function TutorAskButton({ suggestion }: { suggestion?: LessonScreenSuggestion }) {
   const t = useExtracted();
   const buddy = useTutorBuddy();
 
@@ -273,7 +275,7 @@ export function TutorAskButton() {
     <Tooltip>
       <TooltipTrigger
         aria-label={label}
-        onClick={() => buddy.open()}
+        onClick={() => buddy.open(suggestion)}
         render={
           <Button
             className="with-aside:hidden h-11 shrink-0 max-lg:w-11 max-lg:px-0"

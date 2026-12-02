@@ -4,11 +4,10 @@ import { Kbd } from "@zoonk/ui/components/kbd";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { SCREEN_ENTER, ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
-import { CheckIcon, MinusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef } from "react";
 import { SpokenMath } from "../rich-text/spoken-math";
-import { PickMark, getPickMark } from "./answer-pick-mark";
+import { PickMark, RESULT_MARK, getPickMark } from "./answer-pick-mark";
 import {
   ANSWER_HELD_TONE,
   ANSWER_MARK_CLASS,
@@ -152,12 +151,6 @@ function AnswerTag({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
-const RESULT_MARK: Record<AnswerOptionResult, React.ReactNode> = {
-  guess: <MinusIcon />,
-  right: <CheckIcon />,
-  wrong: <XIcon />,
-};
-
 /**
  * A number is the row's key, so a touch screen gives up its room (craft E1, B2). On a row without a
  * pick mark, the picked row's key turns ink, as a radio's dot does. Once checked the key does
@@ -298,7 +291,14 @@ export function AnswerOption({
         <SpokenRightAnswer picked={picked} result={result} />
       </TagBesideOrUnder>
 
-      {mark && <PickMark kind={mark} layout={layout} picked={picked} />}
+      {mark && (
+        <PickMark
+          kind={mark}
+          layout={layout}
+          picked={picked}
+          verdict={typeof marker === "number" && result ? RESULT_MARK[result] : undefined}
+        />
+      )}
     </button>
   );
 }

@@ -113,8 +113,6 @@ describe("lesson screens", () => {
       await expect
         .element(page.getByRole("menuitem", { name: "Lesson map" }))
         .not.toBeInTheDocument();
-
-      await expect.element(page.getByRole("menu").getByRole("separator")).not.toBeInTheDocument();
     });
   });
 
@@ -226,6 +224,7 @@ describe("lesson screens", () => {
       .fill("It's the path it takes");
 
     await page.getByRole("button", { name: /^Check/u }).click();
+    await page.getByRole("button", { name: "Explain" }).click();
     await page.getByRole("button", { name: "Explain my answer" }).click();
     await expect.element(page.getByText("A cloud maps chances, not a path.")).toBeVisible();
 
@@ -398,12 +397,19 @@ describe("lesson screens", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
     await expect.element(verdict("Almost there")).toBeVisible();
 
-    const corrections = page.getByRole("status").getByRole("listitem");
+    const bar = page.getByRole("region", { name: "Answer feedback" });
+    await expect.element(bar.getByRole("deletion")).toHaveTextContent("It show");
+    await expect.element(bar.getByRole("insertion")).toHaveTextContent("It shows");
+    await expect.element(bar.getByText("2 of 2")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Missing:")).not.toBeInTheDocument();
+
+    await bar.getByRole("button", { name: "Explain" }).click();
+
+    const explain = page.getByRole("region", { name: "Explain" });
+    const corrections = explain.getByRole("listitem");
     await expect.element(corrections.nth(0)).toMatchTextContent("Your answer: It show");
     await expect.element(corrections.nth(1)).toMatchTextContent("Correct answer: It shows");
-
-    await expect.element(page.getByText("2 of 2 key points")).toBeVisible();
-    await expect.element(page.getByText("Missing:")).not.toBeInTheDocument();
+    await expect.element(explain.getByText("2 of 2 key points")).toBeVisible();
   });
 
   it("counts a right answer that left out a detail as right, naming the detail as something to add", async () => {
@@ -467,10 +473,12 @@ describe("lesson screens", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
     await expect.element(verdict("Correct!")).toBeVisible();
 
+    await page.getByRole("button", { name: "Explain" }).click();
+
     await expect
       .element(
         page
-          .getByRole("region", { name: "Answer feedback" })
+          .getByRole("region", { name: "Explain" })
           .getByText("Não confunda com renda, que é income."),
       )
       .toBeVisible();

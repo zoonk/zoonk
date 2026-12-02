@@ -1,161 +1,24 @@
 "use client";
 
-import { LineMarker } from "@zoonk/ui/components/line-marker";
+import { playSound } from "@zoonk/ui/lib/sounds";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PencilIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useMemo } from "react";
 import { SCREEN_TURN_CLASS, type ScreenTurn } from "../components/screen-turn";
 import { FILL_SCREEN_CLASS, PlayerContentFrame } from "../components/step-layouts";
-import { WordBankCheckContext } from "../components/word-bank";
+import { PlayerAnswerFeelContext } from "../player-context";
 import { LessonCitation } from "./_components/lesson-citation";
 import { UpcomingPictures } from "./_components/lesson-pictures";
 import { OrientationStrip } from "./_components/orientation-strip";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
-import { canSelfCorrect, getAnsweredStep, isLanguageStep } from "./_utils/lesson-steps";
-import { AskBuddyOffer } from "./controls/ask-buddy-offer";
+import { isLanguageStep } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
-import {
-  type LessonResultNext,
-  LessonResultNotes,
-  OwnResultNotesContext,
-} from "./feedback/lesson-result-notes";
-import { LessonStepResultView } from "./feedback/lesson-step-result";
+import { LessonSpokenWords } from "./feedback/lesson-spoken-words";
 import { LessonRecapRow } from "./lesson-aside";
 import { LessonNotice } from "./lesson-notice";
-import { useLessonPlayer } from "./lesson-player-context";
-import { type LessonScreen } from "./lesson-player-screen";
+import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { type LessonPlayerState } from "./lesson-player-state";
-import { type LessonStepResult, type PlayableLibraryStep } from "./lesson-player-types";
-import { LessonStepView, showsOwnResult } from "./steps/lesson-step-view";
-import { CANT_LISTEN_TODAY, useTodayChoice } from "./use-today-choice";
-
-/** An activity's verdict is in its own card, so the lesson's notes go inside that card. */
-function drawsOwnCard(step: PlayableLibraryStep): boolean {
-  return step.kind === "activity";
-}
-
-type CheckAdditions = { feedback: boolean; selfCorrect: boolean };
-
-/** What a check adds to the screen: "fix it yourself", its feedback, or both on a screen revisited. */
-function getCheckAdditions({
-  isShown,
-  screen,
-  state,
-  step,
-}: {
-  isShown: boolean;
-  screen: LessonScreen;
-  state: LessonPlayerState;
-  step: PlayableLibraryStep;
-}): CheckAdditions | null {
-  const selfCorrect = isShown && state.notice === "selfCorrect";
-  const isChecked = isShown && state.phase === "feedback" && step.id in state.results;
-  const feedback = isChecked && (!drawsOwnCard(step) || Boolean(screen.struggleOffer));
-  return selfCorrect || feedback ? { feedback, selfCorrect } : null;
-}
-
-function SelfCorrectLine({ listening }: { listening: boolean }) {
-  const t = useExtracted();
-
-  return (
-    <p className="text-muted-foreground flex items-start gap-2 text-sm" role="status">
-      <LineMarker>
-        <PencilIcon aria-hidden="true" className="size-4" />
-      </LineMarker>
-      {listening ? t("Listen again") : t("Not quite. Look again and fix it yourself, then check.")}
-    </p>
-  );
-}
-
-function getResultNext({
-  result,
-  state,
-  step,
-}: {
-  result: LessonStepResult;
-  state: LessonPlayerState;
-  step: PlayableLibraryStep;
-}): LessonResultNext {
-  const isMiss = !result.isCorrect;
-
-  return {
-    savePending: isMiss && Boolean(result.savePending) && !state.unsavedAnswers,
-    savedMistake: isMiss && result.savedMistake,
-    willReturn: isMiss && state.queue.includes(step.id, state.position + 1),
-  };
-}
-
-function CheckFeedback({
-  boardMisses,
-  step,
-}: {
-  boardMisses: React.ReactNode;
-  step: PlayableLibraryStep;
-}) {
-  const { screen, state } = useLessonPlayer();
-  const result = state.results[step.id];
-
-  if (!result) {
-    return null;
-  }
-
-  const next = getResultNext({ result, state, step });
-
-  return (
-    <>
-      {showsOwnResult(step) ? (
-        !drawsOwnCard(step) && (
-          <LessonResultNotes hyperdriveStreak={screen.hyperdriveStreak} {...next} />
-        )
-      ) : (
-        <LessonStepResultView
-          boardMisses={boardMisses}
-          hyperdriveStreak={screen.hyperdriveStreak}
-          next={next}
-          result={result}
-          step={getAnsweredStep({ answer: state.answers[step.id], step })}
-        />
-      )}
-
-      {screen.struggleOffer && <AskBuddyOffer reason="misses" />}
-    </>
-  );
-}
-
-function useOwnCardNotes({ isShown, step }: { isShown: boolean; step: PlayableLibraryStep }) {
-  const { screen, state } = useLessonPlayer();
-  const result = state.results[step.id];
-
-  if (!isShown || !drawsOwnCard(step) || !result) {
-    return null;
-  }
-
-  return { hyperdriveStreak: screen.hyperdriveStreak, ...getResultNext({ result, state, step }) };
-}
-
-function CheckAdded({
-  additions,
-  boardMisses,
-  step,
-}: {
-  additions: CheckAdditions;
-  boardMisses: React.ReactNode;
-  step: PlayableLibraryStep;
-}) {
-  const { state } = useLessonPlayer();
-  const answered = getAnsweredStep({ answer: state.answers[step.id], step });
-  const [cantListen] = useTodayChoice(CANT_LISTEN_TODAY);
-
-  return (
-    <div className="flex flex-col gap-3">
-      {additions.selfCorrect && (
-        <SelfCorrectLine listening={answered.kind === "listening" && !cantListen} />
-      )}
-      {additions.feedback && <CheckFeedback boardMisses={boardMisses} step={step} />}
-    </div>
-  );
-}
+import { type PlayableLibraryStep } from "./lesson-player-types";
+import { LessonStepView } from "./steps/lesson-step-view";
 
 const PICTURES_AHEAD = 2;
 
@@ -187,28 +50,46 @@ function getUpcomingSteps(state: LessonPlayerState) {
     .flatMap((id) => state.steps[id] ?? []);
 }
 
+/**
+ * A check adds nothing under the question: its verdict is the bottom bar's. What the check judged
+ * is marked where the learner answered: on a first miss they fix themselves too, and on the words
+ * heard in an answer said out loud.
+ */
 export function LessonStage({
   isShown,
+  onBoardMisses,
   step,
   turn,
 }: {
   isShown: boolean;
+  /** Takes the pairs a match board's learner first confused, for Explain. */
+  onBoardMisses: (misses: React.ReactNode) => void;
   step: PlayableLibraryStep;
   turn: ScreenTurn | null;
 }) {
-  const { actions, screen, state } = useLessonPlayer();
-  const result = state.results[step.id];
-  const answered = getAnsweredStep({ answer: state.answers[step.id], step });
-  const additions = getCheckAdditions({ isShown, screen, state, step });
-  const ownCardNotes = useOwnCardNotes({ isShown, step });
-  const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
+  const { actions, state } = useLessonPlayer();
+  const { soundsEnabled } = useLessonPlayerConfig();
+  const missedTry = isShown ? state.missedTry : null;
+  const result = state.results[step.id] ?? missedTry ?? undefined;
+  const isChecked = isShown && state.phase === "feedback" && step.id in state.results;
 
-  const added = additions && (
-    <CheckAdded additions={additions} boardMisses={boardMisses} step={step} />
+  const feel = useMemo(
+    () => ({
+      arrives: isShown && !state.reviewing,
+      onPick: () => playSound("select", { silent: !soundsEnabled }),
+    }),
+    [isShown, soundsEnabled, state.reviewing],
   );
 
-  // A word bank places what a check adds itself, so it holds still; everywhere else it follows the screen.
-  const inBank = canSelfCorrect(answered);
+  const stepView = (
+    <LessonStepView
+      answer={state.answers[step.id]}
+      isLocked={isShown && (state.phase !== "playing" || missedTry !== null)}
+      onAnswer={(answer) => actions.selectAnswer(step.id, answer)}
+      result={result}
+      step={step}
+    />
+  );
 
   return (
     <div className={cn("flex w-full flex-col", FILL_SCREEN_CLASS)} data-slot="lesson-stage">
@@ -216,24 +97,20 @@ export function LessonStage({
       {isShown && <LessonNotice />}
 
       <LessonScreenFrame turn={turn}>
-        <WordBankCheckContext value={inBank ? added : null}>
-          <OwnResultNotesContext value={ownCardNotes}>
-            <BoardMissesContext value={setBoardMisses}>
-              <LessonStepView
-                answer={state.answers[step.id]}
-                isLocked={isShown && state.phase !== "playing"}
-                onAnswer={(answer) => actions.selectAnswer(step.id, answer)}
-                result={result}
-                step={step}
-              />
-            </BoardMissesContext>
-          </OwnResultNotesContext>
-        </WordBankCheckContext>
+        <PlayerAnswerFeelContext value={feel}>
+          <BoardMissesContext value={onBoardMisses}>{stepView}</BoardMissesContext>
+        </PlayerAnswerFeelContext>
       </LessonScreenFrame>
 
-      {isShown && !isLanguageStep(step) && <LessonCitation citation={step.citation} />}
+      {result?.heard && step.kind === "spokenAnswer" && (
+        <PlayerContentFrame className="pb-6">
+          <LessonSpokenWords heard={result.heard} language={step.content.language} />
+        </PlayerContentFrame>
+      )}
 
-      {added && !inBank && <PlayerContentFrame className="pb-6">{added}</PlayerContentFrame>}
+      {isShown && !isChecked && !isLanguageStep(step) && (
+        <LessonCitation citation={step.citation} />
+      )}
 
       {isShown && <LessonRecapRow />}
       {isShown && <UpcomingPictures steps={getUpcomingSteps(state)} />}

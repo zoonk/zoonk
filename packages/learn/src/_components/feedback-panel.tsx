@@ -1,7 +1,7 @@
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, MinusIcon, XIcon } from "lucide-react";
-import { RevealFeedbackWhenShown } from "./reveal-when-shown";
+import { RevealWhenShown } from "./reveal-when-shown";
 
 export type FeedbackTone = "almost" | "neutral" | "right" | "wrong";
 
@@ -20,7 +20,7 @@ const TONE_CLASS: Readonly<Record<FeedbackTone, string>> = {
 
 /**
  * A verdict and what comes with it. It scrolls itself into sight when it appears, so a verdict
- * under the fold or the pinned bar is still seen, unless its screen reveals it (`OwnFeedbackReveal`).
+ * under the fold or the pinned bar is still seen.
  */
 export function FeedbackPanel({ children, className, ...props }: React.ComponentProps<"section">) {
   return (
@@ -32,7 +32,7 @@ export function FeedbackPanel({ children, className, ...props }: React.Component
       data-slot="feedback-panel"
       {...props}
     >
-      <RevealFeedbackWhenShown />
+      <RevealWhenShown />
       {children}
     </section>
   );
