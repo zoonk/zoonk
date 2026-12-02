@@ -13,7 +13,7 @@ export type { StoryBeat } from "@zoonk/core/sessions/completion-story-contract";
 type DoneBeat = Extract<StoryBeat, { kind: "done" }>;
 
 /** What a result said before it carried a story, which a response from an older server still says. */
-export type LegacyResult = {
+type LegacyResult = {
   brainPower: number;
   ceremony: { id: string; key: string; kind: string; shownAt: string | null } | null;
   certificates: readonly OwnedCertificateFacts[];
@@ -140,7 +140,7 @@ export function getShownBeats(beats: readonly StoryBeat[]): StoryBeat[] {
  * A result's screens in the order they show: core's story as it sent it, or the same story read
  * from the fields an older response has.
  */
-export function getStoryBeats({
+function getStoryBeats({
   legacy,
   story,
 }: {

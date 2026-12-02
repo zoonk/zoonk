@@ -3,19 +3,19 @@ import { type Mission } from "@zoonk/core/sessions/missions";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { describe, expect, it } from "vitest";
 import {
-  type LegacyResult,
   type StoryBeat,
   getBeatSound,
   getBlockStoryBeats,
   getLessonStoryBeats,
-  getStoryBeats,
 } from "./story-beats";
+
+type BlockResult = Parameters<typeof getBlockStoryBeats>[0]["result"];
 
 const MILESTONE_ID = "0198f4a2-0000-7000-8000-000000000001";
 const CHAPTER_ID = "0198f4a2-0000-7000-8000-000000000002";
 const COMPLETION_ID = "0198f4a2-0000-7000-8000-000000000003";
 
-const CERTIFICATE: LegacyResult["certificates"][number] = {
+const CERTIFICATE: BlockResult["certificates"][number] = {
   canDo: [],
   category: "science",
   code: "ABCDEFGHIJ",
@@ -36,22 +36,25 @@ const CERTIFICATE: LegacyResult["certificates"][number] = {
   topics: ["Atoms"],
 };
 
-function legacy(fields: Partial<LegacyResult> = {}): LegacyResult {
-  return {
-    brainPower: 12,
-    ceremony: null,
-    certificates: [],
-    correct: 8,
-    finishedChapter: null,
-    id: "block",
-    missions: null,
-    netScore: null,
-    reached: NOTHING_REACHED,
-    seconds: 360,
+function tell(fields: Partial<BlockResult> = {}): StoryBeat[] {
+  return getBlockStoryBeats({
+    result: {
+      blockId: "block",
+      brainPower: 12,
+      ceremony: null,
+      certificates: [],
+      completedMissions: [],
+      correct: 8,
+      finishedChapter: null,
+      fullMeal: { bonus: 20, paid: false },
+      missions: [],
+      netScore: null,
+      reached: NOTHING_REACHED,
+      total: 10,
+      ...fields,
+    },
     taskKind: "learn",
-    total: 10,
-    ...fields,
-  };
+  });
 }
 
 function mission(kind: Mission["kind"], status: Mission["status"]): Mission {
@@ -86,36 +89,27 @@ const BELT: StoryBeat = {
   shownAt: null,
 };
 
-describe(getStoryBeats, () => {
+describe(getBlockStoryBeats, () => {
   it("tells core's story as sent, whatever the older fields say", () => {
     const beats: StoryBeat[] = [DONE, { id: "energy", kind: "energy", reached: 80 }];
 
     expect(
-      getStoryBeats({
-        legacy: legacy({ reached: { energy: 60, level: { color: "yellow", level: 3 } } }),
-        story: story(beats),
-      }),
+      tell({ reached: { energy: 60, level: { color: "yellow", level: 3 } }, story: story(beats) }),
     ).toStrictEqual(beats);
   });
 
   it("is one screen for a task that earned nothing else", () => {
-    expect(kinds(getStoryBeats({ legacy: legacy(), story: undefined }))).toStrictEqual(["done"]);
+    expect(kinds(tell())).toStrictEqual(["done"]);
   });
 
   it("reads an older response's fields as the same story, in the story's order", () => {
-    const beats = getStoryBeats({
-      legacy: legacy({
-        ceremony: { id: MILESTONE_ID, key: "pixel", kind: "glasses", shownAt: null },
-        certificates: [CERTIFICATE],
-        finishedChapter: { chapterId: CHAPTER_ID, title: "Atoms" },
-        missions: {
-          completed: ["somethingNew"],
-          fullMeal: { bonus: 20, paid: false },
-          missions: [mission("somethingNew", "done"), mission("review", "todo")],
-        },
-        reached: { energy: 80, level: { color: "yellow", level: 3 } },
-      }),
-      story: undefined,
+    const beats = tell({
+      ceremony: { id: MILESTONE_ID, key: "pixel", kind: "glasses", shownAt: null },
+      certificates: [CERTIFICATE],
+      completedMissions: ["somethingNew"],
+      finishedChapter: { chapterId: CHAPTER_ID, title: "Atoms" },
+      missions: [mission("somethingNew", "done"), mission("review", "todo")],
+      reached: { energy: 80, level: { color: "yellow", level: 3 } },
     });
 
     expect(kinds(beats)).toStrictEqual([
@@ -127,29 +121,20 @@ describe(getStoryBeats, () => {
       "certificate",
       "chapter",
     ]);
+
+    expect(beats.find((beat) => beat.kind === "certificate")).toMatchObject({
+      certificate: CERTIFICATE,
+      code: CERTIFICATE.code,
+    });
   });
 
   it("gives missions no screen when this task finished none", () => {
-    const beats = getStoryBeats({
-      legacy: legacy({
-        missions: {
-          completed: [],
-          fullMeal: { bonus: 20, paid: false },
-          missions: [mission("review", "todo")],
-        },
-      }),
-      story: undefined,
-    });
-
-    expect(kinds(beats)).toStrictEqual(["done"]);
+    expect(kinds(tell({ missions: [mission("review", "todo")] }))).toStrictEqual(["done"]);
   });
 
   it("skips a ceremony of a kind the story has no screen for", () => {
-    const beats = getStoryBeats({
-      legacy: legacy({
-        ceremony: { id: MILESTONE_ID, key: "first", kind: "certificate", shownAt: null },
-      }),
-      story: undefined,
+    const beats = tell({
+      ceremony: { id: MILESTONE_ID, key: "first", kind: "certificate", shownAt: null },
     });
 
     expect(kinds(beats)).toStrictEqual(["done"]);
@@ -164,9 +149,7 @@ describe(getStoryBeats, () => {
       level: 1,
     };
 
-    expect(
-      kinds(getStoryBeats({ legacy: legacy(), story: story([DONE, level, BELT]) })),
-    ).toStrictEqual(["done", "milestone"]);
+    expect(kinds(tell({ story: story([DONE, level, BELT]) }))).toStrictEqual(["done", "milestone"]);
   });
 
   it("keeps a level reached in a belt the learner already wears", () => {
@@ -178,13 +161,13 @@ describe(getStoryBeats, () => {
       level: 3,
     };
 
-    expect(
-      kinds(getStoryBeats({ legacy: legacy(), story: story([DONE, level, BELT]) })),
-    ).toStrictEqual(["done", "level", "milestone"]);
+    expect(kinds(tell({ story: story([DONE, level, BELT]) }))).toStrictEqual([
+      "done",
+      "level",
+      "milestone",
+    ]);
   });
-});
 
-describe(getBlockStoryBeats, () => {
   it("heads an older block result's story with its task's kind and the time it was given", () => {
     const [done] = getBlockStoryBeats({
       result: {
