@@ -57,6 +57,22 @@ enum class Belt(
     }
 }
 
+/** The Brain Power a belt starts at (`packages/utils/src/belt-level.ts`). */
+val Belt.startBrainPower: Long
+    get() =
+        when (this) {
+            Belt.White -> 0
+            Belt.Yellow -> 2_500
+            Belt.Orange -> 7_500
+            Belt.Green -> 17_500
+            Belt.Blue -> 67_500
+            Belt.Purple -> 167_500
+            Belt.Brown -> 367_500
+            Belt.Red -> 767_500
+            Belt.Gray -> 1_367_500
+            Belt.Black -> 2_167_500
+        }
+
 /** Full strength in every scheme: a belt is the learner's identity, not a meaning. */
 val Belt.color: Color
     @Composable
