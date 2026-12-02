@@ -1184,17 +1184,6 @@ extension AttributedString {
     link.link = AccountLinks.support
     return link
   }
-
-  fileprivate static var supportEmail: AttributedString {
-    let address = String(
-      localized: "hello@zoonk.com", table: "Subscriptions",
-      comment:
-        "An email address, not a phrase: keep it unless the style guide gives the language its own inbox"
-    )
-    var link = AttributedString(address)
-    link.link = URL(string: "mailto:\(address)")
-    return link
-  }
 }
 
 extension SessionStore {

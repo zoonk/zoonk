@@ -20,19 +20,6 @@ extension ScorePatterns {
       nil
     }
   }
-
-  var bestTimeName: String? {
-    switch timeVerdict {
-    case .best(let time):
-      String(localized: time.daypart.localizedTitle)
-    case .even:
-      String(
-        localized: "Any time", table: "Progress",
-        comment: "Best time when every part of the day scores about the same")
-    case .notEnough:
-      nil
-    }
-  }
 }
 
 struct PatternsStatsView: View {
