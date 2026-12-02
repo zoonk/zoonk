@@ -35,7 +35,6 @@
   "challenge_prize": "3a83ee4a982ada33917657ccfa3d227b6fff6e99dbe0aec867259bf8892da1e7",
   "challenge_questions": "b994119d4b48c1ff6777941035703fa5de1de7c4582b93b93d82846bb8da41f1",
   "challenge_result_at_end": "122dab7b19f2c2b044c5cff391677ee8e031471d1519b89970cf3f8585723ddc",
-  "challenge_result_right": "cfefb71af122149f6d53987bba66185dc8156740df09ce23b22af8bfd50f3ad6",
   "challenge_section_questions": "db85e901bf29ef0373fb78f9fffa53571a152bedb76339e5c26ddde402192eee",
   "challenge_section_size": "468220a1e0d3a376966b74d161da6b28c1b10ffbfe3fcc7db7af375d9b005d20",
   "challenge_see_result": "4f277a4848f2f2964bf1e21de6b5a8515d623dbb49a51a87a41f0514f3b8f644",
@@ -47,10 +46,6 @@
   "challenge_topics_asked": "5a1366f26a48860c3653aa64b83d16fcdd113cf1506607edfdfbde36c7e8ea5c",
   "challenge_topics_weekly": "6b6db5e21b5a1a9d1777a657f5eb0877077e32a3901b89aa9cfbaa33af5f5797",
   "challenge_topics_will_ask": "bd40edc43e29bc66397785178424af0310b17096921fbe2ea75378e0b71609c9",
-  "challenge_trickster_learned": "65f9e554434613c900fd0841516c31e40ded634e3d127b559360fc6d7a382c8d",
-  "challenge_trickster_learned_sized": "c454f1961f465f6572cc0538c7f6442fcf3a255451ddfe689d1a5f9ec1ef9e35",
-  "challenge_trickster_recordings": "274f1cece89b8bf005283130c8dffb8978f6345ed5eebc036fd033655aeddbe7",
-  "challenge_trickster_recordings_sized": "e53a9db53996eb489bbf626ef979fec3657b6ff20c25d7b6dec5056824868b58",
   "challenge_undo": "5523940309280a16ddc2823e9270dfa8ec4c35e70611ba7d93b3bbd8e8d459cf",
   "challenge_weekly_detail": "966abf93b97bcf02fb23decb6d9d2578ac8b9c22db3f7d60907667d168d2c1aa",
   "challenge_writing": "5364003acd39a2df5eeb4bbd03f6a3d75d57aee322ef4912ddba458912798cc0",
@@ -68,22 +63,6 @@
     <string name="challenge_writing_detail">O desafio começa aqui assim que ficar pronto.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Vença o Pegadinha</string>
-    <!-- What a listening Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_recordings">Perguntas sobre áudios, reproduzidos como na prova.</string>
-    <!-- What a listening Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_recordings_sized">
-        <item quantity="one">%1$d questão sobre uma gravação, reproduzida como na prova. Acerte %2$s para vencer.</item>
-        <item quantity="many">%1$d questões sobre gravações, reproduzidas como na prova. Acerte %2$s para vencer.</item>
-        <item quantity="other">%1$d questões sobre gravações, reproduzidas como na prova. Acerte %2$s para vencer.</item>
-    </plurals>
-    <!-- What a Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_learned">Perguntas sobre o que você acabou de aprender.</string>
-    <!-- What a Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_learned_sized">
-        <item quantity="one">%1$d questão sobre o que você acabou de aprender. Acerte %2$s para vencer.</item>
-        <item quantity="many">%1$d questões sobre o que você acabou de aprender. Acerte %2$s para vencer.</item>
-        <item quantity="other">%1$d questões sobre o que você acabou de aprender. Acerte %2$s para vencer.</item>
-    </plurals>
     <string name="challenge_weekly_detail">Perguntas sobre o que você estudou nesta semana.</string>
     <plurals name="challenge_questions">
         <item quantity="one">%d pergunta</item>
@@ -92,12 +71,6 @@
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Poder Mental</string>
-    <!-- The learner's right answers (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_result_right">
-        <item quantity="one">%1$d de %2$d certa(s)</item>
-        <item quantity="many">%1$d de %2$d certas</item>
-        <item quantity="other">%1$d de %2$d certas</item>
-    </plurals>
     <string name="challenge_topics_weekly">Tópicos desta semana</string>
     <string name="challenge_topics_asked">O que ele perguntou</string>
     <string name="challenge_topics_will_ask">O que ele vai perguntar</string>

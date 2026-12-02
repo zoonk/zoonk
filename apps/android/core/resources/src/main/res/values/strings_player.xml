@@ -36,8 +36,8 @@
     <string name="player_action_start">Start</string>
     <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
     <string name="player_action_try_again">Try again</string>
-    <!-- A chip over a question the learner missed earlier in this lesson, now asked again. -->
-    <string name="player_second_try">Second try</string>
+    <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
+    <string name="player_again">Again</string>
     <string name="player_previous_screen">Previous screen</string>
 
     <string name="player_quick_check">Quick check · %1$s of %2$s</string>
@@ -60,7 +60,6 @@
     <string name="player_verdict_unchecked">Not checked this time</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">This question was updated after you started, so this answer doesn\'t count.</string>
-    <string name="player_answer_feedback">Answer feedback</string>
     <string name="player_spelled">Spelled:</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
     <string name="player_also_correct_label">Also correct:</string>

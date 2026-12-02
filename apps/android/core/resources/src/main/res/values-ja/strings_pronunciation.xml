@@ -18,7 +18,6 @@
   "pronunciation_say_it_like": "c00df131ac8315a9af37b78c94ec61a6a50c3eeae34b32955c9d1ed1c57ac22e",
   "pronunciation_see_how": "06164e997b12be05f87063dac572631187832fa46543dbec0b6ca9c711f8cfed",
   "pronunciation_skip": "015e59d99728560a517d9d75e8a3ffa61b62103fe710c4b02fd4014c75e4ebdc",
-  "pronunciation_sounded_right": "02526ee3a3cb14544a229ff59e03aab8dd4a6283c09a64f69227c8c8193a55e3",
   "pronunciation_title": "1cc46b98a68fa6ff398ee0c21eb981774a11142c523dfae9b6adef87e39419c6",
   "pronunciation_try_again": "8b1f4cfdb13b5a8517a2d7779024faf43d735f5e5c58be6183561f0d73942874"
 }
@@ -35,7 +34,6 @@
     <string name="pronunciation_skip">スキップ</string>
     <string name="pronunciation_microphone_off">単語を声に出して言うには、設定でZoonkにマイクの使用を許可してください。今はスキップできます。</string>
     <string name="pronunciation_microphone_unavailable">マイクを使えないため、この単語はスキップしてください。</string>
-    <string name="pronunciation_sounded_right">正しく発音できました</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">「%1$s」と聞こえました</string>
     <!-- Says the same word again. -->

@@ -10,7 +10,11 @@ import {
   estimateScoreRange,
 } from "../../preparation/estimated-score";
 import { type MockResult as LedgerMock, RECENT_MOCKS } from "../../preparation/preparation-math";
-import { mockConditionsSchema, mockResultSchema, mockShapeSchema } from "../mocks/mock-contract";
+import {
+  mockConditionsSchema,
+  mockShapeSchema,
+  readStoredMockResult,
+} from "../mocks/mock-contract";
 import { pointsToPercent } from "../results/exam-result-contract";
 import {
   type ExamScale,
@@ -122,14 +126,14 @@ type RecentMock = Awaited<ReturnType<typeof loadRecentMocks>>[number];
 
 function getIrtAbilities(mocks: readonly RecentMock[]) {
   return mocks.flatMap((mock) => {
-    const irt = mockResultSchema.safeParse(mock.result).data?.irt;
+    const irt = readStoredMockResult(mock.result)?.irt;
     return irt ? [{ se: irt.se, theta: irt.theta }] : [];
   });
 }
 
 function toScoredMocks(mocks: readonly RecentMock[]) {
   return mocks.flatMap(({ finishedAt, result }) => {
-    const parsed = mockResultSchema.safeParse(result).data;
+    const parsed = readStoredMockResult(result);
 
     return finishedAt && parsed
       ? [
@@ -190,7 +194,7 @@ export async function loadGoalScoreEstimate({
   const mocks = completeObjective
     ? recent.filter((mock) => {
         const conditions = mockConditionsSchema.safeParse(mock.conditions).data;
-        const points = mockResultSchema.safeParse(mock.result).data?.points;
+        const points = readStoredMockResult(mock.result)?.points;
 
         return (
           conditions &&

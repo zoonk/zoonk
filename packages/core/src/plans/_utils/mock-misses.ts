@@ -4,7 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { readMockAnswer } from "../../exams/mocks/_utils/mock-answers";
 import { listShortParts } from "../../exams/mocks/mock-adapt-rules";
 import { isMockAnswerPresent } from "../../exams/mocks/mock-answer-presence";
-import { mockResultSchema } from "../../exams/mocks/mock-contract";
+import { readStoredMockResult } from "../../exams/mocks/mock-contract";
 import { type PlanSettings } from "../planner/plan-state";
 import { type MockMiss } from "../planner/skill-order";
 
@@ -81,7 +81,7 @@ export async function loadMockMisses(mockId: string): Promise<Map<string, MockMi
     ),
   );
 
-  const result = mockResultSchema.safeParse(mock.result).data;
+  const result = readStoredMockResult(mock.result);
   const shortParts = result ? listShortParts(result) : new Set<string>();
 
   const shortAreas = new Set(

@@ -38,11 +38,6 @@
     <string name="exam_tools_title">What you may use</string>
     <string name="exam_see_exam">See your exam</string>
     <string name="exam_add_result">Add your result</string>
-    <!-- Beside the exam's dates under its title: "Nov 8 and Nov 15 · 24 days left". -->
-    <plurals name="exam_days_left">
-        <item quantity="one">%d day left</item>
-        <item quantity="other">%d days left</item>
-    </plurals>
     <!-- A tappable label under the exam's dates; tapping it shows exam_date_tag_estimated_detail. -->
     <string name="exam_date_tag_estimated">Estimated dates</string>
     <string name="exam_date_tag_estimated_detail">From past editions. We\'ll tell you when the official dates are out.</string>
@@ -77,34 +72,12 @@
     <string name="exam_save_result">Save my result</string>
     <string name="exam_mocks_title">Mock exams</string>
     <string name="exam_next_mock">Next mock exam</string>
-    <!-- How far into a running mock: "12 of 45 answered". -->
-    <string name="exam_mock_answered">%1$s of %2$s answered</string>
-    <!-- A running mock's status on the exam page once every part of it is handed in. -->
-    <string name="exam_mock_handed_in">All parts handed in</string>
-    <string name="exam_mock_time_up">Time\'s up</string>
-    <!-- %1$s is a duration, such as "1 hr 20 min". -->
-    <string name="exam_mock_time_left">%1$s left</string>
     <!-- The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="one">%d question</item>
         <item quantity="other">%d questions</item>
     </plurals>
-    <string name="exam_progress_title">Your progress</string>
-    <!-- %1$s names the mock, such as "Mock exam 3". -->
-    <string name="exam_net_score_in">Score in %1$s</string>
-    <!-- %1$s names the mock, such as "Mock exam 3". -->
-    <string name="exam_right_answers_in">Right answers in %1$s</string>
-    <!-- %1$s is a change in percentage points, such as +12. -->
-    <string name="exam_since_first">%1$s since the first</string>
-    <!-- %1$s and %2$s are the first and latest scores, such as 45%. -->
-    <string name="exam_progress_chart_label">Your mock exam scores, from %1$s to %2$s</string>
     <string name="exam_by_subject">By subject</string>
-    <!-- Read before a subject's change in percentage points, such as "+12". -->
-    <string name="exam_since_first_mock">Since the first mock: %1$s</string>
-    <!-- %1$s and %2$s are lists of subjects. -->
-    <string name="exam_progress_better_and_needs_work">Better in %1$s. Work on %2$s.</string>
-    <string name="exam_progress_better">Better in %1$s.</string>
-    <string name="exam_progress_needs_work">Work on %1$s.</string>
     <string name="exam_format_one_day">The exam day</string>
     <string name="exam_format_two_days">The two days</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->
@@ -149,4 +122,28 @@
     <string name="exam_cutoff_source">%1$s, according to %2$s</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">Your goal: %1$s</string>
+    <!-- Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
+    <string name="exam_mocks_right_answers">Right answers</string>
+    <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
+    <string name="exam_mocks_score">Score</string>
+    <plurals name="exam_mocks_planned">
+        <item quantity="one">%d more mock exam planned before the exam</item>
+        <item quantity="other">%d more mock exams planned before the exam</item>
+    </plurals>
+    <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
+    <plurals name="exam_mock_continue_label">
+        <item quantity="one">Continue %1$s: %2$d of %3$d answered</item>
+        <item quantity="other">Continue %1$s: %2$d of %3$d answered</item>
+    </plurals>
+    <!-- Under a running mock's column on the exam page. -->
+    <string name="exam_continue">Continue</string>
+    <!-- How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
+    <plurals name="exam_mocks_taken">
+        <item quantity="one">%d taken</item>
+        <item quantity="other">%d taken</item>
+    </plurals>
+    <!-- Beside the exam day's calendar leaf, the day before it. -->
+    <string name="exam_coming_tomorrow">Tomorrow</string>
+    <!-- Beside the exam day's calendar leaf, on the day. -->
+    <string name="exam_coming_today">Today</string>
 </resources>

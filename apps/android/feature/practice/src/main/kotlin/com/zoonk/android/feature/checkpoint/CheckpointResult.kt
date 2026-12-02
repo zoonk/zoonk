@@ -24,7 +24,7 @@ internal fun resultRows(
     return if (won) {
         ResultRows(
             badge = reward.badge,
-            nextPhase = checkpoint.nextPhase?.takeIf { reward.phaseComplete && duel.read.isBoss },
+            nextPhase = checkpoint.nextPhase?.takeIf { reward.phaseComplete && duel.read.isDuel },
             phaseComplete = reward.phaseComplete,
             retry = null,
         )

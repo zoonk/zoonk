@@ -287,10 +287,18 @@ describe("mock exams", () => {
 
     await finishMock({ blockId, input: {} });
     const finished = await getMock(blockId);
-    const irt = finished.status === "ready" ? finished.mock.result?.irt : null;
+    const result = finished.status === "ready" ? finished.mock.result : null;
+    const scale = { max: 1000, min: 0 };
 
-    expect(irt?.low).toBeLessThan(irt?.high ?? 0);
-    expect(irt?.score).toBeGreaterThan(500);
+    expect(result?.irt?.scale).toStrictEqual(scale);
+    expect(result?.areas.length).toBeGreaterThan(0);
+
+    expect(result?.areas.map(({ score }) => score?.scale)).toStrictEqual(
+      result?.areas.map(() => scale),
+    );
+
+    expect(result?.irt?.low).toBeLessThan(result?.irt?.high ?? 0);
+    expect(result?.irt?.score).toBeGreaterThan(500);
   });
 
   it("takes no answers once a section's time has run out", async () => {

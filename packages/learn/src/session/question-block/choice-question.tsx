@@ -30,14 +30,6 @@ function getOptionResult({ index, result }: { index: number; result: ChoiceResul
   return result.picked.includes(index) ? "wrong" : null;
 }
 
-function isShown({ index, result }: { index: number; result: ChoiceResult | null }) {
-  if (!result || result.correct.length === 0) {
-    return true;
-  }
-
-  return result.correct.includes(index) || result.picked.includes(index);
-}
-
 /** The host gets the answer once it's complete, null before. */
 export function ChoiceQuestion({
   disabled,
@@ -84,22 +76,20 @@ export function ChoiceQuestion({
       {multi && <PickRule select={select} />}
 
       <AnswerOptionGroup ref={groupRef} role={multi ? "group" : "radiogroup"}>
-        {options.map((option, index) =>
-          isShown({ index, result }) ? (
-            <AnswerOption
-              aria-keyshortcuts={shortcutKeys("pick", index)}
-              disabled={locked}
-              key={option}
-              marker={index + 1}
-              onClick={() => pick(index)}
-              picked={shownPicks.includes(index)}
-              result={getOptionResult({ index, result })}
-              role={multi ? "checkbox" : "radio"}
-            >
-              <ItemLine text={option} />
-            </AnswerOption>
-          ) : null,
-        )}
+        {options.map((option, index) => (
+          <AnswerOption
+            aria-keyshortcuts={shortcutKeys("pick", index)}
+            disabled={locked}
+            key={option}
+            marker={index + 1}
+            onClick={() => pick(index)}
+            picked={shownPicks.includes(index)}
+            result={getOptionResult({ index, result })}
+            role={multi ? "checkbox" : "radio"}
+          >
+            <ItemLine text={option} />
+          </AnswerOption>
+        ))}
       </AnswerOptionGroup>
     </div>
   );

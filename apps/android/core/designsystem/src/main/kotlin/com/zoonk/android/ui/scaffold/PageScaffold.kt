@@ -169,10 +169,7 @@ fun PageScaffold(
     }
 }
 
-/**
- * A page's top bar actions, which end where its column does: a bare icon button's glyph on the page's margin at every
- * width, and a boxed button's box with [com.zoonk.android.ui.components.barButtonEnd].
- */
+/** A page's top bar actions, which end where its column does: a bare icon button's glyph on the page's margin at every width. */
 @Composable
 fun PageBarActions(content: @Composable RowScope.() -> Unit) {
     Row(Modifier.offset(x = BAR_GLYPH_END - pageMargin()), verticalAlignment = Alignment.CenterVertically, content = content)

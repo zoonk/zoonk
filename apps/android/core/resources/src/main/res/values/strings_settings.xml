@@ -61,4 +61,6 @@
     <string name="settings_app_language_en" translatable="false">English (US)</string>
     <string name="settings_app_language_es" translatable="false">Español (México)</string>
     <string name="settings_app_language_pt" translatable="false">Português (Brasil)</string>
+    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
+    <string name="settings_about_you_value">%1$s of %2$s</string>
 </resources>

@@ -28,7 +28,7 @@ import { loadMockSpeaking } from "./_utils/mock-speaking";
 import { loadAskedTypedParts } from "./_utils/mock-typed-parts";
 import { type MockSitting, type OwnedMock, findOwnedMock } from "./_utils/owned-mock";
 import { readMockSizeSource } from "./_utils/read-mock-structure";
-import { type MockConditions, type MockView, mockResultSchema } from "./mock-contract";
+import { type MockConditions, type MockView, readStoredMockResult } from "./mock-contract";
 import { type MockTypedPart, listSatMockLeftOut } from "./mock-left-out";
 import { getMockDays } from "./mock-plan";
 import { getMockVerdict } from "./mock-verdict";
@@ -97,7 +97,7 @@ async function loadFinished({
     };
   }
 
-  const result = mockResultSchema.safeParse(owned.mock.result).data ?? null;
+  const result = readStoredMockResult(owned.mock.result);
   const reached = keptReachedSchema.safeParse(owned.mock.result).data?.reached ?? NOTHING_REACHED;
 
   const [review, offers, { grades, numericBlankItems, views: essays }, practice] =

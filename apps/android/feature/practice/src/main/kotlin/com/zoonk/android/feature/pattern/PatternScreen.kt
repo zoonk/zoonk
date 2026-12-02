@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +60,7 @@ import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.practice.RunMeter
 import com.zoonk.android.feature.practice.RunPage
+import com.zoonk.android.feature.practice.RunVerdict
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.questions.Answer
@@ -66,6 +68,7 @@ import com.zoonk.android.feature.questions.ChoiceCheck
 import com.zoonk.android.feature.questions.ChoiceQuestion
 import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.questions.Verdict
 import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.session.DayMoment
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
@@ -82,8 +85,6 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DiffKind
 import com.zoonk.android.ui.components.DiffLine
 import com.zoonk.android.ui.components.DiffLines
-import com.zoonk.android.ui.components.FeedbackPanel
-import com.zoonk.android.ui.components.FeedbackVerdict
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
@@ -91,6 +92,10 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.VerdictAnswer
+import com.zoonk.android.ui.components.VerdictBar
+import com.zoonk.android.ui.components.VerdictHeader
+import com.zoonk.android.ui.components.VerdictReason
 import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.api.models.MistakePattern
 import com.zoonk.api.models.MistakePatternContrastInner
@@ -262,6 +267,10 @@ private fun PatternQuestion(
     val question = pattern.drill[index]
     val checked = drill.answer
     var ruleOpen by rememberSaveable { mutableStateOf(false) }
+    var seen by rememberSaveable { mutableStateOf<Int?>(null) }
+    val arrives = remember(index) { seen != index }
+    if (checked != null) SideEffect { seen = index }
+    val right = checked?.trim() == question.answer.trim()
 
     RunFrame(
         title = pattern.title,
@@ -313,6 +322,11 @@ private fun PatternQuestion(
         },
         aside = { RuleDetails(pattern) },
         asideTitle = stringResource(R.string.pattern_rule),
+        verdict =
+            checked?.let {
+                val verdict = verdict(right)
+                RunVerdict(verdict.tone, arrives) { PatternVerdict(verdict, right, question) }
+            },
     ) { part, _, ruleShown ->
         key(index) {
             if (part.showsScreen) QuestionTitle(question.sentence, graded = checked != null, translation = question.translation)
@@ -347,18 +361,19 @@ private fun PatternChoices(
         enabled = checked == null,
         onAnswer = { viewModel.pick((it as? Answer.Choice)?.index) },
     )
-    checked?.let { PatternFeedback(right = it.trim() == question.answer.trim(), explanation = question.feedback) }
 }
 
+/** A drill's verdict in its bar: the right option on a miss, and its one short explanation whole, so it needs no Explain. */
 @Composable
-private fun PatternFeedback(
+private fun PatternVerdict(
+    verdict: Verdict,
     right: Boolean,
-    explanation: String,
+    question: MistakePatternDrillInner,
 ) {
-    val verdict = verdict(right)
-    FeedbackPanel(label = stringResource(R.string.questions_feedback_label)) {
-        FeedbackVerdict(verdict.label, verdict.tone)
-        if (explanation.isNotBlank()) ItemText(explanation, style = MaterialTheme.typography.bodyMedium)
+    VerdictBar(verdict.tone) {
+        VerdictHeader(verdict.label)
+        if (!right) VerdictAnswer(question.answer)
+        question.feedback.takeIf { it.isNotBlank() }?.let { VerdictReason(it) }
     }
 }
 

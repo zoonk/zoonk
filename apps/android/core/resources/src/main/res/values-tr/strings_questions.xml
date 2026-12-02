@@ -16,7 +16,6 @@
   "questions_entry_integer": "6d906c3462f1e5e134c7a4bb2a4046e4de1265808707017fc506aa00cf12a0ca",
   "questions_entry_round_to_whole": "8badea92aeabd11e6427490bbf14a42c73e40cc3e0cfa3f54814af5550ff9b8f",
   "questions_false": "0f42e0117cb2cf0eee51952fd5d10607b6776a15465af7c81a9b170a9a40311a",
-  "questions_feedback_label": "ac6f368ec892fae7e0bc0542f215c89d0930db1188c297583736b670fe9ae745",
   "questions_invalid_fraction": "e5602db17cc324332d381540401928608b381fae989b8110f6dbc4327e6581c3",
   "questions_invalid_integer": "0ecfbd9bdb84237ca339c57cc7783678fbb8a7c5b996a70794963f2d7bb889f2",
   "questions_invalid_number": "15fade3da8c42f092727d7010bd4f6535fc6421ceedb2d2c9f5bf954a50a9812",
@@ -29,7 +28,6 @@
   "questions_match_paired": "07a51c3fe1e27a708f2c05e0f18eadffa9170a355955024ac413ece70b97b7e4",
   "questions_match_unpaired": "6beaa1d36ce9eddfa3feace76439964c130648fe2a7fcca82529ed9370f0903a",
   "questions_matched_with": "8250423926cbc872aeea77e2f38b93c7db59886fe04686360d266ac6622a53de",
-  "questions_mistake_fixed": "56d8658e12db4f902bf4effac8604f086d49eeab70d8c3c99970fe46bda77914",
   "questions_mistakes_fixed": "a215ad447ac56c5a3b44536b82c747c9c747a58907a14c86057d3776d57fb70f",
   "questions_not_quite": "8aab8a3d64bdc087cc3d8bfd98a51d9b79ce7a6475ff62ba6c3f09c138ced92c",
   "questions_pick_all": "b00b8afaacce418cbbe2ccbb3253b9918c984e4471f38b5106327ba082b803a5",
@@ -42,13 +40,11 @@
   "questions_result": "f2a4506856cfcddec6ad7c8b8ebb3e032568f3e5aa73fea9ad659136d443e582",
   "questions_right": "1e3c407b6ace6503bf082bbfb70206b014fb72077ce04d5c9cdc1f02dc1714b0",
   "questions_right_answer": "55435b8a3886ea9caed7c09d88879bda07a6bba22c3a52e7d1b70528b5da08c9",
-  "questions_saved": "464d9fc72b75f9fcb6fa942d2fce644496f6fcb644bc4520685fcf50901056d2",
   "questions_set_place_audio": "3bf9c5ff0b9a5533309cb5f5828d130df3b260163174e102ee6133b0b84ad9ac",
   "questions_set_place_case": "6a614fb114c019314752e92657b242c8772e01f76421b4f05b78f19d8d68edbe",
   "questions_set_place_chart": "bb0906ec016e1263890be3cdc9879356a12f2619193f8b9af06c1bf10f9f95b2",
   "questions_set_place_text": "de72b030a8aa1ee016c3da9878124515dafce5b9a5fb5c608cf3f0861769b4f9",
   "questions_show_less": "9eb9c828cce4b683b85ef27369121caab6a014fdddca73cbb226a4226d25a1dd",
-  "questions_streak": "68e98de84609efb586ecd3f196493f0ab4aae5ab0d86ccd23f96d8d79e36d2bc",
   "questions_true": "5dc23f411a4689da2c5cf3678a1c56ccc988fbc5831d80a51fc402dbded4b14d",
   "questions_wrong": "5b032c9bc2b6537e8ac54ad45da37c34073f4c6d1440bbcf54481a5c835036db",
   "questions_your_answer": "c7cf5eeac60d4d18b23962ac605674db320639e0c8da3cc0d9a3ab7e3f625280"
@@ -89,28 +85,20 @@
     <string name="questions_invalid_number">%1$s gibi bir sayı yaz.</string>
     <string name="questions_invalid_fraction">2/3 gibi bir kesir ya da %1$s gibi bir sayı yaz.</string>
     <string name="questions_invalid_integer">12 gibi bir tam sayı yaz.</string>
-    <string name="questions_feedback_label">Cevap değerlendirmesi</string>
     <string name="questions_correct">Doğru!</string>
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->
     <string name="questions_not_quite">Tam olmadı</string>
     <string name="questions_left_blank">Boş bırakıldı</string>
     <string name="questions_dont_know_yet">Henüz bilmiyorum</string>
-    <plurals name="questions_streak">
-        <item quantity="one">Üst üste %d doğru</item>
-        <item quantity="other">Üst üste %d doğru</item>
-    </plurals>
     <string name="questions_right_answer">Doğru cevap: %1$s</string>
     <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Sonuç</string>
-    <string name="questions_mistake_fixed">Yanlış düzeltildi. Yanlış defterinden çıkarıldı.</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
         <item quantity="one">%d yanlış düzeltildi. Artık defterinde değiller.</item>
         <item quantity="other">%d yanlış düzeltildi. Artık defterinde değiller.</item>
     </plurals>
-    <!-- "Your mistakes" is the learner's Mistakes notebook. -->
-    <string name="questions_saved">Yanlış defterine kaydedildi</string>
     <string name="questions_show_less">Daha az göster</string>
     <string name="questions_read_again">Tamamını tekrar oku</string>
     <string name="questions_set_place_audio">Bu ses kaydıyla ilgili %1$d. soru, toplam %2$d soru</string>

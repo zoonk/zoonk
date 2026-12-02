@@ -60,7 +60,6 @@
   "conversation_goal_not_yet": "317e34847c9c7a032a8e687f31b1c30fde0dfc2ad470ef354d962f2490b446d5",
   "conversation_goals": "8bc445a4d74291e3b30250fbf1d1d4a65c9819abbc3bb011c2b81831dd7c1933",
   "conversation_goals_met": "11250c7d8c317b6623b78ddbf96a99fd1514a7dc53c40223c7f0c749608e5250",
-  "conversation_goals_tile": "9340b475d07a3fc33ff9e38dc5a877a4c6d1b7aa825f99c7fec1cac7f042ebca",
   "conversation_help": "eb9397bb87699ceb88d1c1f8bda10ee1f4251fade067add1d40188493949ae02",
   "conversation_ielts_mock": "08195d97e6337b5f370528810c287495a22de82d6df41bbb35c340cf5284aafc",
   "conversation_in_progress": "7f393c874b22dcd5799c45125203c5eb5366f01c7ac4dcf8458b37e1f523744a",
@@ -121,7 +120,6 @@
   "conversation_send": "570a7d52b997b3e0295f73041a0d1626f0fa242ba644e48f3bad5e8b17a3476f",
   "conversation_sound_note": "4d606485af0c2f865172476552b26115b271c537d23feeb44df44488b704cf68",
   "conversation_stars": "09d43e6f52c6ff94f75595b8487f95b7a01e879c60bff32b7e41a84fe9386c47",
-  "conversation_stars_rule": "1e79917274cd1b5e4a2387ebdf41d774e4094814c40ad20879fbb1752cc65500",
   "conversation_start": "dd87c755fa37b3f32e0ad2f58ed34c4b9be283f2e0e8d4b6e760f4013c2f5a0d",
   "conversation_start_failed": "097173bbcb4443036d0f03a5d99f2b86efb6fcab56a44162b33dd9059b240677",
   "conversation_start_preparing": "8c34b819d3486590feeef3eb821d9b8050f313e474d909b4f55872bcb2495ac2",
@@ -269,10 +267,8 @@
     </plurals>
     <string name="conversation_challenge_passed">Sfida superata</string>
     <string name="conversation_not_this_time">Non questa volta</string>
-    <string name="conversation_goals_tile">Obiettivi</string>
     <string name="conversation_brain_power">Potenza Mentale</string>
     <string name="conversation_try_again_later">Rivincita la prossima volta che studi</string>
-    <string name="conversation_stars_rule">Una stella per aver concluso, una per aver comunicato tutto e una senza Aiuto.</string>
     <string name="conversation_went_well">Cos’è andato bene</string>
     <string name="conversation_said_well">Frasi che hai detto bene</string>
     <string name="conversation_to_improve">Da migliorare</string>

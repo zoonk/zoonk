@@ -1,5 +1,5 @@
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
-import { type LessonPlayerState, getCurrentStep, isSkipNotice } from "../lesson-player-state";
+import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { getChallengeProgress } from "./challenge-progress";
 import { hasAttemptAt } from "./lesson-attempts";
@@ -241,7 +241,6 @@ function offerSelfCorrection({
     checkFailed: false,
     firstVerdicts: isFirst ? { ...state.firstVerdicts, [stepId]: false } : state.firstVerdicts,
     missedTry: result,
-    notice: null,
     phase: "playing",
     selfCorrected: [...state.selfCorrected, stepId],
   };
@@ -298,7 +297,6 @@ export function resolveCheck(
       : state.firstVerdicts,
     missedTry: null,
     misses: getMisses({ counts, isCorrect: result.isCorrect, state, step }),
-    notice: isSkipNotice(state.notice) ? state.notice : null,
     phase: "feedback",
     queue: willRetry ? [...state.queue, stepId] : state.queue,
     quickCheck:

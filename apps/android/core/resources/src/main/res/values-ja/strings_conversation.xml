@@ -60,7 +60,6 @@
   "conversation_goal_not_yet": "67728058d3e62da67cbad828769e9a6476771276433d6396857a0355803a26ce",
   "conversation_goals": "608c8785d7e65b841abac0aa36c1c100a13fe26a7ec5d1828fa216058ce42ef9",
   "conversation_goals_met": "4ff5a35978d21be8cef8e4bf652a0156dd483ecd68403a529e1f85429eaf0db2",
-  "conversation_goals_tile": "c9d9c9fb32357eeaec1e58d47e646454503d6d5cdafc4d25784719a1cda3af04",
   "conversation_help": "67e357e586c1ac46e4bd38e414794d6b975b92e19dbfabeb96783c05ef6b5f40",
   "conversation_ielts_mock": "cdea5ef41c807d54716c0c871e49918db5b6db185b09d839282ed4a3371a0793",
   "conversation_in_progress": "2fceea69c0d6e938e2d57e293e4d24b92ea0dbe9a0e8cb4cca5a6a28cf59796e",
@@ -121,7 +120,6 @@
   "conversation_send": "5687f93c1fc1e15a1db91f2d56012e07e50d7075912d40e58fe1b316bdcafe3c",
   "conversation_sound_note": "4f4fbec828f602af648e93ed305fbd8e23b1dd673426a43ba79e46e9bf4d79a8",
   "conversation_stars": "cbf1aadb0545874d60eae9acb34079e19ad9ee72c1530413160b1f05ed9b7828",
-  "conversation_stars_rule": "6fd43c8f9708130bc95df220bd8cb6276f7cf2b6b67c6175732b8eb6bd9dca5d",
   "conversation_start": "0c0ce7004e44605391bf3491599502ed0752d45f1e5254d530068e6bb4f4c011",
   "conversation_start_failed": "1145656c50b77819e09ef25cc07296281a34bf0297cb44fcbb0ce814f38a7022",
   "conversation_start_preparing": "4886c7eb21efc24ca3fa3fa398443c4aa54943382e58367863debd2233591a15",
@@ -267,10 +265,8 @@
     </plurals>
     <string name="conversation_challenge_passed">チャレンジ達成</string>
     <string name="conversation_not_this_time">今回はクリアできませんでした</string>
-    <string name="conversation_goals_tile">目標</string>
     <string name="conversation_brain_power">脳力</string>
     <string name="conversation_try_again_later">再戦は次に学習するとき</string>
-    <string name="conversation_stars_rule">会話を終えると星を1つ、伝えたいことをすべて伝えると1つ、ヘルプを使わなければ1つ獲得できます。</string>
     <string name="conversation_went_well">うまくできたこと</string>
     <string name="conversation_said_well">うまく言えたフレーズ</string>
     <string name="conversation_to_improve">改善点</string>

@@ -60,8 +60,7 @@ import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.goalcontent.DetailHero
 import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.feature.questions.ItemText
-import com.zoonk.android.feature.tutor.AskTutor
-import com.zoonk.android.feature.tutor.AskTutorAppearance
+import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -161,7 +160,6 @@ private fun UnitEntry(
         title = unit?.unit?.title,
         actions = {
             if (unit != null) {
-                AskTutor(TutorScope.Chapter(chapterId.toString()), app, navigator, appearance = AskTutorAppearance.Icon)
                 ReportProblemMenu(app, FeedbackTarget("unit", FeedbackSubmissionContext.ContentKind.CHAPTER, chapterId))
             }
         },
@@ -174,7 +172,13 @@ private fun UnitEntry(
             val current = load
             when {
                 unit != null -> {
-                    UnitPage(unit, upNext, actions, listState)
+                    UnitPage(
+                        unit,
+                        upNext,
+                        actions,
+                        listState,
+                        ask = { TutorAskButton(TutorScope.Chapter(chapterId.toString()), app, navigator) },
+                    )
                 }
 
                 current is LoadState.Failed && current.error != ApiError.NotFound -> {
@@ -218,6 +222,7 @@ internal fun UnitPage(
     upNext: Boolean,
     actions: UnitActions,
     listState: LazyListState = rememberLazyListState(),
+    ask: (@Composable () -> Unit)? = null,
 ) {
     val lessons = remember(unit) { unit.lessons.map { it.listed() } }
     val padding = PaddingValues(horizontal = pageListMargin(), vertical = 24.dp)
@@ -270,16 +275,18 @@ internal fun UnitPage(
                     if (hasReference(unit)) item(key = "reference") { UnitReference(unit, expanded) }
                 }
             }
-            // The unit's one main action, in the bar as on a subject's and a chapter's page.
-            next?.let { lesson ->
+            // The unit's one main action and the buddy after it, in the bar as on a subject's and a chapter's page.
+            if (next != null || ask != null) {
                 BottomBar {
-                    TaskActions { main ->
-                        Button(onClick = { openLesson(lesson.id) }, modifier = main) {
-                            Text(
-                                stringResource(
-                                    if (lessons.any { it.done }) R.string.language_unit_continue else R.string.language_unit_start,
-                                ),
-                            )
+                    TaskActions(ask = ask) { main ->
+                        next?.let { lesson ->
+                            Button(onClick = { openLesson(lesson.id) }, modifier = main) {
+                                Text(
+                                    stringResource(
+                                        if (lessons.any { it.done }) R.string.language_unit_continue else R.string.language_unit_start,
+                                    ),
+                                )
+                            }
                         }
                     }
                 }

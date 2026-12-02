@@ -342,6 +342,7 @@ class ChallengeScreenshots {
             "topics" to JsonArray(emptyList()),
             "passMark" to null,
             "date" to "2026-11-01",
+            "startTime" to "13:30",
             "status" to "upcoming",
             "canMove" to true,
         )

@@ -160,15 +160,9 @@ struct MockCurrent: Hashable, Decodable, Sendable {
 
 struct MockResult: Hashable, Decodable, Sendable {
   struct Area: Hashable, Decodable, Sendable {
-    struct Score: Hashable, Decodable, Sendable {
-      var high: Double
-      var low: Double
-      var score: Double
-    }
-
     var correct: Double
     var name: String
-    var score: Score?
+    var score: IRT?
     var secondsPerQuestion: Double
     var targetSecondsPerQuestion: Double?
     var total: Int
@@ -181,8 +175,14 @@ struct MockResult: Hashable, Decodable, Sendable {
   }
 
   struct IRT: Hashable, Decodable, Sendable {
+    struct Scale: Hashable, Decodable, Sendable {
+      var max: Double
+      var min: Double
+    }
+
     var high: Double
     var low: Double
+    var scale: Scale
     var score: Double
   }
 

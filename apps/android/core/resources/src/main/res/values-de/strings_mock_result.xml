@@ -25,8 +25,6 @@
   "mock_result_easy_missed": "8fdf3c293524e9c4e4758679f321bce6dd078cb417f5548adb265e291e4832af",
   "mock_result_easy_questions": "3dbe3e04c58a1db69e84359cb9bf7627d79e29e9b57bde414e5f9e5f06b97848",
   "mock_result_estimate_detail": "67fa1c409fbd943f669ce4bb664e6d9fad82b0fe102a77341c49b7b9b84f06f3",
-  "mock_result_estimated_exam_score": "b5561c312ed023e60eb9972b6edbeae747e535fc2666c08c690a6777b9e82ca8",
-  "mock_result_estimated_score": "9797dff2deb20c41f6dde7c782e5415de61adfe40efbb2db45ae57b2ca585843",
   "mock_result_every_minimum": "fbe92e0e2d3c51f61cb0f95ea8cc7ed884c3988f6dcee3308f8079ce4265ab03",
   "mock_result_grade_it": "91ff3cda1d757e7927b4d910698e7f0e8adb339010c7e546e51aa3bbe1e6df10",
   "mock_result_grading": "bfd1be2e55fe2314432a8c24153712c4ba4bb040196b77a83bcf795b28d26d63",
@@ -91,7 +89,6 @@
   "mock_result_size_guide": "2d32e9c84bfddb8c55a03b5ee05374a02dd008dd01be3aa9bba170a10ca04fce",
   "mock_result_size_material": "53dfb5963a1065a8f79f11dd2dae8b9ca692d702d9cc980c972bdd5b2b59ac53",
   "mock_result_skip_done": "dfa1712992651dbe2d8a9647fbb046e53cdba7ce7822ea7730e4b4375918dfd9",
-  "mock_result_skip_line": "f3ec839ba67e30960677b0db0016ead04c0bc468907b61178bc8d83cf325fca3",
   "mock_result_skip_them": "c8783bb73763cd3d9748387d84090f6df278cf456804d24896b75292919d0167",
   "mock_result_skip_title": "462e45c5e8b6cb87f055fef63cf74e6b28e47e8a1373fc1cadaa8aada4298546",
   "mock_result_strongest": "e0090e020b88a5e66188b29a92df6f47e6f39ccb000754c54a53617f7255706d",
@@ -101,7 +98,6 @@
   "mock_result_timing": "e52d79328bb861c48adca5de081bbc3acc367817ad11edc98f68b3fe8167919a",
   "mock_result_timing_area": "367b77ce7591051ff15f65f0929c3de39df87d0f8551df89d8d00bda1729bb01",
   "mock_result_to_pass": "d980a49d7525bc326ffac981f1636abc3bc06a217ebc9545f6a3fa4679b34194",
-  "mock_result_topics_and_more": "9e1edc0208be05afc573ba319996340337ff9ca565bdd90a593913a3722262dc",
   "mock_result_typed_estimate": "0c874f40d0a75f5a2b61c2bf3d41bab24b71539e8ec7d850c033117cfe04382f",
   "mock_result_typed_no_estimate": "1ed2d48fd3bda68d2e3be194b11899042237dded85591ac636f80b1e58f7e122",
   "mock_result_unjudged_percent": "a64282bfb63f8a3822ff14aec03a1b6bf466bb4365929d9d4253ac96aaef352a",
@@ -121,9 +117,6 @@
 }
 -->
 <resources>
-    <string name="mock_result_estimated_score">Geschätzter Score</string>
-    <!-- Over a score range on a mock exam's result. The exam's name goes last, after the separator, with no article before it. -->
-    <string name="mock_result_estimated_exam_score">Geschätzter Score · %1$s</string>
     <string name="mock_result_net_score">Score (maximal %1$d)</string>
     <string name="mock_result_right_answers">Richtige Antworten</string>
     <!-- %1$s can be a decimal, since some questions give partial credit: "41.5 of 60". -->
@@ -331,13 +324,6 @@
     <plurals name="mock_result_skip_title">
         <item quantity="one">%d Lektion überspringen, die du schon kennst?</item>
         <item quantity="other">%d Lektionen überspringen, die du schon kennst?</item>
-    </plurals>
-    <!-- %1$s lists the topics, such as "Fractions, Ratios and 2 more topics". -->
-    <string name="mock_result_skip_line">Du hast in diesen Themen alles richtig beantwortet: %1$s.</string>
-    <!-- %1$s names three topics; %2$d counts the rest: "Fractions, Ratios, Areas and 2 more topics". -->
-    <plurals name="mock_result_topics_and_more">
-        <item quantity="one">%1$s und %2$d weiteres Thema</item>
-        <item quantity="other">%1$s und %2$d weitere Themen</item>
     </plurals>
     <string name="mock_result_skip_them">Überspringen</string>
     <string name="mock_result_keep_them">Beibehalten</string>

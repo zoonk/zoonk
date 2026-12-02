@@ -86,4 +86,9 @@
     </plurals>
     <string name="profile_questions_memory_off">Memory is off, so Zoonk isn\'t using your day or what you do for fun. Turn it on in Memory to change them.</string>
     <string name="profile_questions_you_told_us">You told us</string>
+    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
+    <plurals name="profile_questions_answered_of">
+        <item quantity="one">%1$s of %2$s answered</item>
+        <item quantity="other">%1$s of %2$s answered</item>
+    </plurals>
 </resources>

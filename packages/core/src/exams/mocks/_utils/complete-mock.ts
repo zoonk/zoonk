@@ -19,7 +19,7 @@ import {
   type MockConditions,
   type MockResult,
   mockConditionsSchema,
-  mockResultSchema,
+  readStoredMockResult,
 } from "../mock-contract";
 import { gradeMock } from "./grade-mock";
 import { loadSkillAreas } from "./mock-candidates";
@@ -90,7 +90,7 @@ async function loadPreviousMeasure(mock: MockSitting): Promise<number | null> {
     return conditions ? isLike(mock.conditions, conditions) : false;
   });
 
-  const result = mockResultSchema.safeParse(like?.result).data;
+  const result = readStoredMockResult(like?.result);
   return result ? getMockMeasure(result) : null;
 }
 

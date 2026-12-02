@@ -78,10 +78,7 @@ import com.zoonk.android.ui.components.DestructiveButton
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.FeedbackNote
-import com.zoonk.android.ui.components.FeedbackPanel
 import com.zoonk.android.ui.components.FeedbackTone
-import com.zoonk.android.ui.components.FeedbackVerdict
 import com.zoonk.android.ui.components.FilledIconButton
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.GoalExample
@@ -130,6 +127,11 @@ import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.VerdictAnswer
+import com.zoonk.android.ui.components.VerdictBar
+import com.zoonk.android.ui.components.VerdictHeader
+import com.zoonk.android.ui.components.VerdictReason
+import com.zoonk.android.ui.components.VerdictStreak
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -667,9 +669,10 @@ private fun Answers() {
             FeedbackTone.Almost to "Almost",
             FeedbackTone.Wrong to "Not quite",
         ).forEach { (tone, verdict) ->
-            FeedbackPanel(label = "Feedback") {
-                FeedbackVerdict(verdict, tone, end = "3 right in a row")
-                if (tone == FeedbackTone.Wrong) FeedbackNote("You'll see this one again tomorrow.")
+            VerdictBar(tone) {
+                VerdictHeader(verdict) { VerdictStreak(3) }
+                if (tone == FeedbackTone.Wrong) VerdictAnswer("Mitochondria")
+                VerdictReason("Mitochondria turn food into the energy a cell runs on.")
             }
         }
     }

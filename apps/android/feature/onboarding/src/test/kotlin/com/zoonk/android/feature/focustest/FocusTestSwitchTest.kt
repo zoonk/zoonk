@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -119,14 +120,16 @@ class FocusTestSwitchTest {
             }
         }
 
-        rule.onNode(isToggleable()).performScrollTo().performClick()
+        rule.onNodeWithText("More questions").performScrollTo().performClick()
+        rule.onNode(isToggleable()).performClick()
         rule.waitUntil(5_000) { !questions.saving }
         rule.onNode(isToggleable()).assertIsOff()
         rule.onNodeWithText("Answer more questions").performClick()
         rule.onNodeWithText("True").performScrollTo().performClick()
         rule.onNodeWithText("Confirm").performClick()
 
-        rule.onNodeWithText("Your starting point is set").assertIsDisplayed()
+        rule.onNodeWithText("Your plan starts from the basics").assertIsDisplayed()
+        rule.onAllNodesWithText("More questions").assertCountEquals(0)
         rule.onAllNodes(isToggleable()).assertCountEquals(0)
     }
 }

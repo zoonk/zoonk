@@ -33,7 +33,7 @@ function ranged({
     name,
     part: null,
     points: { asked: total, earned: correct },
-    score: { high, low, score: (low + high) / 2 },
+    score: { high, low, scale: { max: 1000, min: 0 }, score: (low + high) / 2 },
     secondsPerQuestion: 120,
     targetSecondsPerQuestion: null,
     total,
