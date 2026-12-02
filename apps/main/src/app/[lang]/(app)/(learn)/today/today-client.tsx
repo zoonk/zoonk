@@ -306,11 +306,7 @@ export function TodayClient({
       notices={toHostNotices({ ...uploadAnswer, data, goalId: today.goal.id })}
       planEnd={data.planEnd}
       savedLessons={data.savedLessons}
-      speakingEntry={
-        data.language?.speaking && (
-          <SpeakingPracticeRow entry={data.language.speaking} href="/speaking" />
-        )
-      }
+      speakingEntry={data.language?.speaking && <SpeakingPracticeRow href="/speaking" />}
       today={today}
       unfinishedGoal={unfinishedGoal}
     />

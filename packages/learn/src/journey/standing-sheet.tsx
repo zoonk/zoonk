@@ -101,7 +101,7 @@ export function StandingBody({
       <CanDoList canDo={language.canDo} />
       {language.speaking && (
         <ListGroup>
-          <SpeakingPracticeRow entry={language.speaking} href={speakingHref} />
+          <SpeakingPracticeRow href={speakingHref} />
         </ListGroup>
       )}
       {language.speakingMock && (
