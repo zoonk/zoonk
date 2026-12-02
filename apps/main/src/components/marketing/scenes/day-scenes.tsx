@@ -1,5 +1,7 @@
 import { BRAND_NAME } from "@/lib/brand";
+import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
+import { type LearnKind } from "@zoonk/learn/_components/kind-tile";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BellIcon, MailIcon } from "lucide-react";
@@ -20,24 +22,43 @@ import {
 const MISSED_DAY_MINUTES = 30;
 const REVIEW_MINUTES = 6;
 const LESSON_MINUTES = 8;
+const CAREER_MISSED_TOPICS = 3;
 
-export async function MissedDay() {
-  const [t, minutes] = await Promise.all([getExtracted(), getMinutesFormatter()]);
+type MissedRow = { kind: LearnKind; minutes: number; title: string };
+
+async function getMissedRows(plan: "career" | "exam"): Promise<MissedRow[]> {
+  const { career, exam } = await getExampleSet();
+
+  if (plan === "exam") {
+    return exam.day.slice(1);
+  }
+
+  return career.topics
+    .slice(0, CAREER_MISSED_TOPICS)
+    .map(({ title }) => ({ kind: "lesson", minutes: LESSON_MINUTES, title }));
+}
+
+export async function MissedDay({ plan }: { plan: "career" | "exam" }) {
+  const [t, minutes, rows] = await Promise.all([
+    getExtracted(),
+    getMinutesFormatter(),
+    getMissedRows(plan),
+  ]);
 
   return (
     <SceneCard>
       <SceneHead title={t("Today")} trail={<Mono>{minutes(MISSED_DAY_MINUTES)}</Mono>} />
       <SceneBody className="py-2">
         <SceneRows>
-          <SceneRow lead={<Kind kind="lesson" />} trail={<Mono>{t("From yesterday")}</Mono>}>
-            {t("Systems of equations")}
-          </SceneRow>
-          <SceneRow lead={<Kind kind="review" />} trail={<Mono>{minutes(REVIEW_MINUTES)}</Mono>}>
-            {t("Percentages")}
-          </SceneRow>
-          <SceneRow lead={<Kind kind="lesson" />} trail={<Mono>{minutes(LESSON_MINUTES)}</Mono>}>
-            {t("Transitions")}
-          </SceneRow>
+          {rows.map((row, index) => (
+            <SceneRow
+              key={row.title}
+              lead={<Kind kind={row.kind} />}
+              trail={<Mono>{index === 0 ? t("From yesterday") : minutes(row.minutes)}</Mono>}
+            >
+              {row.title}
+            </SceneRow>
+          ))}
         </SceneRows>
       </SceneBody>
       <div className="bg-muted/60 border-t px-5 py-4 sm:px-6">

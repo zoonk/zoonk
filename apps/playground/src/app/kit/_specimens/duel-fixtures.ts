@@ -13,8 +13,8 @@ export type FightSize = "phase" | "weekly";
 /** Every question's right answer is its second option, so a specimen can be played to either end. */
 export const RIGHT_OPTION = 1;
 
-const SIZES = {
-  phase: { brainPower: 200, passMark: 7, questions: 10 },
+export const DUEL_SIZES = {
+  phase: { brainPower: 500, passMark: 7, questions: 10 },
   weekly: { brainPower: 300, passMark: 4, questions: 5 },
 } as const;
 
@@ -113,7 +113,7 @@ export function duelCheckpoint({
   retry?: DuelCheckpoint["retry"];
   size: FightSize;
 }): DuelCheckpoint {
-  const fight = SIZES[size];
+  const fight = DUEL_SIZES[size];
 
   return {
     blockId: "block",
@@ -178,7 +178,7 @@ export function duelCompletion({
   return {
     blockId: checkpoint.blockId,
     blocks: [],
-    brainPower: passed ? checkpoint.reward.brainPower : OWN_BRAIN_POWER,
+    brainPower: OWN_BRAIN_POWER + (passed ? checkpoint.reward.brainPower : 0),
     capsulesOpened: 0,
     ceremony: null,
     certificates: [],

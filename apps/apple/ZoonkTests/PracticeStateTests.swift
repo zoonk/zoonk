@@ -207,7 +207,7 @@ final class CheckpointDuelTests: XCTestCase {
     let json = #"""
       {"blockId":"b","checklist":[],"kind":"boss","mock":false,"nextPhase":null,"passMark":\#(passMark),
        "phase":null,"planItemId":null,"questions":[],"reinforcementLessons":0,"rematch":false,"result":null,
-       "retry":null,"reward":{"badge":true,"brainPower":50,"glasses":null,"phaseComplete":true},
+       "retry":null,"reward":{"badge":true,"brainPower":500,"glasses":null,"phaseComplete":true},
        "sessionId":"s","status":"\#(status)","timeLimitMinutes":null,"title":null,"trueFalseLabels":"trueFalse"}
       """#
     let checkpoint = try JSONDecoder().decode(

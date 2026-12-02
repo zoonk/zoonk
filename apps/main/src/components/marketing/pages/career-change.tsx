@@ -39,7 +39,7 @@ export async function getCareerChangePage(): Promise<MarketingPageContent> {
         pain: t("I already know some of this. I don't want to start over."),
       },
       {
-        art: <MissedDay />,
+        art: <MissedDay plan="career" />,
         body: t(
           "Pick the minutes you have each day. Lessons take a few minutes each, and a missed day moves what's left forward instead of piling up.",
         ),

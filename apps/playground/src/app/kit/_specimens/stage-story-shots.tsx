@@ -10,6 +10,7 @@ import {
 import { TricksterArt } from "@zoonk/learn/checkpoints/trickster-art";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { ArrowUpIcon, BrainIcon, RotateCcwIcon } from "lucide-react";
+import { DUEL_SIZES } from "./duel-fixtures";
 import { DAY_MS, MONDAY } from "./specimen-dates";
 import { type StageShot } from "./stage-screen";
 import { Answers, BrainPower, Buddy, LESSON, Time } from "./stage-shot-parts";
@@ -20,6 +21,7 @@ const WEEK_DONE = [true, true, false, true, true, false, false];
 const DAY_TASKS = 3;
 const DAY_MINUTES = 14;
 const DUEL_ANSWERS = 8;
+const DUEL_ANSWER_POINTS = 36;
 
 const WEEK = WEEK_DONE.map((done, index) => ({
   completed: done ? DAY_TASKS : 0,
@@ -141,7 +143,10 @@ export function getStoryShots(arrives: boolean): Record<string, StageShot> {
           </StageObject>
           <StageTitle>You beat the Trickster!</StageTitle>
           <StageReadouts>
-            <BrainPower arrives={arrives} points={200} />
+            <BrainPower
+              arrives={arrives}
+              points={DUEL_SIZES.phase.brainPower + DUEL_ANSWER_POINTS}
+            />
             <Answers arrives={arrives} marks={LESSON.slice(0, DUEL_ANSWERS)} />
           </StageReadouts>
         </>

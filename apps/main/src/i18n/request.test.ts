@@ -48,7 +48,7 @@ function catalogMessages(locale: string) {
       id: "npC_pq",
       locale,
     }),
-    mainNumber: catalogMessage({ catalog: "../../messages", id: "cpAOYg", locale }),
+    mainNumber: catalogMessage({ catalog: "../../messages", id: "l0d7rx", locale }),
     mainPlural: catalogMessage({ catalog: "../../messages", id: "n7xPkB", locale }),
   };
 }
@@ -72,7 +72,9 @@ describe("catalog formatting", () => {
     const settings = await config();
     const t = createTranslator({ ...settings, timeZone: "UTC" });
 
-    expect(t("mainNumber", { name: "A", number: value })).toBe(`Simulacro ${formatted} · A`);
+    expect(t("mainNumber", { count: 2, minimum: value })).toBe(
+      `2 respuestas, se necesitan ${formatted} para detectar un patrón`,
+    );
 
     expect(t("mainPlural", { count: value })).toBe(`${formatted} lecciones`);
 
@@ -106,7 +108,9 @@ describe("catalog formatting", () => {
     const t = createTranslator(await config("en"));
     const formatted = new Intl.NumberFormat("en").format(value);
 
-    expect(t("mainNumber", { name: "A", number: value })).toBe(`Mock exam ${formatted} · A`);
+    expect(t("mainNumber", { count: 2, minimum: value })).toBe(
+      `2 answers, needs ${formatted} to count`,
+    );
 
     expect(t("mainPlural", { count: value })).toBe(`${formatted} lessons`);
 

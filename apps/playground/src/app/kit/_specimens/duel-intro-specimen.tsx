@@ -3,6 +3,7 @@
 import { ChallengeScreen } from "@zoonk/learn/challenge/challenge-screen";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { ADAPTERS } from "../../design/moments/celebration-specimens";
+import { DUEL_SIZES } from "./duel-fixtures";
 
 type ScreenProps = React.ComponentProps<typeof ChallengeScreen>;
 type Challenge = ScreenProps["challenge"];
@@ -31,15 +32,20 @@ const PHASE: Challenge = {
   mock: false,
   netScored: false,
   number: 1,
-  passMark: 7,
+  passMark: DUEL_SIZES.phase.passMark,
   phase: { index: 0, name: "Foundations" },
   planItemId: "item",
-  questions: 10,
+  questions: DUEL_SIZES.phase.questions,
   recordings: 0,
   reinforcementLessons: 0,
   rematch: false,
   result: null,
-  reward: { badge: true, brainPower: 200, glasses: null, phaseComplete: true },
+  reward: {
+    badge: true,
+    brainPower: DUEL_SIZES.phase.brainPower,
+    glasses: null,
+    phaseComplete: true,
+  },
   sections: [],
   startTime: null,
   status: "ready",
@@ -56,10 +62,15 @@ const WEEKLY: Challenge = {
   ...PHASE,
   canMove: true,
   kind: "weekly",
-  passMark: 4,
+  passMark: DUEL_SIZES.weekly.passMark,
   phase: null,
-  questions: 5,
-  reward: { badge: false, brainPower: 300, glasses: null, phaseComplete: false },
+  questions: DUEL_SIZES.weekly.questions,
+  reward: {
+    badge: false,
+    brainPower: DUEL_SIZES.weekly.brainPower,
+    glasses: null,
+    phaseComplete: false,
+  },
   weeklyActivity: "trickster",
 };
 

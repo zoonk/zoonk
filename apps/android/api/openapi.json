@@ -35699,7 +35699,9 @@
           "brainPower": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "The advertised prize. In a checkpoint response for a won duel, the block's stored earnings, including answers and excluding the full meal bonus",
+            "example": 300
           },
           "glasses": {
             "nullable": true,
@@ -35724,7 +35726,7 @@
           "phaseComplete"
         ],
         "additionalProperties": false,
-        "description": "What it's worth, said upfront: a boss pays when won"
+        "description": "The prize for winning a duel or finishing a legacy weekly challenge or mock"
       },
       "MockWrittenPart": {
         "type": "object",
