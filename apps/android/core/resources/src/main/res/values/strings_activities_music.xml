@@ -34,9 +34,10 @@
     <!-- Plays the chord or notes to find by ear. -->
     <string name="activities_music_play_sound">Play the sound</string>
     <string name="activities_music_play_then_pick">Play the sound, then pick.</string>
+    <string name="activities_music_legend_open">Play without pressing a fret</string>
+    <string name="activities_music_legend_muted">Don\'t play this string</string>
     <string name="activities_music_your_notes">Your notes</string>
     <!-- Plays the notes on the keys. -->
-    <string name="activities_music_hear_it">Hear it</string>
     <!-- On a screen to find a sound by ear: shows the sound's notes as text instead, for the rest of the day. -->
     <string name="activities_music_cant_listen_now">I can\'t listen now</string>
     <!-- After "I can't listen now": goes back to finding sounds by ear. -->

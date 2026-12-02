@@ -27,7 +27,6 @@
   "activities_music_frets": "56ca5cafc53beaa1508972f19498651c8bb3ce8770d28d32a13780080659a764",
   "activities_music_get_ready": "3aed43296b707290a4ad34e4a1e9f0a4770433f5240c57d000150ce1ed903253",
   "activities_music_guitar_strings": "db28db32fd9d3de1fe2cebbdcf0c0c372e4c97cdc3318ea09f8a2b1ab95054b4",
-  "activities_music_hear_it": "bc3877ea5b7902bd2d12056c89f1517b74e5d1bbe58593440b4b516127041a65",
   "activities_music_hear_your_notes": "1fea352bbc3c2d53a0e4cd51d7fada4ad4fdfcbc112fdcb29bb999a47d939b97",
   "activities_music_higher_frets": "553b2b9a5fe9fb59cc8fe715727d4a4a165fc77259832a49f934832eaa6583ff",
   "activities_music_listen_first": "4dca07a5f511459c9e0a6e60fe85ba3aaf88cc1d17c93f968a199fcb1b3bbe0a",
@@ -116,7 +115,6 @@
     <!-- Plays the chord or notes to find by ear. -->
     <string name="activities_music_play_sound">Toque o som</string>
     <!-- Plays the notes on the keys. -->
-    <string name="activities_music_hear_it">Ouça</string>
     <!-- On a screen to find a sound by ear: shows the sound's notes as text instead, for the rest of the day. -->
     <string name="activities_music_cant_listen_now">Não posso ouvir agora</string>
     <!-- After "I can't listen now": goes back to finding sounds by ear. -->

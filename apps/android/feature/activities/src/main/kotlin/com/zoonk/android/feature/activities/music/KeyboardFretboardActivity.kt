@@ -92,7 +92,16 @@ private class Board(
 
     /** A target found by ear shows once answered, even when the question only asked to name it. */
     val showsAnswer = props.isChecked && (isInteraction || byEar)
-    val isRevealed = props.phase != ActivityPhase.Answering
+    private val phase = props.phase
+
+    /** Main's `keyboardHeading`: the board names what's on it, the target, the start, or the learner's own notes. */
+    fun heading(shown: List<Int>): NoteTarget? {
+        val isAnswering = phase == ActivityPhase.Answering
+        if (byEar && isAnswering) return null
+        if (!(isAnswering && isInteraction) && shown.toSet() == target.pitches.toSet()) return target
+        return start?.takeIf { shown.toSet() == it.pitches.toSet() }
+    }
+
     val spell = KeyboardFretboard.spelling(listOf(target, start))
     val expected = KeyboardFretboard.expectedPitches(props.expected, target.pitches)
     val initialPitches = KeyboardFretboard.initialPitches(props.answer, isInteraction, byEar, start, target, props.isExploring)
@@ -139,7 +148,7 @@ private fun PianoBoard(
     KeyboardFretboardHeader(
         board = board,
         notes = shown.map(board.spell),
-        isRevealed = board.isRevealed,
+        heading = board.heading(shown),
         isChecked = props.isChecked,
         labels = labels,
         onPlayTarget = { audio.play(KeyboardFretboard.targetSound(board.target), MusicInstrument.Piano) }.takeIf { board.playsTarget },
@@ -226,7 +235,7 @@ private fun GuitarOnlyBoard(
     KeyboardFretboardHeader(
         board = board,
         notes = played.map(board.spell),
-        isRevealed = board.isRevealed,
+        heading = board.heading(played),
         isChecked = props.isChecked,
         labels = labels,
         onPlayTarget = { audio.play(KeyboardFretboard.targetSound(board.target), MusicInstrument.Guitar) }.takeIf { board.playsTarget },
@@ -305,27 +314,17 @@ private fun FretWindow(
 private fun KeyboardFretboardHeader(
     board: Board,
     notes: List<String>,
-    isRevealed: Boolean,
+    heading: NoteTarget?,
     isChecked: Boolean,
     labels: MusicLabels,
     onPlayTarget: (() -> Unit)?,
     onHear: (() -> Unit)?,
 ) {
-    val isHidden = board.byEar && !isRevealed
     val title =
-        when {
-            isHidden -> {
-                stringResource(R.string.activities_music_your_notes)
-            }
-
-            board.target is NoteTarget.Chord -> {
-                labels.chord(board.target.root, board.target.quality)
-            }
-
-            else -> {
-                val count = (board.target as NoteTarget.Notes).notes.size
-                pluralStringResource(R.plurals.activities_music_note_count, count, count)
-            }
+        when (heading) {
+            null -> stringResource(R.string.activities_music_your_notes)
+            is NoteTarget.Chord -> labels.chord(heading.root, heading.quality)
+            is NoteTarget.Notes -> pluralStringResource(R.plurals.activities_music_note_count, heading.notes.size, heading.notes.size)
         }
     val noNotes = stringResource(R.string.activities_music_no_notes)
     val spoken = if (notes.isEmpty()) noNotes else stringResource(R.string.activities_music_on_the_keys, labels.spokenList(notes))
@@ -353,7 +352,9 @@ private fun KeyboardFretboardHeader(
             onPlayTarget?.takeIf { board.asksByEar }?.let { MusicSoundButton(stringResource(R.string.activities_music_play_sound), it) }
             onHear?.let {
                 MusicSoundButton(
-                    stringResource(if (board.asksByEar) R.string.activities_music_hear_your_notes else R.string.activities_music_hear_it),
+                    stringResource(
+                        if (board.asksByEar) R.string.activities_music_hear_your_notes else R.string.activities_music_play_sound,
+                    ),
                     it,
                     enabled = notes.isNotEmpty() && !(board.asksByEar && isChecked),
                 )

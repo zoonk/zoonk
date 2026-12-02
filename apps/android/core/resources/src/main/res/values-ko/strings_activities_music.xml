@@ -27,7 +27,6 @@
   "activities_music_frets": "7e209be521a107f68a1ed91503b066ccd5fe1b1dafb3015b393aeb41379c48fe",
   "activities_music_get_ready": "03b2484f030e649c31cc1186a52e71d92dea47a4510a02b2f45ad16ec137e449",
   "activities_music_guitar_strings": "9806939a9d7cd04483f7504c70f7839b2e1c6a363743234d024f4385752004fc",
-  "activities_music_hear_it": "23fc9a99fa9ccd169af8096ddeaf70dfa5beca00dc077662830b6ce9e3c85b12",
   "activities_music_hear_your_notes": "730fe47f49b1e685d731b344e494f535ea5a89047cf8a7eadaf4691ea29d1c82",
   "activities_music_higher_frets": "9a3544ccbdb5ac80bc07f11ea7f7ba199b16c8144201793186c6327f4aa7136a",
   "activities_music_listen_first": "418c5d8da6ad0aba9c209aac653d3abf49e0d08673857821955e314f11e4a829",
@@ -114,7 +113,6 @@
     <!-- Plays the chord or notes to find by ear. -->
     <string name="activities_music_play_sound">소리 듣기</string>
     <!-- Plays the notes on the keys. -->
-    <string name="activities_music_hear_it">들어 보기</string>
     <!-- On a screen to find a sound by ear: shows the sound's notes as text instead, for the rest of the day. -->
     <string name="activities_music_cant_listen_now">지금은 들을 수 없어요</string>
     <!-- After "I can't listen now": goes back to finding sounds by ear. -->

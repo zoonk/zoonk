@@ -27,7 +27,6 @@
   "activities_music_frets": "9fad439eec2e9fea7698b38c3ed218829cf7d46fcca8a73f91eef424d2aa91a1",
   "activities_music_get_ready": "686cf2caceda5c875709a0cb2a98613f09cb84295330cb2fe06482ba2759bf16",
   "activities_music_guitar_strings": "d77cec8c76524edb4fa09cf8e2c61c384f978d2bcffe6252e05043a3bf78e4b7",
-  "activities_music_hear_it": "4801c6fa599a5472725cc71207d290f61f869b573d7c517729c297438d263209",
   "activities_music_hear_your_notes": "6ab03786453d3e0260988f4b89a545b30b0f77cd4a2c2b8cf4925899c708bb0c",
   "activities_music_higher_frets": "5e15017098e502dead78b3fa62375ad9b655191140092209cfa1caf40e0af1f2",
   "activities_music_listen_first": "dcd29c66df0a2e3bf66a57f4b4452db147429239f7133dabd3611209c5d21f08",
@@ -117,7 +116,6 @@
     <!-- Plays the chord or notes to find by ear. -->
     <string name="activities_music_play_sound">Odtwórz dźwięk</string>
     <!-- Plays the notes on the keys. -->
-    <string name="activities_music_hear_it">Posłuchaj</string>
     <!-- On a screen to find a sound by ear: shows the sound's notes as text instead, for the rest of the day. -->
     <string name="activities_music_cant_listen_now">Pokaż nazwy dźwięków</string>
     <!-- After "I can't listen now": goes back to finding sounds by ear. -->
