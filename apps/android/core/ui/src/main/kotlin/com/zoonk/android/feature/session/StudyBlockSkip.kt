@@ -222,9 +222,9 @@ val LocalStudyBlockSkip = staticCompositionLocalOf { StudyBlockSkipAction() }
 data class StudyBlockSkipAction(
     val busy: Boolean = false,
     val noun: SkipNoun? = null,
-    val skip: (() -> Unit)? = null,
     /** Set in a task of a started day: ends the day from here. */
     val stop: (() -> Unit)? = null,
+    val skip: (() -> Unit)? = null,
 )
 
 /** What a skip takes off the day, named as its screen names it (main's `SkipNoun`), so "this" never reads as one question. */
