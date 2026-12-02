@@ -195,7 +195,7 @@ fun RowScope.ActivityTile(
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (result == AnswerResult.Right || result == AnswerResult.Wrong) ResultMark(result)
+        if (result == AnswerResult.Right || result == AnswerResult.Wrong) ActivityResultMark(result)
         CompositionLocalProvider(LocalContentColor provides tone.contentColor) {
             val style = MaterialTheme.typography.bodyMedium
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -207,8 +207,9 @@ fun RowScope.ActivityTile(
     }
 }
 
+/** A checked piece's ✓ or ✕, in its verdict's color. */
 @Composable
-private fun ResultMark(result: AnswerResult) {
+fun ActivityResultMark(result: AnswerResult) {
     val right = result == AnswerResult.Right
     Icon(
         painter = painterResource(if (right) R.drawable.ic_check else R.drawable.ic_close),
