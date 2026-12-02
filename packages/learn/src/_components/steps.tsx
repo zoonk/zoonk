@@ -22,6 +22,8 @@ export type StepsItem = {
   beside?: boolean;
   content: React.ReactNode;
   id: string;
+  /** What the way on is called when it isn't the last step: the next step's name, if it has one. */
+  nextLabel?: string;
   option?: React.ReactNode;
   moment?: (close: () => void) => React.ReactNode;
 };
@@ -188,7 +190,7 @@ export function Steps({
                   className={cn(isLastWide && "with-aside:hidden")}
                   onClick={() => move("next")}
                 >
-                  {t("Continue")}
+                  {item.nextLabel ?? t("Continue")}
                 </TaskMainButton>
               )}
               {isLastWide && <WideOnly when={!isLastHere}>{final.main}</WideOnly>}
