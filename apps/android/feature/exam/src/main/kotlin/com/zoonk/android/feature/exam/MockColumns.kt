@@ -336,7 +336,6 @@ private fun PlannedStubs(count: Int) {
 
 private fun stubGap(count: Int) = if (count > ROOMY_STUBS) 2.dp else 6.dp
 
-/** The least room the stubs need: each at its narrowest, with its gap. */
 private fun stubsMinWidth(count: Int) = STUB_MIN_WIDTH * count + stubGap(count) * (count - 1)
 
 @Composable
