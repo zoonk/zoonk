@@ -210,7 +210,8 @@
       let day = DayResult(
         ceremony: milestones[round % milestones.count], certificates: certificates,
         missionMoment: missions(paid: round.isMultiple(of: 2)),
-        reached: DayResult.Reached(energy: 80, level: .init(color: "yellow", level: 3)))
+        reached: DayResult.Reached(
+          energy: 80, level: .init(brainPower: 1240, color: "yellow", level: 3)))
       let done = StoryBeat.Done(
         id: "debug-done-\(round)", brainPower: 24, correct: 7, total: 9, netScore: nil,
         seconds: 360, taskKind: .learn)

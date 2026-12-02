@@ -300,7 +300,10 @@ extension StoryBeat {
 
     if let level = day?.reached?.level {
       beats.append(
-        .level(Level(id: "level:\(id)", brainPower: 0, color: level.color, level: level.level)))
+        .level(
+          Level(
+            id: "level:\(id)", brainPower: level.brainPower, color: level.color,
+            level: level.level)))
     }
 
     if let energy = day?.reached?.energy {

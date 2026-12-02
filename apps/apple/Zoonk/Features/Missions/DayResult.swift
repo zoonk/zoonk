@@ -14,6 +14,8 @@ struct DayResult: Decodable, Hashable, Sendable {
 
   struct Reached: Decodable, Hashable, Sendable {
     struct Level: Decodable, Hashable, Sendable {
+      /// The learner's Brain Power at the crossing, the day's bonus included.
+      let brainPower: Int
       let color: String
       let level: Int
     }
