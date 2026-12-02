@@ -101,7 +101,7 @@ internal fun MockChooser(
         return
     }
 
-    ChooserFrame(navigator, title = loaded?.let { stringResource(R.string.mock_chooser_title) }) {
+    ChooserFrame(navigator, title = loaded?.let { stringResource(R.string.mock_chooser_bar_title) }) {
         when {
             loaded == null && state is LoadState.Failed -> LoadFailedMessage(onRetry = { scope.launch { options.refresh() } })
             loaded == null -> PageLoading()

@@ -3,6 +3,7 @@
 {
   "mock_chooser_all_tests": "95efe10142c1b355ad581dd087f46ad282346ebc20b05901cd72285c403c12ec",
   "mock_chooser_an_essay": "37be272fb40e4b3503587f53250711864e72e8f8301005ac7c55e6d7f78811d4",
+  "mock_chooser_bar_title": "76f15004e4cc1f527d1507d0752f76256ed54532ba30100d79c7264a67db51bc",
   "mock_chooser_both_tests": "71366aed4a14bf87945a1bb8b865d8f7ad1bd15fffb727dd324ca9910615840a",
   "mock_chooser_day": "fdefa2f49263d35c47e7cc05f426e09c4684e83a3c62873b0d4c6f6cf86bf791",
   "mock_chooser_day_without": "9b6c53bf9fcf53712b512a02b8bf11dff76fe4826738031bb91f1a8577fdaadb",
@@ -24,6 +25,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="mock_chooser_bar_title">Un examen blanc supplémentaire</string>
     <string name="mock_chooser_title">Passer un examen blanc</string>
     <string name="mock_chooser_line">Chronométré comme l’examen officiel. Tu verras ton résultat à la fin.</string>
     <string name="mock_chooser_start">Commencer</string>
