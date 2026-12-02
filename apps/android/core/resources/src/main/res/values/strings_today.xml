@@ -106,7 +106,7 @@
     <string name="today_week_title">This week</string>
     <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
     <string name="today_week_day">%1$s: %2$s</string>
-    <!-- "Saturday: weekly challenge, not studied". -->
+    <!-- "Saturday: the Trickster, not studied". -->
     <string name="today_week_challenge_day">%1$s: %2$s, %3$s</string>
     <string name="today_week_goal_reached">done</string>
     <string name="today_week_studied">studied</string>

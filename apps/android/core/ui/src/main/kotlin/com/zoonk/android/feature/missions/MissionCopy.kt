@@ -9,10 +9,12 @@ import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.api.models.StudyMission.Kind
 
+/** The week's mission is a conversation when the week's item is a call ([weeklyCall]), a Trickster fight otherwise. */
 @Composable
 fun missionName(
     mission: DayMission,
     buddyName: String,
+    weeklyCall: Boolean = false,
 ): String {
     val detail = mission.detail
 
@@ -39,7 +41,7 @@ fun missionName(
         }
 
         Kind.WEEKLY_CHALLENGE -> {
-            stringResource(R.string.missions_weekly_challenge)
+            stringResource(if (weeklyCall) R.string.missions_conversation else R.string.missions_challenge)
         }
 
         Kind.MOCK -> {

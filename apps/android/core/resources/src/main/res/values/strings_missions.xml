@@ -30,7 +30,7 @@
     <string name="missions_finish_chapter">Finish the chapter</string>
     <string name="missions_rematch">Rematch the Trickster</string>
     <string name="missions_challenge">Beat the Trickster</string>
-    <string name="missions_weekly_challenge">Weekly challenge</string>
+    <string name="missions_conversation">Have the conversation</string>
     <string name="missions_mock">Take the mock exam</string>
     <string name="missions_essay">Practice writing</string>
     <!-- A verb: a mission to practice. -->

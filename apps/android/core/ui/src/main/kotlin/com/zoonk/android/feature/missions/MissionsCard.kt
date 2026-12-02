@@ -290,11 +290,12 @@ fun MissionRows(
     modifier: Modifier = Modifier,
     opening: (DayMission) -> Boolean = { false },
     openFailed: (DayMission) -> Boolean = { false },
+    weeklyCall: Boolean = false,
 ) {
     Column(modifier) {
         missions.forEachIndexed { index, mission ->
             if (index > 0) HorizontalDivider()
-            MissionRow(mission, buddy, buddyName, opening(mission), openFailed(mission), onOpen)
+            MissionRow(mission, buddy, buddyName, opening(mission), openFailed(mission), weeklyCall, onOpen)
         }
     }
 }
@@ -306,12 +307,13 @@ private fun MissionRow(
     buddyName: String,
     busy: Boolean,
     openFailed: Boolean,
+    weeklyCall: Boolean,
     onOpen: (MissionOpens) -> Unit,
 ) {
     val opens = mission.opens?.takeIf { !mission.done && mission.waitReason == null }
 
     MissionListRow(
-        name = missionName(mission, buddyName),
+        name = missionName(mission, buddyName, weeklyCall),
         line = if (mission.done) null else missionStepLine(mission),
         done = mission.done,
         muted = mission.done || mission.waitReason != null,

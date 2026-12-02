@@ -302,7 +302,7 @@
     <string name="plan_done_of_total">%1$s of %2$s</string>
     <string name="plan_right_answers">Right answers</string>
     <string name="plan_remembered">Remembered</string>
-    <string name="plan_weekly_challenges">Weekly challenges</string>
+    <string name="plan_weekly_challenges">Trickster fights</string>
     <string name="plan_reviews_of_every_topic">Reviews of every topic</string>
     <plurals name="plan_tests_taken">
         <item quantity="one">%d taken</item>
@@ -314,7 +314,7 @@
         <item quantity="other">%d done</item>
     </plurals>
     <string name="plan_how_calculated">How it\'s calculated</string>
-    <string name="plan_measure_progress">The share of your plan\'s lessons you\'ve studied or already knew. Right answers, what you remember and weekly challenges show how well you know them.</string>
+    <string name="plan_measure_progress">The share of your plan\'s lessons you\'ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.</string>
     <!-- %1$s is a share, such as "75%". -->
     <string name="plan_measure_review_once">Each subject counts as much as it\'s worth on the exam. Its number grows as you study more of it and answer better, and stays under %1$s until you review every topic once.</string>
     <!-- %1$s is a share, such as "75%". -->
@@ -332,7 +332,7 @@
     <string name="plan_next_past_share">Needed to go past %1$s preparation</string>
     <string name="plan_next_review_every_topic">Review every topic once</string>
     <string name="plan_still_first_mock">Take your first mock exam</string>
-    <string name="plan_still_first_challenge">Take your first weekly challenge</string>
+    <string name="plan_still_first_challenge">Finish a weekly fight with the Trickster</string>
 
     <string name="plan_change_today_changed">Done. Today\'s lessons changed too.</string>
     <string name="plan_change_today_unchanged">Done. The change starts on your next study day.</string>
@@ -758,7 +758,7 @@
     <!-- {day} is a weekday, like "Monday". -->
     <string name="plan_effect_mocks_on">Your mock exams will be on %1$s.</string>
     <!-- {day} is a weekday, like "Monday". -->
-    <string name="plan_effect_weekly_challenge_on">Your weekly challenge will be on %1$s.</string>
+    <string name="plan_effect_weekly_challenge_on">The Trickster will be on %1$s.</string>
     <string name="plan_effect_row_lessons">Lessons</string>
     <plurals name="plan_effect_row_fewer">
         <item quantity="one">%d fewer</item>

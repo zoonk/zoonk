@@ -47,6 +47,7 @@ import com.zoonk.api.models.PlanStatus
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudyWeekDay
 import com.zoonk.api.models.TodayProgress
+import com.zoonk.api.models.WeeklyActivityCard
 
 /**
  * Main's `TodayStatusRows`: where the learner stands, as rows. Once the day is done its summary leads them, then the
@@ -165,7 +166,7 @@ private fun MissionsRow(
         )
 
     SheetRow(
-        title = stringResource(R.string.missions_title),
+        title = stringResource(R.string.today_missions_row),
         row = { open ->
             ListRow(
                 headline = { Text(stringResource(if (won) R.string.missions_done else R.string.today_missions_row)) },
@@ -196,6 +197,10 @@ private fun MissionsRow(
             onOpen = aside.onMission,
             opening = { mission -> model.missionTap(mission)?.equals(aside.pending()) == true },
             openFailed = { mission -> model.missionTap(mission)?.equals(aside.failed()) == true },
+            weeklyCall =
+                model.today.weeklyActivities.orEmpty().any {
+                    it.activity == WeeklyActivityCard.Activity.CONVERSATION
+                },
         )
     }
 }
