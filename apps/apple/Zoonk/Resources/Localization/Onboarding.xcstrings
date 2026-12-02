@@ -27059,6 +27059,12 @@
     },
     "Result" : {
       "comment" : "A row's end: the test's result opens from it."
+    },
+    "Building your plan stopped" : {
+      "comment" : "Title when a goal's plan stopped building, over the steps and Try again"
+    },
+    "Not reached" : {
+      "comment" : "VoiceOver: a step of a wait that stopped before getting to it"
     }
   },
   "version" : "1.0"
