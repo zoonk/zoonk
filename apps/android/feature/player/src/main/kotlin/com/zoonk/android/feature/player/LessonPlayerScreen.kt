@@ -156,6 +156,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.LocalAnswerArrives
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.LocalRevealPage
@@ -562,6 +563,7 @@ fun LessonPlayer(
                     val spread = spreadShows()
                     // The player's number keys pick a screen's options (`handleKey`), so its options show their keys.
                     CompositionLocalProvider(
+                        LocalAnswerArrives provides !state.reviewing,
                         LocalPrimaryFocus provides primaryFocus,
                         LocalAskSimpler provides askSimpler?.let { asks -> AskSimpler(tutor.identity.look) { asks(spread) } },
                         LocalOptionKeys provides true,
@@ -871,7 +873,12 @@ private fun Content(
                     val turnPageScroll = if (fold == null) scroll else turnScroll
                     // What reveals itself on the turn's page (a card's why) leaves no sliver of the question at its top, as main's.
                     val revealPage = remember(turnPageScroll) { RevealPage(turnPageScroll) }
-                    AnswerAboveBar(turnPageScroll, barHeight)
+                    AnswerAboveBar(
+                        turnPageScroll,
+                        barHeight,
+                        arriving =
+                            !state.reviewing && (state.phase == LessonPhase.Feedback || state.missedTry != null),
+                    )
 
                     StepColumn(
                         Modifier
@@ -1033,18 +1040,22 @@ private fun HeardWords(
     SpokenWords(heard, spoken.content.language)
 }
 
-/** As the bar grows into the verdict, the page scrolls by as much, so the answer the learner just gave stays above it. */
+/**
+ * As the bar grows into a verdict that is [arriving], the page scrolls by as much, so the answer the learner just gave stays
+ * above it.
+ */
 @Composable
 private fun AnswerAboveBar(
     scroll: ScrollState,
     barHeight: Dp,
+    arriving: Boolean,
 ) {
     val density = LocalDensity.current
     var last by remember { mutableStateOf(barHeight) }
     LaunchedEffect(barHeight) {
         val grown = barHeight - last
         last = barHeight
-        if (grown > 0.dp) scroll.scrollBy(with(density) { grown.toPx() })
+        if (arriving && grown > 0.dp) scroll.scrollBy(with(density) { grown.toPx() })
     }
 }
 

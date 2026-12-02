@@ -87,6 +87,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.LocalAnswerPick
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.scaffold.TaskScaffold
@@ -269,11 +270,13 @@ internal fun PlayingLesson(
             null
         }
 
+    val soundsOn = profile.value?.soundsEnabled ?: true
     CompositionLocalProvider(
         LocalLessonSpeech provides app.speech,
         LocalCodeSandbox provides app.codeSandbox,
         LocalCodeRuns provides app.codeRuns,
         LocalChallengeTeam provides team,
+        LocalAnswerPick provides rememberPickSound(app.sounds, soundsOn),
     ) {
         val saveReport = rememberSaveFailureReport(app, "lesson-end")
         // Main reports the screen in view from a lesson's menu, and nothing from a host's lesson (an explanation).
@@ -300,7 +303,7 @@ internal fun PlayingLesson(
             stepReport = stepReport.takeIf { endSlot == null },
             soundsEnabled = profile.value?.soundsEnabled,
         )
-        LessonSounds(state, app.sounds, enabled = profile.value?.soundsEnabled ?: true)
+        LessonSounds(state, app.sounds, enabled = soundsOn)
     }
 }
 
