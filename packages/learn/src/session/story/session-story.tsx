@@ -4,6 +4,7 @@ import { type ReactNode } from "react";
 import { type TestOutStart, TestOutStartLink } from "../../_components/test-out-start-link";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../../learn-context";
+import { getQueuedLesson } from "../queued-lesson";
 import { type StudyBlock, type StudyMomentView } from "../session-types";
 import { Story, type StoryEnd, type StoryOpening } from "./story";
 import { type StoryBeat } from "./story-beats";
@@ -17,9 +18,14 @@ const OWN_START_SCREENS: ReadonlySet<StudyBlock["screen"]> = new Set([
   "pattern",
 ]);
 
-/** A challenge, a mock, a writing task and a mistakes practice open on a start screen of their own. */
-function hasOwnStart(block: Pick<StudyBlock, "screen">): boolean {
-  return OWN_START_SCREENS.has(block.screen);
+/**
+ * Up next is drawn in place unless the next stop has a screen of its own to open on: a challenge, a
+ * mock, a writing task and a mistakes practice start on theirs, and a lesson still being written
+ * (or one whose writing failed) waits on the session's, which follows its run and holds the wait's
+ * quiz.
+ */
+function opensElsewhere(block: Pick<StudyBlock, "kind" | "lesson" | "screen">): boolean {
+  return OWN_START_SCREENS.has(block.screen) || getQueuedLesson(block) !== "ready";
 }
 
 function getNext(moment: StudyMomentView) {
@@ -41,8 +47,8 @@ function getTestChapterId(moment: StudyMomentView): string | null {
 
 /**
  * The story after one of the day's tasks. It ends on Up next, drawn in place from the queue the
- * result carried. After the day's last task, or before a task with a start screen of its own, the
- * last Continue goes there instead (`onContinue`).
+ * result carried. After the day's last task, or before a stop that opens on a screen of its own
+ * (`opensElsewhere`), the last Continue goes there instead (`onContinue`).
  */
 export function SessionStory({
   beats,
@@ -83,7 +89,7 @@ export function SessionStory({
   const host = useStoryHost();
   const { track } = useLearnAnalytics();
   const next = getNext(moment);
-  const upNext = next && !hasOwnStart(next.block) ? host?.renderUpNext : undefined;
+  const upNext = next && !opensElsewhere(next.block) ? host?.renderUpNext : undefined;
   const testChapterId = onStartTestOut ? getTestChapterId(moment) : null;
 
   const extra = (offer || testChapterId) && (
