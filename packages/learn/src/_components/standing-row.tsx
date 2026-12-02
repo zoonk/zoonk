@@ -34,7 +34,7 @@ function isSameDay(left: Date, right: Date | null | undefined): boolean {
  * under it, a missed day dashed, a day outside the plan a dash. `markedDate` is a day that holds
  * something of its own, such as the week's challenge: a dot in its ring.
  */
-export function WeekRings({
+function WeekRings({
   className,
   days,
   localDate,
