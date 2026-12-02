@@ -67,9 +67,12 @@ struct StatsCalendarWindow: Equatable {
 }
 
 /// The grid is one control, so the squares stay small without hundreds of tiny targets. Tapping a
-/// day shows its detail in a tooltip beside it (`ChartInspection`).
+/// day shows its detail in a tooltip beside it (`ChartInspection`). Weeks start on Sunday, so
+/// Monday, Wednesday and Friday are named beside their rows, as main's calendar does, except at the
+/// accessibility text sizes, where a name is taller than the rows it would sit beside.
 struct StatsCalendar: View {
   @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.dynamicTypeSize) private var typeSize
   let gridLabel: Text
   let legendTitle: Text
   let legendLabel: Text
@@ -87,19 +90,29 @@ struct StatsCalendar: View {
   @State private var width = 0.0
   @ScaledMetric(relativeTo: .caption2) private var headerHeight = 16.0
   @ScaledMetric(relativeTo: .caption2) private var swatchSize = 10.0
+  @ScaledMetric(relativeTo: .caption2) private var weekdaysWidth = 28.0
 
   private let gap = 2.0
+  private let weekdaysGap = 8.0
+
+  private var gridSpace: Double { max(width - gridStart, 0) }
 
   private var window: StatsCalendarWindow {
     StatsCalendarWindow(
-      width: width, compact: sizeClass == .compact, availableWeeks: (days.count + 6) / 7)
+      width: gridSpace, compact: sizeClass == .compact, availableWeeks: (days.count + 6) / 7)
+  }
+
+  /// Monday, Wednesday and Friday, in the app's language, beside the second, fourth and sixth rows.
+  private var weekdayNames: [(row: Int, name: String)] {
+    guard !typeSize.isAccessibilitySize else { return [] }
+    return [1, 3, 5].map { ($0, PlanDate.weekdayName(number: $0, short: true)) }
   }
 
   private var visibleDays: [CalendarDay] {
     guard let last = days.last?.date.date(in: .gmt) else { return [] }
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .gmt
-    let weekday = (calendar.component(.weekday, from: last) + 5) % 7
+    let weekday = calendar.component(.weekday, from: last) - 1
     return Array(days.suffix(max(window.weeks - 1, 0) * 7 + weekday + 1))
   }
 
@@ -120,11 +133,11 @@ struct StatsCalendar: View {
   private var weeks: Int { (visibleDays.count + 6) / 7 }
 
   private var cell: Double {
-    min(max(((width + gap) / Double(max(weeks, 1)) - gap).rounded(.down), 1), 16)
+    min(max(((gridSpace + gap) / Double(max(weeks, 1)) - gap).rounded(.down), 1), 16)
   }
 
   private var step: Double {
-    weeks > 1 ? max(cell + gap, (width - cell) / Double(weeks - 1)) : cell + gap
+    weeks > 1 ? max(cell + gap, (gridSpace - cell) / Double(weeks - 1)) : cell + gap
   }
 
   var body: some View {
@@ -221,19 +234,24 @@ struct StatsCalendar: View {
           with: .color(Color(.systemBackground)), lineWidth: 1)
       }
 
+      for (row, name) in weekdayNames {
+        context.draw(
+          context.resolve(label(name, in: context.environment)),
+          at: CGPoint(x: 0, y: headerHeight + Double(row) * (cell + gap) + cell / 2),
+          anchor: .leading)
+      }
+
       var labelsEnd = -Double.infinity
 
       for (week, text, isLast) in monthLabels {
-        let label = context.resolve(
-          Text(text).font(TypeStyle.small.monospaced().font(in: context.environment))
-            .foregroundStyle(Color.faint))
-        let width = label.measure(in: size).width
-        let x = Double(week) * step + (isLast ? cell : 0)
+        let month = context.resolve(label(text, in: context.environment))
+        let width = month.measure(in: size).width
+        let x = gridStart + Double(week) * step + (isLast ? cell : 0)
         let start = isLast ? x - width : x
 
         guard start >= labelsEnd + 4 else { continue }
 
-        context.draw(label, at: CGPoint(x: x, y: 0), anchor: isLast ? .topTrailing : .topLeading)
+        context.draw(month, at: CGPoint(x: x, y: 0), anchor: isLast ? .topTrailing : .topLeading)
         labelsEnd = start + width
       }
     }
@@ -289,13 +307,20 @@ struct StatsCalendar: View {
         valueText: valueText))
   }
 
+  private var gridStart: Double { typeSize.isAccessibilitySize ? 0 : weekdaysWidth + weekdaysGap }
+
+  private func label(_ text: String, in environment: EnvironmentValues) -> Text {
+    Text(text).font(TypeStyle.small.monospaced().font(in: environment))
+      .foregroundStyle(Color.faint)
+  }
+
   private func gridWidth(step: Double) -> Double {
-    Double(max(weeks - 1, 0)) * step + cell
+    gridStart + Double(max(weeks - 1, 0)) * step + cell
   }
 
   private func square(_ index: Int) -> CGRect {
     CGRect(
-      x: Double(index / 7) * step,
+      x: gridStart + Double(index / 7) * step,
       y: headerHeight + Double(index % 7) * (cell + gap),
       width: cell, height: cell)
   }
@@ -322,7 +347,7 @@ struct StatsCalendar: View {
 
   /// A tap or a pointer off every day closes the tooltip.
   private func inspect(at location: CGPoint) {
-    let week = Int(((location.x + (step - cell) / 2) / step).rounded(.down))
+    let week = Int(((location.x - gridStart + (step - cell) / 2) / step).rounded(.down))
     let weekday = Int(((location.y - headerHeight) / (cell + gap)).rounded(.down))
     let index = week * 7 + weekday
 

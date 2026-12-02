@@ -66,7 +66,7 @@ struct CauseEffectFields: Decodable, Hashable, Sendable {
   }
 
   /// The lesson's chain shows ungraded. A guided chain keeps only real links, so they show as right.
-  /// A checked chain marks the learner's links where they are; the ones missed are in Explain.
+  /// A checked chain marks the learner's links where they are and adds the ones missed under them.
   func shownLinks(learnerLinks: [ActivityExpectedAnswer.Link]?, isChecked: Bool, isGuided: Bool)
     -> [ShownLink]
   {
@@ -75,9 +75,7 @@ struct CauseEffectFields: Decodable, Hashable, Sendable {
     }
 
     if isChecked, !isGuided {
-      return learnerLinks.map {
-        ShownLink(link: $0, state: expected.contains($0) ? .correct : .incorrect)
-      }
+      return compared(learnerLinks)
     }
 
     return learnerLinks.map { ShownLink(link: $0, state: isGuided ? .correct : .made) }
@@ -125,7 +123,8 @@ private struct CauseEffectCanvas: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      // Checked, the hint keeps its room, so the chain under it stays where it was.
+      // Checked, the hint keeps its room and the count stays, so the chain under it stays where it
+      // was.
       if !isExploring {
         HStack(alignment: .firstTextBaseline) {
           Group {
@@ -141,6 +140,8 @@ private struct CauseEffectCanvas: View {
             }
           }
           .typeStyle(.body.weight(.medium))
+          .opacity(isChecked ? 0 : 1)
+          .accessibilityHidden(isChecked)
 
           Spacer(minLength: 8)
 
@@ -151,8 +152,6 @@ private struct CauseEffectCanvas: View {
                 comment: "How many cause-effect links the learner made, of how many there are"))
           }
         }
-        .opacity(isChecked ? 0 : 1)
-        .accessibilityHidden(isChecked)
       }
 
       VStack(spacing: 8) {
@@ -338,7 +337,14 @@ private struct CauseEffectCanvas: View {
           .accessibilityLabel(
             Text(
               "\(LessonRichText.spoken(fields.label(link.from))) led to \(LessonRichText.spoken(fields.label(link.to)))",
-              tableName: "Activities", comment: "VoiceOver: one cause-effect link"))
+              tableName: "Activities", comment: "VoiceOver: one cause-effect link")
+          )
+          .accessibilityValue(
+            state == .missed
+              ? Text(
+                "Missed link", tableName: "Activities",
+                comment: "After the check: a cause-effect link the learner missed")
+              : Text(verbatim: ""))
 
         if showsWhy, let why {
           LessonRichText(why)
@@ -383,8 +389,27 @@ private struct CauseEffectCanvas: View {
     }
     .typeStyle(.note)
     .padding(12)
-    .activityBox(cornerRadius: Radius.option)
+    .modifier(LinkRowGround(state: isOwnChecked ? state : .made))
     .accessibilityElement(children: .contain)
+  }
+}
+
+/// A checked link wears its verdict's ring, and a missed one the dashed ring of a piece the check
+/// put in place; an unchecked link sits on the board's box.
+private struct LinkRowGround: ViewModifier {
+  let state: CauseEffectFields.LinkState
+
+  func body(content: Content) -> some View {
+    switch state {
+    case .made:
+      content.activityBox(cornerRadius: Radius.option)
+    case .correct:
+      content.answerSurface(.right)
+    case .incorrect:
+      content.answerSurface(.wrong)
+    case .missed:
+      content.answerSurface(.missed)
+    }
   }
 }
 

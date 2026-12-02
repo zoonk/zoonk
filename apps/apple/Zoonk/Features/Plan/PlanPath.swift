@@ -671,11 +671,7 @@ extension PlanDate {
             comment: "An estimated year, read aloud; the argument is a year like '2031'"))
       }
 
-    return (
-      String(
-        localized: "~\(date)", table: "Plan", comment: "An estimated day or month, like '~Nov 20'"),
-      spoken
-    )
+    return (date, spoken)
   }
 
   static func estimateText(_ isoDate: String, today: String, month: Bool = false) -> Text {
@@ -963,9 +959,12 @@ struct SyllabusSubjectRow: View {
         Text(shown, format: .percent.precision(.fractionLength(0)))
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
+          // Side by side, every share as wide as the widest, so the bars end on one edge; stacked
+          // under the words, on their edge.
           .frame(
-            minWidth: Self.shareWidth(
-              dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight),
+            minWidth: isStacked
+              ? nil
+              : Self.shareWidth(dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight),
             alignment: .trailing)
       }
     }

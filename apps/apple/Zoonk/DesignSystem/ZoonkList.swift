@@ -29,6 +29,9 @@ struct ZoonkList<Content: View>: View {
         Color(.systemBackground).ignoresSafeArea()
       }
     }
+    // A sheet's title is small, so rows scrolled under its soft edge stay readable through it at
+    // large text sizes; the hard edge keeps them out.
+    .scrollEdgeEffectStyle(isInSheet ? .hard : .automatic, for: .top)
     .modifier(ListRowTrailingHost())
     .modifier(ListRowTrailingScope())
     .listStyle(.plain)

@@ -6011,7 +6011,11 @@
     "Tomorrow" : {
       "comment" : "The exam is tomorrow"
     },
-    "Easy questions count more" : {}
+    "Easy questions count more" : {},
+    "Take a mock exam" : {},
+    "Take an extra mock" : {
+      "comment" : "Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming."
+    }
   },
   "version" : "1.0"
 }

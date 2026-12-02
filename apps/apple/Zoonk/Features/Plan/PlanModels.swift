@@ -1026,14 +1026,14 @@ enum PlanDate {
     text(isoDate, today: today, grain: month ? .month : .day, weekday: weekday)
   }
 
-  /// "Nov 20", "Nov" or "2031", with the year when it isn't this year's: an estimate names only
-  /// what it can tell.
+  /// "Nov 20", "Nov 2027" or "2031", a day with its year when it isn't this year's (main's
+  /// `useFormatPlanDate`): an estimate names only what it can tell.
   static func text(
     _ isoDate: String, today: String, grain: DateGrain, weekday: Bool = false
   ) -> String {
     switch grain {
     case .day: format(isoDate, .row, today: today, weekday: weekday)
-    case .month: format(isoDate, .rowMonth, today: today)
+    case .month: format(isoDate, .rowMonth, today: today, year: .always)
     case .year: format(isoDate, .year, today: today, year: .never)
     }
   }
