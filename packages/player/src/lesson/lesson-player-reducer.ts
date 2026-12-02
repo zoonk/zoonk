@@ -28,7 +28,7 @@ function selectAnswer(
   state: LessonPlayerState,
   action: ActionOf<"selectAnswer">,
 ): LessonPlayerState {
-  if (state.phase !== "playing") {
+  if (state.phase !== "playing" || state.missedTry) {
     return state;
   }
 
@@ -103,7 +103,7 @@ function confirmCheck(
 }
 
 function startChecking(state: LessonPlayerState): LessonPlayerState {
-  return state.phase === "playing"
+  return state.phase === "playing" && !state.missedTry
     ? { ...state, checkFailed: false, checkIssue: null, phase: "checking" }
     : state;
 }
@@ -238,6 +238,8 @@ function reduceLearnerAction(
       return startQuickCheck(state);
     case "checkStarted":
       return startChecking(state);
+    case "tryAgain":
+      return state.missedTry ? { ...state, missedTry: null } : state;
     case "recordingStarted":
       return state.checkFailed ? { ...state, checkFailed: false, checkIssue: null } : state;
     case "checkResolved":

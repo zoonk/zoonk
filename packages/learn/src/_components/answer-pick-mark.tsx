@@ -1,6 +1,13 @@
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, CircleIcon } from "lucide-react";
+import { CheckIcon, CircleIcon, MinusIcon, XIcon } from "lucide-react";
+import { ANSWER_MARK_CLASS, type AnswerOptionResult } from "./answer-tone";
+
+export const RESULT_MARK: Record<AnswerOptionResult, React.ReactNode> = {
+  guess: <MinusIcon />,
+  right: <CheckIcon />,
+  wrong: <XIcon />,
+};
 
 /**
  * An empty choice mark's line. Its shape alone says whether one answer counts or several, so it
@@ -14,15 +21,20 @@ export type PickMarkKind = "check" | "radio";
  * Says before any tap whether the question takes one answer (a radio) or several (a checkbox), and
  * which rows are picked, also after the verdict, as the kit's `RadioGroupItem` and `Checkbox` draw
  * them. The row is the control, so the mark is only drawn. Its room is there from the start.
+ *
+ * `verdict` is a checked row's mark for a touch screen, which draws no key for it to replace: there
+ * it takes this mark's place, so a check is marked on the answer on a phone too.
  */
 export function PickMark({
   kind,
   layout,
   picked,
+  verdict,
 }: {
   kind: PickMarkKind;
   layout: "row" | "stacked";
   picked: boolean;
+  verdict?: React.ReactNode;
 }) {
   const Icon = kind === "radio" ? CircleIcon : CheckIcon;
 
@@ -35,9 +47,12 @@ export function PickMark({
       )}
       data-slot="answer-option-mark"
     >
+      {verdict && <span className={cn(ANSWER_MARK_CLASS, "pointer-fine:hidden")}>{verdict}</span>}
+
       <span
         className={cn(
-          "dark:bg-input/30 text-selected-foreground flex size-4 items-center justify-center border",
+          "dark:bg-input/30 text-selected-foreground size-4 items-center justify-center border",
+          verdict ? "hidden pointer-fine:flex" : "flex",
           CHOICE_MARK_LINE_CLASS,
           kind === "radio" ? "rounded-full" : "rounded-xs",
           "in-data-held:border-selected in-data-held:bg-selected in-data-[held=unchecked]:border-foreground/50! in-data-[held=unchecked]:bg-transparent!",

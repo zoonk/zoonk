@@ -11,7 +11,11 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { TaskAside, TaskAsideContent } from "@zoonk/learn/_components/task-layout";
+import {
+  TaskAside,
+  TaskAsideContent,
+  TaskAsideSection,
+} from "@zoonk/learn/_components/task-layout";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichInlineSegments } from "@zoonk/learn/rich-text/rich-inline-segments";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
@@ -131,12 +135,40 @@ function useScreenRecap() {
   return { mark, recap };
 }
 
+export function useHasRecap(): boolean {
+  return useScreenRecap().recap !== null;
+}
+
+/** The lesson's own screen behind a checked answer, where Explain shows it. */
+export function LessonRecapSection() {
+  const t = useExtracted();
+  const { mark, recap } = useScreenRecap();
+
+  if (!recap) {
+    return null;
+  }
+
+  return (
+    <TaskAsideSection
+      title={t({
+        description: "Heading of the panel that recaps the lesson, not a button.",
+        message: "From the lesson",
+      })}
+    >
+      <div className="flex flex-col gap-3" data-slot="lesson-explain-recap">
+        <RecapBody mark={mark} step={recap.step} />
+      </div>
+    </TaskAsideSection>
+  );
+}
+
+/** Folded under a question on a phone until it's checked; then Explain holds it. */
 export function LessonRecapRow() {
   const t = useExtracted();
   const { state } = useLessonPlayer();
   const { mark, recap } = useScreenRecap();
 
-  if (!recap || getExplanationsAfter(state).length > 0) {
+  if (!recap || state.phase === "feedback" || getExplanationsAfter(state).length > 0) {
     return null;
   }
 

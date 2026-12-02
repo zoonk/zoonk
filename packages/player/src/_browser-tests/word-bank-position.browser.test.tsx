@@ -14,11 +14,13 @@ function bankTop(): number {
   return bank().element().getBoundingClientRect().top;
 }
 
+function barTop(): number {
+  return document.querySelector("[data-slot='bottom-bar']")?.getBoundingClientRect().top ?? 0;
+}
+
 /** The answer grows into the room between it and the bank, so that room is above the bank, not under it. */
 function roomUnderBank(): number {
-  return (
-    check().element().getBoundingClientRect().top - bank().element().getBoundingClientRect().bottom
-  );
+  return barTop() - bank().element().getBoundingClientRect().bottom;
 }
 
 function roomAboveBank(): number {
@@ -27,7 +29,7 @@ function roomAboveBank(): number {
 }
 
 describe("a word bank on a phone", () => {
-  it("waits at the bottom, above Check, and holds still as words go into the answer", async () => {
+  it("waits right above the bar, holds still as words go in and rises with the bar's verdict", async () => {
     await atViewport(PHONE, async () => {
       renderLessonPlayer({
         lesson: buildLesson([languageStep("reading")], { language: "pt", targetLanguage: "en" }),
@@ -37,6 +39,7 @@ describe("a word bank on a phone", () => {
       expect(roomAboveBank()).toBeGreaterThan(roomUnderBank());
 
       const top = bankTop();
+      const room = roomUnderBank();
 
       for (const word of ["How", "much", "is", "the", "rent?", "many", "are"]) {
         // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
@@ -44,21 +47,24 @@ describe("a word bank on a phone", () => {
         expect(bankTop()).toBe(top);
       }
 
+      const verdict = page.getByRole("region", { name: "Answer feedback" });
+
       await check().click();
+      await expect.element(verdict.getByText("Not quite")).toBeVisible();
+      await expect.poll(roomUnderBank).toBe(room);
+      await expect.element(bank()).toBeInViewport();
 
-      await expect
-        .element(page.getByText("Not quite. Look again and fix it yourself, then check."))
-        .toBeVisible();
-
-      expect(bankTop()).toBe(top);
+      await page.getByRole("button", { name: /^Try again/u }).click();
+      await expect.element(verdict).not.toBeInTheDocument();
+      await expect.poll(bankTop).toBe(top);
 
       await page.getByRole("button", { name: "Position 7: are. Tap to remove." }).click();
       await page.getByRole("button", { name: "Position 6: many. Tap to remove." }).click();
       expect(bankTop()).toBe(top);
 
       await check().click();
-      await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
-      expect(bankTop()).toBe(top);
+      await expect.element(verdict.getByText("Correct!")).toBeVisible();
+      await expect.poll(roomUnderBank).toBe(room);
     });
   });
 });

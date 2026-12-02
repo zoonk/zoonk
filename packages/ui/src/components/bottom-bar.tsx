@@ -131,14 +131,14 @@ function BottomBar({
         {children}
       </div>
 
-      {/* Mounted while empty, as the note is, so a verdict is read once as it arrives. */}
+      {/* Mounted while empty, as the note is, so a verdict is read once, whole, as it arrives. */}
       <div
-        aria-live="polite"
         className={cn(
           "pointer-events-none z-10 col-start-1 row-start-1 grid grid-rows-[1fr] empty:hidden",
           arrives && BAND_RISE_CLASS,
         )}
         data-slot="bottom-bar-band"
+        role="status"
       >
         {band && (
           <div className="min-h-0 overflow-y-clip">
