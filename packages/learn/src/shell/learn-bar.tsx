@@ -145,7 +145,7 @@ export function LearnPageBar({
     <PageTopBar
       className={hidden.bare}
       // `data-title-away` (`group-data-title-away/page-bar`) lets an action give way to the page's
-      // name on a phone, as Ask (its face alone) and a visitor's links (hidden) do.
+      // name on a phone, as a visitor's links (hidden) do.
       actions={
         children && (
           <div

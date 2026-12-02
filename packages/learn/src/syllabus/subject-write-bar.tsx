@@ -88,10 +88,12 @@ function getReturnsOn(actions: readonly WriteAction[]): string | null {
  * instead of offering a tap that would be refused.
  */
 export function WriteBottomBar({
+  ask,
   essayHref,
   write,
   written,
 }: {
+  ask?: React.ReactNode;
   essayHref: (blockId: string) => string;
   write: () => Promise<boolean>;
   written: WrittenSubject;
@@ -107,7 +109,7 @@ export function WriteBottomBar({
   if (unfinished?.blockId) {
     return (
       <BottomBar>
-        <BottomBarActions>
+        <BottomBarActions ask={ask}>
           <EnterLink
             className={DETAIL_PRIMARY_CLASS}
             href={essayHref(unfinished.blockId)}
@@ -139,7 +141,7 @@ export function WriteBottomBar({
           </p>
         }
       >
-        <BottomBarActions>
+        <BottomBarActions ask={ask}>
           <ChooseOnTodayLink />
         </BottomBarActions>
       </BottomBar>
@@ -153,17 +155,19 @@ export function WriteBottomBar({
   if (returnsOn) {
     return (
       <BottomBar>
-        <p className="text-muted-foreground flex min-h-11 items-center justify-center gap-2 text-sm lg:justify-end">
-          <ClockIcon aria-hidden="true" className="size-4" />
-          {gradingReturns(returnsOn)}
-        </p>
+        <BottomBarActions ask={ask}>
+          <p className="text-muted-foreground flex min-h-11 items-center justify-center gap-2 text-sm lg:justify-end">
+            <ClockIcon aria-hidden="true" className="size-4" />
+            {gradingReturns(returnsOn)}
+          </p>
+        </BottomBarActions>
       </BottomBar>
     );
   }
 
   return (
     <BottomBar note={choiceNote}>
-      <BottomBarActions>
+      <BottomBarActions ask={ask}>
         <EnterButton
           busy={busy}
           className={DETAIL_PRIMARY_CLASS}

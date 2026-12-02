@@ -229,20 +229,13 @@ function MockResultSteps({ result }: { result: MockResult }) {
   return (
     <Steps
       aside={aside}
+      ask={ask}
       exitHref={hrefs.exit}
       finalAction={<MockResultActions />}
       finalSecondAction={<MockResultContinue />}
       headerEnd={<MockResultDetails result={result} />}
+      items={items}
       title={title(runner.view)}
-      items={items.map((item) => ({
-        ...item,
-        action: (
-          <>
-            {item.action}
-            {ask}
-          </>
-        ),
-      }))}
     />
   );
 }
