@@ -7,6 +7,13 @@ export const societyMoneyRenderers: ActivityRendererMap<
   "causeEffectChain" | "lineCrossing" | "mapExplorer" | "sourceComparison" | "timeline"
 > = {
   causeEffectChain: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./cause-effect-chain/cause-effect-chain-explain").then(
+          (module) => module.CauseEffectChainExplain,
+        ),
+      when: ({ content }) => content.check.kind === "interaction",
+    },
     load: () =>
       import("./cause-effect-chain/cause-effect-chain-activity").then(
         (module) => module.CauseEffectChainActivity,
