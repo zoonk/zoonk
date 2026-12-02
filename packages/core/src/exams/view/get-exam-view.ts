@@ -39,6 +39,7 @@ import { loadSkillAreas } from "../mocks/_utils/mock-candidates";
 import { toExamResultView } from "../results/exam-result-contract";
 import { getExamScale } from "../scoring/exam-scales";
 import { getMockScoring, getWrongPenalty } from "../scoring/mock-scoring";
+import { countRemainingMocks } from "./_utils/count-remaining-mocks";
 import { getExamFormat } from "./_utils/exam-format";
 import { loadExamHistory } from "./_utils/exam-history";
 import { listExamTools } from "./_utils/exam-tools";
@@ -261,6 +262,19 @@ export async function getExamView({
     loadGoalWrittenProjection({ blueprint, examPart: inputs.examPart, goal, structure, userId }),
   ]);
 
+  const mockStops = pickExamMocks({ next: nextMock, running });
+
+  const remainingPlannedMocks = countRemainingMocks({
+    excludedIds: new Set([
+      mockStops.nextMock?.planItemId,
+      ...running.map((entry) => entry.planItemId),
+    ]),
+    firstExamDay: toExamDates(calendar)[0],
+    includesMockExams,
+    plan,
+    today,
+  });
+
   const finalStretchStart = getFinalStretchStart(parsePlanPhases(plan?.phases));
 
   return {
@@ -281,12 +295,13 @@ export async function getExamView({
       mocks: history.mocks,
       mocksRequirePlus: !includesMockExams,
       namedMonth: calendar.namedMonth,
-      ...pickExamMocks({ next: nextMock, running }),
+      ...mockStops,
       noSitting: noticeDates.noSitting,
       noticeDay: noticeDates.day,
       passMarks: getExamPassMarks({ blueprint, goal, structure }),
       prepared: history.prepared,
       progress: includesMockExams ? history.progress : null,
+      remainingPlannedMocks,
       result: result ? toExamResultView(result) : null,
       scoring: {
         method: getMockScoring({ blueprint, goal, structure }),

@@ -1,6 +1,7 @@
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
-import { missionSchema, questionAnswerSchema } from "@zoonk/core/sessions/completion-contract";
+import { questionAnswerSchema } from "@zoonk/core/sessions/completion-contract";
+import { missionSchema } from "@zoonk/core/sessions/mission-contract";
 import { sessionMinutesSchema } from "@zoonk/core/sessions/session-minutes";
 import { StudyFreshStart, StudySessionStatus } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

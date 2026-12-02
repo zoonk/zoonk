@@ -49,6 +49,7 @@ async function loadLanguagePlans(tx: TransactionClient, planIds: readonly string
     select: {
       chapterId: true,
       completedAt: true,
+      id: true,
       kind: true,
       lessonId: true,
       lessons: true,
@@ -144,11 +145,15 @@ function buildDetails({
   return { canDo, lessonsStudied: countLessons(studied), minutes: sumStudiedMinutes(studied) };
 }
 
-async function awardPlanLevels(tx: TransactionClient, plan: LanguagePlan): Promise<void> {
+async function awardPlanLevels(
+  tx: TransactionClient,
+  plan: LanguagePlan,
+  attributable: ReadonlySet<string>,
+): Promise<string[]> {
   const { goal } = plan;
 
   if (!goal.targetLanguage) {
-    return;
+    return [];
   }
 
   const language = goal.targetLanguage;
@@ -156,7 +161,7 @@ async function awardPlanLevels(tx: TransactionClient, plan: LanguagePlan): Promi
   const earned = levels.filter((entry) => entry.earned);
 
   if (earned.length === 0) {
-    return;
+    return [];
   }
 
   const held = await tx.certificate.findMany({
@@ -172,33 +177,38 @@ async function awardPlanLevels(tx: TransactionClient, plan: LanguagePlan): Promi
   const due = earned.filter(({ level }) => !heldKeys.has(getLevelKey({ language, level })));
 
   if (due.length === 0) {
-    return;
+    return [];
   }
 
   const canDos = await loadCanDos(tx, { due, levels, plan });
   const timeZone = getAnswerTimeZone({ goal });
 
-  await tx.certificate.createMany({
-    data: due.map((entry) => ({
-      code: createCertificateCode(),
-      completedOn: getDateInTimeZone({
-        date: getLastFinishedAt(
-          levels.slice(0, levels.indexOf(entry) + 1).flatMap((below) => below.items),
-        ),
-        timeZone,
-      }),
-      details: buildDetails({ canDo: canDos.get(entry.level) ?? [], entry }),
-      goalId: goal.id,
-      key: getLevelKey({ language, level: entry.level }),
-      kind: "languageLevel" as const,
-      language: goal.language,
-      level: entry.level,
-      targetLanguage: language,
-      userId: goal.userId,
-    })),
-  });
+  const rows = due.map((entry) => ({
+    code: createCertificateCode(),
+    completedOn: getDateInTimeZone({
+      date: getLastFinishedAt(
+        levels.slice(0, levels.indexOf(entry) + 1).flatMap((below) => below.items),
+      ),
+      timeZone,
+    }),
+    details: buildDetails({ canDo: canDos.get(entry.level) ?? [], entry }),
+    goalId: goal.id,
+    key: getLevelKey({ language, level: entry.level }),
+    kind: "languageLevel" as const,
+    language: goal.language,
+    level: entry.level,
+    targetLanguage: language,
+    userId: goal.userId,
+  }));
+
+  await tx.certificate.createMany({ data: rows });
 
   await issueEarnedCertificates(tx, { now: new Date(), plus: "check", userId: goal.userId });
+  const changed = plan.items.filter(({ id }) => attributable.has(id));
+
+  return rows.flatMap(({ code }, index) =>
+    changed.some((item) => due[index]?.items.includes(item)) ? [code] : [],
+  );
 }
 
 /**
@@ -208,20 +218,31 @@ async function awardPlanLevels(tx: TransactionClient, plan: LanguagePlan): Promi
  */
 export async function awardLanguageLevelCertificates(
   tx: TransactionClient,
-  { finished }: { finished: readonly Pick<PlanItem, "kind" | "planId">[] },
-): Promise<void> {
+  {
+    attributableIds = [],
+    finished,
+  }: {
+    attributableIds?: readonly string[];
+    finished: readonly Pick<PlanItem, "kind" | "planId">[];
+  },
+): Promise<string[]> {
   const planIds = [
     ...new Set(finished.flatMap((item) => (item.kind === "lesson" ? item.planId : []))),
   ];
 
   if (planIds.length === 0) {
-    return;
+    return [];
   }
 
   const plans = await loadLanguagePlans(tx, planIds);
 
+  const attributable = new Set(attributableIds);
+  const codes: string[] = [];
+
   for (const plan of plans) {
     // oxlint-disable-next-line no-await-in-loop -- An interactive transaction uses one Postgres connection.
-    await awardPlanLevels(tx, plan);
+    codes.push(...(await awardPlanLevels(tx, plan, attributable)));
   }
+
+  return codes;
 }

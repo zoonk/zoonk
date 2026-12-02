@@ -121,7 +121,7 @@ export async function writeFinishedUnits(
   const { due } = loaded;
 
   if (due.length === 0) {
-    return { ...loaded, written: 0 };
+    return { ...loaded, certificateCodes: [], written: 0 };
   }
 
   const [chapters, category] = await Promise.all([
@@ -158,7 +158,11 @@ export async function writeFinishedUnits(
   await tx.certificate.createMany({ data: rows });
   await issueEarnedCertificates(tx, { now: new Date(), plus: "check", userId: goal.userId });
 
-  return { ...loaded, written: rows.length };
+  return {
+    ...loaded,
+    certificateCodes: rows.map(({ code }, index) => ({ code, items: due[index]?.items ?? [] })),
+    written: rows.length,
+  };
 }
 
 export function loadCertificatePlan(
@@ -223,12 +227,18 @@ async function findPlansWithUnheldClosedLevels(
  */
 export async function awardCourseCertificates(
   tx: TransactionClient,
-  { finished }: { finished: readonly Pick<PlanItem, "kind" | "phase" | "planId">[] },
-): Promise<void> {
+  {
+    attributableIds = [],
+    finished,
+  }: {
+    finished: readonly Pick<PlanItem, "kind" | "phase" | "planId">[];
+    attributableIds?: readonly string[];
+  },
+): Promise<string[]> {
   const work = finished.filter((item) => PHASE_WORK_KINDS.has(item.kind));
 
   if (work.length === 0) {
-    return;
+    return [];
   }
 
   const progress = await tx.planItem.groupBy({
@@ -258,13 +268,24 @@ export async function awardCourseCertificates(
     closed.filter((row) => crossing.has(row.planId)),
   );
 
-  for (const id of new Set([...finishing, ...later])) {
+  const codes: string[] = [];
+  const attributable = new Set(attributableIds);
+
+  for (const planId of new Set([...finishing, ...later])) {
     // oxlint-disable-next-line no-await-in-loop -- An interactive transaction uses one Postgres connection.
-    const plan = await loadCertificatePlan(tx, { id });
+    const plan = await loadCertificatePlan(tx, { id: planId });
 
     if (plan && COURSE_GOALS.has(plan.goal.kind)) {
       // oxlint-disable-next-line no-await-in-loop -- An interactive transaction uses one Postgres connection.
-      await writeFinishedUnits(tx, { goal: plan.goal, plan });
+      const { certificateCodes } = await writeFinishedUnits(tx, { goal: plan.goal, plan });
+
+      codes.push(
+        ...certificateCodes.flatMap(({ code, items }) =>
+          items.some(({ id }) => id !== undefined && attributable.has(id)) ? [code] : [],
+        ),
+      );
     }
   }
+
+  return codes;
 }

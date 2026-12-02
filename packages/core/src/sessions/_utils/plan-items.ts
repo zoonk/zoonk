@@ -1,4 +1,4 @@
-import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type PlanItem, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { after } from "next/server";
 import { awardCourseCertificates } from "../../certificates/_utils/award-course-certificate";
@@ -47,6 +47,16 @@ async function reduceCompletedPlans(
   );
 }
 
+async function awardPlanCertificates(
+  tx: TransactionClient,
+  finished: readonly Pick<PlanItem, "id" | "kind" | "phase" | "planId">[],
+) {
+  const input = { attributableIds: finished.map(({ id }) => id), finished };
+  const language = await awardLanguageLevelCertificates(tx, input);
+  const course = await awardCourseCertificates(tx, input);
+  return [...language, ...course];
+}
+
 /** Only owned todo items change; tested-out and completed items keep their status and date. */
 export async function completePlanItem(
   tx: TransactionClient,
@@ -54,13 +64,12 @@ export async function completePlanItem(
 ) {
   const checked = await tx.planItem.updateManyAndReturn({
     data: { completedAt: now, status: "done" },
-    select: { kind: true, lessonId: true, phase: true, planId: true },
+    select: { id: true, kind: true, lessonId: true, phase: true, planId: true },
     where: { id: planItemId, plan: { goal: { userId } }, status: "todo" },
   });
 
   await reduceCompletedPlans(tx, { checked, userId });
-  await awardLanguageLevelCertificates(tx, { finished: checked });
-  await awardCourseCertificates(tx, { finished: checked });
+  return awardPlanCertificates(tx, checked);
 }
 
 /** A review day's practice comes in several blocks: its plan item is done once none is left to do. */
@@ -93,7 +102,11 @@ export async function moveLostCheckpoint(
 
 export type CheckedLanguageGoal = { id: string };
 
-export type CompletedLessonItems = { languageGoals: CheckedLanguageGoal[]; planItemIds: string[] };
+export type CompletedLessonItems = {
+  certificateCodes: string[];
+  languageGoals: CheckedLanguageGoal[];
+  planItemIds: string[];
+};
 
 /** Completes all owned plan occurrences of the lesson, set-aside ones included, since the learner studied it; scheduleLessonCanDos must run after commit for returned language goals. */
 export async function completeLessonPlanItems(
@@ -123,7 +136,7 @@ export async function completeLessonPlanItems(
   await skipSettledLessonBlocks(tx, { lessonIds: [lessonId], userId });
 
   if (checked.length === 0) {
-    return { languageGoals: [], planItemIds: [] };
+    return { certificateCodes: [], languageGoals: [], planItemIds: [] };
   }
 
   const alreadyCounted = new Set(provisional.map((item) => item.id));
@@ -133,15 +146,14 @@ export async function completeLessonPlanItems(
     userId,
   });
 
-  await awardLanguageLevelCertificates(tx, { finished: checked });
-  await awardCourseCertificates(tx, { finished: checked });
+  const certificateCodes = await awardPlanCertificates(tx, checked);
 
   const languageGoals = await tx.goal.findMany({
     select: { id: true },
     where: { kind: "language", plan: { id: { in: checked.map((item) => item.planId) } } },
   });
 
-  return { languageGoals, planItemIds: checked.map((item) => item.id) };
+  return { certificateCodes, languageGoals, planItemIds: checked.map((item) => item.id) };
 }
 
 /** Call after the completion transaction commits so the checks see its plan items. */

@@ -135,6 +135,7 @@ function renderSessionSummary() {
           status: "completed",
           tomorrow: null,
           topHyperdrive: 0,
+          week: { days: [] },
         }}
       />
     </LearnProvider>,

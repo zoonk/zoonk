@@ -8,6 +8,7 @@ import { TODAY_NOTICE_KINDS } from "@zoonk/core/view-models/today/today-notice";
 import { GoalKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { allowanceResponseSchema } from "./allowance";
 import { examMomentSchema } from "./exams";
 import { memoryInsightSchema } from "./memory";
 import { planStatusSchema } from "./preparation";
@@ -19,6 +20,7 @@ import { uploadRequestSchema } from "./upload-request";
 
 export const todayResponseSchema = z
   .object({
+    allowance: allowanceResponseSchema.nullable().optional(),
     earlierWork: z
       .array(z.object({ id: uuidSchema().nullable(), title: z.string() }))
       .describe(

@@ -9,9 +9,11 @@ import {
 import { type CheckpointOutcome } from "../checkpoints/_utils/checkpoint-outcome";
 import { type ReminderOffer, reminderOfferSchema } from "../reminders/study-reminder-contract";
 import { type StudyCompletionQueue, studyCompletionQueueShape } from "./completion-queue-contract";
+import { type CompletionStory, completionStorySchema } from "./completion-story-contract";
 import { type QuestionAnswer } from "./contract";
+import { missionSchema } from "./mission-contract";
 import { type Mission } from "./missions";
-import { FIRST_STEP_KINDS, MISSION_KINDS } from "./missions/catalog";
+import { MISSION_KINDS } from "./missions/catalog";
 import { type Reached, reachedSchema } from "./reached";
 
 export type CheckpointResultView = CheckpointOutcome & {
@@ -58,6 +60,7 @@ export type StudyBlockCompletion = StudyCompletionQueue & {
   /** Null unless the lesson completes a qualifying streak and the chapter has lessons left to skip. */
   testOutOffer: TestOutOffer | null;
   topHyperdrive: number;
+  story?: CompletionStory;
   total: number;
 };
 
@@ -97,72 +100,6 @@ export const questionAnswerSchema = z
     z.object({ order: z.array(countSchema) }),
   ])
   .meta({ id: "StudyQuestionAnswer" });
-
-export const missionOpensSchema = z
-  .discriminatedUnion("kind", [
-    z.object({ blockId: idSchema, kind: z.literal("block") }),
-    z.object({ kind: z.literal("pronunciation") }),
-    z.object({ chapterId: idSchema, kind: z.literal("call") }),
-    z.object({ kind: z.literal("buddy") }),
-    z.object({ areaId: idSchema, kind: z.literal("areaPractice") }),
-    z.object({ kind: z.literal("mockChooser") }),
-  ])
-  .meta({
-    description:
-      "Where the learner can complete the mission or first step. Opening this target is an explicit learner action; reading missions never starts generation.",
-    id: "StudyMissionOpens",
-  });
-
-const missionDetailSchema = z
-  .object({
-    areaTitle: z.string().optional(),
-    chapterTitle: z.string().optional(),
-    count: countSchema.optional(),
-    minutes: z.number().min(0).optional(),
-    rematch: z.boolean().optional(),
-    title: z
-      .string()
-      .optional()
-      .meta({
-        description:
-          "For a mission done in the day's blocks: the queue title of its next block still to do, read with the mission, so a chapter's mission names the lesson it still asks.",
-      }),
-  })
-  .meta({ id: "StudyMissionDetail" });
-
-export const firstStepKindSchema = z.enum(FIRST_STEP_KINDS);
-
-export const missionWaitReasonSchema = z
-  .enum(["challenge", "lessons"])
-  .meta({
-    description:
-      "Why the block this mission or first step opens can't start yet: a phase challenge waits for the day's lessons before it, or for the challenge before it. Absent once it can start.",
-  });
-
-export const missionSchema = z
-  .object({
-    detail: missionDetailSchema.optional(),
-    done: countSchema,
-    firstStep: z.boolean().optional(),
-    kind: z.enum(MISSION_KINDS),
-    minutes: z
-      .number()
-      .min(0)
-      .optional()
-      .meta({
-        description:
-          "About how many minutes a mission still to do asks: the planned minutes of its unfinished blocks (a waiting challenge's included), or an estimate for work outside the day's blocks. Absent once done.",
-      }),
-    opens: missionOpensSchema.optional(),
-    status: z.enum(["todo", "done"]),
-    total: countSchema,
-    waitReason: missionWaitReasonSchema.optional(),
-  })
-  .meta({
-    description:
-      "An achievable mission picked when the day's session is built and stored with that session. Reads update progress against the saved target; unavailable kinds are omitted, and an unfinished mission whose planned anchor was removed is dropped. Completed missions remain. A session still running after midnight keeps its original missions. Optional target and detail fields let clients open and describe each kind alongside the progress counters.",
-    id: "StudyMission",
-  });
 
 export const missionMomentSchema = z
   .object({
@@ -277,6 +214,7 @@ export const studyBlockCompletionSchema = z
         description:
           "Whether nothing is left to play: the session is completed and no block is next. A finished day with extra work next stays false; dayProgress says the day is complete.",
       }),
+    story: completionStorySchema.optional(),
     testOutOffer: z
       .object({
         chapterId: idSchema,

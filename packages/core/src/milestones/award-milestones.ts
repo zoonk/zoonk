@@ -1,5 +1,5 @@
 import "server-only";
-import { type Milestone, prisma } from "@zoonk/db";
+import { type Milestone, type TransactionClient, prisma } from "@zoonk/db";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { CHECKPOINT_LEDGER_KINDS } from "../checkpoints/_utils/checkpoint-results";
@@ -17,9 +17,12 @@ import {
 export const CAPSULE_LEDGER_KIND = "capsule";
 
 /** Counts saturate at glasses targets and are not exact lifetime totals. */
-export async function loadMilestoneCounts(userId: string): Promise<MilestoneCounts> {
+export async function loadMilestoneCounts(
+  userId: string,
+  db: TransactionClient = prisma,
+): Promise<MilestoneCounts> {
   const [bosses, bigChallenges, capsulesOpened, fullMeals] = await Promise.all([
-    prisma.learningEvent.findMany({
+    db.learningEvent.findMany({
       select: { correctAnswers: true, incorrectAnswers: true, lessonKind: true },
       where: {
         endedAt: { not: null },
@@ -28,15 +31,15 @@ export async function loadMilestoneCounts(userId: string): Promise<MilestoneCoun
         userId,
       },
     }),
-    prisma.learningEvent.count({
+    db.learningEvent.count({
       take: GLASSES_TARGETS.bigChallenges,
       where: { endedAt: { not: null }, lessonKind: CHECKPOINT_LEDGER_KINDS.weekly, userId },
     }),
-    prisma.learningEvent.count({
+    db.learningEvent.count({
       take: GLASSES_TARGETS.capsulesOpened,
       where: { kind: "review", lessonKind: CAPSULE_LEDGER_KIND, userId },
     }),
-    prisma.studySession.count({ where: { fullMealAt: { not: null }, userId } }),
+    db.studySession.count({ where: { fullMealAt: { not: null }, userId } }),
   ]);
 
   const won = bosses.filter((boss) =>

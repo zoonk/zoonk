@@ -8,7 +8,9 @@ import { type StudyBlockCompletion } from "../completion-contract";
 import { getMissionBonus } from "../missions";
 import { type MissionCompletionSource } from "../missions/settle-missions";
 import { NOTHING_REACHED, getReached } from "../reached";
+import { basicStory, doneBeat } from "../story-facts";
 import { loadCompletionQueue } from "./completion-queue";
+import { keepBlockStory, withLiveAwards } from "./completion-story";
 import { type ProgressChange } from "./session-progress";
 import { settleSessionDay } from "./settle-session-day";
 
@@ -48,6 +50,7 @@ export async function completeBlockMoment({
   energy,
   payload,
   result,
+  seconds = null,
   sessionId,
   source,
   timeZone,
@@ -59,6 +62,7 @@ export async function completeBlockMoment({
   energy: ProgressChange | null;
   payload: BlockPayload;
   result: BlockResult;
+  seconds?: number | null;
   sessionId: string;
   source?: MissionCompletionSource;
   timeZone: string;
@@ -89,10 +93,24 @@ export async function completeBlockMoment({
     loadCompletionQueue({ blockId, sessionId, timeZone, userId }),
   ]);
 
-  const [ceremony, certificates] = await Promise.all([
+  const [ceremony, certificates, { completedAt, story: stored }] = await Promise.all([
     loadCeremony(userId),
     loadUnshownCertificates(userId),
+    keepBlockStory({ blockId, userId }),
   ]);
+
+  const block = queue.blocks.find((candidate) => candidate.id === blockId);
+
+  const facts =
+    stored ??
+    (block &&
+      basicStory({
+        chapter: result.finishedChapter,
+        completionId: blockId,
+        opening: doneBeat({ ...result, completionId: blockId, seconds, taskKind: block.kind }),
+      }));
+
+  const story = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;
 
   return {
     ...queue,
@@ -105,6 +123,7 @@ export async function completeBlockMoment({
     fullMeal: { bonus, paid: missionResult.fullMealPaid },
     milestones,
     missions: settled.missions,
+    ...(story && { story }),
     reached: energy
       ? getReached({
           brainPower: {

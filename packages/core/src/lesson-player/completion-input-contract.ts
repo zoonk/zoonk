@@ -31,3 +31,5 @@ export const libraryLessonCompletionInputSchema = z
   .meta({ id: "LibraryLessonCompletionInput" });
 
 export type LibraryLessonCompletionInput = z.infer<typeof libraryLessonCompletionInputSchema>;
+
+export const libraryLessonStoryQuerySchema = z.object({ runId: uuidSchema() });
