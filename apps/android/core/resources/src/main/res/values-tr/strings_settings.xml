@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "country_home_tag": "a361e219f866f79c9b15692a0990074f3e687aa3918751b00ecef001d7f643bf",
+  "settings_about_you_value": "c3cbb2373644b91273212d4f10c72985a4875b8878a41c907bb78e5a6a6b053c",
   "settings_account_deleted": "33347416de15d07d33a93dfe86370352777b445611ad05c1fb168ce20113cb4c",
   "settings_account_deleted_title": "c555066c777269bafc0e4acfb0ce939542974d52efcb8b79779525ecbaeadc88",
   "settings_apple_not_revoked": "bec4b899cbdc02676767526c12bf904ce76716554040c6c93866e6be37c4cb5e",
@@ -39,6 +40,7 @@
   "settings_preferences_sounds": "74477518c5add3303302e23e3dc2511604bc9d7ef4ecaf387f1a7f706f05c7b1",
   "settings_privacy": "8971a7208ce70198dd7f437bc5ef33b4313a3044474697af1fb6b49f4e995221",
   "settings_profile": "57965f55bf442a0f6d46d34423eba254b84f37f9dc3a219fd126589daeb52269",
+  "settings_profile_name_preview": "3d4763bbb5164279d4590d5b56c82b2d11155fe6cc97763393a5645a38527cc2",
   "settings_profile_needs_account": "008ae068b1b82688e2eb223be9bbaf821dee912ab104d23587d6eacc92f57ecd",
   "settings_reminders_off": "9e42bcd5e114dde14174d098b9c6b73310fa49bfdb2cc67e4eb82a36f6d2aee9",
   "settings_save": "35b8be4801431ac07ee5fa6ec224525c029e447a0affba8c8799168d4dbf9b4c",
@@ -55,6 +57,8 @@
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">Kapalı</string>
     <string name="settings_profile">Profil</string>
+    <!-- Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty. -->
+    <string name="settings_profile_name_preview">Adın</string>
     <string name="settings_profile_needs_account">Profil oluşturmak için hesap aç. Planın ve ilerlemen hesabına taşınır.</string>
     <string name="settings_save">Kaydet</string>
     <string name="settings_saved">Kaydedildi.</string>
@@ -96,9 +100,10 @@
     <string name="settings_home_country">Yaşadığın ülke</string>
     <!-- Tag beside the country the learner said they live in, in a list of countries -->
     <string name="country_home_tag">Burada yaşıyorsun</string>
-    <!-- Under that setting. -->
     <!-- The tutor's offer to save where the learner lives: what it changes. -->
     <string name="settings_home_country_description">Sana uygun örnekler ve yeni hedefler için.</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">Belirtilmedi</string>
+    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
+    <string name="settings_about_you_value">%1$s / %2$s</string>
 </resources>

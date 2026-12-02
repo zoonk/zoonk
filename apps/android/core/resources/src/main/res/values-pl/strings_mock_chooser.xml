@@ -2,9 +2,12 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "a59c48fb6a27c9dc9f1567c4803842e4a4570176001bc0cd2d2a57069c787446",
+  "mock_chooser_an_essay": "ac8b6fe3de5e01e8cb84c03f49d1571bba155e73fd38cf944fec6762c1f8472a",
   "mock_chooser_both_tests": "1e353c2ca3d96b9267b842a895e5d625735d7bbd2045e03c8c1624e104e4fafc",
   "mock_chooser_day": "d86c8ad1de5e1c4eb67b678975fbbd2de4662bb6744ea20eb796cea68f52fe4e",
   "mock_chooser_day_without": "91a0c45338efff009ea4eca6351241652ee83a41ac59a79bb0f335f2ac265e05",
+  "mock_chooser_essay": "3fd6488e35570a67cd58fdcb1157a23f0bd9889457ccdb587c4303a8bce763f3",
+  "mock_chooser_essays": "e567e1b6a24c3c543d0eab9faa7f19dbca530c9d42095a24a12a2b346cda99cf",
   "mock_chooser_exam_tests": "2ac82658cb8f00087ec107f3ad934e147c2885a0a43a5f26d9adf86c316943b6",
   "mock_chooser_failed": "efd8a305d6486868cf72eef782f4d440325db9b5ced6270f8f982ca9acafba6d",
   "mock_chooser_full_exam": "218b55567b91cf1381b38c787573fc90fc79ad70945845f02d5c670734f1d1a8",
@@ -56,4 +59,15 @@
     <string name="mock_chooser_full_exam_without">Cały egzamin, bez: %1$s</string>
     <string name="mock_chooser_failed">Nie udało nam się rozpocząć egzaminu próbnego. Spróbuj ponownie.</string>
     <string name="mock_chooser_last_mock">Twój ostatni egzamin próbny</string>
+    <!-- A mock exam option that is only the exam's written part, an essay. -->
+    <string name="mock_chooser_essay">Wypracowanie</string>
+    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
+    <plurals name="mock_chooser_essays">
+        <item quantity="one">%1$d wypracowanie</item>
+        <item quantity="few">%1$d wypracowania</item>
+        <item quantity="many">%1$d wypracowań</item>
+        <item quantity="other">%1$d wypracowania</item>
+    </plurals>
+    <!-- Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
+    <string name="mock_chooser_an_essay">wypracowanie</string>
 </resources>

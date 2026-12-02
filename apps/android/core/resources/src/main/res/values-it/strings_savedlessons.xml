@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "savedlessons_empty": "78081db3e7e7489309a3df5b70437bd6036a69ca74d5e29ac2f765046e49e1a2",
+  "savedlessons_empty": "d4af895980109032501fb56bf39e24bf9bcb10540b4c2aa7c8d30bbb2556ff1f",
   "savedlessons_no_longer_available": "e5f0b485fa6d6a88f967d393b0cba02d24f69c295c7978f24db024ecda634c24",
   "savedlessons_remove": "1790cd37205753f0b83dbd5955e994264b59e492733c23d8d5accede352dc1e1",
   "savedlessons_remove_failed": "153beb80e69f3caed98c434f4c999f30d46ffd4080e978515616a70c8b62dad2",
@@ -24,7 +24,8 @@
     <string name="savedlessons_saved_named">Salvata %1$s</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">Rimuovi dai salvati</string>
-    <string name="savedlessons_empty">Non hai ancora salvato nulla. Tocca il segnalibro su una lezione per ritrovarla qui.</string>
+    <!-- Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
+    <string name="savedlessons_empty">Tocca il segnalibro in una lezione qualsiasi.</string>
     <string name="savedlessons_no_longer_available">Non più disponibile</string>
     <string name="savedlessons_remove">Rimuovi</string>
     <!-- What screen readers say for Remove, naming the lesson. -->

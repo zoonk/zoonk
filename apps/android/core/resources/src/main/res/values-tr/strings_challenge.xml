@@ -19,8 +19,8 @@
   "challenge_mock_gate": "985a216ac299334b9363c45002529eb6a717147412698b37a3d814f83f52808d",
   "challenge_mock_start": "fb96498f1b8967f86e558bc1857cdcca78ecc154eeaca365fb67c8b577ef3862",
   "challenge_move": "3b83e7b5a265ba0d0cb08d209729199637ee24eaaeb1b4a6428e31c32b74574b",
-  "challenge_move_before_monday": "95709bbcf6c985590e94500ea9277ccd58b28a0144f4be6fb236b8395caec64c",
-  "challenge_move_collision": "2c0b75c668bc4d832609b7100d3366bd72d3f2faa869ab5dc85ca7c528b61b39",
+  "challenge_move_before_monday": "461b1ba755e1361b7ba5e9731738385d7906319fccfe8f7263957927b173bbb8",
+  "challenge_move_collision": "db176a0c7a792a807a2e46364c7f35cf0b13c84cb68e7129d9d65f7ea5413444",
   "challenge_move_no_room": "b7ef7eaf3dd5e3865ef0f6bcbfff15dee91462369fe4ba9a4e08a825e4dc63d5",
   "challenge_move_unfunded": "d6253217b8d4691d3e911783f835a6f8a9de50fa2763628c0c3594b57c6a0a58",
   "challenge_moved_detail": "31b7a33e6877851a10d98c46c172c01f9dbefda8ef6e271aad80b710fd22ca90",
@@ -34,6 +34,7 @@
   "challenge_penalty_costs": "fa7f5e6040239ab5a4352196423800654f39e437b2f98ac8083299c8b1848092",
   "challenge_prize": "d89ef011e01d214068bffb6697c672f0727943fd7832b366080ae16fc1e1ba08",
   "challenge_questions": "6272d4dbd9c9ad6c1077b0a1e9e8573ee6388ccaa643b090f186d3fb2fdd52e5",
+  "challenge_questions_recordings": "132812b62e320eb5da11edb448c4d9ef76ca9f0cb71126f7bdc75a7649c460d6",
   "challenge_result_at_end": "aa70e133d7172f552b503b414988142b581b3ed3bd6b1ae6e6075bb219ffdfcd",
   "challenge_section_questions": "0d434b9d57392c7fc77837155577407e94309094ad6f44215e4ebabec7f07722",
   "challenge_section_size": "6aaaba40b380f6e4eea08896b8689bc8a36054cb06b134a455c616c3c8a7374b",
@@ -67,6 +68,11 @@
     <plurals name="challenge_questions">
         <item quantity="one">%d soru</item>
         <item quantity="other">%d soru</item>
+    </plurals>
+    <!-- How many questions a Trickster duel asks, each on a recording played as in the exam. -->
+    <plurals name="challenge_questions_recordings">
+        <item quantity="one">Bir kayıtta %d soru</item>
+        <item quantity="other">Kayıtlarda toplam %d soru</item>
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Beyin Gücü</string>
@@ -127,8 +133,8 @@
     <string name="challenge_moved_title">%1$s tarihine taşındı</string>
     <string name="challenge_moved_detail">Meydan okumaya yer açmak için planındaki sonraki dersler kaydırıldı.</string>
     <string name="challenge_undo">Geri al</string>
-    <string name="challenge_move_before_monday">Haftalık meydan okuma veya deneme sınavı yalnızca gelecek pazartesiye ya da daha sonraki bir güne alınabilir. Günü değişmiyor.</string>
-    <string name="challenge_move_collision">O gün zaten bir haftalık meydan okuma veya deneme sınavı var. Bu yüzden günü değişmiyor.</string>
+    <string name="challenge_move_before_monday">Bu yalnızca gelecek pazartesiye veya daha sonraki bir güne alınabilir. Olduğu yerde kalıyor.</string>
+    <string name="challenge_move_collision">O gün zaten Hilebaz, bir sohbet ya da deneme sınavı var; bu yüzden bu etkinlik yerinde kalıyor.</string>
     <string name="challenge_move_no_room">Planında bu meydan okuma için pazartesi günü yer açılamıyor. Günü değişmiyor.</string>
     <!-- %1$s is the mock's length, like 5 hr, describing the mock as in "a 5-hour mock exam"; %2$s is the day it would move to, like Nov 3 ("on Nov 3"). -->
     <string name="challenge_move_unfunded">Planında %1$s süren bu deneme sınavı için %2$s tarihinde yer yok. Tarihi değişmiyor.</string>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "session_belt_step": "96b8fadb8687abb0d2ef4653886f661bdd9feec5df680e8ede538caab327293a",
   "session_block_call": "03da71490899b49127ae04a59428044d1eed1c68620098d49dbb3d6503411f55",
+  "session_block_conversation": "9619d418392c2a94f709efc0cc03fcfa5ba3d82939e1d8c23f015b919fe14b83",
   "session_block_fix_mistakes": "585da1a6876993178a1cd3c48c944ac5bb4150176e5b0c48a1f3faa084a9c2e6",
   "session_block_full_review_questions": "473bb0035c1b0bec8875f317b8fc45d94e9b59020aada36480e2b883854403c7",
   "session_block_mistakes_line": "3ca45bbf35a19a875120b72aaca6cbea6fa20efb8d8fdaeb095cc792fa1ef3b5",
@@ -31,17 +31,14 @@
   "session_caught_up_today": "32430ad1ca6dce8193708bfccb9e54229e8695dfb3acfc6493b9dab6aef8ec4c",
   "session_day_done": "1b5de0e8634ec6cba7aaf480193ae488da9042d2cf120e2b8fb51f76b0ca3e04",
   "session_day_done_caption": "b72da27623ae8d4a254dca87419b212f46a57e98df300160eeade7d1e4c6354d",
+  "session_day_done_today": "d23c1872648190aed5bde129f2a771bf06937a086f5b5ee9a2158776de6a1d61",
   "session_day_left": "1dd33e581b8503decc1056de6501b64948ddd2f0cfc4abec32c6999af09280e7",
   "session_day_more_coming": "a7d98f9d50edada458b7e83f1c2d9de5b7d3b65e08fc0ece42127961572fec08",
   "session_day_open": "ddf2bd51615f093518c3b8c232289cd95f5d5cd79e50ec4663f7aed543da31f8",
-  "session_energy_at": "9748751203dc0b93cce603cf59f44e3fe455e64d7cd0e5a950696253e296b7b4",
-  "session_energy_detail": "7403f9bb1a5c4c4f8a5f4eac2d4c2f93094670fb15dc707699f81ef88dc3aada",
-  "session_energy_glowing": "42c74b3e3c9a05b9dabd9c61060e01422c609c7101ff96f8cbb4c46de8fd80af",
-  "session_energy_glowing_brightest": "39160b3c6edd5226332735f935cf58db234bde438e38581a7f2fe9de68bf2414",
-  "session_energy_max": "1d3bb47dc7678c67cacfa31e931794d1ce57ebab16253a7ba2506a78617bf7dc",
-  "session_next_belt": "2045b05362dc8457d164767be31cde7c5f3ee39697bad3de6b0c45ebeeee0acf",
+  "session_day_points_today": "543a0ce2c5e21491b4fbcc4af381ad98493e93d284912710f25ad3508b004214",
+  "session_day_studied": "a2a4bdb36bf3c7e921131d828aac097bfed89f677cfa578b1699a4e215cb3a76",
+  "session_day_time_left": "ef32edab1efbf805fa5608fe66d691ba82b9bd90add776f7730b9111e4d72a03",
   "session_next_continue": "43842b11264159fbce04c87dc7ee8b057a0176c607cff018b07f7fd34ac4cab7",
-  "session_next_eyebrow": "9b2e5474ad38a19de0fb02491aaf0efe0417d0cf21614eaeb161648620437d5c",
   "session_next_lesson_ready": "aa2b76d34f9c61bd20fcebf1f72f4bcca88c0329f097f822979199ad5a3207d6",
   "session_next_practice_now": "c385de314d3459ebf1f202dee3175aa61ea89409feac5d14f131fce052ca9187",
   "session_next_review_now": "634b3567ef12a6b1be938baf19a60cea473d4b00ca1c87744c446c0b81d872b7",
@@ -64,34 +61,16 @@
   "session_review_intro_title": "a82ad3dced9e21281c4aba1953014e27dc69a8acd1a01c968e185aea426cf383",
   "session_review_intro_weakest": "ef950a7d25a188169933a10ea6d244366f2c5f37ccea7cb2feb9ae5f43e8343a",
   "session_review_intro_weakest_title": "ae6629623190da448ae2b81a497d704ff575a1cd5167ad57291ebe067e8928d5",
-  "session_summary_brain_power": "d4ba6ba3b944cedbfe396918ce11a3f1f5a004ba3aa56915217c4fbf4668ff66",
-  "session_summary_buddy_happy": "c1428b1c27651554945d7f5cdae6304c24def633621d786a0cbe0c533a66cfb1",
   "session_summary_create_account": "0239c0a26455c3503f51685eaf6190a494d4cdc0c38aefb374702f20ff861e5b",
   "session_summary_done_for_now": "186b8acd31da7f38c8d55fdc8de1aab10b5c7877d215c0e3f68fd8cbfaf2a574",
-  "session_summary_done_in": "89a28b8f7c841a60e1e2d2525271d464f3433a308cfb86dc04fa4ad963a3f037",
-  "session_summary_done_under_minute": "fa3b17fbf267ab5e7fe0ba6672ffb002e8b212b09bb8e055fd803280eda72e9d",
-  "session_summary_down_from": "c1873f78e1525364450980c3ffae1433e4d1c9137fd3209ff925bbc33bc5105a",
-  "session_summary_earned_today": "e04be7d4dbe8bd3aeac04edd3a5d6c0e926b48a50e19b10b399a2b8ed7ea2dcf",
-  "session_summary_eyebrow": "c7fa79b380c8a952170b8a7f812704d45451e4294daba60de6c98d039cb65d9b",
   "session_summary_finish": "9317515a3e99fc7caf7e0b541972060189ed51d294ea43db3ad4ed0f2c78d5d4",
-  "session_summary_keep_going": "c051f22820ae0ec502446d7dd177f1df6a72b4550743d81cc997188a6ce54241",
-  "session_summary_levels_gained": "8332693fbcb466237dbf8f526a5161b1fe86cf5ac0afd16ee1962ce4943c6c5e",
-  "session_summary_mission_done": "209bae0588538a00f7c1711e871f7194145fcb676402259b12b260b98c3bfa94",
-  "session_summary_missions_done": "8e31e8550a2933e846667199b348c93d1b2eb874bc335c479ab364049bbae6cd",
-  "session_summary_net": "139a3569c2ae42f6c422b2ed7bce608bf44730b90474ea973bb6ff7feeb685d3",
-  "session_summary_plus": "2ce5fac6e3f35ef1fff8289781479bff2a040faa248f6e11f41c5e64d62ce8cb",
   "session_summary_preparation": "3beb0d597da7dd54ac5c25f8a44abc5a8203ee76311bda8ba679c0932fdfbbfb",
   "session_summary_progress": "8c66127a35a98ef20b4be34b9984d7fe5878f7a9808818a8c47b9c05aaea67a1",
-  "session_summary_rewards": "8a4529587e22edb4724baa47b50a5d118ea4d9e3a35cbad07e87c60036daf78d",
-  "session_summary_right": "42e56d5889084c9d54743b2e36aed47234d779d6f8def28e84ec658c004ad0ef",
-  "session_summary_right_spoken": "4cf9a791aff717098aa1a909c2e9ab1ac2a35e11b5be0994019dce3ab9734495",
   "session_summary_save_note": "cff5bc01c55c81d52a2163597fd0b92211864289222b0a141ce5855b687e583e",
   "session_summary_see_mistakes": "e2537e69bf324f94f426e2ba9559037f7cafe9c744ec548f265f2ed05b76ac13",
-  "session_summary_skills_rose": "a9ed0e19cdd5b541474ac08567bf2059a8bc5bdeb5dfeb0d55b3256ef5aedd56",
-  "session_summary_so_far": "3f9f949864705352dce6c2245fcf91093e4d08c805245ffebdf02570a7a0538b",
-  "session_summary_streak": "321d9e9adb6b4482d3e3d319db56679ddd00d95255613393f4fe842345809156",
   "session_summary_tomorrow": "ecdeff9f17e43294a456525db20a60c9478157672c4eb2f45574284f0cf048fe",
-  "session_summary_up_from": "eb4c874f32b401414c919bdbc2cbdd4d700d3e75fcf161bcd55cbf8f42350e00",
+  "session_test_out_next_chapter": "f9da74210a28a57df69f6f1226dd362d8cb38c887965b5061904e1dd06fdeef3",
+  "session_test_out_this_chapter": "20031aa03be65ee786c24c94ae3560d4306dff21caba431ff23a897133b36922",
   "session_topics_and_more": "0ebea96b8412bcf52bc00a9b0eac9b5a619e70091a1b2592aaa81447e6e6d06c",
   "today_step_practice_topics": "b638ff8f8e7151546c6ed6b670a783b4debac6ba51769f763c32ff1c04894e3c"
 }
@@ -103,7 +82,9 @@
     <!-- A language plan's live call with the Trickster. -->
     <string name="session_block_call">Conversa</string>
     <string name="session_block_mock_exam">Simulado</string>
-    <!-- Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions. -->
+    <!-- The name of a study step: the week's live voice call in the language being learned. -->
+    <string name="session_block_conversation">Conversa</string>
+    <!-- Under "Conversation": this week's item is a live voice call in the language being learned, not questions. -->
     <string name="session_block_weekly_call">Uma conversa ao vivo</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
     <string name="session_block_what_you_know">O que você já sabe</string>
@@ -176,6 +157,14 @@
     <string name="session_summary_tomorrow">Amanhã</string>
     <string name="session_summary_see_mistakes">Ver erros</string>
     <string name="session_summary_finish">Finalizar</string>
+    <!-- The day's end: the title once the day's list is done. -->
+    <string name="session_day_done_today">Por hoje é só</string>
+    <!-- Under a duration such as "14 min": how long the learner studied today. -->
+    <string name="session_day_studied">estudou</string>
+    <!-- After an up arrow, under the goal's progress: how many percentage points today added. %1$s is a number. -->
+    <string name="session_day_points_today">%1$s hoje</string>
+    <!-- Over "Done for now": how much of the day's study time is left, such as "11 min left". -->
+    <string name="session_day_time_left">Restam %1$s</string>
     <string name="session_summary_save_note">Salve seu plano para encontrar ele na próxima vez.</string>
     <string name="session_summary_create_account">Criar uma conta grátis</string>
     <string name="session_next_start">Começar</string>
@@ -194,12 +183,16 @@
     <string name="session_next_writing_note">Sua aula costuma ficar pronta em poucos minutos.</string>
     <string name="session_next_lesson_ready">Sua aula está pronta.</string>
     <string name="session_next_stop">Parar por hoje</string>
+    <!-- Up next's offer to test out of the chapter a lesson just finished in. -->
+    <string name="session_test_out_this_chapter">Já sabe o conteúdo deste capítulo?</string>
+    <!-- Up next's offer to test out of the chapter the next lesson starts. -->
+    <string name="session_test_out_next_chapter">Já conhece o próximo capítulo?</string>
     <string name="session_next_stop_failed">Não foi possível parar a sessão. Tente de novo.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">Revisar agora</string>
     <!-- A button on the session's next step that starts the day's practice instead, while its lesson is written or when it can't be. -->
     <string name="session_next_practice_now">Praticar agora</string>
-    <!-- A button on the session's next step that starts one of the day's challenges instead: %1$s is its name, such as "Weekly challenge". -->
+    <!-- A button on the session's next step that starts one of the day's challenges instead: %1$s is its name, such as "The Trickster". -->
     <string name="session_next_start_title">Começar %1$s</string>
     <!-- A finished block's line about today's session. %1$s is how many of the day's blocks are done, shown larger; %2$s is how many the session has. A block can be a lesson, a review or practice, so no noun. -->
     <plurals name="session_day_done">

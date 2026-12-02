@@ -19,6 +19,10 @@
   "mock_result_by_topic": "e4d63c30195ecc313ed89101c34403459a601cc1893456e2ff6a0b1181ba48f1",
   "mock_result_calibration_detail": "e351d5035ba271d1e4be7100b0239369d575adcecace283f21aaca6edc923567",
   "mock_result_continue": "d0039fa24e55ead92de0c4ddbb2a8fe22cf09046698fbbb3772a7aa031af41a1",
+  "mock_result_count_blank": "ebe23559999b500322c57febfd86dd7e1eb454ad296d1fa2678204cf529bba77",
+  "mock_result_count_partly_right": "a688b0aaa592be8d7759b8718cd271425685a9a08b320ce5d9472b2550bd4452",
+  "mock_result_count_right": "1d874e9c8f2cbf4c923c9408586a1246565b657a4420b4e5ae8e1e620c3d5e5c",
+  "mock_result_count_wrong": "58d1fd65c3bff839dad3548f6aea0db955809e45f75de84ab27dc077c1e31c9c",
   "mock_result_details": "0377e5699825184855bac29a1958431eedd37aff7c95a10c8501d80467497589",
   "mock_result_down": "11da261f91d77ebc4c2729fc28db365ee33f727a635d629c43de46642c1e5415",
   "mock_result_down_from": "243572c2ea90ea37a3f52c26369ff9d5c87e8622939755f2915b929bebcf9c1c",
@@ -65,10 +69,12 @@
   "mock_result_plan_unchanged": "7714416e62bf8095419fc3762a5fa82236160faa90a75c13d48223928e02f11e",
   "mock_result_points": "1752b883d833524a846e4b7a6fe2d01720686c258829874ccc2407dd8c0ded82",
   "mock_result_points_of": "cc95bf81df79ade3138477c55ad04f764c13a9c4d69c0d14005d2cfe248d9fb5",
+  "mock_result_prepared": "5969a0689307fd345625adc8a15fe0a1b75d4508282b8657de0aba2ee27d8030",
   "mock_result_projected_total": "becddb6802c1514efaf8fec77948bcad24e03523d0c0cfaf216907a433e05216",
   "mock_result_qualifying": "959d5e2c6db2f04e604d2726f6b66c4e88b56ebbec0b41c3bff4a9655a42b9ee",
   "mock_result_question": "f4656bc925827e27795ab38659520e49d2d0a022df00028a95355dd877a74b29",
   "mock_result_range": "8f36ee05597f0fa726cd0d40f04d04d2db81a51e5beef083613d08e57cfb7c0e",
+  "mock_result_range_estimated": "7d89dc6ef35d325afe6b144bbc72b73d9649a48e9e55c75f44f305e3cf078662",
   "mock_result_reached_percent": "a64173e389a7fc2a852c9b7249186359333665c474eba12f4f9ffa16f32e20a5",
   "mock_result_reached_points": "d68a717bf4d4bb834ca60b5c1ab77b5997cd04c5fc5cc3374053176e13970282",
   "mock_result_reached_points_decimal": "c1a37bb371b38a71724d5655abd18d55a9af0502069c201f5a067cbe1b862640",
@@ -123,6 +129,10 @@
     <string name="mock_result_of">%1$s von %2$d</string>
     <!-- A score's range, such as "610–680". -->
     <string name="mock_result_range">%1$s–%2$s</string>
+    <!-- A mock exam's estimated score range, like "450–570 estimated": the range large, the word small after it. -->
+    <string name="mock_result_range_estimated">%1$s geschätzt</string>
+    <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
+    <string name="mock_result_prepared">%1$s vorbereitet</string>
     <string name="mock_result_up">+%1$s seit der letzten Probeprüfung</string>
     <!-- %1$s is the drop with its minus sign, such as "−12". -->
     <string name="mock_result_down">%1$s seit der letzten Probeprüfung</string>
@@ -142,6 +152,14 @@
     <string name="mock_result_wrong">Falsch</string>
     <string name="mock_result_partly_right">Teilweise richtig</string>
     <string name="mock_result_blank">Unbeantwortet</string>
+    <!-- After a count of a mock exam's answers in its legend, like "22 right". -->
+    <string name="mock_result_count_right">richtig</string>
+    <!-- After a count of a mock exam's answers in its legend, like "9 wrong". -->
+    <string name="mock_result_count_wrong">falsch</string>
+    <!-- After a count of a mock exam's answers in its legend, like "2 partly right". -->
+    <string name="mock_result_count_partly_right">teilweise richtig</string>
+    <!-- After a count of a mock exam's answers in its legend, like "3 blank". -->
+    <string name="mock_result_count_blank">nicht beantwortet</string>
     <string name="mock_result_blank_wrong">Unbeantwortete Fragen zählen als falsch.</string>
     <string name="mock_result_to_pass">Zum Bestehen</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->

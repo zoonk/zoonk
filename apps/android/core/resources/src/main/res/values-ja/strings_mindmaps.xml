@@ -11,6 +11,7 @@
   "mindmaps_chapter_finished": "3a8b695d3ad9facf4f74aee22a64c1e9cca4a2d1f397164de47f801333cc4a50",
   "mindmaps_chapter_map": "7b18352edff230e096db58d0208b603184171973e792f502e4523d597f88d769",
   "mindmaps_chapter_number": "8a6706a3a2c2a0d80f37dd7bdd4e2b19fd72e37dc5231f5cab21dfa14c7e3163",
+  "mindmaps_chapters_with_no_map": "933fe58bcd2fbfc0cf0760aa6f01af92c82fc03e417e8576f9a41d9ad1c85a81",
   "mindmaps_count": "9602cf1f13f45f131177fbac99cbba96cade78d7359620fd99e846dc1f0080b4",
   "mindmaps_create": "4fb9ee6373de0a1f6ccdde1782c0504b7fb6b76b3533d1b2d98791829cca7ea1",
   "mindmaps_create_all": "d1efd08a7dd2199e05ed28ff7a27c8d1894d1c4ec22ac6ae4a335a4303bbcc99",
@@ -25,6 +26,7 @@
   "mindmaps_finish_review": "59795fae44152719c1312dd4a3272c3a520c30ffe6e4f4df280f895537c55f38",
   "mindmaps_fit": "25bb327d7426d900d38a8f3e341ea10e2843f67ceab5143fe12313a9419eaf7b",
   "mindmaps_in_short": "f0d66cba29693fc07d5eaa4b72204893e7db8d2905cdbdf1e417ef90a15f3ad7",
+  "mindmaps_left_today": "afe52417cdeb718e42cc3e5635fcc2a2cb03b6726bd1c3543eea6b1182cdc114",
   "mindmaps_lesson_map": "f56b79f9b7da17b37772870b15fff5673baf2c4d93af86e6407c145fd294cabf",
   "mindmaps_lesson_maps": "349539b758b43accc1d45bac8ff1840eb8b7a0e23ac0a17fc1558763e47ed411",
   "mindmaps_lessons_count_free": "63554283ae00dc489642152369038e00006cf35effa3e00d536223d713436928",
@@ -194,6 +196,14 @@
     <!-- Under "Not made yet", while chapter maps are being made. %1$s is how many. -->
     <plurals name="mindmaps_being_made">
         <item quantity="other">%1$s章分のマップを作成しています。作成中はこの画面を離れても大丈夫です。</item>
+    </plurals>
+    <!-- Beside the cells of new mind maps a free learner has left today, as in "2 left today". -->
+    <plurals name="mindmaps_left_today">
+        <item quantity="other">今日の残り%1$s</item>
+    </plurals>
+    <!-- At the cap on new mind maps: the row the chapters without a map fold behind. %1$d is how many. -->
+    <plurals name="mindmaps_chapters_with_no_map">
+        <item quantity="other">マップのない章が%1$d個</item>
     </plurals>
     <!-- Saves a map to study again. -->
     <string name="mindmaps_save">保存する</string>

@@ -4,17 +4,26 @@
   "feedback_email": "0b9b0af7f5e3fe3a7874419c84c0988e58932c052435f28d5d0e155701bc5546",
   "feedback_email_optional": "602a656446d958d19390b7a5c7f418f988c6fa3a509dada15d3755c0bc9595a4",
   "feedback_failed": "96e04d152d392e00cbb2fb05808a9dc2940badcf76daf723f0daea99804d46aa",
+  "feedback_follow_places": "7d5b8fd4e005182ab8a5557e671fb6b17d37cb4a6ba07022b166b64c9f1b6f9c",
+  "feedback_follow_zoonk": "bdfa3a1091465f7477b89afc048db6b5d743200bd97883200cdc41ea0ba6412e",
+  "feedback_help_by_email": "ccf3c075269ddb8a5bb9ee6149444ee27882824404b5a378438028b516dc2aed",
   "feedback_help_description": "8b1920b886097a3ad0cfc431762c7f61b9002f1335e4aa487682cfcefe5ef9c2",
   "feedback_message": "de05b4aba1c2b7b3c6aa5b5c1b875a7229e916338c9363022441d4f4c8942fbc",
   "feedback_message_placeholder": "d5eaf2139cf5bee1be20d80911fd86c8f92d7a13386fec02a7322ef44271f4bf",
   "feedback_more": "fdce4da14e3a4e12d2629210dfb98300d7bd91cafda4185cbf51ed71eddfc8a4",
+  "feedback_placeholder_idea": "0410ec94484c5f2724f7338305675824eacbc76411140a952d51b1afd7cf66be",
+  "feedback_placeholder_problem": "f75c2e70bdeae447a7ebf65b51248e52e0879a723021f378f2e642cff426479e",
   "feedback_report_problem": "5dd08c21f586d4d0c498a9d560be6779f3734811da24c617d027b0df986b2fa4",
   "feedback_save_failure_message": "7df5940c07cf976e1f013328f29ed326419bc3ae9dcd026c89f329881da2f195",
   "feedback_screen_attached": "4dc1f2c23e36076e268b550bba44884cc079533e3aadbac1a7aa8146562a9c5a",
   "feedback_send": "64c8c390f329640f7e78850cc40665a645eaada461fc34993e3cf2aca5a5ae17",
   "feedback_send_feedback": "9f936c3071374012e11543712344268af4f5c2e34f34b1aba7ae6255bb8cf19c",
   "feedback_sent": "3431b22f3eb8ac43afec72efeb99d7cdc240c4306f3431fdd48cc4abeea42ec5",
-  "feedback_thanks": "568dbe9c715cc5c0a9779e4aa469692e69d9f7017fb30928712eebe535567c66"
+  "feedback_thanks": "568dbe9c715cc5c0a9779e4aa469692e69d9f7017fb30928712eebe535567c66",
+  "feedback_topic_idea": "3cdf2b243f5e4905600110d094809be18ae69bfc9031e00f560c60b64bb371b1",
+  "feedback_topic_problem": "cc9d26b102f54b81605fee1ef3bf0da8bb487fe56844895c9ca1868441924e42",
+  "feedback_topic_question": "a83cd9550b730fc05f38965aed5a55a8a861e171108fc72defa66d897b77cb79",
+  "feedback_topics": "d06a27fc11623f90e73df53fd705be98cb156d0298cb7a0f5492f98dbd6f1aaa"
 }
 -->
 <resources>
@@ -26,10 +35,28 @@
     <string name="feedback_send">メッセージを送信する</string>
     <string name="feedback_sent">メッセージを送信しました！近いうちにお返事します。</string>
     <string name="feedback_failed">メッセージを送信できませんでした。もう一度試すか、hello@zoonk.comにメールでご連絡ください。</string>
+    <!-- Under the Help page's title; the Question, Problem and Idea choices under it say what a message can be about. -->
+    <string name="feedback_help_by_email">メールで回答します。</string>
+    <!-- A row on the Help page that opens the list of Zoonk's blog and social media profiles. -->
+    <string name="feedback_follow_zoonk">Zoonkをフォロー</string>
+    <!-- At the end of the Follow Zoonk row on the Help page: how many blog and social media profiles it lists. -->
+    <plurals name="feedback_follow_places">
+        <item quantity="other">%1$sか所</item>
+    </plurals>
     <string name="feedback_report_problem">問題を報告する</string>
     <string name="feedback_send_feedback">フィードバックを送る</string>
     <string name="feedback_thanks">ありがとうございます！メッセージを受け取りました。</string>
     <string name="feedback_more">その他のオプション</string>
     <string name="feedback_save_failure_message">回答を保存できませんでした。</string>
     <string name="feedback_email_optional">メールアドレス（返信をご希望の場合）</string>
+    <!-- Names the Question, Problem and Idea choices on the Help page. -->
+    <string name="feedback_topics">どんな内容のメッセージですか？</string>
+    <!-- A kind of message on the Help page: a question about Zoonk. -->
+    <string name="feedback_topic_question">質問</string>
+    <!-- A kind of message on the Help page: something in Zoonk that went wrong. -->
+    <string name="feedback_topic_problem">問題</string>
+    <!-- A kind of message on the Help page: an idea for Zoonk. -->
+    <string name="feedback_topic_idea">アイデア</string>
+    <string name="feedback_placeholder_problem">何が起きましたか？そのとき何をしていましたか？</string>
+    <string name="feedback_placeholder_idea">Zoonkをもっと良くするには、どんなことがあると思いますか？</string>
 </resources>

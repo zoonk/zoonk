@@ -6,12 +6,13 @@
   "profile_questions_activities_title": "61f58f998b64f088580cd78ebaabcbf6d61755ec5da99fa50d232b7697a1f975",
   "profile_questions_add": "4238e8fa919a305c4f74c19bf8c197c18de1696a7e4ce9abb25af15bf27d1e90",
   "profile_questions_address_title": "e71d318fde0e986d61f15900981456887390aa0cf5494e8451e839884e062f88",
+  "profile_questions_answered_of": "afa6f07c70163f978f81c3d43679121f42f4bb02b6a85379450063dc78ed7423",
   "profile_questions_condition_note": "e2afcfb8dc366b8d5242621ff58d9f10e105e50a2641c356ae45916ff1a11747",
   "profile_questions_conditions_description": "624689c00ff76a75f543fb53ce9f25e18db4490010d4915390f82e31a8dd1fd7",
-  "profile_questions_conditions_description_settings": "8922208c59406c12e480d7034a6d0b4c151e2cf9511d91a1103d54d2434702dc",
+  "profile_questions_conditions_description_settings": "da9d3758a374de3c76f9eb48639d4e96d5e3280a76bbf419fd00df21a9bc2bd6",
   "profile_questions_conditions_saved": "d02301ea727807ab8ab8bcdebe5f53d7a4664a334020b076280acde3e3310489",
   "profile_questions_conditions_title": "cadb145425011809388e2f2954eeae01a2623c2f822159185a52edce89777602",
-  "profile_questions_description": "e4dd3264821529a6cf32dfbefe7576c1b99cbdde5c277f5127b5ba2738090cd4",
+  "profile_questions_description": "09737b02de8f6a6a0013ebe3c3e8d30c9b7c3e28f1c5646ba708fe941af6a123",
   "profile_questions_earlier_answer": "90b240362418afb2f966535b67754f0f46c9edcb53c90845a6308dc2481255d6",
   "profile_questions_for_fun": "269be49c952b69e4ab195380d92c2ba5f6822059022cd071344a98296f2772e9",
   "profile_questions_how_learn": "77465e7305b0abd137c82484ee95e6474a2d93e046f11a3cf83e6bb24fdbd97b",
@@ -34,16 +35,16 @@
   "profile_questions_read_placeholder": "65402e3ce374eb6debf3b8bd8514641bcd574c14c42993c0b81f8714df9727a7",
   "profile_questions_read_title": "eff5ffa1c87a4c2fb7c825cbeb52b1b5ec1f71d444e8538a5b1154254459350f",
   "profile_questions_remove_tool": "8281fd346471c666b32aeadc8e930747d3f0bf01eed37e4ccd1a32c7784d065a",
-  "profile_questions_row_activities": "01193cfe585c51ef5d64edd643a21c373d4ee76872a3219397f460e1cd97802f",
+  "profile_questions_row_activities": "dae72c664b94badd71f770123997025a34ffded06286e94ae44abd52e927f9d8",
   "profile_questions_row_address": "54364d804306e95c8d4cc21a160a0e677682910c24c36778d0e69f4ba58151f4",
   "profile_questions_row_conditions": "97db39ca153eb04964682aec2b63d36db72c2d593c4d9be60f2bf01e3c386d20",
-  "profile_questions_row_listen": "293490762cd2a1ef4f7e37ca528883e6cc51bcea8044185af520b3dab0e2186b",
-  "profile_questions_row_play": "1ea96d6cf042a1c5dbc9c23aeb387ec324fb2aaa8774f30ef532d32e402724b6",
-  "profile_questions_row_read": "4d21f879f2de867fcf241e08391d9e63ab53715a26a6b98050bec7144af3b1d1",
+  "profile_questions_row_listen": "0731439eb6af85f8c95c1ec2d6f1f8be33895babd3730456ab8edf2c0bfa5a34",
+  "profile_questions_row_play": "178a10bce2c79ac992ae31b6a4fc75c056933f40dc980068237f41342b5fcddc",
+  "profile_questions_row_read": "b92235148d542b38bd222441df37898476016c5ef58c1bd152a99615ad6fc2ee",
   "profile_questions_row_studies": "f8e754ca325cc164afd2bfdbd06568560f466f90683cb2da504d1c62faaa426a",
   "profile_questions_row_support": "0360a128b96711307b20eb10802a390e8e617b88b4b8278efef929c7d3960d7a",
   "profile_questions_row_tools": "108ce1ee473b45a7860a4de5f21d2fbe2ba499ebae248f6663c2ffe72c57c2ac",
-  "profile_questions_row_watch": "13df7739dd58de5657f82ae1d471cfb1cbd9793858121d8d03c30174e38d6e0b",
+  "profile_questions_row_watch": "f5133320c8e175df4a1402ec6af79ddb0505b9651767cf7c7e850aad94a9cb48",
   "profile_questions_row_work": "c428e90f2ca09fae814ee5404da106d8113246dc3f198848c2e19c562b92dc8f",
   "profile_questions_save_start_lesson": "a344475274e70004ac6fb6644abb59f4d2f24a7f2248be911455616884cd54fe",
   "profile_questions_saved": "68d9f0b30255125fb03be94f176641790c206a0923153892720eb1f095bdf0f8",
@@ -78,7 +79,7 @@
 -->
 <resources>
     <string name="profile_questions_title">Seni tanıyalım</string>
-    <string name="profile_questions_description">Burada anlattıkların, sana sunulan örnekleri ve arkadaşını şekillendirir. Her şey isteğe bağlı.</string>
+    <string name="profile_questions_description">Cevapların örneklerini ve ders arkadaşını şekillendirir.</string>
     <string name="profile_questions_skip_all">Tümünü atla</string>
     <string name="profile_questions_skip_all_label">Seninle ilgili kalan soruları atla</string>
     <string name="profile_questions_never_ask">Bu soruları bir daha sorma</string>
@@ -114,7 +115,7 @@
     <string name="profile_questions_activities_placeholder">Örn. ekmek yapmak, arabalar, astronomi</string>
     <string name="profile_questions_conditions_title">Bunlardan biri senin için geçerli mi?</string>
     <string name="profile_questions_conditions_description">İsteğe bağlı. Seçimlerini içeriği ihtiyaçlarına göre uyarlamak için kullanıyoruz. İstediğin zaman Ayarlar’dan kaldırabilirsin.</string>
-    <string name="profile_questions_conditions_description_settings">İsteğe bağlı. İçeriği ihtiyaçlarına göre uyarlamak için seçimlerini kullanırız. İstediğin zaman kaldırabilirsin.</string>
+    <string name="profile_questions_conditions_description_settings">İsteğe bağlı. Seçimlerine göre derslerin uyarlanır.</string>
     <string name="profile_questions_condition_note">Bilmemiz gereken neler var?</string>
     <string name="profile_questions_support_title">Öğrenmeni neler kolaylaştırır?</string>
     <string name="profile_questions_support_description">Sana yardımcı olan her şeyi seç. Herhangi bir durum belirtmen ya da tanı almış olman gerekmez.</string>
@@ -135,16 +136,17 @@
     <string name="profile_questions_row_work">Şu an yaptığın iş</string>
     <string name="profile_questions_row_tools">Uygulamalar ve araçlar</string>
     <string name="profile_questions_row_studies">Eğitim geçmişin</string>
-    <!-- About you row: what the learner likes to watch. A category heading, not a playback control. -->
+    <!-- What the learner likes to watch. -->
     <string name="profile_questions_row_watch">İzlediklerin</string>
-    <!-- About you row: what the learner likes to listen to. A category heading, not a pronunciation playback button. -->
+    <!-- What the learner likes to listen to. -->
     <string name="profile_questions_row_listen">Dinlediklerin</string>
-    <!-- About you row: sports and games the learner likes to play, not playing audio or video. -->
+    <!-- What the learner likes to play. -->
     <string name="profile_questions_row_play">Oynadıkların</string>
-    <!-- About you row: what the learner likes to read. A category heading. -->
+    <!-- What the learner likes to read. -->
     <string name="profile_questions_row_read">Okudukların</string>
-    <!-- About you row: what the learner likes to do. A category heading for hobbies and activities. -->
-    <string name="profile_questions_row_activities">Yapmayı sevdiklerin</string>
+    <!-- What the learner likes to do for fun. -->
+    <string name="profile_questions_row_activities">Sevdiğin etkinlikler</string>
+    <!-- Health conditions or disabilities the learner chose to save. -->
     <string name="profile_questions_row_conditions">Sağlık durumun</string>
     <string name="profile_questions_row_support">Öğrenmene yardımcı olan şeyler</string>
     <!-- Which grammatical forms (feminine, masculine or neutral wording) the app uses for words about the learner. -->
@@ -162,4 +164,9 @@
     </plurals>
     <string name="profile_questions_memory_off">Bellek kapalı olduğu için Zoonk günlük yaşamınla ve eğlenmek için yaptıklarınla ilgili bilgileri kullanmıyor. Bunları değiştirmek için Bellek bölümünden belleği aç.</string>
     <string name="profile_questions_you_told_us">Bize anlattın</string>
+    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
+    <plurals name="profile_questions_answered_of">
+        <item quantity="one">%2$s sorudan cevaplanan: %1$s</item>
+        <item quantity="other">%2$s sorudan %1$s tanesi cevaplandı</item>
+    </plurals>
 </resources>

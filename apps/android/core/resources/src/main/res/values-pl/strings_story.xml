@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "story_answers_right": "4897226109d2639d58a691e45673ed158968c4e23431510ce4733ef531fb5f68",
+  "story_certificate_kind": "628b465f3d4b2b0d3ed247c03e4cd51e8b338deeb7d2e594ee7eae718a22e000",
+  "story_kind_call": "738391f55e61da60d81da4af0fedb74653be0437f8d8f325909d9a336c862ab6",
+  "story_kind_challenge": "de1dbe881a3d4aaf62ed62b7fe52d3abb3c0d079938c9cd10b23f7b041c81250",
+  "story_kind_lesson": "dad298749c24681b2153607c8511b1dee3c3becb128d628eb619dff9c7954314",
+  "story_kind_mind_maps": "58141a14af92f5a2e3f8d2ab037b24e2225150a68072943de6c07697f173a221",
+  "story_kind_mistakes": "73cb8843639aa9ad6d89f63fdd9bc97b62e54679287d23a4ea543245bf121cc9",
+  "story_kind_mock": "ea8505cbcf5547babbd05c4e8adfa9416cba98f7a9250f4b5108fb8bb2e1ae75",
+  "story_kind_practice": "8b26615d684dd1beb2aeda91640e222a04b78c55ac178c69e6d82ed5b37f0e9f",
+  "story_kind_review": "94ff96356ecdcd08dd843dbd7c8c252f62bc604c2ec0cb399ab720c83923b7be",
+  "story_kind_writing": "a1a7b8ecc2c724dce361f9eb3c19ebc2e1e00559d6bbdb6cf994b0951b9a2dee",
+  "story_missions_all_done": "7861e39726a1a750835cfa8c1e1be7b53fb506bd9f1cb67ddc21ba5dd9f5690f",
+  "story_missions_done": "d5d0fd6e64bc18938b08e43e58ce93d191817eab1168fac2f3002a414fcf4740",
+  "story_mistakes_fixed": "03a46c96d97afd786481333fbb8e911c0d1cc4722059e1bcbc5b7a4cab614286",
+  "story_practice_complete": "0a468d63eadba5aff2ebb5b26819aa6b9cb1fd411dd9e4922ab8f44cf2efe3e3",
+  "story_review_complete": "76ca6947651ae285f90e6df12d021ae4041b1f29080c85d9c2d456ef65c7412c",
+  "story_score": "bfe54c2c0efd687cad794b7b9a89060dbbdf6660433699f77864a9a15ddcd516",
+  "story_time": "2a2398d9ff2b2b5d47a478d8fe048b29a24a5e18ec8661e17f4a5a3bfd52dc1b",
+  "story_view": "c8fec9ffa593e4d3c0f699486724aa6a66b6ab0cb01fa6b74ea3be6d3619e6b5",
+  "story_writing_complete": "ee6ba791c3df01dce6664d8a38e83888da453cd0e7f6b16598cd46dbe43a3f73"
+}
+-->
+<resources>
+    <!-- A screen's title after a finished review of earlier lessons. -->
+    <string name="story_review_complete">Powtórka ukończona</string>
+    <!-- A screen's title after a finished practice. -->
+    <string name="story_practice_complete">Ćwiczenie ukończone</string>
+    <!-- A screen's title after a finished writing task. -->
+    <string name="story_writing_complete">Pisanie ukończone</string>
+    <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
+    <plurals name="story_answers_right">
+        <item quantity="one">%1$s z %2$s poprawnie</item>
+        <item quantity="few">%1$s z %2$s poprawnie</item>
+        <item quantity="many">%1$s z %2$s poprawnie</item>
+        <item quantity="other">%1$s z %2$s poprawnie</item>
+    </plurals>
+    <!-- Under a number: a swipe round's score, its right answers minus its wrong. -->
+    <string name="story_score">wynik</string>
+    <!-- Under a duration such as "6 min": how long the task just finished took. -->
+    <string name="story_time">czas</string>
+    <!-- Under a row of checks: how many mistakes a practice fixed. -->
+    <plurals name="story_mistakes_fixed">
+        <item quantity="one">%d błąd poprawiony</item>
+        <item quantity="few">%d błędy poprawione</item>
+        <item quantity="many">%d błędów poprawiono</item>
+        <item quantity="other">%d błędu poprawiono</item>
+    </plurals>
+    <!-- A screen's title when a task finished the last of today's missions. -->
+    <string name="story_missions_all_done">Dzisiejsze misje ukończone</string>
+    <!-- A screen's title when a task finished one or more of today's missions. -->
+    <plurals name="story_missions_done">
+        <item quantity="one">Misja ukończona</item>
+        <item quantity="few">Ukończono %d misje</item>
+        <item quantity="many">Ukończono %d misji</item>
+        <item quantity="other">Ukończono %d misji</item>
+    </plurals>
+    <!-- Opens the certificate the learner just earned. -->
+    <string name="story_view">Zobacz</string>
+    <!-- The kind of document, above the learner's name on a drawn certificate. -->
+    <string name="story_certificate_kind">Certyfikat ukończenia</string>
+    <!-- The kind of the day's next stop, as a small chip over its title. -->
+    <string name="story_kind_lesson">Lekcja</string>
+    <string name="story_kind_review">Powtórz materiał</string>
+    <string name="story_kind_practice">Ćwicz</string>
+    <string name="story_kind_mistakes">Błędy</string>
+    <string name="story_kind_mock">Egzamin próbny</string>
+    <string name="story_kind_challenge">Wyzwanie</string>
+    <string name="story_kind_writing">Pisanie</string>
+    <string name="story_kind_call">Rozmowa</string>
+    <string name="story_kind_mind_maps">Mapy myśli</string>
+</resources>

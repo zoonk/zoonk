@@ -8,6 +8,7 @@
   "mistakes_cause_trap": "c77550171a548d3c5d429b6fbe423fb2b1f477c0f0cc17b27f594bf9a27ba388",
   "mistakes_empty_fixed": "1aa6819f8fb51b80f44e40842933e34b4fdd0ff83bde29a9114ae7aa06666bfe",
   "mistakes_empty_open": "4b61bfa19b04ef1a3f6750bb8bdd104d0e13f91732bae1577b36035df60d68f9",
+  "mistakes_fixed_count": "b45d9b39be5b2a55af07710354d2e38d19b9b076889d6841d6c5f782df7fef40",
   "mistakes_more_failed": "a58db17df65abdf5bed312a0a24c0402fce355750c5d9e9a2f886f3f50ab17fc",
   "mistakes_notebook_title": "dd28a2802df57f96800bc47ef85cc0e466240497c84c059eb590382f1b24dcb2",
   "mistakes_nothing_title": "509badb5c47e37e2ee98a8d8928589cc23e3ba6ccc59b417d171afd9786d8883",
@@ -16,6 +17,7 @@
   "mistakes_practice": "5a8cad7918287c6d0d9730e1c2684eaf6e22d81277a489c4ba795fd08e3b6ba1",
   "mistakes_practice_again": "f3e2811f4827af6f7a9ff5b2f5fa0105981382c93c25832ae12c7d7da110477e",
   "mistakes_practice_already_fixed": "c9758cd4f97ae760756ce5763db56c2b3c61cf246ad47b175aa6bed65803987b",
+  "mistakes_practice_count": "5e32d3972adcb58706610377a7d2c393a437611aa8436b789860cc02b60ededd",
   "mistakes_practice_done": "ca409549e922038e8fd4364f869939dc000219a8dfa0b5cdb10d3c0ca7cee5cf",
   "mistakes_practice_end": "18ac011c0fee75e79297ec7f0d8b042ed79ca18091d24681be9becf9a0766d9f",
   "mistakes_practice_later_day": "d95a01bad198fbec18ab91084e2da5355226b8b565ae77c33fdf44d25fd6a4ec",
@@ -29,7 +31,8 @@
   "mistakes_practice_unsupported_title_one": "caecd37d3f1c54621975080a595ef6f21c97dc635859581134332b471d1d7c34",
   "mistakes_show_more": "2c164cf6dd85af6fd66b971327e578dc1827b991d436b1d26aa2b4894d171035",
   "mistakes_tab_fixed": "be174f021dc1934a24a022c95e48d8062e838ddf136a5b59de6c79a6461b9c18",
-  "mistakes_tab_open": "542177898f2094b1c2fb785d6be3995d5c21f21e458e6da9b53cd8f21c4de1a8"
+  "mistakes_tab_open": "542177898f2094b1c2fb785d6be3995d5c21f21e458e6da9b53cd8f21c4de1a8",
+  "mistakes_to_fix_count": "1e6ac106fe01194850cf9c9269b5bdf437d62423d05ab1650ef9bc2bd4fc3eef"
 }
 -->
 <resources>
@@ -39,6 +42,16 @@
     <string name="mistakes_nothing_title">Rien à corriger</string>
     <string name="mistakes_notebook_title">Carnet d’erreurs</string>
     <string name="mistakes_practice">Corriger tes erreurs</string>
+    <!-- Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”. %1$s is the number. -->
+    <plurals name="mistakes_practice_count">
+        <item quantity="one">Corriger %1$s erreur</item>
+        <item quantity="many">Corriger %1$s erreurs</item>
+        <item quantity="other">Corriger %1$s erreurs</item>
+    </plurals>
+    <!-- The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”. %1$s is the number. -->
+    <string name="mistakes_to_fix_count">%1$s à corriger</string>
+    <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
+    <string name="mistakes_fixed_count">%1$s corrigées</string>
     <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">À corriger</string>
     <!-- The notebook's tab of mistakes the learner fixed in practice. -->

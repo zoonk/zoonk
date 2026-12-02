@@ -15,7 +15,6 @@
   "certificates_caption_level": "07e857ad9480b35fdb4e01811dbed41c00fb19e0d083c9f66ae5aaa119a4bf75",
   "certificates_certificate": "22c0487340ab86e183335330fcd18813f5c633de3c3f86f80c74902f68a5deb0",
   "certificates_change": "8ba886c6df2ff9932e03e173c8f5ed6c57bec30d070f978703df5d3b4e39fe31",
-  "certificates_change_name": "9f4796c72c1c6bd3e1d545bb79122ecf877456246b770fde393ec5093eec67fb",
   "certificates_continue_learning": "db5b0d06289c9f02edaaba948491a498afa94989d93ce3e621a3fc44eb064a79",
   "certificates_copied": "d640653e665de1d799a3509e78dbfbf09e9fd5a24b8f0bc6211419faaaff8c78",
   "certificates_copy": "09b02d8b01f3ab3a46aafbbb43507b6a3af3464ef680b1c375b727c293e695ea",
@@ -23,7 +22,6 @@
   "certificates_course_complete": "7423e499c90f5b377eff2740e680d3163e9a15d9472712021c7a1a3cc0900a89",
   "certificates_course_level": "cd2964a3f3f5b3e4c9a7302f68b20cd566a8cd8413aab61ece714831b33bd7a2",
   "certificates_course_on_zoonk": "271188463ac522f341cbd221131950de0be845bed772f9f92905f91bd3ead7ff",
-  "certificates_course_ready": "80f892379964b9006679d9e859ee98d740e64ef4fa6dbfda62687733471cc714",
   "certificates_detail_completed": "c235b83dd2398a72b0d561b7f329de693a7471fd1531374b1de25e39ba84362b",
   "certificates_detail_id": "a9598f49c2186214f2c53fc0a643c033e47cb1312953035bcd913d56f38e4776",
   "certificates_detail_lessons_studied": "da576e2a7ac5eb6dcf88f1413cae9b4cb858e9e20dfd1e0ab24d67bf73a297ac",
@@ -34,13 +32,11 @@
   "certificates_details": "208c5e88c21d30e3499f0ed686337b21855b00b5fcb226c336929b471b247b4e",
   "certificates_download": "a7ef56337b4757bbefd8d71a0ba278236afd3035ca445e7942d371643ab4fdab",
   "certificates_downloaded": "862c8e9ae03463d24baa71aabbcab1fc448e39fca1f7da5b6657bbd45a2e418d",
-  "certificates_earned": "1a5c8500bd794b75aa094f43c5db66da29cd8a8156af92b3666e1c055faec035",
   "certificates_empty_title": "a1647625f3b3cfd4e2af45bde1d985d8f2048ac49168f96ab580b8f6f160cfc5",
   "certificates_gate_title": "32e4451ec660b6290e2d2c4ba32643e58d5a1c04236c6bc3c55cddd1c0f6a044",
   "certificates_get": "549d5f8fbbba6eb8771c1395f237372d6791d9ebabb3c283bc1ce05406f07b72",
   "certificates_issued_on": "bd25682561692e9dab9f2345d4b68af85c610f1f32d5ec7e01e0e14145352f87",
   "certificates_language_level": "9a929089174b475ba8499786dc5907e76d95c0a0a217b247b927293f7cceb9f1",
-  "certificates_language_ready": "d8ee76c9cefe0e4b5c949d102698aff299a16dbd34b0cf91057670c5b7851eb9",
   "certificates_lessons": "cbb5836737560926feadde2fe45c4afbc1b6d1f6fbf752d37b789e6f58fd4614",
   "certificates_level_complete": "eff50704b3c23634ac951b3803c3488999df00f18779993f7d9d4c98f626b33f",
   "certificates_level_on_zoonk": "9942b3dbadd42dcbcca5d7ed39320047e6d5993073c83fc9f7429db4eb11e765",
@@ -68,15 +64,12 @@
   "certificates_name_placeholder": "8b1db3f4da370df7ed234a5a04162a414d72619229b2e408ced7ea32c83cd7f1",
   "certificates_name_save_failed": "9250e952475765a70a917dfd5deb3c6b7fbee31c14dfcbc68720ec17a4b8f683",
   "certificates_not_found": "32b562ec63ca8c3120392afd941c3d07415f4d9e14aa1d178443db930f58c290",
-  "certificates_on_your_certificate": "14d1cb3ac472941a031297814367351fb9595ca0688b0a26eaaaad678056eb0e",
+  "certificates_of_completion": "d0154f8c299f5c91301f2fc6cea75de4b3073cc7943e82dec6538670edccec43",
   "certificates_picture_failed": "b5726ca716a6a049673950171174927f3bd94ef084b3545ed552a3e71d85e4c2",
+  "certificates_plan_share": "5be7b8c1a28147b6078d4d7d0af50f4d22eb4ecc3fcc83183b8745b0f46d11e1",
   "certificates_print": "76cc37eab3020054d4093ebed2127b220546291aec2a37657bde322110f6c353",
   "certificates_recipient_name": "cf0c1ac82646884dcbe82670a60b9b088cfee8ab6b42e1cc0f2ee1aeee811fbb",
   "certificates_save": "b390ac37e7061ea024360fef33c44f7a52741c28e25e1bbaa903e4d7989bac1f",
-  "certificates_saved_one": "1b46ce1bba34a353b5e5aa0fb05908088aa86d97200b1967cc09df943551c685",
-  "certificates_saved_several": "27bc86dee99d919f859a2e0e60fc56f5a37368079458d8f9af5c5dfcb381c8d4",
-  "certificates_see_yours": "0bcfbf8eef0dd78271921bcdb597e65b7813068ade7fa8a3f35537859595ed77",
-  "certificates_several_ready": "c7dae0941b4d87d5e46a7581c5bd5ddc20be96a1230f73c74e19f9df6dfc4dab",
   "certificates_share": "c53231c847ffa607d8ba737bacc96cf9790f2a0813425670739a82188f36c15b",
   "certificates_title": "5409f1bac51719b30e4fb2f7aa1f0bc32b9ec54f73f60c43f98e80ed7d82673e",
   "certificates_topics_covered": "0b4accb1eebf55dc3ff30935bb057a535fcc8b50e22d346172a2e3aab55c999f",
@@ -96,6 +89,10 @@
     <string name="certificates_empty_title">아직 인증서가 없어요</string>
     <string name="certificates_continue_learning">계속 학습하기</string>
     <string name="certificates_your_next">다음에 받을 인증서</string>
+    <!-- Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”. -->
+    <string name="certificates_plan_share">계획의 %1$s</string>
+    <!-- The kind of document, above the learner's name on a certificate. -->
+    <string name="certificates_of_completion">수료 인증서</string>
     <string name="certificates_gate_title">인증서를 받으려면 구독이 필요해요</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">인증서 보기</string>

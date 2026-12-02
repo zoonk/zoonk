@@ -19,8 +19,8 @@
   "challenge_mock_gate": "172c3f4df70146a82262e9ca464f0fcb4433edec5e353d58980171956ae8939f",
   "challenge_mock_start": "103cc61f4dbc1ff8c58711426f05c6bb209058218f2d4d60443c0d0b2ab692fe",
   "challenge_move": "4502a05b69ac429b1bf97f568009d0ad183b7ae96176bb53cdff242dc9caac50",
-  "challenge_move_before_monday": "30d0438ed2a4eb7de77a04140fcc690c74223e25b27c707dc92136e3f69a78b7",
-  "challenge_move_collision": "961295be33cb32725adb406f93762ab5d9860dc6f87074fd10b92b6bdf86ef5e",
+  "challenge_move_before_monday": "4f476326da60fd42609bdcbfb6d1cbfdc87945c05137194db69c1f5b7e4155bd",
+  "challenge_move_collision": "ab00f6b8b35335052707501a38a58a8fa450c2d797e58c9175509b85b99b95c3",
   "challenge_move_no_room": "ca23c92eef68101f9b82cb1948bdb7588235b3fd2580e15caef489923cdf3eb6",
   "challenge_move_unfunded": "962522d9b97882dd3f527452c9acbc566a821f655c4cf00c946631c5e942a882",
   "challenge_moved_detail": "d49128a37c4ad884f85aea18b78edfae9d5e44b501ce5efd1e365651654e5875",
@@ -34,6 +34,7 @@
   "challenge_penalty_costs": "b36f2b82700e2a61ddff20617bb82e3cccaaca5cbb4a62e3fc9bf1afd4557841",
   "challenge_prize": "4ca4e677a659fe11e6c32ae7e23a46aabf5eaddb531e50183304e72a60fd8e52",
   "challenge_questions": "8f361047b124a51f32f18f4989ebaf00e81deb08718d8da9286f2e0fcab3ef17",
+  "challenge_questions_recordings": "1b81e9bd7adede3d0dc9bcbe694b8ce590208c4de3cc7c5d164ec79ea34ea4d7",
   "challenge_result_at_end": "4f6f671a169488845d3439bb0f6e4d2d66904fb50d95a84d52737603ff4acb47",
   "challenge_section_questions": "e608345d5747ee582e2f20639f4d9392a5c5e5e3daa5bfde75f2f9a3d0bc25ad",
   "challenge_section_size": "998ed42aabd4af37fc185d105e2a27f50d5771db29d487191a36e49bbb8e44a1",
@@ -66,6 +67,10 @@
     <string name="challenge_weekly_detail">今週学んだ内容から出題されます。</string>
     <plurals name="challenge_questions">
         <item quantity="other">%d問</item>
+    </plurals>
+    <!-- How many questions a Trickster duel asks, each on a recording played as in the exam. -->
+    <plurals name="challenge_questions_recordings">
+        <item quantity="other">録音で出題される問題が%d問</item>
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">脳力 +%1$s</string>
@@ -122,8 +127,8 @@
     <string name="challenge_moved_title">%1$sに移動しました</string>
     <string name="challenge_moved_detail">時間を確保するため、その後のレッスンの日程をずらしました。</string>
     <string name="challenge_undo">元に戻す</string>
-    <string name="challenge_move_before_monday">週間チャレンジや模試を移動できるのは、来週の月曜日以降です。日程はそのままです。</string>
-    <string name="challenge_move_collision">その日はすでに週間チャレンジか模試があるため、元の日程のままです。</string>
+    <string name="challenge_move_before_monday">変更できるのは来週月曜日以降の日付だけです。このままになります。</string>
+    <string name="challenge_move_collision">その日はすでにトリックスター、会話練習、または模試があるため、これは移動できません。</string>
     <string name="challenge_move_no_room">月曜日の学習計画には、このチャレンジを入れる時間がありません。日程はそのままです。</string>
     <!-- %1$s is the mock's length, like 5 hr, describing the mock as in "a 5-hour mock exam"; %2$s is the day it would move to, like Nov 3 ("on Nov 3"). -->
     <string name="challenge_move_unfunded">%1$sの模試を%2$sに移すには、学習計画の時間が足りません。日程は元のままです。</string>

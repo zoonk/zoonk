@@ -2,9 +2,12 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "446f5e7529c2a2800b13a844d08e5a920ffa3866e6f89351fcd709520bba437e",
+  "mock_chooser_an_essay": "b0908ddd4c534fa37282da19596a7acce9b00f2814e9b72a30b1ff4f3518c721",
   "mock_chooser_both_tests": "97e4928f6b72953b85b8d74bd09923e0d295a07d256fd43bc35beca3caf47f70",
   "mock_chooser_day": "b9992d4c90acd9e43bcfdd06258b5bd8742e6748510727923ce6d989b36bd094",
   "mock_chooser_day_without": "588b35bf9ea0138ba23407e2e71a627ec5cfdf2490037a3d7978963cbe217f2e",
+  "mock_chooser_essay": "3ac182ef89aea3a7c61b88f3694ad08ac2110478214ce856267026020b4b2b95",
+  "mock_chooser_essays": "6346585cb7a907d3fbb92886c590c527a055abf3c473d18ac6155f110b50a85c",
   "mock_chooser_exam_tests": "5cd257c60a204bf6fab63fcf6496baa0e845005184ca5daaf7ae4ffe1cacd749",
   "mock_chooser_failed": "b4796a9ed1ef0dc0477e806daa3605dca6aa9835c8a3468589f544fdd3733187",
   "mock_chooser_full_exam": "5e4e5a0d4704e7dfbf6c3cf12bb311e6267956926e88cfc6fde9cb501d62ac9a",
@@ -54,4 +57,14 @@
     <string name="mock_chooser_full_exam_without">El examen completo, sin %1$s</string>
     <string name="mock_chooser_failed">No pudimos empezar el simulacro. Inténtalo de nuevo.</string>
     <string name="mock_chooser_last_mock">Tu último simulacro de examen</string>
+    <!-- A mock exam option that is only the exam's written part, an essay. -->
+    <string name="mock_chooser_essay">Redacción</string>
+    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
+    <plurals name="mock_chooser_essays">
+        <item quantity="one">%1$d redacción</item>
+        <item quantity="many">%1$d redacciones</item>
+        <item quantity="other">%1$d redacciones</item>
+    </plurals>
+    <!-- Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
+    <string name="mock_chooser_an_essay">una redacción</string>
 </resources>

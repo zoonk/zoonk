@@ -23,6 +23,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -83,6 +84,7 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WeekGrid
 import com.zoonk.android.ui.components.WeekGridDay
 import com.zoonk.android.ui.components.WeekGridSize
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.color
 import com.zoonk.android.ui.format.DateStyle
@@ -213,7 +215,7 @@ private fun StatRow(
     drawing: (@Composable () -> Unit)? = null,
 ) {
     ListRow(
-        headline = { Text(title) },
+        headline = { WholeWordsText(title, LocalTextStyle.current) },
         onClick = onClick,
         leading = { Box(Modifier.width(STAT_MARK), contentAlignment = Alignment.Center) { mark() } },
         trailing = {

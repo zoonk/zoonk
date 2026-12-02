@@ -2,9 +2,12 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "b27a9145f8317da70d8410e84361ac49258bc51b8cd374ddb9e3b58546be91b1",
+  "mock_chooser_an_essay": "6ca49ad32a2ecc3621b733643883aa9737ed7eb84eba4883cbf5058f46a39125",
   "mock_chooser_both_tests": "9155f86449c7636a366fc686b67f1155db915d73b459dac2d5b2ffab810a2de0",
   "mock_chooser_day": "18a3c177f626fae2d3b5eb111edfce00d08e8b79ab6279b9dfb459dbabb5c05b",
   "mock_chooser_day_without": "869e50c36e08ebc89f4841dc57cdcf933b907ebfe291d2c9dffa849c140a7b4f",
+  "mock_chooser_essay": "78288cf707eb1dd56006cb81e8fb6662a335245eb9cc9f9629bae961ddaf9281",
+  "mock_chooser_essays": "e426b3c315112abe3b6ca4d7f5ab8fd5564901ef454693b9dfb9a5a43df23c97",
   "mock_chooser_exam_tests": "ebfacc7dfc01c7febdc8aac39ee96f36b8a06cd8139a726b1919b0caeb86dcec",
   "mock_chooser_failed": "6af053baea0bb024cd0723150c42782f282d654b8a6d0f836c06387cda4c05d6",
   "mock_chooser_full_exam": "ec96209182f70bbcc7c5cf2a52fd95dc8b180ed146f2d94b7e2ce4e2e7f71053",
@@ -50,4 +53,12 @@
     <string name="mock_chooser_full_exam_without">전체 시험, %1$s 제외</string>
     <string name="mock_chooser_failed">모의고사를 시작하지 못했어요. 다시 시도해 보세요.</string>
     <string name="mock_chooser_last_mock">최근 모의고사</string>
+    <!-- A mock exam option that is only the exam's written part, an essay. -->
+    <string name="mock_chooser_essay">에세이</string>
+    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
+    <plurals name="mock_chooser_essays">
+        <item quantity="other">%1$d개 서술형</item>
+    </plurals>
+    <!-- Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
+    <string name="mock_chooser_an_essay">서술형</string>
 </resources>
