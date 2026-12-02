@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -20,10 +21,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
@@ -33,7 +36,6 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.ceremonies.CertificateCeremony
 import com.zoonk.android.feature.ceremonies.CertificatesMoment
-import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.ceremonies.MomentCeremony
 import com.zoonk.android.feature.ceremonies.SessionCeremony
 import com.zoonk.android.feature.ceremonies.momentBuddy
@@ -45,11 +47,16 @@ import com.zoonk.android.feature.livecall.LiveConversationCalls
 import com.zoonk.android.feature.session.DayMoment
 import com.zoonk.android.feature.session.ReachedFacts
 import com.zoonk.android.feature.session.missionMomentFacts
+import com.zoonk.android.feature.story.Earned
+import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.earnedBeats
+import com.zoonk.android.feature.story.storyMissions
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.OnVisitEnd
 import com.zoonk.android.ui.characters.buddyName
+import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.NotFoundMessage
@@ -92,13 +99,6 @@ fun ConversationScreen(
     ConversationEntry(id, app, exits, from = route.from, mock = route.mock)
 }
 
-/** A saved call's certificates, its milestone ceremony and the day's moment, drawn with the learner's buddy. */
-internal class CallMoments(
-    val ceremony: MomentCeremony,
-    val dayMoment: @Composable (CompletedLanguageConversation) -> Unit,
-    val certificates: CertificatesMoment? = null,
-)
-
 /** With [startWith], the call starts as soon as it's read, from the tap that opened it (a checkpoint's Start). */
 @Composable
 internal fun ConversationEntry(
@@ -130,33 +130,7 @@ internal fun ConversationEntry(
                 scope = app.scope,
             )
         }
-    val moments =
-        remember(app, exits) {
-            CallMoments(
-                ceremony = { milestone, onClose -> SessionCeremony(app, milestone, onClose) },
-                dayMoment = { completion -> CallDayMoment(app, completion) },
-                certificates = { awarded, onClose ->
-                    CertificateCeremony(app, awarded, onClose, onSeePlus = { exits.open(AppRoute.Subscription) }, app.timeSource)
-                },
-            )
-        }
-    ConversationContent(model, app.speech, exits, moments, startWith, fromExam = from == FROM_EXAM, fromMock = mock != null)
-}
-
-@Composable
-private fun CallDayMoment(
-    app: AppContainer,
-    completion: CompletedLanguageConversation,
-) {
-    val buddy = momentBuddy(app)
-
-    DayMoment(
-        missions = completion.missionMoment?.missionMomentFacts(),
-        reached = ReachedFacts(completion.reached.level, completion.reached.energy),
-        ceremony = completion.ceremony?.kind,
-        buddy = buddy.look,
-        buddyName = buddy.name,
-    )
+    ConversationContent(model, app.speech, exits, startWith, fromExam = from == FROM_EXAM, fromMock = mock != null)
 }
 
 @Composable
@@ -164,7 +138,6 @@ internal fun ConversationContent(
     model: ConversationViewModel,
     speech: SpeechPlayer,
     exits: ConversationExits,
-    moments: CallMoments,
     startWith: Boolean? = null,
     fromExam: Boolean = false,
     fromMock: Boolean = false,
@@ -198,7 +171,7 @@ internal fun ConversationContent(
         }
 
         is LoadState.Loaded -> {
-            Conversation(state.value, model, speech, exits, moments, startWith, fromExam, fromMock)
+            Conversation(state.value, model, speech, exits, startWith, fromExam, fromMock)
         }
     }
 }
@@ -209,7 +182,6 @@ private fun Conversation(
     model: ConversationViewModel,
     speech: SpeechPlayer,
     exits: ConversationExits,
-    moments: CallMoments,
     startWith: Boolean?,
     fromExam: Boolean,
     fromMock: Boolean,
@@ -260,43 +232,62 @@ private fun Conversation(
         )
 
     if (result != null) {
-        // A call opened after it ended was celebrated then; one just saved shows its milestone's ceremony before its result.
-        MomentAfterCeremony(
-            milestone = completed?.ceremony?.takeUnless { fromMock },
-            ceremony = moments.ceremony,
-            certificates =
+        // A call opened after it ended was celebrated then: it tells what it earned no more.
+        val earned =
+            remember(completed, fromMock) {
                 completed
-                    ?.certificates
                     ?.takeUnless { fromMock }
-                    .orEmpty()
-                    .map { it.naming },
-            certificatesMoment = moments.certificates,
-        ) {
-            val dayMoment: @Composable () -> Unit = { completed?.let { moments.dayMoment(it) } }
-            when {
-                conversation.kind == LanguageConversation.Kind.SPEAKING_MOCK -> {
-                    SpeakingMockResult(conversation, resultActions, dayMoment)
-                }
-
-                examTask != null -> {
-                    ExamSpeakingResult(conversation, examTask, resultActions, dayMoment)
-                }
-
-                else -> {
-                    CelebrationScope(play = completed != null) {
-                        ConversationResult(
-                            conversation = conversation,
-                            result = result,
-                            speech = speech,
-                            onContinue = exits::close,
-                            onClose = exits::close,
-                            onSubscribe = onSubscribe,
-                            dayMoment = dayMoment,
+                    ?.let { done ->
+                        val id = done.id.toString()
+                        earnedBeats(
+                            Earned(
+                                id = id,
+                                ceremony = done.ceremony,
+                                certificates = done.certificates,
+                                level = done.reached.level,
+                                energy = done.reached.energy,
+                                missions = done.missionMoment?.storyMissions(id),
+                            ),
                         )
+                    }.orEmpty()
+            }
+        val wayOn = resultActions.nextTask.takeIf { examTask != null } ?: exits::close
+        val wayOnLabel =
+            if (examTask?.nextTask != null && resultActions.nextTask != null) R.string.conversation_next_task else R.string.steps_continue
+
+        Story(
+            beats = earned,
+            live = completed != null,
+            onClose = exits::close,
+            navigate = exits::open,
+            goalId = conversation.goalId,
+            lastActions = { main -> Button(onClick = wayOn, modifier = main) { Text(stringResource(wayOnLabel)) } },
+            opening = { page ->
+                when {
+                    conversation.kind == LanguageConversation.Kind.SPEAKING_MOCK -> {
+                        SpeakingMockResult(conversation, resultActions, page)
+                    }
+
+                    examTask != null -> {
+                        ExamSpeakingResult(conversation, examTask, resultActions, page)
+                    }
+
+                    else -> {
+                        CelebrationScope(play = completed != null && !page.returned) {
+                            ConversationResult(
+                                conversation = conversation,
+                                result = result,
+                                speech = speech,
+                                onContinue = exits::close,
+                                onClose = exits::close,
+                                onSubscribe = onSubscribe,
+                                page = page,
+                            )
+                        }
                     }
                 }
-            }
-        }
+            },
+        )
         return
     }
 
