@@ -267,7 +267,7 @@ fun earnedMissions(
 private fun Earned.awardBeats(): List<StoryBeat> =
     buildList {
         level?.let { reached ->
-            Belt.fromKey(reached.color.value)?.let { add(StoryBeat.Level("level:$id", it, reached.level.toInt(), 0)) }
+            Belt.fromKey(reached.color.value)?.let { add(StoryBeat.Level("level:$id", it, reached.level.toInt(), reached.brainPower)) }
         }
         energy?.let { add(StoryBeat.Energy("energy:$id", it)) }
         missions?.let(::add)
