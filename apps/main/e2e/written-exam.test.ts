@@ -55,13 +55,16 @@ test.describe("Written exam practice", () => {
         await other.goto("/today");
 
         await expect(
-          other
-            .getByRole("button", { name: /, draft saved$/u })
-            .or(other.getByRole("link", { name: /, draft saved$/u })),
+          other.getByRole("button", {
+            exact: true,
+            name: "Write the 30-line question, draft saved",
+          }),
         ).toBeVisible();
 
         const resume = other.getByRole("button", { exact: true, name: "Continue" });
-        await expect(resume).toHaveAccessibleDescription("Write the 30-line question");
+        await expect(resume).toHaveAccessibleDescription(
+          /^Write the 30-line question ?, draft saved$/u,
+        );
         await resume.click();
 
         await expect(other).toHaveURL(new RegExp(`/essay/${day.blockId}`, "u"));
