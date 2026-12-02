@@ -84,7 +84,6 @@ function isMockState(state: ScenarioState | undefined): state is MockState {
   return MOCK_STATES.some((known) => known === state);
 }
 
-/** What the copy's mock day opens on: the mock's start, or its running paper, blank or answered. */
 async function openSeededMock({
   copy,
   state,
