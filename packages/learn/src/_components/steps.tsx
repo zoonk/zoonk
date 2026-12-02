@@ -88,6 +88,7 @@ export function Steps({
   finalSecondAction,
   headerEnd,
   items,
+  title,
 }: {
   aside?: TaskFrameAside | null;
   exitHref: string;
@@ -97,6 +98,8 @@ export function Steps({
   finalSecondAction?: React.ReactNode;
   headerEnd?: React.ReactNode;
   items: StepsItem[];
+  /** What the steps are about, named in the header over their dots. */
+  title?: string;
 }) {
   const t = useExtracted();
   const asideShown = useTaskAsideShown();
@@ -197,8 +200,9 @@ export function Steps({
       }
       headerEnd={headerEnd}
       headerTitle={
-        phone.total > 1 ? (
-          <>
+        title || phone.total > 1 ? (
+          <span className="flex flex-col items-center gap-1.5">
+            {title && <span className="max-w-full truncate">{title}</span>}
             {phone.total > 1 && (
               <StepDots
                 className={cn(split && "with-aside:hidden")}
@@ -213,7 +217,7 @@ export function Steps({
                 total={wide.total}
               />
             )}
-          </>
+          </span>
         ) : null
       }
     >
