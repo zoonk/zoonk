@@ -185,7 +185,7 @@ fun CheckpointScreen(
             } else {
                 val skip = studyBlockSkip(app, navigator, shown.read.checkpoint.sessionId, select = { it.id == blockId })
                 val canSkip = shown.state.verdicts.isEmpty() && !shown.state.pending
-                CompositionLocalProvider(LocalStudyBlockSkip provides (if (canSkip) skip else StudyBlockSkipAction())) {
+                CompositionLocalProvider(LocalStudyBlockSkip provides (if (canSkip) skip else skip.copy(skip = null))) {
                     DuelPlay(shown, viewModel, app)
                 }
             }

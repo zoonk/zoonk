@@ -92,6 +92,7 @@ fun StoryUpNext(
             shownDate = queue.localDate.toString(),
             modelKey = "up-next-skip:${queue.sessionId}",
             select = { it.id == step.id },
+            stops = false,
         )
 
     LaunchedEffect(move.leaving) { move.leaving?.let(navigator::leaveTaskFor) }

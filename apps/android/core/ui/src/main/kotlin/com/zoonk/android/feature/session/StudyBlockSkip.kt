@@ -27,8 +27,10 @@ import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
@@ -53,12 +55,16 @@ class StudyBlockSkipViewModel(
     private val today: Resource<TodayRead>,
     private val analytics: EventTracker,
     private val prepare: suspend () -> Boolean = { true },
+    private val steps: SessionSteps? = null,
 ) : ViewModel() {
     constructor(app: AppContainer, prepare: suspend () -> Boolean = { true }) :
-        this(app.sessions, app.studySessions, app.today.today, app.analytics, prepare)
+        this(app.sessions, app.studySessions, app.today.today, app.analytics, prepare, app.studyOpener)
 
     val visit = Visit()
     val completed = visit.outcome<UUID>()
+
+    /** The stopped day's summary, once the task saved what it holds and the day stopped. */
+    val stopped = visit.outcome<AppRoute>()
     val failed = visit.outcome<Unit>()
     var busy by mutableStateOf(false)
         private set
@@ -130,6 +136,33 @@ class StudyBlockSkipViewModel(
             }
         }
     }
+
+    /** Main's "Stop for today" in a task's menu: the day ends here, and what's left waits on Today. */
+    fun stop(sessionId: UUID) {
+        val steps = steps ?: return
+        if (busy) return
+        val started = visit.number
+        failed.clear()
+        busy = true
+        viewModelScope.launch {
+            try {
+                if (!prepare() || started != visit.number) return@launch
+                when (val result = steps.stop(sessionId)) {
+                    is MutationResult.Done -> {
+                        stopped.send(started, result.value)
+                    }
+
+                    is MutationResult.Failed -> {
+                        failed.send(started, Unit)
+                    }
+
+                    MutationResult.Obsolete -> {}
+                }
+            } finally {
+                busy = false
+            }
+        }
+    }
 }
 
 @Composable
@@ -150,10 +183,15 @@ fun studyBlockSkip(
     modelKey: String = "study-block-skip",
     select: (DayStep) -> Boolean,
     prepare: suspend () -> Boolean = { true },
+    stops: Boolean = true,
 ): StudyBlockSkipAction {
     val model = viewModel(key = modelKey) { StudyBlockSkipViewModel(app, prepare) }
     StudyBlockSkipVisit(model, app.snackbars)
     ActOn(model.completed) { navigator.showRoot(AppTab.Today) }
+    ActOn(model.stopped) { route ->
+        navigator.closeTask()
+        navigator.open(route)
+    }
 
     val read =
         if (sessionId != null) {
@@ -175,6 +213,7 @@ fun studyBlockSkip(
             } else {
                 null
             },
+        stop = day?.sessionId?.takeIf { stops && step != null }?.let { saved -> { model.stop(saved) } },
     )
 }
 
@@ -184,6 +223,8 @@ data class StudyBlockSkipAction(
     val busy: Boolean = false,
     val noun: SkipNoun? = null,
     val skip: (() -> Unit)? = null,
+    /** Set in a task of a started day: ends the day from here. */
+    val stop: (() -> Unit)? = null,
 )
 
 /** What a skip takes off the day, named as its screen names it (main's `SkipNoun`), so "this" never reads as one question. */
@@ -218,7 +259,7 @@ fun TaskBlockMenu(
     label: String? = null,
     other: (@Composable (close: () -> Unit) -> Unit)? = null,
 ) {
-    if (action.skip == null && other == null) return
+    if (action.skip == null && action.stop == null && other == null) return
     val description = label ?: if (step == null) stringResource(R.string.feedback_more) else studyBlockOptionsLabel(step)
     StudyBlockOptions(description, enabled = !action.busy) { close ->
         other?.invoke(close)
@@ -229,6 +270,16 @@ fun TaskBlockMenu(
                 close()
                 skip()
             })
+        }
+        action.stop?.let { stop ->
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.session_next_stop)) },
+                onClick = {
+                    close()
+                    stop()
+                },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_stop_circle), contentDescription = null) },
+            )
         }
     }
 }
