@@ -228,13 +228,7 @@ internal fun LanguageDetails(
     val language = standing.progress
     SkillLevelsCard(language)
     CanDoList(language.canDo)
-    language.speaking?.let { paper ->
-        SpeakingPracticeRow(
-            paper.title,
-            onOpen = links::speaking,
-            modifier = Modifier.bleed(LIST_ITEM_INSET),
-        )
-    }
+    if (language.speaking != null) SpeakingPracticeRow(onOpen = links::speaking, modifier = Modifier.bleed(LIST_ITEM_INSET))
     language.speakingMock?.let { exam ->
         SpeakingMockCard(exam, language.goal.id, language.speakingMockPaused, start = standing.startCall, open = links::open)
     }

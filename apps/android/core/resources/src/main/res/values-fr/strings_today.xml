@@ -35,8 +35,6 @@
   "today_earlier_lessons": "ba4e3dbe3b3a5ebc6dcf26809001e19bee47cd2ed03f574f90ea478d7ab755c8",
   "today_exam_choice_choose": "5741bdb58ec55beeb8202775641ce754044445d599e16c9ec6df8634436ecda8",
   "today_exam_in_days": "2b5bec9746c7aebe8bd67950017c4109501e9b29390b9485f48aa33544d69eb5",
-  "today_exam_speaking": "c3b817ca5b04739e8cf9cd64f3d5d2f7c572ea8e2948628af55a67cf399d64e0",
-  "today_exam_speaking_detail": "d3b79f7656efdf1c3d5a74779f492e2d02bddc8ee1e8be7096c9f12127bb8230",
   "today_finished_goal": "5c6fb32d13eb4d00c0a0a747715ec1b4f2b63c6360cf2bd573534b45b19ee6a0",
   "today_fit_time_left": "bf5e538b651aa8feea8faeaac22fe3765619f1814d01f04fa7a08255dd83e11b",
   "today_get_lessons": "42d711efe633838a96be601bdf5b1742b0cd7d97da962c4257105fa3e520b6bd",
@@ -300,9 +298,6 @@
     <string name="today_take_mock_detail_by_subject">Quand tu veux : une journée complète d’examen, une demi-journée ou une seule matière</string>
     <string name="today_continue_mock">Continuer ton examen blanc</string>
     <string name="today_continue_mock_detail">Reprends là où tu t’es arrêté</string>
-    <string name="today_exam_speaking">Expression orale type examen</string>
-    <!-- %1$s is the exam's name, such as IELTS. -->
-    <string name="today_exam_speaking_detail">Exercices de %1$s en appel</string>
     <string name="today_notice_exam">Ton examen</string>
     <string name="today_notice_suggested_goal">Objectif suggéré</string>
     <string name="today_insight_label">D’après tes réponses récentes</string>

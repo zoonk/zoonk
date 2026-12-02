@@ -35,8 +35,6 @@
   "today_earlier_lessons": "76e05ad55ae4409118b6bc76c8c269824bd971c1a6e3be87b9381f1c5f61528d",
   "today_exam_choice_choose": "e1b551fcfd26ad668e24233a0ddbb5d4a4208455c39975c9663903570a74be73",
   "today_exam_in_days": "d351b553238f87c66eb1fedf0f3e30f4c8d5daf09bb7d14e8cafff88ec3f81f7",
-  "today_exam_speaking": "94e3d09125aed30b75a553f6c907d6d653d4471efed7ff2b584f566f569a2778",
-  "today_exam_speaking_detail": "79a11efe07541868d93489fddaf96b48ba55a86526d91c74f036b3fc306eae3e",
   "today_finished_goal": "08dc5d52ba7f1b4258cec9d2b09c99380b0104d1c4ecc10aedb926f66b135635",
   "today_fit_time_left": "3caeca2db28e52aace7c83d39cc5afa86b70569d028cde72a6638357871bff66",
   "today_get_lessons": "e867f93c1bb7bd6376a91879bbc994b470d7de375822579f3ffd9337adb266a4",
@@ -307,9 +305,6 @@
     <string name="today_take_mock_detail_by_subject">Kiedy chcesz: cały dzień egzaminu, pół dnia lub jeden przedmiot</string>
     <string name="today_continue_mock">Kontynuuj egzamin próbny</string>
     <string name="today_continue_mock_detail">Wrócisz do miejsca przerwania</string>
-    <string name="today_exam_speaking">Mówienie jak na egzaminie</string>
-    <!-- %1$s is the exam's name, such as IELTS. -->
-    <string name="today_exam_speaking_detail">%1$s: zadania podczas rozmowy</string>
     <string name="today_notice_exam">Twój egzamin</string>
     <string name="today_notice_suggested_goal">Proponowany cel</string>
     <string name="today_insight_label">Na podstawie twoich ostatnich odpowiedzi</string>

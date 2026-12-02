@@ -35,8 +35,6 @@
   "today_earlier_lessons": "48d90ee46609c378b8f8f5a9edca8ad034d15fe34c84e1b6bbd16de5eb469d57",
   "today_exam_choice_choose": "cd4d55901ba5d38ad2547b8701f91a0b26d5d56ba680dcb4aa152b20e02e3a87",
   "today_exam_in_days": "ec17fa6c010a336dc3dc6aa3c851207f510cb86f99fdf4a92038b32fb11b09b7",
-  "today_exam_speaking": "e6683bb109dbdbf167df9881367616dd6b96d19736f38e67c1a6ddd76e966627",
-  "today_exam_speaking_detail": "87f6613f817687107c2bf2dfc4c3b7891fe67099a5d9f17260b0ffd9cf83e685",
   "today_finished_goal": "928616fa2be16f63ca901b38b08809ed7214ea8ebfdcedede92de05bd4aa62ec",
   "today_fit_time_left": "a369b11bdcbbfd373853c22a792c9a55f288ddee0728beaf368f69e084591016",
   "today_get_lessons": "2144bbd64c222e5fd77f534fa358287149c43a6b66d91a07410b3fa3b750f6f5",
@@ -286,9 +284,6 @@
     <string name="today_take_mock_detail_by_subject">원할 때 언제든: 하루치 시험 전체, 반나절 분량 또는 한 과목</string>
     <string name="today_continue_mock">모의고사 이어서 풀기</string>
     <string name="today_continue_mock_detail">멈춘 곳부터 이어서 풀 수 있어요</string>
-    <string name="today_exam_speaking">시험 형식 말하기</string>
-    <!-- %1$s is the exam's name, such as IELTS. -->
-    <string name="today_exam_speaking_detail">%1$s 과제를 대화로 연습하기</string>
     <string name="today_notice_exam">내 시험</string>
     <string name="today_notice_suggested_goal">추천 목표</string>
     <string name="today_insight_label">최근 답변을 바탕으로</string>

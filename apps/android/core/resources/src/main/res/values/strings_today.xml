@@ -149,9 +149,6 @@
     <string name="today_take_mock_detail_by_subject">Whenever you want: a full exam day, half a day or one subject</string>
     <string name="today_continue_mock">Continue your mock exam</string>
     <string name="today_continue_mock_detail">It\'s where you left it</string>
-    <string name="today_exam_speaking">Exam-style speaking</string>
-    <!-- %1$s is the exam's name, such as IELTS. -->
-    <string name="today_exam_speaking_detail">%1$s tasks on a call</string>
     <string name="today_notice_exam">Your exam</string>
     <string name="today_notice_suggested_goal">Suggested goal</string>
     <string name="today_insight_label">From your recent answers</string>

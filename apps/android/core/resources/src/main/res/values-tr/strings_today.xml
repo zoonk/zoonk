@@ -35,8 +35,6 @@
   "today_earlier_lessons": "7662b7a719376feadc615d671582759906098ab957e19f3930ad6ca4adf207ea",
   "today_exam_choice_choose": "f00f538ae0d0895906ce1c25d3e9f7b9ad6c60adb7d27788b440da2a1efbd5ea",
   "today_exam_in_days": "908cff2d5866f2b76e19c5bb503cace086df347b08a68e1168e6c63419cf2a2a",
-  "today_exam_speaking": "2ca91b3e54745f3a937bdf0a39a3f497443480278d87a2937a88deda7e4880a6",
-  "today_exam_speaking_detail": "cc8c483157a40a87f5eabf4b1af4882622947f3360fd7b484cb084f3d07cc630",
   "today_finished_goal": "e6f730d2cb179059c05a34be8d856a7c0e0ffcc18606be18dffaec4724efa385",
   "today_fit_time_left": "81e338c4d0ad4095f2bc412242ec803a36a26764dd262ecf12152d62967ffd14",
   "today_get_lessons": "00e44abf3860f90de2b44777bb56997cf57ee1219a5d7ef9f4dd5ab47cac1b6c",
@@ -293,9 +291,6 @@
     <string name="today_take_mock_detail_by_subject">İstediğin zaman: bir sınav gününün tamamı, yarısı veya tek branş</string>
     <string name="today_continue_mock">Deneme sınavına devam et</string>
     <string name="today_continue_mock_detail">Bıraktığın yerde duruyor</string>
-    <string name="today_exam_speaking">Sınav formatında konuşma</string>
-    <!-- %1$s is the exam's name, such as IELTS. -->
-    <string name="today_exam_speaking_detail">Sohbette %1$s bölümleri</string>
     <string name="today_notice_exam">Sınavın</string>
     <string name="today_notice_suggested_goal">Önerilen hedef</string>
     <string name="today_insight_label">Son cevaplarına göre</string>

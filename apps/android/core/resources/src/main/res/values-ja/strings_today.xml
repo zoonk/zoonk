@@ -35,8 +35,6 @@
   "today_earlier_lessons": "4b017453b37a6c72db24d3d048f046078ae0eac31fdd4d0e0926e06f580c158f",
   "today_exam_choice_choose": "d9cb2efab69311bd9af3ec9931c30f4ab39f7cdf2072f2bf98a97e6e9ea81086",
   "today_exam_in_days": "c0cbcb8fc4f339acca0f2d5e8dd8ee43fdb15cd1026ae99d24730f0ef028a51b",
-  "today_exam_speaking": "1222d5244052de4d91d18b4a8378b8b2617138a9c47dd764d23443b07449e8c6",
-  "today_exam_speaking_detail": "92c8911bb9bbd80478f50af1be515bdbbd73eb46826c5397632ed02dffc8370d",
   "today_finished_goal": "44b37ccd0984c6b38671bff3300c85010c2933320686fa7003748fd07e525d12",
   "today_fit_time_left": "deb0e453752b16877e8d0d70aec56fc6ef87681d5adc1699e2e044b2e3bf0bf8",
   "today_get_lessons": "3dcc7b804b8c0e679547ef1a1fea583b499cdb633f988eee333cb978f19ac3b1",
@@ -286,9 +284,6 @@
     <string name="today_take_mock_detail_by_subject">いつでも、試験1日分・半日分・1科目から選べます</string>
     <string name="today_continue_mock">模試を再開する</string>
     <string name="today_continue_mock_detail">中断したところから続けられます</string>
-    <string name="today_exam_speaking">試験形式のスピーキング</string>
-    <!-- %1$s is the exam's name, such as IELTS. -->
-    <string name="today_exam_speaking_detail">%1$sのタスクを会話で練習</string>
     <string name="today_notice_exam">試験</string>
     <string name="today_notice_suggested_goal">おすすめの目標</string>
     <string name="today_insight_label">最近の回答から</string>

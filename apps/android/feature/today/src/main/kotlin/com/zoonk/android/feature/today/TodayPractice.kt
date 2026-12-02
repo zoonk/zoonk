@@ -20,6 +20,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.mock.MockStore
+import com.zoonk.android.feature.speaking.SpeakingPracticeRow
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.PlaceIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -129,7 +130,7 @@ private fun MockRow(
 
 @Composable
 private fun SpeakingRow(navigate: (AppRoute) -> Unit) {
-    PracticeRow(R.drawable.ic_mic, stringResource(R.string.today_exam_speaking)) { navigate(AppRoute.Speaking()) }
+    SpeakingPracticeRow(onOpen = { navigate(AppRoute.Speaking()) }, modifier = Modifier.bleed(LIST_ITEM_INSET))
 }
 
 @Composable

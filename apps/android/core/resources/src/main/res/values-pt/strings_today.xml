@@ -35,8 +35,6 @@
   "today_earlier_lessons": "c14acfa863fc7318a2079ae19070554729e5a7d7317c487c09aaf6c84dcd75ab",
   "today_exam_choice_choose": "5bf76a08297b29f5482a62ed9760977b002feeda8dcda4f65a03f9115b83597f",
   "today_exam_in_days": "1fe301aca628e30f406da649868c0aaae80fbd4d9895c15dff4fcf39da567df9",
-  "today_exam_speaking": "7c0306a0eb367eca81d8a96f3e98c4913d4125be9715004a6067d03596f9d22d",
-  "today_exam_speaking_detail": "ba143d3e536a58109bc246467c81a3b3b66e6bea42dc591a435ded1cde75205e",
   "today_finished_goal": "41298a94ec8b4493addb1d7752e6d77505ddbec6b62a3a8ab3a82ea05459cc65",
   "today_fit_time_left": "9ff2359170295355c2c318ae5e1914932c9fa1a3dcb5c97f779da3a2860bdca4",
   "today_get_lessons": "df59bf8d2a5b71ea318789166fc2565ad94920d50e99e89f7181cf37aaf386d6",
@@ -300,9 +298,6 @@
     <string name="today_take_mock_detail_by_subject">Quando quiser: um dia inteiro de prova, meio dia ou uma matéria</string>
     <string name="today_continue_mock">Continue seu simulado</string>
     <string name="today_continue_mock_detail">Continue de onde parou</string>
-    <string name="today_exam_speaking">Conversação no formato de prova</string>
-    <!-- %1$s is the exam's name, such as IELTS. -->
-    <string name="today_exam_speaking_detail">Tarefas de %1$s em uma conversa</string>
     <string name="today_notice_exam">Sua prova</string>
     <string name="today_notice_suggested_goal">Objetivo sugerido</string>
     <string name="today_insight_label">Com base nas suas respostas recentes</string>
