@@ -60,12 +60,18 @@ import com.zoonk.api.models.TodayProgress
 import kotlinx.datetime.toJavaLocalDate
 import java.util.UUID
 
+/** The page's title, under the buddy where [buddy] is given, wearing [expression]. */
 @Composable
 internal fun TodayPageHeader(
     title: String,
     modifier: Modifier = Modifier,
+    buddy: BuddyLook? = null,
+    expression: BuddyExpression? = null,
 ) {
-    PageTitleRow(title, modifier)
+    Column(modifier) {
+        buddy?.let { TitleBuddy(it, expression ?: it.everydayExpression) }
+        PageTitleRow(title)
+    }
 }
 
 /**

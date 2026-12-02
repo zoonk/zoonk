@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -84,6 +85,7 @@ sealed interface SuggestionMark {
  * moves to it, as the control they used is gone. While [failed], a line reads [failure] in
  * place of [summary], as main's does when its [lineAction] didn't save. [lineDescription] goes under the
  * line's summary, for a suggestion whose line says all there is (main's `SuggestionLine` with a description).
+ * A [row] line is main's `SuggestionRow`: a list's row with no frame, as Today's tip is, answered at its end.
  */
 @Composable
 fun Suggestion(
@@ -97,6 +99,7 @@ fun Suggestion(
     lineAction: (@Composable () -> Unit)? = { SuggestionOpen() },
     lineDescription: String? = null,
     failure: String = stringResource(R.string.suggestion_save_failed),
+    row: Boolean = false,
     content: @Composable SuggestionContentScope.() -> Unit,
 ) {
     val held = rememberHeld(mark, answered)
@@ -106,7 +109,7 @@ fun Suggestion(
     CompositionLocalProvider(LocalFrame provides frame) {
         when (layout) {
             SuggestionLayout.Line -> {
-                SuggestionLine(summary, answered, failure.takeIf { failed }, modifier, lineAction, lineDescription)
+                SuggestionLine(summary, answered, failure.takeIf { failed }, modifier, lineAction, lineDescription, row)
                 if (held.open) SuggestionSheet(label, onClose = held::close, onFocus = { moveFocus(frame.sheetFocus) }, content)
             }
 
@@ -349,15 +352,16 @@ private fun SuggestionLine(
     modifier: Modifier,
     action: (@Composable () -> Unit)?,
     description: String?,
+    row: Boolean,
 ) {
     val failed = failure != null
     // With nothing to open, the line is all there is to read.
     val whole = answered || action == null
     val summaryStyle = if (answered) resultStyle() else MaterialTheme.typography.bodyMedium
-    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, border = frameBorder()) {
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, border = if (row) null else frameBorder()) {
         CompositionLocalProvider(LocalPresentation provides Presentation.Line) {
             LineLayout(
-                modifier = Modifier.heightIn(min = 56.dp).padding(8.dp),
+                modifier = Modifier.heightIn(min = 56.dp).padding(if (row) PaddingValues(vertical = 8.dp) else PaddingValues(8.dp)),
                 firstLine = lineHeight(summaryStyle),
                 // A line that failed to save shows the alert mark in the done mark's place, as the failure notice does.
                 mark = {

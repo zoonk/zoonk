@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -45,6 +46,7 @@ import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.questionsLeft
+import com.zoonk.android.feature.onboarding.questionsLeftCount
 import com.zoonk.android.feature.plan.ResumeFailure
 import com.zoonk.android.feature.session.StudyBlockSkipViewModel
 import com.zoonk.android.navigation.AppNavigator
@@ -53,6 +55,7 @@ import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.navigation.SignInGate
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.OnVisitEnd
+import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.characters.look
@@ -85,6 +88,8 @@ import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
+import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.SuggestedGoal
@@ -218,14 +223,14 @@ private fun TodayRead(
                 is TodayRead.NoGoal -> {
                     val suggestion = read.suggestedGoal
                     if (suggestion != null) {
-                        WelcomeBack(suggestion, viewModel, padding)
+                        WelcomeBack(suggestion, viewModel, padding, summary.value?.buddy?.look() ?: BuddyLook())
                     } else {
                         FirstGoal(summary.value, app.onboarding, navigator, padding)
                     }
                 }
 
                 is TodayRead.Preparing -> {
-                    Preparing(app, navigator, read, padding)
+                    Preparing(app, navigator, read, padding, summary.value?.buddy?.look() ?: BuddyLook())
                 }
 
                 TodayRead.GoalNotActive -> {
@@ -241,6 +246,7 @@ internal fun WelcomeBack(
     suggestion: SuggestedGoal,
     viewModel: TodayViewModel,
     padding: PaddingValues,
+    buddy: BuddyLook = BuddyLook(),
 ) {
     TodayPage(
         padding,
@@ -266,7 +272,7 @@ internal fun WelcomeBack(
             }
         },
     ) {
-        TodayPageHeader(stringResource(R.string.today_welcome_back))
+        TodayPageHeader(stringResource(R.string.today_welcome_back), buddy = buddy)
         TodayStatusLine(
             icon = R.drawable.ic_explore,
             sentence = stringResource(R.string.today_suggested_goal_question, suggestion.title),
@@ -374,11 +380,11 @@ private fun GoalAtRest(
         padding = padding,
         navigate = navigator::open,
         banner = { UnfinishedGoal(app.onboarding, navigator::open) },
-        resume = { ResumeEffect(app, it) },
+        buddy = summary?.buddy?.look() ?: BuddyLook(),
     )
 }
 
-/** [goal] is the active one, finished or paused; [resume] keeps a paused one's resume preview in step. */
+/** [goal] is the active one, finished or paused: a paused one sleeps under "Paused", with Resume in the bar. */
 @Composable
 internal fun GoalAtRestPage(
     goal: LearnerSummaryGoal?,
@@ -389,7 +395,7 @@ internal fun GoalAtRestPage(
     padding: PaddingValues,
     navigate: (AppRoute) -> Unit,
     banner: @Composable () -> Unit = {},
-    resume: @Composable (LearnerSummaryGoal) -> Unit = {},
+    buddy: BuddyLook = BuddyLook(),
     savedLessons: Boolean = false,
 ) {
     val newGoal = { navigate(AppRoute.StartGoal()) }
@@ -403,38 +409,36 @@ internal fun GoalAtRestPage(
         return
     }
 
-    TodayAtRest(
-        padding = padding,
-        banner = banner,
-        icon = R.drawable.ic_pause,
-        sentence =
-            goal?.let { stringResource(R.string.today_paused_goal, it.displayName) } ?: stringResource(R.string.today_paused_this_goal),
-        clause = stringResource(R.string.today_paused_detail),
-        statusAsCard = true,
-        detail = {
-            if (goal?.status == LearnerSummaryGoal.Status.PAUSED) {
-                resume(goal)
-                // A mock or a call starts only on an active goal, so a paused one offers neither.
-                TodayPractice(
-                    today,
-                    mocks,
-                    goal.id,
-                    isExam = false,
-                    isLanguage = false,
-                    completedLessons = completedLessons,
-                    savedLessons = savedLessons,
-                    navigate = navigate,
-                )
-            }
-        },
-        failure =
-            when (viewModel.resumeFailure) {
-                ResumeFailure.GoalLimit -> stringResource(R.string.plan_goal_limit_reached)
-                ResumeFailure.Failed -> stringResource(R.string.today_save_failed)
-                null -> null
-            },
-        other = if (goal != null) ({ OutlinedButton(onClick = newGoal) { Text(stringResource(R.string.gate_start_goal)) } }) else null,
-    ) { main ->
+    val failure =
+        when (viewModel.resumeFailure) {
+            ResumeFailure.GoalLimit -> stringResource(R.string.plan_goal_limit_reached)
+            ResumeFailure.Failed -> stringResource(R.string.today_save_failed)
+            null -> null
+        }
+    val other: (@Composable () -> Unit)? =
+        if (goal !=
+            null
+        ) {
+            ({ OutlinedButton(onClick = newGoal) { Text(stringResource(R.string.gate_start_goal)) } })
+        } else {
+            null
+        }
+
+    PausedPage(padding, buddy, failure, banner = banner, other = other, practice = {
+        if (goal?.status == LearnerSummaryGoal.Status.PAUSED) {
+            // A mock or a call starts only on an active goal, so a paused one offers neither.
+            TodayPractice(
+                today,
+                mocks,
+                goal.id,
+                isExam = false,
+                isLanguage = false,
+                completedLessons = completedLessons,
+                savedLessons = savedLessons,
+                navigate = navigate,
+            )
+        }
+    }) { main ->
         if (goal != null) {
             Button(busy = viewModel.resuming != null, onClick = { viewModel.resume(goal.id) }, modifier = main) {
                 Text(stringResource(R.string.today_resume))
@@ -445,19 +449,25 @@ internal fun GoalAtRestPage(
     }
 }
 
+/** Main's paused Today: the sleeping buddy over "Paused", the ways to practice anytime, and Resume in the bar. */
 @Composable
-private fun ResumeEffect(
-    app: AppContainer,
-    goal: LearnerSummaryGoal,
+internal fun PausedPage(
+    padding: PaddingValues,
+    buddy: BuddyLook,
+    failure: String?,
+    banner: @Composable () -> Unit = {},
+    other: (@Composable () -> Unit)? = null,
+    practice: @Composable () -> Unit = {},
+    main: @Composable (Modifier) -> Unit,
 ) {
-    val preview by app.today.resumePreview[goal.id].collectShown()
-
-    if (preview.value == true) {
-        Text(
-            text = stringResource(R.string.today_resume_effect),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+    TodayPage(
+        padding,
+        note = failure?.let { { BarError(it) } },
+        bottomBar = { TaskActions(back = other) { modifier -> main(modifier) } },
+    ) {
+        banner()
+        TodayPageHeader(stringResource(R.string.today_paused_title), buddy = buddy, expression = BuddyExpression.Sleepy)
+        practice()
     }
 }
 
@@ -467,37 +477,15 @@ private fun Preparing(
     navigator: AppNavigator,
     read: TodayRead.Preparing,
     padding: PaddingValues,
+    buddy: BuddyLook,
 ) {
     val setup by app.onboarding.onboardings[read.goalId.toString()].collectShown()
+    val onboarding = setup.value
+    val left = onboarding?.left()
 
-    when (setup.value?.left()) {
-        OnboardingLeft.Questions -> {
-            TodayAtRest(
-                padding = padding,
-                icon = R.drawable.ic_checklist,
-                sentence = stringResource(R.string.today_setting_up_goal, read.displayName),
-            ) { main ->
-                Button(onClick = { navigator.open(AppRoute.GoalSetup(read.goalId.toString())) }, modifier = main) {
-                    Text(stringResource(R.string.today_continue_draft))
-                }
-            }
-            return
-        }
-
-        OnboardingLeft.Reveal -> {
-            TodayAtRest(
-                padding = padding,
-                icon = R.drawable.ic_check,
-                sentence = stringResource(R.string.onboarding_plan_ready_goal, read.displayName),
-            ) { main ->
-                Button(onClick = { navigator.open(AppRoute.GoalSetup(read.goalId.toString())) }, modifier = main) {
-                    Text(stringResource(R.string.onboarding_see_plan))
-                }
-            }
-            return
-        }
-
-        null -> {}
+    if (onboarding != null && left != null) {
+        SetupLeft(left, onboarding.questionsLeftCount, buddy, padding) { navigator.open(AppRoute.GoalSetup(read.goalId.toString())) }
+        return
     }
 
     val scope = rememberCoroutineScope()
@@ -540,6 +528,42 @@ internal fun TodayPlanWait(goalTitle: String) {
     }
 }
 
+/** Main's `TodayOnboardingLeft`: a plan that isn't running yet, the buddy over where setup stands, and the bar to go on. */
+@Composable
+internal fun SetupLeft(
+    left: OnboardingLeft,
+    questions: Int,
+    buddy: BuddyLook,
+    padding: PaddingValues,
+    onContinue: () -> Unit,
+) {
+    val reveal = left == OnboardingLeft.Reveal
+
+    TodayPage(
+        padding,
+        bottomBar = {
+            TaskActions { main ->
+                Button(onClick = onContinue, modifier = main) {
+                    Text(stringResource(if (reveal) R.string.onboarding_see_plan else R.string.today_continue_draft))
+                }
+            }
+        },
+    ) {
+        TodayPageHeader(
+            stringResource(if (reveal) R.string.today_plan_ready_title else R.string.today_almost_there),
+            buddy = buddy,
+            expression = if (reveal) BuddyExpression.Cheer else null,
+        )
+        if (!reveal) {
+            Text(
+                pluralStringResource(R.plurals.today_questions_left, questions, questions),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.data.withTabularFigures(),
+            )
+        }
+    }
+}
+
 /** A goal with no day: what it is in the page, what to do about it in the bottom bar, the main action last. */
 @Composable
 internal fun TodayAtRest(
@@ -547,7 +571,6 @@ internal fun TodayAtRest(
     @DrawableRes icon: Int,
     sentence: String,
     clause: String? = null,
-    statusAsCard: Boolean = false,
     banner: @Composable () -> Unit = {},
     detail: @Composable () -> Unit = {},
     failure: String? = null,
@@ -561,18 +584,7 @@ internal fun TodayAtRest(
     ) {
         banner()
         TodayPageHeader(stringResource(R.string.today_title))
-        if (statusAsCard) {
-            Suggestion(
-                label = sentence,
-                summary = sentence,
-                layout = SuggestionLayout.Line,
-                mark = SuggestionMark.Symbol(icon),
-                lineAction = null,
-                lineDescription = clause,
-            ) {}
-        } else {
-            TodayStatusLine(icon = icon, sentence = sentence, clause = clause)
-        }
+        TodayStatusLine(icon = icon, sentence = sentence, clause = clause)
         detail()
     }
 }

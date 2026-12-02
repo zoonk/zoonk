@@ -93,7 +93,7 @@ internal fun TodayNotice(
         }
 
         Today.Notice.INSIGHT -> {
-            (read.today.insight ?: hold?.insight)?.let { InsightNotice(it, state, modifier) }
+            (read.today.insight ?: hold?.insight)?.let { InsightNotice(it, state, layout, modifier) }
         }
 
         Today.Notice.SUGGESTED_GOAL -> {
@@ -340,10 +340,15 @@ private fun FocusTestNotice(
     }
 }
 
+/**
+ * Main's `InsightNotice`: a tip is read in its row and answered there with "Got it"; a plan change opens a sheet to
+ * show what changes.
+ */
 @Composable
 private fun InsightNotice(
     opened: MemoryInsight,
     state: TodayNoticeState,
+    layout: SuggestionLayout,
     modifier: Modifier,
 ) {
     val viewModel = state.viewModel
@@ -354,45 +359,31 @@ private fun InsightNotice(
     val result = answer?.takeIf { it != InsightAnswer.Failed }?.let { insightResult(insight, it) }
     val label = stringResource(R.string.today_insight_label)
     val proposed = insight.planChange?.status == MemoryInsightPlanChange.Status.PROPOSED
-
+    val tip = insight.kind == MemoryInsight.Kind.TIP
     val failed = answer == InsightAnswer.Failed
 
-    // Only a proposed plan change opens a sheet, to show what changes; the card answers the rest.
-    SuggestionCard(
+    Suggestion(
         label = label,
+        summary = result ?: insight.message,
+        layout = layout,
         modifier = modifier,
         mark = insight.mark(),
         answered = result != null,
-        card = {
-            if (result != null) {
-                SuggestionResult(result)
-            } else {
-                SuggestionHeader(label)
-                SuggestionDescription(insight.message)
-                if (proposed) {
-                    SuggestionActions {
-                        SuggestionOpen(
-                            stringResource(R.string.today_see_changes),
-                        )
-                    }
-                } else {
-                    InsightActions(insight, viewModel)
-                }
-            }
-            if (failed) SuggestionSaveError()
-        },
-        content =
-            if (proposed) {
-                {
-                    SuggestionHeader(label)
-                    PlanEffectDiff(insight.planChange?.effect, dateKind = state.read.today.goal.dateKind, repriced = repriced != null)
-                    if (result != null) SuggestionResult(result) else InsightActions(insight, viewModel)
-                    if (failed) SuggestionSaveError()
-                }
-            } else {
-                null
+        failed = failed,
+        row = tip,
+        lineAction =
+            when {
+                result != null -> null
+                tip -> ({ InsightActions(insight, viewModel) })
+                else -> ({ SuggestionOpen(stringResource(if (proposed) R.string.today_see_changes else R.string.suggestion_view)) })
             },
-    )
+    ) {
+        SuggestionHeader(label)
+        SuggestionDescription(insight.message)
+        if (proposed) PlanEffectDiff(insight.planChange?.effect, dateKind = state.read.today.goal.dateKind, repriced = repriced != null)
+        if (result != null) SuggestionResult(result) else InsightActions(insight, viewModel)
+        if (failed) SuggestionSaveError()
+    }
 }
 
 private fun MemoryInsight.mark(): SuggestionMark =
