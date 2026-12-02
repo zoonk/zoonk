@@ -2,96 +2,36 @@
 
 import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
-import { useExtracted, useFormatter } from "next-intl";
-import { useDaysLeftText } from "../_components/days-left";
-import { DetailAside, DetailContent, DetailLayout } from "../_components/detail-page";
-import { DetailsDrawer } from "../_components/details-drawer";
-import { FactSegments } from "../_components/task-meta";
-import { useFormatIsoDate, useIsoToday } from "../_utils/iso-date";
-import { toLabelCase } from "../_utils/label-case";
-import { useAppLocale } from "../_utils/locale";
-import { useFormatTimeOfDay } from "../_utils/time-format";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
+import { CalendarDaysIcon, ScaleIcon, TimerIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { DetailContent, DetailLayout } from "../_components/detail-page";
+import { ListGroup } from "../_components/list-group";
 import { ReportProblemMenu } from "../feedback/content-feedback-menu";
 import { SpeakingPaperSection } from "../language/exam-speaking/speaking-paper-section";
 import { SpeakingMockCard } from "../language/progress/speaking-mock-card";
+import { LearnLink } from "../learn-link";
 import { NoticeDatesCard } from "../plan/notice-day";
-import { useFormatPlanDate } from "../plan/plan-date-text";
 import { LearnPageBar } from "../shell/learn-bar";
+import { ExamChecklist } from "./exam-checklist";
 import {
   type ExamActions,
   type ExamHrefs,
   ExamScreenProvider,
   useExamScreen,
 } from "./exam-context";
-import { formatExamDayList } from "./exam-day-list";
-import { ExamFormatSection } from "./exam-format-section";
-import { useExamDayDate } from "./exam-labels";
+import { ExamFormatList, useExamFormatRow } from "./exam-format-section";
+import { ExamHero } from "./exam-hero";
 import { ExamMapSection } from "./exam-map-section";
-import { ExamMockProgress } from "./exam-mock-progress";
-import { ExamMocks } from "./exam-mocks-section";
 import { ExamMomentCard } from "./exam-moment-card";
 import { ExamResultSection } from "./exam-result-section";
-import { ExamScoringSection } from "./exam-scoring-section";
+import { ExamScoringList, useExamScoringRow } from "./exam-scoring-section";
+import { ExamSheetRow } from "./exam-sheet-row";
+import { ExamSubjects } from "./exam-subjects";
+import { MockColumns, MockColumnsChart, hasMockColumns } from "./mock-columns";
 
 export type { ExamActions, ExamHrefs } from "./exam-context";
-
-function useExamDays(): string[] {
-  const t = useExtracted();
-  const format = useFormatter();
-  const { exam } = useExamScreen();
-  const formatDate = useFormatIsoDate();
-  const locale = useAppLocale();
-  const today = useIsoToday();
-  const formatPlanDate = useFormatPlanDate();
-  const dayDate = useExamDayDate();
-  const formatTimeOfDay = useFormatTimeOfDay();
-  const startTimes = new Set(exam.days.map((day) => day.startTime));
-  const sharedTime = startTimes.size === 1 ? (exam.days[0]?.startTime ?? null) : null;
-  const timePerDay = startTimes.size > 1;
-  const estimated = exam.daysEstimated;
-
-  if (exam.namedMonth) {
-    return exam.days.map((day) =>
-      toLabelCase(formatDate(day.date, "sentenceMonth", { year: "always" })),
-    );
-  }
-
-  const [first, last] = exam.days;
-
-  if (exam.days.length === 2 && first && last && !timePerDay) {
-    const date = formatExamDayList({ dates: [first.date, last.date], locale, today });
-    const dates = estimated ? t("~{date}", { date }) : date;
-
-    return sharedTime
-      ? [dates, t("Starts at {time}", { time: formatTimeOfDay(sharedTime) })]
-      : [dates];
-  }
-
-  const dayText = (isoDate: string): string => {
-    if (exam.days.length === 1) {
-      return dayDate(isoDate, { estimated });
-    }
-
-    const date = formatPlanDate(isoDate);
-    return estimated ? t("~{date}", { date }) : date;
-  };
-
-  const days = exam.days.map((day) => {
-    const date = dayText(day.date);
-
-    return !sharedTime && day.startTime
-      ? t("{date} at {time}", { date, time: formatTimeOfDay(day.startTime) })
-      : date;
-  });
-
-  const dates =
-    !timePerDay && days.length > 1 ? [format.list(days, { type: "conjunction" })] : days;
-
-  return sharedTime
-    ? [...dates, t("Starts at {time}", { time: formatTimeOfDay(sharedTime) })]
-    : dates;
-}
 
 /** The exam page's "…", in its bar and its placeholder's, so the bar's row is there from the start. */
 export function ExamOptionsMenu() {
@@ -103,46 +43,9 @@ function ExamBar() {
   const { exam, hrefs } = useExamScreen();
 
   return (
-    <LearnPageBar back={{ href: hrefs.back }} listed="learner" root title={exam.examName}>
+    <LearnPageBar back={{ href: hrefs.back }} listed="learner" title={exam.examName}>
       <ExamOptionsMenu />
     </LearnPageBar>
-  );
-}
-
-/** Why the dates may change, behind a tap: the page says once that they're estimated. */
-function useDateTag(): { label: string; text: string } | null {
-  const t = useExtracted();
-  const { exam } = useExamScreen();
-
-  if (exam.days.length === 0) {
-    return null;
-  }
-
-  if (exam.namedMonth) {
-    return exam.noticeDay || exam.noSitting
-      ? null
-      : { label: t("Day not set yet"), text: t("We'll tell you the day once it's set.") };
-  }
-
-  return exam.daysEstimated
-    ? {
-        label: t("Estimated dates"),
-        text: t("From past editions. We'll tell you when the official dates are out."),
-      }
-    : null;
-}
-
-function DateTag() {
-  const tag = useDateTag();
-
-  if (!tag) {
-    return null;
-  }
-
-  return (
-    <DetailsDrawer label={tag.label} title={tag.label} trigger="tag">
-      <p className="text-muted-foreground">{tag.text}</p>
-    </DetailsDrawer>
   );
 }
 
@@ -158,72 +61,27 @@ function ExamNoticeDay() {
   );
 }
 
-/** The day before, the card under the title says "tomorrow": the count would say it twice. */
-function useDaysLeft(): string | null {
-  const daysLeftText = useDaysLeftText();
-  const { exam } = useExamScreen();
-  const days = exam.daysLeft;
-
-  if (days === null || days <= 0 || exam.stage === "dayBefore") {
-    return null;
-  }
-
-  return daysLeftText(days, { estimated: exam.daysEstimated });
-}
-
-function ExamFacts() {
-  const dates = useExamDays().map((date) => ({
-    content: <span className="whitespace-nowrap">{date}</span>,
-    key: date,
-  }));
-
-  const daysLeft = useDaysLeft();
-  const days = daysLeft ? [...dates, daysLeft] : dates;
-
-  if (days.length === 0) {
-    return null;
-  }
-
-  return (
-    <>
-      <DetailFacts>
-        <FactSegments facts={days} />
-      </DetailFacts>
-      <DateTag />
-    </>
-  );
-}
-
 /** The day before, on the day and after it, the exam leads the page and a mock exam is one row. */
 function isLastDays(stage: ExamView["stage"]): boolean {
   return stage === "dayBefore" || stage === "examDay" || stage === "afterExam";
 }
 
-function ExamHero() {
-  const { exam } = useExamScreen();
-
-  return (
-    <DetailHero>
-      <DetailHeroText>
-        <DetailTitle>{exam.examName}</DetailTitle>
-        <ExamFacts />
-      </DetailHeroText>
-    </DetailHero>
-  );
-}
-
+/** The day before and on the day, the page is what to bring; the final stretch says what's left. */
 function ExamMoment() {
   const { exam } = useExamScreen();
 
-  if (exam.stage === "preparing") {
+  if (exam.stage === "dayBefore" || exam.stage === "examDay") {
+    return <ExamChecklist items={exam.checklist} tools={exam.tools} />;
+  }
+
+  if (exam.stage !== "finalStretch") {
     return null;
   }
 
   return (
     <ExamMomentCard
       moment={{
-        checklist: exam.stage === "dayBefore" || exam.stage === "examDay" ? exam.checklist : [],
-        // The date is under the page's title already.
+        checklist: [],
         day: null,
         examName: exam.examName,
         mocksTaken: exam.mocks.length,
@@ -234,6 +92,63 @@ function ExamMoment() {
         tools: exam.tools,
       }}
     />
+  );
+}
+
+/** In the final days the mocks are behind one row, with a way to take another while there's time. */
+function MocksRow({ entry }: { entry: boolean }) {
+  const t = useExtracted();
+  const { exam } = useExamScreen();
+
+  if (!hasMockColumns(exam) && !entry) {
+    return null;
+  }
+
+  return (
+    <ExamSheetRow
+      icon={<TimerIcon />}
+      title={t("Mock exams")}
+      trailing={
+        exam.mocks.length > 0
+          ? t("{count, plural, other {# taken}}", { count: exam.mocks.length })
+          : null
+      }
+    >
+      {hasMockColumns(exam) && <MockColumnsChart exam={exam} />}
+      {entry && (
+        <LearnLink
+          className={cn(buttonVariants({ size: "sm", variant: "outline" }), "self-start")}
+          href="/mock/new"
+        >
+          {t({
+            description: "Opens the mock exam chooser, from the exam page.",
+            message: "New mock exam",
+          })}
+        </LearnLink>
+      )}
+    </ExamSheetRow>
+  );
+}
+
+/** The exam's facts, one row each: what's in its days and how it's scored. */
+function ExamAbout({ entry, lastDays }: { entry: boolean; lastDays: boolean }) {
+  const format = useExamFormatRow();
+  const scoring = useExamScoringRow();
+
+  return (
+    <ListGroup data-slot="exam-about">
+      {lastDays && <MocksRow entry={entry} />}
+      {format && !lastDays && (
+        <ExamSheetRow icon={<CalendarDaysIcon />} title={format.title} trailing={format.trailing}>
+          <ExamFormatList />
+        </ExamSheetRow>
+      )}
+      {scoring && (
+        <ExamSheetRow icon={<ScaleIcon />} title={scoring.title}>
+          <ExamScoringList />
+        </ExamSheetRow>
+      )}
+    </ListGroup>
   );
 }
 
@@ -287,10 +202,10 @@ export function ExamScreen({
     <ExamScreenProvider value={{ actions, exam, hrefs, openSpeakingTask }}>
       <DetailLayout
         aside={
-          <>
-            {exam.format.length > 0 && <ExamFormatSection />}
-            <ExamScoringSection />
-          </>
+          <div className="flex flex-col gap-8">
+            {!lastDays && <ExamSubjects />}
+            <ExamAbout entry={lastDays && mockAction !== null} lastDays={lastDays} />
+          </div>
         }
         asideLabel={t("About the exam")}
         bar={<ExamBar />}
@@ -303,16 +218,13 @@ export function ExamScreen({
         }
         data-slot="exam-screen"
       >
-        <DetailAside>
-          <ExamHero />
-        </DetailAside>
+        <ExamHero />
 
         <DetailContent>
           <ExamNoticeDay />
           <ExamMoment />
           <ExamResultSection />
-          <ExamMocks entry={lastDays && mockAction !== null} />
-          <ExamMockProgress />
+          {!lastDays && <MockColumns />}
           {exam.format.length === 0 && <ExamMapSection />}
           <ExamSpeaking barHasMainAction={Boolean(barAction)} />
         </DetailContent>

@@ -121,17 +121,20 @@ test.describe("Exam goal", () => {
     });
   });
 
-  test("a learner with one finished mock exam sees its score on the exam page", async ({
+  test("a learner with one finished mock exam sees it as a column that opens its result", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "exam" }, async ({ page }) => {
       await page.goto("/exam");
 
-      await expect(
-        page
-          .getByRole("region", { name: "Your progress" })
-          .getByText(/^\d+%\s*Right answers in Mock exam 1$/u),
-      ).toBeVisible();
+      const mocks = page.getByRole("region", { name: "Mock exams" });
+      const taken = mocks.getByRole("link", { name: /^Mock exam 1, .+, \d+%$/u });
+
+      await expect(taken).toBeVisible();
+      await expect(mocks.getByRole("link", { name: /^Next mock exam, / })).toBeVisible();
+
+      await taken.click();
+      await expect(page).toHaveURL(/\/mock\/[^/]+$/u);
     });
   });
 });
