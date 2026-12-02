@@ -33,7 +33,7 @@ export function ExamSheetRow({
   icon?: React.ReactNode;
   row?: React.ReactNode;
   title: string;
-  trailing?: string | null;
+  trailing?: React.ReactNode;
 }) {
   return (
     <Drawer>
