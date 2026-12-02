@@ -1262,6 +1262,25 @@ enum PlanDate {
     date(isoDate)?
       .formatted(Date.FormatStyle(locale: .appLanguage, timeZone: .gmt).weekday(.abbreviated)) ?? ""
   }
+
+  /// A date leaf's three lines: "NOV", "14", "Sun".
+  static func leaf(_ isoDate: String) -> (month: String, day: String, weekday: String) {
+    guard let date = date(isoDate) else {
+      return ("", "", "")
+    }
+
+    let style = Date.FormatStyle(locale: .appLanguage, timeZone: .gmt)
+    return (
+      date.formatted(style.month(.abbreviated)).uppercased(),
+      date.formatted(style.day()),
+      date.formatted(style.weekday(.abbreviated))
+    )
+  }
+
+  /// "2027": the year of a moment, in the learner's time zone.
+  static func year(_ moment: Date) -> String {
+    moment.formatted(.dateTime.year().locale(.appLanguage))
+  }
 }
 
 /// Where a date sits on the screen (main's `DateRole`), so a screen asks by role and every screen

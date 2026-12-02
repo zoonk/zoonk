@@ -760,12 +760,7 @@ private struct ExamMocksRow: View {
           "\(exam.mocks.count) taken", tableName: "Exam",
           comment: "How many mock exams the learner took, after “Mock exams”"),
       isOpen: $isOpen,
-      onDismiss: {
-        if let route = pending {
-          pending = nil
-          router.open(route)
-        }
-      }
+      onDismiss: openPending
     ) {
       Section {
         if MockColumns.has(exam) {
@@ -790,6 +785,13 @@ private struct ExamMocksRow: View {
   private func leave(to route: AppRoute) {
     pending = route
     isOpen = false
+  }
+
+  private func openPending() {
+    if let route = pending {
+      pending = nil
+      router.open(route)
+    }
   }
 }
 

@@ -47,7 +47,7 @@ struct WeekGrid: View {
         Color.clear.frame(width: labelWidth, height: 1)
 
         ForEach(0..<7, id: \.self) { weekday in
-          Text(Self.weekdayLetter(weekday))
+          Text(PlanDate.weekdayName(number: weekday, narrow: true).uppercased())
             .typeStyle(.small.monospaced())
             .foregroundStyle(.faint)
             .frame(width: cell)
@@ -146,12 +146,5 @@ struct WeekGrid: View {
     } else {
       inspection.close(chart)
     }
-  }
-
-  /// Sunday counted 0.
-  private static func weekdayLetter(_ weekday: Int) -> String {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.locale = .appLanguage
-    return calendar.veryShortStandaloneWeekdaySymbols[weekday % 7].uppercased()
   }
 }

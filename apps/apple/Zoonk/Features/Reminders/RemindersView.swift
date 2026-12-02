@@ -279,8 +279,6 @@ private struct StudyDayMarks: View {
   private let fromMonday = [1, 2, 3, 4, 5, 6, 0]
 
   var body: some View {
-    let calendar = Self.calendar
-
     Button(action: change) {
       VStack(alignment: .leading, spacing: 8) {
         Text(
@@ -295,7 +293,7 @@ private struct StudyDayMarks: View {
           ForEach(fromMonday, id: \.self) { weekday in
             let isStudy = weekdayMinutes.indices.contains(weekday) && weekdayMinutes[weekday] > 0
 
-            Text(verbatim: calendar.veryShortStandaloneWeekdaySymbols[weekday])
+            Text(verbatim: PlanDate.weekdayName(number: weekday, narrow: true))
               .typeStyle(.meta.monospaced())
               .foregroundStyle(isStudy ? Color(.background) : Color.mutedForeground)
               .frame(width: mark, height: mark)
@@ -317,7 +315,7 @@ private struct StudyDayMarks: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       Text(
-        "Study days: \(studied(calendar)). Change them in your plan", tableName: "Reminders",
+        "Study days: \(studied). Change them in your plan", tableName: "Reminders",
         comment:
           "Names the row of study day marks on Reminders, which opens the plan to change them, such as “Study days: Monday, Tuesday. Change them in your plan”."
       )
@@ -325,17 +323,11 @@ private struct StudyDayMarks: View {
     .accessibilityAddTraits(.isButton)
   }
 
-  private func studied(_ calendar: Calendar) -> String {
+  private var studied: String {
     fromMonday
       .filter { weekdayMinutes.indices.contains($0) && weekdayMinutes[$0] > 0 }
-      .map { calendar.standaloneWeekdaySymbols[$0] }
+      .map { PlanDate.weekdayName(number: $0) }
       .formatted(.list(type: .and, width: .narrow))
-  }
-
-  private static var calendar: Calendar {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.locale = .appLanguage
-    return calendar
   }
 }
 

@@ -17,14 +17,14 @@ struct DateLeaf: View {
   @ScaledMetric(relativeTo: .title) private var pageWidth = 96.0
   @ScaledMetric(relativeTo: .body) private var rowWidth = 56.0
 
-  private var date: Date? { PlanDate.date(isoDate) }
+  private var parts: (month: String, day: String, weekday: String) { PlanDate.leaf(isoDate) }
 
   var body: some View {
     let isPage = size == .page
     let shape = RoundedRectangle(cornerRadius: isPage ? 16 : 12, style: .continuous)
 
     VStack(spacing: 0) {
-      Text(part(.dateTime.month(.abbreviated)).uppercased())
+      Text(parts.month)
         .typeStyle(
           TypeStyle(
             size: isPage ? 12 : 10, relativeTo: .caption2, weight: .regular, tracking: 0.06,
@@ -35,7 +35,7 @@ struct DateLeaf: View {
         .padding(.vertical, isPage ? 6 : 4)
         .background(soon ? Color.warning.opacity(0.15) : Color.surface3.opacity(0.6))
 
-      Text(part(.dateTime.day()))
+      Text(parts.day)
         .typeStyle(
           TypeStyle(
             size: isPage ? 44 : 20, relativeTo: isPage ? .largeTitle : .title3, weight: .semibold,
@@ -44,7 +44,7 @@ struct DateLeaf: View {
         .foregroundStyle(Color(.foreground))
         .padding(.vertical, isPage ? 6 : 4)
 
-      Text(part(.dateTime.weekday(.abbreviated)))
+      Text(parts.weekday)
         .typeStyle(TypeStyle(size: isPage ? 12 : 10, relativeTo: .caption2, weight: .regular))
         .foregroundStyle(.mutedForeground)
         .padding(.bottom, isPage ? 10 : 6)
@@ -64,12 +64,5 @@ struct DateLeaf: View {
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(PlanDate.longText(isoDate)))
-  }
-
-  private func part(_ style: Date.FormatStyle) -> String {
-    guard let date else { return "" }
-    var style = style.locale(.appLanguage)
-    style.timeZone = .gmt
-    return date.formatted(style)
   }
 }

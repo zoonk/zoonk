@@ -766,7 +766,7 @@ private struct PlanDateReadout: View {
         )
         .foregroundStyle(Color(.foreground))
 
-      Text(date.moment, format: .dateTime.year().locale(.appLanguage))
+      Text(verbatim: PlanDate.year(date.moment))
         .typeStyle(TypeStyle(size: 20, relativeTo: .title3, weight: .medium, isTabular: true))
         .foregroundStyle(.mutedForeground)
     }
