@@ -211,11 +211,8 @@
   "onboarding_reason_work_description": "fc9355ac6f8489cdf9d8285d5aa76f3e98cb7ff4faec69ecd1959d6c1453330c",
   "onboarding_reason_your_words": "7786c7c95f3d8b4c64bd13b5bd7d0c19ed46b9a4b70c57dad0aa7584e3d1293e",
   "onboarding_remove_material": "faf9b028fa90091c656b0007c8d4190f7d6b30b95548c42a91bb551e877667bb",
-  "onboarding_reveal_a_day": "c82adf3ccaf42be706d1db45506d987ae513f380c585e2b9d07d6afa603c0396",
   "onboarding_reveal_building_description": "217fd7d1a260a60cbdceba37e7128b4172ef2d52a03193e1483e346b3bccae19",
   "onboarding_reveal_building_title": "ddd1bb1a2e36002f78d3b842a67ff43e816b58f689427103bd00bef69ff2f62b",
-  "onboarding_reveal_days": "b619fd24e8dcbb498209e7a0ad3a7ff8f372d2488f9efa143ada112ff7ef3deb",
-  "onboarding_reveal_days_estimated": "2ad58bf250423f3f84eb0433558c29c047d09b0bbafb3d55abbfd3dbea5e1767",
   "onboarding_reveal_estimated_finish": "af0ece7c55cd892a2c86fbcea9a082ea45f1ee2b9d7f378c88d569b33dbec111",
   "onboarding_reveal_no_sitting": "ad4bbd500f5419e0ddbe235976cf0e9483d1b2583c656f0c9381c7b2e790d4cf",
   "onboarding_reveal_notice_day_estimated": "cd30787795e54f1fc885741390d4b86005d8aa8fb223a570aafe51d08aac15ad",
@@ -234,8 +231,6 @@
   "onboarding_reveal_reading_title": "b52b3d8cfc4b99fa9b1a23183a8beeb8acbea0788b8a3f0817a3fd1af940a69b",
   "onboarding_reveal_save_note": "73782ae028700220b7e3017697b266cf07e76f48424a38e1617e3fdaeb4a52dc",
   "onboarding_reveal_start": "f1cd8a804b02c32efffec62f2f3b5d581182364ead8e5666cd37b329fb122a51",
-  "onboarding_reveal_until_date": "e360e05b02c96725ca31ce2bc8cef016a907291042f1365a1c6cc0ddcd6cfda3",
-  "onboarding_reveal_until_exam": "9e7e06269194a236379e0ced7d40c2878cee1ee9c2f72cfd03b83066e7c5d7b2",
   "onboarding_reveal_usual_structure": "ab24a353e8a39390d9a79f4b54e4ecebae820ef8cdd4ed66c8691bdd2a108ec3",
   "onboarding_reveal_weekends": "a81da898a5121ece42bc0189729b44100473cf90037a7714927e8c1c617df8ff",
   "onboarding_rewrite_hint": "ef7a59852c9555630922a248ed65f2240cfcb78fff3cf395ee3dfbf932507e65",
@@ -725,18 +720,7 @@
     <string name="onboarding_reveal_reading_line_fit">계획에 반영하고 있어요…</string>
     <string name="onboarding_see_plan">계획 보기</string>
     <string name="onboarding_plan_ready_goal">%1$s 계획이 준비됐어요.</string>
-    <string name="onboarding_reveal_a_day">하루</string>
     <string name="onboarding_reveal_weekends">주말에는 %1$s</string>
-    <string name="onboarding_reveal_until_exam">시험까지</string>
-    <!-- A big number of days over "until the exam" or "until your date". -->
-    <plurals name="onboarding_reveal_days">
-        <item quantity="other">%1$s일</item>
-    </plurals>
-    <!-- The same days while the date is an estimate. -->
-    <plurals name="onboarding_reveal_days_estimated">
-        <item quantity="other">약 %1$s일</item>
-    </plurals>
-    <string name="onboarding_reveal_until_date">목표 날짜까지</string>
     <string name="onboarding_reveal_estimated_finish">예상 완료일</string>
     <string name="onboarding_whats_next">다음 할 일</string>
     <string name="onboarding_your_plan_ready">계획이 준비됐어요</string>

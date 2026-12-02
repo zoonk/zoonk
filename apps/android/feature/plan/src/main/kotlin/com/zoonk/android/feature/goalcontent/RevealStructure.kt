@@ -21,9 +21,14 @@ import com.zoonk.android.feature.plan.ChapterRow
 import com.zoonk.android.feature.plan.LeftOutTopicsLine
 import com.zoonk.android.feature.plan.LeftOutTopicsRow
 import com.zoonk.android.feature.plan.PhaseRow
+import com.zoonk.android.feature.plan.RailEdge
+import com.zoonk.android.feature.plan.RailState
+import com.zoonk.android.feature.plan.findOpenPhase
 import com.zoonk.android.feature.plan.hasPhaseTopics
 import com.zoonk.android.feature.plan.isWritingAhead
 import com.zoonk.android.feature.plan.optionalStudyLabel
+import com.zoonk.android.feature.plan.phaseRail
+import com.zoonk.android.feature.plan.under
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -66,16 +71,22 @@ private fun RevealPath(
     val chapters = only?.chapters.orEmpty().filterNot { it.isWritingAhead }
     val alignChevron = phases.any { it.hasPhaseTopics() }
 
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.plan_your_path))
+    val place = findOpenPhase(phases)
+    // The path stands without its heading, as main's: the rows under the plan's readouts say what it is.
+    Column(modifier.fillMaxWidth()) {
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             if (only != null && chapters.isNotEmpty()) {
                 chapters.forEach { ChapterRow(it, links = null, indent = 0.dp) }
                 LeftOutTopicsRow(only.leftOut, indent = 0.dp)
             } else {
                 phases.forEachIndexed { index, phase ->
-                    if (index > 0) ListDivider()
-                    RevealPhase(plan, phase, alignChevron)
+                    val edge =
+                        when (index) {
+                            0 -> RailEdge.Start
+                            phases.lastIndex -> RailEdge.End
+                            else -> null
+                        }
+                    RevealPhase(plan, phase, alignChevron, phaseRail(phase, place), edge)
                 }
             }
         }
@@ -88,19 +99,30 @@ private fun RevealPhase(
     plan: Plan,
     phase: PlanPhase,
     alignChevron: Boolean,
+    rail: RailState,
+    edge: RailEdge?,
 ) {
     if (!phase.hasPhaseTopics()) {
-        PhaseRow(plan, phase, line = null, alignChevron = alignChevron)
+        PhaseRow(plan, phase, line = null, alignChevron = alignChevron, rail = rail, edge = edge, monthly = true)
         return
     }
 
     var expanded by rememberSaveable(phase.index) { mutableStateOf(false) }
-    val nested = listRowWordsStart() - LIST_ITEM_INSET
     Column {
-        PhaseRow(plan, phase, line = null, onClick = { expanded = !expanded }, expanded = expanded, leftOutTopics = phase.leftOut.size)
+        PhaseRow(
+            plan,
+            phase,
+            line = null,
+            onClick = { expanded = !expanded },
+            expanded = expanded,
+            leftOutTopics = phase.leftOut.size,
+            rail = if (rail == RailState.Place && expanded) RailState.Walked else rail,
+            edge = edge.takeUnless { expanded && it == RailEdge.End },
+            monthly = true,
+        )
         if (expanded) {
-            phase.chapters.filterNot { it.isWritingAhead }.forEach { ChapterRow(it, links = null, indent = nested) }
-            LeftOutTopicsRow(phase.leftOut, indent = nested)
+            phase.chapters.filterNot { it.isWritingAhead }.forEach { ChapterRow(it, links = null, indent = 0.dp, rail = rail) }
+            LeftOutTopicsRow(phase.leftOut, indent = 0.dp, rail = rail.under())
         }
     }
 }

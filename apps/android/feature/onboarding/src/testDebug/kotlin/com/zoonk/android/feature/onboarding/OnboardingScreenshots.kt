@@ -64,6 +64,7 @@ import com.zoonk.android.feature.onboarding.course.CourseStartScreen
 import com.zoonk.android.feature.onboarding.noAllowance
 import com.zoonk.android.feature.onboarding.placementAttemptOf
 import com.zoonk.android.feature.onboarding.setup.GoalSetupScreen
+import com.zoonk.android.feature.onboarding.setup.LocalSetupBuddy
 import com.zoonk.android.feature.onboarding.setup.LocalSetupSpeech
 import com.zoonk.android.feature.onboarding.setup.PlanRevealStep
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
@@ -81,6 +82,7 @@ import com.zoonk.android.feature.research.SourceChangeNotice
 import com.zoonk.android.feature.research.UploadRequestNotice
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.format.formatMinutes
@@ -1103,6 +1105,17 @@ class OnboardingScreenshots {
                             ),
                     )
                 },
+                "reveal-stopped" to {
+                    Reveal(
+                        setupPlanApi().apply { shownPlan = planOf(ready = false) },
+                        run =
+                            GenerationRun(
+                                status = GenerationRun.Status.Failed,
+                                failure = GenerationFailure.Generation,
+                                steps = mapOf("understandGoal" to StepState.Completed, "buildSkillGraph" to StepState.Started),
+                            ),
+                    )
+                },
                 "reveal-mapping" to {
                     Reveal(
                         setupPlanApi().apply { shownPlan = planOf(ready = false) },
@@ -1448,16 +1461,18 @@ class OnboardingScreenshots {
                     AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
                         .resource<com.zoonk.api.models.PlanRevealToday>(com.zoonk.android.data.Audience.SignedIn) { revealTodayOf() }
                 }
-            SetupColumn {
-                PlanRevealStep(
-                    goal,
-                    isGuest,
-                    run,
-                    onRetryRun = {},
-                    rememberPlans(api),
-                    rememberAppNavigator(),
-                    today = preview,
-                )
+            CompositionLocalProvider(LocalSetupBuddy provides BuddyLook()) {
+                SetupColumn {
+                    PlanRevealStep(
+                        goal,
+                        isGuest,
+                        run,
+                        onRetryRun = {},
+                        rememberPlans(api),
+                        rememberAppNavigator(),
+                        today = preview,
+                    )
+                }
             }
         }
 

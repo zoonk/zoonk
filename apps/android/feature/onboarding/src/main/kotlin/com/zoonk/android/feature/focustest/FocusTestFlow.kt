@@ -18,6 +18,7 @@ import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.data.TestContext
 import com.zoonk.android.data.TrackOnboardingQuestion
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.isStopped
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.setup.PlacementQuestion
@@ -25,7 +26,6 @@ import com.zoonk.android.feature.onboarding.setup.PlacementUnavailable
 import com.zoonk.android.feature.onboarding.setup.PlacementWaiting
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.setup.StepLoading
-import com.zoonk.android.feature.onboarding.setup.isStopped
 import com.zoonk.android.feature.onboarding.setup.rememberPoll
 import com.zoonk.android.feature.onboarding.setup.withPoll
 import com.zoonk.android.feature.placementtest.Sitting

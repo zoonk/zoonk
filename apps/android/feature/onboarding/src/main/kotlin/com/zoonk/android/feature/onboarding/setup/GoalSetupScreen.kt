@@ -45,6 +45,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackDeckReceived
 import com.zoonk.android.data.TrackOnboardingQuestion
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.value
 import com.zoonk.android.data.withRead
 import com.zoonk.android.feature.activities.ActivityAnnouncement
@@ -73,6 +74,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -112,9 +114,11 @@ fun GoalSetupScreen(
     val levelTestReport = rememberSaveFailureReport(app, "level-test-question")
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val signedIn = session as? SessionState.SignedIn
+    val summary by app.learnerSummary.summary.collectShown()
     CompositionLocalProvider(
         LocalSetupDrafts provides signedIn?.session?.let { SetupDrafts(app.drafts, it, app.sessions) },
         LocalSetupSpeech provides app.speech,
+        LocalSetupBuddy provides summary.value?.buddy?.look(),
     ) {
         GoalSetupScreen(
             route,

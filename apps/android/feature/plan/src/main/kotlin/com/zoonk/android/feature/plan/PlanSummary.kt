@@ -45,6 +45,8 @@ import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanPhase
 import com.zoonk.api.models.PlanPlacementTest
 import kotlinx.datetime.toJavaLocalDate
@@ -82,7 +84,7 @@ internal fun PlanSummary(
             itemVerticalAlignment = Alignment.Bottom,
         ) {
             standing?.let { StandingReadout(page, it) { open = SummarySheet.Standing } }
-            PlanEndReadout(page)
+            PlanEndReadout(page.plan, page.finish, page.isExam, page.isPaused)
         }
         if (!page.isPaused) PlanMeter(page, onOpenPath)
         suggestion?.let { Box(Modifier.padding(top = 16.dp)) { it() } }
@@ -124,8 +126,9 @@ internal fun PlanSummary(
     }
 }
 
+/** The Plan's top readouts' size, for one drawn beside them. */
 @Composable
-private fun readoutStyle() = MaterialTheme.typography.displaySmall
+fun planReadoutStyle() = MaterialTheme.typography.displaySmall
 
 /** How far: "3% done", "14% prepared", or a language's level "A1 → B1+". */
 @Composable
@@ -135,7 +138,7 @@ private fun StandingReadout(
     onOpen: () -> Unit,
 ) {
     val locale = currentLocale()
-    val style = readoutStyle()
+    val style = planReadoutStyle()
 
     Box(
         Modifier
@@ -167,17 +170,46 @@ private fun StandingReadout(
     }
 }
 
+/**
+ * Main's `RevealReadouts`: [time] and where a plan just built ends, over its phases, as the Plan's own top draws them.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PlanTopReadouts(
+    plan: Plan,
+    isExam: Boolean,
+    time: @Composable () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.Bottom,
+        ) {
+            time()
+            PlanEndReadout(plan, plan.finish(if (isExam) LearnerSummaryGoal.Kind.EXAM else LearnerSummaryGoal.Kind.LEARN), isExam)
+        }
+        plan.roadmapPhases.takeIf { it.isNotEmpty() }?.let { PhasesMeter(it, Modifier.padding(top = 12.dp).fillMaxWidth()) }
+    }
+}
+
 /** Until when: the days left to a date the learner or the exam set, else the month the plan finishes. */
 @Composable
-private fun PlanEndReadout(page: PlanPageState) {
-    val schedule = page.plan.schedule
-    val style = readoutStyle()
+private fun PlanEndReadout(
+    plan: Plan,
+    finish: PlanEnd?,
+    isExam: Boolean,
+    isPaused: Boolean = false,
+) {
+    val schedule = plan.schedule
+    val style = planReadoutStyle()
     val days =
         schedule.targetDate
-            ?.let { ChronoUnit.DAYS.between(page.today, it.toJavaLocalDate()).toInt() }
-            ?.takeIf { it >= 0 && !(page.isPaused && !page.isExam) }
+            ?.let { ChronoUnit.DAYS.between(plan.today, it.toJavaLocalDate()).toInt() }
+            ?.takeIf { it >= 0 && !(isPaused && !isExam) }
 
-    if (days != null && (page.isExam || !schedule.targetDateEstimated)) {
+    if (days != null && (isExam || !schedule.targetDateEstimated)) {
         Readout(
             if (days == 0) stringResource(R.string.plan_today) else pluralStringResource(R.plurals.plan_days_left, days, days),
             style = style,
@@ -185,7 +217,7 @@ private fun PlanEndReadout(page: PlanPageState) {
         return
     }
 
-    val finish = page.finish ?: return
+    finish ?: return
     val locale = currentLocale()
     val month = formatDate(finish.date, locale, DateStyle.MonthShort)
     val year = formatPlanDate(finish.date, finish.date, locale, year = true)

@@ -398,20 +398,7 @@
     <string name="onboarding_reveal_reading_line_fit">Fitting them into your plan…</string>
     <string name="onboarding_see_plan">See plan</string>
     <string name="onboarding_plan_ready_goal">Your %1$s plan is ready.</string>
-    <string name="onboarding_reveal_a_day">a day</string>
     <string name="onboarding_reveal_weekends">%1$s on weekends</string>
-    <string name="onboarding_reveal_until_exam">until the exam</string>
-    <!-- A big number of days over "until the exam" or "until your date". -->
-    <plurals name="onboarding_reveal_days">
-        <item quantity="one">%1$s day</item>
-        <item quantity="other">%1$s days</item>
-    </plurals>
-    <!-- The same days while the date is an estimate. -->
-    <plurals name="onboarding_reveal_days_estimated">
-        <item quantity="one">~%1$s day</item>
-        <item quantity="other">~%1$s days</item>
-    </plurals>
-    <string name="onboarding_reveal_until_date">until your date</string>
     <string name="onboarding_reveal_estimated_finish">estimated finish</string>
     <string name="onboarding_whats_next">What\'s next</string>
     <string name="onboarding_your_plan_ready">Your plan is ready</string>
