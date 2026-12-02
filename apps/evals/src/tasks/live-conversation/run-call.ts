@@ -28,15 +28,13 @@ export type LiveConversationInput = { call: RolePlayCall; learner: SimulatedLear
 
 type LiveCallRun = LiveConversationInput & { model: string };
 
-/** Milliseconds from each cue to the first transcript of the character's reply. */
-export type ReplyLatency = { firstTextMs: number | null };
-
 type CallProgress = {
   met: string[];
   turns: CallTurn[];
   allMet: boolean;
   saidGoodbye: boolean;
-  latencies: ReplyLatency[];
+  /** Milliseconds from each cue to the first transcript of the character's reply. */
+  latencies: (number | null)[];
 };
 
 type CallContext = {
@@ -83,7 +81,7 @@ async function say({
 
   return {
     ...progress,
-    latencies: [...progress.latencies, { firstTextMs }],
+    latencies: [...progress.latencies, firstTextMs],
     turns: [
       ...addUnprompted(progress.turns, before),
       { objectivesMet: [], speaker: "learner", text: line },
@@ -179,7 +177,7 @@ async function playStep({
 
   return {
     ...answered,
-    latencies: [...answered.latencies, { firstTextMs }],
+    latencies: [...answered.latencies, firstTextMs],
     turns: [...addUnprompted(answered.turns, before), characterTurn(reply)],
   };
 }
@@ -228,7 +226,10 @@ export async function runLiveCall({ call, learner, model }: LiveCallRun) {
       context,
       progress: {
         allMet: false,
-        latencies: [{ firstTextMs: opening.firstTextMs }],
+        // When the first cue goes unanswered, the learner waits through the retry too.
+        latencies: [
+          opening.firstTextMs === null ? null : opening.sentAt + opening.firstTextMs - first.sentAt,
+        ],
         met: [],
         saidGoodbye: false,
         turns: [characterTurn(opening.reply)],

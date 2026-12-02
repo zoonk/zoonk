@@ -131,6 +131,7 @@ async function generateOutputForTestCase({
       : undefined,
     output: JSON.stringify(result.data, null, 2),
     probabilities: result.probabilities,
+    replyLatencyMs: result.replyLatencyMs,
     systemPrompt: result.systemPrompt,
     testCaseId,
     userPrompt: result.userPrompt,

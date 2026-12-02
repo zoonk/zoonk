@@ -24,7 +24,7 @@ export const liveConversationTask: Task<
   codeChecks: checkLiveConversationOutput,
   criteria: readCriteria(MEMORY_CALL_SCORE_CATEGORIES),
   description:
-    "Play a practice call's character on GPT-Live with the production instructions and cues, against a text model playing the learner through the app's typed replies, with objectives marked by the production check: code checks the opening, objectives, reply length, that the character waits while the learner writes and that a learner's note is never quoted, then a judge reads the call for role, level, objectives and how the character used the note",
+    "Play a practice call's character on a live voice model (GPT-Live or Gemini Live) with the production instructions and cues, against a text model playing the learner through the app's typed replies, with objectives marked by the production check: code checks the opening, objectives, reply length, that the character waits while the learner writes and that a learner's note is never quoted, then a judge reads the call for role, level, objectives and how the character used the note",
   generate: async ({ call, learner, model }) => {
     // The run's cost is the voice model's (GPT-Live's seconds, Gemini Live's tokens); the learner's
     // lines and objective checks are spent too.
@@ -33,7 +33,8 @@ export const liveConversationTask: Task<
     );
 
     return {
-      data: { latencies, seconds: usage.seconds, turns, usage },
+      data: { seconds: usage.seconds, turns },
+      replyLatencyMs: latencies,
       systemPrompt: instructions,
       usage: {
         audioSeconds: usage.seconds,

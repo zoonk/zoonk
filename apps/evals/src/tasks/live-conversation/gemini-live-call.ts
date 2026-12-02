@@ -19,7 +19,6 @@ const BYTES_PER_SAMPLE = 2;
 const SILENCE = Buffer.alloc((SAMPLE_RATE * BYTES_PER_SAMPLE * CHUNK_MS) / MS_PER_SECOND);
 const START_TIMEOUT_MS = 20_000;
 const REPLY_TIMEOUT_MS = 20_000;
-const TOKENS_PER_MILLION = 1_000_000;
 
 /** Google's paid-tier prices for gemini-4-live, dollars per million tokens (checked 2 Dec 2026). */
 const PRICES = { audioIn: 3, audioOut: 12, textIn: 0.75, textOut: 4.5 };
@@ -77,7 +76,7 @@ type ServerMessage = {
 };
 
 /** Every turn bills the whole context again, so the call's tokens are the sum over its turns. */
-export type GeminiTokens = {
+type GeminiTokens = {
   audioIn: number;
   audioOut: number;
   textIn: number;
@@ -116,16 +115,6 @@ function addUsage(tokens: GeminiTokens, usage: UsageMetadata): GeminiTokens {
     textOut: tokens.textOut + (usage.responseTokenCount ?? 0) - audioOut,
     thoughts: tokens.thoughts + (usage.thoughtsTokenCount ?? 0),
   };
-}
-
-export function priceGeminiTokens(tokens: GeminiTokens): number {
-  return (
-    (tokens.audioIn * PRICES.audioIn +
-      tokens.textIn * PRICES.textIn +
-      tokens.audioOut * PRICES.audioOut +
-      (tokens.textOut + tokens.thoughts) * PRICES.textOut) /
-    TOKENS_PER_MILLION
-  );
 }
 
 /**
@@ -270,15 +259,7 @@ export async function openGeminiLiveCall({
     },
   });
 
-  const microphone = setInterval(
-    () =>
-      sendJson({
-        realtimeInput: {
-          audio: { data: SILENCE.toString("base64"), mimeType: `audio/pcm;rate=${SAMPLE_RATE}` },
-        },
-      }),
-    CHUNK_MS,
-  );
+  const microphone: { timer?: ReturnType<typeof setInterval> } = {};
 
   const check = () => {
     if (state.failure) {
@@ -296,15 +277,13 @@ export async function openGeminiLiveCall({
   };
 
   const close = async (): Promise<LiveCallUsage> => {
-    clearInterval(microphone);
+    clearInterval(microphone.timer);
     socket.close();
     await waitFor(() => state.closed, Date.now() + 2000);
 
     return {
       ...toTextRateTokens(state.tokens),
-      geminiTokens: state.tokens,
       seconds: Math.round((Date.now() - openedAt) / MS_PER_SECOND),
-      usd: priceGeminiTokens(state.tokens),
     };
   };
 
@@ -317,6 +296,17 @@ export async function openGeminiLiveCall({
     await close();
     throw state.failure ?? new Error("Gemini Live didn't start the session.");
   }
+
+  // Input sent before `setupComplete` isn't part of the session yet.
+  microphone.timer = setInterval(
+    () =>
+      sendJson({
+        realtimeInput: {
+          audio: { data: SILENCE.toString("base64"), mimeType: `audio/pcm;rate=${SAMPLE_RATE}` },
+        },
+      }),
+    CHUNK_MS,
+  );
 
   return {
     close,
@@ -347,6 +337,7 @@ export async function openGeminiLiveCall({
         before,
         firstTextMs: state.firstTextAt ? state.firstTextAt - sentAt : null,
         reply: takeHeard(),
+        sentAt,
       };
     },
   };

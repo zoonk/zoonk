@@ -45,16 +45,11 @@ type LiveExchange = {
    * last reply may still be streaming when the cue goes out.
    */
   firstTextMs: number | null;
+  sentAt: number;
 };
 
 /** GPT-Live bills seconds; Gemini Live bills tokens, priced at text rates in `inputTokens`. */
-export type LiveCallUsage = {
-  seconds: number;
-  inputTokens: number;
-  outputTokens: number;
-  usd?: number;
-  geminiTokens?: Record<string, number>;
-};
+export type LiveCallUsage = { seconds: number; inputTokens: number; outputTokens: number };
 
 export type LiveCall = {
   /** `note` goes right after `cue`, as the app sends a check's note with the learner's reply. */
@@ -266,6 +261,7 @@ export async function openLiveCall({
         before,
         firstTextMs: state.firstTextAt ? state.firstTextAt - sentAt : null,
         reply: takeHeard(),
+        sentAt,
       };
     },
   };
