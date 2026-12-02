@@ -19,6 +19,7 @@ import {
 } from "../_components/list-group";
 import { SheetHeader } from "../_components/sheet-header";
 import { useFormatIsoDate } from "../_utils/iso-date";
+import { useSharedState } from "./layout-shared";
 import { UseDateButton, useNoticeDayText } from "./notice-day";
 import { usePlanScreen } from "./plan-context";
 import { usePlanChange } from "./use-plan-change";
@@ -169,11 +170,12 @@ function FinishValue() {
 
 /**
  * When the plan ends, as a row that moves with the time and the days; it opens the date to set it
- * instead.
+ * instead. The date's sheet stays open when a resize swaps the editor's frame, so a save keeps
+ * showing.
  */
 export function PlanDate() {
   const t = useExtracted();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useSharedState("dateOpen", false);
   const { goal } = usePlanScreen();
 
   if (goal.kind === "explain") {
