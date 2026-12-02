@@ -115,9 +115,22 @@ function countQuestions(option: Pick<MockOptionView, "questions" | "sections">):
     : option.questions;
 }
 
+/** The written test is sized in essays, as the chooser names it, never in questions it doesn't ask. */
 export function useMockOptionQuestions() {
   const t = useExtracted();
 
-  return (option: Pick<MockOptionView, "questions" | "sections">): string =>
-    t("{count, plural, one {# question} other {# questions}}", { count: countQuestions(option) });
+  return (option: Pick<MockOptionView, "kind" | "questions" | "sections" | "written">): string => {
+    const questions = countQuestions(option);
+
+    if (option.kind === "written") {
+      return t({
+        description:
+          "A mock exam option's size when it is only the exam's written part, such as “1 essay”.",
+        message: "{count, plural, one {# essay} other {# essays}}",
+        values: { count: questions || Math.max(1, option.written.length) },
+      });
+    }
+
+    return t("{count, plural, one {# question} other {# questions}}", { count: questions });
+  };
 }
