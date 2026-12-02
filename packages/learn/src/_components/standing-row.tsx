@@ -5,9 +5,11 @@ import { CalendarCheckIcon, CalendarClockIcon, FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type StudySession } from "../session/session-types";
 import {
+  ListRowBody,
   ListRowButton,
   ListRowContent,
   ListRowIcon,
+  ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
 } from "./list-group";
@@ -32,7 +34,7 @@ function isSameDay(left: Date, right: Date | null | undefined): boolean {
 /**
  * A week as seven small rings: a studied day full, today as far as its list is done with a dot
  * under it, a missed day dashed, a day outside the plan a dash. `markedDate` is a day that holds
- * something of its own, such as the week's challenge: a dot in its ring.
+ * something of its own, such as the week's Trickster: a dot in its ring.
  */
 function WeekRings({
   className,
@@ -70,18 +72,51 @@ function WeekRings({
   );
 }
 
-/**
- * Where the learner stands, as one row on Today and the Plan: a calendar mark, the standing as the
- * row's words (`children`: "Up to date", "Behind", "Day 1"), and the week as seven rings. It opens
- * the week's sheet. A screen reader gets the week as a count of the days studied.
- */
-export function StandingRow({
-  children,
-  className,
+/** Where the learner stands, as the row's mark: amber when behind. */
+export function StandingMark({ standing = "onTrack" }: { standing?: Standing }) {
+  const Mark = MARK[standing];
+
+  return (
+    <ListRowIcon className={cn(standing === "behind" && "text-warning-text")}>
+      <Mark aria-hidden="true" />
+    </ListRowIcon>
+  );
+}
+
+/** The week at the row's end; a screen reader gets it as a count of the days studied. */
+export function StandingRings({
   days,
   localDate,
   markedDate,
-  standing = "onTrack",
+}: {
+  days: readonly WeekDay[];
+  localDate: Date;
+  markedDate?: Date | null;
+}) {
+  const t = useExtracted();
+
+  return (
+    <>
+      <WeekRings days={days} localDate={localDate} markedDate={markedDate} />
+      <span className="sr-only">
+        {t("{count, plural, one {# day studied this week} other {# days studied this week}}", {
+          count: days.filter((day) => day.studied).length,
+        })}
+      </span>
+    </>
+  );
+}
+
+/**
+ * Where the learner stands, as one row that opens the week: its mark, the standing as the row's
+ * words (`children`: "Up to date", "Behind", "Day 1"), and the week's rings at its end.
+ */
+export function StandingRow({
+  children,
+  days,
+  localDate,
+  markedDate,
+  standing,
   ...props
 }: Omit<React.ComponentProps<typeof ListRowButton>, "chevron"> & {
   days: readonly WeekDay[];
@@ -89,31 +124,19 @@ export function StandingRow({
   markedDate?: Date | null;
   standing?: Standing;
 }) {
-  const t = useExtracted();
-  const Mark = MARK[standing];
-
   return (
-    <ListRowButton
-      className={cn("flex-wrap gap-y-2", className)}
-      data-standing={standing}
-      {...props}
-    >
-      <ListRowIcon className={cn(standing === "behind" && "text-warning-text")}>
-        <Mark aria-hidden="true" />
-      </ListRowIcon>
-
-      <ListRowContent>
-        <ListRowTitle>{children}</ListRowTitle>
-      </ListRowContent>
-
-      <ListRowTrailing>
-        <WeekRings days={days} localDate={localDate} markedDate={markedDate} />
-        <span className="sr-only">
-          {t("{count, plural, one {# day studied this week} other {# days studied this week}}", {
-            count: days.filter((day) => day.studied).length,
-          })}
-        </span>
-      </ListRowTrailing>
+    <ListRowButton data-standing={standing} {...props}>
+      <ListRowLeading>
+        <StandingMark standing={standing} />
+      </ListRowLeading>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle>{children}</ListRowTitle>
+        </ListRowContent>
+        <ListRowTrailing>
+          <StandingRings days={days} localDate={localDate} markedDate={markedDate} />
+        </ListRowTrailing>
+      </ListRowBody>
     </ListRowButton>
   );
 }

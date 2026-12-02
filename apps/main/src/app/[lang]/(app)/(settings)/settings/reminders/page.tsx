@@ -1,5 +1,5 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
-import { Link } from "@/i18n/navigation";
+import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
 import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
 import { Page } from "@zoonk/learn/_components/page";
 import { PageAsideNote } from "@zoonk/learn/_components/side-detail";
@@ -21,11 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function RemindersContent() {
-  const reminder = await getStudyReminder();
+  const [reminder, goals] = await Promise.all([getStudyReminder(), listCurrentUserGoals()]);
+  const active = goals?.goals.find((goal) => goal.id === goals.activeGoalId);
 
   return (
     <ProtectedSection allowGuests next="/settings/reminders">
-      {reminder && <RemindersSettings reminder={reminder} />}
+      {reminder && <RemindersSettings reminder={reminder} studyDays={active?.studyDays ?? null} />}
     </ProtectedSection>
   );
 }
@@ -43,36 +44,12 @@ function RemindersSkeleton() {
   );
 }
 
-function linkToPlan(children: React.ReactNode) {
-  return (
-    <Link className="underline underline-offset-3" href="/plan">
-      {children}
-    </Link>
-  );
-}
-
-async function RemindersLine() {
-  const t = await getExtracted();
-
-  return t.rich("One reminder on your <plan>study days</plan>, if you're not done for the day.", {
-    plan: linkToPlan,
-  });
-}
-
 export default async function RemindersPage() {
   const t = await getExtracted();
 
   return (
     <Page>
-      <SectionPageHeader
-        description={
-          // One phrase: the subtitle lays its children out as separate facts.
-          <span>
-            <RemindersLine />
-          </span>
-        }
-        title={t("Reminders")}
-      />
+      <SectionPageHeader title={t("Reminders")} />
 
       <Suspense fallback={<RemindersSkeleton />}>
         <RemindersContent />

@@ -134,7 +134,7 @@ export const ownedCertificateShape = {
     }),
 };
 
-const ownedCertificateFactsSchema = z
+export const ownedCertificateFactsSchema = z
   .object(ownedCertificateShape)
   .meta({ description: "One of the learner's own certificates", id: "OwnedCertificateFacts" });
 

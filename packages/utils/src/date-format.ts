@@ -131,7 +131,8 @@ export function getIsoDateParts({
 
 /**
  * A month and its year for a screen that sets the year apart, in the language's order: the year as
- * the language writes it alone ("2026", "2026년", "2026年") and the gap beside it are the small part.
+ * the language writes it alone ("2026", "2026년", "2026年") and the gap beside it are the small part,
+ * with a word that joins the month to it ("dez. de 2026").
  */
 export function getMonthYearParts({
   isoDate,
@@ -148,7 +149,13 @@ export function getMonthYearParts({
     return [{ small: false, text }];
   }
 
-  const month = text.slice(0, at).trimEnd();
+  const monthAlone = formatIsoDate({ isoDate, locale, role: "rowMonth", today: isoDate });
+  const before = text.slice(0, at).trimEnd();
+
+  const joinsYear =
+    before.startsWith(monthAlone) && /^\s+\p{L}+$/u.test(before.slice(monthAlone.length));
+
+  const month = joinsYear ? monthAlone : before;
   const rest = text.slice(at + year.length).trimStart();
 
   return [
@@ -160,7 +167,7 @@ export function getMonthYearParts({
 
 const REFERENCE_SUNDAY = Date.parse("2023-01-01T00:00:00Z");
 
-/** A weekday's name from its number, Sunday 0: "Tuesday" or "Tue". */
+/** A weekday's name from its number, Sunday 0: "Tuesday", "Tue" or "T". */
 export function formatWeekdayName({
   locale,
   weekday,
@@ -168,7 +175,7 @@ export function formatWeekdayName({
 }: {
   locale: string;
   weekday: number;
-  width?: "long" | "short";
+  width?: "long" | "narrow" | "short";
 }): string {
   return new Intl.DateTimeFormat(getFormattingLocale(locale), {
     timeZone: "UTC",
@@ -179,4 +186,13 @@ export function formatWeekdayName({
 /** A clock hour in the language's own cycle ("6 AM", "06"), read in UTC so no server zone moves it. */
 export function getHourFormatter(locale: string): Intl.DateTimeFormat {
   return new Intl.DateTimeFormat(getFormattingLocale(locale), { hour: "numeric", timeZone: "UTC" });
+}
+
+/** A stored time of day ("13:30") on a clock, in the language's own cycle ("1:30 PM", "13:30"). */
+export function formatTimeOfDay({ locale, time }: { locale: string; time: string }): string {
+  return new Intl.DateTimeFormat(getFormattingLocale(locale), {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(new Date(`1970-01-01T${time}:00.000Z`));
 }

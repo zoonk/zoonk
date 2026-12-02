@@ -156,7 +156,12 @@ test.describe("Checkpoints API", () => {
       schema: checkpointResponseSchema,
     });
 
-    expect(before).toMatchObject({ kind: "boss", sessionId: today.id, status: "pending" });
+    expect(before).toMatchObject({
+      kind: "boss",
+      reward: { brainPower: 500 },
+      sessionId: today.id,
+      status: "pending",
+    });
 
     expect(before.questions).toHaveLength(BOSS_QUESTIONS);
 
@@ -171,7 +176,7 @@ test.describe("Checkpoints API", () => {
       });
     }, Promise.resolve());
 
-    await readBody({
+    const completed = await readBody({
       response: await api.post(`${blockPath}/completions`, { data: {} }),
       schema: studyBlockCompletionSchema,
     });
@@ -183,6 +188,9 @@ test.describe("Checkpoints API", () => {
 
     expect(after).toMatchObject({
       result: { correct: BOSS_QUESTIONS, passed: true, total: BOSS_QUESTIONS },
+      reward: {
+        brainPower: completed.brainPower - (completed.fullMeal.paid ? completed.fullMeal.bonus : 0),
+      },
       status: "completed",
     });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getShieldCracks, getVerdictAct } from "./duel-ending";
+import { getAnswerBeat, getEndingBeat, getShieldCracks } from "./duel-ending";
 
 describe(getShieldCracks, () => {
   it("leaves the shield whole until the first right answer", () => {
@@ -14,14 +14,16 @@ describe(getShieldCracks, () => {
   });
 });
 
-describe(getVerdictAct, () => {
-  it("plays the duel's ending on the answer that decides it", () => {
-    expect(getVerdictAct({ decision: "won", isCorrect: true })).toBe("defeat");
-    expect(getVerdictAct({ decision: "lost", isCorrect: false })).toBe("triumph");
+describe(getAnswerBeat, () => {
+  it("takes a right answer on the shield and blocks a miss", () => {
+    expect(getAnswerBeat(true)).toStrictEqual({ act: "flinch", sound: "crack" });
+    expect(getAnswerBeat(false)).toStrictEqual({ act: "smug", sound: "knock" });
   });
+});
 
-  it("reacts to an answer that decides nothing", () => {
-    expect(getVerdictAct({ decision: null, isCorrect: true })).toBe("sly");
-    expect(getVerdictAct({ decision: null, isCorrect: false })).toBe("smug");
+describe(getEndingBeat, () => {
+  it("breaks the shield on a win and lets him laugh on a loss", () => {
+    expect(getEndingBeat(true)).toStrictEqual({ act: "defeat", sound: "shatter" });
+    expect(getEndingBeat(false)).toStrictEqual({ act: "triumph", sound: "encore" });
   });
 });

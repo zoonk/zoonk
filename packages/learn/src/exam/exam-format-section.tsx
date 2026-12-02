@@ -2,23 +2,14 @@
 
 import { type ExamFormatDay } from "@zoonk/core/exams/view/exam-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted, useFormatter } from "next-intl";
 import { ListGroup } from "../_components/list-group";
-import {
-  PageSection,
-  PageSectionDetail,
-  PageSectionHeader,
-  PageSectionTitle,
-} from "../_components/page";
 import { FactSegments } from "../_components/task-meta";
 import { TITLE_ROW_CLASS } from "../_components/title-row";
-import { useFormatDuration } from "../_utils/time-format";
+import { useFormatDuration, useFormatTimeOfDay } from "../_utils/time-format";
 import { useExamScreen } from "./exam-context";
 import { useExamDayDate } from "./exam-labels";
 import { useExamQuestionCount } from "./use-exam-question-count";
-
-const FORMAT_TITLE_ID = "exam-format-title";
 
 function useFormatTitle(days: number): string {
   const t = useExtracted();
@@ -28,22 +19,6 @@ function useFormatTitle(days: number): string {
   }
 
   return days === 2 ? t("The two days") : t("The {count, number} days", { count: days });
-}
-
-function useFormatDetail(format: readonly ExamFormatDay[]): string | null {
-  const questionCount = useExamQuestionCount();
-  const parts = format.flatMap((day) => day.parts);
-
-  const questions = parts.reduce(
-    (sum, part) => sum + (part.written ? 0 : (part.questions ?? 0)),
-    0,
-  );
-
-  const written = parts.filter((part) => part.written).map((part) => part.name);
-
-  const count = questions > 0 ? questionCount(questions) : null;
-
-  return [count, ...written].filter(Boolean).join(FACT_SEPARATOR) || null;
 }
 
 function useDayParts() {
@@ -70,6 +45,7 @@ function useDayParts() {
 function useDayTitle() {
   const t = useExtracted();
   const dayDate = useExamDayDate();
+  const formatTimeOfDay = useFormatTimeOfDay();
   const { exam } = useExamScreen();
 
   return function dayTitle({
@@ -81,9 +57,14 @@ function useDayTitle() {
   }): React.ReactNode {
     const number = t("Day {number, number}", { number: day.day });
 
-    const date = day.date ? (
+    const startTime = exam.days.find((examDay) => examDay.date === day.date)?.startTime;
+    const dated = day.date && dayDate(day.date, { estimated: exam.daysEstimated });
+
+    const date = dated ? (
       <span className="whitespace-nowrap">
-        {dayDate(day.date, { estimated: exam.daysEstimated })}
+        {startTime
+          ? t("{date} at {time}", { date: dated, time: formatTimeOfDay(startTime) })
+          : dated}
       </span>
     ) : (
       t("Date to be confirmed")
@@ -128,23 +109,28 @@ function DayRow({ day, numbered }: { day: ExamFormatDay; numbered: boolean }) {
   );
 }
 
-export function ExamFormatSection() {
+export function useExamFormatRow(): { title: string; trailing: string | null } | null {
   const { exam } = useExamScreen();
   const title = useFormatTitle(exam.format.length);
-  const detail = useFormatDetail(exam.format);
+  const questionCount = useExamQuestionCount();
+
+  const questions = exam.format
+    .flatMap((day) => day.parts)
+    .reduce((sum, part) => sum + (part.written ? 0 : (part.questions ?? 0)), 0);
+
+  return exam.format.length > 0
+    ? { title, trailing: questions > 0 ? questionCount(questions) : null }
+    : null;
+}
+
+export function ExamFormatList() {
+  const { exam } = useExamScreen();
 
   return (
-    <PageSection aria-labelledby={FORMAT_TITLE_ID} className="gap-1" data-slot="exam-format">
-      <PageSectionHeader>
-        <PageSectionTitle id={FORMAT_TITLE_ID}>{title}</PageSectionTitle>
-        {detail && exam.format.length > 1 && <PageSectionDetail>{detail}</PageSectionDetail>}
-      </PageSectionHeader>
-
-      <ListGroup as="ul" aria-labelledby={FORMAT_TITLE_ID}>
-        {exam.format.map((day) => (
-          <DayRow day={day} key={day.day} numbered={exam.format.length > 1} />
-        ))}
-      </ListGroup>
-    </PageSection>
+    <ListGroup as="ul" data-slot="exam-format">
+      {exam.format.map((day) => (
+        <DayRow day={day} key={day.day} numbered={exam.format.length > 1} />
+      ))}
+    </ListGroup>
   );
 }

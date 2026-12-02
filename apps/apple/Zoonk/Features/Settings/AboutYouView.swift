@@ -19,8 +19,7 @@ struct AboutYouView: View {
         PageHeader(
           aboutYouTitle,
           supporting: Text(
-            "What you tell us here shapes your examples and your buddy. Everything is optional.",
-            tableName: "AboutYou", comment: "What the About you page is for"))
+            "Your answers shape your examples and your buddy.", tableName: "AboutYou"))
       }
 
       if let profile = settings.profileQuestions.value {
@@ -242,22 +241,23 @@ private enum AboutYouCopy {
     case .studies:
       Text("What you've studied", tableName: "AboutYou", comment: "About you row")
     case .watch:
-      Text(
-        "Watch", tableName: "AboutYou", comment: "About you row: what the learner likes to watch")
+      Text("What you watch", tableName: "AboutYou", comment: "What the learner likes to watch.")
     case .listen:
       Text(
-        "Listen", tableName: "AboutYou",
-        comment: "About you row: what the learner likes to listen to")
+        "What you listen to", tableName: "AboutYou",
+        comment: "What the learner likes to listen to.")
     case .play:
-      Text(
-        "Play", tableName: "AboutYou",
-        comment: "About you row: sports and games the learner likes to play")
+      Text("What you play", tableName: "AboutYou", comment: "What the learner likes to play.")
     case .read:
-      Text("Read", tableName: "AboutYou", comment: "About you row: what the learner likes to read")
+      Text("What you read", tableName: "AboutYou", comment: "What the learner likes to read.")
     case .activities:
-      Text("Do", tableName: "AboutYou", comment: "About you row: what the learner likes to do")
+      Text(
+        "What you do for fun", tableName: "AboutYou",
+        comment: "What the learner likes to do for fun.")
     case .conditions:
-      Text("Conditions", tableName: "AboutYou", comment: "About you row: health conditions")
+      Text(
+        "Conditions", tableName: "AboutYou",
+        comment: "Health conditions or disabilities the learner chose to save.")
     case .learningSupport:
       Text("What helps you learn", tableName: "AboutYou", comment: "About you row")
     }

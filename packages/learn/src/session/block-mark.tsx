@@ -22,8 +22,8 @@ export function BlockMark({
     return <SkippedMark className={className} />;
   }
 
-  // The Trickster is a phase's boss: the week's challenge wears its kind's icon.
-  if (block.checkpoint && !block.checkpoint.mock && block.checkpoint.kind !== "weekly") {
+  // A call or a mock wears its kind's icon; every other checkpoint is a fight with the Trickster.
+  if (block.checkpoint && !block.checkpoint.mock && !block.checkpoint.call) {
     return <Trickster className={cn("size-4", className)} view="face" />;
   }
 

@@ -233,6 +233,10 @@ describe("lesson activities", () => {
 
     await expect.element(page.getByText("Real value: 11.6", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Your guess is off by 1.7.")).toBeVisible();
+
+    await expect
+      .element(page.getByRole("region", { name: "Answer feedback" }))
+      .toMatchTextContent(/Right answer: 11\.6/u);
   });
 
   it("random simulation by chance: the runs start after the guess is checked", async () => {

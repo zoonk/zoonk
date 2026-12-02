@@ -1,5 +1,8 @@
 import { type LearningEventKind, type StudySessionBlock } from "@zoonk/db";
-import { CHECKPOINT_LEDGER_KINDS } from "../../checkpoints/_utils/checkpoint-results";
+import {
+  CHECKPOINT_LEDGER_KINDS,
+  WEEKLY_TRICKSTER_LEDGER_KIND,
+} from "../../checkpoints/_utils/checkpoint-results";
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { type BlockPayload } from "../block-payload";
 import { BRAIN_POWER_BONUS, getAnswersEnergyDelta } from "../brain-power";
@@ -131,7 +134,10 @@ function getCheckpointEvent(context: BlockEventContext): BlockEvent {
     contentIds: getIds({ block, payload }),
     ...countAnswers(answers),
     kind: checkpoint?.mock ? "mock" : "checkpoint",
-    lessonKind: CHECKPOINT_LEDGER_KINDS[checkpoint?.kind ?? "weekly"],
+    lessonKind:
+      checkpoint?.weeklyActivity === "trickster"
+        ? WEEKLY_TRICKSTER_LEDGER_KIND
+        : CHECKPOINT_LEDGER_KINDS[checkpoint?.kind ?? "weekly"],
     seconds: context.seconds,
     titleSnapshot: payload.title,
   };

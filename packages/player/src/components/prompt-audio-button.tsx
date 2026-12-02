@@ -16,8 +16,9 @@ export function PromptAudioButton({
   variant: "icon" | "inline" | "labeled";
 }) {
   const t = useExtracted();
-  const Icon = audio.isPlaying ? PauseIcon : Volume2Icon;
-  const label = audio.isPlaying ? t("Pause pronunciation") : t("Play pronunciation");
+  const isPlaying = audio.playing === "normal";
+  const Icon = isPlaying ? PauseIcon : Volume2Icon;
+  const label = isPlaying ? t("Pause pronunciation") : t("Play pronunciation");
   const audioKey = useAudioKey(audio.toggle);
 
   const shared = {
@@ -30,7 +31,7 @@ export function PromptAudioButton({
   if (variant === "labeled") {
     return (
       <Button {...shared} className="w-fit" size="lg" variant="outline">
-        {audio.isPlaying ? t("Pause") : t("Play")}
+        {isPlaying ? t("Pause") : t("Play")}
         <ShortcutKbd shortcut="audio" />
       </Button>
     );
@@ -58,6 +59,33 @@ export function PromptAudioButton({
         <TooltipKbd shortcut="audio" />
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+/** A word or a letter read aloud: its sound beside it, and the same sound slowed down. */
+export function PromptAudioInline({ audio }: { audio: PromptAudio }) {
+  const t = useExtracted();
+  const isSlow = audio.playing === "slow";
+  const SlowIcon = isSlow ? PauseIcon : SnailIcon;
+  const label = isSlow ? t("Pause") : t("Play slowly");
+
+  return (
+    <>
+      <PromptAudioButton audio={audio} variant="inline" />
+
+      <Tooltip>
+        <TooltipTrigger
+          aria-label={label}
+          onClick={audio.toggleSlow}
+          render={<Button size="icon" variant="ghost" />}
+          type="button"
+        >
+          <SlowIcon aria-hidden="true" className="size-5" />
+        </TooltipTrigger>
+
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+    </>
   );
 }
 

@@ -4,6 +4,7 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
+import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { getCheckpointReward } from "../checkpoints/checkpoint-reward";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoints/checkpoint-rules";
@@ -33,8 +34,8 @@ async function rawCounts(userId: string): Promise<MilestoneCounts> {
         userId,
       },
     }),
-    prisma.learningEvent.count({
-      where: { endedAt: { not: null }, lessonKind: "weeklyChallenge", userId },
+    prisma.learningEvent.findMany({
+      where: { endedAt: { not: null }, kind: "checkpoint", userId },
     }),
     prisma.learningEvent.count({ where: { kind: "review", lessonKind: "capsule", userId } }),
     prisma.studySession.count({ where: { fullMealAt: { not: null }, userId } }),
@@ -48,7 +49,12 @@ async function rawCounts(userId: string): Promise<MilestoneCounts> {
   );
 
   return {
-    bigChallenges,
+    bigChallenges: bigChallenges.filter(
+      ({ contentIds, lessonKind }) =>
+        lessonKind === "weeklyTrickster" ||
+        (lessonKind === "weeklyChallenge" &&
+          (!isJsonObject(contentIds) || !contentIds.conversationId)),
+    ).length,
     bossesWon: wins.length,
     capsulesOpened,
     finalBossesWon: wins.filter((row) => row.lessonKind === "finalBoss").length,
@@ -115,13 +121,37 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
     const count = GLASSES_TARGETS.bigChallenges + offset;
 
     await Promise.all([
-      ...Array.from({ length: count }, () =>
-        learningEventFixture({ kind: "mock", lessonKind: "weeklyChallenge", userId: user.id }),
+      ...Array.from({ length: count }, (_, index) =>
+        learningEventFixture({
+          correctAnswers: 0,
+          incorrectAnswers: 5,
+          kind: "checkpoint",
+          lessonKind: index === 0 ? "weeklyTrickster" : "weeklyChallenge",
+          userId: user.id,
+        }),
       ),
-      unfinishedEvent({ kind: "mock", lessonKind: "weeklyChallenge", userId: user.id }),
+      unfinishedEvent({ kind: "checkpoint", lessonKind: "weeklyTrickster", userId: user.id }),
+      learningEventFixture({ kind: "mock", lessonKind: "weeklyChallenge", userId: user.id }),
+      learningEventFixture({
+        contentIds: { conversationId: crypto.randomUUID() },
+        kind: "checkpoint",
+        lessonKind: "weeklyChallenge",
+        userId: user.id,
+      }),
     ]);
 
     await expectCounts(user.id, { ...EMPTY_COUNTS, bigChallenges: count });
+  });
+
+  it("retains already awarded Aviator glasses when their source no longer qualifies", async () => {
+    const user = await userFixture();
+
+    await Promise.all([
+      learningEventFixture({ kind: "mock", lessonKind: "weeklyChallenge", userId: user.id }),
+      prisma.milestone.create({ data: { key: "aviator", kind: "glasses", userId: user.id } }),
+    ]);
+
+    await expect(loadMilestoneCounts(user.id)).resolves.toMatchObject({ bigChallenges: 1 });
   });
 
   it.each([-1, 0, 1])("full meals at target offset %i", async (offset) => {
@@ -238,7 +268,7 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
           }),
           learningEventFixture({
             contentIds: { lessonId: lesson.id },
-            kind: "mock",
+            kind: "checkpoint",
             lessonKind: "weeklyChallenge",
             userId: actor.id,
           }),

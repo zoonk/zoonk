@@ -2,6 +2,7 @@ import { CHALLENGE_STATUSES, type ChallengeView } from "@zoonk/core/checkpoints/
 import { EXAM_DAY_CHECKLIST } from "@zoonk/core/checkpoints/weekly-challenge-rules";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
+import { BRAIN_POWER_BONUS } from "@zoonk/core/sessions/brain-power";
 import { BuddyGlasses } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -10,6 +11,7 @@ import {
   checkpointEndedWithoutQuestionsSchema,
   checkpointKindSchema,
   checkpointPhaseSchema,
+  weeklyActivitySchema,
 } from "./checkpoint-evidence";
 import { mockLeftOutSchema } from "./mock-left-out";
 import { logicalDateSchema, studyBlockDetailResponseSchema } from "./study-sessions";
@@ -22,7 +24,19 @@ const rewardSchema = z
     badge: z
       .boolean()
       .meta({ description: 'A won boss puts a "Trap hunter" badge in the logbook' }),
-    brainPower: z.number().int().min(0),
+    brainPower: z
+      .number()
+      .int()
+      .min(0)
+      .meta({
+        description:
+          "The advertised prize. In a checkpoint response for a won duel, the block's stored earnings, including answers and excluding the full meal bonus",
+        examples: [
+          BRAIN_POWER_BONUS.weeklyChallenge,
+          BRAIN_POWER_BONUS.phaseBoss,
+          BRAIN_POWER_BONUS.finalBoss,
+        ],
+      }),
     glasses: z
       .enum(BuddyGlasses)
       .exclude(["round"])
@@ -31,7 +45,7 @@ const rewardSchema = z
     phaseComplete: z.boolean(),
   })
   .meta({
-    description: "What it's worth, said upfront: a boss pays when won",
+    description: "The prize for winning a duel or finishing a legacy weekly challenge or mock",
     id: "CheckpointReward",
   });
 
@@ -54,7 +68,7 @@ export const checkpointResponseSchema = z
       .min(0)
       .meta({
         description:
-          "Right answers needed to win. A boss's duel is over once it's decided, won when they're reached (his shield breaks) or lost when its misses leave too few questions to reach them: ask no more questions and finish its block, the questions left unasked. A weekly challenge asks every question",
+          "Right answers needed to win. A duel ends as soon as the learner reaches the mark or can no longer reach it. Legacy quizzes ask every question.",
       }),
     phase: checkpointPhaseSchema.nullable(),
     planItemId: uuidSchema()
@@ -91,6 +105,7 @@ export const checkpointResponseSchema = z
     timeLimitMinutes: z.number().int().min(0).nullable(),
     title: z.string().nullable(),
     trueFalseLabels: trueFalseLabelsSchema,
+    weeklyActivity: weeklyActivitySchema.optional(),
   })
   .meta({ id: "Checkpoint" });
 
@@ -179,7 +194,7 @@ export const challengeResponseSchema = z
     number: z.number().int().min(1).nullable().meta({ description: '"Mock exam 3"' }),
     passMark: unknownSizeSchema.meta({
       description:
-        "Right answers that win a boss, null while its size is unknown; a call's goals got across, null until written. A weekly challenge pays for finishing",
+        "Right answers needed to win a duel, or goals needed to pass a phase call. Null while unknown or inapplicable.",
     }),
     phase: checkpointPhaseSchema.nullable(),
     planItemId: uuidSchema(),
@@ -247,6 +262,7 @@ export const challengeResponseSchema = z
       description:
         "Why it waits in today's day, the saved session or, before that session is built, the day Today plans: earlier lessons (`lessons`) are still pending or active. The `challenge` enum value is retained for older clients and is never returned. Read it only when `status` is `ready` or `started`. Starting it then answers 409 `EARLIER_FIRST` with the same `details.reason`, unless a 402 (Plus required) or 403 (today's study time is used up) refusal comes first. Completed or skipped work releases it. Null when nothing before it waits",
     }),
+    weeklyActivity: weeklyActivitySchema.optional(),
     written: mockWrittenPartsSchema,
     wrongPenalty: z
       .number()

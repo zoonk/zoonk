@@ -151,7 +151,9 @@ test.describe("Starting a course from its page", () => {
     const targetDate = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
     await page.getByLabel("Date", { exact: true }).fill(targetDate);
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
-    await page.getByRole("button", { exact: true, name: "Skip all" }).click();
+    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+    await page.getByRole("button", { exact: true, name: "More" }).click();
+    await page.getByRole("menuitem", { name: "Skip all" }).click();
     await expect(page.getByRole("heading", { name: "Choose your buddy" })).toBeVisible();
 
     await expect(page.getByRole("heading", { name: level })).toBeHidden();

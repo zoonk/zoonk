@@ -52,7 +52,7 @@ test("opening the prerequisites sheet asks once for the recommendation, and the 
   await page.getByRole("button", { name: "Adjust plan" }).click();
 
   const prerequisites = page
-    .getByRole("dialog", { name: "Adjust your plan" })
+    .getByRole("dialog", { name: "Adjust plan" })
     .locator("[data-slot='plan-bases']");
 
   await expect(prerequisites).toBeVisible();

@@ -9,12 +9,15 @@ import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ListRowButton, ListRowContent, ListRowTitle } from "./list-group";
+import { QuestionActions, QuestionBack } from "./question-actions";
 import { SheetHeader } from "./sheet-header";
 import { useTaskAsideShown } from "./task-header";
 import { TASK_ASIDE_HEADER_CLASS, TASK_ASIDE_PLACE_CLASS } from "./task-layout";
 import { VerdictBarDoor } from "./verdict-bar";
 
 type VerdictExplainState = {
+  /** True where Explain opens in the aside's place: a task that has an aside, while it shows. */
+  beside: boolean;
   /** True while Explain shows in the aside's place: Esc is then its own, so the task's ✕ holds it. */
   docked: boolean;
   open: boolean;
@@ -49,23 +52,29 @@ export function VerdictExplain({
   open?: boolean;
 }) {
   const [own, setOwn] = useState(false);
+  const [hasAside, setHasAside] = useState(true);
   const rowRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-  const asideShown = useTaskAsideShown();
+  const beside = useTaskAsideShown() && hasAside;
   const open = controlled ?? own;
 
   const state = useMemo<VerdictExplainState>(
     () => ({
-      docked: open && asideShown,
+      beside,
+      docked: open && beside,
       open,
       panelId,
       rowRef,
       setOpen: (next) => {
+        if (next) {
+          setHasAside(Boolean(rowRef.current?.closest("[data-aside]")));
+        }
+
         setOwn(next);
         onOpenChange?.(next);
       },
     }),
-    [asideShown, onOpenChange, open, panelId],
+    [beside, onOpenChange, open, panelId],
   );
 
   return <VerdictExplainContext value={state}>{children}</VerdictExplainContext>;
@@ -170,8 +179,8 @@ function DockedExplain({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Where Explain opens: a sheet at full height on a phone, the aside's place where a task's aside
- * shows. The screen fills it. `bar` is the task's own row of actions (the way back, which closes
+ * Where Explain opens: a sheet at full height on a phone and in a task without an aside, the
+ * aside's place where a task's aside shows. The screen fills it. `bar` is the task's own row of actions (the way back, which closes
  * Explain, the main action, the buddy at its end), drawn as the sheet's foot so every control keeps
  * its place; beside the task the bar itself stays in view.
  */
@@ -183,10 +192,9 @@ export function VerdictExplainPanel({
   children: React.ReactNode;
 }) {
   const title = useExplainTitle();
-  const asideShown = useTaskAsideShown();
-  const { open, panelId, rowRef, setOpen } = useVerdictExplain();
+  const { beside, open, panelId, rowRef, setOpen } = useVerdictExplain();
 
-  if (asideShown) {
+  if (beside) {
     return open ? <DockedExplain>{children}</DockedExplain> : null;
   }
 
@@ -213,5 +221,26 @@ export function VerdictExplainPanel({
         </div>
       </DrawerPopup>
     </Drawer>
+  );
+}
+
+/**
+ * The sheet's foot for a task whose bar has no way back: one that closes Explain, then the task's
+ * main action (`children`) and the buddy (`ask`), where the bar draws them.
+ */
+export function VerdictExplainActions({
+  ask,
+  children,
+}: {
+  ask?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const { setOpen } = useVerdictExplain();
+
+  return (
+    <QuestionActions ask={ask}>
+      <QuestionBack onClick={() => setOpen(false)} />
+      {children}
+    </QuestionActions>
   );
 }

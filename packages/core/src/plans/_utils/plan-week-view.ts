@@ -14,7 +14,7 @@ import { DAYS_PER_WEEK, type PlanSettings } from "../planner/plan-state";
 import { projectItemOnDay } from "./item-day";
 import { type SkillAreas, getWritingTitle } from "./plan-phase-views";
 import { type PlanReadItem } from "./plan-read-projection";
-import { readSelectedItemFacts } from "./selected-item-contract";
+import { getWeeklyActivity, readSelectedItemFacts } from "./selected-item-contract";
 
 /**
  * A written lesson is one; lessons still to be written count the day's share of their size, rounded
@@ -70,6 +70,7 @@ function toPlanItemView({
 }): PlanItemView {
   const itemMinutes = item.minutes;
   const writing = isWritingItem(item);
+  const weeklyActivity = getWeeklyActivity(item);
 
   return {
     chapterId: item.chapterId,
@@ -84,6 +85,7 @@ function toPlanItemView({
     status: item.status,
     title: writing ? getWritingTitle({ item, skillAreas }) : item.titleSnapshot,
     writing,
+    ...(weeklyActivity && { weeklyActivity }),
   };
 }
 

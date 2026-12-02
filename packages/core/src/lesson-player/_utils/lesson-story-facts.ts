@@ -1,13 +1,14 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
-import { finishLessonChapters } from "../../mind-maps/finished-chapters";
+import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { finishLessonChapters, toFinishedChapterIds } from "../../mind-maps/finished-chapters";
 import { type ProgressChange } from "../../sessions/_utils/session-progress";
 import { type StoryFacts, basicStory, doneBeat } from "../../sessions/story-facts";
+import { mergeLearningEventContentIds } from "../../stats/record-learning-event";
 
 export async function recordLessonStoryFacts(
   tx: TransactionClient,
   {
-    blockId,
+    block,
     goalId,
     planItemIds,
     userId,
@@ -15,7 +16,7 @@ export async function recordLessonStoryFacts(
     earned,
     runId,
   }: {
-    blockId?: string;
+    block: Pick<StudySessionBlock, "id" | "sessionId"> | null;
     goalId: string | null;
     planItemIds: string[];
     userId: string;
@@ -33,8 +34,8 @@ export async function recordLessonStoryFacts(
     runId: string;
   },
 ) {
-  const chapter = await finishLessonChapters(tx, { eventId: runId, goalId, planItemIds, userId });
-  const completionId = blockId ?? runId;
+  const chapter = await finishLessonChapters(tx, { goalId, planItemIds, userId });
+  const completionId = block?.id ?? runId;
 
   const opening = doneBeat({
     brainPower: earned.outcome.brainPower,
@@ -55,19 +56,18 @@ export async function recordLessonStoryFacts(
     opening,
   };
 
-  const value = JSON.stringify(facts);
+  await mergeLearningEventContentIds(tx, runId, {
+    ...toFinishedChapterIds(chapter),
+    ...(block
+      ? { studySessionBlockId: block.id, studySessionId: block.sessionId }
+      : { storyFacts: facts }),
+  });
 
-  if (blockId) {
+  if (block) {
     await tx.$executeRaw`
       UPDATE study_session_blocks
-      SET payload = payload || jsonb_build_object('storyFacts', ${value}::jsonb)
-      WHERE id = ${blockId}::uuid
-    `;
-  } else {
-    await tx.$executeRaw`
-      UPDATE learning_events
-      SET content_ids = content_ids || jsonb_build_object('storyFacts', ${value}::jsonb)
-      WHERE id = ${runId}::uuid
+      SET payload = payload || jsonb_build_object('storyFacts', ${JSON.stringify(facts)}::jsonb)
+      WHERE id = ${block.id}::uuid
     `;
   }
 }

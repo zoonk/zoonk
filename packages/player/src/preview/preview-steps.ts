@@ -164,7 +164,7 @@ const HOW_MUCH = {
 /** One second of silence, so a question asked by ear has a sound to play without a network. */
 const SILENT_AUDIO = `data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=`;
 
-type PairWord = typeof RENT;
+type PairWord = Omit<typeof RENT, "audioUrl"> & { audioUrl: string | null };
 type Sentence = Omit<typeof HOW_MUCH, "audioUrl"> & { audioUrl: string | null };
 
 function pairWith(word: PairWord, sentence: Sentence): ExerciseResources {
@@ -214,20 +214,21 @@ export function languageStep(
     word: taught,
   }: {
     id?: string;
-    /** The sentence has its recording, so a listening question is asked by ear. */
+    /** The word, the letter or the sentence has its recording, so the screen plays it and a listening question is asked by ear. */
     sound?: boolean;
     word?: Pick<PairWord, "translation" | "word">;
   } = {},
 ): PlayableLanguageStep {
-  const word = taught ? { ...RENT, id: crypto.randomUUID(), ...taught } : RENT;
-  const sentence: Sentence = sound ? { ...HOW_MUCH, audioUrl: SILENT_AUDIO } : HOW_MUCH;
+  const audioUrl = sound ? SILENT_AUDIO : null;
+  const word = { ...RENT, ...(taught && { id: crypto.randomUUID(), ...taught }), audioUrl };
+  const sentence: Sentence = { ...HOW_MUCH, audioUrl };
 
   const [exercise] = serializeExerciseSteps({
     languages: { language: "pt", targetLanguage: "en" },
     resources: pairWith(word, sentence),
     steps: [
       {
-        content,
+        content: sound && kind === "alphabet" ? { ...content, audioUrl } : content,
         id,
         kind,
         position: 0,

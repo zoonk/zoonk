@@ -1,17 +1,11 @@
 "use client";
 
-import {
-  ArrowRightIcon,
-  ClockIcon,
-  ListChecksIcon,
-  SearchCheckIcon,
-  TrendingUpIcon,
-} from "lucide-react";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { ArrowUpIcon, SearchCheckIcon, TrendingUpIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { Eyebrow } from "../_components/eyebrow";
 import { GoalRing } from "../_components/goal-ring";
 import { KindMark, type LearnKind } from "../_components/kind-tile";
-import { StatTile, StatTiles } from "../_components/stat-tile";
+import { PageSectionTitle } from "../_components/page";
 import { StepDetail, StepHeader, StepRow, StepRows, StepTitle } from "../_components/step-card";
 import {
   WEEK_DAY_CLASS,
@@ -23,6 +17,8 @@ import {
 import { useMomentDays } from "../_utils/iso-date";
 import { useFormatShare } from "../_utils/percent";
 import { useFormatDuration } from "../_utils/time-format";
+import { getRowClass } from "../today/today-block-row";
+import { ROW_MARK_CLASS } from "../today/today-row-mark";
 import { useLogbook } from "./logbook-context";
 
 const DAYS_PER_WEEK = 7;
@@ -67,42 +63,14 @@ export function WeekRingsSkeleton() {
   );
 }
 
-/** Only good news is said: a finished phase first, then a gain; a quieter week starts over. */
-function useGoodNews(): string | null {
-  const t = useExtracted();
-  const formatDuration = useFormatDuration();
-  const { recap } = useLogbook();
-  const { minutes, questions } = recap.comparison;
-  const finished = recap.phasesFinished[0];
-
-  if (finished) {
-    return t("You finished {name}.", { name: finished.name });
-  }
-
-  if (minutes > 0) {
-    return t("{time} more than the week before.", { time: formatDuration(minutes) });
-  }
-
-  if (questions > 0) {
-    return t(
-      "{questions, plural, one {# more question than the week before.} other {# more questions than the week before.}}",
-      { questions },
-    );
-  }
-
-  return null;
-}
-
-export function WeekHeader({ range }: { range: string }) {
+export function WeekHeader() {
   const t = useExtracted();
   const { learnerName, recap } = useLogbook();
-  const goodNews = useGoodNews();
+  const finished = recap.phasesFinished[0];
   const studied = recap.ready && recap.week.daysStudied.length > 0;
 
   return (
     <StepHeader>
-      <Eyebrow>{t("Weekly summary · {range}", { range })}</Eyebrow>
-
       {studied && (
         <StepTitle className="wrap-anywhere">
           {learnerName ? t("What a week, {name}!", { name: learnerName }) : t("What a week!")}
@@ -115,27 +83,63 @@ export function WeekHeader({ range }: { range: string }) {
         </StepTitle>
       )}
 
-      {studied && goodNews && <StepDetail>{goodNews}</StepDetail>}
+      {studied && finished && (
+        <StepDetail>{t("You finished {name}.", { name: finished.name })}</StepDetail>
+      )}
       {!studied && recap.ready && <StepDetail>{t("Every week starts fresh.")}</StepDetail>}
     </StepHeader>
   );
 }
 
-export function WeekTiles() {
+/** A gain over the week before, in progress blue, under one readout: time, or questions when only they grew. */
+function Gain({ children }: { children: string }) {
+  return (
+    <span className="text-success-text flex items-center gap-1 font-mono text-xs font-medium tabular-nums">
+      <ArrowUpIcon aria-hidden="true" className="size-3.5" />
+      {children}
+    </span>
+  );
+}
+
+export function WeekReadouts() {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
   const { recap } = useLogbook();
+  const { minutes, questions } = recap.comparison;
 
   return (
-    <StatTiles>
-      <StatTile
-        icon={<ClockIcon />}
-        label={t("Time")}
-        tone="time"
-        value={formatDuration(recap.week.minutes)}
-      />
-      <StatTile icon={<ListChecksIcon />} label={t("Questions")} value={recap.week.questions} />
-    </StatTiles>
+    <div className="flex w-full flex-wrap gap-x-10 gap-y-4">
+      <p className="flex flex-col gap-1">
+        <BigQuantity className="text-4xl">{formatDuration(recap.week.minutes)}</BigQuantity>
+        {minutes > 0 && (
+          <Gain>
+            {t({
+              description:
+                "Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.",
+              message: "{time} more",
+              values: { time: formatDuration(minutes) },
+            })}
+          </Gain>
+        )}
+      </p>
+      <p className="flex flex-col gap-1">
+        <BigQuantity className="text-4xl">
+          {t("{count, plural, one {# question} other {# questions}}", {
+            count: recap.week.questions,
+          })}
+        </BigQuantity>
+        {minutes <= 0 && questions > 0 && (
+          <Gain>
+            {t({
+              description:
+                "Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.",
+              message: "{count, number} more",
+              values: { count: questions },
+            })}
+          </Gain>
+        )}
+      </p>
+    </div>
   );
 }
 
@@ -189,7 +193,7 @@ export function WeekRows() {
   const { recap } = useLogbook();
   const { fixes, newIdeas, reviews } = recap.buddyAte;
   const badges = recap.badges.length;
-  const { nextFocus, turnaround } = recap;
+  const { turnaround } = recap;
 
   return (
     <StepRows>
@@ -220,12 +224,30 @@ export function WeekRows() {
           })}
         </NameRow>
       )}
-
-      {nextFocus && (
-        <NameRow icon={<ArrowRightIcon aria-hidden="true" />} label={t("Up next")}>
-          {nextFocus.title}
-        </NameRow>
-      )}
     </StepRows>
+  );
+}
+
+/** What the week leads to, drawn as the next lesson's row, which Start opens. */
+export function WeekUpNext() {
+  const t = useExtracted();
+  const { nextFocus } = useLogbook().recap;
+
+  if (!nextFocus) {
+    return null;
+  }
+
+  return (
+    <section aria-labelledby="week-up-next" className="flex w-full flex-col gap-2">
+      <PageSectionTitle id="week-up-next">{t("Up next")}</PageSectionTitle>
+      <p className={getRowClass({ isNext: true })}>
+        <span className={ROW_MARK_CLASS}>
+          <KindMark kind="lesson" />
+        </span>
+        <span className="min-w-0 flex-1 text-base font-semibold text-balance">
+          {nextFocus.title}
+        </span>
+      </p>
+    </section>
   );
 }

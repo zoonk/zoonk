@@ -18,7 +18,7 @@ type EventCatalog<
   >,
 > = Catalog;
 
-type PublicPageKind = "chapter" | "course" | "lesson";
+type PublicPageKind = "chapter" | "course" | "feature" | "lesson" | "solution";
 type StudyBlockKind = "checkpoint" | "learn" | "practice" | "produce" | "review";
 type MasteryState = "learning" | "mastered" | "new" | "solid";
 type MistakeCause = "gap" | "guess" | "misread" | "time" | "trap";
@@ -199,6 +199,7 @@ type MechanicsEvents = {
   "Logbook Viewed": NoProperties;
   "Milestone Earned": { key: string; milestone: "badge" | "belt" | "glasses" | "buddy_stage" };
   "Mission Completed": { full_meal: boolean; mission: MissionKind | "new" };
+  "Weekly Trickster Finished": { correct: number; passed: boolean; questions: number };
 };
 
 type SettingsEvents = { "Memory Turned Off": NoProperties; "Plan Edited": { change_kind: string } };

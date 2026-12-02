@@ -258,6 +258,26 @@
           "id": "certificate:STORYCERT",
           "kind": "certificate",
           "code": "STORYCERT",
+          "certificate": {
+            "canDo": [],
+            "category": "science",
+            "code": "STORYCERT",
+            "completedOn": "2026-12-01",
+            "courseId": null,
+            "courseLevel": "beginner",
+            "kind": "course",
+            "language": "en",
+            "lessonsStudied": 12,
+            "lessonsTestedOut": 0,
+            "level": null,
+            "locked": false,
+            "minutes": 90,
+            "recipientName": "Ana Souza",
+            "shownAt": null,
+            "targetLanguage": null,
+            "title": "Quantum physics from scratch",
+            "topics": ["Light and matter"]
+          },
           "shownAt": null
         }
       ]
@@ -318,7 +338,7 @@
   },
   "duel-won": {
     "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a06",
-    "brainPower": 75,
+    "brainPower": 550,
     "capsulesOpened": 0,
     "ceremony": null,
     "certificates": [],
@@ -364,7 +384,7 @@
           "answered": 9,
           "correct": 7,
           "passMark": 7,
-          "brainPower": 75,
+          "brainPower": 550,
           "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657",
           "seconds": 360
         }
@@ -597,6 +617,162 @@
           "seconds": 200
         }
       ]
+    }
+  },
+  "weekly-trickster-won": {
+    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a21",
+    "brainPower": 320,
+    "capsulesOpened": 0,
+    "ceremony": null,
+    "certificates": [],
+    "checkpoint": {
+      "answers": [],
+      "correct": 4,
+      "kind": "weekly",
+      "passMark": 4,
+      "passed": true,
+      "total": 4,
+      "weeklyActivity": "trickster"
+    },
+    "completedMissions": [],
+    "correct": 4,
+    "fullMeal": { "bonus": 0, "paid": false },
+    "milestones": [],
+    "missions": [],
+    "netScore": null,
+    "nextBlockId": null,
+    "reached": { "energy": null, "level": null },
+    "reminderOffer": null,
+    "sessionBar": { "completed": 1, "total": 3 },
+    "dayProgress": { "catchUp": null, "lead": "done", "lessonsComing": false, "percent": 33 },
+    "deferredLessonsCount": 0,
+    "minutes": { "dailyGoal": 0, "done": 0, "left": 0, "planned": 0 },
+    "sessionCompleted": false,
+    "testOutOffer": null,
+    "topHyperdrive": 0,
+    "total": 4,
+    "blocks": [],
+    "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
+    "goalId": null,
+    "finishedChapter": null,
+    "finishedChapterId": null,
+    "next": null,
+    "story": {
+      "version": 1,
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a21",
+      "beats": [
+        {
+          "id": "duelOutcome:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a21",
+          "kind": "duelOutcome",
+          "outcome": "won",
+          "answered": 4,
+          "correct": 4,
+          "passMark": 4,
+          "brainPower": 320,
+          "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657",
+          "seconds": 300
+        },
+        {
+          "id": "milestone:744c56b7-16b7-47c4-a09b-83f0b892bc21",
+          "kind": "milestone",
+          "key": "aviator",
+          "milestoneId": "744c56b7-16b7-47c4-a09b-83f0b892bc21",
+          "milestoneKind": "glasses",
+          "shownAt": null
+        }
+      ]
+    }
+  },
+  "weekly-trickster-lost": {
+    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a22",
+    "brainPower": 6,
+    "capsulesOpened": 0,
+    "ceremony": null,
+    "certificates": [],
+    "checkpoint": {
+      "answers": [],
+      "correct": 2,
+      "kind": "weekly",
+      "passMark": 4,
+      "passed": false,
+      "total": 4,
+      "weeklyActivity": "trickster"
+    },
+    "completedMissions": [],
+    "correct": 2,
+    "fullMeal": { "bonus": 0, "paid": false },
+    "milestones": [],
+    "missions": [],
+    "netScore": null,
+    "nextBlockId": null,
+    "reached": { "energy": null, "level": null },
+    "reminderOffer": null,
+    "sessionBar": { "completed": 1, "total": 3 },
+    "dayProgress": { "catchUp": null, "lead": "done", "lessonsComing": false, "percent": 33 },
+    "deferredLessonsCount": 0,
+    "minutes": { "dailyGoal": 0, "done": 0, "left": 0, "planned": 0 },
+    "sessionCompleted": false,
+    "testOutOffer": null,
+    "topHyperdrive": 0,
+    "total": 4,
+    "blocks": [],
+    "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
+    "goalId": null,
+    "finishedChapter": null,
+    "finishedChapterId": null,
+    "next": null,
+    "story": {
+      "version": 1,
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a22",
+      "beats": [
+        {
+          "id": "duelOutcome:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a22",
+          "kind": "duelOutcome",
+          "outcome": "lost",
+          "answered": 4,
+          "correct": 2,
+          "passMark": 4,
+          "brainPower": 6,
+          "badgeId": null,
+          "seconds": 300
+        },
+        {
+          "id": "milestone:744c56b7-16b7-47c4-a09b-83f0b892bc22",
+          "kind": "milestone",
+          "key": "aviator",
+          "milestoneId": "744c56b7-16b7-47c4-a09b-83f0b892bc22",
+          "milestoneKind": "glasses",
+          "shownAt": null
+        }
+      ]
+    }
+  },
+  "mistake-practice": {
+    "brainPower": 12,
+    "ceremony": null,
+    "certificates": [],
+    "correct": 1,
+    "hasMorePractice": false,
+    "missionMoment": null,
+    "reached": { "energy": null, "level": null },
+    "seconds": 40,
+    "total": 2,
+    "story": {
+      "beats": [
+        {
+          "brainPower": 12,
+          "correct": 1,
+          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff",
+          "kind": "done",
+          "mistakesFixed": 1,
+          "netScore": null,
+          "seconds": 40,
+          "taskKind": "practice",
+          "total": 2
+        }
+      ],
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff",
+      "version": 1
     }
   }
 }

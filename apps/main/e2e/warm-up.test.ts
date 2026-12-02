@@ -168,7 +168,7 @@ test("closing the plan's progress on a phone returns to the quiz instead of leav
 
   const card = page.getByRole("radiogroup", { name: FIRST_CARD });
   await card.getByRole("radio", { name: /alarm scent/u }).click();
-  await expect(page.getByText("Good guess!")).toBeVisible();
+  await expect(page.locator("[data-slot=bottom-bar]").getByText("Good guess!")).toBeVisible();
 
   await page.getByRole("button", { name: /^Building your plan/u }).click();
   await expect(page.getByText("Good guess!")).toBeHidden();

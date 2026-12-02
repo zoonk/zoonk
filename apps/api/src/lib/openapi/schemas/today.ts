@@ -9,6 +9,7 @@ import { GoalKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { allowanceResponseSchema } from "./allowance";
+import { weeklyActivitySchema } from "./checkpoint-evidence";
 import { examMomentSchema } from "./exams";
 import { memoryInsightSchema } from "./memory";
 import { planStatusSchema } from "./preparation";
@@ -163,6 +164,21 @@ export const todayResponseSchema = z
       description:
         "The authenticated viewer who produced this response. Discard a delayed response if that learner is no longer current.",
     }),
+    weeklyActivities: z
+      .array(
+        z
+          .object({
+            access: z.enum(["open", "plusRequired", "preparing"]),
+            activity: weeklyActivitySchema,
+            date: logicalDateSchema.nullable(),
+            planItemId: uuidSchema().nullable(),
+            questions: z.int().nonnegative().nullable(),
+            timeLimitMinutes: z.int().nonnegative().nullable(),
+            title: z.string().nullable(),
+          })
+          .meta({ id: "WeeklyActivityCard" }),
+      )
+      .optional(),
     weeklyChallenge: z
       .object({
         access: z.enum(["open", "plusRequired", "preparing"]),
@@ -170,7 +186,7 @@ export const todayResponseSchema = z
           .boolean()
           .meta({
             description:
-              "A live call in the language the learner studies, on their current unit, instead of questions: the weekly challenge of a Plus learner who speaks at A2 or above. It has no pass mark; finishing it completes it",
+              "A live call in the language the learner studies. The weekly conversation is available with Plus at speaking level A2 or above.",
           }),
         date: logicalDateSchema.nullable(),
         kind: z.enum(["mixed", "mock"]),
@@ -188,8 +204,12 @@ export const todayResponseSchema = z
           .meta({ description: "Null while the challenge's size is unknown" }),
         timeLimitMinutes: z.number().int().min(0).nullable(),
         title: z.string().nullable().meta({ description: "Null while the challenge has no title" }),
+        weeklyActivity: weeklyActivitySchema.optional(),
       })
       .nullable()
-      .meta({ description: "The goal's next weekly checkpoint: a mock exam or a mixed challenge" }),
+      .meta({
+        description:
+          "Legacy card for existing clients. Use weeklyActivities for the weekly schedule.",
+      }),
   })
   .meta({ id: "Today" });

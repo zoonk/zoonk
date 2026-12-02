@@ -219,7 +219,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
-    "roundedAnswer": { "places": 0, "value": 12 },
+    "roundedAnswer": { "places": 1, "value": 11.6 },
     "value": 11.574074074074074
   },
   "numberLine": {

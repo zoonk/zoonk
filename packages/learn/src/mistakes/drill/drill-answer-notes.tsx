@@ -5,20 +5,22 @@ import { useExtracted } from "next-intl";
 import { LessonRichText } from "../../rich-text/lesson-rich-text";
 import { type Drill } from "./drill-types";
 
-export function DrillAnswerNotes({
-  drill,
-  notSure,
-  trap,
-}: {
-  drill: Drill | null;
-  notSure: boolean;
-  trap: string | null;
-}) {
+type DrillAnswer = { drill: Drill | null; notSure: boolean; trap: string | null };
+
+function praisesNotGuessing({ drill, notSure }: DrillAnswer): boolean {
+  return notSure && drill?.kind === "noGuessing";
+}
+
+export function hasDrillAnswerNotes(answer: DrillAnswer): boolean {
+  return praisesNotGuessing(answer) || Boolean(answer.trap);
+}
+
+export function DrillAnswerNotes({ drill, notSure, trap }: DrillAnswer) {
   const t = useExtracted();
 
   return (
     <>
-      {notSure && drill?.kind === "noGuessing" && (
+      {praisesNotGuessing({ drill, notSure, trap }) && (
         <p className="flex items-start gap-2 text-sm">
           <HandIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {t("Good call. Saying you're not sure beats a guess.")}

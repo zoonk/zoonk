@@ -50,6 +50,10 @@ export function serializeToday(today: TodayView) {
     shortPlan: today.shortPlan
       ? { ...today.shortPlan, mockDate: toOptionalLogicalDate(today.shortPlan.mockDate) }
       : null,
+    weeklyActivities: today.weeklyActivities?.map((card) => ({
+      ...card,
+      date: toOptionalLogicalDate(card.date),
+    })),
     weeklyChallenge: today.weeklyChallenge
       ? { ...today.weeklyChallenge, date: toOptionalLogicalDate(today.weeklyChallenge.date) }
       : null,

@@ -2,15 +2,26 @@
 
 import { getTargetDateBounds } from "@zoonk/core/plans/target-date-range";
 import { Button } from "@zoonk/ui/components/button";
+import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
 import { ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
+import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import {
+  ListRowBody,
+  ListRowButton,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowTitle,
+  ListRowTrailing,
+} from "../_components/list-group";
+import { SheetHeader } from "../_components/sheet-header";
 import { useFormatIsoDate } from "../_utils/iso-date";
+import { useSharedState } from "./layout-shared";
 import { UseDateButton, useNoticeDayText } from "./notice-day";
 import { usePlanScreen } from "./plan-context";
-import { useFullCourse } from "./plan-full-course";
-import { StudyEverything } from "./study-everything";
 import { usePlanChange } from "./use-plan-change";
 
 function useDateNote() {
@@ -52,10 +63,10 @@ function useFieldDate({
 }
 
 /**
- * A month the learner named stays a month until they pick its day, so the field starts empty
- * instead of showing a day they never chose.
+ * The day itself: a field and its Save. A month the learner named stays a month until they pick its
+ * day, so the field starts empty instead of showing a day they never chose.
  */
-export function PlanDate() {
+function DateForm({ onSaved }: { onSaved: () => void }) {
   const t = useExtracted();
   const inputId = useId();
   const noteId = useId();
@@ -65,21 +76,15 @@ export function PlanDate() {
   const { noticeDay, targetDate, targetDateNamedMonth } = plan.schedule;
   const namedMonth = targetDateNamedMonth && targetDate !== null;
   const noteFor = useDateNote();
-  const course = useFullCourse();
   const [value, setValue] = useFieldDate({ namedMonth, targetDate });
-
-  if (goal.kind === "explain") {
-    return null;
-  }
 
   const setDate = async (date: string) => {
     const outcome = await change([{ kind: "setTargetDate", targetDate: date }]);
 
     if (outcome?.status === "applied") {
       setValue(date);
+      onSaved();
     }
-
-    return outcome?.status === "applied";
   };
 
   const note = noteFor({ namedMonth, targetDate });
@@ -88,8 +93,8 @@ export function PlanDate() {
   const canSave = value !== "" && (namedMonth || value !== targetDate) && value >= bounds.min;
 
   return (
-    <div className="flex flex-col gap-2">
-      <label className="text-sm font-medium" htmlFor={inputId}>
+    <div className="flex flex-col gap-3">
+      <label className="sr-only" htmlFor={inputId}>
         {goal.kind === "exam" ? t("Exam date") : t("End date")}
       </label>
 
@@ -128,7 +133,6 @@ export function PlanDate() {
           focusableWhenDisabled
           size="lg"
           type="submit"
-          variant="outline"
         >
           {t("Save")}
         </Button>
@@ -140,8 +144,80 @@ export function PlanDate() {
           <UseDateButton disabled={isPending} onUse={() => void setDate(noticeDay.date)} />
         </div>
       )}
-
-      {course && !course.isExam && <StudyEverything course={course} />}
     </div>
+  );
+}
+
+/** The row's value: the day the learner or the exam set, else the month the plan finishes. */
+function FinishValue() {
+  const formatDate = useFormatIsoDate();
+  const { paused, plan, today } = usePlanScreen();
+  const { targetDate, targetDateEstimated, targetDateNamedMonth } = plan.schedule;
+  const { endDate } = plan.estimate;
+
+  if (targetDate && !targetDateEstimated) {
+    return targetDateNamedMonth
+      ? formatDate(targetDate, "rowMonth", { year: "always" })
+      : formatDate(targetDate, "row", { year: "always" });
+  }
+
+  if (paused || plan.end || !endDate || endDate < today) {
+    return null;
+  }
+
+  return formatDate(endDate, "rowMonth", { year: "always" });
+}
+
+/**
+ * When the plan ends, as a row that moves with the time and the days; it opens the date to set it
+ * instead. The date's sheet stays open when a resize swaps the editor's frame, so a save keeps
+ * showing.
+ */
+export function PlanDate() {
+  const t = useExtracted();
+  const [open, setOpen] = useSharedState("dateOpen", false);
+  const { goal } = usePlanScreen();
+
+  if (goal.kind === "explain") {
+    return null;
+  }
+
+  const title =
+    goal.kind === "exam"
+      ? t("Exam date")
+      : t({
+          description: 'A row\'s label beside when the plan ends, like "Finish  Jul 2027".',
+          message: "Finish",
+        });
+
+  return (
+    <>
+      <ListRowButton aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <ListRowLeading>
+          <ListRowIcon>
+            <FlagIcon />
+          </ListRowIcon>
+        </ListRowLeading>
+        <ListRowBody>
+          <ListRowContent>
+            <ListRowTitle>{title}</ListRowTitle>
+          </ListRowContent>
+          <ListRowTrailing className="text-foreground">
+            <FinishValue />
+          </ListRowTrailing>
+        </ListRowBody>
+      </ListRowButton>
+
+      <Drawer onOpenChange={setOpen} open={open}>
+        <DrawerPopup>
+          <SheetHeader>
+            <DrawerTitle>{goal.kind === "exam" ? t("Exam date") : t("Finish by")}</DrawerTitle>
+          </SheetHeader>
+          <DrawerContent className="pt-2">
+            <DateForm onSaved={() => setOpen(false)} />
+          </DrawerContent>
+        </DrawerPopup>
+      </Drawer>
+    </>
   );
 }

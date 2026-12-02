@@ -62,7 +62,7 @@ export function SubjectScreenClient({
             setWrittenCadence: (cadence) => change([{ cadence, kind: "setWrittenCadence" }]),
             write: () => writeNow({ goalId }),
           }}
-          ask={<AskTutorEntry size="bar" />}
+          ask={<AskTutorEntry size="task" />}
           hrefs={{
             adjust: "/plan",
             answer: (attemptId) => `/essay/answers/${attemptId}`,

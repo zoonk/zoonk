@@ -589,7 +589,7 @@ describe(summarizeSelectedPlan, () => {
     expect(summary.requirement.remainingRaw).toBe(30 * 200 * DEFAULT_LESSON_MINUTES);
     expect(built.droppedSkillIds).toStrictEqual([]);
     expect(built.deferredTeaching).toContainEqual(expect.objectContaining({ skillId: "s29" }));
-    expect(built.phases[0]).toMatchObject({ endDate: null, later: true });
+    expect(built.phases[0]?.endDate).toMatch(/^20[0-9]{2}-/u);
     expect(built.phases[1]).toMatchObject({ endDate: null, later: true });
 
     const items = built.items.map((item, position) => ({

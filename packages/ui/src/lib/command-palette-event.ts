@@ -4,36 +4,48 @@ const OPEN_COMMAND_PALETTE_EVENT = "zoonk:open-command-palette";
 const PENDING_OPEN_MS = 10_000;
 
 let pendingOpenAt: number | null = null;
+let pendingQuery = "";
 
 function hasPendingRequest() {
   return pendingOpenAt !== null && Date.now() - pendingOpenAt < PENDING_OPEN_MS;
 }
 
 export function openCommandPalette() {
+  searchInCommandPalette("");
+}
+
+/** Opens the palette with `query` already in its field, so its results are the first thing shown. */
+export function searchInCommandPalette(query: string) {
   const unanswered = globalThis.dispatchEvent(
-    new Event(OPEN_COMMAND_PALETTE_EVENT, { cancelable: true }),
+    new CustomEvent(OPEN_COMMAND_PALETTE_EVENT, { cancelable: true, detail: query }),
   );
 
   pendingOpenAt = unanswered ? Date.now() : null;
+  pendingQuery = unanswered ? query : "";
 }
 
 export function dropPendingCommandPalette() {
   pendingOpenAt = null;
+  pendingQuery = "";
 }
 
-export function listenForCommandPaletteOpen(open: () => void): () => void {
+function getQuery(event: Event): string {
+  return event instanceof CustomEvent && typeof event.detail === "string" ? event.detail : "";
+}
+
+export function listenForCommandPaletteOpen(open: (query: string) => void): () => void {
   function answer(event: Event) {
     event.preventDefault();
-    open();
+    open(getQuery(event));
   }
 
   globalThis.addEventListener(OPEN_COMMAND_PALETTE_EVENT, answer);
 
   if (hasPendingRequest()) {
-    open();
+    open(pendingQuery);
   }
 
-  pendingOpenAt = null;
+  dropPendingCommandPalette();
 
   return () => globalThis.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, answer);
 }

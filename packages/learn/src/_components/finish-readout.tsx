@@ -59,13 +59,13 @@ export function Readout({
 }
 
 /** The month big, its year small with its own unit ("2026년"), in the locale's order. */
-function MonthYear({ isoDate }: { isoDate: string }) {
+export function MonthYear({ isoDate }: { isoDate: string }) {
   const locale = useAppLocale();
 
   return getMonthYearParts({ isoDate, locale }).map((part, index) =>
     part.small ? (
       // oxlint-disable-next-line react/no-array-index-key -- the parts are fixed for this date
-      <span className="text-muted-foreground text-compact font-medium" key={index}>
+      <span className="text-muted-foreground text-compact font-medium tracking-normal" key={index}>
         {part.text}
       </span>
     ) : (
@@ -104,7 +104,7 @@ function useAimLabel() {
  * plan lays out, a language aim's too. No "~": the label already says it's an estimate. Nothing while there's no date to
  * show.
  */
-export function FinishReadout({
+function FinishReadout({
   aim = null,
   className,
   forecast,

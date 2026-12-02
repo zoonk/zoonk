@@ -1018,6 +1018,10 @@ test.describe("Mind maps", () => {
       await expect(notMade.getByText("No more new mind maps today")).toBeVisible();
       await expect(notMade.getByRole("link", { name: "Subscribe" })).toBeVisible();
 
+      // Nothing here can start, so the chapters fold behind one row under the limit.
+      const fold = notMade.getByRole("button", { name: /chapters? with no map$/u });
+      await fold.click();
+
       const row = notMade.getByRole("listitem").filter({ hasText: second.chapter.title });
       await expect(row.getByText("1 lesson to write", { exact: true })).toBeVisible();
       await expect(row.getByRole("button", { name: "Create" })).toBeHidden();
@@ -1030,7 +1034,7 @@ test.describe("Mind maps", () => {
       await expect(page).toHaveURL(/\/subscription$/u);
       await page.goBack();
       await expect(page).toHaveURL(/\/mind-maps$/u);
-      await expect(row).toBeVisible();
+      await expect(notMade.getByText("No more new mind maps today")).toBeVisible();
     } finally {
       await page.context().close();
     }

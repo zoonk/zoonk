@@ -5,13 +5,16 @@ import { usePathname } from "next/navigation";
 import { TabNav } from "../../_components/tab-nav";
 import { DESIGN_PAGES } from "./pages";
 
-/** A scrolling row under `lg`, which reaches the screen's edges, and a list beside the page above. */
+/**
+ * A scrolling row under `lg`, which reaches the screen's edges, and a list beside the page above.
+ * Its scroll buttons end on the column, so their hit area stays on the screen.
+ */
 export function DesignNav() {
   const pathname = usePathname();
 
   return (
     <HorizontalScroll
-      className="min-w-0 max-lg:-mx-4 max-lg:-my-1.5 lg:sticky lg:top-6 lg:-mx-2.5 lg:self-start"
+      className="min-w-0 max-lg:-mx-4 max-lg:-my-1.5 max-lg:[--scroll-inset:--spacing(4)] lg:sticky lg:top-6 lg:-mx-2.5 lg:self-start"
       labels={{ left: "Scroll left", right: "Scroll right" }}
     >
       <TabNav

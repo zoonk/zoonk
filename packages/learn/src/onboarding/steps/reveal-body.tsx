@@ -2,10 +2,13 @@
 
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { type PlanRevealDays } from "@zoonk/core/view-models/today/get-plan-reveal-today";
+import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { StepOpenFailed } from "../../_components/step-open-failed";
+import { BuddyArt } from "../../buddies/buddy-art";
+import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { PlanChoiceLines } from "../../plan/plan-choice-lines";
 import { usePlanScreen } from "../../plan/plan-context";
 import { PlanEditor } from "../../plan/plan-editor";
@@ -95,6 +98,8 @@ function RevealPlan({ onAdjust }: { onAdjust: (section: PlanEditorSection) => vo
 }
 
 type RevealBodyProps = {
+  /** The learner's buddy, cheering; `null` is the default one, `undefined` not known yet. */
+  buddy?: LearnBuddy | null;
   isGuest: boolean;
   onStart: () => Promise<boolean>;
   reveal: PlanRevealDays | null;
@@ -103,6 +108,7 @@ type RevealBodyProps = {
 };
 
 function RevealColumn({
+  buddy,
   isGuest,
   markRevealed,
   onStart,
@@ -176,6 +182,17 @@ function RevealColumn({
       }
     >
       <OnboardingHeading>
+        {buddy !== undefined && (
+          <BuddyArt
+            buddy={buddy}
+            className="[--buddy-height:--spacing(24)]"
+            expression="happy"
+            fit="ink"
+            reaction={{ act: "cheer", delayMs: BEAT_MS }}
+            studiedToday
+            view="body"
+          />
+        )}
         <OnboardingTitle className="text-balance">{t("Your plan is ready")}</OnboardingTitle>
         <OnboardingDescription>{goal.displayName}</OnboardingDescription>
       </OnboardingHeading>

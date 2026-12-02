@@ -113,27 +113,18 @@ export async function completeRunBlock(
     block,
     brainPower,
     now,
-    run,
     timeZone,
     userId,
-  }: {
-    block: RunBlock;
-    brainPower: ProgressChange;
-    now: Date;
-    run: Pick<LearningEvent, "id">;
-    timeZone: string;
-    userId: string;
-  },
+  }: { block: RunBlock; brainPower: ProgressChange; now: Date; timeZone: string; userId: string },
 ): Promise<boolean> {
   if (block.status !== "active" && block.status !== "pending") {
     return false;
   }
 
-  // Earlier writes in this transaction, the run's duration and skipped steps, changed both rows after they were read.
-  const [current, currentRun] = await Promise.all([
-    tx.studySessionBlock.findUniqueOrThrow({ select: { payload: true }, where: { id: block.id } }),
-    tx.learningEvent.findUniqueOrThrow({ select: { contentIds: true }, where: { id: run.id } }),
-  ]);
+  const current = await tx.studySessionBlock.findUniqueOrThrow({
+    select: { payload: true },
+    where: { id: block.id },
+  });
 
   const payload = readBlockPayload(current);
 
@@ -178,17 +169,6 @@ export async function completeRunBlock(
 
   await oweDaySettlement(tx, { block, timeZone, userId });
 
-  await tx.learningEvent.update({
-    data: {
-      contentIds: {
-        ...(isJsonObject(currentRun.contentIds) ? currentRun.contentIds : {}),
-        studySessionBlockId: block.id,
-        studySessionId: block.sessionId,
-      },
-    },
-    where: { id: run.id },
-  });
-
   return true;
 }
 
@@ -220,7 +200,7 @@ async function keepStandaloneStory({
       return stored;
     }
 
-    const story = await assembleStory(tx, { completionId: id, facts, userId });
+    const story = await assembleStory(tx, { completionId: id, facts, progress: [facts], userId });
     await tx.learningEvent.update({ data: { contentIds: { ...latest, story } }, where: { id } });
     return story;
   });

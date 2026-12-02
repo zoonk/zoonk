@@ -187,7 +187,7 @@ test.describe("Language calls", () => {
     await expect(page.getByText("Linda is saying goodbye")).toBeVisible();
 
     await page.clock.fastForward("00:04");
-    await expect(page.getByRole("img", { name: "2 of 3 stars" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
 
     await expect(
       prisma.languageConversation.findUniqueOrThrow({ where: { id: call.id } }),
@@ -264,7 +264,7 @@ test.describe("Language calls", () => {
     await expect(page.getByRole("button", { exact: true, name: "End" })).toBeVisible();
 
     await page.clock.runFor(1500);
-    await expect(page.getByRole("img", { name: "2 of 3 stars" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
 
     await page.context().close();
   });

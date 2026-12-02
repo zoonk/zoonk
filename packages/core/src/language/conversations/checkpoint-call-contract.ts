@@ -18,6 +18,7 @@ const languageConversationIntroSchema = languageConversationViewSchema
     situation: true,
     targetLanguage: true,
     title: true,
+    weeklyActivity: true,
   })
   .meta({ id: "LanguageConversationIntro" });
 
@@ -52,6 +53,7 @@ export const languageCheckpointCallSchema = z
         }),
         status: z.literal("preparing"),
         unitTitle: z.string(),
+        weeklyActivity: z.literal("conversation").optional(),
       })
       .meta({
         description:

@@ -2,7 +2,6 @@
 
 import { OUTLINE_STALE_AFTER_MS } from "@zoonk/core/lookahead/outline-ahead";
 import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
-import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
 import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
@@ -10,9 +9,10 @@ import { Page } from "../_components/page";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
-import { type MissionsDay } from "../missions/missions-card";
+import { type MissionsDay } from "../missions/mission-links";
 import { PageWithAside } from "../shell/learn-shell";
 import { TodayAction, TodayContinueProvider } from "./today-action";
+import { getCappedPositions } from "./today-cap";
 import {
   NO_TODAY_HOST_NOTICES,
   type TodayActions,
@@ -21,13 +21,11 @@ import {
 } from "./today-context";
 import { TodayHeading } from "./today-heading";
 import { TODAY_ASIDE_CLASS, TODAY_MAIN_CLASS } from "./today-layout";
-import { TodayMissions } from "./today-missions";
 import { TodayMore } from "./today-more";
 import { TodayNotice } from "./today-notice";
 import { TodayPractice } from "./today-practice";
-import { TodayPreparation } from "./today-preparation";
 import { TodaySession } from "./today-session-card";
-import { TodayWeek } from "./today-week";
+import { TodayStatusRows } from "./today-status-rows";
 import { isStopBeingWritten } from "./use-today-copy";
 
 export type { TodayHostNotices } from "./today-context";
@@ -38,7 +36,7 @@ const WRITING_REFRESH_MS = 5000;
 const WRITING_WAIT_MS = OUTLINE_STALE_AFTER_MS + WRITING_REFRESH_MS;
 const NO_MISTAKES: MistakeAvailability = { ready: 0 };
 
-const NOTICE_CLASS = "max-[72rem]:-mt-4 sm:col-span-2";
+const NOTICE_CLASS = "max-[72rem]:-mt-4";
 
 const ASIDE_LEAD_CLASS = "min-[72rem]:order-first";
 
@@ -80,7 +78,6 @@ export function TodayScreen({
   banner = null,
   buddy,
   completedLessons = false,
-  language = null,
   missions = null,
   mistakes = NO_MISTAKES,
   mockEntry = null,
@@ -97,7 +94,6 @@ export function TodayScreen({
   banner?: React.ReactNode;
   buddy: LearnBuddy | null;
   completedLessons?: boolean;
-  language?: Pick<LanguageTodayView, "level" | "targetLanguage"> | null;
   missions?: MissionsDay | null;
   mistakes?: MistakeAvailability;
   mockEntry?: React.ReactNode;
@@ -131,21 +127,24 @@ export function TodayScreen({
   });
 
   const writingStalled = poll.status === "failed" || poll.status === "timedOut";
+  const capped = getCappedPositions(today);
 
   return (
     <TodayScreenProvider
-      value={{ actions, buddy, missions, notices, planEnd, today, writingStalled }}
+      value={{ actions, buddy, capped, missions, notices, planEnd, today, writingStalled }}
     >
       <TodayContinueProvider>
         <PageWithAside
           aside={
             <>
-              <TodayNotice className={NOTICE_CLASS} fallbackFocus={aside}>
-                {unfinishedGoal}
-              </TodayNotice>
-              <TodayMissions className={ASIDE_LEAD_CLASS} />
-              <TodayWeek className={ASIDE_LEAD_CLASS} />
-              <TodayPreparation className={ASIDE_LEAD_CLASS} language={language} />
+              <TodayStatusRows
+                className={ASIDE_LEAD_CLASS}
+                notice={
+                  <TodayNotice className={NOTICE_CLASS} fallbackFocus={aside}>
+                    {unfinishedGoal}
+                  </TodayNotice>
+                }
+              />
               <TodayPractice
                 completedLessons={completedLessons}
                 completedLessonsHref={actions.completedLessonsHref}

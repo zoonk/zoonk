@@ -13,6 +13,7 @@ import {
 } from "@/lib/goals/goal-uploads";
 import { readWarmUp } from "@/lib/goals/read-warm-up";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
+import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
 import {
   type CreateGoalsOutcome,
   type OnboardingActions,
@@ -54,7 +55,16 @@ async function createAsGuest(
  * account. Material goes through the uploads API from the browser: files go straight to storage.
  */
 export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
-  answer: ({ goalId, input }) => answerOnboardingAction(goalId, input, getPageLanguage()),
+  answer: async ({ goalId, input }) => {
+    const outcome = await answerOnboardingAction(goalId, input, getPageLanguage());
+
+    // The frame and the plan's reveal draw the buddy just picked, not the one read before.
+    if (input.question === "buddy" && outcome.status === "saved") {
+      readLearnerSummaryAgain();
+    }
+
+    return outcome;
+  },
   askMaterial: askMaterialQuestion,
   attach: {
     file: attachGoalFile,

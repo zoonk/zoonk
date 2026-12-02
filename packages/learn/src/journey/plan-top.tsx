@@ -1,0 +1,129 @@
+"use client";
+
+import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
+import { cn } from "@zoonk/ui/lib/utils";
+import { FlagIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { MonthYear } from "../_components/finish-readout";
+import { type PhasePart, PhasesMeter } from "../_components/phases-meter";
+import { useFormatIsoDate } from "../_utils/iso-date";
+import { getPhaseWeight } from "../plan/phase-weight";
+import { usePlanScreen } from "../plan/plan-context";
+import { usePhaseRowName } from "./path-phase-row";
+import { getPlanDaysLeft } from "./schedule-state";
+import { getLessonShare, useRoadmapFinish } from "./use-roadmap";
+
+/** A readout over the plan's meter, on the Plan's top and the plan's reveal. */
+export const READOUT_CLASS = "text-readout text-4xl leading-none";
+
+/** Until when: the days left to a date the learner or the exam set, else the month the plan finishes. */
+export function PlanEndReadout() {
+  const t = useExtracted();
+  const { goal, paused = false, plan, today } = usePlanScreen();
+  const finish = useRoadmapFinish();
+  const { targetDate, targetDateEstimated } = plan.schedule;
+  const exam = goal.kind === "exam";
+  const days = getPlanDaysLeft({ exam, paused, targetDate, today });
+
+  if (days !== null && (exam || !targetDateEstimated)) {
+    return (
+      <span className={cn(READOUT_CLASS, "shrink-0")} data-slot="plan-end-readout">
+        <BigQuantity>
+          {t("{days, plural, =0 {Today} one {# day left} other {# days left}}", { days })}
+        </BigQuantity>
+      </span>
+    );
+  }
+
+  if (!finish) {
+    return null;
+  }
+
+  return (
+    <span className="flex shrink-0 items-baseline gap-1.5" data-slot="plan-end-readout">
+      <FlagIcon aria-hidden="true" className="text-muted-foreground size-3.5 self-center" />
+      <span className="sr-only">{t("You finish")}</span>
+      <span className={READOUT_CLASS}>
+        <MonthYear isoDate={finish.isoDate} />
+      </span>
+    </span>
+  );
+}
+
+/** A phase left out because the learner knows it or took it out isn't ahead of them. */
+function isDrawn(phase: PlanPhaseView): boolean {
+  return phase.state !== "leftOut" || phase.notPlannedReason === "time";
+}
+
+/** The phases the meter draws: the ones the plan holds, and the ones its time can't reach dashed. */
+function usePhaseParts(): { current: PlanPhaseView | null; parts: PhasePart[] } {
+  const { plan } = usePlanScreen();
+  const phases = plan.phases.filter((phase) => phase.kind !== "afterExam" && isDrawn(phase));
+
+  return {
+    current: phases.find((phase) => phase.state === "current") ?? null,
+    parts: phases.map((phase) => ({
+      current: phase.state === "current",
+      key: phase.index,
+      share: getLessonShare(phase),
+      uncovered: phase.state === "leftOut",
+      weight: getPhaseWeight(phase),
+    })),
+  };
+}
+
+/** The exam's day under the meter's end, in full: it's a fixed day, not an estimate. */
+function ExamDayLabel() {
+  const formatDate = useFormatIsoDate();
+  const finish = useRoadmapFinish();
+
+  return finish ? (
+    <span className="font-mono tabular-nums">
+      {formatDate(finish.isoDate, "row", { year: "always" })}
+    </span>
+  ) : null;
+}
+
+/**
+ * The phases as one meter, each as wide as its days. For an exam it's the door to the whole path:
+ * the current phase's name and the exam's day under it.
+ */
+export function PlanMeter({ onOpen }: { onOpen: (() => void) | null }) {
+  const t = useExtracted();
+  const phaseRowName = usePhaseRowName();
+  const { current, parts } = usePhaseParts();
+
+  if (parts.length === 0) {
+    return null;
+  }
+
+  const meter = <PhasesMeter parts={parts} />;
+
+  if (!onOpen) {
+    return <div className="mt-3">{meter}</div>;
+  }
+
+  return (
+    <button
+      aria-haspopup="dialog"
+      className="hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -mx-2.5 mt-1 flex min-h-11 flex-col gap-2 rounded-lg px-2.5 py-2 text-left transition-colors outline-none focus-visible:ring-[3px]"
+      data-slot="plan-meter"
+      onClick={onOpen}
+      type="button"
+    >
+      <span className="sr-only">{t("Your path")}</span>
+      {meter}
+      <span className="text-muted-foreground flex w-full items-center justify-between gap-3 text-xs">
+        <span className="text-foreground min-w-0 truncate font-medium">
+          {current && phaseRowName(current)}
+        </span>
+        <span className="flex shrink-0 items-center gap-2">
+          <ExamDayLabel />
+          <RowChevron />
+        </span>
+      </span>
+    </button>
+  );
+}

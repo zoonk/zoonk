@@ -151,9 +151,7 @@ export type LanguageConversationCompletionInput = z.infer<
   typeof languageConversationCompletionInputSchema
 >;
 
-const objectiveViewSchema = z.object({
-  description: z.string(),
-  label: z.string(),
+const objectiveViewSchema = conversationScenarioSchema.shape.objectives.element.extend({
   met: z.boolean(),
 });
 
@@ -165,7 +163,7 @@ export const languageConversationViewSchema = z
       .nullable()
       .meta({
         description:
-          "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+          "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or a legacy weekly call (`weekly`). Finishing a legacy weekly call completes its challenge. Null for other calls",
       }),
     character: z.object({ name: z.string(), place: z.string(), role: z.string() }),
     exam: speakingMockExamSchema
@@ -185,7 +183,7 @@ export const languageConversationViewSchema = z
       .boolean()
       .meta({
         description:
-          "A checkpoint call (including a completed result) or an unfinished certificate exam speaking call requires Plus; completed feedback remains readable and practice calls are never locked",
+          "True when a call requires Plus and the learner lacks it. Checkpoints require Plus, including completed results. Weekly Conversation lessons and certificate exam speaking calls require Plus until completed",
       }),
     minutes: z.int().min(1).max(MAX_CALL_MINUTES),
     objectives: z.array(objectiveViewSchema),
@@ -205,6 +203,7 @@ export const languageConversationViewSchema = z
     targetLanguage: z.string(),
     title: z.string(),
     unit: z.object({ chapterId: uuidSchema(), title: z.string() }).nullable(),
+    weeklyActivity: z.literal("conversation").optional(),
   })
   .meta({ id: "LanguageConversation" });
 

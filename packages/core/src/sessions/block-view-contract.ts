@@ -2,6 +2,7 @@ import { StudyBlockKind, StudyBlockStatus } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { writingAvailabilitySchema, writingTaskSchema } from "../exams/essays/writing-contract";
+import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { checkpointRefSchema, dayBlockRefSchema, dayBlockScreenSchema } from "./day-block";
 import { studyMapRefSchema } from "./map-review-contract";
 
@@ -10,12 +11,10 @@ const idSchema = uuidSchema();
 const checkpointDetails = {
   call: z
     .boolean()
-    .meta({
-      description:
-        "A live call in the language the learner studies, with no questions: a language plan's phase challenges, and its weekly challenge when the day was built for a Plus learner who speaks at A2 or above. False for challenges played with questions and for mocks",
-    }),
+    .meta({ description: "A live call in the language the learner studies, with no questions" }),
   passMark: z.int().min(0),
   timeLimitMinutes: z.int().min(0).nullable(),
+  weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
 };
 
 export const studyCheckpointSchema = z

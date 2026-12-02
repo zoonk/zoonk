@@ -143,8 +143,12 @@ describe("language lesson screens", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
 
     await expect.element(verdict("Not quite")).toBeVisible();
-    await page.getByRole("button", { name: /^Try again/u }).click();
-    await page.getByRole("button", { name: "Blank 1: orbit. Tap to remove." }).click();
+    await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
+    await page.getByRole("button", { name: "Blank 1: orbit. Incorrect." }).click();
+
+    await expect.element(verdict("Not quite")).not.toBeInTheDocument();
+    await expect.element(verdict("Change your answer, then check it again.")).toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: /^Check/u })).toBeDisabled();
     await pickWords(["cloud"]);
     await page.getByRole("button", { name: /^Check/u }).click();
 
@@ -358,6 +362,37 @@ describe("language lesson screens", () => {
     await card.getByRole("button", { name: "Play pronunciation" }).click();
     await expectCount(pronunciationButtons("Pause"), 2);
     expect(played).toHaveLength(playedBeforeTap + 1);
+  });
+
+  it("says a letter again slowly from beside it, and each control shows only the sound it started", async () => {
+    const rates: number[] = [];
+
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function play(
+      this: HTMLMediaElement,
+    ) {
+      rates.push(this.playbackRate);
+      return Promise.resolve();
+    });
+
+    renderLessonPlayer({
+      lesson: buildLesson(
+        [letter({ audioUrl: URL.createObjectURL(wavClip(1)), reading: "a", symbol: "あ" })],
+        { language: "pt", targetLanguage: "ja" },
+      ),
+    });
+
+    const card = page.getByRole("region", { name: "Alphabet: あ" });
+    await expectCount(pronunciationButtons("Pause"), 2);
+
+    await card.getByRole("button", { name: "Play slowly" }).click();
+
+    await expect.element(card.getByRole("button", { exact: true, name: "Pause" })).toBeVisible();
+    await expectCount(pronunciationButtons("Play"), 2);
+    expect(rates.at(-1)).toBeLessThan(1);
+
+    await card.getByRole("button", { exact: true, name: "Pause" }).click();
+    await expect.element(card.getByRole("button", { name: "Play slowly" })).toBeVisible();
+    await expectCount(pronunciationButtons("Play"), 2);
   });
 
   it("leaves both controls at rest when the browser blocks the sound, until the learner taps one", async () => {

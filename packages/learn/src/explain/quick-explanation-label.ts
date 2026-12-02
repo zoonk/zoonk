@@ -3,7 +3,7 @@
 import { useExtracted } from "next-intl";
 import { useFormatDuration } from "../_utils/time-format";
 
-const QUICK_EXPLANATION_MINUTES = 5;
+export const QUICK_EXPLANATION_MINUTES = 5;
 
 export function useQuickExplanationLabel(): string {
   const t = useExtracted();

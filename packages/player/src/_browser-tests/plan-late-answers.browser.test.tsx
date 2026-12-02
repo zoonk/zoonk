@@ -224,7 +224,17 @@ function renderHeldOffer(plan: PlanView = PLAN) {
   return { ...held, release: held.releasePreview };
 }
 
+/** On a phone the suggestion is one line, and its See opens the card in a sheet. */
+async function openSuggestion() {
+  await page.getByRole("button", { name: "See" }).click();
+}
+
+function sheet() {
+  return page.getByRole("dialog");
+}
+
 async function addFromCard(held: ReturnType<typeof renderHeldOffer>) {
+  await openSuggestion();
   await page.getByRole("button", { name: "Add to plan" }).click();
   await expect.poll(() => held.preview).toHaveBeenCalledOnce();
 }
@@ -298,6 +308,7 @@ async function checkCoverage() {
     { plan: COVERAGE_PLAN },
   );
 
+  await openSuggestion();
   await page.getByRole("button", { name: "See what changes" }).click();
 
   await expect
@@ -313,7 +324,7 @@ describe("the Plan's coverage preview", () => {
       const held = await checkCoverage();
       held.showPlan(withWritingLesson(COVERAGE_PLAN, false));
 
-      await expect.element(page.getByText("Checking what changes…")).toBeVisible();
+      await expect.element(sheet().getByText("Checking what changes…")).toBeVisible();
 
       held.releasePreview();
       const apply = page.getByRole("button", { name: "Change my plan" });
@@ -367,7 +378,7 @@ describe("the Plan's offer to fit more lessons", () => {
       held.release();
 
       await expect.poll(() => held.change).toHaveBeenCalledWith([{ kind: "fitLessons" }]);
-      expect(page.getByText(REPRICED).query()).toBeNull();
+      expect(sheet().getByText(REPRICED).query()).toBeNull();
       held.releaseChange();
       held.screen.unmount();
     });
@@ -389,7 +400,7 @@ describe("the Plan's offer to fit more lessons", () => {
       await add.click();
       await expect.poll(() => held.preview).toHaveBeenCalledTimes(2);
       held.releasePreview({ ...TODAY_PREVIEW, effect: { ...FIT_EFFECT, lessonsAdded: 2 } });
-      await expect.element(page.getByText(REPRICED)).toBeVisible();
+      await expect.element(sheet().getByText(REPRICED)).toBeVisible();
       expect(held.change).not.toHaveBeenCalled();
       held.screen.unmount();
     });
@@ -434,7 +445,7 @@ describe("the Plan's offer to fit more lessons", () => {
       held.release({ ...TODAY_PREVIEW, effect: null, unchanged: true });
 
       await expect.poll(() => held.readPlanAgain).toHaveBeenCalledOnce();
-      expect(page.getByText("Your plan stays as it is.").query()).toBeNull();
+      expect(sheet().getByText("Your plan stays as it is.").query()).toBeNull();
       expect(held.change).not.toHaveBeenCalled();
       held.screen.unmount();
     });
@@ -445,7 +456,7 @@ describe("the Plan's offer to fit more lessons", () => {
       const held = renderHeldOffer();
       await addFromCard(held);
 
-      await expect.element(page.getByText("Checking what changes…")).toBeVisible();
+      await expect.element(sheet().getByText("Checking what changes…")).toBeVisible();
       await page.getByRole("button", { name: "Not now" }).click();
       held.release();
       await settle();
@@ -481,7 +492,7 @@ describe("the fit offer's Try again after a failed check", () => {
       held.releasePreview();
 
       await expect.poll(() => held.change).toHaveBeenCalledOnce();
-      expect(page.getByText(REPRICED).query()).toBeNull();
+      expect(sheet().getByText(REPRICED).query()).toBeNull();
       held.releaseChange();
       await settle();
 
@@ -500,7 +511,7 @@ describe("the fit offer's Try again after a failed check", () => {
       await expect.poll(() => held.preview).toHaveBeenCalledTimes(2);
       held.releasePreview({ ...TODAY_PREVIEW, effect: { ...FIT_EFFECT, lessonsAdded: 2 } });
 
-      await expect.element(page.getByText(REPRICED)).toBeVisible();
+      await expect.element(sheet().getByText(REPRICED)).toBeVisible();
       await expect.element(page.getByRole("button", { name: "Change my plan" })).toBeVisible();
       expect(held.change).not.toHaveBeenCalled();
       held.screen.unmount();

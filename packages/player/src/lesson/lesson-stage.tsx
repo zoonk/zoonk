@@ -84,7 +84,7 @@ export function LessonStage({
   const stepView = (
     <LessonStepView
       answer={state.answers[step.id]}
-      isLocked={isShown && (state.phase !== "playing" || missedTry !== null)}
+      isLocked={isShown && state.phase !== "playing"}
       onAnswer={(answer) => actions.selectAnswer(step.id, answer)}
       result={result}
       step={step}

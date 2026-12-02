@@ -292,8 +292,9 @@ test.describe("Today's session", () => {
     await playLesson(page, started);
     await playPractice(page);
 
-    await expect(page.getByRole("link", { name: "Finish" })).toBeVisible();
-    await page.keyboard.press("Enter");
+    // Finish waits out an Enter meant for the screen before it.
+    const finish = page.getByRole("link", { name: "Finish" });
+    await pressUntil(() => page.keyboard.press("Enter"), finish, { visible: false });
     await expect(page).toHaveURL(/\/today$/u);
     await replayFromToday(page, lesson);
     await page.context().close();
@@ -326,7 +327,7 @@ test.describe("Today's session", () => {
     await page.getByRole("button", { name: "Keep learning" }).click();
     await expect(page).toHaveURL(new RegExp(`/learn/${bonus.id}\\?session=`, "u"));
     await page.goto("/today");
-    await page.getByRole("link", { name: "See summary" }).click();
+    await page.getByRole("link", { name: "Today's summary" }).click();
     await expect(page.getByRole("link", { name: "Finish" })).toBeVisible();
     await page.goto("/today");
     const started = waitForLessonStart(page, bonus.id);
@@ -339,7 +340,7 @@ test.describe("Today's session", () => {
 
     await pressUntil(() => proceed.click(), proceed, { visible: false });
     await expect(page).toHaveURL(/\/today$/u);
-    await page.getByRole("link", { name: "See summary" }).click();
+    await page.getByRole("link", { name: "Today's summary" }).click();
     await expect(page.getByRole("link", { name: "Finish" })).toBeVisible();
     await page.context().close();
   });
@@ -395,10 +396,8 @@ test.describe("Today's session", () => {
 
     await page.goto("/today");
 
-    const missions = page.getByRole("region", { name: "Today's missions" });
-    const showMissions = missions.getByRole("button", { name: "Today's missions" });
-
-    await showMissions.click();
+    await page.getByRole("button", { name: /^Missions/u }).click();
+    const missions = page.getByRole("dialog", { name: "Missions" });
     await missions.getByRole("button", { name: /^Practice/u }).click();
     await expect(page).toHaveURL((url) => url.searchParams.get("block") === practice.id);
 
@@ -445,7 +444,9 @@ test.describe("Today's session", () => {
 
     expect(blocks.map((block) => block.status)).toStrictEqual(["completed", "pending", "pending"]);
 
-    await page.getByRole("link", { name: "Finish" }).click();
+    // Finish waits out a press meant for the screen before it.
+    const finish = page.getByRole("link", { name: "Finish" });
+    await pressUntil(() => finish.click({ timeout: 1000 }), finish, { visible: false });
     await expect(page).toHaveURL(/\/today$/u);
 
     await page
@@ -588,6 +589,22 @@ test.describe("Today's session", () => {
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
 
     const page = await openAs(browser, user);
+    const readinessPath = `/v1/library/lessons/${lesson.id}/readiness`;
+    const readiness = `**${readinessPath}`;
+    const isReadiness = (url: string) => new URL(url).pathname.endsWith(readinessPath);
+    let checksInFlight = 0;
+
+    page.on("request", (request) => {
+      checksInFlight += Number(isReadiness(request.url()));
+    });
+
+    const checkEnded = (request: { url: () => string }) => {
+      checksInFlight -= Number(isReadiness(request.url()));
+    };
+
+    page.on("requestfinished", checkEnded);
+    page.on("requestfailed", checkEnded);
+
     await page.goto("/session");
 
     await expect(page.getByText("Something went wrong on our side")).toBeVisible();
@@ -601,10 +618,12 @@ test.describe("Today's session", () => {
       })
       .toBe("failed");
 
-    // The session's own readiness checks would settle the claim again before Today reads it.
+    // A session check still on its way would settle the claim again before Today reads it.
+    await page.route(readiness, (route) => route.abort());
+    await expect.poll(() => checksInFlight).toBe(0);
     await page.goto("about:blank");
+    await page.unroute(readiness);
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
-    const readiness = `**/v1/library/lessons/${lesson.id}/readiness`;
     const firstRead = Promise.withResolvers<null>();
 
     await page.route(readiness, async (route) => {
@@ -615,11 +634,15 @@ test.describe("Today's session", () => {
     await page.goto("/today");
 
     const row = page.getByRole("listitem").filter({ hasText: lesson.title });
-    await expect(row.getByText("Getting ready…", { exact: true })).toBeVisible();
+    const gettingReady = row.getByRole("status", { name: "Getting ready…" });
+    await expect(gettingReady).toBeVisible();
 
-    // Today asks as it loads, well before its next check is due.
+    // Today asks as it loads, and that answer clears the row well before its next check is due.
+    const answered = page.waitForResponse((response) => isReadiness(response.url()));
+
     firstRead.resolve(null);
-    await expect(row.getByText("Getting ready…", { exact: true })).toBeHidden({ timeout: 3000 });
+    await answered;
+    await expect(gettingReady).toBeHidden({ timeout: 3000 });
 
     await page.unroute(readiness);
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });

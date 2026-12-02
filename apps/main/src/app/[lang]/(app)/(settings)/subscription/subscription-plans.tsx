@@ -4,12 +4,14 @@ import { PlusPricing } from "@/components/pricing/plus-pricing";
 import { getCurrentPlusSubscription } from "@/data/subscriptions/get-current-plus-subscription";
 import { getPlusPrices } from "@/data/subscriptions/get-plus-prices";
 import { getRequestBillingCurrency } from "@/data/subscriptions/get-request-billing-currency";
+import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
 import { getWebPlusSubscription } from "@zoonk/core/subscriptions/get-web-plus-subscription";
 import { getSession } from "@zoonk/core/users/get-session";
 import { Page, PageSection, PageSectionTitle, PageSubtitle } from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
 import { CancelPlusButton } from "./cancel-plus-button";
 import { CurrentPlan } from "./current-plan";
+import { FreeAllowance } from "./free-allowance";
 import { StripeCheckoutConfirming } from "./stripe-checkout-confirming";
 import { StripeCheckoutReturn } from "./stripe-checkout-return";
 
@@ -28,12 +30,13 @@ export async function SubscriptionPlans({
 }) {
   const t = await getExtracted();
 
-  const [query, session, subscription, webSubscription, prices] = await Promise.all([
+  const [query, session, subscription, webSubscription, prices, allowance] = await Promise.all([
     searchParams,
     getSession(),
     getCurrentPlusSubscription(),
     getWebPlusSubscription(),
     getRequestBillingCurrency().then((currency) => getPlusPrices(currency)),
+    getAllowance(),
   ]);
 
   const stripeCheckoutCompleted = query.stripe_checkout === "complete";
@@ -76,6 +79,9 @@ export async function SubscriptionPlans({
       <SectionPageHeader title={t("Subscription")} />
 
       <PlusPricing
+        current={
+          hasAccount && allowance?.tier === "free" && <FreeAllowance allowance={allowance} />
+        }
         defaultPeriod={readBillingPeriod(query[BILLING_PERIOD_PARAM])}
         monthlyPrice={prices.monthlyPrice}
         viewerState={{ status: getOfferViewer({ hasAccount, hasSession: Boolean(session) }) }}

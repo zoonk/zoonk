@@ -5,9 +5,7 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -105,7 +103,7 @@ class ActivityKitFlowTest {
     fun aWrongDecimalAnswerKeepsItsDigitsBesideARightAnswerAtTheHintsPlaces() {
         val calculator = "formulaModel.calculator"
         harness.play(listOf(ActivityFixtures.step(calculator))) {
-            grade = { _, _ -> checkResult(false, expected = ActivityFixtures.expected(calculator)) }
+            grade = { _, _ -> checkResult(false, expected = ActivityFixtures.expected(calculator), correctAnswer = "252") }
         }
 
         rule.onNodeWithText("Round to the nearest whole number.").assertExists()
@@ -113,25 +111,21 @@ class ActivityKitFlowTest {
         harness.tap("Check")
 
         rule.onNodeWithText("251.6").assertExists()
-        rule
-            .onNode(hasText("252") and hasAnySibling(hasText("Right answer:")), useUnmergedTree = true)
-            .assertExists()
+        rule.onNodeWithContentDescription("Right answer: 252").assertExists()
     }
 
     @Test
     fun theKeyboardsDoneChecksANumericAnswerAsMainsEnterDoes() {
         val calculator = "formulaModel.calculator"
         harness.play(listOf(ActivityFixtures.step(calculator))) {
-            grade = { _, _ -> checkResult(false, expected = ActivityFixtures.expected(calculator)) }
+            grade = { _, _ -> checkResult(false, expected = ActivityFixtures.expected(calculator), correctAnswer = "252") }
         }
 
         rule.onNode(hasSetTextAction()).performTextReplacement("251.6")
         rule.onNode(hasSetTextAction()).performImeAction()
 
         rule.onNodeWithText("251.6").assertExists()
-        rule
-            .onNode(hasText("252") and hasAnySibling(hasText("Right answer:")), useUnmergedTree = true)
-            .assertExists()
+        rule.onNodeWithContentDescription("Right answer: 252").assertExists()
     }
 
     private companion object {

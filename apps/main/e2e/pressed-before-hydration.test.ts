@@ -116,7 +116,7 @@ async function openOnboardingStep(userId: string, step: "buddy" | "schedule") {
 }
 
 test.describe("Presses made before the page hydrates", () => {
-  test("a help message sent twice goes out once, with the words it had at the first press, and keeps only the words typed after", async ({
+  test("a help message sent twice goes out once, with its kind and the words it had at the first press, and keeps only the words typed after", async ({
     page,
   }) => {
     const email = `early-${randomUUID()}@zoonk.test`;
@@ -129,6 +129,7 @@ test.describe("Presses made before the page hydrates", () => {
     const message = page.getByRole("textbox", { name: "Message" });
     const send = page.getByRole("button", { name: "Send message" });
 
+    await page.getByRole("radio", { name: "Problem" }).check();
     await message.fill(sent);
     await page.getByRole("textbox", { name: "Your email, for our reply" }).fill(email);
     await send.click();
@@ -145,8 +146,10 @@ test.describe("Presses made before the page hydrates", () => {
     await expect(message).toHaveValue(typedAfter);
 
     await expect
-      .poll(() => prisma.feedback.findMany({ select: { message: true }, where: { email } }))
-      .toStrictEqual([{ message: sent }]);
+      .poll(() =>
+        prisma.feedback.findMany({ select: { context: true, message: true }, where: { email } }),
+      )
+      .toMatchObject([{ context: { topic: "problem" }, message: sent }]);
 
     expect(sends).toHaveLength(1);
   });

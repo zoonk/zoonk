@@ -195,7 +195,7 @@ function useAlternativeLabel() {
     if (alternative.checkpoint) {
       return t({
         description:
-          '{title} is the name of one of the day\'s challenges, such as "Weekly challenge", never a course.',
+          '{title} is the name of one of the day\'s challenges, such as "The Trickster", never a course.',
         message: "Start {title}",
         values: { title: title(alternative) },
       });

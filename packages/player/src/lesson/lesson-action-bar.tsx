@@ -19,14 +19,13 @@ import {
   VerdictExplainPanel,
   useVerdictExplain,
 } from "@zoonk/learn/_components/verdict-explain";
-import { useLayoutEffect, useRef } from "react";
+import { useExtracted } from "next-intl";
 import { PromptAudioButton } from "../components/prompt-audio-button";
 import { usePromptAudio } from "../player-audio-context";
 import { TutorAskButton } from "../questions/tutor-dock";
 import { useIsRequiredPictureDrawing } from "./_components/lesson-pictures";
 import {
   LESSON_BACK_ID,
-  LESSON_CONTENT_ID,
   LESSON_EXPLAIN_PRIMARY_ID,
   LESSON_PRIMARY_ID,
   focusLessonAfterTurn,
@@ -153,7 +152,7 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
   };
 
   return (
-    <QuestionActions>
+    <QuestionActions ask={<TutorAskButton offer={screen.struggleOffer ? "simpler" : undefined} />}>
       <BackWithSecondAction
         back={
           <QuestionBack
@@ -181,41 +180,30 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
           onClick={(event) => pressKeepingFocus(event, press)}
         />
       </MainActionSlot>
-
-      <TutorAskButton suggestion={screen.struggleOffer ? "simpler" : undefined} />
     </QuestionActions>
   );
 }
 
-/** What the bar adds over the screen when it grows must not cover the answer the learner just gave. */
-function useAnswerAboveBar() {
-  const bar = useRef<HTMLDivElement>(null);
+/**
+ * A first miss's verdict leaves when the learner presses Try again or changes the answer, which a
+ * screen reader can't see: it hears this once, and Check is back.
+ */
+function AnswerOpenAgain() {
+  const t = useExtracted();
+  const { screen, state } = useLessonPlayer();
+  const { step } = screen;
 
-  useLayoutEffect(() => {
-    const element = bar.current;
-    const scroller = element?.closest(`#${LESSON_CONTENT_ID}`);
+  const open =
+    step !== null &&
+    state.phase === "playing" &&
+    !state.missedTry &&
+    state.selfCorrected.includes(step.id);
 
-    if (!element || !scroller) {
-      return;
-    }
-
-    const last = { height: element.offsetHeight };
-
-    const observer = new ResizeObserver(() => {
-      const height = element.offsetHeight;
-
-      if (height > last.height) {
-        scroller.scrollBy({ top: height - last.height });
-      }
-
-      last.height = height;
-    });
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return bar;
+  return (
+    <p className="sr-only" role="status">
+      {open && t("Change your answer, then check it again.")}
+    </p>
+  );
 }
 
 function getScreenName(screen: LessonScreen, position: number): string {
@@ -236,7 +224,6 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
   const placedNote = usePlacedMainActionNote();
   const shown = useShownVerdict();
   const explains = useExplains({ boardMisses, shown });
-  const bar = useAnswerAboveBar();
   const name = getScreenName(screen, state.position);
 
   if (!primary) {
@@ -264,11 +251,12 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
         arrives={!state.reviewing}
         band={shown && <LessonVerdict explains={explains} shown={shown} />}
         note={checkNote ?? placedNote}
-        ref={bar}
         tone={shown ? getVerdictTone(shown) : undefined}
       >
         <LessonActions />
       </TaskActionBar>
+
+      <AnswerOpenAgain />
 
       {shown && explains && (
         <VerdictExplainPanel bar={<LessonActions sheet />}>

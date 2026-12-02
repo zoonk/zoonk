@@ -89,6 +89,13 @@ sealed class AnalyticsEvent(
         val lessonId: String,
     ) : AnalyticsEvent("Hook Answered", mapOf("lesson_id" to lessonId))
 
+    /** [stepKind] and [verdict] are main's names, such as `fillBlank` and `guessRight`. */
+    data class AnswerExplained(
+        val lessonId: String,
+        val stepKind: String,
+        val verdict: String,
+    ) : AnalyticsEvent("Answer Explained", mapOf("lesson_id" to lessonId, "step_kind" to stepKind, "verdict" to verdict))
+
     data class ActivityUsed(
         val lessonId: String,
         val template: String,

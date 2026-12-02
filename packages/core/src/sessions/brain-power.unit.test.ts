@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  BRAIN_POWER_BONUS,
+  type BlockOutcome,
   EMPTY_OUTCOME,
   type ScoredAnswer,
   capExtraPractice,
@@ -18,8 +18,6 @@ const right = (material: ScoredAnswer["material"] = "new", priorRightAnswers = 0
 });
 
 const wrong = { isCorrect: false, material: "new", priorRightAnswers: 0 } as const;
-
-const boss = (passed: boolean) => ({ kind: "boss" as const, passed });
 
 describe(scoreAnswers, () => {
   it("multiplies each right answer by the Hyperdrive reached, up to x5", () => {
@@ -103,20 +101,32 @@ describe(getOutcomeBonus, () => {
     ).toBe(10 + 15 + 25 + 20);
   });
 
-  it("pays a boss only when won and a weekly challenge for finishing it", () => {
-    expect(getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint: boss(true) })).toBe(
-      BRAIN_POWER_BONUS.phaseBoss,
-    );
+  const fights = [
+    { checkpoint: { kind: "weekly", weeklyActivity: "trickster" }, prize: 300 },
+    { checkpoint: { kind: "boss" }, prize: 500 },
+    { checkpoint: { kind: "finalBoss" }, prize: 800 },
+  ] satisfies {
+    checkpoint: Omit<NonNullable<BlockOutcome["checkpoint"]>, "passed">;
+    prize: number;
+  }[];
 
-    expect(getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint: boss(false) })).toBe(0);
+  it.each(fights)(
+    "pays $prize only on winning a $checkpoint.kind fight",
+    ({ checkpoint, prize }) => {
+      expect(
+        getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint: { ...checkpoint, passed: true } }),
+      ).toBe(prize);
 
-    expect(
-      getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint: { kind: "finalBoss", passed: true } }),
-    ).toBe(BRAIN_POWER_BONUS.finalBoss);
+      expect(
+        getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint: { ...checkpoint, passed: false } }),
+      ).toBe(0);
+    },
+  );
 
+  it("keeps the legacy weekly completion bonus", () => {
     expect(
       getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint: { kind: "weekly", passed: false } }),
-    ).toBe(BRAIN_POWER_BONUS.weeklyChallenge);
+    ).toBe(300);
   });
 });
 
@@ -129,6 +139,22 @@ describe(capExtraPractice, () => {
 });
 
 describe(estimateBrainPower, () => {
+  it.each([
+    { estimate: 324, kind: "weekly", questions: 5 },
+    { estimate: 548, kind: "boss", questions: 10 },
+    { estimate: 848, kind: "finalBoss", questions: 10 },
+  ] as const)(
+    "includes the win prize in the $kind tile estimate",
+    ({ estimate, kind, questions }) => {
+      expect(
+        estimateBrainPower({
+          outcome: { ...EMPTY_OUTCOME, checkpoint: { kind, passed: true } },
+          questions,
+        }),
+      ).toBe(estimate);
+    },
+  );
+
   it("estimates a lesson tile from its questions and the finishing bonus", () => {
     expect(
       estimateBrainPower({

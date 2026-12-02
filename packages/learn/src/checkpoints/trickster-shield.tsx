@@ -14,18 +14,36 @@ export type DuelBeat = "block" | "hit";
 /** A plate that slams in from above its size, a ring that lands from nothing. */
 const SLAM_CLASS = "animate-settle [--settle-from:2.4]";
 
-function ShieldMeter({
+type MeterSize = "band" | "header";
+
+const PLATES_CLASS: Readonly<Record<MeterSize, string>> = {
+  band: "h-5 gap-1 [@media(height<36em)]:h-3",
+  header: "h-2 gap-[3px]",
+};
+
+const RING_CLASS: Readonly<Record<MeterSize, string>> = {
+  band: "size-5 ring-2 [@media(height<36em)]:size-3",
+  header: "size-2 ring-[1.5px]",
+};
+
+/**
+ * His shield as plates: one breaks for each right answer, and `beat` slams the newest one in. A
+ * screen reader gets it as a meter, once: a second drawing of the same count is `aria-hidden`.
+ */
+export function TricksterShieldPlates({
   beat = null,
   broken,
   className,
   segments,
-}: {
+  size = "header",
+  ...props
+}: Omit<React.ComponentProps<"div">, "children"> & {
   beat?: DuelBeat | null;
   broken: number;
-  className?: string;
   segments: number;
+  size?: MeterSize;
 }) {
-  const t = useExtracted();
+  const t = useExtracted("tricksterShield");
   const cracked = Math.min(broken, segments);
 
   return (
@@ -38,9 +56,10 @@ function ShieldMeter({
         "{cracked, plural, =0 {# of {segments} broken} one {# of {segments} broken} other {# of {segments} broken}}",
         { cracked, segments: String(segments) },
       )}
-      className={cn("flex h-2 gap-[3px]", className)}
+      className={cn("flex", PLATES_CLASS[size], className)}
       data-slot="trickster-shield-plates"
       role="meter"
+      {...props}
     >
       {Array.from({ length: segments }, (_, index) => (
         <span
@@ -64,17 +83,21 @@ function ShieldMeter({
 }
 
 /**
- * The misses the learner can afford, as rings: one fills for each miss, and the duel is his when
- * the last one does.
+ * The misses that lose the duel, as rings: one fills for each miss, `beat` lands the newest, and
+ * the duel is his when the last one fills.
  */
-function MissRings({
-  beat,
+export function TricksterShieldRings({
+  beat = null,
   chances,
+  className,
   misses,
-}: {
-  beat: DuelBeat | null;
+  size = "header",
+  ...props
+}: Omit<React.ComponentProps<"span">, "children"> & {
+  beat?: DuelBeat | null;
   chances: number;
   misses: number;
+  size?: MeterSize;
 }) {
   const t = useExtracted();
   const spent = Math.min(misses, chances);
@@ -89,14 +112,15 @@ function MissRings({
       aria-valuemax={chances}
       aria-valuemin={0}
       aria-valuenow={spent}
-      className="flex shrink-0 items-center gap-1"
+      className={cn("flex shrink-0 items-center gap-1", className)}
       data-slot="trickster-shield-rings"
       role="meter"
+      {...props}
     >
       {Array.from({ length: chances }, (_, index) => (
         <span
           aria-hidden="true"
-          className="ring-foreground/20 flex size-2 rounded-full ring-[1.5px] ring-inset"
+          className={cn("ring-foreground/20 flex rounded-full ring-inset", RING_CLASS[size])}
           key={index}
         >
           {index < spent && (
@@ -160,14 +184,10 @@ export function TricksterShield({
       />
       <Trickster className="size-7 shrink-0" view="face" />
 
-      <ShieldMeter beat={beat} broken={broken} className="flex-1" segments={segments} />
-      <MissRings beat={beat} chances={chances} misses={misses} />
+      <TricksterShieldPlates beat={beat} broken={broken} className="flex-1" segments={segments} />
+      <TricksterShieldRings beat={beat} chances={chances} misses={misses} />
 
       {(won || lost) && <span className="sr-only">{won ? t("You won") : t("He won")}</span>}
     </div>
   );
-}
-
-export function TricksterShieldPlates({ broken, segments }: { broken: number; segments: number }) {
-  return <ShieldMeter broken={broken} segments={segments} />;
 }

@@ -17,6 +17,7 @@ import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.challengeProgress
+import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.engine.lessonMap
 import com.zoonk.android.feature.player.engine.pickChallengeChoice
@@ -26,6 +27,7 @@ import com.zoonk.android.feature.player.language.languageOptionAnswer
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.rememberMoveFocus
@@ -136,7 +138,9 @@ fun StepView(
         is StepContent.Unsupported -> if (part.showsScreen) UnsupportedStepView()
     }
 
-    if (part.showsScreen) step.citation?.let { LessonCitation(it) }
+    // Once checked, the source moves into Explain with the rest of what the verdict leaves out; a challenge's debrief keeps it.
+    val explained = LocalStepChecked.current && step.kind != StepKind.Challenge
+    if (part.showsScreen && !explained && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
 }
 
 /**

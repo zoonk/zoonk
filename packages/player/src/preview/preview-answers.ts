@@ -3,7 +3,10 @@ import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-ans
 import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/activity-expected-answer";
 import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
-import { type LessonPlayerAnswer } from "../lesson/lesson-player-types";
+import { findMoleculeStructure } from "@zoonk/core/library/activities/templates/_utils/molecule-structure";
+import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
+import { segmentArrangeWords } from "@zoonk/core/player/contracts/arrange-words-answers";
+import { type LessonPlayerAnswer, type PlayableLanguageStep } from "../lesson/lesson-player-types";
 
 const PITCH_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
 
@@ -42,11 +45,52 @@ function interactionAnswer({
       return { kind: "rhythm", tapTimesMs: expected.tapTimesMs };
     case "rows":
       return { columns: expected.columns, kind: "rows", rows: expected.rows };
-    case "molecule":
-      return null;
+    case "molecule": {
+      const built = findMoleculeStructure(expected.elements);
+      return built ? { atoms: [...built.atoms], bonds: [...built.bonds], kind: "molecule" } : null;
+    }
     default:
       return null;
   }
+}
+
+function builtSentence(step: PlayableLanguageStep): string[] | null {
+  const { sentence } = step.exercise;
+
+  if (!sentence || (step.kind !== "listening" && step.kind !== "reading")) {
+    return null;
+  }
+
+  return segmentArrangeWords({
+    kind: step.kind,
+    text: step.kind === "listening" ? sentence.translation : sentence.sentence,
+  });
+}
+
+/** A word-bank step's answer: the lesson's own, or with `missed` one word out of place. */
+function languageAnswer(step: PlayableLanguageStep, missed: boolean): LessonPlayerAnswer | null {
+  if (step.kind === "fillBlank") {
+    const { answers } = parseStepContent("fillBlank", step.exercise.content);
+    const other = step.exercise.fillBlankOptions.find((option) => !answers.includes(option.word));
+
+    if (missed && !other) {
+      return null;
+    }
+
+    return {
+      kind: "fillBlank",
+      userAnswers: missed && other ? [other.word, ...answers.slice(1)] : answers,
+    };
+  }
+
+  const words = builtSentence(step);
+
+  if (!words || (step.kind !== "listening" && step.kind !== "reading")) {
+    return null;
+  }
+
+  const [first = "", second = "", ...rest] = words;
+  return { arrangedWords: missed ? [second, first, ...rest] : words, kind: step.kind };
 }
 
 function activityAnswer(content: ActivityStepContent): ActivityAnswer | null {
@@ -58,6 +102,10 @@ function activityAnswer(content: ActivityStepContent): ActivityAnswer | null {
 }
 
 export function rightAnswer(step: PlayableLibraryStep): LessonPlayerAnswer | null {
+  if ("exercise" in step) {
+    return languageAnswer(step, false);
+  }
+
   if (step.kind === "activity") {
     const answer = activityAnswer(step.content);
     return answer ? { answer, kind: "activity" } : null;
@@ -114,12 +162,36 @@ function missedInteraction(answer: ActivityAnswer): ActivityAnswer | null {
       return { ...answer, rows: answer.rows.slice(1) };
     case "selection":
       return { ids: answer.ids.slice(1), kind: "selection" };
+    case "molecule": {
+      const [bond, ...bonds] = answer.bonds;
+      const weaker = bond && bond.order > 1 ? [{ ...bond, order: bond.order - 1 }] : [];
+      return { ...answer, bonds: [...weaker, ...bonds] };
+    }
     case "choice":
-    case "molecule":
       return null;
     default:
       return null;
   }
+}
+
+/** A template whose answer is one pick has no part to drop: its miss is another pick. */
+function missedPick(content: ActivityStepContent): ActivityAnswer | null {
+  if (content.template === "dialogueSimulator") {
+    const other = content.fields.replies.find((reply) => !reply.isBest);
+    return other ? { ids: [other.id], kind: "selection" } : null;
+  }
+
+  if (content.template === "codeTracer") {
+    const right = activityAnswer(content);
+    const taken = right?.kind === "assignment" ? right.pairs["0"] : null;
+    const other = content.fields.pauses[0]?.options.find((option) => option.id !== taken);
+
+    return right?.kind === "assignment" && other
+      ? { kind: "assignment", pairs: { ...right.pairs, "0": other.id } }
+      : null;
+  }
+
+  return null;
 }
 
 function missedActivity(content: ActivityStepContent): ActivityAnswer | null {
@@ -128,12 +200,22 @@ function missedActivity(content: ActivityStepContent): ActivityAnswer | null {
     return wrong ? { kind: "choice", optionId: wrong.id } : null;
   }
 
+  const pick = missedPick(content);
+
+  if (pick) {
+    return pick;
+  }
+
   const right = activityAnswer(content);
   return right ? missedInteraction(right) : null;
 }
 
 /** An answer the check marks wrong, close to the right one where the kind has parts. */
 export function missedAnswer(step: PlayableLibraryStep): LessonPlayerAnswer | null {
+  if ("exercise" in step) {
+    return languageAnswer(step, true);
+  }
+
   if (step.kind === "activity") {
     const answer = missedActivity(step.content);
     return answer ? { answer, kind: "activity" } : null;

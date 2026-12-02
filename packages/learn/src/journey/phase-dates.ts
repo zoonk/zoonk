@@ -4,7 +4,6 @@ import {
   type PlanView,
   type ShortPhaseView,
 } from "@zoonk/core/plans/plan-view-contract";
-import { isNearEstimate } from "../_utils/iso-date";
 
 type GoalKind = GoalView["kind"];
 
@@ -43,24 +42,9 @@ export type PlanDate = { estimate: boolean; isoDate: string; precision: DatePrec
  */
 export type PhaseEnd = PlanDate | { later: true } | { short: ShortPhaseView };
 
-/**
- * An estimate this far from the plan's week is said by its month ("~Jan"), never a day, and one
- * core dates only by its year ("~2031") by that year.
- */
-function getEstimatePrecision({
-  isoDate,
-  plan,
-  precision,
-}: {
-  isoDate: string;
-  plan: Pick<DatedPlan, "week">;
-  precision: PlanPhaseView["precision"];
-}): DatePrecision {
-  if (precision === "year") {
-    return "year";
-  }
-
-  return isNearEstimate({ date: isoDate, today: plan.week.startDate }) ? "day" : "month";
+/** An estimate is said by its month and year, never a day; one core dates only by its year, by that year. */
+function getEstimatePrecision(precision: PlanPhaseView["precision"]): DatePrecision {
+  return precision === "year" ? "year" : "month";
 }
 
 /** The day of a challenge still ahead that comes on or after the phase's last lesson. */
@@ -81,32 +65,31 @@ function getEndWithPlan({ phase, plan }: { phase: DatedPhase; plan: DatedPlan })
   return {
     estimate: true,
     isoDate: planEnd,
-    precision:
-      plan.estimate.precision ?? getEstimatePrecision({ isoDate: planEnd, plan, precision: null }),
+    precision: plan.estimate.precision ?? getEstimatePrecision(null),
   };
 }
 
+/**
+ * Only the phase the learner is in is dated by its day; a later one by its month and year, since a
+ * day eight months out claims a precision the plan doesn't have.
+ */
 function getPhaseEndPrecision({
-  estimate,
   lastDay,
   phase,
   plan,
 }: {
-  estimate: boolean;
   lastDay: string;
   phase: DatedPhase;
   plan: DatedPlan;
 }): DatePrecision {
-  if (!estimate) {
-    return "day";
-  }
-
   const finishPrecision =
     !plan.schedule.targetDate && lastDay === plan.estimate.endDate ? plan.estimate.precision : null;
 
-  return (
-    finishPrecision ?? getEstimatePrecision({ isoDate: lastDay, plan, precision: phase.precision })
-  );
+  if (finishPrecision === "year" || phase.precision === "year") {
+    return "year";
+  }
+
+  return phase.state === "current" ? "day" : "month";
 }
 
 /**
@@ -152,11 +135,7 @@ export function getPhaseEnd({
     plan.schedule.targetDateEstimated ||
     (learns && (ahead || phase.checkpoint?.state === "upcoming"));
 
-  return {
-    estimate,
-    isoDate: lastDay,
-    precision: getPhaseEndPrecision({ estimate, lastDay, phase, plan }),
-  };
+  return { estimate, isoDate: lastDay, precision: getPhaseEndPrecision({ lastDay, phase, plan }) };
 }
 
 /**
@@ -183,7 +162,7 @@ export function getChallengeDate({
   return {
     estimate: true,
     isoDate: checkpoint.date,
-    precision: getPhaseEndPrecision({ estimate: true, lastDay: checkpoint.date, phase, plan }),
+    precision: getPhaseEndPrecision({ lastDay: checkpoint.date, phase, plan }),
   };
 }
 
@@ -244,11 +223,7 @@ export function getPlanFinish({
     return null;
   }
 
-  return {
-    estimate: true,
-    isoDate: endDate,
-    precision: precision ?? getEstimatePrecision({ isoDate: endDate, plan, precision: null }),
-  };
+  return { estimate: true, isoDate: endDate, precision: precision ?? getEstimatePrecision(null) };
 }
 
 /**
@@ -271,82 +246,4 @@ export function isPlanFinishLater({
     !plan.schedule.targetDate &&
     plan.estimate.finishReason === "beyondHorizon"
   );
-}
-
-/** The phases the roadmap draws: the after-exam ones and those left out aren't on it. */
-export function getRoadmapPhases<Phase extends DatedPhase>(
-  phases: readonly Phase[],
-  finishedOn?: string | null,
-): Phase[] {
-  const drawn = phases.filter((phase) => phase.kind !== "afterExam" && phase.state !== "leftOut");
-
-  if (!finishedOn) {
-    return drawn;
-  }
-
-  return drawn.map((phase) => ({
-    ...phase,
-    endDate: phase.endDate && phase.endDate > finishedOn ? finishedOn : phase.endDate,
-    startDate: phase.startDate && phase.startDate > finishedOn ? finishedOn : phase.startDate,
-  }));
-}
-
-function endKey(end: PlanDate | { short: ShortPhaseView }): string {
-  return "short" in end ? `days ${end.short.firstDay}-${end.short.lastDay}` : end.isoDate;
-}
-
-/**
- * The phases whose end the timeline's axis dates, under the phase's end edge: the current one and
- * each after it, but not the last, whose place is the goal's date. A date says once where it
- * falls: when phases end on the same day only the last of them is dated, one that ends on the
- * goal's day leaves it to the goal, and any ending on the learner's today leaves it to "Today".
- */
-export function getAxisDatedPhases({
-  goalKind,
-  plan,
-  today,
-}: {
-  goalKind: GoalKind;
-  plan: DatedPlan;
-  today: string;
-}): Set<number> {
-  const phases = getRoadmapPhases(plan.phases);
-  const currentIndex = phases.findIndex((phase) => phase.state === "current");
-  const finish = getPlanFinish({ goalKind, plan });
-
-  const dated = phases.slice(currentIndex, -1).flatMap((phase) => {
-    const end = getPhaseEnd({ phase, plan });
-    return end && !("later" in end) ? [{ index: phase.index, key: endKey(end) }] : [];
-  });
-
-  return new Set(
-    dated
-      .filter(
-        (entry, position) =>
-          entry.key !== dated[position + 1]?.key &&
-          entry.key !== finish?.isoDate &&
-          entry.key !== today,
-      )
-      .map((entry) => entry.index),
-  );
-}
-
-/**
- * The goal's date under the axis. On the learner's today, while a phase is under way, "Today"
- * already marks that day there, so the axis doesn't date it again; the list and the finish row
- * still name it.
- */
-export function getAxisFinish({
-  goalKind,
-  plan,
-  today,
-}: {
-  goalKind: GoalKind;
-  plan: DatedPlan;
-  today: string;
-}): PlanDate | null {
-  const finish = getPlanFinish({ goalKind, plan });
-  const underWay = getRoadmapPhases(plan.phases).some((phase) => phase.state === "current");
-
-  return finish?.isoDate === today && underWay ? null : finish;
 }

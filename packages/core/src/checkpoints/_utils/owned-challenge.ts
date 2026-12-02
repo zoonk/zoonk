@@ -1,4 +1,3 @@
-import "server-only";
 import {
   type ExamBlueprint,
   type Goal,
@@ -9,11 +8,13 @@ import {
   prisma,
 } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
 import { getSession } from "../../users/get-session";
-import { readSavedWeeklyFormat } from "./load-weekly-challenge";
 import { isWeeklyCall } from "./weekly-call";
+import { readSavedWeeklyFormat } from "./weekly-conversation";
 
 const CHALLENGE_KINDS: PlanItem["kind"][] = ["boss", "checkpoint", "mock"];
 
@@ -105,7 +106,8 @@ export async function isChallengeCall({
   }
 
   if (!block) {
-    return isWeeklyCall({ goal, userId });
+    const activity = getWeeklyActivity(item);
+    return activity ? activity === "conversation" : isWeeklyCall({ goal, userId });
   }
 
   const saved = await readSavedWeeklyFormat({ block, goal });
