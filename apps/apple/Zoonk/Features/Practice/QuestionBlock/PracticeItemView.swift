@@ -68,8 +68,7 @@ struct PracticeItemView: View {
   }
 }
 
-/// Once graded, only the picks and the right answers stay, so the feedback fits under them; a grade
-/// that doesn't say the right option keeps them all.
+/// Once graded, every option stays, the picks and the right answers marked.
 struct ChoiceItemView: View {
   let options: [String]
   let select: PracticeSelect
@@ -89,20 +88,17 @@ struct ChoiceItemView: View {
       }
 
       ForEach(Array(options.enumerated()), id: \.offset) { index, option in
-        if result == nil || correct.isEmpty || correct.contains(index) || shownPicks.contains(index)
-        {
-          AnswerOption(
-            marker: isReview ? nil : index + 1,
-            picks: select.isMulti ? .several : .one,
-            isPicked: shownPicks.contains(index),
-            result: optionResult(index, correct: correct, picked: shownPicks),
-            isLocked: isLocked,
-            text: LessonRichText.typeset(option),
-            action: isReview ? nil : { pick(index) }
-          )
-          .accessibilityAddTraits(isReview && shownPicks.contains(index) ? .isSelected : [])
-          .practiceFocus(index == 0 ? .answer : nil)
-        }
+        AnswerOption(
+          marker: isReview ? nil : index + 1,
+          picks: select.isMulti ? .several : .one,
+          isPicked: shownPicks.contains(index),
+          result: optionResult(index, correct: correct, picked: shownPicks),
+          isLocked: isLocked,
+          text: LessonRichText.typeset(option),
+          action: isReview ? nil : { pick(index) }
+        )
+        .accessibilityAddTraits(isReview && shownPicks.contains(index) ? .isSelected : [])
+        .practiceFocus(index == 0 ? .answer : nil)
       }
     }
   }
@@ -181,19 +177,16 @@ struct TrueFalseItemView: View {
 
       VStack(spacing: 10) {
         ForEach(Array(answers.enumerated()), id: \.offset) { index, answer in
-          if result == nil || optionResult(answer) != nil || shownPick == answer {
-            let text = localizedLabel(for: answer)
-            AnswerOption(
-              marker: isReview ? nil : index + 1,
-              isPicked: shownPick == answer,
-              result: optionResult(answer),
-              isLocked: isLocked,
-              text: RichInline(text: AttributedString(text)),
-              action: isReview ? nil : { draft = draft == answer ? nil : answer }
-            )
-            .accessibilityAddTraits(isReview && shownPick == answer ? .isSelected : [])
-            .practiceFocus(index == 0 ? .answer : nil)
-          }
+          AnswerOption(
+            marker: isReview ? nil : index + 1,
+            isPicked: shownPick == answer,
+            result: optionResult(answer),
+            isLocked: isLocked,
+            text: RichInline(text: AttributedString(localizedLabel(for: answer))),
+            action: isReview ? nil : { draft = draft == answer ? nil : answer }
+          )
+          .accessibilityAddTraits(isReview && shownPick == answer ? .isSelected : [])
+          .practiceFocus(index == 0 ? .answer : nil)
         }
       }
     }
