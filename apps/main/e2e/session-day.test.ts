@@ -589,6 +589,22 @@ test.describe("Today's session", () => {
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
 
     const page = await openAs(browser, user);
+    const readinessPath = `/v1/library/lessons/${lesson.id}/readiness`;
+    const readiness = `**${readinessPath}`;
+    const isReadiness = (url: string) => new URL(url).pathname.endsWith(readinessPath);
+    let checksInFlight = 0;
+
+    page.on("request", (request) => {
+      checksInFlight += Number(isReadiness(request.url()));
+    });
+
+    const checkEnded = (request: { url: () => string }) => {
+      checksInFlight -= Number(isReadiness(request.url()));
+    };
+
+    page.on("requestfinished", checkEnded);
+    page.on("requestfailed", checkEnded);
+
     await page.goto("/session");
 
     await expect(page.getByText("Something went wrong on our side")).toBeVisible();
@@ -602,10 +618,12 @@ test.describe("Today's session", () => {
       })
       .toBe("failed");
 
-    // The session's own readiness checks would settle the claim again before Today reads it.
+    // A session check still on its way would settle the claim again before Today reads it.
+    await page.route(readiness, (route) => route.abort());
+    await expect.poll(() => checksInFlight).toBe(0);
     await page.goto("about:blank");
+    await page.unroute(readiness);
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
-    const readiness = `**/v1/library/lessons/${lesson.id}/readiness`;
     const firstRead = Promise.withResolvers<null>();
 
     await page.route(readiness, async (route) => {
@@ -619,8 +637,11 @@ test.describe("Today's session", () => {
     const gettingReady = row.getByRole("status", { name: "Getting ready…" });
     await expect(gettingReady).toBeVisible();
 
-    // Today asks as it loads, well before its next check is due.
+    // Today asks as it loads, and that answer clears the row well before its next check is due.
+    const answered = page.waitForResponse((response) => isReadiness(response.url()));
+
     firstRead.resolve(null);
+    await answered;
     await expect(gettingReady).toBeHidden({ timeout: 3000 });
 
     await page.unroute(readiness);
