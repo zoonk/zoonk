@@ -159,6 +159,8 @@ describe("content fix regressions", () => {
       { id: row.id, model: "ExamSkillGraph", setGraph: { graph: fixed } },
     ]);
 
+    expect(fix.effects).toStrictEqual([{ kind: "activeExamPlansMayChange" }]);
+
     const stored = await prisma.examSkillGraph.findUniqueOrThrow({ where: { id: row.id } });
 
     expect(stored.graph).toMatchObject({ extraSkills });
