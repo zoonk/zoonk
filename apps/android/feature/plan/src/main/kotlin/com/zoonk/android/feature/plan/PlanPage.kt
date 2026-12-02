@@ -517,19 +517,6 @@ internal fun PlanContent(
                             }
                         }
                         if (structure != null) {
-                            // Main's order: above the subjects, not among them, since neither is a subject with a preparation.
-                            item(key = "places", contentType = "places") {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    focusTest?.invoke()
-                                    // Unpicked choices are the suggestion's; beside the aside, its properties name the pick.
-                                    if (!asideBeside) {
-                                        PlanChoiceLines(
-                                            choices = page.plan.examChoices,
-                                            onChange = { onAdjust?.invoke(PlanSection.Choices) },
-                                        )
-                                    }
-                                }
-                            }
                             if (!page.plan.pendingRedos.isNullOrEmpty()) {
                                 item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
                             }
@@ -551,6 +538,7 @@ internal fun PlanContent(
                                 completedLessons = completedLessonsRow,
                                 mindMaps = mindMapsRow,
                                 exam = !asideBeside,
+                                tests = focusTest.takeIf { structure != null },
                             )
                         }
                         barNoteInPage(noteRoom)

@@ -177,6 +177,8 @@
     <string name="plan_daily_study_time">Daily study time</string>
     <string name="plan_study_days">Study days</string>
     <string name="plan_mock_exams">Mock exams</string>
+    <!-- At the end of a test's row on the plan: the test's result opens from the row. -->
+    <string name="plan_test_result">Result</string>
     <string name="plan_choose">Choose</string>
     <!-- On the plan, which option of an exam's choice it follows. %1$s is the choice's group, such as Foreign language; %2$s is the option or options picked, such as Inglês. -->
     <string name="plan_choice_picked">%1$s: %2$s</string>

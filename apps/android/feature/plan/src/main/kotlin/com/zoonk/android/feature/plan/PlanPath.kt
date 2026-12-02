@@ -104,7 +104,7 @@ internal fun PathSection(
         SectionHeader(stringResource(R.string.plan_your_path))
 
         alphabet?.invoke()
-        test?.invoke()
+        test?.let { Column(Modifier.bleed(LIST_ITEM_INSET)) { it() } }
 
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             beforeFinish.forEachIndexed { position, phase ->

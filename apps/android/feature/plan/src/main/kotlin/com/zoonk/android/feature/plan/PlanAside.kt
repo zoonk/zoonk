@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.country.lessonVarietyName
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.SectionHeader
@@ -56,24 +57,37 @@ internal fun MoreSection(
     mindMaps: Boolean,
     exam: Boolean,
     modifier: Modifier = Modifier,
+    tests: (@Composable () -> Unit)? = null,
 ) {
     val showsExam = exam && links.hasExam
-    if (!savedLessons && !completedLessons && !mindMaps && !showsExam) return
+    if (tests == null && !savedLessons && !completedLessons && !mindMaps && !showsExam) return
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.plan_more))
-        Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            if (showsExam) LinkRow(R.drawable.ic_timer, stringResource(R.string.plan_mock_exams), links::mocks)
-            if (savedLessons) LinkRow(R.drawable.ic_bookmark, stringResource(R.string.navigation_saved_lessons), links::savedLessons)
-            if (completedLessons) {
-                LinkRow(
-                    R.drawable.ic_history,
-                    stringResource(R.string.navigation_completed_lessons),
-                    links::completedLessons,
-                )
+        val rows =
+            buildList<@Composable () -> Unit> {
+                tests?.let(::add)
+                if (showsExam) add { LinkRow(R.drawable.ic_timer, stringResource(R.string.plan_mock_exams), links::mocks) }
+                if (savedLessons) {
+                    add {
+                        LinkRow(
+                            R.drawable.ic_bookmark,
+                            stringResource(R.string.navigation_saved_lessons),
+                            links::savedLessons,
+                        )
+                    }
+                }
+                if (completedLessons) {
+                    add { LinkRow(R.drawable.ic_history, stringResource(R.string.navigation_completed_lessons), links::completedLessons) }
+                }
+                if (mindMaps) add { LinkRow(R.drawable.ic_lan, stringResource(R.string.plan_mind_maps), links::mindMaps) }
+                if (showsExam) add { LinkRow(R.drawable.ic_school, stringResource(R.string.plan_about_exam), links::exam) }
             }
-            if (mindMaps) LinkRow(R.drawable.ic_lan, stringResource(R.string.plan_mind_maps), links::mindMaps)
-            if (showsExam) LinkRow(R.drawable.ic_school, stringResource(R.string.plan_about_exam), links::exam)
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            rows.forEachIndexed { index, row ->
+                if (index > 0) ListDivider()
+                row()
+            }
         }
     }
 }

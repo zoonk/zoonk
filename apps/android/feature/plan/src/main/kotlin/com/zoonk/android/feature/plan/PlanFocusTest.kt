@@ -1,19 +1,17 @@
 package com.zoonk.android.feature.plan
 
-import androidx.compose.material3.Icon
+import androidx.annotation.DrawableRes
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.format.formatMomentDay
 import com.zoonk.api.models.FocusTestOffer
 import com.zoonk.api.models.FocusTestSummary
 import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
@@ -54,17 +52,33 @@ internal fun focusTestLine(summary: FocusTestSummary): String {
     }
 }
 
-/** The Focus test's place on the plan: its name and one line; what it can do is on the screen it opens. */
+/** Main's `PlanFocusTest`: the test as a row, how far into it or that its result opens from here at its end. */
 @Composable
 internal fun PlanFocusTestRow(
     summary: FocusTestSummary,
     onOpen: () -> Unit,
 ) {
+    val end =
+        when (summary.state) {
+            FocusTestSummary.State.SITTING -> summary.sitting?.let { questionOf(it.answered, it.questions) }
+            FocusTestSummary.State.CHECKED -> stringResource(R.string.plan_test_result)
+            else -> null
+        }
+    TestRow(R.drawable.ic_my_location, stringResource(R.string.focustest_title), end, onOpen)
+}
+
+@Composable
+private fun TestRow(
+    @DrawableRes icon: Int,
+    title: String,
+    end: String?,
+    onOpen: () -> Unit,
+) {
     ListRow(
-        headline = { Text(stringResource(R.string.focustest_title)) },
-        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        headline = { Text(title) },
         onClick = onOpen,
-        supporting = { Text(focusTestLine(summary)) },
+        leading = { MarkIcon(icon) },
+        meta = end?.let { { Text(it, style = MaterialTheme.typography.bodyMedium) } },
     )
 }
 
@@ -95,15 +109,6 @@ fun lessonsSkippedLine(lessons: Int): String =
         pluralStringResource(R.plurals.placementtest_lessons_skipped, lessons, lessons)
     }
 
-@Composable
-private fun about(minutes: Long): String = stringResource(R.string.placementtest_about, formatMinutes(minutes.toInt(), currentLocale()))
-
-@Composable
-private fun done(
-    finishedAt: kotlin.time.Instant,
-    lessonsSkipped: Long,
-): String = factsLine(lessonsSkippedLine(lessonsSkipped.toInt()), formatMomentDay(finishedAt, currentLocale()))
-
 /** The question an open test asks next, by number; null once its answers reach its ceiling, which closing ends. */
 internal fun nextQuestion(
     answered: Long,
@@ -116,55 +121,6 @@ private fun questionOf(
     answered: Long,
     total: Long,
 ): String? = nextQuestion(answered, total)?.let { stringResource(R.string.onboarding_test_question_progress, it.toInt(), total.toInt()) }
-
-/** The test's one line on the plan: what it's for and what it costs, where the learner is, or its last result and when. */
-@Composable
-private fun placementTestLine(test: PlanPlacementTest): String =
-    when (test) {
-        is PlanPlacementTest.PlanPlacementTestUnknownValue -> {
-            ""
-        }
-
-        is PlanPlacementTest.PlanPlacementTestLanguageValue -> {
-            val row = test.value
-            val result = row.result
-            when {
-                row.state == PlanPlacementTestLanguage.State.CONTINUE -> {
-                    factsLine(
-                        stringResource(R.string.placementtest_in_progress),
-                        row.total?.let { questionOf(row.answered ?: 0, it) },
-                    )
-                }
-
-                result != null -> {
-                    done(result.finishedAt, result.lessonsSkipped)
-                }
-
-                else -> {
-                    factsLine(stringResource(R.string.placementtest_find_level), about(row.estimatedMinutes))
-                }
-            }
-        }
-
-        is PlanPlacementTest.PlanPlacementTestLearnValue -> {
-            val row = test.value
-            val attempt = row.attempt
-            val result = row.result
-            when {
-                attempt != null -> {
-                    factsLine(stringResource(R.string.placementtest_in_progress), questionOf(attempt.answered, attempt.questions))
-                }
-
-                result != null -> {
-                    done(result.finishedAt, result.lessonsSkipped)
-                }
-
-                else -> {
-                    factsLine(stringResource(R.string.placementtest_skip_lessons), row.offer?.estimatedMinutes?.let { about(it) })
-                }
-            }
-        }
-    }
 
 val PlanPlacementTest.isLanguage: Boolean get() = this is PlanPlacementTest.PlanPlacementTestLanguageValue
 
@@ -189,17 +145,38 @@ fun PlanPlacementTest.isShown(): Boolean =
         }
     }
 
-/** Main's `PlanPlacementTest`: the plan's way into the test of what the learner already knows, the same piece as the Focus test's. */
+/** Main's `PlanPlacementTest`: the test of what the learner already knows as a row, like the Focus test's. */
 @Composable
 internal fun PlanPlacementTestRow(
     test: PlanPlacementTest,
     onOpen: () -> Unit,
 ) {
-    ListRow(
-        headline = { Text(stringResource(if (test.isLanguage) R.string.placementtest_level_title else R.string.placementtest_title)) },
-        modifier = Modifier.bleed(LIST_ITEM_INSET),
-        onClick = onOpen,
-        supporting = { Text(placementTestLine(test)) },
+    val result = stringResource(R.string.plan_test_result)
+    val end =
+        when (test) {
+            is PlanPlacementTest.PlanPlacementTestUnknownValue -> {
+                null
+            }
+
+            is PlanPlacementTest.PlanPlacementTestLanguageValue -> {
+                val row = test.value
+                when {
+                    row.state == PlanPlacementTestLanguage.State.CONTINUE -> row.total?.let { questionOf(row.answered ?: 0, it) }
+                    row.result != null -> result
+                    else -> null
+                }
+            }
+
+            is PlanPlacementTest.PlanPlacementTestLearnValue -> {
+                val row = test.value
+                row.attempt?.let { questionOf(it.answered, it.questions) } ?: result.takeIf { row.result != null }
+            }
+        }
+    TestRow(
+        R.drawable.ic_fast_forward,
+        stringResource(if (test.isLanguage) R.string.placementtest_level_title else R.string.placementtest_title),
+        end,
+        onOpen,
     )
 }
 
