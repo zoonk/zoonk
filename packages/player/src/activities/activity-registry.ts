@@ -159,6 +159,13 @@ export const activityRenderers: {
     template: "randomSimulation",
   }),
   sqlPlayground: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./sql-playground/sql-playground-explain").then(
+          (module) => module.SqlPlaygroundExplain,
+        ),
+      when: () => true,
+    },
     load: () =>
       import("./sql-playground/sql-playground-activity").then(
         (module) => module.SqlPlaygroundActivity,
