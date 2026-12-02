@@ -84,6 +84,11 @@ export const activityRenderers: {
   guessReveal: defineActivityRenderer({
     answersOnCanvas: true,
     badge: "estimateFirst",
+    explain: {
+      load: () =>
+        import("./guess-reveal/guess-reveal-explain").then((module) => module.GuessRevealExplain),
+      when: () => true,
+    },
     load: () =>
       import("./guess-reveal/guess-reveal-activity").then((module) => module.GuessRevealActivity),
     template: "guessReveal",
