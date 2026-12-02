@@ -58,7 +58,7 @@ export function assignmentAnswer(
   return isComplete ? { kind: "assignment", pairs: { ...placements } } : null;
 }
 
-export function mixUpFeedback({
+function mixUpFeedback({
   correct,
   mixUps,
   placed,
