@@ -82,6 +82,7 @@ export const KIT_PIECES = [
       { id: "waiting", label: "Waiting" },
       { id: "failed", label: "Failed" },
       { id: "locked", label: "Locked" },
+      { id: "later", label: "Another day" },
       { id: "many", label: "Many stops" },
       { id: "stopped", label: "Stopped early" },
     ],
