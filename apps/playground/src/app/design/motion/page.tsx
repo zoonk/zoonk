@@ -26,6 +26,7 @@ import {
 } from "../_components/doc";
 import { MotionSpecimen } from "../_components/motion-specimen";
 import { BurstDemo, CountDemo, FillDemo, SettleDemo } from "./_components/celebration-demos";
+import { MarkDemo, RiseDemo } from "./_components/check-demos";
 import { EasingCurve } from "./_components/easing-curve";
 import { PressDemo, StateDemo } from "./_components/feedback-demos";
 import { MomentDemo } from "./_components/moment-demo";
@@ -38,7 +39,9 @@ const DEMOS: Record<string, () => React.ReactNode> = {
   burst: BurstDemo,
   count: CountDemo,
   fill: FillDemo,
+  mark: MarkDemo,
   press: PressDemo,
+  rise: RiseDemo,
   settle: SettleDemo,
   state: StateDemo,
 };

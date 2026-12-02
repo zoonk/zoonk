@@ -1,53 +1,13 @@
 "use client";
 
 import { SparklesIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
-import { type FeedbackTone, FeedbackVerdict } from "./feedback-panel";
+import { FeedbackVerdict } from "./feedback-panel";
+import { VERDICT_TONE, type Verdict, useVerdictWord } from "./verdict-bar";
 
-export type Verdict =
-  | "almost"
-  | "correct"
-  | "guess"
-  | "guessRight"
-  | "incorrect"
-  | "sampleAnswer"
-  | "typo"
-  | "unchecked";
-
-const VERDICT_TONE: Record<Verdict, FeedbackTone> = {
-  almost: "almost",
-  correct: "right",
-  guess: "neutral",
-  guessRight: "right",
-  incorrect: "wrong",
-  sampleAnswer: "neutral",
-  typo: "right",
-  unchecked: "neutral",
-};
+export type { Verdict } from "./verdict-bar";
 
 export function VerdictLabel({ end, verdict }: { end?: React.ReactNode; verdict: Verdict }) {
-  const t = useExtracted();
-
-  const labels: Record<Verdict, string> = {
-    almost: t({
-      description: "Verdict on an answer that is almost right.",
-      message: "Almost there",
-    }),
-    correct: t("Correct!"),
-    guess: t("Here's the answer"),
-    guessRight: t("Good guess!"),
-    incorrect: t({
-      description:
-        "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.",
-      message: "Not quite",
-    }),
-    sampleAnswer: t("Here's a good answer"),
-    typo: t("Right, watch the spelling"),
-    unchecked: t({
-      description: "Verdict when the learner's answer wasn't checked this time.",
-      message: "Not checked this time",
-    }),
-  };
+  const word = useVerdictWord(verdict);
 
   return (
     <FeedbackVerdict
@@ -55,7 +15,7 @@ export function VerdictLabel({ end, verdict }: { end?: React.ReactNode; verdict:
       icon={verdict === "guess" ? <SparklesIcon aria-hidden="true" /> : undefined}
       tone={VERDICT_TONE[verdict]}
     >
-      {labels[verdict]}
+      {word}
     </FeedbackVerdict>
   );
 }

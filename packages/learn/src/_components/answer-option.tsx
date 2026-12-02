@@ -11,6 +11,7 @@ import { SpokenMath } from "../rich-text/spoken-math";
 import { PickMark, getPickMark } from "./answer-pick-mark";
 import {
   ANSWER_HELD_TONE,
+  ANSWER_MARK_CLASS,
   ANSWER_OPTION_CLASS,
   ANSWER_TAG_CLASS,
   ANSWER_TAG_TONE,
@@ -28,15 +29,17 @@ function getRadios(group: HTMLElement): HTMLElement[] {
  * "Pick one" options take one Tab stop, the picked option or else the first, and ↑ and ↓ move
  * between them and pick, as `RadioGroup` and a native radio group do. `arrows="move"` only moves,
  * for a group where a pick is final at once. A `role="group"` of checkboxes keeps a stop each.
+ * `arrives` plays the check on the options, once, for the verdict a press just earned (`answer-tone`).
  */
 export function AnswerOptionGroup({
+  arrives = false,
   arrows = "pick",
   className,
   onKeyDown,
   ref,
   role = "radiogroup",
   ...props
-}: React.ComponentProps<"div"> & { arrows?: "move" | "pick" }) {
+}: React.ComponentProps<"div"> & { arrives?: boolean; arrows?: "move" | "pick" }) {
   const t = useExtracted();
   const group = useRef<HTMLDivElement>(null);
   const single = role === "radiogroup";
@@ -86,6 +89,7 @@ export function AnswerOptionGroup({
     <div
       aria-label={t("Answer options")}
       className={cn("flex flex-col gap-2", className)}
+      data-arrives={arrives ? "" : undefined}
       data-slot="answer-option-group"
       onKeyDown={moveWithArrows}
       ref={mergeRefs(group, ref)}
@@ -188,7 +192,7 @@ export function OptionMarker({
       )}
     >
       {verdict ? (
-        <span className="flex size-5 items-center justify-center [&_svg]:size-4">{verdict}</span>
+        <span className={ANSWER_MARK_CLASS}>{verdict}</span>
       ) : (
         <Kbd
           className={cn(

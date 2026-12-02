@@ -1,0 +1,18 @@
+"use client";
+
+import { type KitPieceId } from "@/design-system/kit";
+import { ExplainSpecimen, VerdictBarSpecimen } from "./verdict-bar-specimen";
+
+type Specimen = (props: { state: string }) => React.ReactNode;
+
+const SPECIMENS = { explain: ExplainSpecimen, "verdict-bar": VerdictBarSpecimen } satisfies Record<
+  KitPieceId,
+  Specimen
+>;
+
+const BY_ID: Readonly<Record<string, Specimen | undefined>> = SPECIMENS;
+
+export function KitSpecimen({ piece, state }: { piece: string; state: string }) {
+  const Specimen = BY_ID[piece];
+  return Specimen ? <Specimen state={state} /> : null;
+}

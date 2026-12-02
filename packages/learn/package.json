@@ -68,6 +68,8 @@
     "./_components/task-meta": "./src/_components/task-meta.tsx",
     "./_components/title-row": "./src/_components/title-row.tsx",
     "./_components/use-match-board": "./src/_components/use-match-board.ts",
+    "./_components/verdict-bar": "./src/_components/verdict-bar.tsx",
+    "./_components/verdict-explain": "./src/_components/verdict-explain.tsx",
     "./_components/verdict-label": "./src/_components/verdict-label.tsx",
     "./_utils/count-of": "./src/_utils/count-of.ts",
     "./_utils/device-storage": "./src/_utils/device-storage.ts",
