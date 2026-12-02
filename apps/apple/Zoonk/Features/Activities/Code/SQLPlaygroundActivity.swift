@@ -3,10 +3,17 @@ import SwiftUI
 extension ActivityRenderer {
   static let sqlPlayground = ActivityRenderer(
     template: "sqlPlayground",
-    grade: SQLPlaygroundFields.grade
-  ) { context, fields in
-    SQLPlaygroundCanvas(context: context, fields: fields)
-  }
+    grade: SQLPlaygroundFields.grade,
+    explain: { (checked: ActivityChecked, fields: SQLPlaygroundFields) in
+      AnyView(
+        SQLPlaygroundExplain(
+          fields: fields, result: try? checked.answer?.decode(as: SQLResult.self),
+          isCorrect: checked.isCorrect))
+    },
+    canvas: { context, fields in
+      SQLPlaygroundCanvas(context: context, fields: fields)
+    }
+  )
 }
 
 struct SQLPlaygroundFields: Decodable, Sendable {
@@ -104,7 +111,6 @@ private struct SQLPlaygroundCanvas: View {
   @ActivityState private var queryRun: SQLRun?
   @State private var activeRun: UUID?
   @ActivityState("editorRun") private var editorRun = EditorRun()
-  @State private var verifiedSolution: String?
   @State private var runtime = CodeRuntimeStatus.loading
   @State private var runtimeAttempt = 0
   /// A quick query ends before its wait would flash where its result goes.
@@ -121,10 +127,6 @@ private struct SQLPlaygroundCanvas: View {
 
   private var isChecked: Bool {
     if case .checked = context.phase { true } else { false }
-  }
-
-  private var isCorrect: Bool {
-    if case .checked(let isCorrect) = context.phase { isCorrect } else { false }
   }
 
   private var query: String {
@@ -150,9 +152,7 @@ private struct SQLPlaygroundCanvas: View {
         SQLTableViewer(table: table)
       }
 
-      if !isChecked || !query.isEmpty {
-        editor
-      }
+      editor
 
       // What a run did, under Run, where its result appears.
       if runtime == .failed {
@@ -165,12 +165,9 @@ private struct SQLPlaygroundCanvas: View {
         RunFailure(errorLine, tone: .error)
       }
 
+      // The editor and the result stay as they were; what the query had to return is in Explain.
       if let result {
         resultView(result)
-      }
-
-      if isChecked {
-        review
       }
     }
     .announcesStatus(errorLine.map { String($0.characters) })
@@ -188,19 +185,6 @@ private struct SQLPlaygroundCanvas: View {
     .task(id: runtimeAttempt) {
       runtime = .loading
       runtime = await runner.warmUp() ? .ready : .failed
-    }
-    .task(id: isChecked) {
-      guard isChecked else {
-        return
-      }
-
-      // Shown only once code has run it and it passes the learner's check, so a solution the
-      // writer got wrong is never shown as one that works.
-      let solution = fields.solution
-      let run = await runner.run(query: solution, tables: fields.tables)
-      if case .done(let result) = run, fields.expected.matches(result) {
-        verifiedSolution = solution
-      }
     }
     // A run still going at Check ends unseen, so the answer keeps the result it was graded on.
     .onChange(of: isChecked) {
@@ -294,54 +278,6 @@ private struct SQLPlaygroundCanvas: View {
         Text(
           "You changed the query. Run it again to see the new result.", tableName: "ActivitiesCode",
           comment: "Under the result of a query the learner edited since running it"))
-    }
-  }
-
-  @ViewBuilder
-  private var review: some View {
-    if !isCorrect {
-      let expected = fields.expected
-
-      VStack(alignment: .leading, spacing: 6) {
-        Group {
-          if expected.orderMatters {
-            Text(
-              "Expected result, in this order", tableName: "ActivitiesCode",
-              comment: "Rows a query should return, in order")
-          } else {
-            Text(
-              "Expected result", tableName: "ActivitiesCode", comment: "Rows a query should return")
-          }
-        }
-        .typeStyle(.body.weight(.medium))
-
-        SQLRowsTable(
-          caption: Text(
-            "Expected result", tableName: "ActivitiesCode", comment: "Rows a query should return"),
-          columns: expected.columns, rows: expected.rows,
-          marks: compare(expected.rows, with: result?.rows ?? []).map { $0 ? .plain : .missing })
-      }
-
-      if !fields.mistakes.isEmpty {
-        ActivityReasonList(
-          reasons: fields.mistakes.map {
-            .init(id: $0.mistake, text: "**\($0.mistake)**", why: $0.feedback)
-          })
-      }
-    }
-
-    if let verifiedSolution {
-      VStack(alignment: .leading, spacing: 6) {
-        Text(
-          "A query that works", tableName: "ActivitiesCode",
-          comment: "The lesson's own query, after the check"
-        )
-        .typeStyle(.body.weight(.medium))
-
-        GroupBox {
-          CodeListing(code: verifiedSolution, language: "sql")
-        }
-      }
     }
   }
 
@@ -651,5 +587,93 @@ private struct SQLCell: View {
 extension JSONValue {
   fileprivate var isNumber: Bool {
     if case .number = self { true } else { false }
+  }
+}
+
+/// Main's `SqlPlaygroundExplain`: the rows the query had to return, the mistakes that miss them,
+/// and a query that works.
+private struct SQLPlaygroundExplain: View {
+  let fields: SQLPlaygroundFields
+  let result: SQLResult?
+  let isCorrect: Bool
+
+  @State private var runner = CodeSQLRunner()
+  @State private var verifiedSolution: String?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      if !isCorrect {
+        let expected = fields.expected
+
+        VStack(alignment: .leading, spacing: 6) {
+          Group {
+            if expected.orderMatters {
+              Text(
+                "Expected result, in this order", tableName: "ActivitiesCode",
+                comment: "Rows a query should return, in order")
+            } else {
+              Text(
+                "Expected result", tableName: "ActivitiesCode",
+                comment: "Rows a query should return")
+            }
+          }
+          .typeStyle(.body.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+
+          SQLRowsTable(
+            caption: Text(
+              "Expected result", tableName: "ActivitiesCode",
+              comment: "Rows a query should return"),
+            columns: expected.columns, rows: expected.rows,
+            marks: found(expected.rows, in: result?.rows ?? []).map { $0 ? .plain : .missing })
+        }
+
+        if !fields.mistakes.isEmpty {
+          ActivityExplainLines {
+            ForEach(fields.mistakes, id: \.mistake) { mistake in
+              ActivityExplainLine {
+                LessonRichText(mistake.mistake)
+              } note: {
+                LessonRichText(mistake.feedback)
+              }
+            }
+          }
+        }
+      }
+
+      if let verifiedSolution {
+        VStack(alignment: .leading, spacing: 6) {
+          Text(
+            "A query that works", tableName: "ActivitiesCode",
+            comment: "The lesson's own query, after the check"
+          )
+          .typeStyle(.body.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+
+          GroupBox {
+            CodeListing(code: verifiedSolution, language: "sql")
+          }
+        }
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    // Shown only once code has run it and it passes the check, so a solution the writer got wrong
+    // is never shown as one that works.
+    .task {
+      let solution = fields.solution
+      let run = await runner.run(query: solution, tables: fields.tables)
+      if case .done(let result) = run, fields.expected.matches(result) {
+        verifiedSolution = solution
+      }
+    }
+    .onDisappear { runner.close() }
+  }
+
+  /// Main's `compareRows`: row by row in order when order matters, as a set otherwise.
+  private func found(_ rows: [[JSONValue]], in other: [[JSONValue]]) -> [Bool] {
+    rows.enumerated().map { index, row in
+      fields.expected.orderMatters
+        ? other.indices.contains(index) && other[index] == row : other.contains(row)
+    }
   }
 }

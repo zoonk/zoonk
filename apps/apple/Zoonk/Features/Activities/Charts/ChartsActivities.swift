@@ -21,6 +21,13 @@ enum ChartsActivities {
         if case .chance = try? content.fields(as: RandomSimulationFields.self) { return true }
         return false
       },
+      explain: { (_: ActivityChecked, fields: RandomSimulationFields) in
+        guard case .sampling(let sampling) = fields else {
+          return nil
+        }
+
+        return AnyView(SamplingExplain(fields: sampling))
+      },
       canvas: { context, fields in
         RandomSimulationCanvas(context: context, fields: fields)
       }
@@ -34,6 +41,10 @@ enum ChartsActivities {
         (try? content.fields(as: LineCrossingFields.self)).map {
           LineCrossingModel.grade($0, answer)
         } ?? false
+      },
+      explain: { (checked: ActivityChecked, fields: LineCrossingFields) in
+        checked.isCorrect
+          ? nil : AnyView(LineCrossingExplain(fields: fields, checked: checked))
       },
       canvas: { context, fields in
         LineCrossingCanvas(context: context, fields: fields)
@@ -51,21 +62,42 @@ enum ChartsActivities {
         PatternTableCanvas(context: context, fields: fields)
       }
     ),
-    ActivityRenderer(template: "patternTester") { context, fields in
-      PatternTesterCanvas(context: context, fields: fields)
-    },
+    ActivityRenderer(
+      template: "patternTester",
+      explain: { (checked: ActivityChecked, fields: PatternTesterFields) in
+        checked.isCorrect ? nil : AnyView(PatternTesterExplain(fields: fields))
+      },
+      canvas: { context, fields in
+        PatternTesterCanvas(context: context, fields: fields)
+      }
+    ),
     ActivityRenderer(template: "areaModel") { context, fields in
       AreaModelCanvas(context: context, fields: fields)
     },
-    ActivityRenderer(template: "balance") { context, fields in
-      BalanceCanvas(context: context, fields: fields)
-    },
+    ActivityRenderer(
+      template: "balance",
+      explain: { (_: ActivityChecked, fields: BalanceFields) in
+        AnyView(BalanceExplain(fields: fields))
+      },
+      canvas: { context, fields in
+        BalanceCanvas(context: context, fields: fields)
+      }
+    ),
     ActivityRenderer(template: "unitCircle", badge: .always(.turnIt)) { context, fields in
       UnitCircleCanvas(context: context, fields: fields)
     },
-    ActivityRenderer(template: "geometryBoard", badge: .always(.dragCorner)) { context, fields in
-      GeometryBoardCanvas(context: context, fields: fields)
-    },
+    ActivityRenderer(
+      template: "geometryBoard", badge: .always(.dragCorner),
+      explain: { (_: ActivityChecked, fields: GeometryBoardFields) in
+        AnyView(
+          LessonRichText(fields.invariant)
+            .typeStyle(.body)
+            .frame(maxWidth: .infinity, alignment: .leading))
+      },
+      canvas: { context, fields in
+        GeometryBoardCanvas(context: context, fields: fields)
+      }
+    ),
     ActivityRenderer(
       template: "moleculeBuilder",
       grade: { content, answer in
@@ -77,6 +109,19 @@ enum ChartsActivities {
         }
 
         return MoleculeModel.isComplete(build, target)
+      },
+      // The board keeps the learner's own build, so one complete build is drawn here.
+      explain: { (checked: ActivityChecked, fields: MoleculeBuilderFields) in
+        if case .interaction = checked.content.check, checked.isCorrect {
+          return nil
+        }
+
+        return AnyView(
+          MoleculeExample(
+            fields: fields,
+            title: Text(
+              "One correct build", tableName: "ActivitiesCharts",
+              comment: "Above a complete molecule after the check")))
       },
       canvas: { context, fields in
         MoleculeBuilderCanvas(context: context, fields: fields)

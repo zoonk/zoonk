@@ -8,6 +8,8 @@ enum AnswerTone {
   case guess
   case right
   case wrong
+  /// A piece the check had to move into its right place: a dashed ring in the right color.
+  case missed
 }
 
 extension EnvironmentValues {
@@ -39,7 +41,11 @@ private struct AnswerSurface: ViewModifier {
 
     content
       .background(fill(tone, isPressed: isPressed), in: shape)
-      .overlay(shape.strokeBorder(line, lineWidth: lineWidth(tone)))
+      .overlay(
+        shape.strokeBorder(
+          line,
+          style: StrokeStyle(lineWidth: lineWidth(tone), dash: tone == .missed ? [5, 4] : []))
+      )
       .contentShape(shape)
       .dipsOnMiss(tone == .wrong)
   }
@@ -87,6 +93,7 @@ private func fill(_ tone: AnswerTone, isPressed: Bool) -> Color {
   case .guess: .clear
   case .right: Color.success.opacity(0.09)
   case .wrong: Color.destructive.opacity(0.09)
+  case .missed: .clear
   }
 }
 
@@ -97,6 +104,7 @@ private func stroke(_ tone: AnswerTone) -> Color {
   case .guess: Color(.foreground).opacity(0.4)
   case .right: .success
   case .wrong: .destructive
+  case .missed: .success
   }
 }
 
@@ -104,5 +112,6 @@ private func lineWidth(_ tone: AnswerTone) -> CGFloat {
   switch tone {
   case .idle, .picked: 1
   case .guess, .right, .wrong: 1.5
+  case .missed: 2
   }
 }

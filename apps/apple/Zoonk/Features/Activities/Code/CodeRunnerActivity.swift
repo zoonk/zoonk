@@ -263,21 +263,27 @@ private struct CodeRunnerCanvas: View {
     VStack(alignment: .leading, spacing: 12) {
       codePanel
 
+      // After a miss, the working code's toggle takes the run bar's place, in its room, so
+      // nothing moves.
       runControls(refusal: isRefusalLifted ? nil : refusal)
-
-      if canRevealSolution {
-        Button {
-          showsWorkingCode.toggle()
-        } label: {
-          if showsWorkingCode {
-            Text("Show your code", tableName: "ActivitiesCode")
-          } else {
-            Text("Show working code", tableName: "ActivitiesCode")
+        .opacity(canRevealSolution ? 0 : 1)
+        .disabled(canRevealSolution)
+        .accessibilityHidden(canRevealSolution)
+        .overlay(alignment: .leading) {
+          if canRevealSolution {
+            Button {
+              showsWorkingCode.toggle()
+            } label: {
+              if showsWorkingCode {
+                Text("Show your code", tableName: "ActivitiesCode")
+              } else {
+                Text("Show working code", tableName: "ActivitiesCode")
+              }
+            }
+            .buttonStyle(.outline)
+            .controlSize(.large)
           }
         }
-        .buttonStyle(.outline)
-        .controlSize(.large)
-      }
 
       CodeRunnerOutput(
         run: run, expectedOutput: expectedOutput,

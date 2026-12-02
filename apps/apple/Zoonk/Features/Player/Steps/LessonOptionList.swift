@@ -100,7 +100,7 @@ struct LessonOptionList: View {
   }
 
   private func pictureLabel(_ option: LessonOption) -> some View {
-    VStack(spacing: 8) {
+    Group {
       if let picture = option.picture {
         LessonPictureView(
           image: picture, alt: option.pictureAlt, isPending: false, asks: true,
@@ -118,14 +118,24 @@ struct LessonOptionList: View {
           minHeight: LessonPictureFrame.question.maxHeight(screen: screenHeight))
       }
 
-      // Its name would give the answer away, so it shows once the answer is checked, as on main.
+    }
+    // Its name would give the answer away, so it shows once the answer is checked, as on main. It
+    // lands on the picture it names, so a check changes no option's size.
+    .overlay(alignment: .bottom) {
       if isChecked {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
           LessonRichText(option.text)
             .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
           verdictSymbol(option)
         }
+        .typeStyle(.note.weight(.medium))
+        .padding(.horizontal, 6)
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity)
+        .background(
+          Color(.background).opacity(0.9), in: .rect(cornerRadius: Radius.sm, style: .continuous)
+        )
+        .padding(4)
       }
     }
   }

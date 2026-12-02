@@ -3,10 +3,18 @@ import SwiftUI
 extension ActivityRenderer {
   static let processOrder = ActivityRenderer(
     template: "processOrder",
-    grade: ActivityExpectedAnswer.grader(ProcessOrderFields.self) { .order($0.steps.map(\.id)) }
-  ) { context, fields in
-    ProcessOrderCanvas(fields: fields, context: context)
-  }
+    grade: ActivityExpectedAnswer.grader(ProcessOrderFields.self) { .order($0.steps.map(\.id)) },
+    explain: { (checked: ActivityChecked, fields: ProcessOrderFields) in
+      guard !checked.isCorrect || fields.steps.contains(where: { $0.why != nil }) else {
+        return nil
+      }
+
+      return AnyView(ProcessOrderExplain(fields: fields, answer: checked.answer))
+    },
+    canvas: { context, fields in
+      ProcessOrderCanvas(fields: fields, context: context)
+    }
+  )
 }
 
 struct ProcessOrderFields: Decodable, Hashable, Sendable {
@@ -45,41 +53,36 @@ private struct ProcessOrderCanvas: View {
 
   var body: some View {
     switch context.phase {
-    case .answering:
-      answering
-    case .checked:
-      solved(results: ProcessOrder.results(expected: fields.steps.map(\.id), order: order))
+    case .answering, .checked:
+      steps
     case .explore:
-      solved(results: nil)
+      explore
     }
   }
 
-  private var answering: some View {
+  /// The learner's order; after the check, the right one, each step saying where the learner had it.
+  private var steps: some View {
     let byId = Dictionary(fields.steps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    let isChecked = if case .checked = context.phase { true } else { false }
+    let results = Dictionary(
+      ProcessOrder.results(expected: fields.steps.map(\.id), order: order).map {
+        ($0.id, OrderStepCheck(position: $0.position, had: $0.learnerPosition))
+      }, uniquingKeysWith: { first, _ in first })
 
     return OrderSteps(
-      order: order, selectedId: $selectedId, text: { byId[$0]?.text }, icon: { byId[$0]?.icon },
+      order: isChecked ? fields.steps.map(\.id) : order, selectedId: $selectedId,
+      text: { byId[$0]?.text }, icon: { byId[$0]?.icon },
+      checked: isChecked ? { results[$0] } : nil,
       onReorder: { moved in
         order = moved
         context.setAnswer(.order(moved))
       })
   }
 
-  private func solved(results: [ProcessOrder.StepResult]?) -> some View {
+  private var explore: some View {
     VStack(alignment: .leading, spacing: 8) {
-      if results != nil {
-        ActivityCaption(
-          Text(
-            "The right order", tableName: "Activities",
-            comment: "Above a process's steps, after the check"))
-      }
-
       ForEach(Array(fields.steps.enumerated()), id: \.element.id) { index, step in
-        let result = results?[index]
-        let mark: ActivityTileMark =
-          result.map { $0.learnerPosition == $0.position ? .right : .wrong } ?? .plain
-
-        ProcessStepRow(position: index + 1, icon: step.icon, mark: mark) {
+        ProcessStepRow(position: index + 1, icon: step.icon, mark: .plain) {
           VStack(alignment: .leading, spacing: 4) {
             LessonRichText(step.text)
               .typeWeight(.medium)
@@ -87,30 +90,56 @@ private struct ProcessOrderCanvas: View {
               LessonRichText(why)
                 .foregroundStyle(.mutedForeground)
             }
-            if mark == .wrong, let learnerPosition = result?.learnerPosition {
-              Text(
-                "You had it at \(learnerPosition)", tableName: "Activities",
-                comment: "After the check: where the learner put a misplaced step"
-              )
-              .typeStyle(.note.weight(.medium))
-              .foregroundStyle(.destructiveText)
-            }
           }
         }
         .typeStyle(.body)
         .padding(12)
-        .background(background(mark), in: .rect(cornerRadius: Radius.option))
+        .background(Color.boxBackground, in: .rect(cornerRadius: Radius.option))
         .accessibilityElement(children: .combine)
-        .accessibilityValue(mark.verdict ?? Text(verbatim: ""))
       }
     }
   }
+}
 
-  private func background(_ mark: ActivityTileMark) -> Color {
-    switch mark {
-    case .right: Color.success.opacity(0.1)
-    case .wrong: Color.destructive.opacity(0.1)
-    default: Color.boxBackground
+/// Main's `ProcessOrderExplain`: each step in the right order with why it comes there, and where
+/// the learner had put it.
+private struct ProcessOrderExplain: View {
+  let fields: ProcessOrderFields
+  let answer: ActivityAnswer?
+
+  var body: some View {
+    let results = ProcessOrder.results(
+      expected: fields.steps.map(\.id), order: answer?.ids ?? [])
+
+    ActivityExplainLines(
+      label: Text(
+        "The right order", tableName: "Activities",
+        comment: "Above a process's steps, after the check")
+    ) {
+      ForEach(Array(fields.steps.enumerated()), id: \.element.id) { index, step in
+        let had = results[index].learnerPosition
+
+        ActivityExplainLine {
+          ActivityExplainNumber(number: index + 1)
+        } title: {
+          VStack(alignment: .leading, spacing: 2) {
+            LessonRichText(step.text)
+
+            if let had, had != index + 1 {
+              Text(
+                "You had it at \(had)", tableName: "Activities",
+                comment: "After the check: where the learner put a misplaced step"
+              )
+              .typeStyle(.meta)
+              .foregroundStyle(.destructiveText)
+            }
+          }
+        } note: {
+          if let why = step.why {
+            LessonRichText(why)
+          }
+        }
+      }
     }
   }
 }

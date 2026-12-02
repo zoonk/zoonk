@@ -88,15 +88,26 @@ private struct RhythmRunView: View {
           fields: fields, position: run.position(at: now, patternLength: fields.pattern.count),
           results: results?.hits)
 
-        if !isChecked {
+        // The count sits under the grid in room held from the start, so a try or a check adds it
+        // without moving anything.
+        Group {
+          if let results {
+            RhythmFeedback(hits: results.hits, extraTaps: results.extraTaps)
+          } else {
+            RhythmFeedback(hits: placeholderHits, extraTaps: 0)
+              .opacity(0)
+              .accessibilityHidden(true)
+          }
+        }
+
+        // Checked, the pad and the controls keep their room.
+        Group {
           RhythmTapPad(
             isActive: phase == .countIn || phase == .tapping, isCountingIn: phase == .countIn
           ) { time in
             run.tap(at: time, fields: fields)
           }
-        }
 
-        if !isChecked, !run.isRunning {
           RhythmControls(hasTried: taps != nil, onCalibrate: onCalibrate) {
             run.start(.listen, fields: fields, audio: audio) { _ in }
           } onStart: {
@@ -106,11 +117,13 @@ private struct RhythmRunView: View {
                 taps.isEmpty ? nil : .rhythm(tapTimesMs: taps, deviceDelayMs: deviceDelayMs))
             }
           }
+          .opacity(run.isRunning ? 0 : 1)
+          .disabled(run.isRunning)
+          .accessibilityHidden(run.isRunning)
         }
-
-        if let results {
-          RhythmFeedback(hits: results.hits, extraTaps: results.extraTaps)
-        }
+        .opacity(isChecked ? 0 : 1)
+        .disabled(isChecked)
+        .accessibilityHidden(isChecked)
       }
       .announcesStatus(
         results.map {
@@ -121,6 +134,14 @@ private struct RhythmRunView: View {
       audio.onInterruption = { run.reset() }
     }
     .onDisappear { run.reset() }
+  }
+
+  /// A try's count with every tap missed: the room the count holds before there's a try.
+  private var placeholderHits: [Rhythm.HitResult] {
+    Rhythm.results(
+      beatMs: fields.beatMs, deviceDelayMs: nil, expectedMs: fields.tapTimesMs, tapsMs: [],
+      toleranceMs: Double(fields.toleranceMs)
+    ).hits
   }
 }
 

@@ -3,6 +3,8 @@ import SwiftUI
 /// Picked up is ink, never blue, since blue would say "right".
 enum ActivityTileMark: Hashable, Sendable {
   case plain, selected, right, wrong, dimmed
+  /// Moved by the check into its right place.
+  case missed
 
   var symbol: String? {
     switch self {
@@ -79,36 +81,8 @@ struct ActivityTileStyle: ButtonStyle {
     case .selected: .picked
     case .right: .right
     case .wrong: .wrong
+    case .missed: .missed
     case .plain, .dimmed: .idle
-    }
-  }
-}
-
-struct ActivityReasonList: View {
-  struct Reason: Identifiable {
-    let id: String
-    let text: String
-    let why: String?
-  }
-
-  let reasons: [Reason]
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      ForEach(reasons) { reason in
-        VStack(alignment: .leading, spacing: 2) {
-          LessonRichText(reason.text)
-          if let why = reason.why {
-            LessonRichText(why)
-              .foregroundStyle(.mutedForeground)
-          }
-        }
-        .typeStyle(.note)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .activityBox(cornerRadius: Radius.option)
-        .accessibilityElement(children: .combine)
-      }
     }
   }
 }

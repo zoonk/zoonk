@@ -101,7 +101,8 @@ struct MistakeLessonQuestionView: View {
     hasNotes
       || shown.explains(
         language: nil, answersOnCanvas: shown.answersOnCanvas(activityRenderers),
-        boardMisses: LessonExplainView.boardMisses(shown, work: work) != nil, hasRecap: false,
+        boardMisses: LessonExplainView.boardSays(shown, renderers: activityRenderers, work: work),
+        hasRecap: false,
         canExplainAnswer: false)
   }
 

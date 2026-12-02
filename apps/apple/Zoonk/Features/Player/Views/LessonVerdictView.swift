@@ -293,7 +293,7 @@ extension LessonPlayerStore {
   ) -> Bool {
     shown.explains(
       language: lesson?.language, answersOnCanvas: shown.answersOnCanvas(renderers),
-      boardMisses: LessonExplainView.boardMisses(shown, work: work) != nil,
+      boardMisses: LessonExplainView.boardSays(shown, renderers: renderers, work: work),
       hasRecap: state?.recap != nil, canExplainAnswer: true)
   }
 }
@@ -357,6 +357,10 @@ struct LessonExplainView: View {
       }
 
       boardMisses
+
+      if let board = Self.board(shown, renderers: activityRenderers, work: work) {
+        board
+      }
 
       if let hints = shown.wordHints {
         LessonWordHints(hints: hints)
@@ -437,6 +441,32 @@ struct LessonExplainView: View {
 
   private var boardMisses: MatchMisses? {
     Self.boardMisses(shown, work: work)
+  }
+
+  /// Whether the board has words for Explain: a match board's misses, or what an activity's
+  /// renderer says about its check.
+  @MainActor
+  static func boardSays(
+    _ shown: ShownVerdict, renderers: ActivityRendererRegistry, work: ActivityWork?
+  ) -> Bool {
+    boardMisses(shown, work: work) != nil || board(shown, renderers: renderers, work: work) != nil
+  }
+
+  @MainActor
+  static func board(
+    _ shown: ShownVerdict, renderers: ActivityRendererRegistry, work: ActivityWork?
+  ) -> AnyView? {
+    guard case .activity(let content) = shown.step.content, let result = shown.result,
+      result.checked, let renderer = renderers.renderer(for: content.template)
+    else {
+      return nil
+    }
+
+    let answer: ActivityAnswer? =
+      if case .activity(let answer) = shown.answer { answer } else { nil }
+
+    return renderer.explain(
+      ActivityChecked(content: content, answer: answer, isCorrect: result.isCorrect, work: work))
   }
 
   @MainActor

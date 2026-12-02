@@ -3,10 +3,14 @@ import SwiftUI
 extension ActivityRenderer {
   static let dialogueSimulator = ActivityRenderer(
     template: "dialogueSimulator",
-    grade: ActivityExpectedAnswer.grader(DialogueFields.self) { $0.expected }
-  ) { context, fields in
-    DialogueCanvas(fields: fields, context: context)
-  }
+    grade: ActivityExpectedAnswer.grader(DialogueFields.self) { $0.expected },
+    explain: { (checked: ActivityChecked, fields: DialogueFields) in
+      AnyView(DialogueExplain(fields: fields, pickedId: checked.answer?.ids?.first))
+    },
+    canvas: { context, fields in
+      DialogueCanvas(fields: fields, context: context)
+    }
+  )
 }
 
 struct DialogueFields: Decodable, Hashable, Sendable {
@@ -66,8 +70,7 @@ private struct DialogueCanvas: View {
       LessonOptionList(
         options: fields.replies.map { reply in
           LessonOption(
-            id: reply.id, text: reply.text, detail: isChecked ? detail(reply) : nil,
-            isCorrect: reply.isBest)
+            id: reply.id, text: reply.text, isCorrect: reply.isBest)
         },
         selectedId: selectedId,
         isChecked: isChecked,
@@ -76,7 +79,8 @@ private struct DialogueCanvas: View {
         context.setAnswer(id == selectedId ? nil : .selection([id]))
       }
 
-      if isChecked, let speak = audio.speak, let best = fields.replies.first(where: \.isBest) {
+      // Its room is held from the start, so it appears at the check without moving anything.
+      if let speak = audio.speak, let best = fields.replies.first(where: \.isBest) {
         Button {
           Task { await speak(best.text, fields.language, nil, 1) }
         } label: {
@@ -89,20 +93,11 @@ private struct DialogueCanvas: View {
           }
         }
         .buttonStyle(.outline)
+        .opacity(isChecked ? 1 : 0)
+        .disabled(!isChecked)
+        .accessibilityHidden(!isChecked)
       }
     }
-  }
-
-  /// Every reply stays to say why, so the best one is named, whichever was picked.
-  private func detail(_ reply: DialogueFields.Reply) -> RichInline {
-    var why = LessonRichText.typeset(reply.why)
-    why.text.foregroundColor = Color(.foreground)
-
-    var best = AttributedString(String(localized: "Best reply:", table: "Activities") + " ")
-    best.foregroundColor = .successText
-
-    return RichInline(text: AttributedString(reply.translation + "\n"))
-      + (reply.isBest ? RichInline(text: best) : RichInline(text: AttributedString())) + why
   }
 
   private func bubble(_ line: DialogueFields.Line) -> some View {
@@ -171,4 +166,59 @@ private struct DialogueCanvas: View {
   private static let theirBubble = UnevenRoundedRectangle(
     topLeadingRadius: Radius.xxl, bottomLeadingRadius: Radius.sm,
     bottomTrailingRadius: Radius.xxl, topTrailingRadius: Radius.xxl, style: .continuous)
+}
+
+/// Main's `DialogueSimulatorExplain`: what each reply means and why it fits or doesn't, the best
+/// one named whichever was picked.
+private struct DialogueExplain: View {
+  let fields: DialogueFields
+  let pickedId: String?
+
+  @ScaledMetric(relativeTo: .subheadline) private var markWidth = 16.0
+
+  var body: some View {
+    ActivityExplainLines {
+      ForEach(fields.replies) { reply in
+        ActivityExplainLine {
+          Group {
+            if reply.isBest {
+              ActivityExplainMark(isRight: true)
+            } else if reply.id == pickedId {
+              ActivityExplainMark(isRight: false)
+            }
+          }
+          .frame(width: markWidth)
+        } title: {
+          Text(reply.text)
+            .accessibilityLabel(
+              reply.id == pickedId
+                ? Text(
+                  "Your answer: \(reply.text)", tableName: "Activities",
+                  comment: "VoiceOver in Explain: the reply the learner picked")
+                : Text(verbatim: reply.text))
+        } note: {
+          VStack(alignment: .leading, spacing: 4) {
+            Text(reply.translation)
+
+            Text(why(reply))
+              .foregroundStyle(Color(.foreground))
+          }
+        }
+      }
+    }
+  }
+
+  private func why(_ reply: DialogueFields.Reply) -> AttributedString {
+    var why = LessonRichText.typeset(reply.why).text
+    guard reply.isBest else { return why }
+
+    var best = AttributedString(
+      String(
+        localized: "Best reply:", table: "Activities",
+        comment: "Before why the best reply of a conversation fits") + " ")
+    best.foregroundColor = .successText
+    best.inlinePresentationIntent = .stronglyEmphasized
+    why = best + why
+    return why
+  }
 }

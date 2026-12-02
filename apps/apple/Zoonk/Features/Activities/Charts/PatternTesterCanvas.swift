@@ -50,11 +50,6 @@ struct PatternTesterCanvas: View {
       reading == .readable ? formula.map { PatternFormula.test(pattern, formula: $0) } : nil
     let status = reading.map { isEmpty ? .empty : formulaFeedback($0, results: results) }
     let regexResults = pattern.isEmpty ? nil : regexOutcome?.results
-    let allPass =
-      regexResults.map {
-        $0.shouldMatch.allSatisfy(\.passes) && $0.shouldNotMatch.allSatisfy(\.passes)
-      } ?? status?.allPass ?? false
-    let reveals = isChecked && !allPass
     let regexSummary = regexResults.map {
       let all = $0.shouldMatch + $0.shouldNotMatch
       return Feedback.passing(all.filter(\.passes).count, of: all.count).line
@@ -88,46 +83,26 @@ struct PatternTesterCanvas: View {
         examples(formulaResults: results, regexResults: regexResults)
       }
 
+      // Checked, the hints shown stay and the button stays, dimmed; every hint and a working
+      // answer are in Explain after a miss.
       if context.phase != .explore {
-        hints(reveals: reveals)
+        hints
       }
+    }.announcesStatus(status?.line ?? regexSummary)
+      .task(id: pattern) {
+        guard case .regex(let regex) = fields else {
+          return
+        }
 
-      if reveals {
-        VStack(alignment: .leading, spacing: 4) {
-          (isRegex
-            ? Text(
-              "A pattern that works", tableName: "ActivitiesCharts",
-              comment: "Above a working regex after the check")
-            : Text(
-              "A formula that works", tableName: "ActivitiesCharts",
-              comment: "Above a working formula after the check"))
-            .typeStyle(.meta.weight(.medium))
-            .foregroundStyle(.mutedForeground)
+        let outcome = pattern.isEmpty ? nil : await regexPreview.test(pattern, regex: regex)
 
-          Text(verbatim: formula?.shownSolution ?? "/\(fields.solution)/")
-            .typeStyle(.code)
-            .textSelection(.enabled)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .activityBox()
+        if !Task.isCancelled {
+          regexOutcome = outcome
         }
       }
-    }
-    .announcesStatus(status?.line ?? regexSummary)
-    .task(id: pattern) {
-      guard case .regex(let regex) = fields else {
-        return
+      .onDisappear {
+        regexPreview.close()
       }
-
-      let outcome = pattern.isEmpty ? nil : await regexPreview.test(pattern, regex: regex)
-
-      if !Task.isCancelled {
-        regexOutcome = outcome
-      }
-    }
-    .onDisappear {
-      regexPreview.close()
-    }
   }
 
   private var field: some View {
@@ -530,27 +505,12 @@ struct PatternTesterCanvas: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
   }
 
-  /// Main's `PatternHints`: one more at each tap; a checked answer that still fails an example
-  /// shows them all.
+  /// Main's `PatternHints`: one more at each tap.
   @ViewBuilder
-  private func hints(reveals: Bool) -> some View {
-    let visible = reveals ? fields.hints : Array(fields.hints.prefix(hintsShown))
+  private var hints: some View {
+    PatternHintList(fields: fields, hints: Array(fields.hints.prefix(hintsShown)))
 
-    if !visible.isEmpty {
-      VStack(alignment: .leading, spacing: 8) {
-        ForEach(visible, id: \.self) { hint in
-          Label {
-            RichInlineText(hintLine(hint))
-              .typeStyle(.body)
-          } icon: {
-            Image(systemName: "lightbulb")
-              .foregroundStyle(.vizHighlight)
-          }
-        }
-      }
-    }
-
-    if !reveals && hintsShown < fields.hints.count {
+    if hintsShown < fields.hints.count {
       Button {
         let hint = fields.hints[hintsShown]
         hintsShown += 1
@@ -568,27 +528,18 @@ struct PatternTesterCanvas: View {
       .buttonStyle(.outline)
       .controlSize(.large)
       .disabled(isChecked)
+      .opacity(isChecked ? 0.6 : 1)
+      .accessibilityHidden(isChecked)
     }
   }
 
-  /// Main's hint: the mistake in bold, then what to try, on one line.
   private func hintLine(_ hint: PatternTesterFields.Hint) -> RichInline {
-    var mistake = LessonRichText.typeset(hint.mistake, literalNumbers: isRegex)
-
-    for run in mistake.text.runs {
-      var intent = run.inlinePresentationIntent ?? []
-      intent.insert(.stronglyEmphasized)
-      mistake.text[run.range].inlinePresentationIntent = intent
-    }
-
-    return mistake + RichInline(text: AttributedString(": "))
-      + LessonRichText.typeset(hint.hint, literalNumbers: isRegex)
+    fields.hintLine(hint)
   }
 
   private struct Feedback {
     var line: String
     var color: Color = .mutedForeground
-    var allPass = false
 
     static func passing(_ passing: Int, of total: Int) -> Feedback {
       let line = String(
@@ -596,8 +547,7 @@ struct PatternTesterCanvas: View {
         locale: .appLanguage)
 
       return Feedback(
-        line: line, color: passing == total ? .successText : .mutedForeground,
-        allPass: passing == total)
+        line: line, color: passing == total ? .successText : .mutedForeground)
     }
 
     static var empty: Feedback {
@@ -684,5 +634,80 @@ struct PatternTesterCanvas: View {
     let trimmed = next.trimmingCharacters(in: ActivityExpression.whitespace)
     context.setAnswer(
       trimmed.isEmpty ? nil : try? ActivityAnswer(encoding: PatternTesterAnswer(pattern: next)))
+  }
+}
+
+extension PatternTesterFields {
+  /// Main's hint: the mistake in bold, then what to try, on one line.
+  func hintLine(_ hint: PatternTesterFields.Hint) -> RichInline {
+    let isRegex = if case .regex = self { true } else { false }
+    var mistake = LessonRichText.typeset(hint.mistake, literalNumbers: isRegex)
+
+    for run in mistake.text.runs {
+      var intent = run.inlinePresentationIntent ?? []
+      intent.insert(.stronglyEmphasized)
+      mistake.text[run.range].inlinePresentationIntent = intent
+    }
+
+    return mistake + RichInline(text: AttributedString(": "))
+      + LessonRichText.typeset(hint.hint, literalNumbers: isRegex)
+  }
+}
+
+/// Hints, each its mistake in bold, then what to try.
+private struct PatternHintList: View {
+  let fields: PatternTesterFields
+  let hints: [PatternTesterFields.Hint]
+
+  var body: some View {
+    if !hints.isEmpty {
+      VStack(alignment: .leading, spacing: 8) {
+        ForEach(hints, id: \.self) { hint in
+          Label {
+            RichInlineText(fields.hintLine(hint))
+              .typeStyle(.body)
+          } icon: {
+            Image(systemName: "lightbulb")
+              .foregroundStyle(.vizHighlight)
+          }
+        }
+      }
+    }
+  }
+}
+
+/// Main's `PatternTesterExplain`, after a miss: every hint, and an answer that works.
+struct PatternTesterExplain: View {
+  let fields: PatternTesterFields
+
+  var body: some View {
+    let isRegex = if case .regex = fields { true } else { false }
+    let formula: PatternTesterFields.Formula? =
+      if case .formula(let formula) = fields { formula } else { nil }
+
+    VStack(alignment: .leading, spacing: 16) {
+      PatternHintList(fields: fields, hints: fields.hints)
+
+      VStack(alignment: .leading, spacing: 4) {
+        (isRegex
+          ? Text(
+            "A pattern that works", tableName: "ActivitiesCharts",
+            comment: "Above a working regex after the check")
+          : Text(
+            "A formula that works", tableName: "ActivitiesCharts",
+            comment: "Above a working formula after the check"))
+          .typeStyle(.body.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+
+        Text(verbatim: formula?.shownSolution ?? "/\(fields.solution)/")
+          .typeStyle(.code)
+          .textSelection(.enabled)
+          .padding(.horizontal, 12)
+          .padding(.vertical, 10)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .activityBox()
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
