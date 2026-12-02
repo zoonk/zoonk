@@ -8,6 +8,7 @@ import { LimitRowSpecimen } from "./limit-row-specimen";
 import { SecondChoiceSpecimen } from "./second-choice-specimen";
 import { StageSpecimen } from "./stage-specimen";
 import { StopsSpecimen } from "./stops-specimen";
+import { StorySpecimen } from "./story-specimen";
 import { ExplainSpecimen, VerdictBarSpecimen } from "./verdict-bar-specimen";
 
 type Specimen = (props: { state: string }) => React.ReactNode;
@@ -21,6 +22,7 @@ const SPECIMENS = {
   "second-choice": SecondChoiceSpecimen,
   stage: StageSpecimen,
   stops: StopsSpecimen,
+  story: StorySpecimen,
   "verdict-bar": VerdictBarSpecimen,
 } satisfies Record<KitPieceId, Specimen>;
 
