@@ -11,7 +11,10 @@ import { cn } from "@zoonk/ui/lib/utils";
 
 const DRAWING_CLASS = "w-20 shrink-0";
 
-/** A stat on Statistics: its mark, its name, its fact drawn small, and its value, opening its page. */
+/**
+ * A stat on Statistics: its mark, its name, its fact drawn small, and its value, opening its page.
+ * A mark that already draws the fact, such as the Energy battery, needs no `children`.
+ */
 export function StatRow({
   children,
   href,
@@ -20,7 +23,7 @@ export function StatRow({
   value,
 }: {
   /** The fact drawn small: a `StatRowMeter` or `StatRowBars`. */
-  children: React.ReactNode;
+  children?: React.ReactNode;
   href: string;
   mark: React.ReactNode;
   title: string;
@@ -29,7 +32,7 @@ export function StatRow({
 }) {
   return (
     <ListRowLink href={href} prefetch>
-      <ListRowLeading className="size-4 [&_svg]:size-3.5">{mark}</ListRowLeading>
+      <ListRowLeading className="w-6 [&_.lucide]:size-3.5">{mark}</ListRowLeading>
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle>{title}</ListRowTitle>

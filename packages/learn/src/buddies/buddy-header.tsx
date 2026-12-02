@@ -1,9 +1,8 @@
 "use client";
 
 import { type ActorHandle, type BuddyActName } from "@zoonk/ui/components/buddy-actor";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ZapIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useFormatShare } from "../_utils/percent";
 import { LearnLink } from "../learn-link";
@@ -19,8 +18,8 @@ export const BUDDY_COLUMN_CLASS =
 
 const PERCENT = 100;
 
-/** Its Energy as a meter, opening the Energy page; a dash before the first lesson. */
-function BuddyEnergyMeter({
+/** Its Energy as a battery, opening the Energy page; a dash before the first lesson. */
+function BuddyEnergy({
   energy,
   href,
   name,
@@ -39,14 +38,11 @@ function BuddyEnergyMeter({
       href={href}
       prefetch="intent"
     >
-      <ZapIcon aria-hidden="true" className="text-energy size-4 shrink-0" />
       <span className="sr-only">{t("{buddy}'s Energy", { buddy: name })}</span>
-      <Meter
-        as="span"
-        className="w-24 group-has-[[data-slot=message][data-align=end]]/buddy:w-20 sm:w-36"
-      >
-        {energy !== null && <MeterFill as="span" className="bg-energy" share={energy / PERCENT} />}
-      </Meter>
+      <EnergyBattery
+        className="w-8 group-has-[[data-slot=message][data-align=end]]/buddy:w-7"
+        share={energy === null ? 0 : energy / PERCENT}
+      />
       <span className="w-9">{energy === null ? "–" : formatShare(energy / PERCENT)}</span>
     </LearnLink>
   );
@@ -89,7 +85,7 @@ export function BuddyHeader({
       <div className="min-w-0 group-has-[[data-slot=message][data-align=end]]/buddy:me-auto">
         {nameMenu}
       </div>
-      {energyHref && <BuddyEnergyMeter energy={buddy.energy} href={energyHref} name={name} />}
+      {energyHref && <BuddyEnergy energy={buddy.energy} href={energyHref} name={name} />}
     </header>
   );
 }

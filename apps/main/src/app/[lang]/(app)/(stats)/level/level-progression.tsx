@@ -7,103 +7,14 @@ import {
   PageSectionTitle,
 } from "@zoonk/learn/_components/page";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { LevelBelt } from "@zoonk/ui/components/belt";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { cn } from "@zoonk/ui/lib/utils";
-import { BELT_COLORS_ORDER, type BeltColor, LEVELS_PER_COLOR } from "@zoonk/utils/belt-level";
+import { BELT_COLORS_ORDER, LEVELS_PER_COLOR } from "@zoonk/utils/belt-level";
 import { formatWholeNumber } from "@zoonk/utils/number";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { BeltRack } from "./belt-rack";
-
-const PERCENT = 100;
-
-const LIGHT_BELTS = new Set<BeltColor>(["white", "yellow", "orange", "green"]);
-
-function Stitching({ className }: { className: string }) {
-  return (
-    <>
-      <span className={cn("absolute top-[27%] border-t border-dashed", className)} />
-      <span className={cn("absolute bottom-[27%] border-t border-dashed", className)} />
-    </>
-  );
-}
-
-function RankStripe({ isReached, share }: { isReached: boolean; share?: number }) {
-  return (
-    <span className="flex h-14 w-full py-3 md:h-16">
-      <span
-        className={cn(
-          "relative flex-1 overflow-hidden rounded-xs",
-          isReached && "bg-white",
-          !isReached && "bg-black/50 ring-1 ring-inset",
-          !isReached && (share === undefined ? "ring-white/15" : "ring-white/35"),
-        )}
-      >
-        {share !== undefined && (
-          <span
-            className="bg-brain absolute inset-x-0 bottom-0"
-            style={{ height: `${share * PERCENT}%` }}
-          />
-        )}
-      </span>
-    </span>
-  );
-}
-
-/** Decorative: the words above it name the belt and its number. */
-function BeltDrawing({
-  belt,
-  className,
-  level,
-  share,
-}: {
-  belt: BeltColorOption;
-  className?: string;
-  level: number;
-  share?: number;
-}) {
-  const band = cn(
-    "relative h-14 border-y border-transparent md:h-16",
-    belt.bgClass,
-    belt.key === "white" && "border-foreground/40",
-    // The dark theme lightens Black's token so a small dot shows on the page; drawn this big, a
-    // lightened black belt reads as the gray one, so it stays black.
-    belt.key === "black" && "bg-black dark:border-white/35",
-  );
-
-  const stitch = LIGHT_BELTS.has(belt.key) ? "border-black/15" : "border-white/25";
-
-  return (
-    <div
-      aria-hidden="true"
-      className={cn("grid grid-cols-[36fr_52fr_12fr] md:grid-cols-[60fr_27fr_13fr]", className)}
-    >
-      <span className={cn(band, "col-start-1 row-start-1 rounded-l-lg border-l")}>
-        <Stitching className={cn("right-2 left-2.5", stitch)} />
-      </span>
-
-      <span
-        className={cn(
-          "col-start-2 row-start-1",
-          belt.key === "black" ? "bg-red-700" : "bg-neutral-950",
-        )}
-      />
-
-      <span className={cn(band, "col-start-3 row-start-1 rounded-r-lg border-r")}>
-        <Stitching className={cn("right-2.5 left-2", stitch)} />
-      </span>
-
-      <span className="col-start-2 row-span-2 row-start-1 flex justify-between px-2.5 md:px-4">
-        {Array.from({ length: LEVELS_PER_COLOR }, (_, index) => (
-          <span className="flex w-1 md:w-1.5" key={index}>
-            <RankStripe isReached={index < level} share={index === level ? share : undefined} />
-          </span>
-        ))}
-      </span>
-    </div>
-  );
-}
 
 /** The next number to reach, or on a belt's tenth the next belt, and how much Brain Power is left. */
 async function NextStep({
@@ -187,9 +98,11 @@ export async function LevelProgression({ currentBelt }: { currentBelt: BeltLevel
           </p>
         </div>
 
-        <BeltDrawing
-          belt={belt}
+        <LevelBelt
+          className="w-full max-w-80 self-center"
+          color={belt.key}
           level={currentBelt.level}
+          marked
           share={
             currentBelt.isMaxLevel
               ? undefined
@@ -232,7 +145,7 @@ export function LevelProgressionSkeleton() {
     <>
       <div className="flex flex-col gap-5">
         <Skeleton className="h-12 w-56" />
-        <Skeleton className="h-14 w-full rounded-lg md:h-16" />
+        <Skeleton className="aspect-300/136 w-full max-w-80 self-center rounded-lg" />
       </div>
       <Skeleton className="h-10 w-full" />
       <div className="flex">

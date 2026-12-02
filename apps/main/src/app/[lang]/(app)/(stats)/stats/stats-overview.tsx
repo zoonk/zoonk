@@ -16,12 +16,13 @@ import { type ScorePerformance } from "@zoonk/core/progress/score-performance";
 import { getSession } from "@zoonk/core/users/get-session";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { BeltIndicator } from "@zoonk/ui/components/belt-indicator";
+import { Belt } from "@zoonk/ui/components/belt";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { WEEKDAYS_FROM_MONDAY } from "@zoonk/utils/calendar-day";
 import { formatMetricPercent } from "@zoonk/utils/number";
-import { CircleCheckIcon, CircleIcon, CrownIcon, ZapIcon } from "lucide-react";
+import { CircleCheckIcon, CircleIcon, CrownIcon } from "lucide-react";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { ProgressContent } from "../_components/progress-content";
 import { StatRow, StatRowBars, StatRowMeter } from "../_components/stat-row";
@@ -43,7 +44,7 @@ async function LevelRow({ level }: { level: BeltLevelDetails | null }) {
       href={getMenu("level").url}
       mark={
         level && belt ? (
-          <BeltIndicator color={level.color} label={belt} size="sm" />
+          <Belt className="w-6" color={level.color} label={belt} />
         ) : (
           <CircleIcon aria-hidden="true" className="text-faint" />
         )
@@ -70,12 +71,10 @@ async function EnergyRow({ energy }: { energy: Pick<EnergyData, "currentEnergy">
   return (
     <StatRow
       href={getMenu("energy").url}
-      mark={<ZapIcon aria-hidden="true" className="text-energy fill-energy/30" />}
+      mark={<EnergyBattery className="w-6" share={energy ? energy.currentEnergy / PERCENT : 0} />}
       title={t("Energy")}
       value={value}
-    >
-      <StatRowMeter className="bg-energy" share={energy ? energy.currentEnergy / PERCENT : null} />
-    </StatRow>
+    />
   );
 }
 
