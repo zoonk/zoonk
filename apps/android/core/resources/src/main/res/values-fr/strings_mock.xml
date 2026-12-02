@@ -91,6 +91,8 @@
   "mock_step_slow": "322309f4717aa9659498dd0cbe54d1f33414226e1e6d28fa081751e5a241ab89",
   "mock_take": "ed38dba1a35fc4a114a04b251d187626653ef0cbd9779aa659a281e43f58e476",
   "mock_take_another": "c0dc1064e785896abb1291d16aa803394549b4b680ad8a4f382614d066be589b",
+  "mock_take_exam": "7b0dc183140a86f1eb64ef96535f05161e11aa89453a62581e421565c25f03bc",
+  "mock_take_extra": "c1370d0364fb066fd5418cb752a9716e6c5285cb7fa3f7f63c1561bfa5e80da2",
   "mock_time_left_caption": "082a4816c38368d1f234aaabb39b0c5db8a3b9836498684c53380f06259ebef9",
   "mock_time_left_label": "075620d091fc1a4062aa8e785fd6df6929a794b6bbe43570bec06955aa4bcce1",
   "mock_time_left_question": "232e55eb6e2542e5ace330feaa4bae8e609a3e0299968027e49e33224a9d79d0",
@@ -138,6 +140,9 @@
     <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Nouvel examen blanc</string>
+    <string name="mock_take_exam">Passer un examen blanc</string>
+    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
+    <string name="mock_take_extra">Faire un examen blanc en plus</string>
     <string name="mock_continue">Continuer</string>
     <string name="mock_label">Examen blanc</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->

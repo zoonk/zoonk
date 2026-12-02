@@ -91,6 +91,8 @@
   "mock_step_slow": "ef8913af33498a47437709d6dfee977ada69de3205c385a97a3c6b2f6a46fcd6",
   "mock_take": "6d6719084f72e304dad633fbe33e31b5815eee4f117a7c911ea73bb4b52be945",
   "mock_take_another": "54964fc398880f4464606a5787e1f68b55e35e75a446bfb261e18bc308ac3ee9",
+  "mock_take_exam": "e210ba9106aa533ca6f514710d68dacb79ddf50b1ff5d04630b8f92fb0eb5e54",
+  "mock_take_extra": "3c55bbdd7ea8b397a1acf85297cf448df2c6107aac812a3233a34146b5c03828",
   "mock_time_left_caption": "d707430c4fde1de1d0607fb39c45a52f046ab16ada53b3001db0506b6c4d9e85",
   "mock_time_left_label": "062800f5626bef864274dcba2979f86b35294a6e6d5f395a5d94e623d6afcb59",
   "mock_time_left_question": "5f0b67a249c423d11e5cf2b740fcb59fb15ce7f73cf25513f1b2c4646ae8f017",
@@ -140,6 +142,9 @@
     <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Nowy egzamin próbny</string>
+    <string name="mock_take_exam">Podejdź do egzaminu próbnego</string>
+    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
+    <string name="mock_take_extra">Rozwiąż dodatkowy egzamin próbny</string>
     <string name="mock_continue">Kontynuuj</string>
     <string name="mock_label">Egzamin próbny</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->

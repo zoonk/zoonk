@@ -91,6 +91,8 @@
   "mock_step_slow": "e2e55c76b3491a06e984221031b3483e318fbf155e4e061f7012be6af14dd18f",
   "mock_take": "1d6e1443cb4e3770e453f8f861606bac09c8ad7a83e648549974990353be3f0d",
   "mock_take_another": "212202b2f2f0e5bbf39de5344348eef2c8444a096e82f7c75e33938f664536f1",
+  "mock_take_exam": "0cb9318dd016ae2d3bda2b509f237dc5587fd5eb0df696363e3b998b51e6397e",
+  "mock_take_extra": "7d4289bc096946b46c798f77654efb101d6eb2f49304e88093a16c026234ee19",
   "mock_time_left_caption": "d555aad45835a2829636e1b8b3af7329dbde02a5299ed1f20e082c346d6f5e5d",
   "mock_time_left_label": "0adf969ffb5897738e1f9099788de2081660bf3a16a7d3224f28fb584d869574",
   "mock_time_left_question": "098c03020bd0bd8b388417614393ed41a3cfbb2710d2e9cd0ca26dd2dfe379b8",
@@ -138,6 +140,9 @@
     <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Nuova simulazione d’esame</string>
+    <string name="mock_take_exam">Fai una simulazione</string>
+    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
+    <string name="mock_take_extra">Sostieni una simulazione in più</string>
     <string name="mock_continue">Continua</string>
     <string name="mock_label">Simulazione d’esame</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->
