@@ -35,7 +35,6 @@
     <string name="certificates_share">Share</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">Add to LinkedIn</string>
-    <string name="certificates_continue">Continue</string>
 
     <!-- The title of the screen showing one certificate. -->
     <string name="certificates_certificate">Certificate</string>

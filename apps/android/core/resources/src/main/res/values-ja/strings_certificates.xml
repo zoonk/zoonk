@@ -16,7 +16,6 @@
   "certificates_certificate": "faf9813d7d601a3d0cc509b874637e3fc94b70dcd52cc7be2426a7c081242a2a",
   "certificates_change": "cf402ba1903e888e16a249b6c9e6eac5851f4f9a1d6852d73eef4634da50ba1a",
   "certificates_change_name": "9ca32d61be063e49a347d9d8e25076feda761727137a24bf4766eddadcba27e2",
-  "certificates_continue": "80cd617861e4f2c2981e36d829a9bb531f3301963551986778a1c51c4a771d0a",
   "certificates_continue_learning": "3ab84743aeadcfab872da5b57d55028ea9343e56a43ae0f546956a1b4996305e",
   "certificates_copied": "8cb77ff6c8c8adc61e430a720e35408fb875b5fed6382105d800b4ae80324027",
   "certificates_copy": "cf3b5ce4d2242f4c030a34e16d325e05205a16e77dc338d456aea2c675e9d895",
@@ -123,7 +122,6 @@
     <string name="certificates_share">共有する</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">LinkedInに追加する</string>
-    <string name="certificates_continue">続ける</string>
     <!-- The title of the screen showing one certificate. -->
     <string name="certificates_certificate">証明書</string>
     <!-- Prints the certificate, or saves it as a PDF from the printing screen. -->

@@ -16,7 +16,6 @@
   "certificates_certificate": "22c0487340ab86e183335330fcd18813f5c633de3c3f86f80c74902f68a5deb0",
   "certificates_change": "8ba886c6df2ff9932e03e173c8f5ed6c57bec30d070f978703df5d3b4e39fe31",
   "certificates_change_name": "9f4796c72c1c6bd3e1d545bb79122ecf877456246b770fde393ec5093eec67fb",
-  "certificates_continue": "e48d07f7abe498b033e8458ca6b4b2c2165064d2a5280d4c594b736b6307f13c",
   "certificates_continue_learning": "db5b0d06289c9f02edaaba948491a498afa94989d93ce3e621a3fc44eb064a79",
   "certificates_copied": "d640653e665de1d799a3509e78dbfbf09e9fd5a24b8f0bc6211419faaaff8c78",
   "certificates_copy": "09b02d8b01f3ab3a46aafbbb43507b6a3af3464ef680b1c375b727c293e695ea",
@@ -123,7 +122,6 @@
     <string name="certificates_share">공유</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">LinkedIn에 추가하기</string>
-    <string name="certificates_continue">계속하기</string>
     <!-- The title of the screen showing one certificate. -->
     <string name="certificates_certificate">인증서</string>
     <!-- Prints the certificate, or saves it as a PDF from the printing screen. -->

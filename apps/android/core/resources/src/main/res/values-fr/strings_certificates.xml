@@ -16,7 +16,6 @@
   "certificates_certificate": "c9113d857449cad7b9073996732b200e853ce2eb1f7fb030577eca124329c0bc",
   "certificates_change": "a36b67b8f6ef1e6d3136fba7326c28e7fed9dad08e56d74c4a60aeaae72a2f78",
   "certificates_change_name": "07cf0ac5f57e26907931bef75fa25591fab3c43dcc9041b613bc0481b099201e",
-  "certificates_continue": "1c3c7b0cb1b58a3abbb8a8185d68036bf2d7ffff9af773100c2d819b6458147f",
   "certificates_continue_learning": "4b0e3ecb9af5577c53bc61dc8b32399d6c9b89b5e2f1b5d9055fb7774ea31f65",
   "certificates_copied": "03e9ef898648d6cbd950ce876eb4baaacbe0f28cee4dd26202e720ab80db7e1c",
   "certificates_copy": "48a42544fe2e012f42e16cb5053f1d37684206b464a0541f86703ab6eb5d0120",
@@ -123,7 +122,6 @@
     <string name="certificates_share">Partager</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">Ajouter à LinkedIn</string>
-    <string name="certificates_continue">Continuer</string>
     <!-- The title of the screen showing one certificate. -->
     <string name="certificates_certificate">Certificat</string>
     <!-- Prints the certificate, or saves it as a PDF from the printing screen. -->

@@ -16,7 +16,6 @@
   "certificates_certificate": "c3414c7078917413f6e6c188c096791635b8c3c3e313055b62d5493f69de0910",
   "certificates_change": "1bf894900e3f398680706b1dd898d74834bf12cd4bb239f75e6399e4c5ed33e4",
   "certificates_change_name": "6eb70cd6d3bb0c635543ac90dff6014d1acf9f050882898eb8ad05c7ae8da25f",
-  "certificates_continue": "9eb3966bc880ed8fb784a2906aed62ea55d9a75f71158264ea348740ffe60f2d",
   "certificates_continue_learning": "a290e6d1ae71f7a9ed6a47d2de7d328c9edd2e37f3cf7997d0620a3312f3530e",
   "certificates_copied": "1fc351e9d9f383473ff4c6dc2d9626bac3a69137ac5a168ba38dcc90044ca1af",
   "certificates_copy": "efaf5632d76efd31be385ce76832b6f93a84ce23af488fde4a69db33e9a25db4",
@@ -123,7 +122,6 @@
     <string name="certificates_share">Udostępnij</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">Dodaj do profilu LinkedIn</string>
-    <string name="certificates_continue">Kontynuuj</string>
     <!-- The title of the screen showing one certificate. -->
     <string name="certificates_certificate">Certyfikat</string>
     <!-- Prints the certificate, or saves it as a PDF from the printing screen. -->
