@@ -9,8 +9,13 @@
   "recap_most_improved_value": "8cf6c214cf7935c1f9a9fd3f98cce0b06a81c5a838f5e086a81be171e8612065",
   "recap_new_topics": "5e31de75e30b4e8fed37d7384389197b01c7a17e0555ea44babbc9b2668f0efd",
   "recap_phase_finished": "8809f326cde7361f2ad6eeae4c62b701ffa305f9197170c124bee1828d92e0e6",
+  "recap_questions_count": "9a60fa4eb353ab57a8f70d97a73d2040096fa9bb27e1e5a8182509dc45078615",
+  "recap_questions_more": "c515c59c1434641e0663599fe93dd21bdf5303f3cfb2036d5e4b1615b3ab8046",
   "recap_quiet_week": "3eb2333230457300de510ce2c3be16faf4a3e2eee8fc54dc5bf692ea845a261f",
   "recap_reviews_done": "4083204096afdca58ae144b77c10f68a62a60b704456e8a4a8258ed014291769",
+  "recap_start": "35c7cfb6aa1165566888b320b5ba392f8f6fad3788c12c578dd1ac11d0f7449c",
+  "recap_time_more": "991c753c79837fe83fe37b64000f00c405d4b8b3be6971a651d28339993d791a",
+  "recap_trap_hunter_badge_count": "4caabf1d5e64617b7e35ea1e368c4b9401dd27f3a86b8158d64d8f0b612e008b",
   "recap_up_next": "84676dbf713e5ea1d70efeef6da517fd17ed91d8b3c124160f51de4113c96cb8",
   "recap_what_a_week": "518dd1b39137a60b8857188ed49eb76b29cecac568da04d4579db9913e12d96c",
   "recap_what_a_week_name": "06601b361a74836cfd97c2f08a36c7ff838cf33e9cff5e47e37089366304a9a8"
@@ -21,9 +26,17 @@
         <item quantity="one">An %d Tag gelernt</item>
         <item quantity="other">An %d Tagen gelernt</item>
     </plurals>
+    <!-- Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”. -->
+    <string name="recap_time_more">%1$s mehr</string>
+    <!-- Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”. -->
+    <string name="recap_questions_more">%1$s mehr</string>
+    <!-- The week's questions as a large number with its word, such as “106 questions”. -->
+    <plurals name="recap_questions_count">
+        <item quantity="one">%1$s Frage</item>
+        <item quantity="other">%1$s Fragen</item>
+    </plurals>
     <!-- %1$s is the name of a part of the learner's plan they finished this week, such as "Foundations". -->
     <string name="recap_phase_finished">Du hast %1$s abgeschlossen.</string>
-    <!-- %1$s is the week's dates, such as "Oct 20 – 26". -->
     <!-- %1$s is the learner's first name. -->
     <string name="recap_what_a_week_name">Was für eine Woche, %1$s!</string>
     <string name="recap_what_a_week">Was für eine Woche!</string>
@@ -34,8 +47,13 @@
     <string name="recap_reviews_done">Abgeschlossene Wiederholungen</string>
     <string name="recap_mistakes_fixed">Korrigierte Fehler</string>
     <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
+    <plurals name="recap_trap_hunter_badge_count">
+        <item quantity="one">Fallenjäger-Abzeichen</item>
+        <item quantity="other">Fallenjäger-Abzeichen</item>
+    </plurals>
     <string name="recap_most_improved">Größter Fortschritt</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · von %2$s auf %3$s</string>
     <string name="recap_up_next">Als Nächstes</string>
+    <string name="recap_start">Starten</string>
 </resources>

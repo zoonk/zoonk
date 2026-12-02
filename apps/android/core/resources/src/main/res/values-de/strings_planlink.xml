@@ -1,33 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "planlink_eyebrow": "d0b28be7b994c108aada64f872854bd5969cd45ed6b3539ddd925e5840ee44fd",
+  "planlink_eyebrow": "24f00c059590add6f0e086f42681969f0fd396705f0a4f75de8c4a01d3f0871e",
   "planlink_failed": "f26c9424ef498b6555eaec79e529888ba1f6d1739764b52d6121542292a2aa79",
-  "planlink_make_it_yours": "a824e4613f954333aff02659c1e95b60e86aeb24385277e5d8ef9423078da1c1",
+  "planlink_goals_held": "5340c17345e0a7b75056147d805a0c0781f211399378a3a0ebe46f8eae99afc4",
+  "planlink_hours_of_study": "4545ba5d619a0520f34290a705d60ce29557c5aa9ac5f2fb9da1a34ce0007760",
+  "planlink_make_it_yours": "60f22124549e65b03881e4837ace7049305581848dfff491d74319a44098ef01",
+  "planlink_make_room": "63d5981ecee17c1416cf1fec7f9b1e8479d68456839ad2a1296dd3a4bb85051f",
   "planlink_minutes_label": "959b12f72d12667f043d7c7087b3699f37cc9a246f6735db758ad88fa1af0944",
+  "planlink_minutes_of_study": "738a85341426e0653fe8656abf477c89146c81721df50456f91f1011c3bd4471",
   "planlink_not_found": "12a5f20b0725b4c3aeb83a1a5bfacb6b35f64b7daa833b968979770cefeb6416",
   "planlink_not_found_description": "11273670f8423aeafd67d579fb9d4a0df592912680655aac801352771503182a",
   "planlink_phases": "01b45d984f373b668cffffa21ff1f5b0b43afdc6949d22dc53f4905377bb371a",
   "planlink_refused": "b4a76a781fead007f590b2c4220bf42102fba6227a5fc596daea8c3c136b8d8d",
+  "planlink_signed_out": "eb25ebccc2c98dfe8d54d504811dc865bc107399fc3ceee050dfdd7a95c5e2e0",
   "planlink_start": "193f716cdfb6dbbb0015b34707e49dc8b47b84972e7f2649e5386954ad848c7c",
-  "planlink_study_plan": "3750bed980d48101ab58f6affb2ad433344dc68479f7cd1a11b7d1c81a667992"
+  "planlink_study_plan": "3750bed980d48101ab58f6affb2ad433344dc68479f7cd1a11b7d1c81a667992",
+  "planlink_this_plan": "48cfe5825a5ebd41f0d692dba426038f4253184700b5f1d3c180c4f05a002041",
+  "planlink_whats_in_it": "22de3669bf35f4d87d9f114f32d0c0f07e9c4754667374b8be5175fafc6bda70"
 }
 -->
 <resources>
-    <!-- Above a shared plan's subject. -->
-    <string name="planlink_eyebrow">Jemand hat seinen Lernplan mit dir geteilt</string>
-    <!-- A shared plan without a subject, and the title over its phases. -->
+    <!-- Over the title of a study plan someone else shared with the reader. -->
+    <string name="planlink_eyebrow">Geteilter Plan</string>
+    <!-- A shared plan without a subject. -->
     <string name="planlink_study_plan">Ein Lernplan</string>
     <string name="planlink_minutes_label">Wie viel Zeit pro Tag?</string>
     <!-- Starts the learner's own plan from a shared one. -->
     <string name="planlink_start">Eigenen Plan starten</string>
-    <string name="planlink_make_it_yours">Du bekommst einen eigenen Plan für dasselbe Fach. Er baut auf dem auf, was du schon weißt.</string>
+    <string name="planlink_make_it_yours">Du bekommst deinen eigenen Plan für dasselbe Ziel. Er baut auf dem auf, was du schon weißt.</string>
+    <!-- Under a shared plan, for a reader who isn't signed in. -->
+    <string name="planlink_signed_out">Wir erstellen dir deinen eigenen Lernplan für dasselbe Ziel und richten ihn nach der Zeit aus, die du täglich hast. Kostenlos starten, ohne Konto.</string>
     <string name="planlink_refused">Du kannst gerade kein weiteres Ziel starten. Schließe zuerst eines ab oder pausiere es.</string>
     <string name="planlink_failed">Das hat nicht geklappt. Versuch es gleich noch einmal.</string>
+    <!-- A shared plan's size under an hour, its number big: "45 min of study". -->
+    <string name="planlink_minutes_of_study">%1$s Min. Lernzeit</string>
+    <!-- A shared plan's size in whole hours, its number big: "40 hr of study". -->
+    <string name="planlink_hours_of_study">%1$s Std. Lernzeit</string>
     <plurals name="planlink_phases">
         <item quantity="one">%d Phase</item>
         <item quantity="other">%d Phasen</item>
     </plurals>
+    <!-- Heading over the list of a shared study plan's parts. "it" is the plan. -->
+    <string name="planlink_whats_in_it">Das steckt im Plan</string>
     <string name="planlink_not_found">Dieser Plan ist nicht verfügbar</string>
     <string name="planlink_not_found_description">Der Link ist möglicherweise veraltet oder der Plan wird nicht mehr geteilt.</string>
+    <!-- Beside "Your goals" on a shared plan when the learner's goals fill every slot: how many they hold of how many they can, as in "3 of 3". -->
+    <string name="planlink_goals_held">%1$s von %2$s</string>
+    <!-- Under the dashed slot for the shared plan that doesn't fit beside the learner's goals. -->
+    <string name="planlink_this_plan">Dieser Plan</string>
+    <!-- Opens the sheet where the learner pauses one of their goals to start this shared plan. -->
+    <string name="planlink_make_room">Platz schaffen</string>
 </resources>

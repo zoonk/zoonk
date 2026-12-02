@@ -11,6 +11,7 @@
   "mindmaps_chapter_finished": "0443c3cb444462c7b7fadfcdf372514235bfcc507c1e26057e43853468870a42",
   "mindmaps_chapter_map": "6f77b40184aa4b7ffc04f8f3b31ad265f2ba2e9df13a7c0472a360e13ea9acde",
   "mindmaps_chapter_number": "a5b50abb0415d05f0d721cb4c6ad829ca7fa219955eca6f3300682810f05975e",
+  "mindmaps_chapters_with_no_map": "a91979c3b4ea4542a075f4376f207c692267e2ca8cae1cd29cf05f860a4b613c",
   "mindmaps_count": "78756ad8eeefb9f757ea86583741366980caff23db08b02bfcb1ebb392598fa4",
   "mindmaps_create": "81d6d735e06d6566fca73d6200b66b03396cd74c7df7acbf4861030f8abe648a",
   "mindmaps_create_all": "621b9a72fc2ef19e8035e0af2c66976145e2a6dc58f4b6fa1deb1a84f480e61a",
@@ -25,6 +26,7 @@
   "mindmaps_finish_review": "d9d37fd1e548ae9a9a00e9fa129fc67aaf619edbf843cca0cdc54122d452749b",
   "mindmaps_fit": "65265aa963046da1dd81f6e13717b0c9f7aca1cfca730591600d94a3b1c848b0",
   "mindmaps_in_short": "1c3594134a5b9a5195a20630a9172feb3e0320955c80bc8cee0d2f313955f3e7",
+  "mindmaps_left_today": "9b8c7a47ad2c2f1a8ac22b933c5cfd44dcd9c06b92049c6d1431389ce9cad50d",
   "mindmaps_lesson_map": "e5b698006c98ad721a804cea35ee9b3a49f82fcf1f37bcdb9f5bccdda01858b7",
   "mindmaps_lesson_maps": "943018a3da4b3e656f3b32f9c98fe68242eb116c02a888904d8dcbdce979faa8",
   "mindmaps_lessons_count_free": "d65214d20414eeca839364cbd299e0c37f3f7fa8d209f70b30ef9c74e13e4578",
@@ -203,6 +205,16 @@
     <plurals name="mindmaps_being_made">
         <item quantity="one">Wir erstellen %1$s Mindmap. Du kannst die Seite währenddessen verlassen.</item>
         <item quantity="other">Wir erstellen %1$s Mindmaps. Du kannst die Seite währenddessen verlassen.</item>
+    </plurals>
+    <!-- Beside the cells of new mind maps a free learner has left today, as in "2 left today". -->
+    <plurals name="mindmaps_left_today">
+        <item quantity="one">%1$s heute übrig</item>
+        <item quantity="other">%1$s heute übrig</item>
+    </plurals>
+    <!-- At the cap on new mind maps: the row the chapters without a map fold behind. %1$d is how many. -->
+    <plurals name="mindmaps_chapters_with_no_map">
+        <item quantity="one">%1$d Kapitel ohne Mindmap</item>
+        <item quantity="other">%1$d Kapitel ohne Mindmap</item>
     </plurals>
     <!-- Saves a map to study again. -->
     <string name="mindmaps_save">Speichern</string>
