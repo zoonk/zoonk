@@ -166,8 +166,8 @@ extension PageHeader where Mark == EmptyView, Beside == EmptyView, Trailing == E
   }
 }
 
-/// What a page's title is built from. Its words, when they're known, let the title keep each word
-/// whole; a `Text` built elsewhere (styled, or joined from parts) wraps as text does.
+/// What a page's or a row's title is built from. Its words, when they're known, let the title keep
+/// each word whole; a `Text` built elsewhere (styled, or joined from parts) wraps as text does.
 protocol PageTitleSource {
   var pageTitleText: Text { get }
   var pageTitleWords: String? { get }
@@ -208,6 +208,42 @@ extension TypeStyle {
     return words.split(whereSeparator: \.isWhitespace)
       .map { ceil((String($0) as NSString).size(withAttributes: attributes).width) }
       .max() ?? 0
+  }
+}
+
+extension View {
+  /// Steps a text's size down, to no less than the default, until the widest of `words` fits its
+  /// line, so a large text size never breaks a word in two. Without words, as for a `Text` built
+  /// elsewhere, it wraps as text does.
+  func wholeWords(_ words: String?, in style: TypeStyle) -> some View {
+    modifier(WholeWords(words: words, style: style))
+  }
+}
+
+private struct WholeWords: ViewModifier {
+  let words: String?
+  let style: TypeStyle
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
+  @State private var width: CGFloat?
+
+  func body(content: Content) -> some View {
+    if let words {
+      content
+        .dynamicTypeSize(size(words))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+    } else {
+      content
+    }
+  }
+
+  private func size(_ words: String) -> DynamicTypeSize {
+    guard let width else { return dynamicTypeSize }
+
+    return style.wholeWordsSize(
+      words, width: width, upTo: dynamicTypeSize, legibility: legibility)
   }
 }
 
