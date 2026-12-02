@@ -18,13 +18,10 @@
   "language_estimate_writing": "59429239dba07b40ae536c17264fe5659b2737d5fcbce3e0b299d46ca9e69b9d",
   "language_estimates_note": "74c51b0dabd711d4a6c3cf4447d0f669016daecf1f73f8bec44e238afaf84afd",
   "language_estimates_rose": "312176d0d5f9410b392daf3f27bc0463cadf24cb6a4764b1d6b361d2cbd23167",
-  "language_level": "8e47c690b4315d45ce46da0398bd0a70df1649f1f836b68d1482819edf643d60",
   "language_level_down": "b4d8766e4117a9e16b76b83be22aece019398c9a201bddc9ffc9c9a066744625",
   "language_level_goal": "4f8b07bb983c8b2f6941b4fa64cec3dbc100ee95a16566707dd5a60782333519",
   "language_level_goal_by": "c3c25d2d40391b2a9c7d88a246a6a72de173c517fee4a91f9ad24fa4f3567a13",
-  "language_level_toward": "883a4a7c77f7cb9e52dda9636b0e2ecf99afbf1e13f96fb3e0e8a5fe40d31184",
   "language_level_toward_goal": "6b7d9da9fa0d720701c192134338c1fa21c63f656fdabbd43ab8f27a2e6e0142",
-  "language_level_toward_spoken": "c3d812a1b5d40f12a1efd663defc77c815ae76b2b0523f43ab713cb4f2b78810",
   "language_level_up": "ee7db36529f4552d4a758dece6aa2bbf91d04a936e5eeb701c85990de190feb9",
   "language_levels_move": "19a1ef9440cc84f14517d366b679ff9817b3954a8ecd0886fe3865570ae8a7a5",
   "language_pattern_noticed": "9642a1748adf301c121d6854f75f930e97167a90c01baf2ee2838e827870c283",
@@ -33,7 +30,6 @@
   "language_practice_estimates": "3b822d7fb69787487299b4bfd571ced75a88b493494291c5d67c69cff02a3942",
   "language_say_again": "3cff069cdc195c7d0ffe17f18905e5d9af2b0a1b9df2e1010941ffbf20744f47",
   "language_say_them": "f5c689c9eb1b3263aa6d4a155825115e619abeb3a3fc7153cc97f1db87437c52",
-  "language_see_your_plan": "9676342e5bc58411fa1e97f1206066354d441e5831a8bc4ae68d0ef692ca6bd0",
   "language_skill_listening": "9f74258365d43e9adcb4c18eacc590c5fbf73059f8b0bc122729625227f28919",
   "language_skill_reading": "c145babaa69dd2dd08ea2ea370ca070f3bebfcbda66eec760b4d9d5938db66ec",
   "language_skill_speaking": "2574958596e22e9ab0f428c044258a9a84ee38a9721b750b32b78eaae38c84b3",
@@ -126,11 +122,4 @@
     <string name="language_alphabet_skip_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Sprich sie aus</string>
-    <string name="language_level">Level in %1$s</string>
-    <!-- %1$s is the learner's language level now, %2$s the level they aim for: "A2 → B1". -->
-    <string name="language_level_toward">%1$s → %2$s</string>
-    <!-- What TalkBack reads for "A2 → B1": %1$s is the level now, %2$s the level the learner aims for. -->
-    <string name="language_level_toward_spoken">%1$s, Ziel %2$s</string>
-    <!-- Opens the Plan from Today's level. -->
-    <string name="language_see_your_plan">Plan ansehen</string>
 </resources>

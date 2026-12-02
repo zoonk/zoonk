@@ -18,13 +18,10 @@
   "language_estimate_writing": "f0e547334b0f076f370dbd2d78c8f7d236bd623ddf356b33ef115383274214b5",
   "language_estimates_note": "4d2a4f54f6dfb5250c3fb8724e186b3ab4ad398d9c52f5791ae0d49bc3bcc3e6",
   "language_estimates_rose": "ab17d43cc9f0ac10834c8bbe83da009cf61f16ece8da889e080a9453e8729726",
-  "language_level": "495d5ea3407f4dc03cf4ce27433eec7f341b4c3c7878b443921b241050252562",
   "language_level_down": "2908d2056be2f85860b9218ff6cb6de2b780aa5b5eae133d12f66de79bf2342b",
   "language_level_goal": "9e261aadab0e4439091c1b7dfc4f65ede67a2719dd4b5e6c5c4680628cdde4c7",
   "language_level_goal_by": "80b61e492cea43620a2570072d4c0c34d5c4d90446903b464d9b1c3ddc5b94dc",
-  "language_level_toward": "a2c8c71894b35c6730d0c0d0aa2c7c0b0d40f9c57d58e616af0c7296ec2e54cc",
   "language_level_toward_goal": "eb31ddfb72db83757e2d5b8af0d15218ac602a48641df5faefcc8b714f7dd299",
-  "language_level_toward_spoken": "4f858cf3844c23b103df11f2c0d4b1b4f3ac03ad462a6c3c5d22c2c45be42ad6",
   "language_level_up": "00d6956f3e1e21d5be17413c393dd7d907b7b72824731a4c9844b5412da3468d",
   "language_levels_move": "c961bdc961b541685cb943982fe033ee30884f99da5a1ccc81118813825daffa",
   "language_pattern_noticed": "ee055190afd8e2d14cfec8505e3134a77a761fe561a4f913f07bae8558a33ca7",
@@ -33,7 +30,6 @@
   "language_practice_estimates": "a64fce1a61ad92e77c76789340f9e4bf0a449031b80ba054b02ff5eb30481982",
   "language_say_again": "320993a77f6cec9696102b214cdfcc0d73e6818ed2cf9ba31d3e84585c2a270a",
   "language_say_them": "d88b5bc1445a3403ba7bb03ea894cc9b91c0fcf3bc17a6e91a913f2677af161d",
-  "language_see_your_plan": "3c1eb06abfac32f1a896d43da9dfbd02315fa67ee6db2a4c6e6fef8322bcd806",
   "language_skill_listening": "7f28a85faddbf6527ab11923d92e34440e3d6f77148b88f08b6bdb78d20e768d",
   "language_skill_reading": "a59cb5601200cd629015615e6c3a9687695eda2d49b1e2e83abf8ae5c6d5fac6",
   "language_skill_speaking": "e978bf2b2c1a514f7eff2666d7203eff94334bffad012da2a7fd52eddb8bcc1a",
@@ -126,11 +122,4 @@
     <string name="language_alphabet_skip_failed">Kaydedilemedi. Tekrar dene.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Sesli söyle</string>
-    <string name="language_level">%1$s seviyesi</string>
-    <!-- %1$s is the learner's language level now, %2$s the level they aim for: "A2 → B1". -->
-    <string name="language_level_toward">%1$s → %2$s</string>
-    <!-- What TalkBack reads for "A2 → B1": %1$s is the level now, %2$s the level the learner aims for. -->
-    <string name="language_level_toward_spoken">%1$s, hedef %2$s</string>
-    <!-- Opens the Plan from Today's level. -->
-    <string name="language_see_your_plan">Planı gör</string>
 </resources>
