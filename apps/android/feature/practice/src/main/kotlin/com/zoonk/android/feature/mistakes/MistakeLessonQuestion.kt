@@ -64,6 +64,7 @@ import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
+import com.zoonk.android.feature.questions.DrillLessonLink
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.DrillStartButton
 import com.zoonk.android.feature.questions.MistakeNote
@@ -214,7 +215,10 @@ internal fun MistakeLessonQuestion(
         },
         actions = {
             if (ideas) {
-                TaskActions(ask = ask) { width -> DrillStartButton(viewModel::startDrill, width) }
+                TaskActions(ask = ask) { width ->
+                    DrillLessonLink(task.drill, openLesson)
+                    DrillStartButton(viewModel::startDrill, width)
+                }
             } else {
                 if (state.run.phase == RunPhase.AnswerFailed) {
                     SaveErrorText(
@@ -257,7 +261,7 @@ internal fun MistakeLessonQuestion(
             LocalOptionKeys provides true,
         ) {
             if (ideas) {
-                IdeasPage(task.drill, asks = true, part, app, navigator)
+                IdeasPage(task.drill, state.read.tasks.count { it.mistakeId == task.mistakeId }, asks = true, part, app, navigator)
                 return@CompositionLocalProvider
             }
             FillingColumn(

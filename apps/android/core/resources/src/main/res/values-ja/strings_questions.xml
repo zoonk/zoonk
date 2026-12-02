@@ -7,7 +7,6 @@
   "questions_drill_not_sure": "b2cfdf96738aa7e68645bbfbcd9ddd1eae986680df12eea5538decefd24e616e",
   "questions_drill_not_sure_praise": "5a6b9c0b546b998959ea3b06968fb8fc6ac5ebf627bbfbddfef19d0a9c8f9f17",
   "questions_drill_open_lesson": "9a7c055ec459d31377fec63f182f9296dcdd321a16a658546a185252659bd7df",
-  "questions_drill_reteach_ideas": "d6121c3172ad6356b265a5ab641e1ad30036a31f12d8c70082ebbee442df0a0b",
   "questions_drill_spot_the_trap": "a8c0350ea559b3755503564b1bdc1fae56451588eb46f13c468ce1ee96e1a550",
   "questions_drill_start": "98932062454bf626b93124b4c41671b651152147df74011505e5079f0eb5ca85",
   "questions_drill_trap": "163951ea7f6e4c53c4fc5a664bfe57a5a9beddc1087a0bdde7d69891da1f8d3e",
@@ -105,7 +104,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_placement_note">学習計画を調整しています。ここで間違えても、間違いノートには保存されません。</string>
     <!-- %1$s names the exam and year the question was printed in. -->
     <string name="questions_quoted_source">過去問 · %1$s</string>
-    <string name="questions_drill_reteach_ideas">まずポイントを学んでから、実際に使ってみます。</string>
     <string name="questions_drill_spot_the_trap">ひっかけがあります。見つけてから答えましょう。</string>
     <string name="questions_drill_no_guessing">自信があるときだけ答えましょう。自信がないと言っても大丈夫です。</string>
     <string name="questions_drill_start">問題を始める</string>

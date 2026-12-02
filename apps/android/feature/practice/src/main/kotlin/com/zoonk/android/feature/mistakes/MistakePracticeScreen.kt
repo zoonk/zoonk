@@ -229,6 +229,7 @@ internal fun PracticeRun(
                     draft,
                     viewModel,
                     ask = ask,
+                    openLesson = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) },
                     onReportSaveFailure = saveReport::open,
                     notSureOnEvery = true,
                 )
