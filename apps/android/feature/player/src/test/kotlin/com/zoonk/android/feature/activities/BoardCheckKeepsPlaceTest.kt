@@ -1,11 +1,13 @@
 package com.zoonk.android.feature.activities
 
+import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import com.zoonk.android.feature.activities.music.DeviceDelayStore
 import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -102,6 +104,17 @@ class BoardCheckKeepsPlaceTest(
     @Before
     fun atSize() = RuntimeEnvironment.setQualifiers(size.qualifiers)
 
+    /** The rhythm tapper's sound set-up stored as skipped, as it is for a learner who skipped it, so its board shows. */
+    @Before
+    fun skipTheSoundSetUp() {
+        RuntimeEnvironment
+            .getApplication()
+            .getSharedPreferences(DeviceDelayStore.FILE, Context.MODE_PRIVATE)
+            .edit()
+            .putString(DeviceDelayStore.KEY, "skipped")
+            .commit()
+    }
+
     @Test
     fun aMissedCheckKeepsWhatWasOnTheScreenInPlace() {
         assumeTrue("$fixture has no board", fixture.substringBefore('.') in activityRenderers)
@@ -131,11 +144,15 @@ class BoardCheckKeepsPlaceTest(
                     "“${place.text.take(48)}” moved ${shift.roundToInt()}dp from ${place.top.roundToInt()}"
                 }
             }
-        // Words a check adds go to the bar or to Explain, so nothing grows under the board.
+        // Words a check adds go to the bar or to Explain, and what it takes away keeps its room, so the board keeps its size.
         val grown =
             before.ends.mapNotNull { (page, end) ->
                 val now = after.ends[page] ?: return@mapNotNull null
-                "the page grew ${(now - end).roundToInt()}dp".takeIf { now - end >= 1f }
+                when {
+                    now - end >= 1f -> "the page grew ${(now - end).roundToInt()}dp"
+                    end - now >= 1f -> "the page shrank ${(end - now).roundToInt()}dp"
+                    else -> null
+                }
             }
         assertEquals("$fixture, a miss, $sizeName", emptyList<String>(), moved + grown)
     }
