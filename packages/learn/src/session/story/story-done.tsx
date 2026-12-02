@@ -9,8 +9,8 @@ import { StageObject, StageReadouts, StageTitle } from "../../_components/stage"
 import {
   type AnswerMark,
   AnswerMarks,
-  BrainPowerCount,
   FixedMarks,
+  StageBrainPower,
 } from "../../_components/stage-readouts";
 import { useAppLocale } from "../../_utils/locale";
 import { BuddyArt } from "../../buddies/buddy-art";
@@ -139,21 +139,6 @@ function TimeReadout({ seconds }: { seconds: number }) {
   );
 }
 
-function BrainPowerReadout({ arrives, points }: { arrives: boolean; points: number }) {
-  const t = useExtracted();
-  const format = useFormatter();
-
-  return (
-    <Readout label={t("Brain Power")} size="stage">
-      {arrives ? (
-        <BrainPowerCount points={points} />
-      ) : (
-        <span className="text-brain-text">{`+${format.number(points)}`}</span>
-      )}
-    </Readout>
-  );
-}
-
 /** A hard run gets the kind face: the buddy never cheers at a result the learner didn't enjoy. */
 function getDoneFace({ correct, total }: DoneFacts): "happy" | "kind" {
   return total > 0 && correct / total < KIND_SHARE ? "kind" : "happy";
@@ -186,7 +171,7 @@ export function DoneScreen({
       </StageObject>
       <StageTitle>{title}</StageTitle>
       <StageReadouts>
-        {facts.brainPower > 0 && <BrainPowerReadout arrives={arrives} points={facts.brainPower} />}
+        {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
         <AnswersReadout arrives={arrives} facts={facts} />
         {facts.seconds !== null && facts.seconds > 0 && <TimeReadout seconds={facts.seconds} />}
       </StageReadouts>
