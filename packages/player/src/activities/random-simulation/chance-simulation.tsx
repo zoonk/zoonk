@@ -57,11 +57,16 @@ export function ChanceSimulation({ answer, content, expected, labelId, phase }: 
   const seed = hashSeed(JSON.stringify(fields)) + runIndex;
 
   const outcomes = useMemo(
-    () => (isChecked ? runSimulation({ model: fields.model, runs: fields.runs, seed }) : []),
-    [fields.model, fields.runs, isChecked, seed],
+    () => runSimulation({ model: fields.model, runs: fields.runs, seed }),
+    [fields.model, fields.runs, seed],
   );
 
-  const revealed = useRevealCount({ instant: reducedMotion, runKey: seed, total: outcomes.length });
+  const revealed = useRevealCount({
+    instant: reducedMotion,
+    runKey: seed,
+    total: isChecked ? outcomes.length : 0,
+  });
+
   const shown = outcomes.slice(0, revealed);
   const hits = shown.map((outcome) => isHit(fields.model, outcome));
   const share = hits.length === 0 ? 0 : hits.filter(Boolean).length / hits.length;
@@ -96,41 +101,42 @@ export function ChanceSimulation({ answer, content, expected, labelId, phase }: 
           </ActivityReadout>
         </div>
 
-        {isChecked && guess !== null && (
+        {content.check.kind === "choice" && phase !== "explore" && (
           <ActivityCanvasLabel className="text-sm">
-            {t("Your guess: {value}", { value: percent(guess) })}
+            {t("Your guess: {value}", { value: guess === null ? "–" : percent(guess) })}
           </ActivityCanvasLabel>
         )}
       </div>
 
-      {isChecked && fields.model.kind === "sharedBirthday" && (
-        <RunningShareChart
-          guess={guess}
-          isGuessRight={isGuessRight}
-          guessLabel={guess === null ? "" : t("Your guess: {value}", { value: percent(guess) })}
-          hits={hits}
-          runs={fields.runs}
-        />
-      )}
+      {/* The run's chart and result have their room before the check, so the question under the board stays put. */}
+      <div className="relative flex flex-col gap-3">
+        <div aria-hidden={!isChecked || undefined} className={cn(!isChecked && "invisible")}>
+          {fields.model.kind === "sharedBirthday" ? (
+            <RunningShareChart
+              guess={guess}
+              isGuessRight={isGuessRight}
+              guessLabel={guess === null ? "" : t("Your guess: {value}", { value: percent(guess) })}
+              hits={hits}
+              runs={fields.runs}
+            />
+          ) : (
+            <OutcomeHistogram
+              allOutcomes={outcomes}
+              isHit={(outcome) => isHit(fields.model, outcome)}
+              shownOutcomes={shown}
+            />
+          )}
+        </div>
 
-      {isChecked && fields.model.kind !== "sharedBirthday" && (
-        <OutcomeHistogram
-          allOutcomes={outcomes}
-          isHit={(outcome) => isHit(fields.model, outcome)}
-          shownOutcomes={shown}
-        />
-      )}
-
-      {!isChecked && (
-        <p className="text-muted-foreground flex min-h-32 items-center justify-center text-center text-sm">
-          {t("Pick your guess, then check it to run the simulation.")}
-        </p>
-      )}
-
-      {isDone && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-3",
+            !isDone && "invisible",
+          )}
+          inert={!isDone}
+        >
           {exact !== null && (
-            <p aria-live="polite" className="text-sm tabular-nums">
+            <p className="text-sm tabular-nums">
               {t("The exact chance is {exact}.", { exact: percent(exact) })}
             </p>
           )}
@@ -140,7 +146,13 @@ export function ChanceSimulation({ answer, content, expected, labelId, phase }: 
             {t("Run again")}
           </Button>
         </div>
-      )}
+
+        {!isChecked && (
+          <p className="text-muted-foreground absolute inset-0 flex items-center justify-center text-center text-sm">
+            {t("Pick your guess, then check it to run the simulation.")}
+          </p>
+        )}
+      </div>
 
       <ActivityTextAlternative>
         {isChecked

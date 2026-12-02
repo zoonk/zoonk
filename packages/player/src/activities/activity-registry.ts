@@ -145,6 +145,13 @@ export const activityRenderers: {
   }),
   randomSimulation: defineActivityRenderer({
     badge: ({ fields }) => (fields.mode === "chance" ? "predictFirst" : null),
+    explain: {
+      load: () =>
+        import("./random-simulation/random-simulation-explain").then(
+          (module) => module.RandomSimulationExplain,
+        ),
+      when: ({ content }) => content.fields.mode === "sampling",
+    },
     load: () =>
       import("./random-simulation/random-simulation-activity").then(
         (module) => module.RandomSimulationActivity,
