@@ -70,21 +70,14 @@ internal data class PatternColumn(
     @param:DrawableRes val icon: Int? = null,
 )
 
-/** How a [PatternChart] draws each column's result above its name. */
 internal sealed interface PatternDrawing {
-    /** Main's `PatternChart`: bars rising from one baseline on a 0–100% scale, their value on top, the best one under a crown. */
     data class Bars(
         val fullBar: Dp,
     ) : PatternDrawing
 
-    /** Main's `TimeRings`: one ring a group, filled to its share right, its number inside. */
     data object Rings : PatternDrawing
 }
 
-/**
- * Groups compared side by side under [title] and its [detail]. A tapped column shows its detail in a tooltip above it.
- * TalkBack reads each column as one: [bestLabel] for the best, its name, hours, value and note.
- */
 @Composable
 internal fun PatternChart(
     title: String,
@@ -234,7 +227,6 @@ private fun PatternPlot(
     }
 }
 
-/** A counted group as a ring with its number; one without enough answers as a dashed circle with its icon. */
 @Composable
 private fun TimeRing(column: PatternColumn) {
     if (column.state != PatternState.Empty) {

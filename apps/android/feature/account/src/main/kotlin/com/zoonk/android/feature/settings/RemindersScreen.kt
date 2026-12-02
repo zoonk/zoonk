@@ -320,7 +320,6 @@ private fun TimeReadout(
     }
 }
 
-/** Main's `StudyDayMarks`: the plan's week as seven marks under "Study days", opening the plan's Adjust sheet to change them. */
 @Composable
 private fun StudyDays(
     weekdayMinutes: List<Int>,

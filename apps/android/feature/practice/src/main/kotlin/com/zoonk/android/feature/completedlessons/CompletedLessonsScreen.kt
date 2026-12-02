@@ -286,7 +286,6 @@ private fun groupTabs(
         filter.groups.map { FilterTab(it.key, it.name, it.lessons, selected = it.key == shown, leading = { GroupDot(tones[it.key]) }) }
 }
 
-/** One color per group, in the filter's order, on its tab and on each of its lessons. */
 @Composable
 private fun groupTones(filter: CompletedLessonFilter?): Map<String, Color> {
     val zoonk = MaterialTheme.zoonk

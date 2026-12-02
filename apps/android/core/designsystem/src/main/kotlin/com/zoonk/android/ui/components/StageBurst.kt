@@ -29,7 +29,6 @@ private class Spark(
     val y: Dp,
 )
 
-/** Main's `STAGE_SPARKS`, from the object's middle. */
 private val STAGE_SPARKS =
     listOf(
         Spark(13.dp, (-128).dp, (-50).dp),
@@ -64,7 +63,6 @@ internal fun Modifier.stageBurst(): Modifier {
     }
 }
 
-/** Main's `spark` keyframes: out to its place at full size by the middle, then a little further as it fades and shrinks. */
 private fun DrawScope.drawSparks(
     progress: Float,
     color: Color,
@@ -87,7 +85,6 @@ private fun DrawScope.drawSparks(
     }
 }
 
-/** Main's four-pointed spark, drawn in a [side]-wide square. */
 private fun sparkPath(side: Float): Path {
     val unit = side / SPARK_BOX
     return Path().apply {

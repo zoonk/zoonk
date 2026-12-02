@@ -37,7 +37,6 @@ import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.PageScaffold
 
-/** Main's profile page: where the name prints on a certificate, then the name and the username. The data download and deleting the account are in Privacy. */
 @Composable
 fun ProfileScreen(
     app: AppContainer,

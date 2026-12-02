@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.zoonk
 
-/** Main's `PronunciationReviewEmpty`: the mic, what's missing, and three empty rows where hard words will wait. */
 @Composable
 internal fun NoWordsToSay() {
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -60,7 +59,6 @@ internal fun NoWordsToSay() {
     }
 }
 
-/** Where a hard word would wait: its sound, its line and its mic, drawn empty. */
 @Composable
 private fun GhostWord() {
     val outline = MaterialTheme.colorScheme.outlineVariant

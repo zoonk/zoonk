@@ -88,7 +88,6 @@ fun Stage(
     }
 }
 
-/** The screen's object; a peak's [burst] sparks around it once, as main's `StageBurst`. */
 @Composable
 fun StageObject(
     burst: Boolean = false,

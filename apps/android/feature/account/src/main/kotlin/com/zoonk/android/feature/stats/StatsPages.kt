@@ -905,7 +905,6 @@ internal fun PatternsPage(context: StatsContext) {
     }
 }
 
-/** The best day as the page's one number; with no day ahead, what the answers say instead. */
 @Composable
 private fun PatternsFinding(summary: PatternsSummary) {
     val locale = currentLocale()

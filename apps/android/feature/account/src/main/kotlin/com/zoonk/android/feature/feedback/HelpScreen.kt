@@ -89,7 +89,6 @@ fun HelpScreen(
     }
 }
 
-/** Main's `FollowZoonkRow`: one row with how many places Zoonk posts in, opening a sheet that names each of them. */
 @Composable
 private fun FollowZoonkRow(portuguese: Boolean) {
     val context = LocalContext.current

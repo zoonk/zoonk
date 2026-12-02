@@ -24,7 +24,6 @@ data class StoryQueue(
     /** The `blocks[].position` of the step that's free to start while the next one is held, as the contract names it. */
     val alternativePosition: Long? = null,
 ) {
-    /** The step that's free to start while the next one is held. */
     val alternative: StudyBlock? get() = alternativePosition?.let { position -> blocks.firstOrNull { it.position == position } }
 
     val shownNext: StudyBlockCompletionNext? get() = next.takeUnless { sessionCompleted }

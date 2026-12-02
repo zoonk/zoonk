@@ -192,7 +192,6 @@ private fun CertificateRow(
     )
 }
 
-/** Main's empty page: the certificate each active goal will earn, drawn blank over how much of its plan is done. */
 @Composable
 private fun Empty(app: AppContainer) {
     val goals by app.certificates.goals.collectShown()
@@ -219,7 +218,6 @@ private fun Empty(app: AppContainer) {
     }
 }
 
-/** Main's `NextCertificate`: the certificate a goal will earn, its name still to come, over how much of its plan is done. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NextCertificate(item: CertificateUpNext) {
@@ -262,7 +260,6 @@ private fun NextCertificate(item: CertificateUpNext) {
 /** A begun plan reads at least 1%, and its meter shows a sliver. */
 private fun shownShare(share: Double): Double = if (share > 0) maxOf(share, SMALLEST_SHOWN_SHARE) else 0.0
 
-/** Main's `CertificateDrawing` in its `ahead` tone: the sheet in the page's muted ink, a line where the name and date will go. */
 @Composable
 private fun AheadCertificate(
     title: String,

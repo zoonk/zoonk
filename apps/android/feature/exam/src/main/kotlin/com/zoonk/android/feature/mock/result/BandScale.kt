@@ -70,7 +70,6 @@ internal fun BandScale(
     }
 }
 
-/** The band's start and width as shares of the scale, never thinner than a sliver nor past its end. */
 internal fun band(
     low: Double,
     high: Double,

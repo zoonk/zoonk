@@ -246,7 +246,6 @@ internal fun BuddySection(
     }
 }
 
-/** Main's `CurrentBuddyCard`: the buddy drawn whole, its name under "Your buddy", and [action] at the card's end. */
 @Composable
 private fun BuddyCard(
     look: BuddyLook,
@@ -281,7 +280,6 @@ private fun BuddyCard(
 /** From this font scale a row's value goes under its title, and the buddy card's button under the buddy, so no word breaks. */
 private const val LARGE_TEXT = 1.5f
 
-/** What a row is set to: at its end, or under its title once the text is large. */
 @Composable
 private fun valueSlots(value: String): Pair<(@Composable () -> Unit)?, (@Composable () -> Unit)?> =
     if (LocalDensity.current.fontScale >= LARGE_TEXT) {

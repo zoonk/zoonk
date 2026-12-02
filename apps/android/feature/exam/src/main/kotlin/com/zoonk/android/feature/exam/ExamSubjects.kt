@@ -24,7 +24,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.api.models.ExamView
 
-/** Main's `ExamSubjects` under a "By subject" title, as Apple's: each subject's share right in the latest mock, as a bar. */
 @Composable
 internal fun ExamSubjects(exam: ExamView) {
     val trends = exam.progress?.subjects.orEmpty()
