@@ -197,6 +197,28 @@ type MechanicsEvents = {
   "Logbook Viewed": NoProperties;
   "Milestone Earned": { key: string; milestone: "badge" | "belt" | "glasses" | "buddy_stage" };
   "Mission Completed": { full_meal: boolean; mission: MissionKind | "new" };
+  /**
+   * One per screen of the story after a task, the first time it's drawn: an earned beat, Up next
+   * (`next`) or the day's end. `length` counts the story's screens and `position` starts at 1.
+   */
+  "Story Screen Shown": {
+    length: number;
+    position: number;
+    screen:
+      | "certificate"
+      | "chapter"
+      | "dayDone"
+      | "dayGoal"
+      | "dayStopped"
+      | "dayTomorrow"
+      | "done"
+      | "duelOutcome"
+      | "energy"
+      | "level"
+      | "milestone"
+      | "missions"
+      | "next";
+  };
 };
 
 type SettingsEvents = { "Memory Turned Off": NoProperties; "Plan Edited": { change_kind: string } };
