@@ -45,12 +45,6 @@ private val LocalStageShort = compositionLocalOf { false }
 @ReadOnlyComposable
 fun stageIsShort(): Boolean = LocalStageShort.current
 
-/**
- * Main's `Stage`: a story screen between a task's top bar and its bar. One object in the middle of the room, a title, then
- * at most one label or one row of readouts. Every screen of a story keeps the same rooms, so stepping through it moves
- * nothing but what each screen is about; [StageAlign.Start] (Up next) stands a set distance under the top bar instead, so
- * its line and title hold their place while what's under the title changes. Nothing here animates in.
- */
 @Composable
 fun Stage(
     modifier: Modifier = Modifier,
@@ -94,10 +88,6 @@ fun Stage(
     }
 }
 
-/**
- * The object's room: one height on every screen, the object standing on its floor, so the title under it never moves
- * between screens. On a short stage the room is as tall as its object.
- */
 @Composable
 fun StageObject(content: @Composable () -> Unit) {
     val start = LocalStageAlign.current == StageAlign.Start
@@ -117,7 +107,6 @@ fun StageObject(content: @Composable () -> Unit) {
     ) { content() }
 }
 
-/** The screen's one heading, under its object; the story moves TalkBack's focus here as each screen opens. */
 @Composable
 fun StageTitle(
     text: String,
@@ -138,7 +127,6 @@ fun StageTitle(
     )
 }
 
-/** The line over Up next's title: the next stop's kind as a chip, unless the title says it, and how long it takes. */
 @Composable
 fun StageKicker(
     chip: String?,
@@ -174,7 +162,6 @@ fun StageChip(text: String) {
 
 enum class StageLabelTone { Muted, Brain, Success }
 
-/** The one line under the title: what the object is, or the one number that goes with it in its color. */
 @Composable
 fun StageLabel(
     modifier: Modifier = Modifier,

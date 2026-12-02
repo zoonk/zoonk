@@ -55,10 +55,6 @@ fun GainMeter(
     )
 }
 
-/**
- * Main's `GainMeter` on a story screen (`size="stage"`): the gain is the taller part with a halo. [arrives] fills the gain
- * in once, from where it starts.
- */
 @Composable
 fun StageGainMeter(
     before: Float,

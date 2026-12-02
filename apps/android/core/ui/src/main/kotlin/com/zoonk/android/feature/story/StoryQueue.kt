@@ -24,11 +24,6 @@ data class StoryQueue(
 ) {
     val shownNext: StudyBlockCompletionNext? get() = next.takeUnless { sessionCompleted }
 
-    /**
-     * Up next is drawn in place unless the next stop has a screen of its own to open on: a challenge, a mock, a writing task
-     * and a mistakes practice start on theirs, and a lesson still being written, or whose writing failed, waits on the
-     * session's. A cap holds the stop whatever its lesson's state, so that one is drawn in place too.
-     */
     val upNextInPlace: Boolean
         get() {
             val next = shownNext ?: return false

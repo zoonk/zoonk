@@ -30,11 +30,6 @@ import com.zoonk.android.ui.theme.zoonk
 
 enum class AnswerMark { Right, Wrong, Almost, Done }
 
-/**
- * Main's `AnswerMarks`: a task's answers as marks in the order they were given, for a readout's figure. Blue right, red
- * wrong, amber part right, neutral where an answer has no verdict. Where the screen celebrates they fill in as one
- * meter, once, after [delayMillis]. Decorative: the readout's words say the count.
- */
 @Composable
 fun AnswerMarks(
     marks: List<AnswerMark>,
@@ -76,7 +71,6 @@ fun AnswerMarks(
     }
 }
 
-/** Main's `FixedMarks`: mistakes fixed in a practice, one blue check each, five at most; the words under it carry the count. */
 @Composable
 fun FixedMarks(
     count: Int,
@@ -95,7 +89,6 @@ fun FixedMarks(
     }
 }
 
-/** As many marks as a phone's readout holds at full width; more share the same room, thinner. */
 private const val ROOMY_MARKS = 12
 private const val MOST_FIXED = 5
 private const val WRONG_ALPHA = 0.7f

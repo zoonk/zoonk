@@ -162,11 +162,7 @@ class ReminderOfferViewModel(
     }
 }
 
-/**
- * The study reminder as one row on the day's Tomorrow screen: its time and a switch, answered where the day ends. Turning it
- * on asks Android for notifications only then; while Android refuses, the learner can open its settings or, with an
- * account, get email instead. Nothing shows until this showing claimed the offer.
- */
+/** Asks Android for notifications only once turned on, and shows nothing until this showing claimed the offer. */
 @Composable
 fun ReminderRow(
     app: AppContainer,

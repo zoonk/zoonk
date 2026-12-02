@@ -142,8 +142,6 @@ internal fun MockResult(
                 val asideFits = supportingPaneBeside(maxWidth, panesTouch = true)
                 // An open book reads how it went before the fold, and what's next after it, with the way on.
                 val nextAfterFold = MockResultPart.Score in has && fold != null && asideFits
-                // Main's aside: what supports the number, then the preparation and the plan.
-                // A fold adds the page after it even without them.
                 val mainAside = resultAsideParts(has).isNotEmpty()
                 val hasSummary = result != null && MockResultPart.Score in has && (hasAnswerCounts(result) || hasBreakdown(result))
                 val hasAside = mainAside || nextAfterFold || hasSummary
@@ -238,8 +236,6 @@ internal fun MockResult(
                 val position = shown.indexOf(current).coerceAtLeast(0)
                 // Beside the main action on a wide layout and above it on a phone or a book's page, as main's `MockResultSkip`.
                 val secondaryBeside = isWideLayout()
-                // Main's `MockPlanDecline` and `MockPlanAccept`: while the plan step asks,
-                // its answers are the bar's, in place of the way on.
                 val asking =
                     view.adapt
                         ?.let { adapt -> offers.open(adapt)?.let { offerCopy(it, adapt) to it } }

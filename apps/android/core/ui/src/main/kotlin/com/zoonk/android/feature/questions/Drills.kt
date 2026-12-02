@@ -58,11 +58,6 @@ fun drillLine(drill: Drill): String? =
         }
     }
 
-/**
- * A content gap's idea on a screen of its own before its questions (main's `DrillIdeas`): how many it brings back, the
- * lesson's title, then the idea in large text, a list when the lesson has several. The host pins [DrillLessonLink] and
- * [DrillStartButton] in its action bar.
- */
 @Composable
 fun DrillIdeas(
     drill: Drill,
@@ -83,7 +78,6 @@ fun DrillIdeas(
     }
 }
 
-/** The questions an idea brings back: one ✕ each while they fit on a line, and their count. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RedoCount(count: Int) {
@@ -114,7 +108,6 @@ private fun RedoCount(count: Int) {
     }
 }
 
-/** In the bar beside [DrillStartButton] (main's `DrillLessonLink`): the lesson a content gap's idea comes from. */
 @Composable
 fun DrillLessonLink(
     drill: Drill,

@@ -97,7 +97,6 @@ fun Story(
     modifier: Modifier = Modifier,
     goalId: UUID? = null,
     testedOut: Boolean = false,
-    /** False where the task already played Done's sound as it finished. */
     openingSound: Boolean = true,
     headerActions: @Composable RowScope.() -> Unit = {},
     opening: (@Composable (StoryOpening) -> Unit)? = null,
@@ -299,7 +298,6 @@ private fun BeatBar(
     val scope = rememberCoroutineScope()
     var chosen by rememberSaveable(beat.id) { mutableStateOf(false) }
     var wearing by remember(beat.id) { mutableStateOf(false) }
-    // A story that ends on its own ways on has no Continue to run after the choice: they take its place.
     val leave = if (lastActions != null) ({ chosen = true }) else onNext
     val choice = wear.takeUnless { chosen }
 

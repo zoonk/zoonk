@@ -46,10 +46,6 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonCompletionPlanReveal
 
-/**
- * A saved lesson's end (main's `LessonMoment` in the day's session, `LessonCompletionMoment` outside it): what it earned as a
- * story, then Up next in the session, or the way to the next lesson.
- */
 @Composable
 internal fun LessonStory(
     lesson: PlayableLesson,
@@ -115,7 +111,6 @@ internal fun LessonStory(
     )
 }
 
-/** What a lesson outside the day's session offers once its story is told: the plan it opened, a level check, a guest's way on. */
 @Composable
 private fun LessonEnd(
     story: StoryEnd,
@@ -179,7 +174,6 @@ private fun LessonEnd(
     }
 }
 
-/** Main's `LessonCompletionPlan`. */
 @Composable
 private fun PlanReveal(reveal: LibraryLessonCompletionPlanReveal) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -196,7 +190,6 @@ private fun PlanReveal(reveal: LibraryLessonCompletionPlanReveal) {
     }
 }
 
-/** Back to where the lesson was opened from, and on to the next lesson. */
 @Composable
 private fun CompletionLinks(
     lesson: PlayableLesson,
@@ -223,7 +216,6 @@ private fun guestPlan(
     ending.fit?.course?.let { AppRoute.CourseStart(it.id.toString(), it.startChapterId?.toString()) }
         ?: AppRoute.StartGoal(goal = lesson.title)
 
-/** A host's own end (a quick explanation's) as the story's first page, then what the lesson earned one screen each. */
 @Composable
 internal fun OwnEndStory(
     lesson: PlayableLesson,

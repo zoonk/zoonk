@@ -63,7 +63,6 @@ class StudyBlockSkipViewModel(
     val visit = Visit()
     val completed = visit.outcome<UUID>()
 
-    /** The stopped day's summary, once the task saved what it holds and the day stopped. */
     val stopped = visit.outcome<AppRoute>()
     val failed = visit.outcome<Unit>()
     var busy by mutableStateOf(false)
@@ -137,7 +136,6 @@ class StudyBlockSkipViewModel(
         }
     }
 
-    /** Main's "Stop for today" in a task's menu: the day ends here, and what's left waits on Today. */
     fun stop(sessionId: UUID) {
         val steps = steps ?: return
         if (busy) return
@@ -222,7 +220,6 @@ val LocalStudyBlockSkip = staticCompositionLocalOf { StudyBlockSkipAction() }
 data class StudyBlockSkipAction(
     val busy: Boolean = false,
     val noun: SkipNoun? = null,
-    /** Set in a task of a started day: ends the day from here. */
     val stop: (() -> Unit)? = null,
     val skip: (() -> Unit)? = null,
 )

@@ -280,7 +280,6 @@ private fun Earned.awardBeats(): List<StoryBeat> =
         finishedChapter?.let { add(StoryBeat.Chapter("chapter:$id:${it.chapterId}", it.chapterId, it.title, null)) }
     }
 
-/** The screens that follow a result with a page of its own (a mock's report, a call's stars, a test's score), which says what Done would. */
 fun earnedBeats(earned: Earned): List<StoryBeat> = shownBeats(earned.awardBeats())
 
 fun storyBeats(
@@ -289,7 +288,6 @@ fun storyBeats(
     earned: Earned,
 ): List<StoryBeat> = shownBeats(story?.beats() ?: (listOf(done) + earned.awardBeats()))
 
-/** A session block's story; [seconds] is a lesson's own time. */
 fun StudyBlockCompletion.storyBeats(
     task: StoryTask,
     seconds: Long? = null,

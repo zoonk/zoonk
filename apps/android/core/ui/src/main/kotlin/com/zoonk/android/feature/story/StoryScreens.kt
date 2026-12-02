@@ -447,7 +447,6 @@ internal fun ColumnScope.ChapterScreen(
     }
 }
 
-/** A finished chapter's lessons as a line of checks that ends in a flag; without a count, the line alone leads to it. */
 @Composable
 private fun ChapterLine(
     lessons: Int?,

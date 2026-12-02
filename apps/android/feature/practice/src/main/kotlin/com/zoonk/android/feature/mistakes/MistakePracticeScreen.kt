@@ -271,10 +271,6 @@ internal fun PracticeRun(
     }
 }
 
-/**
- * Main's `PracticeDone`: Done with the mistakes the run fixed, then what it earned. One of the day's stops ends on Up next; anywhere
- * else the last screen leads back, with Practice again beside it while it can still fix something today.
- */
 @Composable
 private fun PracticeDone(
     state: PracticeState,

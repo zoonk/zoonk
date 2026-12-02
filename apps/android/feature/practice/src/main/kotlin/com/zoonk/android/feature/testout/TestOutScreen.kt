@@ -369,7 +369,6 @@ private fun TestOutAside(
     }
 }
 
-/** Main's test-out result: its score on its own page, then what it earned one screen each. A result opened again celebrates nothing. */
 @Composable
 internal fun TestOutResult(
     outcome: TestOutOutcome,

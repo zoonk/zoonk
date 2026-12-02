@@ -99,7 +99,6 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
-/** What the day's end needs beyond the summary: the goal's kind, whether a guest studied, and the learner's day and week. */
 internal class SummaryFacts(
     val goalKind: TodayGoal.Kind?,
     val guest: Boolean,
@@ -121,7 +120,6 @@ private enum class DayScreen(
     Tomorrow("dayTomorrow"),
 }
 
-/** The goal's own number, when today moved it up and both ends can be compared. Shares are 0 to 1. */
 private class GoalRise(
     val exam: Boolean,
     val before: Double,
@@ -142,11 +140,6 @@ private fun goalRise(
     return GoalRise(exam, before, after - before, points)
 }
 
-/**
- * Main's `DayEnd`, in Up next's place after the day's last task: Done for today, the goal's number when today raised it,
- * then Tomorrow with the reminder. A [firstVisit] plays each screen once, as Continue opens it, and reports it; going back,
- * or any later visit, shows it still and silent. The last screen there is owns Finish.
- */
 @Composable
 internal fun DayEnd(
     summary: StudySessionSummary,
@@ -257,10 +250,6 @@ private fun DayReadouts(summary: StudySessionSummary) {
     }
 }
 
-/**
- * Main's `StageWeek`: the week as the screen's object, seven rings across the column, today's the large filled one once its
- * list is done. [arrives] settles today's in, once.
- */
 @Composable
 private fun StageWeek(
     days: List<StudyWeekDay>,
@@ -396,10 +385,6 @@ private fun ColumnScope.Tomorrow(
     reminder?.let { Box(Modifier.padding(top = 32.dp)) { it() } }
 }
 
-/**
- * Main's `DayStopped`, one screen: the day's line with what's left, how long is left over the title, and what today added
- * so far. Continue goes on with the day; Finish is the quiet one.
- */
 @Composable
 internal fun DayStopped(
     summary: StudySessionSummary,
@@ -443,7 +428,6 @@ internal fun DayStopped(
     }
 }
 
-/** Main's `SavePlanNote`: a guest's way to keep the plan, under the day's last screen. */
 @Composable
 private fun SavePlanNote(signUp: () -> Unit) {
     FlowRow(

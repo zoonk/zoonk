@@ -37,18 +37,8 @@ data class LineStop(
     val done: Boolean,
 )
 
-/**
- * How the next stop stands: ready to start, still being written, failed to open, closed by a limit, or [Later], a stop of
- * another day, drawn in neutral.
- */
 enum class NextStopState { Ready, Waiting, Failed, Locked, Later }
 
-/**
- * Main's `StopsLine`: the day as a line of stops. Done ones are checks in progress's blue, the [next] one is large with its kind's mark (a
- * spinner while it's written, a warning once it failed, a lock under a limit), and later ones are small outlines. [label]
- * says the same to TalkBack ("2 of 5 done today"). Where the screen celebrates, the stop just finished gets its check and the
- * track fills to the next one, once. With more stops than a phone holds as marks, or a narrow window, the small ones are dots.
- */
 @Composable
 fun StopsLine(
     stops: List<LineStop>,

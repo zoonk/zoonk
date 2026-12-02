@@ -12,7 +12,6 @@ import com.zoonk.android.feature.story.storyBeats
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.StudyBlockCompletion
 
-/** Main's `SessionStory`: what one of the day's tasks earned, ending on Up next, or going where the day goes on. */
 @Composable
 fun BlockStory(
     completion: StudyBlockCompletion,

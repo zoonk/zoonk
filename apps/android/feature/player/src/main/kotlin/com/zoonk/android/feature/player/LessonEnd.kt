@@ -378,7 +378,6 @@ internal fun LessonReadouts(
     MomentReadouts(brainPower, score = MomentScore(answered, correct), facts = listOfNotNull(studied))
 }
 
-/** What the lesson's end does on its main button and on Enter before it's saved: finish, or try again. Null while it saves. */
 internal fun completionMainAction(
     state: LessonPlayerState,
     viewModel: LessonPlayerViewModel,

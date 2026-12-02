@@ -491,7 +491,6 @@ private fun AlsoCameUp(examples: List<MistakePatternExamplesInner>) {
     }
 }
 
-/** Main's `ResultStory`: the drill's own result page, then what it earned one screen each, the way on on the last. */
 @Composable
 private fun PatternResult(
     title: String,

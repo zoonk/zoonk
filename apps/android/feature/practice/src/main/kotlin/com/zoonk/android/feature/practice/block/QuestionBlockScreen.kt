@@ -250,7 +250,6 @@ private fun blockKey(
     blockId: String,
 ): BlockKey? = runCatching { BlockKey(UUID.fromString(sessionId), UUID.fromString(blockId)) }.getOrNull()
 
-/** The block's result in place of its questions; [completion] null while it saves. */
 @Composable
 internal fun BlockFinished(
     completion: StudyBlockCompletion?,

@@ -612,10 +612,6 @@ internal fun DuelResult(
     }
 }
 
-/**
- * Main's duel `DuelResult`: the showdown is the story's first screen, then what the fight earned one screen at a time, then
- * the day's next stop. It plays once, for the learner who just finished; a result opened again is that one screen, still.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ShowdownResult(
@@ -688,7 +684,6 @@ private fun ShowdownResult(
     }
 }
 
-/** Main's `PlainResult`: the challenge's score on its own page, then what it earned and the day's next stop. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlainResult(

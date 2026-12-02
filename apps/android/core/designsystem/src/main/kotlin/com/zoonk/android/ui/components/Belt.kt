@@ -57,7 +57,6 @@ enum class Belt(
     }
 }
 
-/** The Brain Power a belt starts at (`packages/utils/src/belt-level.ts`). */
 val Belt.startBrainPower: Long
     get() =
         when (this) {
