@@ -125,9 +125,7 @@ private struct StoryDoneScreen: View {
   private var answers: some View {
     if let fixed = done.mistakesFixed, fixed > 0 {
       StageReadout(
-        label: Text(
-          "^[\(fixed) mistake](inflect: true) fixed", tableName: "Session",
-          comment: "Under checks on a mistakes practice's end: how many mistakes it fixed.")
+        label: Text("\(fixed) mistakes fixed", tableName: "Session")
       ) {
         FixedMarks(count: fixed)
       }
@@ -363,9 +361,11 @@ private struct StoryMissionsScreen: View {
   private var discSize: CGFloat { missions.offered.count > 3 ? 44 : 64 }
 
   private var title: Text {
-    Text(
-      "^[\(missions.completed.count) mission](inflect: true) done", tableName: "Session",
-      comment: "A story screen's title: how many missions the task just finished.")
+    missions.completed.count == 1
+      ? Text(
+        "Mission done", tableName: "Session",
+        comment: "A story screen's title: the task just finished one mission.")
+      : Text("\(missions.completed.count) missions done", tableName: "Session")
   }
 
   private var everyMissionDone: some View {
