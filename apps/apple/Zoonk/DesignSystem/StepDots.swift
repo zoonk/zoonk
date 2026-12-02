@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Main's `StepDots`: a dash per screen of a story, those passed blue, the current one pale blue.
+/// Main's `StepDots`: a dash per step (a story's screens, setup's questions), those passed blue, the
+/// current one pale blue.
 struct StepDots: View {
   /// From 0.
   let current: Int
@@ -20,7 +21,7 @@ struct StepDots: View {
     .accessibilityElement()
     .accessibilityLabel(
       Text(
-        "Step \(current + 1) of \(total)", tableName: "Session",
-        comment: "Where the learner is among the screens after a task"))
+        "Step \(current + 1) of \(total)", tableName: "DesignSystem",
+        comment: "Where the learner is among a flow's steps, such as the screens after a task"))
   }
 }

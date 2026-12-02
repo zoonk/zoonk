@@ -3526,17 +3526,6 @@
         }
       }
     },
-    "Step %lld of %lld" : {
-      "comment" : "Where the learner is among the screens after a task",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Step %1$lld of %2$lld"
-          }
-        }
-      }
-    },
     "Stop for today" : {
       "comment" : "Ends the session for today",
       "localizations" : {
