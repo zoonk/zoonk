@@ -56,7 +56,7 @@ export async function PageNotFound() {
 
   return (
     <Page className="flex-1">
-      <div className="mx-auto flex w-full max-w-112 flex-1 flex-col items-center justify-center gap-6 pb-16 text-center">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-6 pb-16 text-center">
         <NotFoundBuddy />
         <h1 className="text-title">{words.title}</h1>
         <NotFoundSearch />
