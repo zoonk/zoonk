@@ -69,7 +69,7 @@ private fun unitStyle(style: TextStyle): SpanStyle =
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
-/** Digits in any script, and the separators between them ("1,292", "3.5"), are the number, with a "+" after them ("10+"). */
+/** Digits in any script, and the separators between them ("1,292", "3.5", a range's "450–570"), are the number, with a "+" after them ("10+"). */
 internal fun readout(
     text: String,
     unit: SpanStyle,
