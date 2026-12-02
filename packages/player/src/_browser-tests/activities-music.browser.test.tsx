@@ -12,6 +12,7 @@ import {
   focusOn,
   openActivities,
   openActivity,
+  openExplain,
   press,
 } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
@@ -65,14 +66,7 @@ const HALF_TAP_TARGET_PX = 21;
 const KEY_CORNER_PX = 12;
 const SUBPIXEL_PX = 1;
 
-const { byEar, byEarChoice } = engineModeFixtures.keyboardFretboard;
-
-const guitarChord = {
-  check: { explanation: "G major is G, B and D.", kind: "interaction" },
-  fields: { instruments: ["guitar"], target: { kind: "chord", quality: "major", root: "G" } },
-  prompt: "Play a G major chord.",
-  template: "keyboardFretboard",
-};
+const { byEar, byEarChoice, guitar: guitarChord } = engineModeFixtures.keyboardFretboard;
 
 function keysTop() {
   const board = document.querySelector('[data-slot="piano-keyboard"]');
@@ -406,6 +400,24 @@ describe("music activities", () => {
 
     await checkActivity();
     await expectVerdict("Correct!");
+  });
+
+  it("guitar: a wrong chord stays on the neck as played, and Explain shows one way to play it", async () => {
+    openActivity({ content: guitarChord, template: "keyboardFretboard" });
+    await pickFret({ position: "Fret 3, G", string: "Low E string" });
+    await pickFret({ position: "Fret 1, C", string: "B string" });
+    await checkActivity();
+    await expectVerdict("Not quite");
+
+    const played = page
+      .getByRole("radiogroup", { name: "B string" })
+      .getByRole("radio", { name: "Fret 1, C" });
+
+    await expect.element(played).toBeChecked();
+    await expect.element(played).toBeDisabled();
+
+    const explain = await openExplain();
+    await expect.element(explain.getByText("One way to play the answer")).toBeVisible();
   });
 
   it("musicianship lesson: hear a chord, name it, then play one on guitar", async () => {

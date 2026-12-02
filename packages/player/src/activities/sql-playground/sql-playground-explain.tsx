@@ -1,20 +1,21 @@
 "use client";
 
 import { checkActivityAnswer } from "@zoonk/core/library/activities/activity-answers";
-import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/activity-expected-answer";
+import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
 import { CodeListing } from "@zoonk/learn/code/code-listing";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { ACTIVITY_CARD_CLASS, ActivityCanvasLabel } from "../_components/activity-canvas";
-import { ActivityReason, ActivityReasons } from "../_components/activity-reasons";
-import { type QueryResult, runQuery } from "../_sandbox/run-query";
+import { ExplainLine, ExplainLines } from "../_components/activity-explain-lines";
+import { runQuery } from "../_sandbox/run-query";
+import { expectedInteraction } from "../_utils/activity-expected";
+import { type ActivityCheckedProps } from "../activity-renderer";
 import { compareRows } from "./sql-rows";
 import { SqlRowsTable } from "./sql-table";
 
 type SqlContent = ActivityContentFor<"sqlPlayground">;
-type ExpectedRows = Extract<ActivityExpectedAnswer, { kind: "rows" }>;
 
 function useVerifiedSolution(content: SqlContent): string | null {
   const [verified, setVerified] = useState<string | null>(null);
@@ -44,28 +45,28 @@ function useVerifiedSolution(content: SqlContent): string | null {
   return verified;
 }
 
-export function SqlReview({
+/** The rows the query had to return, the mistakes that miss them and a query that works. */
+export function SqlPlaygroundExplain({
+  answer,
   content,
-  expected,
   isCorrect,
-  result,
-}: {
-  content: SqlContent;
-  expected: ExpectedRows;
-  isCorrect: boolean;
-  result: QueryResult | null;
-}) {
+}: ActivityCheckedProps<"sqlPlayground">) {
   const t = useExtracted();
   const solution = useVerifiedSolution(content);
+  const expected = expectedInteraction(getActivityExpected(content), "rows");
+
+  if (!expected) {
+    return null;
+  }
 
   const { expectedFound } = compareRows({
-    actual: result?.rows ?? [],
+    actual: answer?.kind === "rows" ? answer.rows : [],
     expected: expected.rows,
     orderMatters: expected.orderMatters,
   });
 
   return (
-    <div className="flex flex-col gap-4" data-slot="sql-review">
+    <div className="flex flex-col gap-4" data-slot="activity-explain">
       {!isCorrect && (
         <div className="flex flex-col gap-1.5">
           <ActivityCanvasLabel className="font-medium">
@@ -81,15 +82,13 @@ export function SqlReview({
       )}
 
       {!isCorrect && content.fields.mistakes.length > 0 && (
-        <ActivityReasons>
+        <ExplainLines>
           {content.fields.mistakes.map((item) => (
-            <ActivityReason key={item.mistake} why={item.feedback}>
-              <span className="font-medium">
-                <LessonRichText text={item.mistake} />
-              </span>
-            </ActivityReason>
+            <ExplainLine key={item.mistake} note={<LessonRichText text={item.feedback} />}>
+              <LessonRichText text={item.mistake} />
+            </ExplainLine>
           ))}
-        </ActivityReasons>
+        </ExplainLines>
       )}
 
       {solution && (

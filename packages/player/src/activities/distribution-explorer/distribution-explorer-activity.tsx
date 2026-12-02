@@ -34,8 +34,8 @@ import {
 type DistributionExplorerProps = ActivityRendererProps<"distributionExplorer">;
 type Content = DistributionExplorerProps["content"];
 
-const PLOT_HEIGHT = 196;
-const PLOT_PADDING = { bottom: 46, left: 12, right: 12, top: 22 };
+const PLOT_HEIGHT = 208;
+const PLOT_PADDING = { bottom: 58, left: 12, right: 12, top: 22 };
 const HEADROOM = 1.08;
 const FAR_SDS = 40;
 
@@ -127,7 +127,11 @@ export function DistributionExplorerActivity({
       value: formatValue(value),
     });
 
-  const targetShare = percentBetween(content, fields.target);
+  const targetLabel = t("{from} to {to}: {share}", {
+    from: format(fields.target.from),
+    share: percent(percentBetween(content, fields.target)),
+    to: format(fields.target.to),
+  });
 
   const showTarget =
     isChecked && (handles.from !== fields.target.from || handles.to !== fields.target.to);
@@ -161,7 +165,7 @@ export function DistributionExplorerActivity({
           )}
         />
 
-        {showTarget && <DistributionTarget target={fields.target} />}
+        {showTarget && <DistributionTarget label={targetLabel} target={fields.target} />}
 
         <DistributionTails
           above={tail(above)}
@@ -190,16 +194,6 @@ export function DistributionExplorerActivity({
         />
       </ActivityPlot>
 
-      {showTarget && (
-        <ActivityCanvasLabel className="text-success-text text-center font-semibold tabular-nums">
-          {t("{from} to {to}: {share}", {
-            from: format(fields.target.from),
-            share: percent(targetShare),
-            to: format(fields.target.to),
-          })}
-        </ActivityCanvasLabel>
-      )}
-
       <ActivityTextAlternative>
         {distribution.kind === "normal"
           ? t(
@@ -223,6 +217,8 @@ export function DistributionExplorerActivity({
           from: formatValue(handles.from),
           to: formatValue(handles.to),
         })}
+        {showTarget && space}
+        {showTarget && targetLabel}
       </ActivityTextAlternative>
     </ActivityCanvas>
   );

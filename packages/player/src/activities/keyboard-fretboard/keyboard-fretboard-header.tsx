@@ -12,10 +12,36 @@ import {
 
 type ByEar = { onPlay: (() => void) | null };
 
-export function KeyboardFretboardInstruction() {
+function useTargetName() {
   const t = useExtracted();
+  const chordName = useChordName();
 
-  return <p className="text-muted-foreground text-sm">{t("Play the sound, then pick.")}</p>;
+  return (shown: NoteTarget) =>
+    shown.kind === "chord"
+      ? chordName(shown.root, shown.quality)
+      : t("{count, plural, one {# note} other {# notes}}", { count: shown.notes.length });
+}
+
+/** A sound picked by ear gets its name at the check, in the room its hint had. */
+export function KeyboardSoundName({
+  children,
+  isChecked,
+  target,
+}: {
+  children: React.ReactNode;
+  isChecked: boolean;
+  target: NoteTarget;
+}) {
+  const nameOf = useTargetName();
+
+  return (
+    <div className="grid items-center *:col-start-1 *:row-start-1">
+      {children}
+      <p className={cn("text-lg leading-tight font-semibold", !isChecked && "invisible")}>
+        {nameOf(target)}
+      </p>
+    </div>
+  );
 }
 
 export function KeyboardHalfStepHint({
@@ -52,14 +78,8 @@ export function KeyboardFretboardHeader({
   target: NoteTarget;
 }) {
   const t = useExtracted();
-  const chordName = useChordName();
+  const nameOf = useTargetName();
   const { display, spoken } = useNoteNames();
-
-  function nameOf(shown: NoteTarget) {
-    return shown.kind === "chord"
-      ? chordName(shown.root, shown.quality)
-      : t("{count, plural, one {# note} other {# notes}}", { count: shown.notes.length });
-  }
 
   function title() {
     if (heading === "byEar" || heading === "yours") {
@@ -71,26 +91,20 @@ export function KeyboardFretboardHeader({
 
   return (
     <div className="flex flex-col gap-3">
-      {(onHear || checked) && (
+      {onHear && (
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="text-lg leading-tight font-semibold">{title()}</p>
 
-          {onHear && (
-            <p aria-live="polite" className="text-muted-foreground text-sm">
-              <span aria-hidden="true">
-                {notes.length > 0
-                  ? notes.map((note) => display(note)).join(", ")
-                  : t("No notes yet")}
-              </span>
-              <span className="sr-only">
-                {notes.length > 0
-                  ? t("On the keys: {notes}", {
-                      notes: notes.map((note) => spoken(note)).join(", "),
-                    })
-                  : t("No notes yet")}
-              </span>
-            </p>
-          )}
+          <p aria-live="polite" className="text-muted-foreground text-sm">
+            <span aria-hidden="true">
+              {notes.length > 0 ? notes.map((note) => display(note)).join(", ") : t("No notes yet")}
+            </span>
+            <span className="sr-only">
+              {notes.length > 0
+                ? t("On the keys: {notes}", { notes: notes.map((note) => spoken(note)).join(", ") })
+                : t("No notes yet")}
+            </span>
+          </p>
         </div>
       )}
 

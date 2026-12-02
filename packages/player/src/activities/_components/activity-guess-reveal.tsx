@@ -3,26 +3,21 @@
 import { useExtracted } from "next-intl";
 import { type GuessScale } from "../_utils/guess-scale";
 import { ActivityCanvas, ActivityTextAlternative } from "./activity-canvas";
-import { ActivityGuessComparison } from "./activity-guess-comparison";
 import { ActivityGuessScale } from "./activity-guess-scale";
 import { useGuessFormat } from "./guess-format";
 
 export function ActivityGuessReveal({
   actual,
-  children,
   guess,
   isChecked,
-  isCorrect,
   labelId,
   onGuessChange,
   scale,
   unit,
 }: {
   actual: number | null;
-  children: React.ReactNode;
   guess: number | null;
   isChecked: boolean;
-  isCorrect: boolean;
   labelId: string;
   onGuessChange: (value: number) => void;
   scale: GuessScale;
@@ -42,20 +37,6 @@ export function ActivityGuessReveal({
         scale={scale}
         unit={unit}
       />
-
-      {revealed !== null && (
-        <div className="flex flex-col gap-3">
-          {guess !== null && (
-            <ActivityGuessComparison
-              actual={revealed}
-              guess={guess}
-              isCorrect={isCorrect}
-              unit={unit}
-            />
-          )}
-          {children}
-        </div>
-      )}
 
       <ActivityTextAlternative>
         {revealed === null

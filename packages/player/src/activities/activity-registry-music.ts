@@ -8,6 +8,16 @@ export const musicRenderers: ActivityRendererMap<
 > = {
   keyboardFretboard: defineActivityRenderer({
     badge: ({ fields }) => (fields.byEar ? "earTraining" : null),
+    explain: {
+      load: () =>
+        import("./keyboard-fretboard/keyboard-fretboard-explain").then(
+          (module) => module.KeyboardFretboardExplain,
+        ),
+      when: ({ content: { check, fields }, isCorrect }) =>
+        !isCorrect &&
+        !fields.instruments.includes("piano") &&
+        (check.kind === "interaction" || Boolean(fields.byEar)),
+    },
     load: () =>
       import("./keyboard-fretboard/keyboard-fretboard-activity").then(
         (module) => module.KeyboardFretboardActivity,

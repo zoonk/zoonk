@@ -1,7 +1,7 @@
 "use client";
 
-import { checkActivityAnswer } from "@zoonk/core/library/activities/activity-answers";
 import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/programs/program-limits";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
@@ -20,7 +20,6 @@ import { useSandboxRuntime } from "../_sandbox/use-sandbox-runtime";
 import { expectedInteraction } from "../_utils/activity-expected";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { SqlResult } from "./sql-result";
-import { SqlReview } from "./sql-review";
 import { sqlSnippets } from "./sql-snippets";
 import { SqlTableViewer } from "./sql-table";
 
@@ -73,6 +72,8 @@ export function SqlPlaygroundActivity({
   const editorId = useId();
   const { fields } = content;
   const isChecked = phase === "checked";
+  // A query written here stays through its check; one reopened later has only its saved result.
+  const opensToAnswer = useFirstValue(!isChecked);
   const runtime = useSandboxRuntime("sql");
   const [query, setQuery] = useState(phase === "explore" ? fields.solution : "");
   const [state, setState] = useState<QueryState>(() => stateFromAnswer(answer));
@@ -127,10 +128,6 @@ export function SqlPlaygroundActivity({
     editorRun.show(query, null);
   }
 
-  const isCorrect =
-    result !== null &&
-    checkActivityAnswer(content, { columns: result.columns, kind: "rows", rows: result.rows });
-
   return (
     <ActivityCanvas className="gap-3" labelId={labelId}>
       <div className="flex flex-col gap-2">
@@ -139,7 +136,7 @@ export function SqlPlaygroundActivity({
         ))}
       </div>
 
-      {(!isChecked || query) && (
+      {(opensToAnswer || query) && (
         <div className="flex flex-col gap-2">
           <label className="text-muted-foreground text-xs font-medium" htmlFor={editorId}>
             {t("Query")}
@@ -194,15 +191,6 @@ export function SqlPlaygroundActivity({
           isStale={isStale}
           result={result}
           status={status}
-        />
-      )}
-
-      {isChecked && expectedRows && (
-        <SqlReview
-          content={content}
-          expected={expectedRows}
-          isCorrect={isCorrect}
-          result={result}
         />
       )}
 

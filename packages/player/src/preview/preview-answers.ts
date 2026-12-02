@@ -181,6 +181,13 @@ function missedPick(content: ActivityStepContent): ActivityAnswer | null {
     return other ? { ids: [other.id], kind: "selection" } : null;
   }
 
+  if (content.template === "argumentBuilder") {
+    const weak = content.fields.evidence.find((item) => !item.isStrong);
+    const strong = content.fields.reasoning.find((item) => item.isStrong);
+
+    return weak && strong ? { ids: [weak.id, strong.id], kind: "selection" } : null;
+  }
+
   if (content.template === "codeTracer") {
     const right = activityAnswer(content);
     const taken = right?.kind === "assignment" ? right.pairs["0"] : null;

@@ -17,6 +17,13 @@ export const activityRenderers: {
     template: "areaModel",
   }),
   argumentBuilder: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./argument-builder/argument-builder-explain").then(
+          (module) => module.ArgumentBuilderExplain,
+        ),
+      when: () => true,
+    },
     load: () =>
       import("./argument-builder/argument-builder-activity").then(
         (module) => module.ArgumentBuilderActivity,
@@ -24,6 +31,10 @@ export const activityRenderers: {
     template: "argumentBuilder",
   }),
   balance: defineActivityRenderer({
+    explain: {
+      load: () => import("./balance/balance-explain").then((module) => module.BalanceExplain),
+      when: () => true,
+    },
     load: () => import("./balance/balance-activity").then((module) => module.BalanceActivity),
     template: "balance",
   }),
@@ -34,6 +45,11 @@ export const activityRenderers: {
     template: "beforeAfter",
   }),
   categorize: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./categorize/categorize-explain").then((module) => module.CategorizeExplain),
+      when: ({ isCorrect }) => !isCorrect,
+    },
     load: () =>
       import("./categorize/categorize-activity").then((module) => module.CategorizeActivity),
     template: "categorize",
@@ -50,6 +66,11 @@ export const activityRenderers: {
   }),
   codeTracer: defineActivityRenderer({
     badge: "stepThrough",
+    explain: {
+      load: () =>
+        import("./code-tracer/code-tracer-explain").then((module) => module.CodeTracerExplain),
+      when: ({ isCorrect }) => !isCorrect,
+    },
     load: () =>
       import("./code-tracer/code-tracer-activity").then((module) => module.CodeTracerActivity),
     template: "codeTracer",
@@ -62,6 +83,11 @@ export const activityRenderers: {
     template: "distributionExplorer",
   }),
   findError: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./find-error/find-error-explain").then((module) => module.FindErrorExplain),
+      when: () => true,
+    },
     load: () =>
       import("./find-error/find-error-activity").then((module) => module.FindErrorActivity),
     template: "findError",
@@ -75,6 +101,13 @@ export const activityRenderers: {
   }),
   geometryBoard: defineActivityRenderer({
     badge: "dragCorner",
+    explain: {
+      load: () =>
+        import("./geometry-board/geometry-board-explain").then(
+          (module) => module.GeometryBoardExplain,
+        ),
+      when: () => true,
+    },
     load: () =>
       import("./geometry-board/geometry-board-activity").then(
         (module) => module.GeometryBoardActivity,
@@ -84,11 +117,21 @@ export const activityRenderers: {
   guessReveal: defineActivityRenderer({
     answersOnCanvas: true,
     badge: "estimateFirst",
+    explain: {
+      load: () =>
+        import("./guess-reveal/guess-reveal-explain").then((module) => module.GuessRevealExplain),
+      when: () => true,
+    },
     load: () =>
       import("./guess-reveal/guess-reveal-activity").then((module) => module.GuessRevealActivity),
     template: "guessReveal",
   }),
   matchPairs: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./match-pairs/match-pairs-misses").then((module) => module.MatchPairsMisses),
+      when: ({ isCorrect }) => !isCorrect,
+    },
     load: () =>
       import("./match-pairs/match-pairs-activity").then((module) => module.MatchPairsActivity),
     template: "matchPairs",
@@ -99,6 +142,13 @@ export const activityRenderers: {
     template: "numberLine",
   }),
   patternTester: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./pattern-tester/pattern-tester-explain").then(
+          (module) => module.PatternTesterExplain,
+        ),
+      when: ({ isCorrect }) => !isCorrect,
+    },
     load: () =>
       import("./pattern-tester/pattern-tester-activity").then(
         (module) => module.PatternTesterActivity,
@@ -107,6 +157,13 @@ export const activityRenderers: {
   }),
   randomSimulation: defineActivityRenderer({
     badge: ({ fields }) => (fields.mode === "chance" ? "predictFirst" : null),
+    explain: {
+      load: () =>
+        import("./random-simulation/random-simulation-explain").then(
+          (module) => module.RandomSimulationExplain,
+        ),
+      when: ({ content }) => content.fields.mode === "sampling",
+    },
     load: () =>
       import("./random-simulation/random-simulation-activity").then(
         (module) => module.RandomSimulationActivity,
@@ -114,6 +171,13 @@ export const activityRenderers: {
     template: "randomSimulation",
   }),
   sqlPlayground: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./sql-playground/sql-playground-explain").then(
+          (module) => module.SqlPlaygroundExplain,
+        ),
+      when: () => true,
+    },
     load: () =>
       import("./sql-playground/sql-playground-activity").then(
         (module) => module.SqlPlaygroundActivity,

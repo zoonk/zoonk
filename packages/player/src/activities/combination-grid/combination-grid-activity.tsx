@@ -3,6 +3,7 @@
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
 import { cellMatches, isFillable } from "@zoonk/core/library/activities/templates/combination-grid";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
@@ -63,6 +64,34 @@ function countedCells({
   }
 
   return new Set(right.flatMap((cell, index) => (cellMatches(cell, output) ? [index] : [])));
+}
+
+/**
+ * A grid shown already filled says its count only once checked, in room it holds from the start
+ * (`held`), so the count arriving moves nothing.
+ */
+function captionRoomFor({
+  counts,
+  fields,
+  phase,
+}: {
+  counts: number;
+  fields: GridFields;
+  phase: CombinationGridProps["phase"];
+}): "held" | "none" | "shown" {
+  if (isFillable(fields) && phase !== "explore") {
+    return "shown";
+  }
+
+  if (phase === "explore") {
+    return fields.rule === "alleles" ? "shown" : "none";
+  }
+
+  if (counts === 0) {
+    return "none";
+  }
+
+  return phase === "checked" ? "shown" : "held";
 }
 
 function initialFill(answer: CombinationGridProps["answer"], size: number): GridFill {
@@ -171,7 +200,9 @@ export function CombinationGridActivity({
     }
   }
 
-  const counted = isChecked ? countedCells({ content, output, right }) : null;
+  const counts = countedCells({ content, output, right });
+  const counted = isChecked ? counts : null;
+  const captionRoom = captionRoomFor({ counts: counts.size, fields, phase });
 
   useCanvasQuestion(fillsFirst({ answer, content, fill, isLocked }));
 
@@ -189,8 +220,9 @@ export function CombinationGridActivity({
         traits={traits}
       />
 
-      {(!isReadOnly || (counted && counted.size > 0) || (isAllele && phase === "explore")) && (
+      {captionRoom !== "none" && (
         <GridCaption
+          className={cn(captionRoom === "held" && "invisible")}
           counted={counted && content.check.kind !== "interaction" ? counted.size : null}
           expected={isChecked && !isReadOnly ? right : []}
           fill={fill}
@@ -199,10 +231,11 @@ export function CombinationGridActivity({
         />
       )}
 
-      {!isLocked && (
+      {!isReadOnly && (
         <GridPalette
           activeCell={activeCell}
           isAllele={isAllele}
+          isLocked={isChecked}
           onPick={handlePick}
           options={cellOptions(fields, right)}
           traits={traits}

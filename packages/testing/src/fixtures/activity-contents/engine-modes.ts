@@ -223,6 +223,12 @@ export const engineModeFixtures = {
       prompt: "Play the chord. Does it sound major or minor?",
       template: "keyboardFretboard",
     },
+    guitar: {
+      check: explained("G major is G, B and D."),
+      fields: { instruments: ["guitar"], target: { kind: "chord", quality: "major", root: "G" } },
+      prompt: "Play a G major chord.",
+      template: "keyboardFretboard",
+    },
   },
   lineCrossing: {
     breakEven: {

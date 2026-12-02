@@ -8,7 +8,6 @@ import { RotateCcw } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
-import { ActivityTip } from "../_components/activity-tip";
 import { hidesAskedTotal } from "../_utils/hides-asked-total";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BoardDrawing } from "./board-drawing";
@@ -113,9 +112,10 @@ export function GeometryBoardActivity({ content, labelId, phase }: GeometryBoard
         reading={reading}
       />
 
-      {!isChecked && hasMoved(points, start) && (
+      {hasMoved(points, start) && (
         <Button
           className="min-h-11 w-fit"
+          disabled={isChecked}
           onClick={() => setPoints(start)}
           size="lg"
           variant="outline"
@@ -124,8 +124,6 @@ export function GeometryBoardActivity({ content, labelId, phase }: GeometryBoard
           {t("Back to the start")}
         </Button>
       )}
-
-      {isChecked && <ActivityTip text={fields.invariant} />}
 
       <ActivityTextAlternative>
         {t(

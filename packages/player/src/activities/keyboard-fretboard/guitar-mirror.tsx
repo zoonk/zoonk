@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ActivityCanvasLabel } from "../_components/activity-canvas";
 import { FRETBOARD_SPAN, GuitarFretboard } from "../_components/guitar-fretboard";
@@ -31,11 +32,13 @@ function stringMark({
 /** The keyboard's notes on a guitar, each in the mark it has on the keys. */
 export function GuitarMirror({
   caption,
+  className,
   kindOf,
   pitches,
   spell,
 }: {
   caption?: string;
+  className?: string;
   kindOf: (pitch: number) => NoteMarkKind;
   pitches: readonly number[];
   spell: (pitch: number) => string;
@@ -53,7 +56,7 @@ export function GuitarMirror({
     caption ?? (nameChord(pitches) ? t("Same chord on guitar") : t("Same notes on guitar"));
 
   return (
-    <div className="border-border flex flex-col gap-2 border-t pt-3">
+    <div className={cn("flex flex-col gap-2", className)}>
       <ActivityCanvasLabel>{title}</ActivityCanvasLabel>
 
       {voicing ? (
