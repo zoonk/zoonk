@@ -31,6 +31,10 @@ export const activityRenderers: {
     template: "argumentBuilder",
   }),
   balance: defineActivityRenderer({
+    explain: {
+      load: () => import("./balance/balance-explain").then((module) => module.BalanceExplain),
+      when: () => true,
+    },
     load: () => import("./balance/balance-activity").then((module) => module.BalanceActivity),
     template: "balance",
   }),
