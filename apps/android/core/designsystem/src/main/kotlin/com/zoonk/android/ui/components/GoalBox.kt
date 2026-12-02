@@ -87,7 +87,8 @@ private val GoalInput =
  * [onSubmit] gets the trimmed words; Build my plan waits for them unless [canSubmitEmpty] (material and
  * an intent are already chosen), and Enter in an empty box asks for them. [leading] holds the attach button; [placeholder] is a page's own
  * example, as the catalog's is. [hiddenLabel] makes it main's buddy box: no visible "I want to" (TalkBack reads
- * the hidden label), and Build my plan beside the words while it fits. Enter sends, as main's box does.
+ * the hidden label), and Build my plan beside the words while it fits. Enter sends, as main's box does. [pinSubmit] takes
+ * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it.
  */
 @Composable
 fun GoalBox(
@@ -101,6 +102,7 @@ fun GoalBox(
     leading: (@Composable () -> Unit)? = null,
     placeholder: String? = null,
     hiddenLabel: String? = null,
+    pinSubmit: (@Composable (button: @Composable () -> Unit) -> Unit)? = null,
 ) {
     var askedForWords by rememberSaveable { mutableStateOf(false) }
 
@@ -169,10 +171,11 @@ fun GoalBox(
                     )
                 }
 
-                val submitButton: @Composable () -> Unit = {
+                val submitButton: @Composable (Modifier) -> Unit = { buttonModifier ->
                     // As main's, it waits for words: a button that would send nothing doesn't look ready.
                     Button(
                         onClick = submit,
+                        modifier = buttonModifier,
                         enabled = isSubmitting || canSubmitEmpty || value.isNotBlank(),
                         busy = isSubmitting,
                         size = ButtonSize.Large,
@@ -180,6 +183,8 @@ fun GoalBox(
                         Text(stringResource(R.string.goal_box_submit))
                     }
                 }
+                val inPanel: @Composable () -> Unit = { if (pinSubmit == null) submitButton(Modifier) }
+                pinSubmit?.invoke { submitButton(Modifier.fillMaxWidth()) }
 
                 if (hiddenLabel == null) {
                     LabelBeside(
@@ -200,7 +205,7 @@ fun GoalBox(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) { leading?.invoke() }
                         Spacer(Modifier.weight(1f))
-                        submitButton()
+                        inPanel()
                     }
                 } else {
                     ActionBeside(
@@ -208,7 +213,7 @@ fun GoalBox(
                         action = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) { leading?.invoke() }
-                                submitButton()
+                                inPanel()
                             }
                         },
                         modifier = Modifier.padding(start = 10.dp),

@@ -243,6 +243,7 @@ private fun ColumnScope.Entry(
         onSubmit = submit,
         canSubmitEmpty = flow.attached.isNotEmpty() && flow.intent != null,
         isSubmitting = vm.heldGoal != null,
+        pinSubmit = { button -> OnboardingActions { button() } },
         leading = {
             IconButton(onClick = vm::toggleAttach, enabled = vm.materialLimitReached == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
