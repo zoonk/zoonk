@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,18 +45,21 @@ import com.zoonk.android.feature.today.WeekDayRing
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.KindMark
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.PageLoading
-import com.zoonk.android.ui.components.StatTile
-import com.zoonk.android.ui.components.StatTiles
+import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WeekDayCell
 import com.zoonk.android.ui.components.WeekDaysRow
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDayRange
@@ -71,6 +76,7 @@ import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.WeeklyRecap
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
@@ -146,9 +152,10 @@ internal fun Logbook(
 
             TaskScaffold(
                 onClose = onClose,
+                title = { Text(weekRange(recap), fontWeight = FontWeight.Medium) },
                 bottomBar = {
                     TaskActionBar {
-                        TaskActions { main -> Button(onClick = onStart, modifier = main) { Text(stringResource(R.string.recap_done)) } }
+                        TaskActions { main -> Button(onClick = onStart, modifier = main) { Text(stringResource(R.string.recap_start)) } }
                     }
                 },
             ) { padding ->
@@ -158,13 +165,17 @@ internal fun Logbook(
                         withMoment = false,
                         columnModifier = Modifier.taskColumn(),
                         done = { WeekSummary(recap, learnerName, studied) },
-                        next = { if (studied) WeekRows(recap) },
+                        next = {
+                            if (studied) WeekRows(recap)
+                            WeekUpNext(recap)
+                        },
                     )
                 } else {
                     Box(Modifier.fillMaxSize().padding(padding).verticalScroll(scroll), contentAlignment = Alignment.TopCenter) {
                         Column(Modifier.taskColumn().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                             WeekSummary(recap, learnerName, studied)
                             if (studied) WeekRows(recap)
+                            WeekUpNext(recap)
                         }
                     }
                 }
@@ -179,11 +190,8 @@ private fun WeekSummary(
     learnerName: String?,
     studied: Boolean,
 ) {
-    val locale = currentLocale()
-
     WeekRings(recap)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Eyebrow(stringResource(R.string.recap_weekly_summary, weekRange(recap)))
         Text(
             text =
                 when {
@@ -197,34 +205,68 @@ private fun WeekSummary(
         )
         val line =
             when {
-                studied -> goodNews(recap)
+                studied -> recap.phasesFinished.firstOrNull()?.let { stringResource(R.string.recap_phase_finished, it.name) }
                 recap.ready -> stringResource(R.string.recap_fresh_week)
                 else -> null
             }
         if (line != null) Text(line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
     }
-    if (studied) {
-        StatTiles(
-            columns = 2,
-            tiles =
-                listOf(
-                    { modifier ->
-                        StatTile(
-                            label = stringResource(R.string.recap_time),
-                            value = formatMinutes(recap.week.minutes.toInt(), locale),
-                            modifier = modifier,
-                            icon = tileIcon(R.drawable.ic_schedule),
-                        )
-                    },
-                    { modifier ->
-                        StatTile(
-                            label = stringResource(R.string.recap_questions),
-                            value = formatNumber(recap.week.questions.toDouble(), locale),
-                            modifier = modifier,
-                            icon = tileIcon(R.drawable.ic_checklist),
-                        )
-                    },
-                ),
+    if (studied) WeekReadouts(recap)
+}
+
+/** Main's `WeekReadouts`: the week's time and questions large, a gain over the week before under one of them. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WeekReadouts(recap: WeeklyRecap) {
+    val locale = currentLocale()
+    val minutes = recap.comparison.minutes.toInt()
+    val questions = recap.comparison.questions.toInt()
+    val asked = recap.week.questions.toInt()
+
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(40.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Readout(formatMinutes(recap.week.minutes.toInt(), locale), style = MaterialTheme.typography.displaySmall)
+            if (minutes > 0) Gain(stringResource(R.string.recap_time_more, formatMinutes(minutes, locale)))
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Readout(
+                pluralStringResource(R.plurals.recap_questions_count, asked, formatNumber(asked.toDouble(), locale)),
+                style = MaterialTheme.typography.displaySmall,
+            )
+            if (minutes <= 0 &&
+                questions > 0
+            ) {
+                Gain(stringResource(R.string.recap_questions_more, formatNumber(questions.toDouble(), locale)))
+            }
+        }
+    }
+}
+
+/** A gain over the week before, in progress blue, after an up arrow. */
+@Composable
+private fun Gain(text: String) {
+    val success = MaterialTheme.colorScheme.onTertiaryContainer
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(R.drawable.ic_arrow_upward), contentDescription = null, modifier = Modifier.size(14.dp), tint = success)
+        Text(text, color = success, style = MaterialTheme.zoonkType.data, fontWeight = FontWeight.Medium)
+    }
+}
+
+/** Main's `WeekUpNext`: the next lesson as Today's next row, which Start opens. */
+@Composable
+private fun WeekUpNext(recap: WeeklyRecap) {
+    val next = recap.nextFocus ?: return
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeader(stringResource(R.string.recap_up_next))
+        ListRow(
+            headline = { Text(next.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge) },
+            modifier = Modifier.bleed(LIST_ITEM_INSET),
+            highlighted = true,
+            leading = { KindMark(LearnKind.Lesson) },
         )
     }
 }
@@ -250,55 +292,48 @@ private fun WeekRings(recap: WeeklyRecap) {
     }
 }
 
-/** Only good news is said: a finished phase first, then a gain; a quieter week starts over. */
-@Composable
-private fun goodNews(recap: WeeklyRecap): String? {
-    val minutes = recap.comparison.minutes.toInt()
-    val questions = recap.comparison.questions.toInt()
-    val finished = recap.phasesFinished.firstOrNull()
-
-    return when {
-        finished != null -> stringResource(R.string.recap_phase_finished, finished.name)
-        minutes > 0 -> stringResource(R.string.recap_more_time, formatMinutes(minutes, currentLocale()))
-        questions > 0 -> pluralStringResource(R.plurals.recap_more_questions, questions, questions)
-        else -> null
-    }
-}
-
-private fun tileIcon(id: Int): @Composable (Modifier) -> Unit =
-    { modifier -> Icon(painterResource(id), contentDescription = null, modifier = modifier) }
-
 /** A row with nothing to say isn't drawn, so a light week is a short list. */
 @Composable
 private fun WeekRows(recap: WeeklyRecap) {
     val locale = currentLocale()
     val ate = recap.buddyAte
     val badges = recap.badges.size.toLong()
+    val rows =
+        listOfNotNull<@Composable () -> Unit>(
+            countRow({ KindMark(LearnKind.Lesson) }, stringResource(R.string.recap_new_topics), ate.newIdeas),
+            countRow({ KindMark(LearnKind.Review) }, stringResource(R.string.recap_reviews_done), ate.reviews),
+            countRow({ KindMark(LearnKind.Mistakes) }, stringResource(R.string.recap_mistakes_fixed), ate.fixes),
+            countRow(
+                { RowIcon(R.drawable.ic_search_check) },
+                pluralStringResource(R.plurals.recap_trap_hunter_badge_count, badges.toInt()),
+                badges,
+            ),
+            recap.turnaround?.let { turnaround ->
+                val value =
+                    stringResource(
+                        R.string.recap_most_improved_value,
+                        turnaround.name,
+                        formatPercent(turnaround.from, locale),
+                        formatPercent(turnaround.to, locale),
+                    )
+                val label = stringResource(R.string.recap_most_improved)
+                ({ NameRow({ RowIcon(R.drawable.ic_trending_up) }, label, value) })
+            },
+        )
 
     Column {
-        CountRow({ KindMark(LearnKind.Lesson) }, stringResource(R.string.recap_new_topics), ate.newIdeas)
-        CountRow({ KindMark(LearnKind.Review) }, stringResource(R.string.recap_reviews_done), ate.reviews)
-        CountRow({ KindMark(LearnKind.Mistakes) }, stringResource(R.string.recap_mistakes_fixed), ate.fixes)
-        CountRow(
-            { RowIcon(R.drawable.ic_search_check) },
-            stringResource(R.string.recap_trap_hunter_badges),
-            badges,
-        )
-        recap.turnaround?.let { turnaround ->
-            NameRow(
-                { RowIcon(R.drawable.ic_trending_up) },
-                stringResource(R.string.recap_most_improved),
-                stringResource(
-                    R.string.recap_most_improved_value,
-                    turnaround.name,
-                    formatPercent(turnaround.from, locale),
-                    formatPercent(turnaround.to, locale),
-                ),
-            )
+        rows.forEachIndexed { index, row ->
+            if (index > 0) ListDivider()
+            row()
         }
-        recap.nextFocus?.let { NameRow({ RowIcon(R.drawable.ic_arrow_forward) }, stringResource(R.string.recap_up_next), it.title) }
     }
 }
+
+private fun countRow(
+    icon: @Composable () -> Unit,
+    label: String,
+    value: Long,
+): (@Composable () -> Unit)? = if (value == 0L) null else ({ CountRow(icon, label, value) })
 
 @Composable
 private fun RowIcon(id: Int) {
@@ -326,8 +361,6 @@ private fun CountRow(
     label: String,
     value: Long,
 ) {
-    if (value == 0L) return
-
     WeekRow(icon) {
         Text(label, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge)
         Text(
