@@ -47,8 +47,6 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.ceremonies.CertificateCeremony
-import com.zoonk.android.feature.ceremonies.SessionCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.player.LessonNotWrittenNotice
 import com.zoonk.android.feature.player.LessonWriting
@@ -325,20 +323,6 @@ private fun SessionSummaryContent(
         return
     }
 
-    // A completion whose answer was lost brings its certificates back here, before the session's milestone.
-    val certificates = summary.certificates.map { it.naming }
-    var certificatesClosed by rememberSaveable(certificates.map { it.code }) { mutableStateOf(false) }
-    if (certificates.isNotEmpty() && !certificatesClosed) {
-        CertificateCeremony(app, certificates, { certificatesClosed = true }, { navigator.open(AppRoute.Subscription) }, app.timeSource)
-        return
-    }
-
-    viewModel.ceremony(summary.ceremony)?.let { milestone ->
-        LaunchedEffect(milestone) { viewModel.holdCeremony(milestone) }
-        SessionCeremony(app, milestone, viewModel::closeCeremony)
-        return
-    }
-
     val visit = viewModel.summaryVisit
     LaunchedEffect(visitId) {
         if (viewModel.summaryVisit == null) viewModel.recordSummaryVisit(session.id, visitId, requested)
@@ -357,39 +341,41 @@ private fun SessionSummaryContent(
         return
     }
 
-    val learnerBuddy = learner.value?.buddy
-    val look = learnerBuddy?.look() ?: BuddyLook()
     val day = session.toDayView()
-    val goalId = session.goalId
     // Showing the offer claims it, so a re-read summary comes back without one; it stays for this visit.
     val offered = rememberSaveable(summary.sessionId) { summary.reminderOffer?.let { listOf(it.time, it.timeZone) }.orEmpty() }
     val reminderOffer = offered.takeIf { it.size == 2 }?.let { (time, zone) -> StudyReminderOffer(time = time, timeZone = zone) }
 
-    CelebrationScope(play = visit == SummaryVisit.First) {
-        SessionSummary(
+    if (stopped) {
+        DayStopped(
             summary = summary,
-            facts =
-                SummaryFacts(
-                    stopped = stopped,
-                    goalKind = goalKind,
-                    bonus = session.fullMeal.bonus,
-                    guest = learner.value?.identity?.isAnonymous == true,
-                ),
-            buddy = look,
-            buddyName = buddyName(look.kind, learnerBuddy?.name),
-            busy = viewModel.busy,
-            failed = viewModel.failed,
-            actions =
-                SummaryActions(
-                    keepGoing = { viewModel.keepGoing(session.id) },
-                    extraTime = { goalId?.let { viewModel.extraTime(day, it) } },
-                    seeMistakes = { navigator.open(AppRoute.Mistakes) },
-                    signUp = { navigator.open(AppRoute.Login) },
-                    finish = navigator::closeTask,
-                ),
-            reminderOffer = reminderOffer?.let { offer -> { ReminderOfferCard(app, offer) } },
+            day = day,
+            keepGoing = { viewModel.keepGoing(session.id) },
+            busy = viewModel.busy == SessionAction.KeepGoing,
+            failed = viewModel.failed == SessionAction.KeepGoing,
+            finish = navigator::closeTask,
         )
+        return
     }
+
+    DayEnd(
+        summary = summary,
+        facts =
+            SummaryFacts(
+                goalKind = goalKind,
+                guest = learner.value?.identity?.isAnonymous == true,
+                localDate = day.localDate,
+                week = summary.week?.days ?: day.week.days,
+            ),
+        firstVisit = visit == SummaryVisit.First,
+        actions =
+            SummaryActions(
+                seeMistakes = { navigator.open(AppRoute.Mistakes) },
+                signUp = { navigator.open(AppRoute.Login) },
+                finish = navigator::closeTask,
+            ),
+        reminder = reminderOffer?.let { offer -> { ReminderRow(app, offer) } },
+    )
 }
 
 /**

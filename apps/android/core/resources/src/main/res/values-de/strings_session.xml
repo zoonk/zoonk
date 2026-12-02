@@ -175,45 +175,11 @@
     <!-- %1$s is the buddy's name. -->
     <string name="session_energy_glowing">%1$s leuchtet jetzt.</string>
     <string name="session_energy_detail">Richtige Antworten erhöhen sie. Wenn du einen Tag aussetzt, sinkt sie ein wenig.</string>
-    <string name="session_summary_eyebrow">Heutige Lerneinheit</string>
     <string name="session_summary_done_for_now">Fürs Erste geschafft</string>
-    <string name="session_summary_done_under_minute">In weniger als einer Minute geschafft</string>
-    <!-- %1$s is how long the session took, such as "13 min". -->
-    <string name="session_summary_done_in">Geschafft in %1$s</string>
-    <!-- After Stop for today; %1$s is the time studied, such as "13 min". -->
-    <string name="session_summary_so_far">Bisher %1$s</string>
-    <string name="session_summary_right">Richtig</string>
-    <!-- What TalkBack says for "3/5" right answers. -->
-    <string name="session_summary_right_spoken">%1$d von %2$d</string>
-    <!-- Right minus wrong on questions that take points off for a wrong answer. -->
-    <string name="session_summary_net">netto %1$s</string>
     <string name="session_summary_preparation">Vorbereitung</string>
     <string name="session_summary_progress">Fortschritt</string>
-    <string name="session_summary_brain_power">Brain Power</string>
-    <!-- Points earned, such as "+120". -->
-    <string name="session_summary_plus">+%1$s</string>
-    <string name="session_summary_up_from">Gestiegen von %1$s</string>
-    <string name="session_summary_down_from">Gesunken von %1$s</string>
-    <string name="session_summary_skills_rose">Verbesserte Fähigkeiten</string>
     <string name="session_summary_tomorrow">Morgen</string>
-    <string name="session_summary_earned_today">Heute verdient</string>
-    <string name="session_summary_rewards">Belohnungen</string>
-    <!-- The learner's study buddy, by name, as TalkBack describes the picture. -->
-    <string name="session_summary_buddy_happy">%1$s freut sich über heute</string>
-    <!-- The day's only mission is done. -->
-    <string name="session_summary_mission_done">Geschafft</string>
-    <plurals name="session_summary_missions_done">
-        <item quantity="one">Alle %d geschafft</item>
-        <item quantity="other">Alle %d geschafft</item>
-    </plurals>
-    <plurals name="session_summary_levels_gained">
-        <item quantity="one">+%d Level</item>
-        <item quantity="other">+%d Level</item>
-    </plurals>
-    <!-- %1$s is how many questions in a row were right, such as "5". -->
-    <string name="session_summary_streak">%1$s hintereinander richtig</string>
     <string name="session_summary_see_mistakes">Fehler ansehen</string>
-    <string name="session_summary_keep_going">Weiterlernen</string>
     <string name="session_summary_finish">Abschließen</string>
     <string name="session_summary_save_note">Speichere deinen Plan, damit er beim nächsten Mal für dich bereitsteht.</string>
     <string name="session_summary_create_account">Kostenloses Konto erstellen</string>

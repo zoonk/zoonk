@@ -167,8 +167,9 @@ fun Story(
         index = next
     }
 
+    val restored = remember { drawn != NONE }
     LaunchedEffect(Unit) {
-        if (!live || hasOpening || drawn != NONE) return@LaunchedEffect
+        if (!live || hasOpening || restored) return@LaunchedEffect
         val beat = beats.firstOrNull() ?: return@LaunchedEffect
         opened(0)
         if (openingSound) sounds?.play(beat.sound, view, silent = !soundsOn)

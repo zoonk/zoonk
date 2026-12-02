@@ -168,43 +168,11 @@
     <!-- %1$s is the buddy's name. -->
     <string name="session_energy_glowing">%1$s(이)가 이제 빛나고 있어요.</string>
     <string name="session_energy_detail">문제를 맞히면 올라가요. 하루 쉬면 조금 내려가요.</string>
-    <string name="session_summary_eyebrow">오늘의 학습</string>
     <string name="session_summary_done_for_now">일단 여기까지</string>
-    <string name="session_summary_done_under_minute">1분도 안 돼 끝냈어요</string>
-    <!-- %1$s is how long the session took, such as "13 min". -->
-    <string name="session_summary_done_in">%1$s 만에 완료</string>
-    <!-- After Stop for today; %1$s is the time studied, such as "13 min". -->
-    <string name="session_summary_so_far">지금까지 %1$s</string>
-    <string name="session_summary_right">정답</string>
-    <!-- What TalkBack says for "3/5" right answers. -->
-    <string name="session_summary_right_spoken">정답 %1$d개, 전체 %2$d개</string>
-    <!-- Right minus wrong on questions that take points off for a wrong answer. -->
-    <string name="session_summary_net">감점 후 %1$s</string>
     <string name="session_summary_preparation">준비도</string>
     <string name="session_summary_progress">진도</string>
-    <string name="session_summary_brain_power">두뇌력</string>
-    <!-- Points earned, such as "+120". -->
-    <string name="session_summary_plus">+%1$s</string>
-    <string name="session_summary_up_from">%1$s에서 상승</string>
-    <string name="session_summary_down_from">%1$s에서 하락</string>
-    <string name="session_summary_skills_rose">숙련도가 오른 스킬</string>
     <string name="session_summary_tomorrow">내일</string>
-    <string name="session_summary_earned_today">오늘 얻은 보상</string>
-    <string name="session_summary_rewards">보상</string>
-    <!-- The learner's study buddy, by name, as TalkBack describes the picture. -->
-    <string name="session_summary_buddy_happy">오늘 하루에 만족한 %1$s</string>
-    <!-- The day's only mission is done. -->
-    <string name="session_summary_mission_done">완료</string>
-    <plurals name="session_summary_missions_done">
-        <item quantity="other">%d개 모두 완료</item>
-    </plurals>
-    <plurals name="session_summary_levels_gained">
-        <item quantity="other">+%d레벨</item>
-    </plurals>
-    <!-- %1$s is how many questions in a row were right, such as "5". -->
-    <string name="session_summary_streak">%1$s문제 연속 정답</string>
     <string name="session_summary_see_mistakes">오답 보기</string>
-    <string name="session_summary_keep_going">계속하기</string>
     <string name="session_summary_finish">마치기</string>
     <string name="session_summary_save_note">다음에도 볼 수 있도록 계획을 저장하세요.</string>
     <string name="session_summary_create_account">무료 계정 만들기</string>

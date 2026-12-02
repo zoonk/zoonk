@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -17,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalContext
@@ -48,11 +50,14 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TimeOfDayDialog
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.StudyReminderOffer
 import kotlinx.coroutines.launch
 import java.time.LocalTime
+import java.util.TimeZone
 
 enum class OfferStep { Claiming, Asking, Blocked, PushOn, EmailOn, Gone }
 
@@ -93,12 +98,24 @@ class ReminderOfferViewModel(
         }
     }
 
+    /** A time picked while it's off is only what turning it on saves. */
     fun pick(time: LocalTime) {
         this.time = time.nearestQuarterHour().toString()
+        if (isOn) save(step) { reminders.update(time = this.time) }
     }
 
-    fun decline() {
-        step = OfferStep.Gone
+    val isOn get() = step == OfferStep.PushOn || step == OfferStep.EmailOn
+
+    fun turnOff() {
+        val off =
+            if (step ==
+                OfferStep.EmailOn
+            ) {
+                suspend { reminders.update(emailOn = false) }
+            } else {
+                suspend { reminders.update(pushOn = false) }
+            }
+        save(OfferStep.Asking, off)
     }
 
     /** Android won't show notifications. */
@@ -146,12 +163,12 @@ class ReminderOfferViewModel(
 }
 
 /**
- * Under what comes tomorrow, never in place of what comes next. "Remind me" asks Android for notifications
- * only then; while Android refuses, the learner can open its settings or, with an account, get
- * email instead.
+ * The study reminder as one row on the day's Tomorrow screen: its time and a switch, answered where the day ends. Turning it
+ * on asks Android for notifications only then; while Android refuses, the learner can open its settings or, with an
+ * account, get email instead. Nothing shows until this showing claimed the offer.
  */
 @Composable
-fun ReminderOfferCard(
+fun ReminderRow(
     app: AppContainer,
     offer: StudyReminderOffer,
 ) {
@@ -163,71 +180,53 @@ fun ReminderOfferCard(
     val ask = rememberReminderPermission { allowed -> if (allowed) viewModel.turnOnPush() else viewModel.blocked() }
     var picking by rememberSaveable { mutableStateOf(false) }
     val time = reminderTime(viewModel.time)
+    val otherZone = offer.timeZone.takeIf { it != TimeZone.getDefault().id }?.let { reminderZone(it) }
 
-    // Back from Android's settings with notifications on: the learner already said "Remind me".
+    LaunchedEffect(Unit) { viewModel.seen() }
+    // Back from Android's settings with notifications on: the learner already turned it on.
     LaunchedEffect(canShow, viewModel.step) { if (canShow && viewModel.step == OfferStep.Blocked) viewModel.turnOnPush() }
 
-    if (viewModel.step == OfferStep.Gone) return
+    if (viewModel.step == OfferStep.Claiming || viewModel.step == OfferStep.Gone) return
 
-    // A learner who never scrolls to it keeps the offer for their next summary.
-    OutlinedCard(Modifier.fillMaxWidth().onVisibilityChanged(minFractionVisible = 0.5f) { if (it) viewModel.seen() }) {
-        Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            when (viewModel.step) {
-                OfferStep.Claiming -> {
-                    OfferWords(stringResource(R.string.reminders_offer_title), time)
+    val turn = { on: Boolean ->
+        if (on) {
+            viewModel.asked()
+            ask()
+        } else {
+            viewModel.turnOff()
+        }
+    }
+
+    Column(Modifier.fillMaxWidth()) {
+        HorizontalDivider()
+        ListRow(
+            headline = { Text(stringResource(R.string.reminders_remind_me)) },
+            modifier = Modifier.bleed(LIST_ITEM_INSET),
+            leading = { Icon(painterResource(R.drawable.ic_notifications), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+            supporting = { Text(otherZone ?: stringResource(R.string.reminders_row_detail)) },
+            trailing = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = { picking = true }, enabled = !viewModel.saving) { Text(time) }
+                    Switch(checked = viewModel.isOn, onCheckedChange = turn, enabled = !viewModel.saving)
                 }
-
-                OfferStep.Asking -> {
-                    OfferWords(stringResource(R.string.reminders_offer_title), time)
-                    ListRow(
-                        headline = { Text(stringResource(R.string.reminders_time)) },
-                        supporting = { Text(reminderZone(offer.timeZone)) },
-                        meta = { Text(time) },
-                        onClick = { picking = true },
-                        enabled = !viewModel.saving,
-                    )
-                    Failure(viewModel.failed)
-                    OfferActions {
-                        OutlinedButton(
-                            onClick = {
-                                viewModel.asked()
-                                ask()
-                            },
-                            busy = viewModel.saving,
-                        ) { Text(stringResource(R.string.reminders_remind_me)) }
-                        TextButton(onClick = viewModel::decline, enabled = !viewModel.saving) {
-                            Text(stringResource(R.string.reminders_no_thanks))
+            },
+        )
+        HorizontalDivider()
+        if (viewModel.step == OfferStep.Blocked) {
+            val context = LocalContext.current
+            Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OfferNote(R.drawable.ic_notifications_off, stringResource(R.string.reminders_notifications_off))
+                OfferActions {
+                    OutlinedButton(onClick = context::openNotificationSettings) { Text(stringResource(R.string.reminders_open_settings)) }
+                    if (hasAccount) {
+                        TextButton(onClick = viewModel::email, busy = viewModel.saving) {
+                            Text(stringResource(R.string.reminders_email_instead))
                         }
                     }
                 }
-
-                OfferStep.Blocked -> {
-                    val context = LocalContext.current
-                    OfferNote(R.drawable.ic_notifications_off, stringResource(R.string.reminders_notifications_off))
-                    Failure(viewModel.failed)
-                    OfferActions {
-                        OutlinedButton(
-                            onClick = context::openNotificationSettings,
-                        ) { Text(stringResource(R.string.reminders_open_settings)) }
-                        if (hasAccount) {
-                            TextButton(onClick = viewModel::email, busy = viewModel.saving) {
-                                Text(stringResource(R.string.reminders_email_instead))
-                            }
-                        }
-                    }
-                }
-
-                OfferStep.PushOn -> {
-                    OfferWords(stringResource(R.string.reminders_on), time, announced = true)
-                }
-
-                OfferStep.EmailOn -> {
-                    OfferWords(stringResource(R.string.reminders_email_on), time, announced = true)
-                }
-
-                OfferStep.Gone -> {}
             }
         }
+        Failure(viewModel.failed)
     }
 
     if (picking) {
@@ -242,41 +241,13 @@ fun ReminderOfferCard(
     }
 }
 
-/** The offer's question, or once answered what's on, over the promise it keeps at [time]. */
-@Composable
-private fun OfferWords(
-    title: String,
-    time: String,
-    announced: Boolean = false,
-) {
-    Column(
-        Modifier
-            .padding(horizontal = LIST_ITEM_INSET)
-            .semantics { if (announced) liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            title,
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            stringResource(R.string.reminders_offer_body, time),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
 @Composable
 private fun OfferNote(
     icon: Int,
     text: String,
 ) {
     Row(
-        Modifier
-            .padding(horizontal = LIST_ITEM_INSET)
-            .semantics { liveRegion = LiveRegionMode.Polite },
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
@@ -289,9 +260,7 @@ private fun Failure(failed: Boolean) {
     if (!failed) return
     Text(
         stringResource(R.string.reminders_save_failed),
-        Modifier
-            .padding(horizontal = LIST_ITEM_INSET)
-            .semantics { liveRegion = LiveRegionMode.Polite },
+        Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
         color = MaterialTheme.colorScheme.error,
         style = MaterialTheme.typography.bodyMedium,
     )
@@ -300,7 +269,6 @@ private fun Failure(failed: Boolean) {
 @Composable
 private fun OfferActions(content: @Composable () -> Unit) {
     FlowRow(
-        Modifier.padding(horizontal = LIST_ITEM_INSET),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) { content() }

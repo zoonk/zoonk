@@ -206,9 +206,10 @@ fun StageText(
 
 @Composable
 fun StageReadouts(content: @Composable () -> Unit) {
+    val center = LocalStageAlign.current == StageAlign.Center
     FlowRow(
         Modifier.padding(top = if (stageIsShort()) 16.dp else 32.dp).fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(24.dp, if (center) Alignment.CenterHorizontally else Alignment.Start),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         itemVerticalAlignment = Alignment.Bottom,
     ) { content() }
