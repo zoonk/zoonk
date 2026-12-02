@@ -67,6 +67,8 @@ import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BarNoteRoom
@@ -194,6 +196,7 @@ fun TodayDay(
         )
     FollowLessonsBeingWritten(read.day.lessonsBeingWritten, refreshIfLessonsMoved)
     val model = remember(read, poll.stalled) { TodayDayModel(read, poll.stalled) }
+    ReadAgainWhenLessonsReturn(model.allowance?.limit, today)
     val fresh by today.freshState.collectAsStateWithLifecycle()
     val activity = LocalActivity.current
     DisposableEffect(viewModel, read.noticeVisit()) { onDispose { if (activity?.isChangingConfigurations != true) viewModel.endVisit() } }
@@ -570,4 +573,17 @@ private fun TodayExamOver(
         onArchive = { viewModel.archiveGoal(goal.id) },
         onKeepStudying = { viewModel.keepStudying(goal.id) },
     )
+}
+
+/**
+ * Main's `useRereadWhenLessonsReturn`: at the cap, the day is read again once when the next free lesson comes back, so
+ * the limit's row, the lesson's lock and Continue change together. A read that still names the same moment doesn't ask again.
+ */
+@Composable
+private fun ReadAgainWhenLessonsReturn(
+    limit: Limit.Reached?,
+    today: Resource<TodayRead>,
+) {
+    val returned = limitLifted(limit)
+    LaunchedEffect(returned, limit?.availableAt) { if (returned) today.refresh() }
 }
