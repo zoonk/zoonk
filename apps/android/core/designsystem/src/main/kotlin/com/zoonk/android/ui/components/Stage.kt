@@ -237,21 +237,22 @@ fun StageTitle(
 ) {
     val center = LocalStageAlign.current == StageAlign.Center
     val wide = stageIsWide()
-    Text(
+    WholeWordsText(
         text,
-        modifier
-            .padding(
-                top =
-                    when {
-                        stageIsShort() || !center -> 12.dp
-                        wide -> 40.dp
-                        else -> 24.dp
-                    },
-            ).fillMaxWidth()
-            .semantics {
-                heading()
-                liveRegion = LiveRegionMode.Polite
-            },
+        modifier =
+            modifier
+                .padding(
+                    top =
+                        when {
+                            stageIsShort() || !center -> 12.dp
+                            wide -> 40.dp
+                            else -> 24.dp
+                        },
+                ).fillMaxWidth()
+                .semantics {
+                    heading()
+                    liveRegion = LiveRegionMode.Polite
+                },
         style =
             MaterialTheme.typography.headlineMedium.let {
                 if (wide) it.copy(fontSize = 48.sp, lineHeight = 52.8.sp, letterSpacing = (-0.03).em) else it

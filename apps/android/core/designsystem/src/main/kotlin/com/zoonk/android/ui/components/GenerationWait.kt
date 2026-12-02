@@ -163,7 +163,7 @@ fun IndeterminateWait(
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, titleModifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            WholeWordsText(title, MaterialTheme.typography.headlineSmall, titleModifier.semantics { heading() })
             Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
         }
         CircularProgressIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, strokeWidth = 2.dp)

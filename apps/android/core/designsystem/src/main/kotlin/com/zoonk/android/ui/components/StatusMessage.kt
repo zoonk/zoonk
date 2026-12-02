@@ -61,7 +61,7 @@ fun StatusMessage(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.size(16.dp))
-                Text(
+                WholeWordsText(
                     text = title,
                     modifier = Modifier.widthIn(max = READABLE_WIDTH).semantics { heading() },
                     textAlign = TextAlign.Center,
