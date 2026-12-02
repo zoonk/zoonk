@@ -29,13 +29,19 @@ const DIGIT_GROUP = /^\p{Nd}+$/u;
 
 const EMAIL_LOCAL_PART = String.raw`[\da-z]+(?:(?:[._+-]|\s+(?:dot|period|plus|underscore|hyphen)\s+)[\da-z]+)*`;
 const EMAIL_DOMAIN_LABEL = String.raw`[\da-z]+(?:(?:-|\s+hyphen\s+)[\da-z]+)*`;
-const EMAIL_DOMAIN_CONTINUATION = String.raw`(?:\.(?:[ \t]+(?=(?-i:[\da-z])))?|\s+(?:dot|period)\s+)${EMAIL_DOMAIN_LABEL}`;
-const EMAIL_DOMAIN = String.raw`${EMAIL_DOMAIN_LABEL}(?:${EMAIL_DOMAIN_CONTINUATION})+?`;
 
-const ENGLISH_EMAIL_ADDRESS = new RegExp(
-  String.raw`(?<![\w.'’+@-])(?<address>${EMAIL_LOCAL_PART}(?:@|\s+at\s+)${EMAIL_DOMAIN})(?![\w+@-]|${EMAIL_DOMAIN_CONTINUATION})`,
-  "giu",
-);
+function englishEmailPattern(dot: string): RegExp {
+  const continuation = String.raw`(?:${dot}|\s+(?:dot|period)\s+)${EMAIL_DOMAIN_LABEL}`;
+  const domain = String.raw`${EMAIL_DOMAIN_LABEL}(?:${continuation})+`;
+
+  return new RegExp(
+    String.raw`(?<![\w.'’+@-])(?<address>${EMAIL_LOCAL_PART}(?:@|\s+at\s+)${domain})(?![\w+@-]|${continuation})`,
+    "giu",
+  );
+}
+
+const ENGLISH_EMAIL_ADDRESS = englishEmailPattern(String.raw`\.`);
+const ENGLISH_EMAIL_WITH_SPACES = englishEmailPattern(String.raw`\.[ \t]*`);
 
 const EMAIL_SYMBOLS: Readonly<Record<string, string>> = {
   at: "@",
@@ -112,26 +118,82 @@ function emailToken(address: string): string {
     );
 }
 
-function toExpectedWords({
+function toWords({ language, text }: { language: string; text: string }): ExpectedWord[] {
+  return text
+    .split(/\s+/u)
+    .map((word) => ({ text: word, tokens: toTokens({ language, text: word }) }))
+    .filter((word) => word.tokens.length > 0);
+}
+
+type EmailReference = { address: string; nextWord: string };
+
+function emailEnd(candidate: string, references: readonly EmailReference[]): number {
+  const spacedDots = Array.from(candidate.matchAll(/\.[ \t]+/gu), (match) => match.index);
+
+  if (spacedDots.length === 0) {
+    return candidate.length;
+  }
+
+  const ends = [...spacedDots, candidate.length];
+
+  const matchingEnd = ends.findLast((end) => {
+    const address = emailToken(candidate.slice(0, end));
+    const nextWord = /^[\da-z-]+/iu.exec(candidate.slice(end + 1).trimStart())?.[0].toLowerCase();
+
+    return references.some(
+      (reference) =>
+        reference.address === address &&
+        (end === candidate.length || reference.nextWord === nextWord),
+    );
+  });
+
+  if (matchingEnd !== undefined) {
+    return matchingEnd;
+  }
+
+  const punctuation = spacedDots.find(
+    (end) => candidate.slice(0, end).search(ENGLISH_EMAIL_ADDRESS) === 0,
+  );
+
+  const prefix = punctuation === undefined ? candidate : candidate.slice(0, punctuation);
+
+  return references.some((reference) => reference.address === emailToken(prefix))
+    ? candidate.length
+    : prefix.length;
+}
+
+function toEmailWords({
   language,
-  matchEmail,
+  reference,
   text,
 }: {
   language: string;
-  matchEmail: boolean;
+  reference?: string;
   text: string;
 }): ExpectedWord[] {
-  const parts = matchEmail ? text.split(ENGLISH_EMAIL_ADDRESS) : [text];
+  const references = Array.from((reference ?? "").matchAll(ENGLISH_EMAIL_ADDRESS), (match) => {
+    const [address] = match;
+    const following = reference?.slice(match.index + address.length) ?? "";
 
-  return parts
-    .flatMap((part, index) =>
-      index % 2 === 1
-        ? [{ text: part, tokens: [emailToken(part)] }]
-        : part
-            .split(/\s+/u)
-            .map((word) => ({ text: word, tokens: toTokens({ language, text: word }) })),
-    )
-    .filter((word) => word.tokens.length > 0);
+    return {
+      address: emailToken(address),
+      nextWord: toTokens({ language, text: following })[0] ?? "",
+    };
+  });
+
+  return text.split(ENGLISH_EMAIL_WITH_SPACES).flatMap((part, index) => {
+    if (index % 2 === 0) {
+      return toWords({ language, text: part });
+    }
+
+    const end = emailEnd(part, references);
+    const address = part.slice(0, end);
+
+    return [
+      { text: address, tokens: [emailToken(address)] },
+      ...toWords({ language, text: part.slice(end) }),
+    ];
+  });
 }
 
 type TokenOutcome = { heardIndex: number | null; matched: boolean };
@@ -211,10 +273,12 @@ function alignTokens({
   const matchEmail =
     getBaseLanguage(language) === "en" && (expected.includes("@") || heard.includes("@"));
 
-  const expectedWords = toExpectedWords({ language, matchEmail, text: expected });
+  const expectedWords = matchEmail
+    ? toEmailWords({ language, text: expected })
+    : toWords({ language, text: expected });
 
   const heardTokens = matchEmail
-    ? toExpectedWords({ language, matchEmail, text: heard }).flatMap((word) => word.tokens)
+    ? toEmailWords({ language, reference: expected, text: heard }).flatMap((word) => word.tokens)
     : toTokens({ language, text: heard });
 
   const outcomes = getTokenOutcomes({
