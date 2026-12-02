@@ -142,6 +142,13 @@ export const activityRenderers: {
     template: "numberLine",
   }),
   patternTester: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./pattern-tester/pattern-tester-explain").then(
+          (module) => module.PatternTesterExplain,
+        ),
+      when: ({ isCorrect }) => !isCorrect,
+    },
     load: () =>
       import("./pattern-tester/pattern-tester-activity").then(
         (module) => module.PatternTesterActivity,
