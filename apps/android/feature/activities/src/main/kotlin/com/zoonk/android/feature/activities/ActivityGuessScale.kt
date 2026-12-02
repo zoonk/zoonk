@@ -42,8 +42,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Main's `ActivityGuessReveal`: a guess on [scale], then, once checked, the [actual] value on the
- * same scale, how far off the guess was and what [explains] it.
+ * Main's `ActivityGuessReveal`: a guess on [scale], then, once checked, the [actual] value on the same scale, in room the scale
+ * holds from the start. How far off the guess was and why are in Explain.
  */
 @Composable
 fun ActivityGuessReveal(
@@ -53,7 +53,6 @@ fun ActivityGuessReveal(
     actual: Double?,
     props: ActivityProps,
     onGuessChange: (Double) -> Unit,
-    explains: @Composable ColumnScope.() -> Unit,
 ) {
     val locale = currentLocale()
     val format = { value: Double -> formatAmount(value, locale, currencyUnit(unit)) }
@@ -68,12 +67,6 @@ fun ActivityGuessReveal(
     val unitLabel = guessUnitLabel(unit)
     ActivityCanvas(description = listOfNotNull(description, unitLabel).joinToString(" ")) {
         ActivityGuessScale(scale, unit, guess, revealed, disabled = props.isLocked, onGuessChange = onGuessChange)
-        if (revealed != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (guess != null) ActivityGuessComparison(revealed, guess, props.isCorrect == true, unit)
-                explains()
-            }
-        }
     }
 }
 
