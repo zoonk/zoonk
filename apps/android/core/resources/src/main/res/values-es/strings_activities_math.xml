@@ -32,7 +32,6 @@
   "activities_math_chance_description": "c6f7b9ecaa2fb122bfb93aa68669a9d22a420d1ac569bb20bdf6c01f49a87af1",
   "activities_math_chance_no": "e715b8d22768fe410b4fb2aca064393f9517472f29295ce91a7546425b8a6af5",
   "activities_math_chance_pick_first": "e8cd24c5f69794b685e2ac8de54e2c9eb68641d5b0183676d0b7c14b8d8ee25a",
-  "activities_math_chance_result": "7919f21c31b46415cee1dccd70a17f2b505b9de401c92256a15afac2776651ce",
   "activities_math_chance_runs": "3b141133218bdde8e4a1ada2b350c79e27d23caf240c1c440c9e831eeff14467",
   "activities_math_chance_yes": "a811b78044c4ef2ba26a17a1ee899966b63e10d1e25697784ed8fc2367b1a73c",
   "activities_math_chance_your_guess": "ee808545cba4fb581fdd4bed2738067914f488b1b3569f1e32e509f075337c53",
@@ -204,7 +203,6 @@
     <!-- Shown where the simulation's chart will be, before the learner checks a guess. -->
     <string name="activities_math_chance_pick_first">Elige tu suposición y compruébala para iniciar la simulación.</string>
     <!-- Once the runs are in: the event, how often it came up, and its exact chance, like "Exactly 5 heads in 24% of the runs. The exact chance is 25%." -->
-    <string name="activities_math_chance_result">%1$s en el %2$s de las repeticiones. La probabilidad exacta es %3$s.</string>
     <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s: el resultado fue %2$s en el %3$s de los casos.</string>
     <!-- Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
