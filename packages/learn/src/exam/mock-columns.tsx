@@ -34,7 +34,7 @@ const PERCENT = 100;
 const LEAST_FILL = 4;
 
 /** The share a column fills: right answers, or the net score where wrong answers cost. */
-export function getMockShare(
+function getMockShare(
   mock: Pick<ExamMockSummary, "correct" | "measure" | "scoring" | "total">,
 ) {
   if (mock.total <= 0) {
