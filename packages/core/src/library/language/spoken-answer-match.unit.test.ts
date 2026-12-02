@@ -128,6 +128,26 @@ describe(matchSpokenAnswer, () => {
     },
     {
       correct: true,
+      expected: "Email alex@example.com. Don't forget.",
+      heard: "Email alex@example.com. Don't forget.",
+    },
+    {
+      correct: true,
+      expected: "Email alex@example.com. Can not reply today.",
+      heard: "email alex@example.com. can’t reply today",
+    },
+    {
+      correct: true,
+      expected: "Email alex@example.com. Won’t reply today.",
+      heard: "email alex@example.com. will not reply today",
+    },
+    {
+      correct: true,
+      expected: "Email alex@example.com. Don't use sam@example.org.",
+      heard: "email alex at example dot com. do not use sam at example dot org",
+    },
+    {
+      correct: true,
       expected: "My email is alex@example.co.uk. Please reply.",
       heard: "my email is alex@example.co. UK. please reply",
     },

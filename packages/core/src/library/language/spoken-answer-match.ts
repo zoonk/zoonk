@@ -6,6 +6,7 @@ import {
   joinContractions,
 } from "./_utils/english-contractions";
 import { toSimplifiedChinese } from "./_utils/simplified-chinese";
+import { getSpokenEmailSpans } from "./_utils/spoken-email";
 import { alignWords } from "./_utils/word-alignment";
 
 type SpokenWordStatus = "correct" | "different" | "missed";
@@ -26,31 +27,6 @@ const MISSED_START_MIN_MIC_STARTUP_MS = 400;
 const SHORTEST_WORD_MS = 200;
 const LONE_LETTER = /^\p{L}\p{M}*$/u;
 const DIGIT_GROUP = /^\p{Nd}+$/u;
-
-const EMAIL_LOCAL_PART = String.raw`[\da-z]+(?:(?:[._+-]|\s+(?:dot|period|plus|underscore|hyphen)\s+)[\da-z]+)*`;
-const EMAIL_DOMAIN_LABEL = String.raw`[\da-z]+(?:(?:-|\s+hyphen\s+)[\da-z]+)*`;
-
-function englishEmailPattern(dot: string): RegExp {
-  const continuation = String.raw`(?:${dot}|\s+(?:dot|period)\s+)${EMAIL_DOMAIN_LABEL}`;
-  const domain = String.raw`${EMAIL_DOMAIN_LABEL}(?:${continuation})+`;
-
-  return new RegExp(
-    String.raw`(?<![\w.'’+@-])(?<address>${EMAIL_LOCAL_PART}(?:@|\s+at\s+)${domain})(?![\w+@-]|${continuation})`,
-    "giu",
-  );
-}
-
-const ENGLISH_EMAIL_ADDRESS = englishEmailPattern(String.raw`\.`);
-const ENGLISH_EMAIL_WITH_SPACES = englishEmailPattern(String.raw`\.[ \t]*`);
-
-const EMAIL_SYMBOLS: Readonly<Record<string, string>> = {
-  at: "@",
-  dot: ".",
-  hyphen: "-",
-  period: ".",
-  plus: "+",
-  underscore: "_",
-};
 
 const CHINESE_SCRIPT_LANGUAGES: ReadonlySet<string> = new Set(["yue", "zh"]);
 
@@ -108,58 +84,11 @@ function getTokenSeparator(language: string): string {
 
 type ExpectedWord = { text: string; tokens: readonly string[] };
 
-function emailToken(address: string): string {
-  return address
-    .toLowerCase()
-    .replaceAll(/\.\s+/gu, ".")
-    .replaceAll(
-      /\s+(?<symbol>at|dot|hyphen|period|plus|underscore)\s+/gu,
-      (separator, word: string) => EMAIL_SYMBOLS[word] ?? separator,
-    );
-}
-
 function toWords({ language, text }: { language: string; text: string }): ExpectedWord[] {
   return text
     .split(/\s+/u)
     .map((word) => ({ text: word, tokens: toTokens({ language, text: word }) }))
     .filter((word) => word.tokens.length > 0);
-}
-
-type EmailReference = { address: string; nextWord: string };
-
-function emailEnd(candidate: string, references: readonly EmailReference[]): number {
-  const spacedDots = Array.from(candidate.matchAll(/\.[ \t]+/gu), (match) => match.index);
-
-  if (spacedDots.length === 0) {
-    return candidate.length;
-  }
-
-  const ends = [...spacedDots, candidate.length];
-
-  const matchingEnd = ends.findLast((end) => {
-    const address = emailToken(candidate.slice(0, end));
-    const nextWord = /^[\da-z-]+/iu.exec(candidate.slice(end + 1).trimStart())?.[0].toLowerCase();
-
-    return references.some(
-      (reference) =>
-        reference.address === address &&
-        (end === candidate.length || reference.nextWord === nextWord),
-    );
-  });
-
-  if (matchingEnd !== undefined) {
-    return matchingEnd;
-  }
-
-  const punctuation = spacedDots.find(
-    (end) => candidate.slice(0, end).search(ENGLISH_EMAIL_ADDRESS) === 0,
-  );
-
-  const prefix = punctuation === undefined ? candidate : candidate.slice(0, punctuation);
-
-  return references.some((reference) => reference.address === emailToken(prefix))
-    ? candidate.length
-    : prefix.length;
 }
 
 function toEmailWords({
@@ -171,29 +100,18 @@ function toEmailWords({
   reference?: string;
   text: string;
 }): ExpectedWord[] {
-  const references = Array.from((reference ?? "").matchAll(ENGLISH_EMAIL_ADDRESS), (match) => {
-    const [address] = match;
-    const following = reference?.slice(match.index + address.length) ?? "";
-
-    return {
-      address: emailToken(address),
-      nextWord: toTokens({ language, text: following })[0] ?? "",
-    };
+  const addresses = getSpokenEmailSpans({
+    reference,
+    text,
+    toTokens: (part) => toTokens({ language, text: part }),
   });
 
-  return text.split(ENGLISH_EMAIL_WITH_SPACES).flatMap((part, index) => {
-    if (index % 2 === 0) {
-      return toWords({ language, text: part });
-    }
+  const words = addresses.flatMap(({ address, start, token }, index) => [
+    ...toWords({ language, text: text.slice(addresses[index - 1]?.end ?? 0, start) }),
+    { text: address, tokens: [token] },
+  ]);
 
-    const end = emailEnd(part, references);
-    const address = part.slice(0, end);
-
-    return [
-      { text: address, tokens: [emailToken(address)] },
-      ...toWords({ language, text: part.slice(end) }),
-    ];
-  });
+  return [...words, ...toWords({ language, text: text.slice(addresses.at(-1)?.end ?? 0) })];
 }
 
 type TokenOutcome = { heardIndex: number | null; matched: boolean };
