@@ -11,6 +11,7 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { getAlternativeStudyBlockPosition } from "../alternative-study-block";
 import { readBlockPayload } from "../block-payload";
 import { type StudyCompletionQueue } from "../completion-queue-contract";
 import { getSessionMinutes, getVisibleSessionTotal } from "../session-minutes";
@@ -148,6 +149,7 @@ export async function loadCompletionQueue({
   const sessionCompleted = session.status === "completed" && nextBlockId === null;
 
   return {
+    alternativePosition: getAlternativeStudyBlockPosition(projection.blocks),
     blocks: projection.blocks,
     dayProgress: getDayProgress({
       catchUp: getDayCatchUp({

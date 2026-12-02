@@ -39,7 +39,7 @@ import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.TrueFalseWords
-import com.zoonk.android.feature.session.ReachedFacts
+import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepAnswer

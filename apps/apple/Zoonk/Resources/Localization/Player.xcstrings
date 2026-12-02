@@ -13818,16 +13818,16 @@
       "comment" : "After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too."
     },
     "Change your answer, then check it again." : {},
-    "Second try" : {
-      "comment" : "Chip over a lesson question the learner missed earlier, now asked again at the lesson's end."
-    },
     "Sounds" : {},
     "This question was already checked a few times today, so this answer doesn't count." : {
       "comment" : "Under “Not checked this time”, over a sample answer the learner can compare theirs with."
     },
     "Pause" : {},
     "Play again" : {},
-    "Play slowly" : {}
+    "Play slowly" : {},
+    "Again" : {
+      "comment" : "Chip over a lesson question the learner missed earlier, now asked again at the lesson's end."
+    }
   },
   "version" : "1.0"
 }

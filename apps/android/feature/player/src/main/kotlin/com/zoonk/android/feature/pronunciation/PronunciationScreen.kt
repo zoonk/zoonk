@@ -87,17 +87,17 @@ import com.zoonk.android.feature.audio.rememberRecordTap
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.audio.withoutFailure
-import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
-import com.zoonk.android.feature.ceremonies.MomentCeremony
-import com.zoonk.android.feature.ceremonies.SessionCeremony
-import com.zoonk.android.feature.ceremonies.momentBuddy
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.questions.ItemLine
 import com.zoonk.android.feature.questions.verdict
-import com.zoonk.android.feature.session.DayMoment
-import com.zoonk.android.feature.session.ReachedFacts
-import com.zoonk.android.feature.session.missionMomentFacts
+import com.zoonk.android.feature.story.Earned
+import com.zoonk.android.feature.story.ReachedFacts
+import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.StoryOpening
+import com.zoonk.android.feature.story.earnedBeats
+import com.zoonk.android.feature.story.momentBuddy
+import com.zoonk.android.feature.story.storyMissions
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
@@ -114,6 +114,7 @@ import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegments
@@ -165,7 +166,6 @@ fun PronunciationScreen(
             navigator,
             buddy = summary.value?.buddy,
             onReportSaveFailure = saveReport::open,
-            ceremony = { milestone, onClose -> SessionCeremony(app, milestone, onClose) },
         )
     }
 }
@@ -182,7 +182,6 @@ internal fun PronunciationTask(
     speech: SpeechPlayer,
     navigator: AppNavigator,
     buddy: LearnerSummaryBuddy?,
-    ceremony: MomentCeremony,
     onReportSaveFailure: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -190,7 +189,7 @@ internal fun PronunciationTask(
     val round = model.round
 
     if (round != null) {
-        PronunciationRoundScreen(round, model, speech, navigator, buddy, ceremony, onReportSaveFailure)
+        PronunciationRoundScreen(round, model, speech, navigator, buddy, onReportSaveFailure)
         return
     }
 
@@ -229,16 +228,12 @@ internal fun PronunciationRoundScreen(
     speech: SpeechPlayer,
     navigator: AppNavigator,
     buddy: LearnerSummaryBuddy?,
-    ceremony: MomentCeremony,
     onReportSaveFailure: () -> Unit = {},
 ) {
     VisitOf(round.visit)
     when (val step = round.step) {
         is RoundStep.Result -> {
-            MomentAfterCeremony(
-                step.result?.ceremony,
-                ceremony,
-            ) { RoundEnd(round, step.result, buddy, navigator::closeTask) }
+            RoundStory(round, step.result, navigator)
         }
 
         is RoundStep.Word -> {
@@ -667,31 +662,69 @@ private fun WordActions(
 }
 
 @Composable
+private fun RoundStory(
+    round: PronunciationRound,
+    result: PronunciationRoundResult?,
+    navigator: AppNavigator,
+) {
+    val earned =
+        remember(result) {
+            result
+                ?.let {
+                    earnedBeats(
+                        Earned(
+                            id = "pronunciation",
+                            ceremony = it.ceremony,
+                            certificates = it.certificates,
+                            level = it.reached.level,
+                            energy = it.reached.energy,
+                            missions = it.missionMoment?.storyMissions("pronunciation"),
+                        ),
+                    )
+                }.orEmpty()
+        }
+    Story(
+        beats = earned,
+        live = true,
+        onClose = navigator::closeTask,
+        navigate = navigator::open,
+        onDone = navigator::closeTask,
+        lastActions = { main ->
+            Button(onClick = navigator::closeTask, modifier = main) { Text(stringResource(R.string.pronunciation_done)) }
+        },
+        opening = { page -> RoundEnd(round, result, page, navigator::closeTask) },
+    )
+}
+
+@Composable
 private fun RoundEnd(
     round: PronunciationRound,
     result: PronunciationRoundResult?,
-    buddy: LearnerSummaryBuddy?,
+    page: StoryOpening,
     onDone: () -> Unit,
 ) {
+    val main = { page.next?.invoke(1) ?: onDone() }
     ResultScreen {
         val noWords = round.words.isEmpty()
         val title = if (result == null) R.string.pronunciation_nothing_said else R.string.pronunciation_practice_done
 
         TaskScaffold(
             onClose = onDone,
-            modifier = Modifier.taskKeys(onEnter = onDone, onEscape = onDone),
-            title = { Text(stringResource(R.string.pronunciation_title)) },
+            modifier = Modifier.taskKeys(onEnter = main, onEscape = onDone),
+            title = { StepsTitle(stringResource(R.string.pronunciation_title), page.after + 1, 0) },
             bottomBar = {
                 TaskActionBar {
                     TaskActions { width ->
-                        Button(onClick = onDone, modifier = width) { Text(stringResource(R.string.pronunciation_done)) }
+                        Button(onClick = main, modifier = width) {
+                            Text(stringResource(if (page.next != null) R.string.steps_continue else R.string.pronunciation_done))
+                        }
                     }
                 }
             },
         ) { padding ->
             ResultPages(
                 modifier = Modifier.padding(padding),
-                withMoment = true,
+                withMoment = false,
                 columnModifier = Modifier.taskColumn(),
                 done = {
                     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -714,28 +747,11 @@ private fun RoundEnd(
                             }
                         }
                     }
-                    result?.let { RoundMoment(it, buddy) }
                 },
                 next = {},
             )
         }
     }
-}
-
-@Composable
-private fun RoundMoment(
-    result: PronunciationRoundResult,
-    buddy: LearnerSummaryBuddy?,
-) {
-    val moment = buddy.momentBuddy()
-
-    DayMoment(
-        missions = result.missionMoment?.missionMomentFacts(),
-        reached = ReachedFacts(result.reached.level, result.reached.energy),
-        ceremony = result.ceremony?.kind,
-        buddy = moment.look,
-        buddyName = moment.name,
-    )
 }
 
 /** Enter presses the screen's main action and Escape leaves, as in the lesson player. */

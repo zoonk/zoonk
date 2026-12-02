@@ -1,20 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="missions_title">Today\'s missions</string>
     <string name="missions_done">Missions done</string>
-    <!-- %1$s is a formatted number of points. -->
-    <string name="missions_earned">You earned +%1$s Brain Power.</string>
-    <string name="missions_moment_all_done">Today\'s missions done!</string>
-    <string name="missions_moment_one_done">Mission done!</string>
-    <plurals name="missions_moment_done">
-        <item quantity="one">%d mission done!</item>
-        <item quantity="other">%d missions done!</item>
-    </plurals>
-    <plurals name="missions_moment_more">
-        <item quantity="one">%1$d more mission for +%2$s Brain Power</item>
-        <item quantity="other">%1$d more missions for +%2$s Brain Power</item>
-    </plurals>
-    <string name="missions_just_done">Just done</string>
     <string name="missions_brain_power">Brain Power</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">BP</string>

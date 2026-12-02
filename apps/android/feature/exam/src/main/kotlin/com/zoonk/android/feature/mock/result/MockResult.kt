@@ -27,13 +27,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.runner.MockRun
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.MockRunnerViewModel
 import com.zoonk.android.feature.mock.runner.StepColumn
+import com.zoonk.android.feature.story.Earned
+import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.earnedBeats
+import com.zoonk.android.feature.story.storyMissions
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
@@ -96,260 +99,280 @@ internal fun MockResult(
             if (preparation != null || offered.isNotEmpty() || movedTopics != null) add(MockResultPart.Plan)
         }
     val about = result?.let { mockAboutLines(view) }.orEmpty()
-    // A result opened again was celebrated then; one just finished shows its milestone's ceremony before its steps.
-    MomentAfterCeremony(
-        app,
-        view.ceremony?.takeUnless { viewModel.openedFinished },
-        view.certificates
-            .takeUnless { viewModel.openedFinished }
-            .orEmpty()
-            .map { it.naming },
-        onSeePlus = { navigator.open(AppRoute.Subscription) },
-    ) { buddy ->
-        val review = rememberReviewPlace()
-        // Above the steps, so paging away from the score and back keeps the areas the learner opened.
-        var opened by rememberSaveable { mutableStateOf(emptyList<String>()) }
-        val toggle = { key: String -> opened = if (key in opened) opened - key else opened + key }
-        val onContinue = { navigator.continueAfter(view, route) }
-        var detailsOpen by rememberSaveable { mutableStateOf(false) }
+    val onContinue = { navigator.continueAfter(view, route) }
+    // A result opened again was celebrated then: it tells what it earned no more.
+    val earned =
+        remember(view, viewModel.openedFinished) {
+            if (viewModel.openedFinished) {
+                emptyList()
+            } else {
+                earnedBeats(
+                    Earned(
+                        id = blockId,
+                        ceremony = view.ceremony,
+                        certificates = view.certificates,
+                        level = view.reached.level,
+                        energy = view.reached.energy,
+                        missions = view.missionMoment?.storyMissions(blockId),
+                    ),
+                )
+            }
+        }
+    val secondary = stringResource(R.string.mock_result_continue).takeIf { practice != null }
 
-        BoxWithConstraints {
-            val fold = pageFold(maxWidth)
-            val asideFits = supportingPaneBeside(maxWidth, panesTouch = true)
-            // An open book reads how it went before the fold, and what's next after it, with the way on.
-            val nextAfterFold = MockResultPart.Score in has && fold != null && asideFits
-            // Main's aside: what supports the number, then the preparation and the plan. A fold adds the page after it even without them.
-            val mainAside = resultAsideParts(has).isNotEmpty()
-            val hasSummary = result != null && MockResultPart.Score in has && (hasAnswerCounts(result) || hasBreakdown(result))
-            val hasAside = mainAside || nextAfterFold || hasSummary
-            // Main's `lg`: the aside beside the steps, or a window as wide without one; the review then sits in the score step.
-            val wide =
-                if (hasAside) {
-                    asideFits
-                } else {
-                    maxWidth >=
-                        WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND.dp
-                }
+    Story(
+        beats = earned,
+        live = !viewModel.openedFinished,
+        onClose = if (placement) onContinue else navigator::closeTask,
+        navigate = navigator::open,
+        goalId = view.goalId,
+        lastActions = { main ->
+            secondary?.let { OutlinedButton(onClick = onContinue) { Text(it) } }
+            MainAction(practice, navigator, onContinue, main)
+        },
+        opening = { page ->
+            val review = rememberReviewPlace()
+            // Above the steps, so paging away from the score and back keeps the areas the learner opened.
+            var opened by rememberSaveable { mutableStateOf(emptyList<String>()) }
+            val toggle = { key: String -> opened = if (key in opened) opened - key else opened + key }
+            var detailsOpen by rememberSaveable { mutableStateOf(false) }
 
-            val steps =
-                resultSteps(has).flatMap { part ->
-                    when (part.part) {
-                        MockResultPart.Score -> {
-                            listOfNotNull(
-                                result?.let {
-                                    ResultStep(SCORE, part.beside) {
-                                        ScoreStep(
-                                            view,
-                                            it,
-                                            dayMoment = { MockDayMoment(view, buddy) },
-                                            // An open book keeps the numbers the score is made of on the page before the fold.
-                                            summary =
-                                                if (hasSummary &&
-                                                    (!wide || nextAfterFold)
-                                                ) {
-                                                    ({ ResultSummary(it, opened, toggle) })
-                                                } else {
-                                                    null
-                                                },
-                                            review =
-                                                if (nextAfterFold) {
-                                                    null
-                                                } else {
-                                                    (
-                                                        {
-                                                            ReviewSection(
-                                                                view,
-                                                                app,
-                                                                review,
-                                                                opened,
-                                                                toggle,
-                                                            )
-                                                        }
-                                                    )
-                                                },
-                                        )
-                                    }
-                                },
-                            )
-                        }
+            BoxWithConstraints {
+                val fold = pageFold(maxWidth)
+                val asideFits = supportingPaneBeside(maxWidth, panesTouch = true)
+                // An open book reads how it went before the fold, and what's next after it, with the way on.
+                val nextAfterFold = MockResultPart.Score in has && fold != null && asideFits
+                val mainAside = resultAsideParts(has).isNotEmpty()
+                val hasSummary = result != null && MockResultPart.Score in has && (hasAnswerCounts(result) || hasBreakdown(result))
+                val hasAside = mainAside || nextAfterFold || hasSummary
+                val asideTitle = stringResource(R.string.mock_result_after).takeIf { mainAside && (!hasSummary || nextAfterFold) }
+                // Main's `lg`: the aside beside the steps, or a window as wide without one; the review then sits in the score step.
+                val wide =
+                    if (hasAside) {
+                        asideFits
+                    } else {
+                        maxWidth >=
+                            WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND.dp
+                    }
 
-                        MockResultPart.Essays -> {
-                            essays.map { step ->
-                                ResultStep(
-                                    step.id,
-                                    part.beside,
-                                ) { EssayStepContent(step, grading, viewModel::gradeEssays) }
-                            }
-                        }
-
-                        MockResultPart.Speaking -> {
-                            listOfNotNull(
-                                speaking?.let { paper ->
-                                    ResultStep(SPEAKING, part.beside) {
-                                        SpeakingEstimate(paper) { task ->
-                                            navigator.open(AppRoute.Conversation(task.conversationId.toString(), mock = blockId))
+                val steps =
+                    resultSteps(has).flatMap { part ->
+                        when (part.part) {
+                            MockResultPart.Score -> {
+                                listOfNotNull(
+                                    result?.let {
+                                        ResultStep(SCORE, part.beside) {
+                                            ScoreStep(
+                                                view,
+                                                it,
+                                                // An open book keeps the numbers the score is made of on the page before the fold.
+                                                summary =
+                                                    if (hasSummary &&
+                                                        (!wide || nextAfterFold)
+                                                    ) {
+                                                        ({ ResultSummary(it, opened, toggle) })
+                                                    } else {
+                                                        null
+                                                    },
+                                                review =
+                                                    if (nextAfterFold) {
+                                                        null
+                                                    } else {
+                                                        (
+                                                            {
+                                                                ReviewSection(
+                                                                    view,
+                                                                    app,
+                                                                    review,
+                                                                    opened,
+                                                                    toggle,
+                                                                )
+                                                            }
+                                                        )
+                                                    },
+                                            )
                                         }
-                                    }
-                                },
-                            )
-                        }
-
-                        MockResultPart.Plan -> {
-                            listOf(
-                                ResultStep(PLAN, part.beside) {
-                                    PlanStep(view.adapt, preparation, movedTopics, offers)
-                                },
-                            )
-                        }
-                    }
-                }
-
-            var reachedId by rememberSaveable { mutableStateOf<String?>(null) }
-            var left by rememberSaveable { mutableStateOf(listOf<String>()) }
-            val shown = if (wide) steps.filterNot { it.beside } else steps
-            val reached = steps.indexOfFirst { it.id == reachedId }.coerceAtLeast(0)
-            // Where the step reached is beside, the step before it shows with the aside.
-            val current = shown.lastOrNull { steps.indexOf(it) <= reached } ?: shown.firstOrNull()
-            val position = shown.indexOf(current).coerceAtLeast(0)
-            // Beside the main action on a wide layout and above it on a phone or a book's page, as main's `MockResultSkip`.
-            val secondaryBeside = isWideLayout()
-            val secondary = stringResource(R.string.mock_result_continue).takeIf { practice != null }
-            // Main's `MockPlanDecline` and `MockPlanAccept`: while the plan step asks, its answers are the bar's, in place of the way on.
-            val asking =
-                view.adapt
-                    ?.let { adapt -> offers.open(adapt)?.let { offerCopy(it, adapt) to it } }
-                    ?.takeIf { current?.id == PLAN && position == shown.lastIndex }
-            val heading = remember { FocusRequester() }
-            var announced by rememberSaveable { mutableStateOf(current?.id) }
-
-            // Main's `focusStepTitle`: a new step takes TalkBack to its heading, never on the first one.
-            LaunchedEffect(current?.id) {
-                if (current?.id != announced) {
-                    announced = current?.id
-                    heading.requestFocus()
-                }
-            }
-
-            val actions: @Composable () -> Unit = {
-                TaskActionBar {
-                    // On a phone the second action takes the line above the main one and the way back.
-                    if (position == shown.lastIndex && !secondaryBeside) {
-                        if (asking != null) {
-                            OutlinedButton(
-                                onClick = { offersViewModel.decline(asking.second) },
-                                modifier = Modifier.fillMaxWidth(),
-                                enabled = !offers.applying,
-                            ) { Text(asking.first.decline) }
-                        } else if (secondary != null) {
-                            OutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text(secondary) }
-                        }
-                    }
-                    StepPagerActions(
-                        count = shown.size,
-                        index = position,
-                        onIndexChange = { to ->
-                            current?.let { if (it.id !in left) left = left + it.id }
-                            reachedId = shown[to].id
-                        },
-                        ask = { TutorAskButton(TutorScope.Mock(blockId), app, navigator) },
-                    ) { main ->
-                        if (asking != null) {
-                            val (copy, offer) = asking
-                            if (secondaryBeside) {
-                                OutlinedButton(
-                                    onClick = { offersViewModel.decline(offer) },
-                                    enabled = !offers.applying,
-                                ) { Text(copy.decline) }
+                                    },
+                                )
                             }
-                            Button(
-                                busy = offers.applying,
-                                onClick = { offersViewModel.accept(offer) },
-                                modifier = main,
-                            ) { Text(copy.accept) }
-                        } else {
-                            if (secondaryBeside && secondary != null) OutlinedButton(onClick = onContinue) { Text(secondary) }
-                            MainAction(practice, navigator, onContinue, main)
+
+                            MockResultPart.Essays -> {
+                                essays.map { step ->
+                                    ResultStep(
+                                        step.id,
+                                        part.beside,
+                                    ) { EssayStepContent(step, grading, viewModel::gradeEssays) }
+                                }
+                            }
+
+                            MockResultPart.Speaking -> {
+                                listOfNotNull(
+                                    speaking?.let { paper ->
+                                        ResultStep(SPEAKING, part.beside) {
+                                            SpeakingEstimate(paper) { task ->
+                                                navigator.open(AppRoute.Conversation(task.conversationId.toString(), mock = blockId))
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+
+                            MockResultPart.Plan -> {
+                                listOf(
+                                    ResultStep(PLAN, part.beside) {
+                                        PlanStep(view.adapt, preparation, movedTopics, offers)
+                                    },
+                                )
+                            }
+                        }
+                    }
+
+                var reachedId by rememberSaveable { mutableStateOf(steps.lastOrNull()?.id?.takeIf { page.returned }) }
+                var left by rememberSaveable { mutableStateOf(listOf<String>()) }
+                val shown = if (wide) steps.filterNot { it.beside } else steps
+                val reached = steps.indexOfFirst { it.id == reachedId }.coerceAtLeast(0)
+                // Where the step reached is beside, the step before it shows with the aside.
+                val current = shown.lastOrNull { steps.indexOf(it) <= reached } ?: shown.firstOrNull()
+                val position = shown.indexOf(current).coerceAtLeast(0)
+                // Beside the main action on a wide layout and above it on a phone or a book's page, as main's `MockResultSkip`.
+                val secondaryBeside = isWideLayout()
+                val asking =
+                    view.adapt
+                        ?.let { adapt -> offers.open(adapt)?.let { offerCopy(it, adapt) to it } }
+                        ?.takeIf { current?.id == PLAN && position == shown.lastIndex }
+                val heading = remember { FocusRequester() }
+                var announced by rememberSaveable { mutableStateOf(current?.id) }
+
+                // Main's `focusStepTitle`: a new step takes TalkBack to its heading, never on the first one.
+                LaunchedEffect(current?.id) {
+                    if (current?.id != announced) {
+                        announced = current?.id
+                        heading.requestFocus()
+                    }
+                }
+
+                val actions: @Composable () -> Unit = {
+                    TaskActionBar {
+                        // On a phone the second action takes the line above the main one and the way back.
+                        if (position == shown.lastIndex && !secondaryBeside) {
+                            if (asking != null) {
+                                OutlinedButton(
+                                    onClick = { offersViewModel.decline(asking.second) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    enabled = !offers.applying,
+                                ) { Text(asking.first.decline) }
+                            } else if (secondary != null && page.next == null) {
+                                OutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text(secondary) }
+                            }
+                        }
+                        StepPagerActions(
+                            count = shown.size,
+                            index = position,
+                            onIndexChange = { to ->
+                                current?.let { if (it.id !in left) left = left + it.id }
+                                reachedId = shown[to].id
+                            },
+                            ask = { TutorAskButton(TutorScope.Mock(blockId), app, navigator) },
+                        ) { main ->
+                            if (asking != null) {
+                                val (copy, offer) = asking
+                                if (secondaryBeside) {
+                                    OutlinedButton(
+                                        onClick = { offersViewModel.decline(offer) },
+                                        enabled = !offers.applying,
+                                    ) { Text(copy.decline) }
+                                }
+                                Button(
+                                    busy = offers.applying,
+                                    onClick = { offersViewModel.accept(offer) },
+                                    modifier = main,
+                                ) { Text(copy.accept) }
+                            } else if (page.next != null) {
+                                Button(onClick = { page.next?.invoke(shown.size) }, modifier = main) {
+                                    Text(stringResource(R.string.steps_continue))
+                                }
+                            } else {
+                                if (secondaryBeside && secondary != null) OutlinedButton(onClick = onContinue) { Text(secondary) }
+                                MainAction(practice, navigator, onContinue, main)
+                            }
                         }
                     }
                 }
-            }
-            val step: @Composable () -> Unit = {
-                current?.let {
-                    CompositionLocalProvider(LocalStepHeading provides heading) {
-                        StepColumn(step = it.id) {
-                            CelebrationScope(play = it.id !in left) {
-                                it.content()
-                                if (MockResultPart.Score !in has && it == steps.first()) {
-                                    MockDayMoment(view, buddy)
+                val step: @Composable () -> Unit = {
+                    current?.let {
+                        CompositionLocalProvider(LocalStepHeading provides heading) {
+                            StepColumn(step = it.id) {
+                                CelebrationScope(play = it.id !in left) {
+                                    it.content()
                                 }
                             }
                         }
                     }
                 }
-            }
-            CelebrationScope(play = !viewModel.openedFinished) {
-                TaskScaffold(
-                    onClose = if (placement) onContinue else navigator::closeTask,
-                    title = { StepsTitle(mockTitle(view.number), shown.size, position) },
-                    actions = {
-                        if (result != null && hasDetails(view, result, about)) {
-                            TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
-                        }
-                    },
-                    bottomBar = actions.takeUnless { nextAfterFold },
-                    aside =
-                        if (hasAside) {
-                            TaskAside(
-                                // Its blocks name themselves once the answers lead it, so the rail's own line would repeat them.
-                                title = stringResource(R.string.mock_result_after).takeIf { mainAside && (!hasSummary || nextAfterFold) },
-                                footer = actions.takeIf { nextAfterFold },
-                            ) {
-                                ResultAside(
-                                    summary =
-                                        result?.takeIf { hasSummary && !nextAfterFold }?.let {
-                                            {
-                                                ResultSummary(
-                                                    it,
-                                                    opened,
-                                                    toggle,
-                                                )
-                                            }
-                                        },
-                                    preparation,
+                CelebrationScope(play = !viewModel.openedFinished && !page.returned) {
+                    TaskScaffold(
+                        onClose = if (placement) onContinue else navigator::closeTask,
+                        title = { StepsTitle(mockTitle(view.number), shown.size + page.after, position) },
+                        actions = {
+                            if (result != null && hasDetails(view, result, about)) {
+                                TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
+                            }
+                        },
+                        bottomBar = actions.takeUnless { nextAfterFold },
+                        aside =
+                            if (hasAside) {
+                                TaskAside(
+                                    // Its blocks name themselves once the answers lead it, so the rail's own line would repeat them.
+                                    title = asideTitle,
+                                    footer = actions.takeIf { nextAfterFold },
                                 ) {
-                                    if (offered.isNotEmpty() || movedTopics != null) {
-                                        AsideSection(stringResource(R.string.mock_result_your_plan)) {
-                                            movedTopics?.let { MovedTopics(it) }
-                                            view.adapt?.takeIf { offered.isNotEmpty() }?.let { adapt ->
-                                                PlanChange(adapt, offers, true) { offer ->
-                                                    InlinePlanAnswers(
-                                                        adapt,
-                                                        offer,
-                                                        offers,
-                                                        offersViewModel::accept,
-                                                        offersViewModel::decline,
+                                    ResultAside(
+                                        summary =
+                                            result?.takeIf { hasSummary && !nextAfterFold }?.let {
+                                                {
+                                                    ResultSummary(
+                                                        it,
+                                                        opened,
+                                                        toggle,
                                                     )
+                                                }
+                                            },
+                                        preparation,
+                                    ) {
+                                        if (offered.isNotEmpty() || movedTopics != null) {
+                                            AsideSection(stringResource(R.string.mock_result_your_plan)) {
+                                                movedTopics?.let { MovedTopics(it) }
+                                                view.adapt?.takeIf { offered.isNotEmpty() }?.let { adapt ->
+                                                    PlanChange(adapt, offers, true) { offer ->
+                                                        InlinePlanAnswers(
+                                                            adapt,
+                                                            offer,
+                                                            offers,
+                                                            offersViewModel::accept,
+                                                            offersViewModel::decline,
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
+                                        if (nextAfterFold) ReviewSection(view, app, review, opened, toggle)
                                     }
-                                    if (nextAfterFold) ReviewSection(view, app, review, opened, toggle)
                                 }
-                            }
-                        } else {
-                            null
-                        },
-                ) { padding -> Box(Modifier.padding(padding)) { step() } }
-            }
+                            } else {
+                                null
+                            },
+                    ) { padding -> Box(Modifier.padding(padding)) { step() } }
+                }
 
-            if (detailsOpen && result != null) {
-                TitledSheet(
-                    stringResource(R.string.mock_result_details),
-                    onDismiss = { detailsOpen = false },
-                ) { ScoreDetails(view, result, about) }
+                if (detailsOpen && result != null) {
+                    TitledSheet(
+                        stringResource(R.string.mock_result_details),
+                        onDismiss = { detailsOpen = false },
+                    ) { ScoreDetails(view, result, about) }
+                }
             }
-        }
-    }
+        },
+    )
 }
 
 /** [practice] is the run of this mock's mistakes, there while any is left to practice; otherwise the way on. */

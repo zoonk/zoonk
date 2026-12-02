@@ -1,0 +1,343 @@
+package com.zoonk.android.feature.story
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import com.zoonk.android.R
+import com.zoonk.android.data.AnalyticsEvent
+import com.zoonk.android.data.LocalEventTracker
+import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.audio.Sounds
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.characters.BuddyGlasses
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.CelebrationScope
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.Stage
+import com.zoonk.android.ui.components.StepBackButton
+import com.zoonk.android.ui.components.StepDots
+import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.api.models.LearnerSummaryBuddy
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+/** Where no host is provided, the story still shows, silent, and marks nothing. */
+@Immutable
+class StoryHost(
+    val chapterMap: (@Composable (goalId: UUID, chapter: StoryBeat.Chapter) -> Unit)? = null,
+    val upNext: (@Composable (UpNextStory) -> Unit)? = null,
+    val learnerBuddy: @Composable () -> LearnerSummaryBuddy? = { null },
+    val soundsOn: @Composable () -> Boolean = { true },
+    val sounds: Sounds? = null,
+    val markMilestoneShown: (UUID) -> Unit = {},
+    val markCertificateShown: (String) -> Unit = {},
+    val wearGlasses: (suspend (LearnerSummaryBuddy, BuddyGlasses) -> Unit)? = null,
+)
+
+val LocalStoryHost = staticCompositionLocalOf { StoryHost() }
+
+@Immutable
+class StoryEnd(
+    val arrives: Boolean,
+    val back: (() -> Unit)?,
+    val total: Int,
+    val position: Int,
+    val onClose: () -> Unit,
+)
+
+@Composable
+fun StoryDots(end: StoryEnd) {
+    StepDots(end.total, end.position)
+}
+
+@Immutable
+class StoryOpening(
+    val after: Int,
+    val next: ((shown: Int) -> Unit)?,
+    val returned: Boolean,
+)
+
+@Immutable
+class UpNextStory(
+    val queue: StoryQueue,
+    val end: StoryEnd,
+    val extra: (@Composable () -> Unit)?,
+)
+
+/**
+ * A screen plays its beat (motion, sound, haptic) once, when Continue first opens it in a [live] story; Back, a screen seen
+ * again and a story read back later are still and silent. Reaching a milestone's or a certificate's screen marks it seen.
+ */
+@Composable
+fun Story(
+    beats: List<StoryBeat>,
+    live: Boolean,
+    onClose: () -> Unit,
+    navigate: (AppRoute) -> Unit,
+    modifier: Modifier = Modifier,
+    goalId: UUID? = null,
+    testedOut: Boolean = false,
+    openingSound: Boolean = true,
+    headerActions: @Composable RowScope.() -> Unit = {},
+    opening: (@Composable (StoryOpening) -> Unit)? = null,
+    queue: StoryQueue? = null,
+    extra: (@Composable () -> Unit)? = null,
+    ending: (@Composable (StoryEnd) -> Unit)? = null,
+    lastActions: (@Composable (main: Modifier) -> Unit)? = null,
+    onDone: (() -> Unit)? = null,
+    doneBusy: Boolean = false,
+    doneNote: (@Composable () -> Unit)? = null,
+    secondAction: (@Composable (StoryBeat) -> Unit)? = null,
+    duelScreen: (@Composable ColumnScope.(StoryBeat.DuelOutcome, MomentBuddy, arrives: Boolean) -> Unit)? = null,
+) {
+    val host = LocalStoryHost.current
+    val learnerBuddy = host.learnerBuddy()
+    val buddy = learnerBuddy.momentBuddy()
+    val soundsOn = host.soundsOn()
+    val sounds = host.sounds
+    val view = LocalView.current
+    val tracker = LocalEventTracker.current
+    val hasOpening = opening != null
+    val upNext =
+        queue?.takeIf { it.upNextInPlace }?.let { shown ->
+            host.upNext?.let { draw -> @Composable { story: StoryEnd -> draw(UpNextStory(shown, story, extra)) } }
+        }
+    val end = ending ?: upNext
+    val hasEnd = end != null
+    val last = beats.size - (if (hasEnd) 0 else 1)
+    val first = if (live) 0 else last
+
+    var index by rememberSaveable { mutableIntStateOf(if (hasOpening) OPENING else first) }
+    var furthest by rememberSaveable { mutableIntStateOf(index) }
+    var fresh by rememberSaveable { mutableStateOf(live && !hasOpening) }
+    // Made again after a rotation, the screen shows as it finished.
+    var drawn by rememberSaveable { mutableIntStateOf(NONE) }
+    var lead by rememberSaveable { mutableIntStateOf(if (hasOpening) 1 else 0) }
+    val total = lead + beats.size + (if (hasEnd) 1 else 0)
+
+    LaunchedEffect(sounds) { sounds?.preload(beats.map { it.sound }.toSet() + SoundCue.Done) }
+
+    fun report(at: Int) {
+        tracker.track(AnalyticsEvent.StoryScreenShown(total, lead + at + 1, beats.getOrNull(at)?.screen ?: "next"))
+    }
+
+    fun opened(at: Int) {
+        val beat = beats.getOrNull(at) ?: return
+        if (!beat.unseen) return
+        when (beat) {
+            is StoryBeat.Milestone -> host.markMilestoneShown(beat.milestoneId)
+            is StoryBeat.Certificate -> host.markCertificateShown(beat.code)
+            else -> Unit
+        }
+    }
+
+    fun go(next: Int) {
+        val isNew = live && next > furthest
+        if (isNew) {
+            furthest = next
+            opened(next)
+            beats.getOrNull(next)?.let { sounds?.play(it.sound, view, silent = !soundsOn) }
+            report(next)
+        }
+        fresh = isNew
+        index = next
+    }
+
+    val restored = remember { drawn != NONE }
+    LaunchedEffect(Unit) {
+        if (!live || hasOpening || restored) return@LaunchedEffect
+        val beat = beats.firstOrNull() ?: return@LaunchedEffect
+        opened(0)
+        if (openingSound) sounds?.play(beat.sound, view, silent = !soundsOn)
+        report(0)
+    }
+
+    val arrives = remember(index, fresh) { fresh && drawn != index }
+    SideEffect { drawn = index }
+
+    BackHandler(enabled = index > 0 || (hasOpening && index == 0)) { go(index - 1) }
+
+    if (index == OPENING) {
+        opening?.invoke(
+            StoryOpening(
+                after = beats.size + (if (hasEnd) 1 else 0),
+                next =
+                    { shown: Int ->
+                        lead = shown
+                        go(0)
+                    }.takeIf { beats.isNotEmpty() || hasEnd },
+                returned = furthest > OPENING,
+            ),
+        )
+        return
+    }
+
+    val beat = beats.getOrNull(index)
+    if (beat == null) {
+        val story =
+            StoryEnd(
+                arrives = arrives,
+                back = { go(beats.size - 1) }.takeIf { beats.isNotEmpty() || hasOpening },
+                total = total,
+                position = lead + index,
+                onClose = onClose,
+            )
+        end?.invoke(story)
+        return
+    }
+
+    val isLast = index == last && !hasEnd
+    val wear =
+        learnerBuddy?.let { owner ->
+            host.wearGlasses?.let { put -> beat.glassesToWear(owner)?.let { glasses -> suspend { put(owner, glasses) } } }
+        }
+
+    TaskScaffold(
+        onClose = onClose,
+        modifier = modifier,
+        title = { StepDots(total, lead + index) },
+        actions = headerActions,
+        note = doneNote.takeIf { isLast },
+        bottomBar = {
+            BeatBar(
+                beat = beat,
+                canGoBack = index > 0 || hasOpening,
+                onBack = { go(index - 1) },
+                onNext = { if (index < last) go(index + 1) else onDone?.invoke() },
+                busy = isLast && doneBusy,
+                lastActions = lastActions.takeIf { isLast },
+                second = secondAction,
+                wear = wear,
+                onView = { navigate(AppRoute.Certificate(it)) },
+            )
+        },
+    ) { padding ->
+        CelebrationScope(play = arrives) {
+            key(beat.id) {
+                Stage(Modifier.padding(padding)) {
+                    when (beat) {
+                        is StoryBeat.Done -> {
+                            DoneScreen(beat, buddy, testedOut, arrives)
+                        }
+
+                        is StoryBeat.DuelOutcome -> {
+                            duelScreen?.invoke(this, beat, buddy, arrives)
+                        }
+
+                        is StoryBeat.Level -> {
+                            LevelScreen(beat)
+                        }
+
+                        is StoryBeat.Energy -> {
+                            EnergyScreen(beat, arrives)
+                        }
+
+                        is StoryBeat.Missions -> {
+                            MissionsScreen(beat, buddy, arrives)
+                        }
+
+                        is StoryBeat.Milestone -> {
+                            MilestoneScreen(beat, buddy, arrives)
+                        }
+
+                        is StoryBeat.Certificate -> {
+                            CertificateScreen(beat, arrives)
+                        }
+
+                        is StoryBeat.Chapter -> {
+                            ChapterScreen(
+                                beat,
+                                arrives,
+                                (goalId ?: queue?.goalId)?.let { goal ->
+                                    host.chapterMap?.let { { it(goal, beat) } }
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun StoryBeat.glassesToWear(buddy: LearnerSummaryBuddy): BuddyGlasses? =
+    (this as? StoryBeat.Milestone)?.glasses?.takeIf { buddy.kind != LearnerSummaryBuddy.Kind.UNKNOWN_DEFAULT_OPEN_API }
+
+@Composable
+private fun BeatBar(
+    beat: StoryBeat,
+    canGoBack: Boolean,
+    onBack: () -> Unit,
+    onNext: () -> Unit,
+    busy: Boolean,
+    lastActions: (@Composable (main: Modifier) -> Unit)?,
+    second: (@Composable (StoryBeat) -> Unit)?,
+    wear: (suspend () -> Unit)?,
+    onView: (String) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var chosen by rememberSaveable(beat.id) { mutableStateOf(false) }
+    var wearing by remember(beat.id) { mutableStateOf(false) }
+    val leave = if (lastActions != null) ({ chosen = true }) else onNext
+    val choice = wear.takeUnless { chosen }
+
+    TaskActionBar {
+        TaskActions(back = { StepBackButton(onClick = onBack, enabled = canGoBack) }) { main ->
+            if (choice != null) {
+                OutlinedButton(onClick = leave) { Text(stringResource(R.string.ceremony_not_now)) }
+            }
+            second?.invoke(beat)
+            if (beat is StoryBeat.Certificate) {
+                OutlinedButton(onClick = { onView(beat.code) }) { Text(stringResource(R.string.story_view)) }
+            }
+            when {
+                choice != null -> {
+                    Button(
+                        onClick = {
+                            if (wearing) return@Button
+                            wearing = true
+                            scope.launch {
+                                runCatching { choice() }
+                                wearing = false
+                                leave()
+                            }
+                        },
+                        modifier = main,
+                        busy = wearing,
+                    ) { Text(stringResource(R.string.ceremony_wear)) }
+                }
+
+                lastActions != null -> {
+                    lastActions(main)
+                }
+
+                else -> {
+                    Button(onClick = onNext, modifier = main, busy = busy) { Text(stringResource(R.string.steps_continue)) }
+                }
+            }
+        }
+    }
+}
+
+private const val OPENING = -1
+private const val NONE = -2

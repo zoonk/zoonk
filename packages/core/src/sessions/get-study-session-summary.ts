@@ -40,12 +40,10 @@ import { EMPTY_WEEK, toStudyBlockViews, toStudySessionView } from "./_utils/sess
 import { type StudySessionRow, findOwnedStudySession } from "./_utils/study-session-access";
 import { scoreAnswers } from "./brain-power";
 import { type StudySessionTimeZoneInput } from "./contract";
-import { type WeekDay } from "./daily-goal";
+import { type WeekDay, toStudiedMinutes } from "./daily-goal";
 import { type ExtraTime } from "./extra-time";
 import { type Mission } from "./missions";
 import { getDayMissions } from "./missions/get-day-missions";
-
-const SECONDS_PER_MINUTE = 60;
 
 type Change<TValue> = { after: TValue; before: TValue };
 
@@ -257,7 +255,7 @@ export async function getStudySessionSummary({
     moves,
     names,
     mistakesSaved,
-    seconds,
+    minutesWithoutGoal,
     comesBack,
     capsulesSealed,
     buddyAte,
@@ -274,7 +272,7 @@ export async function getStudySessionSummary({
     movesRead,
     movesRead.then((list) => loadSkillNames(list.map((move) => move.skillId))),
     prisma.mistake.count({ where: { attempt: { studySessionId: sessionId }, userId } }),
-    sumSessionSeconds(prisma, { sessionId, userId }),
+    session.goal ? null : sumSessionSeconds(prisma, { sessionId, userId }).then(toStudiedMinutes),
     answersRead.then((list) => loadComesBack({ answers: list, session, timeZone, userId })),
     loadSealedCapsules({ session, timeZone, userId }),
     answersRead.then((list) => loadBuddyMeal({ answers: list, session, userId })),
@@ -310,7 +308,7 @@ export async function getStudySessionSummary({
       extraTime,
       finished: session.endedAt !== null || view.nextBlockId === null,
       fullMeal: view.fullMeal.earned,
-      minutes: Math.floor(seconds / SECONDS_PER_MINUTE),
+      minutes: minutesWithoutGoal ?? view.week.days.find((day) => day.isToday)?.minutes ?? 0,
       missions: view.missions,
       mistakesSaved,
       netScore,

@@ -50,7 +50,6 @@
     <string name="ceremony_glasses_monocle_detail">마지막 챌린지에서 이겨서 받았어요.</string>
     <string name="ceremony_glasses_new">새 안경!</string>
     <string name="ceremony_glasses_new_detail">짝꿍과 함께 받는 안경이에요.</string>
-    <string name="ceremony_continue">계속하기</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
     <string name="ceremony_wear">안경 씌우기</string>
     <string name="ceremony_not_now">나중에</string>

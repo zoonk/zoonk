@@ -50,7 +50,6 @@
     <string name="ceremony_glasses_monocle_detail">最後のチャレンジに勝ったごほうびです。</string>
     <string name="ceremony_glasses_new">新しいメガネ！</string>
     <string name="ceremony_glasses_new_detail">相棒とセットのメガネです。</string>
-    <string name="ceremony_continue">続ける</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
     <string name="ceremony_wear">メガネをかける</string>
     <string name="ceremony_not_now">今はしない</string>

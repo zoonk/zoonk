@@ -101,6 +101,7 @@ import com.zoonk.android.feature.search.SearchHost
 import com.zoonk.android.feature.search.TabSearchBar
 import com.zoonk.android.feature.search.rememberTabSearchScroll
 import com.zoonk.android.feature.stats.LevelButton
+import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppSection
@@ -112,6 +113,7 @@ import com.zoonk.android.navigation.appEntries
 import com.zoonk.android.navigation.gatedEntries
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.navigation.rememberEntries
+import com.zoonk.android.navigation.rememberStoryHost
 import com.zoonk.android.navigation.section
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.buddyName
@@ -186,6 +188,7 @@ fun ZoonkApp(
         LocalEventTracker provides app.analytics,
         LocalCountryCatalog provides app.countries.catalog,
         LocalCodeLanguages provides app.codeLanguages,
+        LocalStoryHost provides rememberStoryHost(app, navigator),
     ) {
         val sendFeedback = rememberSendFeedback(app, "sidebar")
 

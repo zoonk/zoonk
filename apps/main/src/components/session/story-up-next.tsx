@@ -11,7 +11,7 @@ import {
   useOpenDestination,
   useStudyNavigation,
 } from "@/lib/session/use-study-navigation";
-import { getAlternativeStudyBlockPosition } from "@zoonk/core/sessions/alternative-study-block";
+import { findAlternativeStudyBlock } from "@zoonk/core/sessions/alternative-study-block";
 import { NextStop } from "@zoonk/learn/session/next-stop";
 import { type StoryHost } from "@zoonk/learn/session/story/story-host";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -37,14 +37,7 @@ export function StoryUpNext({ extra, hosted, moment, story }: UpNextInput) {
   }
 
   const held = next.availability?.status === "limitReached";
-  const alternativePosition = getAlternativeStudyBlockPosition(moment.blocks);
   const lessonHref = getCompletionLessonHref(moment);
-
-  const alternative = held
-    ? (moment.blocks.find(
-        (block) => block.position === alternativePosition && block.id !== next.block.id,
-      ) ?? null)
-    : null;
 
   const skipBlock = (block: Parameters<typeof toStudyBlockSkip>[0]) =>
     skip(toStudyBlockSkip(block, { goalId: moment.goalId ?? "", localDate: moment.localDate }));
@@ -76,7 +69,7 @@ export function StoryUpNext({ extra, hosted, moment, story }: UpNextInput) {
         },
         stop: navigation.stop,
       }}
-      alternative={alternative}
+      alternative={held ? findAlternativeStudyBlock(moment) : null}
       availability={next.availability ?? null}
       block={next.block}
       blocks={moment.blocks}

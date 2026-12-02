@@ -22,7 +22,6 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.audio.previewSpeech
-import com.zoonk.android.feature.ceremonies.SessionCeremony
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
@@ -163,7 +162,6 @@ class PronunciationScreenshots {
                 }
             }
 
-        val app = AppContainer.preview(compose.activity)
         compose.setContent {
             val model = models[index]
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
@@ -178,7 +176,6 @@ class PronunciationScreenshots {
                             previewSpeech(),
                             rememberAppNavigator(),
                             buddy = null,
-                            ceremony = { milestone, onClose -> SessionCeremony(app, milestone, onClose) },
                         )
                     }
                 }
@@ -188,9 +185,7 @@ class PronunciationScreenshots {
         states.indices.forEach { screen ->
             index = screen
             compose.waitForIdle()
-            // A milestone's ceremony opens in a dialog's window, which onRoot() doesn't capture.
-            val shown = if (compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()) compose.onRoot() else compose.onNode(isDialog())
-            write("${states[screen].name}-$name", shown.captureRender().asAndroidBitmap())
+            write("${states[screen].name}-$name", compose.onRoot().captureRender().asAndroidBitmap())
         }
     }
 

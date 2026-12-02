@@ -49,7 +49,7 @@ function Actions({ shot, sheet = false }: { sheet?: boolean; shot: Shot }) {
   const { action = "continue", back = true, buddy = true } = shot;
 
   return (
-    <QuestionActions>
+    <QuestionActions ask={buddy && <AskBuddy />}>
       {back && <QuestionBack onClick={open ? () => setOpen(false) : undefined} />}
       {shot.sound && (
         <Button aria-label="Play again" className="size-11 shrink-0" size="icon" variant="outline">
@@ -63,7 +63,6 @@ function Actions({ shot, sheet = false }: { sheet?: boolean; shot: Shot }) {
       >
         {shot.actionLabel}
       </QuestionMainAction>
-      {buddy && <AskBuddy />}
     </QuestionActions>
   );
 }

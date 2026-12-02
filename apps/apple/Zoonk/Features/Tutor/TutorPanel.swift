@@ -119,13 +119,21 @@ struct TutorPanel: View {
   }
 }
 
-struct TutorAskToolbarItem: ToolbarContent {
-  let scope: TutorScope
+extension View {
+  /// Main's `BottomBarActions` with `ask`: the buddy is the bar's last item, after the main action,
+  /// on every bar.
+  func bottomBar<Actions: View>(
+    note: BarNote? = nil, band: BarBand? = nil, ask: TutorScope?,
+    @ViewBuilder _ actions: () -> Actions
+  ) -> some View {
+    bottomBar(note: note, band: band) {
+      actions()
 
-  var body: some ToolbarContent {
-    ToolbarItem(placement: .primaryAction) {
-      TutorAskButton(scope: scope)
-        .buttonStyle(.outline)
+      if let ask {
+        TutorAskButton(scope: ask)
+          .tutorAskIcon()
+          .barAsk()
+      }
     }
   }
 }

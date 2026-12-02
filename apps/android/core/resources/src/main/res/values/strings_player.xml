@@ -229,7 +229,6 @@
     <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
     <string name="player_time_studied">%1$s studied</string>
     <string name="player_next_lesson">Next lesson</string>
-    <string name="player_stop_for_today">Stop for today</string>
     <string name="player_next_step_failed">We couldn\'t open the next step. Try again.</string>
     <string name="player_stop_failed">We couldn\'t stop the session. Try again.</string>
     <string name="player_back_to_chapter">Back to chapter</string>

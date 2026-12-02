@@ -19,6 +19,7 @@ import com.zoonk.android.feature.questions.Citation
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
 import com.zoonk.android.feature.questions.DrillIdeas
+import com.zoonk.android.feature.questions.DrillLessonLink
 import com.zoonk.android.feature.questions.DrillNote
 import com.zoonk.android.feature.questions.ItemSet
 import com.zoonk.android.feature.questions.ItemSetText
@@ -331,7 +332,8 @@ internal fun QuestionDrills() {
         DrillNote(Drill(Drill.Kind.NoGuessing), onOpenLesson = null)
         DrillAnswerNotes(drill = Drill(Drill.Kind.NoGuessing), notSure = true, trap = null)
         DrillNote(drill.copy(lesson = drill.lesson?.copy(ideas = emptyList())), onOpenLesson = {})
-        DrillIdeas(drill, onOpenLesson = {})
+        DrillIdeas(drill, count = 3)
+        DrillLessonLink(drill, onOpenLesson = {})
     }
 }
 

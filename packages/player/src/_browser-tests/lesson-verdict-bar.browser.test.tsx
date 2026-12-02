@@ -22,6 +22,10 @@ function verdict() {
   return page.getByRole("region", { name: "Answer feedback" });
 }
 
+function pixels(length: string) {
+  return Number(length.replace("px", ""));
+}
+
 function mainAction(name: RegExp) {
   return page.getByRole("button", { name });
 }
@@ -82,6 +86,14 @@ describe("a check's verdict in the bottom bar", () => {
     await expect
       .element(verdict().getByText("There is no exact path to show", { exact: false }))
       .toBeVisible();
+
+    const [word, answer, reason] = ["verdict-word", "verdict-answer", "verdict-reason"].map(
+      (slot) => getComputedStyle(verdict().element().querySelector(`[data-slot='${slot}']`)!),
+    );
+
+    expect(pixels(word!.fontSize)).toBeLessThanOrEqual(pixels(reason!.fontSize));
+    expect(pixels(reason!.fontSize)).toBeLessThan(pixels(answer!.fontSize));
+    expect(Number(word!.fontWeight)).toBeLessThan(Number(answer!.fontWeight));
 
     await expect.element(verdict().getByText("Saved to your mistakes")).toBeInTheDocument();
 

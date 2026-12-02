@@ -153,9 +153,10 @@ function start(context: AudioContext, name: SoundName, buffer: AudioBuffer) {
 
 /**
  * Plays a sound once with its haptic, which follows the device's own setting. `silent` is the
- * learner's Sounds setting turned off: the haptic still plays. A sound never overlaps itself.
+ * learner's Sounds setting turned off: the haptic still plays. Every caller passes it, so no sound
+ * plays past the setting. A sound never overlaps itself.
  */
-export function playSound(name: SoundName, { silent = false }: { silent?: boolean } = {}) {
+export function playSound(name: SoundName, { silent }: { silent: boolean }) {
   vibrate(name);
 
   const context = getContext();

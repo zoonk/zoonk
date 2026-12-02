@@ -8,7 +8,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.subscription.BillingPeriod
 import com.zoonk.api.models.MemoryInsight
-import com.zoonk.api.models.Milestone
 import java.util.UUID
 
 /**
@@ -146,22 +145,12 @@ sealed class AnalyticsEvent(
             ),
         )
 
-    /** A badge gets no ceremony, so it's never sent. */
-    data class CeremonyShown(
-        val kind: Milestone.Kind,
-    ) : AnalyticsEvent(
-            "Ceremony Shown",
-            mapOf(
-                "ceremony" to
-                    when (kind) {
-                        Milestone.Kind.BELT -> "belt"
-                        Milestone.Kind.BUDDY_STAGE -> "buddy_stage"
-                        Milestone.Kind.GLASSES -> "glasses"
-                        Milestone.Kind.BADGE -> "badge"
-                        Milestone.Kind.UNKNOWN_DEFAULT_OPEN_API -> "unknown"
-                    },
-            ),
-        )
+    /** One per screen of the story after a task, the first time it's drawn; [position] starts at 1. */
+    data class StoryScreenShown(
+        val length: Int,
+        val position: Int,
+        val screen: String,
+    ) : AnalyticsEvent("Story Screen Shown", mapOf("length" to length, "position" to position, "screen" to screen))
 
     /**
      * Once per connection, however it ended. A reply gap with nothing to measure is left out where main

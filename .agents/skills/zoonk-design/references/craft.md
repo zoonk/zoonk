@@ -82,7 +82,7 @@ A page's top is `PageTop` (in the app's frame the layout draws `PageTopBar` and 
 
 ### E9. Start-aligned or centered, never both
 
-A column is start-aligned. Centering is for a screen built that way (login, a ceremony, a wait), a title over a task's centered column, and a caption directly under a full-width button.
+A column is start-aligned. Centering is for a screen built that way (login, a story's stage, a wait), a title over a task's centered column, and a caption directly under a full-width button.
 
 - **Check.** In a start-aligned column, a block narrower than the column with equal space on both sides is a finding.
 - **Usual break.** A quiet action centered under left-aligned answer options.

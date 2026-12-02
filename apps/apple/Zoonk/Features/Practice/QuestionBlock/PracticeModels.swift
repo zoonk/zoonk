@@ -327,7 +327,6 @@ struct PracticeFeedback: Hashable, Sendable, Decodable {
   var hyperdrive: Hyperdrive
   var isCorrect: Bool
   var mistakeFixed: Bool
-  var pauseSuggested: Bool
   var reinforcementLessons: Int?
   var savedToNotebook: Bool
   var transcript: [PracticeTranscriptLine]?

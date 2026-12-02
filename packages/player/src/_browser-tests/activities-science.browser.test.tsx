@@ -238,6 +238,28 @@ describe("science activities", () => {
     await expectVerdict("Correct!");
   });
 
+  it("labeled diagram: a checked board shows every spot above the bar on a phone", async () => {
+    await atViewport({ height: 844, width: 390 }, async () => {
+      openActivity({ template: "labeledDiagram" });
+      await labelSpots(HEART_SPOTS.toReversed());
+      await checkActivity();
+      await expectVerdict("Not quite");
+
+      const spots = page.getByRole("list", { name: "Spots to label" }).getByRole("listitem");
+
+      await expect
+        .poll(() => {
+          const lastSpot = spots.last().element().getBoundingClientRect().bottom;
+          const bar = document.querySelector("[data-slot=bottom-bar]")?.getBoundingClientRect();
+          return lastSpot <= (bar?.top ?? 0);
+        })
+        .toBe(true);
+
+      const leftOver = page.getByRole("list", { name: "Names left over" });
+      await expect.element(leftOver.getByRole("button")).not.toBeInTheDocument();
+    });
+  });
+
   it("labeled diagram: a swapped pair shows the writer's mix-up feedback", async () => {
     openActivity({ template: "labeledDiagram" });
 
@@ -271,6 +293,11 @@ describe("science activities", () => {
 
     await checkActivity();
     await expectVerdict("Not quite");
+
+    await expect
+      .element(page.getByText(/^Step \d, you had it \d(?:st|nd|rd|th):$/u).first())
+      .toBeInTheDocument();
+
     const explain = await openExplain();
     await expect.element(explain.getByText("The right order")).toBeVisible();
     await expect.element(explain.getByText(/You had it at/u).first()).toBeVisible();

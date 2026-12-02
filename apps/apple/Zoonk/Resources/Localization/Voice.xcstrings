@@ -981,65 +981,6 @@
         }
       }
     },
-    "A star for finishing, one for getting everything across and one without Help." : {
-      "comment" : "How a call's stars are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einen Stern fürs Abschließen, einen dafür, alles verständlich zu vermitteln, und einen fürs Abschließen ohne Hilfe."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una estrella por terminar, otra por transmitir todo el mensaje y otra por no usar Ayuda."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une étoile pour avoir terminé, une pour avoir tout réussi à exprimer et une pour ne pas avoir utilisé l’aide."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una stella se finisci, una se riesci a comunicare tutto e una se non usi Aiuto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最後まで取り組むと星1つ、伝える内容をすべて伝えられると星1つ、ヘルプを使わないと星1つもらえます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "끝까지 마치면 별 하나, 할 말을 모두 전하면 하나, 도움 없이 마치면 하나를 받아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Po gwiazdce za ukończenie rozmowy, przekazanie wszystkich informacji i rozmowę bez Pomocy."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma estrela por terminar, uma por transmitir tudo o que queria e uma por não usar a Ajuda."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitirdiğin için bir yıldız, her şeyi anlatabildiğin için bir yıldız, Yardım kullanmadığın için bir yıldız."
-          }
-        }
-      }
-    },
     "Accuracy" : {
       "comment" : "A speaking criterion",
       "localizations" : {
@@ -2575,7 +2516,7 @@
       }
     },
     "Conversation" : {
-      "comment" : "Names a call's screen until the call loads",
+      "comment" : "A weekly practice call's title\nNames a call's screen until the call loads",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3284,65 +3225,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sohbetini hazırlıyoruz"
-          }
-        }
-      }
-    },
-    "Goals" : {
-      "comment" : "Readout label for the call's goals",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziele"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objetivos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objectifs"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Obiettivi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目標"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "목표"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cele"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objetivos"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedefler"
           }
         }
       }
@@ -5426,64 +5308,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kullanabileceğin ifadeler"
-          }
-        }
-      }
-    },
-    "Phrases you said well" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gelungene Formulierungen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frases que dijiste bien"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phrases que tu as bien dites"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frasi che hai detto bene"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "うまく言えたフレーズ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "잘 사용한 표현"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dobrze wypowiedziane zwroty"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frases que você falou bem"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İyi kullandığın ifadeler"
           }
         }
       }
@@ -10153,122 +9977,6 @@
         }
       }
     },
-    "Weekly challenge" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wöchentliche Herausforderung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desafío semanal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Défi hebdomadaire"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sfida settimanale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "週間チャレンジ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "주간 챌린지"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyzwanie tygodnia"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desafio semanal"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haftalık meydan okuma"
-          }
-        }
-      }
-    },
-    "Weekly challenge done" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wöchentliche Herausforderung abgeschlossen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desafío semanal completado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Défi hebdomadaire terminé"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sfida settimanale completata"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "週間チャレンジ完了"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "주간 챌린지 완료"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyzwanie tygodnia ukończone"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desafio semanal concluído"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haftalık meydan okuma tamamlandı"
-          }
-        }
-      }
-    },
     "What to get across" : {
       "comment" : "The call's goals, before it starts",
       "localizations" : {
@@ -11336,6 +11044,32 @@
           }
         }
       }
+    },
+    "%@, earned" : {
+      "comment" : "Spoken for one of a call's three stars: what earns it, and it was earned"
+    },
+    "%@, not earned" : {
+      "comment" : "Spoken for one of a call's three stars: what earns it, and it wasn't earned"
+    },
+    "%lld of %lld goals" : {
+      "comment" : "Under the star a call earns for getting every goal across: goals met of all.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld goals"
+          }
+        }
+      }
+    },
+    "Finished" : {
+      "comment" : "Under the star a call earns for finishing."
+    },
+    "No help" : {
+      "comment" : "Under the star a call earns when the learner didn't use Help."
+    },
+    "Hear the word again" : {
+      "comment" : "Plays the word under review again, from the bottom bar"
     },
     "No words to say again today" : {},
     "Words that were hard to say come back here." : {}

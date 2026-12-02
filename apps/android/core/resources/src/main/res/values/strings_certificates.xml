@@ -11,7 +11,6 @@
     <string name="certificates_continue_learning">Continue learning</string>
     <string name="certificates_your_next">Your next certificate</string>
     <string name="certificates_gate_title">Certificates need a subscription</string>
-    <string name="certificates_see_yours">See certificate</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">View certificate</string>
     <string name="certificates_view_several">View certificates</string>
@@ -21,23 +20,8 @@
     <!-- The title of a full screen shown once, right after the learner finishes every lesson of a course. -->
     <string name="certificates_course_complete">Course complete!</string>
     <string name="certificates_level_complete">%1$s complete!</string>
-    <!-- The title when the learner earned two or more certificates at once. -->
-    <plurals name="certificates_earned">
-        <item quantity="one">%1$d certificate earned</item>
-        <item quantity="other">%1$d certificates earned</item>
-    </plurals>
-    <!-- %1$s is the course's title. -->
-    <string name="certificates_course_ready">Your certificate for %1$s is ready.</string>
-    <!-- %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
-    <string name="certificates_language_ready">Your %1$s %2$s certificate is ready.</string>
-    <!-- %1$s lists the certificates' names, such as "Spanish A2 and B1" or "Python and Spanish B1". -->
-    <string name="certificates_several_ready">Your %1$s certificates are ready.</string>
-    <!-- %1$s is the learner's name, as printed on their certificate. -->
-    <string name="certificates_on_your_certificate">On your certificate: %1$s</string>
     <!-- A short button beside the learner's name, to edit the name printed on their certificates. -->
     <string name="certificates_change">Change</string>
-    <!-- TalkBack's name for the Change button beside the learner's name. -->
-    <string name="certificates_change_name">Change the name on your certificates</string>
     <!-- The label of a field where a learner without a name types it for the first time. -->
     <string name="certificates_name_label_new">Your name, as it should appear</string>
     <!-- The label of the field with the learner's current name, when they change it. -->
@@ -51,11 +35,6 @@
     <string name="certificates_share">Share</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">Add to LinkedIn</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_one">It\'s saved in Certificates.</string>
-    <!-- "Certificates" is the place name. -->
-    <string name="certificates_saved_several">They\'re saved in Certificates.</string>
-    <string name="certificates_continue">Continue</string>
 
     <!-- The title of the screen showing one certificate. -->
     <string name="certificates_certificate">Certificate</string>

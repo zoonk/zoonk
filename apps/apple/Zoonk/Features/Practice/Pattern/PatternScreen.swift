@@ -21,7 +21,6 @@ struct PatternScreen: View {
   @State private var saveFailures = 0
   @State private var showsSaveReport = false
   @State private var showsRule = false
-  @State private var isExplaining = false
   /// One id for this drill, sent again by Try again, so a retry after a lost response counts once.
   @State private var requestId = UUID().uuidString.lowercased()
 
@@ -169,7 +168,6 @@ struct PatternScreen: View {
           "Continue", table: "Practice", comment: "Moves on after a grade."),
       isBusy: isSaving
     ) {
-      isExplaining = false
       if isLast {
         Task { await save(pattern) }
       } else {
@@ -182,7 +180,7 @@ struct PatternScreen: View {
     return PracticeTaskLayout(
       segments: segments(pattern, index: index), index: index,
       band: checkedQuestion.map { checked in
-        BarBand(checked, explain: checked.explains() ? { isExplaining = true } : nil) {}
+        BarBand(checked, explain: nil, wholeReason: true) {}
       }
     ) {
       asked.stimulus
@@ -211,15 +209,6 @@ struct PatternScreen: View {
     }
     .environment(\.answerArrives, true)
     .announcesStatus(checkedQuestion?.announcement)
-    .sheet(isPresented: $isExplaining) {
-      if let checkedQuestion {
-        PracticeExplainSheet(close: { isExplaining = false }) {
-          PracticeExplainView(checked: checkedQuestion)
-        } bar: {
-          PracticeActionRow { goOn }
-        }
-      }
-    }
     .navigationTitle(
       Text("Mistake pattern", tableName: "Practice", comment: "Title of a mistake pattern screen.")
     )

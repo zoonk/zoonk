@@ -40,19 +40,7 @@
 }
 -->
 <resources>
-    <string name="missions_title">오늘의 미션</string>
     <string name="missions_done">미션 완료</string>
-    <!-- %1$s is a formatted number of points. -->
-    <string name="missions_earned">두뇌력 +%1$s 보상을 받았어요.</string>
-    <string name="missions_moment_all_done">오늘의 미션을 모두 끝냈어요!</string>
-    <string name="missions_moment_one_done">미션 완료!</string>
-    <plurals name="missions_moment_done">
-        <item quantity="other">미션 %d개 완료!</item>
-    </plurals>
-    <plurals name="missions_moment_more">
-        <item quantity="other">미션 %1$d개 더 끝내면 두뇌력 +%2$s</item>
-    </plurals>
-    <string name="missions_just_done">방금 완료</string>
     <string name="missions_brain_power">두뇌력</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">두뇌력</string>

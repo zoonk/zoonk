@@ -172,7 +172,14 @@ struct QuestionBlockView: View {
             ceremony: onFinished == nil ? completion.ceremony?.value1 : nil)
       } else {
         PracticeTaskLayout(
-          segments: run.state.segments, index: run.state.index, band: band(phase)
+          segments: run.state.segments, index: run.state.index,
+          note: stopFailed
+            ? BarNote(
+              LocalizedStringResource(
+                "We couldn't stop the session. Try again.", table: "Practice",
+                comment: "Stopping the session failed."))
+            : nil,
+          band: band(phase)
         ) {
           stimulus(phase: phase)
         } response: {
@@ -196,7 +203,10 @@ struct QuestionBlockView: View {
       followPress(to: phase)
     }
     .announcesStatus(announcement(phase))
-    .questionOptions(reportTarget(phase), skip: skipSource(phase))
+    .questionOptions(
+      reportTarget(phase), skip: skipSource(phase),
+      stop: isStopping || phase == .finishing ? nil : { stopping.run { await stop() } }
+    )
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "question-block", reportType: .saveFailure), isReport: true
@@ -280,12 +290,6 @@ struct QuestionBlockView: View {
       run.drillStage != .idea || run.drill?.lesson == nil
     {
       asked(question, phase: phase).response
-
-      if graded(phase)?.feedback.pauseSuggested == true {
-        PauseSuggestionView(isStopping: isStopping, failed: stopFailed) {
-          stopping.run { await stop() }
-        }
-      }
     }
   }
 
@@ -607,39 +611,6 @@ private struct PracticeVerdictEnd: View {
       VerdictBarSave(save: .saved)
     } else if feedback.isCorrect, feedback.hyperdrive.streak >= Self.shownStreak {
       VerdictBarStreak(count: feedback.hyperdrive.streak)
-    }
-  }
-}
-
-/// A short break usually helps more than pushing on. Stopping keeps everything done so far.
-private struct PauseSuggestionView: View {
-  let isStopping: Bool
-  let failed: Bool
-  let stop: () -> Void
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      PracticeCallout(systemImage: "cup.and.saucer") {
-        Text(
-          "A few misses in a row. A short break often helps, and everything you did today counts.",
-          tableName: "Practice", comment: "Suggests a break after accuracy dropped.")
-      }
-
-      BusyButton(isBusy: isStopping, icon: .stop, action: stop) {
-        Text(
-          "Stop for today", tableName: "Practice",
-          comment: "Stops today's session from the pause suggestion.")
-      }
-      .buttonStyle(.outline)
-
-      if failed {
-        FailureLine(
-          message: LocalizedStringResource(
-            "We couldn't stop the session. Try again.", table: "Practice",
-            comment: "Stopping the session failed.")
-        )
-        .typeStyle(.body)
-      }
     }
   }
 }

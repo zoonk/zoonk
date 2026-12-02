@@ -55,7 +55,7 @@ struct LessonStepView: View {
       answer: state.answers[step.id],
       result: state.results[step.id] ?? (step.id == state.currentStep?.id ? state.missedTry : nil),
       isLocked: state.phase != .playing,
-      opensKeyboard: state.notice?.showsOverScreen != true,
+      opensKeyboard: state.notice == nil,
       waitsForPicture: step.isRequiredPictureDrawing(openedAt: store.openedAt),
       select: { store.select($0) },
       resolveSpoken: { store.resolveSpoken($0, stepId: step.id) },

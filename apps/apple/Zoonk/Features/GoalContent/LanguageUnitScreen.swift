@@ -157,8 +157,6 @@ struct LanguageUnitScreen: View {
             comment: "Title shown instead of a unit of a language plan until it can open")
       )
       .toolbar {
-        TutorAskToolbarItem(scope: .chapter(chapterId: chapterId))
-
         ToolbarItem(placement: .primaryAction) {
           Menu {
             Button {
@@ -220,7 +218,7 @@ struct LanguageUnitContent: View {
         practice
       }
     }
-    .bottomBar {
+    .bottomBar(ask: .chapter(chapterId: unit.unit.chapterId)) {
       if let next = unit.lessons.first(where: { $0.state == .next }) {
         Button {
           router.open(.lesson(lessonId: next.lessonId))

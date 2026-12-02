@@ -195,8 +195,12 @@ struct ConversationTitle {
       return Text(examTask.title)
     }
 
+    if conversation.weeklyActivity == .conversation || conversation.challenge == .weekly {
+      return Self.checkpoint(weekly: true)
+    }
+
     if conversation.kind == .checkpoint {
-      return Self.checkpoint(weekly: conversation.challenge == .weekly)
+      return Self.checkpoint(weekly: false)
     }
 
     return Text("Practice call", tableName: "Voice", comment: "A practice call's title")
@@ -204,7 +208,7 @@ struct ConversationTitle {
 
   static func checkpoint(weekly: Bool) -> Text {
     weekly
-      ? Text("Weekly challenge", tableName: "Voice")
+      ? Text("Conversation", tableName: "Voice", comment: "A weekly practice call's title")
       : Text("Unit challenge", tableName: "Voice", comment: "A checkpoint call's title")
   }
 }

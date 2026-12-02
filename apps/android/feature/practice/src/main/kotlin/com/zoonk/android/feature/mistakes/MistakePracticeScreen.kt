@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -28,12 +29,11 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.catalog.toUuidOrNull
-import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.LessonColumnBeforeFold
 import com.zoonk.android.feature.player.LessonTitle
-import com.zoonk.android.feature.player.SessionEndActions
+import com.zoonk.android.feature.player.SessionMoveFailure
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.feature.player.steps.UpdateAppButton
@@ -55,11 +55,15 @@ import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.practice.runReportTarget
 import com.zoonk.android.feature.questions.MistakeNote
-import com.zoonk.android.feature.session.DayMoment
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.StudyBlockSkipAction
-import com.zoonk.android.feature.session.missionMomentFacts
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.StoryBeat
+import com.zoonk.android.feature.story.StoryTask
+import com.zoonk.android.feature.story.beats
+import com.zoonk.android.feature.story.queue
+import com.zoonk.android.feature.story.shownBeats
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -187,7 +191,7 @@ internal fun PracticeRun(
         } else if (state.read.tasks.isEmpty()) {
             AlreadyFixed(state, viewModel)
         } else {
-            PracticeDone(state, viewModel, app) { navigator.open(AppRoute.Subscription) }
+            PracticeDone(state, viewModel, navigator)
         }
         return
     }
@@ -225,6 +229,7 @@ internal fun PracticeRun(
                     draft,
                     viewModel,
                     ask = ask,
+                    openLesson = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) },
                     onReportSaveFailure = saveReport::open,
                     notSureOnEvery = true,
                 )
@@ -270,54 +275,77 @@ internal fun PracticeRun(
 private fun PracticeDone(
     state: PracticeState,
     viewModel: MistakePracticeViewModel,
-    app: AppContainer,
-    onSeePlus: () -> Unit,
+    navigator: AppNavigator,
 ) {
-    val summary = state.end?.summary
     val move by viewModel.sessionMove.collectAsStateWithLifecycle()
 
-    MomentAfterCeremony(app, summary?.ceremony, summary?.certificates.orEmpty().map { it.naming }, onSeePlus) { buddy ->
+    if (state.unsaved || state.finishing || state.end == null) {
         RunFinished(
             title = stringResource(if (state.unsaved) R.string.mistakes_practice_not_saved else R.string.practice_done_title),
             action = stringResource(R.string.mistakes_practice_done),
             saving = state.finishing,
             onClose = viewModel::leave,
             error = unsavedLine(state, first = R.string.practice_save_error),
-            actions = {
-                when {
-                    state.unsaved -> {
-                        RetryFinish(state, viewModel)
-                    }
+            actions = { if (state.unsaved) RetryFinish(state, viewModel) },
+        ) {}
+        return
+    }
 
-                    viewModel.leadsOn -> {
-                        SessionEndActions(
-                            move,
-                            completed = false,
-                            canStop = true,
-                            viewModel::stopSession,
-                            viewModel::continueSession,
+    val summary = state.end.summary
+    val beats =
+        remember(summary, state.score) {
+            summary?.story?.let { shownBeats(it.beats()) }
+                ?: listOf(
+                    StoryBeat.Done(
+                        id = "done:mistakes",
+                        task = StoryTask.Practice,
+                        brainPower = 0,
+                        correct = state.score.correct,
+                        total = state.score.answered,
+                        mistakesFixed = state.score.correct,
+                    ),
+                )
+        }
+    val again = state.offersAgain && viewModel.practicesAgain
+
+    Story(
+        beats = beats,
+        live = true,
+        onClose = viewModel::leave,
+        navigate = navigator::open,
+        queue = summary?.queue?.queue,
+        onDone = if (viewModel.leadsOn) viewModel::continueSession else viewModel::leave,
+        doneBusy = move.busy || state.again == AgainLoad.Loading,
+        doneNote =
+            move.failed?.let { failed -> @Composable { SessionMoveFailure(failed) } }
+                ?: if (again && state.again == AgainLoad.Failed) {
+                    @Composable {
+                        Text(
+                            stringResource(R.string.practice_save_error),
+                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                     }
-
-                    else -> {
-                        DoneActions(state, viewModel)
+                } else {
+                    null
+                },
+        lastActions =
+            if (viewModel.leadsOn) {
+                null
+            } else {
+                { main ->
+                    if (again) {
+                        OutlinedButton(busy = state.again == AgainLoad.Loading, onClick = viewModel::practiceAgain) {
+                            Text(stringResource(R.string.mistakes_practice_again))
+                        }
+                    }
+                    Button(onClick = viewModel::leave, modifier = main, enabled = state.again != AgainLoad.Loading) {
+                        Text(stringResource(R.string.mistakes_practice_done))
                     }
                 }
             },
-        ) {
-            MomentReadouts(
-                brainPower = summary?.brainPower ?: 0,
-                score = state.score,
-            )
-            DayMoment(
-                missions = summary?.missionMoment?.missionMomentFacts(),
-                reached = state.reached,
-                ceremony = summary?.ceremony?.kind,
-                buddy = buddy.look,
-                buddyName = buddy.name,
-            )
-        }
-    }
+    )
 }
 
 /** A day block whose mistakes were all fixed elsewhere: its completion is the only thing left to do. */
@@ -425,31 +453,6 @@ private fun RetryFinish(
 }
 
 /** Done goes back where the run came from; "Practice again" only while an earlier day's mistake is still open. */
-@Composable
-private fun DoneActions(
-    state: PracticeState,
-    viewModel: MistakePracticeViewModel,
-) {
-    if (state.offersAgain && state.again == AgainLoad.Failed) {
-        Text(
-            stringResource(R.string.practice_save_error),
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-    TaskActions { width ->
-        if (viewModel.practicesAgain && state.offersAgain) {
-            OutlinedButton(busy = state.again == AgainLoad.Loading, onClick = viewModel::practiceAgain) {
-                Text(stringResource(R.string.mistakes_practice_again))
-            }
-        }
-        Button(onClick = viewModel::leave, modifier = width, enabled = state.again != AgainLoad.Loading) {
-            Text(stringResource(R.string.mistakes_practice_done))
-        }
-    }
-}
-
 @Composable
 internal fun NothingToPractice(onClose: () -> Unit) {
     RunFinished(

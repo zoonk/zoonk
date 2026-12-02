@@ -176,6 +176,7 @@ export function duelCompletion({
   const passed = correct >= checkpoint.passMark;
 
   return {
+    alternativePosition: null,
     blockId: checkpoint.blockId,
     blocks: [],
     brainPower: OWN_BRAIN_POWER + (passed ? checkpoint.reward.brainPower : 0),

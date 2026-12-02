@@ -50,7 +50,6 @@
     <string name="ceremony_glasses_monocle_detail">Por vencer o desafio final.</string>
     <string name="ceremony_glasses_new">Óculos novos!</string>
     <string name="ceremony_glasses_new_detail">Eles vêm com seu colega.</string>
-    <string name="ceremony_continue">Continuar</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
     <string name="ceremony_wear">Usar os óculos</string>
     <string name="ceremony_not_now">Agora não</string>

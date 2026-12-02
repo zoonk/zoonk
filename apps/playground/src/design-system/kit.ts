@@ -32,7 +32,7 @@ export const KIT_PIECES = [
       { id: "question", label: "Before the check" },
     ],
     summary:
-      "The bottom bar after a check: the verdict's tint, its disc and word, the right answer, one reason and the row that opens Explain, over the same buttons.",
+      "The bottom bar after a check: the verdict's tint, its word as a small label, the right answer as the heaviest line, one reason and the row that opens Explain, over the same buttons.",
     title: "Verdict bar",
   },
   {

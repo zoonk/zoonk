@@ -30,6 +30,7 @@ export type StudyMomentView = StudyBlockCompletionView;
 /** The day's queue a story ends on, with the offers only a block's own result makes. */
 export type StoryMoment = Pick<
   StudyMomentView,
+  | "alternativePosition"
   | "blocks"
   | "finishedChapterId"
   | "goalId"
