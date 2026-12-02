@@ -1266,6 +1266,7 @@ extension LessonAnswer {
   var text: String? {
     switch self {
     case .typedAnswer(let text), .spokenAnswer(let text): text
+    case .reading(let words), .listening(let words): words.joined(separator: " ")
     default: nil
     }
   }

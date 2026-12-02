@@ -584,6 +584,17 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(after, ["spoken in run"])
   }
 
+  func testAServerCheckedSentenceKeepsTheLearnersWordsForTheVerdictsDiff() async throws {
+    let store = try openingPlayer(
+      dictationLesson(ordersPending: true), transport: OpeningStartTransport(holds: false))
+    await store.load()
+
+    store.select(.listening(arrangedWords: ["How", "many", "is", "the", "rent?"]))
+    await store.check()
+
+    XCTAssertEqual(store.state?.results["dictation"]?.answerText, "How many is the rent?")
+  }
+
   func testALearnerWhoDidNothingIsResumedToTheirFurthestScreen() async throws {
     let transport = OpeningStartTransport(holds: true, runAnswers: runAnswers(["one", "two"]))
     let store = try openingPlayer(checkLesson(["one", "two", "three"]), transport: transport)
@@ -1557,7 +1568,7 @@ private func checkLesson(
 
 /// A sentence to hear in the learner's own language, so its translation is the sentence itself,
 /// then a check.
-private func dictationLesson() throws -> PlayableLesson {
+private func dictationLesson(ordersPending: Bool = false) throws -> PlayableLesson {
   let dictation = try JSONDecoder().decode(
     LessonStep.self,
     from: Data(
@@ -1567,7 +1578,7 @@ private func dictationLesson() throws -> PlayableLesson {
          "sentence": {"id": "s", "sentence": "How much is the rent?",
            "translation": "How much is the rent?", "explanation": null,
            "audioUrl": "https://example.com/rent.mp3", "romanization": null, "distractors": [],
-           "translationDistractors": [], "ordersPending": false, "otherSentenceOrders": [],
+           "translationDistractors": [], "ordersPending": \(ordersPending), "otherSentenceOrders": [],
            "otherTranslationOrders": [], "readsItself": true},
          "word": null, "wordBankOptions": [], "sentenceWordOptions": [], "readingPromptWords": [],
          "fillBlankOptions": [], "translationOptions": [], "vocabularyOptions": [],
