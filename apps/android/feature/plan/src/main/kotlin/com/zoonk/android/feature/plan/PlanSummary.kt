@@ -126,11 +126,9 @@ internal fun PlanSummary(
     }
 }
 
-/** The Plan's top readouts' size, for one drawn beside them. */
 @Composable
 fun planReadoutStyle() = MaterialTheme.typography.displaySmall
 
-/** How far: "3% done", "14% prepared", or a language's level "A1 → B1+". */
 @Composable
 private fun StandingReadout(
     page: PlanPageState,

@@ -96,7 +96,6 @@ private fun ExamPathPhase(
     }
 }
 
-/** The place: how far into the phase's lessons, opening them. */
 @Composable
 private fun LessonsRow(
     phase: PlanPhase,

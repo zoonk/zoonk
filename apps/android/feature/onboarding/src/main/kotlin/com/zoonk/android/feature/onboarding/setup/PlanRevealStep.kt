@@ -226,7 +226,6 @@ internal fun ColumnScope.PlanBuilding(
     }
 }
 
-/** The learner's buddy for the setup's headings; null until the learner's summary is read. */
 internal val LocalSetupBuddy = staticCompositionLocalOf<BuddyLook?> { null }
 
 /** Main's `BuddyArt` over an onboarding title: thinking over a build that stopped, cheering over a plan that's ready. */

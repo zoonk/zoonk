@@ -271,7 +271,6 @@ fun AttachControls(
     }
 }
 
-/** The uploads left, from three, as cells with the count beside them. */
 @Composable
 private fun UploadsLeft(uploads: ShownAllowance) {
     val count = formatNumber(uploads.left.toDouble(), currentLocale())

@@ -235,7 +235,6 @@ class PhaseDatesTest {
         assertEquals(listOf(0L, 2L), shaped.roadmapPhases.map { it.index })
     }
 
-    /** The last phase under way ends today, the goal's day. */
     private val endsToday = planOf(phase(0, "done", "2026-11-10"), phase(1, "current", TODAY), target = TODAY)
 
     @Test

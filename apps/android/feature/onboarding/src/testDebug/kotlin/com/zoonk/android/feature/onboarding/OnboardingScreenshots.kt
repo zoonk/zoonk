@@ -236,7 +236,6 @@ class OnboardingScreenshots {
         write("reveal-topics-left-out-open-$name", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
-    /** A question about the learner keeps to its title and answers; skipping the rest is in the More menu. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun profileQuestionMenu() {
@@ -297,7 +296,6 @@ class OnboardingScreenshots {
         write("start-material-full-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
-    /** Editing a row moves its Save and Cancel to the bar, over Fix something and Looks right. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun understoodEditing() {

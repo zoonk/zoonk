@@ -357,7 +357,6 @@ private fun MindMapCreateOffer.mapsLeft(state: MindMapsState): ShownAllowance? {
     return ShownAllowance(startable.toInt(), day, null)
 }
 
-/** The maps left today as cells, the count beside them. */
 @Composable
 private fun MapsLeft(left: ShownAllowance) {
     val count = formatNumber(left.left.toDouble(), currentLocale())

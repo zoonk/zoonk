@@ -85,5 +85,4 @@ fun GoalRing(
 /** Main draws a 3-wide stroke on a 36 box. */
 private const val RING_STROKE_SHARE = 12f
 
-/** And a 5.5-wide one at the key size. */
 private const val KEY_STROKE_SHARE = 36f / 5.5f

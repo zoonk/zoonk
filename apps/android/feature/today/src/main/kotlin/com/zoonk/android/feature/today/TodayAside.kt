@@ -31,7 +31,6 @@ internal class TodayAsideState(
     val navigate: (AppRoute) -> Unit,
 )
 
-/** The week's side of Today: the notice, where the learner stands as rows, then the ways to practice anytime. */
 @Composable
 internal fun TodayAside(
     model: TodayDayModel,

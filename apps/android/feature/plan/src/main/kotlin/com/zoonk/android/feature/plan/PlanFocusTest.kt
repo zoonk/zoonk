@@ -52,7 +52,6 @@ internal fun focusTestLine(summary: FocusTestSummary): String {
     }
 }
 
-/** Main's `PlanFocusTest`: the test as a row, how far into it or that its result opens from here at its end. */
 @Composable
 internal fun PlanFocusTestRow(
     summary: FocusTestSummary,
@@ -145,7 +144,6 @@ fun PlanPlacementTest.isShown(): Boolean =
         }
     }
 
-/** Main's `PlanPlacementTest`: the test of what the learner already knows as a row, like the Focus test's. */
 @Composable
 internal fun PlanPlacementTestRow(
     test: PlanPlacementTest,

@@ -137,7 +137,6 @@ private fun LimitRow(
     ) { LessonAllowance(shown) }
 }
 
-/** The buddy's face wearing the day's missions as a ring, as the tab bar draws it. */
 @Composable
 private fun MissionsFace(
     model: TodayDayModel,

@@ -220,7 +220,6 @@ internal fun WeeklyMark(weekly: WeeklyActivityCard) {
     if (weekly.kind == LearnKind.Challenge) Trickster(Modifier.size(16.dp)) else KindMark(weekly.kind)
 }
 
-/** The week's item, named by what the learner does. */
 @Composable
 internal fun weeklyName(weekly: WeeklyActivityCard): String =
     stringResource(

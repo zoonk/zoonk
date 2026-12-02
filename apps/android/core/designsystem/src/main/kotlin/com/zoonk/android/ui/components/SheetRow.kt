@@ -43,7 +43,6 @@ fun SheetRow(
     }
 }
 
-/** The plain [SheetRow]: one fact as a row, its [icon], [title] and [trailing], opening what it holds under that title. */
 @Composable
 fun SheetRow(
     @DrawableRes icon: Int,

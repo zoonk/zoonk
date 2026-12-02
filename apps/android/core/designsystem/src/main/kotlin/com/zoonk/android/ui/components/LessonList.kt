@@ -145,7 +145,6 @@ private fun LessonRow(
     )
 }
 
-/** Every lesson the plan counts here is done. */
 fun List<ListedLesson>.everyLessonDone(): Boolean = planLessons().let { counted -> counted.isNotEmpty() && counted.all { it.done } }
 
 /**

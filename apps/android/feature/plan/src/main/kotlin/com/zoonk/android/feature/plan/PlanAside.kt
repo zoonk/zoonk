@@ -105,7 +105,6 @@ private fun LinkRow(
     )
 }
 
-/** Where Adjust plan opens. */
 enum class PlanSection { Language, Country, Date, Time, Days, Choices, Practice }
 
 /**

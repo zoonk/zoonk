@@ -222,7 +222,6 @@ private fun NotFound(padding: PaddingValues) {
     }
 }
 
-/** The plan's subject, or a plain name for a plan without one. */
 @Composable
 private fun PlanLink.title(): String = outline.subject?.title ?: stringResource(R.string.planlink_study_plan)
 

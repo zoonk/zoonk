@@ -157,7 +157,6 @@ private const val DARK_TRACK_ALPHA = 0.3f
 private const val HALF = 0.5f
 private val TRACK_HEIGHT = 6.dp
 
-/** The day's missions as rows, done ones checked, each opening where it leads. */
 @Composable
 fun MissionRows(
     missions: List<DayMission>,
