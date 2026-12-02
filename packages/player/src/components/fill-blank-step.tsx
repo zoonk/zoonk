@@ -34,11 +34,13 @@ function getBlankResultState(
 
 function BlankSlot({
   index,
+  isLocked,
   onRemove,
   resultState,
   word,
 }: {
   index: number;
+  isLocked: boolean;
   onRemove: () => void;
   resultState: "correct" | "incorrect" | null;
   word: string | null;
@@ -70,12 +72,12 @@ function BlankSlot({
         }
         className={cn(
           "text-foreground inline-flex min-w-16 items-center justify-center border-b-2 px-1 transition-colors select-none",
-          hasResult && "pointer-events-none",
+          isLocked && "pointer-events-none",
           !resultState && "border-foreground/40",
           resultState === "correct" && "border-success",
           resultState === "incorrect" && "border-destructive",
         )}
-        disabled={hasResult}
+        disabled={isLocked}
         onClick={(event) => removeKeepingFocus(event, onRemove)}
         type="button"
       >
@@ -104,6 +106,7 @@ function TemplateText({
   answers,
   blanks,
   hasResult,
+  isLocked,
   onRemoveWord,
   template,
   titled,
@@ -111,6 +114,7 @@ function TemplateText({
   answers: string[];
   blanks: (string | null)[];
   hasResult: boolean;
+  isLocked: boolean;
   onRemoveWord: (blankIndex: number) => void;
   template: string;
   /** Under the screen's own question, the sentence is what the learner works on, not a second title. */
@@ -132,6 +136,7 @@ function TemplateText({
           {index < segments.length - 1 && (
             <BlankSlot
               index={index}
+              isLocked={isLocked}
               onRemove={() => onRemoveWord(index)}
               resultState={hasResult ? getBlankResultState(index, blanks, answers) : null}
               word={blanks[index] ?? null}
@@ -144,11 +149,13 @@ function TemplateText({
 }
 
 export function FillBlankStep({
+  isLocked,
   onSelectAnswer,
   result,
   selectedAnswer,
   step,
 }: {
+  isLocked: boolean;
   onSelectAnswer: (answer: SelectedAnswer | null) => void;
   result?: StepResult;
   selectedAnswer?: SelectedAnswer;
@@ -224,6 +231,7 @@ export function FillBlankStep({
         answers={content.answers}
         blanks={blanks}
         hasResult={hasResult}
+        isLocked={isLocked}
         titled={Boolean(content.question)}
         onRemoveWord={handleRemoveWord}
         template={content.template}
@@ -233,7 +241,7 @@ export function FillBlankStep({
 
       <FillBlankWordBank
         blanks={blanks}
-        disabled={hasResult}
+        disabled={isLocked}
         onPlaceWord={handlePlaceWord}
         options={step.fillBlankOptions}
       />

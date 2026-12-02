@@ -19,6 +19,7 @@ import {
   VerdictExplainPanel,
   useVerdictExplain,
 } from "@zoonk/learn/_components/verdict-explain";
+import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef } from "react";
 import { PromptAudioButton } from "../components/prompt-audio-button";
 import { usePromptAudio } from "../player-audio-context";
@@ -218,6 +219,28 @@ function useAnswerAboveBar() {
   return bar;
 }
 
+/**
+ * A first miss's verdict leaves when the learner presses Try again or changes the answer, which a
+ * screen reader can't see: it hears this once, and Check is back.
+ */
+function AnswerOpenAgain() {
+  const t = useExtracted();
+  const { screen, state } = useLessonPlayer();
+  const { step } = screen;
+
+  const open =
+    step !== null &&
+    state.phase === "playing" &&
+    !state.missedTry &&
+    state.selfCorrected.includes(step.id);
+
+  return (
+    <p className="sr-only" role="status">
+      {open && t("Change your answer, then check it again.")}
+    </p>
+  );
+}
+
 function getScreenName(screen: LessonScreen, position: number): string {
   return `${position}:${screen.step?.id ?? ""}`;
 }
@@ -269,6 +292,8 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
       >
         <LessonActions />
       </TaskActionBar>
+
+      <AnswerOpenAgain />
 
       {shown && explains && (
         <VerdictExplainPanel bar={<LessonActions sheet />}>

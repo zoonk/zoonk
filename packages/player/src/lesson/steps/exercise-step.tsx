@@ -120,7 +120,7 @@ export function ExerciseStepView({
         </VocabularyStep>
       );
     case "fillBlank":
-      return <FillBlankStep {...shared} result={stepResult} />;
+      return <FillBlankStep {...shared} isLocked={isLocked} result={stepResult} />;
     case "listening":
       return (
         <ListeningStep

@@ -669,7 +669,7 @@ describe(lessonPlayerReducer, () => {
     });
   });
 
-  it("holds a language answer's first miss until Try again, then shows the answer on the second", () => {
+  it("gives a language answer's first miss back on Try again, then shows the answer on the second", () => {
     const wrong: LessonPlayerAction = {
       counts: true,
       result: stepResult(false),
@@ -685,13 +685,7 @@ describe(lessonPlayerReducer, () => {
       results: {},
     });
 
-    const changed = lessonPlayerReducer(firstTry, {
-      answer: { kind: "fillBlank", userAnswers: ["Other"] },
-      stepId: "order",
-      type: "selectAnswer",
-    });
-
-    expect(changed).toBe(firstTry);
+    expect(lessonPlayerReducer(firstTry, { stepId: "order", type: "checkStarted" })).toBe(firstTry);
 
     const unlocked = lessonPlayerReducer(firstTry, { type: "tryAgain" });
     expect(unlocked.missedTry).toBeNull();
@@ -701,6 +695,36 @@ describe(lessonPlayerReducer, () => {
     expect(secondTry).toMatchObject({ missedTry: null, phase: "feedback" });
     expect(secondTry.results.order?.correctAnswer).toBe("Right");
     expect(secondTry.firstVerdicts).toStrictEqual({ order: false });
+  });
+
+  it("takes a first miss's verdict away with the learner's first change, as Try again does", () => {
+    const wrong: LessonPlayerAction = {
+      counts: true,
+      result: stepResult(false),
+      stepId: "order",
+      type: "checkResolved",
+    };
+
+    const firstTry = play([fillBlankStep("order"), summaryStep("end")], [wrong]);
+    const other: LessonPlayerAnswer = { kind: "fillBlank", userAnswers: ["Other"] };
+
+    const changed = lessonPlayerReducer(firstTry, {
+      answer: other,
+      stepId: "order",
+      type: "selectAnswer",
+    });
+
+    expect([changed.missedTry, changed.answers.order]).toStrictEqual([null, other]);
+    expect(getLessonScreen(changed).primary).toMatchObject({ action: "check", disabled: false });
+
+    const cleared = lessonPlayerReducer(firstTry, {
+      answer: null,
+      stepId: "order",
+      type: "selectAnswer",
+    });
+
+    expect([cleared.missedTry, cleared.answers.order]).toStrictEqual([null, undefined]);
+    expect(getLessonScreen(cleared).primary).toMatchObject({ action: "check", disabled: true });
   });
 
   it("draws a missed question's return as its own segment and names its second try", () => {

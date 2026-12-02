@@ -143,8 +143,12 @@ describe("language lesson screens", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
 
     await expect.element(verdict("Not quite")).toBeVisible();
-    await page.getByRole("button", { name: /^Try again/u }).click();
-    await page.getByRole("button", { name: "Blank 1: orbit. Tap to remove." }).click();
+    await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
+    await page.getByRole("button", { name: "Blank 1: orbit. Incorrect." }).click();
+
+    await expect.element(verdict("Not quite")).not.toBeInTheDocument();
+    await expect.element(verdict("Change your answer, then check it again.")).toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: /^Check/u })).toBeDisabled();
     await pickWords(["cloud"]);
     await page.getByRole("button", { name: /^Check/u }).click();
 

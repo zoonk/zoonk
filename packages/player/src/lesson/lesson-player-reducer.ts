@@ -28,7 +28,7 @@ function selectAnswer(
   state: LessonPlayerState,
   action: ActionOf<"selectAnswer">,
 ): LessonPlayerState {
-  if (state.phase !== "playing" || state.missedTry) {
+  if (state.phase !== "playing") {
     return state;
   }
 
@@ -38,10 +38,15 @@ function selectAnswer(
       answers: Object.fromEntries(
         Object.entries(state.answers).filter(([id]) => id !== action.stepId),
       ),
+      missedTry: null,
     };
   }
 
-  return { ...state, answers: { ...state.answers, [action.stepId]: action.answer } };
+  return {
+    ...state,
+    answers: { ...state.answers, [action.stepId]: action.answer },
+    missedTry: null,
+  };
 }
 
 function continueFrom(state: LessonPlayerState): LessonPlayerState {

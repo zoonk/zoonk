@@ -69,7 +69,7 @@ export function ArrangeWordsInteraction({
   answer,
   answerKind,
   children,
-  isLocked: isStepLocked,
+  isLocked,
   onSelectAnswer,
   result,
   selectedAnswer,
@@ -85,8 +85,6 @@ export function ArrangeWordsInteraction({
   wordBankOptions: WordBankOption[];
 }) {
   const { trigger } = useWebHaptics();
-  const isLocked = isStepLocked || result !== undefined;
-
   const correctWords = segmentArrangeWords({ kind: answerKind, text: answer });
 
   const [placedWords, setPlacedWords] = useState<PlacedWordWithBankIndex[]>(() => {
