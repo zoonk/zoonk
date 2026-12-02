@@ -17406,65 +17406,6 @@
         }
       }
     },
-    "Ends ~%@" : {
-      "comment" : "Under the plan's phase bar: when the current phase ends, about; the argument is a day like 'Dec 12'",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Endet am ~%@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina el ~%@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fin le ~%@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina il ~%@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ごろに終了"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@쯤에 끝나요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koniec: ~%@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina em ~%@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ tarihinde biter"
-          }
-        }
-      }
-    },
     "Ends around %@" : {
       "comment" : "When a phase of the plan ends, about, read aloud; the argument is a day like 'Dec 12'",
       "localizations" : {
@@ -17583,7 +17524,7 @@
       }
     },
     "endsAboutMonth" : {
-      "comment" : "When a phase of the plan ends, about, read aloud; the argument is a month like 'Jan' or 'Jan 2028'",
+      "comment" : "When a phase of the plan ends, about, read aloud; the argument is a month and year like 'Jan 2028'",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -17644,72 +17585,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ayı civarında biter"
-          }
-        }
-      }
-    },
-    "endsAboutMonthShown" : {
-      "comment" : "Under the plan's phase bar: when the current phase ends, about; the argument is a month like 'Jan' or 'Jan 2028'",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Endet im ~%@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Ends ~%@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina en ~%@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fin en ~%@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina a ~%@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ごろに終了"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@쯤에 끝나요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koniec: ~%@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina em ~%@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ ayında biter"
           }
         }
       }
@@ -17776,72 +17651,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ civarında bitiyor"
-          }
-        }
-      }
-    },
-    "endsAboutYearShown" : {
-      "comment" : "Under the plan's phase bar: when the current phase ends, about; the argument is a year like '2030'",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Endet ~%@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Ends ~%@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina en ~%@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fin en ~%@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina nel ~%@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ごろに終了"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@쯤에 끝나요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koniec: ~%@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina em ~%@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~%@ yılında biter"
           }
         }
       }
@@ -42659,6 +42468,30 @@
     },
     "What your material covers" : {
       "comment" : "Opens a subject's topics, from the learner's own material"
+    },
+    "endsMonth" : {
+      "comment" : "When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a month and year like 'Jan 2028'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ends %@"
+          }
+        }
+      }
+    },
+    "endsYear" : {
+      "comment" : "When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a year like '2030'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ends %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
