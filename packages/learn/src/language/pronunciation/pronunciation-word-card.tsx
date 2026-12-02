@@ -15,43 +15,71 @@ type ReviewWord = PronunciationReviewsView["words"][number];
 
 type Pace = "normal" | "slow";
 
-function WordListenButtons({
-  disabled,
+/**
+ * One word's sound for its screen: the buttons under the word and the bar's replay are the same
+ * clip, so each shows what the other started and one failure is said once.
+ */
+export function useWordListen({
   language,
+  recording,
   word,
 }: {
-  disabled: boolean;
   language: string;
-  word: ReviewWord;
+  recording: boolean;
+  word: ReviewWord | null;
 }) {
-  const t = useExtracted();
   const speech = useSpokenAudio(language);
   const [pace, setPace] = useState<Pace>("normal");
-  const buttonState = withoutFailure(speech.state);
-  const { status } = buttonState;
-  const isBusy = status === "loading" || status === "playing";
-  const { cancel } = speech;
+  const { cancel, speak } = speech;
+  const wordId = word?.id;
 
   // A clip still loading when Record is pressed would otherwise play into the take.
   useEffect(() => {
-    if (disabled) {
+    if (recording) {
       cancel();
     }
-  }, [cancel, disabled]);
+  }, [cancel, recording]);
+
+  // The next word never opens under the last one's sound.
+  useEffect(() => (wordId ? cancel : undefined), [cancel, wordId]);
 
   const play = (next: Pace) => {
+    if (!word) {
+      return;
+    }
+
     setPace(next);
 
-    speech.speak({
+    speak({
       rate: next === "slow" ? SLOW_RATE : 1,
       segments: [{ audioUrl: word.audioUrl, text: word.word }],
     });
   };
 
-  const iconFor = (button: Pace, idle: ReactNode) =>
-    button === pace ? <SpeechStatusIcon idle={idle} state={buttonState} /> : idle;
+  const state = withoutFailure(speech.state);
+  const isBusy = state.status === "loading" || state.status === "playing";
 
-  if (!speech.isAvailable) {
+  return {
+    disabled: recording,
+    failed: speech.state.status === "failed" ? speech.state : null,
+    isAvailable: speech.isAvailable,
+    pace,
+    press: (next: Pace) => (isBusy && pace === next ? cancel() : play(next)),
+    retry: () => play(pace),
+    state,
+  };
+}
+
+type WordListen = ReturnType<typeof useWordListen>;
+
+function WordListenButtons({ language, listen }: { language: string; listen: WordListen }) {
+  const t = useExtracted();
+  const { disabled, failed, pace, press, state } = listen;
+
+  const iconFor = (button: Pace, idle: ReactNode) =>
+    button === pace ? <SpeechStatusIcon idle={idle} state={state} /> : idle;
+
+  if (!listen.isAvailable) {
     return null;
   }
 
@@ -59,9 +87,9 @@ function WordListenButtons({
     <div className="flex flex-col items-start gap-3">
       <div className="flex flex-wrap gap-2">
         <Button
-          aria-busy={pace === "normal" && status === "loading"}
+          aria-busy={pace === "normal" && state.status === "loading"}
           disabled={disabled}
-          onClick={() => (isBusy && pace === "normal" ? speech.cancel() : play("normal"))}
+          onClick={() => press("normal")}
           size="sm"
           type="button"
           variant="outline"
@@ -70,9 +98,9 @@ function WordListenButtons({
           {t("Listen")}
         </Button>
         <Button
-          aria-busy={pace === "slow" && status === "loading"}
+          aria-busy={pace === "slow" && state.status === "loading"}
           disabled={disabled}
-          onClick={() => (isBusy && pace === "slow" ? speech.cancel() : play("slow"))}
+          onClick={() => press("slow")}
           size="sm"
           type="button"
           variant="outline"
@@ -82,26 +110,52 @@ function WordListenButtons({
         </Button>
       </div>
 
-      {speech.state.status === "failed" && (
-        <SpeechFailedNote
-          language={language}
-          limit={speech.state.limit}
-          onRetry={() => play(pace)}
-        />
+      {failed && (
+        <SpeechFailedNote language={language} limit={failed.limit} onRetry={listen.retry} />
       )}
     </div>
+  );
+}
+
+/** The word again from the bar, beside Record, where the thumb already is. */
+export function WordReplayButton({ listen }: { listen: WordListen }) {
+  const t = useExtracted();
+  const { pace, state } = listen;
+  const isOn = pace === "normal" && state.status !== "idle";
+
+  if (!listen.isAvailable) {
+    return null;
+  }
+
+  return (
+    <Button
+      aria-busy={isOn && state.status === "loading"}
+      aria-label={t("Hear the word again")}
+      className="size-11 shrink-0"
+      disabled={listen.disabled}
+      onClick={() => listen.press("normal")}
+      size="icon"
+      type="button"
+      variant="outline"
+    >
+      {isOn ? (
+        <SpeechStatusIcon idle={<Volume2Icon aria-hidden="true" />} state={state} />
+      ) : (
+        <Volume2Icon aria-hidden="true" />
+      )}
+    </Button>
   );
 }
 
 export function PronunciationWord({
   cue,
   language,
-  recording = false,
+  listen,
   word,
 }: {
   cue?: ReactNode;
   language: string;
-  recording?: boolean;
+  listen: WordListen;
   word: ReviewWord;
 }) {
   const t = useExtracted();
@@ -123,7 +177,7 @@ export function PronunciationWord({
         )}
       </div>
 
-      <WordListenButtons disabled={recording} language={language} word={word} />
+      <WordListenButtons language={language} listen={listen} />
 
       {word.tip && (
         <p className="text-muted-foreground text-compact leading-snug">

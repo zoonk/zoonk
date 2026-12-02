@@ -31,7 +31,12 @@ import { TaskFrame, TaskMainButton, TaskMainLink } from "../../shell/task-frame"
 import { RecordButton } from "../../speech/record-button";
 import { RecordCue } from "../../speech/record-cue";
 import { type RecordProblem, useRecordNote } from "../../speech/record-note";
-import { PronunciationWord, useWordRecorder } from "./pronunciation-word-card";
+import {
+  PronunciationWord,
+  WordReplayButton,
+  useWordListen,
+  useWordRecorder,
+} from "./pronunciation-word-card";
 import { type PronunciationRoundActions, usePronunciationRound } from "./use-pronunciation-round";
 
 export type {
@@ -161,6 +166,12 @@ export function PronunciationReviewScreen({
   const ready = step.kind === "word" && step.word.kind === "ready" ? step.word : null;
   const take = useWordTake({ mic, pending: round.isPending, ready });
 
+  const listen = useWordListen({
+    language: reviews.language,
+    recording: take.on,
+    word: current ?? null,
+  });
+
   if (step.kind === "result" || !current) {
     const result = step.kind === "result" ? step.result : null;
 
@@ -218,6 +229,7 @@ export function PronunciationReviewScreen({
               graded={graded}
               isLast={isLast}
               mic={mic.recorder}
+              replay={<WordReplayButton listen={listen} />}
               round={round}
             />
           </>
@@ -238,7 +250,7 @@ export function PronunciationReviewScreen({
           cue={take.cue}
           key={current.id}
           language={reviews.language}
-          recording={take.on}
+          listen={listen}
           word={current}
         />
         {graded && <GradeVerdict grade={graded} word={current.word} />}
@@ -252,12 +264,14 @@ function WordActions({
   graded,
   isLast,
   mic,
+  replay,
   round,
 }: {
   available: boolean;
   graded: PronunciationAnswerGrade | null;
   isLast: boolean;
   mic: ReturnType<typeof useWordRecorder>["recorder"];
+  replay: React.ReactNode;
   round: ReturnType<typeof usePronunciationRound>;
 }) {
   const t = useExtracted();
@@ -265,6 +279,7 @@ function WordActions({
   if (graded) {
     return (
       <TaskActions>
+        {replay}
         {!graded.isCorrect && (
           <Button className="shrink-0" onClick={round.tryAgain} size="lg" variant="outline">
             <RotateCcwIcon aria-hidden="true" />
@@ -290,6 +305,7 @@ function WordActions({
 
   return (
     <TaskActions>
+      {replay}
       <RecordButton
         busy={mic.status === "acquiring" || round.isPending}
         disabled={round.isPending}
