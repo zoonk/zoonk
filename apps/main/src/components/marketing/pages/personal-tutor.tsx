@@ -19,7 +19,11 @@ export async function getPersonalTutorPage(): Promise<MarketingPageContent> {
         body: t(
           "The question, your answer and the lesson are already there when you ask, so you don't have to explain.",
         ),
-        fix: t("Ask about the exact question you're on."),
+        fix: t({
+          description:
+            "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
+          message: "Ask about the exact question you're on.",
+        }),
         pain: t("Searching online gives me answers to other questions."),
       },
       {
@@ -46,13 +50,19 @@ export async function getPersonalTutorPage(): Promise<MarketingPageContent> {
         pain: t("I have to explain myself every time."),
       },
     ],
-    description: t(
-      "Ask about the question you're on, your answer, the lesson or your plan. Zoonk's personal tutor answers from where you are and remembers what you tell it. Start free.",
-    ),
+    description: t({
+      description:
+        "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
+      message:
+        "Ask about the question you're on, your answer, the lesson or your plan. Zoonk's personal tutor answers from where you are and remembers what you tell it. Start free.",
+    }),
     example: goals["exam-prep"],
-    lead: t(
-      "Ask about the question you're on, your answer, the lesson or your plan. The answer starts from where you are, and it remembers what you tell it.",
-    ),
+    lead: t({
+      description:
+        "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
+      message:
+        "Ask about the question you're on, your answer, the lesson or your plan. The answer starts from where you are, and it remembers what you tell it.",
+    }),
     pain: t("I'm stuck, and there's nobody to ask."),
     promise: t("A personal tutor for the question you're on."),
     questions: [
