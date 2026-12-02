@@ -81,7 +81,7 @@ class ListRowScreenshots {
                             meta = { Text("12 min") },
                             supporting = { Text("Mathematics") },
                         )
-                        // A day's row: its mark, a long title, its minutes and the "⋯" column.
+                        // A day's row of short words, which at large text still gives the title a line of its own over its minutes.
                         ListRow(
                             headline = { Text("The rule of three") },
                             leading = { Box(Modifier.size(20.dp)) },
