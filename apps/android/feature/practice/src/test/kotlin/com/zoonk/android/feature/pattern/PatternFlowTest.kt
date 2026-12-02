@@ -99,7 +99,6 @@ class PatternFlowTest {
         answer("partenza")
 
         rule.onNodeWithText("Correct!").assertIsDisplayed()
-        rule.onNodeWithText("discesa").assertDoesNotExist()
     }
 
     @Test

@@ -93,17 +93,6 @@ import com.zoonk.api.models.Milestone
 import java.time.Instant
 import kotlin.math.roundToLong
 
-/** The notes under a screen that draws its own result: the streak and where the question goes next. */
-@Composable
-fun LessonResultNotes(
-    next: ResultNext,
-    hyperdriveStreak: Int?,
-) {
-    val streak = hyperdriveStreak?.let { stringResource(R.string.player_hyperdrive_streak, count(it)) }
-    if (streak != null) FeedbackNote(streak)
-    ResultNote(next)
-}
-
 @Composable
 private fun AccessLayout(
     icon: Int,
