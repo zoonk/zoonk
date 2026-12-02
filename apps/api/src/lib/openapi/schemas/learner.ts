@@ -1,3 +1,4 @@
+import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { skillStateCountsSchema } from "@zoonk/core/learner/contract";
 import { focusTestViewSchema } from "@zoonk/core/learner/placement/focus-test-contract";
 import {
@@ -132,6 +133,7 @@ const areaStartSchema = z
         description:
           "The plan's area: the course or exam subject the skill graph put its skills in, as plan focus names it. Null when the plan names none",
       }),
+    colorKey: examAreaColorKeySchema.nullable(),
     confident: z
       .boolean()
       .meta({ description: "Placement is at least 80% sure about this start in every phase" }),

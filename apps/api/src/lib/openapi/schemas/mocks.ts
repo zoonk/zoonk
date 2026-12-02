@@ -1,11 +1,12 @@
 import { writingNeedsChoiceSchema } from "@zoonk/core/exams/essays/writing-contract";
+import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
 import {
   type MockOptionView,
   type MockOptionsView,
-  mockOptionSectionsSchema,
   mockShapeSchema,
 } from "@zoonk/core/exams/mocks/mock-contract";
+import { mockOptionSectionsSchema } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { examMockSummarySchema } from "./exam-mock-summary";
@@ -67,6 +68,11 @@ export const mockOptionsResponseSchema = z
       .meta({
         description:
           "`plusRequired`: every mock exam comes with Plus, and the learner's plan doesn't include them",
+      }),
+    areaColors: z
+      .record(z.string(), examAreaColorKeySchema)
+      .meta({
+        description: "Color keys indexed by the exact names in the options' `areas` lists.",
       }),
     examDocument: examDocumentSchema,
     examName: z.string(),

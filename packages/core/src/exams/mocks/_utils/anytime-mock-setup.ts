@@ -17,7 +17,7 @@ import { type MockOption, findMockOption, listMockOptions } from "../mock-option
 import { type MockCandidate } from "../mock-plan";
 import { type MockSizeSource } from "../mock-view-contract";
 import { type MockEssayCandidate } from "../written-parts";
-import { loadSkillAreas } from "./mock-candidates";
+import { loadExamPlanAreas } from "./mock-candidates";
 import { loadMockEssays } from "./mock-essays";
 import { type MockListening, loadListeningCandidates } from "./mock-listening";
 import { loadMockPace } from "./mock-pace";
@@ -32,6 +32,7 @@ export type AnytimeMockSetup = {
   essays: MockEssayCandidate[];
   examName: string;
   goalAreas: string[];
+  graph: Awaited<ReturnType<typeof loadExamPlanAreas>>["graph"];
   listening: ReadonlyMap<string, readonly MockCandidate[]>;
   unvoiced: ReadonlySet<string>;
   missingParts: MockListening["missingParts"];
@@ -55,11 +56,11 @@ export async function loadAnytimeMockSetup(
 ): Promise<AnytimeMockSetup> {
   const plan = page ? await page.plan : undefined;
 
-  const [blueprint, areas, pace, essays, picks, typed, speaking] = await Promise.all([
+  const [blueprint, { areas, graph }, pace, essays, picks, typed, speaking] = await Promise.all([
     knownBlueprint === undefined && goal.examBlueprintId
       ? prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
       : (knownBlueprint ?? null),
-    loadSkillAreas(goal.id, plan ?? undefined),
+    loadExamPlanAreas(goal.id, plan ?? undefined),
     loadMockPace(goal.examBlueprintId),
     page?.essays ?? loadMockEssays({ goal, userId: goal.userId }),
     plan === undefined ? loadExamPicks(goal.id) : readExamPicks(plan?.settings),
@@ -89,6 +90,7 @@ export async function loadAnytimeMockSetup(
     essays,
     examName: getExamName({ blueprint, goal }),
     goalAreas,
+    graph,
     listening: recordings,
     missingParts,
     options: buildable

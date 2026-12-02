@@ -49,6 +49,7 @@ async function setup({ inferred = false }: { inferred?: boolean } = {}) {
         areaOf: new Map(plan.skills.map((skill) => [skill.id, skill.sectionTitle ?? ""])),
         subjects: SUBJECTS.map(({ name, questions }) => ({
           areas: [name],
+          colorKey: "general",
           key: name,
           minimumScore: false,
           name,

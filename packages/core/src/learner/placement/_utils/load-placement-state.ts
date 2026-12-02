@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
+import { type ExamAreaColorKey } from "../../../exams/exam-area-colors";
 import { type TrueFalseLabels } from "../../../library/exams/true-false-labels";
 import { type GoalPlan, loadPlacementPlan } from "../../_utils/goal-skill-graph";
 import { loadWritingSkillIds } from "../../writing-skills";
@@ -36,7 +37,7 @@ import { readStatuses } from "./placement-statuses";
 export type PlacementState = {
   answered: number;
   attempt?: PlacementAttemptView | null;
-  areas: AreaStart[];
+  areas: (AreaStart & { colorKey: ExamAreaColorKey | null })[];
   /** False while the plan has no skills. */
   complete: boolean;
   /** Fraction from 0 to 1; placement can settle before it reaches one. */
@@ -290,7 +291,10 @@ async function loadLegacyPlacement({
     focusTest,
     state: {
       answered,
-      areas: getAreaStarts({ skills, statuses }),
+      areas: getAreaStarts({ skills, statuses }).map((area) => ({
+        ...area,
+        colorKey: area.area ? (turn?.setup.colorFor(area.area) ?? null) : null,
+      })),
       attempt: null,
       complete,
       dayBudgetSpent: budget.spent,

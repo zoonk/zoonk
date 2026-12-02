@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { type ExamBlueprint, type Goal } from "@zoonk/db";
+import { type ExamAreaColor, getExamAreaColor } from "../../../exams/exam-area-colors";
 import { toListeningExam } from "../../../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../../../exams/listening/listening-skills";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
@@ -22,6 +23,7 @@ type TestGoal = Goal & { examBlueprint: ExamBlueprint | null };
 export type TestSetup = {
   /** Each graph skill's plan area, which a skill with no area of its own takes from its phase. */
   areaOf: ReadonlyMap<string, string>;
+  colorFor: ExamAreaColor;
   goal: TestGoal;
   inputsKey: string;
   plan: { coveredShare: number | null; focusAreas: string[]; id: string };
@@ -32,12 +34,14 @@ export type TestSetup = {
 type SummaryInputs = { goal: TestGoal; graph: PlanGraph; settings: PlanSettings };
 
 function listGoalSubjects({
+  colorFor,
   goal,
   graph,
   settings,
   structure,
-}: SummaryInputs & { structure: ExamStructure | null }): TestSubject[] {
+}: SummaryInputs & { colorFor?: ExamAreaColor; structure: ExamStructure | null }): TestSubject[] {
   return listTestSubjects({
+    colorFor,
     graph,
     listeningSkillIds: getListeningSkillIds({ exam: toListeningExam(goal), graph }),
     settings,
@@ -69,7 +73,9 @@ export function summaryInputsKey({ goal, graph, settings }: SummaryInputs): stri
     level: getOwnLevel({ goal }),
     ownMaterial: isOwnMaterialTest(blueprint),
     quickFormat: getPlacementQuickFormat(structure ?? readNoticeFormats(goal.details)),
-    subjects: listGoalSubjects({ goal, graph, settings, structure }),
+    subjects: listGoalSubjects({ goal, graph, settings, structure }).map(
+      ({ colorKey: _colorKey, ...subject }) => subject,
+    ),
   };
 
   return createHash("sha256").update(JSON.stringify(inputs)).digest("hex");
@@ -93,13 +99,16 @@ export function toTestSetup({
     return null;
   }
 
+  const colorFor = getExamAreaColor({ graph, structure });
+
   return {
     areaOf: mapSkillAreas(graph),
+    colorFor,
     goal,
     inputsKey: summaryInputsKey({ goal, graph, settings }),
     plan: { coveredShare: plan.coveredShare, focusAreas: settings.focusAreas, id: plan.id },
     record: readFocusTestRecord(goal),
-    subjects: listGoalSubjects({ goal, graph, settings, structure }),
+    subjects: listGoalSubjects({ colorFor, goal, graph, settings, structure }),
   };
 }
 

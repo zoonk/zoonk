@@ -6,6 +6,7 @@ import { getAllowance } from "../../entitlements/get-allowance";
 import { loadGoalDateKind } from "../../exams/_utils/goal-date-estimate";
 import { loadNoticeDates } from "../../exams/_utils/notice-day";
 import { loadExamChoiceViews } from "../../exams/choices/load-exam-choices";
+import { getExamAreaColor } from "../../exams/exam-area-colors";
 import { getExamDocument } from "../../exams/exam-document";
 import { toLanguageAimView } from "../../language/aims/language-aims";
 import { readChallengeResults } from "../../learner/facts/challenge-results";
@@ -49,16 +50,21 @@ import { getWrittenPracticeView } from "./written-practice-view";
 
 function buildAreas({
   graph,
+  isExam,
   partAreas,
   settings,
 }: {
   graph: PlanGraph;
+  isExam: boolean;
   partAreas: ReadonlyMap<string, string>;
   settings: PlanSettings;
 }): PlanView["areas"] {
   const names = graph.skills.map((skill) => getSkillArea({ graph, skill }));
 
+  const colorFor = isExam ? getExamAreaColor({ graph }) : null;
+
   return listPlanAreaNames({ focusAreas: settings.focusAreas, graph }).map((name) => ({
+    colorKey: colorFor?.(name) ?? null,
     focusPart: settings.focusParts.find((part) => part.area === name)?.name ?? null,
     focused: settings.focusAreas.includes(name),
     name,
@@ -255,7 +261,7 @@ export async function buildPlanView({
 
   return {
     access,
-    areas: buildAreas({ ...state, partAreas }),
+    areas: buildAreas({ ...state, isExam: goal.kind === "exam", partAreas }),
     bases: readSavedBases({ context, settings: state.settings, summary }),
     changes: changes.map((change) => foldChangeAreas({ change, partAreas })),
     course,

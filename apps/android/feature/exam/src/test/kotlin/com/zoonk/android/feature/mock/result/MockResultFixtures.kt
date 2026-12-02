@@ -19,8 +19,8 @@ internal fun result(
     val mathScore = if (scoring == "irt") """{"high":710,"low":620,"scale":$IRT_SCALE,"score":660}""" else "null"
     val languagesScore = if (scoring == "irt") """{"high":650,"low":570,"scale":$IRT_SCALE,"score":610}""" else "null"
     val fields =
-        """"areas":[{"correct":1,"name":"Mathematics","score":$mathScore,"secondsPerQuestion":95,"targetSecondsPerQuestion":60,"total":2},
-        {"correct":0,"name":"Languages","score":$languagesScore,"secondsPerQuestion":30,"targetSecondsPerQuestion":null,"total":1}],
+        """"areas":[{"correct":1,"name":"Mathematics","colorKey":"math","score":$mathScore,"secondsPerQuestion":95,"targetSecondsPerQuestion":60,"total":2},
+        {"correct":0,"name":"Languages","colorKey":"languages","score":$languagesScore,"secondsPerQuestion":30,"targetSecondsPerQuestion":null,"total":1}],
         "blank":0,"calibration":null,"coherence":null,"correct":1,"irt":null,"minutesUsed":20,"net":null,"plannedMinutes":60,
         "preparation":null,"previous":null,"scoring":"$scoring",
         "topics":[{"area":"Mathematics","correct":1,"name":"Addition","skillId":"s1","total":2},

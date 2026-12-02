@@ -4,6 +4,7 @@ import { type PassMarks } from "../../library/exams/pass-marks";
 import { type NoSitting, type NoticeDay } from "../../plans/plan-view-contract";
 import { type EstimatedScore } from "../../preparation/estimated-score";
 import { type TargetCutoff } from "../cutoffs/target-cutoff-contract";
+import { type ColoredExamArea } from "../exam-area-colors";
 import { type ExamDocument } from "../exam-document";
 import { type ExamDayChecklistKey, type ExamStage } from "../final-stretch/final-stretch-rules";
 import { type ExamMap } from "../map/exam-map";
@@ -91,14 +92,18 @@ export type ExamView = {
   examName: string;
   format: ExamFormatDay[];
   goalId: string;
-  map: ExamMap | null;
+  map:
+    | (Omit<ExamMap, "subjects"> & { subjects: ColoredExamArea<ExamMap["subjects"][number]>[] })
+    | null;
   mocks: ExamMockSummary[];
   namedMonth: boolean;
   noticeDay: NoticeDay | null;
   noSitting: NoSitting | null;
   mocksRequirePlus: boolean;
   nextMock: ExamNextMock | null;
-  progress: ExamMockProgress | null;
+  progress:
+    | (Omit<ExamMockProgress, "subjects"> & { subjects: ColoredExamArea<ExamSubjectTrend>[] })
+    | null;
   passMarks: PassMarks | null;
   remainingPlannedMocks?: number | null;
   result: ExamResultView | null;

@@ -1,19 +1,18 @@
 "use client";
 
-import { type MockOptionView } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockOptionView, type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { PenLineIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { type Subject } from "../_components/subject-label";
 import { useFormatDuration } from "../_utils/time-format";
 import { AreaDot } from "../exam/exam-areas";
 import { useMockOptionQuestions } from "./mock-option-labels";
 
 export function OptionMarks({
+  areaColors,
   option,
-  subjects,
 }: {
+  areaColors: MockOptionsView["areaColors"];
   option: MockOptionView;
-  subjects: Map<string, Subject>;
 }) {
   const t = useExtracted();
   const format = useFormatter();
@@ -40,7 +39,7 @@ export function OptionMarks({
   return (
     <span className="flex items-center gap-1.5" data-slot="mock-option-marks">
       {areas.map((area) => (
-        <AreaDot key={area} subject={subjects.get(area) ?? "general"} />
+        <AreaDot colorKey={areaColors[area] ?? "general"} key={area} />
       ))}
       {written && <PenLineIcon aria-hidden="true" className="text-muted-foreground size-3.5" />}
       {areas.length + essay.length > 0 && (

@@ -35,6 +35,7 @@ const REVIEW = [
 
 const REASONING = {
   breakAfterMinutes: null,
+  colorKey: "general",
   essays: 0,
   index: 0,
   minutes: 20,

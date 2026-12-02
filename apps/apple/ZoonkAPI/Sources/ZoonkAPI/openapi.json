@@ -35384,6 +35384,14 @@
             "items": {
               "type": "object",
               "properties": {
+                "colorKey": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ExamAreaColorKey"
+                    }
+                  ]
+                },
                 "index": {
                   "type": "integer",
                   "minimum": 0,
@@ -35410,6 +35418,7 @@
                 }
               },
               "required": [
+                "colorKey",
                 "index",
                 "minutes",
                 "name",
@@ -35628,6 +35637,21 @@
           "phaseComplete"
         ],
         "description": "The prize for winning a duel or finishing a legacy weekly challenge or mock"
+      },
+      "ExamAreaColorKey": {
+        "type": "string",
+        "enum": [
+          "languages",
+          "general",
+          "geography",
+          "health",
+          "business",
+          "math",
+          "history",
+          "tech",
+          "__unknown_api_value__"
+        ],
+        "description": "The goal's shared exam-area color key. Use the matching client design token."
       },
       "MockWrittenPart": {
         "type": "object",
@@ -39653,6 +39677,9 @@
             "items": {
               "type": "object",
               "properties": {
+                "colorKey": {
+                  "$ref": "#/components/schemas/ExamAreaColorKey"
+                },
                 "frequency": {
                   "nullable": true,
                   "type": "string",
@@ -39749,6 +39776,7 @@
                 }
               },
               "required": [
+                "colorKey",
                 "frequency",
                 "group",
                 "level",
@@ -39987,6 +40015,9 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
+                "colorKey": {
+                  "$ref": "#/components/schemas/ExamAreaColorKey"
+                },
                 "name": {
                   "type": "string"
                 },
@@ -40002,6 +40033,7 @@
               },
               "required": [
                 "change",
+                "colorKey",
                 "name",
                 "percents"
               ]
@@ -51958,6 +51990,14 @@
             "description": "The plan's area: the course or exam subject the skill graph put its skills in, as plan focus names it. Null when the plan names none",
             "type": "string"
           },
+          "colorKey": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamAreaColorKey"
+              }
+            ]
+          },
           "confident": {
             "type": "boolean",
             "description": "Placement is at least 80% sure about this start in every phase"
@@ -51972,6 +52012,7 @@
         },
         "required": [
           "area",
+          "colorKey",
           "confident",
           "startSkillId"
         ]
@@ -52167,6 +52208,9 @@
           "subject": {
             "type": "object",
             "properties": {
+              "colorKey": {
+                "$ref": "#/components/schemas/ExamAreaColorKey"
+              },
               "key": {
                 "type": "string",
                 "description": "Identifies the subject in lists; `name` is what the subject is called"
@@ -52182,6 +52226,7 @@
               }
             },
             "required": [
+              "colorKey",
               "key",
               "name",
               "shortName"
@@ -52259,6 +52304,9 @@
             "description": "The subject `next` asks about; null when there is no `next`",
             "type": "object",
             "properties": {
+              "colorKey": {
+                "$ref": "#/components/schemas/ExamAreaColorKey"
+              },
               "key": {
                 "type": "string",
                 "description": "Identifies the subject in lists; `name` is what the subject is called"
@@ -52274,6 +52322,7 @@
               }
             },
             "required": [
+              "colorKey",
               "key",
               "name",
               "shortName"
@@ -52291,6 +52340,9 @@
       "FocusTestSubject": {
         "type": "object",
         "properties": {
+          "colorKey": {
+            "$ref": "#/components/schemas/ExamAreaColorKey"
+          },
           "key": {
             "type": "string",
             "description": "Identifies the subject in lists; `name` is what the subject is called"
@@ -52346,6 +52398,7 @@
           }
         },
         "required": [
+          "colorKey",
           "key",
           "name",
           "shortName",
@@ -54791,6 +54844,14 @@
             "items": {
               "type": "object",
               "properties": {
+                "colorKey": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ExamAreaColorKey"
+                    }
+                  ]
+                },
                 "focusPart": {
                   "nullable": true,
                   "description": "The part of a focused area the learner named, such as biology and chemistry (`focusAreas` with `parts`); null when it's focused whole",
@@ -54825,6 +54886,7 @@
                 }
               },
               "required": [
+                "colorKey",
                 "focusPart",
                 "focused",
                 "name",
@@ -59936,6 +59998,13 @@
             ],
             "description": "`plusRequired`: every mock exam comes with Plus, and the learner's plan doesn't include them"
           },
+          "areaColors": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ExamAreaColorKey"
+            },
+            "description": "Color keys indexed by the exact names in the options' `areas` lists."
+          },
           "examDocument": {
             "$ref": "#/components/schemas/ExamDocument"
           },
@@ -60026,6 +60095,7 @@
         },
         "required": [
           "access",
+          "areaColors",
           "examDocument",
           "examName",
           "goalId",
@@ -61052,6 +61122,14 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
+                "colorKey": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ExamAreaColorKey"
+                    }
+                  ]
+                },
                 "essays": {
                   "type": "integer",
                   "minimum": 0,
@@ -61125,6 +61203,7 @@
               },
               "required": [
                 "breakAfterMinutes",
+                "colorKey",
                 "essays",
                 "index",
                 "minutes",
@@ -61416,6 +61495,9 @@
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
+                },
+                "colorKey": {
+                  "$ref": "#/components/schemas/ExamAreaColorKey"
                 }
               },
               "required": [
@@ -61424,7 +61506,8 @@
                 "score",
                 "secondsPerQuestion",
                 "targetSecondsPerQuestion",
-                "total"
+                "total",
+                "colorKey"
               ]
             }
           },

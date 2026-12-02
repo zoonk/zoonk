@@ -2,6 +2,7 @@ import { type PlanChangeStatus, type PlanItemKind, type PlanItemStatus } from "@
 import { z } from "zod";
 import { type BossTiming } from "../checkpoints/_utils/challenge-reach";
 import { type ExamChoiceView } from "../exams/choices/exam-choice-contract";
+import { type ExamAreaColorKey } from "../exams/exam-area-colors";
 import { type ExamDocument } from "../exams/exam-document";
 import { type LanguageActivityType } from "../language/activities/language-activities";
 import { type LanguageAimView } from "../language/aims/language-aims";
@@ -227,6 +228,7 @@ export type SuggestedDailyTime = { kind: "everything" | "focus"; minutes: number
 export type PlanView = {
   access: { mocksRequirePlus: boolean };
   areas: {
+    colorKey: ExamAreaColorKey | null;
     focusPart: string | null;
     focused: boolean;
     name: string;

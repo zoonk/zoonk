@@ -1,4 +1,5 @@
 import { type CefrLevel } from "@zoonk/utils/cefr";
+import { type ExamAreaColorKey } from "../exams/exam-area-colors";
 import { type MockLeftOut } from "../exams/mocks/mock-view-contract";
 import { type MockDayWrittenPart } from "../exams/mocks/written-parts";
 import { type CheckpointKind, type WeeklyActivity } from "../sessions/brain-power";
@@ -20,6 +21,7 @@ export const CHALLENGE_STATUSES = [
 export type ChallengeStatus = (typeof CHALLENGE_STATUSES)[number];
 
 export type ChallengeSection = {
+  colorKey: ExamAreaColorKey | null;
   index: number;
   minutes: number;
   name: string | null;

@@ -12,6 +12,7 @@ describe("the first Focus sitting", () => {
       areaAnswers: [0],
       areas: [key],
       asked: 0,
+      colorKey: "general",
       dontKnow: 0,
       key,
       minimumScore: false,
