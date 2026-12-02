@@ -4,6 +4,7 @@ import {
   isNativeEvaluationModel,
 } from "@zoonk/ai/evaluate/evaluation-models";
 import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type RegisteredTask } from "./types";
 
 type ModelKind = "generation" | "evaluation" | "image" | "realtime" | "speech" | "transcription";
 
@@ -145,6 +146,21 @@ export const EVAL_MODELS: ModelConfig[] = [
     kind: "realtime" as const,
   })),
 ];
+
+/** Whether the model produces what the task outputs (text, an image, speech, a live call). */
+export function supportsModel(task: RegisteredTask, model: ModelConfig): boolean {
+  if (
+    task.output ||
+    model.kind === "image" ||
+    model.kind === "realtime" ||
+    model.kind === "speech" ||
+    model.kind === "transcription"
+  ) {
+    return task.output === model.kind;
+  }
+
+  return model.kind === "generation" || Boolean(task.evaluate);
+}
 
 export function getModelFamily(model: Pick<ModelConfig, "gatewayModelId">): string {
   return model.gatewayModelId.split("/")[0] ?? model.gatewayModelId;
