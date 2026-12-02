@@ -12,7 +12,7 @@
   "profile_questions_conditions_description_settings": "3eee3f6a03532d55c6baf5e2ea0459f124fcc2870d4853163dd3af2c7c5dea94",
   "profile_questions_conditions_saved": "7189c180a7d0043230c6c034495d81a18d345a00112f52ce15b4e3a1087e7256",
   "profile_questions_conditions_title": "970e3bb29ab4c23004a4a0020f91ea6b78053afac270199a16df7ca9442489ff",
-  "profile_questions_description": "83eb8794135d176313ae56b12ff1f83d549a08de7df08caa6b0a1c21e364e57f",
+  "profile_questions_description": "b87b7b9562d2e0f94f5463a4a900f2a702abee8ec432b197717a0ff460dabd4c",
   "profile_questions_earlier_answer": "74b7bf7ab4054ab4eecc12fd13daaac606775a4fbacf5faf78b0df55b8d2c486",
   "profile_questions_for_fun": "1beec177cc6ef02374d152e2dccb60cf99a17fa0ab3383e8eeb2a4490d675d96",
   "profile_questions_how_learn": "dcc7a663289c25163e525c16b093d02fce1f0634bc4e6bb8686f7d2832f31c33",
@@ -79,7 +79,7 @@
 -->
 <resources>
     <string name="profile_questions_title">Sobre ti</string>
-    <string name="profile_questions_description">Tus respuestas personalizan tus ejemplos y tu compa.</string>
+    <string name="profile_questions_description">Tus respuestas determinan tus ejemplos y tu compa.</string>
     <string name="profile_questions_skip_all">Saltar todo</string>
     <string name="profile_questions_skip_all_label">Saltar el resto de las preguntas sobre ti</string>
     <string name="profile_questions_never_ask">No volver a hacerme estas preguntas</string>

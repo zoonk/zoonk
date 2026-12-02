@@ -26,9 +26,9 @@
   "stats_best_day_same": "45e0a3dc658003644676ddeb01d2554b0fc2bdf8a27c9bc7afeb7384c060e63c",
   "stats_best_time": "62f05858edf7f99679b59ab30d37ccfe216f4d706d983377a6e477bab8e67c85",
   "stats_bp": "5fd0406ce1f4fe5e4e9d8068a62468aab1f4f0c4cd5494977f1c4fb88bdf54bf",
-  "stats_bp_to_go": "7880a7695b7851a573da74f1b252bcc8f2c45d7f9cebfcf9373b30d85a4258fc",
+  "stats_bp_to_go": "2682b74b17714165d5190191124114eaf6174f20e593b2d210397ab3b643f339",
   "stats_by_day": "d36ac238c654b52ef2f5f0930d21dd29107c9ea3456ff2d0f410500b78bdf7eb",
-  "stats_by_time_of_day": "ecb2d7d393180418e5d2eaec4f0a6c57e533ddd82aeb49c6d018e5d32684db37",
+  "stats_by_time_of_day": "e74b038f0dcab4a703494f6bd0ad50f80d927dd3f9016e21e1ea2a3e305d0875",
   "stats_calendar_activity_summary": "9176b2b9669c74e726d84be6b12ac8f72a8cc8bfaf99dbe8cf3aa282a2ffc88c",
   "stats_days_studied_count": "a28aedc6766c9aef2dcdcb7ff8b0f8952e34702fb01be49093cfd0c56bb94cf5",
   "stats_empty_line": "d6495dc4f8fe878cb3206b14a7d81dd9da4202cdf5fcc441b184f70f7b97bd5e",
@@ -65,7 +65,7 @@
   "stats_past_year": "98dc6286ab96619015b09d1534d6b8bc521a709b3e4b16d94d1eb80880356a88",
   "stats_past_year_period": "dc26a37a97100e1832330c69d17430ea2e28bc55191252cb1c4bc586d4192ebd",
   "stats_patterns": "db8e73d58e3677b06797c3f22bc3a043daa7b0dd9e4a1e8ae3f9aedf3c2c6407",
-  "stats_percent_right_90_days": "79775785e73eec69db1511facefc441dc1520a8e44ba2a6b9023ec4e9df6ee6b",
+  "stats_percent_right_90_days": "e4a2214b2d4ddcc6995a2767ab7dd853ac0ed3c57ec3f4fe4dd78728fb28263d",
   "stats_right_in_last_days": "f4d9b1a7b48a7207dc0f6b29f81619ab248d27599e53b4cb55cf56b5df24ee28",
   "stats_score": "dd07cc06c7809950a6a7f4eb6f8fc75ddaaa1ed5eb7a97d27dfff3b1435e6443",
   "stats_score_across": "2fb627b1f720ecd201e3591d223d26cf7cc2a31b4ceffaacf8c503fbcc959591",
@@ -100,9 +100,9 @@
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">Por día</string>
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
-    <string name="stats_by_time_of_day">Por hora del día</string>
+    <string name="stats_by_time_of_day">Según la hora del día</string>
     <!-- Says what a chart's bars measure and over how long: the share of answers right in the past 90 days. -->
-    <string name="stats_percent_right_90_days">% correctas · 90 días</string>
+    <string name="stats_percent_right_90_days">% de respuestas correctas · 90 días</string>
     <!-- After a dash, under the Patterns charts: a dash marks a group with too few answers to count yet. -->
     <string name="stats_not_enough_answers">Aún no hay suficientes respuestas</string>
     <string name="stats_best_time">Mejor momento</string>
@@ -201,7 +201,7 @@
     <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
     <string name="stats_bp">%1$s PM</string>
     <!-- How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”. -->
-    <string name="stats_bp_to_go">Faltan %1$s PM</string>
+    <string name="stats_bp_to_go">%1$s PM para subir de nivel</string>
     <!-- Section title over every belt in order, on the Level page. -->
     <string name="stats_belts">Cinturones</string>
     <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->

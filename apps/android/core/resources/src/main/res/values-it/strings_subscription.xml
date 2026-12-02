@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "subscription_active": "c806686a035ddffbe5bda031b5a28ddb790106ac61d80076182ae50f29cd99a7",
-  "subscription_allowance_goals": "4103e11376185fd8d2df98f5ead59e85ff93c1b584845d2e28883bb98c455a98",
+  "subscription_allowance_goals": "2832abbb7842d88f15197a5543a5ba929a1a6a3025e4cf4c1c464e37d9401b0c",
   "subscription_allowance_left": "1bde766e7acc5c1ebef7e1a13478b1f076f54fd8f4adc7bb52b30acfa3a00e83",
   "subscription_allowance_lessons": "301b3e8b3caf571361336e7a4dcb852f568d7b47533ff3e87bdb51313ca5cf2d",
   "subscription_allowance_uploads": "63faa7bccd4229079ce72378792052dbfc2ec655798c514f8cb068b8fd85b7b3",
@@ -216,7 +216,7 @@
     <!-- On the Free card of the subscription page, names the lessons a learner can start in 30 days. -->
     <string name="subscription_allowance_lessons">Lezioni</string>
     <!-- On the Free card of the subscription page, names how many goals a learner can follow at the same time. -->
-    <string name="subscription_allowance_goals">Obiettivi contemporanei</string>
+    <string name="subscription_allowance_goals">Obiettivi alla volta</string>
     <!-- On the Free card of the subscription page, names the files a learner can upload today. -->
     <string name="subscription_allowance_uploads">Caricamenti di oggi</string>
     <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->

@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "country_home_tag": "6bc4250bf6e63edc41b5f37a637bbabaab31170434aa621becf94834ea7412d6",
-  "settings_about_you_value": "61b751d9825c054aa01c60d3a27e3d676d9b9323a122e2d4a466413556ff1dec",
+  "settings_about_you_value": "18fe982384d4b6b9ca1716069561f7e8f4381391ee84294ada0d9c97c5c4bd89",
   "settings_account_deleted": "2a21c54fc7094162435dc4844ef1799d5ec73510c2d6f4b196c38cb98ad2a2f7",
   "settings_account_deleted_title": "e2097535c23f027d97c265ed19c89b10571751f9f4d1f02aa9b0333dcc355aac",
   "settings_apple_not_revoked": "6f5dcc05153b11c2f10dfe1fe3a142efcb3a06f678329ced4eb2893eed597c11",
@@ -105,5 +105,5 @@
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">Non impostato</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
-    <string name="settings_about_you_value">%1$s di %2$s</string>
+    <string name="settings_about_you_value">%1$s su %2$s</string>
 </resources>

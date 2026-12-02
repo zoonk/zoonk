@@ -30,8 +30,8 @@
   "subscription_cancel_anytime": "38a57590680dc7ee2b46e07132642bb75fd3003b0b639d6f9dabc382f4dd282a",
   "subscription_contact_support": "8e9ef48acfe152a37e8627a8ebb3d1fe2f27560c01dd07483b0186018060c2af",
   "subscription_current_plan": "b3b92c9e3bedc42a7437faad84ef2710c9573d2c1c3d75cc03ae30cc9382a1ce",
-  "subscription_date_renews": "be7f10ac3e63f63e91bfc78ca022841ecfe709d045edf7b8c6494b8695d6d227",
-  "subscription_date_until": "3cafca19395182c7f4de68b5322d9c56c165afa8b0aa1f8d7467f44bff38d3b7",
+  "subscription_date_renews": "df69c926206be1e49f9757a5b082543e955d9244baa8fa37ba88369a3c1ea9e7",
+  "subscription_date_until": "c4cdee0192b174d0b3435cdc90677cf9d8a618d2239e8de8df4b913ee4c23454",
   "subscription_days_left": "d6a5d83dfebbe73a0924685bad24f41c0b2283e01738ec5cc3a087dec4c541f9",
   "subscription_deletion_app_store": "5c1fad0c070fcfcf6469230a7d41a027f7ae4513a4f7216049eff35c942956cf",
   "subscription_deletion_google_play": "5ddba348d03d0489668146888da03636a623624984e7b09dfc310d9f74d86931",
@@ -214,9 +214,9 @@
     <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->
     <string name="subscription_allowance_left">%1$s von %2$s übrig</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”. -->
-    <string name="subscription_date_renews">Verlängert sich</string>
+    <string name="subscription_date_renews">Verlängert sich am</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”. -->
-    <string name="subscription_date_until">Gültig bis</string>
+    <string name="subscription_date_until">Bis</string>
     <!-- On the Plus card of the subscription page, beside the big date: how many days are left until it. -->
     <plurals name="subscription_days_left">
         <item quantity="one">%d Tag übrig</item>

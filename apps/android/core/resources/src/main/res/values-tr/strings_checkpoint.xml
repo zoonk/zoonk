@@ -12,7 +12,7 @@
   "checkpoint_he_won": "0047b2f6d312dc3f1c2b0f3de5a97edf17f14d3d2f51a6f1e5f1ae65269ad9a6",
   "checkpoint_hit": "993d0936c8ba641052bf8c91cc7fbce6864c878f71420717b81a86c9eb558c22",
   "checkpoint_misses": "48274c5b4459d2ab34bf3b64103747301acde599f705621239f90d03b47058bf",
-  "checkpoint_misses_value": "4c36071d2ac40a8b7dc8065a3827a3d0ce043810d41514e5d0796e3f7cadd401",
+  "checkpoint_misses_value": "10c6a66dc986d1250d86b5a97fca9a3c01044d4ce651b643d45f70e4f433d586",
   "checkpoint_more_and_he_wins": "c04e1e3a50c45a99c2807e95396fe81322e03fc3ba37e688c94f327ecf465bdd",
   "checkpoint_more_to_win": "023dc62316f146b0a55ad08b0474cfb1b3b1828f87f5f6d6ab8a569d80f70e01",
   "checkpoint_new_try_next": "6ff8638cf45e0d0e9b1c722ca37c546b36c022d1a03997eb5bbe9588086fc514",
@@ -144,8 +144,8 @@
     <string name="checkpoint_misses">Yanlış cevaplar</string>
     <!-- The misses so far (%1$d), out of the number that loses the duel (%2$d). -->
     <plurals name="checkpoint_misses_value">
-        <item quantity="one">%2$d içinde %1$d</item>
-        <item quantity="other">%2$d soruda %1$d</item>
+        <item quantity="one">%1$d / %2$d</item>
+        <item quantity="other">%1$d / %2$d</item>
     </plurals>
     <!-- Said to a screen reader once a duel against the Trickster is decided. -->
     <string name="checkpoint_you_won">Sen kazandın</string>

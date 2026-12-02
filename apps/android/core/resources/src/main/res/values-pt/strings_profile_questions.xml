@@ -12,7 +12,7 @@
   "profile_questions_conditions_description_settings": "5e79d41aa6abef77f65d224234df46ef07959fcf8c20f43f11b4564bd9bc5f4b",
   "profile_questions_conditions_saved": "400e40d4888a672ae7c1e95a4c34bbd9ba42e608c3c376470484b2d70355c8e2",
   "profile_questions_conditions_title": "a2b418c6612ea166df3b50804cee5532aa7f1908f6bf2f82b2dc90ed20a8dd76",
-  "profile_questions_description": "7334df052b4450a97e8a8f4f7802cb4f778332576c13af31465b59be6561fc3d",
+  "profile_questions_description": "0d5cd69d75a0cac5ff69bf8083d12967c6e3ad13c3365549cd475a16ff98deb9",
   "profile_questions_earlier_answer": "db03489c94dcc62d96cbceebcb1284bf4038f88319bc14e7c1eb6714ed8e2535",
   "profile_questions_for_fun": "7610c12486196101942815f86379413f320c213a5a2da2b61dc588b06c41b145",
   "profile_questions_how_learn": "df88b54eccdd3bab95ce98be35cff23866e90e2e776f3ae7004f732b1754070b",
@@ -79,7 +79,7 @@
 -->
 <resources>
     <string name="profile_questions_title">Sobre você</string>
-    <string name="profile_questions_description">Suas respostas ajudam a personalizar seus exemplos e seu colega.</string>
+    <string name="profile_questions_description">Suas respostas ajudam a moldar seus exemplos e seu colega.</string>
     <string name="profile_questions_skip_all">Pular tudo</string>
     <string name="profile_questions_skip_all_label">Pular o resto das perguntas sobre você</string>
     <string name="profile_questions_never_ask">Não me faça essas perguntas de novo</string>

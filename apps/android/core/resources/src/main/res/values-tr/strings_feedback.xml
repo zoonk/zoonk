@@ -5,8 +5,8 @@
   "feedback_email_optional": "e98fd329fd2e34aaf0760de79c957ab484b903e6a312608ed37fea3e50993b22",
   "feedback_failed": "a6f78eaf4a989709afa310887e908b23775997f819ad24ec079fd703aa6d8e3d",
   "feedback_follow_places": "3bc5f90391f42472e2e890b0a6d0135ebe0fc3dfc477cf3f0deaaca3e331b193",
-  "feedback_follow_zoonk": "ebbbf0a7d2c304e49a4ca722f4ab2463a8fb686c66210a83d75b7e3385892a29",
-  "feedback_help_by_email": "bfdbc7eb4fa385585310b737f46fee56b9009fd7b6bdcb3271a107af8787d9c1",
+  "feedback_follow_zoonk": "b1064b14f35d929e5005461b0196b90ae37b4548f1a8ea8f6481097291c38f37",
+  "feedback_help_by_email": "8f56a4355aee8d11dd1595348c7bff5884b23e47fe4aae6b79e886e84d22d923",
   "feedback_help_description": "f0c370a0060274d054d6eeb615289bbe2038692a0751f2e8b278ac5138b04658",
   "feedback_message": "31413100e3c2673fe5f6cec9aca8e72751fd69e0a7d2c3d5f1f8cb1ac5e736f4",
   "feedback_message_placeholder": "88e028376e413ebdeededc67dec18f7a16e5c1de3f8652ffb55af18e249af4aa",
@@ -36,9 +36,9 @@
     <string name="feedback_sent">Mesajın gönderildi! Yakında sana yanıt vereceğiz.</string>
     <string name="feedback_failed">Mesajını gönderemedik. Tekrar dene veya hello@zoonk.com adresine e-posta gönder.</string>
     <!-- Under the Help page's title; the Question, Problem and Idea choices under it say what a message can be about. -->
-    <string name="feedback_help_by_email">E-postayla cevap veriyoruz.</string>
+    <string name="feedback_help_by_email">E-postayla cevap veririz.</string>
     <!-- A row on the Help page that opens the list of Zoonk's blog and social media profiles. -->
-    <string name="feedback_follow_zoonk">Zoonk’u takip et</string>
+    <string name="feedback_follow_zoonk">Zoonk’ı takip et</string>
     <!-- At the end of the Follow Zoonk row on the Help page: how many blog and social media profiles it lists. -->
     <plurals name="feedback_follow_places">
         <item quantity="one">%1$s profil</item>

@@ -28,7 +28,7 @@
   "stats_bp": "d2f0cb0299e3648a78974404d94f2d70df7788ab38290167d263b76b26557235",
   "stats_bp_to_go": "ae4f2000d3b909594623e28cadeed1ea760fddf7fb7304e1a5ee6ffd4aeac4dc",
   "stats_by_day": "a2f37edc38e0b468494cbf7734d4f4d62e393fa972e3abcf9a70ee1ae5c88675",
-  "stats_by_time_of_day": "845030bdbd890d0aab56f7f3b5daa8bfac239fb2f591d39d2c2a3c8d4d5395f5",
+  "stats_by_time_of_day": "e14bf2be581def1b2b9b62c220cae5fcd9193bacca48412f730adec423388b79",
   "stats_calendar_activity_summary": "f40fc06a3e91aeed834e1ca50b858bb4734ea09db18d13365367c87396ad5aa3",
   "stats_days_studied_count": "c162f2c8eb62b673773fd9a4d317f04c8947411e2de9b616755cd52d78d3c61a",
   "stats_empty_line": "1f6036be8845f1de4ba9ac9cb1ad4ea17e3ce7a8648736ae6fe569fed949ab21",
@@ -100,7 +100,7 @@
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">Por dia</string>
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
-    <string name="stats_by_time_of_day">Por horário</string>
+    <string name="stats_by_time_of_day">Por período do dia</string>
     <!-- Says what a chart's bars measure and over how long: the share of answers right in the past 90 days. -->
     <string name="stats_percent_right_90_days">% de acertos · 90 dias</string>
     <!-- After a dash, under the Patterns charts: a dash marks a group with too few answers to count yet. -->

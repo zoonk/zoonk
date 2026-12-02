@@ -5,7 +5,7 @@
   "subscription_allowance_goals": "0265ebd14eebba4662d21072756440003f14c0a44f6a6c187028ede522b64b79",
   "subscription_allowance_left": "301f1b5aba4ce04a1236719946229ee962eed6262147e04a4732f32af3332e75",
   "subscription_allowance_lessons": "94563e9dcdd1ef2bbc6c1823f2384fe555db85a42e82a32b2f339285451c4707",
-  "subscription_allowance_uploads": "904f71dfb40414a30f7fdb38daa901e02a0d98380a8d3697955a9c4d369feafa",
+  "subscription_allowance_uploads": "d7df3e4552f8e049a2405edff3c6082356e9c0ce1f31226c388134542d60ec46",
   "subscription_already_plus": "192bbc5e90a24f52280ef0e4f0496be33a3c9fc6b0e93c54213356553014aafd",
   "subscription_already_plus_apple": "edb93dd5b0a07efa2b400af010cd0e762646ca65ebcc21edf2dc0842d9463f52",
   "subscription_already_plus_google": "b3c30c6698879fbfba5509d37facd07e84065194a215c8b76b701c33ea6ad9dc",
@@ -30,8 +30,8 @@
   "subscription_cancel_anytime": "c7c206e8bd8b3f503334b3a4695145818cebb085d6c8e117a453294c15d4a0c0",
   "subscription_contact_support": "113f34d5b3304c0384f27e242338c47e4cfb6b46a91f39b38c6fa7b893cf0f10",
   "subscription_current_plan": "c0c880e21da7133a521ab461808c031bd40a7145d1ff82d7e1c6aca4a02695de",
-  "subscription_date_renews": "288ab17529766818af766bc72e125aac75fdbc83e55899bfdad1dcb0858e127e",
-  "subscription_date_until": "e9e41ac7f80c4e287953072df1cd0654b89a92c01f5bb1746de411342c450063",
+  "subscription_date_renews": "85b60a6b7466d361a7c48393241e46f660ccb160666085d718487a2656202f81",
+  "subscription_date_until": "e4827d5405b932102b30c00f8d54b409db579a131f7feb6f9f3d91ecb60831a0",
   "subscription_days_left": "9c73822576544652a6ba9d01f20ffb808a8f6dca309945f4d870556f7132548e",
   "subscription_deletion_app_store": "e3ae8bb7453a8d44515a1f74f37d01ec7f80a42de36b4cd35b82dd81256691d3",
   "subscription_deletion_google_play": "6cc064baf67dbe55104c15a02e3166e53bc2027d1013d08395bdf278b836a885",
@@ -202,13 +202,13 @@
     <!-- On the Free card of the subscription page, names how many goals a learner can follow at the same time. -->
     <string name="subscription_allowance_goals">同時に設定できる目標数</string>
     <!-- On the Free card of the subscription page, names the files a learner can upload today. -->
-    <string name="subscription_allowance_uploads">今日アップロードできるファイル数</string>
+    <string name="subscription_allowance_uploads">今日のアップロード数</string>
     <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->
     <string name="subscription_allowance_left">残り%1$s／%2$s</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”. -->
-    <string name="subscription_date_renews">更新日</string>
+    <string name="subscription_date_renews">更新</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”. -->
-    <string name="subscription_date_until">利用終了日</string>
+    <string name="subscription_date_until">まで</string>
     <!-- On the Plus card of the subscription page, beside the big date: how many days are left until it. -->
     <plurals name="subscription_days_left">
         <item quantity="other">残り%d日</item>

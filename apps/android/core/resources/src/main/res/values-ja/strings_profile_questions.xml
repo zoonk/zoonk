@@ -12,7 +12,7 @@
   "profile_questions_conditions_description_settings": "b854fcce8ce2882e6261cc276a1b6d2508d3f61f8fe6aaf3df038d8cf6a4897e",
   "profile_questions_conditions_saved": "82d6ffa267e60758d035ab23b19a3da241abc942d04aa4d45613e295a5b3388f",
   "profile_questions_conditions_title": "699c506c665fa9ab545d11496be345aeb1786479ad8879bcb2541a9cce1a57f1",
-  "profile_questions_description": "15e626cdbd3986622bc5b101e83b525adfee1874d5f3225c547cb9cafcfb9b95",
+  "profile_questions_description": "aef09d524b3c7c7a3d1f94138698466ff5d429b5f12b05701281644e7059fd80",
   "profile_questions_earlier_answer": "d49b1cf755b54bd53204342560383dc0dd42b8c65b7492f980fd037bb014534a",
   "profile_questions_for_fun": "ef909e3db5f0e38b4e291c231ed27e3d67dd1bcddedca291653e3da8e46b2882",
   "profile_questions_how_learn": "98c0aa531886e68a66d93a0b9f5812a93124d446a83873e29479169bebfa4882",
@@ -79,7 +79,7 @@
 -->
 <resources>
     <string name="profile_questions_title">プロフィール</string>
-    <string name="profile_questions_description">回答内容に合わせて、例や相棒が変わります。</string>
+    <string name="profile_questions_description">回答内容によって、例や相棒が変わります。</string>
     <string name="profile_questions_skip_all">すべてスキップする</string>
     <string name="profile_questions_skip_all_label">プロフィールに関する残りの質問をスキップする</string>
     <string name="profile_questions_never_ask">今後これらの質問を表示しない</string>

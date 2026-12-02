@@ -5,7 +5,7 @@
   "subscription_allowance_goals": "1d91db2e7245af9025ef807228754f8bee9d3aca4c2de6b0c7d7d9e91de46c21",
   "subscription_allowance_left": "e5e1c0ac73ddf0b4e18233d242057907d00b8140ca2ba56414b59ee7bf035b78",
   "subscription_allowance_lessons": "8280457ccbd3dddc470968b2b499a0e657f6abea2c8af9cdcdff25d05307c307",
-  "subscription_allowance_uploads": "c0305ebb9538e79f34d9bc9059f71f4de9c4ae410ffb6b1b46aed135e696c6a7",
+  "subscription_allowance_uploads": "d68f4b754a089ea6d30fec9d7466b4080e46725eb36acbac806dac0a351977bd",
   "subscription_already_plus": "83747012615d71f6066a9c4635eda96038c937a57ec2262814d032426486be36",
   "subscription_already_plus_apple": "ebcffc1ffafadcdddf5d535a988157340f8a0ebcc4b548072a03e97b0028b1ba",
   "subscription_already_plus_google": "35f64a285070a45d297f4179bfd275383717e5664f2703bf3f53c07ca421a167",
@@ -53,7 +53,7 @@
   "subscription_managed_zoonk": "229dbc0e7effeefa8fb42e10cf74b75a471f6b537b7d97869a7ac3a538e68bf7",
   "subscription_monthly": "4c29a0cd78509c02eaec2042dc11e275cba8367948faba8800ae32ce686091d6",
   "subscription_no_card_needed": "9554aad480b5c644f948f3d466fb692742bf8b210b8adb91d1f3fb073c7067e4",
-  "subscription_payment_failed": "fd268e3a4be6832a9ea0e061c67bfe0d5132c51c5060e9b90d54258065bcb6f7",
+  "subscription_payment_failed": "eebd70a438f6d219eae7f268268487a1442fc93e717edb8e8e3dbd0895a63650",
   "subscription_per_month": "d2cdcd955f8b3296678f9c0c3e91cd4cefc82df6eb64483508f1b8b91e42c276",
   "subscription_per_year": "03fc7014d0ac30c4b19776596e4182fb357f1774aa4e5ed82c678c7d9d9fc8ce",
   "subscription_period_ends_on": "a838662c2032923063f7a30865b76cc3693ec1f1abc2664e9d6004c77dbd5309",
@@ -218,7 +218,7 @@
     <!-- On the Free card of the subscription page, names how many goals a learner can follow at the same time. -->
     <string name="subscription_allowance_goals">Objetivos a la vez</string>
     <!-- On the Free card of the subscription page, names the files a learner can upload today. -->
-    <string name="subscription_allowance_uploads">Archivos subidos hoy</string>
+    <string name="subscription_allowance_uploads">Archivos que puedes subir hoy</string>
     <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->
     <string name="subscription_allowance_left">Quedan %1$s de %2$s</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”. -->
@@ -232,7 +232,7 @@
         <item quantity="other">%d días restantes</item>
     </plurals>
     <!-- Beside Plus on the subscription page when the last renewal payment didn't go through. -->
-    <string name="subscription_payment_failed">No se pudo realizar el pago</string>
+    <string name="subscription_payment_failed">Pago fallido</string>
     <!-- A row on the subscription page that opens what Plus includes. -->
     <string name="subscription_whats_included">Qué incluye</string>
 </resources>

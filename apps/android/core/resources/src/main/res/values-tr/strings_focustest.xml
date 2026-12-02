@@ -23,7 +23,7 @@
   "focustest_not_today_failed": "d03e1a326741384284a1a18734c75008a596ef7584481fea82663e809bee7a72",
   "focustest_offer_line": "8282b28293a0ee92eecb3594ec9ebd76e8c876ca919168a92ff8d79c3130cfc7",
   "focustest_offer_sentence": "bd4933f3b17e16c046b5c5d025de92d718b32437e063a246664356478de25a86",
-  "focustest_other_subjects": "0e784c45894685216d732ff6c952ef210a484e526a8d87969e728e5ecabba2bd",
+  "focustest_other_subjects": "5209122f9f8de5d1fe5ee40a8990be541f4abff148f5bb3761598d62a3734fe4",
   "focustest_plan_focus": "414a03340ecbaa9d6f4f1a1db0615ffb9c97156612c7cb1c8e618a5b850413de",
   "focustest_practical_not_checked": "cc4cf6ba3e0a917d27a270aec4a559d23ee3ac14a0579cd1e6902a4aa9d1cb4c",
   "focustest_proposal_applied": "be855d0681da6cec1ffa0a27b040ae2f27a616d47ddddcf2b940684118883bd5",
@@ -155,5 +155,5 @@
         <item quantity="other">Bu %d branş</item>
     </plurals>
     <!-- Over the subjects outside the focus on the Focus test's result. -->
-    <string name="focustest_other_subjects">Diğer branşlar</string>
+    <string name="focustest_other_subjects">Diğer konular</string>
 </resources>

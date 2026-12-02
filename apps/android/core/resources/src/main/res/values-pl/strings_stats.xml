@@ -26,8 +26,8 @@
   "stats_best_day_same": "d7450cd2407f250f9d009d01cfda4bdec9ad9a1b099b36365382206d89a90bc0",
   "stats_best_time": "049a4bf80702948b4a2cee038c7265e65228c901894d35ba70c1155d8c50c4a3",
   "stats_bp": "f4ee1374f19e3ad4fd07770bb3271f553d9be2ecb058154f12854969ba71eed1",
-  "stats_bp_to_go": "544351476310a5293e659d2730ed66168fbe5023336dce61452035641d2d39bb",
-  "stats_by_day": "3122acf48dd6b77a2d12c710cff4ddc794aa4654f4a5696973832af3c7ab4731",
+  "stats_bp_to_go": "236acf52049bf9083c9989981a697de31784613df7ad7a8b1c32b746f80e48e5",
+  "stats_by_day": "747cc96e0f79400316615a9aadb7d38f5d56fb5473dc9d7df4cf4654fcd9604f",
   "stats_by_time_of_day": "8354e099d1579be68ce6bc6df4e760697cb7153742d70acff9d8bf0a3f78b793",
   "stats_calendar_activity_summary": "37891a32d2b4666301363bc33d9d4bea8762ecebf43bfc8b64a090b95bcae472",
   "stats_days_studied_count": "fe263961c8c44601000ee5f24098072f121f43e605d59cbad72bbc4537925f93",
@@ -46,7 +46,7 @@
   "stats_less": "3edd6deeb383769fd3873b7fcf348610c2b360aeafb35fa5259663dad33331a2",
   "stats_lesson_count": "ca7fcd6cbcacc2ff31ec10e9092c5bb73ec01b6b2bdd1b036ed334968c0d117b",
   "stats_level": "31e2032ba9b8059fd832769276e38a003dde9567b5f25679425d96e4e5a892bb",
-  "stats_level_readout": "dc9ef61be6cd4c49fd9fab794a3e2729ec1ac2907a4b110a45ac4222832bda13",
+  "stats_level_readout": "f4da6d8ead148988caced1d5aee225fd2add2d81136c74b3e20b9a898a885bb2",
   "stats_more": "b03d454c188185d0b3e806834044278c1e9ac3f4766944c35c231e8ecc3e85ea",
   "stats_morning": "f52a4fbc16b8d416c5699d9d991fbf51ef959b5f41ec1c2665fabd99ccb97f47",
   "stats_never_full": "93925f308185989b1a80dc9fcb08b7288982114c9ba5c2a46e0eb6ae636a6e6b",
@@ -65,7 +65,7 @@
   "stats_past_year": "ae9ec3dfd0b467b9e77c28decdcf255103ad0552872ae8d8a3f76718a844d9f8",
   "stats_past_year_period": "e83313f4c0523a7a8df3af421c6ed8a0b82aa67a34e4ae76a370c51b0599e7b2",
   "stats_patterns": "194654efb1d90ab7572a4af45246f96c9ec9a2787eaca392eaeb7b49848e97e6",
-  "stats_percent_right_90_days": "267154edabe30f91882c062a7404e711d5f26896654abcf20377da6ec58e7d3f",
+  "stats_percent_right_90_days": "b5ad777620c817521727864b12c0c07ab5bad6642de1b63cf141d3f8aaf41aea",
   "stats_right_in_last_days": "4f434fc9c67c6e2eb04955db2b3b3d638b201fae5b3ff10c5d3c2ea76c5d5906",
   "stats_score": "35573c000a8fc549ec2141605d2284ca33251cde70ffaeb2ccf81472614bbbde",
   "stats_score_across": "3732b8db7aec83090a3dc8952375f10e647dfd56777fb6c534a1f4c7a5b99ddd",
@@ -98,11 +98,11 @@
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
     <string name="stats_even_week_same">Równo</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
-    <string name="stats_by_day">Według dnia</string>
+    <string name="stats_by_day">W podziale na dni</string>
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
     <string name="stats_by_time_of_day">Według pory dnia</string>
     <!-- Says what a chart's bars measure and over how long: the share of answers right in the past 90 days. -->
-    <string name="stats_percent_right_90_days">% poprawnych · 90 dni</string>
+    <string name="stats_percent_right_90_days">% poprawnych odpowiedzi · 90 dni</string>
     <!-- After a dash, under the Patterns charts: a dash marks a group with too few answers to count yet. -->
     <string name="stats_not_enough_answers">Jeszcze za mało odpowiedzi</string>
     <string name="stats_best_time">Najlepsza pora</string>
@@ -205,11 +205,11 @@
     <!-- The bar's button on Statistics before the learner has studied. -->
     <string name="stats_start_lesson">Rozpocznij lekcję</string>
     <!-- The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
-    <string name="stats_level_readout">%1$s · %2$s</string>
+    <string name="stats_level_readout">%1$s %2$s</string>
     <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
     <string name="stats_bp">%1$s MU</string>
     <!-- How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”. -->
-    <string name="stats_bp_to_go">Brakuje %1$s MU</string>
+    <string name="stats_bp_to_go">Do następnego poziomu: %1$s MU</string>
     <!-- Section title over every belt in order, on the Level page. -->
     <string name="stats_belts">Pasy</string>
     <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->

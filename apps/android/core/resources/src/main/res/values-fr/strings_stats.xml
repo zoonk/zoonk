@@ -28,7 +28,7 @@
   "stats_bp": "b5d432df853b340b02736ae348ec2d3777e3db64624ecb14bf3dace01365588a",
   "stats_bp_to_go": "c0550edcf9723c83775070f492c216d4402669183e86838ad539b42c5d73b6a4",
   "stats_by_day": "1f39676ec4faf95eaebd7bcee14bfb5c859732632e37cd99e1db431469ef4aeb",
-  "stats_by_time_of_day": "fac2f700be22d4cb17a62a79f623ada21a541faed18ee3adb8683a1b54ef4393",
+  "stats_by_time_of_day": "80dc7c827f064d6611a5dbec249519987cc1ab01690e5d4a712d72b2c59cd9bd",
   "stats_calendar_activity_summary": "518a57654ab9418939a4f57046448f722ec7d7553fa940922150b8b051e226ce",
   "stats_days_studied_count": "13ae2e409964ca55a44d865216e5f7a856f6b9d57b7065d06b29d9d3cd471984",
   "stats_empty_line": "7f3e0c85799ad4ef815944db7183cdc27bfd97dc9cacf6d9f13d8a1c0055fcba",
@@ -100,7 +100,7 @@
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">Par jour</string>
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
-    <string name="stats_by_time_of_day">Selon l’heure</string>
+    <string name="stats_by_time_of_day">Selon l’heure de la journée</string>
     <!-- Says what a chart's bars measure and over how long: the share of answers right in the past 90 days. -->
     <string name="stats_percent_right_90_days">% de bonnes réponses · 90 jours</string>
     <!-- After a dash, under the Patterns charts: a dash marks a group with too few answers to count yet. -->

@@ -26,9 +26,9 @@
   "stats_best_day_same": "3c6a4332f0d347bbf61baedf8c03ccff682212a5f2d9a2050442408e82a2a73a",
   "stats_best_time": "25fb60f7215158dc391d3c14870629cd437ec1fb18a46f4155b92d946037b68f",
   "stats_bp": "f6c92ab01a4119e19e233ee043518fdb2d975885999656d43d5766353a957c38",
-  "stats_bp_to_go": "95bc16bf3f9aee1526f8d5b62539ba662d9853436500cb239b2980f563408e3e",
+  "stats_bp_to_go": "2a97f4417ec80054e82d8892c44996b010e79fb0ed94cd916330397117005142",
   "stats_by_day": "6524821ad4f62288ab3e534dfda6d2c48960303011af719af1a95c4fe7de839f",
-  "stats_by_time_of_day": "1ff3ae6b71894a2bc89eca6adb6c37b59a35b82253c6455e4e01745fcbd3d6f4",
+  "stats_by_time_of_day": "47d5dd27190f1ed0a1be01308bc1d6d48b5b1fe53704fc5730bf828be4584527",
   "stats_calendar_activity_summary": "bcaccf618730daec2af3e5311e9e49d29c48b2b464d953680ea45f071b127d81",
   "stats_days_studied_count": "5f3c4a039e1b4a321e85feaf0c4dae452756cc6b906222d19d6be74135fcae9f",
   "stats_empty_line": "3e9d2c5340011a3f308769deb6c75a5cc5c16bc5c3185df3b4ed66ad17c8b95a",
@@ -100,7 +100,7 @@
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
     <string name="stats_by_day">Per giorno</string>
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
-    <string name="stats_by_time_of_day">Per fascia oraria</string>
+    <string name="stats_by_time_of_day">Per ora del giorno</string>
     <!-- Says what a chart's bars measure and over how long: the share of answers right in the past 90 days. -->
     <string name="stats_percent_right_90_days">% di risposte corrette · 90 giorni</string>
     <!-- After a dash, under the Patterns charts: a dash marks a group with too few answers to count yet. -->
@@ -201,7 +201,7 @@
     <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
     <string name="stats_bp">%1$s PM</string>
     <!-- How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”. -->
-    <string name="stats_bp_to_go">Ancora %1$s PM</string>
+    <string name="stats_bp_to_go">%1$s PM al prossimo livello</string>
     <!-- Section title over every belt in order, on the Level page. -->
     <string name="stats_belts">Cinture</string>
     <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->

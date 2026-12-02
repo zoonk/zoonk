@@ -5,7 +5,7 @@
   "subscription_allowance_goals": "3b184422d6d8cf152908c544f1ad04e6d9aa318a98b685ec1f837578265465a6",
   "subscription_allowance_left": "fa6a68b80cd2413b692054dfe37e4d725a422e916b2bea41ba8b5957628c198d",
   "subscription_allowance_lessons": "d05b130aa70559696f767b75a1f60749d19504069f68d88b4fc2970c021c634f",
-  "subscription_allowance_uploads": "d812f129789e65c358b592ac277ed7f6883f69d851352b163d72090e216d9cfc",
+  "subscription_allowance_uploads": "58171387dafd0be2dc29ee73cc4da0a4c872716714b3218e28ddf052b336d062",
   "subscription_already_plus": "9f34b37becb0491c279b9da04445b25c6291734135e0ed0048bef232c587f40e",
   "subscription_already_plus_apple": "e145f20c9bd042a620dec624636e330acb32475effa0dfef767c9d658aacca6f",
   "subscription_already_plus_google": "a3a1b8eb73ca965bf8c260bcee097385e2b271e3dd3a9cc8e563a34e1bf8cb07",
@@ -30,7 +30,7 @@
   "subscription_cancel_anytime": "774704a893c56cb8bca9085d2fbcde8142a1f7618281439a3517eadaf13b0e58",
   "subscription_contact_support": "904edfa7b05b5d4007689954de4452f0108848fb1ff38c93a1fe31991174071b",
   "subscription_current_plan": "17999193d58b393abb3e66db33e546017d5d7c69b6c349b3701da0c929a45e50",
-  "subscription_date_renews": "38de0e62e67dbe4c435eeb33298cfe7f73e5108be6a9e3f00915538973fd10a5",
+  "subscription_date_renews": "0e558ef0050d5e3b106d6ab475822fd02dc6245e8829291948d57c5874a8e0d7",
   "subscription_date_until": "25d06ba7e4260950172b46a19bb03828e26a522ea72c5bf387297e790d133f70",
   "subscription_days_left": "f2ff469535bd267832754d085c3ae0084ad5fd5f0c1ed29d3c857bcd1eb067f6",
   "subscription_deletion_app_store": "7c8b9f05adec042c0bee2934a5eeb6baffbc6a58ba66c55b2005c1c203451626",
@@ -218,11 +218,11 @@
     <!-- On the Free card of the subscription page, names how many goals a learner can follow at the same time. -->
     <string name="subscription_allowance_goals">Objetivos ao mesmo tempo</string>
     <!-- On the Free card of the subscription page, names the files a learner can upload today. -->
-    <string name="subscription_allowance_uploads">Envios de hoje</string>
+    <string name="subscription_allowance_uploads">Envios de arquivos hoje</string>
     <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->
     <string name="subscription_allowance_left">Restam %1$s de %2$s</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”. -->
-    <string name="subscription_date_renews">Renova em</string>
+    <string name="subscription_date_renews">Renova</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”. -->
     <string name="subscription_date_until">Até</string>
     <!-- On the Plus card of the subscription page, beside the big date: how many days are left until it. -->

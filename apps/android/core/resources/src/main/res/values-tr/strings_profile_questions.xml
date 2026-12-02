@@ -12,7 +12,7 @@
   "profile_questions_conditions_description_settings": "da9d3758a374de3c76f9eb48639d4e96d5e3280a76bbf419fd00df21a9bc2bd6",
   "profile_questions_conditions_saved": "d02301ea727807ab8ab8bcdebe5f53d7a4664a334020b076280acde3e3310489",
   "profile_questions_conditions_title": "cadb145425011809388e2f2954eeae01a2623c2f822159185a52edce89777602",
-  "profile_questions_description": "4d54d454500a1068f1b9a3b012cac86c678978fc2b13d05eb984b2c763d8a9f7",
+  "profile_questions_description": "09737b02de8f6a6a0013ebe3c3e8d30c9b7c3e28f1c5646ba708fe941af6a123",
   "profile_questions_earlier_answer": "90b240362418afb2f966535b67754f0f46c9edcb53c90845a6308dc2481255d6",
   "profile_questions_for_fun": "269be49c952b69e4ab195380d92c2ba5f6822059022cd071344a98296f2772e9",
   "profile_questions_how_learn": "77465e7305b0abd137c82484ee95e6474a2d93e046f11a3cf83e6bb24fdbd97b",
@@ -79,7 +79,7 @@
 -->
 <resources>
     <string name="profile_questions_title">Seni tanıyalım</string>
-    <string name="profile_questions_description">Cevapların, örneklerini ve ders arkadaşını şekillendirir.</string>
+    <string name="profile_questions_description">Cevapların örneklerini ve ders arkadaşını şekillendirir.</string>
     <string name="profile_questions_skip_all">Tümünü atla</string>
     <string name="profile_questions_skip_all_label">Seninle ilgili kalan soruları atla</string>
     <string name="profile_questions_never_ask">Bu soruları bir daha sorma</string>

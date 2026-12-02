@@ -6,7 +6,7 @@
   "planlink_goals_held": "120e116d28809c3ce0b4a899631cf2edae06d5195dcb00c1ad8630c1f135176a",
   "planlink_hours_of_study": "8da2dca5214a399ea5ebe08d979510daed4e1063b9951fe28050c99905b59d73",
   "planlink_make_it_yours": "1ac1451a819192597443f84c14fffac83a5029a69f87bdcffcfbf8c20724df41",
-  "planlink_make_room": "f4674c0a7bb901f6f8df36dc9d1e937ec4f22aac90db712ff2543fc86299e3f2",
+  "planlink_make_room": "f85235130422de1e56f3940a4a6be8497ada701fe292f8f8970ff6e2fc22e4d6",
   "planlink_minutes_label": "b9698d5ad60b9da08ba7bf26857879007ca5dd12066ab5b61912341adcc512ec",
   "planlink_minutes_of_study": "9ce94b38b220ff842f3e532cd59d0cda51c648b5e192f463552644503a5a5a7c",
   "planlink_not_found": "eca94edc390d2dd0e1d4519081c6aa8e98be40f877eb39c75c3896b11763a396",
@@ -49,5 +49,5 @@
     <!-- Under the dashed slot for the shared plan that doesn't fit beside the learner's goals. -->
     <string name="planlink_this_plan">이 계획</string>
     <!-- Opens the sheet where the learner pauses one of their goals to start this shared plan. -->
-    <string name="planlink_make_room">자리 만들기</string>
+    <string name="planlink_make_room">공간 확보하기</string>
 </resources>

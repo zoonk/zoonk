@@ -50,7 +50,7 @@
   "focustest_take_test": "37f559d916c4e2411b18bad8fd46947e3e3bae08adb255931f8b57ae91adc8f0",
   "focustest_title": "6ad3a06fb0853f52dec4a81ce039cd9b6448aac533b093f7848d49a277e50b3f",
   "focustest_title_basics": "99e45864a49eca1948a2fe3d6673939544d6670ca85a67bc2ef14a9590cf5711",
-  "focustest_title_focus": "b42e36e94ac559240cee4076b6e4906c4e12fe937035632194b3cfe92ac2955f",
+  "focustest_title_focus": "2d9072269720d411a492a80e8ecb6ef1ab85823a151e4ffd9784b529da446e79",
   "focustest_title_skips": "e1fa141b0c3de9d16b62f6fc92a80291f1964b31981ae21852ccb5f6fbc46b5f",
   "focustest_title_suggests": "87a7ce91aacc19e1ab17342a3a748632a40912db5a109c9f7ed80d88086eb7b0",
   "focustest_undo": "4257caf817592c8b6448f08032f60706edc22073b699f0443f1b7adee53d4e4f",
@@ -124,9 +124,9 @@
     <string name="focustest_not_today_failed">Não foi possível salvar. Tente de novo.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
     <plurals name="focustest_title_focus">
-        <item quantity="one">Concentre-se nesta matéria</item>
-        <item quantity="many">Concentre-se nestas %d matérias</item>
-        <item quantity="other">Concentre-se nestas %d matérias</item>
+        <item quantity="one">Foque nesta matéria</item>
+        <item quantity="many">Foque nestas %d matérias</item>
+        <item quantity="other">Foque nestas %d matérias</item>
     </plurals>
     <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
     <plurals name="focustest_title_suggests">

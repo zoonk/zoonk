@@ -5,7 +5,7 @@
   "feedback_email_optional": "62dc211e24fbae3bba6e1aca4d25191746a80f0b52ca4551971ce51a4d80c5bf",
   "feedback_failed": "502bd80720b5bddd2af09ae6b757e0cc924a2d3403ff6555f15112b2795aa533",
   "feedback_follow_places": "8e0c6377139a12ff92bbb65f95d7d2964127461c68ddc216ceddd1a4ce6bff8d",
-  "feedback_follow_zoonk": "4b5c4d55030e1d34ff956a5ef4e1d0a1e701e42a8f7b7bcc8b01bc2d6e23853f",
+  "feedback_follow_zoonk": "345b60ceb9f081590ea278776f52f6d64ecd683f3db7289a7f4989a022b8e24d",
   "feedback_help_by_email": "14c5bf8093491c5e0fa586cb1131e3b6171812b3edd6fec6791d013f9304adb9",
   "feedback_help_description": "db60809d681f30d411fae95c169a6ac4bd74ef13e5ca795929acb5cdedff4524",
   "feedback_message": "d335cfbcf12b7627a8022c9fdb9b43fd79fa072d58e282afd0aba3ffc22cc391",
@@ -38,7 +38,7 @@
     <!-- Under the Help page's title; the Question, Problem and Idea choices under it say what a message can be about. -->
     <string name="feedback_help_by_email">이메일로 답변해 드려요.</string>
     <!-- A row on the Help page that opens the list of Zoonk's blog and social media profiles. -->
-    <string name="feedback_follow_zoonk">Zoonk 팔로우</string>
+    <string name="feedback_follow_zoonk">Zoonk 팔로우하기</string>
     <!-- At the end of the Follow Zoonk row on the Help page: how many blog and social media profiles it lists. -->
     <plurals name="feedback_follow_places">
         <item quantity="other">%1$s곳</item>

@@ -26,8 +26,8 @@
   "stats_best_day_same": "6e35cb41f55ecc1ba99ea7d096ffef56e0701ee6f48ee5a5927970bf9b4ad94d",
   "stats_best_time": "7de3d7ebe0b08a0d6f3197f3a61f4aab7a25aedd1e47d96d4af583e798e74233",
   "stats_bp": "49c2eeb527571332651a3790361877acfe5a999a3355dd4b38218af220feebc1",
-  "stats_bp_to_go": "540637356bfd8d78dd3a3f5bb6e1c125c218caeacf4398f3e78f0a9c5e7f4354",
-  "stats_by_day": "5173ea2b87885d9d7bcf6fd8ed85cf9db041a281df18a0d53546d5dfce9fbf02",
+  "stats_bp_to_go": "247e4809762d8c29696490ce4000252a48e9bc3b849b9588b14ab122d4160121",
+  "stats_by_day": "b8b74a9313055d01d92a954dcc919188ad73daf2676ccab0e5433ce0752f853e",
   "stats_by_time_of_day": "20e36312fe6c136f910309339dbd2d96972faaeddeffe855809b3925fc7a20c9",
   "stats_calendar_activity_summary": "6da11943d91f36466baf9c2345732fcaad28bb9352a6273ff59847299c34edee",
   "stats_days_studied_count": "4370bd2ef4f45015617c4b2ff5b1b0234efaf67b82b55b21bb184d348a44cac4",
@@ -63,9 +63,9 @@
   "stats_past_6_months": "ec6186a9175d188054d8845103210b8eb0b71733cc7ce56674083bfb148fde3a",
   "stats_past_month": "2111afa148a9a879764ae9f697ac77971e829aa6471c9a282b16634dbd327c7f",
   "stats_past_year": "60b4f68f9ccb1cebf1a7cb0bd79d7a0f19f52fa3718e85e1082a09ea3ca09a24",
-  "stats_past_year_period": "3ef0c5f7b4983d1fd8c6a119eb5879a32170b55a8419ca815c43f25aae642635",
+  "stats_past_year_period": "eeb312bf5365b3290a4ff3bff6215f02a69634259df9166cc2e502b25f9648ec",
   "stats_patterns": "b1a33fe2f3a09a16bdeeb25cbf42271526ef17154dcadea7cff8e3d100543df4",
-  "stats_percent_right_90_days": "d216a7551c6814004646ee08474406855628555c83b265b62ea042b07366f0e1",
+  "stats_percent_right_90_days": "7c99a92915335522c2c3b59eccd2c876ca0677a08ba75a5e63319f074e78c6c6",
   "stats_right_in_last_days": "436e06fa1223cf6c94f56738cbdc619377d15975962f8356c771b0a570cec7f7",
   "stats_score": "6b870796b14e27833f89a0803c89867a75a1a1657fbbefad6c8620f548fc8cec",
   "stats_score_across": "f12e5862d7c0a440c765dbe78b470e633acc1adab7ffeb0df24f7294f60d87e1",
@@ -98,11 +98,11 @@
     <!-- The big word of the Patterns page's readout when every weekday scores about the same, as in "Same every day". -->
     <string name="stats_even_week_same">同じ</string>
     <!-- Heads the Patterns page's chart of the share of answers right on each weekday. -->
-    <string name="stats_by_day">曜日別</string>
+    <string name="stats_by_day">日別</string>
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
     <string name="stats_by_time_of_day">時間帯別</string>
     <!-- Says what a chart's bars measure and over how long: the share of answers right in the past 90 days. -->
-    <string name="stats_percent_right_90_days">正解率 · 90日間</string>
+    <string name="stats_percent_right_90_days">正答率％ · 90日間</string>
     <!-- After a dash, under the Patterns charts: a dash marks a group with too few answers to count yet. -->
     <string name="stats_not_enough_answers">まだ回答数が足りません</string>
     <string name="stats_best_time">調子のよい時間帯</string>
@@ -185,7 +185,7 @@
     <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
     <string name="stats_bp">%1$s脳力</string>
     <!-- How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”. -->
-    <string name="stats_bp_to_go">次のレベルまであと%1$s脳力</string>
+    <string name="stats_bp_to_go">次のレベルまで%1$s脳力</string>
     <!-- Section title over every belt in order, on the Level page. -->
     <string name="stats_belts">帯一覧</string>
     <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->
@@ -207,5 +207,5 @@
     <!-- A period the Activity page shows, picked from a menu beside its readout. -->
     <string name="stats_past_3_months">過去3か月</string>
     <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">過去1年間</string>
+    <string name="stats_past_year_period">過去1年</string>
 </resources>

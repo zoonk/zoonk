@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "subscription_active": "3313f6f9d7755d0325736f39d5d0108135a22a8d595087082d44961ac01b9308",
-  "subscription_allowance_goals": "927f6a8b8ff3c8a225acc45ce2cdef7b8a2cff2cbe25e10f021a41362bd30ccb",
+  "subscription_allowance_goals": "0179e81a37a2a464824da839010d044dbcd33939cd0d88452104453922ab11d1",
   "subscription_allowance_left": "cfe0e00a2152d938ab9f5324792808461e87ef1f067ce7f7ef78bb7f8db96b11",
   "subscription_allowance_lessons": "9bcba40ff7f94d49b68c8393584dc038f582b05fa7fec82658d6bbb723e9e5e9",
   "subscription_allowance_uploads": "6ae3f50391ef4ed01a7ec91f867c68d819b1cc7df16f06b7c1032c64552a37ae",
@@ -30,7 +30,7 @@
   "subscription_cancel_anytime": "01286831343c40949bbf7a456c5f87613dc7d964751f59b9dfec6c177a87dd59",
   "subscription_contact_support": "8064f05f931c772f3742264a14010577184faa0e6d2b2463b73ef442933f4e8d",
   "subscription_current_plan": "88443b10dadd6a449d5632a55d43abb90aed882f672aa0c173fbab9ec993bea4",
-  "subscription_date_renews": "1374ea2314aba8c29c2a0072e957a025f371ab6277909dfede71366cdb1b356c",
+  "subscription_date_renews": "998348f93b6eb5643943f78543f783d0ef3a324bedad7f5381f9689e18b792fa",
   "subscription_date_until": "949e35191bc36ee06bdc8de22cec8a0ba664a8083b3968ac0073f6d9db7ed808",
   "subscription_days_left": "dd10373e92f0b60248117ec29740bb5cb520100d4b408b7c131cfbab5a2f993e",
   "subscription_deletion_app_store": "aff40d48d948e9a9cd36466344580dbbcabbfc07f1f5ea473b3d11b3b0ed3ee9",
@@ -53,7 +53,7 @@
   "subscription_managed_zoonk": "a740c39efbe3750a7b5f730cf1e29daee1345bd1ef3ffb8b98dfbf71e6ba83f6",
   "subscription_monthly": "d566790a4085b332da1f6d6ccbd1752c583940f764d01050bc5548bb01e8bd5a",
   "subscription_no_card_needed": "dae780cf6cc61f461a778c5aa7374baff3ce9f8e597599f145dac0fece65d03e",
-  "subscription_payment_failed": "32abeb23b5925c8b1d0bbf4735503b03761efa4a1739a5c9fcd336d3590e643d",
+  "subscription_payment_failed": "c835034cf44bb7e00ac439ada256f4366be6c1e8536a1d20363ccd039009d6f8",
   "subscription_per_month": "ccdcb613fe9dc07e3de6609638ea41486b39aa691ec1f456b36829c3a018d94b",
   "subscription_per_year": "c71fee9d95f1dd2b8798d68310d535eef758fb6a641b6dd9361b7cabc18746c4",
   "subscription_period_ends_on": "275d743e676cd9e3753544b9a3b4656181f9731ca5e2a828c0b1be0eed297223",
@@ -208,13 +208,13 @@
     <!-- On the Free card of the subscription page, names the lessons a learner can start in 30 days. -->
     <string name="subscription_allowance_lessons">Dersler</string>
     <!-- On the Free card of the subscription page, names how many goals a learner can follow at the same time. -->
-    <string name="subscription_allowance_goals">Aynı anda hedef</string>
+    <string name="subscription_allowance_goals">Aynı anda takip edilebilen hedef</string>
     <!-- On the Free card of the subscription page, names the files a learner can upload today. -->
     <string name="subscription_allowance_uploads">Bugünkü yüklemeler</string>
     <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->
     <string name="subscription_allowance_left">%1$s / %2$s kaldı</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”. -->
-    <string name="subscription_date_renews">Yenilenme</string>
+    <string name="subscription_date_renews">Yenileme</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”. -->
     <string name="subscription_date_until">Bitiş</string>
     <!-- On the Plus card of the subscription page, beside the big date: how many days are left until it. -->
@@ -223,7 +223,7 @@
         <item quantity="other">%d gün kaldı</item>
     </plurals>
     <!-- Beside Plus on the subscription page when the last renewal payment didn't go through. -->
-    <string name="subscription_payment_failed">Ödeme başarısız</string>
+    <string name="subscription_payment_failed">Ödeme başarısız oldu</string>
     <!-- A row on the subscription page that opens what Plus includes. -->
     <string name="subscription_whats_included">Pakete dahil olanlar</string>
 </resources>

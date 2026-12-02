@@ -46,7 +46,7 @@
   "stats_less": "55fd827ebfb57ed7290d23bd345b6c2b6e81273b4e4dd6ad7ec3472b71c362f4",
   "stats_lesson_count": "a3e9924f7a7be023e9ffb9941f3f30c469c0848a1b2a135a1b2e6f684eb7be47",
   "stats_level": "a5cbaf9af8e5ea128c18aeb14876cf2f738b0114f37e6cfdaffc8dd3f26422ce",
-  "stats_level_readout": "9c5888dff9663a181414940861e34adbbabb946f6d06656946e57248c28b07ca",
+  "stats_level_readout": "58aeb58f41629d48896f03f5363591cecb46f60b05c7bf828f60f646f001444e",
   "stats_more": "241bfda52fdff827ae059f9debd733e96d1de3554a9f919fe42fe49abe94cec2",
   "stats_morning": "30d8bd9e6f759a42b328ac38b7537fa742fdcbfb6557181cafe79412d02200fe",
   "stats_never_full": "9a6069884d06b27e304b1fbc9cb913aa7c7c83063226bed93d36696ed3a924ff",
@@ -61,11 +61,11 @@
   "stats_past_30_days": "0fb8c64c75bf84ac9814a5ec26a6c89cfa5225418cd94c09db7f55c6c6e3434e",
   "stats_past_3_months": "d83cf48d3ab0b67482cc89ab1e77302d4c3f46b5eaf5413dfee2b8a477d4ca19",
   "stats_past_6_months": "92482f8b07e7f6050a9dfac4a6524b63c15b3e318792e07a38742d41ade58d73",
-  "stats_past_month": "e89340ab6da70a22146d9b1a2848fbf2a94a358c98632f4638dc3e22f95e12a9",
+  "stats_past_month": "ccc3b6c23398a65169ba31d8d4cec7b017a1681fc701edfa1371ee3cfbc85cba",
   "stats_past_year": "97d58686f2b9b25987315cbd1378a370ab1c38e487d062a60862b3d670cb0405",
-  "stats_past_year_period": "3a88ee014bcf51a6b7e63c9766d9e04662cb4e45713e3a59919348bf5f27efe4",
+  "stats_past_year_period": "0559988fb07341307728f418ababbf1ee2e7b35375e7140ef43706262721cd44",
   "stats_patterns": "80aff82d785203b325a0ccb5281eb8dc9960d8635112c4388ebb1db89a530f31",
-  "stats_percent_right_90_days": "692389b75df051ce914b29a05a3e383ffdf2a842e84815f7c02103c91352cc42",
+  "stats_percent_right_90_days": "2fa4ca0b83ade561f699dea2d33060fd522b7272386b211e93bc9ee2d250c4a3",
   "stats_right_in_last_days": "21232b162c196a1ff48877e5380791588fbdb7727d6a77db4b85f14a2e94d5d7",
   "stats_score": "714d9d311b5a7f0f9451396bb3cd4e1b032003fd77f2a73618d265b33e4a4190",
   "stats_score_across": "b2954070728588285b8ec9ec3715bc01a01cc03b5de459aa1d7e7e1b5b79a775",
@@ -102,7 +102,7 @@
     <!-- Heads the Patterns page's rings of the share of answers right at each time of day. -->
     <string name="stats_by_time_of_day">Günün saatine göre</string>
     <!-- Says what a chart's bars measure and over how long: the share of answers right in the past 90 days. -->
-    <string name="stats_percent_right_90_days">Doğru cevap yüzdesi · 90 gün</string>
+    <string name="stats_percent_right_90_days">% doğru · 90 gün</string>
     <!-- After a dash, under the Patterns charts: a dash marks a group with too few answers to count yet. -->
     <string name="stats_not_enough_answers">Henüz yeterli cevap yok</string>
     <string name="stats_best_time">En verimli saat</string>
@@ -189,7 +189,7 @@
     <!-- The bar's button on Statistics before the learner has studied. -->
     <string name="stats_start_lesson">Bir derse başla</string>
     <!-- The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number. -->
-    <string name="stats_level_readout">%1$s. seviye · %2$s</string>
+    <string name="stats_level_readout">%1$s %2$s</string>
     <!-- The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”. -->
     <string name="stats_bp">%1$s BG</string>
     <!-- How much Brain Power is left to the next level, with the unit's short form, such as “160 BP to go”. -->
@@ -212,9 +212,9 @@
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->
     <string name="stats_energy_by_day">Günlere göre Enerji</string>
     <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_month">Geçen ay</string>
+    <string name="stats_past_month">Son 1 ay</string>
     <!-- A period the Activity page shows, picked from a menu beside its readout. -->
     <string name="stats_past_3_months">Son 3 ay</string>
     <!-- A period the Activity page shows, picked from a menu beside its readout. -->
-    <string name="stats_past_year_period">Geçen yıl</string>
+    <string name="stats_past_year_period">Son 1 yıl</string>
 </resources>

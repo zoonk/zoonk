@@ -12,7 +12,7 @@
   "profile_questions_conditions_description_settings": "ec31a2c84a15350f98842255303f6d61fe26e19e47885551384111ba9a888967",
   "profile_questions_conditions_saved": "944d126cd6ba0141843292a67d85e1141e4614a820ac9c1adb66e49148bdb5c5",
   "profile_questions_conditions_title": "815ebe52dfd6c6856aca732b9d141ae918633c5a3f254418328ec1a27ff72c92",
-  "profile_questions_description": "2379150ee5d3f7b44bcba93528e8e7bd92cdba48e23aaa4a13f4e0da131dafca",
+  "profile_questions_description": "a8ac251ca65e1437426cfdef05f56081387b986ebdf852237ee6de761e84f8ba",
   "profile_questions_earlier_answer": "45259297f910641d7eb6b04c9c733f2ef9cea9e2beed9bf7e62c7ae85536b659",
   "profile_questions_for_fun": "792fbce0db2fb8226c862656650022a47bf82b04bb05c8bfc48245460ab45b82",
   "profile_questions_how_learn": "d3de11fdf7b710851eb6919de6ad5a010cb02b73bf7a719623720ec33121dbbc",
@@ -79,7 +79,7 @@
 -->
 <resources>
     <string name="profile_questions_title">Su di te</string>
-    <string name="profile_questions_description">Le tue risposte personalizzano gli esempi e il tuo socio.</string>
+    <string name="profile_questions_description">Le tue risposte ci aiutano a scegliere gli esempi e il tuo socio.</string>
     <string name="profile_questions_skip_all">Salta tutto</string>
     <string name="profile_questions_skip_all_label">Salta le altre domande su di te</string>
     <string name="profile_questions_never_ask">Non farmi più queste domande</string>

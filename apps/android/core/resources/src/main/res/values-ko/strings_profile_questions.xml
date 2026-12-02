@@ -12,7 +12,7 @@
   "profile_questions_conditions_description_settings": "2ef953da0c3f6f1b001b156bdfdafdda0bb620955fe6ab4e9afcd8677f20cf7d",
   "profile_questions_conditions_saved": "4b6ad5691478e86710740421c422a3ccbbec9a7677ccab100914f44dfd476ec3",
   "profile_questions_conditions_title": "8d166896a970fc3bb9dce6e5c91c574ccc863ac7838f64131c78aa9a5e6cbba1",
-  "profile_questions_description": "64f495f2ee280e73f87cf326dc86756555af73899180725c15cb19c636d44da1",
+  "profile_questions_description": "e7f568a1ab9f0e9e49553cb79a8f45c94cf00fe642172cec96da4aa68067f639",
   "profile_questions_earlier_answer": "2181daf0095cda194d9d7db77e0671fc05f07ead9e87702b4771c9c6ee5ce866",
   "profile_questions_for_fun": "07e6fb1fc47529659580a5003d92b07e7b4ef1e022344009772681114300b26d",
   "profile_questions_how_learn": "e65be1d74194a836e3c047181beb3eb5d1fe660accf51b84e0b404726c41a71b",
@@ -79,7 +79,7 @@
 -->
 <resources>
     <string name="profile_questions_title">내 소개</string>
-    <string name="profile_questions_description">답변에 따라 예시와 짝꿍이 달라져요.</string>
+    <string name="profile_questions_description">답변을 바탕으로 예시와 짝꿍이 달라져요.</string>
     <string name="profile_questions_skip_all">모두 건너뛰기</string>
     <string name="profile_questions_skip_all_label">나에 대한 나머지 질문 건너뛰기</string>
     <string name="profile_questions_never_ask">이 질문들 다시 묻지 않기</string>

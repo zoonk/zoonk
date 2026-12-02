@@ -6,7 +6,7 @@
   "feedback_failed": "96e04d152d392e00cbb2fb05808a9dc2940badcf76daf723f0daea99804d46aa",
   "feedback_follow_places": "7d5b8fd4e005182ab8a5557e671fb6b17d37cb4a6ba07022b166b64c9f1b6f9c",
   "feedback_follow_zoonk": "bdfa3a1091465f7477b89afc048db6b5d743200bd97883200cdc41ea0ba6412e",
-  "feedback_help_by_email": "c36fc7b85ead8d0f87c93e5c6f05e1f3c5ff77da423a0463441f5d4bdd140e04",
+  "feedback_help_by_email": "ccf3c075269ddb8a5bb9ee6149444ee27882824404b5a378438028b516dc2aed",
   "feedback_help_description": "8b1920b886097a3ad0cfc431762c7f61b9002f1335e4aa487682cfcefe5ef9c2",
   "feedback_message": "de05b4aba1c2b7b3c6aa5b5c1b875a7229e916338c9363022441d4f4c8942fbc",
   "feedback_message_placeholder": "d5eaf2139cf5bee1be20d80911fd86c8f92d7a13386fec02a7322ef44271f4bf",
@@ -36,7 +36,7 @@
     <string name="feedback_sent">メッセージを送信しました！近いうちにお返事します。</string>
     <string name="feedback_failed">メッセージを送信できませんでした。もう一度試すか、hello@zoonk.comにメールでご連絡ください。</string>
     <!-- Under the Help page's title; the Question, Problem and Idea choices under it say what a message can be about. -->
-    <string name="feedback_help_by_email">メールで返信します。</string>
+    <string name="feedback_help_by_email">メールで回答します。</string>
     <!-- A row on the Help page that opens the list of Zoonk's blog and social media profiles. -->
     <string name="feedback_follow_zoonk">Zoonkをフォロー</string>
     <!-- At the end of the Follow Zoonk row on the Help page: how many blog and social media profiles it lists. -->
