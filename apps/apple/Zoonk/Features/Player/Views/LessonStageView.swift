@@ -786,7 +786,7 @@ private struct LessonNotice: View {
           "Quick check\u{00A0}· \(quickCheck.current) of \(quickCheck.total)", tableName: "Player",
           comment: "While \"I already know this\" asks the lesson's checks"),
         systemImage: "bolt")
-    } else if state.isSecondTry, state.phase == .playing {
+    } else if state.isSecondTry {
       Chip(
         Text(
           "Second try", tableName: "Player",
