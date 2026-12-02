@@ -108,7 +108,7 @@ private fun numberEnd(
     }
 }
 
-private val SEPARATORS = setOf(',', '.', ' ', ' ', '\'', '٬', '٫')
+private val SEPARATORS = setOf(',', '.', ' ', ' ', '\'', '٬', '٫', '–')
 
 /** The spaces some languages put before "%" ("70 %"), as main's `splitQuantity` reads them. */
 private val PERCENT_SPACES = setOf('\u00A0', '\u202F')

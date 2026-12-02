@@ -48,7 +48,14 @@ struct BigQuantity: View {
     var parts: [(text: String, isNumber: Bool)] = []
     var rest = Substring(text)
 
-    while let match = rest.firstMatch(of: /[~≈+\-−]?\d[\d.,:]*(?:–\d[\d.,:]*)?(?:[\u{00A0}\u{202F}]?%|\+)?/) {
+    while let match = rest.firstMatch(
+      of:
+        #/
+        [~≈+\-−]?\d[\d.,:]*
+        (?:–\d[\d.,:]*)?
+        (?:[\u{00A0}\u{202F}]?%|\+)?
+        /#
+    ) {
       if match.range.lowerBound > rest.startIndex {
         parts.append((String(rest[..<match.range.lowerBound]), false))
       }
