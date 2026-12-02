@@ -27127,7 +27127,7 @@
     },
     "/study-sessions/{sessionId}/summary/visit": {
       "post": {
-        "description": "Records the first summary visit across the learner's sessions on the session's local day, once a session has stopped, finished at least once (even with extras remaining), or every block is done or skipped. Retrying the first visit with its original ID returns the same result.",
+        "description": "Records the first visit for the session's current stop or for the finished day across the learner's sessions on that local date. Retrying the winning visit ID returns the same result while that summary is eligible.",
         "operationId": "createStudySessionSummaryVisit",
         "security": [
           {
@@ -27167,7 +27167,7 @@
         },
         "responses": {
           "200": {
-            "description": "The daily summary visit result",
+            "description": "The summary visit result",
             "content": {
               "application/json": {
                 "schema": {
@@ -27207,7 +27207,7 @@
             }
           },
           "409": {
-            "description": "The session has never finished, has not been stopped and has no finished queue (STUDY_SUMMARY_NOT_READY)",
+            "description": "The requested summary is unavailable for the session's current state (STUDY_SUMMARY_NOT_READY)",
             "content": {
               "application/json": {
                 "schema": {
@@ -31676,6 +31676,14 @@
       "StudySessionSummaryVisitInput": {
         "type": "object",
         "properties": {
+          "kind": {
+            "description": "The summary being visited. When omitted, the server uses the session's current state.",
+            "type": "string",
+            "enum": [
+              "finished",
+              "stopped"
+            ]
+          },
           "visitId": {
             "type": "string",
             "format": "uuid",
@@ -68158,7 +68166,7 @@
         "properties": {
           "first": {
             "type": "boolean",
-            "description": "This visit recorded the first summary visit for the session's local day"
+            "description": "This visit is the first for this stop or for the finished local day"
           }
         },
         "required": [

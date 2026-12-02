@@ -45,7 +45,7 @@ export function SessionSummaryClient({
         refresh: () => router.refresh(),
         visit: async (visitId) => {
           const result = await answerHere(
-            claimSummaryVisitAction(sessionId, visitId),
+            claimSummaryVisitAction(sessionId, visitId, stopped ? "stopped" : "finished"),
             stayingHere(),
           );
 

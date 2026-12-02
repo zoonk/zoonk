@@ -442,9 +442,7 @@ test.describe("Today's session", () => {
     await page.context().close();
   });
 
-  test("stops for today between blocks: what's done counts and the rest picks up from Today", async ({
-    browser,
-  }) => {
+  test("stops early, resumes from Today, and shows the finished day once", async ({ browser }) => {
     const { lesson, session, user } = await createStudyDay();
     const page = await openAs(browser, user);
     await page.goto("/today");
@@ -472,13 +470,21 @@ test.describe("Today's session", () => {
     await page.getByRole("link", { name: "Finish" }).click();
     await expect(page).toHaveURL(/\/today$/u);
 
+    const started = waitForLessonStart(page, lesson.id);
+
     await page
       .getByRole("button", { name: /^Continue/u })
       .or(page.getByRole("link", { name: /^Continue/u }))
       .click();
 
-    await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}\\?session=`, "u"));
-    await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
+    await playLesson(page, started);
+    await playPractice(page);
+    await continueToFinish(page);
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/today$/u);
+
+    await page.goto("/session");
+    await expect(page).toHaveURL(/\/today$/u);
     await page.context().close();
   });
 

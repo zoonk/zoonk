@@ -51,6 +51,8 @@ model StudySession {
   /// The first "Stop for today": memory reads the day and the plan rebalances then, once, however
   /// often the learner stops.
   stoppedAt          DateTime?           @map("stopped_at")
+  summaryStopId      String?             @map("summary_stop_id") @db.Uuid
+  stopSummaryVisitId String?             @map("stop_summary_visit_id") @db.Uuid
   createdAt          DateTime            @default(now()) @map("created_at")
   updatedAt          DateTime            @default(now()) @updatedAt @map("updated_at")
   blocks             StudySessionBlock[]

@@ -6,15 +6,55 @@ import { getSession } from "../users/get-session";
 import { isUnstudiedSkippedDay } from "./_utils/session-ledger";
 import { type StudySessionSummaryVisitInput } from "./summary-visit-contract";
 
+type SummaryVisitResult =
+  | { first: boolean; status: "ready" }
+  | { status: "notFound" | "summaryNotReady" | "unauthorized" };
+
+async function claimStopVisit({
+  sessionId,
+  stopId,
+  userId,
+  visitId,
+}: {
+  sessionId: string;
+  stopId: string | null;
+  userId: string;
+  visitId: string;
+}): Promise<SummaryVisitResult> {
+  if (!stopId) {
+    return { status: "summaryNotReady" };
+  }
+
+  const where = {
+    id: sessionId,
+    status: { not: "completed" as const },
+    summaryStopId: stopId,
+    userId,
+  };
+
+  const { count } = await prisma.studySession.updateMany({
+    data: { stopSummaryVisitId: visitId },
+    where: { ...where, stopSummaryVisitId: null },
+  });
+
+  if (count > 0) {
+    return { first: true, status: "ready" };
+  }
+
+  const stop = await prisma.studySession.findFirst({ select: { stopSummaryVisitId: true }, where });
+
+  return stop
+    ? { first: stop.stopSummaryVisitId === visitId, status: "ready" }
+    : { status: "summaryNotReady" };
+}
+
 export async function claimStudySessionSummaryVisit({
-  input: { visitId },
+  input: { kind, visitId },
   sessionId,
 }: {
   input: StudySessionSummaryVisitInput;
   sessionId: string;
-}): Promise<
-  { first: boolean; status: "ready" } | { status: "notFound" | "summaryNotReady" | "unauthorized" }
-> {
+}): Promise<SummaryVisitResult> {
   const actor = await getSession();
 
   if (!actor) {
@@ -34,7 +74,7 @@ export async function claimStudySessionSummaryVisit({
       goal: { select: { kind: true } },
       id: true,
       localDate: true,
-      stoppedAt: true,
+      summaryStopId: true,
       userId: true,
     },
     where: { id: sessionId, userId },
@@ -44,25 +84,26 @@ export async function claimStudySessionSummaryVisit({
     return { status: "notFound" };
   }
 
-  const userDate = { localDate: session.localDate, userId };
+  if (kind === "stopped" || (kind === undefined && session.summaryStopId)) {
+    return claimStopVisit({ sessionId, stopId: session.summaryStopId, userId, visitId });
+  }
+
   const visibleBlocks = session.endedAt ? session.blocks : await loadVisiblePhaseBlocks(session);
 
-  const eligible =
+  const finished =
     session.endedAt !== null ||
-    ((session.stoppedAt !== null ||
-      (visibleBlocks.length > 0 &&
-        visibleBlocks.every(
-          (block) => block.status === "completed" || block.status === "skipped",
-        ))) &&
+    (visibleBlocks.length > 0 &&
+      visibleBlocks.every((block) => block.status === "completed" || block.status === "skipped") &&
       !(await isUnstudiedSkippedDay(prisma, { ...session, visibleBlocks })));
 
+  const userDate = { localDate: session.localDate, userId };
   const existing = await prisma.studySummaryVisit.findUnique({ where: { userDate } });
 
   if (existing?.visitId === visitId) {
     return { first: true, status: "ready" };
   }
 
-  if (!eligible) {
+  if (!finished) {
     return { status: "summaryNotReady" };
   }
 
