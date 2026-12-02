@@ -69,6 +69,25 @@ export const KIT_PIECES = [
       "A story screen: one object, a title, then at most one label or one row of up to three readouts, over the bar. Every screen of a story keeps the same rooms.",
     title: "Stage",
   },
+  {
+    file: "packages/learn/src/_components/stops-line.tsx",
+    id: "stops",
+    states: [
+      { id: "live", label: "Try it" },
+      { id: "lesson", label: "Lesson next" },
+      { id: "review", label: "Review next" },
+      { id: "last", label: "Last stop" },
+      { id: "first", label: "First stop" },
+      { id: "waiting", label: "Waiting" },
+      { id: "failed", label: "Failed" },
+      { id: "locked", label: "Locked" },
+      { id: "many", label: "Many stops" },
+      { id: "stopped", label: "Stopped early" },
+    ],
+    summary:
+      "Up next: the day as a line of stops. Done stops are blue checks, the next one is large with its kind's mark, later ones are small outlines.",
+    title: "Line of stops",
+  },
 ] as const satisfies readonly KitPiece[];
 
 export type KitPieceId = (typeof KIT_PIECES)[number]["id"];

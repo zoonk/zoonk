@@ -1,4 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { CHIP_CLASS } from "./chip";
 
 /**
  * A story screen's layout, between a task frame's header and its bar: one object in the middle of
@@ -7,13 +8,22 @@ import { cn } from "@zoonk/ui/lib/utils";
  * nothing but what each screen is about. Nothing here animates in: the screen plays its one beat on
  * its object.
  */
-export function Stage({ className, ...props }: React.ComponentProps<"div">) {
+export function Stage({
+  align = "center",
+  className,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** `start` is Up next: the day's line of stops, then the next stop's words from the column's edge. */
+  align?: "center" | "start";
+}) {
   return (
     <div
       className={cn(
-        "max-w-column mx-auto grid min-h-0 w-full flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto_auto_6.25rem_1fr] justify-items-center overflow-y-auto px-6 pb-16 text-center lg:grid-rows-[1fr_auto_auto_7.5rem_1fr] [@media(height<36em)]:grid-rows-[1fr_auto_auto_auto_1fr] [@media(height<36em)]:pb-4",
+        "max-w-column mx-auto grid min-h-0 w-full flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto_auto_auto_minmax(6.25rem,auto)_1fr] overflow-y-auto pb-16 lg:grid-rows-[1fr_auto_auto_auto_minmax(7.5rem,auto)_1fr] [@media(height<36em)]:grid-rows-[1fr_auto_auto_auto_auto_1fr] [@media(height<36em)]:pb-4",
+        align === "center" ? "justify-items-center px-6 text-center" : "px-4 text-left",
         className,
       )}
+      data-align={align}
       data-slot="stage"
       {...props}
     />
@@ -29,7 +39,7 @@ export function StageObject({ className, ...props }: React.ComponentProps<"div">
   return (
     <div
       className={cn(
-        "relative row-start-2 flex h-64 w-full items-end justify-center pb-2 lg:h-80 [@media(height<36em)]:h-auto [@media(height<36em)]:pt-2",
+        "relative row-start-2 flex h-64 w-full items-end justify-center pb-2 in-data-[align=start]:h-40 in-data-[align=start]:items-center in-data-[align=start]:pb-0 lg:h-80 lg:in-data-[align=start]:h-48 [@media(height<36em)]:h-auto [@media(height<36em)]:pt-2 [@media(height<36em)]:in-data-[align=start]:h-24",
         className,
       )}
       data-slot="stage-object"
@@ -42,7 +52,7 @@ export function StageTitle({ children, className, ...props }: React.ComponentPro
   return (
     <h1
       className={cn(
-        "text-title row-start-3 mt-6 lg:mt-10 lg:text-5xl lg:leading-[1.1] lg:tracking-[-0.03em] [@media(height<36em)]:mt-3",
+        "text-title row-start-4 mt-6 lg:mt-10 lg:text-5xl lg:leading-[1.1] lg:tracking-[-0.03em] [@media(height<36em)]:mt-3 [[data-slot=stage-kicker]~&]:mt-3",
         className,
       )}
       data-slot="stage-title"
@@ -50,6 +60,32 @@ export function StageTitle({ children, className, ...props }: React.ComponentPro
     >
       {children}
     </h1>
+  );
+}
+
+/**
+ * The line over Up next's title: the next stop's kind as a chip (the children) and, at the line's
+ * end, how long it takes.
+ */
+export function StageKicker({
+  children,
+  className,
+  detail,
+  ...props
+}: React.ComponentProps<"p"> & { detail?: React.ReactNode }) {
+  return (
+    <p
+      className={cn("row-start-3 flex w-full items-center justify-between gap-3", className)}
+      data-slot="stage-kicker"
+      {...props}
+    >
+      {children && <span className={CHIP_CLASS}>{children}</span>}
+      {detail && (
+        <span className="text-muted-foreground ms-auto font-mono text-xs tabular-nums">
+          {detail}
+        </span>
+      )}
+    </p>
   );
 }
 
@@ -61,7 +97,8 @@ const LABEL_TONE = {
 
 /**
  * The one line under the title: what the object is (a mission's name, a course), or the one number
- * that goes with it in its color (`brain` for Brain Power, `success` for a gain).
+ * that goes with it in its color (`brain` for Brain Power, `success` for a gain). On Up next it's
+ * the next stop's one sentence.
  */
 export function StageLabel({
   className,
@@ -71,7 +108,7 @@ export function StageLabel({
   return (
     <p
       className={cn(
-        "row-start-4 mt-3 flex items-center justify-center gap-1.5 self-start text-base lg:mt-4 lg:text-xl [&_svg]:size-4 [&_svg]:shrink-0 lg:[&_svg]:size-5",
+        "row-start-5 mt-3 flex items-center justify-center gap-1.5 self-start text-base in-data-[align=start]:block in-data-[align=start]:leading-6 lg:mt-4 lg:text-xl [&_svg]:size-4 [&_svg]:shrink-0 lg:[&_svg]:size-5",
         LABEL_TONE[tone],
         className,
       )}
@@ -89,7 +126,7 @@ export function StageReadouts({ className, ...props }: React.ComponentProps<"div
   return (
     <div
       className={cn(
-        "row-start-4 mt-8 flex w-full flex-wrap items-start justify-center gap-x-10 gap-y-4 self-start max-lg:has-[>:nth-child(3)]:gap-x-6 max-lg:has-[>:nth-child(3)]:[--readout-size:2.25rem] lg:gap-x-14 lg:[--readout-size:3.5rem] [@media(height<36em)]:mt-4",
+        "row-start-5 mt-8 flex w-full flex-wrap items-start justify-center gap-x-10 gap-y-4 self-start max-lg:has-[>:nth-child(3)]:gap-x-6 max-lg:has-[>:nth-child(3)]:[--readout-size:2.25rem] lg:gap-x-14 lg:[--readout-size:3.5rem] [@media(height<36em)]:mt-4",
         className,
       )}
       data-slot="stage-readouts"

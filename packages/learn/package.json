@@ -62,6 +62,7 @@
     "./_components/status-region": "./src/_components/status-region.tsx",
     "./_components/step-card": "./src/_components/step-card.tsx",
     "./_components/step-dots": "./src/_components/step-dots.tsx",
+    "./_components/stops-line": "./src/_components/stops-line.tsx",
     "./_components/subject-label": "./src/_components/subject-label.tsx",
     "./_components/subscribe-gate": "./src/_components/subscribe-gate.tsx",
     "./_components/suggestion": "./src/_components/suggestion.tsx",

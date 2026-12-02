@@ -2,6 +2,7 @@
 
 import { type KitPieceId } from "@/design-system/kit";
 import { StageSpecimen } from "./stage-specimen";
+import { StopsSpecimen } from "./stops-specimen";
 import { ExplainSpecimen, VerdictBarSpecimen } from "./verdict-bar-specimen";
 
 type Specimen = (props: { state: string }) => React.ReactNode;
@@ -9,6 +10,7 @@ type Specimen = (props: { state: string }) => React.ReactNode;
 const SPECIMENS = {
   explain: ExplainSpecimen,
   stage: StageSpecimen,
+  stops: StopsSpecimen,
   "verdict-bar": VerdictBarSpecimen,
 } satisfies Record<KitPieceId, Specimen>;
 

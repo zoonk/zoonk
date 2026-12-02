@@ -14,6 +14,10 @@ import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { ADAPTERS } from "../../design/moments/celebration-specimens";
 
 export type StageShot = {
+  /** `start` is Up next. */
+  align?: "center" | "start";
+  /** The main action's own word. */
+  action?: string;
   body: React.ReactNode;
   /** The main action's word, where it isn't Continue. */
   finish?: boolean;
@@ -47,10 +51,9 @@ export function StageScreen({
             <QuestionActions>
               <QuestionBack disabled={current === 0} onClick={onBack} />
               {shot.second && <QuestionSecondAction>{shot.second}</QuestionSecondAction>}
-              <QuestionMainAction
-                action={shot.finish ? "finish" : "continue"}
-                onPress={onContinue}
-              />
+              <QuestionMainAction action={shot.finish ? "finish" : "continue"} onPress={onContinue}>
+                {shot.action}
+              </QuestionMainAction>
             </QuestionActions>
           </TaskActionBar>
         }
@@ -58,7 +61,7 @@ export function StageScreen({
         fit="always"
         headerTitle={total > 1 ? <StepDots current={current} total={total} /> : null}
       >
-        <Stage>{shot.body}</Stage>
+        <Stage align={shot.align}>{shot.body}</Stage>
       </TaskFrame>
     </LearnProvider>
   );
