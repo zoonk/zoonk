@@ -45,22 +45,24 @@ export function ChapterHeader() {
 }
 
 export function ChapterBottomBar() {
-  const { chapter, hrefs } = useChapterScreen();
+  const { ask, chapter, hrefs } = useChapterScreen();
   const { lessons } = chapter;
   const next = lessons.find((lesson) => lesson.state === "next");
 
-  if (!next) {
+  if (!next && !ask) {
     return null;
   }
 
   return (
     <BottomBar>
-      <BottomBarActions>
-        <DetailContinueLink
-          href={`${hrefs.lessonBasePath}/${next.lessonId}`}
-          lessonWritten={next.written}
-          started={lessons.some((lesson) => lesson.state === "done")}
-        />
+      <BottomBarActions ask={ask}>
+        {next && (
+          <DetailContinueLink
+            href={`${hrefs.lessonBasePath}/${next.lessonId}`}
+            lessonWritten={next.written}
+            started={lessons.some((lesson) => lesson.state === "done")}
+          />
+        )}
       </BottomBarActions>
     </BottomBar>
   );
@@ -68,14 +70,13 @@ export function ChapterBottomBar() {
 
 export function ChapterBar() {
   const t = useExtracted();
-  const { ask, chapter, hrefs } = useChapterScreen();
+  const { chapter, hrefs } = useChapterScreen();
 
   return (
     <LearnPageBar
       back={{ href: hrefs.back, label: hrefs.backLabel ?? t("Plan") }}
       title={chapter.chapter.title}
     >
-      {ask}
       <ContentFeedbackMenu
         label={t("Chapter options")}
         screen="chapter"
