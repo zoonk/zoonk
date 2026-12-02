@@ -362,9 +362,7 @@ private struct MockChooser: View {
     let longest = view.options.map(\.minutes).max() ?? option.minutes
     let detail = optionDetail(shown)
     let size = [
-      String(
-        localized: "\(MockLabels.questions(option)) questions", table: "Mock",
-        comment: "The number of questions in a mock exam."),
+      MockLabels.size(option),
       MockLabels.duration(minutes: option.minutes),
     ]
 
@@ -477,6 +475,7 @@ private struct OptionMarks: View {
   var body: some View {
     let areas = option.kind == .area ? [] : option.areas
     let written = !option.written.isEmpty || option.kind == .written
+    let said = spoken(areas: areas, written: written)
 
     if option.kind == .area, let area = option.areas.first ?? option.area {
       AreaDot(subject: subjects[area] ?? nil)
@@ -493,8 +492,25 @@ private struct OptionMarks: View {
         }
       }
       .accessibilityElement(children: .ignore)
-      .accessibilityLabel(Text((areas + option.written).formatted(.list(type: .and))))
+      .accessibilityLabel(Text(said))
+      .accessibilityHidden(said.isEmpty)
     }
+  }
+
+  /// The written part's own name repeats the subjects, and a written option's name already says
+  /// it's the essay, so the pen is read as one word after them.
+  private func spoken(areas: [String], written: Bool) -> String {
+    let essay =
+      written && option.kind != .written
+      ? [
+        String(
+          localized: "an essay", table: "Mock",
+          comment:
+            "Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”."
+        )
+      ] : []
+
+    return (areas + essay).formatted(.list(type: .and))
   }
 }
 

@@ -15289,7 +15289,33 @@
       "comment" : "After a count of a mock exam's answers, like “9 wrong”."
     },
     "An extra mock exam" : {},
-    "Your plan's mock exams stay as they are." : {}
+    "Your plan's mock exams stay as they are." : {},
+    "%lld essays" : {
+      "comment" : "A mock exam option's size when it is only the exam's written part, such as “1 essay”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld essay"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld essays"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "an essay" : {
+      "comment" : "Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”."
+    }
   },
   "version" : "1.0"
 }

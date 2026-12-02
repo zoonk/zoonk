@@ -75,6 +75,24 @@ enum MockLabels {
     return sections.reduce(0) { $0 + ($1.questions ?? 0) }
   }
 
+  /// Main's `useMockOptionQuestions`: a written test's size is its essays, at least one.
+  static func size(_ option: MockOption) -> String {
+    let questions = questions(option)
+
+    guard option.kind == .written else {
+      return String(
+        localized: "\(questions) questions", table: "Mock",
+        comment: "The number of questions in a mock exam.")
+    }
+
+    let essays = questions > 0 ? questions : max(1, option.written.count)
+
+    return String(
+      localized: "\(essays) essays", table: "Mock",
+      comment:
+        "A mock exam option's size when it is only the exam's written part, such as “1 essay”.")
+  }
+
   static func optionName(_ option: MockOption, severalDays: Bool, tests: Int = 0) -> String {
     // One test of an exam of several is named as the notice names it; all of them, by their count.
     if !severalDays, option.kind == .objective || option.kind == .written,
