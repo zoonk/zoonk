@@ -61,8 +61,11 @@ test.describe("Pronunciation reviews", () => {
 
       await page.reload();
 
-      const missions = page.getByRole("region", { name: "Today's missions" });
-      const mission = missions.getByRole("link", { name: /^Practice pronunciation/u });
+      await page.getByRole("button", { name: /^Missions/u }).click();
+
+      const mission = page
+        .getByRole("dialog", { name: "Today's missions" })
+        .getByRole("link", { name: /^Practice pronunciation/u });
 
       await expect(mission).toHaveAttribute("href", `/pronunciation?goal=${user.goalId}`);
       await mission.click();

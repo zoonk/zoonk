@@ -351,7 +351,7 @@ test.describe("Today's session", () => {
     await page.getByRole("button", { name: "Keep learning" }).click();
     await expect(page).toHaveURL(new RegExp(`/learn/${bonus.id}\\?session=`, "u"));
     await page.goto("/today");
-    await page.getByRole("link", { name: "See summary" }).click();
+    await page.getByRole("link", { name: "Today's summary" }).click();
     await continueToFinish(page);
     await page.goto("/today");
     const started = waitForLessonStart(page, bonus.id);
@@ -364,7 +364,7 @@ test.describe("Today's session", () => {
 
     await pressUntil(() => proceed.click(), proceed, { visible: false });
     await expect(page).toHaveURL(/\/today$/u);
-    await page.getByRole("link", { name: "See summary" }).click();
+    await page.getByRole("link", { name: "Today's summary" }).click();
     await continueToFinish(page);
     await page.context().close();
   });
@@ -420,11 +420,13 @@ test.describe("Today's session", () => {
 
     await page.goto("/today");
 
-    const missions = page.getByRole("region", { name: "Today's missions" });
-    const showMissions = missions.getByRole("button", { name: "Today's missions" });
+    await page.getByRole("button", { name: /^Missions/u }).click();
 
-    await showMissions.click();
-    await missions.getByRole("button", { name: /^Practice/u }).click();
+    await page
+      .getByRole("dialog", { name: "Today's missions" })
+      .getByRole("button", { name: /^Practice/u })
+      .click();
+
     await expect(page).toHaveURL((url) => url.searchParams.get("block") === practice.id);
 
     await expect(
@@ -642,11 +644,12 @@ test.describe("Today's session", () => {
     await page.goto("/today");
 
     const row = page.getByRole("listitem").filter({ hasText: lesson.title });
-    await expect(row.getByText("Getting ready…", { exact: true })).toBeVisible();
+    const gettingReady = row.getByRole("status", { name: "Loading" });
+    await expect(gettingReady).toBeVisible();
 
     // Today asks as it loads, well before its next check is due.
     firstRead.resolve(null);
-    await expect(row.getByText("Getting ready…", { exact: true })).toBeHidden({ timeout: 3000 });
+    await expect(gettingReady).toBeHidden({ timeout: 3000 });
 
     await page.unroute(readiness);
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
