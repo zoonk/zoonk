@@ -39,14 +39,23 @@ export const CATALOG_RULES = [
     role: "design",
     text: /^(?:none of (?:these|the above)|nothing (?:to add|else))\.?$/iu,
   },
+  {
+    id: "weeklyChallenge",
+    name: "The week's challenge is the Trickster",
+    question:
+      'A week has one challenge, the Trickster\'s: name him or the task itself ("Conversation"), never "weekly challenge".',
+    role: "design",
+    text: /\bweekly challenges?\b/iu,
+  },
 ] as const satisfies readonly CatalogRule[];
 
 export type CatalogRuleId = (typeof CATALOG_RULES)[number]["id"];
 
+/** A rule fails the check on a platform once that platform's catalogs hold none of its matches. */
 export const SWITCHED_ON: Record<"web" | "apple" | "android", CatalogRuleId[]> = {
   android: [],
   apple: [],
-  web: CATALOG_RULES.map(({ id }) => id),
+  web: ["subscribe", "planName", "noneOption"],
 };
 
 function allowedHere(rule: CatalogRule, path: string, string: CatalogString) {
