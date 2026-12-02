@@ -9,7 +9,7 @@ type PlayerLinkComponentProps = {
   className?: string;
   href: string;
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
-  prefetch?: boolean;
+  prefetch?: boolean | "auto";
   ref?: Ref<HTMLAnchorElement>;
 };
 

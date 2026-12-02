@@ -82,7 +82,7 @@ export function SessionHeader({
       <TaskHeaderBar>
         <TaskHeaderSide align="start">
           <WaitTopBarBack>
-            <TaskClose href={exitHref} prefetch={false} />
+            <TaskClose href={exitHref} />
           </WaitTopBarBack>
         </TaskHeaderSide>
 
