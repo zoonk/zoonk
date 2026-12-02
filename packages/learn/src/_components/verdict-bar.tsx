@@ -10,20 +10,24 @@ export type VerdictTone = BottomBarTone;
 
 export type Verdict =
   | "almost"
+  | "blank"
   | "correct"
   | "guess"
   | "guessRight"
   | "incorrect"
+  | "notSure"
   | "sampleAnswer"
   | "typo"
   | "unchecked";
 
 export const VERDICT_TONE: Readonly<Record<Verdict, VerdictTone>> = {
   almost: "almost",
+  blank: "neutral",
   correct: "right",
   guess: "neutral",
   guessRight: "right",
   incorrect: "wrong",
+  notSure: "neutral",
   sampleAnswer: "neutral",
   typo: "right",
   unchecked: "neutral",
@@ -37,6 +41,7 @@ export function useVerdictWord(verdict: Verdict): string {
       description: "Verdict on an answer that is almost right.",
       message: "Almost there",
     }),
+    blank: t("Left blank"),
     correct: t("Correct!"),
     guess: t("Here's the answer"),
     guessRight: t("Good guess!"),
@@ -45,6 +50,7 @@ export function useVerdictWord(verdict: Verdict): string {
         "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.",
       message: "Not quite",
     }),
+    notSure: t("I don't know yet"),
     sampleAnswer: t("Here's a good answer"),
     typo: t("Right, watch the spelling"),
     unchecked: t({
@@ -161,7 +167,7 @@ export function VerdictBarHeader({
   );
 }
 
-/** The word for one of the checks' eight verdicts, as the line's small label; its tone is `VERDICT_TONE`'s. */
+/** The word for one of the checks' verdicts, as the line's small label; its tone is `VERDICT_TONE`'s. */
 export function VerdictBarVerdict({ verdict }: { verdict: Verdict }) {
   const tone = use(ToneContext);
 

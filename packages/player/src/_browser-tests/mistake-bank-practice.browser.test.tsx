@@ -14,6 +14,16 @@ function bankFeedback() {
   return { ...practiceFeedback(), lessonResult: null };
 }
 
+function verdict() {
+  return page.getByRole("region", { name: "Answer feedback" });
+}
+
+/** Explain holds what the bar's verdict leaves out; outside a tutor's aside it opens as a sheet. */
+async function openExplain() {
+  await verdict().getByRole("button", { name: "Explain" }).click();
+  return page.getByRole("dialog", { name: "Explain" });
+}
+
 describe("exact standalone bank mistake practice", () => {
   it("asks the mistake's own question without the answer the learner gave then", async () => {
     const answer = vi.fn<Actions["answer"]>().mockResolvedValue(bankFeedback());
@@ -54,7 +64,8 @@ describe("exact standalone bank mistake practice", () => {
       itemId: "original-bank-item",
     });
 
-    await expect.element(page.getByText("40 × 0.2 = 8")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("40 × 0.2 = 8")).toBeVisible();
   });
 
   it("checks a typed bank answer and shows its correct original wording as typed", async () => {
@@ -105,9 +116,9 @@ describe("exact standalone bank mistake practice", () => {
 
     await page.getByRole("radio").nth(1).click();
     await page.getByRole("button", { name: /^Check/u }).click();
-    const feedback = page.getByRole("region", { name: "Answer feedback" });
-    await expect.element(feedback).toBeVisible();
-    expect(feedback.element().querySelectorAll("math")).toHaveLength(1);
+    await expect.element(verdict()).toBeVisible();
+    const reason = verdict().element().querySelector("[data-slot='verdict-reason']");
+    expect(reason?.querySelectorAll("math")).toHaveLength(1);
   });
 
   it("typesets the formulas in a gap's lesson ideas", async () => {
@@ -151,7 +162,9 @@ describe("exact standalone bank mistake practice", () => {
 
     await page.getByRole("radio").nth(1).click();
     await page.getByRole("button", { name: /^Check/u }).click();
-    const trap = page.getByText("The trap:").element().parentElement;
+    const explain = await openExplain();
+    await expect.element(explain.getByText("The trap:")).toBeVisible();
+    const trap = explain.getByText("The trap:").element().parentElement;
     await expect.poll(() => trap?.querySelectorAll("math").length).toBe(2);
     expect(trap?.textContent).not.toContain("$");
   });
@@ -238,7 +251,7 @@ describe("exact standalone bank mistake practice", () => {
     ).toStrictEqual(["2", "2"]);
   });
 
-  it("scrolls the result into sight above the bar when the last pair sends it on a short phone", async () => {
+  it("answers the last pair in the bar on a short phone, with no card sliced under the header", async () => {
     const answer = vi
       .fn<Actions["answer"]>()
       .mockResolvedValue({
@@ -255,16 +268,11 @@ describe("exact standalone bank mistake practice", () => {
         await page.getByRole("button", { exact: true, name: "Negative charge" }).click();
         await page.getByRole("button", { exact: true, name: "Proton" }).click();
         await page.getByRole("button", { exact: true, name: "Positive charge" }).click();
-        const feedback = page.getByRole("region", { name: "Answer feedback" });
-        await expect.element(feedback).toBeVisible();
-
-        await expect
-          .poll(() => {
-            const box = feedback.element().getBoundingClientRect();
-            const bar = document.querySelector("[data-slot=bottom-bar]")?.getBoundingClientRect();
-            return box.top >= 0 && box.bottom <= (bar?.top ?? 0);
-          })
-          .toBe(true);
+        await expect.element(verdict().getByText("Correct!")).toBeInViewport();
+        await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeInViewport();
+        expect(
+          document.querySelector("[data-slot=bottom-bar]")?.contains(verdict().element()),
+        ).toBe(true);
 
         const top =
           document.querySelector("[data-slot=task-header]")?.getBoundingClientRect().bottom ?? 0;
@@ -304,13 +312,18 @@ describe("exact standalone bank mistake practice", () => {
     await page.getByRole("button", { exact: true, name: "Proton" }).click();
     await page.getByRole("button", { exact: true, name: "Positive charge" }).click();
 
-    const feedback = page.getByRole("region", { name: "Answer feedback" });
-    await expect.element(feedback.getByText("Electrons carry the negative charge.")).toBeVisible();
-    await expect.element(feedback.getByText("Right answer")).not.toBeInTheDocument();
+    await expect.element(verdict().getByText("Electrons carry the negative charge.")).toBeVisible();
+
+    await expect.element(verdict().getByText("Right answer")).not.toBeInTheDocument();
+
+    const explain = await openExplain();
 
     await expect
-      .element(feedback.getByText("Electron → Positive charge", { exact: true }))
+      .element(explain.getByText("Electron → Positive charge", { exact: true }))
       .toBeVisible();
+
+    await explain.getByRole("button", { name: "Previous screen" }).click();
+    await expect.element(explain).not.toBeInTheDocument();
 
     await expect
       .element(page.getByRole("button", { name: "Electron, matched with Negative charge" }))

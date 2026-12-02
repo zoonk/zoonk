@@ -14,15 +14,25 @@ function matchCard(name: string) {
   return page.getByRole("button", { exact: true, name });
 }
 
-/** The card under the question that holds the verdict, what explains it and the notebook's line. */
-function feedbackCard(): DOMRect {
-  const card = document.querySelector("[data-slot='feedback-panel']");
+function barRect(): DOMRect {
+  const bar = document.querySelector("[data-slot='bottom-bar']");
 
-  if (!card) {
-    throw new Error("The practice shows no feedback card");
+  if (!bar) {
+    throw new Error("The practice shows no bar");
   }
 
-  return card.getBoundingClientRect();
+  return bar.getBoundingClientRect();
+}
+
+function verdict() {
+  return page.getByRole("region", { name: "Answer feedback" });
+}
+
+/** The verdict is the bar's own band, and no card is left under the question. */
+function expectVerdictInBar() {
+  const bar = document.querySelector("[data-slot='bottom-bar']");
+  expect(bar?.contains(verdict().element())).toBe(true);
+  expect(document.querySelector("[data-slot='feedback-panel']")).toBeNull();
 }
 
 describe("exact lesson mistake practice", () => {
@@ -66,7 +76,7 @@ describe("exact lesson mistake practice", () => {
     expect(actions.finish).toHaveBeenCalledWith({ answerIds: ["saved-answer"] });
   });
 
-  it("draws a lesson's question on the same edges as its feedback, on a phone", async () => {
+  it("answers a lesson's step in the run's bar, on the question's edges, on a phone", async () => {
     await atViewport({ height: 844, width: 390 }, async () => {
       openPractice(teachingStep("check"));
 
@@ -76,34 +86,40 @@ describe("exact lesson mistake practice", () => {
 
       await option.click();
       await page.getByRole("button", { name: /^Check/u }).click();
-      const verdict = page.getByRole("region", { name: "Answer feedback" });
-      await expect.element(verdict).toBeVisible();
+      await expect.element(verdict().getByText("Correct!")).toBeVisible();
+      expectVerdictInBar();
+
+      await expect
+        .element(verdict().getByText("Mistake fixed. It leaves your notebook."))
+        .toBeInTheDocument();
 
       const answer = option.element().getBoundingClientRect();
-      const card = feedbackCard();
+      const word = verdict().getByText("Correct!").element().getBoundingClientRect();
+      const mark = 28;
 
-      expect([answer.left, answer.right]).toStrictEqual([card.left, card.right]);
+      expect(word.left - mark).toBe(answer.left);
+      expect(document.querySelector("[data-slot='bottom-bar']")).toHaveAttribute(
+        "data-tone",
+        "right",
+      );
     });
   });
 
-  it("puts a word bank's feedback between the bank and the bar, on a phone", async () => {
+  it("keeps a word bank against the bar after a check, on a phone", async () => {
     await atViewport({ height: 844, width: 390 }, async () => {
       openPractice(languageStep("reading"));
 
       const bank = page.getByRole("group", { name: "Word bank" });
       await expect.element(bank).toBeVisible();
+      const room = barRect().top - bank.element().getBoundingClientRect().bottom;
 
       await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
-      const verdict = page.getByRole("region", { name: "Answer feedback" });
-      await expect.element(verdict).toBeVisible();
+      await expect.element(verdict()).toBeVisible();
+      expectVerdictInBar();
 
-      await expect.element(page.getByText("Mistake fixed. It leaves your notebook.")).toBeVisible();
-
-      const bar = document.querySelector("[data-slot=bottom-bar]")!.getBoundingClientRect();
-      const card = feedbackCard();
       await expect.element(bank).toBeInViewport();
-      expect(card.top).toBeGreaterThanOrEqual(bank.element().getBoundingClientRect().bottom);
-      expect(bar.top - card.bottom).toBe(24);
+      expect(barRect().top - bank.element().getBoundingClientRect().bottom).toBe(room);
+      expect(room).toBe(24);
     });
   });
 
@@ -179,10 +195,15 @@ describe("exact lesson mistake practice", () => {
     await matchCard("Neutron").click();
     await matchCard("No charge").click();
 
-    await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
+    await expect.element(verdict()).toBeVisible();
+    await verdict().getByRole("button", { name: "Explain" }).click();
 
     await expect
-      .element(page.getByText("Electron → Positive charge", { exact: true }))
+      .element(
+        page
+          .getByRole("dialog", { name: "Explain" })
+          .getByText("Electron → Positive charge", { exact: true }),
+      )
       .toBeVisible();
 
     expect(answer).toHaveBeenCalledWith(

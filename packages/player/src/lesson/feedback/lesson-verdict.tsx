@@ -19,13 +19,13 @@ import {
 } from "@zoonk/learn/_components/verdict-bar";
 import { VerdictExplainRow } from "@zoonk/learn/_components/verdict-explain";
 import { useCountOf } from "@zoonk/learn/_utils/count-of";
+import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
 import { type AnswerDiffPart, diffAnswer, placeCorrections } from "../_utils/answer-diff";
 import { getAnsweredStep } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
-import { getVerdictReason } from "../_utils/verdict-reason";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
 import {
@@ -281,27 +281,26 @@ function ComesBack({ shown }: { shown: ShownVerdict }) {
 
 /**
  * The lesson's verdict for the bottom bar's band: the small label, the right answer on a miss as
- * its heaviest line, one reason, and the row that opens everything else (`explains`). With `whole`
- * what Explain holds follows it on the same card, so it keeps only its line and what Explain
- * doesn't say.
+ * its heaviest line, one reason, and the row that opens everything else (`explains`). `end` closes
+ * the verdict's line in place of the lesson's own mark, where another task replays the step.
  */
 export function LessonVerdict({
+  end,
   explains,
   shown,
-  whole = false,
 }: {
+  end?: React.ReactNode;
   explains: boolean;
   shown: ShownVerdict;
-  whole?: boolean;
 }) {
   const t = useExtracted();
   const { lesson } = useLessonPlayerConfig();
   const { fixing, result } = shown;
-  const answer = whole ? null : getBarAnswer(shown);
+  const answer = getBarAnswer(shown);
   const unchecked = useUncheckedReason(result);
 
   const { reason } = getVerdictReason({
-    feedback: whole || fixing || !result.checked ? null : result.feedback,
+    feedback: fixing || !result.checked ? null : result.feedback,
     language: lesson.language,
   });
 
@@ -309,7 +308,7 @@ export function LessonVerdict({
     <VerdictBar aria-label={t("Answer feedback")} tone={getVerdictTone(shown)}>
       <VerdictBarHeader>
         <VerdictBarVerdict verdict={getVerdict(shown)} />
-        <VerdictEnd shown={shown} />
+        {end ?? <VerdictEnd shown={shown} />}
       </VerdictBarHeader>
 
       {answer && (

@@ -1,6 +1,7 @@
 "use client";
 
 import { DiffLines } from "@zoonk/learn/_components/diff-lines";
+import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useExtracted } from "next-intl";
@@ -8,7 +9,6 @@ import { MatchPairsMisses } from "../../activities/match-pairs/match-pairs-misse
 import { LessonCitationLine } from "../_components/lesson-citation";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { isLanguageStep } from "../_utils/lesson-steps";
-import { getVerdictReason } from "../_utils/verdict-reason";
 import { LessonRecapSection, useHasRecap } from "../lesson-aside";
 import { useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
