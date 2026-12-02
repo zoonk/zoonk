@@ -81,7 +81,7 @@ struct PlanStandingSheet: View {
 
         calculated(
           Text(
-            "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and weekly challenges show how well you know them.",
+            "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.",
             tableName: "Plan", comment: "How the goal's progress number is worked out"))
       }
     }

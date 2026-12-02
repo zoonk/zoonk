@@ -68,22 +68,27 @@ extension StudyWeek.Day {
 
 /// Main's `WeekDayRing`: one day of a week, the same on Today, the Plan and the weekly summary. A
 /// dash for a day outside the plan; otherwise its ring, with a check once done, a cap on an exam or
-/// end date not studied, and else the caller's `mark`.
+/// end date not studied, and else the caller's `mark`. As a `key`, the mark in a row, it holds only
+/// the caller's `mark`.
 struct WeekDayRing<Mark: View>: View {
   let day: StudyWeek.Day
   /// The learner's calendar day, `YYYY-MM-DD`, which decides a missed day.
   let localDate: String
   let size: CGFloat
+  var isKey = false
   @ViewBuilder var mark: Mark
 
   var body: some View {
     if !day.studied && (day.kind == "beforeStart" || day.kind == "afterEnd") && !day.isToday {
-      Image(systemName: "minus")
-        .foregroundStyle(Color(.foreground).opacity(0.2))
+      Capsule()
+        .fill(Color(.foreground).opacity(0.15))
+        .frame(width: size * (isKey ? 0.57 : 0.4), height: 2)
         .frame(width: size, height: size)
     } else {
-      GoalRing(share: day.share, track: day.track(on: localDate), size: size) {
-        if day.hitGoal {
+      GoalRing(share: day.share, track: day.track(on: localDate), size: size, isKey: isKey) {
+        if isKey {
+          mark
+        } else if day.hitGoal {
           Image(systemName: "checkmark")
             .foregroundStyle(.success)
         } else if !day.studied && (day.kind == "exam" || day.kind == "deadline") {
@@ -98,7 +103,7 @@ struct WeekDayRing<Mark: View>: View {
 }
 
 extension WeekDayRing where Mark == EmptyView {
-  init(day: StudyWeek.Day, localDate: String, size: CGFloat) {
-    self.init(day: day, localDate: localDate, size: size) { EmptyView() }
+  init(day: StudyWeek.Day, localDate: String, size: CGFloat, isKey: Bool = false) {
+    self.init(day: day, localDate: localDate, size: size, isKey: isKey) { EmptyView() }
   }
 }

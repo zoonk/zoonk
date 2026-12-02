@@ -8512,7 +8512,59 @@
           }
         }
       }
-    }
+    },
+    "**%lld** of %lld left" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "**%1$lld** of %2$lld left"
+          }
+        }
+      }
+    },
+    "Call time" : {
+      "comment" : "On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "Code runs" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "Early lessons" : {
+      "comment" : "On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back."
+    },
+    "Explanations" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "Free lessons" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "Later today" : {
+      "comment" : "On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it."
+    },
+    "Limit reached" : {
+      "comment" : "On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back."
+    },
+    "Messages" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "New lessons" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "New maps" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "Questions" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "Tomorrow" : {
+      "comment" : "On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it."
+    },
+    "Uploads" : {
+      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
+    },
+    "more **later today**" : {},
+    "more **tomorrow**" : {},
+    "more on **%@**" : {}
   },
   "version" : "1.0"
 }

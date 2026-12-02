@@ -75,6 +75,9 @@ extension TypeStyle {
   /// Text in the app; text without a role takes it.
   static let body = TypeStyle(size: 14, relativeTo: .subheadline, weight: .regular)
   static let rowTitle = TypeStyle(size: 14, relativeTo: .subheadline, weight: .medium)
+  /// Main's next block on Today: its title a size up from the rows around it.
+  static let nextBlockTitle = TypeStyle(
+    size: 18, relativeTo: .body, weight: .semibold, tracking: -0.025)
   /// Main's `PageSectionTitle`: a page's block, in the primary color.
   static let sectionTitle = TypeStyle(
     size: 14, relativeTo: .subheadline, weight: .semibold, tracking: -0.01)

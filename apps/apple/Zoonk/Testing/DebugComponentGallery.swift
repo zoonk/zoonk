@@ -905,7 +905,7 @@
     }
 
     private static let view = TodayView(
-      earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
+      allowance: nil, earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
       goal: decode(
         #"{"dateEstimated":false,"daysLeft":120,"id":"g1","kind":"exam","title":"ENEM 2027"}"#),
       insight: nil, mockFunding: nil, notice: nil,
@@ -922,7 +922,7 @@
         "state":"underway","week":{"days":[],"nextStudyDate":null},"status":"unstarted"}
         """#),
       sourceChange: nil, studiedToday: false, suggestedGoal: nil, uploadRequest: nil,
-      weeklyChallenge: nil)
+      weeklyActivities: nil)
 
     private static let change: TodayView.PlanChange = decode(
       #"""

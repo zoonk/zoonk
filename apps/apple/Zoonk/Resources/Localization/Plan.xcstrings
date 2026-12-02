@@ -35909,65 +35909,6 @@
         }
       }
     },
-    "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and weekly challenges show how well you know them." : {
-      "comment" : "How the goal's progress number is worked out",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Anteil der Lektionen in deinem Plan, die du gelernt hast oder deren Inhalte du schon vorher kanntest. Wie gut du die Inhalte beherrschst, zeigt sich an deinen richtigen Antworten, daran, was du behalten hast, und an den wöchentlichen Herausforderungen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El porcentaje de lecciones de tu plan que estudiaste o ya conocías. Las respuestas correctas, lo que recuerdas y los desafíos semanales muestran qué tanto las dominas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La part des leçons de ton plan que tu as étudiées ou que tu connaissais déjà. Tes bonnes réponses, ce que tu retiens et les défis hebdomadaires montrent à quel point tu les maîtrises."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La percentuale di lezioni del tuo piano che hai studiato o di cui conoscevi già i contenuti. Le risposte corrette, quello che ricordi e le sfide settimanali mostrano quanto ne sai."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画のレッスンのうち、学習済み、またはもともと内容を知っていたレッスンの割合です。正解した割合やどれだけ覚えているか、週間チャレンジの結果から、身につき具合がわかります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획에 있는 레슨 중 공부했거나 이미 알던 레슨의 비율이에요. 정답 수와 기억하는 정도, 주간 챌린지를 보면 얼마나 잘 알고 있는지 알 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odsetek lekcji z twojego planu, które masz już za sobą lub których treść była ci znana wcześniej. Poprawne odpowiedzi, to, co pamiętasz, i wyzwania tygodnia pokazują, jak dobrze znasz ten materiał."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A porcentagem das aulas do seu plano que você estudou ou que ensinam o que você já sabia. Os acertos, o que você lembra e os desafios semanais mostram o quanto você sabe."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planındaki derslerin ne kadarını çalıştığını veya zaten bildiğini gösterir. Doğru cevapların, hatırladıkların ve haftalık meydan okumalar bunları ne kadar iyi bildiğini gösterir."
-          }
-        }
-      }
-    },
     "The subjects you pick get more of your time." : {
       "comment" : "What focusing on subjects does",
       "localizations" : {
@@ -39108,65 +39049,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hafta sonu çalışma süresi"
-          }
-        }
-      }
-    },
-    "Weekly challenge" : {
-      "comment" : "A row of a plan change's details: the weekday of the weekly challenge",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wöchentliche Herausforderung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desafío semanal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Défi hebdomadaire"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sfida settimanale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "週間チャレンジ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "주간 챌린지"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyzwanie tygodnia"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desafio semanal"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haftalık meydan okuma"
           }
         }
       }
@@ -45690,64 +45572,11 @@
         }
       }
     },
-    "Your weekly challenge will be on %@." : {
-      "comment" : "A plan change's consequence: the weekly challenge moves; the argument is a weekday",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine wöchentliche Herausforderung findet am %@ statt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu desafío semanal pasa al %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton défi hebdomadaire a lieu le %@."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua sfida settimanale è ogni %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "週間チャレンジは毎週%@です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "주간 챌린지는 %@에 해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dzień twojego wyzwania tygodnia to %@."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu desafio semanal fica para %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haftalık meydan okuman %@ günleri yapılıyor."
-          }
-        }
-      }
+    "The Trickster will be on %@." : {
+      "comment" : "{day} is a weekday, like \"Monday\"."
+    },
+    "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them." : {
+      "comment" : "How the goal's progress number is worked out"
     }
   },
   "version" : "1.0"

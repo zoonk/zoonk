@@ -35,6 +35,8 @@ struct TodayDayView: View {
   @State private var insightAnswer = VisitRequest<InsightAnswer>()
   @State private var uploadDraft = MaterialDraft()
   @State private var suggestedGoalAnswer = SuggestedGoalAnswer()
+  /// The moment of the next free lesson that Today already read the day again for.
+  @State private var rereadForLessonsAt: Date?
 
   enum Tap: Equatable {
     case archive
@@ -121,6 +123,9 @@ struct TodayDayView: View {
     }
     .task(id: view.isAwaitingOutlines && !isCovered ? view : nil) {
       await rereadWhileOutlining()
+    }
+    .task(id: lessonsReturnAt) {
+      await rereadWhenLessonsReturn()
     }
     .onDisappear {
       tapTask.leave()
@@ -379,18 +384,9 @@ struct TodayDayView: View {
     }
   }
 
-  @ViewBuilder
   private var aside: some View {
-    if !view.session.missions.isEmpty {
-      TodayMissionsSection(view: view, busy: busy, failed: failed, open: openMission)
-    }
-
-    TodayWeekSection(view: view)
-
-    // A phone leaves where the goal stands to the Plan.
-    if horizontalSizeClass == .regular {
-      TodayProgressSection(view: view)
-    }
+    TodayStatusSection(
+      view: view, disclosures: $disclosures, busy: busy, failed: failed, openMission: openMission)
   }
 
   /// One line under the title at most, and only what changes today: a normal day has none. A
@@ -541,6 +537,32 @@ struct TodayDayView: View {
     }
 
     writingStalled = true
+  }
+
+  private var lessonsReturnAt: Date? {
+    guard case .usedUp(_, let availableAt?) = view.allowance?.shown("lessonStart")?.limit else {
+      return nil
+    }
+
+    return availableAt
+  }
+
+  /// At the cap, Today reads the day again once when the next free lesson comes back, so the limit's
+  /// row, the lesson's lock and Continue change together. A read that still names the same moment
+  /// doesn't ask again.
+  private func rereadWhenLessonsReturn() async {
+    guard let returnsAt = lessonsReturnAt, rereadForLessonsAt != returnsAt else {
+      return
+    }
+
+    do {
+      try await Task.sleep(for: .seconds(max(0, returnsAt.timeIntervalSinceNow)))
+    } catch {
+      return
+    }
+
+    rereadForLessonsAt = returnsAt
+    await store.today.refresh()
   }
 
   private var settledNotice: TodayView.Notice? {
