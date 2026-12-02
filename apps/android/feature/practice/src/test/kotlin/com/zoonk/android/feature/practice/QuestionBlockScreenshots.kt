@@ -300,10 +300,8 @@ class QuestionBlockScreenshots {
                     BlockFinished(
                         completion,
                         review = mapReview,
-                        AppContainer.preview(rule.activity),
                         viewModel,
                         onClose = {},
-                        showsReadouts = !mapReview,
                     )
                 }
             }

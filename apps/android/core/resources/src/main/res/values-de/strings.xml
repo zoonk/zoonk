@@ -10,7 +10,6 @@
   "belt_brown": "7b4058540ab5a1e90f21d931853ac34f1a59de39f6b615b5f775c243d0312dda",
   "belt_gray": "a53da5c9dfe444e2f1b3d1d3a9b36f3c55eb17c4d6908c54c5c0bb8c5c23f981",
   "belt_green": "0f267974f5458635b0d0a5c7270da1ceb1c0d7348c1205f850cdff4123bfcaef",
-  "belt_level": "a7261150bbd6fbefdbbd82ec46f5d64fcf62fc01f1dc70fe190b0edd15c19f35",
   "belt_level_description": "4c2e18a0c852b2237662147504238783103cd6cb2a0ef9a55d2354149c2df550",
   "belt_level_words": "f3d76cf5970eee63b1d52edf03b202ab4b572c757f4568e0e91f14c16ee2b4f3",
   "belt_orange": "818f56446c683afe225683776c9513405ff19762a2336474f0a4bc476b317c50",
@@ -119,8 +118,6 @@
     <string name="belt_red">Roter Gürtel</string>
     <string name="belt_gray">Grauer Gürtel</string>
     <string name="belt_black">Schwarzer Gürtel</string>
-    <!-- A belt and its number from 1 to 10, such as White belt 4. %1$s is the belt's name. -->
-    <string name="belt_level">%1$s %2$s</string>
     <!-- Accessible name of the chip that opens Level. %1$s is the translated belt name; %2$s is the learner’s level number. Each locale controls their order and punctuation. -->
     <string name="belt_level_description">%1$s, Level %2$s</string>
     <string name="belt_level_words">Level %1$s</string>

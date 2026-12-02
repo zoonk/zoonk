@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DoneMark
@@ -38,16 +39,16 @@ private val StudyWeekDay.isOutsidePlan get() =
 
 /**
  * A day's ring as Today's week, the Plan's week and the weekly recap draw it. [weekDate] is the learner's current day.
- * A [key] ring is the small one a row's week draws, holding only [content].
+ * A [key] ring is the small one a row's week draws, holding only [content]. A story screen's week draws them at its own [size].
  */
 @Composable
 fun WeekDayRing(
     day: StudyWeekDay,
     weekDate: LocalDate,
     key: Boolean = false,
+    size: Dp = if (key) KEY_RING else WEEK_RING,
     content: @Composable () -> Unit = {},
 ) {
-    val size = if (key) KEY_RING else WEEK_RING
     if (day.isOutsidePlan && !day.isToday) {
         Row(Modifier.size(size), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             HorizontalDivider(

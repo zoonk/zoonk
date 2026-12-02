@@ -59,9 +59,6 @@ import com.zoonk.android.feature.conversation.CallStarter
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.memory.MemoryUndo
 import com.zoonk.android.feature.memory.MemoryUpdated
-import com.zoonk.android.feature.missions.MissionMoment
-import com.zoonk.android.feature.missions.MissionMomentFacts
-import com.zoonk.android.feature.session.toDayMission
 import com.zoonk.android.feature.subscription.SubscribeButton
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppRoute
@@ -235,21 +232,8 @@ private fun Turns(
                 ) { Thinking(answerWords(inPanel = page == null)) }
             }
         }
-        state.missionMoment?.facts()?.takeIf { it.shows }?.let { facts ->
-            item(key = "mission-moment", contentType = "mission-moment") {
-                MissionMoment(facts, identity.look ?: BuddyLook(), identity.name)
-            }
-        }
     }
 }
-
-private fun StudyMissionMoment.facts() =
-    MissionMomentFacts(
-        missions = missions.mapNotNull { it.toDayMission() },
-        completed = completed.map { done -> StudyMission.Kind.entries.first { it.value == done.value } },
-        bonus = fullMeal.bonus,
-        bonusPaid = fullMeal.paid,
-    )
 
 private val TutorTurn.day: LocalDate
     get() =

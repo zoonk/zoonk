@@ -20,9 +20,9 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
-import com.zoonk.android.feature.ceremonies.MomentBuddy
 import com.zoonk.android.feature.practice.studyFeedback
 import com.zoonk.android.feature.session.fixture
+import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
@@ -107,7 +107,7 @@ class CheckpointScreenshots {
                 val duel by viewModel.duel.collectAsStateWithLifecycle()
                 duel?.let {
                     val app = AppContainer.preview(rule.activity)
-                    if (it.state.showsResult) DuelResult(it, viewModel, app, ZU) else DuelPlay(it, viewModel, app)
+                    if (it.state.showsResult) DuelResult(it, viewModel, app, rememberAppNavigator()) else DuelPlay(it, viewModel, app)
                 }
             }
         }
@@ -372,7 +372,7 @@ class CheckpointScreenshots {
         rule.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = dark) {
                 CompositionLocalProvider(LocalLayoutDirection provides if (rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                    DuelResult(duel, viewModel, AppContainer.preview(rule.activity), ZU)
+                    DuelResult(duel, viewModel, AppContainer.preview(rule.activity), rememberAppNavigator())
                 }
             }
         }
@@ -514,8 +514,6 @@ class CheckpointScreenshots {
 private const val BOOK = "w852dp-h883dp-xhdpi"
 private const val SMALL_BOOK = "w707dp-h823dp-xhdpi"
 private const val MEDIUM = "w700dp-h840dp-xhdpi"
-
-private val ZU = MomentBuddy(BuddyLook(), "Zu")
 
 private const val M1 = "00000000-0000-4000-8000-0000000000a1"
 private const val M2 = "00000000-0000-4000-8000-0000000000a2"

@@ -23,7 +23,6 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
-import com.zoonk.android.feature.ceremonies.MomentBuddy
 import com.zoonk.android.feature.player.COMPLETION
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.checkStep
@@ -33,6 +32,7 @@ import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.toStepResult
+import com.zoonk.android.feature.story.MomentBuddy
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.scaffold.SpreadScreen
@@ -206,7 +206,7 @@ class ExplainScreenshots {
                 "ending" to
                     {
                         SpreadScreen(result = true) {
-                            ExplainEnding(written, completed(), MomentBuddy(BuddyLook(), "Zu"), rememberAppNavigator(), readAgain = {})
+                            ExplainEnding(written, completed(), rememberAppNavigator(), readAgain = {})
                         }
                     },
             )

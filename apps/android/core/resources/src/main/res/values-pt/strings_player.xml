@@ -151,7 +151,6 @@
   "player_start_this_challenge": "4c6eaa77539fd0614b7688dbc2a916fd9a252243d3d0d567c6f2f95c0fc16888",
   "player_start_this_lesson": "d04f0090955ec91efb8cc9b4a6d069ec188822e5cd762225d9fcafd177e5ddfb",
   "player_stop_failed": "dd8e6004caf4379a44737eb9b07cfb52ec5efb5bb30b0a88679f11b2b48a14c2",
-  "player_stop_for_today": "c3a0fffb4eb01e7ae57b0af0048f1d6e14ec986412290e646a92889a3431808a",
   "player_summary": "8c917b55399d58967f9c33f04e6f370ab7dfdbcd8bc39498f3f16bbe32772397",
   "player_summary_ideas": "27a581be85731a25c33baaf1a4b47842ea091e4e8dc819ba886ac2bbdb1c69cc",
   "player_time_studied": "90900aa4993095195ff3b1a35f6be396b52cbdb430c9a7a6ca5f2ed99c096b62",
@@ -404,7 +403,6 @@
     <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
     <string name="player_time_studied">%1$s de estudo</string>
     <string name="player_next_lesson">Próxima aula</string>
-    <string name="player_stop_for_today">Parar por hoje</string>
     <string name="player_next_step_failed">Não deu para abrir o próximo passo. Tente de novo.</string>
     <string name="player_stop_failed">Não conseguimos parar a sessão. Tente de novo.</string>
     <string name="player_back_to_chapter">Voltar ao capítulo</string>

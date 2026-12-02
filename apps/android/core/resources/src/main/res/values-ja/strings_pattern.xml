@@ -44,7 +44,6 @@
     <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">結果を見る</string>
     <string name="pattern_got_it">このルールが身につきました。</string>
-    <string name="pattern_keep_going">ルールを知ることが第一歩です。使うたびに、少しずつ身についていきます。</string>
     <!-- The button that closes the practice result or the typos note and leaves the screen. -->
     <string name="pattern_done">完了</string>
     <string name="pattern_just_typos">入力ミスだけです</string>

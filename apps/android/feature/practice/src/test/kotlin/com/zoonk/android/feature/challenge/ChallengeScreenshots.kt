@@ -251,6 +251,7 @@ class ChallengeScreenshots {
             "phone-weekly-call-done",
             *weeklyCall,
             "status" to "done",
+            "blockId" to "0f7c2b4e-5a51-4c55-9a43-6d2a3f1b9e10",
             "result" to
                 com.zoonk.api.ApiJson
                     .parseToJsonElement("""{"correct":2,"passed":true,"total":3}"""),

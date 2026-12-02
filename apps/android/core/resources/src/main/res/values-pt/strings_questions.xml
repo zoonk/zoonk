@@ -7,7 +7,6 @@
   "questions_drill_not_sure": "17ba0bebce51fc64e7b73d2bcd565179bed8045b080ac651c3a7c9c5d3d58aa5",
   "questions_drill_not_sure_praise": "482c43fed6a96cf3f30ee79f35ff9646305810a523af0da81bdc11d17936f053",
   "questions_drill_open_lesson": "217687ab5a61a30bf2abfe83b2fca85dfa54f9fe5491587be41a9b3ec2966a89",
-  "questions_drill_reteach_ideas": "1b41389ec4c918e81e5e1f4c9905116a5c43b490a8a85d501ebb0995e7231ada",
   "questions_drill_spot_the_trap": "324a9816d921de8362947bf87850cd69a23a1725c18f3d9733063555662f1333",
   "questions_drill_start": "c78a08aabefc00ff564c94e3f65f2ace8edd779c0399fa360274f59d8927f591",
   "questions_drill_trap": "cdc81c59a67e52203952acfaece6f3da5e6934d8b2c125bda04bbf193f645c59",
@@ -111,7 +110,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_placement_note">Ajustando seu plano. Um erro aqui nunca é salvo no seu caderno.</string>
     <!-- %1$s names the exam and year the question was printed in. -->
     <string name="questions_quoted_source">Questão de prova anterior · %1$s</string>
-    <string name="questions_drill_reteach_ideas">Primeiro a ideia, depois a prática.</string>
     <string name="questions_drill_spot_the_trap">Tem uma pegadinha aqui. Encontre ela antes de responder.</string>
     <string name="questions_drill_no_guessing">Responda só quando tiver certeza. Tudo bem dizer que não tem certeza.</string>
     <string name="questions_drill_start">Começar as perguntas</string>

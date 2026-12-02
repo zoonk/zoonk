@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
@@ -98,18 +99,23 @@ private fun ResultSteps(
     steps: List<@Composable ColumnScope.() -> Unit>,
     actions: ResultActions,
     nextLabel: String?,
-    dayMoment: @Composable () -> Unit,
+    page: StoryOpening?,
     options: @Composable ColumnScope.() -> Unit,
 ) {
-    var index by rememberSaveable { mutableIntStateOf(0) }
+    var index by rememberSaveable { mutableIntStateOf(if (page?.returned == true) steps.lastIndex else 0) }
     val shown = index.coerceIn(0, steps.lastIndex)
+    val earned = page?.next
     CallFrame(
-        title = { StepDots(steps.size, shown) },
+        title = { StepDots(steps.size + (page?.after ?: 0), shown) },
         onClose = actions.onClose,
         bottomBar = {
             StepPagerActions(steps.size, shown, onIndexChange = { index = it }) { main ->
-                Button(onClick = actions.nextTask ?: actions.onContinue, modifier = main) {
-                    Text(nextLabel ?: stringResource(R.string.steps_continue))
+                if (earned != null) {
+                    Button(onClick = { earned(steps.size) }, modifier = main) { Text(stringResource(R.string.steps_continue)) }
+                } else {
+                    Button(onClick = actions.nextTask ?: actions.onContinue, modifier = main) {
+                        Text(nextLabel ?: stringResource(R.string.steps_continue))
+                    }
                 }
             }
         },
@@ -117,7 +123,6 @@ private fun ResultSteps(
         item(key = "step-$shown") {
             Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 steps[shown]()
-                if (shown == 0) dayMoment()
                 if (shown == steps.lastIndex) options()
             }
         }
@@ -130,7 +135,7 @@ internal fun ExamSpeakingResult(
     conversation: LanguageConversation,
     task: ExamSpeakingTask,
     actions: ResultActions,
-    dayMoment: @Composable () -> Unit = {},
+    page: StoryOpening? = null,
 ) {
     val feedback = (conversation.result?.feedback as? LanguageConversationResultFeedback.ExamSpeakingFeedbackValue)?.value
     val language = conversation.targetLanguage
@@ -168,7 +173,7 @@ internal fun ExamSpeakingResult(
             } else {
                 null
             },
-        dayMoment = dayMoment,
+        page = page,
     ) {
         actions.tryAgain?.let {
             TryCallAgain(it, stringResource(R.string.conversation_try_again), stringResource(R.string.speaking_opens_when_ready))
@@ -423,7 +428,7 @@ private fun bandRange(
 internal fun SpeakingMockResult(
     conversation: LanguageConversation,
     actions: ResultActions,
-    dayMoment: @Composable () -> Unit = {},
+    page: StoryOpening? = null,
 ) {
     val feedback =
         when (val mock = (conversation.result?.feedback as? LanguageConversationResultFeedback.LanguageSpeakingMockFeedbackValue)?.value) {
@@ -513,7 +518,7 @@ internal fun SpeakingMockResult(
             }
             focus?.let { add { FocusStep(mockCriterionName(it.criterion), null, it.evidence, it.tip, conversation.targetLanguage) } }
         }
-    ResultSteps(steps = steps, actions = actions, nextLabel = null, dayMoment = dayMoment) {
+    ResultSteps(steps = steps, actions = actions, nextLabel = null, page = page) {
         actions.tryAgain?.let {
             TryCallAgain(it, stringResource(R.string.conversation_try_another_mock), stringResource(R.string.speaking_mock_opens))
         }

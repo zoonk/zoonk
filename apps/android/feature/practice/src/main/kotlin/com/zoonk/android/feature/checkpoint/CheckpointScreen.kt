@@ -63,8 +63,6 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
-import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
-import com.zoonk.android.feature.ceremonies.MomentBuddy
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
@@ -94,10 +92,16 @@ import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.feature.questions.verdict
-import com.zoonk.android.feature.session.DayMoment
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.story.MomentBuddy
+import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.StoryBeat
+import com.zoonk.android.feature.story.StoryOpening
+import com.zoonk.android.feature.story.StoryTask
+import com.zoonk.android.feature.story.queue
+import com.zoonk.android.feature.story.storyBeats
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -120,6 +124,7 @@ import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
@@ -176,21 +181,11 @@ fun CheckpointScreen(
 
         else -> {
             if (shown.state.showsResult) {
-                MomentAfterCeremony(
-                    app,
-                    shown.state.completion?.ceremony,
-                    shown.state.completion
-                        ?.certificates
-                        .orEmpty()
-                        .map { it.naming },
-                    onSeePlus = { navigator.open(AppRoute.Subscription) },
-                ) { buddy ->
-                    DuelResult(shown, viewModel, app, buddy)
-                }
+                DuelResult(shown, viewModel, app, navigator)
             } else {
                 val skip = studyBlockSkip(app, navigator, shown.read.checkpoint.sessionId, select = { it.id == blockId })
                 val canSkip = shown.state.verdicts.isEmpty() && !shown.state.pending
-                CompositionLocalProvider(LocalStudyBlockSkip provides (if (canSkip) skip else StudyBlockSkipAction())) {
+                CompositionLocalProvider(LocalStudyBlockSkip provides (if (canSkip) skip else skip.copy(skip = null))) {
                     DuelPlay(shown, viewModel, app)
                 }
             }
@@ -607,20 +602,16 @@ internal fun DuelResult(
     duel: Duel,
     viewModel: CheckpointViewModel,
     app: AppContainer,
-    buddy: MomentBuddy,
+    navigator: AppNavigator,
 ) {
     val outcome = duel.outcome()
     if (duel.read.isDuel && outcome != null) {
-        ShowdownResult(duel, outcome, viewModel, app, buddy)
+        ShowdownResult(duel, outcome, viewModel, app, navigator)
     } else {
-        PlainResult(duel, viewModel, app, buddy)
+        PlainResult(duel, viewModel, app, navigator)
     }
 }
 
-/**
- * Main's duel `DuelResult`: the showdown, played once for the learner who just finished and still and silent when opened again.
- * What the block earned beyond it (missions, a belt level, Energy) follows on its own screen after Continue.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ShowdownResult(
@@ -628,71 +619,61 @@ private fun ShowdownResult(
     outcome: Outcome,
     viewModel: CheckpointViewModel,
     app: AppContainer,
-    buddy: MomentBuddy,
+    navigator: AppNavigator,
 ) {
     val completion = duel.state.completion
-    val live = completion != null
     val won = outcome.passed
-    val profile by app.learningProfile.profile.collectShown()
+    val rematch = if (won) null else duelRematch(duel)
     val answers = completion?.checkpoint?.answers.orEmpty()
-    val more =
-        completion != null &&
-            (completion.reached.level != null || completion.reached.energy != null || completion.completedMissions.isNotEmpty())
-    var earnedOpen by rememberSaveable { mutableStateOf(false) }
     var reviewing by rememberSaveable { mutableStateOf(false) }
-    val facts =
-        DuelShowdownFacts(
-            won = won,
-            correct = outcome.correct,
-            answered = outcome.total,
-            passMark = duel.read.passMark,
-            brainPower = earnedBrainPower(duel, won),
-            badge = won && duel.read.checkpoint.reward.badge,
-            rematch = if (won) null else duelRematch(duel),
-        )
-
-    DuelEndingSound(live, won, app.sounds, enabled = (profile as? LoadState.Loaded)?.value?.soundsEnabled ?: true)
-
-    ResultScreen {
-        TaskScaffold(
-            onClose = viewModel::close,
-            bottomBar = {
-                TaskActionBar {
-                    TaskActions { width ->
-                        if (answers.isNotEmpty() && !earnedOpen) {
-                            OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_review)) }
-                        }
-                        Button(
-                            onClick = { if (more && !earnedOpen) earnedOpen = true else viewModel.close() },
-                            modifier = width,
-                        ) { Text(stringResource(R.string.practice_continue)) }
-                    }
-                }
-            },
-        ) { padding ->
-            Column(
-                Modifier
-                    .padding(padding)
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .taskColumn()
-                    .padding(vertical = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                if (earnedOpen && completion != null) {
-                    Text(
-                        stringResource(if (won) R.string.checkpoint_beat else R.string.checkpoint_not_this_time),
-                        Modifier.fillMaxWidth().semantics { heading() },
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                    DayMoment(completion, buddy.look, buddy.name)
-                } else {
-                    CelebrationScope(play = live) { DuelShowdown(facts, buddy, arrives = live) }
-                }
+    val beats =
+        remember(completion, outcome) {
+            val showdown =
+                StoryBeat.DuelOutcome(
+                    id = "duel:${duel.read.checkpoint.blockId}",
+                    won = won,
+                    correct = outcome.correct,
+                    answered = outcome.total,
+                    passMark = duel.read.passMark,
+                    brainPower = earnedBrainPower(duel, won),
+                    badge = won && duel.read.checkpoint.reward.badge,
+                )
+            val told = completion?.storyBeats(StoryTask.Checkpoint).orEmpty()
+            when {
+                completion == null -> listOf(showdown)
+                told.any { it is StoryBeat.DuelOutcome } -> told
+                else -> listOf(showdown) + told.filterNot { it is StoryBeat.Done }
             }
         }
-    }
+
+    Story(
+        beats = beats,
+        live = completion != null,
+        onClose = viewModel::close,
+        navigate = navigator::open,
+        queue = completion?.queue,
+        onDone = viewModel::close,
+        secondAction = { beat ->
+            if (beat is StoryBeat.DuelOutcome && answers.isNotEmpty()) {
+                OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_review)) }
+            }
+        },
+        duelScreen = { beat, buddy, arrives ->
+            DuelShowdown(
+                DuelShowdownFacts(
+                    won = beat.won,
+                    correct = beat.correct,
+                    answered = beat.answered,
+                    passMark = beat.passMark,
+                    brainPower = beat.brainPower,
+                    badge = beat.badge,
+                    rematch = rematch.takeUnless { beat.won },
+                ),
+                buddy,
+                arrives,
+            )
+        },
+    )
 
     if (reviewing) {
         ModalBottomSheet(onDismissRequest = { reviewing = false }) {
@@ -709,7 +690,29 @@ private fun PlainResult(
     duel: Duel,
     viewModel: CheckpointViewModel,
     app: AppContainer,
-    buddy: MomentBuddy,
+    navigator: AppNavigator,
+) {
+    val completion = duel.state.completion
+    val earned = remember(completion) { completion?.storyBeats(StoryTask.Checkpoint).orEmpty().filterNot { it is StoryBeat.Done } }
+
+    Story(
+        beats = earned,
+        live = completion != null,
+        onClose = viewModel::close,
+        navigate = navigator::open,
+        queue = completion?.queue,
+        onDone = viewModel::close,
+        opening = { page -> PlainResultPage(duel, viewModel, app, page) },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PlainResultPage(
+    duel: Duel,
+    viewModel: CheckpointViewModel,
+    app: AppContainer,
+    page: StoryOpening,
 ) {
     ResultScreen {
         val checkpoint = duel.read.checkpoint
@@ -730,13 +733,16 @@ private fun PlainResult(
 
             TaskScaffold(
                 onClose = viewModel::close,
+                title = { if (page.after > 0) StepDots(page.after + 1, 0) },
                 bottomBar = {
                     TaskActionBar {
                         TaskActions { width ->
                             if (answers.isNotEmpty() && !taskAsideBeside()) {
                                 OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_review)) }
                             }
-                            Button(onClick = viewModel::close, modifier = width) { Text(stringResource(R.string.practice_continue)) }
+                            Button(onClick = { page.next?.invoke(1) ?: viewModel.close() }, modifier = width) {
+                                Text(stringResource(R.string.practice_continue))
+                            }
                         }
                     }
                 },
@@ -751,7 +757,7 @@ private fun PlainResult(
                 val wide = taskAsideBeside()
                 ResultPages(
                     modifier = Modifier.padding(padding),
-                    withMoment = duel.state.completion != null,
+                    withMoment = false,
                     columnModifier = Modifier.taskColumn(),
                     done = {
                         if (outcome == null) {
@@ -766,7 +772,6 @@ private fun PlainResult(
                                 brainPower = earnedBrainPower(duel, won),
                                 score = MomentScore(outcome.total, outcome.correct),
                             )
-                            duel.state.completion?.let { DayMoment(it, buddy.look, buddy.name) }
                         }
                     },
                     next = {

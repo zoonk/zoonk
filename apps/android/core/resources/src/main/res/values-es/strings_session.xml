@@ -170,64 +170,14 @@
     </plurals>
     <string name="session_opening_slow">Abriendo tu siguiente paso…</string>
     <string name="session_opening_very_slow">Está tardando más de lo normal. Se abrirá automáticamente, no hace falta volver a tocar.</string>
-    <string name="session_belt_step">%1$s, nivel %2$s</string>
-    <!-- Under a level and its belt, such as "White belt, level 4": which belt comes next. {next} is a belt's name, such as "Yellow belt"; {count} is a belt's last level, 10. -->
-    <string name="session_next_belt">%1$s viene después del nivel %2$s</string>
-    <!-- %1$s is the learner's Energy as a share, such as 70%. -->
-    <string name="session_energy_at">Energía al %1$s</string>
-    <!-- %1$s is the learner's Energy as a share, such as 100%. -->
-    <string name="session_energy_max">Energía máxima: %1$s</string>
-    <!-- %1$s is the buddy's name. -->
-    <string name="session_energy_glowing_brightest">El brillo de %1$s está al máximo.</string>
-    <!-- %1$s is the buddy's name. -->
-    <string name="session_energy_glowing">Ahora %1$s brilla.</string>
-    <string name="session_energy_detail">Las respuestas correctas la aumentan. Un día sin estudiar la reduce un poco.</string>
-    <string name="session_summary_eyebrow">Sesión de hoy</string>
     <string name="session_summary_done_for_now">Eso es todo por ahora</string>
-    <string name="session_summary_done_under_minute">Terminaste en menos de un minuto</string>
-    <!-- %1$s is how long the session took, such as "13 min". -->
-    <string name="session_summary_done_in">Terminaste en %1$s</string>
-    <!-- After Stop for today; %1$s is the time studied, such as "13 min". -->
-    <string name="session_summary_so_far">%1$s hasta ahora</string>
-    <string name="session_summary_right">Correctas</string>
-    <!-- What TalkBack says for "3/5" right answers. -->
-    <string name="session_summary_right_spoken">%1$d de %2$d</string>
-    <!-- Right minus wrong on questions that take points off for a wrong answer. -->
-    <string name="session_summary_net">neto: %1$s</string>
     <string name="session_summary_preparation">Preparación</string>
     <string name="session_summary_progress">Progreso</string>
-    <string name="session_summary_brain_power">Poder Mental</string>
-    <!-- Points earned, such as "+120". -->
-    <string name="session_summary_plus">+%1$s</string>
-    <string name="session_summary_up_from">Subió desde el %1$s</string>
-    <string name="session_summary_down_from">Bajó desde el %1$s</string>
-    <string name="session_summary_skills_rose">Habilidades que mejoraron</string>
     <string name="session_summary_tomorrow">Mañana</string>
-    <string name="session_summary_earned_today">Lo que ganaste hoy</string>
-    <string name="session_summary_rewards">Recompensas</string>
-    <!-- The learner's study buddy, by name, as TalkBack describes the picture. -->
-    <string name="session_summary_buddy_happy">%1$s, feliz con lo logrado hoy</string>
-    <!-- The day's only mission is done. -->
-    <string name="session_summary_mission_done">Completada</string>
-    <plurals name="session_summary_missions_done">
-        <item quantity="one">%d misión completada</item>
-        <item quantity="many">%d misiones completadas</item>
-        <item quantity="other">%d misiones completadas</item>
-    </plurals>
-    <plurals name="session_summary_levels_gained">
-        <item quantity="one">+%d nivel</item>
-        <item quantity="many">+%d niveles</item>
-        <item quantity="other">+%d niveles</item>
-    </plurals>
-    <!-- %1$s is how many questions in a row were right, such as "5". -->
-    <string name="session_summary_streak">%1$s aciertos seguidos</string>
     <string name="session_summary_see_mistakes">Ver errores</string>
-    <string name="session_summary_keep_going">Seguir</string>
     <string name="session_summary_finish">Finalizar</string>
     <string name="session_summary_save_note">Guarda tu plan para tenerlo aquí la próxima vez.</string>
     <string name="session_summary_create_account">Crear una cuenta gratis</string>
-    <!-- Above the title of the session's next step. -->
-    <string name="session_next_eyebrow">A continuación</string>
     <string name="session_next_start">Empezar</string>
     <string name="session_next_continue">Continuar</string>
     <string name="session_review_intro_title">Cómo funcionan los repasos</string>
