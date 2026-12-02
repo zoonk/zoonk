@@ -6,6 +6,7 @@ import {
   type Verdict,
   VerdictBar,
   VerdictBarAnswer,
+  VerdictBarCount,
   VerdictBarFix,
   VerdictBarHeader,
   VerdictBarReason,
@@ -17,11 +18,13 @@ import {
   type VerdictTone,
 } from "@zoonk/learn/_components/verdict-bar";
 import { VerdictExplainRow } from "@zoonk/learn/_components/verdict-explain";
+import { useCountOf } from "@zoonk/learn/_utils/count-of";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
 import { type AnswerDiffPart, diffAnswer, placeCorrections } from "../_utils/answer-diff";
 import { getAnsweredStep } from "../_utils/lesson-steps";
+import { getVerdictCount } from "../_utils/verdict-count";
 import { getVerdictReason } from "../_utils/verdict-reason";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
@@ -243,10 +246,17 @@ function getSave({
 
 function VerdictEnd({ shown }: { shown: ShownVerdict }) {
   const { screen, state } = useLessonPlayer();
+  const countOf = useCountOf();
   const save = shown.fixing ? null : getSave({ result: shown.result, state });
+  const count = shown.fixing ? null : getVerdictCount(shown);
 
-  if (save) {
-    return <VerdictBarSave save={save} />;
+  if (save || count) {
+    return (
+      <>
+        {count && <VerdictBarCount>{countOf(count.right, count.total)}</VerdictBarCount>}
+        {save && <VerdictBarSave save={save} />}
+      </>
+    );
   }
 
   return screen.hyperdriveStreak === null ? null : (

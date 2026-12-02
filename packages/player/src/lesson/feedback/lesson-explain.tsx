@@ -61,6 +61,10 @@ function getKeyPoints(result: LessonStepResult): LessonStepResult["keyPoints"] {
   return allMet === result.isCorrect ? result.keyPoints : null;
 }
 
+/** A word or a number is Explain's title; a sentence reads at the bar's own answer size. */
+const TITLE_LENGTH = 40;
+const ANSWER_CLASS = "text-xl leading-7 font-semibold tracking-[-0.02em] wrap-break-word";
+
 function canAskWhy({ result, step }: ShownVerdict): boolean {
   return (
     step.kind === "typedAnswer" && result.checked && !result.isCorrect && Boolean(result.answerText)
@@ -131,14 +135,14 @@ function ExplainHead({ shown }: { shown: ShownVerdict }) {
       )}
 
       {answer?.kind === "diff" && (
-        <p className="text-title">
+        <p className={ANSWER_CLASS}>
           <span className="sr-only">{t("Right answer:")} </span>
           <BarAnswerText answer={answer} />
         </p>
       )}
 
       {answer?.kind !== "diff" && right && (
-        <div className="text-title">
+        <div className={right.length > TITLE_LENGTH ? ANSWER_CLASS : "text-title"}>
           <span className="sr-only">{t("Right answer:")} </span>
           <RichTextBlocks text={right} />
         </div>
