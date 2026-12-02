@@ -18,6 +18,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
   private let segments: [TaskSegment]?
   private let index: Int
   private let fillsHeight: Bool
+  private var centersContent = false
   private let stimulus: () -> Stimulus
   private let response: () -> Response
   private let actions: () -> Actions
@@ -72,8 +73,8 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
       if kind == .oneDecision {
         QuestionColumn(
           readableWidth: PracticeLayout.readableWidth, spacing: 20,
-          note: actionsHidden ? nil : note, band: actionsHidden ? nil : band,
-          usesPracticeBar: !actionsHidden
+          centersContent: centersContent, note: actionsHidden ? nil : note,
+          band: actionsHidden ? nil : band, usesPracticeBar: !actionsHidden
         ) {
           EmptyView()
         } content: {
@@ -85,8 +86,9 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
       } else {
         QuestionSpread(
           readableWidth: PracticeLayout.readableWidth, spacing: 20, isSpread: kind == .spread,
-          fillsHeight: fillsHeight, note: actionsHidden ? nil : note,
-          band: actionsHidden ? nil : band, usesPracticeBar: !actionsHidden
+          fillsHeight: fillsHeight, centersContent: centersContent,
+          note: actionsHidden ? nil : note, band: actionsHidden ? nil : band,
+          usesPracticeBar: !actionsHidden
         ) {
           EmptyView()
         } stimulus: {
@@ -166,11 +168,13 @@ private struct PracticeMainAction: ViewModifier {
 }
 
 /// A result, or a screen with one decision, such as an intro, a wait or a note. A run's step that
-/// asks nothing keeps the spread init, its way on where each answer's was.
+/// asks nothing keeps the spread init, its way on where each answer's was. `centersContent` is
+/// main's stage: one object and its title in the middle of the room.
 extension PracticeTaskLayout where Response == EmptyView {
   init(
     isResult: Bool = false,
     note: BarNote? = nil,
+    centersContent: Bool = false,
     @ViewBuilder content: @escaping () -> Stimulus,
     @ViewBuilder actions: @escaping () -> Actions
   ) {
@@ -178,6 +182,7 @@ extension PracticeTaskLayout where Response == EmptyView {
       kind: isResult ? .result : .oneDecision, segments: nil, index: 0, stimulus: content,
       response: { EmptyView() }, actions: actions)
     self.note = note
+    self.centersContent = centersContent
   }
 }
 
@@ -189,6 +194,7 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
   var isSpread = true
   /// Only one column fills the height: on a spread, the turn's page leaves its bank under the turn.
   var fillsHeight = false
+  var centersContent = false
   /// The bar's one line, over the page with the actions.
   var note: BarNote?
   var band: BarBand?
@@ -209,8 +215,9 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
         actions: actions)
     } single: {
       QuestionColumn(
-        readableWidth: readableWidth, spacing: spacing, fillsHeight: fillsHeight, note: note,
-        band: band, usesPracticeBar: usesPracticeBar, header: header
+        readableWidth: readableWidth, spacing: spacing, fillsHeight: fillsHeight,
+        centersContent: centersContent, note: note, band: band, usesPracticeBar: usesPracticeBar,
+        header: header
       ) {
         stimulus()
         response()
@@ -230,6 +237,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
   let readableWidth: CGFloat
   let spacing: CGFloat
   var fillsHeight = false
+  var centersContent = false
   var note: BarNote?
   var band: BarBand?
   var usesPracticeBar = false
@@ -241,7 +249,8 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
 
   var body: some View {
     ScrollingPage(
-      readableWidth: readableWidth, spacing: spacing, fillsHeight: fillsHeight, content: content
+      readableWidth: readableWidth, spacing: spacing, fillsHeight: fillsHeight,
+      centersContent: centersContent, content: content
     )
     .pageHeader(header)
     .barNote(note) {
@@ -288,10 +297,11 @@ private struct ScrollingPage<Content: View>: View {
   let readableWidth: CGFloat
   let spacing: CGFloat
   var fillsHeight = false
+  var centersContent = false
   @ViewBuilder let content: () -> Content
 
   var body: some View {
-    FillingScrollView(fillsHeight: fillsHeight) {
+    FillingScrollView(fillsHeight: fillsHeight, centersContent: centersContent) {
       VStack(alignment: .leading, spacing: spacing) {
         content()
       }

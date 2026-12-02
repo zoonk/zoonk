@@ -54,18 +54,23 @@ struct LessonAudioButton: View {
 
   let url: URL?
   let style: Style
+  /// The same recording slower. Each button shows Pause only for the sound it started.
+  var slow = false
 
   var body: some View {
     if let url {
-      let isPlaying = prompt.playing == url
+      let isPlaying = prompt.isPlaying(url, slow: slow)
+      let icon = slow ? "tortoise" : "speaker.wave.2"
       let button = Button {
-        prompt.toggle(url, audio: audio)
+        prompt.toggle(url, slow: slow, audio: audio)
       } label: {
         Label {
           if isPlaying {
             Text(
               "Pause pronunciation", tableName: "Player",
               comment: "Pauses a word's or sentence's sound")
+          } else if slow {
+            Text("Play slowly", tableName: "Player")
           } else {
             Text(
               "Play pronunciation", tableName: "Player",
@@ -76,8 +81,8 @@ struct LessonAudioButton: View {
           // Pause is narrower than the speaker, so keeping the speaker's room leaves the word and
           // the bar where they are while it plays.
           ZStack {
-            Image(systemName: "speaker.wave.2").hidden()
-            Image(systemName: isPlaying ? "pause.fill" : "speaker.wave.2")
+            Image(systemName: icon).hidden()
+            Image(systemName: isPlaying ? "pause.fill" : icon)
           }
         }
         .labelStyle(.iconOnly)
@@ -113,6 +118,18 @@ struct LessonAudioButton: View {
           .frame(minWidth: 44, minHeight: 44)
           .contentShape(.rect)
       }
+    }
+  }
+}
+
+/// Play and "Play slowly" right after a word or a letter read aloud.
+private struct LessonInlineAudio: View {
+  let url: URL?
+
+  var body: some View {
+    HStack(spacing: 0) {
+      LessonAudioButton(url: url, style: .inline)
+      LessonAudioButton(url: url, style: .inline, slow: true)
     }
   }
 }
@@ -249,7 +266,7 @@ private struct VocabularyView: View {
           AccessibilityStack(spacing: 8) {
             Text(word.word)
               .typeStyle(.heroTitle)
-            LessonAudioButton(url: exercise.promptAudio, style: .inline)
+            LessonInlineAudio(url: exercise.promptAudio)
           }
           if let romanization = word.romanization {
             Text(romanization).foregroundStyle(.mutedForeground)
@@ -328,7 +345,7 @@ private struct AlphabetView: View {
             Text(pronunciation).foregroundStyle(.mutedForeground)
           }
         }
-        LessonAudioButton(url: exercise.promptAudio, style: .inline)
+        LessonInlineAudio(url: exercise.promptAudio)
       }
     }
 

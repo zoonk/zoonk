@@ -10,7 +10,7 @@ struct ShownVerdict: Equatable {
   init?(_ state: LessonPlayerState) {
     guard let step = state.currentStep, !step.showsOwnResult else { return nil }
 
-    if state.phase == .playing, state.notice == .selfCorrect {
+    if state.phase == .playing, state.isSelfCorrecting {
       self.init(step: step, answer: state.currentAnswer, result: nil, fixing: true)
     } else if state.phase == .feedback, let result = state.currentResult {
       self.init(step: step, answer: state.currentAnswer, result: result, fixing: false)

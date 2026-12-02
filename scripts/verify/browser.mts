@@ -164,13 +164,15 @@ export async function openPage({
 
   await context.addInitScript(installProbe);
   await context.addInitScript(installPageHelpers);
-  // A caret blink produces screencast frames even when the caret is transparent.
+  // A caret blink produces screencast frames even when the caret is transparent, and `next dev`
+  // draws its badge over the bottom bar's first button, which no learner sees.
   await context.addInitScript(() => {
     const style = new CSSStyleSheet();
 
     style.replaceSync(`
       * { caret-animation: manual !important; }
       [data-slot=input-otp-slot] .animate-caret-blink { animation: none !important; }
+      nextjs-portal { display: none !important; }
     `);
 
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, style];

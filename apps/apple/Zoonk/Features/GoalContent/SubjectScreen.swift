@@ -63,9 +63,6 @@ struct SubjectScreen: View {
       }
       .barTitleAfterHero(subject?.shortName ?? String(localized: AppTab.plan.title))
       .toolbar {
-        TutorAskToolbarItem(
-          scope: .subject(goalId: goal.id, subjectKey: subjectKey, module: goal.kind != .exam))
-
         ToolbarItem(placement: .primaryAction) {
           Menu {
             Button {
@@ -140,7 +137,10 @@ private struct SubjectContent: View {
         topics
       }
     }
-    .bottomBar(note: writeNote) {
+    .bottomBar(
+      note: writeNote,
+      ask: .subject(goalId: goal.id, subjectKey: subject.key, module: goal.kind != .exam)
+    ) {
       // A written part's main action is writing: its lessons are a small part of its time.
       // An unfinished task opens where it was left; once the day's grading is used the bar says
       // when it returns instead of offering a tap that would be refused.

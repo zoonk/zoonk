@@ -125,13 +125,13 @@ final class LessonPlayerStateTests: XCTestCase {
     let first = try XCTUnwrap(LessonGrading.grade(.fillBlank(userAnswers: ["est"]), step: step))
     state.resolve(step.id, result: LessonStepResult(first))
     XCTAssertEqual(state.phase, .playing)
-    XCTAssertEqual(state.notice, .selfCorrect)
+    XCTAssertTrue(state.isSelfCorrecting)
     XCTAssertEqual(state.firstVerdicts, [step.id: false])
 
     let second = try XCTUnwrap(LessonGrading.grade(.fillBlank(userAnswers: [" Suis "]), step: step))
     state.resolve(step.id, result: LessonStepResult(second))
     XCTAssertEqual(state.phase, .feedback)
-    XCTAssertNil(state.notice)
+    XCTAssertFalse(state.isSelfCorrecting)
     XCTAssertEqual(state.firstVerdicts, [step.id: false], "the first verdict still counts")
   }
 
@@ -148,10 +148,10 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertNil(ShownVerdict(state)?.result, "with no answer shown")
 
     state.select(built, for: step.id)
-    XCTAssertEqual(state.notice, .selfCorrect, "the same answer leaves the verdict where it is")
+    XCTAssertTrue(state.isSelfCorrecting, "the same answer leaves the verdict where it is")
 
     state.select(.fillBlank(userAnswers: ["suis"]), for: step.id)
-    XCTAssertNil(state.notice)
+    XCTAssertFalse(state.isSelfCorrecting)
     XCTAssertNil(state.missedTry)
     XCTAssertNil(ShownVerdict(state), "Check is back")
 
@@ -160,7 +160,7 @@ final class LessonPlayerStateTests: XCTestCase {
     pressed.resolve(
       step.id, result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(built, step: step))))
     pressed.tryAgain()
-    XCTAssertNil(pressed.notice)
+    XCTAssertFalse(pressed.isSelfCorrecting)
     XCTAssertEqual(pressed.currentAnswer, built, "Try again gives the answer back to change")
   }
 
@@ -334,14 +334,14 @@ final class LessonPlayerStateTests: XCTestCase {
     state.select(built, for: step.id)
     state.resolve(
       step.id, result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(built, step: step))))
-    XCTAssertEqual(state.notice, .selfCorrect)
+    XCTAssertTrue(state.isSelfCorrecting)
 
     state.goBack()
-    XCTAssertNil(state.notice)
+    XCTAssertFalse(state.isSelfCorrecting)
     XCTAssertEqual(state.segments, [.current, .wrong])
     state.continueLesson()
 
-    XCTAssertEqual(state.notice, .selfCorrect)
+    XCTAssertTrue(state.isSelfCorrecting)
     XCTAssertEqual(state.currentAnswer, built)
   }
 
@@ -743,7 +743,7 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.notice, .pictureReady)
 
     try answerCheck(&state, optionId: "wrong")
-    XCTAssertNil(state.notice)
+    XCTAssertEqual(state.notice, .pictureReady, "its line keeps its room through the verdict")
     state.continueLesson()
     XCTAssertEqual(state.currentStep?.id, "typed", "the reading between is already saved")
     XCTAssertEqual(state.notice, .answerNotSaved)
@@ -757,7 +757,7 @@ final class LessonPlayerStateTests: XCTestCase {
       "typed",
       result: LessonStepResult(
         isCorrect: true, answerText: "Because", correctAnswer: nil, feedback: nil))
-    XCTAssertNil(state.notice)
+    XCTAssertEqual(state.notice, .answerNotSaved, "its line keeps its room through the verdict")
 
     state.continueLesson()
     XCTAssertEqual(state.currentStep?.id, "numbered", "the question missed again comes back")
@@ -884,7 +884,7 @@ final class LessonPlayerStateTests: XCTestCase {
     state.continueLesson()
 
     XCTAssertEqual(state.currentStep?.id, blank.id)
-    XCTAssertEqual(state.notice, .selfCorrect)
+    XCTAssertTrue(state.isSelfCorrecting)
     XCTAssertEqual(state.currentAnswer, built)
   }
 
@@ -1498,6 +1498,23 @@ final class LessonPlayerHelpTests: XCTestCase {
     XCTAssertNil(state.notice)
   }
 
+  func testAFirstMissKeepsTheSkipsLineAndItsWayBack() throws {
+    var state = LessonPlayerState(
+      lessonId: "lesson", steps: [try step(typedAnswer), try step(fillBlank)])
+    state.skipWriting()
+    let blank = try XCTUnwrap(state.currentStep)
+    let built = LessonAnswer.fillBlank(userAnswers: ["est"])
+    state.select(built, for: blank.id)
+    state.resolve(
+      blank.id, result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(built, step: blank))))
+
+    XCTAssertTrue(state.isSelfCorrecting)
+    XCTAssertEqual(state.notice, .writingSkipped, "the line over the question stays put")
+
+    state.restoreSkipped()
+    XCTAssertEqual(state.currentStep?.id, "typed", "Turn back on still works under Try again")
+  }
+
   func testSkippingWritingInALessonOfOnlyWritingWaitsForFinish() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: [try step(typedAnswer)])
 
@@ -1897,7 +1914,7 @@ final class LessonPlayerSavingTests: XCTestCase {
     state.select(answer, for: step.id)
     let grade = try XCTUnwrap(LessonGrading.grade(answer, step: step))
     state.resolve(step.id, result: LessonStepResult(grade, attemptId: "first"))
-    XCTAssertEqual(state.notice, .selfCorrect)
+    XCTAssertTrue(state.isSelfCorrecting)
 
     state.confirm(
       step.id, attemptId: "first", answer: answer,
@@ -1905,7 +1922,7 @@ final class LessonPlayerSavingTests: XCTestCase {
     )
 
     XCTAssertEqual(state.firstVerdicts, [step.id: true])
-    XCTAssertNil(state.notice)
+    XCTAssertFalse(state.isSelfCorrecting)
     XCTAssertEqual(state.phase, .feedback)
     XCTAssertEqual(state.currentResult?.isCorrect, true)
   }

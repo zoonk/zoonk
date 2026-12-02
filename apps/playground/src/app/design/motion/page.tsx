@@ -15,6 +15,7 @@ import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { type MotionDuration, type MotionEasing } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
 import {
   DOC_TABLE_HEAD,
   DOC_TABLE_ROW,
@@ -29,8 +30,8 @@ import { BurstDemo, CountDemo, FillDemo, SettleDemo } from "./_components/celebr
 import { MarkDemo, RiseDemo } from "./_components/check-demos";
 import { EasingCurve } from "./_components/easing-curve";
 import { PressDemo, StateDemo } from "./_components/feedback-demos";
-import { MomentDemo } from "./_components/moment-demo";
 import { MotionPreview } from "./_components/motion-preview";
+import { StoryBeatDemo } from "./_components/story-beat-demo";
 import { TokenValue } from "./_components/token-value";
 
 export const metadata: Metadata = { title: "Motion" };
@@ -127,7 +128,7 @@ function LadderTable() {
 
 function Tiers() {
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2">
       {MOTION_TIERS.map((tier) => (
         <section className={cn(SURFACE_CLASS, "flex flex-col gap-3 p-5")} key={tier.id}>
           <h3 className="font-semibold">{tier.title}</h3>
@@ -144,10 +145,10 @@ export default function MotionPage() {
     <>
       <DocHeader title="Motion">
         Zoonk stays still, so the few things that move mean something. Everyday screens never
-        animate their content in; feedback answers an action in a moment and never overshoots; only
-        what&apos;s earned celebrates, once, with a spring, a number counting up or a burst. The
-        buddy and the Trickster react with their parts where something happened, and hold still
-        everywhere else. How to apply it: the `zoonk-motion` skill.
+        animate their content in; feedback answers an action in a moment and never overshoots; a
+        finished task tells its story one screen at a time, each playing one beat, once, and only
+        the rare ones burst. The buddy and the Trickster react with their parts where something
+        happened, and hold still everywhere else. How to apply it: the `zoonk-motion` skill.
       </DocHeader>
 
       <MotionPreview>
@@ -217,11 +218,13 @@ export default function MotionPage() {
         })}
 
         <DocSection
-          intro="A lesson's end that reached a level and a tenth of Energy: Brain Power counts up, the level lands as its tick fills, then Energy's bolt pops."
-          title="A moment, in order"
+          intro="Done, the first screen of a lesson's story: Brain Power counts up as the answers' marks fill. The whole story, one screen for each thing earned: `/kit/show?piece=stage&state=story`."
+          title="A story's beat, in order"
         >
           <MotionSpecimen>
-            <MomentDemo />
+            <NextIntlClientProvider>
+              <StoryBeatDemo />
+            </NextIntlClientProvider>
           </MotionSpecimen>
           <DocRules rules={CHOREOGRAPHY_RULES} />
         </DocSection>

@@ -362,7 +362,7 @@ func makeFeedback(isCorrect: Bool, blank: Bool = false, level: Int = 1) -> Pract
   PracticeFeedback(
     blank: blank, correctAnswer: .choice(0), explanation: nil,
     hyperdrive: .init(level: level, streak: 1),
-    isCorrect: isCorrect, mistakeFixed: false, pauseSuggested: false, reinforcementLessons: nil,
+    isCorrect: isCorrect, mistakeFixed: false, reinforcementLessons: nil,
     savedToNotebook: false, transcript: nil, trap: nil, workedSteps: [])
 }
 

@@ -85,6 +85,7 @@ private struct PronunciationRoundView: View {
   @State private var recorder = VoiceRecorder()
   @State private var isSlow = false
   @State private var showsSaveReport = false
+  @State private var listenPace = ListenPace.normal
 
   let reviews: Components.Schemas.PronunciationReviews
 
@@ -150,7 +151,7 @@ private struct PronunciationRoundView: View {
           RoundMeter(round: round)
 
           PronunciationWordView(
-            word: word, language: reviews.language, owner: reviews.goalId,
+            listen: listen(word),
             canListen: !isTakeOn,
             cue: canRecord ? RecordCue(recorder: recorder, isChecking: round.isPending) : nil
           )
@@ -163,7 +164,7 @@ private struct PronunciationRoundView: View {
               finishError(round)
             }
 
-            wordActions(round, state: state)
+            wordActions(round, state: state, listen: listen(word))
           }
         }
         .taskOptions(
@@ -275,13 +276,19 @@ private struct PronunciationRoundView: View {
     }
   }
 
+  private func listen(_ word: PronunciationRound.Word) -> WordListen {
+    WordListen(word: word, language: reviews.language, owner: reviews.goalId, pace: $listenPace)
+  }
+
   @ViewBuilder
-  private func wordActions(_ round: PronunciationRound, state: PronunciationRound.WordState)
-    -> some View
-  {
+  private func wordActions(
+    _ round: PronunciationRound, state: PronunciationRound.WordState, listen: WordListen
+  ) -> some View {
     switch state {
     case .graded(let grade):
       ButtonRow(spacing: 12) {
+        WordReplayButton(listen: listen)
+
         if !grade.isCorrect {
           Button {
             round.tryAgain()
@@ -311,25 +318,29 @@ private struct PronunciationRoundView: View {
         .keyboardShortcut(.defaultAction)
       }
     case .ready:
-      if recorder.microphoneProblem != nil {
-        Button {
-          Task { await round.next() }
-        } label: {
-          Text("Skip", tableName: "Voice", comment: "Skips a word in the round")
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.mainAction)
-        .controlSize(.large)
-      } else {
-        RecordButton(recorder: recorder, isChecking: round.isPending) {
-          Task {
-            voice.player.stopAny()
-            await recorder.start { recording in
-              Task { await round.record(recording) }
+      PracticeActionRow {
+        WordReplayButton(listen: listen)
+          .disabled(isTakeOn)
+
+        if recorder.microphoneProblem != nil {
+          Button {
+            Task { await round.next() }
+          } label: {
+            Text("Skip", tableName: "Voice", comment: "Skips a word in the round")
+          }
+          .buttonStyle(.mainAction)
+          .practiceMainAction()
+        } else {
+          RecordButton(recorder: recorder, isChecking: round.isPending) {
+            Task {
+              voice.player.stopAny()
+              await recorder.start { recording in
+                Task { await round.record(recording) }
+              }
             }
           }
+          .practiceMainAction()
         }
-        .practiceMainAction()
       }
     }
   }

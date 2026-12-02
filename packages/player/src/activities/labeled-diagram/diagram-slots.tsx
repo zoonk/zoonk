@@ -1,5 +1,6 @@
 "use client";
 
+import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Check, X } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -127,7 +128,7 @@ export function DiagramSlots({
 }) {
   const t = useExtracted();
 
-  return (
+  const list = (
     <ol aria-label={t("Spots to label")} className="flex flex-col gap-2">
       {slots.map((slot) => (
         <li key={slot.key}>
@@ -144,5 +145,16 @@ export function DiagramSlots({
         </li>
       ))}
     </ol>
+  );
+
+  if (!isChecked) {
+    return list;
+  }
+
+  return (
+    <div>
+      {list}
+      <RevealWhenShown />
+    </div>
   );
 }

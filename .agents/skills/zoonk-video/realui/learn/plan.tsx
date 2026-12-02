@@ -31,6 +31,7 @@ import { SubjectScreen } from "@repo/packages/learn/src/syllabus/subject-screen.
 import { toSyllabusSection } from "@repo/packages/learn/src/syllabus/syllabus-section-view.ts";
 import { AskTutorEntry, AskTutorScope } from "@repo/packages/player/src/questions/ask-tutor.tsx";
 import { useEffect, useMemo, type ReactNode } from "react";
+import { daysLeft } from "../story";
 import { ADAPTERS, CAREER_GOAL_ID, LEARN_GOAL_ID, S, TabShell, ZU, type ViewProps } from "./common";
 
 declare global {
@@ -420,6 +421,7 @@ const LINKS: JourneyLinks = {
   levelTest: "/level-test",
   logbook: "/logbook",
   mindMaps: null,
+  mocks: null,
   placementTest: "/placement-test",
   savedLessons: null,
   subject: (key) => `/plan/${key}`,
@@ -566,7 +568,7 @@ function CareerModulePage({ lang }: { lang: "en" | "pt" }) {
       <AskTutorScope isModule={namesModules(syllabus.goal.kind)} target={target} tutor={tutor}>
         <SubjectScreen
           actions={{ restore: async () => true, setWrittenCadence: async () => true }}
-          ask={<AskTutorEntry size="bar" />}
+          ask={<AskTutorEntry size="task" />}
           hrefs={{
             adjust: "/plan",
             back: "/plan",
@@ -597,7 +599,7 @@ function CareerPlan({
         dailyMinutes: career.minutesPerDay,
         id: CAREER_GOAL_ID,
         kind: "learn",
-        targetDate: career.date,
+        daysLeft: daysLeft(career.date),
         displayName: career.title,
       }}
       tab="journey"
@@ -641,7 +643,7 @@ function PlanLearnView({ lang, q, state }: ViewProps) {
         dailyMinutes: 30,
         id: LEARN_GOAL_ID,
         kind: "learn",
-        targetDate: null,
+        daysLeft: null,
         displayName: learn.title,
       }}
       tab="journey"
