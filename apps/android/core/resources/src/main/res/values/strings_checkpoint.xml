@@ -70,10 +70,10 @@
         <item quantity="one">%d more to win</item>
         <item quantity="other">%d more to win</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first. -->
+    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first. -->
     <plurals name="checkpoint_more_and_he_wins">
-        <item quantity="one">%d more and he wins</item>
-        <item quantity="other">%d more and he wins</item>
+        <item quantity="one">%d more and the Trickster wins</item>
+        <item quantity="other">%d more and the Trickster wins</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won. -->
     <string name="checkpoint_shield_broken">Shield broken</string>

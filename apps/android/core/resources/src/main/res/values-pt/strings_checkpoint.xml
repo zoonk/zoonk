@@ -13,7 +13,7 @@
   "checkpoint_hit": "327d3e4eefbbe3329f72e0616dfe124703f0a82c52e1e37ce5184adf94ea2710",
   "checkpoint_misses": "1f380796421fce3ce216bee7c177abea1c1c9113b0286fd9f9762144b1e1f700",
   "checkpoint_misses_value": "9383e8e478196c311a96af60e6c9a0e64238fadd765c225d7330585fc2112150",
-  "checkpoint_more_and_he_wins": "99d0ec99e85cd87208fde2bc017f2c6ba09ea308f579eb503b8b1746199ccbfc",
+  "checkpoint_more_and_he_wins": "e23ed73f6580ca850d0507784b734cdc1e8e06df21687c5f3f9131ce315a4c2d",
   "checkpoint_more_to_win": "c8c0fff6fcf9e55ad78df267df007120c3476bc00535a30efd736a703e1a6657",
   "checkpoint_new_try_next": "25842898b475edffddb70c5f565adb2bec5baadd219713d2e816a8a74031e54e",
   "checkpoint_new_try_tomorrow": "ef9efe2e25c660af0d4c3cc50b7e4cb09a613d43dae2c72824ff980276ef722f",
@@ -137,11 +137,11 @@
         <item quantity="many">%d a mais para vencer</item>
         <item quantity="other">%d a mais para vencer</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first. -->
+    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first. -->
     <plurals name="checkpoint_more_and_he_wins">
-        <item quantity="one">Mais %d erro e ele vence</item>
-        <item quantity="many">Mais %d erros e ele vence</item>
-        <item quantity="other">Mais %d erros e ele vence</item>
+        <item quantity="one">%d a mais e o Pegadinha vence</item>
+        <item quantity="many">%d a mais e o Pegadinha vence</item>
+        <item quantity="other">%d a mais e o Pegadinha vence</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won. -->
     <string name="checkpoint_shield_broken">Escudo quebrado</string>

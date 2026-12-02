@@ -13,7 +13,7 @@
   "checkpoint_hit": "608e7e1da254f9bf7668e1e2eeb1f79dbfa9ebfbc1742ec968066e42b4c3e936",
   "checkpoint_misses": "9fa8ca29ce55c1692a91529aa85ddb00cabcf08bb7059f234ecd0a13c193b454",
   "checkpoint_misses_value": "b1b1867a1f8ce391bf594b25325d0d2402ed4ac9980645f25b283367301f353e",
-  "checkpoint_more_and_he_wins": "d2c9a989078be000e1407facf3738d08833f92e180031d71769c2c4b37ff2222",
+  "checkpoint_more_and_he_wins": "4981d2d93de6638e63692f1ddf0554c38291ead9902d2338f7d01f4ceb0775d1",
   "checkpoint_more_to_win": "762343c38d766fd2e8f2e9fc7ede57a9e4f5e83c01b1fd6568043c1a48ca65c4",
   "checkpoint_new_try_next": "eaddc720949192153874bd817e088162a71bcc0d3ea2df2cfe5b460ffc84542d",
   "checkpoint_new_try_tomorrow": "61a037a1d57de7eb1427d7e5b177226816b65a49eaa8cd0f97a5ce9c01be0c85",
@@ -143,12 +143,12 @@
         <item quantity="many">%d do wygranej</item>
         <item quantity="other">%d do wygranej</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first. -->
+    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first. -->
     <plurals name="checkpoint_more_and_he_wins">
-        <item quantity="one">%d i Spryciarz wygrywa</item>
-        <item quantity="few">%d i Spryciarz wygrywa</item>
-        <item quantity="many">%d i Spryciarz wygrywa</item>
-        <item quantity="other">%d i Spryciarz wygrywa</item>
+        <item quantity="one">%d błędna odpowiedź więcej i Spryciarz wygrywa</item>
+        <item quantity="few">%d błędne odpowiedzi więcej i Spryciarz wygrywa</item>
+        <item quantity="many">%d błędnych odpowiedzi więcej i Spryciarz wygrywa</item>
+        <item quantity="other">%d błędnej odpowiedzi więcej i Spryciarz wygrywa</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won. -->
     <string name="checkpoint_shield_broken">Tarcza rozbita</string>
