@@ -17,6 +17,7 @@ import { findLastMock } from "./_utils/finished-mocks";
 import { readMockSupplyRequest } from "./_utils/mock-supply-request";
 import { getBankTypedParts } from "./_utils/mock-typed-parts";
 import { type MockOptionsView, mockConditionsSchema } from "./mock-contract";
+import { nameOptionAreas } from "./mock-options";
 
 export type MockOptionsResult =
   | { status: "ready"; view: MockOptionsView }
@@ -81,7 +82,7 @@ export async function getMockOptions({
       examName: setup.examName,
       goalId: goal.id,
       lastMock,
-      options: setup.options,
+      options: nameOptionAreas(setup),
       requested:
         option && shape && requestedPlan
           ? {

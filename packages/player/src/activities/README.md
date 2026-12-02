@@ -28,9 +28,11 @@ type ActivityStepProps = {
 
 It renders, top to bottom: a neutral chip naming what the learner does (its verb's icon and words, no color), the prompt (an `h2`, whose id labels the canvas), the canvas inside `Suspense` with a skeleton (seen only while its chunk is still loading, as when a lesson opens on an activity), the data note (the cited source, or "Example numbers, not real data"), and the check area:
 
-- `choice`: the question and the player's option cards under the canvas (number keys pick an option). The canvas is free exploration and never answers. Templates registered with `checkFirst` (predict first, then see) put the options above the canvas instead.
+- `choice`: the question and the player's option cards under the canvas (number keys pick an option). The canvas is free exploration and never answers.
 - `numeric`: the question and a number input. The canvas produces the number as the learner moves (`onAnswerChange({ kind: "numeric", value })`) and the input shows it; typing is the keyboard and screen reader alternative. A renderer may leave the number to the input when drawing it would give the answer away (the area model shows its parts, and the learner adds them).
 - `interaction`: nothing extra. The canvas end state is the answer: the renderer calls `onAnswerChange` with the template's answer kind (`order`, `assignment`, `selection`, ...) once it's complete, and `null` while it isn't.
+
+The check area always sits under the canvas. A canvas that asks something of its own first (fill the square, then say the share) calls `useCanvasQuestion(true)` while it's asking, and the step holds its question back until it's done. A renderer registered with `answersOnCanvas` (a guess on a scale) is the whole numeric answer itself, so the step draws no number field.
 
 The player keys each screen by its step and round (`use-kept-screens.ts`), so a renderer's view state (a slider's position) starts fresh on a new screen, when a missed question comes back and when a fresher saved answer replaces the one it shows. Seed the learner's work from `answer` when it holds it, so a reopened screen shows what they did. Every screen the learner leaves (Previous, Continue, "Explain first") stays mounted but hidden in React's `<Activity>` while the lesson can still show it, so its view state stays as they left it, checked or not (a code runner's edits beside the output they printed), while its effects stop: keep the learner's work in state, and when an effect's cleanup ends a run, a timer or a sound, reset the state that says it's still going, as `use-rhythm-run.ts` does, or the screen comes back stuck mid-run.
 
@@ -61,7 +63,7 @@ A renderer draws the canvas only. It reads `content.check.kind` to know whether 
 ## Adding a renderer
 
 1. Build `src/activities/<template>/<template>-activity.tsx` exporting a named component typed `(props: ActivityRendererProps<"yourTemplate">) => ReactNode`.
-2. Add an entry to `activityRenderers` or its area's `activity-registry-*.ts` file (the registry won't compile without one): `defineActivityRenderer({ badge, load: () => import("./your-template/your-template-activity").then((module) => module.YourTemplateActivity), template })`. Add a badge kind in `_components/activity-badge.tsx` if none fits, and `checkFirst: true` when the learner must predict before the canvas shows anything.
+2. Add an entry to `activityRenderers` or its area's `activity-registry-*.ts` file (the registry won't compile without one): `defineActivityRenderer({ badge, load: () => import("./your-template/your-template-activity").then((module) => module.YourTemplateActivity), template })`. Add a badge kind in `_components/activity-badge.tsx` if none fits, and `answersOnCanvas: true` when the canvas's own control is the whole numeric answer.
 3. Put non-trivial pure helpers (geometry, scales, simulation, grading preview) in the folder with `*.test.ts` tests. No React component tests: the player's browser tests (`src/_browser-tests/activities*.browser.test.tsx`) play a lesson that contains it.
 
 ## Building blocks

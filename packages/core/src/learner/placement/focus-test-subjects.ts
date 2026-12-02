@@ -56,6 +56,18 @@ function isOnlyListened({
   return skillIds.length > 0 && skillIds.every((skillId) => listeningSkillIds.has(skillId));
 }
 
+/** The plan's own name for a subject it studies as one area, as the chooser and the exam page name it. */
+function getCalledName({
+  own,
+  subject,
+}: {
+  own: readonly PlanArea[];
+  subject: ExamStructure["subjects"][number];
+}): string | null {
+  const planName = own.length === 1 ? own[0]?.name : undefined;
+  return (planName === subject.name ? undefined : planName) ?? subject.shortName ?? null;
+}
+
 function listNoticeSubjects({
   areas,
   listeningSkillIds,
@@ -96,7 +108,7 @@ function listNoticeSubjects({
         name: subject.name,
         part: paper,
         share: shares[index] ?? fallback,
-        shortName: subject.shortName ?? null,
+        shortName: getCalledName({ own, subject }),
       },
     ];
   });

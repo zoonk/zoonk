@@ -26,7 +26,12 @@ const estimatedMinutesSchema = z
 
 const mockOptionSchema = mockShapeSchema
   .extend({
-    areas: z.array(z.string()).meta({ description: "The notice's subjects it asks, in its words" }),
+    areas: z
+      .array(z.string())
+      .meta({
+        description:
+          "The subjects it asks, named as the learner's plan, the exam page and each mock's result name them (the notice's short name, or its full one, when the plan has none)",
+      }),
     availability: writingNeedsChoiceSchema.optional(),
     covers: z
       .array(z.string())
