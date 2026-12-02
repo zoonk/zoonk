@@ -174,15 +174,6 @@ export function getBeatSound(beat: StoryBeat): SoundName {
   }
 }
 
-/** A peak adds one burst to its screen's beat. */
-export function isPeak(beat: StoryBeat): boolean {
-  return (
-    beat.kind === "level" ||
-    beat.kind === "milestone" ||
-    (beat.kind === "missions" && isEveryMissionDone(beat))
-  );
-}
-
 type BlockResult = {
   blockId: string;
   brainPower: number;

@@ -9,7 +9,6 @@ import {
   getBlockStoryBeats,
   getLessonStoryBeats,
   getStoryBeats,
-  isPeak,
 } from "./story-beats";
 
 const MILESTONE_ID = "0198f4a2-0000-7000-8000-000000000001";
@@ -259,10 +258,8 @@ describe(getBeatSound, () => {
     );
   });
 
-  it("marks the day's last mission as a peak and one mission as an everyday screen", () => {
+  it("plays the level's sound for the day's last mission and the mission's for any other", () => {
     expect(getBeatSound(missions(false))).toBe("mission");
-    expect(isPeak(missions(false))).toBe(false);
     expect(getBeatSound(missions(true))).toBe("level");
-    expect(isPeak(missions(true))).toBe(true);
   });
 });
