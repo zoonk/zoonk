@@ -373,13 +373,8 @@ private fun InsightNotice(
         mark = insight.mark(),
         answered = result != null,
         failed = failed,
-        row = tip,
-        lineAction =
-            when {
-                result != null -> null
-                tip -> ({ InsightActions(insight, viewModel) })
-                else -> ({ SuggestionOpen(stringResource(if (proposed) R.string.today_see_changes else R.string.suggestion_view)) })
-            },
+        row = true,
+        lineAction = if (result == null && tip) ({ InsightActions(insight, viewModel) }) else null,
     ) {
         SuggestionHeader(label)
         SuggestionDescription(insight.message)

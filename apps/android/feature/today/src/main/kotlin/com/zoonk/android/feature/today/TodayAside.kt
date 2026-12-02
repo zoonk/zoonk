@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.session.DayMission
@@ -14,6 +15,7 @@ import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.components.LocalSuggestionListGap
 import com.zoonk.android.ui.components.SuggestionLayout
 
 /** What the aside needs beyond the day: values the screen reads, and where its rows lead. */
@@ -37,9 +39,13 @@ internal fun TodayAside(
     beside: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        aside.notice(if (beside) SuggestionLayout.Panel else SuggestionLayout.Line)
-        TodayStatusRows(model, aside)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(ASIDE_GAP)) {
+        Column {
+            CompositionLocalProvider(LocalSuggestionListGap provides ASIDE_GAP) {
+                aside.notice(if (beside) SuggestionLayout.Panel else SuggestionLayout.Line)
+            }
+            TodayStatusRows(model, aside)
+        }
         // Beside the page, the drawer's Study places hold the same ways in.
         if (!beside) aside.practice()
     }
@@ -65,3 +71,5 @@ internal fun TodayDayModel.blockOf(mission: DayMission): DayStep? {
 }
 
 internal fun TodayDayModel.missionTap(mission: DayMission): TodayTap? = blockOf(mission)?.let { TodayTap.Mission(it.position) }
+
+private val ASIDE_GAP = 28.dp

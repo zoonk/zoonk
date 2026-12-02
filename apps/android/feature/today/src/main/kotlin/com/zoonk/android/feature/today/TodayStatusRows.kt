@@ -114,7 +114,7 @@ private fun LimitRow(
                 headline = { Text(label) },
                 modifier = Modifier.bleed(LIST_ITEM_INSET),
                 onClick = open,
-                chevron = false,
+                chevron = true,
                 leading = { RowIcon(R.drawable.ic_lock) },
                 trailing = {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -172,7 +172,7 @@ private fun MissionsRow(
                 headline = { Text(stringResource(if (won) R.string.missions_done else R.string.today_missions_row)) },
                 modifier = Modifier.bleed(LIST_ITEM_INSET),
                 onClick = open,
-                chevron = false,
+                chevron = true,
                 leading = { MissionsFace(model, aside) },
                 trailing = { BrainPowerReward(points, earned = won) { aside.navigate(AppRoute.StatsLevel) } },
             )

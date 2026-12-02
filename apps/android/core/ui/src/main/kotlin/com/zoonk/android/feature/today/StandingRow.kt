@@ -54,7 +54,7 @@ fun StandingRow(
         headline = { Text(title) },
         modifier = modifier.semantics { contentDescription = "$title, $said" },
         onClick = onClick,
-        chevron = false,
+        chevron = true,
         leading = {
             Icon(
                 painterResource(

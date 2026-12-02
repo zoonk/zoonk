@@ -125,6 +125,7 @@ private fun ChangeNotice(
         modifier = modifier,
         mark = if (change.source == NOTICE_SOURCE) SuggestionMark.Symbol(R.drawable.ic_pending_actions) else SuggestionMark.New,
         answered = result != null,
+        row = words.title.takeUnless { followed },
         card = {
             if (result != null) {
                 SuggestionResult(result)
@@ -134,24 +135,12 @@ private fun ChangeNotice(
                 // Main's keepHyphenatedWords: a name like "An-Nahl" wraps whole, never half on a line.
                 words.why?.let { SuggestionDescription(it.replace(HYPHEN_IN_WORD, "\u2011")) }
                 SuggestionActions {
-                    if (followed) {
-                        SuggestionAction(
-                            stringResource(R.string.today_insight_got_it),
-                            { viewModel.decidePlanChange(state.read, change, PlanChangeDecisionInput.Status.SEEN) },
-                            busy = saving,
-                            secondary = true,
-                        )
-                    } else {
-                        SuggestionOpen(stringResource(R.string.today_see_changes))
-                        if (change.source != NOTICE_SOURCE && change.source != PHASE_DATES_SOURCE) {
-                            SuggestionAction(
-                                stringResource(R.string.today_not_now),
-                                { viewModel.decidePlanChange(state.read, change, PlanChangeDecisionInput.Status.DECLINED) },
-                                enabled = !saving,
-                                secondary = true,
-                            )
-                        }
-                    }
+                    SuggestionAction(
+                        stringResource(R.string.today_insight_got_it),
+                        { viewModel.decidePlanChange(state.read, change, PlanChangeDecisionInput.Status.SEEN) },
+                        busy = saving,
+                        secondary = true,
+                    )
                 }
             }
             if (failedHere) SuggestionSaveError(failure)
