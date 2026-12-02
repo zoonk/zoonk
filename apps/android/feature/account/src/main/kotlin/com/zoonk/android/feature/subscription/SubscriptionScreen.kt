@@ -97,6 +97,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.FreePlan
 import com.zoonk.api.models.MeSubscription
 import com.zoonk.api.models.StripeSubscriptionCancellation
@@ -413,6 +414,14 @@ private fun Offer(
 ) {
     val offers by app.subscriptions.offers.collectShown()
     val freePlan by app.subscriptions.freePlan.collectShown()
+    val allowance =
+        if (viewer == PlanViewer.Free) {
+            app.subscriptions.allowance
+                .collectShown()
+                .value
+        } else {
+            null
+        }
     val purchase by app.subscriptions.purchase.collectAsStateWithLifecycle()
     val analytics = LocalEventTracker.current
     val scope = rememberCoroutineScope()
@@ -434,6 +443,8 @@ private fun Offer(
         onSubscribe = onSubscribe,
         onRetryOffers = { scope.launch { app.subscriptions.offers.refresh() } },
         onRetryFreePlan = { scope.launch { app.subscriptions.freePlan.refresh() } },
+        allowance = allowance,
+        onRetryAllowance = { scope.launch { app.subscriptions.allowance.refresh() } },
     )
 }
 
@@ -451,6 +462,8 @@ internal fun PlanOffer(
     onSubscribe: ((PlusOffer) -> Unit)?,
     onRetryOffers: () -> Unit,
     onRetryFreePlan: () -> Unit,
+    allowance: LoadState<AllowanceResponse>? = null,
+    onRetryAllowance: () -> Unit = {},
 ) {
     val limits = freePlan.value
     val hasAccount = viewer == PlanViewer.Free
@@ -459,20 +472,28 @@ internal fun PlanOffer(
         val sideBySide = minOf(maxWidth, TWO_PLANS_WIDTH) >= PLAN_MIN_WIDTH * LocalDensity.current.fontScale * 2 + PLAN_GAP
 
         PageColumn(maxWidth = if (sideBySide) TWO_PLANS_WIDTH else PAGE_WIDTH) {
-            PlanCards(
-                sideBySide,
-                cards =
-                    listOf(
-                        plusPlanRows(offers, purchase, hasAccount, navigator, onSubscribe, onRetryOffers),
-                        freePlanRows(
-                            freePlan,
-                            currency = offers.value?.let { plans -> (plans.monthly ?: plans.yearly)?.currency },
-                            viewer,
-                            navigator,
+            val plus = plusPlanRows(offers, purchase, hasAccount, navigator, onSubscribe, onRetryOffers)
+            if (allowance != null) {
+                PlanColumns(sideBySide, STACKED_PLAN_GAP) {
+                    FreeAllowance(allowance, onRetryAllowance)
+                    PlanCards(sideBySide = false, cards = listOf(plus))
+                }
+            } else {
+                PlanCards(
+                    sideBySide,
+                    cards =
+                        listOf(
+                            plus,
+                            freePlanRows(
+                                freePlan,
+                                currency = offers.value?.let { plans -> (plans.monthly ?: plans.yearly)?.currency },
+                                viewer,
+                                navigator,
+                            ),
                         ),
-                    ),
-            )
-            if (freePlan is LoadState.Failed) LoadFailedMessage(onRetry = onRetryFreePlan, inBar = false)
+                )
+                if (freePlan is LoadState.Failed) LoadFailedMessage(onRetry = onRetryFreePlan, inBar = false)
+            }
 
             CommonQuestions(limits, hasAccount, navigator, sideBySide)
         }

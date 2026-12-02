@@ -27,6 +27,11 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.AllowanceItem
+import com.zoonk.api.models.AllowanceResponse
+import com.zoonk.api.models.AllowanceResponseActiveGoals
+import com.zoonk.api.models.AllowanceResponseExamPrep
+import com.zoonk.api.models.AllowanceResponseResets
 import com.zoonk.api.models.FreePlan
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -37,6 +42,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import kotlin.time.Instant
 
 /** Review screenshots of the plans each viewer sees, written only on demand: `--tests '*SubscriptionScreenshots*' --rerun -Pzoonk.shots=<folder>`. */
 @RunWith(AndroidJUnit4::class)
@@ -98,6 +104,7 @@ class SubscriptionScreenshots {
                             onSubscribe = {},
                             onRetryOffers = {},
                             onRetryFreePlan = {},
+                            allowance = LoadState.Loaded(ALLOWANCE).takeIf { viewer == PlanViewer.Free },
                         )
                     }
                 }
@@ -123,6 +130,38 @@ private val LIMITS =
         tutorMessagesPerDay = 10,
         uploadsPerDay = 1,
     )
+
+private val ALLOWANCE =
+    AllowanceResponse(
+        activeGoals = AllowanceResponseActiveGoals(limit = 3, used = 1),
+        examPrep = AllowanceResponseExamPrep(includesMockExams = false),
+        generatedLessons = null,
+        items =
+            listOf(
+                allowanceItem(AllowanceItem.Kind.LESSON_START, rolling = 20, remaining = 14),
+                allowanceItem(AllowanceItem.Kind.UPLOAD, daily = 3, remaining = 3),
+            ),
+        resets = AllowanceResponseResets(Instant.parse("2026-12-03T00:00:00Z")),
+        tier = AllowanceResponse.Tier.FREE,
+    )
+
+private fun allowanceItem(
+    kind: AllowanceItem.Kind,
+    remaining: Long,
+    rolling: Long? = null,
+    daily: Long? = null,
+) = AllowanceItem(
+    dailyLimit = daily,
+    fairUseDailyLimit = null,
+    remaining = remaining,
+    totalLimit = null,
+    usedToday = 0,
+    usedTotal = 0,
+    availableAt = null,
+    kind = kind,
+    rollingLimit = rolling,
+    usedLast30Days = 0,
+)
 
 private val OFFERS =
     PlusOffers(

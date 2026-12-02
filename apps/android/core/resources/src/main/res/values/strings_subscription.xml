@@ -119,4 +119,12 @@
     <string name="subscription_through_website">Through the website</string>
     <string name="subscription_manage_apple">Manage in App Store</string>
     <string name="subscription_manage_website">Manage on the website</string>
+    <!-- On the Free card of the subscription page, names the lessons a learner can start in 30 days. -->
+    <string name="subscription_allowance_lessons">Lessons</string>
+    <!-- On the Free card of the subscription page, names how many goals a learner can follow at the same time. -->
+    <string name="subscription_allowance_goals">Goals at once</string>
+    <!-- On the Free card of the subscription page, names the files a learner can upload today. -->
+    <string name="subscription_allowance_uploads">Uploads today</string>
+    <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->
+    <string name="subscription_allowance_left">%1$s of %2$s left</string>
 </resources>
