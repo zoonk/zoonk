@@ -1257,8 +1257,8 @@
         }
       }
     },
-    "Do well on the Common Test" : {
-      "comment" : "An example goal: Japan's Common Test for University Admissions",
+    "Do well on the CSAT" : {
+      "comment" : "An example goal: South Korea's college entrance exam (수능)",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1269,7 +1269,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtener un buen puntaje en el EXANI-II"
+            "value" : "Obtener un buen puntaje en el examen de admisión de la UNAM"
           }
         },
         "fr" : {
@@ -1316,8 +1316,8 @@
         }
       }
     },
-    "Do well on the CSAT" : {
-      "comment" : "An example goal: South Korea's college entrance exam (수능)",
+    "Do well on the Common Test" : {
+      "comment" : "An example goal: Japan's Common Test for University Admissions",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1328,7 +1328,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtener un buen puntaje en el examen de admisión de la UNAM"
+            "value" : "Obtener un buen puntaje en el EXANI-II"
           }
         },
         "fr" : {
@@ -1670,64 +1670,8 @@
         }
       }
     },
-    "Finish your first weekly challenge" : {
-      "comment" : "How the aviator glasses are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine erste wöchentliche Herausforderung abschließen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa tu primer desafío semanal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminer ton premier Défi hebdomadaire"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa la tua prima sfida settimanale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初めての週間チャレンジを終える"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 주간 챌린지 끝내기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukończ swoje pierwsze wyzwanie tygodnia"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conclua seu primeiro Desafio semanal"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk haftalık meydan okumanı tamamla"
-          }
-        }
-      }
+    "Finish your first weekly Trickster fight" : {
+      "comment" : "How the aviator glasses are earned"
     },
     "From your recent answers" : {
       "comment" : "Title of an insight from recent sessions",
@@ -2673,65 +2617,6 @@
         }
       }
     },
-    "Pass the bac" : {
-      "comment" : "An example goal: France's school-leaving exam",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das bac bestehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprobar el EXANI-II"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réussir le bac"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superare la Maturità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大学入学共通テストで目標点を取る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수능 목표 점수 달성하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zdać maturę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passar na prova da OAB"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "YKS’de başarılı olmak"
-          }
-        }
-      }
-    },
     "Pass the ENEM" : {
       "comment" : "An example goal: Brazil's national exam",
       "localizations" : {
@@ -2840,6 +2725,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passar no Enem"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YKS’de başarılı olmak"
+          }
+        }
+      }
+    },
+    "Pass the SAT" : {
+      "comment" : "An example goal: the US college entrance exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den SAT bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el EXANI-II"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le bac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare il test di ammissione all’università"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大学入学共通テストで目標点を取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수능 목표 점수 달성하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdać maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar em um concurso público"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YKS’de başarılı olmak"
+          }
+        }
+      }
+    },
+    "Pass the bac" : {
+      "comment" : "An example goal: France's school-leaving exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das bac bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el EXANI-II"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le bac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare la Maturità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大学入学共通テストで目標点を取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수능 목표 점수 달성하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdać maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar na prova da OAB"
           }
         },
         "tr" : {
@@ -2968,64 +2971,8 @@
         }
       }
     },
-    "Pass the SAT" : {
-      "comment" : "An example goal: the US college entrance exam",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den SAT bestehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprobar el EXANI-II"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réussir le bac"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superare il test di ammissione all’università"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大学入学共通テストで目標点を取る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수능 목표 점수 달성하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zdać maturę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passar em um concurso público"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "YKS’de başarılı olmak"
-          }
-        }
-      }
+    "Past conversations" : {
+      "comment" : "Opens the list of the learner's earlier conversations with their buddy"
     },
     "Pick a pair you've earned." : {
       "comment" : "What the glasses list does",
@@ -4619,9 +4566,6 @@
           }
         }
       }
-    },
-    "Past conversations" : {
-      "comment" : "Opens the list of the learner's earlier conversations with their buddy"
     }
   },
   "version" : "1.0"

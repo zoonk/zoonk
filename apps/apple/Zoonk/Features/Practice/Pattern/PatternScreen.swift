@@ -51,9 +51,6 @@ struct PatternScreen: View {
         PracticeCloseButton { close() }
       }
     }
-    .completionMoments(
-      certificates: finished?.certificates ?? [], ceremony: finished?.ceremony?.value1
-    )
     .task(id: session.authenticatedSession) { await read() }
     .feedbackSheet(
       isPresented: $showsSaveReport,
@@ -114,19 +111,28 @@ struct PatternScreen: View {
       case .question(let index):
         drillQuestion(pattern, index: index)
       case .result(let result):
-        PracticeTaskLayout(isResult: true) {
-          PracticeResultTitle(
-            title: LocalizedStringResource(
-              "Practice done", table: "Practice", comment: "End of a practice run."),
-            detail: result.correct == result.total
-              ? LocalizedStringResource(
-                "You've got this rule.", table: "Practice",
-                comment: "End of a pattern drill, all right.")
-              : nil)
-          PracticeResultNumbers(
-            correct: result.correct, total: result.total, brainPower: result.brainPower,
-            day: DayResult(result))
-        } actions: {
+        ResultStory(earned: StoryBeat.earned(from: DayResult(result), id: "pattern:\(pattern.id)"))
+        {
+          next in
+          PracticeTaskLayout(isResult: true) {
+            PracticeResultTitle(
+              title: LocalizedStringResource(
+                "Practice done", table: "Practice", comment: "End of a practice run."),
+              detail: result.correct == result.total
+                ? LocalizedStringResource(
+                  "You've got this rule.", table: "Practice",
+                  comment: "End of a pattern drill, all right.")
+                : nil)
+            PracticeResultNumbers(
+              correct: result.correct, total: result.total, brainPower: result.brainPower)
+          } actions: {
+            if let next {
+              ResultContinueButton(action: next)
+            } else {
+              doneButton
+            }
+          }
+        } wayOn: {
           doneButton
         }
         .navigationTitle(Text(pattern.title))

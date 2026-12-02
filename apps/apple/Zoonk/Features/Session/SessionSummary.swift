@@ -7,17 +7,6 @@ enum SummaryVisitDecision: Equatable, Sendable {
 }
 
 struct SessionSummary: Decodable, Equatable, Sendable {
-  struct Belt: Decodable, Equatable, Sendable {
-    struct Level: Decodable, Equatable, Sendable {
-      let color: String
-      let level: Int
-    }
-
-    let after: Level
-    let colorChanged: Bool
-    let stripesGained: Int
-  }
-
   /// A goal's share before and after the session: progress for a goal that isn't an exam,
   /// preparation for an exam.
   struct Share: Decodable, Equatable, Sendable {
@@ -29,29 +18,21 @@ struct SessionSummary: Decodable, Equatable, Sendable {
     let title: String
   }
 
-  let accuracy: Double?
-  let belt: Belt?
-  /// The most right answers in a row on new or due material.
-  let bestStreak: Int
+  struct Week: Decodable, Equatable, Sendable {
+    let days: [StudyWeek.Day]
+  }
+
   let brainPower: Int
-  let ceremony: Milestone?
-  /// Unshown, so a moment whose completion response was lost still plays here.
-  let certificates: [CertificateFacts]
-  let correct: Int
-  let extraTime: StudyDay.ExtraTime
   let finished: Bool
-  let fullMeal: Bool
   let minutes: Int
-  let missions: [StudyMission]
   let mistakesSaved: Int
-  let netScore: Int?
   let preparation: Share
   let progress: Share
-  let questions: Int
-  /// Asked once per learner, on the day's summary (B2).
+  /// Asked once per learner, on the day's end.
   let reminderOffer: ReminderOffer?
   let sessionId: String
   let tomorrow: Tomorrow?
+  let week: Week
 }
 
 struct BlockMoment: Decodable, Hashable, Sendable {
@@ -92,11 +73,14 @@ struct BlockMoment: Decodable, Hashable, Sendable {
   let sessionCompleted: Bool
   /// After a run of easy lessons in a chapter, its test, offered once.
   let testOutOffer: TestOutOffer?
+  let correct: Int?
+  let total: Int?
+  let netScore: Int?
+  let story: CompletionStory?
 
-  /// The line under a block end's title: without the day's bonus only where the missions' moment
-  /// shows it (B2's R2).
+  /// What the block earned on its own: the day's bonus is the missions screen's.
   var ownBrainPower: Int {
-    day.shownBrainPower(brainPower, bonus: fullMeal.bonus, hasChapter: finishedChapter != nil)
+    fullMeal.paid ? max(0, brainPower - fullMeal.bonus) : brainPower
   }
 
   /// The step after this one, while the day goes on.
@@ -116,6 +100,22 @@ struct BlockMoment: Decodable, Hashable, Sendable {
     }
 
     return block.chapterId
+  }
+
+  /// The story's screens: core's story, or the same story read from an older response's fields.
+  var storyBeats: [StoryBeat] {
+    if let story {
+      return story.shownBeats
+    }
+
+    let done = StoryBeat.Done(
+      id: "done:\(blockId)", brainPower: ownBrainPower, correct: correct ?? 0, total: total ?? 0,
+      netScore: netScore, seconds: nil,
+      taskKind: StoryBeat.TaskKind(blocks.first { $0.id == blockId }?.kind))
+
+    return [.done(done)]
+      + StoryBeat.earned(
+        from: day, chapter: finishedChapter.map { ($0.chapterId, $0.title) }, id: blockId)
   }
 
   var day: DayResult {

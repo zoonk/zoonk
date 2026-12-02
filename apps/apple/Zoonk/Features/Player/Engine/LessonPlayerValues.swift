@@ -116,6 +116,7 @@ struct LessonCompletionSummary: Hashable, Sendable {
   var planReveal: PlanRevealLead?
   /// After a run of easy lessons: a check that can skip what the learner already knows.
   var placementOffer: LevelCheckOffer?
+  var story: CompletionStory?
 }
 
 /// Main's `LevelCheckOffer`: the quick test, or a language level's test-out.

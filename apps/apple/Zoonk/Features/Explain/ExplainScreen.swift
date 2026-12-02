@@ -250,10 +250,6 @@ private struct ExplainEnding: View {
             LessonReadouts(correct: correct, answered: answered, brainPower: summary.brainPower)
               .celebratesOnce(id: summary)
           }
-
-          if !isSaving, let day = completion.summary?.day {
-            DayMomentSections(result: day, chapter: completion.summary?.finishedChapter)
-          }
         }
         .listRowBackground(Color.clear)
       }

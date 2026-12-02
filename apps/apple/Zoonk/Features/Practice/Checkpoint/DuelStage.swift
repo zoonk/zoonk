@@ -5,8 +5,17 @@ enum DuelStageSize {
   static let object: CGFloat = 176
 }
 
+extension TypeStyle {
+  /// Main's stage title at large widths (`lg:text-5xl`).
+  static let wideStageTitle = TypeStyle(
+    size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.03, lineHeight: 1.1)
+}
+
 /// Main's stage: one object, its title, then what it holds, centered on the page.
 struct DuelStage<Object: View, Readouts: View>: View {
+  @Environment(\.horizontalSizeClass) private var width
+  @Environment(\.verticalSizeClass) private var height
+
   let title: Text
   /// A word over the title, such as "Rematch".
   var kicker: Text?
@@ -25,7 +34,7 @@ struct DuelStage<Object: View, Readouts: View>: View {
         }
 
         title
-          .typeStyle(.heroTitle)
+          .typeStyle(isWide ? .wideStageTitle : .heroTitle)
           .multilineTextAlignment(.center)
           .accessibilityAddTraits(.isHeader)
       }
@@ -34,6 +43,8 @@ struct DuelStage<Object: View, Readouts: View>: View {
     }
     .frame(maxWidth: .infinity)
   }
+
+  private var isWide: Bool { width == .regular && height == .regular }
 }
 
 /// Main's stage `Readout`: a drawn value over its words.
@@ -83,6 +94,34 @@ struct StageBrainPower: View {
       Text(
         "+\(points) Brain Power", tableName: "Session",
         comment: "Spoken: the Brain Power a task earned"))
+  }
+}
+
+/// A time as a stage readout, "6 min", never under a minute, its number as large as the Brain
+/// Power beside it.
+struct StageTimeReadout: View {
+  let minutes: Int
+  let label: Text
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibilityWeight
+
+  /// Main's `max(0.45em, 0.8125rem)` beside a stage readout.
+  private static let unit = TypeStyle(size: 18, relativeTo: .title3, weight: .medium)
+
+  var body: some View {
+    StageReadout(label: label) {
+      BigQuantity.text(studyDuration(minutes: max(1, minutes)), unitFont: unitFont)
+        .typeStyle(.momentReadout)
+        .foregroundStyle(Color(.foreground))
+    }
+  }
+
+  private var unitFont: Font {
+    var environment = EnvironmentValues()
+    environment.dynamicTypeSize = dynamicTypeSize
+    environment.legibilityWeight = legibilityWeight
+    return Self.unit.font(in: environment)
   }
 }
 

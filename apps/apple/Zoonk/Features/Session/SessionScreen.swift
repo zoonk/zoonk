@@ -9,6 +9,8 @@ struct SessionScreen: View {
 
   var summarySessionID: String?
 
+  @State private var showsStoryBeat = false
+
   /// An exam goal's session questions can skip the Focus test's for today.
   private var examGoalID: String? {
     guard case .day(let view)? = today.today.value, view.goal.kind == .exam else {
@@ -22,7 +24,7 @@ struct SessionScreen: View {
     let playback = router.playback
     let sessionID = today.sessionID
     let isStopped = sessionID.map { playback.stoppedSessionID == $0 } ?? false
-    guard summarySessionID == nil, !isStopped,
+    guard summarySessionID == nil, !isStopped, !showsStoryBeat,
       playback.moment?.sessionCompleted != true
     else { return nil }
 
@@ -92,7 +94,7 @@ struct SessionScreen: View {
               // A day not opened yet shows its next step as Today read it; Start opens the day.
               NextStopView(
                 day: view.session, sessionID: nil, goalID: view.session.goalId ?? view.goal.id,
-                moment: nil
+                story: nil
               )
               // Covering Today, it holds Today's read itself, so a Start the day refused reads it again.
               .loads(today.today)
@@ -113,6 +115,7 @@ struct SessionScreen: View {
               .lonePage()
             }
           }
+          .onPreferenceChange(StoryShowsBeat.self) { showsStoryBeat = $0 }
           .studySkipOptions(skipSource)
           .navigationTitle(
             Text("Today", tableName: "Session", comment: "Session's title: today's study")
@@ -147,20 +150,21 @@ private struct SessionContent: View {
     let session = store.session(id: sessionID)
     let playback = router.playback
     let stopped = playback.stoppedSessionID == sessionID
-    let endsSession =
-      playback.moment.map { $0.sessionId == sessionID && $0.sessionCompleted } ?? false
 
     Group {
-      // One branch for Today's day and the session's own, so the read landing keeps this screen
-      // and a Start already tapped on it.
-      if let day = shownDay(session, moment: playback.moment) {
-        if stopped || (day.nextBlock == nil && !endsSession) {
+      if !stopped, let moment = playback.moment, moment.sessionId == sessionID {
+        // The block just finished: what it earned, one screen each, then Up next or the day's end.
+        SessionStory(moment: moment, day: shownDay(session, moment: moment), sessionID: sessionID)
+          .id(moment.blockId)
+      } else if let day = shownDay(session, moment: nil) {
+        // One branch for Today's day and the session's own, so the read landing keeps this screen
+        // and a Start already tapped on it.
+        if stopped || day.nextBlock == nil {
           SessionSummaryView(sessionID: sessionID, stopped: stopped)
             .id(sessionID)
         } else {
           NextStopView(
-            day: day, sessionID: sessionID, goalID: day.goalId ?? today.day?.goal.id,
-            moment: playback.moment)
+            day: day, sessionID: sessionID, goalID: day.goalId ?? today.day?.goal.id, story: nil)
         }
       } else if case .failed(let error) = session.state, error != .unauthorized {
         PageLoadFailure {
@@ -171,29 +175,6 @@ private struct SessionContent: View {
           }
         } retry: {
           await session.refresh()
-        }
-      } else if let moment = playback.moment {
-        ZoonkList {
-          Section {
-            // Brain Power waits for the next stop, so its first-time line is drawn once, there.
-            MomentSummary(moment: moment, earns: false)
-          }
-
-          // The buddy acts once, on the next stop's screen.
-          Group {
-            Section {
-              DayProgressBlock(moment: moment)
-            }
-
-            DayMomentSections(result: moment.day)
-          }
-          .environment(\.celebrates, false)
-
-          Section {
-            ProgressView()
-              .frame(maxWidth: .infinity)
-          }
-          .listRowBackground(Color.clear)
         }
       } else {
         ProgressView()
@@ -207,7 +188,6 @@ private struct SessionContent: View {
         Task { await session.refresh() }
       }
     }
-    .completionMoments(playback.moment?.day)
   }
 
   /// Until the session's first read lands, the day as Today holds it, where the tap came from. A
@@ -228,6 +208,91 @@ private struct SessionContent: View {
   }
 }
 
+/// The story after one of the day's blocks: what it earned, then Up next. After the day's last
+/// block the last Continue goes to the day's end, and before a stop with a start screen of its own
+/// (a challenge, a writing task, a pattern drill, a mistakes practice) it opens that screen.
+private struct SessionStory: View {
+  @Environment(AppRouter.self) private var router
+  @Environment(TodayStore.self) private var today
+
+  let moment: BlockMoment
+  /// Nil while the session's read after the block is on its way.
+  let day: StudyDay?
+  let sessionID: String
+
+  @State private var opening = VisitRequest<Bool>()
+
+  private static let ownStartScreens: Set<StudyBlock.Screen> = [
+    .challenge, .essay, .mistakesPractice, .pattern,
+  ]
+
+  private var opensElsewhere: StudyBlock? {
+    guard let next = day.flatMap(router.playback.nextBlock(in:)),
+      Self.ownStartScreens.contains(next.screen)
+    else { return nil }
+
+    return next
+  }
+
+  var body: some View {
+    let elsewhere = moment.sessionCompleted ? nil : opensElsewhere
+
+    Story(
+      beats: router.playback.lessonBeats ?? moment.storyBeats,
+      goalID: moment.goalId ?? moment.finishedChapter?.goalId,
+      live: true,
+      end: moment.sessionCompleted || elsewhere != nil ? nil : { end in AnyView(upNext(end)) },
+      lastActions: elsewhere.map { next in { AnyView(openButton(next)) } },
+      lastNote: opening.outcome == true
+        ? BarNote(
+          LocalizedStringResource(
+            "We couldn't open the next step. Try again.", table: "Session",
+            comment: "Opening the next step failed"))
+        : nil,
+      onDone: { router.playback.closeStory() }
+    )
+    .onDisappear {
+      opening.leave()
+    }
+  }
+
+  private func openButton(_ next: StudyBlock) -> some View {
+    PracticeMainButton(
+      title: LocalizedStringResource(
+        "Continue", table: "Session", comment: "Moves to the story's next screen"),
+      isBusy: opening.isRunning
+    ) {
+      opening.run {
+        let result = await today.open(next, as: .block, sessionID: sessionID)
+        guard !Task.isCancelled else { return nil }
+
+        switch result {
+        case .done(let destination):
+          router.playback.closeStory()
+          router.openStudy(destination)
+          return false
+        case .failed:
+          return true
+        case .obsolete:
+          return nil
+        }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func upNext(_ end: StoryEnd) -> some View {
+    if let day, day.nextBlock != nil {
+      NextStopView(
+        day: day, sessionID: sessionID, goalID: day.goalId ?? today.day?.goal.id, story: end,
+        testOut: moment.testChapterID.map { ($0, moment.testOutOffer == nil) })
+    } else {
+      ProgressView()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+  }
+}
+
 private struct NextStopView: View {
   @Environment(AppRouter.self) private var router
   @Environment(StudySessionStore.self) private var store
@@ -237,7 +302,11 @@ private struct NextStopView: View {
   /// Nil while the day isn't opened.
   let sessionID: String?
   let goalID: String?
-  let moment: BlockMoment?
+  /// The story this screen ends, for its dots and the way back to its earned screens.
+  let story: StoryEnd?
+  /// The chapter whose test the story's task offers, and whether it's the one the next stop
+  /// starts.
+  let testOut: (chapterID: String, isNextChapter: Bool)?
 
   @State private var action = VisitRequest<(failed: Bool, stopFailed: Bool)>()
   /// Taps that left a lesson waiting here, so a retry the same run answers follows it again.
@@ -255,21 +324,20 @@ private struct NextStopView: View {
   @State private var isReviewIntroOpen = false
   @AccessibilityFocusState private var isStartFocused: Bool
 
-  init(day: StudyDay, sessionID: String?, goalID: String?, moment: BlockMoment?) {
+  init(
+    day: StudyDay, sessionID: String?, goalID: String?, story: StoryEnd?,
+    testOut: (chapterID: String, isNextChapter: Bool)? = nil
+  ) {
     self.day = day
     self.sessionID = sessionID
     self.goalID = goalID
-    self.moment = moment
+    self.story = story
+    self.testOut = testOut
   }
 
   /// The step a tap on another screen asked for, until it's done; else the day's next.
   private var next: StudyBlock? {
     router.playback.nextBlock(in: day)
-  }
-
-  private var isMapReviewMoment: Bool {
-    guard let moment else { return false }
-    return moment.blocks.contains { $0.id == moment.blockId && $0.maps != nil }
   }
 
   var body: some View {
@@ -326,6 +394,7 @@ private struct NextStopView: View {
       }
 
     return NextStopWait(
+      dots: story?.dots,
       kind: lessonKind, deckID: deckID, goalID: day.goalId, held: held,
       isWritten: lessonStatus == .ready,
       isWaiting: isLessonWorkRunning || held != nil, note: failureNote
@@ -348,65 +417,78 @@ private struct NextStopView: View {
     return warmUp.deckID
   }
 
-  /// On a pane of its own the bar says its count; over the next step it's the header's bar, which
-  /// only VoiceOver reads as a count, as main's session header does.
-  @ViewBuilder
+  /// Main's `DayLine`: the day as a line of stops, the next one large and how it stands.
   private func daySoFar(isPane: Bool) -> some View {
-    if let moment {
-      Section {
-        MomentSummary(moment: moment)
-      }
-
-      Section {
-        DayProgressBlock(moment: moment)
-          .celebratesOnce(id: moment)
-      }
-
-      DayMomentSections(result: moment.day, chapter: moment.finishedChapter)
-    } else {
-      Section {
-        VStack(alignment: .leading, spacing: 8) {
-          if isPane {
-            DayProgressLead(bar: day.sessionBar, isOpen: false)
-          }
-
-          DaySegments(segments: day.daySegments.map(\.mark))
-            .accessibilityElement()
-            .accessibilityLabel(
-              Text(
-                "\(day.sessionBar.completed) of \(day.sessionBar.total) done",
-                tableName: "Today", comment: "How far the day's session is")
-            )
-            .accessibilityHidden(isPane)
-        }
-      }
+    Section {
+      DayLine(day: day, next: next, state: stopState, arrives: story?.arrives ?? false)
+        .padding(.vertical, 16)
     }
+    .listRowBackground(Color.clear)
+    .listRowInsets(.init(top: 0, leading: 16, bottom: 0, trailing: 16))
+  }
+
+  private var stopState: StopsLine.NextState {
+    if held != nil { return .locked }
+    if case .refused = writing { return .locked }
+    if isLessonFailed || failed { return .failed }
+    if isLessonWorkRunning { return .waiting }
+    return .ready
   }
 
   @ViewBuilder
   private var upNext: some View {
-    if let next, !isMapReviewMoment {
+    if let next {
       let showsReviewIntro = next.kind == .review && next.maps == nil
 
-      Section {
-        UpNextTitle(
-          block: next,
-          line: showsReviewIntro && !next.capsules.isEmpty
-            && ReviewIntro.isEarly(goalID: goalID)
-            ? ReviewIntro.earlyLine : next.detail)
+      if let held {
+        // Main's `LockedWords`: the held stop keeps its line over the title, the cap's words take
+        // the title's place, and what stays free is a row that opens it.
+        Section {
+          LimitClock(limit: held) { now in
+            let words = held.words(.lessons, now: now)
 
-        if let lessonLine {
-          lessonLine
+            UpNextTitle(
+              block: next, line: words.line.map { String(localized: $0) },
+              title: words.title.map { Text($0) })
+          }
         }
+        .listRowBackground(Color.clear)
 
-        if showsReviewIntro {
-          ReviewIntro(block: next, isOpen: $isReviewIntroOpen)
+        if let alternative {
+          Section {
+            FreeStepRow(block: alternative, isOpening: isOpening) {
+              open(alternative)
+            }
+          }
         }
-      } header: {
-        Chip(Text("Up next", tableName: "Session", comment: "Over the session's next block"))
+      } else {
+        Section {
+          UpNextTitle(
+            block: next,
+            line: showsReviewIntro && !next.capsules.isEmpty
+              && ReviewIntro.isEarly(goalID: goalID)
+              ? ReviewIntro.earlyLine : next.detail)
+
+          if let lessonLine {
+            lessonLine
+          }
+
+          if showsReviewIntro {
+            ReviewIntro(block: next, isOpen: $isReviewIntroOpen)
+          }
+
+          if let testOut, lesson.canStart, !isLessonWorkRunning {
+            TestOutLine(isNextChapter: testOut.isNextChapter) {
+              router.open(.testOut(chapterId: testOut.chapterID))
+            }
+          }
+        }
+        .listRowBackground(Color.clear)
       }
 
-      if case .refused(let refusal) = writing {
+      if held != nil {
+        EmptyView()
+      } else if case .refused(let refusal) = writing {
         Section {
           LessonUnavailableView(refusal: refusal, isNotice: true) {
             open(next)
@@ -439,33 +521,33 @@ private struct NextStopView: View {
   /// to the lesson instead of the main button.
   @ViewBuilder
   private func actions(isHeld: Bool) -> some View {
-    if moment?.sessionCompleted == true {
-      BusyButton(isBusy: false) {
-        router.playback.seeSummary()
-      } label: {
-        Text(
-          "Continue", tableName: "Session",
-          comment: "Moves on from the block that completed today's session to its summary")
-      }
-      .buttonStyle(.mainAction)
-    } else {
-      // Main's `canStop`: a day with nothing done has nothing to stop.
-      if let sessionID, day.sessionBar.completed > 0 {
-        BusyButton(isBusy: isStopping, icon: .stop) {
-          stop(sessionID: sessionID)
-        } label: {
-          Text("Stop for today", tableName: "Session", comment: "Ends the session for today")
-        }
-        .buttonStyle(.outline)
-        .disabled(isOpening)
-      }
+    if let back = story?.back {
+      StepBackButton(
+        label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen"),
+        action: back)
+    }
 
-      if let alternative, isLessonWorkRunning || isLessonUnavailable || isLessonFailed {
-        mainButton(alternativeTitle(alternative), block: alternative)
-      } else if let next, lesson.canStart, !isHeld {
-        mainButton(continueTitle, block: next)
-          .accessibilityFocused($isStartFocused)
+    // Main's `canStop`: a day with nothing done has nothing to stop.
+    if let sessionID, day.sessionBar.completed > 0 {
+      BusyButton(isBusy: isStopping, icon: .stop) {
+        stop(sessionID: sessionID)
+      } label: {
+        Text("Stop for today", tableName: "Session", comment: "Ends the session for today")
       }
+      .buttonStyle(.outline)
+      .disabled(isOpening)
+    }
+
+    if held?.offersSubscription == true {
+      SubscribeButton()
+        .buttonStyle(.mainAction)
+    } else if held != nil {
+      EmptyView()
+    } else if let alternative, isLessonWorkRunning || isLessonUnavailable || isLessonFailed {
+      mainButton(alternativeTitle(alternative), block: alternative)
+    } else if let next, lesson.canStart, !isHeld {
+      mainButton(continueTitle, block: next)
+        .accessibilityFocused($isStartFocused)
     }
   }
 
@@ -484,6 +566,28 @@ private struct NextStopView: View {
           "We couldn't open the next step. Try again.", table: "Session",
           comment: "Opening the next step failed"))
       : nil
+  }
+
+  /// A cap holding the next lesson, until it opens again: the one a start was refused with, or the
+  /// one Today already locks the lesson by. A guest's keeps the notice that asks for the account.
+  private var held: HelpLimit? {
+    guard let limit = refusedLimit ?? cappedLimit, !limit.isOpen(at: .now), !limit.needsAccount
+    else { return nil }
+
+    return limit
+  }
+
+  private var refusedLimit: HelpLimit? {
+    guard case .refused(let refusal) = writing, case .limitReached = refusal else { return nil }
+    return refusal.limit
+  }
+
+  private var cappedLimit: HelpLimit? {
+    guard let next, let view = today.day, view.session.id == day.id,
+      view.cappedPositions.contains(next.position)
+    else { return nil }
+
+    return view.allowance?.shown("lessonStart")?.limit
   }
 
   private var writing: LessonWriting? {
@@ -523,7 +627,7 @@ private struct NextStopView: View {
     table: "Session", comment: "A lesson its quality checks set aside")
 
   private var continueTitle: Text {
-    isMapReviewMoment || next?.status == .active
+    next?.status == .active
       ? Text("Continue", tableName: "Session", comment: "Opens the session's next block")
       : Text(
         "Start", tableName: "Session", comment: "Opens the session's next block, not begun yet")
@@ -711,6 +815,7 @@ private struct NextStopView: View {
 /// The next stop's lesson being written as a wait: its strip over the quiz while the goal's deck
 /// deals, the lesson's writing one tap away.
 private struct NextStopWait<DaySoFar: View, UpNext: View, Actions: View>: View {
+  let dots: StepDots?
   let kind: GenerationWait.Kind
   let deckID: String?
   let goalID: String?
@@ -754,6 +859,7 @@ private struct NextStopWait<DaySoFar: View, UpNext: View, Actions: View>: View {
       .waitBar(bar(.page, deal, ready: ready))
       .bottomBar(note: note) { actions() }
     }
+    .taskProgressBar(dots)
     .waitProgress(deal, title: title, progress: { progress }, bar: bar(.pushed, deal, ready: ready))
     .measuresWait(surface: "nextStop", contentKind: "lesson", isActive: isWaiting, goalID: goalID)
   }
@@ -812,37 +918,6 @@ private struct FirstLessonWarmUp {
   let deckID: String
 }
 
-/// A block's end, as the lesson's: what was finished, then what it earned (B2's R1).
-private struct MomentSummary: View {
-  let moment: BlockMoment
-  var earns = true
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      title
-        .typeStyle(.heroTitle)
-        .accessibilityAddTraits(.isHeader)
-
-      if earns, moment.ownBrainPower > 0 {
-        EarnedBrainPower(points: moment.ownBrainPower)
-      }
-    }
-  }
-
-  private var title: Text {
-    switch moment.blocks.first(where: { $0.id == moment.blockId })?.kind {
-    case .learn:
-      Text("Lesson complete", tableName: "Player", comment: "Title at the end of a lesson")
-    case .review:
-      Text("Review done", tableName: "Practice", comment: "End of a review block.")
-    case nil:
-      Text("Done", tableName: "Session", comment: "A block just finished, before its kind loads")
-    default:
-      Text("Practice done", tableName: "Practice", comment: "End of a practice run.")
-    }
-  }
-}
-
 extension GenerationWait.Kind {
   /// The next stop's line while its lesson is written: nothing else on it names a challenge.
   fileprivate var writingNote: LocalizedStringResource {
@@ -859,34 +934,67 @@ extension GenerationWait.Kind {
   }
 }
 
-/// Main's next stop heading: the step's name as the screen's title, its one line and its facts.
+/// Main's `StopWords` heading: the stop's kind (unless its title says it) beside its minutes, then
+/// its title and its one line.
 private struct UpNextTitle: View {
   let block: StudyBlock
   let line: String?
+  /// In the stop's title's place, such as the words of a cap that holds it.
+  var title: Text?
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Text(block.displayTitle)
-        .typeStyle(.pageTitle)
+    let kind = block.learnKind.name
+
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(alignment: .center, spacing: 12) {
+        if kind != block.displayTitle {
+          Chip(Text(kind))
+        }
+
+        Spacer(minLength: 0)
+
+        Text(studyDuration(minutes: block.estimatedMinutes))
+          .typeStyle(.data)
+          .monospacedDigit()
+          .foregroundStyle(.mutedForeground)
+      }
+
+      (title ?? Text(block.displayTitle))
+        .typeStyle(.heroTitle)
         .accessibilityAddTraits(.isHeader)
 
       if let line {
         Text(line)
-          .typeStyle(.body)
+          .typeStyle(.reading)
           .foregroundStyle(.mutedForeground)
       }
-
-      FactSegments(facts)
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
     }
   }
+}
 
-  private var facts: [String] {
-    [
-      studyDuration(minutes: block.estimatedMinutes),
-      block.oftenTested
-        ? String(localized: "Often tested", table: "Session", locale: .appLanguage) : nil,
-    ].compactMap(\.self)
+/// Main's `FreeStep`: what stays free while a cap holds the next lesson, as a row that opens it.
+private struct FreeStepRow: View {
+  let block: StudyBlock
+  let isOpening: Bool
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      LabeledContent {
+        if isOpening {
+          ProgressView()
+        } else {
+          Text(studyDuration(minutes: block.estimatedMinutes))
+            .monospacedDigit()
+        }
+      } label: {
+        Label {
+          Text(block.displayTitle)
+        } icon: {
+          KindMark(kind: block.learnKind)
+        }
+      }
+    }
+    .disabled(isOpening)
   }
 }

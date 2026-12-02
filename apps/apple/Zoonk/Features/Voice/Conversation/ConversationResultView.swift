@@ -19,7 +19,23 @@ struct ConversationResultView: View {
   /// Shows the new call this result started in its place.
   let onStartedAgain: (String) -> Void
 
+  /// The call's own result, then what it earned, one screen each.
   var body: some View {
+    ResultStory(
+      earned: StoryBeat.earned(from: day, id: "call:\(conversation.id)"),
+      goalID: conversation.goalId, lastNote: barNote
+    ) { next in
+      page(next: next)
+    } wayOn: {
+      wayOn
+    }
+    .onDisappear {
+      again.leave()
+      isWritingAgain = false
+    }
+  }
+
+  private func page(next: (() -> Void)?) -> some View {
     ZoonkList {
       if let result = conversation.result {
         if showsStars {
@@ -63,34 +79,34 @@ struct ConversationResultView: View {
           }
         }
       }
-
-      if let day {
-        DayMomentSections(result: day)
+    }
+    .bottomBar(note: next == nil ? barNote : nil) {
+      if let next {
+        ResultContinueButton(action: next)
+      } else {
+        wayOn
       }
     }
-    .completionMoments(day)
-    .onDisappear {
-      again.leave()
-      isWritingAgain = false
-    }
-    .bottomBar(note: barNote) {
-      if let input = againInput {
-        BusyButton(isBusy: isStartingAgain, icon: .retry) {
-          again.run { await startAgain(input) }
-        } label: {
-          if conversation.kind == .speakingMock {
-            Text("Try another mock", tableName: "Voice", comment: "Starts a new speaking mock")
-          } else {
-            Text(
-              "Try again", tableName: "Voice",
-              comment: "Starts the same exam task again with a new card")
-          }
+  }
+
+  @ViewBuilder
+  private var wayOn: some View {
+    if let input = againInput {
+      BusyButton(isBusy: isStartingAgain, icon: .retry) {
+        again.run { await startAgain(input) }
+      } label: {
+        if conversation.kind == .speakingMock {
+          Text("Try another mock", tableName: "Voice", comment: "Starts a new speaking mock")
+        } else {
+          Text(
+            "Try again", tableName: "Voice",
+            comment: "Starts the same exam task again with a new card")
         }
-        .buttonStyle(.outline)
       }
-
-      mainAction
+      .buttonStyle(.outline)
     }
+
+    mainAction
   }
 
   /// A new card being written keeps "Try again" busy, and says it opens by itself.

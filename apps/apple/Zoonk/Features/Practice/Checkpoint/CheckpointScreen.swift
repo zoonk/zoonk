@@ -16,7 +16,6 @@ struct CheckpointScreen: View {
   @State private var draft: PracticeAnswer?
   @State private var shownAt = Date.now
   @State private var showsReview = false
-  @State private var showsEarned = false
   @State private var showsSaveReport = false
 
   private enum CallRead {
@@ -79,17 +78,11 @@ struct CheckpointScreen: View {
             case .here:
               if state.isResult {
                 CheckpointResultView(
-                  load: loaded, state: state,
-                  buddy: learner.summary.value?.buddy ?? BuddyLook(),
-                  soundsEnabled: soundsEnabled, showsReview: $showsReview,
-                  showsEarned: $showsEarned
+                  load: loaded, state: state, showsReview: $showsReview
                 ) {
                   dismiss()
                 }
                 .celebratesOnce(id: "checkpoint:\(blockId)")
-                .completionMoments(
-                  certificates: state.completion?.certificates ?? [],
-                  ceremony: state.completion?.ceremony?.value1)
               } else {
                 duel(loaded, state: state)
                   .studySkipOptions(
@@ -386,15 +379,12 @@ private struct DuelOver: View {
   }
 }
 
-/// A fight ends on the Trickster's own screen; a set of questions with no fight on its score. What
-/// the questions earned for the day follows on its own page, until the story after a task takes it.
+/// A fight's story opens on the Trickster's own screen, a set of questions with no fight on its
+/// Done; what the questions earned follows, one screen each.
 private struct CheckpointResultView: View {
   let load: CheckpointLoad
   let state: CheckpointDuelState
-  let buddy: BuddyLook
-  let soundsEnabled: Bool
   @Binding var showsReview: Bool
-  @Binding var showsEarned: Bool
   let close: () -> Void
 
   private var checkpoint: Components.Schemas.Checkpoint { load.checkpoint }
@@ -413,13 +403,8 @@ private struct CheckpointResultView: View {
     state.completion?.ownBrainPower ?? (won ? checkpoint.reward.brainPower : 0)
   }
 
-  /// A lost fight shows no extra moment.
-  private var day: DayResult? {
-    guard won,
-      let day = state.completion.flatMap({ try? StudyJSON.recode($0, as: BlockMoment.self) })?.day,
-      !day.isEmpty
-    else { return nil }
-    return day
+  private var moment: BlockMoment? {
+    state.completion.flatMap { try? StudyJSON.recode($0, as: BlockMoment.self) }
   }
 
   var body: some View {
@@ -437,41 +422,13 @@ private struct CheckpointResultView: View {
         } actions: {
           continueButton(close)
         }
-      } else if showsEarned, let day {
-        PracticeTaskLayout(isResult: true) {
-          DayMomentSections(result: day)
-        } actions: {
-          continueButton(close)
-        }
       } else {
-        PracticeTaskLayout(isResult: true, centersContent: state.isDuel) {
-          if state.isDuel {
-            DuelShowdown(
-              facts: facts, buddy: buddy, arrives: state.completion != nil,
-              soundsEnabled: soundsEnabled)
-          } else {
-            PracticeResultTitle(
-              title: LocalizedStringResource(
-                "Challenge done", table: "Practice",
-                comment: "End of a set of questions with no Trickster fight."))
-            PracticeResultNumbers(correct: correct, total: total, brainPower: brainPower)
-          }
-        } actions: {
-          PracticeActionRow {
-            if let answers = fresh?.answers, !answers.isEmpty {
-              PracticeSecondaryButton(
-                title: LocalizedStringResource(
-                  "Review", table: "Practice",
-                  comment: "Opens a finished challenge's answers with why."),
-                icon: nil
-              ) { showsReview = true }
-            }
-
-            continueButton {
-              if day != nil { showsEarned = true } else { close() }
-            }
-          }
-        }
+        // A result read back later is still and silent, and opens on its last screen.
+        Story(
+          beats: beats, goalID: moment?.goalId, rematch: won ? nil : rematch,
+          live: state.completion != nil,
+          secondAction: { beat in review(beat) },
+          onDone: close)
       }
     }
     .sheet(isPresented: $showsReview) {
@@ -483,17 +440,58 @@ private struct CheckpointResultView: View {
     }
   }
 
+  /// Core's story when the fight just ended; else the fight's own screen alone.
+  private var beats: [StoryBeat] {
+    if let moment, let story = moment.story {
+      return story.shownBeats
+    }
+
+    if let moment, !state.isDuel {
+      return moment.storyBeats
+    }
+
+    let id = "checkpoint:\(checkpoint.sessionId)"
+
+    guard state.isDuel else {
+      return [
+        .done(
+          StoryBeat.Done(
+            id: "done:\(id)", brainPower: brainPower, correct: correct, total: total,
+            netScore: nil, seconds: nil, taskKind: .checkpoint))
+      ]
+    }
+
+    let duel = StoryBeat.duelOutcome(
+      StoryBeat.DuelOutcome(
+        id: "duel:\(id)", answered: total,
+        badgeId: won && checkpoint.reward.badge ? "badge" : nil, brainPower: brainPower,
+        correct: correct, outcome: won ? "won" : "lost", passMark: state.passMark))
+
+    return [duel] + (won ? StoryBeat.earned(from: moment?.day, id: id) : [])
+  }
+
+  /// "Review" beside the fight's own screen, once there are answers to read.
+  private func review(_ beat: StoryBeat) -> AnyView? {
+    guard let answers = fresh?.answers, !answers.isEmpty else { return nil }
+
+    switch beat {
+    case .duelOutcome, .done:
+      return AnyView(
+        PracticeSecondaryButton(
+          title: LocalizedStringResource(
+            "Review", table: "Practice",
+            comment: "Opens a finished challenge's answers with why."),
+          icon: nil
+        ) { showsReview = true })
+    default:
+      return nil
+    }
+  }
+
   private func continueButton(_ action: @escaping () -> Void) -> some View {
     PracticeMainButton(
       title: LocalizedStringResource(
         "Continue", table: "Practice", comment: "Moves on after a grade."), action: action)
-  }
-
-  private var facts: DuelShowdownFacts {
-    DuelShowdownFacts(
-      answered: total, badge: won && checkpoint.reward.badge, brainPower: brainPower,
-      correct: correct, outcome: won ? .won : .lost, passMark: state.passMark,
-      rematch: won ? nil : rematch)
   }
 
   /// When a lost fight can be had again. One just lost has no saved answer yet: the week's comes

@@ -575,7 +575,6 @@ struct PracticeResultNumbers: View {
   var total: Int?
   var brainPower = 0
   var facts: [String] = []
-  var day: DayResult?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -594,10 +593,6 @@ struct PracticeResultNumbers: View {
 
       if !facts.isEmpty {
         FactSegments(facts).typeStyle(.data).foregroundStyle(.mutedForeground)
-      }
-
-      if let day, !day.isEmpty {
-        DayMomentSections(result: day)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

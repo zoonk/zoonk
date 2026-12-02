@@ -324,7 +324,8 @@ struct LessonPlayerAPI: Sendable {
               .LibraryLessonCompletionPlacementOfferUnknown:
               nil
             }
-          }))
+          },
+          story: completion.story.flatMap { CompletionStory($0) }))
     case .unprocessableContent:
       return .incomplete
     case .unauthorized:

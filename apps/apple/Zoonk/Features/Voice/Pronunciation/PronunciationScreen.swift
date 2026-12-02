@@ -442,22 +442,36 @@ private struct PronunciationResultView: View {
         .bottomBar { doneButton }
         .lonePage()
     } else {
-      PaneSplit {
-        ZoonkList {
-          summary
-          dayMoment
+      // The round's own result, then what it earned, one screen each.
+      ResultStory(earned: StoryBeat.earned(from: day, id: "pronunciation")) { next in
+        PaneSplit {
+          ZoonkList {
+            summary
+          }
+        } secondary: {
+          Color.clear
+            .bottomBar { wayOn(next) }
+        } single: {
+          ZoonkList {
+            summary
+          }
+          .bottomBar { wayOn(next) }
         }
-      } secondary: {
-        Color.clear
-          .bottomBar { doneButton }
-      } single: {
-        ZoonkList {
-          summary
-          dayMoment
-        }
-        .bottomBar { doneButton }
+      } wayOn: {
+        PracticeMainButton(
+          title: LocalizedStringResource(
+            "Done", table: "Voice", comment: "Closes the finished round"),
+          action: done)
       }
-      .completionMoments(day)
+    }
+  }
+
+  @ViewBuilder
+  private func wayOn(_ next: (() -> Void)?) -> some View {
+    if let next {
+      ResultContinueButton(action: next)
+    } else {
+      doneButton
     }
   }
 
@@ -502,12 +516,6 @@ private struct PronunciationResultView: View {
             .accessibilityHidden(true)
         }
       }
-    }
-  }
-
-  @ViewBuilder private var dayMoment: some View {
-    if let day {
-      DayMomentSections(result: day)
     }
   }
 

@@ -72,6 +72,8 @@ struct Burst: View {
   var sparks = Burst.near
   var color = Color.brain
   var delay: TimeInterval = 0
+  /// Under Reduce Motion, the burst at its widest as one still frame instead of nothing.
+  var holdsStill = false
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var start: Date?
@@ -82,7 +84,14 @@ struct Burst: View {
   var body: some View {
     let reach = sparks.map { max(abs($0.x), abs($0.y)) * 1.25 + $0.size }.max() ?? 0
 
-    if !reduceMotion, !done {
+    if reduceMotion, holdsStill {
+      Canvas { context, size in
+        draw(in: context, size: size, progress: 0.4999)
+      }
+      .frame(width: reach * 2, height: reach * 2)
+      .allowsHitTesting(false)
+      .accessibilityHidden(true)
+    } else if !reduceMotion, !done {
       TimelineView(.animation(paused: start == nil)) { timeline in
         Canvas { context, size in
           guard let start else { return }

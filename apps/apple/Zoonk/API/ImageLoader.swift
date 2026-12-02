@@ -86,8 +86,9 @@ final class ImageLoader {
     return image
   }
 
-  /// A private picture's key holds its session, so another session never reuses it.
-  private func key(_ url: URL, token: String?, maxPixelSize: Int?) -> String? {
+  /// What the picture is kept under: a private picture's key holds its session, so another session
+  /// never reuses it; nil for a private picture without one.
+  nonisolated func key(_ url: URL, token: String?, maxPixelSize: Int? = nil) -> String? {
     let picture = maxPixelSize.map { "\(url.absoluteString) \($0)" } ?? url.absoluteString
 
     guard requiresSession(url) else {
