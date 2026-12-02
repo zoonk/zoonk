@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -141,22 +144,33 @@ internal fun ColumnScope.UnderstoodScreen(
 
     OnboardingHeading(
         stringResource(R.string.onboarding_understood_title),
-        stringResource(
-            if (startable.size >
-                1
-            ) {
-                R.string.onboarding_understood_description_shared
-            } else {
-                R.string.onboarding_understood_description
-            },
-        ),
+        stringResource(R.string.onboarding_understood_description_shared).takeIf { startable.size > 1 },
     )
+
+    // One row's words edit at a time, and the bar saves or cancels them.
+    val editField = rememberTextFieldState()
+    var saveEdit: (() -> Unit)? = null
 
     startable.forEachIndexed { index, understood ->
         Column {
             (rows.rows(understood, index in clearedCountry) + if (index == 0) firstGoalRows else emptyList()).forEachIndexed { place, row ->
                 if (place > 0) HorizontalDivider()
                 val key = "$index:${row.editable?.key ?: row.id}"
+                val reviseTo: (String) -> Unit = { value ->
+                    row.editable?.let { field ->
+                        if (field == EditableField.TargetRegion && value.isEmpty()) clearedCountry = clearedCountry + index
+                        edits.onRevise(key, draftEdit(field, index, value))
+                    }
+                }
+                if (edits.editing == key && row.editable?.kind == EditorKind.Text && row.id != "targetScore") {
+                    saveEdit = {
+                        editField.text
+                            .trim()
+                            .toString()
+                            .takeIf { it.isNotEmpty() && edits.saving == null }
+                            ?.let(reviseTo)
+                    }
+                }
                 FactRow(
                     row = row,
                     timeZone = timeZone,
@@ -168,12 +182,9 @@ internal fun ColumnScope.UnderstoodScreen(
                     saving = edits.saving != null,
                     failed = edits.failed == key,
                     onEdit = { edits.onEdit(if (it) key else null) },
-                    onSave = { value ->
-                        row.editable?.let { field ->
-                            if (field == EditableField.TargetRegion && value.isEmpty()) clearedCountry = clearedCountry + index
-                            edits.onRevise(key, draftEdit(field, index, value))
-                        }
-                    },
+                    onSave = reviseTo,
+                    editField = editField,
+                    onSubmitEdit = { saveEdit?.invoke() },
                 )
             }
         }
@@ -184,8 +195,20 @@ internal fun ColumnScope.UnderstoodScreen(
         LockedGoals(locked, rows, timeZone, waiting = startable.isNotEmpty(), hasAccount, remedy)
     }
 
+    val submitEdit = saveEdit
     if (plusLimit != null) {
         GoalLimitWall(plusLimit, onSubscribe, onOpenPlan)
+    } else if (submitEdit != null) {
+        OnboardingActions {
+            TaskActions { main ->
+                OutlinedButton(onClick = { edits.onEdit(null) }, enabled = edits.saving == null) {
+                    Text(stringResource(R.string.onboarding_cancel))
+                }
+                Button(busy = edits.saving != null, onClick = submitEdit, modifier = main) {
+                    Text(stringResource(R.string.onboarding_save))
+                }
+            }
+        }
     } else {
         GoalFooter(shownError, onCreateAccount, onOpenPlan, onSubscribe) {
             TaskActions { main ->
@@ -319,6 +342,8 @@ private fun FactRow(
     failed: Boolean,
     onEdit: (Boolean) -> Unit,
     onSave: (String) -> Unit,
+    editField: TextFieldState = rememberTextFieldState(),
+    onSubmitEdit: () -> Unit = {},
 ) {
     val save: (String) -> Unit = { value -> if (!saving) onSave(value) }
     val label = if (editing) row.editLabel ?: row.label else row.label
@@ -353,7 +378,7 @@ private fun FactRow(
             }
 
             if (editing && editor == EditorKind.Text) {
-                TextEditor(label, editValue, saving, onCancel = { onEdit(false) }, onSave = save)
+                TextEditor(label, editValue, editField, onSubmitEdit)
             } else {
                 RowNote(row)
                 row.suggestedDate?.takeIf { it in offered }?.let { date ->
@@ -464,41 +489,27 @@ private fun RowNote(row: UnderstoodRow) {
     Text(text, color = muted, style = MaterialTheme.typography.bodySmall)
 }
 
+/** The row's words in a field; Done on the keyboard saves them, as the bar's Save does. */
 @Composable
 private fun TextEditor(
     label: String,
     initial: String,
-    saving: Boolean,
-    onCancel: () -> Unit,
-    onSave: (String) -> Unit,
+    state: TextFieldState,
+    onSubmit: () -> Unit,
 ) {
-    val valueField = rememberTextFieldState(initial)
     val focus = remember { FocusRequester() }
-    val submit = {
-        valueField.text
-            .trim()
-            .toString()
-            .takeIf { it.isNotEmpty() }
-            ?.let(onSave)
-    }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
-            state = valueField,
-            modifier = Modifier.fillMaxWidth().focusRequester(focus),
-            label = label,
-            lineLimits = TextFieldLineLimits.SingleLine,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            onKeyboardAction = { submit() },
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(busy = saving, onClick = { submit() }) {
-                Text(stringResource(R.string.onboarding_save))
-            }
-            TextButton(onClick = onCancel, enabled = !saving) { Text(stringResource(R.string.onboarding_cancel)) }
-        }
+    OutlinedTextField(
+        state = state,
+        modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label },
+        lineLimits = TextFieldLineLimits.SingleLine,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        onKeyboardAction = { onSubmit() },
+    )
+    LaunchedEffect(Unit) {
+        state.setTextAndPlaceCursorAtEnd(initial)
+        focus.requestFocus()
     }
-    LaunchedEffect(Unit) { focus.requestFocus() }
 }
 
 @Composable

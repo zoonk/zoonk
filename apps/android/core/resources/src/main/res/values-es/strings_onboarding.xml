@@ -320,7 +320,6 @@
   "onboarding_unclear_title": "904f2e416debdd25f94d86334e31a8c42c1454f1930b2df778bafbbfc75e13c8",
   "onboarding_understanding_description": "5d72f5f70e22d62bdd7a58a8c841bf999ec6e3218f67dd8525ae91430e766678",
   "onboarding_understanding_title": "8649cae50c669b02f9528e6b4e3b69d9d2e022015d690055bb602adcfe93045c",
-  "onboarding_understood_description": "2032b76914a8eba329ae73ab40f8c15a9a73c9ababe693e4596ae06f64b9d396",
   "onboarding_understood_description_shared": "ef5d5e993c3bf2bbd264b1c4c1b0aed830074d6cc6a679aa460e614d5c394965",
   "onboarding_understood_free_account_title": "fb91f3980ea9b8c72373d7abe14ab74c7f3957f66ed75754a4f9b0380fde1796",
   "onboarding_understood_locked_line_more": "30c6bc606ec915e4771439c8f82527aca1787671a229a45389465b78f993c67e",
@@ -396,7 +395,6 @@
     <string name="onboarding_understanding_title">Analizando tu objetivo</string>
     <string name="onboarding_understanding_description">Después, te mostraremos lo que entendimos.</string>
     <string name="onboarding_understood_title">Esto es lo que entendimos</string>
-    <string name="onboarding_understood_description">Puedes cambiar todo esto después.</string>
     <!-- When the learner's words became more than one goal. -->
     <string name="onboarding_understood_description_shared">Tu tiempo diario se reparte entre estos objetivos. Puedes cambiar todo esto después.</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->

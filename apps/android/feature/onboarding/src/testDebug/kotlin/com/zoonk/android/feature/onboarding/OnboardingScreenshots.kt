@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -262,6 +263,18 @@ class OnboardingScreenshots {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
         write("start-material-full-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    /** Editing a row moves its Save and Cancel to the bar, over Fix something and Looks right. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun understoodEditing() {
+        val api = FakeOnboardingApi().apply { draft = understoodDraft(prompt = "biology test next week") }
+        compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID)) } } }
+        compose.waitForIdle()
+        compose.onAllNodes(hasContentDescription("Edit", substring = true) and hasClickAction())[0].tapForRender()
+        compose.waitForIdle()
+        write("understood-editing-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
     /** A class test has no exam notice, so the card asks for its date when the learner knows it. */

@@ -53,9 +53,8 @@
     <string name="onboarding_understanding_description">Next, we\'ll show you what we understood.</string>
 
     <string name="onboarding_understood_title">Here\'s what we understood</string>
-    <string name="onboarding_understood_description">You can change all of this later.</string>
     <!-- When the learner's words became more than one goal. -->
-    <string name="onboarding_understood_description_shared">These goals share your daily time. You can change all of this later.</string>
+    <string name="onboarding_understood_description_shared">These goals share your daily time.</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
     <string name="onboarding_understood_free_account_title">More goals at once come with a free account</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->

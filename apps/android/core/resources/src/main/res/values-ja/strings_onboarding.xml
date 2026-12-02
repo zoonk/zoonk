@@ -320,7 +320,6 @@
   "onboarding_unclear_title": "653dfea15209a9ea18091d4f8340b82f293c79ff2c0fbbc902cadb46c7acc722",
   "onboarding_understanding_description": "ac60cc6b52a01e16e092ad2bbd6764b52690ac1ce1daaae42d981c68438f8bfe",
   "onboarding_understanding_title": "82d2ec7ee65659994f0df07c4596ec58939145a8f559e008df5f6f3cf1b1188a",
-  "onboarding_understood_description": "c95ed50831f3f2f786221223932d5ec46773d70b6cf6eb300cb2ee29fa273501",
   "onboarding_understood_description_shared": "8df66ef72b7750893055d54bc15fd89c8152bdb6ff12fe3f9672ce78679744c1",
   "onboarding_understood_free_account_title": "6056c10eb4172f6f121923f702c1c3c7c9528a6504342e1aec0b4ad172ea8512",
   "onboarding_understood_locked_line_more": "495fa861014e528e16768866a58ca982d01cc9dc7407823bc57ef623ad37be7a",
@@ -394,7 +393,6 @@
     <string name="onboarding_understanding_title">目標の内容を読み取っています</string>
     <string name="onboarding_understanding_description">次に、入力内容から読み取ったことをお見せします。</string>
     <string name="onboarding_understood_title">このように理解しました</string>
-    <string name="onboarding_understood_description">内容はすべて後から変更できます。</string>
     <!-- When the learner's words became more than one goal. -->
     <string name="onboarding_understood_description_shared">1日の学習時間を、これらの目標に振り分けます。内容はすべて後から変更できます。</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
