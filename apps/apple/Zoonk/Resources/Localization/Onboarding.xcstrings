@@ -16733,7 +16733,7 @@
       }
     },
     "Study your own material" : {
-      "comment" : "Title of the way a guest gets an account to add material",
+      "comment" : "Title over adding material: a guest's way to an account, or the uploads limit",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27148,6 +27148,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoonk sana veya başkalarına zarar verebilecek şeyleri, kumar oynamayı ya da hile yapmayı öğretmez. Öğrenmek istediğin başka bir şey var mı?"
+          }
+        }
+      }
+    },
+    "%lld uploads left" : {
+      "comment" : "Beside the cells of uploads a free learner has left, as in “2 uploads left”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld upload left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld uploads left"
+                }
+              }
+            }
           }
         }
       }
