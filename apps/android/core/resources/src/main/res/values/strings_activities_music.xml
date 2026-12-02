@@ -110,11 +110,11 @@
     <string name="activities_music_bar_notes">Bar %1$d: %2$s.</string>
 
     <!-- The rhythm's tempo while one round plays, like "90 beats a minute · Round 1 of 2". -->
-    <string name="activities_music_rhythm_round">%1$d bpm · Round %2$d of %3$d</string>
+    <string name="activities_music_rhythm_round">%1$d beats a minute · Round %2$d of %3$d</string>
     <!-- The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds". -->
     <plurals name="activities_music_rhythm_rounds">
-        <item quantity="one">%1$d bpm · %2$d round</item>
-        <item quantity="other">%1$d bpm · %2$d rounds</item>
+        <item quantity="one">%1$d beats a minute · %2$d round</item>
+        <item quantity="other">%1$d beats a minute · %2$d rounds</item>
     </plurals>
     <!-- For TalkBack: the rhythm in words, like "A rhythm of 16 steps with a beat every 4. Tap on steps 1, 4, 7, 11, 13, over a click on every beat." -->
     <plurals name="activities_music_rhythm_description">
