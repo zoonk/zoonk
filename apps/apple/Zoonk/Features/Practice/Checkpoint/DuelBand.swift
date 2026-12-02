@@ -36,10 +36,10 @@ enum DuelCopy {
         locale: .appLanguage,
         comment: "In a quiz duel against the Trickster: right answers still needed to win.")
       : String(
-        localized: "\(state.chances - state.misses) more and he wins", table: "Practice",
+        localized: "\(state.chances - state.misses) more and the Trickster wins", table: "Practice",
         locale: .appLanguage,
         comment:
-          "In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first."
+          "In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first."
       )
   }
 }
