@@ -8,17 +8,14 @@ extension WeekdayScorePattern: ScorePatternGroup {}
 extension DaypartScorePattern: ScorePatternGroup {}
 
 extension ScorePatterns {
-  var bestDayName: String? {
-    switch dayVerdict {
-    case .best(let day):
-      day.weekday.localizedTitle()
-    case .even:
-      String(
-        localized: "Any day", table: "Progress",
-        comment: "Best day when every day of the week scores about the same")
-    case .notEnough:
-      nil
-    }
+  /// An even week's word, where a best week names its day: Statistics' Best day value and the big
+  /// word of Patterns' "Same every day".
+  static var sameEveryDay: String {
+    String(
+      localized: "Same", table: "Progress",
+      comment:
+        "When the learner scores about the same on every weekday: the Statistics overview's Best day value, and the big word of the Patterns page's “Same every day”. Keep it to one short word."
+    )
   }
 }
 
@@ -351,7 +348,10 @@ private struct PatternsFinding: View {
   @ScaledMetric(relativeTo: .largeTitle) private var crown = 32.0
 
   var body: some View {
-    if let day = patterns.bestDayName {
+    switch patterns.dayVerdict {
+    case .best(let best):
+      let day = best.weekday.localizedTitle()
+
       HStack(spacing: 12) {
         Image(systemName: "crown")
           .resizable()
@@ -364,10 +364,19 @@ private struct PatternsFinding: View {
           text: String(
             localized: "\(day) best day", table: "Progress",
             comment:
-              "The weekday the learner answers best on, big, then a small label, such as “Friday best day”. On an even week, the day is “Any day”."
+              "The weekday the learner answers best on, big, then a small label, such as “Friday best day”."
           ), lead: day)
       }
-    } else {
+    case .even:
+      let same = ScorePatterns.sameEveryDay
+
+      LeadReadout(
+        text: String(
+          localized: "\(same) every day", table: "Progress",
+          comment:
+            "The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label."
+        ), lead: same)
+    case .notEnough:
       Text("Answer more questions to see when you do best.", tableName: "Progress")
         .typeStyle(.lead.weight(.medium))
     }

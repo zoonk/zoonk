@@ -1474,65 +1474,6 @@
         }
       }
     },
-    "Any day" : {
-      "comment" : "Best day when every day of the week scores about the same",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeder Tag"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cualquier día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "N’importe quel jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutti i giorni"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "どの日でも"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 요일"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Każdy dzień"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qualquer dia"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Herhangi bir gün"
-          }
-        }
-      }
-    },
     "Belt progression" : {
       "comment" : "Title of the belts on the Level page",
       "localizations" : {
@@ -4727,7 +4668,7 @@
       }
     },
     "%@ best day" : {
-      "comment" : "The weekday the learner answers best on, big, then a small label, such as “Friday best day”. On an even week, the day is “Any day”."
+      "comment" : "The weekday the learner answers best on, big, then a small label, such as “Friday best day”."
     },
     "%@ today" : {
       "comment" : "The buddy's Energy now, as a big number, such as “72% today”."
@@ -4827,6 +4768,12 @@
     },
     "Start a lesson" : {
       "comment" : "Main action on Statistics before any lesson"
+    },
+    "%@ every day" : {
+      "comment" : "The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label."
+    },
+    "Same" : {
+      "comment" : "When the learner scores about the same on every weekday: the Statistics overview's Best day value, and the big word of the Patterns page's “Same every day”. Keep it to one short word."
     }
   },
   "version" : "1.0"

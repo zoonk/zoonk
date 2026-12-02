@@ -294,11 +294,14 @@ private struct BestDayStatRow: View {
   private var value: String {
     guard let patterns else { return dash }
 
-    if case .best(let day) = patterns.dayVerdict {
+    switch patterns.dayVerdict {
+    case .best(let day):
       return day.weekday.localizedShortTitle()
+    case .even:
+      return ScorePatterns.sameEveryDay
+    case .notEnough:
+      return dash
     }
-
-    return patterns.bestDayName ?? dash
   }
 }
 
