@@ -180,3 +180,12 @@ export function formatWeekdayName({
 export function getHourFormatter(locale: string): Intl.DateTimeFormat {
   return new Intl.DateTimeFormat(getFormattingLocale(locale), { hour: "numeric", timeZone: "UTC" });
 }
+
+/** A stored time of day ("13:30") on a clock, in the language's own cycle ("1:30 PM", "13:30"). */
+export function formatTimeOfDay({ locale, time }: { locale: string; time: string }): string {
+  return new Intl.DateTimeFormat(getFormattingLocale(locale), {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(new Date(`1970-01-01T${time}:00.000Z`));
+}

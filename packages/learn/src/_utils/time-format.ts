@@ -1,7 +1,8 @@
 "use client";
 
+import { formatTimeOfDay } from "@zoonk/utils/date-format";
 import { formatDuration } from "@zoonk/utils/duration";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { useAppLocale } from "./locale";
 
 const SECONDS_PER_MINUTE = 60;
@@ -26,12 +27,7 @@ export function useStudyTimeFact(seconds: number): string | null {
 
 /** Takes a time of day as "13:30". */
 export function useFormatTimeOfDay() {
-  const format = useFormatter();
+  const locale = useAppLocale();
 
-  return (time: string): string =>
-    format.dateTime(new Date(`1970-01-01T${time}:00.000Z`), {
-      hour: "numeric",
-      minute: "2-digit",
-      timeZone: "UTC",
-    });
+  return (time: string): string => formatTimeOfDay({ locale, time });
 }
