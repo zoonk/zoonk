@@ -82,7 +82,6 @@ class UpNextStory(
     val queue: StoryQueue,
     val end: StoryEnd,
     val extra: (@Composable () -> Unit)?,
-    val headerActions: @Composable RowScope.() -> Unit,
 )
 
 /**
@@ -122,7 +121,7 @@ fun Story(
     val hasOpening = opening != null
     val upNext =
         queue?.takeIf { it.upNextInPlace }?.let { shown ->
-            host.upNext?.let { draw -> @Composable { story: StoryEnd -> draw(UpNextStory(shown, story, extra, headerActions)) } }
+            host.upNext?.let { draw -> @Composable { story: StoryEnd -> draw(UpNextStory(shown, story, extra)) } }
         }
     val end = ending ?: upNext
     val hasEnd = end != null

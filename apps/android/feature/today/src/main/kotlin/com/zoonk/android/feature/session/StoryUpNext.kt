@@ -100,10 +100,7 @@ fun StoryUpNext(
     TaskScaffold(
         onClose = end.onClose,
         title = { StoryDots(end) },
-        actions = {
-            input.headerActions(this)
-            TaskBlockMenu(skip, step = step)
-        },
+        actions = { TaskBlockMenu(skip, step = step) },
         note = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
         bottomBar = {
             TaskActionBar {
