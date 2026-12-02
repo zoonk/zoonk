@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +34,8 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.FocusTestFocusRow
@@ -40,7 +43,7 @@ import com.zoonk.api.models.FocusTestSubject
 
 private val FocusTestSubject.shownName: String get() = shortName ?: name
 
-/** Main's `FocusSubjects`: the subjects to focus on, each in an amber row with a crosshair and how its answers went. */
+/** Main's `FocusSubjects`: the subjects to focus on, each in an amber highlight with a crosshair and how its answers went. */
 @Composable
 internal fun FocusSubjects(
     rows: List<FocusTestFocusRow>,
@@ -48,16 +51,18 @@ internal fun FocusSubjects(
 ) {
     val tint = MaterialTheme.zoonk.warning
 
-    Column(Modifier.bleed(LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.bleed(LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(FOCUS_ROW_GAP)) {
         rows.forEach { row ->
             val subject = subjects.firstOrNull { it.key == row.subject.key }
-            Box(Modifier.clip(RoundedCornerShape(16.dp)).background(tint.copy(alpha = FOCUS_TINT))) {
-                ListRow(
-                    headline = { Text(row.subject.shortName ?: row.subject.name, fontWeight = FontWeight.Medium) },
-                    leading = { MarkIcon(R.drawable.ic_my_location, tint = tint) },
-                    meta = subject?.let { { SubjectResult(it) } },
-                )
-            }
+            ListRow(
+                headline = { Text(row.subject.shortName ?: row.subject.name, fontWeight = FontWeight.Medium) },
+                modifier = Modifier.heightIn(min = FOCUS_ROW_HEIGHT),
+                highlighted = true,
+                highlightColor = tint.copy(alpha = FOCUS_TINT),
+                highlightShape = RoundedCornerShape(ZoonkRadius.xxl),
+                leading = { MarkIcon(R.drawable.ic_my_location, tint = tint) },
+                meta = subject?.let { { SubjectResult(it) } },
+            )
         }
     }
 }
@@ -134,13 +139,20 @@ private fun AnswerCells(subject: FocusTestSubject) {
         List(right) { MaterialTheme.colorScheme.tertiary } +
             List(chosen - right) { MaterialTheme.colorScheme.error } +
             List(subject.dontKnow.toInt()) { unknown }
+    val scale = glyphScale()
 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        cells.forEach { Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(it)) }
+        cells.forEach { Box(Modifier.size(12.dp * scale).clip(RoundedCornerShape(3.dp * scale)).background(it)) }
     }
 }
 
 private const val FOCUS_TINT = 0.1f
+
+/** Main's `gap-2` between the tints, less the 2dp each highlight keeps from its row's edge. */
+private val FOCUS_ROW_GAP = 4.dp
+
+/** Main's `min-h-14` tint, plus the 2dp each highlight keeps from its row's edge. */
+private val FOCUS_ROW_HEIGHT = 60.dp
 private const val UNKNOWN_ALPHA = 0.3f
 private const val UNKNOWN_ALPHA_DARK = 0.55f
 private const val HALF = 0.5f
