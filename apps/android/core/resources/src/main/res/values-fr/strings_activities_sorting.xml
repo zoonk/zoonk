@@ -31,6 +31,8 @@
   "activities_sorting_name_on_spot": "740c039ebbaf98cedc74d6b9ec08c564fa88e4f524ab4c846441f56c91839b73",
   "activities_sorting_name_taken_off": "bbab5917e3913a85b533e75f5be565a94879929e3d0227202d369619e4091d52",
   "activities_sorting_names": "ffed8368815d040b11c7f791f83e63fcf712472ea23230ac3de39f9329fc635a",
+  "activities_sorting_names_dont_belong": "dd11966249274d861506f72ed0501bb94470bc57cc5f59b831715c22e7b969ec",
+  "activities_sorting_names_left_over": "2d698fb9ab5f208e0dab5a7f56b54a36f73551efa7bd8e99b94eb308d33704a9",
   "activities_sorting_no_cards": "8175d67e16195c5191b34fb4f367c6f9fbe891be6bb796d1fa56a6608b0e26e9",
   "activities_sorting_not_a_link": "d4b44a4bae477b10ca75dbea6b3b4313a32eab5b4d9bafc87a79c0550219f661",
   "activities_sorting_not_quite": "7fd9f5589f35ac228f40c74b7bc155139e7300c50b95e4c9080af1a9214c3d43",
@@ -42,6 +44,7 @@
   "activities_sorting_put_on_spot": "e3ce1802a070a5c74cf581ed8bc32ce17d45dae08f3485081de30c75153cc3c2",
   "activities_sorting_remove_link": "118177232f7c192ab378fcab9af1152e0413139c2ba820bbba9ea9c053a12f63",
   "activities_sorting_removed": "259ede62de2cbe6ae1077868b5b0a56067b996dba6860e895343dcc3e889bccf",
+  "activities_sorting_right_count": "888e615fe963ce0303e01f13ef6fb5d89f496bc09a8e5c24a2f64becb688e736",
   "activities_sorting_right_group": "69ecbf207e5c41296301b85737e0823dc8b0d1d22232024808e86fae19a1d679",
   "activities_sorting_right_order": "a0be98bee4575ea4592be780cde5d89b276ef91b78b86aa24266dfa24b65d457",
   "activities_sorting_show_real_dates": "d33b716ea2efe147b7fc010ce6d2f67f22d9d6767bbd65eb2fb98eeb2dda03cd",
@@ -49,6 +52,8 @@
   "activities_sorting_spot_empty": "4d5ff7a47b55e5be73b3f810ab9aa0f5d002645303fe3739347c16791a285e9d",
   "activities_sorting_spot_named": "133b74783232518f0934428359e45b3368954534aade0a1b11804d6aa1f585b5",
   "activities_sorting_spots_to_label": "fa5d40ce981ff1d3cb0d145ab5c35c3a3481d8e96fbc70169582fcd22352be7f",
+  "activities_sorting_step_where_you_had_it": "c5c310e285e3f7f9bc405527372b410339e09628416ac46880788c961940a761",
+  "activities_sorting_step_you_had_it_at": "91866ac2bd1407da9f2df7b4fc44304bdd0488b83bf6422723b638515d0c3df5",
   "activities_sorting_steps_in_your_order": "0aa66de15a702a280ee7e5c6cf78635e69a241633eb7ed1c836b66af9f1144f4",
   "activities_sorting_tap_a_name": "faba0a67c7a169f135b93b091b5da7347ff61a265087316ffaaa64c8ab54a7de",
   "activities_sorting_time_between": "ee6fc8a2d0b81d845fb3d23063df612d5a7cb13dcb09c9c9ffcb632ad39f5ff6",
@@ -97,16 +102,25 @@
     <string name="activities_sorting_right_group">%1$s, bon groupe</string>
     <!-- An item once checked, for TalkBack, like "Melting ice, wrong group". -->
     <string name="activities_sorting_wrong_group">%1$s, mauvais groupe</string>
-    <!-- How many items were sorted right, like "2 of 3 in the right group". -->
+    <!-- After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number. -->
+    <plurals name="activities_sorting_right_count">
+        <item quantity="one">%1$d sur %2$d dans le bon groupe</item>
+        <item quantity="many">%1$d sur %2$d dans le bon groupe</item>
+        <item quantity="other">%1$d sur %2$d dans le bon groupe</item>
+    </plurals>
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">%1$s appartient au groupe %2$s.</string>
     <string name="activities_sorting_badge_put_in_order">Mets dans l’ordre</string>
     <string name="activities_sorting_steps_in_your_order">Les étapes dans ton ordre</string>
     <string name="activities_sorting_drag_steps">Maintiens les étapes et fais-les glisser dans l’ordre.</string>
-    <!-- Above a process's steps in their true order, once checked. -->
+    <!-- In Explain, above a process's steps in their true order with why each comes there. -->
     <string name="activities_sorting_right_order">Le bon ordre</string>
     <!-- Where the learner had a step that's out of place, like "You had it at 3". -->
     <string name="activities_sorting_you_had_it_at">Tu l’avais placé en %1$d</string>
+    <!-- For TalkBack, before a checked step the learner had in its right place, like "Step 2, where you had it:". -->
+    <string name="activities_sorting_step_where_you_had_it">Étape %1$d, à la place où tu l’avais mise :</string>
+    <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
+    <string name="activities_sorting_step_you_had_it_at">Étape %1$d, tu l’avais mis à l’emplacement %2$d :</string>
     <!-- The name of the two columns of cards, for TalkBack. -->
     <string name="activities_sorting_cards_to_match">Cartes à associer</string>
     <!-- Before why a picked pair is wrong, like "Not quite: those two don't go together." The pair is wrong, not almost right. -->
@@ -192,6 +206,14 @@
     <string name="activities_sorting_every_spot_named">Chaque emplacement a un nom. Appuie sur un emplacement pour le modifier.</string>
     <!-- The name of the list of names to place, for TalkBack. -->
     <string name="activities_sorting_names">Noms</string>
+    <!-- The name of the names no spot took, once the diagram is checked, for TalkBack. -->
+    <string name="activities_sorting_names_left_over">Noms en trop</string>
+    <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
+    <plurals name="activities_sorting_names_dont_belong">
+        <item quantity="one">%1$d nom ne va pas dans le schéma.</item>
+        <item quantity="many">%1$d noms ne vont pas dans le schéma.</item>
+        <item quantity="other">%1$d noms ne vont pas dans le schéma.</item>
+    </plurals>
     <!-- Puts a name on a numbered spot, like "Put Aorta on spot 5". Also a TalkBack action on each name. -->
     <string name="activities_sorting_put_on_spot">Place %1$s à l’emplacement %2$d</string>
     <!-- The name of the list of numbered spots, for TalkBack. -->

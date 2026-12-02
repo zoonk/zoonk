@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "country_home_tag": "792d83a0b6eec22d3e2ff93a459bc1d92525bd0a271670f229534319d010a45c",
+  "settings_about_you_value": "f1c2aee77a9bad5a62f479d674a204c5662f7e17ee4364059ec332264a5a76c1",
   "settings_account_deleted": "2769f0548213563f46722a5d8e758b1086040ff78e4e5a69374408de37e9c2fd",
   "settings_account_deleted_title": "b3ddb8b53eb99c998c2e025f185c9adb11eb6e44509b9d86ed9579fdb1adedac",
   "settings_apple_not_revoked": "979307961f64cae39620e6a4163d1a920b0485b3ed66065fce85ccf462c608ae",
@@ -39,6 +40,7 @@
   "settings_preferences_sounds": "6611322af770aa2083c75fc1005ba2a6fc567b99dd6ec0f984ce27b2ea1bc3a6",
   "settings_privacy": "9048f1c4c5100451de9acc115335fcb05924ee1dbaa652e47da5a044f2425ee7",
   "settings_profile": "494268ff72df362db8606f4f816451ce99e024c3af2c8da8340d757a2edc8fec",
+  "settings_profile_name_preview": "2285fddf8b23b22b5670e8d0862237719b96435a0fdddedc1f0626ac4e7ba5f6",
   "settings_profile_needs_account": "ab146a696990f0df5a7acc691c32ec6e175a702b65be5b58b83dd5d720b57b5c",
   "settings_reminders_off": "a60c7b8133f3638f6552f22efad040605b3793dd870c449357b01d3d6df447aa",
   "settings_save": "1e793763352b79b2bfb5a7cfef2daacde5659b921895a284af821cab2276e4f6",
@@ -55,6 +57,8 @@
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">Désactivés</string>
     <string name="settings_profile">Profil</string>
+    <!-- Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty. -->
+    <string name="settings_profile_name_preview">Ton nom</string>
     <string name="settings_profile_needs_account">Crée un compte pour avoir un profil. Ton plan et ta progression te suivent.</string>
     <string name="settings_save">Enregistrer</string>
     <string name="settings_saved">Enregistré.</string>
@@ -96,9 +100,10 @@
     <string name="settings_home_country">Là où tu vis</string>
     <!-- Tag beside the country the learner said they live in, in a list of countries -->
     <string name="country_home_tag">Tu habites ici</string>
-    <!-- Under that setting. -->
     <!-- The tutor's offer to save where the learner lives: what it changes. -->
     <string name="settings_home_country_description">Pour tes exemples et tes nouveaux objectifs.</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">Non défini</string>
+    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
+    <string name="settings_about_you_value">%1$s sur %2$s</string>
 </resources>

@@ -5,12 +5,12 @@
   "pattern_done": "99ee4c687268fa7862de86504fbe6d05860fff1838df53771f6100cef030be49",
   "pattern_got_it": "823afbcb4c49592734ddbae097db6d606182bb28f40cf7f3682c157ff7db2800",
   "pattern_just_typos": "da7f10a196beacaab4eca6078c3d6f7a086ce144b176d83fde6d8180418923d4",
-  "pattern_keep_going": "7f4b57fd4b8439187706f5c0c1a26e8df5e7aeef2f7a93ec11eff42220e442a6",
   "pattern_practice": "e967d197689f2103baa7cbd3e6b63378a3c04a6db8d725349c4655cf9ba079e3",
   "pattern_rule": "f1cb71f6a8b54e3a20f2f4709d1311bf3e77dcc1e109c481f33bcf872fb759b8",
   "pattern_see_how_it_went": "5d36335f980aa980e3078e199563de6edd14e50946b0751ba2d63afda99cf58c",
   "pattern_see_rule": "40635e6d8ee063902ec6a91c061c9cee521d36c2782317bb932821b00dc308ff",
   "pattern_seen_times": "9564185803d4bcb564467b903183bab01168cb40a8f417526c8e06b686091f86",
+  "pattern_times": "6a1e5ac706a7e6bc819683cd7e3aa54cdaa74aa5ea9fc249c9664b9c1c536f8f",
   "pattern_title": "8d52821698ee8dad014dccd7026c3c4f303eb9e0018d03543356b115dffdb3d0",
   "pattern_typos_detail": "9c6598eb9d2d4c96e53b339551dac5c4636c66c67edb5a972cb2f3df4b2ff64c",
   "pattern_you_said": "0d58472b11e443760d325faaeab408a56043a3e68b87c57c0980dc4a917733b0"
@@ -25,15 +25,14 @@
         <item quantity="many">Cette erreur est apparue %d fois dans tes dernières réponses.</item>
         <item quantity="other">Cette erreur est apparue %d fois dans tes dernières réponses.</item>
     </plurals>
+    <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
+    <string name="pattern_times">%1$s×</string>
     <string name="pattern_practice">S’entraîner</string>
-    <!-- Heads the learner's other sentences that show the same mistake. -->
-    <!-- A sentence the learner said or wrote, in quotation marks. -->
     <string name="pattern_rule">La règle</string>
     <!-- Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">Tu as dit</string>
     <!-- Read aloud before the corrected sentence. -->
     <string name="pattern_correct_version">Version correcte</string>
-    <!-- Heads the learner's own wrong sentence beside its corrected version. -->
     <string name="pattern_see_rule">Voir la règle</string>
     <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">Voir le résultat</string>
