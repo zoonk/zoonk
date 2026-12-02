@@ -26,8 +26,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.HorizontalAlignmentLine
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MultiContentMeasurePolicy
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -135,12 +138,13 @@ internal fun MockColumnsChart(
 
 /**
  * Main's row: each column [COLUMN_WIDTH] wide, all narrowing alike only when they'd crowd the row,
- * the stubs taking what's left up to the flag, which ends the row; all on one baseline.
+ * the stubs taking what's left up to the flag, which ends the row; every bar ending on one line, however
+ * tall a font makes the labels around it.
  */
 private fun mockRow(stubs: Int) =
     MultiContentMeasurePolicy { (columns, stubParts, flags), constraints ->
         val gap = COLUMN_GAP.roundToPx()
-        val flag = flags.map { it.measure(Constraints(maxWidth = constraints.maxWidth)) }
+        val flag = flags.map { it.measure(Constraints(maxWidth = minOf(constraints.maxWidth, FLAG_MAX_WIDTH.roundToPx()))) }
         val flagWidth = flag.sumOf { it.width }
         val gaps = gap * (columns.size + stubParts.size + flag.size - 1).coerceAtLeast(0)
         val stubsLeast = if (stubParts.isEmpty()) 0 else stubsMinWidth(stubs).roundToPx()
@@ -155,15 +159,26 @@ private fun mockRow(stubs: Int) =
         val stubsWidth = (constraints.maxWidth - columnWidth * columns.size - flagWidth - gaps).coerceAtLeast(0)
         val placedStubs = stubParts.map { it.measure(Constraints.fixedWidth(stubsWidth)) }
         val parts = placedColumns + placedStubs + flag
-        val height = parts.maxOfOrNull { it.height } ?: 0
+        val bottoms = parts.map { part -> part[BarBottom].takeUnless { it == AlignmentLine.Unspecified } ?: part.height }
+        val line = bottoms.maxOrNull() ?: 0
+        val height = parts.indices.maxOfOrNull { line - bottoms[it] + parts[it].height } ?: 0
 
         layout(constraints.maxWidth, height) {
             var x = 0
-            parts.forEach { part ->
-                part.placeRelative(x, height - part.height)
+            parts.forEachIndexed { index, part ->
+                part.placeRelative(x, line - bottoms[index])
                 x += part.width + gap
             }
         }
+    }
+
+/** Where a column's bar ends, which the row lines every part up on. */
+private val BarBottom = HorizontalAlignmentLine(::maxOf)
+
+private fun Modifier.barBottom(): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height, mapOf(BarBottom to placeable.height)) { placeable.place(0, 0) }
     }
 
 /** The share a column fills: right answers, or the net score where wrong answers cost. */
@@ -195,6 +210,7 @@ private fun TakenColumn(
         ColumnLabel(if (labeled) percent else "", strong = true)
         Box(
             Modifier
+                .barBottom()
                 .fillMaxWidth()
                 .height(BAR_HEIGHT)
                 .clip(BAR_SHAPE)
@@ -232,6 +248,7 @@ private fun RunningColumn(
         ColumnLabel("")
         Box(
             Modifier
+                .barBottom()
                 .fillMaxWidth()
                 .height(BAR_HEIGHT)
                 .clip(BAR_SHAPE)
@@ -270,6 +287,7 @@ private fun NextColumn(
         ColumnLabel("")
         Box(
             Modifier
+                .barBottom()
                 .fillMaxWidth()
                 .height(BAR_HEIGHT)
                 .dashedBorder(2.dp, edge, BAR_SHAPE),
@@ -293,8 +311,8 @@ private fun PlannedStubs(count: Int) {
 
     BoxWithConstraints(
         Modifier
-            .height(BAR_HEIGHT + LABEL_HEIGHT + 6.dp)
-            .padding(bottom = LABEL_HEIGHT + 6.dp)
+            .barBottom()
+            .height(BAR_HEIGHT)
             .clearAndSetSemantics {},
     ) {
         val width = ((maxWidth - stubGap(count) * (count - 1)) / count).coerceIn(STUB_MIN_WIDTH, STUB_WIDTH)
@@ -331,7 +349,7 @@ private fun ExamFlag(date: LocalDate?) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         ColumnLabel("")
-        Box(Modifier.height(BAR_HEIGHT).padding(bottom = 20.dp), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.barBottom().height(BAR_HEIGHT).padding(bottom = 20.dp), contentAlignment = Alignment.BottomCenter) {
             Icon(painterResource(R.drawable.ic_flag), contentDescription = null, modifier = Modifier.size(20.dp))
         }
         ColumnLabel(date?.let { formatDate(it, locale, DateStyle.DayNoYear) }.orEmpty())
@@ -389,5 +407,8 @@ private val LABEL_MIN_SIZE = 5.sp
 private val COLUMN_WIDTH = 48.dp
 private val MIN_COLUMN_WIDTH = 12.dp
 private val COLUMN_GAP = 10.dp
+
+/** The exam's date under its flag shrinks past this, as the columns' dates do, rather than grow over the row. */
+private val FLAG_MAX_WIDTH = 64.dp
 private val BAR_CORNER = 8.dp
 private val BAR_SHAPE = RoundedCornerShape(BAR_CORNER)
