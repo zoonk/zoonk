@@ -91,7 +91,7 @@ export const SOUNDS = {
       { at: 0.58, decay: 0.4, gain: 0.08, pitch: "E6", voice: "bell" },
     ],
     room: 0.14,
-    use: "A duel lost: he wins",
+    use: "A duel lost: the Trickster wins",
   },
   fanfare: {
     haptics: [

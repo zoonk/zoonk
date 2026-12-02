@@ -116,7 +116,12 @@ function DayTimeReadout({ className }: { className?: string }) {
     <BigQuantity className={className}>
       {time.kind === "studied"
         ? t("{time} studied", { time: formatDuration(time.minutes) })
-        : t("{time} left", { time: formatDuration(time.minutes) })}
+        : t({
+            description:
+              "The study time left today, such as “25 min left”: {time} is always a duration, drawn large wherever your language puts it.",
+            message: "{time} left",
+            values: { time: formatDuration(time.minutes) },
+          })}
     </BigQuantity>
   );
 }

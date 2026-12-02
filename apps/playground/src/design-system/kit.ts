@@ -233,7 +233,7 @@ export const KIT_PIECES = [
       { id: "weekly", label: "Play a weekly fight" },
       { id: "hit", label: "A hit" },
       { id: "miss", label: "A block" },
-      { id: "last-chance", label: "One more and he wins" },
+      { id: "last-chance", label: "One more and the Trickster wins" },
       { id: "deciding", label: "The last plate" },
       { id: "tenth", label: "The last miss" },
       { id: "weekly-hit", label: "Weekly, a hit" },

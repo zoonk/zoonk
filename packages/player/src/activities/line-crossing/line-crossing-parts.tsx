@@ -20,9 +20,19 @@ export function useChangeWords() {
 
   // An axis's label is a name, not a sentence's subject, so each change is its label and a value.
   return (axis: string) => ({
-    down: t("{axis}: down", { axis }),
+    down: t({
+      description:
+        "How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move.",
+      message: "{axis}: down",
+      values: { axis },
+    }),
     same: t("{axis}: no change", { axis }),
-    up: t("{axis}: up", { axis }),
+    up: t({
+      description:
+        "How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move.",
+      message: "{axis}: up",
+      values: { axis },
+    }),
   });
 }
 
