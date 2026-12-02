@@ -35,7 +35,6 @@
   "challenge_prize": "d89ef011e01d214068bffb6697c672f0727943fd7832b366080ae16fc1e1ba08",
   "challenge_questions": "6272d4dbd9c9ad6c1077b0a1e9e8573ee6388ccaa643b090f186d3fb2fdd52e5",
   "challenge_result_at_end": "aa70e133d7172f552b503b414988142b581b3ed3bd6b1ae6e6075bb219ffdfcd",
-  "challenge_result_right": "ae4cbf42cfb6261c2cd0dc118195e28f92cb16018c09f4e5601aad7e299ed583",
   "challenge_section_questions": "0d434b9d57392c7fc77837155577407e94309094ad6f44215e4ebabec7f07722",
   "challenge_section_size": "6aaaba40b380f6e4eea08896b8689bc8a36054cb06b134a455c616c3c8a7374b",
   "challenge_see_result": "9a3dbde37631ba30802ddbed3166e1b909bded385d074003c9d718ef6e1b32ba",
@@ -47,10 +46,6 @@
   "challenge_topics_asked": "51181d4e8141d06d4804671621e584a4dce2828f41adff1a03ca3012aa12bb50",
   "challenge_topics_weekly": "5a578eb30c4f6e2a5425b265efb674ae4e4a3ce9e453a081af83079e3f3f9057",
   "challenge_topics_will_ask": "faac86a6578ab5b1fa60b2b4abe456ec0a2d6420d3f73690c3008d7330eed784",
-  "challenge_trickster_learned": "01916d9d9515b4b07bbb1cb989027bedf2f033f3c1604c9465cdcc98f9990c81",
-  "challenge_trickster_learned_sized": "973c58acf30dab58fb06a3f053f36eb63332662bec78e911f0d7bff4c96f006a",
-  "challenge_trickster_recordings": "a552393faee7807178eff92d54464179f6443bb4a137b8c966b2a5ccad81f0e8",
-  "challenge_trickster_recordings_sized": "d067792dea8581b5869b0490fd54cca814021bb7b52ede48dd7233ef65ddca7b",
   "challenge_undo": "3feb3fe24bcfa8c1815613a8402fb37b917da3813cbf9ff1a2769b3333ab140c",
   "challenge_weekly_detail": "23e733724cf806d7fb53fc5a83cb4fc575d6e82858892ea2d45c77d439c7e304",
   "challenge_writing": "a2b6e2da3700bb12944f7d5d12a9b3f0f64a7eb11102fafd46a83805be2486ef",
@@ -68,20 +63,6 @@
     <string name="challenge_writing_detail">Hazır olduğunda burada başlayacak.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Hilebaz’ı yen</string>
-    <!-- What a listening Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_recordings">Sınavdaki gibi dinleyeceğin ses kayıtlarıyla ilgili sorular.</string>
-    <!-- What a listening Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_recordings_sized">
-        <item quantity="one">%1$d soru, sınavdaki gibi çalınan kayıtlarla ilgili. Kazanmak için %2$s soruyu doğru cevapla.</item>
-        <item quantity="other">%1$d soru, sınavdaki gibi çalınan kayıtlarla ilgili. Kazanmak için %2$s soruyu doğru cevapla.</item>
-    </plurals>
-    <!-- What a Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_learned">Az önce öğrendiklerinle ilgili sorular.</string>
-    <!-- What a Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_learned_sized">
-        <item quantity="one">%1$d soru, az önce öğrendiklerinle ilgili. Kazanmak için %2$s soruyu doğru cevapla.</item>
-        <item quantity="other">%1$d soru, az önce öğrendiklerinle ilgili. Kazanmak için %2$s soruyu doğru cevapla.</item>
-    </plurals>
     <string name="challenge_weekly_detail">Bu hafta çalıştığın konularla ilgili sorular.</string>
     <plurals name="challenge_questions">
         <item quantity="one">%d soru</item>
@@ -89,11 +70,6 @@
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Beyin Gücü</string>
-    <!-- The learner's right answers (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_result_right">
-        <item quantity="one">%1$d/%2$d doğru</item>
-        <item quantity="other">%1$d/%2$d doğru</item>
-    </plurals>
     <string name="challenge_topics_weekly">Bu haftanın konuları</string>
     <string name="challenge_topics_asked">Sordukları</string>
     <string name="challenge_topics_will_ask">Soracakları</string>

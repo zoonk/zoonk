@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -52,6 +55,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.checkpoint.checkpointName
 import com.zoonk.android.feature.conversation.ChecklistRow
@@ -80,6 +84,7 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActionBar
@@ -181,7 +186,18 @@ fun ChallengeScreen(
                 skipId?.takeUnless { challenge.mock }?.let { id ->
                     studyBlockSkip(app, navigator, route.sessionId?.toUuidOrNull(), select = { it.id == id })
                 }
-            ChallengeView(challenge, ui, viewModel, navigator, route.sessionId, blockSkip = skip ?: StudyBlockSkipAction()) {
+            val view = LocalView.current
+            val profile by app.learningProfile.profile.collectShown()
+            val soundsOn = (profile as? LoadState.Loaded)?.value?.soundsEnabled ?: true
+            ChallengeView(
+                challenge,
+                ui,
+                viewModel,
+                navigator,
+                route.sessionId,
+                blockSkip = skip ?: StudyBlockSkipAction(),
+                onTheme = { app.sounds.play(SoundCue.Theme, view, silent = !soundsOn) },
+            ) {
                 scheduling = true
             }
         }
@@ -221,13 +237,14 @@ internal fun ChallengeView(
     navigator: AppNavigator,
     sessionId: String?,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
+    onTheme: () -> Unit = {},
     schedule: (() -> Unit)? = null,
 ) {
     val actions = remember(viewModel, navigator, sessionId, schedule) { ChallengeActions(viewModel, navigator, sessionId, schedule) }
     if (ui.writing) {
         WritingScreen(viewModel, navigator::closeTask, blockSkip)
     } else {
-        IntroScreen(challenge, ui, actions, blockSkip)
+        IntroScreen(challenge, ui, actions, blockSkip, onTheme)
     }
 }
 
@@ -363,6 +380,7 @@ private fun IntroScreen(
     ui: ChallengeUi,
     actions: ChallengeActions,
     blockSkip: StudyBlockSkipAction,
+    onTheme: () -> Unit,
 ) {
     val aside = asideFor(challenge)
     var span by remember { mutableStateOf<PageSpan?>(null) }
@@ -373,15 +391,54 @@ private fun IntroScreen(
 
         TaskScaffold(
             onClose = actions::close,
-            actions = { TaskBlockMenu(blockSkip) },
+            actions = { if (challenge.isDuel) DuelIntroMenu(blockSkip, aside) else TaskBlockMenu(blockSkip) },
             lonePage = true,
             bottomBar = { TaskActionBar { ChallengeFooter(challenge, ui, actions) } },
             note = if (isPreparing(challenge, ui)) ({ PreparingNote(challenge.goalId, actions) }) else null,
             aside = beside?.let { TaskAside(title = it.title) { it.content(false) } },
         ) { padding ->
             CenteredColumn(Modifier.padding(padding)) {
-                Intro(challenge)
-                if (!taskAsideBeside()) aside?.content?.invoke(true)
+                Intro(challenge, onTheme)
+                if (!taskAsideBeside() && !challenge.isDuel) aside?.content?.invoke(true)
+            }
+        }
+    }
+}
+
+/** A duel keeps its stage alone on a phone: what it asks opens from the header's menu, in a sheet. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DuelIntroMenu(
+    blockSkip: StudyBlockSkipAction,
+    aside: Aside?,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val topics = aside?.takeIf { !taskAsideBeside() }
+    TaskBlockMenu(
+        blockSkip,
+        other =
+            topics?.let {
+                { close ->
+                    DropdownMenuItem(
+                        text = { Text(it.title) },
+                        onClick = {
+                            close()
+                            open = true
+                        },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_checklist), contentDescription = null) },
+                    )
+                }
+            },
+    )
+    if (open && topics != null) {
+        ModalBottomSheet(onDismissRequest = { open = false }) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
+                Text(
+                    topics.title,
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                topics.content(false)
             }
         }
     }
@@ -440,7 +497,10 @@ private fun topicsTitle(challenge: Challenge): String? =
     }
 
 @Composable
-private fun Intro(challenge: Challenge) {
+private fun Intro(
+    challenge: Challenge,
+    onTheme: () -> Unit,
+) {
     val locale = currentLocale()
     val prize = formatNumber(challenge.reward.brainPower.toDouble(), locale)
     val questions =
@@ -482,56 +542,23 @@ private fun Intro(challenge: Challenge) {
                 listOfNotNull(
                     stringResource(R.string.challenge_call_level, formatMinutes(call.minutes.toInt(), locale), call.level.value),
                     call.goals?.let { pluralStringResource(R.plurals.challenge_call_goals, it.size, it.size) },
-                    challenge.passMark?.let { stringResource(R.string.challenge_call_to_win, it.toString()) },
+                    challenge.passMark?.takeIf { !weekly && it > 0 }?.let { stringResource(R.string.challenge_call_to_win, it.toString()) },
                 ),
                 prize,
             )
         }
 
-        weekly -> {
+        challenge.isDuel -> {
+            DuelIntro(challenge, onTheme)
+        }
+
+        else -> {
             IntroHeading(
                 title = stringResource(R.string.checkpoint_weekly),
                 whenText = whenText(challenge).takeIf { challenge.startTime != null },
                 detail = stringResource(R.string.challenge_weekly_detail),
             )
             Facts(listOfNotNull(questions), prize)
-        }
-
-        challenge.status == Challenge.Status.DONE -> {
-            TricksterArt(Modifier.size(104.dp), beaten = true)
-            IntroHeading(title = stringResource(R.string.checkpoint_beat))
-            result?.let {
-                val correct = it.correct.toInt()
-                Facts(listOf(pluralStringResource(R.plurals.challenge_result_right, correct, correct, it.total.toInt())))
-            }
-        }
-
-        else -> {
-            TricksterArt(Modifier.size(104.dp), reacts = true)
-            IntroHeading(title = stringResource(R.string.challenge_beat_trickster), eyebrow = rematch, detail = tricksterDetail(challenge))
-            Facts(emptyList(), prize)
-        }
-    }
-}
-
-/** Main's `useTricksterDetail`. */
-@Composable
-private fun tricksterDetail(challenge: Challenge): String {
-    val count = challenge.questions?.toInt()?.takeIf { it > 0 }
-    val passMark = challenge.passMark?.takeIf { it > 0 }?.toString()
-    val recordings = challenge.recordings != 0L
-
-    return when {
-        count == null || passMark == null -> {
-            stringResource(if (recordings) R.string.challenge_trickster_recordings else R.string.challenge_trickster_learned)
-        }
-
-        recordings -> {
-            pluralStringResource(R.plurals.challenge_trickster_recordings_sized, count, count, passMark)
-        }
-
-        else -> {
-            pluralStringResource(R.plurals.challenge_trickster_learned_sized, count, count, passMark)
         }
     }
 }
