@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -127,10 +128,12 @@ private fun SubjectResult(subject: FocusTestSubject) {
 private fun AnswerCells(subject: FocusTestSubject) {
     val chosen = (subject.asked - subject.dontKnow).toInt()
     val right = subject.right.toInt()
+    val dark = MaterialTheme.colorScheme.background.luminance() < HALF
+    val unknown = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (dark) UNKNOWN_ALPHA_DARK else UNKNOWN_ALPHA)
     val cells =
         List(right) { MaterialTheme.colorScheme.tertiary } +
             List(chosen - right) { MaterialTheme.colorScheme.error } +
-            List(subject.dontKnow.toInt()) { MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = UNKNOWN_ALPHA) }
+            List(subject.dontKnow.toInt()) { unknown }
 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         cells.forEach { Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(it)) }
@@ -139,3 +142,5 @@ private fun AnswerCells(subject: FocusTestSubject) {
 
 private const val FOCUS_TINT = 0.1f
 private const val UNKNOWN_ALPHA = 0.3f
+private const val UNKNOWN_ALPHA_DARK = 0.55f
+private const val HALF = 0.5f
