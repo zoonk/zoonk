@@ -18,7 +18,19 @@ const INTENSITY_CLASSES = [
   "bg-success",
 ] as const;
 
-export async function ActivityChart({ days }: { days: LearningActivityDay[] }) {
+export async function ActivityChart({
+  days,
+  recentOnPhone,
+  title,
+  titleHidden,
+  titleId = ACTIVITY_CHART_TITLE_ID,
+}: {
+  days: LearningActivityDay[];
+  recentOnPhone?: boolean;
+  title?: string;
+  titleHidden?: boolean;
+  titleId?: string;
+}) {
   const [t, legend, locale] = await Promise.all([
     getExtracted(),
     getExtracted("activityLegend"),
@@ -87,7 +99,10 @@ export async function ActivityChart({ days }: { days: LearningActivityDay[] }) {
           message: "Study time",
         }),
       }}
-      titleId={ACTIVITY_CHART_TITLE_ID}
+      recentOnPhone={recentOnPhone}
+      title={title}
+      titleHidden={titleHidden}
+      titleId={titleId}
     />
   );
 }
