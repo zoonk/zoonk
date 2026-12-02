@@ -6,7 +6,7 @@ import { LevelResult } from "../scenes/plan-scenes";
 import { FrozenReply } from "../scenes/real-thing-pains";
 
 export async function getConversationPracticePage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
     art: <FrozenReply />,

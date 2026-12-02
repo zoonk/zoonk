@@ -6,7 +6,7 @@ import { ReviewTimeline } from "../scenes/day-scenes";
 import { DoneButUnsure } from "../scenes/real-thing-pains";
 
 export async function getChallengesPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
     art: <DoneButUnsure />,

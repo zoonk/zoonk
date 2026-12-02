@@ -32,7 +32,7 @@ function Criterion({ name, share, value }: { name: string; share: number; value:
 }
 
 export async function EssayFeedback() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <SceneCard>
@@ -66,7 +66,7 @@ export async function EssayFeedback() {
 }
 
 export async function VersionChange() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   const rows = [
     { after: "4", before: "3", name: t("Thesis") },
@@ -112,7 +112,7 @@ export async function VersionChange() {
 }
 
 export async function CertificateScene() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <SceneCard>
@@ -144,7 +144,7 @@ export async function CertificateScene() {
 }
 
 export async function EssayErrors() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   const errors = [
     {

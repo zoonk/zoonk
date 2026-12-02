@@ -80,7 +80,7 @@ const COURSE_SPOTS = [
 ];
 
 export async function CareerHeap() {
-  const [t, { career }] = await Promise.all([getExtracted(), getExampleSet()]);
+  const [t, { career }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
   const words = [career.skipped, ...career.topics.map((topic) => topic.title)];
 
   return (
@@ -95,7 +95,7 @@ export async function CareerHeap() {
 }
 
 export async function GuessworkChart() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   const notes = [
     { className: "left-[0%] top-0", text: t("Post every day?"), turn: -5 },
@@ -133,7 +133,7 @@ export async function GuessworkChart() {
 }
 
 export async function SlideStack() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <Drawing className="max-w-lg">
@@ -165,7 +165,7 @@ export async function SlideStack() {
 }
 
 export async function StalledWeeks() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
   const weeks = [t("Week 1"), t("Week 2"), t("Week 3"), t("Week 4")];
 
   return (

@@ -6,7 +6,7 @@ import { EssayErrors, EssayFeedback, VersionChange } from "../scenes/proof-scene
 import { UnmarkedEssay } from "../scenes/real-thing-pains";
 
 export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
     art: <UnmarkedEssay />,

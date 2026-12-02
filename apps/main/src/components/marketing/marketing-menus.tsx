@@ -85,7 +85,7 @@ function MenuTrigger({
 }
 
 async function MenuHead({ menuId, title }: { menuId: string; title: string }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <div className="flex items-center justify-between gap-4 px-4 pt-5 pb-2 sm:hidden">
@@ -204,7 +204,7 @@ async function FeatureColumns({ current }: { current?: MarketingSlug }) {
 }
 
 async function SolutionsMenu({ current, pageKey }: { current?: MarketingSlug; pageKey: string }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
   const title = t("Solutions");
 
   return (
@@ -235,7 +235,7 @@ async function SolutionsMenu({ current, pageKey }: { current?: MarketingSlug; pa
 }
 
 async function FeaturesMenu({ current, pageKey }: { current?: MarketingSlug; pageKey: string }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
   const title = t("Features");
 
   return (
@@ -263,7 +263,7 @@ async function FeaturesMenu({ current, pageKey }: { current?: MarketingSlug; pag
 
 /** Under 360 px the two words don't fit beside "Log in", so one word opens both lists. */
 async function SiteMenu({ current, pageKey }: { current?: MarketingSlug; pageKey: string }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <nav
@@ -296,7 +296,7 @@ export async function MarketingNav({
   current?: MarketingSlug;
   section?: MarketingSection;
 }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
   const pageKey = current ?? section ?? "page";
 
   return (
