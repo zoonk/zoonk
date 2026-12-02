@@ -7,9 +7,8 @@ import {
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MicIcon, RotateCcwIcon } from "lucide-react";
+import { MicIcon, RotateCcwIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { KindDot } from "../_components/kind-tile";
 import { ListRowChevronSpace } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { useFormatIsoDate } from "../_utils/iso-date";
@@ -212,16 +211,41 @@ export function usePhaseMocksLine() {
   };
 }
 
+function MockRowEnd({
+  hasHref,
+  label,
+  movable,
+}: {
+  hasHref: boolean;
+  label: string;
+  movable: string | null;
+}) {
+  if (movable) {
+    return (
+      <span className="relative z-10 -my-2 flex">
+        <MockSchedule menuLabel={label} planItemId={movable} />
+      </span>
+    );
+  }
+
+  return hasHref ? <RowChevron /> : <ListRowChevronSpace />;
+}
+
+/**
+ * A mock exam on the path: its day, and while it's still to come, a "…" that moves or skips it.
+ */
 export function MockRow({
   challengeHref,
   date,
   examHref,
   planItemId,
+  rail = null,
 }: {
   challengeHref: (planItemId: string) => string;
   date: string;
   examHref: string | null;
   planItemId: string | null;
+  rail?: RailState | null;
 }) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
@@ -229,27 +253,43 @@ export function MockRow({
   const funded = plan.fundedMocks.find((mock) => mock.scheduledFor === date);
   const id = planItemId ?? funded?.id;
   const href = id ? challengeHref(id) : examHref;
+  const movable = id && (!funded || funded.status === "todo") ? id : null;
+  const title = t("Mock exam");
 
   return (
-    <div>
-      <EventRow href={href}>
-        <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-          <KindDot kind="mock" />
-        </span>
-        <PathRowBody value={<PlanDateText className={EVENT_DATE_CLASS} isoDate={date} />}>
-          <span className="font-medium">{t("Mock exam")}</span>
-          {funded?.minutes ? (
-            <span className="text-muted-foreground font-mono text-xs tabular-nums">
-              {formatDuration(funded.minutes)}
-            </span>
-          ) : null}
-        </PathRowBody>
-      </EventRow>
-      {id && (!funded || funded.status === "todo") && (
-        <div className="ps-7">
-          <MockSchedule planItemId={id} />
-        </div>
+    <div
+      className={cn(
+        PATH_ROW_CLASS,
+        "has-[a:hover]:bg-muted/70 has-[a:focus-visible]:ring-[3px]",
+        "has-[a:focus-visible]:ring-ring/50",
       )}
+      data-slot="path-row"
+      {...railProps(rail)}
+    >
+      <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
+        <span className="bg-background flex size-4 items-center justify-center rounded-full">
+          <TimerIcon aria-hidden="true" className="text-kind-mock size-4" />
+        </span>
+      </span>
+      <PathRowBody value={<PlanDateText className={EVENT_DATE_CLASS} isoDate={date} />}>
+        {href ? (
+          <LearnLink className="font-medium outline-none after:absolute after:inset-0" href={href}>
+            {title}
+          </LearnLink>
+        ) : (
+          <span className="font-medium">{title}</span>
+        )}
+        {funded?.minutes ? (
+          <span className="text-muted-foreground font-mono text-xs tabular-nums">
+            {formatDuration(funded.minutes)}
+          </span>
+        ) : null}
+      </PathRowBody>
+      <MockRowEnd
+        hasHref={href !== null}
+        label={t("More options for {title}", { title })}
+        movable={movable}
+      />
     </div>
   );
 }

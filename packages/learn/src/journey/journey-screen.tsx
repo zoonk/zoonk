@@ -55,6 +55,7 @@ export type JourneyLinks = JourneyPathLinks & {
   logbook: string | null;
   placementTest: string;
   mindMaps: string | null;
+  mocks: string | null;
   savedLessons: string | null;
   subject: (key: string) => string;
 };

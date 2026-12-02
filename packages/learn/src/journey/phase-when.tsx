@@ -2,6 +2,7 @@
 
 import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
+import { isInAnotherYear } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { usePlanScreen } from "../plan/plan-context";
 import { useFormatPlanDate } from "../plan/plan-date-text";
@@ -94,6 +95,7 @@ export function PhaseWhen({
   const phaseEndSpoken = usePhaseEndSpoken();
   const formatPlanDate = useFormatPlanDate();
   const endsWords = useEndsWords();
+  const { today } = usePlanScreen();
   const end = phaseEnd(phase);
 
   if (!end) {
@@ -119,7 +121,10 @@ export function PhaseWhen({
 
   const date = formatPlanDate(end.isoDate, {
     precision: end.precision,
-    weekday: phase.state === "current" && end.precision === "day",
+    weekday:
+      phase.state === "current" &&
+      end.precision === "day" &&
+      !isInAnotherYear({ isoDate: end.isoDate, today }),
   });
 
   return (

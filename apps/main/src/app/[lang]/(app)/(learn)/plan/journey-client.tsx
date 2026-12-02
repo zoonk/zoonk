@@ -155,6 +155,7 @@ function getJourneyLinks(
     levelTest: "/level-test",
     logbook: "/logbook",
     mindMaps: hasMindMaps ? "/mind-maps" : null,
+    mocks: goalKind === "exam" ? "/mock/new" : null,
     placementTest: "/placement-test",
     savedLessons: savedLessons ? "/saved-lessons" : null,
     subject: (key) => `/plan/${key}`,

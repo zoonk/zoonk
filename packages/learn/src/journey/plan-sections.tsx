@@ -9,6 +9,7 @@ import {
   HistoryIcon,
   LibraryIcon,
   NetworkIcon,
+  TimerIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
@@ -31,6 +32,7 @@ import { PATH_ROW_CLASS, PATH_ROW_LEADING_CLASS } from "./journey-phase-events";
 type MoreLinks = Pick<JourneyPathLinks, "exam"> & {
   completedLessons: string | null;
   mindMaps: string | null;
+  mocks: string | null;
   savedLessons: string | null;
 };
 
@@ -144,7 +146,7 @@ export function MoreSection({
   const t = useExtracted();
 
   const hasLinks = Boolean(
-    links.exam || links.savedLessons || links.completedLessons || links.mindMaps,
+    links.exam || links.mocks || links.savedLessons || links.completedLessons || links.mindMaps,
   );
 
   if (!hasLinks && !hasChildren) {
@@ -164,6 +166,11 @@ export function MoreSection({
 
       <ListGroup>
         {children}
+        {links.mocks && (
+          <MoreRow href={links.mocks} icon={<TimerIcon />}>
+            {t("Mock exams")}
+          </MoreRow>
+        )}
         {links.savedLessons && (
           <MoreRow href={links.savedLessons} icon={<BookmarkIcon />}>
             {t("Saved lessons")}
