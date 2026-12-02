@@ -6,7 +6,15 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { isoDateToUtc } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type Standing, StandingRow } from "../_components/standing-row";
+import {
+  ListRowBody,
+  ListRowButton,
+  ListRowContent,
+  ListRowLeading,
+  ListRowTitle,
+  ListRowTrailing,
+} from "../_components/list-group";
+import { type Standing, StandingMark, StandingRings } from "../_components/standing-row";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
 import { useLevelRangeFacts } from "../language/level-test/level-test-parts";
 import { LevelValue } from "../language/progress/level-value";
@@ -103,20 +111,26 @@ function PlanStanding({ onOpen, status }: { onOpen: () => void; status: PlanStat
   const showsPaused = showsPausedSchedule({ paused, status });
 
   return (
-    <StandingRow
-      aria-haspopup="dialog"
-      days={days}
-      localDate={localDate}
-      onClick={onOpen}
-      standing={showsPaused ? "onTrack" : getStanding(status)}
-    >
-      {showsPaused
-        ? t({
-            description: "The plan's schedule while the learner has paused the goal.",
-            message: "Paused",
-          })
-        : statusText(status)}
-    </StandingRow>
+    <ListRowButton aria-haspopup="dialog" onClick={onOpen}>
+      <ListRowLeading>
+        <StandingMark standing={showsPaused ? "onTrack" : getStanding(status)} />
+      </ListRowLeading>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle>
+            {showsPaused
+              ? t({
+                  description: "The plan's schedule while the learner has paused the goal.",
+                  message: "Paused",
+                })
+              : statusText(status)}
+          </ListRowTitle>
+        </ListRowContent>
+        <ListRowTrailing>
+          <StandingRings days={days} localDate={localDate} />
+        </ListRowTrailing>
+      </ListRowBody>
+    </ListRowButton>
   );
 }
 
