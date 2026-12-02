@@ -7,8 +7,6 @@ struct ListRow<Leading: View, Trailing: View>: View {
   let title: Text
   /// Main's `ListRowNumberedTitle`: a place in a list before the title, quiet and mono.
   var number: Int?
-  /// The list's highest place, so every number takes its width and the titles start on one edge.
-  var highestNumber: Int?
   var description: Text?
   var descriptionFacts: [String]
   var alignment = VerticalAlignment.center
@@ -17,14 +15,13 @@ struct ListRow<Leading: View, Trailing: View>: View {
   @ViewBuilder let trailing: Trailing
 
   init(
-    _ title: Text, number: Int? = nil, highestNumber: Int? = nil, description: Text? = nil,
+    _ title: Text, number: Int? = nil, description: Text? = nil,
     descriptionFacts: [String] = [], alignment: VerticalAlignment = .center,
     stackedLeadingSpacing: CGFloat? = nil,
     @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing
   ) {
     self.title = title
     self.number = number
-    self.highestNumber = highestNumber
     self.description = description
     self.descriptionFacts = descriptionFacts
     self.alignment = alignment
@@ -43,7 +40,7 @@ struct ListRow<Leading: View, Trailing: View>: View {
     } words: {
       HStack(alignment: .firstTextBaseline, spacing: 6) {
         if let number {
-          Text(verbatim: numberLead(number))
+          Text(verbatim: "\(number).")
             .layoutPart(.lead)
             .typeStyle(.data)
             .capitalsLevel(.data, with: .rowTitle)
@@ -71,13 +68,6 @@ struct ListRow<Leading: View, Trailing: View>: View {
         .typeStyle(.data)
         .foregroundStyle(.mutedForeground)
     }
-  }
-
-  /// "4." padded to the width of the list's "10.", in the mono lead, so the titles share an edge.
-  private func numberLead(_ number: Int) -> String {
-    let lead = "\(number)."
-    let width = highestNumber.map { "\($0).".count } ?? lead.count
-    return String(repeating: " ", count: max(0, width - lead.count)) + lead
   }
 
   @ViewBuilder private var titleText: some View {

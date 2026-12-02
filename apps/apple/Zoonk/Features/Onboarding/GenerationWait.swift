@@ -1169,6 +1169,9 @@ struct GenerationTimeline<Header: View>: View {
   var failure: GenerationFailure?
   var isActing = false
   var act: (() -> Void)?
+  /// Main's `retryInBar`: the screen's bar holds the way on, so a failure draws neither the bar nor
+  /// a notice, only the steps where the run stopped.
+  var retryInBar = false
   @ViewBuilder var header: Header
 
   var body: some View {
@@ -1177,7 +1180,9 @@ struct GenerationTimeline<Header: View>: View {
         header
 
         if let failure {
-          GenerationFailureNotice(failure: failure, isActing: isActing, act: act)
+          if !retryInBar {
+            GenerationFailureNotice(failure: failure, isActing: isActing, act: act)
+          }
         } else {
           GenerationWaitBar(wait: wait)
         }
@@ -1197,13 +1202,15 @@ struct GenerationTimeline<Header: View>: View {
 }
 
 extension GenerationWait.Phase {
-  /// A failed run stops at the phase it was in; one that never started has nothing running. The
-  /// API never names the phase that failed, so it's marked only where the run reported a step.
+  /// A failed run stops at the phase it was in, and the phases after it are never reached; one
+  /// that never started reaches none. The API never names the phase that failed, so it's marked
+  /// only where the run reported a step. A lost stream may still be running.
   func status(failure: GenerationFailure?) -> GenerationPhaseRow.Status {
     switch (state, failure) {
     case (.done, _): .done
-    case (.waiting, _), (.working, .notStarted?): .waiting
-    case (.working, .generation?): isReported ? .failed : .waiting
+    case (.waiting, .generation?), (.waiting, .notStarted?), (.working, .notStarted?): .notReached
+    case (.waiting, _): .waiting
+    case (.working, .generation?): isReported ? .failed : .notReached
     case (.working, _): .working
     }
   }
@@ -1212,9 +1219,11 @@ extension GenerationWait.Phase {
 extension GenerationTimeline where Header == EmptyView {
   init(
     wait: GenerationWait, failure: GenerationFailure? = nil, isActing: Bool = false,
-    act: (() -> Void)? = nil
+    act: (() -> Void)? = nil, retryInBar: Bool = false
   ) {
-    self.init(wait: wait, failure: failure, isActing: isActing, act: act) { EmptyView() }
+    self.init(
+      wait: wait, failure: failure, isActing: isActing, act: act, retryInBar: retryInBar
+    ) { EmptyView() }
   }
 }
 
@@ -1334,7 +1343,10 @@ struct GenerationPhaseRow: View {
     case waiting
     case working
     case done
+    /// Where a run that failed stopped.
     case failed
+    /// A step a run that stopped never got to.
+    case notReached
   }
 
   let phase: GenerationWait.Phase
@@ -1394,9 +1406,13 @@ struct GenerationPhaseRow: View {
         .typeStyle(.body)
         .foregroundStyle(.faint)
     case .failed:
-      Image(systemName: "exclamationmark.circle")
+      Image(systemName: "pause.circle")
         .typeStyle(.body)
-        .foregroundStyle(.destructiveText)
+        .foregroundStyle(.warningText)
+    case .notReached:
+      Circle()
+        .strokeBorder(.faint, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+        .frame(width: markWidth, height: markWidth)
     }
   }
 
@@ -1429,6 +1445,10 @@ struct GenerationPhaseRow: View {
       Text(
         "Stopped here", tableName: "Onboarding",
         comment: "VoiceOver: the step of a wait where a failed run stopped")
+    case .notReached:
+      Text(
+        "Not reached", tableName: "Onboarding",
+        comment: "VoiceOver: a step of a wait that stopped before getting to it")
     }
   }
 }

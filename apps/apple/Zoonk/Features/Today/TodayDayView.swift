@@ -35,6 +35,8 @@ struct TodayDayView: View {
   @State private var insightAnswer = VisitRequest<InsightAnswer>()
   @State private var uploadDraft = MaterialDraft()
   @State private var suggestedGoalAnswer = SuggestedGoalAnswer()
+  /// The moment of the next free lesson that Today already read the day again for.
+  @State private var rereadForLessonsAt: Date?
 
   enum Tap: Equatable {
     case archive
@@ -58,7 +60,7 @@ struct TodayDayView: View {
         ZoonkList {
           UnfinishedGoalSection()
           aside
-          TodayPracticeSection(view: view, language: language)
+          TodayPracticeSection(goalID: view.goal.id, language: language)
         }
       } content: { isBeside in
         ZoonkList {
@@ -122,6 +124,9 @@ struct TodayDayView: View {
     .task(id: view.isAwaitingOutlines && !isCovered ? view : nil) {
       await rereadWhileOutlining()
     }
+    .task(id: lessonsReturnAt) {
+      await rereadWhenLessonsReturn()
+    }
     .onDisappear {
       tapTask.leave()
       examChoice?.cancel()
@@ -142,11 +147,11 @@ struct TodayDayView: View {
     if horizontalSizeClass == .regular {
       BlockGridSection {
         aside
-        TodayPracticeSection(view: view, language: language)
+        TodayPracticeSection(goalID: view.goal.id, language: language)
       }
     } else {
       aside
-      TodayPracticeSection(view: view, language: language)
+      TodayPracticeSection(goalID: view.goal.id, language: language)
     }
   }
 
@@ -155,12 +160,11 @@ struct TodayDayView: View {
 
     return Section {
       VStack(alignment: .leading, spacing: 6) {
-        PageHeader(
-          view.hasOnlySkippedBlocks
-            ? Text("Nothing left for today", tableName: "Today")
-            : Text("Today", tableName: "Today", comment: "Today tab's title"),
-          supporting: dayLine
-        ) {
+        if view.isDayOff {
+          TitleBuddy(expression: .sleepy)
+        }
+
+        PageHeader(dayTitle, supporting: dayLine) {
           if let dayTime {
             if let mockDay = view.mockDay {
               ShorterDayTime(
@@ -194,6 +198,29 @@ struct TodayDayView: View {
       }
     }
     .listSectionSpacing(.compact)
+  }
+
+  /// Main's `useDayTitle`: the day's title says where the day stands, a day off, a done day, a
+  /// return after days away.
+  private var dayTitle: Text {
+    if view.hasOnlySkippedBlocks {
+      return Text("Nothing left for today", tableName: "Today")
+    }
+
+    if view.isDayOff {
+      return Text(
+        "Day off", tableName: "Today", comment: "Today's title on a day the plan has no study.")
+    }
+
+    if view.session.state == .done {
+      return Text(
+        "Done for today", tableName: "Today", comment: "Today's title once the day's list is done")
+    }
+
+    return view.isWelcomeBack
+      ? Text(
+        "Welcome back", tableName: "Today", comment: "Today's title on a return after days away")
+      : Text("Today", tableName: "Today", comment: "Today tab's title")
   }
 
   /// Once the day ends, show time actually studied rather than the plan's estimate.
@@ -379,28 +406,16 @@ struct TodayDayView: View {
     }
   }
 
-  @ViewBuilder
   private var aside: some View {
-    if !view.session.missions.isEmpty {
-      TodayMissionsSection(view: view, busy: busy, failed: failed, open: openMission)
-    }
-
-    TodayWeekSection(view: view)
-
-    // A phone leaves where the goal stands to the Plan.
-    if horizontalSizeClass == .regular {
-      TodayProgressSection(view: view)
-    }
+    TodayStatusSection(
+      view: view, disclosures: $disclosures, busy: busy, failed: failed, openMission: openMission)
   }
 
   /// One line under the title at most, and only what changes today: a normal day has none. A
-  /// return after days away leads with its welcome, so the plan's state waits for the learner to
-  /// start.
+  /// return after days away has none either, so the plan's state waits for the learner to start.
   private var dayLine: Text? {
     if view.isWelcomeBack {
-      return Text(
-        "Welcome back. Today is short, so it's easy to start again.", tableName: "Today",
-        comment: "Under Today's title on a return after days away, until the learner starts")
+      return nil
     }
 
     if view.lacksTime {
@@ -541,6 +556,32 @@ struct TodayDayView: View {
     }
 
     writingStalled = true
+  }
+
+  private var lessonsReturnAt: Date? {
+    guard case .usedUp(_, let availableAt?) = view.allowance?.shown("lessonStart")?.limit else {
+      return nil
+    }
+
+    return availableAt
+  }
+
+  /// At the cap, Today reads the day again once when the next free lesson comes back, so the limit's
+  /// row, the lesson's lock and Continue change together. A read that still names the same moment
+  /// doesn't ask again.
+  private func rereadWhenLessonsReturn() async {
+    guard let returnsAt = lessonsReturnAt, rereadForLessonsAt != returnsAt else {
+      return
+    }
+
+    do {
+      try await Task.sleep(for: .seconds(max(0, returnsAt.timeIntervalSinceNow)))
+    } catch {
+      return
+    }
+
+    rereadForLessonsAt = returnsAt
+    await store.today.refresh()
   }
 
   private var settledNotice: TodayView.Notice? {
@@ -712,6 +753,12 @@ extension TodayView {
 
     return session.freshStart == .welcomeBack && !studiedToday && !session.isStarted
       && state != .ahead && state != .rest
+  }
+
+  /// Main's `useIsDayOff`: a day the plan has no study, while its date hasn't passed.
+  var isDayOff: Bool {
+    !isPastDate
+      && (session.state == .rest || (session.state == .done && session.minutes.dailyGoal == 0))
   }
 
   /// The plan has more lessons than its days can hold.

@@ -583,11 +583,13 @@ final class PlacementTestRenderTests: XCTestCase {
     let context = PlanContext(goal: goal, plan: plan, adjust: { _ in }, show: { _ in })
     let row = try XCTUnwrap(PlanTestRow(goalId: goalID, plan: plan))
     try await capture(
-      "plan-skill-ranges", title: "English level", detail: "Reading B1–B2 · Listening A2–B1",
+      "plan-skill-ranges", title: "Reading B1–B2", detail: "Listening A2–B1",
       absent: ["B2+ → C1"]
     ) {
       ZoonkList {
-        PlanNumbersSection(context: context, syllabus: nil)
+        Section {
+          PlanSummary(context: context, syllabus: nil, opensPath: false)
+        }
         row
       }
       .environment(store)

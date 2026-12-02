@@ -177,6 +177,8 @@ struct StepHeader: View {
   var below: AnyView?
   /// The plan's reveal ends setup: no step after it has a title to line up with.
   var linesUpWithSteps = true
+  /// The buddy over the title, where the step is a moment of its own, such as a stopped wait.
+  var buddy: BuddyExpression?
 
   @Environment(\.onboardingAside) private var aside
 
@@ -190,6 +192,10 @@ struct StepHeader: View {
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 0) {
+        if let buddy {
+          TitleBuddy(expression: buddy)
+        }
+
         PageHeader(
           title,
           chip: subject.map { Chip(Text(verbatim: $0)) },

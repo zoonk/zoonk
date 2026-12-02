@@ -216,7 +216,7 @@
       }
     },
     "About you" : {
-      "comment" : "Over an About you question in onboarding\nTitle of the About you page",
+      "comment" : "Title of the About you page",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2343,7 +2343,7 @@
       }
     },
     "Skip the rest of the questions about you" : {
-      "comment" : "VoiceOver name of Skip all",
+      "comment" : "Under Skip all",
       "localizations" : {
         "de" : {
           "stringUnit" : {

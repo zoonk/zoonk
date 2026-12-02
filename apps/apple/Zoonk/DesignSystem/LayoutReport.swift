@@ -5,7 +5,6 @@ import SwiftUI
 enum LayoutPiece: String {
   case listGroup = "list-group"
   case choiceList = "choice-list"
-  case planRoadmap = "plan-roadmap"
   case statTiles = "stat-tiles"
   case weekRings = "week-rings"
 }

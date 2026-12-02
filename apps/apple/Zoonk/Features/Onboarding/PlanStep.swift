@@ -213,12 +213,13 @@ struct PlanBuilding: View {
         readGenerationID: view.generationId, generationID: run.id)
       let wait = holding == nil ? run.wait : run.wait.finished
       let failure = holding == nil ? run.failure : nil
-      let ready = ready(firstLesson)
+      let stopped = holding == nil && run.isStopped
+      let ready = stopped ? tryAgain(run) : ready(firstLesson)
 
       WaitScreen(
         deck: deck(run),
         goalID: view.goal.id,
-        progressTitle: Text(title),
+        progressTitle: Text(stopped ? stoppedTitle : title),
         ready: ready,
         library: ready == nil
           ? view.libraryCourse.map {
@@ -237,7 +238,7 @@ struct PlanBuilding: View {
         }
       } progress: {
         WaitHeading(
-          title: Text(title),
+          title: Text(stopped ? stoppedTitle : title),
           description: Text(
             holding != nil
               ? next.readyDescription
@@ -247,11 +248,13 @@ struct PlanBuilding: View {
                   comment: "Shown when a goal's plan stopped building, over the way to try again")
                 : LocalizedStringResource(
                   "We're choosing what to learn first and fitting it into your days. A new subject can take a minute or two.",
-                  table: "Onboarding", comment: "Shown while a goal's plan is built")))
+                  table: "Onboarding", comment: "Shown while a goal's plan is built")),
+          buddy: stopped ? .think : nil)
 
         Section {
           GenerationTimeline(
-            wait: wait, failure: failure, isActing: run.isRestarting, act: run.retry)
+            wait: wait, failure: failure, isActing: run.isRestarting, act: run.retry,
+            retryInBar: stopped)
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
@@ -281,6 +284,21 @@ struct PlanBuilding: View {
     .measuresWait(
       surface: "planWait", contentKind: "curriculum", goalID: view.goal.id,
       onboardingID: view.onboardingID)
+  }
+
+  private var stoppedTitle: LocalizedStringResource {
+    LocalizedStringResource(
+      "Building your plan stopped", table: "Onboarding",
+      comment: "Title when a goal's plan stopped building, over the steps and Try again")
+  }
+
+  /// Main's `retryInBar`: a plan that stopped building starts again from the bar.
+  private func tryAgain(_ run: FollowedRun) -> WaitReady? {
+    run.retry.map { retry in
+      WaitReady(
+        label: Text("Try again", tableName: "Onboarding", comment: "Starts a failed run again"),
+        action: retry)
+    }
   }
 
   private var title: LocalizedStringResource {
@@ -587,7 +605,7 @@ private struct PlanReveal: View {
   private func heading(_ goal: LearnerGoal) -> some View {
     StepHeader(
       title: Text(.planReady), description: Text(verbatim: goal.displayName),
-      linesUpWithSteps: false)
+      linesUpWithSteps: false, buddy: .cheer)
   }
 
   /// Main's `RevealPlan`: what the learner chose, to check before starting: the time a day and
@@ -597,7 +615,8 @@ private struct PlanReveal: View {
   private func planSections(goal: LearnerGoal, titled: Bool) -> some View {
     Section {
       VStack(alignment: .leading, spacing: 20) {
-        RevealReadouts(plan: plan, isExam: goal.kind == .exam)
+        RevealReadouts(
+          context: PlanContext(goal: goal, plan: plan, adjust: { adjusting = $0 }, show: { _ in }))
         ForEach(plan.examChoices) { choice in
           if let line = choice.followingLine {
             PlanChoiceLine(line: line) { adjusting = .choice(choice.group) }

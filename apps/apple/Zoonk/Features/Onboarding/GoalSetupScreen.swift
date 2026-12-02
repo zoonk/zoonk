@@ -82,7 +82,12 @@ private let stepScreens: Set<Components.Schemas.OnboardingStep> = [
 extension [Components.Schemas.OnboardingStep] {
   /// Core's `hasOnboardingQuestions`: About you screens are never setup still owed.
   var hasSetupQuestions: Bool {
-    contains { $0 != .plan && $0.profileQuestion == nil }
+    setupQuestionsLeft > 0
+  }
+
+  /// The setup questions still owed, About you screens left out.
+  var setupQuestionsLeft: Int {
+    count { $0 != .plan && $0.profileQuestion == nil }
   }
 }
 
@@ -209,6 +214,19 @@ private struct GoalSteps: View {
         Text("Your answers are kept", tableName: "Onboarding", comment: "Under Finish later")
       }
 
+      if SetupProgress.showsSkipAll(current: step, steps: view.steps) {
+        Button {
+          answer(["question": "skipProfile"])
+        } label: {
+          Text(
+            "Skip all", tableName: "AboutYou",
+            comment: "Skips the rest of the About you questions")
+          Text(
+            "Skip the rest of the questions about you", tableName: "AboutYou",
+            comment: "Under Skip all")
+        }
+      }
+
       if step.profileQuestion != nil {
         Button {
           answer(["forever": true, "question": "skipProfile"])
@@ -283,24 +301,6 @@ private struct GoalSteps: View {
               Image(systemName: "chevron.backward")
             }
           }
-          .disabled(isSaving)
-        }
-      }
-
-      if SetupProgress.showsSkipAll(current: step, steps: view.steps) {
-        ToolbarItem(placement: .primaryAction) {
-          Button {
-            answer(["question": "skipProfile"])
-          } label: {
-            Text(
-              "Skip all", tableName: "AboutYou",
-              comment: "Skips the rest of the About you questions")
-          }
-          .accessibilityLabel(
-            Text(
-              "Skip the rest of the questions about you", tableName: "AboutYou",
-              comment: "VoiceOver name of Skip all")
-          )
           .disabled(isSaving)
         }
       }
@@ -412,11 +412,7 @@ private struct GoalSteps: View {
 
     let memoryEnabled = view.profile.memoryEnabled
     var draft = ProfileDraft(saved, memoryEnabled: memoryEnabled)
-    var context = ProfileScreenContext(
-      eyebrow: String(
-        localized: "About you", table: "AboutYou",
-        comment: "Over an About you question in onboarding"),
-      skipDeclines: true, memoryEnabled: memoryEnabled)
+    var context = ProfileScreenContext(skipDeclines: true, memoryEnabled: memoryEnabled)
 
     // Only a question met for the first time takes these: one the learner answered keeps their answer.
     switch question {

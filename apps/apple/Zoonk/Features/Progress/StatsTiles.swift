@@ -33,7 +33,6 @@ struct StatTile<Icon: View, Value: View>: View {
 
   @Environment(\.statTileOpens) private var opens
   @Environment(\.statTileLone) private var lone
-  @Environment(\.statTileTitled) private var labelIsTitle
 
   var body: some View {
     VStack(alignment: .leading, spacing: lone ? 10 : 6) {
@@ -51,8 +50,8 @@ struct StatTile<Icon: View, Value: View>: View {
             DisclosureChevron()
           }
         }
-        .typeStyle(labelIsTitle ? .sectionTitle : .label)
-        .foregroundStyle(labelIsTitle ? Color(.foreground) : .faint)
+        .typeStyle(.label)
+        .foregroundStyle(.faint)
       }
 
       value
@@ -165,8 +164,6 @@ extension EnvironmentValues {
   @Entry var statTileOpens = false
   /// Main's lone stat: a grid of one tile draws it as its block's readout, with no box around it.
   @Entry var statTileLone = false
-  /// Main's plan tiles title their number as a section does, where a stats tile labels it.
-  @Entry var statTileTitled = false
 }
 
 /// Main's `StatTiles`: every row one height, so tiles of one grid match, and a lone tile drawn as

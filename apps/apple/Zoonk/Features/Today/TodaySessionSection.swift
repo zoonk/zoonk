@@ -6,6 +6,17 @@ struct TodayDisclosures {
   var planChange = false
   var showsDone = false
   var showsMore = false
+  var limit = false
+  var missions = false
+  var week = false
+  /// What a status row's sheet opens over Today, once the sheet is gone.
+  var afterSheet: TodayAfterSheet?
+}
+
+enum TodayAfterSheet {
+  case mission(StudyMission)
+  case open(AppRoute)
+  case subscribe
 }
 
 struct TodaySessionSection: View {
@@ -105,31 +116,25 @@ struct TodaySessionSection: View {
     }
 
     if let next {
-      if next.canTestOut, let chapterID = next.chapterId {
-        VStack(alignment: .blockTitle, spacing: 0) {
-          blockButton(next, isNext: true)
-            .contentShape(.rect)
-
-          TestOutLine {
-            router.open(.testOut(chapterId: chapterID))
-          }
-          .padding(.top, 6)
-        }
-        // A list row with a default-style button sends a tap anywhere in it to one of its buttons,
-        // which opened the test from the lesson's title; borderless, each answers only its own area.
-        .buttonStyle(.borderless)
-        .currentRow()
-      } else {
+      // The next block grows: its title a size up, its subject and its test on a line of their own.
+      VStack(alignment: .blockTitle, spacing: 10) {
         blockButton(next, isNext: true)
-          .currentRow()
+          .contentShape(.rect)
+
+        NextBlockLine(block: next, view: view) { chapterID in
+          router.open(.testOut(chapterId: chapterID))
+        }
       }
+      // A list row with a default-style button sends a tap anywhere in it to one of its buttons,
+      // which opened the test from the lesson's title; borderless, each answers only its own area.
+      .buttonStyle(.borderless)
+      .currentRow()
     }
 
     ForEach(Array(upcoming.prefix(shownUpcoming)), id: \.position) { block in
       if next == nil {
         rowWithOptions(block) {
-          BlockRow(
-            block: block, view: view, isNext: false, countsTowardMission: false, tagsExtra: true)
+          BlockRow(block: block, view: view, isNext: false, tagsExtra: true)
         }
       } else {
         blockButton(block, isNext: false)
@@ -159,12 +164,13 @@ struct TodaySessionSection: View {
   @ViewBuilder
   private func blockButton(_ block: StudyBlock, isNext: Bool) -> some View {
     let row = BlockRow(
-      block: block, view: view, isNext: isNext, countsTowardMission: countsTowardMission(block),
-      tagsExtra: true, isBusy: busy == .block(block.position),
-      failed: failed == .block(block.position))
+      block: block, view: view, isNext: isNext, tagsExtra: true,
+      isBusy: busy == .block(block.position), failed: failed == .block(block.position))
 
     rowWithOptions(block) {
-      if block.screen != .unknown && block.waitReason == nil && !block.preparing {
+      if block.screen != .unknown && block.waitReason == nil && !block.preparing
+        && !view.cappedPositions.contains(block.position)
+      {
         Button {
           open(block, false)
         } label: {
@@ -231,8 +237,7 @@ struct TodaySessionSection: View {
 
   @ViewBuilder
   private func doneRow(_ block: StudyBlock) -> some View {
-    let row = BlockRow(
-      block: block, view: view, isNext: false, countsTowardMission: false, tagsExtra: true)
+    let row = BlockRow(block: block, view: view, isNext: false, tagsExtra: true)
 
     rowWithOptions(block) {
       if let route = reopen(block) {
@@ -257,11 +262,6 @@ struct TodaySessionSection: View {
     }
 
     return block.lessonToReopen.map { .lesson(lessonId: $0) }
-  }
-
-  private func countsTowardMission(_ block: StudyBlock) -> Bool {
-    !session.fullMeal.earned
-      && session.missions.contains { !$0.isDone && $0.waitReason == nil && $0.opens(block) }
   }
 
 }
@@ -519,30 +519,30 @@ extension HorizontalAlignment {
   fileprivate static let blockTitle = HorizontalAlignment(BlockTitle.self)
 }
 
+/// Main's `BlockRow`: one line per block, its kind's mark, its title with why it's back or a
+/// draft waiting in it, and its minutes, or a lock where it can't start today. The next block's
+/// title is a size up. A finished row shows no minutes: they were the plan's estimate, not time
+/// studied.
 struct BlockRow: View {
   @Environment(TodayStore.self) private var today
 
   let block: StudyBlock
   let view: TodayView?
   let isNext: Bool
-  let countsTowardMission: Bool
   /// Today's list tags work past the day's own, which never counts toward it.
   var tagsExtra = false
   var isBusy = false
   var failed = false
-  var showsDetail = false
-  /// Said in place of the row's own line, such as a review's first explanations.
-  var lineOverride: String?
 
   var body: some View {
-    RowLayout(alignment: lineCount >= 3 ? .firstTextBaseline : .center) {
+    RowLayout(alignment: failed ? .firstTextBaseline : .center) {
       mark
     } words: {
       VStack(alignment: .leading, spacing: 2) {
-        Text(block.displayTitle)
+        title
           .layoutPart(.label, text: Text(verbatim: block.displayTitle))
-          .typeStyle(.rowTitle)
-          .foregroundStyle(block.isFinished ? .mutedForeground : .primary)
+          .typeStyle(isNext ? .nextBlockTitle : .rowTitle)
+          .foregroundStyle(block.isFinished || isLocked ? .mutedForeground : .primary)
 
         if failed {
           FailureLine(
@@ -552,48 +552,78 @@ struct BlockRow: View {
           )
           .typeStyle(.note)
         }
-
-        if let subjectLine {
-          Text(subjectLine)
-            .layoutPart(.note)
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
-
-        if let shownLine {
-          Text(shownLine)
-            .layoutPart(.note)
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
       }
       .alignmentGuide(.blockTitle) { $0[.leading] }
     } value: {
       trailing
     }
-    .accessibilityElement(children: .combine)
-    .accessibilityValue(status)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(verbatim: block.displayTitle + spokenState))
+    .accessibilityHint(block.remedialLine.map { Text($0) } ?? Text(verbatim: ""))
+    .accessibilityValue(
+      isNext
+        ? Text("Next", tableName: "Today", comment: "The day's next block") : Text(verbatim: ""))
   }
 
-  private var shownLine: String? {
-    block.isFinished && block.maps == nil ? nil : line
-  }
+  /// The title, then why it's back (main's `BackAgainMark`) or the draft waiting in it, as small
+  /// marks in its last line.
+  private var title: Text {
+    var line = Text(block.displayTitle)
 
-  /// Main's `RowLines`: on Today's list, the subject on a day of several subjects, or optional
-  /// study, finished rows included.
-  private var subjectLine: String? {
-    guard block.maps == nil, let view, !showsDetail,
-      view.session.showsSubjects || block.subjectExtra != nil
-    else {
-      return nil
+    if block.remedialLine != nil {
+      line = Text("\(line) \(Self.titleMark("repeat"))")
     }
 
-    return block.subjectLine(document: view.goal.examDocument ?? .notice)
+    if block.hasWritingDraft == true {
+      line = Text("\(line) \(Self.titleMark("doc.text"))")
+    }
+
+    return line
   }
 
-  /// The title and the lines under it, for where the mark sits (craft E5).
-  private var lineCount: Int {
-    1 + (failed ? 1 : 0) + (subjectLine == nil ? 0 : 1) + (shownLine == nil ? 0 : 1)
+  /// Main's title marks: quiet, the size of a row's icon whatever the title's size.
+  private static func titleMark(_ symbol: String) -> Text {
+    Text(Image(systemName: symbol))
+      .font(.footnote.weight(.regular))
+      .foregroundStyle(.mutedForeground)
+  }
+
+  private var isLocked: Bool {
+    view?.cappedPositions.contains(block.position) == true
+      || block.writingAvailability?.isTomorrow == true
+  }
+
+  /// What the title leaves out that VoiceOver says after it.
+  private var spokenState: String {
+    let draft =
+      block.hasWritingDraft == true
+      ? String(
+        localized: ", draft saved", table: "Today",
+        comment:
+          "Read after a writing block's title on Today when the learner has a draft saved, as in “Write the 30-line question, draft saved”."
+      ) : ""
+
+    switch block.status {
+    case .completed:
+      return draft
+        + String(
+          localized: ", done", table: "Today", comment: "Said after a finished block's title")
+    case .skipped:
+      return draft
+        + String(
+          localized: ", skipped", table: "Today", comment: "Said after a skipped block's title")
+    case .active, .pending:
+      if view?.cappedPositions.contains(block.position) == true {
+        return draft
+          + String(
+            localized: ", locked until more free lessons come back", table: "Today",
+            comment:
+              "Said after the title of a lesson the learner can't start until more free lessons come back"
+          )
+      }
+
+      return draft
+    }
   }
 
   @ViewBuilder
@@ -606,16 +636,12 @@ struct BlockRow: View {
           extraTag
         }
 
-        if countsTowardMission {
-          Image(systemName: "checklist")
-            .foregroundStyle(.brain)
-            .accessibilityLabel(
-              Text(
-                "Counts toward a mission", tableName: "Today",
-                comment: "A block that moves today's missions"))
-        }
-
-        if !block.isAlreadyFixed {
+        if isLocked {
+          Image(systemName: "lock")
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .accessibilityHidden(true)
+        } else if !block.isAlreadyFixed {
           Text(studyDuration(minutes: block.estimatedMinutes))
             .typeStyle(.data)
             .foregroundStyle(.mutedForeground)
@@ -634,6 +660,7 @@ struct BlockRow: View {
     .chip()
   }
 
+  /// A block still being written wears the wait as its mark.
   @ViewBuilder
   private var mark: some View {
     switch block.status {
@@ -642,29 +669,110 @@ struct BlockRow: View {
     case .skipped:
       StatusMark(status: .skippedBlock)
     case .active, .pending:
-      KindMark(kind: block.learnKind)
-        .frame(minWidth: 20)
+      if today.isGettingReady(block, in: view) {
+        ProgressView()
+          .controlSize(.mini)
+          .frame(minWidth: 20)
+          .accessibilityLabel(Text("Getting ready…", tableName: "Today"))
+      } else {
+        KindMark(kind: block.learnKind)
+          .frame(minWidth: 20)
+      }
+    }
+  }
+}
+
+/// Main's `NextLine`: the next block's second line, its subject where the day mixes subjects, why
+/// its writing can't start today, and its test.
+struct NextBlockLine: View {
+  let block: StudyBlock
+  let view: TodayView
+  let takeTest: (String) -> Void
+
+  var body: some View {
+    if subject != nil || refusal != nil || testChapter != nil {
+      HStack(spacing: 8) {
+        if let subject {
+          Text(subject)
+            .chip(filled: true)
+            .foregroundStyle(Color(.foreground))
+        }
+
+        if let refusal {
+          Text(refusal)
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
+        }
+
+        Spacer(minLength: 0)
+
+        if let testChapter {
+          Button {
+            takeTest(testChapter)
+          } label: {
+            Label {
+              Text("Take the test", tableName: "Today")
+            } icon: {
+              Image(systemName: "forward")
+            }
+          }
+          .buttonStyle(.outline)
+          .controlSize(.small)
+        }
+      }
     }
   }
 
-  /// The row's own line, under its subject.
-  private var line: String? {
-    if today.isGettingReady(block, in: view) {
-      return String(localized: "Getting ready…", table: "Today")
+  private var subject: String? {
+    guard view.session.showsSubjects || block.subjectExtra != nil else {
+      return nil
     }
 
-    return lineOverride ?? (showsDetail ? block.detail : block.label)
+    return block.subjectLine(document: view.goal.examDocument ?? .notice)
   }
 
-  private var status: Text {
-    switch block.status {
-    case .completed:
-      Text("Done", tableName: "Today", comment: "A finished block")
-    case .skipped:
-      Text("Skipped", tableName: "Today", comment: "A skipped block")
-    case .active, .pending:
-      isNext ? Text("Next", tableName: "Today", comment: "The day's next block") : Text("")
+  private var refusal: String? {
+    if case .tomorrow(let returnsOn) = block.writingAvailability {
+      return WritingLabels.gradingReturns(returnsOn)
     }
+
+    return nil
+  }
+
+  private var testChapter: String? {
+    block.canTestOut ? block.chapterId : nil
+  }
+}
+
+extension WritingAvailability {
+  var isTomorrow: Bool {
+    if case .tomorrow = self {
+      return true
+    }
+
+    return false
+  }
+}
+
+extension TodayView {
+  /// Main's `getCappedPositions`: the blocks a learner can't start at the cap. Next skips them, so
+  /// the next block is one the learner can start, unless nothing else is left: then it's capped too.
+  var cappedPositions: Set<Int> {
+    guard allowance?.shown("lessonStart")?.limit != nil else {
+      return []
+    }
+
+    func needsAdmission(_ block: StudyBlock) -> Bool {
+      block.kind == .learn && block.status == .pending
+    }
+
+    let open = session.blocks.filter { !$0.isFinished }
+    let nextIsOnlyWay = open.allSatisfy(needsAdmission)
+
+    return Set(
+      open.filter {
+        needsAdmission($0) && ($0.position != session.nextPosition || nextIsOnlyWay)
+      }.map(\.position))
   }
 }
 

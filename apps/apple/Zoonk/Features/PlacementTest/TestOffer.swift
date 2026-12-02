@@ -221,6 +221,13 @@ enum TestCopy {
       localized: "About \(studyDuration(minutes: minutes))", table: "Onboarding")
   }
 
+  /// A row's end: the test's result opens from it.
+  static var result: String {
+    String(
+      localized: "Result", table: "Onboarding",
+      comment: "A row's end: the test's result opens from it.")
+  }
+
   static func question(_ number: Int, of total: Int) -> String {
     String(
       localized: "Question \(number) of \(total)", table: "Onboarding")

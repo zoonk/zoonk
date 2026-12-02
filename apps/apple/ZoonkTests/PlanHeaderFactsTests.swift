@@ -6,15 +6,14 @@ final class PlanHeaderFactsTests: XCTestCase {
   func testAPausedGoalCountsNoDaysToItsOwnDate() throws {
     let plan = try goalPlanFixture(targetDate: "2027-03-05")
 
-    XCTAssertEqual(planDaysLeft(plan, goal: goal(.learn, .active))?.shown, "60 days left")
-    XCTAssertNil(planDaysLeft(plan, goal: goal(.learn, .paused)))
-    XCTAssertNil(planDaysLeft(plan, goal: goal(.language, .paused)))
+    XCTAssertEqual(plan.daysLeft(isExam: false, isPaused: false), 60)
+    XCTAssertNil(plan.daysLeft(isExam: false, isPaused: true))
   }
 
   func testAPausedExamStillCountsDownToItsDay() throws {
     let plan = try goalPlanFixture(targetDate: "2027-03-05")
 
-    XCTAssertEqual(planDaysLeft(plan, goal: goal(.exam, .paused))?.shown, "60 days left")
+    XCTAssertEqual(plan.daysLeft(isExam: true, isPaused: true), 60)
   }
 
   func testAMonthsYearIsSmallWithItsOwnUnitAndTheGapBesideIt() {
@@ -92,12 +91,6 @@ final class PlanHeaderFactsTests: XCTestCase {
     XCTAssertEqual(dailyTimeText(weekdays, perDay: true).text, "20\u{00A0}min a day")
     XCTAssertEqual(
       dailyTimeText(both, perDay: true).text, "20\u{00A0}min · 30\u{00A0}min weekends")
-  }
-
-  private func goal(_ kind: LearnerGoal.Kind, _ status: LearnerGoal.Status) -> LearnerGoal {
-    LearnerGoal(
-      dailyMinutes: 30, id: "goal", kind: kind, language: "en", status: status,
-      targetDate: "2027-03-05", displayName: "Goal", title: "Goal")
   }
 
   private func shape(weekend: Int?) throws -> GoalPlan.WeekShape {

@@ -73,7 +73,9 @@ extension StudyMission {
 }
 
 extension StudyMission {
-  func name(buddy: String) -> String {
+  /// The week's item is a conversation when it's a call (`weeklyCall`), and a fight with the
+  /// Trickster otherwise.
+  func name(buddy: String, weeklyCall: Bool = false) -> String {
     switch kind {
     case .review:
       String(localized: "Review", table: "Today", comment: "Mission: do the day's review")
@@ -91,7 +93,12 @@ extension StudyMission {
         : String(
           localized: "Beat the Trickster", table: "Today", comment: "Mission: a phase challenge")
     case .weeklyChallenge:
-      String(localized: "Weekly challenge", table: "Today", comment: "The week's challenge block")
+      weeklyCall
+        ? String(
+          localized: "Have the conversation", table: "Today",
+          comment: "Mission: the week's conversation")
+        : String(
+          localized: "Beat the Trickster", table: "Today", comment: "Mission: a phase challenge")
     case .mock:
       String(localized: "Take the mock exam", table: "Today", comment: "Mission: a mock exam")
     case .essay:
@@ -121,6 +128,8 @@ struct MissionRow: View {
   let buddyName: String
   /// What the row is called when it isn't the mission's own name, as a first step's.
   var name: String?
+  /// The week's item is a call.
+  var weeklyCall = false
   /// Its place among the missions a result just completed, which stamp in one after another.
   var justDone: Int?
   var isBusy = false
@@ -159,7 +168,7 @@ struct MissionRow: View {
   }
 
   private var text: some View {
-    let title = Text(name ?? mission.name(buddy: buddyName))
+    let title = Text(name ?? mission.name(buddy: buddyName, weeklyCall: weeklyCall))
     return VStack(alignment: .leading, spacing: 2) {
       title
         .layoutPart(.label, text: title)

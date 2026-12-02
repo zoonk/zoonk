@@ -503,6 +503,8 @@ struct PlanPhase: Decodable, Equatable, Identifiable, Sendable {
   let mocks: Mocks
   /// Exam phases come without a name; see `PlanPhase.title`.
   let name: String?
+  /// Its study time, which sizes it beside the others while it has no dates.
+  var hours: Double?
   /// How finely its end is known: a phase years away names only its year.
   let precision: PlanForecast.Precision?
   let startDate: String?

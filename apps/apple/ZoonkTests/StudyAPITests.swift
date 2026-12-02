@@ -143,12 +143,12 @@ final class StudyAPITests: XCTestCase {
       let block = try JSONDecoder().decode(
         StudyBlock.self, from: JSONSerialization.data(withJSONObject: fixture))
 
-      XCTAssertEqual(block.label, expectedLine)
       XCTAssertEqual(block.detail, expectedLine)
     }
   }
 
-  /// A remedial row says only why it's in the day, in both of Today's places for a row's line.
+  /// A remedial row says why it's in the day: the reason its mark on Today names, and its line
+  /// where the block is told on its own.
   func testRemedialRowsSayWhyTheyAreInTheDay() throws {
     let base = try XCTUnwrap(
       JSONSerialization.jsonObject(with: Data(Self.block.utf8)) as? [String: Any])
@@ -179,7 +179,7 @@ final class StudyAPITests: XCTestCase {
         StudyBlock.self, from: JSONSerialization.data(withJSONObject: fixture))
 
       XCTAssertEqual(block.displayTitle, title)
-      XCTAssertEqual(block.label, line)
+      XCTAssertEqual(block.remedialLine, line)
       XCTAssertEqual(block.detail, line)
       XCTAssertEqual(block.learnKind, block.kind == .learn ? .lesson : .mistakes)
     }
@@ -203,7 +203,8 @@ final class StudyAPITests: XCTestCase {
 
     XCTAssertNil(block.returning)
     XCTAssertEqual(block.displayTitle, plain.displayTitle)
-    XCTAssertEqual(block.label, plain.label)
+    XCTAssertEqual(block.remedialLine, plain.remedialLine)
+    XCTAssertEqual(block.detail, plain.detail)
   }
 
   /// A day's mistakes all fixed elsewhere since it opened: the row says so, with no line, until
@@ -223,7 +224,7 @@ final class StudyAPITests: XCTestCase {
     let pending = try row(status: "pending")
     XCTAssertTrue(pending.isAlreadyFixed)
     XCTAssertEqual(pending.displayTitle, "Already fixed")
-    XCTAssertNil(pending.label)
+    XCTAssertNil(pending.remedialLine)
     XCTAssertNil(pending.detail)
 
     let done = try row(status: "completed")
