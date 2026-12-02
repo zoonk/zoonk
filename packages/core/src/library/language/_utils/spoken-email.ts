@@ -6,7 +6,7 @@ function englishEmailPattern(dot: string): RegExp {
   const domain = String.raw`${EMAIL_DOMAIN_LABEL}(?:${continuation})+`;
 
   return new RegExp(
-    String.raw`(?<![\w.'’+@-])(?<address>${EMAIL_LOCAL_PART}(?:@|\s+at\s+)${domain})(?![\w+@-]|${continuation})`,
+    String.raw`(?<![\w.'’+@-])(?<address>${EMAIL_LOCAL_PART}(?:[ \t]*@[ \t]*|\s+at\s+)${domain})(?![\w+@-]|${continuation})`,
     "giu",
   );
 }
@@ -26,6 +26,7 @@ const EMAIL_SYMBOLS: Readonly<Record<string, string>> = {
 function emailToken(address: string): string {
   return address
     .toLowerCase()
+    .replaceAll(/[ \t]*@[ \t]*/gu, "@")
     .replaceAll(/\.\s+/gu, ".")
     .replaceAll(
       /\s+(?<symbol>at|dot|hyphen|period|plus|underscore)\s+/gu,

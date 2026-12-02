@@ -101,6 +101,11 @@ describe(matchSpokenAnswer, () => {
       heard: "My email address is alex at example dot com",
     },
     { correct: true, expected: "Is it alex at example dot com?", heard: "Is it alex@example.com?" },
+    { correct: true, expected: "Email alex@example.com", heard: "Email alex @example.com" },
+    { correct: true, expected: "Email alex@example.com", heard: "Email alex@ example.com" },
+    { correct: true, expected: "Email alex@example.com", heard: "Email alex @ example.com" },
+    { correct: true, expected: "Email alex @ example.com", heard: "Email alex@example.com" },
+    { correct: false, expected: "Email alex@example.com", heard: "Email alex @ example.org" },
     {
       correct: true,
       expected: "My email is alex@example.com",
