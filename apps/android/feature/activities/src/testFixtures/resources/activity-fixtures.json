@@ -30,49 +30,22 @@
         "question": "What is the garden's area?"
       },
       "fields": {
-        "height": {
-          "parts": [
-            10,
-            4
-          ],
-          "total": 14
-        },
+        "height": { "parts": [10, 4], "total": 14 },
         "model": "area",
         "unit": "m",
-        "width": {
-          "parts": [
-            20,
-            3
-          ],
-          "total": 23
-        }
+        "width": { "parts": [20, 3], "total": 23 }
       },
       "prompt": "A garden bed is 23 m by 14 m. Split it to find its area.",
       "template": "areaModel"
     },
-    "expected": {
-      "kind": "choice",
-      "optionId": "o1"
-    },
+    "expected": { "kind": "choice", "optionId": "o1" },
     "explore": {
       "content": {
         "fields": {
-          "height": {
-            "parts": [
-              10,
-              4
-            ],
-            "total": 14
-          },
+          "height": { "parts": [10, 4], "total": 14 },
           "model": "area",
           "unit": "m",
-          "width": {
-            "parts": [
-              20,
-              3
-            ],
-            "total": 23
-          }
+          "width": { "parts": [20, 3], "total": 23 }
         },
         "template": "areaModel"
       },
@@ -92,98 +65,40 @@
         "explanation": "Take 2 bags and 1 kg off each side and 2 bags balance 6 kg, so one bag weighs 3 kg.",
         "kind": "numeric",
         "question": "How heavy is one bag?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        },
+        "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "kg"
       },
       "fields": {
-        "equation": {
-          "left": "4*x + 1",
-          "right": "2*x + 7"
-        },
-        "hints": [
-          {
-            "hint": "Take the same off both sides.",
-            "move": "Took bags off one side"
-          }
-        ],
+        "equation": { "left": "4*x + 1", "right": "2*x + 7" },
+        "hints": [{ "hint": "Take the same off both sides.", "move": "Took bags off one side" }],
         "objects": [
-          {
-            "label": "One bag of rice",
-            "symbol": "x"
-          },
-          {
-            "label": "1 kg",
-            "symbol": "1"
-          }
+          { "label": "One bag of rice", "symbol": "x" },
+          { "label": "1 kg", "symbol": "1" }
         ],
         "steps": [
-          {
-            "left": "2*x + 1",
-            "right": "7",
-            "move": "Take 2 bags off each side"
-          },
-          {
-            "left": "2*x",
-            "right": "6",
-            "move": "Take 1 kg off each side"
-          },
-          {
-            "left": "x",
-            "right": "3",
-            "move": "Split into 2 equal groups"
-          }
+          { "left": "2*x + 1", "right": "7", "move": "Take 2 bags off each side" },
+          { "left": "2*x", "right": "6", "move": "Take 1 kg off each side" },
+          { "left": "x", "right": "3", "move": "Split into 2 equal groups" }
         ],
         "variable": "x"
       },
       "prompt": "Every bag weighs the same. Take the same off both sides until one bag is alone.",
       "template": "balance"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 3
-    },
+    "expected": { "kind": "numeric", "value": 3 },
     "explore": {
       "content": {
         "fields": {
-          "equation": {
-            "left": "4*x + 1",
-            "right": "2*x + 7"
-          },
-          "hints": [
-            {
-              "hint": "Take the same off both sides.",
-              "move": "Took bags off one side"
-            }
-          ],
+          "equation": { "left": "4*x + 1", "right": "2*x + 7" },
+          "hints": [{ "hint": "Take the same off both sides.", "move": "Took bags off one side" }],
           "objects": [
-            {
-              "label": "One bag of rice",
-              "symbol": "x"
-            },
-            {
-              "label": "1 kg",
-              "symbol": "1"
-            }
+            { "label": "One bag of rice", "symbol": "x" },
+            { "label": "1 kg", "symbol": "1" }
           ],
           "steps": [
-            {
-              "left": "2*x + 1",
-              "right": "7",
-              "move": "Take 2 bags off each side"
-            },
-            {
-              "left": "2*x",
-              "right": "6",
-              "move": "Take 1 kg off each side"
-            },
-            {
-              "left": "x",
-              "right": "3",
-              "move": "Split into 2 equal groups"
-            }
+            { "left": "2*x + 1", "right": "7", "move": "Take 2 bags off each side" },
+            { "left": "2*x", "right": "6", "move": "Take 1 kg off each side" },
+            { "left": "x", "right": "3", "move": "Split into 2 equal groups" }
           ],
           "variable": "x"
         },
@@ -194,35 +109,22 @@
     },
     "picture": null,
     "minTolerance": null,
-    "roundedAnswer": {
-      "places": null,
-      "value": 3
-    },
+    "roundedAnswer": { "places": null, "value": 3 },
     "value": 3
   },
   "formulaModel": {
     "baseMap": null,
     "content": {
       "check": {
-        "inputs": [
-          {
-            "name": "rate",
-            "value": 7
-          }
-        ],
+        "inputs": [{ "name": "rate", "value": 7 }],
         "answer": 3869.68,
         "explanation": "At 7% a year, $1,000 grows to $3,869.68 in 20 years.",
         "kind": "numeric",
         "question": "What is $1,000 worth after 20 years at 7% a year?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        },
+        "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "$"
       },
-      "data": {
-        "isExample": true
-      },
+      "data": { "isExample": true },
       "fields": {
         "compareAt": 5,
         "outputs": [
@@ -248,15 +150,10 @@
       "prompt": "Move the rate and watch $1,000 grow over 20 years.",
       "template": "formulaModel"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 3869.68
-    },
+    "expected": { "kind": "numeric", "value": 3869.68 },
     "explore": {
       "content": {
-        "data": {
-          "isExample": true
-        },
+        "data": { "isExample": true },
         "fields": {
           "compareAt": 5,
           "outputs": [
@@ -286,10 +183,7 @@
     },
     "picture": null,
     "minTolerance": null,
-    "roundedAnswer": {
-      "places": 0,
-      "value": 3870
-    },
+    "roundedAnswer": { "places": 0, "value": 3870 },
     "value": 2653.2977051444223
   },
   "guessReveal": {
@@ -300,10 +194,7 @@
         "explanation": "A day has 86,400 seconds, and 1,000,000 ÷ 86,400 is about 11.6.",
         "kind": "numeric",
         "question": "How many days is a million seconds?",
-        "tolerance": {
-          "kind": "relative",
-          "value": 0.01
-        }
+        "tolerance": { "kind": "relative", "value": 0.01 }
       },
       "fields": {
         "comparison": "Less than two weeks.",
@@ -315,14 +206,8 @@
           "expression": "1000000 / 86400",
           "kind": "computed",
           "workings": [
-            {
-              "expression": "1000000 / 60",
-              "label": "minutes"
-            },
-            {
-              "expression": "1000000 / 86400",
-              "label": "days"
-            }
+            { "expression": "1000000 / 60", "label": "minutes" },
+            { "expression": "1000000 / 86400", "label": "days" }
           ]
         },
         "unit": "days"
@@ -330,20 +215,11 @@
       "prompt": "How long is a million seconds?",
       "template": "guessReveal"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 11.57
-    },
+    "expected": { "kind": "numeric", "value": 11.57 },
     "explore": null,
     "picture": null,
-    "minTolerance": {
-      "kind": "relative",
-      "value": 0.1
-    },
-    "roundedAnswer": {
-      "places": 1,
-      "value": 11.6
-    },
+    "minTolerance": { "kind": "relative", "value": 0.1 },
+    "roundedAnswer": { "places": 1, "value": 11.6 },
     "value": 11.574074074074074
   },
   "numberLine": {
@@ -354,24 +230,14 @@
         "explanation": "Start at −3 and go up 8: it takes 3 to reach zero, then 5 more.",
         "kind": "numeric",
         "question": "What is the temperature at noon?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        },
+        "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "°C"
       },
       "fields": {
         "label": "Temperature",
         "max": 7,
         "min": -5,
-        "moves": [
-          {
-            "by": 3
-          },
-          {
-            "by": 5
-          }
-        ],
+        "moves": [{ "by": 3 }, { "by": 5 }],
         "start": -3,
         "step": 1,
         "unit": "°C"
@@ -379,24 +245,14 @@
       "prompt": "At 7 am it's −3 °C. By noon it's 8 degrees warmer.",
       "template": "numberLine"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 5
-    },
+    "expected": { "kind": "numeric", "value": 5 },
     "explore": {
       "content": {
         "fields": {
           "label": "Temperature",
           "max": 7,
           "min": -5,
-          "moves": [
-            {
-              "by": 3
-            },
-            {
-              "by": 5
-            }
-          ],
+          "moves": [{ "by": 3 }, { "by": 5 }],
           "start": -3,
           "step": 1,
           "unit": "°C"
@@ -408,10 +264,7 @@
     },
     "picture": null,
     "minTolerance": null,
-    "roundedAnswer": {
-      "places": null,
-      "value": 5
-    },
+    "roundedAnswer": { "places": null, "value": 5 },
     "value": 5
   },
   "stepSolver": {
@@ -474,13 +327,7 @@
       "template": "stepSolver"
     },
     "expected": {
-      "answer": {
-        "kind": "assignment",
-        "pairs": {
-          "discount": "a",
-          "tax": "b"
-        }
-      },
+      "answer": { "kind": "assignment", "pairs": { "discount": "a", "tax": "b" } },
       "kind": "interaction"
     },
     "explore": null,
@@ -520,45 +367,17 @@
         ],
         "question": "How much did CO₂ rise from 2010 to 2020?"
       },
-      "data": {
-        "source": {
-          "publisher": "NOAA",
-          "title": "Mauna Loa CO₂ record",
-          "year": 2024
-        }
-      },
+      "data": { "source": { "publisher": "NOAA", "title": "Mauna Loa CO₂ record", "year": 2024 } },
       "fields": {
         "points": [
-          {
-            "x": 1960,
-            "y": 317
-          },
-          {
-            "x": 1970,
-            "y": 326
-          },
-          {
-            "x": 2010,
-            "y": 390
-          },
-          {
-            "x": 2020,
-            "y": 414
-          }
+          { "x": 1960, "y": 317 },
+          { "x": 1970, "y": 326 },
+          { "x": 2010, "y": 390 },
+          { "x": 2020, "y": 414 }
         ],
         "spans": [
-          {
-            "from": 1960,
-            "id": "early",
-            "label": "1960 to 1970",
-            "to": 1970
-          },
-          {
-            "from": 2010,
-            "id": "late",
-            "label": "2010 to 2020",
-            "to": 2020
-          }
+          { "from": 1960, "id": "early", "label": "1960 to 1970", "to": 1970 },
+          { "from": 2010, "id": "late", "label": "2010 to 2020", "to": 2020 }
         ],
         "statistic": "change",
         "xLabel": "Year",
@@ -567,51 +386,22 @@
       "prompt": "Measure the rise decade by decade.",
       "template": "chartReader"
     },
-    "expected": {
-      "kind": "choice",
-      "optionId": "o1"
-    },
+    "expected": { "kind": "choice", "optionId": "o1" },
     "explore": {
       "content": {
         "data": {
-          "source": {
-            "publisher": "NOAA",
-            "title": "Mauna Loa CO₂ record",
-            "year": 2024
-          }
+          "source": { "publisher": "NOAA", "title": "Mauna Loa CO₂ record", "year": 2024 }
         },
         "fields": {
           "points": [
-            {
-              "x": 1960,
-              "y": 317
-            },
-            {
-              "x": 1970,
-              "y": 326
-            },
-            {
-              "x": 2010,
-              "y": 390
-            },
-            {
-              "x": 2020,
-              "y": 414
-            }
+            { "x": 1960, "y": 317 },
+            { "x": 1970, "y": 326 },
+            { "x": 2010, "y": 390 },
+            { "x": 2020, "y": 414 }
           ],
           "spans": [
-            {
-              "from": 1960,
-              "id": "early",
-              "label": "1960 to 1970",
-              "to": 1970
-            },
-            {
-              "from": 2010,
-              "id": "late",
-              "label": "2010 to 2020",
-              "to": 2020
-            }
+            { "from": 1960, "id": "early", "label": "1960 to 1970", "to": 1970 },
+            { "from": 2010, "id": "late", "label": "2010 to 2020", "to": 2020 }
           ],
           "statistic": "change",
           "xLabel": "Year",
@@ -635,62 +425,28 @@
         "explanation": "Two standard deviations on each side of 100 is 70 to 130, and 95.45% of scores fall there.",
         "kind": "numeric",
         "question": "What percent of people score within 2 standard deviations of the average?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        },
+        "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "%"
       },
-      "data": {
-        "source": {
-          "title": "Wechsler Adult Intelligence Scale norms"
-        }
-      },
+      "data": { "source": { "title": "Wechsler Adult Intelligence Scale norms" } },
       "fields": {
-        "distribution": {
-          "kind": "normal",
-          "mean": 100,
-          "sd": 15
-        },
-        "handles": {
-          "from": 90,
-          "to": 110
-        },
-        "target": {
-          "from": 70,
-          "to": 130
-        },
+        "distribution": { "kind": "normal", "mean": 100, "sd": 15 },
+        "handles": { "from": 90, "to": 110 },
+        "target": { "from": 70, "to": 130 },
         "unit": "IQ points",
         "valueLabel": "IQ score"
       },
       "prompt": "Drag the handles to cover 2 standard deviations.",
       "template": "distributionExplorer"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 95.45
-    },
+    "expected": { "kind": "numeric", "value": 95.45 },
     "explore": {
       "content": {
-        "data": {
-          "source": {
-            "title": "Wechsler Adult Intelligence Scale norms"
-          }
-        },
+        "data": { "source": { "title": "Wechsler Adult Intelligence Scale norms" } },
         "fields": {
-          "distribution": {
-            "kind": "normal",
-            "mean": 100,
-            "sd": 15
-          },
-          "handles": {
-            "from": 90,
-            "to": 110
-          },
-          "target": {
-            "from": 70,
-            "to": 130
-          },
+          "distribution": { "kind": "normal", "mean": 100, "sd": 15 },
+          "handles": { "from": 90, "to": 110 },
+          "target": { "from": 70, "to": 130 },
           "unit": "IQ points",
           "valueLabel": "IQ score"
         },
@@ -701,10 +457,7 @@
     },
     "picture": null,
     "minTolerance": null,
-    "roundedAnswer": {
-      "places": 0,
-      "value": 95
-    },
+    "roundedAnswer": { "places": 0, "value": 95 },
     "value": 95.44998742254873
   },
   "geometryBoard": {
@@ -715,67 +468,31 @@
         "explanation": "When one corner opens up, the other two together close by just as much.",
         "kind": "numeric",
         "question": "What do the three angles add up to?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        },
+        "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "°"
       },
       "fields": {
         "invariant": "The angles always add to 180°.",
         "measure": "angleSum",
         "points": [
-          {
-            "id": "a",
-            "movable": true,
-            "x": 0,
-            "y": 0
-          },
-          {
-            "id": "b",
-            "movable": false,
-            "x": 4,
-            "y": 0
-          },
-          {
-            "id": "c",
-            "movable": true,
-            "x": 1,
-            "y": 3
-          }
+          { "id": "a", "movable": true, "x": 0, "y": 0 },
+          { "id": "b", "movable": false, "x": 4, "y": 0 },
+          { "id": "c", "movable": true, "x": 1, "y": 3 }
         ]
       },
       "prompt": "Drag a corner and watch the angles.",
       "template": "geometryBoard"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 180
-    },
+    "expected": { "kind": "numeric", "value": 180 },
     "explore": {
       "content": {
         "fields": {
           "invariant": "The angles always add to 180°.",
           "measure": "angleSum",
           "points": [
-            {
-              "id": "a",
-              "movable": true,
-              "x": 0,
-              "y": 0
-            },
-            {
-              "id": "b",
-              "movable": false,
-              "x": 4,
-              "y": 0
-            },
-            {
-              "id": "c",
-              "movable": true,
-              "x": 1,
-              "y": 3
-            }
+            { "id": "a", "movable": true, "x": 0, "y": 0 },
+            { "id": "b", "movable": false, "x": 4, "y": 0 },
+            { "id": "c", "movable": true, "x": 1, "y": 3 }
           ]
         },
         "template": "geometryBoard"
@@ -785,10 +502,7 @@
     },
     "picture": null,
     "minTolerance": null,
-    "roundedAnswer": {
-      "places": null,
-      "value": 180
-    },
+    "roundedAnswer": { "places": null, "value": 180 },
     "value": 180
   },
   "randomSimulation": {
@@ -832,10 +546,7 @@
         "hitLabel": "Exactly 5 heads",
         "mode": "chance",
         "model": {
-          "hit": {
-            "comparison": "exactly",
-            "value": 5
-          },
+          "hit": { "comparison": "exactly", "value": 5 },
           "kind": "binomial",
           "probability": 0.5,
           "trials": 10
@@ -846,20 +557,14 @@
       "prompt": "Flip a coin 10 times.",
       "template": "randomSimulation"
     },
-    "expected": {
-      "kind": "choice",
-      "optionId": "o2"
-    },
+    "expected": { "kind": "choice", "optionId": "o2" },
     "explore": {
       "content": {
         "fields": {
           "hitLabel": "Exactly 5 heads",
           "mode": "chance",
           "model": {
-            "hit": {
-              "comparison": "exactly",
-              "value": 5
-            },
+            "hit": { "comparison": "exactly", "value": 5 },
             "kind": "binomial",
             "probability": 0.5,
             "trials": 10
@@ -881,47 +586,30 @@
     "baseMap": null,
     "content": {
       "check": {
-        "inputs": [
-          {
-            "name": "angle",
-            "value": 30
-          }
-        ],
+        "inputs": [{ "name": "angle", "value": 30 }],
         "output": "sin",
         "answer": 0.5,
         "explanation": "At 30° the seat is half the wheel's radius above the middle, so sin 30° = 0.5.",
         "kind": "numeric",
         "question": "What is sin at 30°?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        }
+        "tolerance": { "kind": "absolute", "value": 0.01 }
       },
       "fields": {
         "angleUnit": "degrees",
         "frame": "A Ferris wheel seat.",
-        "show": [
-          "sin",
-          "cos"
-        ],
+        "show": ["sin", "cos"],
         "startAngle": 0
       },
       "prompt": "Turn the wheel to 30°.",
       "template": "unitCircle"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 0.5
-    },
+    "expected": { "kind": "numeric", "value": 0.5 },
     "explore": {
       "content": {
         "fields": {
           "angleUnit": "degrees",
           "frame": "A Ferris wheel seat.",
-          "show": [
-            "sin",
-            "cos"
-          ],
+          "show": ["sin", "cos"],
           "startAngle": 0
         },
         "template": "unitCircle"
@@ -931,10 +619,7 @@
     },
     "picture": null,
     "minTolerance": null,
-    "roundedAnswer": {
-      "places": 1,
-      "value": 0.5
-    },
+    "roundedAnswer": { "places": 1, "value": 0.5 },
     "value": 0
   },
   "combinationGrid": {
@@ -968,57 +653,24 @@
         "question": "What share of the seeds grow white flowers?"
       },
       "fields": {
-        "columns": {
-          "label": "White parent",
-          "values": [
-            "p",
-            "p"
-          ]
-        },
-        "rows": {
-          "label": "Purple parent",
-          "values": [
-            "P",
-            "p"
-          ]
-        },
+        "columns": { "label": "White parent", "values": ["p", "p"] },
+        "rows": { "label": "Purple parent", "values": ["P", "p"] },
         "rule": "alleles",
         "title": "Flower color",
-        "traits": {
-          "dominant": "Purple",
-          "recessive": "White"
-        }
+        "traits": { "dominant": "Purple", "recessive": "White" }
       },
       "prompt": "Cross a purple Pp pea with a white pp pea.",
       "template": "combinationGrid"
     },
-    "expected": {
-      "kind": "choice",
-      "optionId": "o1"
-    },
+    "expected": { "kind": "choice", "optionId": "o1" },
     "explore": {
       "content": {
         "fields": {
-          "columns": {
-            "label": "White parent",
-            "values": [
-              "p",
-              "p"
-            ]
-          },
-          "rows": {
-            "label": "Purple parent",
-            "values": [
-              "P",
-              "p"
-            ]
-          },
+          "columns": { "label": "White parent", "values": ["p", "p"] },
+          "rows": { "label": "Purple parent", "values": ["P", "p"] },
           "rule": "alleles",
           "title": "Flower color",
-          "traits": {
-            "dominant": "Purple",
-            "recessive": "White"
-          }
+          "traits": { "dominant": "Purple", "recessive": "White" }
         },
         "template": "combinationGrid"
       },
@@ -1038,39 +690,19 @@
         "kind": "interaction"
       },
       "fields": {
-        "distractors": [
-          "Pulmonary valve"
-        ],
+        "distractors": ["Pulmonary valve"],
         "mixUps": [
           {
             "feedback": "The picture faces you, so the heart's right side is on your left.",
-            "labels": [
-              "Right atrium",
-              "Left atrium"
-            ]
+            "labels": ["Right atrium", "Left atrium"]
           }
         ],
         "parts": [
-          {
-            "label": "Right atrium",
-            "part": "right atrium"
-          },
-          {
-            "label": "Left atrium",
-            "part": "left atrium"
-          },
-          {
-            "label": "Right ventricle",
-            "part": "right ventricle"
-          },
-          {
-            "label": "Left ventricle",
-            "part": "left ventricle"
-          },
-          {
-            "label": "Aorta",
-            "part": "aorta"
-          }
+          { "label": "Right atrium", "part": "right atrium" },
+          { "label": "Left atrium", "part": "left atrium" },
+          { "label": "Right ventricle", "part": "right ventricle" },
+          { "label": "Left ventricle", "part": "left ventricle" },
+          { "label": "Aorta", "part": "aorta" }
         ],
         "picture": {
           "alt": "A human heart cut open from the front, with five numbered spots",
@@ -1096,39 +728,19 @@
     "explore": {
       "content": {
         "fields": {
-          "distractors": [
-            "Pulmonary valve"
-          ],
+          "distractors": ["Pulmonary valve"],
           "mixUps": [
             {
               "feedback": "The picture faces you, so the heart's right side is on your left.",
-              "labels": [
-                "Right atrium",
-                "Left atrium"
-              ]
+              "labels": ["Right atrium", "Left atrium"]
             }
           ],
           "parts": [
-            {
-              "label": "Right atrium",
-              "part": "right atrium"
-            },
-            {
-              "label": "Left atrium",
-              "part": "left atrium"
-            },
-            {
-              "label": "Right ventricle",
-              "part": "right ventricle"
-            },
-            {
-              "label": "Left ventricle",
-              "part": "left ventricle"
-            },
-            {
-              "label": "Aorta",
-              "part": "aorta"
-            }
+            { "label": "Right atrium", "part": "right atrium" },
+            { "label": "Left atrium", "part": "left atrium" },
+            { "label": "Right ventricle", "part": "right ventricle" },
+            { "label": "Left ventricle", "part": "left ventricle" },
+            { "label": "Aorta", "part": "aorta" }
           ],
           "picture": {
             "alt": "A human heart cut open from the front, with five numbered spots",
@@ -1170,13 +782,7 @@
         "explanation": "Fewer hens lay fewer eggs at every price, so Supply moves left. Along Demand, the price goes up and fewer eggs are sold.",
         "kind": "interaction"
       },
-      "data": {
-        "source": {
-          "publisher": "USDA",
-          "title": "Egg Markets Overview",
-          "year": 2022
-        }
-      },
+      "data": { "source": { "publisher": "USDA", "title": "Egg Markets Overview", "year": 2022 } },
       "fields": {
         "change": "Bird flu cut the number of laying hens.",
         "feedback": {
@@ -1184,24 +790,10 @@
           "wrongLine": "People didn't want more eggs."
         },
         "lines": [
-          {
-            "id": "supply",
-            "intercept": 1,
-            "label": "Supply",
-            "slope": 0.5
-          },
-          {
-            "id": "demand",
-            "intercept": 10,
-            "label": "Demand",
-            "slope": -1
-          }
+          { "id": "supply", "intercept": 1, "label": "Supply", "slope": 0.5 },
+          { "id": "demand", "intercept": 10, "label": "Demand", "slope": -1 }
         ],
-        "shift": {
-          "amount": 2,
-          "direction": "left",
-          "line": "supply"
-        },
+        "shift": { "amount": 2, "direction": "left", "line": "supply" },
         "xLabel": "Eggs sold",
         "yLabel": "Price per dozen"
       },
@@ -1209,21 +801,13 @@
       "template": "lineCrossing"
     },
     "expected": {
-      "answer": {
-        "curve": "supply",
-        "direction": "left",
-        "kind": "curveShift"
-      },
+      "answer": { "curve": "supply", "direction": "left", "kind": "curveShift" },
       "kind": "interaction"
     },
     "explore": {
       "content": {
         "data": {
-          "source": {
-            "publisher": "USDA",
-            "title": "Egg Markets Overview",
-            "year": 2022
-          }
+          "source": { "publisher": "USDA", "title": "Egg Markets Overview", "year": 2022 }
         },
         "fields": {
           "change": "Bird flu cut the number of laying hens.",
@@ -1232,24 +816,10 @@
             "wrongLine": "People didn't want more eggs."
           },
           "lines": [
-            {
-              "id": "supply",
-              "intercept": 1,
-              "label": "Supply",
-              "slope": 0.5
-            },
-            {
-              "id": "demand",
-              "intercept": 10,
-              "label": "Demand",
-              "slope": -1
-            }
+            { "id": "supply", "intercept": 1, "label": "Supply", "slope": 0.5 },
+            { "id": "demand", "intercept": 10, "label": "Demand", "slope": -1 }
           ],
-          "shift": {
-            "amount": 2,
-            "direction": "left",
-            "line": "supply"
-          },
+          "shift": { "amount": 2, "direction": "left", "line": "supply" },
           "xLabel": "Eggs sold",
           "yLabel": "Price per dozen"
         },
@@ -1270,37 +840,17 @@
         "explanation": "Carbon makes four bonds and oxygen two, so each oxygen joins the carbon with a double bond: O=C=O.",
         "kind": "interaction"
       },
-      "fields": {
-        "elements": [
-          "C",
-          "O",
-          "H"
-        ],
-        "formula": "CO2"
-      },
+      "fields": { "elements": ["C", "O", "H"], "formula": "CO2" },
       "prompt": "Build CO₂ so every atom has all its bonds.",
       "template": "moleculeBuilder"
     },
     "expected": {
-      "answer": {
-        "elements": {
-          "C": 1,
-          "O": 2
-        },
-        "kind": "molecule"
-      },
+      "answer": { "elements": { "C": 1, "O": 2 }, "kind": "molecule" },
       "kind": "interaction"
     },
     "explore": {
       "content": {
-        "fields": {
-          "elements": [
-            "C",
-            "O",
-            "H"
-          ],
-          "formula": "CO2"
-        },
+        "fields": { "elements": ["C", "O", "H"], "formula": "CO2" },
         "template": "moleculeBuilder"
       },
       "expected": null,
@@ -1320,11 +870,7 @@
       },
       "fields": {
         "steps": [
-          {
-            "icon": "sun",
-            "id": "absorb",
-            "text": "Chlorophyll absorbs sunlight"
-          },
+          { "icon": "sun", "id": "absorb", "text": "Chlorophyll absorbs sunlight" },
           {
             "icon": "droplets",
             "id": "split",
@@ -1355,27 +901,14 @@
       "template": "processOrder"
     },
     "expected": {
-      "answer": {
-        "ids": [
-          "absorb",
-          "split",
-          "store",
-          "calvin",
-          "starch"
-        ],
-        "kind": "order"
-      },
+      "answer": { "ids": ["absorb", "split", "store", "calvin", "starch"], "kind": "order" },
       "kind": "interaction"
     },
     "explore": {
       "content": {
         "fields": {
           "steps": [
-            {
-              "icon": "sun",
-              "id": "absorb",
-              "text": "Chlorophyll absorbs sunlight"
-            },
+            { "icon": "sun", "id": "absorb", "text": "Chlorophyll absorbs sunlight" },
             {
               "icon": "droplets",
               "id": "split",
@@ -1405,16 +938,7 @@
         "template": "processOrder"
       },
       "expected": {
-        "answer": {
-          "ids": [
-            "absorb",
-            "split",
-            "store",
-            "calvin",
-            "starch"
-          ],
-          "kind": "order"
-        },
+        "answer": { "ids": ["absorb", "split", "store", "calvin", "starch"], "kind": "order" },
         "kind": "interaction"
       },
       "picture": null
@@ -1432,56 +956,30 @@
         "kind": "interaction"
       },
       "fields": {
-        "editableLines": [
-          2
-        ],
+        "editableLines": [2],
         "expectedOutput": "5050",
         "language": "python",
-        "mistakes": [
-          {
-            "feedback": "range stops before its end.",
-            "output": "4950"
-          }
-        ],
+        "mistakes": [{ "feedback": "range stops before its end.", "output": "4950" }],
         "solution": "total = 0\nfor n in range(1, 101):\n    total += n\nprint(total)",
         "starterCode": "total = 0\nfor n in range(1, 100):\n    total += n\nprint(total)"
       },
       "prompt": "Fix the loop so it adds every whole number from 1 to 100.",
       "template": "codeRunner"
     },
-    "expected": {
-      "answer": {
-        "kind": "output",
-        "output": "5050"
-      },
-      "kind": "interaction"
-    },
+    "expected": { "answer": { "kind": "output", "output": "5050" }, "kind": "interaction" },
     "explore": {
       "content": {
         "fields": {
-          "editableLines": [
-            2
-          ],
+          "editableLines": [2],
           "expectedOutput": "5050",
           "language": "python",
-          "mistakes": [
-            {
-              "feedback": "range stops before its end.",
-              "output": "4950"
-            }
-          ],
+          "mistakes": [{ "feedback": "range stops before its end.", "output": "4950" }],
           "solution": "total = 0\nfor n in range(1, 101):\n    total += n\nprint(total)",
           "starterCode": "total = 0\nfor n in range(1, 100):\n    total += n\nprint(total)"
         },
         "template": "codeRunner"
       },
-      "expected": {
-        "answer": {
-          "kind": "output",
-          "output": "5050"
-        },
-        "kind": "interaction"
-      },
+      "expected": { "answer": { "kind": "output", "output": "5050" }, "kind": "interaction" },
       "picture": null
     },
     "picture": null,
@@ -1502,18 +1000,9 @@
         "pauses": [
           {
             "options": [
-              {
-                "id": "a",
-                "text": "5"
-              },
-              {
-                "id": "b",
-                "text": "6"
-              },
-              {
-                "id": "c",
-                "text": "7"
-              }
+              { "id": "a", "text": "5" },
+              { "id": "b", "text": "6" },
+              { "id": "c", "text": "7" }
             ],
             "question": "What will mid be on pass 3?",
             "step": 3,
@@ -1524,72 +1013,39 @@
           {
             "line": 1,
             "values": [
-              {
-                "name": "lo",
-                "value": 0
-              },
-              {
-                "name": "hi",
-                "value": 7
-              }
+              { "name": "lo", "value": 0 },
+              { "name": "hi", "value": 7 }
             ]
           },
           {
             "line": 3,
             "values": [
-              {
-                "name": "lo",
-                "value": 0
-              },
-              {
-                "name": "mid",
-                "value": 3
-              }
+              { "name": "lo", "value": 0 },
+              { "name": "mid", "value": 3 }
             ]
           },
           {
             "line": 3,
             "values": [
-              {
-                "name": "lo",
-                "value": 4
-              },
-              {
-                "name": "mid",
-                "value": 5
-              }
+              { "name": "lo", "value": 4 },
+              { "name": "mid", "value": 5 }
             ]
           },
           {
             "line": 3,
             "values": [
-              {
-                "name": "lo",
-                "value": 6
-              },
-              {
-                "name": "mid",
-                "value": 6
-              }
+              { "name": "lo", "value": 6 },
+              { "name": "mid", "value": 6 }
             ]
           }
         ],
-        "watch": [
-          "lo",
-          "hi",
-          "mid"
-        ]
+        "watch": ["lo", "hi", "mid"]
       },
       "prompt": "Find position 6 by halving the range each pass.",
       "template": "codeTracer"
     },
     "expected": {
-      "answer": {
-        "kind": "assignment",
-        "pairs": {
-          "0": "b"
-        }
-      },
+      "answer": { "kind": "assignment", "pairs": { "0": "b" } },
       "kind": "interaction"
     },
     "explore": {
@@ -1600,18 +1056,9 @@
           "pauses": [
             {
               "options": [
-                {
-                  "id": "a",
-                  "text": "5"
-                },
-                {
-                  "id": "b",
-                  "text": "6"
-                },
-                {
-                  "id": "c",
-                  "text": "7"
-                }
+                { "id": "a", "text": "5" },
+                { "id": "b", "text": "6" },
+                { "id": "c", "text": "7" }
               ],
               "question": "What will mid be on pass 3?",
               "step": 3,
@@ -1622,71 +1069,38 @@
             {
               "line": 1,
               "values": [
-                {
-                  "name": "lo",
-                  "value": 0
-                },
-                {
-                  "name": "hi",
-                  "value": 7
-                }
+                { "name": "lo", "value": 0 },
+                { "name": "hi", "value": 7 }
               ]
             },
             {
               "line": 3,
               "values": [
-                {
-                  "name": "lo",
-                  "value": 0
-                },
-                {
-                  "name": "mid",
-                  "value": 3
-                }
+                { "name": "lo", "value": 0 },
+                { "name": "mid", "value": 3 }
               ]
             },
             {
               "line": 3,
               "values": [
-                {
-                  "name": "lo",
-                  "value": 4
-                },
-                {
-                  "name": "mid",
-                  "value": 5
-                }
+                { "name": "lo", "value": 4 },
+                { "name": "mid", "value": 5 }
               ]
             },
             {
               "line": 3,
               "values": [
-                {
-                  "name": "lo",
-                  "value": 6
-                },
-                {
-                  "name": "mid",
-                  "value": 6
-                }
+                { "name": "lo", "value": 6 },
+                { "name": "mid", "value": 6 }
               ]
             }
           ],
-          "watch": [
-            "lo",
-            "hi",
-            "mid"
-          ]
+          "watch": ["lo", "hi", "mid"]
         },
         "template": "codeTracer"
       },
       "expected": {
-        "answer": {
-          "kind": "assignment",
-          "pairs": {
-            "0": "b"
-          }
-        },
+        "answer": { "kind": "assignment", "pairs": { "0": "b" } },
         "kind": "interaction"
       },
       "picture": null
@@ -1740,15 +1154,7 @@
       "prompt": "You have a sore throat. How do you answer?",
       "template": "dialogueSimulator"
     },
-    "expected": {
-      "answer": {
-        "ids": [
-          "polite"
-        ],
-        "kind": "selection"
-      },
-      "kind": "interaction"
-    },
+    "expected": { "answer": { "ids": ["polite"], "kind": "selection" }, "kind": "interaction" },
     "explore": null,
     "picture": null,
     "minTolerance": null,
@@ -1763,12 +1169,7 @@
         "kind": "interaction"
       },
       "fields": {
-        "choices": [
-          "áis",
-          "éis",
-          "ís",
-          "en"
-        ],
+        "choices": ["áis", "éis", "ís", "en"],
         "modelMeaning": "to speak",
         "modelWord": "hablar",
         "newMeaning": "to eat",
@@ -1822,13 +1223,7 @@
       "template": "patternTable"
     },
     "expected": {
-      "answer": {
-        "kind": "assignment",
-        "pairs": {
-          "4": "éis",
-          "5": "en"
-        }
-      },
+      "answer": { "kind": "assignment", "pairs": { "4": "éis", "5": "en" } },
       "kind": "interaction"
     },
     "explore": null,
@@ -1845,22 +1240,10 @@
         "kind": "interaction"
       },
       "fields": {
-        "hints": [
-          {
-            "hint": "Say where the text must end.",
-            "mistake": "Matches extra digits"
-          }
-        ],
+        "hints": [{ "hint": "Say where the text must end.", "mistake": "Matches extra digits" }],
         "mode": "regex",
-        "shouldMatch": [
-          "94103",
-          "94103-1234"
-        ],
-        "shouldNotMatch": [
-          "9410",
-          "941031",
-          "94103-12"
-        ],
+        "shouldMatch": ["94103", "94103-1234"],
+        "shouldNotMatch": ["9410", "941031", "94103-12"],
         "solution": "^\\d{5}(-\\d{4})?$",
         "task": "Match US ZIP codes, like 94103 or 94103-1234."
       },
@@ -1870,37 +1253,18 @@
     "expected": {
       "answer": {
         "kind": "regex",
-        "shouldMatch": [
-          "94103",
-          "94103-1234"
-        ],
-        "shouldNotMatch": [
-          "9410",
-          "941031",
-          "94103-12"
-        ]
+        "shouldMatch": ["94103", "94103-1234"],
+        "shouldNotMatch": ["9410", "941031", "94103-12"]
       },
       "kind": "interaction"
     },
     "explore": {
       "content": {
         "fields": {
-          "hints": [
-            {
-              "hint": "Say where the text must end.",
-              "mistake": "Matches extra digits"
-            }
-          ],
+          "hints": [{ "hint": "Say where the text must end.", "mistake": "Matches extra digits" }],
           "mode": "regex",
-          "shouldMatch": [
-            "94103",
-            "94103-1234"
-          ],
-          "shouldNotMatch": [
-            "9410",
-            "941031",
-            "94103-12"
-          ],
+          "shouldMatch": ["94103", "94103-1234"],
+          "shouldNotMatch": ["9410", "941031", "94103-12"],
           "solution": "^\\d{5}(-\\d{4})?$",
           "task": "Match US ZIP codes, like 94103 or 94103-1234."
         },
@@ -1909,15 +1273,8 @@
       "expected": {
         "answer": {
           "kind": "regex",
-          "shouldMatch": [
-            "94103",
-            "94103-1234"
-          ],
-          "shouldNotMatch": [
-            "9410",
-            "941031",
-            "94103-12"
-          ]
+          "shouldMatch": ["94103", "94103-1234"],
+          "shouldNotMatch": ["9410", "941031", "94103-12"]
         },
         "kind": "interaction"
       },
@@ -1944,24 +1301,12 @@
       },
       "fields": {
         "expected": {
-          "columns": [
-            "name",
-            "pop_millions"
-          ],
+          "columns": ["name", "pop_millions"],
           "orderMatters": true,
           "rows": [
-            [
-              "India",
-              1451
-            ],
-            [
-              "China",
-              1419
-            ],
-            [
-              "Indonesia",
-              283
-            ]
+            ["India", 1451],
+            ["China", 1419],
+            ["Indonesia", 283]
           ]
         },
         "mistakes": [
@@ -1974,41 +1319,16 @@
         "tables": [
           {
             "columns": [
-              {
-                "name": "name",
-                "type": "text"
-              },
-              {
-                "name": "continent",
-                "type": "text"
-              },
-              {
-                "name": "pop_millions",
-                "type": "integer"
-              }
+              { "name": "name", "type": "text" },
+              { "name": "continent", "type": "text" },
+              { "name": "pop_millions", "type": "integer" }
             ],
             "name": "countries",
             "rows": [
-              [
-                "India",
-                "Asia",
-                1451
-              ],
-              [
-                "China",
-                "Asia",
-                1419
-              ],
-              [
-                "Brazil",
-                "South America",
-                212
-              ],
-              [
-                "Indonesia",
-                "Asia",
-                283
-              ]
+              ["India", "Asia", 1451],
+              ["China", "Asia", 1419],
+              ["Brazil", "South America", 212],
+              ["Indonesia", "Asia", 283]
             ]
           }
         ]
@@ -2018,25 +1338,13 @@
     },
     "expected": {
       "answer": {
-        "columns": [
-          "name",
-          "pop_millions"
-        ],
+        "columns": ["name", "pop_millions"],
         "kind": "rows",
         "orderMatters": true,
         "rows": [
-          [
-            "India",
-            1451
-          ],
-          [
-            "China",
-            1419
-          ],
-          [
-            "Indonesia",
-            283
-          ]
+          ["India", 1451],
+          ["China", 1419],
+          ["Indonesia", 283]
         ]
       },
       "kind": "interaction"
@@ -2052,24 +1360,12 @@
         },
         "fields": {
           "expected": {
-            "columns": [
-              "name",
-              "pop_millions"
-            ],
+            "columns": ["name", "pop_millions"],
             "orderMatters": true,
             "rows": [
-              [
-                "India",
-                1451
-              ],
-              [
-                "China",
-                1419
-              ],
-              [
-                "Indonesia",
-                283
-              ]
+              ["India", 1451],
+              ["China", 1419],
+              ["Indonesia", 283]
             ]
           },
           "mistakes": [
@@ -2082,41 +1378,16 @@
           "tables": [
             {
               "columns": [
-                {
-                  "name": "name",
-                  "type": "text"
-                },
-                {
-                  "name": "continent",
-                  "type": "text"
-                },
-                {
-                  "name": "pop_millions",
-                  "type": "integer"
-                }
+                { "name": "name", "type": "text" },
+                { "name": "continent", "type": "text" },
+                { "name": "pop_millions", "type": "integer" }
               ],
               "name": "countries",
               "rows": [
-                [
-                  "India",
-                  "Asia",
-                  1451
-                ],
-                [
-                  "China",
-                  "Asia",
-                  1419
-                ],
-                [
-                  "Brazil",
-                  "South America",
-                  212
-                ],
-                [
-                  "Indonesia",
-                  "Asia",
-                  283
-                ]
+                ["India", "Asia", 1451],
+                ["China", "Asia", 1419],
+                ["Brazil", "South America", 212],
+                ["Indonesia", "Asia", 283]
               ]
             }
           ]
@@ -2125,25 +1396,13 @@
       },
       "expected": {
         "answer": {
-          "columns": [
-            "name",
-            "pop_millions"
-          ],
+          "columns": ["name", "pop_millions"],
           "kind": "rows",
           "orderMatters": true,
           "rows": [
-            [
-              "India",
-              1451
-            ],
-            [
-              "China",
-              1419
-            ],
-            [
-              "Indonesia",
-              283
-            ]
+            ["India", 1451],
+            ["China", 1419],
+            ["Indonesia", 283]
           ]
         },
         "kind": "interaction"
@@ -2198,16 +1457,7 @@
       "prompt": "Build the argument.",
       "template": "argumentBuilder"
     },
-    "expected": {
-      "answer": {
-        "ids": [
-          "e1",
-          "r1"
-        ],
-        "kind": "selection"
-      },
-      "kind": "interaction"
-    },
+    "expected": { "answer": { "ids": ["e1", "r1"], "kind": "selection" }, "kind": "interaction" },
     "explore": null,
     "picture": null,
     "minTolerance": null,
@@ -2223,36 +1473,13 @@
       },
       "fields": {
         "groups": [
-          {
-            "id": "chemical",
-            "label": "New substance",
-            "rule": "Something new forms."
-          },
-          {
-            "id": "physical",
-            "label": "Same substance",
-            "rule": "Only the form changes."
-          }
+          { "id": "chemical", "label": "New substance", "rule": "Something new forms." },
+          { "id": "physical", "label": "Same substance", "rule": "Only the form changes." }
         ],
         "items": [
-          {
-            "groupId": "chemical",
-            "id": "i1",
-            "text": "Burning wood",
-            "why": "Ash and gas form."
-          },
-          {
-            "groupId": "physical",
-            "id": "i2",
-            "text": "Melting ice",
-            "why": "It is still water."
-          },
-          {
-            "groupId": "chemical",
-            "id": "i3",
-            "text": "Rusting iron",
-            "why": "Iron oxide forms."
-          }
+          { "groupId": "chemical", "id": "i1", "text": "Burning wood", "why": "Ash and gas form." },
+          { "groupId": "physical", "id": "i2", "text": "Melting ice", "why": "It is still water." },
+          { "groupId": "chemical", "id": "i3", "text": "Rusting iron", "why": "Iron oxide forms." }
         ]
       },
       "prompt": "Sort each change.",
@@ -2261,11 +1488,7 @@
     "expected": {
       "answer": {
         "kind": "assignment",
-        "pairs": {
-          "i1": "chemical",
-          "i2": "physical",
-          "i3": "chemical"
-        }
+        "pairs": { "i1": "chemical", "i2": "physical", "i3": "chemical" }
       },
       "kind": "interaction"
     },
@@ -2284,33 +1507,13 @@
       },
       "fields": {
         "links": [
-          {
-            "from": "plow",
-            "to": "dust",
-            "why": "Bare soil blew away."
-          },
-          {
-            "from": "drought",
-            "to": "dust",
-            "why": "Dry soil lifted."
-          }
+          { "from": "plow", "to": "dust", "why": "Bare soil blew away." },
+          { "from": "drought", "to": "dust", "why": "Dry soil lifted." }
         ],
         "nodes": [
-          {
-            "id": "plow",
-            "label": "Prairie plowed for wheat",
-            "year": 1920
-          },
-          {
-            "id": "drought",
-            "label": "Years of drought",
-            "year": 1931
-          },
-          {
-            "id": "dust",
-            "label": "Dust storms",
-            "year": 1934
-          }
+          { "id": "plow", "label": "Prairie plowed for wheat", "year": 1920 },
+          { "id": "drought", "label": "Years of drought", "year": 1931 },
+          { "id": "dust", "label": "Dust storms", "year": 1934 }
         ]
       },
       "prompt": "Link each cause to its effect.",
@@ -2320,14 +1523,8 @@
       "answer": {
         "kind": "links",
         "links": [
-          {
-            "from": "plow",
-            "to": "dust"
-          },
-          {
-            "from": "drought",
-            "to": "dust"
-          }
+          { "from": "plow", "to": "dust" },
+          { "from": "drought", "to": "dust" }
         ]
       },
       "kind": "interaction"
@@ -2336,33 +1533,13 @@
       "content": {
         "fields": {
           "links": [
-            {
-              "from": "plow",
-              "to": "dust",
-              "why": "Bare soil blew away."
-            },
-            {
-              "from": "drought",
-              "to": "dust",
-              "why": "Dry soil lifted."
-            }
+            { "from": "plow", "to": "dust", "why": "Bare soil blew away." },
+            { "from": "drought", "to": "dust", "why": "Dry soil lifted." }
           ],
           "nodes": [
-            {
-              "id": "plow",
-              "label": "Prairie plowed for wheat",
-              "year": 1920
-            },
-            {
-              "id": "drought",
-              "label": "Years of drought",
-              "year": 1931
-            },
-            {
-              "id": "dust",
-              "label": "Dust storms",
-              "year": 1934
-            }
+            { "id": "plow", "label": "Prairie plowed for wheat", "year": 1920 },
+            { "id": "drought", "label": "Years of drought", "year": 1931 },
+            { "id": "dust", "label": "Dust storms", "year": 1934 }
           ]
         },
         "template": "causeEffectChain"
@@ -2399,25 +1576,14 @@
             "result": 100,
             "text": "Down 20%: 120 × 0.8 = 100"
           },
-          {
-            "id": "s3",
-            "text": "So the price is back where it started."
-          }
+          { "id": "s3", "text": "So the price is back where it started." }
         ],
         "why": "The 20% off is taken from a bigger number."
       },
       "prompt": "Find the wrong step.",
       "template": "findError"
     },
-    "expected": {
-      "answer": {
-        "ids": [
-          "s2"
-        ],
-        "kind": "selection"
-      },
-      "kind": "interaction"
-    },
+    "expected": { "answer": { "ids": ["s2"], "kind": "selection" }, "kind": "interaction" },
     "explore": null,
     "picture": null,
     "minTolerance": null,
@@ -2437,14 +1603,7 @@
           "x": 436.7,
           "y": 583.8
         },
-        {
-          "angle": 0,
-          "key": null,
-          "kind": "region",
-          "text": "Soho Square",
-          "x": 810,
-          "y": 160.7
-        },
+        { "angle": 0, "key": null, "kind": "region", "text": "Soho Square", "x": 810, "y": 160.7 },
         {
           "angle": -9.1,
           "key": null,
@@ -2497,12 +1656,7 @@
       "legend": [],
       "maxZoom": 2,
       "regions": [
-        {
-          "id": "soho",
-          "name": "Soho",
-          "path": "M0,0L1000,0L1000,857L0,857Z",
-          "tone": "context"
-        },
+        { "id": "soho", "name": "Soho", "path": "M0,0L1000,0L1000,857L0,857Z", "tone": "context" },
         {
           "id": "golden-square",
           "name": "Golden Square",
@@ -2526,76 +1680,31 @@
           "name": "Regent Street",
           "path": "M140,0L140,192.8L186.7,321.4L246.7,482.1L286.7,610.6L320,749.9L366.7,857"
         },
-        {
-          "name": "Broad Street",
-          "path": "M320,374.9L440,364.2L486.7,385.7L680,407.1"
-        },
-        {
-          "name": "Poland Street",
-          "path": "M480,139.3L460,235.7L440,364.2"
-        },
+        { "name": "Broad Street", "path": "M320,374.9L440,364.2L486.7,385.7L680,407.1" },
+        { "name": "Poland Street", "path": "M480,139.3L460,235.7L440,364.2" },
         {
           "name": "Great Marlborough Street",
           "path": "M200,321.4L300,300L413.3,278.5L586.7,246.4"
         },
-        {
-          "name": "Marshall Street",
-          "path": "M360,289.2L360,374.9L346.7,514.2"
-        },
-        {
-          "name": "Carnaby Street",
-          "path": "M286.7,310.7L286.7,524.9"
-        },
-        {
-          "name": "Berwick Street",
-          "path": "M586.7,107.1L600,267.8L606.7,396.4L640,535.6"
-        },
+        { "name": "Marshall Street", "path": "M360,289.2L360,374.9L346.7,514.2" },
+        { "name": "Carnaby Street", "path": "M286.7,310.7L286.7,524.9" },
+        { "name": "Berwick Street", "path": "M586.7,107.1L600,267.8L606.7,396.4L640,535.6" },
         {
           "name": "Wardour Street",
           "path": "M666.7,96.4L686.7,267.8L720,428.5L766.7,621.3L800,749.9"
         },
-        {
-          "name": "Dean Street",
-          "path": "M746.7,75L780,267.8L820,449.9"
-        },
-        {
-          "name": "Cambridge Street",
-          "path": "M486.7,385.7L493.3,492.8L506.7,567.8"
-        },
-        {
-          "name": "Great Pulteney Street",
-          "path": "M546.7,396.4L560,578.5"
-        },
-        {
-          "name": "Beak Street",
-          "path": "M253.3,546.3L346.7,524.9L466.7,492.8L546.7,482.1"
-        },
-        {
-          "name": "Brewer Street",
-          "path": "M413.3,685.6L520,610.6L633.3,546.3L713.3,524.9"
-        },
-        {
-          "name": "Peter Street",
-          "path": "M606.7,471.4L706.7,449.9"
-        }
+        { "name": "Dean Street", "path": "M746.7,75L780,267.8L820,449.9" },
+        { "name": "Cambridge Street", "path": "M486.7,385.7L493.3,492.8L506.7,567.8" },
+        { "name": "Great Pulteney Street", "path": "M546.7,396.4L560,578.5" },
+        { "name": "Beak Street", "path": "M253.3,546.3L346.7,524.9L466.7,492.8L546.7,482.1" },
+        { "name": "Brewer Street", "path": "M413.3,685.6L520,610.6L633.3,546.3L713.3,524.9" },
+        { "name": "Peter Street", "path": "M606.7,471.4L706.7,449.9" }
       ],
       "width": 1000,
       "places": [
-        {
-          "id": "pump",
-          "x": 488.66666666666606,
-          "y": 392.08917915588245
-        },
-        {
-          "id": "brewery",
-          "x": 546.6666666666661,
-          "y": 377.0918118925765
-        },
-        {
-          "id": "workhouse",
-          "x": 466.66666666666606,
-          "y": 224.97305348794907
-        }
+        { "id": "pump", "x": 488.66666666666606, "y": 392.08917915588245 },
+        { "id": "brewery", "x": 546.6666666666661, "y": 377.0918118925765 },
+        { "id": "workhouse", "x": 466.66666666666606, "y": 224.97305348794907 }
       ]
     },
     "content": {
@@ -2617,12 +1726,7 @@
         ],
         "question": "What kept the brewers and the workhouse safe?"
       },
-      "data": {
-        "source": {
-          "title": "On the Mode of Communication of Cholera",
-          "year": 1855
-        }
-      },
+      "data": { "source": { "title": "On the Mode of Communication of Cholera", "year": 1855 } },
       "fields": {
         "baseMapId": "london-1854",
         "places": [
@@ -2652,18 +1756,10 @@
       "prompt": "Tap the map to find clues.",
       "template": "mapExplorer"
     },
-    "expected": {
-      "kind": "choice",
-      "optionId": "o0"
-    },
+    "expected": { "kind": "choice", "optionId": "o0" },
     "explore": {
       "content": {
-        "data": {
-          "source": {
-            "title": "On the Mode of Communication of Cholera",
-            "year": 1855
-          }
-        },
+        "data": { "source": { "title": "On the Mode of Communication of Cholera", "year": 1855 } },
         "fields": {
           "baseMapId": "london-1854",
           "places": [
@@ -2710,35 +1806,16 @@
       "fields": {
         "distractors": [],
         "pairs": [
-          {
-            "id": "a",
-            "left": "embarazada",
-            "right": "pregnant"
-          },
-          {
-            "id": "b",
-            "left": "éxito",
-            "right": "success"
-          },
-          {
-            "id": "c",
-            "left": "librería",
-            "right": "bookstore"
-          }
+          { "id": "a", "left": "embarazada", "right": "pregnant" },
+          { "id": "b", "left": "éxito", "right": "success" },
+          { "id": "c", "left": "librería", "right": "bookstore" }
         ]
       },
       "prompt": "Match each word to its meaning.",
       "template": "matchPairs"
     },
     "expected": {
-      "answer": {
-        "kind": "assignment",
-        "pairs": {
-          "a": "a",
-          "b": "b",
-          "c": "c"
-        }
-      },
+      "answer": { "kind": "assignment", "pairs": { "a": "a", "b": "b", "c": "c" } },
       "kind": "interaction"
     },
     "explore": null,
@@ -2759,46 +1836,24 @@
         "sources": [
           {
             "author": "A colonial captain",
-            "citation": {
-              "title": "Deposition of John Parker",
-              "year": 1775
-            },
+            "citation": { "title": "Deposition of John Parker", "year": 1775 },
             "date": "April 1775",
             "excerpt": "The regulars fired on us without any provocation.",
             "id": "parker",
             "passages": [
-              {
-                "id": "p1",
-                "isTarget": true,
-                "text": "The regulars fired on us"
-              },
-              {
-                "id": "p1b",
-                "isTarget": false,
-                "text": "without any provocation."
-              }
+              { "id": "p1", "isTarget": true, "text": "The regulars fired on us" },
+              { "id": "p1b", "isTarget": false, "text": "without any provocation." }
             ]
           },
           {
             "author": "A British officer",
-            "citation": {
-              "title": "Report of John Pitcairn",
-              "year": 1775
-            },
+            "citation": { "title": "Report of John Pitcairn", "year": 1775 },
             "date": "April 1775",
             "excerpt": "Some of the rebels fired first from behind a wall.",
             "id": "pitcairn",
             "passages": [
-              {
-                "id": "p2",
-                "isTarget": true,
-                "text": "the rebels fired first"
-              },
-              {
-                "id": "p2b",
-                "isTarget": false,
-                "text": "from behind a wall."
-              }
+              { "id": "p2", "isTarget": true, "text": "the rebels fired first" },
+              { "id": "p2b", "isTarget": false, "text": "from behind a wall." }
             ]
           }
         ]
@@ -2806,16 +1861,7 @@
       "prompt": "Mark who each eyewitness says fired first.",
       "template": "sourceComparison"
     },
-    "expected": {
-      "answer": {
-        "ids": [
-          "p1",
-          "p2"
-        ],
-        "kind": "selection"
-      },
-      "kind": "interaction"
-    },
+    "expected": { "answer": { "ids": ["p1", "p2"], "kind": "selection" }, "kind": "interaction" },
     "explore": null,
     "picture": null,
     "minTolerance": null,
@@ -2830,61 +1876,26 @@
         "kind": "interaction"
       },
       "fields": {
-        "anchors": [
-          {
-            "label": "Great Pyramid built",
-            "year": -2560
-          }
-        ],
+        "anchors": [{ "label": "Great Pyramid built", "year": -2560 }],
         "end": 2000,
         "events": [
-          {
-            "id": "moon",
-            "label": "Moon landing",
-            "year": 1969
-          },
-          {
-            "id": "cleo",
-            "label": "Cleopatra rules Egypt",
-            "year": -51
-          }
+          { "id": "moon", "label": "Moon landing", "year": 1969 },
+          { "id": "cleo", "label": "Cleopatra rules Egypt", "year": -51 }
         ],
         "start": -3000
       },
       "prompt": "Place each event on the timeline.",
       "template": "timeline"
     },
-    "expected": {
-      "answer": {
-        "ids": [
-          "cleo",
-          "moon"
-        ],
-        "kind": "order"
-      },
-      "kind": "interaction"
-    },
+    "expected": { "answer": { "ids": ["cleo", "moon"], "kind": "order" }, "kind": "interaction" },
     "explore": {
       "content": {
         "fields": {
-          "anchors": [
-            {
-              "label": "Great Pyramid built",
-              "year": -2560
-            }
-          ],
+          "anchors": [{ "label": "Great Pyramid built", "year": -2560 }],
           "end": 2000,
           "events": [
-            {
-              "id": "moon",
-              "label": "Moon landing",
-              "year": 1969
-            },
-            {
-              "id": "cleo",
-              "label": "Cleopatra rules Egypt",
-              "year": -51
-            }
+            { "id": "moon", "label": "Moon landing", "year": 1969 },
+            { "id": "cleo", "label": "Cleopatra rules Egypt", "year": -51 }
           ],
           "start": -3000
         },
@@ -2907,37 +1918,18 @@
         "explanation": "1.5 hours ÷ 12.5 hours = 0.12.",
         "kind": "numeric",
         "question": "Divide the 1914 time by the 1912 time. What do you get?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        }
+        "tolerance": { "kind": "absolute", "value": 0.01 }
       },
-      "data": {
-        "source": {
-          "title": "Ford Motor Company production records"
-        }
-      },
+      "data": { "source": { "title": "Ford Motor Company production records" } },
       "fields": {
         "after": {
           "description": "The moving line.",
-          "facts": [
-            {
-              "id": "hours",
-              "label": "Hours per car",
-              "value": 1.5
-            }
-          ],
+          "facts": [{ "id": "hours", "label": "Hours per car", "value": 1.5 }],
           "label": "1914"
         },
         "before": {
           "description": "Cars built in place.",
-          "facts": [
-            {
-              "id": "hours",
-              "label": "Hours per car",
-              "value": 12.5
-            }
-          ],
+          "facts": [{ "id": "hours", "label": "Hours per car", "value": 12.5 }],
           "label": "1912"
         },
         "change": "The car moved past the workers."
@@ -2945,38 +1937,19 @@
       "prompt": "What did the moving line change?",
       "template": "beforeAfter"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 0.12
-    },
+    "expected": { "kind": "numeric", "value": 0.12 },
     "explore": {
       "content": {
-        "data": {
-          "source": {
-            "title": "Ford Motor Company production records"
-          }
-        },
+        "data": { "source": { "title": "Ford Motor Company production records" } },
         "fields": {
           "after": {
             "description": "The moving line.",
-            "facts": [
-              {
-                "id": "hours",
-                "label": "Hours per car",
-                "value": 1.5
-              }
-            ],
+            "facts": [{ "id": "hours", "label": "Hours per car", "value": 1.5 }],
             "label": "1914"
           },
           "before": {
             "description": "Cars built in place.",
-            "facts": [
-              {
-                "id": "hours",
-                "label": "Hours per car",
-                "value": 12.5
-              }
-            ],
+            "facts": [{ "id": "hours", "label": "Hours per car", "value": 12.5 }],
             "label": "1912"
           },
           "change": "The car moved past the workers."
@@ -2988,10 +1961,7 @@
     },
     "picture": null,
     "minTolerance": null,
-    "roundedAnswer": {
-      "places": 2,
-      "value": 0.12
-    },
+    "roundedAnswer": { "places": 2, "value": 0.12 },
     "value": 0.12
   },
   "keyboardFretboard": {
@@ -3002,52 +1972,23 @@
         "kind": "interaction"
       },
       "fields": {
-        "instruments": [
-          "piano",
-          "guitar"
-        ],
-        "start": {
-          "kind": "chord",
-          "quality": "major",
-          "root": "C"
-        },
-        "target": {
-          "kind": "chord",
-          "quality": "minor",
-          "root": "C"
-        }
+        "instruments": ["piano", "guitar"],
+        "start": { "kind": "chord", "quality": "major", "root": "C" },
+        "target": { "kind": "chord", "quality": "minor", "root": "C" }
       },
       "prompt": "Change one note to turn C major into C minor.",
       "template": "keyboardFretboard"
     },
     "expected": {
-      "answer": {
-        "kind": "pitchClasses",
-        "pitchClasses": [
-          0,
-          3,
-          7
-        ]
-      },
+      "answer": { "kind": "pitchClasses", "pitchClasses": [0, 3, 7] },
       "kind": "interaction"
     },
     "explore": {
       "content": {
         "fields": {
-          "instruments": [
-            "piano",
-            "guitar"
-          ],
-          "start": {
-            "kind": "chord",
-            "quality": "major",
-            "root": "C"
-          },
-          "target": {
-            "kind": "chord",
-            "quality": "minor",
-            "root": "C"
-          }
+          "instruments": ["piano", "guitar"],
+          "start": { "kind": "chord", "quality": "major", "root": "C" },
+          "target": { "kind": "chord", "quality": "minor", "root": "C" }
         },
         "template": "keyboardFretboard"
       },
@@ -3088,10 +2029,7 @@
       "prompt": "Follow the notes while the melody plays.",
       "template": "notationPlayer"
     },
-    "expected": {
-      "kind": "choice",
-      "optionId": "o0"
-    },
+    "expected": { "kind": "choice", "optionId": "o0" },
     "explore": {
       "content": {
         "fields": {
@@ -3130,16 +2068,8 @@
       "answer": {
         "kind": "rhythm",
         "tapTimesMs": [
-          0,
-          500,
-          1000,
-          1666.6666666666665,
-          2000,
-          2666.6666666666665,
-          3166.6666666666665,
-          3666.6666666666665,
-          4333.333333333333,
-          4666.666666666666
+          0, 500, 1000, 1666.6666666666665, 2000, 2666.6666666666665, 3166.6666666666665,
+          3666.6666666666665, 4333.333333333333, 4666.666666666666
         ],
         "toleranceMs": 100
       },
@@ -3160,69 +2090,23 @@
         "explanation": "6 of the 36 squares add up to 7, and 6 ÷ 36 is about 0.167.",
         "kind": "numeric",
         "question": "What is the chance of a 7, as a decimal?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        }
+        "tolerance": { "kind": "absolute", "value": 0.01 }
       },
       "fields": {
-        "columns": {
-          "label": "Second die",
-          "values": [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6
-          ]
-        },
-        "rows": {
-          "label": "First die",
-          "values": [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6
-          ]
-        },
+        "columns": { "label": "Second die", "values": [1, 2, 3, 4, 5, 6] },
+        "rows": { "label": "First die", "values": [1, 2, 3, 4, 5, 6] },
         "title": "Two dice",
         "rule": "sum"
       },
       "prompt": "Every way two dice can land. How often do they add up to 7?",
       "template": "combinationGrid"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 0.1667
-    },
+    "expected": { "kind": "numeric", "value": 0.1667 },
     "explore": {
       "content": {
         "fields": {
-          "columns": {
-            "label": "Second die",
-            "values": [
-              1,
-              2,
-              3,
-              4,
-              5,
-              6
-            ]
-          },
-          "rows": {
-            "label": "First die",
-            "values": [
-              1,
-              2,
-              3,
-              4,
-              5,
-              6
-            ]
-          },
+          "columns": { "label": "Second die", "values": [1, 2, 3, 4, 5, 6] },
+          "rows": { "label": "First die", "values": [1, 2, 3, 4, 5, 6] },
           "title": "Two dice",
           "rule": "sum"
         },
@@ -3233,10 +2117,7 @@
     },
     "picture": null,
     "minTolerance": null,
-    "roundedAnswer": {
-      "places": 2,
-      "value": 0.17
-    },
+    "roundedAnswer": { "places": 2, "value": 0.17 },
     "value": null
   },
   "combinationGrid.timesTable": {
@@ -3247,22 +2128,8 @@
         "kind": "interaction"
       },
       "fields": {
-        "columns": {
-          "label": "Times",
-          "values": [
-            1,
-            2,
-            3
-          ]
-        },
-        "rows": {
-          "label": "Number",
-          "values": [
-            2,
-            3,
-            4
-          ]
-        },
+        "columns": { "label": "Times", "values": [1, 2, 3] },
+        "rows": { "label": "Number", "values": [2, 3, 4] },
         "title": "Times table",
         "rule": "product"
       },
@@ -3270,41 +2137,14 @@
       "template": "combinationGrid"
     },
     "expected": {
-      "answer": {
-        "cells": [
-          "2",
-          "4",
-          "6",
-          "3",
-          "6",
-          "9",
-          "4",
-          "8",
-          "12"
-        ],
-        "kind": "grid"
-      },
+      "answer": { "cells": ["2", "4", "6", "3", "6", "9", "4", "8", "12"], "kind": "grid" },
       "kind": "interaction"
     },
     "explore": {
       "content": {
         "fields": {
-          "columns": {
-            "label": "Times",
-            "values": [
-              1,
-              2,
-              3
-            ]
-          },
-          "rows": {
-            "label": "Number",
-            "values": [
-              2,
-              3,
-              4
-            ]
-          },
+          "columns": { "label": "Times", "values": [1, 2, 3] },
+          "rows": { "label": "Number", "values": [2, 3, 4] },
           "title": "Times table",
           "rule": "product"
         },
@@ -3322,24 +2162,14 @@
     "baseMap": null,
     "content": {
       "check": {
-        "inputs": [
-          {
-            "name": "extra",
-            "value": 200
-          }
-        ],
+        "inputs": [{ "name": "extra", "value": 200 }],
         "answer": 251.54,
         "explanation": "With $200 extra a month the loan is paid off in 251.54 months, about 9 years sooner than with no extra.",
         "kind": "numeric",
         "question": "How many months does it take with $200 extra a month?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        }
+        "tolerance": { "kind": "absolute", "value": 0.01 }
       },
-      "data": {
-        "isExample": true
-      },
+      "data": { "isExample": true },
       "fields": {
         "outputs": [
           {
@@ -3363,15 +2193,10 @@
       "prompt": "Add an extra payment to the example mortgage.",
       "template": "formulaModel"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 251.54
-    },
+    "expected": { "kind": "numeric", "value": 251.54 },
     "explore": {
       "content": {
-        "data": {
-          "isExample": true
-        },
+        "data": { "isExample": true },
         "fields": {
           "outputs": [
             {
@@ -3399,10 +2224,7 @@
     },
     "picture": null,
     "minTolerance": null,
-    "roundedAnswer": {
-      "places": 0,
-      "value": 252
-    },
+    "roundedAnswer": { "places": 0, "value": 252 },
     "value": 360.08488878299187
   },
   "formulaModel.scenario": {
@@ -3410,35 +2232,19 @@
     "content": {
       "check": {
         "inputs": [
-          {
-            "name": "price",
-            "value": 4
-          },
-          {
-            "name": "rentUp",
-            "value": 1
-          }
+          { "name": "price", "value": 4 },
+          { "name": "rentUp", "value": 1 }
         ],
         "answer": 1000,
         "explanation": "At $4 a cup the cart sells 1,000 cups and keeps $3 on each: $3,000. Take off $1,500 in costs and the $500 of extra rent and $1,000 is left.",
         "kind": "numeric",
         "question": "What is the monthly profit at $4 a cup with the higher rent?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        },
+        "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "$"
       },
-      "data": {
-        "isExample": true
-      },
+      "data": { "isExample": true },
       "fields": {
-        "events": [
-          {
-            "label": "Rent goes up $500",
-            "name": "rentUp"
-          }
-        ],
+        "events": [{ "label": "Rent goes up $500", "name": "rentUp" }],
         "outputs": [
           {
             "formula": "(price - 1) * (2000 - 250 * price) - 1500 - 500 * rentUp",
@@ -3463,22 +2269,12 @@
       "prompt": "Turn on the rent increase.",
       "template": "formulaModel"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 1000
-    },
+    "expected": { "kind": "numeric", "value": 1000 },
     "explore": {
       "content": {
-        "data": {
-          "isExample": true
-        },
+        "data": { "isExample": true },
         "fields": {
-          "events": [
-            {
-              "label": "Rent goes up $500",
-              "name": "rentUp"
-            }
-          ],
+          "events": [{ "label": "Rent goes up $500", "name": "rentUp" }],
           "outputs": [
             {
               "formula": "(price - 1) * (2000 - 250 * price) - 1500 - 500 * rentUp",
@@ -3507,35 +2303,22 @@
     },
     "picture": null,
     "minTolerance": null,
-    "roundedAnswer": {
-      "places": null,
-      "value": 1000
-    },
+    "roundedAnswer": { "places": null, "value": 1000 },
     "value": 1000
   },
   "formulaModel.simulation": {
     "baseMap": null,
     "content": {
       "check": {
-        "inputs": [
-          {
-            "name": "angle",
-            "value": 45
-          }
-        ],
+        "inputs": [{ "name": "angle", "value": 45 }],
         "answer": 40.77,
         "explanation": "At 45° and 20 m/s the ball lands 40.77 m away, farther than at any other angle.",
         "kind": "numeric",
         "question": "How far away does the ball land at 45° and 20 m/s?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        },
+        "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "m"
       },
-      "data": {
-        "isExample": true
-      },
+      "data": { "isExample": true },
       "fields": {
         "outputs": [
           {
@@ -3551,10 +2334,7 @@
             "unit": "m"
           }
         ],
-        "plot": {
-          "x": "angle",
-          "y": "distance"
-        },
+        "plot": { "x": "angle", "y": "distance" },
         "title": "Projectile",
         "variables": [
           {
@@ -3580,15 +2360,10 @@
       "prompt": "Move the angle and watch where the ball lands.",
       "template": "formulaModel"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 40.77
-    },
+    "expected": { "kind": "numeric", "value": 40.77 },
     "explore": {
       "content": {
-        "data": {
-          "isExample": true
-        },
+        "data": { "isExample": true },
         "fields": {
           "outputs": [
             {
@@ -3604,10 +2379,7 @@
               "unit": "m"
             }
           ],
-          "plot": {
-            "x": "angle",
-            "y": "distance"
-          },
+          "plot": { "x": "angle", "y": "distance" },
           "title": "Projectile",
           "variables": [
             {
@@ -3637,10 +2409,7 @@
     },
     "picture": null,
     "minTolerance": null,
-    "roundedAnswer": {
-      "places": 0,
-      "value": 41
-    },
+    "roundedAnswer": { "places": 0, "value": 41 },
     "value": 35.311943069701876
   },
   "guessReveal.cited": {
@@ -3651,45 +2420,25 @@
         "explanation": "Africa covers about 30 million km² and Greenland about 2.2 million, so about 14 Greenlands fit.",
         "kind": "numeric",
         "question": "How many Greenlands fit in Africa?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 2
-        }
+        "tolerance": { "kind": "absolute", "value": 2 }
       },
-      "data": {
-        "source": {
-          "title": "The True Size of Africa",
-          "year": 2010
-        }
-      },
+      "data": { "source": { "title": "The True Size of Africa", "year": 2010 } },
       "fields": {
         "max": 30,
         "min": 1,
         "scale": "linear",
         "takeaway": "The usual world map stretches land near the poles, so Greenland looks far bigger than it is.",
-        "truth": {
-          "kind": "cited",
-          "value": 14
-        },
+        "truth": { "kind": "cited", "value": 14 },
         "unit": "times"
       },
       "prompt": "How many Greenlands fit in Africa?",
       "template": "guessReveal"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 14
-    },
+    "expected": { "kind": "numeric", "value": 14 },
     "explore": null,
     "picture": null,
-    "minTolerance": {
-      "kind": "relative",
-      "value": 0.1
-    },
-    "roundedAnswer": {
-      "places": null,
-      "value": 14
-    },
+    "minTolerance": { "kind": "relative", "value": 0.1 },
+    "roundedAnswer": { "places": null, "value": 14 },
     "value": 14
   },
   "guessReveal.money": {
@@ -3700,10 +2449,7 @@
         "explanation": "Cost",
         "kind": "numeric",
         "question": "Your guess",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        },
+        "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "R$"
       },
       "fields": {
@@ -3714,32 +2460,18 @@
         "truth": {
           "expression": "1200",
           "kind": "computed",
-          "workings": [
-            {
-              "expression": "1200",
-              "label": "Cost"
-            }
-          ]
+          "workings": [{ "expression": "1200", "label": "Cost" }]
         },
         "unit": "R$"
       },
       "prompt": "Drag to guess",
       "template": "guessReveal"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 1200
-    },
+    "expected": { "kind": "numeric", "value": 1200 },
     "explore": null,
     "picture": null,
-    "minTolerance": {
-      "kind": "relative",
-      "value": 0.1
-    },
-    "roundedAnswer": {
-      "places": null,
-      "value": 1200
-    },
+    "minTolerance": { "kind": "relative", "value": 0.1 },
+    "roundedAnswer": { "places": null, "value": 1200 },
     "value": 1200
   },
   "guessReveal.moneyMillions": {
@@ -3750,10 +2482,7 @@
         "explanation": "Cost",
         "kind": "numeric",
         "question": "Your guess",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        },
+        "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "R$"
       },
       "fields": {
@@ -3764,81 +2493,42 @@
         "truth": {
           "expression": "1200000",
           "kind": "computed",
-          "workings": [
-            {
-              "expression": "1200000",
-              "label": "Cost"
-            }
-          ]
+          "workings": [{ "expression": "1200000", "label": "Cost" }]
         },
         "unit": "R$"
       },
       "prompt": "Drag to guess",
       "template": "guessReveal"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 1200000
-    },
+    "expected": { "kind": "numeric", "value": 1200000 },
     "explore": null,
     "picture": null,
-    "minTolerance": {
-      "kind": "relative",
-      "value": 0.1
-    },
-    "roundedAnswer": {
-      "places": null,
-      "value": 1200000
-    },
+    "minTolerance": { "kind": "relative", "value": 0.1 },
+    "roundedAnswer": { "places": null, "value": 1200000 },
     "value": 1200000
   },
   "keyboardFretboard.byEar": {
     "baseMap": null,
     "content": {
-      "check": {
-        "explanation": "The sound is C and G played together.",
-        "kind": "interaction"
-      },
+      "check": { "explanation": "The sound is C and G played together.", "kind": "interaction" },
       "fields": {
         "byEar": true,
-        "instruments": [
-          "piano"
-        ],
-        "target": {
-          "kind": "notes",
-          "notes": [
-            "C",
-            "G"
-          ]
-        }
+        "instruments": ["piano"],
+        "target": { "kind": "notes", "notes": ["C", "G"] }
       },
       "prompt": "Play the sound, then find its two notes on the keys.",
       "template": "keyboardFretboard"
     },
     "expected": {
-      "answer": {
-        "kind": "pitchClasses",
-        "pitchClasses": [
-          0,
-          7
-        ]
-      },
+      "answer": { "kind": "pitchClasses", "pitchClasses": [0, 7] },
       "kind": "interaction"
     },
     "explore": {
       "content": {
         "fields": {
           "byEar": true,
-          "instruments": [
-            "piano"
-          ],
-          "target": {
-            "kind": "notes",
-            "notes": [
-              "C",
-              "G"
-            ]
-          }
+          "instruments": ["piano"],
+          "target": { "kind": "notes", "notes": ["C", "G"] }
         },
         "template": "keyboardFretboard"
       },
@@ -3873,36 +2563,19 @@
       },
       "fields": {
         "byEar": true,
-        "instruments": [
-          "piano",
-          "guitar"
-        ],
-        "target": {
-          "kind": "chord",
-          "quality": "minor",
-          "root": "A"
-        }
+        "instruments": ["piano", "guitar"],
+        "target": { "kind": "chord", "quality": "minor", "root": "A" }
       },
       "prompt": "Play the chord. Does it sound major or minor?",
       "template": "keyboardFretboard"
     },
-    "expected": {
-      "kind": "choice",
-      "optionId": "o1"
-    },
+    "expected": { "kind": "choice", "optionId": "o1" },
     "explore": {
       "content": {
         "fields": {
           "byEar": true,
-          "instruments": [
-            "piano",
-            "guitar"
-          ],
-          "target": {
-            "kind": "chord",
-            "quality": "minor",
-            "root": "A"
-          }
+          "instruments": ["piano", "guitar"],
+          "target": { "kind": "chord", "quality": "minor", "root": "A" }
         },
         "template": "keyboardFretboard"
       },
@@ -3917,45 +2590,23 @@
   "keyboardFretboard.guitar": {
     "baseMap": null,
     "content": {
-      "check": {
-        "explanation": "G major is G, B and D.",
-        "kind": "interaction"
-      },
+      "check": { "explanation": "G major is G, B and D.", "kind": "interaction" },
       "fields": {
-        "instruments": [
-          "guitar"
-        ],
-        "target": {
-          "kind": "chord",
-          "quality": "major",
-          "root": "G"
-        }
+        "instruments": ["guitar"],
+        "target": { "kind": "chord", "quality": "major", "root": "G" }
       },
       "prompt": "Play a G major chord.",
       "template": "keyboardFretboard"
     },
     "expected": {
-      "answer": {
-        "kind": "pitchClasses",
-        "pitchClasses": [
-          2,
-          7,
-          11
-        ]
-      },
+      "answer": { "kind": "pitchClasses", "pitchClasses": [2, 7, 11] },
       "kind": "interaction"
     },
     "explore": {
       "content": {
         "fields": {
-          "instruments": [
-            "guitar"
-          ],
-          "target": {
-            "kind": "chord",
-            "quality": "major",
-            "root": "G"
-          }
+          "instruments": ["guitar"],
+          "target": { "kind": "chord", "quality": "major", "root": "G" }
         },
         "template": "keyboardFretboard"
       },
@@ -3976,14 +2627,9 @@
         "explanation": "The rent adds $500 to the cost at every quantity, so Cost moves up to start at $2,500. Each lamp brings in $10 more than it costs, so it takes 250 lamps to cover that.",
         "kind": "numeric",
         "question": "How many lamps does the workshop sell to break even now?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        }
+        "tolerance": { "kind": "absolute", "value": 0.01 }
       },
-      "data": {
-        "isExample": true
-      },
+      "data": { "isExample": true },
       "fields": {
         "change": "The rent for the workshop goes up by $500 a month.",
         "feedback": {
@@ -3991,39 +2637,20 @@
           "wrongLine": "The price of each lamp didn't change."
         },
         "lines": [
-          {
-            "id": "cost",
-            "intercept": 2000,
-            "label": "Cost",
-            "slope": 5
-          },
-          {
-            "id": "revenue",
-            "intercept": 0,
-            "label": "Revenue",
-            "slope": 15
-          }
+          { "id": "cost", "intercept": 2000, "label": "Cost", "slope": 5 },
+          { "id": "revenue", "intercept": 0, "label": "Revenue", "slope": 15 }
         ],
-        "shift": {
-          "amount": 500,
-          "direction": "up",
-          "line": "cost"
-        },
+        "shift": { "amount": 500, "direction": "up", "line": "cost" },
         "xLabel": "Lamps sold",
         "yLabel": "Dollars per month"
       },
       "prompt": "Move a line to show the new rent.",
       "template": "lineCrossing"
     },
-    "expected": {
-      "kind": "numeric",
-      "value": 250
-    },
+    "expected": { "kind": "numeric", "value": 250 },
     "explore": {
       "content": {
-        "data": {
-          "isExample": true
-        },
+        "data": { "isExample": true },
         "fields": {
           "change": "The rent for the workshop goes up by $500 a month.",
           "feedback": {
@@ -4031,24 +2658,10 @@
             "wrongLine": "The price of each lamp didn't change."
           },
           "lines": [
-            {
-              "id": "cost",
-              "intercept": 2000,
-              "label": "Cost",
-              "slope": 5
-            },
-            {
-              "id": "revenue",
-              "intercept": 0,
-              "label": "Revenue",
-              "slope": 15
-            }
+            { "id": "cost", "intercept": 2000, "label": "Cost", "slope": 5 },
+            { "id": "revenue", "intercept": 0, "label": "Revenue", "slope": 15 }
           ],
-          "shift": {
-            "amount": 500,
-            "direction": "up",
-            "line": "cost"
-          },
+          "shift": { "amount": 500, "direction": "up", "line": "cost" },
           "xLabel": "Lamps sold",
           "yLabel": "Dollars per month"
         },
@@ -4059,10 +2672,7 @@
     },
     "picture": null,
     "minTolerance": null,
-    "roundedAnswer": {
-      "places": null,
-      "value": 250
-    },
+    "roundedAnswer": { "places": null, "value": 250 },
     "value": 3750
   },
   "patternTester.algebra": {
@@ -4074,47 +2684,17 @@
       },
       "fields": {
         "examples": [
-          {
-            "inputs": [
-              {
-                "name": "p",
-                "value": 3
-              }
-            ],
-            "output": 25
-          },
-          {
-            "inputs": [
-              {
-                "name": "p",
-                "value": 8
-              }
-            ],
-            "output": 50
-          },
-          {
-            "inputs": [
-              {
-                "name": "p",
-                "value": 10
-              }
-            ],
-            "output": 60
-          }
+          { "inputs": [{ "name": "p", "value": 3 }], "output": 25 },
+          { "inputs": [{ "name": "p", "value": 8 }], "output": 50 },
+          { "inputs": [{ "name": "p", "value": 10 }], "output": 60 }
         ],
         "hints": [
-          {
-            "hint": "Add the shipping to each kit first.",
-            "mistake": "Shipping added once"
-          }
+          { "hint": "Add the shipping to each kit first.", "mistake": "Shipping added once" }
         ],
         "mode": "formula",
         "solution": "5(p + 2)",
         "task": "A kit costs p dollars plus $2 shipping. Write the cost of five kits.",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0
-        }
+        "tolerance": { "kind": "absolute", "value": 0 }
       },
       "prompt": "Write the formula.",
       "template": "patternTester"
@@ -4122,30 +2702,12 @@
     "expected": {
       "answer": {
         "examples": [
-          {
-            "inputs": {
-              "p": 3
-            },
-            "output": 25
-          },
-          {
-            "inputs": {
-              "p": 8
-            },
-            "output": 50
-          },
-          {
-            "inputs": {
-              "p": 10
-            },
-            "output": 60
-          }
+          { "inputs": { "p": 3 }, "output": 25 },
+          { "inputs": { "p": 8 }, "output": 50 },
+          { "inputs": { "p": 10 }, "output": 60 }
         ],
         "kind": "formula",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0
-        }
+        "tolerance": { "kind": "absolute", "value": 0 }
       },
       "kind": "interaction"
     },
@@ -4153,77 +2715,29 @@
       "content": {
         "fields": {
           "examples": [
-            {
-              "inputs": [
-                {
-                  "name": "p",
-                  "value": 3
-                }
-              ],
-              "output": 25
-            },
-            {
-              "inputs": [
-                {
-                  "name": "p",
-                  "value": 8
-                }
-              ],
-              "output": 50
-            },
-            {
-              "inputs": [
-                {
-                  "name": "p",
-                  "value": 10
-                }
-              ],
-              "output": 60
-            }
+            { "inputs": [{ "name": "p", "value": 3 }], "output": 25 },
+            { "inputs": [{ "name": "p", "value": 8 }], "output": 50 },
+            { "inputs": [{ "name": "p", "value": 10 }], "output": 60 }
           ],
           "hints": [
-            {
-              "hint": "Add the shipping to each kit first.",
-              "mistake": "Shipping added once"
-            }
+            { "hint": "Add the shipping to each kit first.", "mistake": "Shipping added once" }
           ],
           "mode": "formula",
           "solution": "5(p + 2)",
           "task": "A kit costs p dollars plus $2 shipping. Write the cost of five kits.",
-          "tolerance": {
-            "kind": "absolute",
-            "value": 0
-          }
+          "tolerance": { "kind": "absolute", "value": 0 }
         },
         "template": "patternTester"
       },
       "expected": {
         "answer": {
           "examples": [
-            {
-              "inputs": {
-                "p": 3
-              },
-              "output": 25
-            },
-            {
-              "inputs": {
-                "p": 8
-              },
-              "output": 50
-            },
-            {
-              "inputs": {
-                "p": 10
-              },
-              "output": 60
-            }
+            { "inputs": { "p": 3 }, "output": 25 },
+            { "inputs": { "p": 8 }, "output": 50 },
+            { "inputs": { "p": 10 }, "output": 60 }
           ],
           "kind": "formula",
-          "tolerance": {
-            "kind": "absolute",
-            "value": 0
-          }
+          "tolerance": { "kind": "absolute", "value": 0 }
         },
         "kind": "interaction"
       },
@@ -4245,44 +2759,24 @@
         "examples": [
           {
             "inputs": [
-              {
-                "name": "A1",
-                "value": 100
-              },
-              {
-                "name": "B1",
-                "value": 0.2
-              }
+              { "name": "A1", "value": 100 },
+              { "name": "B1", "value": 0.2 }
             ],
             "output": 120
           },
           {
             "inputs": [
-              {
-                "name": "A1",
-                "value": 50
-              },
-              {
-                "name": "B1",
-                "value": 0.1
-              }
+              { "name": "A1", "value": 50 },
+              { "name": "B1", "value": 0.1 }
             ],
             "output": 55
           }
         ],
-        "hints": [
-          {
-            "hint": "Add the increase to the price.",
-            "mistake": "Only the increase"
-          }
-        ],
+        "hints": [{ "hint": "Add the increase to the price.", "mistake": "Only the increase" }],
         "mode": "formula",
         "solution": "A1*(1+B1)",
         "task": "Price A1 goes up by rate B1. What's the new price?",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        }
+        "tolerance": { "kind": "absolute", "value": 0.01 }
       },
       "prompt": "Write the formula.",
       "template": "patternTester"
@@ -4290,26 +2784,11 @@
     "expected": {
       "answer": {
         "examples": [
-          {
-            "inputs": {
-              "A1": 100,
-              "B1": 0.2
-            },
-            "output": 120
-          },
-          {
-            "inputs": {
-              "A1": 50,
-              "B1": 0.1
-            },
-            "output": 55
-          }
+          { "inputs": { "A1": 100, "B1": 0.2 }, "output": 120 },
+          { "inputs": { "A1": 50, "B1": 0.1 }, "output": 55 }
         ],
         "kind": "formula",
-        "tolerance": {
-          "kind": "absolute",
-          "value": 0.01
-        }
+        "tolerance": { "kind": "absolute", "value": 0.01 }
       },
       "kind": "interaction"
     },
@@ -4319,70 +2798,35 @@
           "examples": [
             {
               "inputs": [
-                {
-                  "name": "A1",
-                  "value": 100
-                },
-                {
-                  "name": "B1",
-                  "value": 0.2
-                }
+                { "name": "A1", "value": 100 },
+                { "name": "B1", "value": 0.2 }
               ],
               "output": 120
             },
             {
               "inputs": [
-                {
-                  "name": "A1",
-                  "value": 50
-                },
-                {
-                  "name": "B1",
-                  "value": 0.1
-                }
+                { "name": "A1", "value": 50 },
+                { "name": "B1", "value": 0.1 }
               ],
               "output": 55
             }
           ],
-          "hints": [
-            {
-              "hint": "Add the increase to the price.",
-              "mistake": "Only the increase"
-            }
-          ],
+          "hints": [{ "hint": "Add the increase to the price.", "mistake": "Only the increase" }],
           "mode": "formula",
           "solution": "A1*(1+B1)",
           "task": "Price A1 goes up by rate B1. What's the new price?",
-          "tolerance": {
-            "kind": "absolute",
-            "value": 0.01
-          }
+          "tolerance": { "kind": "absolute", "value": 0.01 }
         },
         "template": "patternTester"
       },
       "expected": {
         "answer": {
           "examples": [
-            {
-              "inputs": {
-                "A1": 100,
-                "B1": 0.2
-              },
-              "output": 120
-            },
-            {
-              "inputs": {
-                "A1": 50,
-                "B1": 0.1
-              },
-              "output": 55
-            }
+            { "inputs": { "A1": 100, "B1": 0.2 }, "output": 120 },
+            { "inputs": { "A1": 50, "B1": 0.1 }, "output": 55 }
           ],
           "kind": "formula",
-          "tolerance": {
-            "kind": "absolute",
-            "value": 0.01
-          }
+          "tolerance": { "kind": "absolute", "value": 0.01 }
         },
         "kind": "interaction"
       },
@@ -4423,47 +2867,28 @@
         ],
         "question": "Asking 4 times the people makes the margin of error…"
       },
-      "data": {
-        "isExample": true
-      },
+      "data": { "isExample": true },
       "fields": {
         "mode": "sampling",
-        "population": {
-          "kind": "proportion",
-          "proportion": 0.5
-        },
+        "population": { "kind": "proportion", "proportion": 0.5 },
         "populationLabel": "Example town",
         "runs": 200,
-        "sampleSizes": [
-          100,
-          400
-        ],
+        "sampleSizes": [100, 400],
         "sizeLabel": "People per sample"
       },
       "prompt": "Poll the town 200 times with each sample size and see how far the results spread.",
       "template": "randomSimulation"
     },
-    "expected": {
-      "kind": "choice",
-      "optionId": "o0"
-    },
+    "expected": { "kind": "choice", "optionId": "o0" },
     "explore": {
       "content": {
-        "data": {
-          "isExample": true
-        },
+        "data": { "isExample": true },
         "fields": {
           "mode": "sampling",
-          "population": {
-            "kind": "proportion",
-            "proportion": 0.5
-          },
+          "population": { "kind": "proportion", "proportion": 0.5 },
           "populationLabel": "Example town",
           "runs": 200,
-          "sampleSizes": [
-            100,
-            400
-          ],
+          "sampleSizes": [100, 400],
           "sizeLabel": "People per sample"
         },
         "template": "randomSimulation"
