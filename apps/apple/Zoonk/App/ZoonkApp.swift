@@ -50,7 +50,7 @@ struct ZoonkApp: App {
         .zoonkStyles()
         .followsHardwareKeyboard()
         .environment(\.locale, .appLanguage)
-        .measuresWindowWidth()
+        .measuresWindow()
     }
   }
 }

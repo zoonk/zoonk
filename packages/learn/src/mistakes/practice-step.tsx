@@ -21,7 +21,7 @@ import {
 } from "../session/question-block/question-feedback";
 import { BankPracticeQuestion } from "./bank-practice-question";
 import { DrillAnswerNotes, hasDrillAnswerNotes } from "./drill/drill-answer-notes";
-import { DrillIdeas, DrillNote, DrillStartButton } from "./drill/drill-intro";
+import { DrillIdeas, DrillLessonLink, DrillNote, DrillStartButton } from "./drill/drill-intro";
 import { type Drill, type LessonHref, isIdeaFirst } from "./drill/drill-types";
 import {
   type MistakePracticeFeedback,
@@ -85,7 +85,15 @@ export type LessonPracticeRenderer = (props: {
   verdictEnd: React.ReactNode;
 }) => React.ReactNode;
 
-export function PracticeStepActions({ run, step }: { run: Run; step: Step }) {
+export function PracticeStepActions({
+  lessonHref,
+  run,
+  step,
+}: {
+  lessonHref: LessonHref | null;
+  run: Run;
+  step: Step;
+}) {
   const t = useExtracted();
   const { phase } = run.state;
   const answering = phase.kind !== "feedback";
@@ -94,7 +102,12 @@ export function PracticeStepActions({ run, step }: { run: Run; step: Step }) {
   const sound = usePlacedSound();
 
   if (phase.kind === "idea") {
-    return <DrillStartButton onStart={run.start} />;
+    return (
+      <>
+        <DrillLessonLink drill={step.entry.drill} lessonHref={lessonHref} />
+        <DrillStartButton onStart={run.start} />
+      </>
+    );
   }
 
   return (
@@ -279,7 +292,7 @@ export function PracticeStepView({
   const { question } = step;
 
   if (phase.kind === "idea") {
-    return <DrillIdeas drill={drill} lessonHref={lessonHref} />;
+    return <DrillIdeas count={step.entry.questions.length} drill={drill} />;
   }
 
   const graded = phase.kind === "feedback" ? phase : null;

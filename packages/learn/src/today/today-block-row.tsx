@@ -1,7 +1,6 @@
 "use client";
 
 import { Badge } from "@zoonk/ui/components/badge";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Loader2Icon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -9,7 +8,6 @@ import { KindMark } from "../_components/kind-tile";
 import { TITLE_ROW_CLASS } from "../_components/title-row";
 import { useFormatDuration } from "../_utils/time-format";
 import { isAlreadyFixed } from "../session/block-kind";
-import { BlockMark } from "../session/block-mark";
 import { type DayStep } from "../session/session-types";
 import { useBlockTitle } from "../session/use-block-copy";
 import { TodayBlockOptions } from "./today-block-options";
@@ -17,8 +15,15 @@ import { useTodayScreen } from "./today-context";
 import { NEXT_TITLE_ID } from "./today-ids";
 import { NextLine } from "./today-next-line";
 import { getLessonAgainId, isFinished } from "./today-queue";
+import { ROW_MARK_CLASS, RowMark } from "./today-row-mark";
 import { LessonAgainLink, ROW_OPEN_CLASS, RowOpen } from "./today-row-open";
-import { useStepGettingReady } from "./use-today-copy";
+import {
+  type BackAgain,
+  BackAgainMark,
+  DraftMark,
+  useBackAgain,
+  useDraftSaved,
+} from "./today-title-marks";
 
 const ROW_HIGHLIGHT_CLASS =
   "before:pointer-events-none before:absolute before:-inset-x-2.5 before:inset-y-0.5 before:-z-10 before:rounded-lg before:transition-colors";
@@ -38,8 +43,6 @@ const NEXT_ROW_CLASS = cn(
   "group/row before:bg-muted relative isolate flex flex-col gap-2.5 py-3.5 [&+li]:border-t-0",
   "before:pointer-events-none before:absolute before:-inset-x-2.5 before:inset-y-0 before:-z-10 before:rounded-xl",
 );
-
-export const ROW_MARK_CLASS = "flex h-5 w-4 shrink-0 items-center justify-center";
 
 /** The row's own open replaces its time with a spinner, leaving the test offer independent. */
 function RowTime({ minutes }: { minutes: number }) {
@@ -83,11 +86,13 @@ function useIsLocked() {
 function RowName({
   block,
   isNext,
+  reason,
   status,
   title,
 }: {
   block: DayStep;
   isNext: boolean;
+  reason: BackAgain | null;
   status: string;
   title: string;
 }) {
@@ -103,6 +108,8 @@ function RowName({
       id={isNext ? NEXT_TITLE_ID : undefined}
     >
       {title}
+      {reason && <BackAgainMark isNext={isNext} reason={reason} />}
+      {block.hasWritingDraft && <DraftMark isNext={isNext} />}
       {status && <span className="sr-only">{status}</span>}
     </span>
   );
@@ -121,13 +128,19 @@ function RowTarget({
 }) {
   const title = useBlockTitle()(block);
   const { capped } = useTodayScreen();
-  const status = useRowStatus(block, capped.has(block.position));
+  const draftSaved = useDraftSaved()(block);
+  const status = `${draftSaved}${useRowStatus(block, capped.has(block.position))}`;
+  const reason = useBackAgain(block);
   const label = `${title}${status}`;
-  const name = <RowName block={block} isNext={isNext} status={status} title={title} />;
+  const describedBy = reason?.id;
+
+  const name = (
+    <RowName block={block} isNext={isNext} reason={reason} status={status} title={title} />
+  );
 
   if (lessonAgainId) {
     return (
-      <LessonAgainLink label={label} lessonId={lessonAgainId}>
+      <LessonAgainLink describedBy={describedBy} label={label} lessonId={lessonAgainId}>
         {name}
       </LessonAgainLink>
     );
@@ -146,7 +159,7 @@ function RowTarget({
   }
 
   return (
-    <RowOpen block={block} isNext={isNext} label={label}>
+    <RowOpen block={block} describedBy={describedBy} isNext={isNext} label={label}>
       {name}
     </RowOpen>
   );
@@ -164,21 +177,6 @@ function ExtraTag() {
         message: "Extra",
       })}
     </Badge>
-  );
-}
-
-/** A block still being written wears the wait as its mark, with nothing under its title. */
-function RowMark({ block, isNext }: { block: DayStep; isNext: boolean }) {
-  const isGettingReady = useStepGettingReady();
-
-  return (
-    <span className={cn(ROW_MARK_CLASS, isNext && "h-6")}>
-      {isGettingReady(block) && !isFinished(block) ? (
-        <Spinner className="text-muted-foreground size-3.5" data-slot="today-row-writing" />
-      ) : (
-        <BlockMark block={block} />
-      )}
-    </span>
   );
 }
 

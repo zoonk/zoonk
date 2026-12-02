@@ -17,7 +17,8 @@ import {
 import { useMomentDays } from "../_utils/iso-date";
 import { useFormatShare } from "../_utils/percent";
 import { useFormatDuration } from "../_utils/time-format";
-import { ROW_MARK_CLASS, getRowClass } from "../today/today-block-row";
+import { getRowClass } from "../today/today-block-row";
+import { ROW_MARK_CLASS } from "../today/today-row-mark";
 import { useLogbook } from "./logbook-context";
 
 const DAYS_PER_WEEK = 7;

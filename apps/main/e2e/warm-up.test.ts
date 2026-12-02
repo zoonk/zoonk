@@ -226,7 +226,7 @@ test("a learner who didn't guess moves on to the time question as soon as the pl
   });
 });
 
-test("a learner who guessed on the session's first lesson wait keeps its finished timeline once the lesson is written", async ({
+test("a learner who guessed on the session's first lesson wait sees every step done once the lesson is written", async ({
   browser,
 }) => {
   const [{ goal, lesson, user }, deck] = await Promise.all([
@@ -260,7 +260,6 @@ test("a learner who guessed on the session's first lesson wait keeps its finishe
   await expect(page.getByText("Good guess!")).toBeVisible();
 
   const steps = page.getByRole("list", { name: "Writing your lesson" }).getByRole("listitem");
-  await page.getByRole("button", { name: /^Getting your lesson ready/u }).click();
 
   await expect(steps).toHaveText([
     /^Planning the lesson, done/u,
@@ -269,17 +268,12 @@ test("a learner who guessed on the session's first lesson wait keeps its finishe
     /^Drawing the pictures, not started yet/u,
   ]);
 
-  await page.goBack();
-  await expect(page.getByText("Good guess!")).toBeVisible();
-
   await writeStudyLesson(lesson.id);
   events.push({ entityId: lesson.id, status: "completed", step: "lessonReady" });
 
   await expect(page.getByRole("status").filter({ hasText: "Your lesson is ready." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next guess" })).toBeHidden();
   await expect(page.getByText(/^Smoke masks the alarm scent/u)).toBeVisible();
-
-  await page.getByRole("button", { name: /^Your lesson is ready/u }).click();
 
   await expect(steps).toHaveText([
     /^Planning the lesson, done/u,

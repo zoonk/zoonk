@@ -3,10 +3,10 @@
 import { type DuelDecision } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { CheckIcon, RotateCcwIcon, SearchCheckIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { Readout } from "../_components/finish-readout";
 import { StageObject, StageReadouts, StageTitle } from "../_components/stage";
-import { BrainPowerCount } from "../_components/stage-readouts";
+import { StageBrainPower } from "../_components/stage-readouts";
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { getEndingBeat, getShieldCracks } from "./duel-ending";
@@ -28,21 +28,6 @@ export type DuelShowdownFacts = {
 
 const BUDDY_CLASS =
   "[--buddy-height:--spacing(24)] lg:[--buddy-height:--spacing(28)] [@media(height<36em)]:[--buddy-height:--spacing(14)]";
-
-function BrainPower({ arrives, points }: { arrives: boolean; points: number }) {
-  const t = useExtracted();
-  const format = useFormatter();
-
-  return (
-    <Readout label={t("Brain Power")} size="stage">
-      {arrives ? (
-        <BrainPowerCount points={points} />
-      ) : (
-        <span className="text-brain-text">{t("+{points}", { points: format.number(points) })}</span>
-      )}
-    </Readout>
-  );
-}
 
 /** Beside two other readouts on a phone the plates are narrower, so the row holds. */
 function Shield({ broken, label, segments }: { broken: number; label: string; segments: number }) {
@@ -125,7 +110,7 @@ function Won({
       <StageTitle>{t("You beat the Trickster!")}</StageTitle>
 
       <StageReadouts>
-        {facts.brainPower > 0 && <BrainPower arrives={arrives} points={facts.brainPower} />}
+        {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
         <Shield
           broken={facts.passMark}
           label={t(
@@ -157,7 +142,7 @@ function Lost({ arrives, facts }: { arrives: boolean; facts: DuelShowdownFacts }
       <StageTitle>{t("Not this time")}</StageTitle>
 
       <StageReadouts>
-        {facts.brainPower > 0 && <BrainPower arrives={arrives} points={facts.brainPower} />}
+        {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
         <Shield
           broken={facts.correct}
           label={t({

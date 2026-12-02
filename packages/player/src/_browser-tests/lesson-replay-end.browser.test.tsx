@@ -104,6 +104,7 @@ describe("a lesson's end", () => {
     });
 
     await finishLesson();
+    await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByText("Your plan is ready")).toBeVisible();
 

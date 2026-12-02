@@ -13,7 +13,7 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs, pressThrough } from "./study-day";
 
 /** A one-pixel picture, so the map has a thumbnail without a file to serve. */
 const PICTURE =
@@ -143,15 +143,21 @@ test.describe("Mind maps", () => {
       const next = page.getByRole("button", { name: /^Continue/u });
       await next.click();
 
-      await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Lesson complete" })).toBeVisible();
 
+      await pressThrough(
+        page,
+        () => next.click({ timeout: 1000 }),
+        page.getByRole("heading", { level: 1, name: "Chapter finished" }),
+      );
+
+      await expect(page.getByRole("main").getByText(chapter.title, { exact: true })).toBeVisible();
       const finished = page.getByRole("region", { name: "Chapter finished" });
-      await expect(finished.getByText(chapter.title)).toBeVisible();
       await expect(finished.getByText("Drawing the mind map…")).toBeVisible();
 
       await drawMap(chapter.id);
 
-      await expect(finished.getByText("Mind map ready")).toBeVisible();
+      // The story's row is named "Mind map", so a map that's ready shows only its Open.
       await finished.getByRole("button", { name: /Open$/u }).click();
 
       const viewer = page.getByRole("dialog", { name: chapter.title });

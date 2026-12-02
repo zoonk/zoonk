@@ -1,6 +1,5 @@
 "use client";
 
-import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { type QuestionTutorViewer, useQuestionTutor } from "@/components/learn/use-question-tutor";
 import { useRouter } from "@/i18n/navigation";
 import { requestCodeRun } from "@/lib/code-runs/code-run-request";
@@ -110,9 +109,6 @@ export function MistakePracticeClient({
       key={bfcacheId}
       lessonHref={lessonHref}
       practice={practice}
-      renderCeremony={(moments, onClose) => (
-        <SessionCeremony buddy={tutor.buddy} moments={moments} onClose={onClose} />
-      )}
       renderLesson={(props) => <LessonPracticeStep {...props} runCode={requestCodeRun} />}
       trueFalseLabels={trueFalseLabels}
       tutor={questionTutor}

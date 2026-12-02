@@ -10,6 +10,7 @@ import {
   VerdictExplainPanel,
 } from "../../_components/verdict-explain";
 import { hasDrillAnswerNotes } from "../../mistakes/drill/drill-answer-notes";
+import { type LessonHref } from "../../mistakes/drill/drill-types";
 import {
   type StudyAnswerFeedback,
   type StudyBlockDetail,
@@ -97,6 +98,7 @@ export function BlockBar({
   blockDrill,
   detail,
   draft,
+  lessonHref,
   question,
   run,
 }: {
@@ -104,6 +106,7 @@ export function BlockBar({
   blockDrill: ReturnType<typeof useBlockDrill>;
   detail: StudyBlockDetail;
   draft: ReturnType<typeof useDraftAnswer>;
+  lessonHref: LessonHref | null;
   question: StudyQuestion | null;
   run: BlockRun;
 }) {
@@ -155,6 +158,7 @@ export function BlockBar({
             <BlockQuestionActions
               blockDrill={blockDrill}
               draft={draft}
+              lessonHref={lessonHref}
               question={question}
               run={run}
             />

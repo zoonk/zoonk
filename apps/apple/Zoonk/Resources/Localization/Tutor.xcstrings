@@ -9091,6 +9091,17 @@
           }
         }
       }
+    },
+    "Ask %@. %@ can explain this another way." : {
+      "comment" : "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ask %1$@. %2$@ can explain this another way."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -53,7 +53,7 @@ struct LessonStepView: View {
     LessonStepContext(
       lessonId: state.lessonId,
       answer: state.answers[step.id],
-      result: state.results[step.id],
+      result: state.results[step.id] ?? (step.id == state.currentStep?.id ? state.missedTry : nil),
       isLocked: state.phase != .playing,
       opensKeyboard: state.notice?.showsOverScreen != true,
       waitsForPicture: step.isRequiredPictureDrawing(openedAt: store.openedAt),

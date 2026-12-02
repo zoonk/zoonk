@@ -21,7 +21,7 @@ type Caps = Pick<
 export const SHOWS_FROM = 3;
 
 /** The cap that runs out first, as cells: how many it gives and how many are left. */
-export function toAllowance(item: Caps): Allowance | null {
+function toAllowance(item: Caps): Allowance | null {
   const caps = [
     { limit: item.dailyLimit, used: item.usedToday },
     { limit: item.rollingLimit, used: item.usedLast30Days },

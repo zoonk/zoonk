@@ -9,7 +9,7 @@ import { Page } from "../_components/page";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
-import { type MissionsDay } from "../missions/missions-card";
+import { type MissionsDay } from "../missions/mission-links";
 import { PageWithAside } from "../shell/learn-shell";
 import { TodayAction, TodayContinueProvider } from "./today-action";
 import { getCappedPositions } from "./today-cap";

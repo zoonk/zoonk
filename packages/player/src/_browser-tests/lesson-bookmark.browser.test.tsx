@@ -48,11 +48,7 @@ function renderSavingLesson(slots?: LessonPlayerProviderProps["slots"]) {
 
 describe("the lesson's bookmark", () => {
   it("says a save failed while the learner is still on the lesson, its end included", async () => {
-    const { fail } = renderSavingLesson({
-      completion: () => <h2>Block done</h2>,
-      completionHeader: ({ completion, menu }) =>
-        completion.status === "saved" ? <header aria-label="Today">{menu}</header> : null,
-    });
+    const { fail } = renderSavingLesson({ completion: () => <h2>Block done</h2> });
 
     await page.getByRole("button", { exact: true, name: "Save" }).click();
     await page.getByRole("radio", { name: RIGHT_OPTION }).click();

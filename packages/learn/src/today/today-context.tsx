@@ -12,8 +12,7 @@ import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { createContext, use } from "react";
 import { type TestOutStart } from "../_components/test-out-start-link";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { type MissionLinks } from "../missions/mission-links";
-import { type MissionsDay } from "../missions/missions-card";
+import { type MissionLinks, type MissionsDay } from "../missions/mission-links";
 import { type DayStep, type LessonReadiness } from "../session/session-types";
 
 /**

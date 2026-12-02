@@ -1,28 +1,36 @@
 "use client";
 
 import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { useRouter } from "@/i18n/navigation";
 import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
-import { getCompletionLessonHref } from "@/lib/session/lesson-opening";
 import { useStudyNavigation } from "@/lib/session/use-study-navigation";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
-import { LessonMoment, LessonMomentHeader } from "@zoonk/learn/session/lesson-moment";
+import { LessonMoment } from "@zoonk/learn/session/lesson-moment";
 import { LevelCheckOfferCard } from "@zoonk/learn/session/level-check-offer";
 import { type LessonPlayerProviderProps } from "@zoonk/player/lesson/lesson-player-provider";
 import { useEffect, useMemo } from "react";
+import { MainStoryHost } from "./main-story-host";
 
 type LessonPlayerSlots = NonNullable<LessonPlayerProviderProps["slots"]>;
+type LessonEnd = Parameters<NonNullable<LessonPlayerSlots["completion"]>>[0];
 
-/** The session screen's frame is static, so Continue opens the next block there at once. */
-export function useLessonSessionSlots({
+/**
+ * A lesson's end tells its story from Main: what it marks as seen, plays and links to, and, in the
+ * day's session, Up next as its last screen. The session screen's frame is static, so it's
+ * prefetched for the step that opens there.
+ */
+export function useLessonStorySlots({
   buddy,
   inSession,
+  lessonId,
+  soundsEnabled,
 }: {
   buddy: LearnBuddy | null;
   inSession: boolean;
-}): Pick<LessonPlayerSlots, "completion" | "completionHeader"> | null {
+  lessonId: string;
+  soundsEnabled: boolean;
+}): Pick<LessonPlayerSlots, "completion" | "completionProviders"> {
   const router = useRouter();
 
   useEffect(() => {
@@ -32,73 +40,64 @@ export function useLessonSessionSlots({
   }, [inSession, router]);
 
   return useMemo(() => {
+    const providers = (story: React.ReactNode) => (
+      <MainFinishedChapterMaps>
+        <MainStoryHost buddy={buddy} soundsEnabled={soundsEnabled}>
+          {story}
+        </MainStoryHost>
+      </MainFinishedChapterMaps>
+    );
+
     if (!inSession) {
-      return null;
+      return { completionProviders: providers };
     }
 
     return {
-      // The player sits outside the learning tabs, so the moment brings main's adapters along.
-      completion: ({ completion, onDismissOffer, onRetry }) => (
-        <MainLearnProvider>
-          <MainFinishedChapterMaps>
-            <SessionLessonMoment
-              buddy={buddy}
-              completion={completion}
-              onDismissOffer={onDismissOffer}
-              onRetry={onRetry}
-            />
-          </MainFinishedChapterMaps>
-        </MainLearnProvider>
-      ),
-      completionHeader: ({ completion, menu }) =>
-        completion.result?.studyBlock ? (
-          <MainLearnProvider>
-            <LessonMomentHeader completion={completion} exitHref="/today" menu={menu} />
-          </MainLearnProvider>
-        ) : null,
+      completion: (end) =>
+        providers(<SessionLessonMoment buddy={buddy} end={end} lessonId={lessonId} />),
     };
-  }, [buddy, inSession]);
+  }, [buddy, inSession, lessonId, soundsEnabled]);
 }
 
 function SessionLessonMoment({
   buddy,
-  completion,
-  onDismissOffer,
-  onRetry,
+  end,
+  lessonId,
 }: {
   buddy: LearnBuddy | null;
-  completion: Parameters<NonNullable<LessonPlayerSlots["completion"]>>[0]["completion"];
-  onDismissOffer: () => Promise<boolean>;
-  onRetry: () => void;
+  end: LessonEnd;
+  lessonId: string;
 }) {
+  const { completion } = end;
   const offer = completion.status === "saved" ? completion.result?.placementOffer : null;
-
   const moment = completion.result?.studyBlock;
   const navigation = useStudyNavigation(moment?.sessionId ?? "");
   const startTestOut = useStartTestOut();
 
   return (
     <LessonMoment
+      answers={{ correct: end.correctCount, total: end.correctCount + end.incorrectCount }}
       buddy={buddy}
       completion={completion}
-      continueHref={moment ? getCompletionLessonHref(moment) : null}
+      exitHref="/today"
+      headerEnd={end.menu}
+      lessonId={lessonId}
       offer={
         offer && (
           <LevelCheckOfferCard
             href={getLevelCheckHref(offer)}
             offer={offer}
-            onDismiss={onDismissOffer}
+            onDismiss={end.onDismissOffer}
           />
         )
       }
       onContinue={navigation.continueSession}
-      onRetry={onRetry}
+      onRetry={end.onRetry}
       onStartTestOut={(chapterId) =>
         moment?.goalId
           ? startTestOut({ chapterId, fromSession: true, goalId: moment.goalId })
           : Promise.resolve({ status: "failed" })
       }
-      onStop={navigation.stop}
     />
   );
 }

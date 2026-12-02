@@ -4,8 +4,11 @@ import { type DayBlockRef } from "@zoonk/core/sessions/day-block";
 import { type DayMission, type Mission } from "@zoonk/core/sessions/missions";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState, useTransition } from "react";
+import { type BuddyToday } from "../buddies/buddy-status-view";
 
 export type MissionView = Mission | DayMission;
+
+export type MissionsDay = Pick<BuddyToday, "fullMeal"> & { missions: readonly MissionView[] };
 
 type MissionOpens = NonNullable<MissionView["opens"]>;
 

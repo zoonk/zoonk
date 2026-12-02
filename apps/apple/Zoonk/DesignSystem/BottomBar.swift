@@ -2,23 +2,134 @@ import SwiftUI
 import UIKit
 
 extension View {
-  /// Main's `BottomBar`: the one home of a screen's main action, pinned at the bottom in a
-  /// `safeAreaBar` on the page's background under a hairline, so content scrolls out of sight under
-  /// it and never shows through its see-through outline buttons. Its buttons are 44pt,
-  /// 8pt apart, the main action last (or followed only by a task's Ask) and taking the room the
-  /// others leave on its line (`BarLines`). In a wide window (`WideBar`) the lines end at the bar's
-  /// end, each button at its own width instead. Its one line (`note`) floats over the screen just
-  /// above the bar, so the bar and its buttons never move when it shows.
   func bottomBar<Actions: View>(
-    note: BarNote? = nil, @ViewBuilder _ actions: () -> Actions
+    note: BarNote? = nil, band: BarBand? = nil, @ViewBuilder _ actions: () -> Actions
   ) -> some View {
-    modifier(BottomBarPlacement(note: note, actions: actions()))
+    modifier(BottomBarPlacement(note: note, band: band, actions: actions()))
+  }
+}
+
+struct BarBand {
+  let tone: VerdictTone
+  var arrives = false
+  let content: AnyView
+
+  init(tone: VerdictTone, arrives: Bool = false, @ViewBuilder content: () -> some View) {
+    self.tone = tone
+    self.arrives = arrives
+    self.content = AnyView(content())
+  }
+}
+
+struct BarBandView: View {
+  let band: BarBand
+
+  @Environment(\.windowHeight) private var windowHeight
+  @ScaledMetric(relativeTo: .body) private var em = 16.0
+
+  var body: some View {
+    ViewThatFits(in: .vertical) {
+      content
+      BandScroll {
+        content
+      }
+    }
+    .transition(.move(edge: .bottom).combined(with: .opacity))
+  }
+
+  private var content: some View {
+    band.content
+      .environment(\.verdictBarIsShort, windowHeight > 0 && windowHeight < 36 * em)
+      .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+private struct BandScroll<Content: View>: View {
+  @ViewBuilder let content: Content
+
+  @State private var hasMore = true
+
+  var body: some View {
+    ScrollView {
+      content
+    }
+    .scrollBounceBehavior(.basedOnSize)
+    .onScrollGeometryChange(for: Bool.self) { scroll in
+      scroll.contentOffset.y + scroll.containerSize.height < scroll.contentSize.height - 1
+    } action: { _, hasMore in
+      self.hasMore = hasMore
+    }
+    .mask {
+      VStack(spacing: 0) {
+        Color.black
+        LinearGradient(
+          colors: [.black, hasMore ? .clear : .black], startPoint: .top, endPoint: .bottom
+        )
+        .frame(height: 32)
+      }
+    }
+  }
+}
+
+extension View {
+  func barHalfWindowCap() -> some View {
+    modifier(BarHalfWindowCap())
+  }
+}
+
+private struct BarHalfWindowCap: ViewModifier {
+  @Environment(\.windowHeight) private var windowHeight
+
+  func body(content: Content) -> some View {
+    HeightCap(cap: windowHeight > 0 ? windowHeight / 2 : nil) {
+      content
+    }
+  }
+}
+
+/// Offers its view no more than `cap` and keeps the view's own height under it, where a
+/// `frame(maxHeight:)` would take the whole cap.
+private struct HeightCap: Layout {
+  let cap: CGFloat?
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    subviews.first?.sizeThatFits(capped(proposal)) ?? .zero
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(
+      at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+  }
+
+  private func capped(_ proposal: ProposedViewSize) -> ProposedViewSize {
+    guard let cap else { return proposal }
+    return ProposedViewSize(width: proposal.width, height: min(proposal.height ?? cap, cap))
+  }
+}
+
+extension View {
+  func bandArrival(_ band: BarBand?) -> some View {
+    modifier(BandArrival(band: band))
+  }
+}
+
+private struct BandArrival: ViewModifier {
+  let band: BarBand?
+
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  func body(content: Content) -> some View {
+    content.animation(
+      band?.arrives == true && !reduceMotion ? .easeOut(duration: 0.2) : nil, value: band?.tone)
   }
 }
 
 /// Reads the screen's readable columns for the bar.
 private struct BottomBarPlacement<Actions: View>: ViewModifier {
   let note: BarNote?
+  let band: BarBand?
   let actions: Actions
 
   @Environment(\.stacksContent) private var isStacked
@@ -43,28 +154,36 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
             bar
           }
         }
+        .bandArrival(band)
       }
       // A soft edge would fade the page above the bar's hairline, over the backing it ends at.
       .scrollEdgeEffectStyle(.hard, for: .bottom)
   }
 
   private var bar: some View {
-    // Main's bar: a second action too long to share the row ("Ich weiß es noch nicht"), or any
-    // beside a way back, sits on its own line above the main action.
-    BarLines(spacing: 8, isWide: isWide) {
-      actions
+    VStack(spacing: 0) {
+      if let band {
+        BarBandView(band: band)
+          .barColumn(column, listMargins: listMargins, isTask: isTask)
+          .padding(.top, 16)
+      }
+
+      BarLines(spacing: 8, isWide: isWide) {
+        actions
+      }
+      .buttonSizing(.flexible)
+      .controlSize(.large)
+      .layoutAnchor("bar")
+      .environment(\.mainActionFillsRow, !isWide)
+      .environment(\.mainActionMinWidth, isWide ? WideBar.mainActionMinWidth : nil)
+      .frame(maxWidth: .infinity)
+      .barColumn(column, listMargins: listMargins, isTask: isTask)
+      .scenePadding(.vertical)
     }
-    .buttonSizing(.flexible)
-    .controlSize(.large)
-    .layoutAnchor("bar")
-    .environment(\.mainActionFillsRow, !isWide)
-    .environment(\.mainActionMinWidth, isWide ? WideBar.mainActionMinWidth : nil)
-    .frame(maxWidth: .infinity)
-    .barColumn(column, listMargins: listMargins, isTask: isTask)
-    .scenePadding(.vertical)
+    .barHalfWindowCap()
     .background(ListMarginsReader { listMargins = $0 })
     .keepsOffFold()
-    .barBackdrop(hairline: note == nil)
+    .barBackdrop(hairline: note == nil, tone: band?.tone)
   }
 }
 
@@ -89,13 +208,18 @@ extension View {
 }
 
 extension View {
-  /// Main's bar: the page's background from its hairline to the screen's edge. The system's edge
-  /// effect alone leaves a list's section header sharp under the buttons, drawn above it.
-  func barBackdrop(hairline: Bool = true) -> some View {
+  func barBackdrop(hairline: Bool = true, tone: VerdictTone? = nil) -> some View {
     background {
       Color(.background)
+        .overlay {
+          if let tone { tone.tint }
+        }
         .overlay(alignment: .top) {
-          if hairline { Divider() }
+          if let tone {
+            Rectangle().fill(tone.line).frame(height: 3)
+          } else if hairline {
+            Divider()
+          }
         }
         .ignoresSafeArea(edges: .bottom)
     }
@@ -129,26 +253,28 @@ enum WideBar {
 }
 
 extension View {
-  /// Measures the window for the bars in it (`windowWidth`): on the window's root, so a sheet's bar
-  /// follows the window as main's follows the viewport.
-  func measuresWindowWidth() -> some View {
-    modifier(WindowWidthReader())
+  func measuresWindow() -> some View {
+    modifier(WindowReader())
   }
 }
 
-private struct WindowWidthReader: ViewModifier {
-  @State private var width: CGFloat = 0
+private struct WindowReader: ViewModifier {
+  @State private var size = CGSize.zero
 
   func body(content: Content) -> some View {
     content
-      .environment(\.windowWidth, width)
-      .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+      .environment(\.windowWidth, size.width)
+      .environment(\.windowHeight, size.height)
+      .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
   }
 }
 
 extension EnvironmentValues {
   /// The window's width, as main's breakpoints read the viewport's.
   @Entry var windowWidth: CGFloat = 0
+  /// The window's height, as main's `height` queries read the viewport's: never the page left above
+  /// a bar, which a verdict's band shortens.
+  @Entry var windowHeight: CGFloat = 0
   /// In a narrow bottom bar, the main action takes the room its row's other buttons
   /// leave.
   @Entry var mainActionFillsRow = false
