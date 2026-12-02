@@ -213,6 +213,7 @@ describe("a limit whose day has come", () => {
         period: "rolling30Days",
         reason: "limitReached",
         tier: "free",
+        total: 20,
       });
 
     renderLessonPlayer({
@@ -249,6 +250,7 @@ describe("a limit whose day has come", () => {
         period: "rolling30Days",
         reason: "limitReached",
         tier: "free",
+        total: 20,
       });
 
     renderLessonPlayer({
