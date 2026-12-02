@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.today.DayMinutes
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -18,8 +19,6 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.limitWords
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
 
 /** Main's `LockedWords`: a next stop the cap holds says the cap, with the free step the contract names under it. */
 @Composable
@@ -38,7 +37,7 @@ internal fun HeldWords(
             headline = { Text(blockTitle(other)) },
             modifier = Modifier.padding(top = 24.dp).fillMaxWidth(),
             leading = { KindMark(other.learnKind) },
-            trailing = { Text(formatMinutes(other.estimatedMinutes.toInt(), currentLocale())) },
+            meta = { DayMinutes(other.estimatedMinutes) },
             onClick = { onFree(other) },
         )
     }
