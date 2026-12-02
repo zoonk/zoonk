@@ -159,6 +159,63 @@ export const KIT_PIECES = [
       "A step's quiet second choice: an outline button in the bar before the main action, never a text link under the bar.",
     title: "The bar's second choice",
   },
+  {
+    file: "packages/learn/src/_components/standing-row.tsx",
+    id: "standing-row",
+    states: [
+      { id: "on-track", label: "Up to date" },
+      { id: "behind", label: "Behind" },
+      { id: "ahead", label: "Ahead" },
+      { id: "first", label: "Day 1" },
+      { id: "rest", label: "Day off" },
+      { id: "long", label: "Long words" },
+      { id: "sheet", label: "Its sheet's week" },
+    ],
+    summary:
+      "Where the learner stands, as one row on Today and the Plan: a calendar mark, the standing as its words and the week as seven rings, today marked by a dot.",
+    title: "Standing row",
+  },
+  {
+    file: "packages/learn/src/_components/phases-meter.tsx",
+    id: "phases-meter",
+    states: [
+      { id: "plan", label: "A plan" },
+      { id: "exam", label: "Mid-plan" },
+      { id: "short", label: "Short on time" },
+      { id: "done", label: "Done" },
+      { id: "many", label: "Many phases" },
+    ],
+    summary:
+      "A plan's phases as one meter: a part per phase, sized by its days and filled as far as it's done, and dashed where the time left can't cover it.",
+    title: "Phases meter",
+  },
+  {
+    file: "packages/ui/src/components/date-leaf.tsx",
+    id: "date-leaf",
+    states: [
+      { id: "row", label: "Beside a readout" },
+      { id: "page", label: "A page's leaf" },
+      { id: "soon", label: "The day before" },
+      { id: "languages", label: "Other languages" },
+    ],
+    summary:
+      "A date a learner plans around, drawn as a calendar's leaf: the month on top, the day large, the weekday under.",
+    title: "Date leaf",
+  },
+  {
+    file: "packages/ui/src/components/week-grid.tsx",
+    id: "week-grid",
+    states: [
+      { id: "stats", label: "Statistics" },
+      { id: "activity", label: "Activity" },
+      { id: "empty", label: "Nothing yet" },
+      { id: "months", label: "Three months" },
+      { id: "year", label: "A year" },
+    ],
+    summary:
+      "Days as a grid of weeks, a row a week from the learner's first one, with each day's value on hover or the arrow keys. A year is the calendar of days that scrolls sideways.",
+    title: "Week grid",
+  },
 ] as const satisfies readonly KitPiece[];
 
 export type KitPieceId = (typeof KIT_PIECES)[number]["id"];
