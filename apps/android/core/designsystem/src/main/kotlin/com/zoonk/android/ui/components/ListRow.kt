@@ -61,7 +61,8 @@ import kotlin.math.roundToInt
  * Main's `ListRow`, as every list draws its rows: a mark, the title (`ListRowTitle`) over its
  * description, and mono data at its end (`ListRowTrailing`), 11dp above and below the words and at
  * least 48dp tall. [highlighted] is the learner's place, on `muted` with `lg` corners reaching 10dp
- * past the words, as main's, or on [highlightColor] where the list's own surface is already `muted` (search's results); a row with [expanded] opens what's under it, TalkBack hearing whether
+ * past the words, as main's, or on [highlightColor] where the list's own surface is already `muted` (search's results), in
+ * [highlightShape] where a list rounds its rows more; a row with [expanded] opens what's under it, TalkBack hearing whether
  * it's open after [stateDescription]. [meta] (numbers, a date, the Plus mark) ends the headline and
  * moves under it when the words would get too little room. [trailing] is a control at the row's end,
  * such as a switch or a button (main's `SettingRow`). [leading] is a mark at least a line tall, or a
@@ -90,6 +91,7 @@ fun ListRow(
     busy: Boolean = false,
     highlighted: Boolean = false,
     highlightColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    highlightShape: Shape = RoundedCornerShape(ZoonkRadius.lg),
     interactionSource: MutableInteractionSource? = null,
     indent: Dp = 0.dp,
     expanded: Boolean? = null,
@@ -152,7 +154,7 @@ fun ListRow(
                         if (expanded) collapse(action = toggle) else expand(action = toggle)
                     }
                 }.padding(horizontal = LIST_ITEM_INSET - HIGHLIGHT_OUTSET, vertical = HIGHLIGHT_INSET)
-                .clipDrawing(RoundedCornerShape(ZoonkRadius.lg))
+                .clipDrawing(highlightShape)
                 .background(if (highlighted) highlightColor else Color.Transparent)
                 .indication(interaction, ripple())
                 .alpha(if (onClick != null && !enabled && !busy) DISABLED_ALPHA else 1f)

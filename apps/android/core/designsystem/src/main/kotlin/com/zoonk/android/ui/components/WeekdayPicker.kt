@@ -1,5 +1,6 @@
 package com.zoonk.android.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,9 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -112,18 +110,7 @@ private fun DayCircle(
         Modifier
             .size(size)
             .clip(CircleShape)
-            .drawBehind {
-                if (on) {
-                    drawCircle(fill)
-                } else {
-                    val stroke = 1.dp.toPx()
-                    drawCircle(
-                        ring,
-                        radius = (this.size.minDimension - stroke) / 2,
-                        style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH.toPx(), DASH.toPx()))),
-                    )
-                }
-            },
+            .then(if (on) Modifier.background(fill, CircleShape) else Modifier.dashedBorder(1.dp, ring, CircleShape)),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -144,4 +131,3 @@ private val MONDAY_TO_SUNDAY = listOf(1, 2, 3, 4, 5, 6, 0)
 private val WEEK_WIDTH = 384.dp
 private val DAY_SIZE = 40.dp
 private val DAY_GAP = 4.dp
-private val DASH = 3.dp

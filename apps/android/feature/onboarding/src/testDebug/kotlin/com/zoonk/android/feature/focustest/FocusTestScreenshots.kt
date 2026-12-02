@@ -61,6 +61,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -159,6 +160,14 @@ class FocusTestScreenshots(
 
     @Test
     fun result() = shoot("result", closing(focusOf(), lessonsSkipped = 0, sessionQuestions = "on")) { seeResult() }
+
+    /** A small phone at twice the text size: each subject's answers move under its name. */
+    @Test
+    @Config(qualifiers = "w320dp-h1600dp-xxhdpi")
+    fun resultNarrowAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        shoot("result-narrow-font200", closing(focusOf(), lessonsSkipped = 0, sessionQuestions = "on")) { seeResult() }
+    }
 
     @Test
     fun resultLessonsSkipped() = shoot("result-lessons-skipped", closing(focusOf(), sessionQuestions = "on")) { seeResult() }

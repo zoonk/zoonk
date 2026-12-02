@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -55,6 +54,7 @@ import com.zoonk.android.feature.player.steps.activityRenderers
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
@@ -289,7 +289,7 @@ class ActivityScreenshots {
             // A miss's Explain holds the words its board no longer adds under itself.
             val explain = compose.onAllNodesWithText(compose.activity.getString(R.string.verdict_explain))
             if (scenario.endsWith("-missed-checked") && explain.fetchSemanticsNodes().isNotEmpty()) {
-                explain.onFirst().performClick()
+                explain.onFirst().tapForRender()
                 compose.waitForIdle()
                 // The sheet opens in a window of its own, over the board.
                 val sheet = compose.onAllNodes(isRoot()).onLast()

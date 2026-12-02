@@ -6,7 +6,6 @@
   "stats_answer_count": "a61d5c8dbd2d5c410213e0c33ecb7e6418b3a54cae13ae2fcf5c0d42a3c6bba4",
   "stats_answer_more": "86c14d64bc8c2edb86a08cd9582e78082fc158e519c9ecf6ffabca0e6262ef7e",
   "stats_answers_to_count": "811d426ccc4db1741b80d2ef1d2418c85ff4ce12fb9b3f805d9ae98a5a067053",
-  "stats_any_day": "9408882c34ef03b8ceab5d1210e894c9ba235275d2773d677de0004db0aeb44f",
   "stats_belt_black": "4c59dde7f2b1c9584b34e3fedacbcf47b423a2ce73b9c63c84810c5ea8e2000a",
   "stats_belt_blue": "940db92ba3976240c16e9ed265a6366643238c9278c35827c778b3a351c652e0",
   "stats_belt_brown": "e1020855bc25137454a844b6a6e7cd4247085561b8501d8304b9f6e4ba7faf98",
@@ -126,8 +125,6 @@
     <plurals name="stats_answers_to_count">
         <item quantity="other">%1$s問に回答、傾向の判定には%2$s問必要です</item>
     </plurals>
-    <!-- Best day when every day of the week scores about the same -->
-    <string name="stats_any_day">どの日でも</string>
     <!-- %1$s is a weekday's full name, such as "Thursday". -->
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from midnight to 6 AM. -->
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from 6 PM to midnight. -->

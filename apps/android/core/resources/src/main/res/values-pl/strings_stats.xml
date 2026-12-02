@@ -6,7 +6,6 @@
   "stats_answer_count": "13ba6a88d27919904696c8779157f6a1703a9a1f5380c22b45496f7b0e7f29a7",
   "stats_answer_more": "579ecc20b0bbfe9adbc5f9fbb398b39c1b4924212989f3fff9af2f4630be989c",
   "stats_answers_to_count": "d5385d01d4d79b4df2f966b28174c27e24928db12881720bcef4191ceb2b4b1b",
-  "stats_any_day": "c64c92d65d0733ed67f3c7a7742d66c8f4368642c90b385c1db826f2e591ce42",
   "stats_belt_black": "317d8d1246c57960109687f5618482775adab20a1293b0e4bb79afde84507cbd",
   "stats_belt_blue": "385d941379988dc3ad2c7dcdffd690f2cd20e53245e9c0f986d74ec5a98fa3c7",
   "stats_belt_brown": "6a67a4deabe305bb1090108133c81159c05b7e6fe5f4246f8a20ab98e274930e",
@@ -147,8 +146,6 @@
         <item quantity="many">%1$s odpowiedzi, potrzeba %2$s, by uwzględnić wynik</item>
         <item quantity="other">%1$s odpowiedzi, potrzeba %2$s, by uwzględnić wynik</item>
     </plurals>
-    <!-- Best day when every day of the week scores about the same -->
-    <string name="stats_any_day">Każdy dzień</string>
     <!-- %1$s is a weekday's full name, such as "Thursday". -->
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from midnight to 6 AM. -->
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from 6 PM to midnight. -->

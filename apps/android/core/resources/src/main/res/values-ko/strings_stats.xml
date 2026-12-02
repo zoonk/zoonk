@@ -6,7 +6,6 @@
   "stats_answer_count": "6c535de89d2fbb19be3181b5459f1a3f7a9ae89a751a3418939526bc478f9295",
   "stats_answer_more": "71e9e2a69a5d5df9cacb1eb6cfb844f9d011063329ac336d8f24021ff6fc1310",
   "stats_answers_to_count": "2cba2f2fdcace6685ea0808cd1522d49bede1df05570b11fab55ea3f3de0e09e",
-  "stats_any_day": "2ee96da0346b29d2173ca67a2ac6fab56385e7000be95364d57f7f7cee4958d2",
   "stats_belt_black": "97f8131281bff8b71a6e951df2e46b9f2fa591668d4927072f0175a0fb7fb72d",
   "stats_belt_blue": "f31dab86824293f575ec2e4b92aad68cf05f67dad85af35740389176c55a8e14",
   "stats_belt_brown": "ab65829306f93b7916e70fe3aed0160d053c1d7c58d21dd53cf4f058e18ee6ce",
@@ -126,8 +125,6 @@
     <plurals name="stats_answers_to_count">
         <item quantity="other">응답 %1$s개, %2$s개부터 반영</item>
     </plurals>
-    <!-- Best day when every day of the week scores about the same -->
-    <string name="stats_any_day">모든 요일</string>
     <!-- %1$s is a weekday's full name, such as "Thursday". -->
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from midnight to 6 AM. -->
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from 6 PM to midnight. -->

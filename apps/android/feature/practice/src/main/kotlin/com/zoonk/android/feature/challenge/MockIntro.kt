@@ -27,7 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.exam.AreaDot
-import com.zoonk.android.feature.exam.areaSubjects
 import com.zoonk.android.feature.mock.DurationBar
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.ui.components.DateLeaf
@@ -37,7 +36,6 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
@@ -176,18 +174,17 @@ private fun ShapeRow(challenge: Challenge) {
 
 @Composable
 private fun ShapeMarks(challenge: Challenge) {
-    val areas = challenge.sections.mapNotNull { it.name }
+    val areas = challenge.sections.filter { it.name != null }
     val written = challenge.written.filter { it.asked }
     if (areas.size < 2 && written.isEmpty()) return
-    val subjects = areaSubjects(areas)
-    val spoken = formatList(areas + written.map { it.name }, currentLocale())
+    val spoken = formatList(areas.mapNotNull { it.name } + written.map { it.name }, currentLocale())
 
     Row(
         Modifier.semantics(mergeDescendants = true) { contentDescription = spoken },
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (areas.size > 1) areas.forEach { AreaDot(subjects[it] ?: Subject.General) }
+        if (areas.size > 1) areas.forEach { AreaDot(it.colorKey) }
         if (written.isNotEmpty()) {
             Icon(
                 painterResource(R.drawable.ic_edit),
