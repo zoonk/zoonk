@@ -5,7 +5,7 @@
   "focustest_answer_more": "e0d5f54c06c3346a097b642872ce40b129497b2a9a387c249689ad39765ce451",
   "focustest_answers_saved_title": "4cce5a0f9447dcad3e1ee59b6ef9bc0bfcac13991b40c3a2a38c9999c57d519f",
   "focustest_change_focus": "b0dd51d3574cffc0576a9e964ee6b23da82bbbeb8abf55ab79fc2aa8310fa776",
-  "focustest_chip_current": "2a0e83ccb5470a64859cb6b09df0b7ad31358480abe2d4d686e81fb3544a5f3f",
+  "focustest_chip_current": "0b1522babf731aa7a5ad60576fa97a5639e653f24273948216f845fb01681bad",
   "focustest_chip_declined": "c50396af6b2a8bf7604174f2cb779af69940e5a819866a62aed27458d2ed49a9",
   "focustest_chip_hand_picked": "7f0015e240268342fb1c8e47d55170e58962bbc4834e83ab49a51bbb98c3f109",
   "focustest_continue": "fa13acd96e4155e3066f26adf32baeb2d5814bf6d3c3a6f03aead9cc41089b2e",
@@ -153,8 +153,8 @@
     <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
     <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="one">Esta materia</item>
-        <item quantity="many">Estas %d</item>
-        <item quantity="other">Estas %d</item>
+        <item quantity="many">Estas %d materias</item>
+        <item quantity="other">Estas %d materias</item>
     </plurals>
     <!-- Beside "Your plan's focus": the focus is one the learner picked. -->
     <string name="focustest_chip_hand_picked">Tu elección</string>
