@@ -4796,7 +4796,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erinnerungen"
+            "value" : "Gedächtnis"
           }
         },
         "es" : {
@@ -4855,7 +4855,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erinnerung aktualisiert: %@"
+            "value" : "Gedächtnis aktualisiert: %@"
           }
         },
         "es" : {
