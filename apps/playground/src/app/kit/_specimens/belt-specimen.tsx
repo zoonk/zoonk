@@ -6,26 +6,19 @@ import { Belt, LevelBelt } from "@zoonk/ui/components/belt";
 import { Button } from "@zoonk/ui/components/button";
 import { BELT_COLORS_ORDER, LEVELS_PER_COLOR } from "@zoonk/utils/belt-level";
 import { useState } from "react";
+import { SectionLabel, SpecimenPage } from "./specimen-page";
 
 const START = 3;
 const EARNED = 2;
 const HALFWAY = 0.6;
 const LEVELS = [0, 1, START + 1, LEVELS_PER_COLOR - 1, LEVELS_PER_COLOR];
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-label">{children}</h2>;
-}
-
-function Page({ children }: { children: React.ReactNode }) {
-  return <div className="max-w-column mx-auto flex w-full flex-col gap-6 p-6">{children}</div>;
-}
-
 /** A level earned on each press, so the new stripe's one beat plays. */
 function Live() {
   const [level, setLevel] = useState(START);
 
   return (
-    <Page>
+    <SpecimenPage>
       <div className="flex min-h-60 items-center justify-center">
         <LevelBelt
           arrives={level > START ? { delayMs: 0 } : null}
@@ -44,13 +37,13 @@ function Live() {
       >
         {level === LEVELS_PER_COLOR ? "Start over" : "Earn a level"}
       </Button>
-    </Page>
+    </SpecimenPage>
   );
 }
 
 function Levels() {
   return (
-    <Page>
+    <SpecimenPage>
       {LEVELS.map((level) => (
         <div className="flex items-center gap-4" key={level}>
           <span className="text-muted-foreground w-6 font-mono text-xs tabular-nums">{level}</span>
@@ -62,25 +55,25 @@ function Levels() {
           />
         </div>
       ))}
-    </Page>
+    </SpecimenPage>
   );
 }
 
 function Colors() {
   return (
-    <Page>
+    <SpecimenPage>
       <div className="grid grid-cols-2 gap-x-6 gap-y-5">
         {BELT_COLORS_ORDER.map((color, index) => (
           <LevelBelt className="w-full" color={color} key={color} level={index + 1} />
         ))}
       </div>
-    </Page>
+    </SpecimenPage>
   );
 }
 
 function Marks() {
   return (
-    <Page>
+    <SpecimenPage>
       <SectionLabel>Earned and ahead</SectionLabel>
       <div className="flex">
         {BELT_COLORS_ORDER.map((color, index) => (
@@ -110,7 +103,7 @@ function Marks() {
         <Belt className="w-20" color="green" />
         <Belt className="w-20" color="green" tied={false} />
       </div>
-    </Page>
+    </SpecimenPage>
   );
 }
 

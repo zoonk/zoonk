@@ -18,10 +18,9 @@ import {
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { ClockIcon, TargetIcon } from "lucide-react";
 import { ADAPTERS } from "../../design/moments/celebration-specimens";
+import { DAY_MS, MONDAY } from "./specimen-dates";
 import { SpecimenPage } from "./specimen-page";
 
-const MONDAY = Date.parse("2026-11-30T00:00:00Z");
-const DAY_MS = 86_400_000;
 const TASKS = 3;
 const SUNDAY = 6;
 const GOAL_MINUTES = 45;

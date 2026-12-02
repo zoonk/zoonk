@@ -20,9 +20,9 @@ import {
   WeekGridWeek,
   WeekGridWeeks,
 } from "@zoonk/ui/components/week-grid";
+import { DAY_MS } from "./specimen-dates";
 import { SpecimenPage } from "./specimen-page";
 
-const DAY_MS = 86_400_000;
 const WEEK = 7;
 const TODAY = Date.parse("2026-12-01T00:00:00Z");
 const FIRST_MONDAY = Date.parse("2026-11-09T00:00:00Z");

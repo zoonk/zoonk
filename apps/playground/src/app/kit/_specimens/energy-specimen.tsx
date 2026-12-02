@@ -11,6 +11,7 @@ import {
 import { Button } from "@zoonk/ui/components/button";
 import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
 import { useState } from "react";
+import { SectionLabel, SpecimenPage } from "./specimen-page";
 
 const PERCENT = 100;
 const LOW = 35;
@@ -20,21 +21,13 @@ const HALF = 50;
 const HIGH = 80;
 const CHARGES = [0, NEARLY_OUT, LOW, HALF, HIGH, PERCENT];
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-label">{children}</h2>;
-}
-
-function Page({ children }: { children: React.ReactNode }) {
-  return <div className="max-w-column mx-auto flex w-full flex-col gap-6 p-6">{children}</div>;
-}
-
 /** A charge gained on each press, so the cells' one fill plays. */
 function Live() {
   const [charged, setCharged] = useState(false);
   const energy = charged ? LOW + GAIN : LOW;
 
   return (
-    <Page>
+    <SpecimenPage>
       <div className="flex min-h-60 flex-col items-center justify-center gap-4">
         <EnergyBattery
           className="w-44"
@@ -49,13 +42,13 @@ function Live() {
       <Button className="self-center" onClick={() => setCharged(!charged)} variant="outline">
         {charged ? "Start over" : "Charge"}
       </Button>
-    </Page>
+    </SpecimenPage>
   );
 }
 
 function Levels() {
   return (
-    <Page>
+    <SpecimenPage>
       <div className="grid grid-cols-2 gap-x-8 gap-y-6">
         {CHARGES.map((charge) => (
           <div className="flex flex-col items-center gap-2" key={charge}>
@@ -64,13 +57,13 @@ function Levels() {
           </div>
         ))}
       </div>
-    </Page>
+    </SpecimenPage>
   );
 }
 
 function Marks() {
   return (
-    <Page>
+    <SpecimenPage>
       <SectionLabel>Statistics</SectionLabel>
       <ListGroup>
         {CHARGES.map((charge) => (
@@ -94,7 +87,7 @@ function Marks() {
         <EnergyBattery className="w-16" share={HIGH / PERCENT} size="object" />
         <EnergyBattery className="w-28" share={HIGH / PERCENT} size="object" />
       </div>
-    </Page>
+    </SpecimenPage>
   );
 }
 

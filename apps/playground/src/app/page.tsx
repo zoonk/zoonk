@@ -1,12 +1,12 @@
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Suspense } from "react";
 import { GalleryNav } from "./_components/gallery-nav";
+import { PreviewDeviceNav } from "./_components/preview-device-nav";
 import { PreviewFrame } from "./_components/preview-frame";
 import { SiteNav } from "./_components/site-nav";
 import { TabNav } from "./_components/tab-nav";
 import {
   type GallerySelection,
-  PREVIEW_DEVICES,
   galleryHref,
   parseGallery,
   previewHref,
@@ -18,8 +18,6 @@ const STATE_LABELS = {
   explore: "Explore",
   reading: "Reading",
 } as const;
-
-const DEVICE_LABELS = { desktop: "Desktop", phone: "Phone" } as const;
 
 async function Gallery({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const selection = parseGallery(await searchParams);
@@ -55,23 +53,11 @@ async function Gallery({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             }))}
           />
 
-          <TabNav
-            label="Device"
-            options={PREVIEW_DEVICES.map((option) => ({
-              href: href({ device: option }),
-              isActive: option === device,
-              label: DEVICE_LABELS[option],
-            }))}
+          <PreviewDeviceNav
+            device={device}
+            hrefFor={(option) => href({ device: option })}
+            src={src}
           />
-
-          <a
-            className="text-muted-foreground text-compact hit-area relative underline-offset-4 hover:underline"
-            href={src}
-            rel="noreferrer"
-            target="_blank"
-          >
-            Open alone
-          </a>
         </div>
 
         <PreviewFrame device={device} src={src} title={entry.label} />
