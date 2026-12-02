@@ -292,7 +292,6 @@
   "onboarding_set_end_date": "97752170df833cd89c1f9529f9264b41c1877eb07df7ae06aa37f28a10a48ee8",
   "onboarding_skip": "fc3fd337290fc745602b20ff836a9834a526b8ed8e96d21ae2e74fe8144534dd",
   "onboarding_source": "a34616c9a5adf8b01f59af9e0145f0e857d878a45b596788126733360cbf1d4a",
-  "onboarding_start_description": "3cec8181d16375056b8a68b820c0f937d1dec68b8a03ce616a37ea79d44d3df4",
   "onboarding_start_description_shared": "cf989841d2837f1cb9ea4a1994af9d5f56ce3c9e0b40f787e3f17695f3f9f5bf",
   "onboarding_start_free": "45d16ce8bc5fc18d645260b772de640873483e407fd4413aa4e9c9552a87ad9c",
   "onboarding_start_musicianship": "32797b948b2cb4170afbfea202127e83802ab2025ec6bccc167d5edf8fa2a8b3",
@@ -341,8 +340,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="onboarding_start_title">Hedefin ne?</string>
-    <!-- Under the title. "Tell us in your own words" asks the learner to describe their goal. -->
-    <string name="onboarding_start_description">Kendi sözlerinle anlat. Planını biz hazırlayacağız.</string>
     <!-- Under the title when the goal starts from a plan someone shared. "Tell us in your own words" asks the learner to describe their goal. -->
     <string name="onboarding_start_description_shared">Kendi sözlerinle anlat. Seninle paylaşılan planı temel alarak planını hazırlayacağız.</string>
     <!-- Aside on wide screens. -->

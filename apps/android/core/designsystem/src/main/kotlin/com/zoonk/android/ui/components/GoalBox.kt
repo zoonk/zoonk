@@ -67,6 +67,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
@@ -385,10 +386,10 @@ private fun ActionBeside(
     }
 }
 
-/** Only a quick explanation says what it is: the other examples' own words already do. */
+/** A plan to follow, or a quick explanation read in one go. */
 data class GoalExample(
     val label: String,
-    val kind: String? = null,
+    val explains: Boolean = false,
 )
 
 /** Main's examples under the goal box: a tap sends the example as the goal. */
@@ -402,6 +403,8 @@ fun GoalExamples(
         SectionHeader(stringResource(R.string.goal_box_examples))
         Spacer(Modifier.size(8.dp))
         val pickLabel = stringResource(R.string.goal_box_example_pick)
+        val quick = stringResource(R.string.today_quick_explanation)
+        val minutes = formatMinutes(QUICK_EXPLANATION_MINUTES, currentLocale())
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             examples.forEachIndexed { index, example ->
                 if (index > 0) ListDivider()
@@ -410,7 +413,26 @@ fun GoalExamples(
                     // The row's own tap, named for TalkBack.
                     modifier = Modifier.semantics { onClick(label = pickLabel, action = null) },
                     onClick = { onPick(example.label) },
-                    supporting = example.kind?.let { kind -> { Text(kind) } },
+                    leading = {
+                        if (example.explains) {
+                            MarkIcon(R.drawable.ic_bolt, tint = MaterialTheme.zoonk.energy)
+                        } else {
+                            MarkIcon(R.drawable.ic_map)
+                        }
+                    },
+                    meta =
+                        if (example.explains) {
+                            {
+                                Text(
+                                    minutes,
+                                    Modifier.semantics { contentDescription = "$quick, $minutes" },
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.zoonkType.data,
+                                )
+                            }
+                        } else {
+                            null
+                        },
                 )
             }
         }
@@ -422,14 +444,13 @@ fun GoalExamples(
 fun rememberGoalExamples(): List<GoalExample> {
     val locale = currentLocale()
     val language = spokenLanguage(locale)
-    val quickExplanation = stringResource(R.string.goal_box_kind_quick_explanation, formatMinutes(QUICK_EXPLANATION_MINUTES, locale))
 
     return listOf(
         GoalExample(stringResource(R.string.goal_box_example_exam)),
         GoalExample(stringResource(R.string.goal_box_example_language, language)),
         GoalExample(stringResource(R.string.goal_box_example_topic)),
         GoalExample(stringResource(R.string.goal_box_example_music)),
-        GoalExample(stringResource(R.string.goal_box_example_explanation), quickExplanation),
+        GoalExample(stringResource(R.string.goal_box_example_explanation), explains = true),
     )
 }
 

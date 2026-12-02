@@ -235,7 +235,7 @@ private fun ColumnScope.Entry(
 
     OnboardingHeading(
         stringResource(R.string.onboarding_start_title),
-        stringResource(if (route.planId != null) R.string.onboarding_start_description_shared else R.string.onboarding_start_description),
+        if (route.planId != null) stringResource(R.string.onboarding_start_description_shared) else null,
     )
 
     GoalBox(

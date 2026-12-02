@@ -292,7 +292,6 @@
   "onboarding_set_end_date": "2a674af53c6aad84016dd432614aba79378094aad7427369b96ce3a81b700acb",
   "onboarding_skip": "2592ff5d43c66e6d666e022e96f24024d0da324a9010a0e6da405325fec9fc2a",
   "onboarding_source": "318cfa6c1cf8434d85e41cb963bf9ff6a153660e4d8a0baf70251313cd56eda4",
-  "onboarding_start_description": "0d27612d5ea39d357547a59d04b76c73b563bffccc3314678870caf2781f129e",
   "onboarding_start_description_shared": "eee9d7874e23db4453a4efd2a162c2046e27e389f1002bfeb88e48f2b6687061",
   "onboarding_start_free": "0cbdd01a611b9cb97cdc6ac9784dabf841035b85d4723e7640c2dee16d33298d",
   "onboarding_start_musicianship": "8369ae646ada6601276477d204f832ce0277d55f6ea7074f8f07b457e1ccb525",
@@ -341,8 +340,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="onboarding_start_title">Qual è il tuo obiettivo?</string>
-    <!-- Under the title. "Tell us in your own words" asks the learner to describe their goal. -->
-    <string name="onboarding_start_description">Diccelo con parole tue. Prepareremo noi il piano.</string>
     <!-- Under the title when the goal starts from a plan someone shared. "Tell us in your own words" asks the learner to describe their goal. -->
     <string name="onboarding_start_description_shared">Diccelo con parole tue. Il tuo piano parte da quello che qualcuno ha condiviso con te.</string>
     <!-- Aside on wide screens. -->

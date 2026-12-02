@@ -292,7 +292,6 @@
   "onboarding_set_end_date": "cee08467b12f3f8cd3a46d7de5761e0e9c6fa5b402e052bc77dc55b2370fc093",
   "onboarding_skip": "f4bb9715c1139287c32c08cb89c03645356770a38e96707e40f44b49354eaa9d",
   "onboarding_source": "be0bb6fdb16c48a51b682135a0bc67570d5141dd763cad85862aeedcecbf40cd",
-  "onboarding_start_description": "12fb39d8077781f6b473848707ebb92a1806fde2579f64ad41d066338465fe2e",
   "onboarding_start_description_shared": "0093881030793177c06b458c8d47f1d0cce5bc07b5b761d37df6a04fbdfbcfdd",
   "onboarding_start_free": "f30ead2f142dd29eac1509a9cb73f8ce6d51bb8b4d56162d0bad9d63f814a010",
   "onboarding_start_musicianship": "a23161de47f6ba76f739bc281a2476898a0629c66e33940f6f17132707805a42",
@@ -341,8 +340,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="onboarding_start_title">目標は何ですか？</string>
-    <!-- Under the title. "Tell us in your own words" asks the learner to describe their goal. -->
-    <string name="onboarding_start_description">自分の言葉で教えてください。学習計画を作成します。</string>
     <!-- Under the title when the goal starts from a plan someone shared. "Tell us in your own words" asks the learner to describe their goal. -->
     <string name="onboarding_start_description_shared">自分の言葉で教えてください。共有してもらった計画をもとに、学習計画を作成します。</string>
     <!-- Aside on wide screens. -->

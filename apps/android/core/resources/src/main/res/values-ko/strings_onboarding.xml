@@ -292,7 +292,6 @@
   "onboarding_set_end_date": "128cb4ea50885753a8dc68a241373c7b7f97f0e7dcba70ca06a3174544dc5607",
   "onboarding_skip": "21912bb22a12f3ce214f727508fece15c7c1d793584a37ef9fb595cd4b66d93b",
   "onboarding_source": "11dcbda09c33491dba7d678c3191be2a9878f9f33b0dfa2457fc44cd201811c8",
-  "onboarding_start_description": "5c0a660c683e72d2f1284a4927cc863ca7c5f37be96ccf23c2d92227359bcd54",
   "onboarding_start_description_shared": "34e9f7ee09a6350d29f17ba9f3507a7ff639463677b6872bd5e41ab185e4b928",
   "onboarding_start_free": "081b3898192a307b55922f77a141164987f96bce877508f95c63334cb0ec9d3c",
   "onboarding_start_musicianship": "9234af7f7f5ea103157b40f16df9b03a33ecc5b4280081d50df13c9efd8e25b6",
@@ -341,8 +340,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="onboarding_start_title">어떤 목표를 이루고 싶나요?</string>
-    <!-- Under the title. "Tell us in your own words" asks the learner to describe their goal. -->
-    <string name="onboarding_start_description">원하는 내용을 자유롭게 적어 주세요. 계획을 세워 드릴게요.</string>
     <!-- Under the title when the goal starts from a plan someone shared. "Tell us in your own words" asks the learner to describe their goal. -->
     <string name="onboarding_start_description_shared">원하는 내용을 자유롭게 적어 주세요. 공유받은 계획을 바탕으로 학습 계획을 세울게요.</string>
     <!-- Aside on wide screens. -->
