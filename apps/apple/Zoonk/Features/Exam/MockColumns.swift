@@ -166,7 +166,7 @@ private struct TakenColumn: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       Text(
-        verbatim: [MockLabels.title(number: mock.number), subject, date, percent]
+        verbatim: [MockLabels.title(number: mock.number), subject, percent, date]
           .compactMap(\.self).joined(separator: ", ")))
 
     if let blockId = mock.blockId {
