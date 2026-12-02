@@ -1074,7 +1074,10 @@ describe(lessonPlayerReducer, () => {
     const again = lessonPlayerReducer(back, { type: "continue" });
     expect([getCurrentStep(again)?.id, again.notice]).toStrictEqual(["q1", "answerNotSaved"]);
 
-    const answered = playOn(again, [...answerCheck("q1", false), { type: "continue" }]);
+    const checked = playOn(again, answerCheck("q1", false));
+    expect([checked.phase, checked.notice]).toStrictEqual(["feedback", "answerNotSaved"]);
+
+    const answered = lessonPlayerReducer(checked, { type: "continue" });
 
     expect([getCurrentStep(answered)?.id, answered.notice]).toStrictEqual([
       "pictured",
