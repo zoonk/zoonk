@@ -1,11 +1,9 @@
 "use server";
 
 import { deleteMemoryFact } from "@zoonk/core/memory/delete-memory-fact";
-import { exportCurrentUserMemory } from "@zoonk/core/memory/export-current-user-memory";
 import {
   type MemoryChange,
   type MemoryChangeReference,
-  type MemoryExport,
   memoryFactUpdateSchema,
   memorySettingsUpdateSchema,
   memoryUndoInputSchema,
@@ -59,8 +57,4 @@ export async function undoMemoryChangesAction(
 
   const { status } = await undoMemoryChanges(parsed.data);
   return status === "unauthorized" ? "failed" : status;
-}
-
-export async function exportMemoryAction(): Promise<MemoryExport | null> {
-  return exportCurrentUserMemory();
 }

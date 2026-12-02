@@ -1,6 +1,7 @@
 "use client";
 
 import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@zoonk/ui/components/empty";
@@ -11,24 +12,9 @@ import { AwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DetailContent, DetailLayout } from "../_components/detail-page";
 import { EnterLink } from "../_components/enter-button";
-import {
-  ListGroup,
-  ListRow,
-  ListRowBody,
-  ListRowContent,
-  ListRowLeading,
-  ListRowTitle,
-  ListRowTrailing,
-} from "../_components/list-group";
-import {
-  PageSection,
-  PageSectionHeader,
-  PageSectionTitle,
-  PageSubtitle,
-} from "../_components/page";
 import { useFormatProgressShare } from "../_utils/percent";
 import { LearnLink } from "../learn-link";
-import { GoalCountryName, GoalMark } from "../shell/goal-mark";
+import { GoalCountryName } from "../shell/goal-mark";
 import { LearnPageBar } from "../shell/learn-bar";
 import { BlankCertificateSheet } from "./certificate-blank-sheet";
 import {
@@ -50,12 +36,13 @@ export type CertificateUpNext = {
     targetRegion: string | null;
   };
   id: string;
+  /** The day the plan is set to finish, when it has one. */
+  endDate: string | null;
   /** The plan's share of lessons done, 0 to 1; null for a language. */
   progress: number | null;
 };
 
 const LIST_ID = "certificates-list";
-const UP_NEXT_ID = "certificates-up-next";
 
 /** One without a subscription opens its page by its code, where the gate stands: the same row. */
 function CertificateItem({ facts, links }: ListedCertificate) {
@@ -119,39 +106,69 @@ function CertificateList({ certificates }: { certificates: ListedCertificate[] }
   );
 }
 
-function UpNextRow({ item }: { item: CertificateUpNext }) {
+const SMALLEST_SHOWN_SHARE = 0.01;
+
+/** A begun plan reads at least 1%, and its meter shows a sliver. */
+function shownShare(share: number): number {
+  return share > 0 ? Math.max(share, SMALLEST_SHOWN_SHARE) : 0;
+}
+
+/** The certificate a goal will earn, drawn blank with its name, over how much of its plan is done. */
+function NextCertificate({ item }: { item: CertificateUpNext }) {
+  const t = useExtracted();
   const formatShare = useFormatProgressShare();
+  const date = useCertificateDate();
 
   return (
-    <ListRow>
-      <ListRowLeading>
-        <GoalMark goal={item.goal} />
-      </ListRowLeading>
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle>
+    <li className="flex flex-col gap-4">
+      <span
+        className="bg-muted text-muted-foreground flex aspect-297/210 w-full flex-col items-center justify-center gap-3 rounded-xl p-[3%] shadow-[inset_0_0_0_1px_var(--color-border)]"
+        data-slot="next-certificate"
+      >
+        <span className="flex size-full flex-col items-center justify-center gap-3 rounded-lg px-6 text-center shadow-[inset_0_0_0_1px_var(--color-border)]">
+          <AwardIcon aria-hidden="true" className="text-faint size-8 stroke-[1.5]" />
+          <span className="text-foreground/80 text-xl font-semibold tracking-[-0.01em] text-balance sm:text-2xl">
             {item.goal.displayName}
             <GoalCountryName goal={item.goal} />
-          </ListRowTitle>
-        </ListRowContent>
-        {item.progress !== null && (
-          <ListRowTrailing>
-            <Meter as="span" className="w-16 sm:w-30">
-              <MeterFill as="span" className="bg-success" share={item.progress} />
-            </Meter>
-            <span className="text-foreground">{formatShare(item.progress)}</span>
-          </ListRowTrailing>
-        )}
-      </ListRowBody>
-    </ListRow>
+          </span>
+          <span aria-hidden="true" className="flex w-full flex-col items-center gap-3 pt-1">
+            <span className="bg-surface-3 h-2 w-1/2 rounded-full" />
+            <span className="bg-surface-3 h-2 w-1/3 rounded-full" />
+          </span>
+        </span>
+      </span>
+
+      {item.progress !== null && (
+        <div className="flex flex-col gap-3">
+          <p className="flex items-end justify-between gap-3">
+            <BigQuantity className="text-4xl">
+              {t({
+                description:
+                  "Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”.",
+                message: "{share} of your plan",
+                values: { share: formatShare(shownShare(item.progress)) },
+              })}
+            </BigQuantity>
+            {item.endDate && (
+              <span className="text-muted-foreground mb-1 font-mono text-sm tabular-nums">
+                {date.short(item.endDate)}
+              </span>
+            )}
+          </p>
+          <Meter className="h-2">
+            <MeterFill className="bg-success" share={shownShare(item.progress)} />
+          </Meter>
+        </div>
+      )}
+    </li>
   );
 }
 
 function EmptyCertificates({ upNext }: { upNext: CertificateUpNext[] }) {
   const t = useExtracted();
 
-  return (
-    <div className="flex flex-col gap-10">
+  if (upNext.length === 0) {
+    return (
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
@@ -160,24 +177,15 @@ function EmptyCertificates({ upNext }: { upNext: CertificateUpNext[] }) {
           <EmptyTitle>{t("No certificates yet")}</EmptyTitle>
         </EmptyHeader>
       </Empty>
+    );
+  }
 
-      {upNext.length > 0 && (
-        <PageSection aria-labelledby={UP_NEXT_ID}>
-          <PageSectionHeader>
-            <PageSectionTitle className="text-wrap" id={UP_NEXT_ID}>
-              {t("Your next certificate")}
-            </PageSectionTitle>
-          </PageSectionHeader>
-          <ListGroup as="ul">
-            {upNext.map((item) => (
-              <li key={item.id}>
-                <UpNextRow item={item} />
-              </li>
-            ))}
-          </ListGroup>
-        </PageSection>
-      )}
-    </div>
+  return (
+    <ul aria-label={t("Your next certificate")} className="flex w-full max-w-xl flex-col gap-12">
+      {upNext.map((item) => (
+        <NextCertificate item={item} key={item.id} />
+      ))}
+    </ul>
   );
 }
 
@@ -188,9 +196,6 @@ export function CertificatesHeader() {
     <DetailHero>
       <DetailHeroText>
         <DetailTitle>{t("Certificates")}</DetailTitle>
-        <PageSubtitle>
-          {t("A certificate for every course level, language level and plan you finish.")}
-        </PageSubtitle>
       </DetailHeroText>
     </DetailHero>
   );

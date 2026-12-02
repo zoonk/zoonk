@@ -10,11 +10,9 @@ export type SerializedScoreDataPoint = ScorePerformance & { date: string; label:
 
 export async function ScoreChart({
   dataPoints,
-  media,
   performance,
 }: {
   dataPoints: ScoreTrendDataPoint[];
-  media?: string;
   performance: ScorePerformance;
 }) {
   if (dataPoints.length < 2) {
@@ -38,7 +36,7 @@ export async function ScoreChart({
 
   return (
     <ScoreChartFigure dataPoints={serializedDataPoints} performance={performance}>
-      <OnDemandScoreChartPlot dataPoints={serializedDataPoints} media={media} />
+      <OnDemandScoreChartPlot dataPoints={serializedDataPoints} />
     </ScoreChartFigure>
   );
 }

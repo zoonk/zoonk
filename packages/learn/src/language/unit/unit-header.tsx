@@ -35,11 +35,13 @@ export function UnitHeader({ view }: { view: LanguageUnitView }) {
 }
 
 export function UnitBottomBar({
+  ask,
   lessonHref,
   onPractice,
   unitHref,
   view,
 }: {
+  ask?: React.ReactNode;
   lessonHref: (lessonId: string) => string;
   onPractice: () => Promise<AreaPracticeOutcome>;
   unitHref: (chapterId: string) => string;
@@ -53,6 +55,7 @@ export function UnitBottomBar({
   if (isEveryLessonDone(lessons)) {
     return (
       <FinishedBar
+        ask={ask}
         next={nextChapterId ? { href: unitHref(nextChapterId), label: t("Next unit") } : null}
         nothingToPractice={t("Nothing to practice in this unit yet.")}
         onPractice={onPractice}
@@ -60,37 +63,30 @@ export function UnitBottomBar({
     );
   }
 
-  if (!next) {
+  if (!next && !ask) {
     return null;
   }
 
   return (
     <BottomBar>
-      <BottomBarActions>
-        <DetailContinueLink
-          href={lessonHref(next.lessonId)}
-          lessonWritten={next.written}
-          started={lessons.some((lesson) => lesson.done)}
-        />
+      <BottomBarActions ask={ask}>
+        {next && (
+          <DetailContinueLink
+            href={lessonHref(next.lessonId)}
+            lessonWritten={next.written}
+            started={lessons.some((lesson) => lesson.done)}
+          />
+        )}
       </BottomBarActions>
     </BottomBar>
   );
 }
 
-export function UnitBar({
-  backHref,
-  children,
-  view,
-}: {
-  backHref: string;
-  children?: React.ReactNode;
-  view: LanguageUnitView;
-}) {
+export function UnitBar({ backHref, view }: { backHref: string; view: LanguageUnitView }) {
   const t = useExtracted();
 
   return (
     <LearnPageBar back={{ href: backHref, label: t("Plan") }} title={view.unit.title}>
-      {children}
       <ContentFeedbackMenu
         label={t("Unit options")}
         screen="unit"

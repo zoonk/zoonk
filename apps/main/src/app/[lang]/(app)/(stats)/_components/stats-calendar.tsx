@@ -34,7 +34,7 @@ export type StatsCalendarDay = {
   intensityClass: string;
 };
 
-type StatsCalendarLegend = {
+export type StatsCalendarLegend = {
   /** The swatches, from the lightest to the darkest. */
   classes: readonly string[];
   high: string;
@@ -43,6 +43,28 @@ type StatsCalendarLegend = {
   /** What a darker square means, as in "Study time". */
   title: string;
 };
+
+/** What each shade of a day means, from the lightest to the darkest. */
+export function StatsLegend({
+  className,
+  legend,
+}: {
+  className?: string;
+  legend: StatsCalendarLegend;
+}) {
+  return (
+    <ContributionCalendarLegend aria-label={legend.label} className={className}>
+      <ContributionCalendarLegendLabel className="me-1">
+        {legend.title}
+      </ContributionCalendarLegendLabel>
+      <ContributionCalendarLegendLabel>{legend.low}</ContributionCalendarLegendLabel>
+      {legend.classes.map((swatch) => (
+        <ContributionCalendarLegendSwatch className={swatch} key={swatch} />
+      ))}
+      <ContributionCalendarLegendLabel>{legend.high}</ContributionCalendarLegendLabel>
+    </ContributionCalendarLegend>
+  );
+}
 
 /**
  * The year of days every statistics page draws: one square a day, a legend, and the day's value on
@@ -54,6 +76,9 @@ export async function StatsCalendar({
   details,
   gridLabel,
   legend,
+  recentOnPhone = true,
+  title,
+  titleHidden = false,
   titleId,
 }: {
   days: StatsCalendarDay[];
@@ -61,6 +86,12 @@ export async function StatsCalendar({
   details: ChartPointDetail[];
   gridLabel: string;
   legend: StatsCalendarLegend;
+  /** On a phone, only the last 26 weeks; otherwise the rest scrolls sideways. */
+  recentOnPhone?: boolean;
+  /** "Past 12 months", "Past 6 months" on a phone, by default. */
+  title?: string;
+  /** A control beside the calendar already names its period. */
+  titleHidden?: boolean;
   titleId: string;
 }) {
   const t = await getExtracted();
@@ -115,31 +146,26 @@ export async function StatsCalendar({
       aria-labelledby={titleId}
       defaultIndex={Math.max(0, startIndex)}
       details={details}
-      recentOnPhone
+      recentOnPhone={recentOnPhone}
       weeks={weeks.length}
     >
       <ContributionCalendarCaption>
-        <ContributionCalendarTitle id={titleId}>
-          <span className="max-sm:hidden">{t("Past 12 months")}</span>
-          <span className="sm:hidden">
-            {t({
-              description:
-                "Title over a calendar of days on a phone, which shows only its last 26 weeks.",
-              message: "Past 6 months",
-            })}
-          </span>
+        <ContributionCalendarTitle className={titleHidden ? "sr-only" : undefined} id={titleId}>
+          {title ?? (
+            <>
+              <span className="max-sm:hidden">{t("Past 12 months")}</span>
+              <span className="sm:hidden">
+                {t({
+                  description:
+                    "Title over a calendar of days on a phone, which shows only its last 26 weeks.",
+                  message: "Past 6 months",
+                })}
+              </span>
+            </>
+          )}
         </ContributionCalendarTitle>
 
-        <ContributionCalendarLegend aria-label={legend.label}>
-          <ContributionCalendarLegendLabel className="me-1">
-            {legend.title}
-          </ContributionCalendarLegendLabel>
-          <ContributionCalendarLegendLabel>{legend.low}</ContributionCalendarLegendLabel>
-          {legend.classes.map((className) => (
-            <ContributionCalendarLegendSwatch className={className} key={className} />
-          ))}
-          <ContributionCalendarLegendLabel>{legend.high}</ContributionCalendarLegendLabel>
-        </ContributionCalendarLegend>
+        <StatsLegend className="ms-auto" legend={legend} />
       </ContributionCalendarCaption>
 
       <StatsCalendarBody weekdays={weekdays}>

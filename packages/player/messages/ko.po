@@ -67,12 +67,6 @@ msgctxt "WFoGUE"
 msgid "Source:"
 msgstr "출처:"
 
-#: src/activities/_components/activity-feedback.tsx
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "답안 피드백"
-
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "iNWAkL"
 msgid "Your guess is close to the real value."
@@ -2817,7 +2811,7 @@ msgid "Position {position}: {item}. Tap to remove."
 msgstr "{position}번째 단어: {item}. 빼려면 누르세요."
 
 #: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-step-result.tsx
+#: src/lesson/feedback/lesson-explain.tsx
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -2931,6 +2925,16 @@ msgstr "일시 정지"
 msgctxt "J3ca41"
 msgid "Play"
 msgstr "재생"
+
+#: src/components/prompt-audio-button.tsx
+msgctxt "B4oZhQ"
+msgid "Play again"
+msgstr ""
+
+#: src/components/prompt-audio-button.tsx
+msgctxt "RvCWZf"
+msgid "Play slowly"
+msgstr ""
 
 #: src/components/translation-step.tsx
 msgctxt "anLbqe"
@@ -3132,11 +3136,6 @@ msgid "Finish"
 msgstr "완료"
 
 #: src/lesson/controls/ask-buddy-offer.tsx
-msgctxt "j5DG16"
-msgid "This one is tricky. {name} can explain it another way."
-msgstr "이 문제는 좀 까다로워요. {name}(이)가 다른 방식으로 설명해 줄 수 있어요."
-
-#: src/lesson/controls/ask-buddy-offer.tsx
 msgctxt "zd4MuO"
 msgid "Taking your time? {name} can explain it another way."
 msgstr "생각할 시간이 더 필요한가요? {name}(이)가 다른 방식으로 설명해 줄 수 있어요."
@@ -3196,6 +3195,27 @@ msgctxt "I_NpAB"
 msgid "We couldn't explain it right now. Try again in a moment."
 msgstr "지금은 설명할 수 없어요. 잠시 후 다시 시도해 보세요."
 
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "VM0Q1f"
+msgid "Right answer:"
+msgstr ""
+
+#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "yDk4bj"
+msgid "Also correct:"
+msgstr "이 문장도 맞아요:"
+
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "bqVpRG"
+msgid "Spelled:"
+msgstr "철자:"
+
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "정답"
+
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
@@ -3210,28 +3230,6 @@ msgstr "포함한 내용:"
 msgctxt "MhHpHs"
 msgid "Missing:"
 msgstr "빠진 내용:"
-
-#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "lSkYzL"
-msgid "Saved to your mistakes · back at the end of this lesson"
-msgstr "오답 노트에 저장했어요 · 이 레슨 마지막에 다시 나와요"
-
-#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "GHR6FB"
-msgid "Saved to your mistakes"
-msgstr "오답 노트에 저장했어요"
-
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "Tdwaid"
-msgid "This question comes back at the end of the lesson"
-msgstr "이 문제는 레슨 마지막에 다시 나와요"
-
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "GVY4V5"
-msgid "{count} right in a row"
-msgstr "{count}번 연속 정답"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "xdf2SR"
@@ -3269,32 +3267,27 @@ msgctxt "Jj2ROA"
 msgid "What we heard"
 msgstr "이렇게 들렸어요"
 
-#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "yDk4bj"
-msgid "Also correct:"
-msgstr "이 문장도 맞아요:"
-
 #. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
-#: src/lesson/feedback/lesson-step-result.tsx
+#: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "FtNhyg"
 msgid "This question was updated after you started, so this answer doesn't count."
 msgstr "시작한 뒤에 이 문제가 업데이트되어 이번 답은 반영되지 않아요."
 
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "WGhDaL"
-msgid "This question was already checked a few times today, so this answer doesn't count. Compare it with this one:"
-msgstr "오늘 이미 여러 번 확인한 문제라 이번 답은 반영되지 않아요. 아래 답과 비교해 보세요:"
+#. Under “Not checked this time”, over a sample answer the learner can compare theirs with.
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "anAJb5"
+msgid "This question was already checked a few times today, so this answer doesn't count."
+msgstr ""
 
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "bqVpRG"
-msgid "Spelled:"
-msgstr "철자:"
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "Tdwaid"
+msgid "This question comes back at the end of the lesson"
+msgstr "이 문제는 레슨 마지막에 다시 나와요"
 
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "정답"
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "답안 피드백"
 
 #: src/lesson/lesson-aside.tsx
 #: src/lesson/steps/worked-example-content.tsx
@@ -3338,6 +3331,12 @@ msgstr "다시 켜기"
 msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
 msgstr "간단 확인 · {current}/{total}"
+
+#. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
+#: src/lesson/lesson-notice.tsx
+msgctxt "AnlU8L"
+msgid "Second try"
+msgstr ""
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "KC15MC"
@@ -3406,6 +3405,11 @@ msgid "Made with AI. It may contain mistakes."
 msgstr "AI로 만든 내용이에요. 틀린 내용이 있을 수 있어요."
 
 #: src/lesson/lesson-screen-menu.tsx
+msgctxt "DPBZhR"
+msgid "Sounds"
+msgstr ""
+
+#: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"
 msgid "Skip writing questions today"
 msgstr "오늘 쓰기 문제 건너뛰기"
@@ -3414,16 +3418,6 @@ msgstr "오늘 쓰기 문제 건너뛰기"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "이미 알고 있어요"
-
-#: src/lesson/lesson-stage.tsx
-msgctxt "s0oKCO"
-msgid "Listen again"
-msgstr "다시 들어 보세요"
-
-#: src/lesson/lesson-stage.tsx
-msgctxt "wIdPyY"
-msgid "Not quite. Look again and fix it yourself, then check."
-msgstr "아직 정답은 아니에요. 다시 살펴보고 직접 고친 뒤 확인해 보세요."
 
 #. Opens the figures shown at the start of a challenge.
 #: src/lesson/steps/challenge/challenge-conversation.tsx

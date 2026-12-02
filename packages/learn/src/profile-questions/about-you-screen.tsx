@@ -5,7 +5,11 @@ import {
   type ProfileQuestionView,
   type ProfileQuestionsView,
 } from "@zoonk/core/profile/questions/profile-question-contract";
+import { QUANTITY_UNIT_CLASS } from "@zoonk/ui/components/big-quantity";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
+import { RowPlus } from "@zoonk/ui/components/row-chevron";
+import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import {
@@ -13,6 +17,7 @@ import {
   ListRow,
   ListRowBody,
   ListRowContent,
+  ListRowLeading,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
@@ -25,89 +30,12 @@ import {
 } from "../_components/notice-card";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { LearnLink } from "../learn-link";
-import { ABOUT_YOU_GROUPS } from "./about-you-order";
+import { GroupTitle, QUESTION_ICONS, QuestionName } from "./about-you-names";
+import { ABOUT_YOU_GROUPS, countAboutYouAnswers } from "./about-you-order";
 import { type ProfileQuestion } from "./profile-draft";
-
-type GroupId = (typeof ABOUT_YOU_GROUPS)[number]["id"];
 
 export function aboutYouQuestionHref(question: ProfileQuestion): string {
   return `/settings/about-you/${question}`;
-}
-
-function GroupTitle({ group }: { group: GroupId }) {
-  const t = useExtracted();
-
-  switch (group) {
-    case "day":
-      return t("Your day");
-    case "fun":
-      return t({
-        description: "A group of questions about the learner's hobbies and interests.",
-        message: "For fun",
-      });
-    case "learn":
-      return t("How you learn");
-    default:
-      return group satisfies never;
-  }
-}
-
-function QuestionName({ question }: { question: ProfileQuestion }) {
-  const t = useExtracted();
-
-  switch (question) {
-    case "work":
-      return t("What you do now");
-    case "tools":
-      return t("Apps and tools");
-    case "studies":
-      return t("What you've studied");
-    case "watch":
-      return t({
-        description: "What the learner likes to watch.",
-        id: "aboutYouWatch",
-        message: "What you watch",
-      });
-    case "listen":
-      return t({
-        description: "What the learner likes to listen to.",
-        id: "aboutYouListen",
-        message: "What you listen to",
-      });
-    case "play":
-      return t({
-        description: "What the learner likes to play.",
-        id: "aboutYouPlay",
-        message: "What you play",
-      });
-    case "read":
-      return t({
-        description: "What the learner likes to read.",
-        id: "aboutYouRead",
-        message: "What you read",
-      });
-    case "activities":
-      return t({
-        description: "What the learner likes to do for fun.",
-        id: "aboutYouDo",
-        message: "What you do for fun",
-      });
-    case "conditions":
-      return t({
-        description: "Health conditions or disabilities the learner chose to save.",
-        message: "Conditions",
-      });
-    case "learningSupport":
-      return t("What helps you learn");
-    case "addressForm":
-      return t({
-        description:
-          "Which grammatical forms (feminine, masculine or neutral wording) the app uses for words about the learner.",
-        message: "How we address you",
-      });
-    default:
-      return question satisfies never;
-  }
 }
 
 function labelsOf(question: ProfileQuestionView, ids: readonly string[]): string[] {
@@ -165,22 +93,38 @@ function QuestionRow({
   question: ProfileQuestionView;
 }) {
   const summary = useSavedSummary(question);
+  const Icon = QUESTION_ICONS[question.id];
+  const open = summary === null;
 
   const body = (
-    <ListRowBody>
-      <ListRowContent>
-        <ListRowTitle className={editable ? undefined : "text-muted-foreground"}>
-          <QuestionName question={question.id} />
-        </ListRowTitle>
-      </ListRowContent>
-      {summary && (
-        <ListRowTrailing className="max-w-[55%] truncate font-sans">{summary}</ListRowTrailing>
-      )}
-    </ListRowBody>
+    <>
+      <ListRowLeading
+        aria-hidden="true"
+        className={cn("[&_svg]:size-4", open || !editable ? "text-faint" : "text-foreground")}
+      >
+        <Icon />
+      </ListRowLeading>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle className={open || !editable ? "text-muted-foreground" : undefined}>
+            <QuestionName question={question.id} />
+          </ListRowTitle>
+        </ListRowContent>
+        {summary && (
+          <ListRowTrailing className="max-w-[55%] font-sans">
+            <span className="min-w-0 truncate">{summary}</span>
+          </ListRowTrailing>
+        )}
+      </ListRowBody>
+    </>
   );
 
   return editable ? (
-    <ListRowLink current={current} href={aboutYouQuestionHref(question.id)}>
+    <ListRowLink
+      current={current}
+      end={open ? <RowPlus /> : undefined}
+      href={aboutYouQuestionHref(question.id)}
+    >
       {body}
     </ListRowLink>
   ) : (
@@ -208,6 +152,34 @@ function MemoryOffNotice() {
   );
 }
 
+function readoutUnit(chunks: React.ReactNode) {
+  return <span className={QUANTITY_UNIT_CLASS}>{chunks}</span>;
+}
+
+/** How many questions have an answer, as a number over one cell per question. */
+function AnsweredTally({ view }: { view: ProfileQuestionsView }) {
+  const t = useExtracted();
+  const { answered, total } = countAboutYouAnswers(view);
+
+  return (
+    <div className="flex flex-col gap-3" data-slot="about-you-tally">
+      <p className="text-readout font-sans text-4xl">
+        {t.rich({
+          description:
+            "About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller.",
+          message: "{answered, number} <rest>of {total, number} answered</rest>",
+          values: { answered, rest: readoutUnit, total },
+        })}
+      </p>
+      <MeterParts aria-hidden="true">
+        {Array.from({ length: total }, (_, index) => (
+          <MeterPart className={index < answered ? "bg-foreground/60" : undefined} key={index} />
+        ))}
+      </MeterParts>
+    </div>
+  );
+}
+
 export function AboutYouScreen({
   current = null,
   view,
@@ -218,6 +190,7 @@ export function AboutYouScreen({
 }) {
   return (
     <div className="flex flex-col gap-7" data-slot="about-you-screen">
+      <AnsweredTally view={view} />
       {!view.memoryEnabled && <MemoryOffNotice />}
 
       {ABOUT_YOU_GROUPS.map((group) => (

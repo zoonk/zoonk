@@ -11,7 +11,7 @@ import { Steps, type StepsItem } from "../../_components/steps";
 import { ItemLine } from "../../questions/item-text";
 import { TaskMainLink } from "../../shell/task-frame";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
-import { StarsStep } from "./call-stars-step";
+import { EarnedStep, StarsStep } from "./call-stars-step";
 import { SpeakButton } from "./conversation-parts";
 import { ResultGroup, ResultRow, ResultRows } from "./result-rows";
 
@@ -23,17 +23,19 @@ function WentWellStep({
   feedback,
   language,
   met,
+  title,
 }: {
   feedback: CallFeedback | null;
   language: string;
   met: Objective[];
+  title: string;
 }) {
   const t = useExtracted();
   const phrases = feedback?.wentWell ?? [];
 
   return (
     <StepCard>
-      <StepTitle>{t("What went well")}</StepTitle>
+      <StepTitle>{title}</StepTitle>
 
       {met.length > 0 && (
         <ChecklistRows aria-label={t("Goals of the call")}>
@@ -119,10 +121,12 @@ function ImproveStep({
   feedback,
   language,
   missed,
+  title,
 }: {
   feedback: CallFeedback | null;
   language: string;
   missed: Objective[];
+  title: string;
 }) {
   const t = useExtracted();
   const improve = feedback?.improve ?? null;
@@ -130,7 +134,7 @@ function ImproveStep({
 
   return (
     <StepCard>
-      <StepTitle>{t("To improve")}</StepTitle>
+      <StepTitle>{title}</StepTitle>
 
       {improve && <BetterWay improve={improve} language={language} />}
 
@@ -187,28 +191,46 @@ export function ConversationResult({
   const toImprove =
     missed.length > 0 || Boolean(feedback?.improve) || (feedback?.pronunciation.length ?? 0) > 0;
 
-  const items: StepsItem[] = [
+  const wentWellTitle = t("What went well");
+  const improveTitle = t("To improve");
+
+  const earned = result.brainPower > 0;
+
+  const steps = [
     {
-      content: (
-        <StarsStep
-          conversation={conversation}
-          dayMoment={dayMoment}
-          feedback={feedback}
-          result={result}
-        />
-      ),
+      content: <StarsStep conversation={conversation} dayMoment={dayMoment} result={result} />,
       id: "stars",
-      moment: ceremony,
+      moment: earned ? undefined : ceremony,
+      title: null,
     },
     wentWell && {
-      content: <WentWellStep feedback={feedback} language={language} met={met} />,
+      content: (
+        <WentWellStep feedback={feedback} language={language} met={met} title={wentWellTitle} />
+      ),
       id: "wentWell",
+      title: wentWellTitle,
     },
     toImprove && {
-      content: <ImproveStep feedback={feedback} language={language} missed={missed} />,
+      content: (
+        <ImproveStep feedback={feedback} language={language} missed={missed} title={improveTitle} />
+      ),
       id: "improve",
+      title: improveTitle,
+    },
+    earned && {
+      content: <EarnedStep brainPower={result.brainPower} />,
+      id: "earned",
+      moment: ceremony,
+      title: null,
     },
   ].filter((item) => item !== false);
+
+  const items: StepsItem[] = steps.map((step, index) => ({
+    content: step.content,
+    id: step.id,
+    moment: "moment" in step ? step.moment : undefined,
+    nextLabel: steps[index + 1]?.title ?? undefined,
+  }));
 
   return (
     <Steps

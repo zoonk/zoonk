@@ -23,12 +23,7 @@ import { toLabelCase } from "../_utils/label-case";
 import { useFormatDuration } from "../_utils/time-format";
 import { type StudySession } from "../session/session-types";
 import { useTodayScreen } from "./today-context";
-import {
-  type Challenge,
-  getChallengeKind,
-  useChallengeDayName,
-  useWeekdayLabel,
-} from "./today-week-challenge";
+import { type Weekly, getWeeklyDayKind, useWeekdayLabel, useWeeklyDayName } from "./today-weekly";
 
 type WeekDay = StudySession["week"]["days"][number];
 
@@ -44,12 +39,10 @@ function useWeekDate(): Date {
   return today.session.week.days.find((day) => day.isToday)?.date ?? today.session.localDate;
 }
 
-function ChallengeDot({ challenge, day }: { challenge: Challenge; day: WeekDay }) {
+function WeeklyDot({ day, weekly }: { day: WeekDay; weekly: Weekly }) {
   return (
     <WeekDayRing day={day} localDate={useWeekDate()}>
-      {getDayShare(day) === 0 && (
-        <KindIcon className="size-3.5" kind={getChallengeKind(challenge)} />
-      )}
+      {getDayShare(day) === 0 && <KindIcon className="size-3.5" kind={getWeeklyDayKind(weekly)} />}
     </WeekDayRing>
   );
 }
@@ -59,20 +52,20 @@ function useDayStatus() {
   return useWeekDayStatus({ examGoal: today.goal.kind === "exam", localDate: useWeekDate() });
 }
 
-function ChallengeDay({ challenge, day }: { challenge: Challenge; day: WeekDay }) {
+function WeeklyDay({ day, weekly }: { day: WeekDay; weekly: Weekly }) {
   const t = useExtracted();
   const weekdayLabel = useWeekdayLabel();
-  const dayName = useChallengeDayName();
+  const dayName = useWeeklyDayName();
   const dayStatus = useDayStatus();
   const localDate = useWeekDate();
   const weekday = weekdayLabel(day.date);
   const status = dayStatus(day);
-  const name = dayName(challenge);
+  const name = dayName(weekly);
   const ahead = day.date > localDate;
 
   return (
     <>
-      <ChallengeDot challenge={challenge} day={day} />
+      <WeeklyDot day={day} weekly={weekly} />
       <WeekDayLetter date={day.date} isToday={day.isToday} />
       <span className="sr-only">
         {ahead
@@ -135,16 +128,16 @@ function useDayNote() {
 }
 
 export function WeekDayCell({
-  challenge,
   day,
   focusable,
+  weekly,
 }: {
-  challenge: Challenge | null;
   day: WeekDay;
   focusable: boolean;
+  weekly: Weekly | null;
 }) {
   const weekdayLabel = useWeekdayLabel();
-  const dayName = useChallengeDayName();
+  const dayName = useWeeklyDayName();
   const dayTime = useDayTime();
   const dayNote = useDayNote();
   const time = dayTime(day);
@@ -157,7 +150,7 @@ export function WeekDayCell({
         data-slot={WEEK_DAY_SLOT}
         tabIndex={focusable ? 0 : -1}
       >
-        {challenge ? <ChallengeDay challenge={challenge} day={day} /> : <PlainDay day={day} />}
+        {weekly ? <WeeklyDay day={day} weekly={weekly} /> : <PlainDay day={day} />}
       </PopoverTrigger>
 
       <PopoverContent className="w-56 gap-1.5 p-3" side="bottom">
@@ -167,10 +160,10 @@ export function WeekDayCell({
           {note && <PopoverDescription className="text-xs">{note}</PopoverDescription>}
         </PopoverHeader>
 
-        {challenge && (
+        {weekly && (
           <p className="flex items-center gap-1.5 text-xs">
-            <KindIcon className="size-3.5" kind={getChallengeKind(challenge)} />
-            {toLabelCase(dayName(challenge))}
+            <KindIcon className="size-3.5" kind={getWeeklyDayKind(weekly)} />
+            {toLabelCase(dayName(weekly))}
           </p>
         )}
       </PopoverContent>

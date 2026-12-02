@@ -11,7 +11,6 @@ import { GateWords, SubscribeMainAction } from "../_components/subscribe-gate";
 import { TaskActions } from "../_components/task-layout";
 import { ChallengeCallGate } from "../language/conversation/challenge-call-gate";
 import { MockPreparingNote } from "../mock/mock-preparing";
-import { MockSchedule } from "../mock/mock-schedule";
 import { TaskMainButton, TaskMainLink } from "../shell/task-frame";
 import { useChoiceLine } from "../writing/writing-choice";
 import { useChallengeScreen } from "./challenge-context";
@@ -58,14 +57,9 @@ function StartButton() {
 function useMovable(): boolean {
   const { challenge, move } = useChallengeScreen();
 
+  // A mock's page moves it from its own "Change date" row.
   if (challenge.mock) {
-    return (
-      challenge.access !== "plusRequired" &&
-      challenge.date !== null &&
-      (challenge.status === "ready" ||
-        challenge.status === "upcoming" ||
-        challenge.status === "waiting")
-    );
+    return false;
   }
 
   return challenge.canMove && !move.refusal;
@@ -73,29 +67,11 @@ function useMovable(): boolean {
 
 function ScheduleButton({ className }: { className?: string }) {
   const t = useExtracted();
-  const { challenge, move, start } = useChallengeScreen();
+  const { move, start } = useChallengeScreen();
   const movable = useMovable();
 
   if (!movable) {
     return null;
-  }
-
-  if (challenge.mock) {
-    return (
-      <MockSchedule
-        disabled={start.busy}
-        planItemId={challenge.planItemId}
-        trigger={
-          <Button
-            className={cn("shrink-0", className)}
-            focusableWhenDisabled
-            icon={<CalendarCheckIcon aria-hidden="true" />}
-            size="xl"
-            variant="outline"
-          />
-        }
-      />
-    );
   }
 
   return (
@@ -239,7 +215,7 @@ function useStatusFooter(): { actions: React.ReactNode; line: React.ReactNode } 
       return { actions: null, line: <WaitingLine /> };
     case "queued":
     case "upcoming":
-      return { actions: null, line: <OpensLine /> };
+      return { actions: null, line: challenge.mock ? null : <OpensLine /> };
     default:
       return challenge.status satisfies never;
   }
@@ -294,6 +270,16 @@ export function useChallengeFooterNote(): React.ReactNode {
       </>
     )
   );
+}
+
+/** A mock that can't start yet has nothing to press or say: its page draws the day and the move. */
+export function useChallengeFooterEmpty(): boolean {
+  const { challenge } = useChallengeScreen();
+  const movable = useMovable();
+  const { actions, line } = useStatusFooter();
+  const startShows = challenge.status === "ready" && challenge.waitReason === null;
+
+  return !actions && !line && (startShows || !movable);
 }
 
 export function ChallengeFooter() {

@@ -9,8 +9,14 @@ type MissionOpens = NonNullable<MissionView["opens"]>;
 type MissionKind = Mission["kind"];
 type MissionDetail = Mission["detail"];
 
-/** Its own namespace keeps the verb "Practice" apart from the noun elsewhere. */
-export function useMissionName(buddy: Pick<LearnBuddy, "kind" | "name"> | null) {
+/**
+ * Its own namespace keeps the verb "Practice" apart from the noun elsewhere. The week's item is a
+ * conversation when it's a call (`weeklyCall`), and a fight with the Trickster otherwise.
+ */
+export function useMissionName(
+  buddy: Pick<LearnBuddy, "kind" | "name"> | null,
+  { weeklyCall = false }: { weeklyCall?: boolean } = {},
+) {
   const t = useExtracted("missions");
   const buddyName = useBuddyName(buddy);
 
@@ -36,7 +42,7 @@ export function useMissionName(buddy: Pick<LearnBuddy, "kind" | "name"> | null) 
       case "challenge":
         return challenge(detail);
       case "weeklyChallenge":
-        return t("Weekly challenge");
+        return weeklyCall ? t("Have the conversation") : t("Beat the Trickster");
       case "mock":
         return t("Take the mock exam");
       case "essay":

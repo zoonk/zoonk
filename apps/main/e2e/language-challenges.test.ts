@@ -80,7 +80,7 @@ test("a Plus learner's written challenge creates its call only on Start", async 
   await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(1);
 
   await page.getByRole("button", { exact: true, name: "End" }).click();
-  await expect(page.getByRole("img", { name: "2 of 3 stars" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
 
   await expect(
     prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
@@ -93,7 +93,7 @@ test("a Plus learner's written challenge creates its call only on Start", async 
 
   await page.goto(`/checkpoint/${block.id}`);
   await expect(page).toHaveURL(/\/conversation\//u);
-  await expect(page.getByRole("img", { name: "2 of 3 stars" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
 
   await page.context().close();
 });

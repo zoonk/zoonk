@@ -10,13 +10,15 @@ import { PracticeOutcomeMessage } from "./practice-outcome-message";
 
 /**
  * A finished chapter's or unit's way on: the plan's next one as the main action, practice beside
- * it. At the plan's last one, practice is the main action.
+ * it. At the plan's last one, practice is the main action. The buddy (`ask`) sits after it.
  */
 export function FinishedBar({
+  ask,
   next,
   nothingToPractice,
   onPractice,
 }: {
+  ask?: React.ReactNode;
   next: { href: string; label: string } | null;
   nothingToPractice: string;
   onPractice: () => Promise<AreaPracticeOutcome>;
@@ -28,7 +30,7 @@ export function FinishedBar({
     <BottomBar
       note={<PracticeOutcomeMessage nothingToPractice={nothingToPractice} outcome={outcome} />}
     >
-      <BottomBarActions>
+      <BottomBarActions ask={ask}>
         {next ? (
           <>
             <Button

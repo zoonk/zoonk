@@ -67,12 +67,6 @@ msgctxt "WFoGUE"
 msgid "Source:"
 msgstr "出典："
 
-#: src/activities/_components/activity-feedback.tsx
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "答え合わせの結果"
-
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "iNWAkL"
 msgid "Your guess is close to the real value."
@@ -2817,7 +2811,7 @@ msgid "Position {position}: {item}. Tap to remove."
 msgstr "{position}番目：{item}。タップで取り除けます。"
 
 #: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-step-result.tsx
+#: src/lesson/feedback/lesson-explain.tsx
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -2931,6 +2925,16 @@ msgstr "一時停止"
 msgctxt "J3ca41"
 msgid "Play"
 msgstr "再生する"
+
+#: src/components/prompt-audio-button.tsx
+msgctxt "B4oZhQ"
+msgid "Play again"
+msgstr ""
+
+#: src/components/prompt-audio-button.tsx
+msgctxt "RvCWZf"
+msgid "Play slowly"
+msgstr ""
 
 #: src/components/translation-step.tsx
 msgctxt "anLbqe"
@@ -3132,11 +3136,6 @@ msgid "Finish"
 msgstr "完了する"
 
 #: src/lesson/controls/ask-buddy-offer.tsx
-msgctxt "j5DG16"
-msgid "This one is tricky. {name} can explain it another way."
-msgstr "この問題は少し難しいですね。{name}が別の言い方で説明してくれます。"
-
-#: src/lesson/controls/ask-buddy-offer.tsx
 msgctxt "zd4MuO"
 msgid "Taking your time? {name} can explain it another way."
 msgstr "じっくり考えていますか？{name}が別の言い方で説明してくれます。"
@@ -3196,6 +3195,27 @@ msgctxt "I_NpAB"
 msgid "We couldn't explain it right now. Try again in a moment."
 msgstr "今は解説できません。少し待ってからもう一度試してください。"
 
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "VM0Q1f"
+msgid "Right answer:"
+msgstr ""
+
+#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "yDk4bj"
+msgid "Also correct:"
+msgstr "こちらも正解です："
+
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "bqVpRG"
+msgid "Spelled:"
+msgstr "つづり："
+
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "正解"
+
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
@@ -3210,28 +3230,6 @@ msgstr "含まれている点："
 msgctxt "MhHpHs"
 msgid "Missing:"
 msgstr "足りない点："
-
-#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "lSkYzL"
-msgid "Saved to your mistakes · back at the end of this lesson"
-msgstr "間違いノートに保存しました · このレッスンの最後にもう一度出題されます"
-
-#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "GHR6FB"
-msgid "Saved to your mistakes"
-msgstr "間違いノートに保存しました"
-
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "Tdwaid"
-msgid "This question comes back at the end of the lesson"
-msgstr "この問題はレッスンの最後にもう一度出題されます"
-
-#: src/lesson/feedback/lesson-result-notes.tsx
-msgctxt "GVY4V5"
-msgid "{count} right in a row"
-msgstr "{count}問連続正解"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "xdf2SR"
@@ -3269,32 +3267,27 @@ msgctxt "Jj2ROA"
 msgid "What we heard"
 msgstr "聞き取った内容"
 
-#. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "yDk4bj"
-msgid "Also correct:"
-msgstr "こちらも正解です："
-
 #. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
-#: src/lesson/feedback/lesson-step-result.tsx
+#: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "FtNhyg"
 msgid "This question was updated after you started, so this answer doesn't count."
 msgstr "始めた後にこの問題が更新されたため、今回の回答は採点されません。"
 
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "WGhDaL"
-msgid "This question was already checked a few times today, so this answer doesn't count. Compare it with this one:"
-msgstr "この問題は今日すでに何度か答え合わせをしているため、今回の回答は採点されません。次の解答例と比べてみてください："
+#. Under “Not checked this time”, over a sample answer the learner can compare theirs with.
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "anAJb5"
+msgid "This question was already checked a few times today, so this answer doesn't count."
+msgstr ""
 
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "bqVpRG"
-msgid "Spelled:"
-msgstr "つづり："
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "Tdwaid"
+msgid "This question comes back at the end of the lesson"
+msgstr "この問題はレッスンの最後にもう一度出題されます"
 
-#: src/lesson/feedback/lesson-step-result.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "正解"
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "答え合わせの結果"
 
 #: src/lesson/lesson-aside.tsx
 #: src/lesson/steps/worked-example-content.tsx
@@ -3338,6 +3331,12 @@ msgstr "再開する"
 msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
 msgstr "理解度チェック · {current}/{total}"
+
+#. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
+#: src/lesson/lesson-notice.tsx
+msgctxt "AnlU8L"
+msgid "Second try"
+msgstr ""
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "KC15MC"
@@ -3406,6 +3405,11 @@ msgid "Made with AI. It may contain mistakes."
 msgstr "AIで作成しました。間違いが含まれることがあります。"
 
 #: src/lesson/lesson-screen-menu.tsx
+msgctxt "DPBZhR"
+msgid "Sounds"
+msgstr ""
+
+#: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"
 msgid "Skip writing questions today"
 msgstr "今日は記述式の問題をスキップする"
@@ -3414,16 +3418,6 @@ msgstr "今日は記述式の問題をスキップする"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "これはもう知っている"
-
-#: src/lesson/lesson-stage.tsx
-msgctxt "s0oKCO"
-msgid "Listen again"
-msgstr "もう一度聞いてください"
-
-#: src/lesson/lesson-stage.tsx
-msgctxt "wIdPyY"
-msgid "Not quite. Look again and fix it yourself, then check."
-msgstr "惜しいです。もう一度見直して、自分で直してから答え合わせをしてください。"
 
 #. Opens the figures shown at the start of a challenge.
 #: src/lesson/steps/challenge/challenge-conversation.tsx

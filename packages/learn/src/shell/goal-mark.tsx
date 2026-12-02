@@ -1,4 +1,5 @@
 import { Flag, isFlagCode } from "@zoonk/ui/components/language-flag";
+import { cn } from "@zoonk/ui/lib/utils";
 import { getVarietyName } from "@zoonk/utils/language-regions";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -17,13 +18,13 @@ function getFirstLetter(title: string): string {
 const GOAL_TILE_CLASS =
   "bg-muted text-foreground ring-input text-2xs grid size-4 shrink-0 place-items-center rounded-sm leading-none font-semibold uppercase ring-1 ring-inset";
 
-export function GoalMark({ goal }: { goal: GoalMarkGoal }) {
+export function GoalMark({ className, goal }: { className?: string; goal: GoalMarkGoal }) {
   if (isFlagCode(goal.languageFlag)) {
-    return <Flag className="w-4 shrink-0" code={goal.languageFlag} />;
+    return <Flag className={cn("w-4 shrink-0", className)} code={goal.languageFlag} />;
   }
 
   return (
-    <span aria-hidden="true" className={GOAL_TILE_CLASS}>
+    <span aria-hidden="true" className={cn(GOAL_TILE_CLASS, className)}>
       {getFirstLetter(goal.displayName)}
     </span>
   );

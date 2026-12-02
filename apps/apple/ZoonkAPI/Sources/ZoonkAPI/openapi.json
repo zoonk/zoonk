@@ -29579,6 +29579,14 @@
                 "type": "string",
                 "maxLength": 100
               },
+              "topic": {
+                "type": "string",
+                "enum": [
+                  "question",
+                  "problem",
+                  "idea"
+                ]
+              },
               "url": {
                 "type": "string",
                 "maxLength": 2000

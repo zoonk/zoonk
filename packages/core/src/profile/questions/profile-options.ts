@@ -45,7 +45,7 @@ const en: ProfileContent = {
       dyscalculia: { description: null, fragment: "", label: "Dyscalculia" },
       dyslexia: { description: null, fragment: "", label: "Dyslexia" },
       motor: { description: null, fragment: "", label: "Limited movement or dexterity" },
-      other: { description: "Tell us in your own words.", fragment: "", label: "Something else" },
+      other: { description: null, fragment: "", label: "Something else" },
       speech: { description: null, fragment: "", label: "Stutter or other speech difference" },
     },
     learningSupport: {

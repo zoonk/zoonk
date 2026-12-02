@@ -51,10 +51,6 @@ export const ROW_FOLD_CLASS = "-mx-2.5 px-2.5";
 
 export const CURRENT_ROW_CLASS = "before:bg-muted hover:before:bg-muted";
 
-/** The same chevron after a 12px line, such as a header's "1 of 4". */
-export const SMALL_CHEVRON_CLASS =
-  "edge -me-(--edge-pull) size-3.5 shrink-0 [--icon-size:--spacing(3.5)]";
-
 /**
  * The chevron's slot, empty, at the end of a row that can't be opened: the value before it ends
  * where the other rows' values do.
@@ -237,42 +233,6 @@ export function ListRowTitle({ className, ...props }: React.ComponentProps<"span
       data-slot="list-row-title"
       {...props}
     />
-  );
-}
-
-/**
- * The number starts on the edge every other row's text does, and the title and its `description`
- * keep a column of their own after it, so a wrapped line starts under the title's first word.
- */
-export function ListRowNumberedTitle({
-  children,
-  className,
-  description,
-  highest,
-  number,
-  textClassName,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  description?: React.ReactNode;
-  /** The list's highest number: shorter numbers pad to its width, so every title starts on one edge. */
-  highest?: number;
-  number: number;
-  textClassName?: string;
-}) {
-  return (
-    <span className={cn("flex items-start", className)}>
-      <span
-        className="text-muted-foreground flex h-5 shrink-0 items-center font-mono text-xs whitespace-pre tabular-nums"
-        data-slot="list-row-lead"
-      >
-        {`${number}. `.padStart(String(highest ?? number).length + 2)}
-      </span>
-      <span className="flex min-w-0 flex-col">
-        <ListRowTitle className={textClassName}>{children}</ListRowTitle>
-        {description && <span className="flex flex-col pt-px empty:hidden">{description}</span>}
-      </span>
-    </span>
   );
 }
 

@@ -7,6 +7,7 @@ import {
   type SupportedLocale,
   isValidLocale,
 } from "@zoonk/utils/locale";
+import { LanguagesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { SettingRow } from "../_components/setting-rows";
@@ -19,7 +20,10 @@ export function LanguageSetting({ onChange }: { onChange: (locale: SupportedLoca
   const selectId = useId();
 
   return (
-    <SettingRow label={<label htmlFor={selectId}>{t("App language")}</label>}>
+    <SettingRow
+      label={<label htmlFor={selectId}>{t("App language")}</label>}
+      leading={<LanguagesIcon aria-hidden="true" />}
+    >
       <NativeSelect
         defaultValue={locale}
         id={selectId}

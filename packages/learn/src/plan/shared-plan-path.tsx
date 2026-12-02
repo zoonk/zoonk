@@ -9,7 +9,6 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ListRowChevronSpace } from "../_components/list-group";
-import { PhasesMeter } from "../_components/phases-meter";
 import { useFormatDuration } from "../_utils/time-format";
 import {
   PATH_ROW_CLASS,
@@ -106,36 +105,24 @@ function getEdge(index: number, lastIndex: number): "end" | "start" | undefined 
   return index === lastIndex ? "end" : undefined;
 }
 
-/**
- * A shared plan's phases as the Plan draws them: one meter sized by each phase's time, then the
- * phases on the rail, each one's milestone behind its chevron. Nobody has walked it yet.
- */
+/** A shared plan's phases on the rail, each one's milestone behind its chevron. Nobody has walked it yet. */
 export function SharedPlanPath({ phases }: { phases: readonly SharedPhase[] }) {
   const t = useExtracted();
   const alignChevron = phases.some((phase) => phase.milestone);
   const lastIndex = phases.length - 1;
 
   return (
-    <div className="flex flex-col gap-4">
-      <PhasesMeter
-        parts={phases.map((phase, index) => ({
-          key: index,
-          weight: toApproximateMinutes(phase.hours),
-        }))}
-      />
-
-      <ol aria-label={t("Phases")} className="flex flex-col" data-slot="shared-plan-path">
-        {phases.map((phase, index) => (
-          <SharedPhaseRow
-            alignChevron={alignChevron}
-            edge={getEdge(index, lastIndex)}
-            index={index}
-            // oxlint-disable-next-line react/no-array-index-key -- A shared plan's phases are fixed; their order is their identity.
-            key={index}
-            phase={phase}
-          />
-        ))}
-      </ol>
-    </div>
+    <ol aria-label={t("Phases")} className="flex flex-col" data-slot="shared-plan-path">
+      {phases.map((phase, index) => (
+        <SharedPhaseRow
+          alignChevron={alignChevron}
+          edge={getEdge(index, lastIndex)}
+          index={index}
+          // oxlint-disable-next-line react/no-array-index-key -- A shared plan's phases are fixed; their order is their identity.
+          key={index}
+          phase={phase}
+        />
+      ))}
+    </ol>
   );
 }

@@ -3,6 +3,7 @@
 import {
   type FocusRow,
   type FocusTestFocus,
+  type FocusTestSubject,
   type FocusTestSummary,
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
@@ -71,6 +72,7 @@ export function FocusTestProposal({
   proposal,
   repriced,
   rows,
+  subjects,
 }: {
   failed: boolean;
   onDecide: (status: Decision) => void;
@@ -78,6 +80,7 @@ export function FocusTestProposal({
   proposal: Proposal;
   repriced: boolean;
   rows: readonly FocusRow[];
+  subjects: readonly FocusTestSubject[];
 }) {
   const t = useExtracted();
 
@@ -120,7 +123,7 @@ export function FocusTestProposal({
         </OnboardingDescription>
       </OnboardingHeading>
 
-      <FocusSubjects rows={rows} />
+      <FocusSubjects rows={rows} subjects={subjects} />
       <PlanEffectDiff dateKind="exam" effect={proposal.effect} repriced={repriced} />
     </OnboardingColumn>
   );

@@ -18,7 +18,11 @@ import {
   type ChallengeWriting,
   useChallengeScreen,
 } from "./challenge-context";
-import { ChallengeFooter, useChallengeFooterNote } from "./challenge-footer";
+import {
+  ChallengeFooter,
+  useChallengeFooterEmpty,
+  useChallengeFooterNote,
+} from "./challenge-footer";
 import { ChallengeIntro, useChallengeIntroAside } from "./challenge-intro";
 import { ChallengeMovedScreen } from "./challenge-moved-screen";
 import { useChallengeMove } from "./use-challenge-move";
@@ -46,12 +50,13 @@ function ChallengeIntroScreen() {
   const { hrefs } = useChallengeScreen();
   const aside = useChallengeIntroAside();
   const note = useChallengeFooterNote();
+  const empty = useChallengeFooterEmpty() && !note;
 
   return (
     <TaskFrame
       aside={aside}
       exitHref={hrefs.exit}
-      footer={<ChallengeFooter />}
+      footer={empty ? null : <ChallengeFooter />}
       footerNote={note}
       headerEnd={<TaskStudyBlockSkipMenu />}
     >

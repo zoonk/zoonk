@@ -1,8 +1,6 @@
 "use client";
 
-import { runWhenIdle } from "@/lib/run-when-idle";
 import dynamic from "next/dynamic";
-import { useEffect } from "react";
 import { importScoreChartPlot, preloadScoreChart } from "./score-chart-code";
 
 function NoPlot() {
@@ -19,19 +17,11 @@ const ScoreChartCodeHint = dynamic(
   { loading: NoPlot },
 );
 
-export function ScoreChartPreload({ media }: { media?: string }) {
-  const shownHere = "matchMedia" in globalThis && (!media || globalThis.matchMedia(media).matches);
-
+export function ScoreChartPreload() {
   // During render, not in an effect: the page's first frame already has the chart's code coming.
-  if (shownHere) {
+  if ("window" in globalThis) {
     preloadScoreChart();
   }
 
-  useEffect(() => {
-    if (!shownHere) {
-      return runWhenIdle(preloadScoreChart);
-    }
-  }, [shownHere]);
-
-  return media ? null : <ScoreChartCodeHint />;
+  return <ScoreChartCodeHint />;
 }

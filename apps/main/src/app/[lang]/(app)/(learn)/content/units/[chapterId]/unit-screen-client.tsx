@@ -35,7 +35,7 @@ export function UnitScreenClient({
         startTestOut: async () =>
           goalId ? startTestOut({ chapterId, goalId }) : { status: "failed" },
       }}
-      ask={<MainAskTutor {...tutor} size="bar" target={target} />}
+      ask={<MainAskTutor {...tutor} size="task" target={target} />}
       hrefs={{
         back: "/plan",
         lesson: (lessonId) => `/learn/${lessonId}`,

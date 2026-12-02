@@ -3,17 +3,24 @@
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockAdaptView } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { CircleCheckIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { CircleCheckIcon, MinusIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
-import { Eyebrow } from "../_components/eyebrow";
+import {
+  ListGroup,
+  ListRow,
+  ListRowBody,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowTitle,
+} from "../_components/list-group";
 import { useChangeSaveErrorMessage } from "../_components/save-error";
 import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
-import { useFormatShare } from "../_utils/percent";
 import { TaskMainButton } from "../shell/task-frame";
 import { type MockPlanOfferOutcome, useMockScreen } from "./mock-context";
 import { BAR_SECOND_ACTION_CLASS } from "./mock-result-actions";
+import { PreparationMeter, PreparationReadout } from "./mock-result-preparation";
 
 type Answer = { outcome: MockPlanOfferOutcome } | { declined: true } | { failed: true };
 
@@ -92,23 +99,10 @@ function PlanChangeStatus({ answer }: { answer: Answer | null }) {
 
 function useOfferCopy(adapt: MockAdaptView) {
   const t = useExtracted();
-  const format = useFormatter();
-  const { topics } = adapt.skip;
-  const named = topics.slice(0, TOPICS_NAMED);
-  const more = topics.length - named.length;
-
-  const names =
-    more > 0
-      ? t("{names} and {count, plural, one {# more topic} other {# more topics}}", {
-          count: more,
-          names: named.join(", "),
-        })
-      : format.list(named, { type: "conjunction" });
 
   return {
     accept: t("Skip them"),
     decline: t("Keep them"),
-    line: t("You got everything right in {topics}.", { topics: names }),
     title: t("Skip {count, plural, one {# lesson} other {# lessons}} you already know?", {
       count: adapt.skip.lessons,
     }),
@@ -116,6 +110,27 @@ function useOfferCopy(adapt: MockAdaptView) {
 }
 
 type OpenPlanChange = PlanChange & { adapt: MockAdaptView };
+
+function SkipRows({ topics }: { topics: readonly string[] }) {
+  return (
+    <ListGroup className="w-full" role="list">
+      {topics.map((topic) => (
+        <ListRow key={topic} role="listitem">
+          <ListRowLeading>
+            <ListRowIcon className="text-warning">
+              <MinusIcon />
+            </ListRowIcon>
+          </ListRowLeading>
+          <ListRowBody>
+            <ListRowContent>
+              <ListRowTitle className="font-normal">{topic}</ListRowTitle>
+            </ListRowContent>
+          </ListRowBody>
+        </ListRow>
+      ))}
+    </ListGroup>
+  );
+}
 
 /**
  * `answers={false}` leaves the open question's answers to the result's bar (`MockPlanDecline`,
@@ -143,14 +158,12 @@ export function MockPlanChange({
           className="flex w-full flex-col items-start gap-3"
           role="group"
         >
-          <div className="flex flex-col gap-1">
-            {showTitle && (
-              <p className="text-sm" id={titleId}>
-                {copy.title}
-              </p>
-            )}
-            <p className="text-muted-foreground text-sm">{copy.line}</p>
-          </div>
+          {showTitle && (
+            <p className="text-lg font-semibold text-balance" id={titleId}>
+              {copy.title}
+            </p>
+          )}
+          <SkipRows topics={change.adapt.skip.topics} />
 
           {answers && (
             <div className="flex flex-wrap gap-2">
@@ -214,33 +227,6 @@ function OfferTitle({ adapt }: { adapt: MockAdaptView }) {
   return useOfferCopy(adapt).title;
 }
 
-type Preparation = NonNullable<MockResult["preparation"]>;
-
-export function PreparationReadout({ change }: { change: Preparation }) {
-  const t = useExtracted();
-  const formatShare = useFormatShare();
-  const before = formatShare(change.before);
-
-  return (
-    <>
-      <span className="text-readout text-5xl">{formatShare(change.after)}</span>
-      <span className="text-muted-foreground font-mono text-xs font-normal tracking-normal tabular-nums">
-        {change.after < change.before
-          ? t("Down from {before}", { before })
-          : t("Up from {before}", { before })}
-      </span>
-    </>
-  );
-}
-
-export function PreparationMeter({ change }: { change: Preparation }) {
-  return (
-    <Meter className="h-1.5 w-full">
-      <MeterFill className="bg-success" share={change.after} />
-    </Meter>
-  );
-}
-
 type MovedTopics = MockResult["movedTopics"];
 
 function useMovedTitle() {
@@ -290,18 +276,22 @@ export function MockPlanStep({
   const movedIsTitle = !preparation && Boolean(movedTopics);
 
   return (
-    <StepCard>
-      <StepHeader>
+    <StepCard className="gap-8">
+      <StepHeader className="w-full gap-3">
         {/* The moved title already says it's the plan; a chip saying so would repeat it. */}
-        {!movedIsTitle && <Eyebrow>{preparation ? t("Your preparation") : t("Your plan")}</Eyebrow>}
-        <StepTitle>
+        {!movedIsTitle && (
+          <p className="text-muted-foreground text-sm">
+            {preparation ? t("Your preparation") : t("Your plan")}
+          </p>
+        )}
+        <StepTitle className="w-full">
           {preparation && <PreparationReadout change={preparation} />}
           {movedIsTitle && movedTitle()}
           {!preparation && !movedTopics && change.adapt && <OfferTitle adapt={change.adapt} />}
         </StepTitle>
+        {preparation && <PreparationMeter change={preparation} />}
       </StepHeader>
 
-      {preparation && <PreparationMeter change={preparation} />}
       {movedTopics && <MockMovedTopics showTitle={!movedIsTitle} topics={movedTopics} />}
       {hasPlanChange(change) && (
         <MockPlanChange

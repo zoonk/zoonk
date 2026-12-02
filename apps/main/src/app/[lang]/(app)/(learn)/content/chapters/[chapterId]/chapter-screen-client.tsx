@@ -43,7 +43,7 @@ export function ChapterScreenClient({
         practice: () => practice({ areaId: chapterId, goalId: chapter.goal.id }),
         startTestOut: () => startTestOut({ chapterId, goalId: chapter.goal.id }),
       }}
-      ask={<MainAskTutor {...tutor} size="bar" target={target} />}
+      ask={<MainAskTutor {...tutor} size="task" target={target} />}
       chapter={chapter}
       hrefs={back ? { ...CHAPTER_HREFS, back: back.href, backLabel: back.label } : CHAPTER_HREFS}
       mindMap={mindMap && { actions: mindMapActions, plus, view: mindMap }}
