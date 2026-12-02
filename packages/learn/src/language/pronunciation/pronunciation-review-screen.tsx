@@ -24,7 +24,7 @@ import {
 } from "../../_components/verdict-bar";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { MomentHeader } from "../../session/moment-header";
-import { ResultStory } from "../../session/story/result-story";
+import { ResultHeaderTitle, ResultStory } from "../../session/story/result-story";
 import { getEarnedBeats } from "../../session/story/story-beats";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "../../shell/task-frame";
 import { RecordButton } from "../../speech/record-button";
@@ -179,7 +179,7 @@ export function PronunciationReviewScreen({
             exitHref={exitHref}
             exitToApp
             footer={<TaskActions>{page.next ?? wayOn}</TaskActions>}
-            headerTitle={<TaskHeaderTitle title={t("Say it again")} />}
+            headerTitle={<ResultHeaderTitle page={page} title={t("Say it again")} />}
           >
             {total === 0 ? <PronunciationReviewEmpty /> : <RoundResult result={result} />}
           </TaskFrame>

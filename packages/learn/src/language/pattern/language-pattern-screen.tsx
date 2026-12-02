@@ -15,7 +15,7 @@ import { TaskActions } from "../../_components/task-layout";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { usePracticeVerb } from "../../conversation/tutor-offer-card";
-import { ResultStory } from "../../session/story/result-story";
+import { ResultHeaderTitle, ResultStory } from "../../session/story/result-story";
 import { getEarnedBeats } from "../../session/story/story-beats";
 import {
   TaskStudyBlockSkipItem,
@@ -162,7 +162,7 @@ export function LanguagePatternScreen({
             exitHref={exitHref}
             exitToApp
             footer={<TaskActions>{page.next ?? wayOn}</TaskActions>}
-            headerTitle={<TaskHeaderTitle title={pattern.title} />}
+            headerTitle={<ResultHeaderTitle page={page} title={pattern.title} />}
           >
             <PatternDrillResult result={result} />
           </TaskFrame>

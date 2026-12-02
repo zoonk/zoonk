@@ -3,7 +3,9 @@
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
+import { StepDots } from "../../_components/step-dots";
 import { useStepsShown } from "../../_components/steps";
+import { TaskHeaderTitle } from "../../_components/task-header";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../../learn-context";
 import { TaskMainButton } from "../../shell/task-frame";
@@ -26,6 +28,19 @@ export type ResultPage = {
   /** Continue into what was earned, in place of the result's own way on; null when nothing follows. */
   next: ReactNode;
 };
+
+/**
+ * The header of a result page that is one screen: its title, over the story's dots with the first
+ * one lit where earned screens follow. A page of several steps draws its own through `Steps`.
+ */
+export function ResultHeaderTitle({ page, title }: { page: ResultPage; title: string }) {
+  return (
+    <span className="flex max-w-full min-w-0 flex-col items-center gap-1.5">
+      <TaskHeaderTitle title={title} />
+      {page.after > 0 && <StepDots current={0} total={page.after + 1} />}
+    </span>
+  );
+}
 
 /**
  * A result with a page of its own (a mock's report, a call's stars, a test's score), then what the
