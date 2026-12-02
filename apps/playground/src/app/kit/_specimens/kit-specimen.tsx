@@ -1,14 +1,16 @@
 "use client";
 
 import { type KitPieceId } from "@/design-system/kit";
+import { StageSpecimen } from "./stage-specimen";
 import { ExplainSpecimen, VerdictBarSpecimen } from "./verdict-bar-specimen";
 
 type Specimen = (props: { state: string }) => React.ReactNode;
 
-const SPECIMENS = { explain: ExplainSpecimen, "verdict-bar": VerdictBarSpecimen } satisfies Record<
-  KitPieceId,
-  Specimen
->;
+const SPECIMENS = {
+  explain: ExplainSpecimen,
+  stage: StageSpecimen,
+  "verdict-bar": VerdictBarSpecimen,
+} satisfies Record<KitPieceId, Specimen>;
 
 const BY_ID: Readonly<Record<string, Specimen | undefined>> = SPECIMENS;
 

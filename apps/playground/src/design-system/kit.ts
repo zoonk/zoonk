@@ -46,6 +46,29 @@ export const KIT_PIECES = [
       "Where the verdict bar's Explain row opens: a full-height sheet on a phone, the aside's place beside the task.",
     title: "Explain's shell",
   },
+  {
+    file: "packages/learn/src/_components/stage.tsx",
+    id: "stage",
+    states: [
+      { id: "story", label: "Try it" },
+      { id: "done-lesson", label: "Lesson done" },
+      { id: "done-review", label: "Review done" },
+      { id: "done-practice", label: "Practice done" },
+      { id: "three", label: "Three readouts" },
+      { id: "long", label: "Many answers" },
+      { id: "mission", label: "One label" },
+      { id: "level", label: "Level" },
+      { id: "energy", label: "Energy" },
+      { id: "week", label: "Week" },
+      { id: "goal", label: "Goal" },
+      { id: "win", label: "Duel won" },
+      { id: "loss", label: "Duel lost" },
+      { id: "certificate", label: "Second choice" },
+    ],
+    summary:
+      "A story screen: one object, a title, then at most one label or one row of up to three readouts, over the bar. Every screen of a story keeps the same rooms.",
+    title: "Stage",
+  },
 ] as const satisfies readonly KitPiece[];
 
 export type KitPieceId = (typeof KIT_PIECES)[number]["id"];

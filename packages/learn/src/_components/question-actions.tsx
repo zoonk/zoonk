@@ -134,6 +134,25 @@ export function BackWithSecondAction({
   );
 }
 
+/**
+ * A step's quiet second choice, in the bar before the main action: an outline button with a word or
+ * two ("Review", "View"), so nothing a step offers sits as a text link under the bar.
+ */
+export function QuestionSecondAction({
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof Button>, "size" | "variant">) {
+  return (
+    <Button
+      className={cn("shrink-0 max-lg:px-4", className)}
+      data-slot="question-second-action"
+      size="xl"
+      variant="outline"
+      {...props}
+    />
+  );
+}
+
 /** "I don't know yet"'s one-line width, whatever line it's on, on its row while it's shown (`QuestionActions`). */
 function useDontKnowWidthOnRow(button: React.RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {

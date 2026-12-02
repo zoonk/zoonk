@@ -1,11 +1,10 @@
 "use client";
 
-import { beltColorClasses } from "@zoonk/ui/components/belt-indicator";
 import { useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
-import { cn } from "@zoonk/ui/lib/utils";
-import { BELT_COLORS_ORDER, type BeltColor, LEVELS_PER_COLOR } from "@zoonk/utils/belt-level";
+import { BELT_COLORS_ORDER, LEVELS_PER_COLOR } from "@zoonk/utils/belt-level";
 import { useExtracted } from "next-intl";
+import { BeltBadge } from "../_components/belt-badge";
 import { BeltTicks } from "../_components/belt-ticks";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useBeltName, useBeltStep } from "../_utils/use-belt-name";
@@ -13,13 +12,7 @@ import { type StudyMomentView } from "./session-types";
 
 type Reached = StudyMomentView["reached"];
 
-const LIGHT_BELTS: ReadonlySet<BeltColor> = new Set(["white", "yellow", "orange"]);
-
 type RowMotion = { delayMs: number } | null;
-
-function beatStyle(motion: RowMotion): React.CSSProperties | undefined {
-  return motion ? { animationDelay: `${motion.delayMs}ms` } : undefined;
-}
 
 function ReachedRow({
   bar,
@@ -45,33 +38,6 @@ function ReachedRow({
       </span>
       {bar}
     </StepRow>
-  );
-}
-
-function BeltBadge({
-  color,
-  level,
-  motion,
-}: {
-  color: BeltColor;
-  level: number;
-  motion: RowMotion;
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "flex size-10 shrink-0 items-center justify-center rounded-full text-base font-semibold tabular-nums",
-        "ring-1 ring-black/10 ring-inset dark:ring-white/10",
-        motion && "animate-settle",
-        beltColorClasses[color],
-        LIGHT_BELTS.has(color) ? "text-black/80" : "text-white",
-      )}
-      data-slot="belt-badge"
-      style={beatStyle(motion)}
-    >
-      {level}
-    </span>
   );
 }
 
@@ -119,7 +85,7 @@ function BeltReached({
         />
       }
       detail={nextBeltLine(level)}
-      mark={<BeltBadge color={level.color} level={level.level} motion={motion} />}
+      mark={<BeltBadge arrives={motion} color={level.color} level={level.level} />}
       slot="reached-belt"
       title={beltStep(level)}
     />
