@@ -478,6 +478,7 @@ private fun Navigation() {
         }
         listOf(
             PlaceIcon.Mistakes to "Mistakes notebook",
+            PlaceIcon.MockExam to "Mock exam",
             PlaceIcon.Exam to "Exam",
             PlaceIcon.Speaking to "Speaking",
             PlaceIcon.MindMaps to "Mind maps",
