@@ -1,8 +1,16 @@
 import { prisma } from "@zoonk/db";
+import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
+import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
+import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { lessonSkillFixture, libraryLessonsFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 
 const LEARN_KINDS = ["chapter", "lesson"] as const;
 const DATE_DAYS_AGO = -3;
+const HELD_BACK_DAYS_AGO = -4;
+const START_DAYS_AGO = -7;
 
 export function isoDaysFromNow(days: number): string {
   return new Date(Date.now() + days * MS_PER_DAY).toISOString().slice(0, 10);
@@ -19,27 +27,41 @@ export function countSetAside(goalId: string): Promise<number> {
   });
 }
 
-/** Moves the goal's date three days back and sets its unstudied lessons aside, as days that passed would. */
-export async function passTheDate(goalId: string) {
+export async function createPastDateGoal(kind: "exam" | "learn") {
   const date = isoDaysFromNow(DATE_DAYS_AGO);
+  const scheduledFor = new Date(isoDaysFromNow(HELD_BACK_DAYS_AGO));
+  const startDate = isoDaysFromNow(START_DAYS_AGO);
 
-  await prisma.$transaction([
-    prisma.goal.update({
-      data: { targetDate: new Date(`${date}T00:00:00Z`) },
-      where: { id: goalId },
-    }),
-    prisma.planItem.updateMany({
-      data: {
-        scheduledFor: new Date(`${isoDaysFromNow(DATE_DAYS_AGO - 1)}T00:00:00Z`),
-        status: "skipped",
-      },
-      where: { kind: { in: [...LEARN_KINDS] }, plan: { goalId }, status: "todo" },
-    }),
-    prisma.planItem.deleteMany({
-      where: { kind: { notIn: [...LEARN_KINDS] }, plan: { goalId }, status: "todo" },
-    }),
-    prisma.studySession.deleteMany({ where: { goalId, status: { in: ["active", "planned"] } } }),
+  const [user, skill, lessons] = await Promise.all([
+    createE2EUser(getBaseURL()),
+    skillFixture({ name: "Fractions" }),
+    libraryLessonsFixture(2, { contentStatus: "completed", estimatedMinutes: 3 }),
   ]);
 
-  return { date, setAside: await countSetAside(goalId) };
+  const goal = await goalFixture({
+    kind,
+    targetDate: new Date(date),
+    timezone: "UTC",
+    userId: user.id,
+  });
+
+  await Promise.all([
+    learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
+    planFixture({
+      goalId: goal.id,
+      graph: { skills: plannedSkills([{ ...skill, lessons: lessons.length }]) },
+      items: lessons.map((lesson) => ({
+        lessonId: lesson.id,
+        scheduledFor,
+        skillId: skill.id,
+        status: "skipped",
+        titleSnapshot: lesson.title,
+      })),
+      phases: [{ name: "Basics", startDate }],
+      settings: { startDate },
+    }),
+    ...lessons.map((lesson) => lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id })),
+  ]);
+
+  return { date, goalId: goal.id, setAside: await countSetAside(goal.id), user };
 }
