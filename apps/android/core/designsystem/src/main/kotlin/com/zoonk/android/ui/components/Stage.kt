@@ -31,19 +31,50 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import androidx.window.core.layout.WindowSizeClass
+import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.zoonkType
 
 enum class StageAlign { Center, Start }
 
 private val LocalStageAlign = compositionLocalOf { StageAlign.Center }
 private val LocalStageShort = compositionLocalOf { false }
+private val LocalStageWide = compositionLocalOf { false }
 
 @Composable
 @ReadOnlyComposable
 fun stageIsShort(): Boolean = LocalStageShort.current
+
+/** Main's `lg` stage: a tablet's window, wide and tall, draws the title, readouts and objects larger. */
+@Composable
+@ReadOnlyComposable
+fun stageIsWide(): Boolean = LocalStageWide.current
+
+/** An object's size on the stage: smaller on a short one, larger on a wide one. */
+@Composable
+fun stageSize(
+    short: Dp,
+    phone: Dp,
+    wide: Dp,
+): Dp =
+    when {
+        stageIsShort() -> short
+        stageIsWide() -> wide
+        else -> phone
+    }
+
+/** A stage readout's figure: larger on a wide stage, as main's `--readout-size` is at `lg`. */
+@Composable
+fun stageFigure(): TextStyle {
+    val figure = MaterialTheme.typography.displaySmall
+    return if (stageIsWide()) figure.copy(fontSize = 56.sp, lineHeight = 60.sp) else figure
+}
 
 @Composable
 fun Stage(
@@ -51,11 +82,19 @@ fun Stage(
     align: StageAlign = StageAlign.Center,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val window = windowAdaptiveInfo().windowSizeClass
+    val tablet =
+        window.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) &&
+            window.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
     BoxWithConstraints(modifier.fillMaxSize()) {
         val short = maxHeight < SHORT_STAGE
         val center = align == StageAlign.Center
         val room = maxHeight
-        CompositionLocalProvider(LocalStageAlign provides align, LocalStageShort provides short) {
+        CompositionLocalProvider(
+            LocalStageAlign provides align,
+            LocalStageShort provides short,
+            LocalStageWide provides (tablet && !short),
+        ) {
             Column(
                 Modifier
                     .fillMaxSize()
@@ -98,8 +137,8 @@ fun StageObject(
     val height: Dp? =
         when {
             short -> null
-            start -> 160.dp
-            else -> 256.dp
+            start -> if (stageIsWide()) 192.dp else 160.dp
+            else -> if (stageIsWide()) 320.dp else 256.dp
         }
     Box(
         Modifier
@@ -117,16 +156,26 @@ fun StageTitle(
     modifier: Modifier = Modifier,
 ) {
     val center = LocalStageAlign.current == StageAlign.Center
+    val wide = stageIsWide()
     Text(
         text,
         modifier
-            .padding(top = if (stageIsShort() || !center) 12.dp else 24.dp)
-            .fillMaxWidth()
+            .padding(
+                top =
+                    when {
+                        stageIsShort() || !center -> 12.dp
+                        wide -> 40.dp
+                        else -> 24.dp
+                    },
+            ).fillMaxWidth()
             .semantics {
                 heading()
                 liveRegion = LiveRegionMode.Polite
             },
-        style = MaterialTheme.typography.headlineMedium,
+        style =
+            MaterialTheme.typography.headlineMedium.let {
+                if (wide) it.copy(fontSize = 48.sp, lineHeight = 52.8.sp, letterSpacing = (-0.03).em) else it
+            },
         textAlign = if (center) TextAlign.Center else TextAlign.Start,
     )
 }
@@ -200,7 +249,11 @@ fun StageReadouts(content: @Composable () -> Unit) {
     val center = LocalStageAlign.current == StageAlign.Center
     FlowRow(
         Modifier.padding(top = if (stageIsShort()) 16.dp else 32.dp).fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(24.dp, if (center) Alignment.CenterHorizontally else Alignment.Start),
+        horizontalArrangement =
+            Arrangement.spacedBy(
+                if (stageIsWide()) 56.dp else 24.dp,
+                if (center) Alignment.CenterHorizontally else Alignment.Start,
+            ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         itemVerticalAlignment = Alignment.Bottom,
     ) { content() }

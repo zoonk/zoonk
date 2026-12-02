@@ -60,7 +60,9 @@ import com.zoonk.android.ui.components.StageReadouts
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.celebrates
+import com.zoonk.android.ui.components.stageFigure
 import com.zoonk.android.ui.components.stageIsShort
+import com.zoonk.android.ui.components.stageSize
 import com.zoonk.android.ui.components.startBrainPower
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
@@ -122,7 +124,7 @@ fun StageBrainPower(points: Long) {
 @Composable
 private fun AnswersReadout(beat: StoryBeat.Done) {
     val locale = currentLocale()
-    val figure = MaterialTheme.typography.displaySmall.withTabularFigures()
+    val figure = stageFigure().withTabularFigures()
     when {
         beat.mistakesFixed > 0 -> {
             StageReadout(pluralStringResource(R.plurals.story_mistakes_fixed, beat.mistakesFixed, beat.mistakesFixed)) {
@@ -155,14 +157,19 @@ private fun AnswersReadout(beat: StoryBeat.Done) {
 private fun TimeReadout(seconds: Long) {
     val minutes = (seconds / SECONDS_PER_MINUTE.toFloat()).let { kotlin.math.round(it).toLong() }.coerceAtLeast(1)
     StageReadout(stringResource(R.string.story_time)) {
-        Readout(formatDuration(minutes * SECONDS_PER_MINUTE, currentLocale()), style = MaterialTheme.typography.displaySmall)
+        Readout(formatDuration(minutes * SECONDS_PER_MINUTE, currentLocale()), style = stageFigure())
     }
 }
 
 @Composable
 internal fun ColumnScope.LevelScreen(beat: StoryBeat.Level) {
     StageObject(burst = true) {
-        LevelBelt(beat.belt, beat.level, Modifier.widthIn(max = if (stageIsShort()) 192.dp else 300.dp).fillMaxWidth(), marked = true)
+        LevelBelt(
+            beat.belt,
+            beat.level,
+            Modifier.widthIn(max = stageSize(short = 192.dp, phone = 300.dp, wide = 416.dp)).fillMaxWidth(),
+            marked = true,
+        )
     }
     StageTitle(stringResource(R.string.belt_level_words, formatNumber(beat.level.toDouble(), currentLocale())))
     if (beat.brainPower > 0) BrainPowerLabel(beat.brainPower)
@@ -190,7 +197,7 @@ internal fun ColumnScope.EnergyScreen(
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (short) 4.dp else 16.dp)) {
             EnergyBattery(
                 share = beat.reached / PERCENT,
-                modifier = Modifier.widthIn(max = if (short) 96.dp else 176.dp).fillMaxWidth(),
+                modifier = Modifier.widthIn(max = stageSize(short = 96.dp, phone = 176.dp, wide = 224.dp)).fillMaxWidth(),
                 size = BatterySize.Object,
                 from = if (arrives) (beat.reached - ENERGY_STEP).coerceAtLeast(0) / PERCENT else null,
             )
