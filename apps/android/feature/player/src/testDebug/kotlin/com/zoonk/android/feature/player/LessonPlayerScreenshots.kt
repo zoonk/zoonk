@@ -263,7 +263,7 @@ class LessonPlayerScreenshots {
                     LessonAction.SkipSteps(listOf("quiz", "why", "say")),
                     LessonAction.SelectAnswer("act", LessonAnswer.Activity(choiceAnswer("b"))),
                     LessonAction.CheckStarted("act"),
-                    LessonAction.CheckResolved("act", checkResult(false).toStepResult(null), counts = true),
+                    LessonAction.CheckResolved("act", checkResult(false, correctAnswer = "Line A").toStepResult(null), counts = true),
                 )
             },
             "challenge-intro" to { at(*toQuiz(), LessonAction.SkipSteps(listOf("quiz", "why", "say", "act"))) },

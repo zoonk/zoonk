@@ -222,7 +222,15 @@ fun AnswerOption(
                     )
                 }
             },
-        mark = if (marked) ({ AnswerMark(picked, several, optionStyle, onPicture = stacked) }) else null,
+        mark =
+            if (marked) {
+                {
+                    val verdict = keyGlyph.takeIf { key == AnswerKey.None && result != null }
+                    AnswerMark(picked, several, optionStyle, onPicture = stacked, verdict, Modifier.drawnIn { drawn.value })
+                }
+            } else {
+                null
+            },
         stacked = stacked,
         readingContent = readingContent?.let { reading -> { ProvideTextStyle(optionStyle, reading) } },
         onReadingOverflow = onReadingOverflow,
@@ -249,7 +257,8 @@ private fun Modifier.passingEnter(
 
 /**
  * A pick at an option's end, as the app's choice lists end theirs: a radio where one answer counts, a checkbox where
- * several do, empty until picked and filled after, verdict included. The option is the control, so TalkBack hears it
+ * several do, empty until picked and filled after. Without number keys a checked option's [verdict] (✓, ✗) takes its
+ * place, so the check is marked on the answer (main's `PickMark`). The option is the control, so TalkBack hears it
  * once. Beside words it's one [line] of them tall, so it centers on their first line; on a picture, a disc of the
  * surface keeps it clear over any image.
  */
@@ -259,6 +268,8 @@ private fun AnswerMark(
     several: Boolean,
     line: TextStyle,
     onPicture: Boolean,
+    verdict: Painter?,
+    verdictModifier: Modifier,
 ) {
     Box(
         Modifier
@@ -267,7 +278,9 @@ private fun AnswerMark(
         contentAlignment = Alignment.Center,
     ) {
         if (!onPicture) Text(" ", style = line)
-        if (several) {
+        if (verdict != null) {
+            Icon(verdict, contentDescription = null, modifier = verdictModifier.size(16.dp), tint = LocalContentColor.current)
+        } else if (several) {
             Checkbox(checked = picked, onCheckedChange = null, modifier = Modifier.controlInk(vertically = true))
         } else {
             RadioButton(selected = picked, onClick = null, modifier = Modifier.controlInk(vertically = true))
