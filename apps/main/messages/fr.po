@@ -1896,12 +1896,6 @@ msgctxt "mPEpnN"
 msgid "Evening"
 msgstr "Soir"
 
-#. Best day when every day of the week scores about the same
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
-msgctxt "cwmQSC"
-msgid "Any day"
-msgstr "N’importe quel jour"
-
 #. The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.
 #: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 msgctxt "7TFSMr"
@@ -1963,6 +1957,12 @@ msgstr "{correct} bonnes réponses sur {total} ces {days} derniers jours"
 msgctxt "Q0jtuV"
 msgid "Your belt, Energy, study days, right answers and when you do best."
 msgstr "Ta ceinture, ton Énergie, tes jours d’étude, tes bonnes réponses et les moments où tu réussis le mieux."
+
+#. The Statistics overview's Best day value when the learner scores about the same on every weekday, as the Patterns page's big “Same every day”. Keep it to one short word.
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "7glvtK"
+msgid "Same"
+msgstr ""
 
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "mv7893"
