@@ -10,6 +10,7 @@ import {
   expectVerdict,
   guessOnScale,
   openActivity,
+  openExplain,
   pressOnSlider,
   valueInput,
 } from "../_test-utils/activity-player";
@@ -94,6 +95,10 @@ describe("lesson activities", () => {
     await expect.element(valueInput()).toHaveValue("3");
     await checkActivity();
     await expectVerdict("Correct!");
+
+    const explain = await openExplain();
+    const steps = explain.getByRole("list", { name: "Solution steps" });
+    await expect.element(steps.getByText("Split into 2 equal groups: x = 3")).toBeVisible();
   });
 
   it("step solver: a wrong move explains itself and counts as wrong", async () => {
@@ -183,7 +188,6 @@ describe("lesson activities", () => {
     await guessOnScale(content.fields, 900);
     await checkActivity();
     await expect.element(page.getByText(/Real value: R\$1,200/u)).toBeVisible();
-    await expect.element(page.getByText(/Your guess is off by R\$300/u)).toBeVisible();
     await expect.element(page.getByText("R$0", { exact: true })).toBeVisible();
     await expect.element(page.getByText("R$2,000", { exact: true })).toBeVisible();
 
@@ -194,6 +198,9 @@ describe("lesson activities", () => {
     await expect
       .element(page.getByRole("slider", { name: "Your guess" }))
       .toHaveAttribute("aria-valuetext", "R$900");
+
+    const explain = await openExplain();
+    await expect.element(explain.getByText(/Your guess is off by R\$300/u)).toBeVisible();
   });
 
   it("guess readouts do not attach a free-text plural unit to one", async () => {
@@ -221,8 +228,9 @@ describe("lesson activities", () => {
     await guessOnScale(activityContentFixtures.guessReveal.fields, 11.57);
     await checkActivity();
     await expectVerdict("Correct!");
-    await expect.element(page.getByText("A billion seconds is about 32 years.")).toBeVisible();
-    await expect.element(page.getByText("minutes", { exact: true })).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("A billion seconds is about 32 years.")).toBeVisible();
+    await expect.element(explain.getByText("minutes", { exact: true })).toBeVisible();
   });
 
   it("guess then reveal: the difference uses the real value's displayed precision", async () => {
@@ -232,11 +240,13 @@ describe("lesson activities", () => {
     await checkActivity();
 
     await expect.element(page.getByText("Real value: 11.6", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Your guess is off by 1.7.")).toBeVisible();
 
     await expect
       .element(page.getByRole("region", { name: "Answer feedback" }))
       .toMatchTextContent(/Right answer: 11\.6/u);
+
+    const explain = await openExplain();
+    await expect.element(explain.getByText("Your guess is off by 1.7.")).toBeVisible();
   });
 
   it("random simulation by chance: the runs start after the guess is checked", async () => {

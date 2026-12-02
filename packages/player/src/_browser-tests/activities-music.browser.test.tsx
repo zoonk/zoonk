@@ -12,6 +12,7 @@ import {
   focusOn,
   openActivities,
   openActivity,
+  openExplain,
   press,
 } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
@@ -399,6 +400,24 @@ describe("music activities", () => {
 
     await checkActivity();
     await expectVerdict("Correct!");
+  });
+
+  it("guitar: a wrong chord stays on the neck as played, and Explain shows one way to play it", async () => {
+    openActivity({ content: guitarChord, template: "keyboardFretboard" });
+    await pickFret({ position: "Fret 3, G", string: "Low E string" });
+    await pickFret({ position: "Fret 1, C", string: "B string" });
+    await checkActivity();
+    await expectVerdict("Not quite");
+
+    const played = page
+      .getByRole("radiogroup", { name: "B string" })
+      .getByRole("radio", { name: "Fret 1, C" });
+
+    await expect.element(played).toBeChecked();
+    await expect.element(played).toBeDisabled();
+
+    const explain = await openExplain();
+    await expect.element(explain.getByText("One way to play the answer")).toBeVisible();
   });
 
   it("musicianship lesson: hear a chord, name it, then play one on guitar", async () => {

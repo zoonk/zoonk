@@ -10,6 +10,7 @@ import {
   expectVerdict,
   focusOn,
   openActivity,
+  openExplain,
   press,
 } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
@@ -198,7 +199,8 @@ describe("computing activities", () => {
     await page.getByRole("button", { exact: true, name: "5" }).click();
     await checkActivity();
     await expectVerdict("Not quite");
-    await expect.element(page.getByText("You said 5; it was 6.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("You said 5; it was 6.")).toBeVisible();
   });
 
   it("SQL playground: the right query returns the expected rows", async () => {
@@ -212,7 +214,8 @@ describe("computing activities", () => {
     await expect.element(page.getByText("Your result: 3 rows")).toBeVisible();
     await checkActivity();
     await expectVerdict("Correct!");
-    await expect.element(page.getByText("A query that works")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("A query that works")).toBeVisible();
   });
 
   it("SQL playground: OR instead of AND shows the expected rows", async () => {
@@ -243,8 +246,9 @@ describe("computing activities", () => {
     await expect.element(run).toBeDisabled();
     await expect.element(chip).toBeDisabled();
     await expect.element(editor).toHaveValue(query);
-    await expect.element(page.getByText("Expected result, in this order")).toBeVisible();
-    await expect.element(page.getByText("OR keeps rows that pass either test.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("Expected result, in this order")).toBeVisible();
+    await expect.element(explain.getByText("OR keeps rows that pass either test.")).toBeVisible();
   });
 
   it("SQL playground: a join without its condition returns too many rows to check", async () => {
@@ -300,7 +304,6 @@ describe("computing activities", () => {
     await expectVerdict("Correct!");
     expect(boardTop()).toBe(top);
     expect(sampleLeft()).toBe(left);
-    await expect.element(page.getByText("A pattern that works")).not.toBeInTheDocument();
   });
 
   it("pattern tester: numbers in a regex task are text to match, so they aren't grouped", async () => {
@@ -336,8 +339,10 @@ describe("computing activities", () => {
     await page.getByRole("textbox", { name: "Your formula" }).fill("=A1*B1");
     await checkActivity();
     await expectVerdict("Not quite");
-    await expect.element(page.getByText("A formula that works")).toBeVisible();
-    await expect.element(page.getByText("=A1*(1+B1)")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("Add the increase to the price.")).toBeVisible();
+    await expect.element(explain.getByText("A formula that works")).toBeVisible();
+    await expect.element(explain.getByText("=A1*(1+B1)")).toBeVisible();
   });
 
   it("pattern tester: a formula written the way the lesson writes it is right", async () => {

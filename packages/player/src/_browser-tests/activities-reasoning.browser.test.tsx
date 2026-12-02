@@ -10,6 +10,7 @@ import {
   expectVerdict,
   focusOn,
   openActivity,
+  openExplain,
   press,
   pressOnPage,
   sortCard,
@@ -183,8 +184,9 @@ describe("reasoning activities", () => {
     await sortCard({ group: "Same substance", item: "Burning wood" });
     await checkActivity();
     await expectVerdict("Not quite");
-    await expect.element(page.getByText("Burning wood belongs in New substance.")).toBeVisible();
-    await expect.element(page.getByText("Ash and gas form.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("Burning wood belongs in New substance.")).toBeVisible();
+    await expect.element(explain.getByText("Ash and gas form.")).toBeVisible();
   });
 
   it("categorize: math cards and groups are heard in words and drawn as math, never LaTeX", async () => {
@@ -226,7 +228,8 @@ describe("reasoning activities", () => {
     await checkActivity();
     await expectVerdict("Not quite");
 
-    const reason = page.getByRole("listitem").filter({ hasText: /belongs in/u });
+    const explain = await openExplain();
+    const reason = explain.getByRole("listitem").filter({ hasText: /belongs in/u });
 
     const formulas = reason.getByRole("math");
 
@@ -418,7 +421,8 @@ describe("reasoning activities", () => {
     await page.getByRole("button", { name: /Use as reasoning: Juliet herself/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
-    await expect.element(page.getByText("It names the speed.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("It names the speed.")).toBeVisible();
   });
 
   it("argument builder: a weak quote names the stronger one", async () => {
@@ -429,8 +433,9 @@ describe("reasoning activities", () => {
     await page.getByRole("button", { name: /Use as reasoning: Juliet herself/u }).click();
     await checkActivity();
     await expectVerdict("Not quite");
-    await expect.element(page.getByText("Stronger evidence")).toBeVisible();
-    await expect.element(page.getByText("It is about Rosaline.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("Stronger evidence")).toBeVisible();
+    await expect.element(explain.getByText("It is about Rosaline.")).toBeVisible();
   });
 
   it("find the error: tapping the wrong step shows its fix", async () => {
@@ -438,7 +443,8 @@ describe("reasoning activities", () => {
     await page.getByRole("radio", { name: /Step 2: Down 20%/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
-    await expect.element(page.getByText("120 × 0.8 = 96, not 100.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("120 × 0.8 = 96, not 100.")).toBeVisible();
   });
 
   it("find the error: another step points to the wrong one", async () => {
@@ -446,7 +452,8 @@ describe("reasoning activities", () => {
     await page.getByRole("radio", { name: /Step 3: So the price/u }).click();
     await checkActivity();
     await expectVerdict("Not quite");
-    await expect.element(page.getByText("The wrong step is step 2.")).toBeVisible();
+    const explain = await openExplain();
+    await expect.element(explain.getByText("The wrong step is step 2.")).toBeVisible();
   });
 
   it("spot the AI's mistake: the answer is labeled as an AI assistant's", async () => {
