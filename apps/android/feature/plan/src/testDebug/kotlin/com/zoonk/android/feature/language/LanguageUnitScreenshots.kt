@@ -6,8 +6,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -20,8 +22,12 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.conversation.CallStart
 import com.zoonk.android.feature.conversation.callStarter
+import com.zoonk.android.feature.tutor.TutorAskButton
+import com.zoonk.android.feature.tutor.TutorScope
+import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
@@ -119,7 +125,21 @@ class LanguageUnitScreenshots {
         fold: Boolean = false,
     ) {
         val actions = UnitActions(open = {}, start = callStarter { CallStart.Started(UUID.randomUUID()) })
-        compose.setContent { ZoonkTheme(darkTheme = dark) { Surface { UnitPage(languageUnit(), upNext = true, actions = actions) } } }
+        compose.setContent {
+            val context = LocalContext.current
+            val app = remember { AppContainer.preview(context) }
+            val navigator = rememberAppNavigator()
+            ZoonkTheme(darkTheme = dark) {
+                Surface {
+                    UnitPage(
+                        languageUnit(),
+                        upNext = true,
+                        actions = actions,
+                        ask = { TutorAskButton(TutorScope.Chapter(UUID.randomUUID().toString()), app, navigator) },
+                    )
+                }
+            }
+        }
         if (fold) unfold()
         shot("unit-top-$name")
         listOf("Your mistakes", "Words in this unit", "Grammar tips", "Unit summary").forEach { row ->

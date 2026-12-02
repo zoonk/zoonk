@@ -29,11 +29,12 @@ fun StepPagerActions(
     count: Int,
     index: Int,
     onIndexChange: (Int) -> Unit,
+    ask: (@Composable () -> Unit)? = null,
     finalAction: @Composable (main: Modifier) -> Unit,
 ) {
     BackHandler(enabled = index > 0) { onIndexChange(index - 1) }
 
-    TaskActions(back = { StepBackButton(onClick = { onIndexChange(index - 1) }, enabled = index > 0) }) { main ->
+    TaskActions(back = { StepBackButton(onClick = { onIndexChange(index - 1) }, enabled = index > 0) }, ask = ask) { main ->
         if (index < count - 1) {
             Button(onClick = { onIndexChange(index + 1) }, modifier = main) { Text(stringResource(R.string.steps_continue)) }
         } else {

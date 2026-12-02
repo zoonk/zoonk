@@ -47,8 +47,7 @@ import com.zoonk.android.feature.plan.FarTopicViewModel
 import com.zoonk.android.feature.plan.PlanOp
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.optionalStudyLabel
-import com.zoonk.android.feature.tutor.AskTutor
-import com.zoonk.android.feature.tutor.AskTutorAppearance
+import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.writing.ChooseOnToday
 import com.zoonk.android.feature.writing.gradingReturnsLine
@@ -109,11 +108,10 @@ fun SubjectScreen(
             navigator = navigator,
             menu = { ReportProblemMenu(report) },
             ask = {
-                AskTutor(
+                TutorAskButton(
                     TutorScope.Subject(goal.id.toString(), route.subjectKey, module = goal.kind != LearnerSummaryGoal.Kind.EXAM),
                     app,
                     navigator,
-                    appearance = it,
                 )
             },
             mindMaps = summary.value?.places?.mindMaps == true,
@@ -130,7 +128,7 @@ internal fun SubjectContent(
     plans: PlanStore,
     navigator: AppNavigator,
     menu: (@Composable () -> Unit)? = null,
-    ask: (@Composable (AskTutorAppearance) -> Unit)? = null,
+    ask: (@Composable () -> Unit)? = null,
     mindMaps: Boolean = false,
     writeNow: WriteNow? = null,
 ) {
@@ -262,7 +260,7 @@ internal fun SubjectPage(
     actions: SubjectActions,
     today: LocalDate = LocalDate.now(),
     menu: (@Composable () -> Unit)? = null,
-    ask: (@Composable (AskTutorAppearance) -> Unit)? = null,
+    ask: (@Composable () -> Unit)? = null,
 ) {
     val written = writtenSubject(syllabus.writtenPractice, subject)
     val writeNow = actions.writeNow.takeIf { written != null }
