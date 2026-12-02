@@ -34,7 +34,7 @@ function SubjectTrendRow({
       <ListRowLeading>
         <AreaDot colorKey={colorKey} />
       </ListRowLeading>
-      <ListRowBody className="flex-nowrap">
+      <ListRowBody>
         <ListRowContent>
           <ListRowTitle className="font-normal">{name}</ListRowTitle>
         </ListRowContent>
