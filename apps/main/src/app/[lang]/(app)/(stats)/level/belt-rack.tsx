@@ -62,7 +62,7 @@ export async function BeltRack({
     );
 
   return (
-    <ol aria-label={t("Belts")} className="flex">
+    <ol className="flex">
       {beltColors.map((belt, index) => (
         <li
           aria-current={index === currentIndex ? "step" : undefined}
