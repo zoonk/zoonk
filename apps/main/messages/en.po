@@ -1902,11 +1902,11 @@ msgctxt "cwmQSC"
 msgid "Any day"
 msgstr "Any day"
 
-#. The patterns page's readout when the learner scores about the same on every weekday: “Every day” big, then a small label.
+#. The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.
 #: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
-msgctxt "bIn5qY"
-msgid "<big>Every day</big><small> about the same</small>"
-msgstr "<big>Every day</big><small> about the same</small>"
+msgctxt "7TFSMr"
+msgid "<big>Same</big><small> every day</small>"
+msgstr "<big>Same</big><small> every day</small>"
 
 #: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 msgctxt "IrWIWh"

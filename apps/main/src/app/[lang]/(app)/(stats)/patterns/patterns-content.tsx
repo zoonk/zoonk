@@ -33,8 +33,8 @@ async function PatternsFinding({ patterns }: { patterns: ScorePatternsData }) {
       <p className="text-readout text-5xl" data-slot="patterns-finding">
         {t.rich({
           description:
-            "The patterns page's readout when the learner scores about the same on every weekday: “Every day” big, then a small label.",
-          message: "<big>Every day</big><small> about the same</small>",
+            "The patterns page's readout when the learner scores about the same on every weekday: “Same” big, then a small label.",
+          message: "<big>Same</big><small> every day</small>",
           values: { big: renderDay, small: renderUnit },
         })}
       </p>
