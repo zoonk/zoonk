@@ -2420,6 +2420,7 @@ msgctxt "UHilfo"
 msgid "This can move only to a day on or after next Monday. It stays where it is."
 msgstr "This can move only to a day on or after next Monday. It stays where it is."
 
+#. A conversation here is the weekly speaking practice call, not a written chat with the buddy.
 #: src/challenge/challenge-move-failed.tsx
 msgctxt "huulXw"
 msgid "That day already has The Trickster, a conversation or a mock exam, so this one stays where it is."
@@ -3453,6 +3454,7 @@ msgctxt "TEnkdT"
 msgid "From past editions. We'll tell you when the official dates are out."
 msgstr "From past editions. We'll tell you when the official dates are out."
 
+#. After the number of days until the exam, which is drawn large before it, as in “14 days left”. The number isn't part of this text.
 #: src/exam/exam-hero.tsx
 msgctxt "dU77kL"
 msgid "{days, plural, one {day left} other {days left}}"
@@ -7403,6 +7405,7 @@ msgctxt "missions.k2sxyV"
 msgid "Do a new lesson"
 msgstr "Do a new lesson"
 
+#. A mission: have this week's speaking practice call, not a written chat with the buddy.
 #: src/missions/mission-copy.tsx
 msgctxt "missions.rp2LNb"
 msgid "Have the conversation"
@@ -13940,6 +13943,7 @@ msgctxt "VNs9hR"
 msgid "mock exam"
 msgstr "mock exam"
 
+#. The weekly speaking practice call, not a written chat with the buddy, mid-sentence, as in “conversation on Saturday”.
 #: src/today/today-weekly.tsx
 msgctxt "7Tj788"
 msgid "conversation"

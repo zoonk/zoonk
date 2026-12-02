@@ -92,7 +92,11 @@ export function useWeeklyDayName() {
       case "mockExam":
         return t("mock exam");
       case "conversation":
-        return t("conversation");
+        return t({
+          description:
+            "The weekly speaking practice call, not a written chat with the buddy, mid-sentence, as in “conversation on Saturday”.",
+          message: "conversation",
+        });
       case "trickster":
         return t("the Trickster");
       default:
