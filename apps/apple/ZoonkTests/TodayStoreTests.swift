@@ -252,35 +252,24 @@ final class TodayStoreTests: XCTestCase {
         block(position: 2, id: "b2"),
       ],
       nextPosition: 0, id: "s1")
-    let done = blockJSON(
-      position: 0, kind: "practice", status: "completed", id: "b0", lessonID: nil,
-      planItemID: nil, checkpoint: nil)
-    let lesson = blockJSON(
-      position: 1, kind: "learn", status: "pending", id: "b1", lessonID: "l1", planItemID: nil,
-      checkpoint: nil)
-    let free = blockJSON(
-      position: 2, kind: "practice", status: "pending", id: "b2", lessonID: nil, planItemID: nil,
-      checkpoint: nil)
-    let moment: BlockMoment = try decode(
-      """
-      {"blockId":"b0","brainPower":10,"ceremony":null,"certificates":[],
-      "blocks":[\(done),\(lesson),\(free)],
-      "dayProgress":{"catchUp":null,"lead":"left","lessonsComing":false,"percent":33},
-      "sessionBar":{"completed":1,"total":3},"sessionId":"s1","localDate":"2026-09-30","goalId":null,
-      "finishedChapterId":null,"alternativePosition":2,
-      "held":{"status":"limitReached","limit":{"availableAt":null,"limit":3,"period":"day",
-      "resource":"lessonStart","tier":"free"}},"deferredLessonsCount":0,
-      "minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},
-      "next":{"block":\(lesson),"opensInPlayer":true,"target":{"kind":"block","blockId":"b1"}},
-      "completedMissions":[],"correct":1,"fullMeal":{"bonus":0,"paid":false},"missions":[],
-      "nextBlockId":"b1","reached":null,"sessionCompleted":false,"total":1}
-      """)
+    let moment = try heldPracticeCompletion()
 
     let finished = session.finishing(moment)
 
     XCTAssertEqual(finished.nextBlock?.id, "b1")
     XCTAssertEqual(finished.held?.helpLimit, .limitReached(period: .day, tier: .free))
     XCTAssertEqual(finished.alternative?.id, "b2", "Up next offers the step that stays free")
+  }
+
+  func testGoingOnAfterStoppingFromUpNextShowsTheDayNotTheStoryAgain() throws {
+    let playback = SessionPlayback()
+    playback.finish(try heldPracticeCompletion())
+
+    playback.stop(sessionID: "s1")
+    playback.resume(sessionID: "s1")
+
+    XCTAssertNil(playback.moment)
+    XCTAssertNil(playback.stoppedSessionID)
   }
 
   func testAWeekDayFillsByItsListNeverByMinutes() throws {
@@ -1721,4 +1710,33 @@ extension MutationResult {
   fileprivate var destination: Value? {
     if case .done(let value) = self { value } else { nil }
   }
+}
+
+/// A practice finished with the day's next lesson held by the free cap and a practice left.
+@MainActor
+private func heldPracticeCompletion() throws -> BlockMoment {
+  let done = blockJSON(
+    position: 0, kind: "practice", status: "completed", id: "b0", lessonID: nil,
+    planItemID: nil, checkpoint: nil)
+  let lesson = blockJSON(
+    position: 1, kind: "learn", status: "pending", id: "b1", lessonID: "l1", planItemID: nil,
+    checkpoint: nil)
+  let free = blockJSON(
+    position: 2, kind: "practice", status: "pending", id: "b2", lessonID: nil, planItemID: nil,
+    checkpoint: nil)
+  return try decode(
+    """
+    {"blockId":"b0","brainPower":10,"ceremony":null,"certificates":[],
+    "blocks":[\(done),\(lesson),\(free)],
+    "dayProgress":{"catchUp":null,"lead":"left","lessonsComing":false,"percent":33},
+    "sessionBar":{"completed":1,"total":3},"sessionId":"s1","localDate":"2026-09-30","goalId":null,
+    "finishedChapterId":null,"alternativePosition":2,
+    "held":{"status":"limitReached","limit":{"availableAt":null,"limit":3,"period":"day",
+    "resource":"lessonStart","tier":"free"}},"deferredLessonsCount":0,
+    "minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},
+    "next":{"block":\(lesson),"opensInPlayer":true,"target":{"kind":"block","blockId":"b1"}},
+    "completedMissions":[],"correct":1,"fullMeal":{"bonus":0,"paid":false},"missions":[],
+    "nextBlockId":"b1","reached":null,"sessionCompleted":false,"total":1}
+    """)
+
 }
