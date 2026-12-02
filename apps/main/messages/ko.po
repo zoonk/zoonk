@@ -6942,6 +6942,7 @@ msgctxt "marketing.XcSSaS"
 msgid "Week 4"
 msgstr "4주 차"
 
+#. The topic of a missed question, in a narrow card on a phone: keep it as short as the English.
 #: src/components/marketing/scenes/sticks-pains.tsx
 msgctxt "marketing.7j7K2C"
 msgid "% change"
