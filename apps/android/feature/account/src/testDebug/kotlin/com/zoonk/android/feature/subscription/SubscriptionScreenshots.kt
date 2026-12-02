@@ -2,12 +2,16 @@ package com.zoonk.android.feature.subscription
 
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -23,6 +27,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
@@ -33,6 +38,8 @@ import com.zoonk.api.models.AllowanceResponseActiveGoals
 import com.zoonk.api.models.AllowanceResponseExamPrep
 import com.zoonk.api.models.AllowanceResponseResets
 import com.zoonk.api.models.FreePlan
+import com.zoonk.api.models.MeSubscription
+import com.zoonk.api.models.StripeSubscriptionCancellation
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -42,6 +49,9 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.Clock
+import java.time.ZoneOffset
+import java.util.UUID
 import kotlin.time.Instant
 
 /** Review screenshots of the plans each viewer sees, written only on demand: `--tests '*SubscriptionScreenshots*' --rerun -Pzoonk.shots=<folder>`. */
@@ -82,6 +92,66 @@ class SubscriptionScreenshots {
     @Test
     @Config(qualifiers = "w1280dp-h1300dp-xhdpi")
     fun tabletWholePage() = captureAll("subscription-tablet-page")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun plus() = capturePlus("subscription-plus")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun plusDark() = capturePlus("subscription-plus-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h1600dp-xxhdpi", fontScale = 2f)
+    fun plusLargeText() = capturePlus("subscription-plus-large-text")
+
+    private fun capturePlus(
+        prefix: String,
+        dark: Boolean = false,
+    ) {
+        var shown by mutableIntStateOf(0)
+        val clock = Clock.fixed(java.time.Instant.parse("2026-12-02T12:00:00Z"), ZoneOffset.UTC)
+        val renewal = Instant.parse("2027-11-27T12:00:00Z")
+        val states =
+            listOf<Pair<String, @Composable () -> Unit>>(
+                "website" to { WebPlusPlan(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.RENEWING)) },
+                "website-ending" to { WebPlusPlan(StripeSubscriptionCancellation(renewal, StripeSubscriptionCancellation.State.ENDING)) },
+                "google" to {
+                    CurrentPlan(
+                        MeSubscription(
+                            cancelAt = null,
+                            cancelAtPeriodEnd = false,
+                            id = UUID.randomUUID(),
+                            periodEnd = renewal,
+                            periodStart = null,
+                            plan = "plus",
+                            provider = "google",
+                            status = "active",
+                        ),
+                        rememberAppNavigator(),
+                    )
+                },
+            )
+
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) {
+                CompositionLocalProvider(LocalClock provides clock) {
+                    SubscriptionPage(onBack = {}) {
+                        key(shown) {
+                            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) { states[shown].second() }
+                        }
+                    }
+                }
+            }
+        }
+
+        states.forEachIndexed { index, (name, _) ->
+            shown = index
+            compose.waitForIdle()
+            val bitmap = compose.onRoot().captureRender().asAndroidBitmap()
+            writeRender(File(folder, "$prefix-$name.png").apply { parentFile?.mkdirs() }, bitmap)
+        }
+    }
 
     private fun captureAll(
         prefix: String,
