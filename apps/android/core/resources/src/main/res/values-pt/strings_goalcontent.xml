@@ -11,7 +11,6 @@
   "goalcontent_chapters": "65e497c84a26e2ebcf0a2d33973aab815eabe205980614b85e6422e9774e2525",
   "goalcontent_chapters_done": "d122d9d915236b394b24adc35eae6f2bfa8ec77c6383899fea19e21ef8459d5a",
   "goalcontent_chapters_known_after_done": "65d0e6232cd2135fa69a88e051fc796c4f80dec538c477bdafe756b4dc76f9df",
-  "goalcontent_chapters_progress": "a72589ec7450c752cbda45f09d0d3776de8d81dc6db955d4131340bb88540720",
   "goalcontent_continue": "4bb26dc10ed48c7ffec9a87c5f4559212539c8637035ad63c2dd53e4dcb69749",
   "goalcontent_count_of": "033a381a00655aa4922bce55b8aa26cb6f62149c5c07bf351d07eb6a530a8904",
   "goalcontent_course_weights_even": "fc4b8612aed2abc6be43cbb7f6bdaf9286d64dfe20acb175ce61bab83282e550",
@@ -26,7 +25,6 @@
   "goalcontent_known_before": "9bfa95abe3455f967ff9519ac17dfa3140a92b845b94c2ac94999b0a8ab4b329",
   "goalcontent_left_out_why": "05e3d15518d4d59eff02477b2de04f0ebc8e1cadf5b4a86822992d585eb724cb",
   "goalcontent_lesson_count": "8ccf70eaa72a2888a67ac2a41a5b6c70409dda5528e42da4f4239c845df6af56",
-  "goalcontent_lessons_done": "6bcdf489e3444a00658f8fe89659397008ccc26a15eaabc123beb5b7f5893e0d",
   "goalcontent_lessons_known_skipped": "cbcbbebc6023be819656ab4a0051c7fa5428922c8322c7c3a3acb42b0dd46edb",
   "goalcontent_lessons_skipped": "735268d2922bb770d0b289fa2b1c094452f44787b31bc54cf8ddc03cfac326b4",
   "goalcontent_matrix_title": "46bcaa0e747857251f532bcf886bb2296bee27486689465d630d9208136c56dd",
@@ -41,12 +39,10 @@
   "goalcontent_not_in_notice": "ec655e4fd8f1e8aeef841c1a651c234a80690b6c49604c81ed8c31e798b60e5c",
   "goalcontent_not_in_plan": "17fba669ad3d569d50db8a8fde84b6bcaefb007203d2518572059bdce13cf226",
   "goalcontent_optional_study": "ff3994b38f43f3a3ad8f594e0405de9c2e803c441f1f3f16536a25d1903e8438",
-  "goalcontent_percent_done": "3f59c42f4a9347c56b73148f1b0f2455579f5a42026fac059148acbb92b64ebc",
   "goalcontent_practice": "1b0cdd67cec88ec9fa92c14ca63e4633dce3a2c52cff891b95d17a2ca26835c2",
   "goalcontent_practice_chapter": "bef8e786288e3eaddb4d48a2efe3a41788e84e6be1d16bca702870764703a756",
   "goalcontent_practice_failed": "2f7f7ebbbca89c3939210ca3a0a48724935392678cf27fabd60c882f759fc3f7",
   "goalcontent_practice_nothing": "696e23491ad42f464c6c31bc1c01ff0ddfc910fe00812742942b21f8dc0b3d5d",
-  "goalcontent_preparation": "4c90233571d016df9c9f60e7a3b4a91740b1a3eae57744bbc7b12fca099dc043",
   "goalcontent_progress": "bb412daef9c5ac8c88b73208d10a9b3d1ec972f8a23da89165ebab89d0732677",
   "goalcontent_question_count": "0d7ae8e9e4bfa93276e09e232624b60c2828e1b52d0e8d8cdc4d2f98e3966802",
   "goalcontent_questions": "24e4cb34002188f1092c9facc899d371ee7bc23d9efeef7e50176e8e3d5779d5",
@@ -74,9 +70,6 @@
   "goalcontent_topic_in_progress": "f56f84949eb15f44cbd2b7c8a8089b4c02c9f07d88888b0d9a7bad96875a69a2",
   "goalcontent_topic_known": "9b7dcb25c5fce90201af98884135fad9971c62e2fc1f3aa3069a4da825913556",
   "goalcontent_topic_to_study": "9c86ac4fe60e5cd782098f2feeeecfc61f05e2378d925cbc0f03bf51c7efc706",
-  "goalcontent_topics_in_guide": "f1e94719aae382bf86de23a17de716f665b07748e45fec439adc1aba7131a9b8",
-  "goalcontent_topics_in_material": "01df4fae820d35916b019b8c23ad23f049ef40c63599f56cbd727f1cd641e9ef",
-  "goalcontent_topics_in_notice": "d0d7b9a40bcbf2ea5ae4e463242ce6c6107a01284515b50534b7b0f3e47d5e78",
   "goalcontent_topics_known_skipped": "d6872c513548dea9f14c913b141ee749ab7672804072f3fd02baa97dd1085dbe",
   "goalcontent_topics_studied_of": "f38a61108e448150e3150361dd5aa3d33b84f9cac1fb2e34924babb1c1b7ce9a",
   "goalcontent_topics_studied_spoken": "f7aeeaa701d90c4f730937028cf42d2ba1b858b1dc1164ac5113c4b5c29d5d07",
@@ -136,14 +129,10 @@
         <item quantity="many">Tópicos estudados: %1$s de %2$d</item>
         <item quantity="other">Tópicos estudados: %1$s de %2$d</item>
     </plurals>
-    <!-- The share of something done: "35% done". -->
-    <string name="goalcontent_percent_done">%1$d%% concluído</string>
     <!-- Legend of a progress bar's parts. -->
     <string name="goalcontent_studied">Estudado</string>
     <string name="goalcontent_known">Já sabia</string>
     <string name="goalcontent_new">Novo</string>
-    <!-- An exam subject's estimated readiness. -->
-    <string name="goalcontent_preparation">Preparo</string>
     <string name="goalcontent_not_in_plan">Fora do seu plano</string>
     <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">Fora do edital</string>
@@ -195,9 +184,6 @@
     <string name="goalcontent_continue">Continuar</string>
     <!-- Opens the first chapter or lesson. -->
     <string name="goalcontent_start">Começar</string>
-    <string name="goalcontent_topics_in_material">Tópicos do seu material</string>
-    <string name="goalcontent_topics_in_notice">Tópicos da prova</string>
-    <string name="goalcontent_topics_in_guide">Tópicos do guia oficial</string>
     <string name="goalcontent_details">Detalhes</string>
     <!-- Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Questões</string>
@@ -246,8 +232,6 @@
         <item quantity="many">Mais %d capítulos</item>
         <item quantity="other">Mais %d capítulos</item>
     </plurals>
-    <!-- A chapter's lessons and those done: "6 lessons · 2 done". -->
-    <string name="goalcontent_lessons_done">%1$s · %2$s concluídas</string>
     <!-- A topic's state for screen readers. -->
     <string name="goalcontent_topic_known">Você já sabe</string>
     <string name="goalcontent_topic_in_progress">Em andamento</string>
@@ -274,7 +258,6 @@
     <string name="goalcontent_skill_learning">Aprendendo</string>
     <string name="goalcontent_skill_solid">Firme</string>
     <string name="goalcontent_skill_mastered">Dominado</string>
-    <string name="goalcontent_chapters_progress">%1$s de %2$s</string>
     <string name="goalcontent_written_estimated">Pontuação estimada</string>
     <string name="goalcontent_written_minimum">Mínimo para passar: %1$s</string>
     <string name="goalcontent_written_minimum_of">Mínimo para passar: %1$s de %2$s</string>

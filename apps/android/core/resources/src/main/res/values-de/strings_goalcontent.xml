@@ -11,7 +11,6 @@
   "goalcontent_chapters": "dfda4415a98e07608e484f30b7fd61a169085f493a6ff8dd60c198a8295f3fa4",
   "goalcontent_chapters_done": "a55cb0f6d5129ba24824bfb0a1acee391f9310951f51148126dd49cda18cb7de",
   "goalcontent_chapters_known_after_done": "92d72b37fd1c8e262b69bf460c81bde1ec10541d3ec6c9dc2259ae47451e7785",
-  "goalcontent_chapters_progress": "a2072e2351134c8e61e9f3a44e97b2888c78a7477112d34c29e28b9325cc95a2",
   "goalcontent_continue": "6790170687e620707a85fba4c290d6b4026f4c803ee1882630209925b95bc1c9",
   "goalcontent_count_of": "91eb8d20037cd23099dfd219e0083a4031713a79e195deee74c3cfcdcabe20b4",
   "goalcontent_course_weights_even": "a70a2b2c5c6512ac40998ffff028054bc50eb4e7282eab511ed41b9707e974b8",
@@ -26,7 +25,6 @@
   "goalcontent_known_before": "cc3f08ce946895ade9ed071517ebfb0456bf7d1fdf9e4e5bb2ddf01c5bb9b41d",
   "goalcontent_left_out_why": "01a8ac1d806df035f4f398c49099e36bdf394a294c16dd5cadf49f8f65e9e076",
   "goalcontent_lesson_count": "062f0846140364b77afe30a5be591772486f8ba3123c42a29b80eb80eb8f6602",
-  "goalcontent_lessons_done": "c88dfb68ac56c298e14ee33fd19599c5db6eaedf2afcd7638fbbcec2050c0c52",
   "goalcontent_lessons_known_skipped": "c3fe5dde998f93fe34e5e3eef98ed86726836fdbeff39d6f3d889f5ef8d47fd5",
   "goalcontent_lessons_skipped": "9ad9217400289bd436d688ee08835410e8af3e328f995ca817fea64f736b838d",
   "goalcontent_matrix_title": "9e9b5bfaf9c23cfece87ecbc8f29f37df07eb22799dda0caeeb2315362169223",
@@ -41,12 +39,10 @@
   "goalcontent_not_in_notice": "0026f2785c571593598f163119b18a80c63529d5206a3dc98f6203418dedba2f",
   "goalcontent_not_in_plan": "de67559653341fa4e7513ff3efd7a5851e9165cef0b635a01f3d57a31438e9e7",
   "goalcontent_optional_study": "cfff5e4db9c82e2297ffe17744b1e692ddcc4f431eddc019a4e641cf40e4d240",
-  "goalcontent_percent_done": "bdb115ed6bcac880436a8d1d20732c9fa9c36e192312eefb3472f1752e8d71da",
   "goalcontent_practice": "9aa47799fc3026ce701ddf0e39813c1a453beaa17fcdaf990d150bfecc2253b5",
   "goalcontent_practice_chapter": "e962310778a592b233e550e3fdefaf99266fac08b973322967a1cb42e9acd86c",
   "goalcontent_practice_failed": "970ea91079595a34b72563d5da73e7be0d0a307fecaa9268acc231c1a6968a83",
   "goalcontent_practice_nothing": "57eb48c642f0628312f32c52bddff6cbf63146c3e33c7e11550dc05d34504a26",
-  "goalcontent_preparation": "e9c32bf3b22879bb3bac1a392f18fb401b95ac1c047dda376443a1ca71035be8",
   "goalcontent_progress": "95fe430ecd2cefd6971d36975e12842591842cc96dc1ecba957285a68d326a08",
   "goalcontent_question_count": "6c8db55045e201ac60c70309d62c1b1b95c0525edb3a1271facdc09725ff3ecd",
   "goalcontent_questions": "bad331c4479d4a2c815ad3796cf39d9a8361d245b88a5f7b352090623a2742cb",
@@ -74,9 +70,6 @@
   "goalcontent_topic_in_progress": "6c092bf498cac1ec7cc3e11f0358393355c1d27703fb8f487baf0c144d40ddde",
   "goalcontent_topic_known": "cd435ca42b3cd753cfd0cda5cc9673742cbc132b492b7c839073660112e62ca1",
   "goalcontent_topic_to_study": "8d345bfe22dcef619dc1784a1145a55113800f21bde951f159454c2fe7ebdd4d",
-  "goalcontent_topics_in_guide": "778fa49f54a6ad2a3fabcf1e6bc4c8f802ebfd397c6a9ab960ab6780b1228d5f",
-  "goalcontent_topics_in_material": "fb61ef1f7c93d0e572fa9a4d6b4f7aca112d6fd86f89f3d3d10dd7df601312d2",
-  "goalcontent_topics_in_notice": "40daaf9976984a4e08c1ffdfdd7d76d2735edc0521e3835209c7fedd495494f3",
   "goalcontent_topics_known_skipped": "3d3e1a61c1f209741b30d03d40429e9449eade1d27decf1f6838453fe7ab9d2f",
   "goalcontent_topics_studied_of": "4226deaf96b1643246476fa6ff916c5a26ed4898b34411cfa3a2fa161bf612c4",
   "goalcontent_topics_studied_spoken": "64dc0baa03601e8f5cb5dafcf76367f2389fd7eb21cf61c962884c9612b90a92",
@@ -130,14 +123,10 @@
         <item quantity="one">%1$s von %2$d Thema gelernt</item>
         <item quantity="other">%1$s von %2$d Themen gelernt</item>
     </plurals>
-    <!-- The share of something done: "35% done". -->
-    <string name="goalcontent_percent_done">%1$d%% abgeschlossen</string>
     <!-- Legend of a progress bar's parts. -->
     <string name="goalcontent_studied">Gelernt</string>
     <string name="goalcontent_known">Schon gewusst</string>
     <string name="goalcontent_new">Neu</string>
-    <!-- An exam subject's estimated readiness. -->
-    <string name="goalcontent_preparation">Vorbereitung</string>
     <string name="goalcontent_not_in_plan">Nicht in deinem Plan</string>
     <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">Nicht in der Prüfungsausschreibung</string>
@@ -184,9 +173,6 @@
     <string name="goalcontent_continue">Weiter</string>
     <!-- Opens the first chapter or lesson. -->
     <string name="goalcontent_start">Starten</string>
-    <string name="goalcontent_topics_in_material">Themen in deinem Material</string>
-    <string name="goalcontent_topics_in_notice">Prüfungsthemen</string>
-    <string name="goalcontent_topics_in_guide">Themen im offiziellen Leitfaden</string>
     <string name="goalcontent_details">Details</string>
     <!-- Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Fragen</string>
@@ -231,8 +217,6 @@
         <item quantity="one">%d weiteres Kapitel</item>
         <item quantity="other">%d weitere Kapitel</item>
     </plurals>
-    <!-- A chapter's lessons and those done: "6 lessons · 2 done". -->
-    <string name="goalcontent_lessons_done">%1$s · %2$s abgeschlossen</string>
     <!-- A topic's state for screen readers. -->
     <string name="goalcontent_topic_known">Das weißt du schon</string>
     <string name="goalcontent_topic_in_progress">In Bearbeitung</string>
@@ -259,7 +243,6 @@
     <string name="goalcontent_skill_learning">Im Aufbau</string>
     <string name="goalcontent_skill_solid">Sicher</string>
     <string name="goalcontent_skill_mastered">Gemeistert</string>
-    <string name="goalcontent_chapters_progress">%1$s von %2$s</string>
     <string name="goalcontent_written_estimated">Geschätzter Score</string>
     <string name="goalcontent_written_minimum">Zum Bestehen mindestens %1$s</string>
     <string name="goalcontent_written_minimum_of">Zum Bestehen mindestens %1$s von %2$s Punkten</string>

@@ -1,7 +1,7 @@
 package com.zoonk.android.feature.goalcontent
 
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -56,9 +56,8 @@ class PlanReasonTest {
         val reason = mutableStateOf("pastBasics")
         compose.setContent {
             ZoonkTheme {
-                LazyColumn {
-                    subjectTopics(
-                        original,
+                Column {
+                    SubjectTopics(
                         subject.copy(
                             topics =
                                 listOf(

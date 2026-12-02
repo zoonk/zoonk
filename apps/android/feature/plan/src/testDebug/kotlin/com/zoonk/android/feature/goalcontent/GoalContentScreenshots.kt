@@ -42,6 +42,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.captureScreenRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -142,7 +143,7 @@ class GoalContentScreenshots {
             val taps = OPENED[shot]?.takeIf { opens } ?: return@forEach
             taps.forEach { compose.onNodeWithText(it).tapForRender() }
             compose.waitForIdle()
-            write("$shot-opened-$name", compose.onRoot().captureRender().asAndroidBitmap())
+            write("$shot-opened-$name", compose.captureScreenRender().asAndroidBitmap())
         }
     }
 
@@ -171,7 +172,7 @@ class GoalContentScreenshots {
         /** What each screen's opened shot taps first. */
         val OPENED =
             mapOf(
-                "subject-exam" to listOf("1 chapter done, 1 you already know", "1. Mechanics"),
+                "subject-exam" to listOf("1 chapter done, 1 you already know", "What the exam asks", "1. Mechanics"),
                 "chapter" to listOf("Chapter summary"),
             )
 
