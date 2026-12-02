@@ -24,6 +24,7 @@ import { type StoryBeat, getBeatSound } from "./story-beats";
 import { StoryFrame, type StoryLink } from "./story-frame";
 import { type StoryHost, useStoryHost } from "./story-host";
 import { BeatScreen, type StoryScreenFacts } from "./story-screens";
+import { useTitleFocus } from "./use-title-focus";
 
 /** What the story hands its last screen (Up next, a lesson's own end), which draws its own frame. */
 export type StoryEnd = {
@@ -175,25 +176,6 @@ function BeatBar({
       </QuestionActions>
     </TaskActionBar>
   );
-}
-
-function useTitleFocus(index: number) {
-  const stage = useRef<HTMLDivElement>(null);
-  const shown = useRef(index);
-
-  useEffect(() => {
-    if (shown.current === index) {
-      return;
-    }
-
-    shown.current = index;
-
-    stage.current
-      ?.querySelector<HTMLElement>("[data-slot=stage-title]")
-      ?.focus({ preventScroll: true });
-  }, [index]);
-
-  return stage;
 }
 
 /**

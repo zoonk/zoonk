@@ -19,28 +19,10 @@ import { useReminderClaim } from "../../reminders/reminder-offer";
 import { TaskMainLink } from "../../shell/task-frame";
 import { StoryFrame } from "../story/story-frame";
 import { useStoryHost } from "../story/story-host";
+import { useTitleFocus } from "../story/use-title-focus";
 import { type DayScreen, DoneForToday, GoalNumber, Tomorrow, useGoalRise } from "./day-screens";
 import { SeeMistakesLink } from "./summary-actions";
 import { useSessionSummary } from "./summary-context";
-
-function useTitleFocus(index: number) {
-  const stage = useRef<HTMLDivElement>(null);
-  const shown = useRef(index);
-
-  useEffect(() => {
-    if (shown.current === index) {
-      return;
-    }
-
-    shown.current = index;
-
-    stage.current
-      ?.querySelector<HTMLElement>("[data-slot=stage-title]")
-      ?.focus({ preventScroll: true });
-  }, [index]);
-
-  return stage;
-}
 
 function getDayScreens({ hasGoal, hasTomorrow }: { hasGoal: boolean; hasTomorrow: boolean }) {
   const screens: DayScreen[] = ["dayDone"];
