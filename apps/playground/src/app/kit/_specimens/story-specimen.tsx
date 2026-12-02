@@ -28,11 +28,7 @@ import {
 
 const succeed = () => Promise.resolve(true);
 
-type ReminderView = NonNullable<
-  Awaited<
-    ReturnType<NonNullable<React.ComponentProps<typeof SessionSummary>["reminderActions"]>["load"]>
-  >
->;
+type ReminderView = NonNullable<React.ComponentProps<typeof SessionSummary>["reminder"]>;
 
 function UpNext({
   availability,
@@ -96,10 +92,7 @@ const REMINDER: ReminderView = {
   timeZone: "America/Sao_Paulo",
 };
 
-const loadReminder = () => Promise.resolve(REMINDER);
-
-const loadGuestReminder = () =>
-  Promise.resolve({ ...REMINDER, email: { address: null, on: false } });
+const GUEST_REMINDER: ReminderView = { ...REMINDER, email: { address: null, on: false } };
 
 function DayEnd({
   firstVisit,
@@ -115,12 +108,8 @@ function DayEnd({
       goalKind="learn"
       localDate={new Date(MONDAY + TODAY_INDEX * DAY_MS)}
       mistakesHref="/kit"
-      reminderActions={{
-        claim: succeed,
-        load: guest ? loadGuestReminder : loadReminder,
-        setEmailReminder: succeed,
-        signUpHref: "/kit",
-      }}
+      reminder={guest ? GUEST_REMINDER : REMINDER}
+      reminderActions={{ claim: succeed, setEmailReminder: succeed, signUpHref: "/kit" }}
       signUpHref={guest ? "/kit" : null}
       stopped={stopped}
       summary={summary(input)}

@@ -1,3 +1,4 @@
+import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
 import { type SessionPageView } from "@zoonk/core/sessions/get-session-page-view";
 import { getStudySessionSummary } from "@zoonk/core/sessions/get-study-session-summary";
 import { getSession } from "@zoonk/core/users/get-session";
@@ -27,12 +28,16 @@ export async function SessionSummaryView({
     return <SessionNotFound />;
   }
 
+  // The reminder is offered once per learner, so only that one day's end reads it.
+  const reminder = result.summary.reminderOffer ? await getStudyReminder() : null;
+
   return (
     <SessionSummaryClient
       day={session}
       goalKind={facts.goal.kind}
       isGuest={Boolean(viewer?.user.isAnonymous)}
       localDate={facts.localDate}
+      reminder={reminder}
       requested={requested}
       key={session.id}
       sessionId={session.id}

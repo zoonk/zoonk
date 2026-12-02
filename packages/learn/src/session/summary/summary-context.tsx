@@ -1,5 +1,6 @@
 "use client";
 
+import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { createContext, use } from "react";
 import { type ReminderOfferActions } from "../../reminders/reminder-offer";
 import { type DayStep, type StudySessionSummary } from "../session-types";
@@ -23,6 +24,8 @@ type SessionSummaryValue = {
   /** The learner's local day this session belongs to. */
   localDate: Date;
   mistakesHref: string | null;
+  /** The learner's reminder as the page read it; null where the day's end doesn't offer it. */
+  reminder: StudyReminderView | null;
   reminderActions?: ReminderOfferActions;
   signUpHref: string | null;
   stopped: boolean;

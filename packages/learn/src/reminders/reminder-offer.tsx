@@ -6,7 +6,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { BellIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
+import { useCallback, useId, useRef, useState, useTransition } from "react";
 import { CreateAccountLink } from "../_components/create-account-link";
 import { useChangeSaveErrorMessage } from "../_components/save-error";
 import { ReminderTimeSelect } from "./reminder-time";
@@ -15,20 +15,9 @@ import { useOtherZoneName } from "./reminder-zone";
 export type ReminderOfferActions = {
   /** True only for the call that marked the offer shown. */
   claim: () => Promise<boolean>;
-  load: () => Promise<StudyReminderView | null>;
   setEmailReminder: (input: { on: boolean; time: string }) => Promise<boolean>;
   signUpHref: string;
 };
-
-function useLoadedReminder(load: ReminderOfferActions["load"]) {
-  const [reminder, setReminder] = useState<StudyReminderView | null>(null);
-
-  useEffect(() => {
-    void safeAsync(load).then(({ data }) => setReminder(data));
-  }, [load]);
-
-  return reminder;
-}
 
 export type ReminderClaim = "claimed" | "failed" | "unclaimed";
 
@@ -155,23 +144,24 @@ function EmailRow({
 
 /**
  * The study reminder as one row with its time and a switch, answered where the day ends. A guest
- * gets the way to an account in the switch's place. Nothing until the reminder is read and the
- * offer is claimed for this visit.
+ * gets the way to an account in the switch's place. Nothing until the offer is claimed for this
+ * visit.
  */
 export function ReminderRow({
   actions,
   claim,
+  reminder,
   time,
 }: {
   actions: ReminderOfferActions;
   claim: ReminderClaim;
+  reminder: StudyReminderView;
   time: string;
 }) {
   const t = useExtracted();
-  const reminder = useLoadedReminder(actions.load);
   const labelId = useId();
 
-  if (!reminder || claim !== "claimed") {
+  if (claim !== "claimed") {
     return null;
   }
 

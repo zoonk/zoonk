@@ -1,5 +1,6 @@
 "use client";
 
+import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { type ReminderOfferActions } from "../../reminders/reminder-offer";
 import { type StudySessionSummary } from "../session-types";
 import {
@@ -24,6 +25,7 @@ export function SessionSummary({
   goalKind,
   localDate,
   mistakesHref = null,
+  reminder = null,
   reminderActions,
   signUpHref = null,
   stopped = false,
@@ -35,6 +37,7 @@ export function SessionSummary({
   goalKind: SummaryGoalKind;
   localDate: Date;
   mistakesHref?: string | null;
+  reminder?: StudyReminderView | null;
   reminderActions?: ReminderOfferActions;
   signUpHref?: string | null;
   stopped?: boolean;
@@ -49,6 +52,7 @@ export function SessionSummary({
         goalKind,
         localDate,
         mistakesHref,
+        reminder,
         reminderActions,
         signUpHref,
         stopped,

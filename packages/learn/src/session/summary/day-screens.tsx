@@ -138,7 +138,7 @@ export function GoalNumber({
 
 export function Tomorrow({ claim }: { claim: ReturnType<typeof useReminderClaim>["status"] }) {
   const t = useExtracted();
-  const { reminderActions, summary } = useSessionSummary();
+  const { reminder, reminderActions, summary } = useSessionSummary();
   // Showing the offer claims it, so a summary read again comes back without one; it stays for this visit.
   const offer = useFirstValue(summary.reminderOffer);
   const title = summary.tomorrow?.title;
@@ -161,9 +161,14 @@ export function Tomorrow({ claim }: { claim: ReturnType<typeof useReminderClaim>
       {title && <StageKicker>{t("Tomorrow")}</StageKicker>}
       <StageTitle>{title ?? t("Tomorrow")}</StageTitle>
 
-      {reminderActions && offer && (
+      {reminder && reminderActions && offer && (
         <div className="row-start-5 mt-8 w-full">
-          <ReminderRow actions={reminderActions} claim={claim} time={offer.time} />
+          <ReminderRow
+            actions={reminderActions}
+            claim={claim}
+            reminder={reminder}
+            time={offer.time}
+          />
         </div>
       )}
     </>

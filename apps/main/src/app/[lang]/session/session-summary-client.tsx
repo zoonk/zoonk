@@ -6,6 +6,7 @@ import { useReminderOfferActions } from "@/lib/reminders/use-reminder-offer-acti
 import { claimSummaryVisitAction } from "@/lib/session/study-session-actions";
 import { answerHere, stayingHere } from "@/lib/session/tap-answer";
 import { useStudyNavigation } from "@/lib/session/use-study-navigation";
+import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { type StudySession, type StudySessionSummary } from "@zoonk/learn/session/session-types";
 import { SessionSummary, type SummaryGoalKind } from "@zoonk/learn/session/summary/session-summary";
 import { SESSION_EXIT_HREF } from "./session-exit";
@@ -15,6 +16,7 @@ export function SessionSummaryClient({
   goalKind,
   isGuest,
   localDate,
+  reminder,
   requested,
   sessionId,
   stopped,
@@ -24,6 +26,7 @@ export function SessionSummaryClient({
   goalKind: SummaryGoalKind;
   isGuest: boolean;
   localDate: Date;
+  reminder: StudyReminderView | null;
   requested: boolean;
   sessionId: string;
   stopped: boolean;
@@ -71,6 +74,7 @@ export function SessionSummaryClient({
       goalKind={goalKind}
       localDate={localDate}
       mistakesHref="/mistakes"
+      reminder={reminder}
       reminderActions={reminderActions}
       signUpHref={isGuest ? signUpHref : null}
       stopped={stopped}

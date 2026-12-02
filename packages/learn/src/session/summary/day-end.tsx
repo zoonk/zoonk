@@ -61,13 +61,13 @@ function getDayScreens({ hasGoal, hasTomorrow }: { hasGoal: boolean; hasTomorrow
  * it, and reports it; going back, or any later visit, shows it still and silent.
  */
 function useDayEnd(firstVisit: boolean) {
-  const { reminderActions, summary } = useSessionSummary();
+  const { reminder, reminderActions, summary } = useSessionSummary();
   const host = useStoryHost();
   const { track } = useLearnAnalytics();
   const rise = useGoalRise();
   const offer = useFirstValue(summary.reminderOffer);
-  const reminder = useReminderClaim(reminderActions?.claim);
-  const asksReminder = Boolean(reminderActions && offer);
+  const claim = useReminderClaim(reminderActions?.claim);
+  const asksReminder = Boolean(reminder && reminderActions && offer);
 
   const screens = getDayScreens({
     hasGoal: rise !== null,
@@ -110,7 +110,7 @@ function useDayEnd(firstVisit: boolean) {
     const fresh = firstVisit && next > furthest;
 
     if (screens[next] === "dayTomorrow") {
-      reminder.claimOnce();
+      claim.claimOnce();
     }
 
     if (fresh) {
@@ -125,7 +125,7 @@ function useDayEnd(firstVisit: boolean) {
     arrives: position.arrives,
     // A guest's reminder row already asks for the account, so the bar doesn't ask again.
     asksInRow: screen === "dayTomorrow" && asksReminder,
-    claim: reminder.status,
+    claim: claim.status,
     go,
     index,
     last: index >= screens.length - 1,
