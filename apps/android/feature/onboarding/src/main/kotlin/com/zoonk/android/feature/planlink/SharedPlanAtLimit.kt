@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.planlink
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -33,6 +28,7 @@ import com.zoonk.android.ui.components.LetterMark
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.goalSpokenName
@@ -88,14 +84,7 @@ private fun GoalSlot(
     val scale = glyphScale()
     val tile =
         if (dashed) {
-            Modifier.drawBehind {
-                val stroke = 2.dp.toPx()
-                drawRoundRect(
-                    colors.outline,
-                    cornerRadius = CornerRadius(SLOT_RADIUS.toPx()),
-                    style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
-                )
-            }
+            Modifier.dashedBorder(2.dp, colors.outline, RoundedCornerShape(SLOT_RADIUS))
         } else {
             Modifier.background(colors.surfaceContainerHigh, RoundedCornerShape(SLOT_RADIUS))
         }
