@@ -13,17 +13,20 @@ import {
  */
 export function SheetRow({
   children,
+  footer,
   icon,
   title,
   trailing,
 }: {
   children: React.ReactNode;
+  footer?: React.ReactNode;
   icon: React.ReactNode;
   title: string;
   trailing?: React.ReactNode;
 }) {
   return (
     <DetailsDrawer
+      footer={footer}
       label={
         <>
           <ListRowLeading>{icon}</ListRowLeading>
