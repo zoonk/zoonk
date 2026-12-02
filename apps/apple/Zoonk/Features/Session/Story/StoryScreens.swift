@@ -291,7 +291,7 @@ private struct StoryLevelBelt: View {
       level: LevelProgress(
         belt: belt, bpPerLevel: 1, bpToNextLevel: 0, isMaxLevel: true, level: level,
         nextBelt: nil, progressInLevel: 0, totalBrainPower: 0),
-      isWide: true
+      isWide: false
     )
     .frame(maxWidth: 300)
   }
@@ -341,7 +341,7 @@ private struct StoryMissionsScreen: View {
     if missions.isEveryMissionDone {
       everyMissionDone
     } else {
-      DuelStage(title: Text(title)) {
+      DuelStage(title: title) {
         FlowLayout(spacing: 12, alignment: .center, rowAlignment: .center, rowSpacing: 12) {
           MissionDiscs(missions: missions, facts: facts, size: discSize)
 
@@ -372,9 +372,9 @@ private struct StoryMissionsScreen: View {
 
   private var discSize: CGFloat { missions.offered.count > 3 ? 44 : 64 }
 
-  private var title: String {
-    String(
-      localized: "^[\(missions.completed.count) mission](inflect: true) done", table: "Session",
+  private var title: Text {
+    Text(
+      "^[\(missions.completed.count) mission](inflect: true) done", tableName: "Session",
       comment: "A story screen's title: how many missions the task just finished.")
   }
 
@@ -606,6 +606,7 @@ private struct StoryChapterMap: View {
         RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
           .strokeBorder(Color.border)
       }
+      .mindMapSaveVisit()
     }
   }
 }

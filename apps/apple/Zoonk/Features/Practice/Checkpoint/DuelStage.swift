@@ -86,15 +86,31 @@ struct StageBrainPower: View {
   }
 }
 
-/// A time as a stage readout, "6 min", never under a minute.
+/// A time as a stage readout, "6 min", never under a minute, its number as large as the Brain
+/// Power beside it.
 struct StageTimeReadout: View {
   let minutes: Int
   let label: Text
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibilityWeight
+
+  /// Main's `max(0.45em, 0.8125rem)` beside a stage readout.
+  private static let unit = TypeStyle(size: 18, relativeTo: .title3, weight: .medium)
+
   var body: some View {
     StageReadout(label: label) {
-      BigQuantity(studyDuration(minutes: max(1, minutes)))
+      BigQuantity.text(studyDuration(minutes: max(1, minutes)), unitFont: unitFont)
+        .typeStyle(.momentReadout)
+        .foregroundStyle(Color(.foreground))
     }
+  }
+
+  private var unitFont: Font {
+    var environment = EnvironmentValues()
+    environment.dynamicTypeSize = dynamicTypeSize
+    environment.legibilityWeight = legibilityWeight
+    return Self.unit.font(in: environment)
   }
 }
 
