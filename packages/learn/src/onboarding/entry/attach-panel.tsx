@@ -24,6 +24,9 @@ import {
 } from "../onboarding-actions";
 import { PasteLink } from "./paste-link";
 
+/** Every uploads limit draws what it limits, at the cap and on a refused add alike. */
+const UPLOADS_MARK = <PaperclipIcon aria-hidden="true" />;
+
 /** What the uploads route reads. */
 const ACCEPTED_FILES =
   ".pdf,.docx,.pptx,.txt,.md,.jpg,.jpeg,.png,.webp,application/pdf,text/plain,text/markdown,image/jpeg,image/png,image/webp";
@@ -179,7 +182,7 @@ export function AttachControls({ attach, autoFocus, language, onAttached }: Atta
         kind="uploads"
         limit={uploads.limit}
         linkComponent={LearnLink}
-        mark={<PaperclipIcon aria-hidden="true" />}
+        mark={UPLOADS_MARK}
         routes={routes}
       />
     );
@@ -260,6 +263,7 @@ export function AttachControls({ attach, autoFocus, language, onAttached }: Atta
             kind="uploads"
             limit={toHelpLimit(failure)}
             linkComponent={LearnLink}
+            mark={UPLOADS_MARK}
             routes={routes}
           />
         </div>
