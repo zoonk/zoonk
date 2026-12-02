@@ -14,6 +14,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
+import { countAboutYouAnswers } from "@zoonk/learn/profile-questions/about-you-order";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -66,10 +67,7 @@ async function getHubValues(): Promise<SettingsHubValues> {
   ]);
 
   return {
-    aboutYou: questions && {
-      answered: questions.questions.filter((question) => question.status === "answered").length,
-      total: questions.questions.length,
-    },
+    aboutYou: questions && countAboutYouAnswers(questions),
     buddy,
     memory: memory?.facts.length ?? null,
     reminders: reminder && { on: reminder.email.on || reminder.push.on, time: reminder.time },
