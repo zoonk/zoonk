@@ -242,18 +242,20 @@ struct PlanEndReadout: View {
     }
   }
 
+  private var daysLeft: Int? {
+    context.plan.daysLeft(isExam: context.goal.kind == .exam, isPaused: context.isPaused)
+  }
+}
+
+extension GoalPlan {
   /// Main's `getPlanDaysLeft`: a paused goal counts no days down to its own date; an exam's comes
   /// all the same.
-  private var daysLeft: Int? {
-    let plan = context.plan
-
-    guard let targetDate = plan.schedule.targetDate, targetDate >= plan.today,
-      context.goal.kind == .exam || !context.isPaused
-    else {
+  func daysLeft(isExam: Bool, isPaused: Bool) -> Int? {
+    guard let targetDate = schedule.targetDate, targetDate >= today, isExam || !isPaused else {
       return nil
     }
 
-    return PlanDate.days(from: plan.today, to: targetDate)
+    return PlanDate.days(from: today, to: targetDate)
   }
 }
 
