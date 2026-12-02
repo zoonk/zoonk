@@ -8,32 +8,30 @@ final class WeekdayTogglesTests: XCTestCase {
   /// The narrowest iPhone's list row, 390pt less the page's margins.
   private let phoneRow: CGFloat = 358
 
-  private func names(
+  private func fitsRow(
     width: CGFloat? = nil, _ typeSize: DynamicTypeSize = .large, _ identifier: String = "en_US"
-  ) -> WeekdayToggles.Names? {
-    WeekdayToggles.names(
+  ) -> Bool {
+    WeekdayToggles.fitsRow(
       width: width ?? phoneRow, typeSize: typeSize, legibility: nil,
       locale: Locale(identifier: identifier))
   }
 
-  /// Polish's "niedz." is too wide for a seventh of the narrowest iPhone, so its days show their
-  /// letters rather than seven rows.
   func testTheWeekSharesOneRowOnAPhoneAtTheDefaultSizeInEveryLanguage() throws {
     try XCTSkipIf(
       ProcessInfo.processInfo.isMacCatalystApp, "Measures iOS font metrics in the iPhone suite.")
-    for identifier in ["en_US", "pt_BR", "de_DE", "es_ES", "fr_FR", "ja_JP", "ko_KR", "tr_TR"] {
-      XCTAssertEqual(names(.large, identifier), .short, identifier)
+    for identifier in [
+      "en_US", "pt_BR", "de_DE", "es_ES", "fr_FR", "ja_JP", "ko_KR", "tr_TR", "pl_PL",
+    ] {
+      XCTAssertTrue(fitsRow(.large, identifier), identifier)
     }
-
-    XCTAssertEqual(names(.large, "pl_PL"), .narrow)
   }
 
-  func testTheWeekShowsLettersThenAListAsTheTextGrows() throws {
+  func testTheCirclesShrinkThenTheWeekIsAListAsTheTextGrows() throws {
     try XCTSkipIf(
       ProcessInfo.processInfo.isMacCatalystApp, "Measures iOS font metrics in the iPhone suite.")
-    XCTAssertEqual(names(width: 250), .narrow, "a pane too narrow for short names")
-    XCTAssertNil(names(.accessibility1), "at an accessibility size, full names in a list")
-    XCTAssertNil(names(width: 100), "a pane too narrow for letters")
+    XCTAssertTrue(fitsRow(width: 250), "a narrow pane keeps the row with smaller circles")
+    XCTAssertFalse(fitsRow(.accessibility5), "at the largest size, full names in a list")
+    XCTAssertFalse(fitsRow(width: 100), "a pane too narrow for the circles")
   }
 
   /// VoiceOver reads each day as a switch named for its whole weekday, Monday first, on or off.
@@ -57,6 +55,6 @@ final class WeekdayTogglesTests: XCTestCase {
       Array(spoken(in: window).prefix(7)),
       ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
     XCTAssertEqual(Array(spokenValues(in: window).prefix(7)), ["1", "0", "0", "0", "0", "0", "0"])
-    XCTAssertFalse(spoken(in: window).contains("Mon"), "the short name is only what's drawn")
+    XCTAssertFalse(spoken(in: window).contains("M"), "the letter is only what's drawn")
   }
 }
