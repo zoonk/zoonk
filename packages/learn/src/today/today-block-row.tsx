@@ -12,6 +12,7 @@ import { isAlreadyFixed } from "../session/block-kind";
 import { BlockMark } from "../session/block-mark";
 import { type DayStep } from "../session/session-types";
 import { useBlockTitle } from "../session/use-block-copy";
+import { type BackAgain, BackAgainMark, useBackAgain } from "./today-back-again";
 import { TodayBlockOptions } from "./today-block-options";
 import { useTodayScreen } from "./today-context";
 import { NEXT_TITLE_ID } from "./today-ids";
@@ -83,11 +84,13 @@ function useIsLocked() {
 function RowName({
   block,
   isNext,
+  reason,
   status,
   title,
 }: {
   block: DayStep;
   isNext: boolean;
+  reason: BackAgain | null;
   status: string;
   title: string;
 }) {
@@ -103,6 +106,7 @@ function RowName({
       id={isNext ? NEXT_TITLE_ID : undefined}
     >
       {title}
+      {reason && <BackAgainMark isNext={isNext} reason={reason} />}
       {status && <span className="sr-only">{status}</span>}
     </span>
   );
@@ -122,12 +126,17 @@ function RowTarget({
   const title = useBlockTitle()(block);
   const { capped } = useTodayScreen();
   const status = useRowStatus(block, capped.has(block.position));
+  const reason = useBackAgain(block);
   const label = `${title}${status}`;
-  const name = <RowName block={block} isNext={isNext} status={status} title={title} />;
+  const describedBy = reason?.id;
+
+  const name = (
+    <RowName block={block} isNext={isNext} reason={reason} status={status} title={title} />
+  );
 
   if (lessonAgainId) {
     return (
-      <LessonAgainLink label={label} lessonId={lessonAgainId}>
+      <LessonAgainLink describedBy={describedBy} label={label} lessonId={lessonAgainId}>
         {name}
       </LessonAgainLink>
     );
@@ -146,7 +155,7 @@ function RowTarget({
   }
 
   return (
-    <RowOpen block={block} isNext={isNext} label={label}>
+    <RowOpen block={block} describedBy={describedBy} isNext={isNext} label={label}>
       {name}
     </RowOpen>
   );
