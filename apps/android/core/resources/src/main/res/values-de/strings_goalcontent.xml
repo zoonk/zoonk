@@ -40,7 +40,6 @@
   "goalcontent_not_in_guide": "db87de53afcb68453df8f27807378e758f5dfa8bd7dfea912d4d430728158f00",
   "goalcontent_not_in_notice": "0026f2785c571593598f163119b18a80c63529d5206a3dc98f6203418dedba2f",
   "goalcontent_not_in_plan": "de67559653341fa4e7513ff3efd7a5851e9165cef0b635a01f3d57a31438e9e7",
-  "goalcontent_on_the_exam": "58f9129900c2edc541d4eebc14a76ff8b882bf4d8c85dd2e4675f85e45e7876f",
   "goalcontent_optional_study": "cfff5e4db9c82e2297ffe17744b1e692ddcc4f431eddc019a4e641cf40e4d240",
   "goalcontent_percent_done": "bdb115ed6bcac880436a8d1d20732c9fa9c36e192312eefb3472f1752e8d71da",
   "goalcontent_practice": "9aa47799fc3026ce701ddf0e39813c1a453beaa17fcdaf990d150bfecc2253b5",
@@ -139,8 +138,6 @@
     <string name="goalcontent_new">Neu</string>
     <!-- An exam subject's estimated readiness. -->
     <string name="goalcontent_preparation">Vorbereitung</string>
-    <!-- Heads the column of how many questions each subject has on the exam, like "45 questions". -->
-    <string name="goalcontent_on_the_exam">In der Prüfung</string>
     <string name="goalcontent_not_in_plan">Nicht in deinem Plan</string>
     <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">Nicht in der Prüfungsausschreibung</string>

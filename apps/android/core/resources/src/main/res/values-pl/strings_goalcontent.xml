@@ -40,7 +40,6 @@
   "goalcontent_not_in_guide": "52ce8d9fc1db5d18a17743f0056fc17af6520dc44c8ed9a0947a8c02537273fb",
   "goalcontent_not_in_notice": "3ab8426471306a3a724d22131b20e687f6a0dc349dae3fed4e44ada5f5c51c80",
   "goalcontent_not_in_plan": "3cf47c53befe2200350fcaa65e6c94d2c60742acaa00685da8fd78bf6490e474",
-  "goalcontent_on_the_exam": "d03b41724e5d1a118e824d82914ffa433d9262d6dc063510069d2d5a130f6d25",
   "goalcontent_optional_study": "5b117a875622a820b4549584a3e00599cf8977a9711724ee2b5067c51bdac61a",
   "goalcontent_percent_done": "bd00151084cd741f4912681f88d199455e7d7e41c16aaf0256637aef7d1a3aa5",
   "goalcontent_practice": "b5f0f6d2b7f090c1a1852e656e8d0e95b2d65cf9454cf2546b5f867a2afab909",
@@ -151,8 +150,6 @@
     <string name="goalcontent_new">Nowe</string>
     <!-- An exam subject's estimated readiness. -->
     <string name="goalcontent_preparation">Przygotowanie</string>
-    <!-- Heads the column of how many questions each subject has on the exam, like "45 questions". -->
-    <string name="goalcontent_on_the_exam">Na egzaminie</string>
     <string name="goalcontent_not_in_plan">Poza twoim planem</string>
     <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">Poza oficjalnym ogłoszeniem</string>

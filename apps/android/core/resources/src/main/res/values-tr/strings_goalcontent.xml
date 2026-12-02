@@ -40,7 +40,6 @@
   "goalcontent_not_in_guide": "1671f358e80c3039473692589ee35b81a1123c65dc12c5b6f42f964ba1e0b858",
   "goalcontent_not_in_notice": "39651a845a9e10181ed34e4f7fea5ec78692c5b4f845f6b04476e2354e2269e0",
   "goalcontent_not_in_plan": "2b6bc017200119929a583870ff96a64b513fe2d87a919be054c00d3f5de9398a",
-  "goalcontent_on_the_exam": "c89e973f92e87046e06793ced2c70e7b167c7640d2b4b966e4381bfffefa2977",
   "goalcontent_optional_study": "7f987d369475fc6129e30e86c22a929ca278c3ec3edc7df7d716a222e032ffd9",
   "goalcontent_percent_done": "c0c3df557cf0d6a59dee7ea4af650f725b9df4a872a15b5ca95ab667f295b871",
   "goalcontent_practice": "78a8a56d9f591a19c1d46ce03353fb0b9db299185b28b7392697c4a57f072f72",
@@ -139,8 +138,6 @@
     <string name="goalcontent_new">Yeni</string>
     <!-- An exam subject's estimated readiness. -->
     <string name="goalcontent_preparation">Hazırlık</string>
-    <!-- Heads the column of how many questions each subject has on the exam, like "45 questions". -->
-    <string name="goalcontent_on_the_exam">Sınavda</string>
     <string name="goalcontent_not_in_plan">Planında yok</string>
     <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">Resmi ilanda yok</string>

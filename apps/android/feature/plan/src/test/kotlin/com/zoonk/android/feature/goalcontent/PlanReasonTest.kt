@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -44,8 +45,8 @@ class PlanReasonTest {
         val wire = JsonObject(encoded + ("subjects" to JsonArray(listOf(JsonObject(subject)))))
         val decoded = ApiJson.decodeFromJsonElement(Syllabus.serializer(), wire)
         compose.setContent { ZoonkTheme { PlanSyllabusSection(decoded, {}) } }
-        compose.onNodeWithText("Not in your plan").assertExists()
-        compose.onNodeWithText("Not in your plan · other topics come first").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Not in your plan").assertExists()
+        compose.onNodeWithContentDescription("Not in your plan · other topics come first").assertDoesNotExist()
     }
 
     @Test
@@ -93,7 +94,7 @@ class PlanReasonTest {
         val original = examSyllabus()
         val syllabus = original.copy(subjects = listOf(original.subjects.first().copy(notPlannedReason = reason)))
         compose.setContent { ZoonkTheme { PlanSyllabusSection(syllabus, {}) } }
-        compose.onNodeWithText(label).assertExists()
-        compose.onNodeWithText("Not in your plan · other topics come first").assertDoesNotExist()
+        compose.onNodeWithContentDescription(label).assertExists()
+        compose.onNodeWithContentDescription("Not in your plan · other topics come first").assertDoesNotExist()
     }
 }

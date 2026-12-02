@@ -40,7 +40,6 @@
   "goalcontent_not_in_guide": "0f6835c4fa76bd3121a3b27375fca9599c1a24d5b9c2b76c3931046e60dc8ba2",
   "goalcontent_not_in_notice": "dfbe827f7642bd5216e20d46eebfdaffb144e96e9e12790a913632ca8745f7c7",
   "goalcontent_not_in_plan": "0be63d04aee19a3bd8baa587c773742711ec19fd71196a096d29ece7a88f9bd4",
-  "goalcontent_on_the_exam": "845283c15140ee905208ff0323ee37402f0c058490af49f727b17bf0a1b35d05",
   "goalcontent_optional_study": "63ab4b34b1b1416a86d4e35492a21cfe96a5edf0c0c076800848e7f303f9393f",
   "goalcontent_percent_done": "1e03727052d726fa2324a3e9cd906365016a0bb1f59564c4d350e1e8353579e5",
   "goalcontent_practice": "9f623b586788014f46cc07fa870ede082545f678444c7665c5b674dd0a221afb",
@@ -133,8 +132,6 @@
     <string name="goalcontent_new">新規</string>
     <!-- An exam subject's estimated readiness. -->
     <string name="goalcontent_preparation">準備状況</string>
-    <!-- Heads the column of how many questions each subject has on the exam, like "45 questions". -->
-    <string name="goalcontent_on_the_exam">試験の出題数</string>
     <string name="goalcontent_not_in_plan">学習計画に含まれていません</string>
     <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">公式要項に含まれていない</string>
