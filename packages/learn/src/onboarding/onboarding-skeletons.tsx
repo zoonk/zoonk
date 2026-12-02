@@ -12,7 +12,6 @@ import { BAR_MIDDLE_CLASS } from "./onboarding-bar";
 import {
   OnboardingActions,
   OnboardingColumn,
-  OnboardingDescription,
   OnboardingFrame,
   OnboardingHeading,
   OnboardingTitle,
@@ -69,9 +68,6 @@ export function StartEntrySkeleton() {
         <OnboardingColumn aria-busy="true" bar={<GoalEntrySubmit disabled pinned />}>
           <OnboardingHeading>
             <OnboardingTitle>{t("What's your goal?")}</OnboardingTitle>
-            <OnboardingDescription>
-              {t("Tell us in your own words. We'll build the plan.")}
-            </OnboardingDescription>
           </OnboardingHeading>
 
           <Skeleton className="@container w-full px-3 py-2">

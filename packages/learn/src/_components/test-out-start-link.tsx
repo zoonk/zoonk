@@ -2,6 +2,7 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { FastForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { useSentenceSpace } from "../_utils/locale";
@@ -9,13 +10,13 @@ import { SENTENCE_WITH_ACTION_CLASS } from "../_utils/sentence-action";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { type HelpLimit, HelpLimitNotice } from "./help-limit-notice";
-import { KindDot } from "./kind-tile";
 import {
   ListRowButton,
   ListRowContent,
-  ListRowDescription,
+  ListRowIcon,
   ListRowLeading,
   ListRowTitle,
+  ListRowTrailing,
 } from "./list-group";
 import { StatusRegion } from "./status-region";
 
@@ -106,37 +107,25 @@ export function TestOutStartLink({
   );
 }
 
-function TestOutRowContent({ opening, scope }: { opening: boolean; scope: "chapter" | "unit" }) {
+/** One line: the skip mark, the question, and what pressing it does at its end. */
+export function TestOutStartRow({ onStart }: { onStart: () => Promise<TestOutStart> }) {
   const t = useExtracted();
-
-  return (
-    <ListRowContent>
-      <ListRowTitle>{t("Already know this?")}</ListRowTitle>
-      <ListRowDescription>
-        {opening && t("Opening the test…")}
-        {!opening && scope === "chapter" && t("Take the test and skip the chapter")}
-        {!opening && scope === "unit" && t("Take the test and skip the unit")}
-      </ListRowDescription>
-    </ListRowContent>
-  );
-}
-
-export function TestOutStartRow({
-  onStart,
-  scope,
-}: {
-  onStart: () => Promise<TestOutStart>;
-  scope: "chapter" | "unit";
-}) {
   const { isPending, opening, result, start } = useTestOutStart(onStart);
 
   return (
     <>
       <ListRowButton disabled={opening} onClick={start}>
         <ListRowLeading>
-          <KindDot kind="practice" />
+          <ListRowIcon>
+            <FastForwardIcon />
+          </ListRowIcon>
         </ListRowLeading>
-        <TestOutRowContent opening={opening} scope={scope} />
+        <ListRowContent>
+          <ListRowTitle>{t("Already know this?")}</ListRowTitle>
+        </ListRowContent>
+        <ListRowTrailing aria-live="polite" className="font-sans">
+          {opening ? t("Opening the test…") : t("Take the test")}
+        </ListRowTrailing>
       </ListRowButton>
 
       <TestOutStartStatus

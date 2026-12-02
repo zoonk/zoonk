@@ -43,10 +43,10 @@ test.describe("Study days", () => {
       await page.goto("/plan");
       await page.getByRole("button", { name: "Adjust plan" }).click();
 
-      const editor = page.getByRole("dialog", { name: "Adjust your plan" });
+      const editor = page.getByRole("dialog", { name: "Adjust plan" });
       const days = editor.getByRole("group", { name: "Study days" });
-      const sunday = days.getByRole("button", { exact: true, name: "Sun" });
-      const monday = days.getByRole("button", { exact: true, name: "Mon" });
+      const sunday = days.getByRole("button", { exact: true, name: "Sunday" });
+      const monday = days.getByRole("button", { exact: true, name: "Monday" });
       const time = editor.getByLabel("Daily study time", { exact: true });
       // A change that didn't save says so in the shared toast, outside the sheet, announced as an alert.
       const failed = page.getByRole("alert").filter({ hasText: "That didn't save. Try again." });

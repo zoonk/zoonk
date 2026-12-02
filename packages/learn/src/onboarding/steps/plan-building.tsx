@@ -1,6 +1,8 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { BuddyArt } from "../../buddies/buddy-art";
+import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import {
   type GenerationFirstLesson,
   type GenerationRun,
@@ -32,20 +34,26 @@ export function PlanReadyHeading({ next }: { next: PlanNext }) {
 /** The plan build's progress view: its steps, then lesson 1 being written alongside it. */
 export function PlanBuilding({
   barHasMainAction,
+  buddy,
   firstLesson,
   holding,
   next,
+  retryInBar,
   run,
   since,
 }: {
   barHasMainAction: boolean;
+  /** The learner's buddy, thinking over a build that stopped; `undefined` while it isn't known. */
+  buddy?: LearnBuddy | null;
   firstLesson: GenerationFirstLesson | null;
   holding: boolean;
   next: PlanNext;
+  retryInBar: boolean;
   run: GenerationRun;
   since: number;
 }) {
   const t = useExtracted();
+  const stopped = isRunStopped(run);
 
   return (
     <>
@@ -54,6 +62,7 @@ export function PlanBuilding({
         className="**:data-[slot=generation-timeline-progress]:[&>span:first-child]:rounded-meter **:data-[slot=generation-timeline-segment]:rounded-none **:data-[slot=generation-timeline-segment]:*:rounded-none **:data-[slot=generation-timeline-progress]:[&>span:first-child]:gap-0 **:data-[slot=generation-timeline-progress]:[&>span:first-child]:overflow-hidden"
         doneLabel={holding ? t("Your plan is ready") : undefined}
         kind="curriculum"
+        retryInBar={retryInBar}
         run={holding ? toHeldRun(run) : run}
         since={since}
       >
@@ -61,14 +70,26 @@ export function PlanBuilding({
           <PlanReadyHeading next={next} />
         ) : (
           <WaitHeading
+            buddy={
+              stopped &&
+              buddy !== undefined && (
+                <BuddyArt
+                  buddy={buddy}
+                  className="[--buddy-height:--spacing(24)]"
+                  expression="think"
+                  fit="ink"
+                  view="body"
+                />
+              )
+            }
             description={
-              isRunStopped(run)
+              stopped
                 ? t("Your answers are saved.")
                 : t(
                     "We're choosing what to learn first and fitting it into your days. A new subject can take a minute or two.",
                   )
             }
-            title={isRunStopped(run) ? t("Building your plan stopped") : t("Building your plan")}
+            title={stopped ? t("Building your plan stopped") : t("Building your plan")}
           />
         )}
       </GenerationWait>

@@ -5,7 +5,12 @@ import { createContext, use } from "react";
 import { type TestOutStart } from "../_components/test-out-start-link";
 import { type AreaPracticeOutcome } from "../_utils/use-practice-run";
 
-export type ChapterHrefs = { back: string; backLabel?: string; lessonBasePath: string };
+export type ChapterHrefs = {
+  back: string;
+  backLabel?: string;
+  chapterBasePath: string;
+  lessonBasePath: string;
+};
 
 export type ChapterActions = {
   practice: () => Promise<AreaPracticeOutcome>;

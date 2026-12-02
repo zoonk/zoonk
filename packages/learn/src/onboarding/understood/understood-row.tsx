@@ -22,6 +22,9 @@ type EditorType = NonNullable<Row["editable"]>["kind"];
 /** Rows whose own picker is their edit button. */
 const OWN_PICKER_KINDS = new Set<EditorType>(["aim", "contentCountry"]);
 
+/** One row edits at a time, and the bar's Save submits it. */
+export const ROW_EDIT_FORM_ID = "understood-row-edit";
+
 /** The deadlines a fix can save, counted from when the editor or button appeared. */
 function useDateBounds(timeZone: string) {
   return getTargetDateBounds(useTodayInZone(timeZone));
@@ -37,6 +40,7 @@ function RowEditor({
   label,
   onCancel,
   onSave,
+  startSaving,
   timeZone,
   type,
 }: {
@@ -46,19 +50,20 @@ function RowEditor({
   onCancel: () => void;
   /** False when it couldn't be saved, which keeps the editor open. */
   onSave: (value: string) => Promise<boolean>;
+  /** The screen's, so the bar's Save shows the save. */
+  startSaving: React.TransitionStartFunction;
   timeZone: string;
   type: EditorType;
 }) {
-  const t = useExtracted();
   const bounds = useDateBounds(timeZone);
   const inputId = useId();
   const [value, setValue] = useState(defaultValue);
   const [failed, setFailed] = useState(false);
-  const [isSaving, startSaving] = useTransition();
 
   return (
     <form
       className="flex flex-col gap-2"
+      id={ROW_EDIT_FORM_ID}
       onSubmit={(event) => {
         event.preventDefault();
 
@@ -98,21 +103,6 @@ function RowEditor({
         />
       )}
       {failed && <ChangeSaveError />}
-      <div className="flex gap-2">
-        <Button busy={isSaving} size="lg" type="submit">
-          {t("Save")}
-        </Button>
-        <Button
-          disabled={isSaving}
-          focusableWhenDisabled
-          onClick={onCancel}
-          size="lg"
-          type="button"
-          variant="ghost"
-        >
-          {t("Cancel")}
-        </Button>
-      </div>
     </form>
   );
 }
@@ -239,6 +229,7 @@ export function UnderstoodRowItem({
   onEdit,
   onSave,
   row,
+  startSaving,
   timeZone,
 }: {
   editValue: string;
@@ -247,6 +238,7 @@ export function UnderstoodRowItem({
   onEdit: (editing: boolean) => void;
   onSave: (value: string) => Promise<boolean>;
   row: Row;
+  startSaving: React.TransitionStartFunction;
   timeZone: string;
 }) {
   const t = useExtracted();
@@ -274,6 +266,7 @@ export function UnderstoodRowItem({
 
                 return saved;
               }}
+              startSaving={startSaving}
               timeZone={timeZone}
               type={row.editable.kind}
             />

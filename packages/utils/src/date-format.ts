@@ -131,7 +131,8 @@ export function getIsoDateParts({
 
 /**
  * A month and its year for a screen that sets the year apart, in the language's order: the year as
- * the language writes it alone ("2026", "2026년", "2026年") and the gap beside it are the small part.
+ * the language writes it alone ("2026", "2026년", "2026年") and the gap beside it are the small part,
+ * with a word that joins the month to it ("dez. de 2026").
  */
 export function getMonthYearParts({
   isoDate,
@@ -148,7 +149,13 @@ export function getMonthYearParts({
     return [{ small: false, text }];
   }
 
-  const month = text.slice(0, at).trimEnd();
+  const monthAlone = formatIsoDate({ isoDate, locale, role: "rowMonth", today: isoDate });
+  const before = text.slice(0, at).trimEnd();
+
+  const joinsYear =
+    before.startsWith(monthAlone) && /^\s+\p{L}+$/u.test(before.slice(monthAlone.length));
+
+  const month = joinsYear ? monthAlone : before;
   const rest = text.slice(at + year.length).trimStart();
 
   return [
