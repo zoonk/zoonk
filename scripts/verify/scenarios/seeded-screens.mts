@@ -83,12 +83,7 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     proof: "I can already…",
     screen: "/content/units/[unit]",
   }),
-  seeded({
-    fixture: "paused",
-    id: "today.paused",
-    proof: "This goal is paused.",
-    screen: "/today",
-  }),
+  seeded({ fixture: "paused", id: "today.paused", proof: "Paused", screen: "/today" }),
   {
     ...seeded({
       fixture: "failed-plan",
