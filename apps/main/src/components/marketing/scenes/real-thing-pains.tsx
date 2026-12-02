@@ -1,3 +1,4 @@
+import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { FlagIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -60,15 +61,17 @@ export async function UnmarkedEssay() {
   );
 }
 
+const DONE_CHAPTERS = 3;
+
 export async function DoneButUnsure() {
-  const t = await getExtracted();
+  const [t, { topic }] = await Promise.all([getExtracted(), getExampleSet()]);
 
   return (
     <Drawing className="max-w-lg">
       <SceneCard>
         <SceneBody className="py-2">
           <SceneRows>
-            {[t("Chapter 1"), t("Chapter 2"), t("Chapter 3")].map((chapter) => (
+            {topic.chapters.slice(0, DONE_CHAPTERS).map((chapter) => (
               <SceneRow
                 key={chapter}
                 lead={<DoneMark className="size-3.5" />}

@@ -318,7 +318,7 @@
   },
   "duel-won": {
     "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a06",
-    "brainPower": 75,
+    "brainPower": 550,
     "capsulesOpened": 0,
     "ceremony": null,
     "certificates": [],
@@ -364,7 +364,7 @@
           "answered": 9,
           "correct": 7,
           "passMark": 7,
-          "brainPower": 75,
+          "brainPower": 550,
           "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657",
           "seconds": 360
         }

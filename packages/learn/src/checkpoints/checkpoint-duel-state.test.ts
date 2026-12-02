@@ -49,7 +49,7 @@ function checkpoint(overrides: Partial<CheckpointView> = {}): CheckpointView {
     rematch: false,
     result: null,
     retry: null,
-    reward: { badge: true, brainPower: 200, glasses: null, phaseComplete: true },
+    reward: { badge: true, brainPower: 500, glasses: null, phaseComplete: true },
     sessionId: "session",
     status: "active",
     timeLimitMinutes: null,
