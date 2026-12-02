@@ -47364,6 +47364,13 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "alternativePosition": {
+            "nullable": true,
+            "description": "Position in blocks of the first pending non-lesson block available to start while a lesson waits, or null when none is available.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "blocks": {
             "type": "array",
             "items": {
@@ -47759,6 +47766,7 @@
         },
         "required": [
           "blockId",
+          "alternativePosition",
           "blocks",
           "dayProgress",
           "deferredLessonsCount",
@@ -56997,7 +57005,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "The time the learner actually studied this goal that day, rounded down to whole minutes, as the session summary counts it"
+            "description": "Recorded time for this goal on this learner-local day, rounded down to whole minutes. Any positive time counts as at least one minute."
           },
           "studied": {
             "type": "boolean",
@@ -59895,6 +59903,13 @@
       "StudyCompletionQueue": {
         "type": "object",
         "properties": {
+          "alternativePosition": {
+            "nullable": true,
+            "description": "Position in blocks of the first pending non-lesson block available to start while a lesson waits, or null when none is available.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "blocks": {
             "type": "array",
             "items": {
@@ -59998,6 +60013,7 @@
           }
         },
         "required": [
+          "alternativePosition",
           "blocks",
           "dayProgress",
           "deferredLessonsCount",
@@ -63761,7 +63777,7 @@
         "properties": {
           "alternativePosition": {
             "nullable": true,
-            "description": "Position of the first available non-lesson block other than the next block, or null when there is no next block or alternative.",
+            "description": "Position in blocks of the first pending non-lesson block available to start while a lesson waits, or null when none is available.",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
@@ -64164,7 +64180,7 @@
         "properties": {
           "alternativePosition": {
             "nullable": true,
-            "description": "Position of the first available non-lesson block other than the next block, or null when there is no next block or alternative.",
+            "description": "Position in blocks of the first pending non-lesson block available to start while a lesson waits, or null when none is available.",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991

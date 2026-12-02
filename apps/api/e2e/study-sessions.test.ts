@@ -369,10 +369,19 @@ test.describe("Study sessions API", () => {
     const reviewDone = await playBlock({ api, blockId: review?.id ?? "", sessionId: today.id });
 
     expect(reviewDone).toMatchObject({
+      alternativePosition: practice?.position,
       capsulesOpened: 1,
       localDate: today.localDate,
+      nextBlockId: learn?.id,
       sessionCompleted: false,
     });
+
+    const afterReview = await readBody({
+      response: await api.get(`/v1/study-sessions/${today.id}`),
+      schema: studySessionResponseSchema,
+    });
+
+    expect(afterReview.alternativePosition).toBe(reviewDone.alternativePosition);
 
     expect(reviewDone.brainPower).toBeGreaterThan(0);
 
@@ -417,7 +426,12 @@ test.describe("Study sessions API", () => {
     });
 
     const practiceDone = await playBlock({ api, blockId: practice?.id ?? "", sessionId: today.id });
-    expect(practiceDone).toMatchObject({ fullMeal: { paid: true }, sessionCompleted: true });
+
+    expect(practiceDone).toMatchObject({
+      alternativePosition: null,
+      fullMeal: { paid: true },
+      sessionCompleted: true,
+    });
 
     const replayed = await readBody({
       response: await api.get(

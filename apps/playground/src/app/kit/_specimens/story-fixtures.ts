@@ -131,6 +131,7 @@ export function moment({
   next = LESSON_NEXT,
 }: { availability?: Availability; next?: StudyBlock | null } = {}): StudyMomentView {
   return {
+    alternativePosition: null,
     blockId: LESSON_DONE.id,
     blocks: [...DAY],
     brainPower: 12,
