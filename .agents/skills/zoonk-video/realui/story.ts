@@ -6,6 +6,13 @@ export type Lang = "en" | "pt";
 
 export const TODAY = "2026-11-03T12:00:00-03:00";
 
+/** Whole days from the video's today to a goal's date, as the goal switcher counts them. */
+export function daysLeft(date: string | null): number | null {
+  return date === null
+    ? null
+    : Math.round((Date.parse(`${date}T12:00:00-03:00`) - Date.parse(TODAY)) / 86_400_000);
+}
+
 export const story = {
   en: {
     career: {

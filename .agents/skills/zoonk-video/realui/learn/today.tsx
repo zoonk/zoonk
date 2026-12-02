@@ -16,6 +16,7 @@ import {
 import { TodayScreen } from "@repo/packages/learn/src/today/today-screen.tsx";
 import { MS_PER_DAY } from "@repo/packages/utils/src/date.ts";
 import { useEffect } from "react";
+import { daysLeft } from "../story";
 import {
   CAREER_GOAL_ID,
   MISSION_LINKS,
@@ -66,6 +67,7 @@ function toBlock(spec: BlockSpec, position: number): DayBlockView {
     extra: false,
     fullReview: false,
     lesson: null,
+    maps: null,
     mistakesOnly: false,
     netScored: false,
     oftenTested: false,
@@ -76,6 +78,8 @@ function toBlock(spec: BlockSpec, position: number): DayBlockView {
     preparing: false,
     refresh: false,
     reinforcement: false,
+    skip: null,
+    skipRevision: null,
     status: spec.status,
     topics: [],
     waitReason: null,
@@ -199,6 +203,7 @@ function buildToday({
     extraTime: {
       available: false as const,
       lessons: [],
+      maps: null,
       minutes: 15,
       reason: "sessionNotFinished" as const,
     },
@@ -421,7 +426,7 @@ function Screen({
         dailyMinutes: career.minutesPerDay,
         id: CAREER_GOAL_ID,
         kind: "learn",
-        targetDate: career.date,
+        daysLeft: daysLeft(career.date),
         displayName: career.title,
       }}
       missions={{ done: missionsDone, total: dayMissions.length }}

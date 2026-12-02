@@ -226,6 +226,7 @@ function Duel({ lang, q, won }: { lang: Lang; q: URLSearchParams; won: boolean }
         buddy={buddy}
         checkpoint={checkpoint}
         hrefs={{ continue: "/today", exit: "/today" }}
+        soundsEnabled={false}
       />
       {!won && <Taps confirm={q.get("confirm") === "1"} pick={pick} />}
     </>
@@ -239,6 +240,7 @@ function Intro({ lang, won }: { lang: Lang; won: boolean }) {
       challenge={challengeView(lang, won)}
       hrefs={{ exit: "/today", open: won ? "/checkpoint/block" : null }}
       moved={null}
+      soundsEnabled={false}
     />
   );
 }
