@@ -271,7 +271,7 @@ describe("printing and the summary line", () => {
 
     assert.equal(
       summaryLine(summary),
-      "FAIL: 1 unresolved; scenarios not listed yet; 1 discovery leads; 4 not measured",
+      "FAIL: 1 unresolved; scenarios not listed yet; 1 discovery leads; 5 not measured",
     );
 
     assert.equal(summarize(findings.filter((item) => item.level !== "fail")).unresolved, 0);

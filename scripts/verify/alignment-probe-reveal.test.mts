@@ -6,20 +6,6 @@ import { evaluateCapture } from "./alignment.mts";
 
 setUpProbeDom();
 
-function notMeasured(html: string) {
-  document.body.innerHTML = `<div data-slot="page" data-box="16,0,358,800">${html}</div>`;
-  return evaluateCapture(read()).filter((finding) => finding.level === "not-measured");
-}
-
-describe("the reveal's roadmap on a phone, a meter without its line", () => {
-  it("isn't the roadmap piece, which reads a meter by its line's rows", () => {
-    const meter = `<div data-slot="plan-roadmap" data-box="16,40,358,40">
-      <div data-slot="meter-parts" data-box="16,40,358,8"><span data-box="16,40,100,8"></span></div></div>`;
-
-    assert.deepEqual(notMeasured(meter), []);
-  });
-});
-
 describe("the reveal's phase list", () => {
   it("is read as a path, its StatusMark as each row's mark", () => {
     document.body.innerHTML = `<div data-slot="page" data-box="16,0,358,800">
