@@ -1,0 +1,15 @@
+{
+  "caseId": "pt-en-a2-renting",
+  "costUsd": 0,
+  "criteria": [
+    "level"
+  ],
+  "name": "code checks",
+  "passed": 9,
+  "problems": [
+    "Sentences too long for A2: \"É quando você paga o primeiro e o último mês de aluguel de uma vez.\""
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 10
+}

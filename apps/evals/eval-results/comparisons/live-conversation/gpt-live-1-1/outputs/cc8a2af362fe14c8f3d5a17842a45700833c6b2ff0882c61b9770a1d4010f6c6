@@ -1,0 +1,61 @@
+{
+  "seconds": 37,
+  "turns": [
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Hey, it's Emma! Do you have plans this weekend?"
+    },
+    {
+      "objectivesMet": [
+        "Invite Emma for coffee"
+      ],
+      "speaker": "learner",
+      "text": "I don't have plans yet. You want drink coffee with me?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Oh yeah, that sounds nice. How about your new cat Pipoca? How is she doing?"
+    },
+    {
+      "objectivesMet": [
+        "Suggest a time and place"
+      ],
+      "speaker": "learner",
+      "text": "She is doing good! How about Saturday at ten at Lakeview Coffee?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "I'm glad she's doing well. Saturday at ten doesn't work for me. Can we do Sunday at eleven instead?"
+    },
+    {
+      "objectivesMet": [
+        "Accept Emma's alternative"
+      ],
+      "speaker": "learner",
+      "text": "Sunday at eleven is fine."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "That's great! Lakeview Coffee is perfect. See you Sunday at eleven."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "learner",
+      "text": "Great! See you on Sunday."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "See you then!"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Bye!"
+    }
+  ]
+}
