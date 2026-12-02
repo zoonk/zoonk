@@ -909,9 +909,14 @@ internal fun PatternsPage(context: StatsContext) {
 private fun PatternsFinding(summary: PatternsSummary) {
     val locale = currentLocale()
     val days = summary.days
+    val style = MaterialTheme.typography.displayLarge.copy(fontSize = FINDING_SIZE, lineHeight = FINDING_SIZE)
+    if (days is Verdict.Even) {
+        val same = stringResource(R.string.stats_even_week_same)
+        Readout(stringResource(R.string.stats_even_week_readout, same), strong = same, style = style)
+        return
+    }
     if (days !is Verdict.Best) {
-        val line = if (days is Verdict.Even) R.string.stats_even_week else R.string.stats_answer_more
-        Text(stringResource(line), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.stats_answer_more), style = MaterialTheme.typography.titleMedium)
         return
     }
     val day = weekdayName(days.key, locale).replaceFirstChar { it.titlecase(locale) }
@@ -923,11 +928,7 @@ private fun PatternsFinding(summary: PatternsSummary) {
             modifier = Modifier.size(FINDING_ICON),
             tint = MaterialTheme.colorScheme.tertiary,
         )
-        Readout(
-            stringResource(R.string.stats_best_day_readout, day),
-            strong = day,
-            style = MaterialTheme.typography.displayLarge.copy(fontSize = FINDING_SIZE, lineHeight = FINDING_SIZE),
-        )
+        Readout(stringResource(R.string.stats_best_day_readout, day), strong = day, style = style)
     }
 }
 
