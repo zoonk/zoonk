@@ -17,7 +17,7 @@ export function SceneCard({ children, className }: { children: ReactNode; classN
 }
 
 export async function SceneHead({ title, trail }: { title: string; trail?: ReactNode }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <div className="flex items-center gap-2 border-b px-5 py-3.5 sm:px-6">

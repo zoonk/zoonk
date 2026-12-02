@@ -5,7 +5,7 @@ import { MockResult, MockStart, MockTrend, PlanAfterMock } from "../scenes/mock-
 import { EmptyTrack } from "../scenes/real-thing-pains";
 
 export async function getMockExamsPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
     art: <EmptyTrack />,

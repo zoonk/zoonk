@@ -6,7 +6,7 @@ import { toExampleSteps } from "./example-steps";
 type LanguageDay = { name: string; steps: DayListStep[] };
 
 async function getLondonDay(): Promise<LanguageDay> {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return {
     name: t({ description: "Use your language's name for London.", message: "English for London" }),
@@ -36,7 +36,7 @@ async function getLondonDay(): Promise<LanguageDay> {
 }
 
 async function getMexicoCityDay(): Promise<LanguageDay> {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return {
     name: t({

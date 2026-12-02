@@ -52,7 +52,7 @@ const COUPLET_TITLE_CLASS =
   "text-[2.5rem] leading-[2.75rem] font-semibold tracking-[-0.04em] text-balance sm:text-[3.5rem] sm:leading-[3.75rem] xl:text-[4rem] xl:leading-[4.25rem]";
 
 async function Couplet({ fix, pain }: { fix: string; pain: string }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <>
@@ -70,7 +70,7 @@ async function Couplet({ fix, pain }: { fix: string; pain: string }) {
 }
 
 async function Breadcrumb({ name, slug }: { name: string; slug: MarketingSlug }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
   const solution = isSolutionSlug(slug);
 
   return (
@@ -104,7 +104,7 @@ async function StartSentence({
   id: string;
   noteClassName?: string;
 }) {
-  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
 
   return (
     <GoalForm
@@ -201,7 +201,7 @@ async function SiblingRows({ slugs }: { slugs: readonly MarketingSlug[] }) {
 }
 
 export async function LastCall({ example }: { example: string }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <section
@@ -229,7 +229,7 @@ export async function MarketingPage({
   slug: MarketingSlug;
 }) {
   const [t, locale, page] = await Promise.all([
-    getExtracted(),
+    getExtracted("marketing"),
     getAppLocale(),
     getMarketingName(slug),
   ]);
