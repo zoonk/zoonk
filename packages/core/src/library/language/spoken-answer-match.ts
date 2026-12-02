@@ -27,6 +27,17 @@ const SHORTEST_WORD_MS = 200;
 const LONE_LETTER = /^\p{L}\p{M}*$/u;
 const DIGIT_GROUP = /^\p{Nd}+$/u;
 
+const ENGLISH_EMAIL_ADDRESS =
+  /(?<![\w.+@-])(?<address>[\w+-]+(?:\.[\w+-]+)*@[\da-z-]+(?:\.[\da-z-]+)+|[\da-z]+(?:\s+(?:dot|plus|underscore|hyphen)\s+[\da-z]+)*\s+at\s+[\da-z]+(?:\s+hyphen\s+[\da-z]+)*(?:\s+dot\s+[\da-z]+(?:\s+hyphen\s+[\da-z]+)*)+)(?![\w+@-]|\.\w)/giu;
+
+const EMAIL_SYMBOLS: Readonly<Record<string, string>> = {
+  at: "@",
+  dot: ".",
+  hyphen: "-",
+  plus: "+",
+  underscore: "_",
+};
+
 const CHINESE_SCRIPT_LANGUAGES: ReadonlySet<string> = new Set(["yue", "zh"]);
 
 const UNSPACED_LANGUAGE_SEGMENTERS: Readonly<Record<string, Intl.Segmenter>> = {
@@ -83,16 +94,26 @@ function getTokenSeparator(language: string): string {
 
 type ExpectedWord = { text: string; tokens: readonly string[] };
 
-function toExpectedWords({
-  expected,
-  language,
-}: {
-  expected: string;
-  language: string;
-}): ExpectedWord[] {
-  return expected
-    .split(/\s+/u)
-    .map((text) => ({ text, tokens: toTokens({ language, text }) }))
+function emailToken(address: string): string {
+  return address
+    .toLowerCase()
+    .replaceAll(
+      /\s+(?<symbol>at|dot|hyphen|plus|underscore)\s+/gu,
+      (separator, word: string) => EMAIL_SYMBOLS[word] ?? separator,
+    );
+}
+
+function toExpectedWords({ language, text }: { language: string; text: string }): ExpectedWord[] {
+  const parts = getBaseLanguage(language) === "en" ? text.split(ENGLISH_EMAIL_ADDRESS) : [text];
+
+  return parts
+    .flatMap((part, index) =>
+      index % 2 === 1
+        ? [{ text: part, tokens: [emailToken(part)] }]
+        : part
+            .split(/\s+/u)
+            .map((word) => ({ text: word, tokens: toTokens({ language, text: word }) })),
+    )
     .filter((word) => word.tokens.length > 0);
 }
 
@@ -170,8 +191,12 @@ function alignTokens({
   heard: string;
   language: string;
 }) {
-  const expectedWords = toExpectedWords({ expected, language });
-  const heardTokens = toTokens({ language, text: heard });
+  const expectedWords = toExpectedWords({ language, text: expected });
+
+  const heardTokens =
+    getBaseLanguage(language) === "en"
+      ? toExpectedWords({ language, text: heard }).flatMap((word) => word.tokens)
+      : toTokens({ language, text: heard });
 
   const outcomes = getTokenOutcomes({
     expected: expectedWords.flatMap((word) => word.tokens),

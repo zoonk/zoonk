@@ -94,6 +94,37 @@ describe(hasMissedStart, () => {
 });
 
 describe(matchSpokenAnswer, () => {
+  it.each([
+    {
+      correct: true,
+      expected: "My email address is alex@example.com",
+      heard: "My email address is alex at example dot com",
+    },
+    { correct: true, expected: "Is it alex at example dot com?", heard: "Is it alex@example.com?" },
+    {
+      correct: true,
+      expected: "Send it to alex.smith+work@example.co.uk",
+      heard: "Send it to Alex dot Smith plus work at example dot co dot uk",
+    },
+    {
+      correct: false,
+      expected: "My email address is alex@example.com",
+      heard: "My email address is alex at example dot org",
+    },
+    {
+      correct: false,
+      expected: "Is it alex at example dot com?",
+      heard: "Is it alex@mail.example.com?",
+    },
+    {
+      correct: false,
+      expected: "My email address is alex@example.com",
+      heard: "My email address is alex example com",
+    },
+  ])("grades $heard against $expected as $correct", ({ correct, expected, heard }) => {
+    expect(matchSpokenAnswer({ expected, heard, language: "en" }).isCorrect).toBe(correct);
+  });
+
   it("accepts the sentence regardless of case and punctuation", () => {
     const match = matchSpokenAnswer({
       expected: "Is the apartment still available?",
