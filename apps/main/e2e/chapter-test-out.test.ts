@@ -15,6 +15,7 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import {
   choiceItemContent,
   itemFixture,
@@ -22,7 +23,7 @@ import {
   skillPrerequisiteFixture,
 } from "@zoonk/testing/fixtures/skills";
 import { type Page, expect, test } from "./fixtures";
-import { openAs } from "./study-day";
+import { openAs, pressThrough } from "./study-day";
 
 const CHAPTERS = ["Percent basics", "Discounts"];
 const QUESTION = "What is 10% of 50?";
@@ -32,12 +33,17 @@ const RIGHT_PICKS = ["Right one", "Also right"];
 
 /**
  * A two-chapter plan whose first chapter has one topic with all a test asks of it: a quick question
- * and three a guess rarely gets right.
+ * and three a guess rarely gets right. The learner's Energy sits just under 60, so the test's right
+ * answers earn a screen of their own.
  */
 async function createTestOutLearner() {
   const user = await createE2EUser(getBaseURL());
   const goal = await goalFixture({ details: { placementDeclined: true }, userId: user.id });
-  await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
+
+  await Promise.all([
+    learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
+    userProgressFixture({ currentEnergy: 59.99, userId: user.id }),
+  ]);
 
   const [chapters, skills] = await Promise.all([
     Promise.all(CHAPTERS.map((title) => libraryChapterFixture({ title }))),
@@ -123,7 +129,7 @@ async function answerRight(page: Page) {
 }
 
 test.describe("A chapter's test", () => {
-  test("tells a passed test on its own page, and Enter goes back to the chapter", async ({
+  test("tells a passed test on its own page, then what it earned, and Enter goes back to the chapter", async ({
     browser,
   }) => {
     const { chapterId, goal, user } = await createTestOutLearner();
@@ -151,10 +157,23 @@ test.describe("A chapter's test", () => {
     await expect(page.getByText("Your plan skips 1 lesson you already know.")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Undo" })).toBeVisible();
 
-    await expect(page.getByRole("link", { name: /^Continue/u })).toHaveAttribute(
-      "href",
-      `/content/chapters/${chapterId}`,
+    // Sending the answers reads the page again, and the result still tells what the test earned.
+    const wayOn = page.getByRole("link", { name: /^Continue/u });
+    await expect(wayOn).toBeHidden();
+
+    await pressThrough(
+      page,
+      () => page.keyboard.press("Enter"),
+      page.getByRole("heading", { level: 1, name: "Energy" }),
     );
+
+    await pressThrough(
+      page,
+      () => page.keyboard.press("Enter"),
+      page.getByRole("heading", { level: 1, name: "Chapter finished" }),
+    );
+
+    await expect(wayOn).toHaveAttribute("href", `/content/chapters/${chapterId}`);
 
     await expect(
       prisma.planItem.count({ where: { plan: { goalId: goal.id }, status: "testedOut" } }),
