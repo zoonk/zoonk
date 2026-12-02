@@ -83,8 +83,8 @@
     <string name="challenge_moved_title">Moved to %1$s</string>
     <string name="challenge_moved_detail">Your plan moved later lessons to make room for it.</string>
     <string name="challenge_undo">Undo</string>
-    <string name="challenge_move_before_monday">A weekly challenge or mock exam can move only to a day on or after next Monday. It stays where it is.</string>
-    <string name="challenge_move_collision">That day already has a weekly challenge or mock exam, so this one stays where it is.</string>
+    <string name="challenge_move_before_monday">This can move only to a day on or after next Monday. It stays where it is.</string>
+    <string name="challenge_move_collision">That day already has The Trickster, a conversation or a mock exam, so this one stays where it is.</string>
     <string name="challenge_move_no_room">Your plan can\'t make room for this challenge on Monday. It stays where it is.</string>
     <!-- %1$s is the mock's length, like 5 hr, describing the mock as in "a 5-hour mock exam"; %2$s is the day it would move to, like Nov 3 ("on Nov 3"). -->
     <string name="challenge_move_unfunded">Your plan can\'t make room for this %1$s mock exam on %2$s. It stays where it is.</string>
