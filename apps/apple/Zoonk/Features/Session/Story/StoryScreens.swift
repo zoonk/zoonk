@@ -257,7 +257,10 @@ private struct StoryLevelScreen: View {
         comment: "A story screen's title: the level the learner just reached.")
     ) {
       ZStack {
-        StoryLevelBelt(color: level.color, level: level.level)
+        LevelBelt(
+          belt: ProgressBelt(rawValue: level.color) ?? .white, level: level.level, marked: true
+        )
+        .frame(maxWidth: 300)
         StoryBurst()
       }
     } readouts: {
@@ -278,35 +281,23 @@ private struct StoryLevelScreen: View {
   }
 }
 
-/// Stands in for the level's belt until the shared belt lands: the belt's color as a band with the
-/// level on it.
-private struct StoryLevelBelt: View {
-  let color: String
-  let level: Int
-
-  var body: some View {
-    let belt = ProgressBelt(rawValue: color) ?? .white
-
-    BeltDrawing(
-      level: LevelProgress(
-        belt: belt, bpPerLevel: 1, bpToNextLevel: 0, isMaxLevel: true, level: level,
-        nextBelt: nil, progressInLevel: 0, totalBrainPower: 0),
-      isWide: false
-    )
-    .frame(maxWidth: 300)
-  }
-}
-
 private struct StoryEnergyScreen: View {
   let energy: StoryBeat.Energy
   let arrives: Bool
+
+  /// The beat fills the last tenth it rose by.
+  private static let step = 10
 
   var body: some View {
     DuelStage(
       title: Text("Energy", tableName: "Session", comment: "A story screen's title: Energy rose.")
     ) {
       VStack(spacing: 16) {
-        StoryEnergyBattery(share: Double(energy.reached) / 100)
+        EnergyBattery(
+          share: Double(energy.reached) / 100,
+          from: arrives ? Double(max(0, energy.reached - Self.step)) / 100 : nil, size: .object
+        )
+        .frame(width: 176)
         Text(energy.reached, format: .number)
           .typeStyle(.readout)
           .font(.system(size: 72, weight: .semibold, design: .rounded))
@@ -316,17 +307,6 @@ private struct StoryEnergyScreen: View {
     } readouts: {
       EmptyView()
     }
-  }
-}
-
-/// Stands in for Energy's battery until the shared battery lands.
-private struct StoryEnergyBattery: View {
-  let share: Double
-
-  var body: some View {
-    Image(systemName: "battery.100percent", variableValue: share)
-      .font(.system(size: 96, weight: .regular))
-      .foregroundStyle(.success)
   }
 }
 

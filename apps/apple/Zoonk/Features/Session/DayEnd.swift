@@ -361,7 +361,7 @@ private struct GoalNumber: View {
     ) {
       VStack(spacing: 32) {
         GoalPercent(share: rise.before + rise.gained)
-        StageGainMeter(before: rise.before, gained: rise.gained)
+        GainMeter(before: rise.before, gained: rise.gained, size: .stage)
           .frame(maxWidth: 320)
       }
     } readouts: {
@@ -399,50 +399,6 @@ private struct GoalPercent: View {
     .foregroundStyle(Color(.foreground))
     .minimumScaleFactor(0.5)
     .lineLimit(1)
-  }
-}
-
-/// Main's `GainMeter` at its stage size: what there was before, then today's gain taller with a
-/// halo, filling in once.
-private struct StageGainMeter: View {
-  let before: Double
-  let gained: Double
-
-  @Environment(\.celebrates) private var celebrates
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @State private var filled = false
-
-  var body: some View {
-    let had = min(max(before, 0), 1)
-    let gain = min(1 - had, max(gained, 0))
-    let fills = celebrates && !reduceMotion
-
-    GeometryReader { proxy in
-      let gap: CGFloat = 3
-      let width = proxy.size.width - gap * 2
-
-      HStack(spacing: gap) {
-        Capsule().fill(.success)
-          .frame(width: max(width * had, 4), height: 12)
-        Capsule().fill(.success)
-          .frame(width: max(width * gain, 6), height: 20)
-          .background {
-            Capsule().fill(Color.success.opacity(0.2)).padding(-4)
-          }
-          .scaleEffect(x: fills && !filled ? 0.001 : 1, anchor: .leading)
-        Capsule().fill(.surface3)
-          .frame(height: 12)
-      }
-      .frame(maxHeight: .infinity)
-    }
-    .frame(height: 28)
-    .task {
-      guard fills, !filled else { return }
-
-      withAnimation(.easeOut(duration: .fill).delay(.beat)) {
-        filled = true
-      }
-    }
   }
 }
 
