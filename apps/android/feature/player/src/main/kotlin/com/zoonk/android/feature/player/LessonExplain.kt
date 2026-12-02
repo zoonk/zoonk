@@ -112,7 +112,7 @@ fun LessonExplain(
         shown.rightReason()?.let { RichText(it, style = reading) }
 
         boardMisses?.invoke()
-        ActivityExplainParts(step, shown.answer)
+        ActivityExplainParts(step, shown.answer, result)
         (step.content as? StepContent.Language)?.wordHints?.let { WordHintsView(it) }
         if (shown.canAskWhy()) explainAnswer()
         recap()

@@ -21,6 +21,7 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.player.steps.boardExplains
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.ui.components.AnswerDiffPart
 import com.zoonk.android.ui.components.AnswerFix
@@ -252,7 +253,6 @@ fun ShownVerdict.explains(
     val answer = barAnswer()
     val more = verdictReason(result.feedback, language).more
     val longAnswer = result.correctAnswer != null && result.checked && answer !is BarAnswer.Text
-    val matchPairs = (step.content as? StepContent.Activity)?.frame?.template == "matchPairs"
 
     return more ||
         (longAnswer && !result.isCorrect && answer !is BarAnswer.Diff) ||
@@ -263,7 +263,7 @@ fun ShownVerdict.explains(
         step.content.wordHints != null ||
         canAskWhy() ||
         boardMisses ||
-        (matchPairs && !result.isCorrect) ||
+        step.boardExplains(this.answer, result) ||
         recap ||
         (!step.isLanguageStep && step.citation != null)
 }

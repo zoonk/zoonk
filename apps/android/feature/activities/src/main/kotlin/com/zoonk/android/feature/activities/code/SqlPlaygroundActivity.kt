@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,10 +55,12 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
-import com.zoonk.android.feature.activities.ActivityReason
-import com.zoonk.android.feature.activities.ActivityReasons
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ExplainLine
+import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.ui.code.CodeListing
@@ -88,6 +91,7 @@ val sqlPlaygroundRenderer =
         badge = { null },
         canvas = { SqlPlaygroundActivity(it) },
         showsData = { true },
+        explain = ActivityExplain { SqlPlaygroundExplain(it) },
     )
 
 /** SQL's own word, never translated. */
@@ -147,42 +151,40 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
     ActivityCanvas {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { fields.tables.forEach { SqlTableViewer(it) } }
 
-        // Main keeps a checked query read-only, with its tools disabled.
-        if (!props.isChecked || query.text.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val label = stringResource(R.string.activities_code_query)
-                Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
-                CodeEditor(
-                    state = query,
-                    scanner = rememberCodeScanner(SandboxLanguage.Sql.id),
-                    label = label,
-                    placeholder = "SELECT",
-                    focusRequester = focus,
-                    onSubmit = ::runQuery,
-                    readOnly = props.isLocked || props.isChecked,
-                )
-                SnippetBar(
-                    snippets = sqlSnippets(fields.tables),
-                    label = stringResource(R.string.activities_code_sql_words),
-                    enabled = !props.isLocked && !props.isChecked,
-                ) { snippet ->
-                    query.insertSnippet(snippet)
-                    focus.requestFocus()
-                }
-                SandboxRunBar(
-                    isExploring = props.isExploring,
-                    canRun =
-                        !props.isChecked &&
-                            query.text
-                                .toString()
-                                .jsTrim()
-                                .isNotEmpty(),
-                    hasRun = run != null,
-                    isRunning = editorRun.isRunning,
-                    onRun = ::runQuery,
-                    onRetry = if (runtime.status == SandboxRuntimeStatus.Failed) runtime::retry else null,
-                )
+        // Main keeps a checked query read-only, with its tools disabled, so nothing under it moves.
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val label = stringResource(R.string.activities_code_query)
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+            CodeEditor(
+                state = query,
+                scanner = rememberCodeScanner(SandboxLanguage.Sql.id),
+                label = label,
+                placeholder = "SELECT",
+                focusRequester = focus,
+                onSubmit = ::runQuery,
+                readOnly = props.isLocked || props.isChecked,
+            )
+            SnippetBar(
+                snippets = sqlSnippets(fields.tables),
+                label = stringResource(R.string.activities_code_sql_words),
+                enabled = !props.isLocked && !props.isChecked,
+            ) { snippet ->
+                query.insertSnippet(snippet)
+                focus.requestFocus()
             }
+            SandboxRunBar(
+                isExploring = props.isExploring,
+                canRun =
+                    !props.isChecked &&
+                        query.text
+                            .toString()
+                            .jsTrim()
+                            .isNotEmpty(),
+                hasRun = run != null,
+                isRunning = editorRun.isRunning,
+                onRun = ::runQuery,
+                onRetry = if (runtime.status == SandboxRuntimeStatus.Failed) runtime::retry else null,
+            )
         }
 
         // What a run did, under Run, where its result appears.
@@ -204,7 +206,6 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
         }
 
         if (result != null) SqlResult(result, expected.takeIf { props.isChecked }, editorRun.isStale, status)
-        if (props.isChecked && expected != null) SqlReview(fields, expected, props.isCorrect == true, result)
     }
 }
 
@@ -444,7 +445,13 @@ private fun SqlResult(
     }
 }
 
-/** Main's `SqlReview`: the expected rows and likely mistakes after a miss, and a query that works. */
+/** Main's `SqlPlaygroundExplain`: the rows the query had to return, the mistakes that miss them and a query that works. */
+@Composable
+private fun SqlPlaygroundExplain(checked: ActivityChecked) {
+    val expected = (checked.expected.interaction as? ActivityExpectedAnswer.ActivityExpectedRowsValue)?.value ?: return
+    SqlReview((checked.content as SqlPlaygroundContent).value.fields, expected, checked.isCorrect, checked.answer.rows)
+}
+
 @Composable
 private fun SqlReview(
     fields: SqlFields,
@@ -475,10 +482,10 @@ private fun SqlReview(
                 )
             }
             if (fields.mistakes.isNotEmpty()) {
-                ActivityReasons {
+                ExplainLines {
                     fields.mistakes.forEach { item ->
-                        ActivityReason(item.feedback) {
-                            RichText(item.mistake, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+                        ExplainLine(note = { RichText(item.feedback, style = LocalTextStyle.current) }) {
+                            RichText(item.mistake, style = LocalTextStyle.current)
                         }
                     }
                 }

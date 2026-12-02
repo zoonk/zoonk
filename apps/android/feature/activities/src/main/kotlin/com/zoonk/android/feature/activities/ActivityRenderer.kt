@@ -61,10 +61,27 @@ data class ActivityBadge(
     @DrawableRes val icon: Int,
 )
 
+/** A checked board as Explain reads it: the answer the server checked and the end state it expected. */
+data class ActivityChecked(
+    val content: ActivityStepContent,
+    val answer: ActivityAnswer?,
+    val expected: ActivityExpected?,
+    val isCorrect: Boolean,
+)
+
+/**
+ * Main's renderer `explain`: what a board's check has to say in words. The board itself only draws the right state, so nothing
+ * on its screen moves to make room for a sentence; [shows] says whether there's anything, so the bar offers Explain only then.
+ */
+class ActivityExplain(
+    val shows: (ActivityChecked) -> Boolean = { true },
+    val content: @Composable (ActivityChecked) -> Unit,
+)
+
 /**
  * Main's `ActivityRenderer`: a template's canvas, its badge, whether its check comes before the
  * canvas, whether it shows its data's source, what a number key picks on its canvas (picking
- * the current answer again clears it), and what its [feedback] adds under the verdict. The frame
+ * the current answer again clears it), and what its check says in Explain ([explain]). The frame
  * draws everything else.
  */
 class ActivityRenderer(
@@ -73,5 +90,5 @@ class ActivityRenderer(
     val checkFirst: (ActivityStepContent) -> Boolean = { false },
     val showsData: (ActivityStepContent) -> Boolean = { false },
     val keyPick: ((ActivityStepContent, Int) -> ActivityAnswer?)? = null,
-    val feedback: (@Composable (ActivityStepContent, ActivityAnswer?) -> Unit)? = null,
+    val explain: ActivityExplain? = null,
 )

@@ -25,6 +25,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
@@ -452,13 +454,29 @@ private fun ActivityDataNote(frame: ActivityFrame) {
     }
 }
 
+private fun LessonStep.checkedBoard(
+    answer: LessonAnswer?,
+    result: StepResult,
+): Pair<ActivityExplain, ActivityChecked>? {
+    val content = content as? StepContent.Activity ?: return null
+    val explain = content.frame.renderer?.explain ?: return null
+    val checked = ActivityChecked(content.content, (answer as? LessonAnswer.Activity)?.answer, result.expected, result.isCorrect)
+    return (explain to checked).takeIf { result.checked && explain.shows(checked) }
+}
+
+/** Main's `activityExplains`: whether a checked board has words for Explain beyond the bar's one reason. */
+fun LessonStep.boardExplains(
+    answer: LessonAnswer?,
+    result: StepResult,
+): Boolean = checkedBoard(answer, result) != null
+
+/** Main's `ActivityExplain`: what a checked board says in words, which the board itself leaves out. */
 @Composable
 fun ActivityExplainParts(
     step: LessonStep,
     answer: LessonAnswer?,
+    result: StepResult,
 ) {
-    val content = step.content as? StepContent.Activity ?: return
-    content.frame.renderer
-        ?.feedback
-        ?.invoke(content.content, (answer as? LessonAnswer.Activity)?.answer)
+    val (explain, checked) = step.checkedBoard(answer, result) ?: return
+    explain.content(checked)
 }
