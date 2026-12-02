@@ -54,6 +54,23 @@ fun WeekdayPicker(
     }
 }
 
+/**
+ * Main's `StudyDayMarks`: the same seven days as marks to read, not toggles, a study day filled and a
+ * day off dashed. The row as a whole is what a screen makes tappable and names for TalkBack.
+ */
+@Composable
+fun WeekdayMarks(
+    isOn: (weekday: Int) -> Boolean,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier.widthIn(max = WEEK_WIDTH).fillMaxWidth().clearAndSetSemantics {}) {
+        val size = min(DAY_SIZE * glyphScale(), (maxWidth - DAY_GAP * (DAYS_PER_WEEK - 1)) / DAYS_PER_WEEK)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            MONDAY_TO_SUNDAY.forEach { weekday -> DayCircle(weekday, isOn(weekday), enabled = true, size) }
+        }
+    }
+}
+
 @Composable
 private fun DayToggle(
     weekday: Int,
@@ -62,13 +79,8 @@ private fun DayToggle(
     onToggle: (Boolean) -> Unit,
     size: androidx.compose.ui.unit.Dp,
 ) {
-    val locale = currentLocale()
-    val names = weekdayNames(locale)
+    val names = weekdayNames(currentLocale())
     val day = DayOfWeek.of(if (weekday == 0) DAYS_PER_WEEK else weekday)
-    val colors = MaterialTheme.colorScheme
-    val ink = if (on) colors.surface else colors.onSurfaceVariant
-    val fill = colors.onSurface
-    val ring = colors.outline
 
     // The tap reaches past a small circle to the 48dp a finger needs.
     Box(
@@ -78,33 +90,50 @@ private fun DayToggle(
             .semantics { contentDescription = names.full.getValue(day) },
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier
-                .size(size)
-                .clip(CircleShape)
-                .drawBehind {
-                    if (on) {
-                        drawCircle(fill)
-                    } else {
-                        val stroke = 1.dp.toPx()
-                        drawCircle(
-                            ring,
-                            radius = (this.size.minDimension - stroke) / 2,
-                            style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH.toPx(), DASH.toPx()))),
-                        )
-                    }
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = names.narrow.getValue(day),
-                modifier = Modifier.clearAndSetSemantics {},
-                color = if (enabled) ink else ink.disabledEmphasis(),
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Clip,
-            )
-        }
+        DayCircle(weekday, on, enabled, size)
+    }
+}
+
+@Composable
+private fun DayCircle(
+    weekday: Int,
+    on: Boolean,
+    enabled: Boolean,
+    size: androidx.compose.ui.unit.Dp,
+) {
+    val names = weekdayNames(currentLocale())
+    val day = DayOfWeek.of(if (weekday == 0) DAYS_PER_WEEK else weekday)
+    val colors = MaterialTheme.colorScheme
+    val ink = if (on) colors.surface else colors.onSurfaceVariant
+    val fill = colors.onSurface
+    val ring = colors.outline
+
+    Box(
+        Modifier
+            .size(size)
+            .clip(CircleShape)
+            .drawBehind {
+                if (on) {
+                    drawCircle(fill)
+                } else {
+                    val stroke = 1.dp.toPx()
+                    drawCircle(
+                        ring,
+                        radius = (this.size.minDimension - stroke) / 2,
+                        style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH.toPx(), DASH.toPx()))),
+                    )
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = names.narrow.getValue(day),
+            modifier = Modifier.clearAndSetSemantics {},
+            color = if (enabled) ink else ink.disabledEmphasis(),
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Clip,
+        )
     }
 }
 
