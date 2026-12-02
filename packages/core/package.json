@@ -134,6 +134,7 @@
     "./exams/results/exam-result-contract": "./src/exams/results/exam-result-contract.ts",
     "./exams/results/report-exam-result": "./src/exams/results/report-exam-result.ts",
     "./exams/scoring/exam-scales": "./src/exams/scoring/exam-scales.ts",
+    "./exams/scoring/irt": "./src/exams/scoring/irt.ts",
     "./exams/scoring/net-score": "./src/exams/scoring/net-score.ts",
     "./exams/scoring/written-points-contract": "./src/exams/scoring/written-points-contract.ts",
     "./exams/statutes/statute-articles": "./src/exams/statutes/statute-articles.ts",
