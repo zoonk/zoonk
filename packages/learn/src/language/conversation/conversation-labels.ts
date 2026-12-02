@@ -19,7 +19,10 @@ export function useSpeakingMockTitle() {
 }
 
 export function useConversationTitle(
-  conversation: Pick<LanguageConversationView, "challenge" | "exam" | "examTask" | "kind">,
+  conversation: Pick<
+    LanguageConversationView,
+    "challenge" | "exam" | "examTask" | "kind" | "weeklyActivity"
+  >,
 ) {
   const t = useExtracted();
   const mockTitle = useSpeakingMockTitle();
@@ -32,7 +35,7 @@ export function useConversationTitle(
     return conversation.examTask.title;
   }
 
-  if (conversation.challenge === "weekly") {
+  if (conversation.weeklyActivity === "conversation" || conversation.challenge === "weekly") {
     return t({
       description:
         "A week's live voice call in the language being learned, a lesson with no pass mark.",
