@@ -46,6 +46,119 @@ export const KIT_PIECES = [
       "Where the verdict bar's Explain row opens: a full-height sheet on a phone, the aside's place beside the task.",
     title: "Explain's shell",
   },
+  {
+    file: "packages/learn/src/_components/stage.tsx",
+    id: "stage",
+    states: [
+      { id: "story", label: "Try it" },
+      { id: "done-lesson", label: "Lesson done" },
+      { id: "done-review", label: "Review done" },
+      { id: "done-practice", label: "Practice done" },
+      { id: "three", label: "Three readouts" },
+      { id: "long", label: "Many answers" },
+      { id: "mission", label: "One label" },
+      { id: "level", label: "Level" },
+      { id: "belt", label: "New belt" },
+      { id: "energy", label: "Energy" },
+      { id: "week", label: "Week" },
+      { id: "goal", label: "Goal" },
+      { id: "win", label: "Duel won" },
+      { id: "loss", label: "Duel lost" },
+      { id: "certificate", label: "Second choice" },
+    ],
+    summary:
+      "A story screen: one object, a title, then at most one label or one row of up to three readouts, over the bar. Every screen of a story keeps the same rooms.",
+    title: "Stage",
+  },
+  {
+    file: "packages/learn/src/_components/stops-line.tsx",
+    id: "stops",
+    states: [
+      { id: "live", label: "Try it" },
+      { id: "lesson", label: "Lesson next" },
+      { id: "review", label: "Review next" },
+      { id: "last", label: "Last stop" },
+      { id: "first", label: "First stop" },
+      { id: "waiting", label: "Waiting" },
+      { id: "failed", label: "Failed" },
+      { id: "locked", label: "Locked" },
+      { id: "many", label: "Many stops" },
+      { id: "stopped", label: "Stopped early" },
+    ],
+    summary:
+      "Up next: the day as a line of stops. Done stops are blue checks, the next one is large with its kind's mark, later ones are small outlines.",
+    title: "Line of stops",
+  },
+  {
+    file: "packages/learn/src/_components/limit-row.tsx",
+    id: "limit-row",
+    states: [
+      { id: "cap", label: "At the cap" },
+      { id: "month", label: "Monthly cap" },
+      { id: "unknown", label: "No allowance known" },
+      { id: "left", label: "A few left" },
+      { id: "plus", label: "Subscribed" },
+      { id: "guest", label: "No account" },
+      { id: "break", label: "Short break" },
+      { id: "back", label: "Back again" },
+      { id: "action", label: "With an action" },
+      { id: "screen", label: "On its screen" },
+    ],
+    summary:
+      "A limit as one row where the thing it limits is started: the allowance as cells in ink, the day more comes back, Subscribe as a small outline button. Every limit notice draws it.",
+    title: "Limit row",
+  },
+  {
+    file: "packages/ui/src/components/belt.tsx",
+    id: "belt",
+    states: [
+      { id: "live", label: "Try it" },
+      { id: "levels", label: "Levels" },
+      { id: "colors", label: "Every belt" },
+      { id: "marks", label: "As a mark" },
+    ],
+    summary:
+      "A belt drawn as a belt: tied and stitched with a white stripe per level on its rank bar, or as a small knotted mark in its color, folded while it's still ahead.",
+    title: "Belt",
+  },
+  {
+    file: "packages/ui/src/components/energy-battery.tsx",
+    id: "energy",
+    states: [
+      { id: "live", label: "Try it" },
+      { id: "levels", label: "Every charge" },
+      { id: "marks", label: "In a row" },
+    ],
+    summary:
+      "Energy as a battery on its side that fills in amber: five cells as a screen's object, one fill as a row's mark, and the charge it gained filling in once.",
+    title: "Energy battery",
+  },
+  {
+    file: "packages/learn/src/_components/gain-meter.tsx",
+    id: "gain-meter",
+    states: [
+      { id: "live", label: "Try it" },
+      { id: "stage", label: "On a story screen" },
+      { id: "line", label: "In a column" },
+      { id: "edges", label: "Every share" },
+    ],
+    summary:
+      "What there was before plus what was just gained, in one meter: the gain taller with a halo on a story screen, lighter in a column. A task's end and a mock result's plan step draw the same one.",
+    title: "Before-plus-gained meter",
+  },
+  {
+    file: "packages/learn/src/_components/question-actions.tsx",
+    id: "second-choice",
+    states: [
+      { id: "back", label: "After the way back" },
+      { id: "alone", label: "No way back" },
+      { id: "buddy", label: "With the buddy" },
+      { id: "long", label: "Long words" },
+    ],
+    summary:
+      "A step's quiet second choice: an outline button in the bar before the main action, never a text link under the bar.",
+    title: "The bar's second choice",
+  },
 ] as const satisfies readonly KitPiece[];
 
 export type KitPieceId = (typeof KIT_PIECES)[number]["id"];
