@@ -7003,7 +7003,7 @@
       }
     },
     "%lld of %lld" : {
-      "comment" : "A subject's first answers to unseen questions that were right, of all of them\nLessons done of the chapter's lessons\nLessons studied or already known, of the plan's lessons",
+      "comment" : "A subject's first answers to unseen questions that were right, of all of them\nLessons studied or already known, of the plan's lessons",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7423,7 +7423,7 @@
       }
     },
     "%lld of %lld lessons done" : {
-      "comment" : "Spoken on a started chapter, before its title",
+      "comment" : "Spoken for a chapter's or a unit's lessons meter\nSpoken on a started chapter, before its title",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28143,7 +28143,7 @@
       }
     },
     "Practice" : {
-      "comment" : "Name of an exam plan's practice phase\nSection of a chapter's practice",
+      "comment" : "Name of an exam plan's practice phase\nSection of a chapter's practice\nStarts practice on a finished chapter or unit",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32959,124 +32959,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınav stratejisini planından çıkaralım mı?"
-          }
-        }
-      }
-    },
-    "Take the test and skip the chapter" : {
-      "comment" : "What the chapter's test-out does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mach den Test und überspring das Kapitel"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hacer la prueba y saltar el capítulo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passe le test pour sauter le chapitre"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fai il test e salta il capitolo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テストを受けて章をスキップする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "테스트 보고 챕터 건너뛰기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zrób test i pomiń rozdział"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faça o teste e pule o capítulo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testi çöz ve üniteyi atla"
-          }
-        }
-      }
-    },
-    "Take the test and skip the unit" : {
-      "comment" : "What the unit's test-out does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mach den Test und überspring die Einheit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hacer la prueba y saltar la unidad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passe le test pour sauter l’unité"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fai il test e salta l’unità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テストを受けてユニットをスキップする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "테스트 보고 단원 건너뛰기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zrób test i pomiń dział"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faça o teste e pule a unidade"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testi çöz ve üniteyi atla"
           }
         }
       }
@@ -43610,6 +43492,18 @@
     },
     "Your plan at a glance" : {
       "comment" : "Spoken name of the Plan's top"
+    },
+    "Next chapter" : {
+      "comment" : "Opens the plan's next chapter"
+    },
+    "Next unit" : {
+      "comment" : "Opens the plan's next language unit"
+    },
+    "Nothing to practice in this unit yet." : {
+      "comment" : "Says the unit has nothing to practice"
+    },
+    "Take the test" : {
+      "comment" : "What the test-out row opens"
     }
   },
   "version" : "1.0"

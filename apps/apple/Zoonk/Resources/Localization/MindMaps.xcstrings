@@ -2222,65 +2222,6 @@
         }
       }
     },
-    "Its main ideas in one picture" : {
-      "comment" : "What a chapter's mind map is",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Wichtigste aus dem Kapitel in einem Bild"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sus ideas principales en una imagen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ses idées principales en une image"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le idee principali del capitolo in un’immagine"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この章のポイントを1枚の図に"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "핵심 내용을 한 장의 그림으로"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Główne zagadnienia rozdziału na jednym obrazku"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As principais ideias do capítulo em uma imagem"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ana kavramları tek bir görselde"
-          }
-        }
-      }
-    },
     "Its picture had mistakes, so here's the mind map as text." : {
       "comment" : "A map whose picture failed its check, shown as its outline",
       "localizations" : {

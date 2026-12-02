@@ -134,8 +134,16 @@ private struct ChapterContent: View {
         referenceSection(mapFirst: false)
       }
     }
-    .bottomBar {
-      if let next = lessons.first(where: { $0.state == .next }) {
+    .bottomBar(note: lessons.everyLessonDone ? practicing.note : nil) {
+      if lessons.everyLessonDone {
+        FinishedBarActions(
+          next: chapter.chapter.nextChapterId.map { chapterId in
+            (
+              Text("Next chapter", tableName: "Plan", comment: "Opens the plan's next chapter"),
+              { router.open(.chapter(chapterId: chapterId)) }
+            )
+          }, isPracticing: practicing.isRunning, practice: practice)
+      } else if let next = lessons.first(where: { $0.state == .next }) {
         Button {
           router.open(.lesson(lessonId: next.lessonId))
         } label: {
@@ -160,10 +168,17 @@ private struct ChapterContent: View {
 
   private var header: some View {
     Section {
-      PageHeader(
-        Text(chapter.chapter.title),
-        facts: facts
-      )
+      PageHeader(Text(chapter.chapter.title))
+
+      if !lessons.isEmpty {
+        LessonsMeter(lessons: lessons, place: place)
+          .listRowSeparator(.hidden)
+      } else {
+        Text(verbatim: place)
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
+          .listRowSeparator(.hidden)
+      }
     }
   }
 
@@ -176,7 +191,10 @@ private struct ChapterContent: View {
 
   @ViewBuilder
   private var practiceSection: some View {
-    if chapter.testOut.available || chapter.mistakes.open > 0 {
+    // A finished chapter's bar offers practice itself.
+    let showsMistakes = !lessons.everyLessonDone && chapter.mistakes.open > 0
+
+    if chapter.testOut.available || showsMistakes {
       Section {
         if chapter.testOut.available {
           Button {
@@ -184,19 +202,20 @@ private struct ChapterContent: View {
           } label: {
             ListRow(
               Text(
-                "Already know this?", tableName: "Plan",
-                comment: "Offers the chapter's test-out"),
-              description: Text(
-                "Take the test and skip the chapter", tableName: "Plan",
-                comment: "What the chapter's test-out does")
+                "Already know this?", tableName: "Plan", comment: "Offers the chapter's test-out")
             ) {
-              KindDot(kind: .practice)
+              Image(systemName: "forward")
+                .foregroundStyle(.mutedForeground)
+                .accessibilityHidden(true)
+            } trailing: {
+              Text("Take the test", tableName: "Plan", comment: "What the test-out row opens")
+                .typeStyle(.meta)
             }
             .disclosureChevron()
           }
         }
 
-        if chapter.mistakes.open > 0 {
+        if showsMistakes {
           Button {
             practice()
           } label: {
@@ -234,25 +253,10 @@ private struct ChapterContent: View {
     }
   }
 
-  /// Where the chapter sits, then all its lessons and their time; the lesson list counts how many
-  /// of the plan's are done.
-  private var facts: [String] {
-    let minutes = lessons.reduce(0) { $0 + $1.minutes }
-    let place = String(
+  private var place: String {
+    String(
       localized: "Chapter \(chapter.chapter.position)", table: "Plan",
       locale: .appLanguage, comment: "A chapter's number")
-
-    guard !lessons.isEmpty else {
-      return [place]
-    }
-
-    return [
-      place,
-      String(
-        localized: "\(lessons.count) lessons", table: "Plan",
-        locale: .appLanguage, comment: "How many lessons a chapter has"),
-      planDurationText(minutes: Double(minutes)),
-    ]
   }
 
   private var practiceNote: String? {
@@ -260,34 +264,12 @@ private struct ChapterContent: View {
   }
 
   private func practice() {
-    practicing.run { [store, goal, chapter] in
-      switch await store.practice(goalId: goal.id, areaId: chapter.chapter.chapterId) {
-      case .done(.opened(let route)):
-        return PracticeEnd.opened(route)
-      case .done(.nothingToPractice):
-        return PracticeEnd.note(
-          String(
-            localized: "Nothing to practice in this chapter yet.", table: "Plan",
-            comment: "Says the chapter has nothing to practice"))
-      case .failed:
-        return PracticeEnd.note(
-          String(
-            localized: "That didn't work. Try again in a moment.", table: "Plan",
-            comment: "Says the practice didn't start"))
-      case .obsolete:
-        return nil
-      }
-    } then: { [router] ended in
-      if case .opened(let route) = ended {
-        router.open(route)
-      }
-    }
+    practicing.practice(
+      areaId: chapter.chapter.chapterId, goalId: goal.id, store: store, router: router,
+      nothingToPractice: String(
+        localized: "Nothing to practice in this chapter yet.", table: "Plan",
+        comment: "Says the chapter has nothing to practice"))
   }
-}
-
-private enum PracticeEnd {
-  case opened(AppRoute)
-  case note(String)
 }
 
 private struct ChapterReferenceSection: View {
