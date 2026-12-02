@@ -7,6 +7,8 @@
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">Off</string>
     <string name="settings_profile">Profile</string>
+    <!-- Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty. -->
+    <string name="settings_profile_name_preview">Your name</string>
     <string name="settings_profile_needs_account">Create an account to have a profile. Your plan and progress come with you.</string>
     <string name="settings_save">Save</string>
     <string name="settings_saved">Saved.</string>

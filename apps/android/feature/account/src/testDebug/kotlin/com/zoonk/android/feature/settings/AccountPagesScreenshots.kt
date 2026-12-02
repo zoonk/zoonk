@@ -1,0 +1,82 @@
+package com.zoonk.android.feature.settings
+
+import android.os.Looper
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.ANA
+import com.zoonk.android.data.SessionState
+import com.zoonk.android.data.account
+import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.writeRender
+import com.zoonk.android.ui.theme.ZoonkTheme
+import kotlinx.coroutines.launch
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** Profile, Preferences, Reminders and Help for a signed-in learner, written only with `-Pzoonk.shots=<folder>`. No goldens. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class AccountPagesScreenshots {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val folder = System.getProperty("zoonk.shots").orEmpty()
+
+    @Before
+    fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun profile() = capture("profile-phone") { app, navigator -> ProfileScreen(app, navigator) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun profileDark() = capture("profile-phone-dark") { app, navigator -> ProfileScreen(app, navigator) }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 2f)
+    fun profileLargeText() = capture("profile-large-text") { app, navigator -> ProfileScreen(app, navigator) }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun profileWide() = capture("profile-wide") { app, navigator -> ProfileScreen(app, navigator) }
+
+    private fun capture(
+        name: String,
+        prepare: AppContainer.() -> Unit = {},
+        screen: @Composable (AppContainer, AppNavigator) -> Unit,
+    ) {
+        val app = AppContainer.preview(compose.activity, account = account(ANA))
+        app.scope.launch { app.sessions.restore() }
+        repeat(RESTORE_TRIES) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (app.sessions.state.value is SessionState.SignedIn) return@repeat
+            Thread.sleep(RESTORE_WAIT_MILLIS)
+        }
+        check(app.sessions.state.value is SessionState.SignedIn)
+        app.prepare()
+        compose.setContent { ZoonkTheme { screen(app, rememberAppNavigator()) } }
+        compose.waitForIdle()
+        val bitmap = compose.onRoot().captureRender().asAndroidBitmap()
+        writeRender(File(folder, "$name.png").apply { parentFile?.mkdirs() }, bitmap)
+    }
+
+    private companion object {
+        const val RESTORE_TRIES = 100
+        const val RESTORE_WAIT_MILLIS = 20L
+    }
+}
