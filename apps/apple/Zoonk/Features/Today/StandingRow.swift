@@ -79,15 +79,52 @@ struct StandingRow<Content: View>: View {
   var markedDate: String?
   @Binding var isOpen: Bool
   var onDismiss: (() -> Void)?
+  /// Opens a sheet the screen keeps, such as the Plan's schedule, in place of `content`'s.
+  var action: (() -> Void)?
   @ViewBuilder let content: Content
 
   var body: some View {
-    SheetRow(title: Text(title), isOpen: $isOpen, onDismiss: onDismiss) {
-      StandingMark(standing: standing)
-    } trailing: {
-      StandingRings(days: days, localDate: localDate, markedDate: markedDate)
-    } content: {
-      content
+    if let action {
+      Button(action: action) {
+        ListRow(Text(title)) {
+          StandingMark(standing: standing)
+        } trailing: {
+          rings
+        }
+        .disclosureChevron()
+      }
+      .tint(.primary)
+    } else {
+      SheetRow(title: Text(title), isOpen: $isOpen, onDismiss: onDismiss) {
+        StandingMark(standing: standing)
+      } trailing: {
+        rings
+      } content: {
+        content
+      }
+    }
+  }
+}
+
+extension StandingRow {
+  /// Seven rings fit beside the mark and the words only while they stop growing at the largest
+  /// text sizes; they're drawings, so they stay legible.
+  fileprivate var rings: some View {
+    StandingRings(days: days, localDate: localDate, markedDate: markedDate)
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+  }
+}
+
+extension StandingRow where Content == EmptyView {
+  init(
+    standing: Standing, title: String, days: [StudyWeek.Day], localDate: String,
+    markedDate: String? = nil, action: @escaping () -> Void
+  ) {
+    self.init(
+      standing: standing, title: title, days: days, localDate: localDate,
+      markedDate: markedDate, isOpen: .constant(false), action: action
+    ) {
+      EmptyView()
     }
   }
 }

@@ -22,10 +22,6 @@ private struct GoalPlanView: View {
 
   let goal: LearnerGoal
 
-  private func daysLeft(_ plan: GoalPlan?) -> (shown: String, spoken: String)? {
-    goal.isSettingUp ? nil : planDaysLeft(plan, goal: goal)
-  }
-
   var body: some View {
     let plan = store.plan(goalId: goal.id)
     let syllabus = store.syllabus(goalId: goal.id)
@@ -46,15 +42,6 @@ private struct GoalPlanView: View {
       }
     }
     .barTitleAfterHero(String(localized: "Plan", table: "Plan", comment: "Title of the Plan tab"))
-    .toolbar {
-      // A bar subtitle drawn from text drops its spoken form; a view keeps it.
-      if let days = daysLeft(plan.value?.plan) {
-        ToolbarItem(placement: .subtitle) {
-          Text(verbatim: days.shown)
-            .accessibilityLabel(Text(verbatim: days.spoken))
-        }
-      }
-    }
     .task(id: goal.contentCountry?.rebuild) {
       await learner.followRebuild(goalID: goal.id)
     }
@@ -92,27 +79,6 @@ private struct GoalPlanView: View {
         .lonePage()
     }
   }
-}
-
-/// The days left to a date still to come; nothing while the plan is set up or built, as main's.
-/// An estimated date's "~60 days left" reads "About 60 days left". A paused goal counts no days
-/// down to its own date; an exam's comes all the same.
-func planDaysLeft(_ plan: GoalPlan?, goal: LearnerGoal) -> (shown: String, spoken: String)? {
-  guard let plan, plan.ready, let targetDate = plan.schedule.targetDate, targetDate >= plan.today,
-    goal.kind == .exam || goal.status != .paused
-  else {
-    return nil
-  }
-
-  let days = PlanDate.days(from: plan.today, to: targetDate)
-
-  if days == 0 {
-    let line = String(
-      localized: "The day is here", table: "Plan", comment: "Plan subtitle on the goal's day")
-    return (line, line)
-  }
-
-  return daysLeftText(days, estimated: plan.schedule.targetDateEstimated)
 }
 
 /// Main's `daysLeftText`: the days left to a date, one way on every screen. An estimated date's
@@ -244,15 +210,10 @@ private struct PlanContent: View {
           BlockGridSection(asideWidth: 300) {
             VStack(alignment: .leading, spacing: 32) {
               PageSection {
-                PageHeader(
-                  Text("Plan", tableName: "Plan", comment: "Title of the Plan tab"),
-                  supporting: daysLeft(context)
-                ) {
+                PageHeader(Text("Plan", tableName: "Plan", comment: "Title of the Plan tab")) {
                   PlanHeaderActions(context: context)
                 }
                 .rowSeparatorHiddenBelow()
-                PlanRoadmapContent(context: context, structure: structure)
-                  .rowSeparatorHiddenBelow()
                 if structure != nil, let testRow = PlanTestRow(goalId: goal.id, plan: context.plan)
                 {
                   testRow
@@ -267,10 +228,15 @@ private struct PlanContent: View {
             }
 
             VStack(alignment: .leading, spacing: 32) {
-              PlanNumbersSection(context: context, syllabus: syllabus, timeShownBeside: true)
+              PageSection {
+                PlanSummary(context: context, syllabus: syllabus, opensPath: structure != nil)
+                  .rowSeparatorHiddenBelow()
+                PlanStandingRow(context: context)
+              } header: {
+                EmptyView()
+              }
               testedOutChange
               PlanSuggestionSection(context: context, answer: $slotAnswer, isInline: true)
-              PlanSettingsSection(context: context)
               PlanMoreSection(goal: goal)
             }
           }
@@ -279,11 +245,13 @@ private struct PlanContent: View {
         .paneSplit(true)
       } else {
         ZoonkList {
-          header(context, structure: structure)
+          header(context, syllabus: syllabus, structure: structure)
           rebuildNotice
-          PlanNumbersSection(context: context, syllabus: syllabus)
           testedOutChange
           PlanSuggestionSection(context: context, answer: $slotAnswer)
+          Section {
+            PlanStandingRow(context: context)
+          }
           structureSections(context: context, structure: structure, namesChoices: true)
           // The plan's settings are main's wide side column; a phone reaches them from Adjust plan.
           PlanMoreSection(goal: goal)
@@ -383,23 +351,15 @@ private struct PlanContent: View {
     }
   }
 
-  /// Main's `PlanHeader` subtitle: the days left to the goal's date, under the title.
-  private func daysLeft(_ context: PlanContext) -> Text? {
-    planDaysLeft(context.plan, goal: context.goal).map {
-      Text(verbatim: $0.shown).accessibilityLabel(Text(verbatim: $0.spoken))
-    }
-  }
-
-  private func header(_ context: PlanContext, structure: GoalSyllabus?) -> some View {
+  private func header(_ context: PlanContext, syllabus: GoalSyllabus?, structure: GoalSyllabus?)
+    -> some View
+  {
     Section {
-      PageHeader(
-        Text("Plan", tableName: "Plan", comment: "Title of the Plan tab"),
-        supporting: daysLeft(context)
-      ) {
+      PageHeader(Text("Plan", tableName: "Plan", comment: "Title of the Plan tab")) {
         PlanHeaderActions(context: context)
       }
       .listRowSeparator(.hidden)
-      PlanRoadmapContent(context: context, structure: structure)
+      PlanSummary(context: context, syllabus: syllabus, opensPath: structure != nil)
         .listRowSeparator(.hidden)
     }
   }

@@ -329,9 +329,6 @@ private struct PlanLinkReadout: View {
   let hours: Double
   let phases: [Double]
 
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       ViewThatFits(in: .horizontal) {
@@ -359,45 +356,24 @@ private struct PlanLinkReadout: View {
     return max(1, minutes < 60 ? minutes : Int(hours.rounded()) * 60)
   }
 
-  private var time: Text {
+  private var time: FigureLine {
     minutes < 60
-      ? figure(
+      ? FigureLine(
         AttributedString(
           localized: "**\(minutes)** min of study", table: "PlanLink",
-          comment: "A shared plan's study time under an hour, its number drawn large"),
-        style: .momentReadout)
-      : figure(
+          comment: "A shared plan's study time under an hour, its number drawn large"))
+      : FigureLine(
         AttributedString(
           localized: "**\(minutes / 60)** hr of study", table: "PlanLink",
-          comment: "A shared plan's study time in hours, its number drawn large"),
-        style: .momentReadout)
+          comment: "A shared plan's study time in hours, its number drawn large"))
   }
 
-  private var count: Text {
-    figure(
+  private var count: FigureLine {
+    FigureLine(
       AttributedString(
         localized: "**\(phases.count)** phases", table: "PlanLink",
         comment: "How many phases a shared plan has, its number drawn large"),
-      style: .readout)
-  }
-
-  /// The strong run (Markdown `**…**`) is the figure, the rest muted words.
-  private func figure(_ text: AttributedString, style: TypeStyle) -> Text {
-    var environment = EnvironmentValues()
-    environment.dynamicTypeSize = dynamicTypeSize
-    environment.legibilityWeight = legibilityWeight
-    let figureFont = style.font(in: environment)
-    let wordsFont = TypeStyle.smallButton.font(in: environment)
-
-    return text.runs[\.inlinePresentationIntent].reduce(Text(verbatim: "")) { line, run in
-      let (intent, range) = run
-      var piece = AttributedString(text[range])
-      piece.inlinePresentationIntent = nil
-
-      return intent?.contains(.stronglyEmphasized) == true
-        ? Text("\(line)\(Text(piece).font(figureFont).foregroundStyle(Color(.foreground)))")
-        : Text("\(line)\(Text(piece).font(wordsFont).foregroundStyle(.mutedForeground))")
-    }
+      figure: .readout)
   }
 }
 

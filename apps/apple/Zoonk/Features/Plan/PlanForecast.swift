@@ -131,14 +131,15 @@ struct FinishReadout: View {
 
 /// The month big, its year small with its own unit ("2026년"), in the locale's order: one text, so
 /// the gap beside the year is as small as a quantity's before its unit.
-private struct MonthYear: View {
+struct MonthYear: View {
   let isoDate: String
+  var style: TypeStyle = .readout
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight
 
   var body: some View {
-    Text(shown).typeStyle(.readout)
+    Text(shown).typeStyle(style)
   }
 
   private var shown: AttributedString {

@@ -83,44 +83,23 @@ struct AllowanceReadout: View {
   let left: AttributedString
   var back: AttributedString?
 
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .lastTextBaseline) {
-          line(left, figure: .momentReadout)
+          FigureLine(left)
           Spacer(minLength: 12)
-          back.map { line($0, figure: .readout) }
+          back.map { FigureLine($0, figure: .readout) }
         }
 
         VStack(alignment: .leading, spacing: 4) {
-          line(left, figure: .momentReadout)
-          back.map { line($0, figure: .readout) }
+          FigureLine(left)
+          back.map { FigureLine($0, figure: .readout) }
         }
       }
 
       AllowanceCells(allowance: allowance, size: .screen)
     }
     .accessibilityElement(children: .combine)
-  }
-
-  private func line(_ text: AttributedString, figure: TypeStyle) -> Text {
-    var environment = EnvironmentValues()
-    environment.dynamicTypeSize = dynamicTypeSize
-    environment.legibilityWeight = legibilityWeight
-    let figureFont = figure.font(in: environment)
-    let wordsFont = TypeStyle.smallButton.font(in: environment)
-
-    return text.runs[\.inlinePresentationIntent].reduce(Text(verbatim: "")) { line, run in
-      let (intent, range) = run
-      var piece = AttributedString(text[range])
-      piece.inlinePresentationIntent = nil
-
-      return intent?.contains(.stronglyEmphasized) == true
-        ? Text("\(line)\(Text(piece).font(figureFont).foregroundStyle(Color(.foreground)))")
-        : Text("\(line)\(Text(piece).font(wordsFont).foregroundStyle(.mutedForeground))")
-    }
   }
 }
