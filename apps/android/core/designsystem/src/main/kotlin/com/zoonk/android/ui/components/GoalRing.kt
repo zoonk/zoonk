@@ -20,7 +20,7 @@ enum class GoalRingTrack { Default, Missed, Rest, Today }
 
 /**
  * A day's share of its goal as a ring (main's `GoalRing`), filled in the progress color from the
- * top. Decorative: the row it sits in says the day's status.
+ * top. Decorative: the row it sits in says the day's status. A [key] ring is a mark in a row: a heavier line.
  */
 @Composable
 fun GoalRing(
@@ -28,6 +28,7 @@ fun GoalRing(
     modifier: Modifier = Modifier,
     track: GoalRingTrack = GoalRingTrack.Default,
     size: Dp = 30.dp,
+    key: Boolean = false,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
     val onSurface = MaterialTheme.colorScheme.onSurface
@@ -41,7 +42,7 @@ fun GoalRing(
 
     Box(modifier.size(size).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
-            val stroke = this.size.minDimension / RING_STROKE_SHARE
+            val stroke = this.size.minDimension / if (key) KEY_STROKE_SHARE else RING_STROKE_SHARE
             val dash = stroke
             val trackStroke =
                 Stroke(
@@ -83,3 +84,6 @@ fun GoalRing(
 
 /** Main draws a 3-wide stroke on a 36 box. */
 private const val RING_STROKE_SHARE = 12f
+
+/** And a 5.5-wide one at the key size. */
+private const val KEY_STROKE_SHARE = 36f / 5.5f

@@ -24,7 +24,6 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
@@ -36,12 +35,11 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.isMediumLayout
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionCatchUpLater
-import com.zoonk.api.models.TodayWeeklyChallenge
 import kotlinx.datetime.toJavaLocalDate
 
 /**
- * Under the day: more time once it's done or resting, catching up on what's behind, and, on a day
- * with nothing new, the week's challenge and practice with the buddy.
+ * Under the day: more time once it's done, catching up on what's behind, and, on a day with nothing new, the
+ * week's items still ahead and practice with the buddy.
  */
 @Composable
 internal fun TodayMore(
@@ -56,7 +54,7 @@ internal fun TodayMore(
     when (model.state) {
         StudySession.State.AHEAD -> {
             Column(modifier) {
-                ChallengeLink(model, actions)
+                WeeklyRows(model, actions)
                 LinkRow(
                     text = stringResource(R.string.today_practice_with_buddy, buddyName),
                     leading = { MarkIcon(R.drawable.ic_chat_bubble, size = 16.dp) },
@@ -64,12 +62,12 @@ internal fun TodayMore(
             }
         }
 
-        StudySession.State.DONE, StudySession.State.REST, StudySession.State.UNDERWAY -> {
-            val offersTime = model.state != StudySession.State.UNDERWAY && model.day.extraTime.available
+        StudySession.State.DONE, StudySession.State.UNDERWAY -> {
+            val offersTime = model.state == StudySession.State.DONE && model.day.nextPosition == null && model.day.extraTime.available
             val catchUp =
-                model.day.catchUp?.later?.takeIf {
-                    model.state != StudySession.State.REST && it.offered && it.lessons > 0 && !model.welcomesBack
-                }
+                model.day.catchUp
+                    ?.later
+                    ?.takeIf { it.offered && it.lessons > 0 && !model.welcomesBack }
             if (!offersTime && catchUp == null) return
 
             Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -78,7 +76,7 @@ internal fun TodayMore(
             }
         }
 
-        StudySession.State.PREPARE, StudySession.State.WAITING, StudySession.State.UNKNOWN_DEFAULT_OPEN_API -> {}
+        StudySession.State.REST, StudySession.State.PREPARE, StudySession.State.WAITING, StudySession.State.UNKNOWN_DEFAULT_OPEN_API -> {}
     }
 }
 
@@ -140,26 +138,25 @@ private fun CatchUpLater(
     if (viewModel.catchUpFailed) Failure(stringResource(R.string.today_save_failed))
 }
 
+/** The week's Trickster, conversation or mock still ahead, from today on, each opening it. */
 @Composable
-private fun ChallengeLink(
+private fun WeeklyRows(
     model: TodayDayModel,
     actions: TodayActionHandlers,
 ) {
-    val challenge = model.today.weeklyChallenge ?: return
-    val date = challenge.date ?: return
-    val planItemId = challenge.planItemId ?: return
-    if (date < model.day.localDate) return
-
     val locale = currentLocale()
-    val javaDate = date.toJavaLocalDate()
-    val weekday = formatDate(javaDate, locale, DateStyle.Weekday, javaDate).replaceFirstChar { it.titlecase(locale) }
-    val mock = challenge.kind == TodayWeeklyChallenge.Kind.MOCK
+    model.today.weeklyActivities.orEmpty().forEach { weekly ->
+        val date = weekly.date?.takeIf { it >= model.day.localDate } ?: return@forEach
+        val planItemId = weekly.planItemId ?: return@forEach
+        val javaDate = date.toJavaLocalDate()
+        val weekday = formatDate(javaDate, locale, DateStyle.Weekday, javaDate).replaceFirstChar { it.titlecase(locale) }
 
-    LinkRow(
-        text = stringResource(if (mock) R.string.today_see_day_mock else R.string.today_see_day_challenge, weekday),
-        leading = { KindDot(if (mock) LearnKind.Mock else LearnKind.Challenge) },
-    ) { actions.navigate(AppRoute.Challenge(planItemId.toString(), model.day.sessionId?.toString())) }
-    HorizontalDivider()
+        LinkRow(
+            text = stringResource(R.string.today_weekly_on, weeklyName(weekly), weekday),
+            leading = { KindDot(weekly.kind) },
+        ) { actions.navigate(AppRoute.Challenge(planItemId.toString(), model.day.sessionId?.toString())) }
+        HorizontalDivider()
+    }
 }
 
 @Composable

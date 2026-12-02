@@ -3,27 +3,24 @@ package com.zoonk.android.feature.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.session.DayView
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.GoalRingTrack
 import com.zoonk.android.ui.components.KindDot
@@ -41,73 +38,82 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.weekdayNames
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.StudyWeekDay
-import com.zoonk.api.models.TodayWeeklyChallenge
+import com.zoonk.api.models.TodayGoal
+import com.zoonk.api.models.WeeklyActivityCard
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 
 private typealias WeekDay = StudyWeekDay
 
+/**
+ * Main's `TodayWeekSheet`, behind Today's standing row: the week as rings, each day's details a tap away, then the
+ * time a day, the week's Trickster, conversation or mock, and the week's summary.
+ */
 @Composable
-internal fun TodayWeek(
-    day: DayView,
-    challenge: TodayWeeklyChallenge?,
+internal fun TodayWeekSheet(
+    model: TodayDayModel,
+    weekDate: LocalDate,
     onOpen: (AppRoute) -> Unit,
-    modifier: Modifier = Modifier,
-    exam: Boolean = false,
 ) {
-    val week = day.week
-    if (!showsWeek(week.days)) return
-    // The week marks the current local day even while a lesson carries the previous day's session.
-    val weekDate = week.days.firstOrNull { it.isToday }?.date ?: day.localDate
-    val inWeek = challenge?.date != null && week.days.any { it.date == challenge.date }
+    val days = model.day.week.days
+    val weeklies = model.today.weeklyActivities.orEmpty()
+    val exam = model.today.goal.kind == TodayGoal.Kind.EXAM
+    val locale = currentLocale()
+    val names = weekdayNames(locale)
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        WeekHeader()
-
-        val locale = currentLocale()
-        val names = weekdayNames(locale)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         WeekDaysRow {
-            week.days.forEach { weekDay ->
-                val challengeDay = challenge?.takeIf { it.date == weekDay.date }
-                DayCell(weekDay, weekDate, challengeDay, names, exam)
+            days.forEach { day ->
+                DayCell(day, weekDate, weeklies.firstOrNull { it.date == day.date }, names, exam)
             }
         }
-
-        if (challenge != null && inWeek) ChallengeRow(challenge, onOpen)
-
-        if (week.days.any { it.isMissed(weekDate) }) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                GoalRing(share = 0f, track = GoalRingTrack.Missed, size = 12.dp)
-                val label = stringResource(R.string.today_week_not_studied)
+        if (days.any { it.isMissed(weekDate) }) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                GoalRing(share = 0f, track = GoalRingTrack.Missed, size = 14.dp)
                 Text(
-                    label.replaceFirstChar { it.titlecase(locale) },
+                    stringResource(R.string.today_week_not_studied).replaceFirstChar { it.titlecase(locale) },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
     }
+
+    val perDay = model.day.minutes.dailyGoal
+    val inWeek = weeklies.filter { weekly -> days.any { it.date == weekly.date } }
+    Column {
+        ListRow(
+            headline = { Text(stringResource(R.string.today_time_a_day)) },
+            modifier = Modifier.bleed(LIST_ITEM_INSET),
+            onClick = { onOpen(AppRoute.Plan(focus = "time")) },
+            leading = { SheetIcon(R.drawable.ic_schedule) },
+            meta = if (perDay > 0) ({ DayMinutes(perDay) }) else null,
+        )
+        inWeek.forEach { weekly ->
+            HorizontalDivider()
+            WeeklyRow(weekly, onOpen)
+        }
+        HorizontalDivider()
+        ListRow(
+            headline = { Text(stringResource(R.string.today_weekly_summary)) },
+            modifier = Modifier.bleed(LIST_ITEM_INSET),
+            onClick = { onOpen(AppRoute.Logbook) },
+            leading = { SheetIcon(R.drawable.ic_event_note) },
+        )
+    }
 }
 
 @Composable
-private fun WeekHeader() {
-    Text(
-        stringResource(R.string.today_week_title),
-        modifier = Modifier.semantics { heading() },
-        style = MaterialTheme.zoonkType.sectionTitle,
-    )
+private fun SheetIcon(icon: Int) {
+    Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
 private fun DayCell(
     day: WeekDay,
     weekDate: LocalDate,
-    challenge: TodayWeeklyChallenge?,
+    weekly: WeeklyActivityCard?,
     names: WeekdayNames,
     exam: Boolean,
 ) {
@@ -116,16 +122,16 @@ private fun DayCell(
     val status = weekDayStatus(day, weekDate, exam)
     val description =
         when {
-            challenge == null -> stringResource(R.string.today_week_day, weekday, status)
-            day.date > weekDate -> stringResource(R.string.today_week_day, weekday, challengeDayName(challenge))
-            else -> stringResource(R.string.today_week_challenge_day, weekday, challengeDayName(challenge), status)
+            weekly == null -> stringResource(R.string.today_week_day, weekday, status)
+            day.date > weekDate -> stringResource(R.string.today_week_day, weekday, weeklyDayName(weekly))
+            else -> stringResource(R.string.today_week_challenge_day, weekday, weeklyDayName(weekly), status)
         }
 
     TodayPopover(
         title = weekday,
         facts = dayTime(day),
         note = dayNote(day, weekDate, status),
-        footer = { if (challenge != null) ChallengeLine(challenge) },
+        footer = { if (weekly != null) WeeklyLine(weekly) },
     ) { open ->
         WeekDayCell(
             letter = names.narrow.getValue(dayOfWeek),
@@ -137,7 +143,7 @@ private fun DayCell(
                     .clearAndSetSemantics { contentDescription = description },
         ) {
             WeekDayRing(day, weekDate) {
-                if (challenge != null && day.share == 0f) KindMark(challenge.kind())
+                if (weekly != null && day.share == 0f) WeeklyMark(weekly)
             }
         }
     }
@@ -187,84 +193,89 @@ private fun dayNote(
 }
 
 @Composable
-private fun ChallengeLine(challenge: TodayWeeklyChallenge) {
+private fun WeeklyLine(weekly: WeeklyActivityCard) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        KindMark(challenge.kind())
+        WeeklyMark(weekly)
         val locale = currentLocale()
-        Text(challengeDayName(challenge).replaceFirstChar { it.titlecase(locale) })
+        Text(weeklyDayName(weekly).replaceFirstChar { it.titlecase(locale) })
     }
 }
 
 /** A mock the learner's plan doesn't include leaves its day to a full review of every topic. */
-private val TodayWeeklyChallenge.isFullReview get() =
-    kind == TodayWeeklyChallenge.Kind.MOCK &&
-        access == TodayWeeklyChallenge.Access.PLUS_REQUIRED
+private val WeeklyActivityCard.isFullReview get() =
+    activity == WeeklyActivityCard.Activity.MOCK_EXAM && access == WeeklyActivityCard.Access.PLUS_REQUIRED
 
-private fun TodayWeeklyChallenge.kind(): LearnKind =
-    when {
-        isFullReview -> LearnKind.Review
-        kind == TodayWeeklyChallenge.Kind.MOCK -> LearnKind.Mock
-        else -> LearnKind.Challenge
-    }
-
-@Composable
-private fun challengeDayName(challenge: TodayWeeklyChallenge): String =
-    stringResource(
+internal val WeeklyActivityCard.kind: LearnKind
+    get() =
         when {
-            challenge.isFullReview -> R.string.today_week_full_review_name
-            challenge.kind == TodayWeeklyChallenge.Kind.MOCK -> R.string.today_week_mock_name
-            else -> R.string.today_week_challenge_name
+            isFullReview -> LearnKind.Review
+            activity == WeeklyActivityCard.Activity.MOCK_EXAM -> LearnKind.Mock
+            activity == WeeklyActivityCard.Activity.CONVERSATION -> LearnKind.Conversation
+            else -> LearnKind.Challenge
+        }
+
+/** The Trickster wears his own face; a mock, a review or a conversation its kind's mark. */
+@Composable
+internal fun WeeklyMark(weekly: WeeklyActivityCard) {
+    if (weekly.kind == LearnKind.Challenge) Trickster(Modifier.size(16.dp)) else KindMark(weekly.kind)
+}
+
+/** The week's item, named by what the learner does. */
+@Composable
+internal fun weeklyName(weekly: WeeklyActivityCard): String =
+    stringResource(
+        when (weekly.activity) {
+            WeeklyActivityCard.Activity.MOCK_EXAM -> R.string.session_block_mock_exam
+            WeeklyActivityCard.Activity.CONVERSATION -> R.string.session_block_conversation
+            else -> R.string.checkpoint_trickster
         },
     )
 
 @Composable
-private fun ChallengeRow(
-    challenge: TodayWeeklyChallenge,
+private fun weeklyDayName(weekly: WeeklyActivityCard): String =
+    stringResource(
+        when {
+            weekly.isFullReview -> R.string.today_week_full_review_name
+            weekly.activity == WeeklyActivityCard.Activity.MOCK_EXAM -> R.string.today_week_mock_name
+            weekly.activity == WeeklyActivityCard.Activity.CONVERSATION -> R.string.today_week_conversation_name
+            else -> R.string.today_week_trickster_name
+        },
+    )
+
+/** A conversation is a lesson like any other: its day and nothing to pass. */
+@Composable
+private fun WeeklyRow(
+    weekly: WeeklyActivityCard,
     onOpen: (AppRoute) -> Unit,
 ) {
-    val date = challenge.date?.toJavaLocalDate() ?: return
+    val date = weekly.date?.toJavaLocalDate() ?: return
     val locale = currentLocale()
     val weekday = formatDate(date, locale, DateStyle.Weekday, date).replaceFirstChar { it.titlecase(locale) }
-    val planItem = challenge.planItemId
-    val name: String
-    val facts: List<String>
+    val planItem = weekly.planItemId
 
-    if (challenge.isFullReview) {
-        name = stringResource(R.string.session_block_review)
-        facts = listOf(weekday, stringResource(R.string.today_week_full_review_detail))
-    } else {
-        name =
-            stringResource(
-                if (challenge.kind ==
-                    TodayWeeklyChallenge.Kind.MOCK
-                ) {
-                    R.string.session_block_mock_exam
-                } else {
-                    R.string.session_block_weekly_challenge
-                },
-            )
-        val questions = challenge.questions?.toInt()?.takeIf { it > 0 }
-        facts =
-            listOfNotNull(
-                weekday,
-                stringResource(R.string.session_block_weekly_call).takeIf { challenge.call },
-                questions?.let { pluralStringResource(R.plurals.session_block_questions, it, it) },
-                challenge.timeLimitMinutes?.let { formatMinutes(it.toInt(), locale) },
-            )
-    }
-
-    val open = if (!challenge.isFullReview && planItem != null) ({ onOpen(AppRoute.Challenge(planItem.toString())) }) else null
-
-    Column {
-        HorizontalDivider()
+    if (weekly.isFullReview) {
         ListRow(
-            headline = { Text(name) },
+            headline = { Text(stringResource(R.string.session_block_review)) },
             modifier = Modifier.bleed(LIST_ITEM_INSET),
-            onClick = open,
-            leading = { KindDot(challenge.kind()) },
-            supporting = { Text(facts.factsLine()) },
+            leading = { KindDot(LearnKind.Review) },
+            supporting = { Text(listOf(weekday, stringResource(R.string.today_week_full_review_detail)).factsLine()) },
         )
+        return
     }
-}
 
-internal fun showsWeek(days: List<StudyWeekDay>): Boolean = days.isNotEmpty()
+    val questions = weekly.questions?.toInt()?.takeIf { it > 0 }
+    val facts =
+        listOfNotNull(
+            weekday,
+            questions?.let { pluralStringResource(R.plurals.session_block_questions, it, it) },
+            weekly.timeLimitMinutes?.let { formatMinutes(it.toInt(), locale) },
+        )
+
+    ListRow(
+        headline = { Text(weeklyName(weekly)) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        onClick = planItem?.let { { onOpen(AppRoute.Challenge(it.toString())) } },
+        leading = { WeeklyMark(weekly) },
+        supporting = { Text(facts.factsLine()) },
+    )
+}

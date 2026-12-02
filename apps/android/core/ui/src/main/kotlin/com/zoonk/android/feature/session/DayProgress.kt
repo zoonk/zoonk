@@ -72,7 +72,8 @@ fun dayParts(
  * Today's session as one equal part per block, so the bar, the count and the percent agree. [held]
  * adds a part for time the day keeps for lessons not on the list yet, so the bar never looks full
  * while it waits for them. The done part whose block is [fillingId] fills in from empty. [segment]
- * lays a control over each part, the held one last, as `MeterParts` does.
+ * lays a control over each part, the held one last, as `MeterParts` does. A [capped] part, which the learner can't
+ * start (a lesson past the free ones), is hatched.
  */
 @Composable
 fun DayProgress(
@@ -81,6 +82,7 @@ fun DayProgress(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     fillingId: UUID? = null,
+    capped: (DayStep) -> Boolean = { false },
     segment: (@Composable (index: Int) -> Unit)? = null,
 ) {
     val filling = remember { Animatable(if (fillingId == null) 1f else 0f) }
@@ -98,7 +100,8 @@ fun DayProgress(
         }
 
     MeterParts(
-        fills.map { MeterPart(it) } + listOfNotNull(MeterPart(MeterPart.Fill.Track).takeIf { held }),
+        fills.mapIndexed { index, fill -> MeterPart(fill, hatched = capped(parts[index].step)) } +
+            listOfNotNull(MeterPart(MeterPart.Fill.Track).takeIf { held }),
         modifier,
         contentDescription = contentDescription,
         part = segment,

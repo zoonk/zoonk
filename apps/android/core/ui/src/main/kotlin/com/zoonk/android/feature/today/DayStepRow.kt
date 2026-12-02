@@ -1,56 +1,62 @@
 package com.zoonk.android.feature.today
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.optionalStudyLabel
 import com.zoonk.android.feature.session.BlockMark
 import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.DayView
-import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.StepOpenFailed
 import com.zoonk.android.feature.session.WritingRow
 import com.zoonk.android.feature.session.alreadyFixed
 import com.zoonk.android.feature.session.blockDetail
 import com.zoonk.android.feature.session.blockTitle
-import com.zoonk.android.feature.session.isWeeklyCall
-import com.zoonk.android.feature.session.practiceTopicsLine
-import com.zoonk.android.feature.session.practisesTopics
 import com.zoonk.android.feature.session.remedialLine
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.LessonGenerationStatus
 import com.zoonk.api.models.StudyBlock
 
-fun DayView.countsTowardMission(step: DayStep): Boolean =
-    !fullMeal.earned && missions.any { mission -> !mission.done && mission.waitReason == null && mission.opens.opensStep(step) }
-
-private fun MissionOpens?.opensStep(step: DayStep): Boolean =
-    when {
-        this !is MissionOpens.Block -> false
-        blockId != null -> blockId == step.id
-        else -> position == step.position
-    }
-
-/** A finished row shows no minutes: they were the plan's estimate, not the time it took. */
+/**
+ * Main's `BlockRow`: one line per block, its kind's mark, its title, its minutes and "⋯". The next block grows: its
+ * title a size up, its subject and its test on a line of their own. Why a lesson is back and a saved draft are marks
+ * beside the title, their words for TalkBack. A [locked] block (past the free lessons, or writing whose grade comes
+ * back first) shows a lock in place of its minutes, and a finished one no minutes: they were the plan's estimate.
+ */
 @Composable
 fun DayStepRow(
     day: DayView,
@@ -61,135 +67,152 @@ fun DayStepRow(
     onOpen: (() -> Unit)? = null,
     busy: Boolean = false,
     openFailed: Boolean = false,
-    below: (@Composable () -> Unit)? = null,
+    locked: Boolean = false,
+    onTestOut: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     divider: Boolean = true,
 ) {
     val finished = step.isFinished
-    val mission = day.countsTowardMission(step)
+    val locked = locked || step.writing == WritingRow.Tomorrow
+    val reason = remedialLine(step)
+    val draft = step.writing == WritingRow.DraftSaved
     val state =
-        when (step.status) {
-            StudyBlock.Status.COMPLETED -> stringResource(R.string.today_step_done)
-            StudyBlock.Status.SKIPPED -> stringResource(R.string.today_step_skipped)
-            else -> if (isNext) stringResource(R.string.today_step_next) else null
-        }
+        listOfNotNull(
+            stringResource(R.string.today_step_being_written).takeIf { step.isGettingReady && !finished },
+            stringResource(R.string.today_step_draft_saved).takeIf { draft },
+            reason,
+            when {
+                step.status == StudyBlock.Status.COMPLETED -> stringResource(R.string.today_step_done)
+                step.status == StudyBlock.Status.SKIPPED -> stringResource(R.string.today_step_skipped)
+                locked -> stringResource(R.string.today_step_locked)
+                isNext -> stringResource(R.string.today_step_next)
+                else -> null
+            },
+        ).joinToString(", ").ifEmpty { null }
 
     DayQueueRow(
         isNext = isNext,
         busy = busy,
-        onClick = onOpen,
+        onClick = onOpen.takeUnless { locked },
         modifier = modifier,
         divider = divider,
         stateDescription = state,
-        leading = { BlockMark(step) },
-        trailing = trailing,
-        supporting = {
-            if (openFailed) StepOpenFailed()
-            StepLines(day, step, examDocument)
-            if (!finished) below?.invoke()
+        leading = {
+            if (step.isGettingReady && !finished) {
+                CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                BlockMark(step)
+            }
         },
+        trailing = trailing,
+        supporting =
+            when {
+                openFailed -> ({ StepOpenFailed() })
+                isNext && !finished -> nextLine(day, step, examDocument, onTestOut)
+                else -> null
+            },
         meta =
             if (finished && !step.extra) {
                 null
             } else {
                 {
                     if (step.extra) Eyebrow(stringResource(R.string.today_step_extra))
-                    if (!finished) {
-                        if (mission) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_checklist),
-                                contentDescription = stringResource(R.string.today_step_counts_toward_mission),
-                                modifier = Modifier.size(14.dp),
-                                tint = MaterialTheme.zoonk.brain,
-                            )
+                    when {
+                        finished -> {}
+
+                        locked -> {
+                            Icon(painterResource(R.drawable.ic_lock), contentDescription = null, Modifier.size(16.dp))
                         }
-                        // Nothing is left to answer, so there's no time to show.
-                        if (!step.alreadyFixed) DayMinutes(step.estimatedMinutes)
+
+                        !step.alreadyFixed -> {
+                            DayMinutes(step.estimatedMinutes)
+                        }
                     }
                 }
             },
     ) {
-        Text(
-            text = blockTitle(step),
-            // Two lines, so a large font still shows what the step is.
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            color = if (finished) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-        )
+        RowTitle(blockTitle(step), isNext, muted = finished || locked, back = reason != null, draft = draft)
     }
 }
+
+/** The title with its marks inline, so they follow its last word when it wraps. */
+@Composable
+private fun RowTitle(
+    title: String,
+    isNext: Boolean,
+    muted: Boolean,
+    back: Boolean,
+    draft: Boolean,
+) {
+    val marks = listOfNotNull(BACK_MARK.takeIf { back }, DRAFT_MARK.takeIf { draft })
+    val text =
+        buildAnnotatedString {
+            append(title)
+            marks.forEach {
+                append(" ")
+                appendInlineContent(it)
+            }
+        }
+    val tint = MaterialTheme.colorScheme.onSurfaceVariant
+    val inline =
+        mapOf(
+            BACK_MARK to R.drawable.ic_repeat,
+            DRAFT_MARK to R.drawable.ic_description,
+        ).mapValues { (_, icon) ->
+            InlineTextContent(Placeholder(1.15.em, 1.em, PlaceholderVerticalAlign.TextCenter)) {
+                Icon(painterResource(icon), contentDescription = null, Modifier.fillMaxSize(), tint = tint)
+            }
+        }
+
+    Text(
+        text = text,
+        inlineContent = inline,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        style = if (isNext) MaterialTheme.typography.titleLarge else LocalTextStyle.current,
+        color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+    )
+}
+
+private const val BACK_MARK = "back-again"
+private const val DRAFT_MARK = "draft"
 
 /** Main's `showSubject`: a row names its subject only on a day that mixes subjects. */
 private val DayView.mixesSubjects: Boolean
     get() = steps.mapNotNull { it.subject ?: it.subjectExtra?.value }.distinct().size > 1
 
-/**
- * Main's `RowLines`: the subject first, on a day that mixes subjects or for optional study, even
- * once done; then, while it's to do, what practice is on, why it's back or how long a challenge is.
- */
-@Composable
-private fun StepLines(
+/** Main's `NextLine`: the next block's subject where the day mixes them, why its writing waits, and its test. */
+@OptIn(ExperimentalLayoutApi::class)
+private fun nextLine(
     day: DayView,
     step: DayStep,
     examDocument: ExamDocument,
-) {
-    if (step.maps != null) {
-        blockDetail(step)?.let { SubLine(it) }
-        return
-    }
-
+    onTestOut: (() -> Unit)?,
+): (@Composable () -> Unit)? {
     val extra = step.subjectExtra
-    val subject =
-        when {
-            extra != null -> optionalStudyLabel(hasNotice = extra == StudyBlock.SubjectExtra.NOTICE, document = examDocument)
-            day.mixesSubjects -> step.subject
-            else -> null
+    val subject = step.subject.takeIf { day.mixesSubjects || extra != null }
+    val refuses = step.writing == WritingRow.Tomorrow
+    if (subject == null && extra == null && !refuses && onTestOut == null) return null
+
+    return {
+        FlowRow(
+            Modifier.fillMaxWidth().padding(top = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            val name = if (extra != null) optionalStudyLabel(extra == StudyBlock.SubjectExtra.NOTICE, examDocument) else subject
+            name?.let { SubjectLabel(it) }
+            if (refuses) blockDetail(step)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            if (onTestOut != null) {
+                OutlinedButton(
+                    onClick = onTestOut,
+                    size = ButtonSize.Small,
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_fast_forward), contentDescription = null) },
+                ) { Text(stringResource(R.string.today_take_the_test)) }
+            }
         }
-
-    subject?.let { SubLine(it) }
-    if (!step.isFinished) {
-        // Why the plan added a row is a sentence, so it wraps at large text rather than losing its end.
-        val line = stepLine(step)
-        line?.let { SubLine(it, lines = if (it == remedialLine(step)) 2 else 1) }
     }
-}
-
-/** Main's `useStepLabel` without the subject, which [StepLines] puts above it. */
-@Composable
-private fun stepLine(step: DayStep): String? {
-    val count = step.questions.toInt()
-    val remedial = remedialLine(step)
-
-    return when {
-        step.isGettingReady -> stringResource(R.string.today_step_being_written)
-
-        step.writing == WritingRow.Tomorrow -> blockDetail(step)
-
-        step.waitReason != null -> stringResource(R.string.today_step_after_lessons)
-
-        remedial != null -> remedial
-
-        step.practisesTopics -> practiceTopicsLine(step.topics)
-
-        step.isWeeklyCall -> stringResource(R.string.session_block_weekly_call)
-
-        step.checkpoint != null -> if (count > 0) pluralStringResource(R.plurals.session_block_questions, count, count) else null
-
-        step.fullReview -> stringResource(R.string.today_step_every_topic)
-
-        // A written task says that its draft is kept, or what a drill is for.
-        step.kind == StudyBlock.Kind.PRODUCE && (step.writing != null || step.drill) -> blockDetail(step)
-
-        else -> null
-    }
-}
-
-@Composable
-private fun SubLine(
-    text: String,
-    lines: Int = 1,
-) {
-    Text(text = text, maxLines = lines, overflow = TextOverflow.Ellipsis)
 }
 
 /**

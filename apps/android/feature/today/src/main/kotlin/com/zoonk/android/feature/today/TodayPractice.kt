@@ -4,10 +4,13 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -19,18 +22,14 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.PlaceIcon
-import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.LanguageTodaySpeaking
 import com.zoonk.api.models.MistakeListAvailability
-import com.zoonk.api.models.MockOption
 import com.zoonk.api.models.MockOptions
 import java.util.UUID
 
@@ -84,26 +83,20 @@ fun TodayPracticeRows(
     val rows =
         buildList<@Composable () -> Unit> {
             mock?.let { add { MockRow(it, navigate) } }
-            speaking?.let { add { SpeakingRow(it, navigate) } }
+            if (speaking != null) add { SpeakingRow(navigate) }
             if (ready > 0) add { MistakesRow(ready, navigate) }
             if (savedLessons) {
                 add {
-                    PracticeRow(
-                        kind = LearnKind.Lesson,
-                        icon = PlaceIcon.SavedLessons.icon,
-                        title = stringResource(R.string.navigation_saved_lessons),
-                        description = stringResource(R.string.today_saved_lessons_line),
-                    ) { navigate(AppRoute.SavedLessons) }
+                    PracticeRow(PlaceIcon.SavedLessons.icon, stringResource(R.string.navigation_saved_lessons)) {
+                        navigate(AppRoute.SavedLessons)
+                    }
                 }
             }
             if (completedLessons) {
                 add {
-                    PracticeRow(
-                        kind = LearnKind.Lesson,
-                        icon = PlaceIcon.CompletedLessons.icon,
-                        title = stringResource(R.string.navigation_completed_lessons),
-                        description = stringResource(R.string.today_completed_lessons_line),
-                    ) { navigate(AppRoute.CompletedLessons) }
+                    PracticeRow(PlaceIcon.CompletedLessons.icon, stringResource(R.string.navigation_completed_lessons)) {
+                        navigate(AppRoute.CompletedLessons)
+                    }
                 }
             }
         }
@@ -127,32 +120,16 @@ private fun MockRow(
     val running = mocks.running
 
     if (running != null) {
-        PracticeRow(
-            kind = LearnKind.Mock,
-            title = stringResource(R.string.today_continue_mock),
-            description = stringResource(R.string.today_continue_mock_detail),
-        ) { navigate(AppRoute.Mock(running.id.toString())) }
+        PracticeRow(R.drawable.ic_timer, stringResource(R.string.today_continue_mock)) { navigate(AppRoute.Mock(running.id.toString())) }
         return
     }
 
-    val bySubject = mocks.options.any { it.kind == MockOption.Kind.AREA }
-    PracticeRow(
-        kind = LearnKind.Mock,
-        title = stringResource(R.string.today_take_mock),
-        description = stringResource(if (bySubject) R.string.today_take_mock_detail_by_subject else R.string.today_take_mock_detail),
-    ) { navigate(AppRoute.MockChooser) }
+    PracticeRow(R.drawable.ic_timer, stringResource(R.string.today_take_mock)) { navigate(AppRoute.MockChooser) }
 }
 
 @Composable
-private fun SpeakingRow(
-    speaking: LanguageTodaySpeaking,
-    navigate: (AppRoute) -> Unit,
-) {
-    PracticeRow(
-        kind = LearnKind.Conversation,
-        title = stringResource(R.string.today_exam_speaking),
-        description = stringResource(R.string.today_exam_speaking_detail, speaking.title),
-    ) { navigate(AppRoute.Speaking()) }
+private fun SpeakingRow(navigate: (AppRoute) -> Unit) {
+    PracticeRow(R.drawable.ic_mic, stringResource(R.string.today_exam_speaking)) { navigate(AppRoute.Speaking()) }
 }
 
 @Composable
@@ -163,9 +140,8 @@ private fun MistakesRow(
     val countLabel = pluralStringResource(R.plurals.today_mistakes_ready, ready, ready)
 
     PracticeRow(
-        kind = LearnKind.Mistakes,
+        icon = PlaceIcon.Mistakes.icon,
         title = stringResource(R.string.today_mistakes_notebook),
-        description = stringResource(R.string.today_mistakes_redo),
         trailing = {
             Text(
                 text = formatNumber(ready.toDouble(), currentLocale()),
@@ -177,10 +153,8 @@ private fun MistakesRow(
 
 @Composable
 private fun PracticeRow(
-    kind: LearnKind,
+    @DrawableRes icon: Int,
     title: String,
-    @DrawableRes icon: Int = kind.icon,
-    description: String? = null,
     trailing: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -188,8 +162,7 @@ private fun PracticeRow(
         headline = { Text(title) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         onClick = onClick,
-        leading = { KindMark(kind, icon = icon) },
-        supporting = listRowDescription(description),
+        leading = { Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         meta = trailing,
     )
 }

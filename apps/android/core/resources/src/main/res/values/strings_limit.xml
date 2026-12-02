@@ -69,4 +69,25 @@
     <string name="limit_outlines_day">No more early lessons today</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">You\'ve used your early lessons</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it. -->
+    <string name="limit_row_tomorrow">Tomorrow</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it. -->
+    <string name="limit_row_later_today">Later today</string>
+    <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
+    <string name="limit_readout_when">more %1$s</string>
+    <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->
+    <string name="limit_readout_tomorrow">tomorrow</string>
+    <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day. -->
+    <string name="limit_readout_later_today">later today</string>
+    <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
+    <string name="limit_readout_on">more on %1$s</string>
+    <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
+    <string name="limit_left_of_total">%1$s of %2$s left</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_free_lessons">Free lessons</string>
+    <!-- On Today's row of free lessons, beside their cells: how many are left, as in "2 left". -->
+    <plurals name="limit_left">
+        <item quantity="one">%1$s left</item>
+        <item quantity="other">%1$s left</item>
+    </plurals>
 </resources>

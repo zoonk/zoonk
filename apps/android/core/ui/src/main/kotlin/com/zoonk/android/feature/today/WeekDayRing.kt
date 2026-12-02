@@ -36,16 +36,24 @@ private val StudyWeekDay.isOutsidePlan get() =
     !studied &&
         (kind == StudyWeekDay.Kind.BEFORE_START || kind == StudyWeekDay.Kind.AFTER_END)
 
-/** A day's ring as Today's week, the Plan's week and the weekly recap draw it. [weekDate] is the learner's current day. */
+/**
+ * A day's ring as Today's week, the Plan's week and the weekly recap draw it. [weekDate] is the learner's current day.
+ * A [key] ring is the small one a row's week draws, holding only [content].
+ */
 @Composable
 fun WeekDayRing(
     day: StudyWeekDay,
     weekDate: LocalDate,
+    key: Boolean = false,
     content: @Composable () -> Unit = {},
 ) {
+    val size = if (key) KEY_RING else WEEK_RING
     if (day.isOutsidePlan && !day.isToday) {
-        Row(Modifier.size(WEEK_RING), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            HorizontalDivider(Modifier.size(width = 12.dp, height = 2.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f))
+        Row(Modifier.size(size), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            HorizontalDivider(
+                Modifier.size(width = if (key) 8.dp else 12.dp, height = 2.dp),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f),
+            )
         }
         return
     }
@@ -59,14 +67,17 @@ fun WeekDayRing(
             else -> GoalRingTrack.Default
         }
 
-    GoalRing(day.share, track = track, size = WEEK_RING) {
+    GoalRing(day.share, track = track, size = size, key = key) {
         when {
+            key -> content()
             day.hitGoal -> DoneMark()
             isTarget -> Icon(painterResource(R.drawable.ic_school), contentDescription = null, modifier = Modifier.size(14.dp))
             else -> content()
         }
     }
 }
+
+private val KEY_RING = 14.dp
 
 /** What a day's ring says to TalkBack and in its popover. [exam] names the goal's date an exam. */
 @Composable

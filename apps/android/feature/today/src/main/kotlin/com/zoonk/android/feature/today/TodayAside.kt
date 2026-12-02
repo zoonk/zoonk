@@ -9,16 +9,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.window.core.layout.WindowSizeClass
-import com.zoonk.android.feature.missions.MissionsCard
 import com.zoonk.android.feature.session.DayMission
 import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.SuggestionLayout
-import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
-import com.zoonk.api.models.TodayGoal
 
 /** What the aside needs beyond the day: values the screen reads, and where its rows lead. */
 internal class TodayAsideState(
@@ -31,11 +27,9 @@ internal class TodayAsideState(
     val pending: () -> TodayTap?,
     val failed: () -> TodayTap?,
     val navigate: (AppRoute) -> Unit,
-    /** The goal's standing, beside the page only, as main hides it on phones. */
-    val standing: @Composable () -> Unit = {},
 )
 
-/** The week's side of Today: missions, the week, then the ways to practice anytime. */
+/** The week's side of Today: the notice, where the learner stands as rows, then the ways to practice anytime. */
 @Composable
 internal fun TodayAside(
     model: TodayDayModel,
@@ -43,26 +37,9 @@ internal fun TodayAside(
     beside: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val wide = windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
-
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(32.dp)) {
-        if (!beside) aside.notice(SuggestionLayout.Line)
-        MissionsCard(
-            missions = model.day.missions,
-            bonus = model.day.fullMeal.bonus,
-            bonusEarned = model.day.fullMeal.earned,
-            buddy = aside.buddy,
-            buddyName = aside.buddyName,
-            onOpen = aside.onMission,
-            onLevel = { aside.navigate(AppRoute.StatsLevel) },
-            opening = { mission -> model.missionTap(mission)?.equals(aside.pending()) == true },
-            openFailed = { mission -> model.missionTap(mission)?.equals(aside.failed()) == true },
-            foldRows = !wide,
-            collapseWhenDone = true,
-        )
-        TodayWeek(model.day, model.today.weeklyChallenge, aside.navigate, exam = model.today.goal.kind == TodayGoal.Kind.EXAM)
-        if (beside) aside.standing()
-        if (beside) aside.notice(SuggestionLayout.Panel)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(28.dp)) {
+        aside.notice(if (beside) SuggestionLayout.Panel else SuggestionLayout.Line)
+        TodayStatusRows(model, aside)
         // Beside the page, the drawer's Study places hold the same ways in.
         if (!beside) aside.practice()
     }
@@ -87,4 +64,4 @@ internal fun TodayDayModel.blockOf(mission: DayMission): DayStep? {
     return day.steps.firstOrNull { if (opens.blockId != null) it.id == opens.blockId else it.position == opens.position }
 }
 
-private fun TodayDayModel.missionTap(mission: DayMission): TodayTap? = blockOf(mission)?.let { TodayTap.Mission(it.position) }
+internal fun TodayDayModel.missionTap(mission: DayMission): TodayTap? = blockOf(mission)?.let { TodayTap.Mission(it.position) }

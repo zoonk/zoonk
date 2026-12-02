@@ -42,7 +42,13 @@ internal fun TodayDayProgress(
 
     val held = day.heldMinutes > 0
 
-    DayProgress(parts, held = held, contentDescription = stepsDone(day.sessionBar), modifier = modifier) { index ->
+    DayProgress(
+        parts,
+        held = held,
+        contentDescription = stepsDone(day.sessionBar),
+        modifier = modifier,
+        capped = { it.position in model.capped },
+    ) { index ->
         val part = parts.getOrNull(index)
         if (part != null) {
             StepSegment(part, gettingReady = part.step.isGettingReady)

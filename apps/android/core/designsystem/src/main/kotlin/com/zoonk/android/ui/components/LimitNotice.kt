@@ -130,6 +130,44 @@ fun comesBackLine(limit: Limit.Reached): String? {
     }
 }
 
+/**
+ * Main's `useComesBackDay`: the day a used-up cap comes back, in a word or two for a limit's row ("Tomorrow", "Dec 31"),
+ * nothing once it's back, for a guest, or for a cap that never comes back.
+ */
+@Composable
+fun comesBackDay(limit: Limit.Reached): String? {
+    val day = rememberOpeningDay(limit.availableAt.takeIf { limit.rolling })
+    return when {
+        limit.tier == LimitTier.Guest || limit.period == LimitPeriod.Total -> null
+        !limit.rolling || day == OpeningDay.Tomorrow -> stringResource(R.string.limit_row_tomorrow)
+        day == OpeningDay.Today -> stringResource(R.string.limit_row_later_today)
+        day is OpeningDay.On -> formatDate(day.date, currentLocale(), DateStyle.DayMonth)
+        else -> null
+    }
+}
+
+/** Words with the part a readout draws big, as main's `<strong>`. */
+data class ReadoutWords(
+    val text: String,
+    val strong: String,
+)
+
+/** Main's `useComesBackReadout`: when more comes back, beside what's left on a limit's own screen ("more on Dec 31"). */
+@Composable
+fun comesBackReadout(limit: Limit.Reached?): ReadoutWords? {
+    val day = rememberOpeningDay(limit?.availableAt?.takeIf { limit.rolling })
+    val strong =
+        when {
+            limit == null || limit.tier == LimitTier.Guest -> return null
+            !limit.rolling || day == OpeningDay.Tomorrow -> stringResource(R.string.limit_readout_tomorrow)
+            day == OpeningDay.Today -> stringResource(R.string.limit_readout_later_today)
+            day is OpeningDay.On -> formatDate(day.date, currentLocale(), DateStyle.DayMonth)
+            else -> return null
+        }
+    val text = stringResource(if (day is OpeningDay.On) R.string.limit_readout_on else R.string.limit_readout_when, strong)
+    return ReadoutWords(text, strong)
+}
+
 /** A gate in one sentence, where there's room for only one (a toast, an error under a field): "{title}. {line}". */
 @Composable
 fun gateSentence(

@@ -48,6 +48,12 @@
     <!-- Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress. -->
     <string name="today_step_extra">Extra</string>
     <string name="today_step_skipped">Skipped</string>
+    <!-- What TalkBack hears after a writing block's title on Today when the learner has a draft saved in it. -->
+    <string name="today_step_draft_saved">Draft saved</string>
+    <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
+    <string name="today_step_locked">Locked until more free lessons come back</string>
+    <!-- On the next block of Today, where a test can replace its chapter. -->
+    <string name="today_take_the_test">Take the test</string>
     <string name="today_step_counts_toward_mission">Counts toward a mission</string>
     <string name="today_step_often_tested">Often tested</string>
     <string name="today_step_being_written">Getting ready…</string>
@@ -74,6 +80,10 @@
     <string name="today_keep_learning_failed">We couldn\'t open your next lessons. Try again.</string>
 
     <string name="today_welcome_back">Welcome back</string>
+    <!-- Today's title on a day the plan has no study. -->
+    <string name="today_day_off">Day off</string>
+    <!-- Today's title once the day's list is done. -->
+    <string name="today_done_title">Done for today</string>
     <!-- %1$s is a course's title. -->
     <string name="today_suggested_goal_question">Continue %1$s?</string>
     <string name="today_suggested_goal_detail">Build a plan in 1 minute.</string>
@@ -110,7 +120,10 @@
     <string name="today_week_not_studied">not studied</string>
     <string name="today_week_full_review_name">review</string>
     <string name="today_week_mock_name">mock exam</string>
-    <string name="today_week_challenge_name">weekly challenge</string>
+    <!-- Names the week's fight with the Trickster, a character, inside a sentence about a day of the week, as in "Friday: the Trickster". -->
+    <string name="today_week_trickster_name">the Trickster</string>
+    <!-- Names the week's conversation practice inside a sentence about a day of the week, as in "Friday: conversation". -->
+    <string name="today_week_conversation_name">conversation</string>
     <string name="today_week_full_review_detail">every topic</string>
     <string name="today_study_more_minutes">Practice %1$s more min</string>
     <!-- %1$s is a weekday, such as "Saturday". -->
@@ -239,4 +252,23 @@
     <string name="study_block_put_back">Put back today</string>
     <string name="today_step_more_options">More options for %1$s</string>
     <string name="today_nothing_left">Nothing left for today</string>
+    <!-- A row on Today once the day's list is done; it opens what the learner did today. -->
+    <string name="today_summary_row">Today\'s summary</string>
+    <!-- A row on Today that opens the day's missions; done ones earn Brain Power together. -->
+    <string name="today_missions_row">Missions</string>
+    <!-- The standing row's words on the first day of the learner's plan. -->
+    <string name="today_standing_first_day">Day 1</string>
+    <!-- The standing row's words when the learner is behind their plan, with no count. -->
+    <string name="today_standing_behind">Behind</string>
+    <!-- A row in the week's sheet on Today that opens how long the learner studies each day. -->
+    <string name="today_time_a_day">Time a day</string>
+    <!-- A row in the week's sheet on Today that opens a summary of the learner's week. -->
+    <string name="today_weekly_summary">Weekly summary</string>
+    <!-- A row on Today on a day ahead of the plan, opening the week's item: %1$s is "The Trickster", "Conversation" or "Mock exam", %2$s a weekday, as in "The Trickster on Saturday". -->
+    <string name="today_weekly_on">%1$s on %2$s</string>
+    <!-- What TalkBack hears after the week's rings on the standing row. -->
+    <plurals name="standing_days_studied">
+        <item quantity="one">%1$d day studied this week</item>
+        <item quantity="other">%1$d days studied this week</item>
+    </plurals>
 </resources>

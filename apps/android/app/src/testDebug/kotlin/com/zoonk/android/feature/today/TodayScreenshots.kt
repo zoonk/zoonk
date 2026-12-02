@@ -409,6 +409,7 @@ class TodayScreenshots {
                     }
                 },
             )
+            put("required", false)
             put("subjects", buildJsonArray {})
             put("take", take)
         }

@@ -131,14 +131,7 @@ fun MissionsCard(
                 BrainPowerReward(points, earned = won, onLevel)
             }
 
-            if (open) {
-                Column(Modifier.padding(top = 6.dp)) {
-                    missions.forEachIndexed { index, mission ->
-                        if (index > 0) HorizontalDivider()
-                        MissionRow(mission, buddy, buddyName, opening(mission), openFailed(mission), onOpen)
-                    }
-                }
-            }
+            if (open) MissionRows(missions, buddy, buddyName, onOpen, Modifier.padding(top = 6.dp), opening, openFailed)
         }
     }
 }
@@ -286,6 +279,25 @@ private const val TRACK_ALPHA = 0.15f
 private const val DARK_TRACK_ALPHA = 0.3f
 private const val HALF = 0.5f
 private val TRACK_HEIGHT = 6.dp
+
+/** The day's missions as rows, done ones checked, each opening where it leads. */
+@Composable
+fun MissionRows(
+    missions: List<DayMission>,
+    buddy: BuddyLook,
+    buddyName: String,
+    onOpen: (MissionOpens) -> Unit,
+    modifier: Modifier = Modifier,
+    opening: (DayMission) -> Boolean = { false },
+    openFailed: (DayMission) -> Boolean = { false },
+) {
+    Column(modifier) {
+        missions.forEachIndexed { index, mission ->
+            if (index > 0) HorizontalDivider()
+            MissionRow(mission, buddy, buddyName, opening(mission), openFailed(mission), onOpen)
+        }
+    }
+}
 
 @Composable
 private fun MissionRow(
