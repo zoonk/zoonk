@@ -89,6 +89,11 @@ export const activityRenderers: {
     template: "guessReveal",
   }),
   matchPairs: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./match-pairs/match-pairs-misses").then((module) => module.MatchPairsMisses),
+      when: ({ isCorrect }) => !isCorrect,
+    },
     load: () =>
       import("./match-pairs/match-pairs-activity").then((module) => module.MatchPairsActivity),
     template: "matchPairs",
