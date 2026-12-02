@@ -42,11 +42,13 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.captureScreenRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.AreaPractice
 import com.zoonk.api.models.AreaPracticeInput
+import com.zoonk.api.models.ChapterLesson
 import com.zoonk.api.models.GoalChapter
 import com.zoonk.api.models.Syllabus
 import com.zoonk.api.models.SyllabusSubject
@@ -141,7 +143,7 @@ class GoalContentScreenshots {
             val taps = OPENED[shot]?.takeIf { opens } ?: return@forEach
             taps.forEach { compose.onNodeWithText(it).tapForRender() }
             compose.waitForIdle()
-            write("$shot-opened-$name", compose.onRoot().captureRender().asAndroidBitmap())
+            write("$shot-opened-$name", compose.captureScreenRender().asAndroidBitmap())
         }
     }
 
@@ -170,7 +172,7 @@ class GoalContentScreenshots {
         /** What each screen's opened shot taps first. */
         val OPENED =
             mapOf(
-                "subject-exam" to listOf("1 chapter done, 1 you already know", "1. Mechanics"),
+                "subject-exam" to listOf("1 chapter done, 1 you already know", "What the exam asks", "1. Mechanics"),
                 "chapter" to listOf("Chapter summary"),
             )
 
@@ -283,16 +285,27 @@ class GoalContentScreenshots {
             )
 
         @Composable
-        fun Chapter() {
+        fun Chapter(done: Boolean = false) {
             val (menu, ask) = tools(TutorScope.Chapter(chapterId(3)))
             val context = LocalContext.current
             val pictures =
                 remember { PrivatePictures(AppContainer.preview(context).images, AuthenticatedSession("ana", "token-a", "local-a")) }
             val map = chapterMindMap("ready").facts
             CompositionLocalProvider(LocalPrivatePictures provides pictures) {
+                val chapter =
+                    goalChapter().let {
+                        if (done) {
+                            it.copy(
+                                lessons = it.lessons.map { lesson -> lesson.copy(state = ChapterLesson.State.DONE) },
+                                nextChapterId = UUID.fromString(chapterId(4)),
+                            )
+                        } else {
+                            it
+                        }
+                    }
                 ChapterPage(
-                    goalChapter(),
-                    PracticeState(outcome = PracticeOutcome.Failed),
+                    chapter,
+                    if (done) PracticeState() else PracticeState(outcome = PracticeOutcome.Failed),
                     ChapterActions({}, {}, {}, {}),
                     menu,
                     ask,
@@ -361,6 +374,7 @@ class GoalContentScreenshots {
                 "subject-written-needs-choice" to { WrittenSubject(::waitingForAChoice) },
                 "subject-module" to { Subject("basics") },
                 "chapter" to { Chapter() },
+                "chapter-done" to { Chapter(done = true) },
                 "chapter-not-found" to {
                     val store =
                         remember {

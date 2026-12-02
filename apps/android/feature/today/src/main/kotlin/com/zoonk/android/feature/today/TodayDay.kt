@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -43,7 +45,6 @@ import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.challenge.MockScheduleStore
-import com.zoonk.android.feature.language.LanguageLevelCard
 import com.zoonk.android.feature.mock.MockScheduleNotice
 import com.zoonk.android.feature.mock.MockScheduleSheet
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -58,6 +59,7 @@ import com.zoonk.android.feature.session.WaitState
 import com.zoonk.android.feature.session.mapReviewOffer
 import com.zoonk.android.feature.session.page
 import com.zoonk.android.feature.session.rememberWaitState
+import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -74,6 +76,7 @@ import com.zoonk.android.ui.scaffold.barNoteInPage
 import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.mainActionWidth
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
+import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockLesson
@@ -92,7 +95,9 @@ internal class TodayDayModel(
 ) {
     val day = read.day
     val today = read.today
-    val allSkipped = day.state == StudySession.State.AHEAD && day.steps.any { it.skip == StudyBlock.Skip.PUT_BACK }
+    val allSkipped =
+        (day.steps.isNotEmpty() && day.steps.all { it.status == StudyBlock.Status.SKIPPED }) ||
+            (day.state == StudySession.State.AHEAD && day.steps.any { it.skip == StudyBlock.Skip.PUT_BACK })
 
     /** Main's `useDayState`: a wait for the day's lessons that ran out asks for them, as a day nobody is preparing does. */
     val state = if (day.state == StudySession.State.WAITING && writingStalled) StudySession.State.PREPARE else day.state
@@ -103,6 +108,33 @@ internal class TodayDayModel(
     /** Main's `useComingLessons`: the held time's lessons are asked for once nobody is writing them or the wait ran out. */
     val comingAsks = day.lessonsToPrepare || writingStalled
     val pastDate = today.pastDateLessons()?.takeIf { state == StudySession.State.REST || state == StudySession.State.AHEAD }
+
+    /** Main's `useIsDayOff`: a rest day, or a done day the plan had no study on. */
+    val dayOff =
+        pastDate == null &&
+            (state == StudySession.State.REST || (state == StudySession.State.DONE && day.minutes.dailyGoal == 0.0))
+
+    /** At the cap, the time left counts only blocks the learner can start, never minutes they can't study. */
+    val openMinutesLeft: Double
+        get() =
+            (day.minutes.left - day.steps.filter { it.position in capped && !it.extra }.sumOf { it.estimatedMinutes.toDouble() })
+                .coerceAtLeast(0.0)
+
+    /** The free lessons left, from three left; null for a learner with no cap to plan around. */
+    val allowance = today.allowance.shownAllowance(AllowanceItem.Kind.LESSON_START)
+
+    /**
+     * Main's `getCappedPositions`: the blocks a learner can't start at the cap. The next one isn't, unless nothing
+     * else is left to start.
+     */
+    val capped: Set<Long> =
+        if (allowance?.limit == null) {
+            emptySet()
+        } else {
+            val open = day.steps.filter { !it.isFinished }
+            val onlyLessons = open.all { it.needsAdmission }
+            open.filter { it.needsAdmission && (it.position != day.nextPosition || onlyLessons) }.map { it.position }.toSet()
+        }
     val upNext = day.upNextLessons(pastDate != null)
     val keepLearning = upNext.isNotEmpty()
     val summaryRoute = AppRoute.Session(goalId = (day.goalId ?: today.goal.id).toString(), summaryRequested = true)
@@ -126,6 +158,10 @@ internal class TodayDayModel(
             else -> null
         }
 }
+
+/** A new lesson needs an allowance to start; one already started or finished doesn't. */
+private val DayStep.needsAdmission: Boolean
+    get() = kind == StudyBlock.Kind.LEARN && status == StudyBlock.Status.PENDING
 
 internal enum class TodayMainAction { ExamOver, SeePlan, Prepare, Continue, KeepLearning, Summary, Practice }
 
@@ -230,20 +266,6 @@ fun TodayDay(
                 pending = { viewModel.pending },
                 failed = { viewModel.failed },
                 navigate = navigator::open,
-                standing = {
-                    val openPlan = { navigator.open(AppRoute.Plan()) }
-                    if (read.today.goal.kind == TodayGoal.Kind.LANGUAGE) {
-                        language?.value?.let { today ->
-                            today.level?.let { LanguageLevelCard(it, today.targetLanguage, onOpenPlan = openPlan) }
-                        }
-                    } else {
-                        TodayPreparation(
-                            read.today.progress,
-                            onOpenPlan = openPlan,
-                            goalTitle = read.today.goal.displayName,
-                        )
-                    }
-                },
             )
 
         // While a switch is on its way the page still shows the previous goal; a tap would open its session.
@@ -262,6 +284,7 @@ fun TodayDay(
                     item(key = "heading", contentType = "heading") {
                         TodayHeading(
                             model,
+                            buddy,
                             onAdjustPlan = { actions.navigate(AppRoute.Plan()) },
                             Modifier.pageItem(),
                             schedule = actions.schedule,
@@ -404,7 +427,14 @@ private fun TodayAction(
 
             TodayMainAction.Continue -> {
                 val label = if (model.day.started) R.string.today_continue_session else R.string.today_start_session
-                ActionButton(stringResource(label), busy, buttonModifier, waiting, onClick = actions.next)
+                ActionButton(
+                    stringResource(label),
+                    busy,
+                    buttonModifier,
+                    waiting,
+                    description = model.day.nextStep?.let { stepDescription(it) },
+                    onClick = actions.next,
+                )
             }
 
             TodayMainAction.Summary -> {
@@ -494,12 +524,13 @@ private fun ActionButton(
     modifier: Modifier,
     waiting: Boolean = false,
     leadingIcon: (@Composable () -> Unit)? = null,
+    description: String? = null,
     onClick: () -> Unit,
 ) {
     Button(
         busy = busy,
         onClick = onClick,
-        modifier = modifier,
+        modifier = if (description != null) modifier.semantics { stateDescription = description } else modifier,
         enabled = !waiting,
         focusableWhenDisabled = waiting,
         leadingIcon = leadingIcon,

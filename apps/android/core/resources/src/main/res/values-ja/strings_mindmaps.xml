@@ -7,7 +7,6 @@
   "mindmaps_as_text": "c8ec3abda3b8c2348e3b51643bbd1316b753885190580bcd70d0874a3091c452",
   "mindmaps_as_text_note": "fbb2a5d0a970cd5392f8d49a3467046720a0ee8ebbbf446446079ad564b221a7",
   "mindmaps_being_made": "abea387fb2d42c4f3c23a1c5f17fc269dabd61d5e6ae0ac1b9b89464615c346b",
-  "mindmaps_can_make_more": "a5fd830e9ae53f0d991028df5290e4025d92e75212d2bb356fb4c4baa5e57ce6",
   "mindmaps_chapter_count": "25b5778eb0f10519cf6a0e82dc049c224548f5e2aa963b55fb05251e75207ff0",
   "mindmaps_chapter_finished": "3a8b695d3ad9facf4f74aee22a64c1e9cca4a2d1f397164de47f801333cc4a50",
   "mindmaps_chapter_map": "7b18352edff230e096db58d0208b603184171973e792f502e4523d597f88d769",
@@ -50,7 +49,6 @@
   "mindmaps_review_empty": "c927f0118828650e296dff29de00640fb42f5145493407cce69ed92e98066c27",
   "mindmaps_review_offer": "088995f1a34cf28110210b2145c9a945955d7e627dd3cb6764417c52e03394d8",
   "mindmaps_review_progress": "9ca43160d6dbed7c1ed49c48e0e74298c77c741c5991d807dca47e44bf3e8387",
-  "mindmaps_row_description": "16e55ebadf76e2c03e0b9598f0c2f54e885f67d79c8cccce8e7927adc1024916",
   "mindmaps_row_description_finish": "626365dc0bbcec2d3df0cfd7de3b975a1845ec9e3824a29d7320b70aa5b0bdef",
   "mindmaps_row_title": "ca87cfc326c43b8e006d542244d318580d0f062a3db6da5b8fcdc14817412497",
   "mindmaps_save": "2fdc4fc68ebb591b1b69b03c3dcea5fb0a603be476049735b9911ae58236b129",
@@ -112,8 +110,6 @@
     <string name="mindmaps_as_text">テキスト表示</string>
     <!-- The title of a chapter's mind map row on the chapter's page. -->
     <string name="mindmaps_row_title">マインドマップ</string>
-    <!-- A mind map that can be made, or that's ready, on the chapter's page. -->
-    <string name="mindmaps_row_description">この章のポイントを1枚の図に</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_row_description_finish">主なポイントをまとめたマインドマップ</string>
     <!-- A mind map whose picture failed, so it opens as text. -->
@@ -198,10 +194,6 @@
     <!-- Under "Not made yet", while chapter maps are being made. %1$s is how many. -->
     <plurals name="mindmaps_being_made">
         <item quantity="other">%1$s章分のマップを作成しています。作成中はこの画面を離れても大丈夫です。</item>
-    </plurals>
-    <!-- Under the Create button, when the learner's allowance covers fewer chapter maps than are ready to make. %1$s is how many it starts. -->
-    <plurals name="mindmaps_can_make_more">
-        <item quantity="other">今すぐ、マップをあと%1$s枚作成できます。</item>
     </plurals>
     <!-- Saves a map to study again. -->
     <string name="mindmaps_save">保存する</string>

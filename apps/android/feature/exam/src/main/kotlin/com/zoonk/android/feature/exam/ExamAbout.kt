@@ -33,6 +33,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -88,7 +89,7 @@ private fun ExamFormatRow(format: List<ExamFormatDay>) {
             .sumOf { it.questions ?: 0L }
             .toInt()
 
-    ExamSheetRow(
+    SheetRow(
         R.drawable.ic_calendar_month,
         title,
         trailing = questions.takeIf { it > 0 }?.let { { Text(pluralStringResource(R.plurals.exam_questions, it, it)) } },
@@ -189,7 +190,7 @@ private fun ExamScoringRow(exam: ExamView) {
             cutoff?.let { { CutoffRow(it, exam.targetScore) } },
         )
 
-    ExamSheetRow(R.drawable.ic_balance, rule?.first ?: stringResource(R.string.exam_scoring_title)) {
+    SheetRow(R.drawable.ic_balance, rule?.first ?: stringResource(R.string.exam_scoring_title)) {
         Column {
             rows.forEachIndexed { index, row ->
                 if (index > 0) HorizontalDivider()

@@ -51,11 +51,6 @@ class LiveTodayApi(
         goalId: UUID,
     ): LanguageToday = perform { api.clients(session).language.getLanguageToday(goalId) }
 
-    override suspend fun resumePreview(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ): Boolean = perform { api.clients(session).plans.previewGoalResume(goalId) }
-
     override suspend fun resume(
         session: AuthenticatedSession,
         goalId: UUID,

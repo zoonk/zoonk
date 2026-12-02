@@ -387,6 +387,7 @@ class PlanScreenshots {
     fun sheetContents() {
         val page = page()
         val timeLeft = page.copy(plan = plan("\"status\":{\"kind\":\"needsAdjusting\",\"options\":[\"addTime\"]},\"fitOffer\":null"))
+        val exam = examPage(dated = true)
         val sheets: Map<String, @Composable ColumnScope.(PlanLinks) -> Unit> =
             mapOf(
                 "plan-sheet-pace" to { links -> PaceDetails(page, requireNotNull(page.plan.status?.pace), links, onAdjust = {}) },
@@ -422,6 +423,7 @@ class PlanScreenshots {
                 "10d-score-unmeasured-estimate" to
                     { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_UNMEASURED)), links) },
                 "plan-sheet-phase-details" to { links -> PhaseDetails(page, page.plan.phases[1], links) },
+                "plan-sheet-exam-path" to { links -> ExamPath(exam, links) },
                 "plan-change-diff" to
                     { _ ->
                         PlanEffectDiff(planChange(effect = effect(""""lessonsRemoved":3""")).effect)
@@ -440,6 +442,7 @@ class PlanScreenshots {
         val sheetTitles: Map<String, @Composable () -> String> =
             mapOf(
                 "plan-sheet-pace" to { stringResource(R.string.plan_your_pace) },
+                "plan-sheet-exam-path" to { stringResource(R.string.plan_your_path) },
                 "plan-sheet-pace-time-left" to { stringResource(R.string.plan_your_pace) },
                 "plan-sheet-progress" to { stringResource(R.string.plan_your_progress) },
                 "plan-sheet-preparation-review" to { stringResource(R.string.plan_your_preparation) },
@@ -889,7 +892,6 @@ class PlanScreenshots {
                 "plan-coverage-ask" to { PlanScheduleSection(goal, PlanEdits(), EditorDrafts()) },
                 "plan-coverage-working-out" to { PlanScheduleSection(goal, PlanEdits(pending = setOf(PlanPart.Schedule)), EditorDrafts()) },
                 "plan-coverage-exam" to { PlanScheduleSection(examPage, PlanEdits(), EditorDrafts()) },
-                "plan-date-study-everything" to { PlanDateSection(goal, PlanEdits(), EditorDrafts()) },
                 "plan-sheet-focus" to { ChooseFocusBody(goal, PlanEdits(), onFocusTest = {}, onDone = {}) },
                 "plan-sheet-focus-saving" to {
                     ChooseFocusBody(goal, PlanEdits(pending = setOf(PlanPart.Focus)), onFocusTest = {}, onDone = {})

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -65,6 +67,12 @@ import com.zoonk.android.ui.theme.zoonkType
 /** A line that opens its content in a sheet (beside nothing), or its content in full (beside the page). */
 enum class SuggestionLayout { Line, Panel }
 
+/**
+ * Set where a list of rows follows the suggestion, to the gap the page keeps above that list. As a row the suggestion
+ * joins the list as its first row, over a divider; in any other form it keeps the gap (main's `TodayStatusRows`).
+ */
+val LocalSuggestionListGap = staticCompositionLocalOf<Dp?> { null }
+
 sealed interface SuggestionMark {
     /** Something new to know or decide. */
     data object New : SuggestionMark
@@ -84,6 +92,7 @@ sealed interface SuggestionMark {
  * moves to it, as the control they used is gone. While [failed], a line reads [failure] in
  * place of [summary], as main's does when its [lineAction] didn't save. [lineDescription] goes under the
  * line's summary, for a suggestion whose line says all there is (main's `SuggestionLine` with a description).
+ * A [row] line is main's `SuggestionRow`: a list's row with no frame, as Today's tip is, answered at its end.
  */
 @Composable
 fun Suggestion(
@@ -97,6 +106,7 @@ fun Suggestion(
     lineAction: (@Composable () -> Unit)? = { SuggestionOpen() },
     lineDescription: String? = null,
     failure: String = stringResource(R.string.suggestion_save_failed),
+    row: Boolean = false,
     content: @Composable SuggestionContentScope.() -> Unit,
 ) {
     val held = rememberHeld(mark, answered)
@@ -106,7 +116,10 @@ fun Suggestion(
     CompositionLocalProvider(LocalFrame provides frame) {
         when (layout) {
             SuggestionLayout.Line -> {
-                SuggestionLine(summary, answered, failure.takeIf { failed }, modifier, lineAction, lineDescription)
+                JoinsList(
+                    row,
+                    modifier,
+                ) { SuggestionLine(summary, answered, failure.takeIf { failed }, it, lineAction, lineDescription, row) }
                 if (held.open) SuggestionSheet(label, onClose = held::close, onFocus = { moveFocus(frame.sheetFocus) }, content)
             }
 
@@ -125,9 +138,14 @@ fun Suggestion(
                         }
                     }
                 if (framing == Framing.Own) {
-                    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, border = frameBorder(), content = panel)
+                    Surface(
+                        modifier.belowList().fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
+                        border = frameBorder(),
+                        content = panel,
+                    )
                 } else {
-                    Box(modifier.fillMaxWidth()) { panel() }
+                    Box(modifier.belowList().fillMaxWidth()) { panel() }
                 }
             }
         }
@@ -138,6 +156,7 @@ fun Suggestion(
  * Main's `TodaySuggestionCard`: [card], a [SuggestionHeader] over its reason and the actions, beside the mark in one frame
  * at every width. Its [SuggestionOpen] opens [content] in a bottom sheet titled [label]; with no [content], [card]
  * answers on its own. Once [answered], an open sheet closes and focus moves to the card's [SuggestionResult].
+ * Given a [row], it is main's `SuggestionRow` until answered: the mark and [row] as a list's row that opens [content].
  */
 @Composable
 fun SuggestionCard(
@@ -145,6 +164,7 @@ fun SuggestionCard(
     modifier: Modifier = Modifier,
     mark: SuggestionMark = SuggestionMark.New,
     answered: Boolean = false,
+    row: String? = null,
     card: @Composable SuggestionContentScope.() -> Unit,
     content: (@Composable SuggestionContentScope.() -> Unit)? = null,
 ) {
@@ -153,14 +173,18 @@ fun SuggestionCard(
     val focus = { held.moveFocus(frame.focus) }
 
     CompositionLocalProvider(LocalFrame provides frame) {
-        Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, border = frameBorder()) {
-            CompositionLocalProvider(LocalPresentation provides Presentation.Card) {
-                Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.height(lineHeight(MaterialTheme.typography.titleSmall)), contentAlignment = Alignment.Center) {
-                        Mark(PANEL_MARK)
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SuggestionContentScope(this, close = held::close, focus = focus).card()
+        if (row != null && !answered) {
+            JoinsList(row = true, modifier) { SuggestionRow(row, it) }
+        } else {
+            Surface(modifier.belowList().fillMaxWidth(), shape = MaterialTheme.shapes.large, border = frameBorder()) {
+                CompositionLocalProvider(LocalPresentation provides Presentation.Card) {
+                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Box(Modifier.height(lineHeight(MaterialTheme.typography.titleSmall)), contentAlignment = Alignment.Center) {
+                            Mark(PANEL_MARK)
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            SuggestionContentScope(this, close = held::close, focus = focus).card()
+                        }
                     }
                 }
             }
@@ -349,15 +373,20 @@ private fun SuggestionLine(
     modifier: Modifier,
     action: (@Composable () -> Unit)?,
     description: String?,
+    row: Boolean,
 ) {
     val failed = failure != null
+    if (row && action == null && !answered && !failed) {
+        SuggestionRow(summary, modifier)
+        return
+    }
     // With nothing to open, the line is all there is to read.
     val whole = answered || action == null
     val summaryStyle = if (answered) resultStyle() else MaterialTheme.typography.bodyMedium
-    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, border = frameBorder()) {
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, border = if (row) null else frameBorder()) {
         CompositionLocalProvider(LocalPresentation provides Presentation.Line) {
             LineLayout(
-                modifier = Modifier.heightIn(min = 56.dp).padding(8.dp),
+                modifier = Modifier.heightIn(min = 56.dp).padding(if (row) PaddingValues(vertical = 8.dp) else PaddingValues(8.dp)),
                 firstLine = lineHeight(summaryStyle),
                 // A line that failed to save shows the alert mark in the done mark's place, as the failure notice does.
                 mark = {
@@ -407,6 +436,41 @@ private fun SuggestionLine(
             )
         }
     }
+}
+
+/** A row joins the list under it over a divider; any other form keeps the list's gap below it. */
+@Composable
+private fun JoinsList(
+    row: Boolean,
+    modifier: Modifier,
+    content: @Composable (Modifier) -> Unit,
+) {
+    if (row && LocalSuggestionListGap.current != null) {
+        Column(modifier) {
+            content(Modifier)
+            HorizontalDivider()
+        }
+    } else {
+        content(if (row) modifier else modifier.belowList())
+    }
+}
+
+@Composable
+private fun Modifier.belowList(): Modifier = LocalSuggestionListGap.current?.let { padding(bottom = it) } ?: this
+
+/** Main's `SuggestionRow` with nothing at its end: the mark and [title] as a list's row that opens the suggestion's sheet. */
+@Composable
+private fun SuggestionRow(
+    title: String,
+    modifier: Modifier,
+) {
+    val frame = LocalFrame.current
+    ListRow(
+        headline = { Text(title) },
+        modifier = modifier.bleed(LIST_ITEM_INSET).focusRequester(frame.focus),
+        onClick = frame.open,
+        leading = { Mark(PANEL_MARK) },
+    )
 }
 
 /**

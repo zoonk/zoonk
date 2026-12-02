@@ -45,10 +45,8 @@
   "lessons_anytime": "30dbff96a3dd9d976f7efc0e9b646a0300e86424db21e01a86633f4b36844d2a",
   "lessons_coming_up": "3887cc7048b723f97fed5493e898b02d294751b12ebdda1d28455909b9b84716",
   "lessons_done": "ed45acafd4346d70be118aa7c46a954e5298fecaf0d667ed830d83b7dda7e5a3",
-  "lessons_done_count": "ad5702ee631f2c7acedb8691fc52f5378283fce2eb4f856b746023e62fdd83f2",
   "lessons_in_your_plan": "b43d7b26e721428f1cd895bfb7c6c3ae4a1e9169bf0a274c6ccc5be8b099aca2",
   "lessons_position": "3e59a37ab2b3ac57ee27e586470d03d79ff6264b765281211e228b7f845d3b09",
-  "lessons_title": "611781430070778f1b9a4f5ea0c7f1ddf2f3cdbcd0bc82072b6f52c137bd5754",
   "lessons_up_next": "65a1d16af0c02eb445ac3ad9bac09aabe0d9d4d569b5eb01074a650dded1a67d",
   "list_row_states": "c7011c44ae0a07410ef934cd2ab0bd671c21d0edc60b09b9c274dc3f882847a1",
   "load_failed_description": "ff76852872ca28b6b75b42ef19e3c845be00e7ce5e069b70c449fa541f6383f0",
@@ -76,8 +74,6 @@
   "suggestion_save_failed": "5cc011d4b7131953d9a5f823412ce23c8c8db104766c9cd7b976a8113cd6117e",
   "suggestion_view": "799e8a8e64f4edb7717e2b3beefe1eceb16653f9c0332451ce582f7fae866997",
   "task_leave": "5bb4b8874aee4d8c407570dac2ed6d6ecb135327e6334f11dab50946e081cb1b",
-  "test_out_skip_chapter": "c53b3ae1a6e4defb2e7482fc000b74b38d7bc9521e8f0e3de2437cc8b21e3ffe",
-  "test_out_skip_unit": "643c966a0099226a3e95bc25023c03e8d3bcd0cfa352954e08271e49619b945b",
   "test_out_title": "acd9c1387dbb5f920ae66bf94e42347cde96e4f41098db48833df29e841708e3",
   "web_page_unavailable": "7c4d75c731c0849ec88c59e9103a52474d2c95f774610ce218f0d8170fdeb41a",
   "weekend_time_differs": "83090315fe8b4e2a6020fe327122858e22e6992d22520fd5fc74b1f169ce3923",
@@ -150,12 +146,9 @@
     <string name="disclosure_collapsed">Daraltıldı</string>
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
-    <string name="lessons_title">Dersler</string>
     <string name="lessons_in_your_plan">Planında</string>
     <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
     <string name="lessons_anytime">İstediğin zaman</string>
-    <!-- Lessons done of the total: "2 of 6". -->
-    <string name="lessons_done_count">%1$s / %2$s</string>
     <!-- A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -165,8 +158,6 @@
     <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
     <string name="lesson_summaries_title">Özetler</string>
     <string name="test_out_title">Bunu zaten biliyor musun?</string>
-    <string name="test_out_skip_chapter">Testi çöz ve üniteyi atla</string>
-    <string name="test_out_skip_unit">Testi çöz ve üniteyi atla</string>
     <string name="not_found_title">Bu sayfayı bulamadık</string>
     <string name="not_found_description">Bağlantı eski veya yanlış yazılmış olabilir.</string>
     <string name="not_found_go_home">Bugün</string>

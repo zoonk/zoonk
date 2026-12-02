@@ -52,6 +52,8 @@ class TodayNotNowTest {
             )
         show(today)
 
+        rule.onNodeWithText("Change your plan?").performClick()
+        rule.waitForIdle()
         rule.onNodeWithText("Not now").performClick()
         rule.waitForIdle()
 
@@ -60,7 +62,7 @@ class TodayNotNowTest {
     }
 
     @Test
-    fun anAppliedPlanChangeIdeaIsUndoneOnTheCard() {
+    fun anAppliedPlanChangeIdeaIsUndoneInItsSheet() {
         val applied =
             buildJsonObject {
                 put("canApply", false)
@@ -78,6 +80,8 @@ class TodayNotNowTest {
         show(today)
 
         rule.onNodeWithText("See what changes").assertDoesNotExist()
+        rule.onNodeWithText("x").performClick()
+        rule.waitForIdle()
         rule.onNodeWithText("Undo").performClick()
         rule.waitForIdle()
 

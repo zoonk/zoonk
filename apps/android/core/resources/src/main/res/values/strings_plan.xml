@@ -14,7 +14,6 @@
         <item quantity="one">About %d day left</item>
         <item quantity="other">About %d days left</item>
     </plurals>
-    <string name="plan_date_estimate">~%1$s</string>
     <string name="plan_date_estimate_spoken">About %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Ends %1$s</string>
@@ -22,9 +21,9 @@
     <string name="plan_ends_about">Ends around %1$s</string>
     <!-- When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
     <string name="plan_ends_about_month">Ends around %1$s</string>
-    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a month, like "~Jan" or "~Jan 2028". "~" marks an estimate. -->
+    <!-- When a phase of the plan ends. %1$s is a month and year, like "Jan 2028". -->
     <string name="plan_ends_month">Ends %1$s</string>
-    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a year, like "~2031". "~" marks an estimate. -->
+    <!-- When a phase of the plan ends. %1$s is a year, like "2031". -->
     <string name="plan_ends_year">Ends %1$s</string>
     <!-- When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
     <string name="plan_ends_about_year">Ends around %1$s</string>
@@ -65,11 +64,11 @@
     <string name="plan_goal_limit_reached">That\'s as many goals as you can study at once. Pause another goal to resume this one.</string>
     <string name="plan_save_failed">That didn\'t save. Try again.</string>
 
-    <plurals name="plan_phases_done">
-        <item quantity="one">%1$d of %2$d phase done</item>
-        <item quantity="other">%1$d of %2$d phases done</item>
-    </plurals>
     <string name="plan_today">Today</string>
+    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
+    <string name="plan_readout_prepared">%1$s prepared</string>
+    <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
+    <string name="plan_readout_done">%1$s done</string>
     <string name="plan_mock_exam">Mock exam</string>
     <!-- Names the day the plan works out it finishes when the learner set no end date: beside the flag in the roadmap's legend, and as the label of that date in the plan's settings. -->
     <string name="plan_roadmap_you_finish">You finish</string>
@@ -110,8 +109,6 @@
         <item quantity="one">%d lesson not studied</item>
         <item quantity="other">%d lessons not studied</item>
     </plurals>
-    <!-- The phase the learner is in, out of the plan's phases. -->
-    <string name="plan_roadmap_phase_number">Phase %1$d of %2$d</string>
     <string name="plan_continues_today">Continues today</string>
     <!-- %1$s is the day the plan resumes, such as "Nov 3". -->
     <string name="plan_continues_on">Continues %1$s</string>
@@ -156,8 +153,6 @@
     <!-- Status beside a phase challenge the learner has won. -->
     <string name="plan_challenge_won">Won</string>
     <string name="plan_challenge_next_session">Next time</string>
-    <string name="plan_challenge_questions">Questions on this phase, with no hints</string>
-    <string name="plan_challenge_live_call">A live call where you get your point across</string>
     <plurals name="plan_mock_exams_count">
         <item quantity="one">%d mock exam</item>
         <item quantity="other">%d mock exams</item>
@@ -175,51 +170,37 @@
 
     <string name="plan_your_plan">Your plan</string>
     <string name="plan_exam_date">Exam date</string>
+    <!-- A row's label in Adjust plan beside when the plan ends, like "Finish  Jul 2027". -->
+    <string name="plan_finish_row">Finish</string>
+    <!-- The title of the sheet where the learner picks the day their plan should end by. -->
+    <string name="plan_finish_by">Finish by</string>
     <string name="plan_daily_study_time">Daily study time</string>
     <string name="plan_study_days">Study days</string>
     <string name="plan_mock_exams">Mock exams</string>
+    <!-- At the end of a test's row on the plan: the test's result opens from the row. -->
+    <string name="plan_test_result">Result</string>
     <string name="plan_choose">Choose</string>
     <!-- On the plan, which option of an exam's choice it follows. %1$s is the choice's group, such as Foreign language; %2$s is the option or options picked, such as Inglês. -->
     <string name="plan_choice_picked">%1$s: %2$s</string>
     <!-- Opens the plan's settings to change the option of an exam's choice it follows. -->
     <string name="plan_choice_change">Change</string>
-    <string name="plan_practice">Practice</string>
-    <string name="plan_everything">All activities</string>
-    <string name="plan_to_be_confirmed">To be confirmed</string>
     <string name="plan_time_weekends">%1$s · %2$s weekends</string>
     <!-- A plan's time a day when every day has the same, like "15 min a day". -->
     <string name="plan_time_per_day">%1$s a day</string>
     <!-- Label of the row with the day a plan with no end date should finish. -->
     <string name="plan_every_day">Every day</string>
     <string name="plan_day_range">%1$s – %2$s</string>
-    <string name="plan_mocks_next">Next %1$s</string>
-    <plurals name="plan_mocks_every_weeks">
-        <item quantity="one">%1$s, every %2$d week</item>
-        <item quantity="other">%1$s, every %2$d weeks</item>
-    </plurals>
-    <string name="plan_sundays">Sundays</string>
-    <string name="plan_mondays">Mondays</string>
-    <string name="plan_tuesdays">Tuesdays</string>
-    <string name="plan_wednesdays">Wednesdays</string>
-    <string name="plan_thursdays">Thursdays</string>
-    <string name="plan_fridays">Fridays</string>
-    <string name="plan_saturdays">Saturdays</string>
     <string name="plan_activity_vocabulary">New words</string>
     <string name="plan_activity_listening">Listening</string>
     <string name="plan_activity_writing">Writing</string>
     <string name="plan_activity_speaking">Speaking</string>
 
-    <string name="plan_pace">Schedule</string>
     <string name="plan_your_pace">Your schedule</string>
     <string name="plan_pace_value_paused">Paused</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">This goal is paused</string>
     <!-- "It" is the learner's paused goal. -->
     <string name="plan_nothing_planned_until_resume">Nothing is planned until you resume it.</string>
-    <plurals name="plan_lessons_left">
-        <item quantity="one">%d lesson left</item>
-        <item quantity="other">%d lessons left</item>
-    </plurals>
     <plurals name="plan_pace_days_ahead">
         <item quantity="one">%d day ahead</item>
         <item quantity="other">%d days ahead</item>
@@ -265,20 +246,9 @@
     <string name="plan_this_week">This week</string>
     <string name="plan_week_time">%1$s of %2$s</string>
 
-    <string name="plan_preparation">Preparation</string>
-    <string name="plan_progress">Progress</string>
     <string name="plan_your_preparation">Your preparation</string>
     <string name="plan_your_progress">Your progress</string>
-    <string name="plan_level">%1$s level</string>
     <string name="plan_your_level">Your %1$s level</string>
-    <!-- A short line under the progress percent, in a small tile. Studied means learned: lessons completed and taken in, not merely worked on. -->
-    <string name="plan_no_lessons_studied_yet">No lessons studied yet</string>
-    <!-- A short line under the progress percent, in a small tile. Studied means learned: lessons completed and taken in, not merely worked on. -->
-    <plurals name="plan_lessons_studied">
-        <item quantity="one">%1$s lesson studied</item>
-        <item quantity="other">%1$s lessons studied</item>
-    </plurals>
-    <string name="plan_studied_and_known">%1$s studied · %2$s already known</string>
     <string name="plan_estimate_waits">Take a full or half mock exam to see your estimated score.</string>
     <string name="plan_estimated_score">Estimated score</string>
     <string name="plan_estimate_based_on_last">Based on your last mock exam</string>
@@ -302,7 +272,7 @@
     <string name="plan_done_of_total">%1$s of %2$s</string>
     <string name="plan_right_answers">Right answers</string>
     <string name="plan_remembered">Remembered</string>
-    <string name="plan_weekly_challenges">Weekly challenges</string>
+    <string name="plan_weekly_challenges">Trickster fights</string>
     <string name="plan_reviews_of_every_topic">Reviews of every topic</string>
     <plurals name="plan_tests_taken">
         <item quantity="one">%d taken</item>
@@ -314,7 +284,7 @@
         <item quantity="other">%d done</item>
     </plurals>
     <string name="plan_how_calculated">How it\'s calculated</string>
-    <string name="plan_measure_progress">The share of your plan\'s lessons you\'ve studied or already knew. Right answers, what you remember and weekly challenges show how well you know them.</string>
+    <string name="plan_measure_progress">The share of your plan\'s lessons you\'ve studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them.</string>
     <!-- %1$s is a share, such as "75%". -->
     <string name="plan_measure_review_once">Each subject counts as much as it\'s worth on the exam. Its number grows as you study more of it and answer better, and stays under %1$s until you review every topic once.</string>
     <!-- %1$s is a share, such as "75%". -->
@@ -332,7 +302,7 @@
     <string name="plan_next_past_share">Needed to go past %1$s preparation</string>
     <string name="plan_next_review_every_topic">Review every topic once</string>
     <string name="plan_still_first_mock">Take your first mock exam</string>
-    <string name="plan_still_first_challenge">Take your first weekly challenge</string>
+    <string name="plan_still_first_challenge">Finish a weekly fight with the Trickster</string>
 
     <string name="plan_change_today_changed">Done. Today\'s lessons changed too.</string>
     <string name="plan_change_today_unchanged">Done. The change starts on your next study day.</string>
@@ -484,15 +454,12 @@
     <string name="plan_change_such_as">%1$s, such as %2$s.</string>
     <string name="plan_change_undone">Undone. Your plan is back as it was.</string>
 
-    <string name="plan_editor_title">Adjust your plan</string>
     <string name="plan_editor_close">Close</string>
     <string name="plan_undo">Undo</string>
     <!-- Under a plan change that was made, when undoing it failed; its button tries the undo again. -->
     <string name="plan_undo_failed">Couldn\'t undo this change.</string>
-    <string name="plan_deadline">End date</string>
     <string name="plan_named_month_note">%1$s for now. Pick the day when you know it.</string>
     <string name="plan_no_deadline_note">No deadline: you study everything at your own pace. With a deadline, your plan fits what matters most by then.</string>
-    <string name="plan_pick_date">Pick a date</string>
     <string name="plan_save">Save</string>
     <string name="plan_use_this_date">Use this date</string>
     <!-- %1$s is a group of the exam's either/or subjects, such as Foreign language. -->
@@ -665,11 +632,11 @@
     <string name="plan_updated_sentence">Your plan is updated.</string>
     <string name="plan_see_changes">See what changes</string>
     <string name="plan_study_everything_after_exam">Keep studying after the exam</string>
-    <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole exam by its date. %1$s is a day, such as "May 5", or "~May 5" when the date is estimated. -->
+    <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole exam by its date. %1$s is a day, such as "May 5". -->
     <string name="plan_time_enough_exam">That\'s enough to be ready for your exam by %1$s.</string>
     <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole exam by its date. %1$s is a month and year, such as "May 2027". -->
     <string name="plan_time_enough_exam_month">That\'s enough to be ready for your exam by %1$s.</string>
-    <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole goal by its date. %1$s is a day, such as "May 5", or "~May 5" when the date is estimated. -->
+    <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole goal by its date. %1$s is a day, such as "May 5". -->
     <string name="plan_time_enough_goal">That\'s enough to reach your goal by %1$s.</string>
     <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole goal by its date. %1$s is a month and year, such as "May 2027". -->
     <string name="plan_time_enough_goal_month">That\'s enough to reach your goal by %1$s.</string>
@@ -758,7 +725,7 @@
     <!-- {day} is a weekday, like "Monday". -->
     <string name="plan_effect_mocks_on">Your mock exams will be on %1$s.</string>
     <!-- {day} is a weekday, like "Monday". -->
-    <string name="plan_effect_weekly_challenge_on">Your weekly challenge will be on %1$s.</string>
+    <string name="plan_effect_weekly_challenge_on">The Trickster will be on %1$s.</string>
     <string name="plan_effect_row_lessons">Lessons</string>
     <plurals name="plan_effect_row_fewer">
         <item quantity="one">%d fewer</item>
@@ -784,7 +751,7 @@
     </plurals>
     <string name="plan_effect_row_next_mock">Next mock exam</string>
     <string name="plan_effect_row_mock_exams">Mock exams</string>
-    <string name="plan_effect_row_weekly_challenge">Weekly challenge</string>
+    <string name="plan_effect_row_weekly_challenge">The Trickster</string>
     <string name="plan_effect_row_review_on">Review on %1$s</string>
     <string name="plan_effect_row_starts_with">Starts with %1$s</string>
     <string name="plan_effect_row_new_lessons_start">New lessons start</string>

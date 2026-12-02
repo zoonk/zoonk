@@ -32,13 +32,11 @@
   "missions_points": "91d0bc23f458e824bc743432b18bf33b70a2bac231b70111f844ac73635b9a8b",
   "missions_practice": "c3f994e17529a6746379ccd736ece799662c7391b3bbd78364e509a166b91639",
   "missions_practice_area": "72c0b822f0611607474091edb198504a102dbae7a285e4f32667cbc5239cf207",
-  "missions_progress": "316b2a2487a6c7b01ea73437f19665eacc7b4cfdbdbe90a330f00c2b445604f5",
   "missions_pronunciation": "cc7251d11c12a45742cffddc539bdf84bce8a3c473e3ac435d9ade2293b55b57",
   "missions_rematch": "91fbcf0b365d7a06e22b7af92e55ce3f41b16891a3aabaec453eb562fe31ac23",
   "missions_review": "8727dde1bd608bc01e615005fbef9c8fea7f678d57f9fdb8add29feec69831e3",
   "missions_something_new": "dd64c6376e9ab1c48622539974fb8800b46c036d31feed8dcf399183e069def5",
   "missions_title": "1b46147e69a8503395462919c515706247b4d174ca960c808e789e2da6dd7ec4",
-  "missions_weekly_challenge": "d070d64c5750fd204b12dcb87dc17d31f43610fbafa0388bb5ff0ebdfca3aa29"
 }
 -->
 <resources>
@@ -57,8 +55,6 @@
         <item quantity="other">%1$d görev daha tamamla, +%2$s Beyin Gücü kazan</item>
     </plurals>
     <string name="missions_just_done">Az önce tamamlandı</string>
-    <!-- Read by TalkBack after the missions' status: "2 of 3 done". -->
-    <string name="missions_progress">%1$s / %2$s tamamlandı</string>
     <string name="missions_brain_power">Beyin Gücü</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">BG</string>
@@ -71,7 +67,6 @@
     <string name="missions_finish_chapter">Üniteyi bitir</string>
     <string name="missions_rematch">Hilebaz ile rövanş yap</string>
     <string name="missions_challenge">Hilebaz’ı yen</string>
-    <string name="missions_weekly_challenge">Haftalık meydan okuma</string>
     <string name="missions_mock">Deneme sınavına gir</string>
     <string name="missions_essay">Yazma alıştırması yap</string>
     <!-- A verb: a mission to practice. -->

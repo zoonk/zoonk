@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="checkpoint_trickster">The Trickster</string>
-    <string name="checkpoint_weekly">Weekly challenge</string>
+    <string name="checkpoint_weekly">Challenge</string>
     <string name="checkpoint_final">Final challenge</string>
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase">Phase %1$s challenge</string>
@@ -36,7 +36,7 @@
     <string name="checkpoint_prize_phase">+%1$s · phase %2$s done</string>
     <string name="checkpoint_removed_title">The questions were removed</string>
     <string name="checkpoint_removed_detail">You hadn\'t answered any yet, so this challenge isn\'t scored. Nothing is lost.</string>
-    <string name="checkpoint_weekly_done">Weekly challenge done</string>
+    <string name="checkpoint_weekly_done">Challenge done</string>
     <string name="checkpoint_beat">You beat the Trickster!</string>
     <string name="checkpoint_not_this_time">Not this time</string>
     <string name="checkpoint_rewards">Rewards</string>

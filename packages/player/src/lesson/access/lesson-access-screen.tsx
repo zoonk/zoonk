@@ -1,6 +1,5 @@
 "use client";
 
-import { FREE_LESSON_LIMIT } from "@zoonk/core/entitlements/limits";
 import { isRollingCap } from "@zoonk/learn/_components/comes-back-words";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
@@ -60,16 +59,21 @@ function PracticeMistakesLink() {
 
 /**
  * The free lessons' gate: the buddy asleep over what ran out, the lessons left as cells with the
- * day more come back, and the bar's two ways on.
+ * day more come back, and the bar's two ways on. Once the next lesson is back the buddy wakes and
+ * the cells go, since none of them says what's open now.
  */
 function FreeLessonsLayout({
   action,
   limit,
+  ready,
   title,
+  total,
 }: {
   action: React.ReactNode;
   limit: ReachedLimit;
+  ready: boolean;
   title: string;
+  total: number | null;
 }) {
   const { buddy } = useLessonPlayerConfig();
 
@@ -80,12 +84,12 @@ function FreeLessonsLayout({
         data-slot="lesson-access"
       >
         <div className="flex flex-col" role="status">
-          <TitleBuddy buddy={buddy ?? null} sleeping />
+          <TitleBuddy buddy={buddy ?? null} sleeping={!ready} />
           <h2 className="text-title">{title}</h2>
         </div>
 
-        {isRollingCap(limit) && (
-          <LessonAllowance allowance={{ left: 0, total: FREE_LESSON_LIMIT }} limit={limit} />
+        {isRollingCap(limit) && !ready && total !== null && (
+          <LessonAllowance allowance={{ left: 0, total }} limit={limit} />
         )}
       </PlayerContentFrame>
 
@@ -100,7 +104,7 @@ function FreeLessonsLayout({
 }
 
 /** The gate: what a free learner reads when a new lesson needs a subscription. */
-function SubscribeGateScreen({ limit }: { limit: ReachedLimit }) {
+function SubscribeGateScreen({ limit, total }: { limit: ReachedLimit; total: number | null }) {
   const t = useExtracted();
   const { title = "" } = useLessonLimitWords(limit);
   const ready = useFreeLessonReady(limit);
@@ -120,7 +124,9 @@ function SubscribeGateScreen({ limit }: { limit: ReachedLimit }) {
     </EnterLink>
   );
 
-  return <FreeLessonsLayout action={action} limit={limit} title={title} />;
+  return (
+    <FreeLessonsLayout action={action} limit={limit} ready={ready} title={title} total={total} />
+  );
 }
 
 function SubscriberLimitReached({ limit }: { limit: ReachedLimit }) {
@@ -167,13 +173,23 @@ function GuestLimitReached({ limit }: { limit: ReachedLimit }) {
   );
 }
 
-function LimitReached({ limit }: { limit: ReachedLimit }) {
+type LimitRefusal = Extract<LessonRunRefusal, { reason: "limitReached" }>;
+
+function LimitReached({ refusal }: { refusal: LimitRefusal }) {
+  if ("period" in refusal) {
+    const { reason: _reason, total, ...limit } = refusal;
+    return <SubscribeGateScreen limit={{ ...limit, status: "limitReached" }} total={total} />;
+  }
+
+  const { reason: _reason, ...rest } = refusal;
+  const limit: ReachedLimit = { ...rest, status: "limitReached" };
+
   if (limit.tier === "guest") {
     return <GuestLimitReached limit={limit} />;
   }
 
   return limit.tier === "free" ? (
-    <SubscribeGateScreen limit={limit} />
+    <SubscribeGateScreen limit={limit} total={null} />
   ) : (
     <SubscriberLimitReached limit={limit} />
   );
@@ -234,8 +250,7 @@ export function LessonAccessScreen({ refusal }: { refusal: LessonRunRefusal }) {
   }
 
   if (refusal.reason === "limitReached") {
-    const { reason: _reason, ...limit } = refusal;
-    return <LimitReached limit={{ ...limit, status: "limitReached" }} />;
+    return <LimitReached refusal={refusal} />;
   }
 
   return <Unavailable refusal={refusal} />;

@@ -385,7 +385,7 @@ private fun Fields() {
         GoalBox(state = rememberTextFieldState(""), onSubmit = {})
         GoalBox(state = rememberTextFieldState("Speak Spanish for a job interview"), onSubmit = {})
         GoalExamples(
-            listOf(GoalExample("Pass the ENEM"), GoalExample("How does inflation work?", "Quick explanation · 5 min")),
+            listOf(GoalExample("Pass the ENEM"), GoalExample("How does inflation work?", explains = true)),
             onPick = {},
         )
     }

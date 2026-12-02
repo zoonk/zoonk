@@ -161,6 +161,7 @@ describe("spoken answers", () => {
       period: "rolling30Days",
       reason: "limitReached",
       tier: "free",
+      total: 20,
     });
 
     await expect

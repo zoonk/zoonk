@@ -7,7 +7,6 @@
   "mindmaps_as_text": "fc1e15be5324450aa1950fca7c46b44d191e7d9e4c4908f4f943a8d17211a73f",
   "mindmaps_as_text_note": "08cbf4a2e2967d9ce339ae3a00e05e2892c81137cc432f034b5c12c42a3ab476",
   "mindmaps_being_made": "a35ebfceeaa88b4c2b0d3f3fa4a3d0c8a40205cedfeafc35b9312a272ac2b55c",
-  "mindmaps_can_make_more": "11d43acdcfac7996b45d948e3ea2cdf76ae1b704d7801fdec200c2bec1011ee5",
   "mindmaps_chapter_count": "42a759dd7f7ef2fc96aef5067a23edc4162a39a2ea35b35bc8b1cd48421813b8",
   "mindmaps_chapter_finished": "616586994a6641aa6234a1919f26b68184b85cb1191796f5555ade1f5e88fed2",
   "mindmaps_chapter_map": "0a753ebf5f719fddae2b9c455595b253d20274b2d26a0351e40aaf63a396e36a",
@@ -50,7 +49,6 @@
   "mindmaps_review_empty": "65c45635855707556a9731947b78598631d6352073f9b638e37a09f8468586b9",
   "mindmaps_review_offer": "8301dad6729f050181884470a8b0310910662cbedbd33f7137fa4526c1d8478c",
   "mindmaps_review_progress": "51e521bd581881b3b48f76a0b7335f421afbebcdafc38f9aef67dfc7718fa054",
-  "mindmaps_row_description": "25529b780bc3479bb62b203f86b3b2f38e696d7fcfc27f11f3a1e750a1548c71",
   "mindmaps_row_description_finish": "0897dc2d122fba2df44ca5dc966adef4f68b54d8d80e393deb5c124900534cf3",
   "mindmaps_row_title": "ea5cdbe5619dc623adc6a0a0ebd68f71a88c59d770b1733e5dd5257ea47599ba",
   "mindmaps_save": "f544f560fb86fe878002cb20c10b618337c0faba9e44d5b3cb746ee00bff82bc",
@@ -112,8 +110,6 @@
     <string name="mindmaps_as_text">글로 보기</string>
     <!-- The title of a chapter's mind map row on the chapter's page. -->
     <string name="mindmaps_row_title">마인드맵</string>
-    <!-- A mind map that can be made, or that's ready, on the chapter's page. -->
-    <string name="mindmaps_row_description">핵심 내용을 한 장의 그림으로</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_row_description_finish">핵심 내용을 정리한 마인드맵</string>
     <!-- A mind map whose picture failed, so it opens as text. -->
@@ -198,10 +194,6 @@
     <!-- Under "Not made yet", while chapter maps are being made. %1$s is how many. -->
     <plurals name="mindmaps_being_made">
         <item quantity="other">%1$s개를 만들고 있어요. 만드는 동안 나가도 괜찮아요.</item>
-    </plurals>
-    <!-- Under the Create button, when the learner's allowance covers fewer chapter maps than are ready to make. %1$s is how many it starts. -->
-    <plurals name="mindmaps_can_make_more">
-        <item quantity="other">지금 마인드맵을 %1$s개 더 만들 수 있어요.</item>
     </plurals>
     <!-- Saves a map to study again. -->
     <string name="mindmaps_save">저장</string>

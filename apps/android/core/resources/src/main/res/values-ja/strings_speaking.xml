@@ -19,7 +19,6 @@
   "speaking_prep": "a589c6dca9bbe5bd6f7f4015676dbd3303f4aac58f7c9fdff5cf450d707dbdbd",
   "speaking_prep_shared": "d5f2cc825e13723e590057e6b21f716e1bc184572407156a31ba46289fefc407",
   "speaking_rated_on": "e5990405e863bdbd6ea8c8add0095e652b9400d19affb9f21b22fb85987ae805",
-  "speaking_row": "29b2da758f3082c94821f3ed2628b1e5cba9c606adace2e1648b50f94fd24328",
   "speaking_section": "eb12986ccd65cb44246a273955648772826a0ac3aa81d30e20f5457bd8a0c8de",
   "speaking_start_failed": "5eef369349f2387edfdf01b24fe9a649418c206ed49646dd5485269ca26b0f7b",
   "speaking_start_task": "f7d441402156649d660f0d5b9a76da33062024a52a6ed8a317c15186dc948cfd",
@@ -60,8 +59,6 @@
     <string name="speaking_prep">準備時間：%1$s</string>
     <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
     <string name="speaking_rated_on">%1$sを評価します。</string>
-    <!-- A row into the speaking paper's practice: the exam and level, such as "DELE B2 tasks on a call". -->
-    <string name="speaking_row">会話で%1$sのタスクを練習</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_ielts">試験官と短いスピーキングテストを行います。終了後、各評価項目の推定バンドスコアがわかります。</string>
     <!-- A band is the exam's score for each criterion. -->

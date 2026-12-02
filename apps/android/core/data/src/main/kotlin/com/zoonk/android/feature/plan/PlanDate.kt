@@ -30,7 +30,7 @@ fun formatPlanDate(
     year: Boolean = false,
 ): String {
     if (year) return formatDay(date, "y", locale)
-    val yearPart = if (isInAnotherYear(date, today)) "y" else ""
+    val yearPart = if (month || isInAnotherYear(date, today)) "y" else ""
     val day = if (month) "MMM" else "MMMd"
     return formatDay(date, yearPart + (if (weekday) "EEE" else "") + day, locale)
 }

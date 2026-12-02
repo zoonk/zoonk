@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.plan
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,6 +63,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.BarNoteRoom
@@ -108,6 +110,8 @@ class PlanLinks(
     fun challenge(planItemId: String) = open(AppRoute.Challenge(planItemId))
 
     fun exam() = open(AppRoute.Exam)
+
+    fun mocks() = open(AppRoute.MockChooser)
 
     fun mindMaps() = open(AppRoute.MindMaps())
 
@@ -430,7 +434,6 @@ internal fun PlanContent(
     val adjust = onAdjust?.let { { it(null) } }
     // The app's page margin, which its bottom bar keeps too, so the bar's buttons line up with the page.
     val margin = pageMargin()
-    val numbers = @Composable { variant: NumberVariant -> PlanNumbers(page, standing, variant, links, onAdjust = adjust) }
     val suggestion =
         @Composable { layout: SuggestionLayout ->
             PlanSuggestionSlot(
@@ -452,14 +455,13 @@ internal fun PlanContent(
     val savedLessonsRow = links.hasSavedLessons && withoutDrawer
     val mindMapsRow = links.hasMindMaps && withoutDrawer
     var pathOpen by rememberSaveable { mutableStateOf(false) }
+    val openPath = if (structure != null) ({ pathOpen = true }) else null
     val list = rememberLazyListState()
     val main =
         @Composable { asideBeside: Boolean ->
             val noteRoom = rememberBarNoteRoom(list)
             Column(Modifier.fillMaxSize()) {
-                BoxWithConstraints(Modifier.weight(1f)) {
-                    // Main's: a paused plan has no place in time until the learner resumes, and a one-phase plan has no phone bar.
-                    val roadmap = !page.isPaused && roadmapLayout(page.plan.roadmapPhases.size, maxWidth - margin * 2) != null
+                Box(Modifier.weight(1f)) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize().barNoteViewport(noteRoom),
                         state = list,
@@ -498,33 +500,23 @@ internal fun PlanContent(
                                 )
                             }
                         }
-                        if (roadmap) {
-                            item(key = "roadmap", contentType = "roadmap") {
-                                PlanRoadmap(page, links, onOpenPath = if (structure != null) ({ pathOpen = true }) else null)
-                            }
-                        }
                         // The exam-over question sits in the page's pane with its answers, the page's bar, never across panes.
                         if (asideBeside && examOver && hasSuggestion) {
                             item(key = "suggestion", contentType = "suggestion") { suggestion(SuggestionLayout.Panel) }
                         }
                         if (!asideBeside) {
-                            item(key = "numbers", contentType = "numbers") { numbers(NumberVariant.Tiles) }
-                            if (hasSuggestion) item(key = "suggestion", contentType = "suggestion") { suggestion(SuggestionLayout.Line) }
+                            item(key = "summary", contentType = "summary") {
+                                PlanSummary(
+                                    page,
+                                    standing,
+                                    links,
+                                    onAdjust = adjust,
+                                    onOpenPath = openPath,
+                                    suggestion = if (hasSuggestion) ({ suggestion(SuggestionLayout.Line) }) else null,
+                                )
+                            }
                         }
                         if (structure != null) {
-                            // Main's order: above the subjects, not among them, since neither is a subject with a preparation.
-                            item(key = "places", contentType = "places") {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    focusTest?.invoke()
-                                    // Unpicked choices are the suggestion's; beside the aside, its properties name the pick.
-                                    if (!asideBeside) {
-                                        PlanChoiceLines(
-                                            choices = page.plan.examChoices,
-                                            onChange = { onAdjust?.invoke(PlanSection.Choices) },
-                                        )
-                                    }
-                                }
-                            }
                             if (!page.plan.pendingRedos.isNullOrEmpty()) {
                                 item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
                             }
@@ -546,6 +538,7 @@ internal fun PlanContent(
                                 completedLessons = completedLessonsRow,
                                 mindMaps = mindMapsRow,
                                 exam = !asideBeside,
+                                tests = focusTest.takeIf { structure != null },
                             )
                         }
                         barNoteInPage(noteRoom)
@@ -570,9 +563,14 @@ internal fun PlanContent(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin),
                     verticalArrangement = Arrangement.spacedBy(32.dp),
                 ) {
-                    numbers(NumberVariant.Stats)
-                    if (!examOver) suggestion(SuggestionLayout.Panel)
-                    PlanProperties(page, links, onOpen = onAdjust)
+                    PlanSummary(
+                        page,
+                        standing,
+                        links,
+                        onAdjust = adjust,
+                        onOpenPath = openPath,
+                        suggestion = if (!examOver) ({ suggestion(SuggestionLayout.Panel) }) else null,
+                    )
                 }
             }
         },
@@ -582,23 +580,14 @@ internal fun PlanContent(
     if (pathOpen) PathSheet(page, links.closing { pathOpen = false }, onDismiss = { pathOpen = false })
 }
 
-/** Main's phases sheet: with subjects on the page, the compact roadmap opens the path here. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Main's `PhasesSheet`: with subjects on the page, the phases meter opens the whole path here. */
 @Composable
 private fun PathSheet(
     page: PlanPageState,
     links: PlanLinks,
     onDismiss: () -> Unit,
 ) {
-    val title = stringResource(R.string.plan_your_path)
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.semantics { paneTitle = title }) {
-        PathSection(
-            page,
-            links,
-            Modifier.verticalScroll(rememberScrollState()).padding(start = SHEET_MARGIN, end = SHEET_MARGIN, bottom = 32.dp),
-            brief = true,
-        )
-    }
+    TitledSheet(stringResource(R.string.plan_your_path), onDismiss = onDismiss) { ExamPath(page, links) }
 }
 
 @Composable

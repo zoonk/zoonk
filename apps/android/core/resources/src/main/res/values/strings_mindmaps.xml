@@ -29,8 +29,6 @@
     <string name="mindmaps_as_text">As text</string>
     <!-- The title of a chapter's mind map row on the chapter's page. -->
     <string name="mindmaps_row_title">Mind map</string>
-    <!-- A mind map that can be made, or that's ready, on the chapter's page. -->
-    <string name="mindmaps_row_description">Its main ideas in one picture</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_row_description_finish">A mind map of its main ideas</string>
     <!-- A mind map whose picture failed, so it opens as text. -->
@@ -122,10 +120,15 @@
         <item quantity="one">%1$s on the way. You can leave while it\'s made.</item>
         <item quantity="other">%1$s on the way. You can leave while they\'re made.</item>
     </plurals>
-    <!-- Under the Create button, when the learner's allowance covers fewer chapter maps than are ready to make. %1$s is how many it starts. -->
-    <plurals name="mindmaps_can_make_more">
-        <item quantity="one">You can create %1$s more map right now.</item>
-        <item quantity="other">You can create %1$s more maps right now.</item>
+    <!-- Beside the cells of new mind maps a free learner has left today, as in "2 left today". -->
+    <plurals name="mindmaps_left_today">
+        <item quantity="one">%1$s left today</item>
+        <item quantity="other">%1$s left today</item>
+    </plurals>
+    <!-- At the cap on new mind maps: the row the chapters without a map fold behind. %1$d is how many. -->
+    <plurals name="mindmaps_chapters_with_no_map">
+        <item quantity="one">%1$d chapter with no map</item>
+        <item quantity="other">%1$d chapters with no map</item>
     </plurals>
     <!-- Saves a map to study again. -->
     <string name="mindmaps_save">Save</string>

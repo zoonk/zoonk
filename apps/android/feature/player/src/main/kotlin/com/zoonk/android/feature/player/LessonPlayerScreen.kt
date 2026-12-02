@@ -253,6 +253,7 @@ fun LessonPlayer(
     navigator: AppNavigator,
     endSlot: LessonEndSlot? = null,
     buddy: LearnerSummaryBuddy? = null,
+    freeLessons: FreeLessons? = null,
     ceremony: MomentCeremony? = null,
     tutor: LessonTutor? = null,
     certificatesMoment: CertificatesMoment? = null,
@@ -579,6 +580,7 @@ fun LessonPlayer(
                             ownEnd,
                             language,
                             buddy,
+                            freeLessons,
                             ceremony,
                             certificatesMoment,
                             finishedChapter,
@@ -735,6 +737,7 @@ private fun Content(
     ownEnd: LessonEndSlot?,
     language: LessonLanguage,
     buddy: LearnerSummaryBuddy?,
+    freeLessons: FreeLessons?,
     ceremony: MomentCeremony?,
     certificatesMoment: CertificatesMoment?,
     finishedChapter: FinishedChapterSlot?,
@@ -751,7 +754,7 @@ private fun Content(
     when {
         run is LessonRun.Refused -> {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                LessonAccessScreen(run.refusal, onRetry = viewModel::retryStart)
+                LessonAccessScreen(run.refusal, onRetry = viewModel::retryStart, buddy, freeLessons)
             }
         }
 

@@ -208,6 +208,7 @@ class MindMapScreenshots {
         val PART = offer(needLessons = 2, startable = 3, stop = stop("limitReached", "\"mindMap\"", "\"day\""))
         val PLUS_ROLLING = offer(needLessons = 0, startable = 0, stop = stop("limitReached", "\"mindMap\"", "\"rolling30Days\""))
         val GUEST = offer(needLessons = 1, startable = 0, stop = stop("signUpRequired", "null", "null"))
+        val FEW_LEFT = offer(needLessons = 0, startable = 2)
         val FREE_LIMIT = offer(needLessons = 2, startable = 0, stop = stop("limitReached", "\"mindMap\"", "\"day\""))
         val NEED_LESSONS = offer(needLessons = 2, startable = 0, eligible = 0)
         val NEED_LESSONS_AT_LIMIT =
@@ -280,6 +281,7 @@ class MindMapScreenshots {
                     createAll = createAll,
                     plus = tier == LimitTier.Plus,
                     tier = tier,
+                    mapCaps = MapCaps(day = 3, rolling = 30),
                     savedShown = maps.saved,
                 ),
                 NO_ACTIONS,
@@ -378,6 +380,7 @@ class MindMapScreenshots {
                 "mind-maps-offer-guest" to { Library(GUEST, tier = LimitTier.Guest) },
                 "mind-maps-offer-all-settled" to { Library(ALL, chapters = SETTLED) },
                 "mind-maps-offer-part-settled" to { Library(PART, chapters = SETTLED) },
+                "mind-maps-offer-few-left" to { Library(FEW_LEFT, chapters = SETTLED) },
                 "mind-maps-offer-free-limit" to { Library(FREE_LIMIT, chapters = SETTLED) },
                 "mind-maps-offer-free-limit-open" to { Library(FREE_LIMIT, chapters = SETTLED, notMade = true) },
                 "mind-maps-offer-need-lessons-at-limit-open" to { Library(NEED_LESSONS_AT_LIMIT, chapters = SETTLED, notMade = true) },

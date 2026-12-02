@@ -1,13 +1,16 @@
 package com.zoonk.android.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -67,7 +70,11 @@ fun TimeMenu(
     }
 }
 
-/** Main's daily time picker: the big time a day, picked from core's [times]; its menu marks the time the plan [suggested]. */
+/**
+ * Main's daily time picker: the big time a day, picked from core's [times]; its menu marks the time the plan
+ * [suggested]. As a [stepper], "45 min a day" sits between a minus and a plus, each a step through the times there
+ * are, and the time itself still opens the whole list.
+ */
 @Composable
 fun DailyTimePicker(
     times: List<Long>,
@@ -78,6 +85,56 @@ fun DailyTimePicker(
     enabled: Boolean = true,
     suggested: Int? = null,
     stale: Boolean = false,
+    stepper: Boolean = false,
+) {
+    if (minutes != null && stepper) {
+        val steps = pickerTimes(times, minutes, suggested)
+        val at = steps.indexOf(minutes)
+        val less = steps.getOrNull(at - 1)
+        val more = steps.getOrNull(at + 1)
+
+        Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            TimeStep(R.drawable.ic_remove, stringResource(R.string.daily_time_less), less?.takeIf { enabled }, onChange)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                TimeReadout(times, minutes, label, onChange, Modifier, enabled, suggested, stale, perDay = true)
+            }
+            TimeStep(R.drawable.ic_add, stringResource(R.string.daily_time_more), more?.takeIf { enabled }, onChange)
+        }
+        return
+    }
+    TimeReadout(times, minutes, label, onChange, modifier, enabled, suggested, stale, perDay = false)
+}
+
+/** A round step to the [next] time; with none (the list's end, or a time saving) it waits, dimmed but focusable. */
+@Composable
+private fun TimeStep(
+    @DrawableRes icon: Int,
+    label: String,
+    next: Int?,
+    onChange: (Int) -> Unit,
+) {
+    OutlinedIconButton(
+        onClick = { next?.let(onChange) },
+        modifier = Modifier.semantics { contentDescription = label },
+        enabled = next != null,
+        size = ButtonSize.Large,
+        shape = CircleShape,
+    ) {
+        Icon(painterResource(icon), contentDescription = null)
+    }
+}
+
+@Composable
+private fun TimeReadout(
+    times: List<Long>,
+    minutes: Int?,
+    label: String,
+    onChange: (Int) -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    suggested: Int?,
+    stale: Boolean,
+    perDay: Boolean,
 ) {
     if (minutes == null) {
         Box(
@@ -109,8 +166,16 @@ fun DailyTimePicker(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(shown, style = MaterialTheme.typography.displaySmall.withTabularFigures())
-            Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (perDay) {
+                Readout(stringResource(R.string.plan_time_per_day, shown), style = MaterialTheme.typography.displaySmall)
+            } else {
+                Text(shown, style = MaterialTheme.typography.displaySmall.withTabularFigures())
+                Icon(
+                    painterResource(R.drawable.ic_expand_more),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         TimeMenu(
             expanded = open,

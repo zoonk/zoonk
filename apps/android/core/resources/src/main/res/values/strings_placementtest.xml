@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">Test what you know</string>
-    <string name="placementtest_skip_lessons">Skip lessons you already know</string>
     <string name="placementtest_level_title">Level test</string>
-    <string name="placementtest_find_level">Find your level and skip what you know</string>
-    <string name="placementtest_in_progress">In progress</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">No lessons skipped</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->

@@ -117,6 +117,8 @@ private val MEASURE_METER_WIDTH = 72.dp
 data class MeterPart(
     val fill: Fill,
     val weight: Float = 1f,
+    /** A part the learner can't start, such as a lesson past the free ones: hatched on the track. */
+    val hatched: Boolean = false,
 ) {
     sealed interface Fill {
         data object Track : Fill
@@ -183,6 +185,7 @@ private fun PartsCanvas(
 ) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val place = MaterialTheme.colorScheme.tertiary
+    val hatch = MaterialTheme.colorScheme.onSurface.copy(alpha = HATCH_ALPHA)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     Canvas(modifier) {
@@ -224,9 +227,24 @@ private fun PartsCanvas(
                     }
                 }
             }
+
+            if (part.hatched) {
+                val shape = Path().apply { addRoundRect(RoundRect(Rect(Offset(left, 0f), partSize), radius)) }
+                val line = 1.5.dp.toPx()
+                val step = 4.dp.toPx()
+                clipPath(shape) {
+                    var x = left - size.height
+                    while (x < left + width) {
+                        drawLine(hatch, Offset(x, size.height), Offset(x + size.height, 0f), line)
+                        x += step
+                    }
+                }
+            }
         }
     }
 }
+
+private const val HATCH_ALPHA = 0.22f
 
 private data class PartSpan(
     val start: Float,

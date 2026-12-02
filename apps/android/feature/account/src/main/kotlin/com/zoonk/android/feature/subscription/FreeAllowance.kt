@@ -16,10 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -27,9 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.MeterPart
-import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.AllowanceItem
@@ -142,37 +139,6 @@ private fun AllowanceLine(
                 style = MaterialTheme.zoonkType.data,
             )
         }
-        AllowanceCells(allowance)
+        AllowanceCells(allowance.left, allowance.total, screen = true)
     }
 }
-
-/** Main's `AllowanceCells` on a screen: a cell for each use in rows of ten, the used ones in ink and the ones left pale. */
-@Composable
-private fun AllowanceCells(allowance: Allowance) {
-    val total = allowance.total.coerceAtLeast(0)
-    if (total == 0) return
-    val used = (total - allowance.left).coerceIn(0, total)
-    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = USED_ALPHA)
-    val rows = (total + MOST_CELLS - 1) / MOST_CELLS
-
-    Column(Modifier.fillMaxWidth().clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        repeat(rows) { row ->
-            val start = row * MOST_CELLS
-            val count = minOf(MOST_CELLS, total - start)
-            MeterParts(
-                List(if (rows > 1) MOST_CELLS else count) { index ->
-                    MeterPart(
-                        when {
-                            index >= count -> MeterPart.Fill.Solid(Color.Transparent)
-                            start + index < used -> MeterPart.Fill.Solid(ink)
-                            else -> MeterPart.Fill.Track
-                        },
-                    )
-                },
-            )
-        }
-    }
-}
-
-private const val MOST_CELLS = 10
-private const val USED_ALPHA = 0.6f

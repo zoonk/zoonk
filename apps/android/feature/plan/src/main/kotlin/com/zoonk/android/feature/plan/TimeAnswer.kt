@@ -109,11 +109,7 @@ private fun splitWords(split: DaySplit): String {
 internal fun goalDateText(
     date: GoalDate,
     today: LocalDate,
-): String {
-    val formatted =
-        formatDate(date.date.toJavaLocalDate(), currentLocale(), if (date.namedMonth) DateStyle.Month else DateStyle.Long, today)
-    return if (date.estimated) stringResource(R.string.plan_date_estimate, formatted) else formatted
-}
+): String = formatDate(date.date.toJavaLocalDate(), currentLocale(), if (date.namedMonth) DateStyle.Month else DateStyle.Long, today)
 
 /** The time we suggest: by the date when it covers everything, or that the plan starts with what matters most. */
 @Composable

@@ -29,14 +29,20 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.shell.MakeRoomSheet
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
+import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.plan.phaseKindName
+import com.zoonk.android.feature.onboarding.goalStartLimit
+import com.zoonk.android.feature.plan.SharedPlanPath
+import com.zoonk.android.feature.plan.SharedPlanReadout
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -52,6 +58,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -63,6 +70,8 @@ import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.AllowanceResponse
+import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkOutline
 import com.zoonk.api.models.PlanLinkOutlinePhasesInner
@@ -77,7 +86,19 @@ fun PlanLinkScreen(
     navigator: AppNavigator,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
-    PlanLinkScreen(route, app.onboarding, signedIn = session is SessionState.SignedIn, navigator)
+    val signedIn = session is SessionState.SignedIn
+    PlanLinkScreen(route, app.onboarding, signedIn = signedIn, navigator, room = if (signedIn) planLinkRoom(app) else null)
+}
+
+/** Main's `loadHeldGoals`: a signed-in learner's active goals, once they fill every slot their plan gives. */
+@Composable
+private fun planLinkRoom(app: AppContainer): PlanLinkRoom? {
+    val caps by app.subscriptions.allowance.collectShown()
+    val summary by app.learnerSummary.summary.collectShown()
+    val allowance = caps.value ?: return null
+    if (allowance.tier == AllowanceResponse.Tier.GUEST || allowance.goalStartLimit() != GoalLimitReason.ActiveGoals) return null
+    val goals = summary.value?.goals?.filter { it.status == LearnerSummaryGoal.Status.ACTIVE } ?: return null
+    return PlanLinkRoom(goals) { app.plans.setStatus(it, LearnerSummaryGoal.Status.PAUSED) is MutationResult.Done }
 }
 
 /** Shows only the plan's subject and shape; its owner is sent to their own Plan. */
@@ -87,6 +108,7 @@ internal fun PlanLinkScreen(
     store: OnboardingStore,
     signedIn: Boolean,
     navigator: AppNavigator,
+    room: PlanLinkRoom? = null,
 ) {
     val vm = viewModel { PlanLinkViewModel(store, createSavedStateHandle()) }
     VisitOf(vm.visit)
@@ -104,21 +126,25 @@ internal fun PlanLinkScreen(
         bottomBar =
             link?.takeIf { it.owner == null }?.let { shared ->
                 {
-                    Button(busy = vm.isStarting, modifier = Modifier.fillMaxWidth(), onClick = {
-                        if (signedIn) {
-                            vm.start(route.planId)
-                        } else {
-                            navigator.open(
-                                AppRoute.StartGoal(
-                                    goal =
-                                        shared.outline.subject
-                                            ?.title
-                                            .orEmpty(),
-                                    planId = route.planId,
-                                ),
-                            )
-                        }
-                    }) { Text(stringResource(R.string.planlink_start)) }
+                    if (room != null) {
+                        AtLimitBar(onSubscribe = { navigator.open(AppRoute.Subscription) }, onMakeRoom = vm::openRoom)
+                    } else {
+                        Button(busy = vm.isStarting, modifier = Modifier.fillMaxWidth(), onClick = {
+                            if (signedIn) {
+                                vm.start(route.planId)
+                            } else {
+                                navigator.open(
+                                    AppRoute.StartGoal(
+                                        goal =
+                                            shared.outline.subject
+                                                ?.title
+                                                .orEmpty(),
+                                        planId = route.planId,
+                                    ),
+                                )
+                            }
+                        }) { Text(stringResource(R.string.planlink_start)) }
+                    }
                 }
             },
     ) { padding ->
@@ -142,10 +168,23 @@ internal fun PlanLinkScreen(
                         verticalArrangement = Arrangement.spacedBy(24.dp),
                     ) {
                         Heading(shown.value)
-                        if (signedIn) {
+                        if (room != null) {
+                            GoalSlots(room.goals, shown.value.title())
+                            if (vm.roomOpen) {
+                                MakeRoomSheet(
+                                    waitingName = shown.value.title(),
+                                    active = room.goals,
+                                    pausing = vm.pausing,
+                                    failed = vm.pauseFailed,
+                                    onPause = { vm.makeRoom(it, room.pause) },
+                                    onSubscribe = { navigator.open(AppRoute.Subscription) },
+                                    onDismiss = vm::closeRoom,
+                                )
+                            }
+                        } else if (signedIn) {
                             StartForm(vm, shown.value.dailyTimes)
                         } else {
-                            MakeItYours()
+                            Note(stringResource(R.string.planlink_signed_out))
                         }
                         if (!beside) Phases(shown.value.outline)
                     }
@@ -184,14 +223,18 @@ private fun NotFound(padding: PaddingValues) {
 }
 
 @Composable
+private fun PlanLink.title(): String = outline.subject?.title ?: stringResource(R.string.planlink_study_plan)
+
+@Composable
 private fun Heading(link: PlanLink) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Eyebrow(stringResource(R.string.planlink_eyebrow))
+        Eyebrow(stringResource(R.string.planlink_eyebrow), icon = R.drawable.ic_group)
         Text(
-            link.outline.subject?.title ?: stringResource(R.string.planlink_study_plan),
+            link.title(),
             modifier = Modifier.pageTitle(),
             style = MaterialTheme.typography.displaySmall,
         )
+        SharedPlanReadout(link.outline, Modifier.padding(top = 16.dp).widthIn(max = READOUT_WIDTH))
         link.outline.subject?.description?.let {
             Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
         }
@@ -214,79 +257,32 @@ private fun StartForm(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        MakeItYours()
+        Note(stringResource(R.string.planlink_make_it_yours))
     }
 }
 
 @Composable
-private fun MakeItYours() {
+private fun Note(text: String) {
     Text(
-        stringResource(R.string.planlink_make_it_yours),
+        text,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,
     )
 }
 
+/** Main's "What's in it": the plan's phases on the rail. */
 @Composable
 private fun Phases(
     outline: PlanLinkOutline,
     modifier: Modifier = Modifier,
 ) {
-    val locale = currentLocale()
-    val phases = pluralStringResource(R.plurals.planlink_phases, outline.phases.size, outline.phases.size)
-    val skills = pluralStringResource(R.plurals.planlink_skills, outline.skillCount.toInt(), outline.skillCount.toInt())
-    val study = formatMinutes(approximateMinutes(outline.hours).coerceAtLeast(1), locale)
-
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.planlink_study_plan),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            stringResource(R.string.planlink_facts, study, phases, skills),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall.withTabularFigures(),
-        )
-        Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            outline.phases.forEachIndexed { index, phase ->
-                if (index > 0) ListDivider()
-                PhaseRow(index, phase)
-            }
-        }
+        SectionHeader(stringResource(R.string.planlink_whats_in_it))
+        SharedPlanPath(outline.phases, Modifier.bleed(LIST_ITEM_INSET))
     }
 }
 
-@Composable
-private fun PhaseRow(
-    index: Int,
-    phase: PlanLinkOutlinePhasesInner,
-) {
-    val locale = currentLocale()
-    val number = index + 1
-    val name = phase.name.ifEmpty { phaseKindName(PlanPhase.Kind.LEARN, number) }
-    val minutes = approximateMinutes(phase.hours)
-
-    ListRow(
-        headline = { Text(name) },
-        lead = {
-            Text(
-                number.toString(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelLarge.withTabularFigures(),
-            )
-        },
-        supporting = phase.milestone?.let { { Text(it) } },
-        // A phase too small to measure shows no size, so nothing ever reads "~0 min".
-        meta = if (minutes > 0) ({ Text(stringResource(R.string.planlink_about, formatMinutes(minutes, locale))) }) else null,
-    )
-}
-
-/** Under an hour in minutes, from an hour in whole hours, as main rounds a plan's size. */
-private fun approximateMinutes(hours: Double): Int {
-    val minutes = (hours * MINUTES_PER_HOUR).roundToInt()
-    return if (minutes < MINUTES_PER_HOUR) minutes else hours.roundToInt() * MINUTES_PER_HOUR
-}
-
-private const val MINUTES_PER_HOUR = 60
 private val FORM_WIDTH = 480.dp
+
+/** Main's `max-w-xl`. */
+private val READOUT_WIDTH = 576.dp

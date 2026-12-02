@@ -68,6 +68,7 @@ import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
+import com.zoonk.android.feature.mindmaps.item
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.showAttemptInView
 import com.zoonk.android.feature.player.model.LessonLoad
@@ -91,6 +92,7 @@ import com.zoonk.android.ui.components.LocalAnswerPick
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.FeedbackSubmissionContext
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -291,6 +293,7 @@ internal fun PlayingLesson(
             navigator,
             endSlot,
             buddy = summary.value?.buddy,
+            freeLessons = { freeLessons(app) },
             onReportSaveFailure = saveReport::open,
             ceremony = { milestone, onClose -> SessionCeremony(app, milestone, onClose) },
             tutor = tutor,
@@ -474,7 +477,19 @@ private fun WaitingLesson(
         readLesson = resource::refresh,
         goalId = summary.value?.activeGoalId?.toString(),
         blockSkip = blockSkip,
+        buddy = summary.value?.buddy,
+        freeLessons = { freeLessons(app) },
     )
+}
+
+/** How many lessons a free learner starts in 30 days, as the server counts them, for the gate's cells. */
+@Composable
+private fun freeLessons(app: AppContainer): Int? {
+    val allowance by app.subscriptions.allowance.collectShown()
+    return allowance.value
+        ?.item(AllowanceItem.Kind.LESSON_START)
+        ?.rollingLimit
+        ?.toInt()
 }
 
 @Composable

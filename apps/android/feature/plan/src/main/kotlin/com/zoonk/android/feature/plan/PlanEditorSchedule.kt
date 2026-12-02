@@ -35,17 +35,24 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.components.DailyTimePicker
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TimeSelect
 import com.zoonk.android.ui.components.WeekdayPicker
 import com.zoonk.android.ui.components.WeekendTime
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.missingDays
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlanWeekShape
 import java.util.Locale
 
-/** Main's `PlanSchedule`: its parts save one change at a time. [modifier] is the time a day's, [daysModifier] the study days'. */
+/**
+ * Main's `PlanSchedule`: the time a day between a minus and a plus, the week under it, then when the plan ends and the
+ * weekend's time as a list's rows; its parts save one change at a time. [modifier] is the time a day's, [daysModifier]
+ * the study days', [dateModifier] the end's.
+ */
 @Composable
 internal fun PlanScheduleSection(
     page: PlanPageState,
@@ -53,17 +60,24 @@ internal fun PlanScheduleSection(
     drafts: EditorDrafts,
     modifier: Modifier = Modifier,
     daysModifier: Modifier = Modifier,
+    dateModifier: Modifier = Modifier,
 ) {
     val shape = page.plan.schedule.shape
     val weekendOn = drafts.weekendOn ?: (shape.weekend != null)
+    val focus = remember { CoverageFocus() }
+    val weekendShows = missingDays((shape.weekdayDays + shape.weekendDays).map(Long::toInt)) == null
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-            DailyMinutes(page, edits, shape, weekendOn, modifier)
-            StudyDays(page, edits, shape, daysModifier)
+    Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
+        DailyMinutes(page, edits, shape, weekendOn, focus, modifier)
+        StudyDays(page, edits, shape, daysModifier)
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            PlanDateRow(page, edits, drafts, dateModifier)
+            if (weekendShows) ListDivider()
             WeekendMinutes(edits, shape, page.plan.schedule.dailyTimes, weekendOn, onWeekendOn = { drafts.weekendOn = it })
         }
-        if (edits.hasFailed(PlanPart.Schedule)) SaveFailedText()
+        if (edits.hasFailed(PlanPart.Schedule) || edits.hasFailed(PlanPart.Date)) SaveFailedText()
+        if (fullCourse(page)?.isExam == false) StudyEverythingAction(edits.studyEverything)
+        FullCourseSwitch(page, edits, focus.studyEverything)
     }
 }
 
@@ -73,13 +87,13 @@ private fun DailyMinutes(
     edits: PlanEdits,
     shape: PlanWeekShape,
     weekendOn: Boolean,
+    focus: CoverageFocus,
     modifier: Modifier,
 ) {
     val pending = edits.isPending(PlanPart.Schedule)
     val weekdayDays = shape.weekdayDays.map(Long::toInt)
     val shown = askedMinutes(edits.asked(PlanPart.Schedule), weekdayDays) ?: shape.weekdays.toInt()
     val search = edits.timeToCover.forPlan(page.plan)
-    val focus = remember { CoverageFocus() }
     val dated = page.plan.schedule.targetDate != null
 
     // Asked when the editor opens, never on loading the page: it plans the goal at many times.
@@ -97,21 +111,17 @@ private fun DailyMinutes(
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // The picker carries the name for screen readers; this is its visible title.
-        SectionLabel(stringResource(R.string.plan_daily_study_time), Modifier.clearAndSetSemantics {})
-        TimeWithFinish(shownFinish(page), aim = page.plan.aimAhead, reservesFinish = !dated && !page.isPaused, updating = pending) {
-            DailyTimePicker(
-                times = page.plan.schedule.dailyTimes,
-                minutes = shown,
-                label = stringResource(R.string.plan_daily_study_time),
-                onChange = { setMinutes(it) },
-                modifier = Modifier.focusRequester(focus.pickedTime),
-                enabled = !pending,
-                suggested = suggestedMinutes((search as? TimeToCoverState.Answered)?.time),
-            )
-        }
+        DailyTimePicker(
+            times = page.plan.schedule.dailyTimes,
+            minutes = shown,
+            label = stringResource(R.string.plan_daily_study_time),
+            onChange = { setMinutes(it) },
+            modifier = Modifier.focusRequester(focus.pickedTime),
+            enabled = !pending,
+            suggested = suggestedMinutes((search as? TimeToCoverState.Answered)?.time),
+            stepper = true,
+        )
         DailyCoverage(page, edits, focus, minutes = shape.weekdays.toInt(), onUseTime = { setMinutes(it) })
-        FullCourseSwitch(page, edits, focus.studyEverything)
     }
 }
 
@@ -131,9 +141,9 @@ private fun StudyDays(
         }
 
     fun minutesFor(weekday: Int) = (shape.weekend?.takeIf { isWeekend(weekday) } ?: shape.weekdays).toInt()
+    val studyDays = stringResource(R.string.plan_study_days)
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionLabel(stringResource(R.string.plan_study_days))
+    Column(modifier.semantics { contentDescription = studyDays }) {
         WeekdayPicker(
             isOn = { weekday -> asked.firstOrNull { weekday in it.weekdays }?.let { it.minutes > 0 } ?: studies[weekday] },
             onToggle = { weekday, pressed ->
@@ -175,6 +185,7 @@ private fun WeekendMinutes(
         },
         onPick = ::setWeekend,
         timeEnabled = !pending,
+        icon = R.drawable.ic_weekend,
     )
 }
 

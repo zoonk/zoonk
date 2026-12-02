@@ -46,7 +46,14 @@ type LessonPlayerTier = "free" | "guest" | "plus";
 export type LessonRunRefusal =
   | { reason: "failed" }
   | { reason: "limitReached"; tier: LessonPlayerTier }
-  | { availableAt: string; period: "rolling30Days"; reason: "limitReached"; tier: "free" }
+  | {
+      availableAt: string;
+      period: "rolling30Days";
+      reason: "limitReached";
+      tier: "free";
+      /** How many lessons a free learner starts in 30 days, as the server counts them. */
+      total: number | null;
+    }
   | { reason: "notFound" }
   | { reason: "slowDown"; retryAfterSeconds: number }
   | { reason: "unauthorized" };

@@ -27,7 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.exam.AreaDot
-import com.zoonk.android.feature.exam.TitledSheet
 import com.zoonk.android.feature.exam.areaSubjects
 import com.zoonk.android.feature.mock.DurationBar
 import com.zoonk.android.feature.mock.mockTitle
@@ -39,6 +38,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.Subject
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine

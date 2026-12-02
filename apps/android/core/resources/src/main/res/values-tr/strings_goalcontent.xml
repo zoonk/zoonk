@@ -11,9 +11,7 @@
   "goalcontent_chapters": "9808ea48186216bb6102e993d09ab1307fd40d70c12f829ebae9b1c40e014f6e",
   "goalcontent_chapters_done": "a482cca3e3628790437faf127ffd4abb81ff0eee6b0f4f3d11e7288ae03b0b31",
   "goalcontent_chapters_known_after_done": "d6a90b078ee558983c7cf278449029cb0e58f211c09422ebae5ba2c8ce4818f2",
-  "goalcontent_chapters_progress": "9db47c9d42cf651e7d592cefbb82c20ee00b2328e5c4ea8e8d279f16eea7bc3d",
   "goalcontent_continue": "5250aa8355addb0a0a6549feac1c6df40d3fa6a34b6e392699a52d8612ce9e70",
-  "goalcontent_count_of": "c7f9d6f1c2d1f93ec5fe2418eb7f983189281cabd0c899a48fac29d656c45200",
   "goalcontent_course_weights_even": "05fd6db7f742e1f4d191bb24656b59e3650ffca32840685592e3199e68d627f0",
   "goalcontent_course_weights_heavier": "aeb96f78ed3f5046b3e55cbba221a073497a3b51ef92e6f4c03dac76ebe7b777",
   "goalcontent_covers": "7e8c3365eb584146a5c65bf19290cd4a0b6b9333f480a51f263dad4cd542c8cd",
@@ -25,8 +23,6 @@
   "goalcontent_known": "1f206163056a1fba12ac3c9108f5b3c003f9482878c8d27ac975555f33609914",
   "goalcontent_known_before": "710de6d91f587772af03772c5fceb92b1963b407aca01486421efb53e910abb4",
   "goalcontent_left_out_why": "9f1f05d3d139dd0bbe0495d357836c5e37cbfb814f53d75a1b7bd9c55340d04c",
-  "goalcontent_lesson_count": "ed1c00225660e57f2ffd1b241baaa909631dc5ac99a9c8693553150a0768f959",
-  "goalcontent_lessons_done": "c4328df30c173ebf89560dca1350b53a74c4e2cba29e45aade515d928337dbb8",
   "goalcontent_lessons_known_skipped": "6c697764c918a0b386c79e055e3b3a13e7f486520c9fb789a9e89fd0c7035d2f",
   "goalcontent_lessons_skipped": "ae0c80232a723983083b00e0df9129a82c420741076831dae59003432881394b",
   "goalcontent_matrix_title": "70a62fcd8fa9b6f8a93c4fd81b8c2c8a5bbfcbdac2913caaba0424de09570e88",
@@ -40,15 +36,11 @@
   "goalcontent_not_in_guide": "1671f358e80c3039473692589ee35b81a1123c65dc12c5b6f42f964ba1e0b858",
   "goalcontent_not_in_notice": "39651a845a9e10181ed34e4f7fea5ec78692c5b4f845f6b04476e2354e2269e0",
   "goalcontent_not_in_plan": "2b6bc017200119929a583870ff96a64b513fe2d87a919be054c00d3f5de9398a",
-  "goalcontent_on_the_exam": "c89e973f92e87046e06793ced2c70e7b167c7640d2b4b966e4381bfffefa2977",
   "goalcontent_optional_study": "7f987d369475fc6129e30e86c22a929ca278c3ec3edc7df7d716a222e032ffd9",
-  "goalcontent_percent_done": "c0c3df557cf0d6a59dee7ea4af650f725b9df4a872a15b5ca95ab667f295b871",
   "goalcontent_practice": "78a8a56d9f591a19c1d46ce03353fb0b9db299185b28b7392697c4a57f072f72",
   "goalcontent_practice_chapter": "f89519e0918ebf4f2bb5abfb217a7d177bd083ba7012eb8d93278e7b51e1d030",
   "goalcontent_practice_failed": "c2b7dd93ba37a471553d231d4dc1909c550189f9d4f0d2542e694de3b08cb794",
   "goalcontent_practice_nothing": "d5cd6110edaa91eeab72c37ba4716055855823b82f6165de4bcad88ff178737c",
-  "goalcontent_preparation": "ada559c06b8a342cdb6bf4a6decd443acfd94eb8d97664ec377c57b26b8780aa",
-  "goalcontent_progress": "370eee6fa346833cf94b212d9fc3ab2be242737d8ab8169612b78bf3c5f1afed",
   "goalcontent_question_count": "f672f348f2c59ad696ee3f4e96602b4a400286364d3657e6a0ab6296b964fdf9",
   "goalcontent_questions": "61a48d375e996ca9bb616d4670e99daa83f0cff07b0b1ff0a1ddc15f3c77699d",
   "goalcontent_questions_source_edition": "8ec5af33908d934a389e998b29eed3bed81b75ffc5b96b778435d2d31a7ac69a",
@@ -75,9 +67,6 @@
   "goalcontent_topic_in_progress": "557e9f9903691af0336a30728f99be8ad3d1740061080bdbee24c9f285556582",
   "goalcontent_topic_known": "a560c347e01f60132b992252bb7adf30dfcbde4a8e90980525869918dd8f7ef3",
   "goalcontent_topic_to_study": "594ae4f73a4c816aed5570eac05673c77805f6f36653af97a3c9bc5e0a38a445",
-  "goalcontent_topics_in_guide": "870035af437beca0bf99113f87adf181e8440bc73972bc7bfce856fecf5624fb",
-  "goalcontent_topics_in_material": "18ecf2183cec428aa6acea84843ad1bf45f51652082b37365d251991cd181d6e",
-  "goalcontent_topics_in_notice": "f55c4fb83916ce5ef63311452b1f8e8de1aa09e1187fae2e830a9eba8c21fd8e",
   "goalcontent_topics_known_skipped": "d62ce70f1bb7fde2857de5f35451066af5b04108ba364beb0c29350612752716",
   "goalcontent_topics_studied_of": "2b7ab95c3e3ca38f11c47bfd95fd29bc8f154ffab0df54893d0a8f1fc052b3e6",
   "goalcontent_topics_studied_spoken": "5407318bf34887f1aef6aaac3982db68ecd8e3c5f70542f10daa20fed60f3c09",
@@ -106,10 +95,6 @@
         <item quantity="one">%d konu</item>
         <item quantity="other">%d konu</item>
     </plurals>
-    <plurals name="goalcontent_lesson_count">
-        <item quantity="one">%d ders</item>
-        <item quantity="other">%d ders</item>
-    </plurals>
     <!-- The number of questions in an exam or a mock exam. -->
     <plurals name="goalcontent_question_count">
         <item quantity="one">%d soru</item>
@@ -119,8 +104,6 @@
         <item quantity="one">%d beceri</item>
         <item quantity="other">%d beceri</item>
     </plurals>
-    <!-- Progress in words: "3 of 12". -->
-    <string name="goalcontent_count_of">%1$s / %2$s</string>
     <!-- A subject's topics studied of all its topics: "3 of 12 topics". -->
     <plurals name="goalcontent_topics_studied_of">
         <item quantity="one">%1$s / %2$d konu</item>
@@ -131,16 +114,10 @@
         <item quantity="one">%1$s konu çalışıldı, toplam %2$d konu var</item>
         <item quantity="other">%1$s konu çalışıldı, toplam %2$d konu var</item>
     </plurals>
-    <!-- The share of something done: "35% done". -->
-    <string name="goalcontent_percent_done">%1$d%% tamamlandı</string>
     <!-- Legend of a progress bar's parts. -->
     <string name="goalcontent_studied">Çalışıldı</string>
     <string name="goalcontent_known">Zaten biliyordun</string>
     <string name="goalcontent_new">Yeni</string>
-    <!-- An exam subject's estimated readiness. -->
-    <string name="goalcontent_preparation">Hazırlık</string>
-    <!-- Heads the column of how many questions each subject has on the exam, like "45 questions". -->
-    <string name="goalcontent_on_the_exam">Sınavda</string>
     <string name="goalcontent_not_in_plan">Planında yok</string>
     <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">Resmi ilanda yok</string>
@@ -187,9 +164,6 @@
     <string name="goalcontent_continue">Devam et</string>
     <!-- Opens the first chapter or lesson. -->
     <string name="goalcontent_start">Başla</string>
-    <string name="goalcontent_topics_in_material">Materyalindeki konular</string>
-    <string name="goalcontent_topics_in_notice">Sınav konuları</string>
-    <string name="goalcontent_topics_in_guide">Resmî kılavuzdaki konular</string>
     <string name="goalcontent_details">Ayrıntılar</string>
     <!-- Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Sorular</string>
@@ -234,8 +208,6 @@
         <item quantity="one">%d ünite daha</item>
         <item quantity="other">%d ünite daha</item>
     </plurals>
-    <!-- A chapter's lessons and those done: "6 lessons · 2 done". -->
-    <string name="goalcontent_lessons_done">%1$s · %2$s tanesi tamamlandı</string>
     <!-- A topic's state for screen readers. -->
     <string name="goalcontent_topic_known">Bunu zaten biliyorsun</string>
     <string name="goalcontent_topic_in_progress">Devam ediyor</string>
@@ -248,7 +220,6 @@
     <string name="goalcontent_matrix_title">Sorularda istenenler</string>
     <string name="goalcontent_see_all">Tümünü gör (%1$s)</string>
     <string name="goalcontent_chapter_number">Ünite %1$s</string>
-    <string name="goalcontent_progress">İlerleme</string>
     <string name="goalcontent_practice">Alıştırma</string>
     <string name="goalcontent_practice_chapter">Bu ünitede alıştırma yap</string>
     <string name="goalcontent_practice_nothing">Bu ünitede henüz alıştırma yapabileceğin bir şey yok.</string>
@@ -262,7 +233,6 @@
     <string name="goalcontent_skill_learning">Öğreniliyor</string>
     <string name="goalcontent_skill_solid">Sağlam</string>
     <string name="goalcontent_skill_mastered">Tam öğrenildi</string>
-    <string name="goalcontent_chapters_progress">%1$s / %2$s</string>
     <string name="goalcontent_written_estimated">Tahmini puan</string>
     <string name="goalcontent_written_minimum">Geçmek için gereken minimum: %1$s</string>
     <string name="goalcontent_written_minimum_of">Geçmek için gereken minimum: %1$s / %2$s</string>

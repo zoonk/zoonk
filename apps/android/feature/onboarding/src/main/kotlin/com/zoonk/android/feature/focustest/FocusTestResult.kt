@@ -11,7 +11,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.zoonk.android.R
-import com.zoonk.android.feature.exam.ExamSheetRow
 import com.zoonk.android.feature.onboarding.setup.FinishFailed
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
@@ -26,6 +25,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
@@ -219,7 +219,7 @@ private fun PlanRows(
 
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         focus?.let {
-            ExamSheetRow(
+            SheetRow(
                 R.drawable.ic_target,
                 stringResource(R.string.focustest_plan_focus),
                 trailing = planChip(it)?.let { chip -> { Eyebrow(chip) } },
@@ -233,7 +233,7 @@ private fun PlanRows(
         if (asks || sitsNow) {
             if (focus != null) ListDivider()
             val count = test.offer?.questions?.takeIf { sitsNow && it > 0 }
-            ExamSheetRow(
+            SheetRow(
                 R.drawable.ic_playlist_add,
                 stringResource(R.string.focustest_more_questions),
                 trailing = count?.let { { Text(it.toString()) } },

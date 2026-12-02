@@ -62,6 +62,8 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
     onRetry: (() -> Unit)? = null,
     next: PlanNext? = null,
     waitSurface: String = surface.value,
+    /** A stopped run's Try again is the bar's, as the wait's [GenerationWait] says with its own `retryInBar`. */
+    retryInBar: Boolean = false,
     skip: (@Composable () -> Unit)? = null,
     progress: @Composable (Float) -> Unit,
 ) {
@@ -131,8 +133,9 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         val course = context.course?.takeIf { !context.planReady && first?.ready != true }
         // A run that failed waits for nothing: its Try again is the way on, never the quiz. A lost connection still waits.
         val failed = run.status == GenerationRun.Status.Failed && run.failure != GenerationFailure.Connection
+        val retry = onRetry?.takeIf { retryInBar && failed }
         val actionsVisible =
-            hold.holding || firstReady || course != null || skip != null ||
+            hold.holding || firstReady || course != null || skip != null || retry != null ||
                 (!failed && quiz.canShowQuiz && ((quiz.showingProgress && !beside) || quiz.hasNext))
         PageActions(hold, visible = actionsVisible) {
             when {
@@ -159,6 +162,10 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
                     ) {
                         Text(stringResource(R.string.warm_up_start_first_lesson))
                     }
+                }
+
+                retry != null -> {
+                    Button(onClick = retry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.generation_try_again)) }
                 }
 
                 else -> {

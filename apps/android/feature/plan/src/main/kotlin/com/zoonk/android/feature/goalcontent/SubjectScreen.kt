@@ -87,7 +87,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 import java.util.UUID
-import kotlin.math.roundToInt
 import com.zoonk.api.models.WrittenPracticeSubjectsInnerWriteActionsInnerAvailability as WriteAvailability
 
 @Composable
@@ -280,22 +279,15 @@ internal fun SubjectPage(
                 }
             },
     ) { asideBeside ->
-        // A written part's headline is where it stands in points or levels: lessons are a small part of its time.
-        if (!asideBeside && written == null && (subject.notPlannedReason == null || subject.preparation != null)) {
-            item(key = "coverage", contentType = "coverage") {
-                SubjectCoverage(subject, labelled = true, modifier = Modifier.padding(top = 20.dp))
-            }
-        }
-
         item(key = "not-planned", contentType = "notice") { NotPlannedNotice(subject, module = !syllabus.isExam, writes, actions) }
         subjectCovers(subject.covers)
         written?.let { subjectWritten(it, actions.openAnswer, standing = !asideBeside) }
 
         subjectChapters(subject, today, actions)
 
-        item(key = "written", contentType = "written") { SubjectWrittenPractice(syllabus, subject, writes, actions) }
+        item(key = "more", contentType = "more") { SubjectMore(syllabus, subject, actions) }
 
-        if (subject.topics.isNotEmpty()) subjectTopics(syllabus, subject, actions)
+        item(key = "written", contentType = "written") { SubjectWrittenPractice(syllabus, subject, writes, actions) }
 
         subjectMatrix(subject.matrix)
     }
@@ -314,12 +306,14 @@ private fun SubjectHero(
             style = MaterialTheme.typography.headlineMedium,
         )
 
-        (if (written != null) writtenFacts(written) else subjectLead(syllabus, subject) + subjectFacts(subject))
+        (if (written != null) writtenFacts(written) else subjectLead(syllabus, subject))
             .takeIf { it.isNotEmpty() }
             ?.let { Facts(it) }
         listOfNotNull(knownLine(subject), alsoInLine(syllabus.sharedExams, subject.sharedWith)).forEach {
             Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
+        // A written part's headline is where it stands in points or levels: lessons are a small part of its time.
+        if (written == null) SubjectReadouts(subject, Modifier.padding(top = 16.dp))
     }
 }
 
@@ -362,18 +356,6 @@ private fun subjectLead(
         }
     return listOfNotNull(kind, weight)
 }
-
-@Composable
-private fun subjectFacts(subject: SyllabusSubject): List<String> {
-    val inLessons = subject.notPlannedReason == null && subject.preparation == null
-    // Topics and chapters count themselves over their lists.
-    return listOfNotNull(if (inLessons) percentDone(subject.bar.share) else null)
-}
-
-/** How much is done, as a whole percent; nothing until there is some, since "0% done" says nothing. */
-@Composable
-private fun percentDone(share: Double): String? =
-    (share.coerceIn(0.0, 1.0) * PERCENT).roundToInt().takeIf { it > 0 }?.let { stringResource(R.string.goalcontent_percent_done, it) }
 
 @Composable
 internal fun knownLine(subject: SyllabusSubject): String? {
@@ -518,23 +500,11 @@ internal fun LazyListScope.sectionTitle(
     key: String,
     title: @Composable () -> String,
     detail: @Composable () -> String? = { null },
-    trailing: (@Composable () -> Unit)? = null,
 ) {
     item(key = key, contentType = "section-title") {
-        val modifier = Modifier.padding(horizontal = PAGE_PADDING).padding(top = SECTION_GAP, bottom = 4.dp)
-        if (trailing == null) {
-            SectionHeader(title(), modifier, detail = detail())
-        } else {
-            SectionHeader(title(), modifier) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    detail()?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data) }
-                    trailing()
-                }
-            }
-        }
+        SectionHeader(title(), Modifier.padding(horizontal = PAGE_PADDING).padding(top = SECTION_GAP, bottom = 4.dp), detail = detail())
     }
 }
 
-private const val PERCENT = 100
 private const val CONTINUE = "continue"
 private const val NEEDS_CHOICE = "needsChoice"

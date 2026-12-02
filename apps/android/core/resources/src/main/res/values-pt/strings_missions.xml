@@ -32,13 +32,11 @@
   "missions_points": "ff4fac749b31e77caaada9b95234a2e1fab9f12257cbe1295234d3cfbe274e90",
   "missions_practice": "5e601c7e43c9909ef0bb67dc9cc7c4ff2294191e5b45659614f6d5048337ae11",
   "missions_practice_area": "410a5d16e3bf8724549c2d45cbd1070307415624ec20afc10b1c092c3967b5e8",
-  "missions_progress": "0d89f14a0ca21cc49dea59ce4bae9f48914a57c791a0ff5f90ea381e6a680467",
   "missions_pronunciation": "53ab0e53a8b0802abec0333c5cd4bf7b01ec1057bc1150cc14ff656915ec9382",
   "missions_rematch": "4f499616e4f88d07a4f8408842102a8e2cef284373ca765cad3e33bf8dfc3766",
   "missions_review": "14a56131e72147ee06b6b2416827e7bcb00392466d47d03a2d0c9fa45b4d3aa5",
   "missions_something_new": "6de95bd0382a152b124ad5669cb43af3310018c1fdfc261e85ea10b482abfc5c",
   "missions_title": "776d6e6b4efd8118d9aa665ec7aa9de8795867a185a746b62ecc458816d45210",
-  "missions_weekly_challenge": "6b8ec6f40f72d25453bf095c899e1924ac2f9d20bb7a6df3d44e4e19122f972b"
 }
 -->
 <resources>
@@ -59,8 +57,6 @@
         <item quantity="other">Mais %1$d missões para +%2$s de Poder Mental</item>
     </plurals>
     <string name="missions_just_done">Concluída agora</string>
-    <!-- Read by TalkBack after the missions' status: "2 of 3 done". -->
-    <string name="missions_progress">%1$s de %2$s concluídos</string>
     <string name="missions_brain_power">Poder Mental</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">PM</string>
@@ -73,7 +69,6 @@
     <string name="missions_finish_chapter">Concluir o capítulo</string>
     <string name="missions_rematch">Enfrentar o Pegadinha de novo</string>
     <string name="missions_challenge">Vencer o Pegadinha</string>
-    <string name="missions_weekly_challenge">Desafio semanal</string>
     <string name="missions_mock">Fazer o simulado</string>
     <string name="missions_essay">Praticar redação</string>
     <!-- A verb: a mission to practice. -->

@@ -48,7 +48,7 @@ private fun monthYear(date: LocalDate): String = formatDate(date, currentLocale(
  * "10+ years" past the years a plan lays out. Its month reads big and its year small, so the eye lands on when.
  */
 @Composable
-fun FinishReadout(
+private fun FinishReadout(
     forecast: PlanForecast?,
     modifier: Modifier = Modifier,
     aim: String? = null,

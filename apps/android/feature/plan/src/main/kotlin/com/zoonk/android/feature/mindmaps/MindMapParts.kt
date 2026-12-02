@@ -52,6 +52,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.saves.BookmarkToggle
 import com.zoonk.android.feature.saves.SaveWords
 import com.zoonk.android.feature.saves.rowBookmarkEdge
+import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
@@ -315,6 +316,7 @@ internal fun MindMapLimit(
     subject: LimitSubject,
     navigate: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
+    allowance: ShownAllowance? = null,
 ) {
     LimitNotice(
         limit = limit,
@@ -322,6 +324,7 @@ internal fun MindMapLimit(
         onCreateAccount = { navigate(AppRoute.Login) },
         onSubscribe = { navigate(AppRoute.Subscription) },
         modifier = modifier,
+        allowance = allowance,
     )
 }
 
@@ -339,6 +342,12 @@ internal fun FollowWhileOnItsWay(
     }
 }
 
+/** How many new maps the learner's plan gives a day and over 30 days, as the server counts them, for the page's cells. */
+internal data class MapCaps(
+    val day: Int?,
+    val rolling: Int?,
+)
+
 /**
  * What a screen's mind maps need from the app: the store, the session it shows (for its pictures
  * and the polls), the plan's cap on new maps (read only where a map could still be made), the
@@ -352,6 +361,7 @@ internal class MindMapsHost(
     val cap: @Composable () -> Limit?,
     val tier: @Composable () -> LimitTier,
     private val currentSession: () -> AuthenticatedSession?,
+    val mapCaps: @Composable () -> MapCaps? = { null },
     private val snackbars: AppSnackbars = AppSnackbars(),
     private val files: (Uri) -> OutputStream? = { null },
 ) {
@@ -394,6 +404,10 @@ internal fun mindMapsHost(app: AppContainer): MindMapsHost? {
             }
         },
         currentSession = { app.sessions.current },
+        mapCaps = {
+            val allowance by app.subscriptions.allowance.collectShown()
+            allowance.value?.item(AllowanceItem.Kind.MIND_MAP)?.let { MapCaps(it.dailyLimit?.toInt(), it.rollingLimit?.toInt()) }
+        },
         snackbars = app.snackbars,
         files = files::openOutputStream,
     )

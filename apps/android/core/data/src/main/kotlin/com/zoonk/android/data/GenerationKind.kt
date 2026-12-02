@@ -597,7 +597,7 @@ private fun stages(phases: List<GenerationPhase>): List<List<GenerationPhase>> =
 /**
  * A phase running alongside others is done once its own steps are, while they go on. A failed run marks where it
  * stopped only on a phase it reported starting: the API never names the phase that failed, so a run read as failed
- * with nothing reported marks none (main's `getStatus`).
+ * with nothing reported marks none, and a run that never started stopped at its first phase (main's `getStatus`).
  */
 private fun status(
     index: Int,
@@ -611,7 +611,7 @@ private fun status(
         index > activeIndex -> PhaseStatus.Pending
         isDoneAlongside -> PhaseStatus.Completed
         run.failure == GenerationFailure.Generation -> if (isReported) PhaseStatus.Failed else PhaseStatus.Pending
-        run.failure == GenerationFailure.NotStarted -> PhaseStatus.Pending
+        run.failure == GenerationFailure.NotStarted -> PhaseStatus.Failed
         else -> PhaseStatus.Active
     }
 

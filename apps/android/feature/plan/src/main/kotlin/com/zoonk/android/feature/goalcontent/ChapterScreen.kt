@@ -57,15 +57,14 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.DisclosureRow
-import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LessonList
 import com.zoonk.android.ui.components.LessonPlan
-import com.zoonk.android.ui.components.LessonProgress
 import com.zoonk.android.ui.components.LessonSummaries
 import com.zoonk.android.ui.components.LessonSummary
+import com.zoonk.android.ui.components.LessonsMeter
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListedLesson
@@ -76,7 +75,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.TestOutRow
-import com.zoonk.android.ui.components.TestOutScope
+import com.zoonk.android.ui.components.everyLessonDone
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.components.planLessons
 import com.zoonk.android.ui.format.currentLocale
@@ -86,6 +85,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ChapterLesson
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.GoalChapter
@@ -186,6 +186,7 @@ internal fun ChapterContent(
                     openLesson = { navigator.open(AppRoute.Lesson(it.toString())) },
                     testOut = { navigator.open(AppRoute.TestOut(key.chapterId.toString())) },
                     practice = practice::practice,
+                    openChapter = { navigator.open(AppRoute.Chapter(it.toString())) },
                 ),
         )
     }
@@ -196,6 +197,7 @@ internal data class ChapterActions(
     val openLesson: (UUID) -> Unit,
     val testOut: () -> Unit,
     val practice: () -> Unit,
+    val openChapter: (UUID) -> Unit = {},
 )
 
 internal data class PracticeState(
@@ -254,20 +256,35 @@ internal fun ChapterPage(
     val shownMap = mindMap?.takeIf { it.shown }
     val lessons = remember(chapter.lessons) { chapter.lessons.map { it.listed() } }
     val next = chapter.lessons.firstOrNull { it.state == ChapterLesson.State.NEXT }
+    val finished = lessons.everyLessonDone()
+    val nextChapter = chapter.nextChapterId
 
     DetailPage(
         title = chapter.chapter.title,
         onBack = actions.back,
-        hero = { ChapterHero(chapter) },
+        hero = { ChapterHero(chapter, lessons) },
         ask = ask,
         menu = menu,
         action =
-            next?.let {
-                { modifier -> ContinueButton(started = lessons.any { it.done }, onClick = { actions.openLesson(it.lessonId) }, modifier) }
+            when {
+                finished -> { modifier ->
+                    FinishedActions(
+                        nextLabel = stringResource(R.string.goalcontent_next_chapter),
+                        practicing = practice.running,
+                        onPractice = actions.practice,
+                        onNext = nextChapter?.let { { actions.openChapter(it) } },
+                        modifier = modifier,
+                    )
+                }
+
+                next != null -> { modifier ->
+                    ContinueButton(started = lessons.any { it.done }, onClick = { actions.openLesson(next.lessonId) }, modifier)
+                }
+
+                else -> null
             },
         aside = {
-            ChapterProgress(lessons.planLessons())
-            ChapterPractice(chapter, practice, actions)
+            ChapterPractice(chapter, practice, actions, finished)
             ChapterReference(chapter, shownMap, mapFirst = true)
         },
     ) { asideBeside ->
@@ -281,7 +298,7 @@ internal fun ChapterPage(
             item(
                 key = "practice",
                 contentType = "practice",
-            ) { ChapterPractice(chapter, practice, actions, Modifier.padding(top = SECTION_GAP)) }
+            ) { ChapterPractice(chapter, practice, actions, finished, Modifier.padding(top = SECTION_GAP)) }
             item(key = "reference", contentType = "reference") { ChapterReference(chapter, shownMap, Modifier.padding(top = SECTION_GAP)) }
         }
     }
@@ -305,21 +322,11 @@ private fun ChapterLesson.Plan.listed() =
     }
 
 @Composable
-private fun ChapterHero(chapter: GoalChapter) {
-    val locale = currentLocale()
-    val lessons = chapter.lessons
-    val number = formatNumber(chapter.chapter.position.toDouble(), locale)
-    val minutes = lessons.sumOf { it.minutes }.toInt()
-    val counts =
-        if (lessons.isEmpty()) {
-            emptyList()
-        } else {
-            listOfNotNull(
-                pluralStringResource(R.plurals.goalcontent_lesson_count, lessons.size, lessons.size),
-                minutes.takeIf { it > 0 }?.let { formatMinutes(it, locale) },
-            )
-        }
-    val facts = listOf(stringResource(R.string.goalcontent_chapter_number, number)) + counts
+private fun ChapterHero(
+    chapter: GoalChapter,
+    lessons: List<ListedLesson>,
+) {
+    val number = formatNumber(chapter.chapter.position.toDouble(), currentLocale())
 
     DetailHero {
         Text(
@@ -327,25 +334,8 @@ private fun ChapterHero(chapter: GoalChapter) {
             modifier = Modifier.pageTitle(),
             style = MaterialTheme.typography.headlineMedium,
         )
-        Facts(facts)
+        LessonsMeter(lessons, place = stringResource(R.string.goalcontent_chapter_number, number), modifier = Modifier.padding(top = 12.dp))
     }
-}
-
-@Composable
-private fun ChapterProgress(lessons: List<ListedLesson>) {
-    if (lessons.isEmpty()) return
-
-    val locale = currentLocale()
-
-    AsideSection(
-        title = stringResource(R.string.goalcontent_progress),
-        detail =
-            stringResource(
-                R.string.goalcontent_count_of,
-                formatNumber(lessons.count { it.done }.toDouble(), locale),
-                formatNumber(lessons.size.toDouble(), locale),
-            ),
-    ) { LessonProgress(lessons, Modifier.padding(horizontal = PAGE_PADDING)) }
 }
 
 @Composable
@@ -353,16 +343,18 @@ private fun ChapterPractice(
     chapter: GoalChapter,
     practice: PracticeState,
     actions: ChapterActions,
+    finished: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val canTestOut = chapter.testOut.available
-    val mistakes = chapter.mistakes.open > 0
+    // A finished chapter's bar offers practice itself.
+    val mistakes = !finished && chapter.mistakes.open > 0
     if (!canTestOut && !mistakes) return
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.goalcontent_practice), Modifier.padding(horizontal = LIST_ITEM_INSET))
         Column {
-            if (canTestOut) TestOutRow(TestOutScope.Chapter, onOpen = actions.testOut)
+            if (canTestOut) TestOutRow(onOpen = actions.testOut)
             if (mistakes) {
                 if (canTestOut) ListDivider()
                 PracticeChapterRow(practice, onPractice = actions.practice)

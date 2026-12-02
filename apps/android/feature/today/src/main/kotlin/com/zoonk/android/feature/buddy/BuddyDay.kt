@@ -30,9 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.missions.MissionsCard
 import com.zoonk.android.feature.session.DayMission
-import com.zoonk.android.feature.session.toDayMission
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyGlasses
@@ -143,42 +141,12 @@ private fun BuddyTodaySheet(
                 onDismiss()
                 navigator.open(AppRoute.StatsEnergy)
             }
-            if (status.today?.missions?.isNotEmpty() == true) {
-                HorizontalDivider()
-                BuddyMissions(status, look, name, taps) {
-                    onDismiss()
-                    navigator.open(AppRoute.StatsLevel)
-                }
-            }
             if (status.firstSteps != null) {
                 HorizontalDivider()
                 BuddyFirstStepsSection(status.firstSteps, look, name, taps)
             }
         }
     }
-}
-
-@Composable
-private fun BuddyMissions(
-    status: BuddyStatus,
-    look: BuddyLook,
-    name: String,
-    taps: BuddyDayTaps,
-    onLevel: () -> Unit,
-) {
-    val today = status.today ?: return
-
-    MissionsCard(
-        missions = today.missions.mapNotNull { it.toDayMission() },
-        bonus = today.fullMeal.bonus,
-        bonusEarned = today.fullMeal.earned,
-        buddy = look,
-        buddyName = name,
-        onOpen = { opens -> taps.open(BuddyTap(opens)) },
-        onLevel = onLevel,
-        opening = { mission -> taps.isOpening(mission.tap()) },
-        openFailed = { mission -> taps.hasFailed(mission.tap()) },
-    )
 }
 
 /** Main's Energy: before the first lesson, how it starts; then its meter and what keeps it up, opening Energy's page. */

@@ -25,7 +25,6 @@
   "session_block_review_topics": "283ed8b409c436da6a1712686c2788871bc6e24175487df1c8e7e954abe60bb6",
   "session_block_weakest": "ceaff042715cc208adbf63e710c46940d64031c3e7f77a178348c4edfe48248e",
   "session_block_weekly_call": "d1c09a43c2eb6f2ae18e2835899c455651ea8fea62e7f110da793cc8d59f175f",
-  "session_block_weekly_challenge": "0849f8168e4338d646c97a7f893f61c41aad9675cbd4913518115a3498548388",
   "session_block_what_you_know": "6c3510f4d4b285f649a139ddabadc87c453e89c9eaef8afa543a521a1e70b61f",
   "session_block_writing_draft_saved": "a0652cab890ce13cc9e55ce435772500564cb8584879e64d0ed3f8f2c447939f",
   "session_catch_up_to_go": "8ef00eb9be563a4f8fd74a12f523b40e997668fee5e1a6240485255aacd68dac",
@@ -104,7 +103,6 @@
     <!-- A language plan's live call with the Trickster. -->
     <string name="session_block_call">Rozmowa</string>
     <string name="session_block_mock_exam">Egzamin próbny</string>
-    <string name="session_block_weekly_challenge">Wyzwanie tygodnia</string>
     <!-- Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions. -->
     <string name="session_block_weekly_call">Rozmowa na żywo</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->

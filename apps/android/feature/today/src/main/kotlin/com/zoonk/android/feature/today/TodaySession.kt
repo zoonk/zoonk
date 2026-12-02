@@ -375,11 +375,10 @@ private fun StepRow(
         busy = busy,
         openFailed = openFailed,
         divider = divider,
-        below =
-            if (isNext && step.canTestOut && step.chapterId != null) {
-                { TestOutLink(model, requireNotNull(step.chapterId), onNavigate) }
-            } else {
-                null
+        locked = step.position in model.capped,
+        onTestOut =
+            step.chapterId?.takeIf { isNext && step.canTestOut }?.let { chapter ->
+                { onNavigate(AppRoute.TestOut(chapter.toString(), model.day.sessionId?.toString())) }
             },
         trailing =
             if (changeSchedule != null || skip != null) {
@@ -422,35 +421,6 @@ private fun StepRow(
 
 /** What a row's "⋯" takes at its end: Material's 48dp icon button, less the blank past its glyph. */
 private val ROW_OPTIONS_WIDTH = 36.dp
-
-/** The test that skips the chapter, offered on the next lesson unless it was failed today. */
-@Composable
-private fun TestOutLink(
-    model: TodayDayModel,
-    chapterId: UUID,
-    onNavigate: (AppRoute) -> Unit,
-) {
-    val take = stringResource(R.string.test_out_skip_chapter)
-    val text =
-        buildAnnotatedString {
-            val already = stringResource(R.string.today_already_know_chapter)
-            append(already)
-            append(spaceAfterSentence(already))
-            withLink(
-                LinkAnnotation.Clickable(
-                    tag = "test-out",
-                    styles = TextLinkStyles(SpanStyle(fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline)),
-                ) { onNavigate(AppRoute.TestOut(chapterId.toString(), model.day.sessionId?.toString())) },
-            ) { append(take) }
-        }
-
-    Text(
-        text,
-        modifier = Modifier.padding(top = 6.dp),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodySmall,
-    )
-}
 
 /** Skipped steps fold in with the done ones, so the row says which is which. */
 @Composable
@@ -510,25 +480,6 @@ private fun TodayDayStatus(
     val listHolds = day.steps.isNotEmpty()
 
     when (model.state) {
-        StudySession.State.DONE -> {
-            val link =
-                if (model.action != TodayMainAction.Summary) {
-                    statusLink(stringResource(R.string.today_see_summary)) {
-                        actions.navigate(model.summaryRoute)
-                    }
-                } else {
-                    null
-                }
-            TodayStatusLine(
-                icon = null,
-                sentence = stringResource(if (day.minutes.dailyGoal == 0.0) R.string.today_done_day_off else R.string.today_done),
-                clause = null,
-                modifier = modifier,
-                leading = { DoneMark() },
-                link = link,
-            )
-        }
-
         StudySession.State.WAITING -> {
             if (listHolds) return
             TodayStatusLine(
@@ -545,11 +496,6 @@ private fun TodayDayStatus(
             TodayStatusLine(R.drawable.ic_schedule, stringResource(R.string.today_lessons_not_written), null, modifier)
         }
 
-        StudySession.State.REST -> {
-            val clause = if (model.keepLearning) R.string.today_rest_next_lessons else R.string.today_rest_enjoy
-            TodayStatusLine(R.drawable.ic_dark_mode, stringResource(R.string.today_rest), stringResource(clause), modifier)
-        }
-
         StudySession.State.AHEAD -> {
             val finished = model.today.progress?.status is PlanStatus.PlanStatusFinishedValue
             TodayStatusLine(
@@ -560,7 +506,7 @@ private fun TodayDayStatus(
             )
         }
 
-        StudySession.State.UNDERWAY, StudySession.State.UNKNOWN_DEFAULT_OPEN_API -> {
+        StudySession.State.DONE, StudySession.State.REST, StudySession.State.UNDERWAY, StudySession.State.UNKNOWN_DEFAULT_OPEN_API -> {
             return
         }
     }

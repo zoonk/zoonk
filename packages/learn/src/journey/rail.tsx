@@ -99,15 +99,19 @@ export function ChapterNode({ done }: { done: boolean }) {
 }
 
 /**
- * The phase that holds the learner's place: the one with the next chapter, else the phase they're
- * in. Rows before it are walked; rows after it are ahead.
+ * The phase that holds the learner's place: the phase they're in, or the one with the next chapter
+ * when that comes first. Rows before it are walked; rows after it are ahead, so a next chapter in a
+ * later phase never draws the phase still being worked through as done.
  */
 export function findPlacePhase(phases: readonly PlanPhaseView[]): number | null {
   const withNext = phases.find((phase) =>
     phase.chapters.some((chapter) => chapter.state === "current"),
   );
 
-  return (withNext ?? phases.find((phase) => phase.state === "current"))?.index ?? null;
+  const current = phases.find((phase) => phase.state === "current");
+  const places = [withNext?.index, current?.index].filter((index) => index !== undefined);
+
+  return places.length > 0 ? Math.min(...places) : null;
 }
 
 /** Null outside a path drawn as a rail, such as a phase's sheet, whose rows draw no line. */

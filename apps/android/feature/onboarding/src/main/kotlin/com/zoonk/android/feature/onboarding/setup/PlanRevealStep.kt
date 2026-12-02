@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.liveRegion
@@ -25,6 +26,7 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.READING_RUN
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.goalcontent.RevealStructure
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
@@ -39,6 +41,11 @@ import com.zoonk.android.feature.warmup.ReadyHold
 import com.zoonk.android.feature.warmup.rememberReadyHold
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.characters.ActReaction
+import com.zoonk.android.ui.characters.BuddyAct
+import com.zoonk.android.ui.characters.BuddyExpression
+import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.ListRow
@@ -51,6 +58,7 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.Goal
 import com.zoonk.api.models.OnboardingLibraryCourse
@@ -190,21 +198,50 @@ internal fun ColumnScope.PlanBuilding(
         stringResource(if (next == PlanNext.Plan) R.string.onboarding_see_plan else R.string.onboarding_continue),
         onRetry,
         next,
+        retryInBar = true,
     ) { share ->
-        GenerationWait(GenerationKind.Curriculum, shown, onRetry, share = share) {
-            if (held.holding) {
-                PlanReadyHeading(next)
-            } else {
-                OnboardingHeading(
-                    stringResource(R.string.onboarding_reveal_building_title),
-                    stringResource(
-                        if (run.isStopped) R.string.onboarding_answers_saved else R.string.onboarding_reveal_building_description,
-                    ),
-                )
+        GenerationWait(GenerationKind.Curriculum, shown, onRetry, share = share, retryInBar = true) {
+            when {
+                held.holding -> {
+                    PlanReadyHeading(next)
+                }
+
+                run.isStopped -> {
+                    BuddyHeading(BuddyExpression.Think) {
+                        OnboardingHeading(
+                            stringResource(R.string.onboarding_plan_stopped),
+                            stringResource(R.string.onboarding_answers_saved),
+                        )
+                    }
+                }
+
+                else -> {
+                    OnboardingHeading(
+                        stringResource(R.string.onboarding_reveal_building_title),
+                        stringResource(R.string.onboarding_reveal_building_description),
+                    )
+                }
             }
         }
     }
 }
+
+internal val LocalSetupBuddy = staticCompositionLocalOf<BuddyLook?> { null }
+
+/** Main's `BuddyArt` over an onboarding title: thinking over a build that stopped, cheering over a plan that's ready. */
+@Composable
+private fun BuddyHeading(
+    expression: BuddyExpression,
+    reaction: ActReaction<BuddyAct>? = null,
+    heading: @Composable () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LocalSetupBuddy.current?.let { StandingBuddy(it, HEADING_BUDDY_HEIGHT, expression = expression, reaction = reaction) }
+        heading()
+    }
+}
+
+private val HEADING_BUDDY_HEIGHT = 96.dp
 
 @Composable
 private fun PlanReadyHeading(next: PlanNext) {
@@ -316,7 +353,7 @@ private fun ColumnScope.RevealBody(
     // an exam's options, and the lines that only show when the plan needs something from them.
     val choices: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            RevealReadouts(plan, goal, plan.today)
+            RevealReadouts(plan, goal)
             PlanChoiceLines(plan.examChoices, onChange = onChangeChoice)
             NoticeDayLine(plan, enabled = !starting, onUse = onUseNoticeDay)
             if (plan.notice == Plan.Notice.USUAL) {
@@ -331,7 +368,9 @@ private fun ColumnScope.RevealBody(
 
     SetupContent(aside = { RevealPlanPane(choices) }) {
         // A finished moment says so in its title; the goal's name is the line under it.
-        StepHeading(stringResource(R.string.warm_up_plan_ready), goal.displayName)
+        BuddyHeading(BuddyExpression.Happy, ActReaction(BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS)) {
+            StepHeading(stringResource(R.string.warm_up_plan_ready), goal.displayName)
+        }
         if (!LocalWaitBeside.current) choices()
         if (syllabusRead) RevealStructure(plan, syllabus)
 

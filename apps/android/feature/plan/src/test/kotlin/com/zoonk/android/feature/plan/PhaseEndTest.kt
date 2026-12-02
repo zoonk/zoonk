@@ -21,8 +21,8 @@ class PhaseEndTest {
     fun theLastPhaseShowsItsOwnEndBesideTheFinishRow() {
         val ends = ends(exam(dated = true))
 
-        assertEquals("~Jan 2027", ends["Projects"])
-        assertEquals("~Mar 2027", ends["After the exam"])
+        assertEquals("Jan 2027", ends["Projects"])
+        assertEquals("Mar 2027", ends["After the exam"])
     }
 
     @Test
@@ -42,24 +42,24 @@ class PhaseEndTest {
                     },
             )
 
-        assertEquals("~Feb 2027", ends(page.copy(plan = plan))["Projects"])
+        assertEquals("Feb 2027", ends(page.copy(plan = plan))["Projects"])
     }
 
     @Test
     fun aPhaseEndsOnItsChallengesDayWhenThatComesAfterItsLastLesson() {
         val plan = learnPlan().withCurrent { it.copy(checkpoint = it.checkpoint?.copy(date = LocalDate(2026, 11, 14))) }
 
-        assertEquals("~Nov 14", ends(page(plan))["Data structures"])
+        assertEquals("Sat, Nov 14", ends(page(plan))["Data structures"])
     }
 
     @Test
-    fun aFarEstimatedEndOfTheCurrentPhaseIsSaidByItsMonth() {
+    fun theCurrentPhaseIsDatedByItsDayHoweverFar() {
         val plan =
             learnPlan().withCurrent {
                 it.copy(endDate = LocalDate(2026, 12, 20), checkpoint = it.checkpoint?.copy(date = LocalDate(2026, 12, 20)))
             }
 
-        assertEquals("~Dec", ends(page(plan))["Data structures"])
+        assertEquals("Sun, Dec 20", ends(page(plan))["Data structures"])
     }
 
     @Test
@@ -73,7 +73,7 @@ class PhaseEndTest {
     fun aFarEndIsSaidByItsYear() {
         val plan = learnPlan().withPhase("Web apps") { it.copy(endDate = LocalDate(2029, 6, 10), precision = PlanFinishPrecision.YEAR) }
 
-        assertEquals("~2029", ends(page(plan))["Web apps"])
+        assertEquals("2029", ends(page(plan))["Web apps"])
     }
 
     private fun ends(page: PlanPageState): Map<String, String?> {

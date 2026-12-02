@@ -100,6 +100,12 @@ test.describe("Placement and the plan", () => {
       await expect(phases).toHaveCount(4);
       await expect(page.getByRole("region", { name: "Today" })).toHaveCount(0);
 
+      // The phase being worked through holds the place, so nothing after it is drawn as walked.
+      await expect(path.locator("[data-slot=path-row]").first()).toHaveAttribute(
+        "data-rail",
+        "place",
+      );
+
       const first = path.getByRole("button").first();
       await first.click();
 
