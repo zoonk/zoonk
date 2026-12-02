@@ -153,7 +153,7 @@ private fun RowScope.TakenColumn(
     val fill = MaterialTheme.colorScheme.tertiary
 
     Column(
-        columnModifier(label, if (mock.blockId != null) onOpen else null),
+        Modifier.mockColumn(this, label, if (mock.blockId != null) onOpen else null),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -185,10 +185,12 @@ private fun RowScope.RunningColumn(
 ) {
     val share = if (mock.questions > 0) mock.answered.toFloat() / mock.questions else 0f
     val ink = MaterialTheme.colorScheme.onSurface
-    val label = stringResource(R.string.exam_mock_continue_label, mockTitle(mock.number), mock.answered.toInt(), mock.questions.toInt())
+    val questions = mock.questions.toInt()
+    val label =
+        pluralStringResource(R.plurals.exam_mock_continue_label, questions, mockTitle(mock.number), mock.answered.toInt(), questions)
 
     Column(
-        columnModifier(label, onOpen),
+        Modifier.mockColumn(this, label, onOpen),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -226,7 +228,7 @@ private fun RowScope.NextColumn(
     val edge = MaterialTheme.colorScheme.onSurface.copy(alpha = DASH_ALPHA)
 
     Column(
-        columnModifier(label, onOpen),
+        Modifier.mockColumn(this, label, onOpen),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -301,12 +303,12 @@ private fun ExamFlag(date: LocalDate?) {
     }
 }
 
-private fun RowScope.columnModifier(
+private fun Modifier.mockColumn(
+    row: RowScope,
     label: String,
     onOpen: (() -> Unit)?,
 ): Modifier =
-    Modifier
-        .weight(1f, fill = false)
+    with(row) { this@mockColumn.weight(1f, fill = false) }
         .widthIn(min = 12.dp, max = COLUMN_WIDTH)
         .clip(RoundedCornerShape(BAR_CORNER))
         .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
