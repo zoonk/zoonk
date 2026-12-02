@@ -1,6 +1,7 @@
 import { type StudySessionBlock } from "@zoonk/db";
 import { type TrueFalseLabels } from "../library/exams/true-false-labels";
 import { type BlockCheckpoint } from "../sessions/block-payload";
+import { isTricksterDuel } from "../sessions/brain-power";
 import { type StudyBlockQuestion } from "../sessions/study-block-question";
 import { type CheckpointReward } from "./checkpoint-reward";
 import { type ExamDayChecklistItem } from "./weekly-challenge-rules";
@@ -11,21 +12,21 @@ export type CheckpointPhase = { index: number; name: string };
 
 export type DuelDecision = "lost" | "won";
 
-/** Returns null while undecided, for weekly challenges, and for calls whose pass mark is zero. */
 export function getDuelDecision({
   answered,
   correct,
   kind,
   passMark,
   questions,
-}: Pick<BlockCheckpoint, "kind" | "passMark"> & {
+  weeklyActivity,
+}: Pick<BlockCheckpoint, "kind" | "passMark" | "weeklyActivity"> & {
   /** Questions answered, each once. */
   answered: number;
   correct: number;
   /** The duel's questions, asked or not. */
   questions: number;
 }): DuelDecision | null {
-  if (kind === "weekly" || passMark <= 0) {
+  if (!isTricksterDuel({ kind, weeklyActivity }) || passMark <= 0) {
     return null;
   }
 
@@ -39,7 +40,7 @@ export function getDuelDecision({
 
 export type CheckpointView = Pick<
   BlockCheckpoint,
-  "kind" | "mock" | "rematch" | "timeLimitMinutes"
+  "kind" | "mock" | "rematch" | "timeLimitMinutes" | "weeklyActivity"
 > & {
   /** Saved verdicts include answered questions whose content was removed from the bank. */
   answeredQuestions?: { isCorrect: boolean; itemId: string }[];

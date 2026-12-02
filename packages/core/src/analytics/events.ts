@@ -199,6 +199,7 @@ type MechanicsEvents = {
   "Logbook Viewed": NoProperties;
   "Milestone Earned": { key: string; milestone: "badge" | "belt" | "glasses" | "buddy_stage" };
   "Mission Completed": { full_meal: boolean; mission: MissionKind | "new" };
+  "Weekly Trickster Finished": { correct: number; passed: boolean; questions: number };
 };
 
 type SettingsEvents = { "Memory Turned Off": NoProperties; "Plan Edited": { change_kind: string } };

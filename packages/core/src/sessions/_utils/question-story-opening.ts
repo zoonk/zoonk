@@ -1,6 +1,7 @@
 import { type StudySessionBlock } from "@zoonk/db";
 import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outcome";
 import { readBlockPayload } from "../block-payload";
+import { isTricksterDuel } from "../brain-power";
 import { type StoryFacts, doneBeat } from "../story-facts";
 
 export function getQuestionStoryOpening({
@@ -22,7 +23,7 @@ export function getQuestionStoryOpening({
 }): StoryFacts["opening"] {
   const storySeconds = readBlockPayload(block).timing || block.startedAt ? seconds : null;
 
-  return checkpoint && checkpoint.kind !== "weekly"
+  return checkpoint && isTricksterDuel(checkpoint)
     ? {
         answered: checkpoint.total,
         badgeId: null,

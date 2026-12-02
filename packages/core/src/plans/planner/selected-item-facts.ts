@@ -1,5 +1,6 @@
 import { getBossQuestionSkills } from "../../checkpoints/checkpoint-minutes";
 import { getBossSkillIds } from "../../checkpoints/checkpoint-rules";
+import { type WeeklyActivity } from "../../sessions/brain-power";
 import { readSelectedItemFacts } from "../_utils/selected-item-contract";
 import { toBossPlan } from "./boss-plan";
 import { type BossSizes } from "./boss-sizes";
@@ -14,6 +15,7 @@ export type SelectedItemFacts = {
   parts: { checkpoint: number; practice: number; unwritten: number; written: number };
   skillIds: string[];
   teachingEnd?: string;
+  weeklyActivity?: WeeklyActivity;
   days?: [string, number, number][];
   boss?: {
     kind: "call" | "recording" | "text";
@@ -155,6 +157,9 @@ export function listSelectedItemFacts({
     built.items.map((item) => {
       const end = built.teachingEnds.get(item.key);
 
+      const weeklyActivity =
+        item.weeklyActivity ?? readSelectedItemFacts(item.facts)?.weeklyActivity;
+
       const teachingEnd =
         end && item.scheduledFor && end > item.scheduledFor ? toIsoDate(end) : undefined;
 
@@ -167,6 +172,7 @@ export function listSelectedItemFacts({
           parts: splitMinutes({ built, item, lessonRaw }),
           skillIds: plan.itemSkillIds.get(item.key) ?? (item.skillId ? [item.skillId] : []),
           ...(teachingEnd && { teachingEnd }),
+          ...(weeklyActivity && { weeklyActivity }),
           ...(days && { days }),
           ...(item.kind === "boss" && { boss: toBoss(item) }),
         },

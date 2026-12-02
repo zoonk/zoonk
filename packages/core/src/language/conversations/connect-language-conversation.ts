@@ -103,7 +103,7 @@ export async function connectLanguageConversation({
     return { status: "callsPaused" };
   }
 
-  if (owned.row.kind === "checkpoint") {
+  if (owned.row.studyBlockId) {
     const started = await startCheckpointBlock(owned.row.studyBlockId);
 
     if (started) {

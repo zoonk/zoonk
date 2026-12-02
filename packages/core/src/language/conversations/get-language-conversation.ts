@@ -50,7 +50,11 @@ export async function getLanguageConversation(
   }
 
   const owned = await findOwnedConversation({ conversationId, userId: session.user.id });
-  const conversation = await withConversationAccess(owned ? toConversationView(owned) : null);
+
+  const conversation = await withConversationAccess(
+    owned ? toConversationView(owned) : null,
+    owned?.row.studyBlockId,
+  );
 
   if (!conversation) {
     return { status: "notFound" };
