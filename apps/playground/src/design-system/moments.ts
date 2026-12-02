@@ -43,7 +43,7 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "ceremony",
     summary:
-      "A new belt, the buddy's next stage or new glasses: the loudest moment, full screen and before the result it crowned, wherever the work earned it (a block, a lesson on its own, a mock, a duel, a practice, a drill, a round, a call, a test). The buddy big, wearing what changed and cheering (proud for new glasses), a title, one line and one action (new glasses add \"Not now\"). As it closes, the result is drawn under it and its moment plays, so the ceremony fades out over the result, never over an empty screen; once it's gone, the result's title takes the focus. A badge has no ceremony: the challenge's result shows it, and the result shows at once.",
+      "A new belt, the buddy's next stage or new glasses: the loudest moment, full screen and before the result it crowned, where the work's end isn't told as a story yet (a mock, a practice, a drill, a round, a call, a test). One of the day's tasks, a lesson on its own and a duel show it as a screen of their story instead. The buddy big, wearing what changed and cheering (proud for new glasses), a title, one line and one action (new glasses add \"Not now\"). As it closes, the result is drawn under it and its moment plays, so the ceremony fades out over the result, never over an empty screen; once it's gone, the result's title takes the focus. A badge has no ceremony: the challenge's result shows it, and the result shows at once.",
     title: "A milestone's ceremony",
     where:
       "`MilestoneCeremony`, put first by `MomentAfterCeremony` or a step's `moment` (`getCeremonyMoment`); the result's title carries `MOMENT_TITLE_PROPS`.",
@@ -53,7 +53,8 @@ export const MOMENTS: readonly Moment[] = [
     summary:
       "The Trickster's own screen. A win: his shield breaks and he falls with the buddy cheering beside him, the prize counts up, the shield's plates are all blue and the badge sits beside them. A loss: his laugh, what the learner still earned, how close they came (\"5 of 7 to win\") and when the rematch is. It plays once with its sound, for the answer that ended the fight; opened again it's still. What the day earned (missions, a level, a belt) comes on the screens after it.",
     title: "A duel's showdown",
-    where: "`DuelShowdown` on a `Stage`, drawn by `CheckpointResultView`.",
+    where:
+      "`DuelShowdown` as the story's `duelOutcome` screen (`BeatScreen`), from `CheckpointResultView`.",
   },
   {
     id: "mock",
