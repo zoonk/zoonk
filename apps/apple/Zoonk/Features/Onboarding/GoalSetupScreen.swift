@@ -82,7 +82,12 @@ private let stepScreens: Set<Components.Schemas.OnboardingStep> = [
 extension [Components.Schemas.OnboardingStep] {
   /// Core's `hasOnboardingQuestions`: About you screens are never setup still owed.
   var hasSetupQuestions: Bool {
-    contains { $0 != .plan && $0.profileQuestion == nil }
+    setupQuestionsLeft > 0
+  }
+
+  /// The setup questions still owed, About you screens left out.
+  var setupQuestionsLeft: Int {
+    count { $0 != .plan && $0.profileQuestion == nil }
   }
 }
 

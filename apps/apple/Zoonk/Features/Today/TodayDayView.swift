@@ -60,7 +60,7 @@ struct TodayDayView: View {
         ZoonkList {
           UnfinishedGoalSection()
           aside
-          TodayPracticeSection(view: view, language: language)
+          TodayPracticeSection(goalID: view.goal.id, language: language)
         }
       } content: { isBeside in
         ZoonkList {
@@ -147,11 +147,11 @@ struct TodayDayView: View {
     if horizontalSizeClass == .regular {
       BlockGridSection {
         aside
-        TodayPracticeSection(view: view, language: language)
+        TodayPracticeSection(goalID: view.goal.id, language: language)
       }
     } else {
       aside
-      TodayPracticeSection(view: view, language: language)
+      TodayPracticeSection(goalID: view.goal.id, language: language)
     }
   }
 
@@ -160,12 +160,11 @@ struct TodayDayView: View {
 
     return Section {
       VStack(alignment: .leading, spacing: 6) {
-        PageHeader(
-          view.hasOnlySkippedBlocks
-            ? Text("Nothing left for today", tableName: "Today")
-            : Text("Today", tableName: "Today", comment: "Today tab's title"),
-          supporting: dayLine
-        ) {
+        if view.isDayOff {
+          TitleBuddy(expression: .sleepy)
+        }
+
+        PageHeader(dayTitle, supporting: dayLine) {
           if let dayTime {
             if let mockDay = view.mockDay {
               ShorterDayTime(
@@ -199,6 +198,29 @@ struct TodayDayView: View {
       }
     }
     .listSectionSpacing(.compact)
+  }
+
+  /// Main's `useDayTitle`: the day's title says where the day stands, a day off, a done day, a
+  /// return after days away.
+  private var dayTitle: Text {
+    if view.hasOnlySkippedBlocks {
+      return Text("Nothing left for today", tableName: "Today")
+    }
+
+    if view.isDayOff {
+      return Text(
+        "Day off", tableName: "Today", comment: "Today's title on a day the plan has no study.")
+    }
+
+    if view.session.state == .done {
+      return Text(
+        "Done for today", tableName: "Today", comment: "Today's title once the day's list is done")
+    }
+
+    return view.isWelcomeBack
+      ? Text(
+        "Welcome back", tableName: "Today", comment: "Today's title on a return after days away")
+      : Text("Today", tableName: "Today", comment: "Today tab's title")
   }
 
   /// Once the day ends, show time actually studied rather than the plan's estimate.
@@ -390,13 +412,10 @@ struct TodayDayView: View {
   }
 
   /// One line under the title at most, and only what changes today: a normal day has none. A
-  /// return after days away leads with its welcome, so the plan's state waits for the learner to
-  /// start.
+  /// return after days away has none either, so the plan's state waits for the learner to start.
   private var dayLine: Text? {
     if view.isWelcomeBack {
-      return Text(
-        "Welcome back. Today is short, so it's easy to start again.", tableName: "Today",
-        comment: "Under Today's title on a return after days away, until the learner starts")
+      return nil
     }
 
     if view.lacksTime {
@@ -734,6 +753,12 @@ extension TodayView {
 
     return session.freshStart == .welcomeBack && !studiedToday && !session.isStarted
       && state != .ahead && state != .rest
+  }
+
+  /// Main's `useIsDayOff`: a day the plan has no study, while its date hasn't passed.
+  var isDayOff: Bool {
+    !isPastDate
+      && (session.state == .rest || (session.state == .done && session.minutes.dailyGoal == 0))
   }
 
   /// The plan has more lessons than its days can hold.

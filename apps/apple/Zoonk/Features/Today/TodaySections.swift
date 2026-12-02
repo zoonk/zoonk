@@ -680,48 +680,36 @@ struct TodayPracticeSection: View {
   @Environment(ExamStore.self) private var exam
   @Environment(LearnerSummaryStore.self) private var learner
 
-  let view: TodayView
-  let language: LanguageTodayView?
+  let goalID: String
+  var language: LanguageTodayView?
 
   var body: some View {
     let places = learner.summary.value?.places
 
     PageSection {
       if places?.exam == true {
-        TodayMockRow(options: exam.mockOptions(goalId: view.goal.id))
+        TodayMockRow(options: exam.mockOptions(goalId: goalID))
       }
 
-      if let speaking = language?.speaking {
+      if language?.speaking != nil {
         PageLink(route: .speaking) {
-          HStack {
-            Label {
-              VStack(alignment: .leading, spacing: 2) {
-                Text(
-                  "Exam-style speaking", tableName: "Today",
-                  comment: "Opens the exam's speaking tasks")
-                Text(
-                  "\(speaking.title) tasks on a call", tableName: "Today",
-                  comment:
-                    "The speaking paper's exam and level, as in B1 Preliminary tasks on a call"
-                )
-                .typeStyle(.note)
-                .foregroundStyle(.mutedForeground)
-              }
-            } icon: {
-              KindMark(kind: .conversation)
-            }
-
+          ListRow(
+            Text(
+              "Exam-style speaking", tableName: "Today",
+              comment: "Opens the exam's speaking tasks")
+          ) {
+            Image(systemName: "mic")
+          } trailing: {
+            EmptyView()
           }
         }
       }
 
       PageLink(route: .mistakes) {
         ListRow(
-          Text("Mistakes notebook", tableName: "Today", comment: "Opens the mistakes notebook"),
-          description: Text(
-            "Redo what you got wrong", tableName: "Today", comment: "The notebook's line")
+          Text("Mistakes notebook", tableName: "Today", comment: "Opens the mistakes notebook")
         ) {
-          KindMark(kind: .mistakes)
+          Image(systemName: LearnKind.mistakes.systemImage)
         } trailing: {
           if let ready = places?.readyMistakes, ready > 0 {
             MistakesCount(ready: ready)
@@ -731,14 +719,10 @@ struct TodayPracticeSection: View {
 
       if places?.savedLessons == true {
         PageLink(route: .savedLessons) {
-          ListRow(
-            Text(
-              "Saved lessons", tableName: "Today"),
-            description: Text(
-              "Lessons you want to do again", tableName: "Today",
-              comment: "The line under Saved lessons in Practice anytime.")
-          ) {
-            KindMark(kind: .lesson, symbol: AppTab.savedLessons.systemImage)
+          ListRow(Text("Saved lessons", tableName: "Today")) {
+            Image(systemName: AppTab.savedLessons.systemImage)
+          } trailing: {
+            EmptyView()
           }
         }
       }
@@ -748,12 +732,11 @@ struct TodayPracticeSection: View {
           ListRow(
             Text(
               "Completed lessons", tableName: "Today",
-              comment: "Opens the page of the lessons the learner finished"),
-            description: Text(
-              "Do a lesson again", tableName: "Today",
-              comment: "The line under Completed lessons in Practice anytime.")
+              comment: "Opens the page of the lessons the learner finished")
           ) {
-            KindMark(kind: .lesson, symbol: AppTab.completedLessons.systemImage)
+            Image(systemName: AppTab.completedLessons.systemImage)
+          } trailing: {
+            EmptyView()
           }
         }
       }
@@ -828,35 +811,22 @@ private struct TodayMockRow: View {
       Button {
         router.open(.mock(blockId: running.id))
       } label: {
-        label(
-          title: Text("Continue your mock exam", tableName: "Today", comment: "A running mock"),
-          detail: Text(
-            "It's where you left it", tableName: "Today", comment: "Under a running mock"))
+        label(Text("Continue your mock exam", tableName: "Today", comment: "A running mock"))
       }
       .tint(.primary)
     } else {
       NavigationLink(value: AppRoute.mockChooser) {
-        label(
-          title: Text("Take a mock exam", tableName: "Today", comment: "Opens the mock chooser"),
-          detail: value.map(description))
+        label(Text("Take a mock exam", tableName: "Today", comment: "Opens the mock chooser"))
       }
     }
   }
 
-  private func label(title: Text, detail: Text?) -> some View {
-    ListRow(title, description: detail) {
-      KindMark(kind: .mock)
+  private func label(_ title: Text) -> some View {
+    ListRow(title) {
+      Image(systemName: LearnKind.mock.systemImage)
+    } trailing: {
+      EmptyView()
     }
-  }
-
-  private func description(_ value: MockOptions) -> Text {
-    value.options.contains { $0.kind == .area }
-      ? Text(
-        "Whenever you want: a full exam day, half a day or one subject", tableName: "Today",
-        comment: "When and how long the learner's mock exams can be, by subject too")
-      : Text(
-        "Whenever you want: a full exam day or half a day", tableName: "Today",
-        comment: "When and how long the learner's mock exams can be")
   }
 }
 

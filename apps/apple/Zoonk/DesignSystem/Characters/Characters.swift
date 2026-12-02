@@ -19,12 +19,13 @@ struct BuddyCharacter: View {
 struct BuddyFigure: View {
   let look: BuddyLook
   var height: CGFloat = 96
+  var expression: BuddyExpression?
 
   var body: some View {
     let ink = BuddyArt(look: look, crop: .ink).viewBox
     let scale = height / BuddyArt(look: look).viewBox.height
 
-    BuddyCharacter(look: look, crop: .ink)
+    BuddyCharacter(look: look, expression: expression, crop: .ink)
       .frame(width: ink.width * scale, height: ink.height * scale)
   }
 }
