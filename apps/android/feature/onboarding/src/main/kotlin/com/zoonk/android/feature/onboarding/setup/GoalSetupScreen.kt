@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -28,8 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -78,10 +75,9 @@ import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.MeterPart
-import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.NotFoundMessage
+import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -233,7 +229,7 @@ fun GoalSetupScreen(
                 }
 
                 else -> {
-                    view?.let { setupProgress(vm.flow, it.steps) }?.let { StepDots(it) }
+                    view?.let { setupProgress(vm.flow, it.steps) }?.let { StepDots(it.total, it.answered) }
                 }
             }
         },
@@ -586,28 +582,6 @@ private fun ColumnScope.QuestionStep(
 }
 
 @Composable
-private fun StepDots(progress: SetupProgress) {
-    val (answered, total) = progress
-    val done = MaterialTheme.colorScheme.tertiary
-    MeterParts(
-        parts =
-            (0 until total).map { index ->
-                MeterPart(
-                    when {
-                        index < answered -> MeterPart.Fill.Solid(done)
-                        index == answered -> MeterPart.Fill.Solid(done.copy(alpha = CURRENT_ALPHA))
-                        else -> MeterPart.Fill.Track
-                    },
-                )
-            },
-        modifier = Modifier.width(BAR_PROGRESS_WIDTH),
-        height = BAR_PROGRESS_HEIGHT,
-        gap = STEP_DOTS_GAP,
-        contentDescription = stringResource(R.string.onboarding_step_of, answered + 1, total),
-    )
-}
-
-@Composable
 private fun MoreMenu(
     disabled: Boolean,
     onSkipAll: (() -> Unit)? = null,
@@ -704,10 +678,6 @@ private fun Goal.levelChoice(): LevelChoice? {
 
 private fun Map<String, kotlinx.serialization.json.JsonElement>.texts(key: String): List<String> =
     (get(key) as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-
-private const val CURRENT_ALPHA = 0.4f
-
-private val STEP_DOTS_GAP = 3.dp
 
 @Composable
 private fun dayTooShortWords(short: Refusal.DayTooShort): String =

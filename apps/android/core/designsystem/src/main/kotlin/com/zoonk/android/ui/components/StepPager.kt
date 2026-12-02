@@ -1,12 +1,10 @@
 package com.zoonk.android.ui.components
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,6 +68,7 @@ fun StepsTitle(
     }
 }
 
+/** Main's `StepDots`: a dash per screen, those passed in the success color, the current one paler, the rest on the track. */
 @Composable
 fun StepDots(
     count: Int,
@@ -82,19 +80,26 @@ fun StepDots(
         return
     }
 
-    val current = MaterialTheme.colorScheme.onSurface
-    val other = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-
-    val description = stringResource(R.string.steps_progress, index + 1, count)
-
-    Row(
-        modifier.clearAndSetSemantics {
-            contentDescription = description
-        },
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-    ) {
-        repeat(count) { step ->
-            Canvas(Modifier.size(6.dp)) { drawCircle(if (step == index) current else other) }
-        }
-    }
+    val done = MaterialTheme.colorScheme.tertiary
+    MeterParts(
+        parts =
+            List(count) { step ->
+                MeterPart(
+                    when {
+                        step < index -> MeterPart.Fill.Solid(done)
+                        step == index -> MeterPart.Fill.Solid(done.copy(alpha = CURRENT_DASH_ALPHA))
+                        else -> MeterPart.Fill.Track
+                    },
+                )
+            },
+        modifier = modifier.width(DASHES_WIDTH),
+        height = DASH_HEIGHT,
+        gap = DASH_GAP,
+        contentDescription = stringResource(R.string.steps_progress, index + 1, count),
+    )
 }
+
+private const val CURRENT_DASH_ALPHA = 0.4f
+private val DASHES_WIDTH = 96.dp
+private val DASH_HEIGHT = 4.dp
+private val DASH_GAP = 3.dp
