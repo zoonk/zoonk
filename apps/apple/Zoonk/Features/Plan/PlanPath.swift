@@ -175,10 +175,14 @@ private struct PlanPhaseRow: View {
       }
       .currentRow(own.state == .current)
 
+      // What follows the phase's own row sits on the rail, as its row does.
+      let eventRail = edge == .end ? nil : rail == .walked ? RailState.walked : .ahead
+
       leftOutRows
+        .railNode(eventRail)
 
       if isOpen {
-        events
+        events(rail: eventRail)
       }
     } else if !phase.hasPhaseTopics && phase.checkpoint == nil
       && phase.mocks.nextDate == nil
@@ -189,7 +193,7 @@ private struct PlanPhaseRow: View {
         Group {
           chapterRows
           leftOutRows
-          events
+          events(rail: nil)
         }
         .railBeside(edge == .end ? nil : rail == .walked ? .walked : .ahead)
       } label: {
@@ -258,8 +262,9 @@ private struct PlanPhaseRow: View {
     }
   }
 
+  /// `rail`: the line through these rows where they sit on the path's own rail.
   @ViewBuilder
-  private var events: some View {
+  private func events(rail: RailState?) -> some View {
     if let date = phase.mocks.nextDate {
       let funded = context.plan.fundedMocks?.first { $0.scheduledFor == date }
       let itemId = phase.mocks.nextPlanItemId ?? funded?.id
@@ -275,21 +280,27 @@ private struct PlanPhaseRow: View {
       }
       if let itemId {
         PlanRouteLink(route: .challenge(planItemId: itemId)) { row }
+          .railNode(rail)
         if funded == nil || funded?.status == "todo" {
           MockScheduleLink(planItemId: itemId, today: context.plan.today, isRow: true) {
             context.show(.mockSchedule(itemId))
           }
+          .railNode(rail, hasNode: false)
         }
       } else if context.goal.kind == .exam {
         PlanRouteLink(route: .exam) { row }
+          .railNode(rail)
       } else {
         row
+          .railNode(rail)
       }
     }
     if let checkpoint = phase.checkpoint {
       PlanCheckpointRow(
         checkpoint: checkpoint, phase: phase, isLanguage: context.goal.kind == .language,
-        isPaused: context.isPaused, plan: context.plan)
+        isPaused: context.isPaused, plan: context.plan
+      )
+      .railNode(rail)
     }
   }
 
