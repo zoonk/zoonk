@@ -16,6 +16,8 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.LearningProfile
 import kotlinx.coroutines.launch
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -55,6 +57,19 @@ class AccountPagesScreenshots {
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun profileWide() = capture("profile-wide") { app, navigator -> ProfileScreen(app, navigator) }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun preferences() = capture("preferences-phone", { learningProfile.profile.replace(PROFILE) }) { app, navigator -> PreferencesScreen(app, navigator) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun preferencesDark() = capture("preferences-phone-dark", { learningProfile.profile.replace(PROFILE) }) { app, navigator -> PreferencesScreen(app, navigator) }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 2f)
+    fun preferencesLargeText() =
+        capture("preferences-large-text", { learningProfile.profile.replace(PROFILE) }) { app, navigator -> PreferencesScreen(app, navigator) }
+
     private fun capture(
         name: String,
         prepare: AppContainer.() -> Unit = {},
@@ -76,6 +91,12 @@ class AccountPagesScreenshots {
     }
 
     private companion object {
+        val PROFILE: LearningProfile by lazy {
+            ApiJson.decodeFromString(
+                """{"activeGoalId":null,"availableGlasses":["round"],"homeCountry":null,"homeCountryName":null,"suggested":[],
+                   "buddy":{"glasses":"round","kind":"zu","name":null,"picked":false},"shareUsageData":null,"soundsEnabled":true}""",
+            )
+        }
         const val RESTORE_TRIES = 100
         const val RESTORE_WAIT_MILLIS = 20L
     }
