@@ -61062,6 +61062,22 @@
                     "low": {
                       "type": "number"
                     },
+                    "scale": {
+                      "type": "object",
+                      "properties": {
+                        "max": {
+                          "type": "number"
+                        },
+                        "min": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "max",
+                        "min"
+                      ],
+                      "description": "Bounds of the scale for the estimated score"
+                    },
                     "score": {
                       "type": "number"
                     }
@@ -61069,6 +61085,7 @@
                   "required": [
                     "high",
                     "low",
+                    "scale",
                     "score"
                   ]
                 },
@@ -61145,6 +61162,22 @@
               "low": {
                 "type": "number"
               },
+              "scale": {
+                "type": "object",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "max",
+                  "min"
+                ],
+                "description": "Bounds of the scale for the estimated score"
+              },
               "score": {
                 "type": "number"
               },
@@ -61158,6 +61191,7 @@
             "required": [
               "high",
               "low",
+              "scale",
               "score",
               "se",
               "theta"
