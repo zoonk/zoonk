@@ -40,8 +40,6 @@ struct ChapterScreen: View {
       }
       .barTitleAfterHero(chapter.value?.chapter.title ?? String(localized: untitledChapterTitle))
       .toolbar {
-        TutorAskToolbarItem(scope: .chapter(chapterId: chapterId))
-
         ToolbarItem(placement: .primaryAction) {
           Menu {
             Button {
@@ -134,7 +132,7 @@ private struct ChapterContent: View {
         referenceSection(mapFirst: false)
       }
     }
-    .bottomBar {
+    .bottomBar(ask: .chapter(chapterId: chapter.chapter.chapterId)) {
       if let next = lessons.first(where: { $0.state == .next }) {
         Button {
           router.open(.lesson(lessonId: next.lessonId))
