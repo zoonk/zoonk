@@ -1,6 +1,6 @@
 "use client";
 
-import { useSpeechPlayer } from "@zoonk/learn/speech/speech-player-provider";
+import { SLOW_RATE, useSpeechPlayer } from "@zoonk/learn/speech/speech-player-provider";
 import {
   createContext,
   useCallback,
@@ -21,8 +21,6 @@ export type PromptAudio = {
 };
 
 type PromptSpeed = "normal" | "slow";
-
-const SLOW_RATE = 0.7;
 
 const PlayerAudioContext = createContext<PromptAudio | null>(null);
 

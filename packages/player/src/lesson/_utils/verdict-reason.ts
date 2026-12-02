@@ -1,3 +1,5 @@
+import { getFirstSentence } from "@zoonk/utils/string";
+
 /** The longest reason that still reads as one line of thought under a verdict. */
 const REASON_LENGTH = 160;
 
@@ -5,11 +7,6 @@ const BLOCK_START = /^(?:[-*+] |\d+[.)] |#{1,6} |\||```|>|\$\$)/u;
 
 function isBalanced(text: string): boolean {
   return ["$", "`", "**"].every((mark) => (text.split(mark).length - 1) % 2 === 0);
-}
-
-function getFirstSentence({ language, text }: { language: string; text: string }): string {
-  const [first] = new Intl.Segmenter(language, { granularity: "sentence" }).segment(text);
-  return first?.segment.trim() ?? text;
 }
 
 /**
@@ -41,7 +38,7 @@ export function getVerdictReason({
     return { more: false, reason: text };
   }
 
-  const sentence = getFirstSentence({ language, text: paragraph });
+  const sentence = getFirstSentence(paragraph, language);
 
   return sentence.length <= REASON_LENGTH && isBalanced(sentence)
     ? { more: true, reason: sentence }
