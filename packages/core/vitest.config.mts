@@ -30,11 +30,18 @@ const OWN_MOCKS = globSync("src/**/*.test.ts", {
 /** These files change live-call admission and the shared free day, which every learner's call reads. */
 const LIVE_CALL_POLICY_TEST = "src/language/conversations/live-calls.test.ts";
 const MISSION_COMPLETION_TEST = "src/mistakes/mission-completion-paths.test.ts";
-/** Table-wide locks must run after parallel files and apart from one another. */
-const REQUEST_INSTANT_TEST = "src/learner/facts/request-instant.test.ts";
-const MIND_MAP_CLAIM_RACE_TEST = "src/mind-maps/mind-map-claim-race.test.ts";
-
-const TABLE_LOCK_TESTS = [REQUEST_INSTANT_TEST, MIND_MAP_CLAIM_RACE_TEST];
+/**
+ * Table-wide locks and triggers on shared tables must run after parallel files and apart from one
+ * another: they block or change every other file's writes to that table.
+ */
+const TABLE_LOCK_TESTS = globSync("src/**/*.test.ts", {
+  cwd: import.meta.dirname,
+  exclude: [UNIT_TESTS, MISSION_COMPLETION_TEST],
+}).filter((file) =>
+  /\b(?:LOCK TABLE|(?:CREATE|DROP) TRIGGER)\b/u.test(
+    readFileSync(resolve(import.meta.dirname, file), "utf8"),
+  ),
+);
 
 const ORDERED_CALL_TESTS = [LIVE_CALL_POLICY_TEST, MISSION_COMPLETION_TEST];
 const ORDERED_TESTS = [...ORDERED_CALL_TESTS, ...TABLE_LOCK_TESTS];
