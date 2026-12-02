@@ -4,6 +4,7 @@ import {
   type PlanView,
   type ShortPhaseView,
 } from "@zoonk/core/plans/plan-view-contract";
+
 type GoalKind = GoalView["kind"];
 
 type DatedPhase = Pick<
@@ -88,7 +89,7 @@ function getPhaseEndPrecision({
     return "year";
   }
 
-  return phase.state === "current" && phase.precision !== "month" ? "day" : "month";
+  return phase.state === "current" ? "day" : "month";
 }
 
 /**
@@ -134,11 +135,7 @@ export function getPhaseEnd({
     plan.schedule.targetDateEstimated ||
     (learns && (ahead || phase.checkpoint?.state === "upcoming"));
 
-  return {
-    estimate,
-    isoDate: lastDay,
-    precision: getPhaseEndPrecision({ lastDay, phase, plan }),
-  };
+  return { estimate, isoDate: lastDay, precision: getPhaseEndPrecision({ lastDay, phase, plan }) };
 }
 
 /**
@@ -226,11 +223,7 @@ export function getPlanFinish({
     return null;
   }
 
-  return {
-    estimate: true,
-    isoDate: endDate,
-    precision: precision ?? getEstimatePrecision(null),
-  };
+  return { estimate: true, isoDate: endDate, precision: precision ?? getEstimatePrecision(null) };
 }
 
 /**

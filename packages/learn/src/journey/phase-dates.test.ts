@@ -167,6 +167,7 @@ describe(getPhaseEnd, () => {
 
   it("says a phase ahead by its month however near it ends", () => {
     const near = phase(1, { endDate: "2026-11-27" });
+
     expect(getPhaseEnd({ phase: near, plan: plan([phase(0), near]) })).toMatchObject({
       precision: "month",
     });
@@ -297,7 +298,7 @@ describe(getChallengeDate, () => {
     expect(end).toStrictEqual({ later: true });
   });
 
-  it("dates a far challenge on the last day of the phase under way by its month, as the phase", () => {
+  it("dates a far challenge on the last day of the phase under way by its day, as the phase", () => {
     const current = phase(0, {
       checkpoint: { ...CHALLENGE, date: "2027-02-27", precision: "month" },
       endDate: "2027-02-27",
@@ -306,7 +307,7 @@ describe(getChallengeDate, () => {
     });
 
     const shaped = plan([current, phase(1)]);
-    const phaseEnd = { estimate: true, isoDate: "2027-02-27", precision: "month" };
+    const phaseEnd = { estimate: true, isoDate: "2027-02-27", precision: "day" };
 
     expect(getPhaseEnd({ phase: current, plan: shaped })).toStrictEqual(phaseEnd);
     expect(getChallengeDate({ phase: current, plan: shaped })).toStrictEqual(phaseEnd);
