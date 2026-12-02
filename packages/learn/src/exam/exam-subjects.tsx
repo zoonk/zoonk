@@ -1,5 +1,6 @@
 "use client";
 
+import { type ExamAreaColorKey } from "@zoonk/core/exams/exam-area-colors";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 import { DetailAsideSection } from "../_components/detail-page";
@@ -12,27 +13,26 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { type Subject } from "../_components/subject-label";
-import { AreaDot, getAreaSubjects } from "./exam-areas";
+import { AreaDot } from "./exam-areas";
 import { useExamScreen } from "./exam-context";
 
 const PERCENT = 100;
 
 function SubjectTrendRow({
+  colorKey,
   name,
   percents,
-  subject,
 }: {
+  colorKey: ExamAreaColorKey;
   name: string;
   percents: number[];
-  subject: Subject;
 }) {
   const latest = percents.at(-1) ?? 0;
 
   return (
     <ListRow role="listitem">
       <ListRowLeading>
-        <AreaDot subject={subject} />
+        <AreaDot colorKey={colorKey} />
       </ListRowLeading>
       <ListRowBody className="flex-nowrap">
         <ListRowContent>
@@ -53,7 +53,6 @@ export function ExamSubjects() {
   const t = useExtracted();
   const { exam } = useExamScreen();
   const trends = exam.progress?.subjects ?? [];
-  const subjects = getAreaSubjects(trends.map(({ name }) => name));
 
   if (trends.length === 0) {
     return null;
@@ -64,10 +63,10 @@ export function ExamSubjects() {
       <ListGroup data-slot="exam-subjects" role="list">
         {trends.map((trend) => (
           <SubjectTrendRow
+            colorKey={trend.colorKey}
             key={trend.name}
             name={trend.name}
             percents={trend.percents}
-            subject={subjects.get(trend.name) ?? "general"}
           />
         ))}
       </ListGroup>

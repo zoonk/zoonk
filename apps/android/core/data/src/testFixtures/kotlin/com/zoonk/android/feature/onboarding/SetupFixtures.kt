@@ -85,7 +85,16 @@ val EXAM_SUBJECTS =
         "Data protection",
     )
 
-private fun subjectRef(name: String) = """{"key":"${name.lowercase().replace(' ', '-')}","name":"$name","shortName":null}"""
+private fun focusColorKey(name: String) =
+    when (name) {
+        "Administrative law" -> "business"
+        "Portuguese", "Essay" -> "languages"
+        "Statistics" -> "math"
+        else -> "general"
+    }
+
+private fun subjectRef(name: String) =
+    """{"colorKey":"${focusColorKey(name)}","key":"${name.lowercase().replace(' ', '-')}","name":"$name","shortName":null}"""
 
 /**
  * The first [asked] subjects have two responses each, in turn both "I don't know yet", one unknown and one wrong, or one of
@@ -96,12 +105,13 @@ private fun focusSubjects(asked: Int) =
         val answered = index < asked
         val dontKnow = if (answered) 2 - index % 3 else 0
         val right = if (answered && index % 3 == 2) 1 else 0
-        """{"key":"${name.lowercase().replace(
+        """{"colorKey":"${focusColorKey(name)}","key":"${name.lowercase().replace(
             ' ',
             '-',
         )}","name":"$name","shortName":null,"state":"${if (answered) "answered" else "notAsked"}",
            "part":null,"asked":${if (answered) 2 else 0},"dontKnow":$dontKnow,"right":$right}"""
-    } + """{"key":"essay","name":"Essay","shortName":null,"state":"notChecked","part":"written","asked":0,"dontKnow":0,"right":0}"""
+    } +
+        """{"colorKey":"languages","key":"essay","name":"Essay","shortName":null,"state":"notChecked","part":"written","asked":0,"dontKnow":0,"right":0}"""
 
 fun focusSittingOf(
     answered: Int = 0,
@@ -178,7 +188,7 @@ fun focusOf(
     {"state":"$state","proposal":${proposal ?: "null"},"rows":[
      {"subject":${subjectRef("Administrative law")},"areas":["Administrative law"]},
      {"subject":${subjectRef("Portuguese")},"areas":["Portuguese"]},
-     {"subject":{"key":"essay","name":"Essay","shortName":null},"areas":["Essay"]}]}
+     {"subject":{"colorKey":"languages","key":"essay","name":"Essay","shortName":null},"areas":["Essay"]}]}
     """.trimIndent()
 
 fun focusCheckpointOf(

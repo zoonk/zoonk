@@ -13,7 +13,7 @@ final class MockResultChangeTests: XCTestCase {
     let score = #"{"high":680,"low":610,"scale":{"max":1000,"min":0},"score":645}"#
     let area = """
       {"correct":2,"name":"Mathematics","score":\(score),
-       "secondsPerQuestion":60,"targetSecondsPerQuestion":null,"total":3}
+       "colorKey":"math","secondsPerQuestion":60,"targetSecondsPerQuestion":null,"total":3}
       """
     let decoder = JSONDecoder()
 

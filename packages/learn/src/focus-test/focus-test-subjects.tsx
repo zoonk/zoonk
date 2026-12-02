@@ -19,7 +19,7 @@ import {
   ListRowTrailing,
 } from "../_components/list-group";
 import { PageSection, PageSectionTitle } from "../_components/page";
-import { AreaDot, getAreaSubjects } from "../exam/exam-areas";
+import { AreaDot } from "../exam/exam-areas";
 import { useSubjectStateText } from "./use-focus-test-texts";
 
 function subjectName(subject: Pick<FocusTestSubject, "name" | "shortName">): string {
@@ -116,13 +116,7 @@ export function FocusSubjects({
   );
 }
 
-function SubjectRow({
-  dots,
-  subject,
-}: {
-  dots: ReturnType<typeof getAreaSubjects>;
-  subject: FocusTestSubject;
-}) {
+function SubjectRow({ subject }: { subject: FocusTestSubject }) {
   const unchecked = subject.state === "notChecked";
 
   return (
@@ -133,7 +127,7 @@ function SubjectRow({
             <PenLineIcon />
           </ListRowIcon>
         ) : (
-          <AreaDot subject={dots.get(subjectName(subject)) ?? "general"} />
+          <AreaDot colorKey={subject.colorKey} />
         )}
       </ListRowLeading>
       <ListRowBody className="flex-nowrap">
@@ -157,7 +151,6 @@ export function OtherSubjects({
 }) {
   const t = useExtracted();
   const titleId = useId();
-  const dots = getAreaSubjects(subjects.map((subject) => subjectName(subject)));
   const others = subjects.filter((subject) => !focusKeys.includes(subject.key));
 
   if (others.length === 0) {
@@ -171,7 +164,7 @@ export function OtherSubjects({
       </PageSectionTitle>
       <ListGroup role="list">
         {others.map((subject) => (
-          <SubjectRow dots={dots} key={subject.key} subject={subject} />
+          <SubjectRow key={subject.key} subject={subject} />
         ))}
       </ListGroup>
     </PageSection>

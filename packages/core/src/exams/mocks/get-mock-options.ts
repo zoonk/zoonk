@@ -4,7 +4,9 @@ import { readMockEssays } from "../../learner/facts/mock-essays";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { resolveViewGoal } from "../../view-models/_utils/resolve-view-goal";
+import { getExamAreaColor } from "../exam-area-colors";
 import { getExamDocument } from "../exam-document";
 import { getAnytimeMockAccess } from "./_utils/anytime-mock-access";
 import {
@@ -74,15 +76,24 @@ export async function getMockOptions({
       userId: goal.userId,
     }));
 
+  const colorFor = getExamAreaColor({
+    graph: setup.graph,
+    structure: setup.blueprint ? readBlueprintContent(setup.blueprint).structure : null,
+  });
+
+  const options = nameOptionAreas(setup);
+  const areas = new Set(options.flatMap((entry) => entry.areas));
+
   return {
     status: "ready",
     view: {
       access,
+      areaColors: Object.fromEntries([...areas].map((area) => [area, colorFor(area)])),
       examDocument: getExamDocument(goal),
       examName: setup.examName,
       goalId: goal.id,
       lastMock,
-      options: nameOptionAreas(setup),
+      options,
       requested:
         option && shape && requestedPlan
           ? {

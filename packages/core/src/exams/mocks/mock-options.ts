@@ -172,10 +172,6 @@ export function listMockOptions({
   );
 }
 
-/**
- * The subjects an option asks, named as the learner's plan names them (as the exam page and each
- * mock's result do), so one subject is one name, and one color, on every page.
- */
 export function nameOptionAreas({
   goalAreas,
   options,
@@ -185,16 +181,12 @@ export function nameOptionAreas({
   options: readonly MockOption[];
   structure: ExamStructure | null;
 }): MockOption[] {
-  const planNames = new Map(
-    goalAreas.flatMap((area) => {
-      const subject = findAreaSubject({ area, structure });
-      return subject ? [[subject.name, area] as const] : [];
-    }),
-  );
+  const planNames = Map.groupBy(goalAreas, (area) => findAreaSubject({ area, structure })?.name);
 
   const nameOf = (name: string) => {
     const subject = structure?.subjects.find((candidate) => candidate.name === name);
-    return planNames.get(name) ?? subject?.shortName ?? name;
+    const matching = planNames.get(name) ?? [];
+    return (matching.length === 1 ? matching[0] : undefined) ?? subject?.shortName ?? name;
   };
 
   return options.map((option) => ({ ...option, areas: option.areas.map((name) => nameOf(name)) }));
