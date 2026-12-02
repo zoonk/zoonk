@@ -1,6 +1,7 @@
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
+import { listCurrentUserCompletedLessons } from "@zoonk/core/completed-lessons/list-current-user-completed-lessons";
 import { listCurrentUserSavedLessons } from "@zoonk/core/saved-lessons/list-saved-lessons";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { type Metadata } from "next";
@@ -39,7 +40,10 @@ async function SavedLessonsBody() {
     );
   }
 
-  const result = await listCurrentUserSavedLessons({ goalId: goal.id });
+  const [result, completed] = await Promise.all([
+    listCurrentUserSavedLessons({ goalId: goal.id }),
+    listCurrentUserCompletedLessons({ goalId: goal.id, limit: 1, offset: 0 }),
+  ]);
 
   if (result.status !== "ready") {
     return (
@@ -50,7 +54,21 @@ async function SavedLessonsBody() {
   }
 
   // A switch of goal on this page starts the list over: rows kept for one goal never show in another.
-  return <SavedLessonsClient goalId={goal.id} key={goal.id} lessons={result.lessons} />;
+  return (
+    <SavedLessonsClient
+      completed={
+        completed.status === "ready"
+          ? {
+              count: completed.filter?.total ?? completed.lessons.length,
+              latestTitle: completed.lessons[0]?.title ?? null,
+            }
+          : { count: 0, latestTitle: null }
+      }
+      goalId={goal.id}
+      key={goal.id}
+      lessons={result.lessons}
+    />
+  );
 }
 
 async function SavedLessonsSkeleton() {
