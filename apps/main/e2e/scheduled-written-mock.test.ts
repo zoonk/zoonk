@@ -33,7 +33,7 @@ test("Today waits for a scheduled written test and lets the learner open it once
   await page.goto("/today");
 
   const row = page.getByRole("listitem").filter({ hasText: "Mock exam" });
-  const preparing = row.getByRole("status", { name: "Loading" });
+  const preparing = row.getByRole("status", { name: "Getting ready…" });
   const start = page.getByRole("button", { exact: true, name: "Start" });
   await expect(preparing).toBeVisible();
   await expect(start).toBeHidden();
