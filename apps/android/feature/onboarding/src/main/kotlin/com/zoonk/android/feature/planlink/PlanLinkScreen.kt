@@ -29,13 +29,18 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.shell.MakeRoomSheet
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
+import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.plan.SharedPlanPath
 import com.zoonk.android.feature.plan.SharedPlanReadout
 import com.zoonk.android.navigation.AppNavigator
@@ -65,6 +70,8 @@ import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.AllowanceResponse
+import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkOutline
 import com.zoonk.api.models.PlanLinkOutlinePhasesInner
@@ -79,7 +86,19 @@ fun PlanLinkScreen(
     navigator: AppNavigator,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
-    PlanLinkScreen(route, app.onboarding, signedIn = session is SessionState.SignedIn, navigator)
+    val signedIn = session is SessionState.SignedIn
+    PlanLinkScreen(route, app.onboarding, signedIn = signedIn, navigator, room = if (signedIn) planLinkRoom(app) else null)
+}
+
+/** Main's `loadHeldGoals`: a signed-in learner's active goals, once they fill every slot their plan gives. */
+@Composable
+private fun planLinkRoom(app: AppContainer): PlanLinkRoom? {
+    val caps by app.subscriptions.allowance.collectShown()
+    val summary by app.learnerSummary.summary.collectShown()
+    val allowance = caps.value ?: return null
+    if (allowance.tier == AllowanceResponse.Tier.GUEST || allowance.goalStartLimit() != GoalLimitReason.ActiveGoals) return null
+    val goals = summary.value?.goals?.filter { it.status == LearnerSummaryGoal.Status.ACTIVE } ?: return null
+    return PlanLinkRoom(goals) { app.plans.setStatus(it, LearnerSummaryGoal.Status.PAUSED) is MutationResult.Done }
 }
 
 /** Shows only the plan's subject and shape; its owner is sent to their own Plan. */
@@ -89,6 +108,7 @@ internal fun PlanLinkScreen(
     store: OnboardingStore,
     signedIn: Boolean,
     navigator: AppNavigator,
+    room: PlanLinkRoom? = null,
 ) {
     val vm = viewModel { PlanLinkViewModel(store, createSavedStateHandle()) }
     VisitOf(vm.visit)
@@ -106,21 +126,25 @@ internal fun PlanLinkScreen(
         bottomBar =
             link?.takeIf { it.owner == null }?.let { shared ->
                 {
-                    Button(busy = vm.isStarting, modifier = Modifier.fillMaxWidth(), onClick = {
-                        if (signedIn) {
-                            vm.start(route.planId)
-                        } else {
-                            navigator.open(
-                                AppRoute.StartGoal(
-                                    goal =
-                                        shared.outline.subject
-                                            ?.title
-                                            .orEmpty(),
-                                    planId = route.planId,
-                                ),
-                            )
-                        }
-                    }) { Text(stringResource(R.string.planlink_start)) }
+                    if (room != null) {
+                        AtLimitBar(onSubscribe = { navigator.open(AppRoute.Subscription) }, onMakeRoom = vm::openRoom)
+                    } else {
+                        Button(busy = vm.isStarting, modifier = Modifier.fillMaxWidth(), onClick = {
+                            if (signedIn) {
+                                vm.start(route.planId)
+                            } else {
+                                navigator.open(
+                                    AppRoute.StartGoal(
+                                        goal =
+                                            shared.outline.subject
+                                                ?.title
+                                                .orEmpty(),
+                                        planId = route.planId,
+                                    ),
+                                )
+                            }
+                        }) { Text(stringResource(R.string.planlink_start)) }
+                    }
                 }
             },
     ) { padding ->
@@ -144,7 +168,20 @@ internal fun PlanLinkScreen(
                         verticalArrangement = Arrangement.spacedBy(24.dp),
                     ) {
                         Heading(shown.value)
-                        if (signedIn) {
+                        if (room != null) {
+                            GoalSlots(room.goals, shown.value.title())
+                            if (vm.roomOpen) {
+                                MakeRoomSheet(
+                                    waitingName = shown.value.title(),
+                                    active = room.goals,
+                                    pausing = vm.pausing,
+                                    failed = vm.pauseFailed,
+                                    onPause = { vm.makeRoom(it, room.pause) },
+                                    onSubscribe = { navigator.open(AppRoute.Subscription) },
+                                    onDismiss = vm::closeRoom,
+                                )
+                            }
+                        } else if (signedIn) {
                             StartForm(vm, shown.value.dailyTimes)
                         } else {
                             Note(stringResource(R.string.planlink_signed_out))
@@ -185,12 +222,16 @@ private fun NotFound(padding: PaddingValues) {
     }
 }
 
+/** The plan's subject, or a plain name for a plan without one. */
+@Composable
+private fun PlanLink.title(): String = outline.subject?.title ?: stringResource(R.string.planlink_study_plan)
+
 @Composable
 private fun Heading(link: PlanLink) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Eyebrow(stringResource(R.string.planlink_eyebrow), icon = R.drawable.ic_group)
         Text(
-            link.outline.subject?.title ?: stringResource(R.string.planlink_study_plan),
+            link.title(),
             modifier = Modifier.pageTitle(),
             style = MaterialTheme.typography.displaySmall,
         )

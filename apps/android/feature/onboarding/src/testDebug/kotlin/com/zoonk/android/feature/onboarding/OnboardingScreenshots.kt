@@ -78,6 +78,8 @@ import com.zoonk.android.feature.placementtest.PlacementSetup
 import com.zoonk.android.feature.placementtest.PlacementSetupEnd
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.planlink.PlanLinkRoom
 import com.zoonk.android.feature.planlink.PlanLinkScreen
 import com.zoonk.android.feature.research.SourceChangeNotice
 import com.zoonk.android.feature.research.UploadRequestNotice
@@ -102,6 +104,7 @@ import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestPreparingResult
 import com.zoonk.api.models.LanguageLevelTestResult
+import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.OnboardingDraft
 import com.zoonk.api.models.PlanFinishPrecision
 import com.zoonk.api.models.PlanFinishReason
@@ -1278,6 +1281,7 @@ class OnboardingScreenshots {
                 },
                 "setup-buddy" to { Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("buddy", "plan")) } }) },
                 "plan-link" to { PlanLink(FakeOnboardingApi()) },
+                "plan-link-at-limit" to { PlanLink(FakeOnboardingApi(), room = PlanLinkRoom(heldGoals()) { true }) },
                 "course-start" to { CourseStart(AppRoute.CourseStart(COURSE)) },
                 "course-start-chapter" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE, dailyMinutes = 15)) },
                 "course-start-goals-at-once" to { CourseStart(AppRoute.CourseStart(COURSE), AT_THE_LIMIT) },
@@ -1349,12 +1353,36 @@ class OnboardingScreenshots {
         }
 
         @Composable
-        private fun PlanLink(api: FakeOnboardingApi) {
+        private fun PlanLink(
+            api: FakeOnboardingApi,
+            room: PlanLinkRoom? = null,
+        ) {
             PlanLinkScreen(
                 AppRoute.PlanLink("3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f"),
                 rememberStore(api),
                 signedIn = true,
                 rememberAppNavigator(),
+                room = room,
+            )
+        }
+
+        private fun heldGoals(): List<LearnerSummaryGoal> {
+            val goal = learnerSummary().goals.single()
+            return listOf(
+                goal,
+                goal.copy(
+                    id = UUID.fromString("5b2d7e14-8c3a-4f6b-9d0e-1a2b3c4d5e6f"),
+                    title = "Spanish",
+                    displayName = "Spanish",
+                    kind = LearnerSummaryGoal.Kind.LANGUAGE,
+                    targetLanguage = "es",
+                ),
+                goal.copy(
+                    id = UUID.fromString("6c3e8f25-9d4b-4a7c-8e1f-2b3c4d5e6f70"),
+                    title = "SAT Math",
+                    displayName = "SAT Math",
+                    kind = LearnerSummaryGoal.Kind.EXAM,
+                ),
             )
         }
 
