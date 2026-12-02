@@ -46,7 +46,7 @@ export function FoldRow({
     <button
       aria-controls={controls}
       aria-expanded={open}
-      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -mx-bleed flex min-h-11 w-[calc(100%+2*var(--spacing-bleed))] items-center gap-3 rounded-lg ps-bleed pe-1 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-inset"
+      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -mx-bleed ps-bleed flex min-h-11 w-[calc(100%+2*var(--spacing-bleed))] items-center gap-3 rounded-lg pe-1 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-inset"
       onClick={onToggle}
       ref={ref}
       type="button"

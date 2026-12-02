@@ -108,7 +108,7 @@ export function PlanMeter({ onOpen }: { onOpen: (() => void) | null }) {
   return (
     <button
       aria-haspopup="dialog"
-      className="hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -mx-bleed mt-1 flex min-h-11 flex-col gap-2 rounded-lg px-bleed py-2 text-left transition-colors outline-none focus-visible:ring-[3px]"
+      className="hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -mx-bleed px-bleed mt-1 flex min-h-11 flex-col gap-2 rounded-lg py-2 text-left transition-colors outline-none focus-visible:ring-[3px]"
       data-slot="plan-meter"
       onClick={onOpen}
       type="button"

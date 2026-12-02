@@ -41,7 +41,7 @@ export function getRowClass({ isNext }: { isNext: boolean }): string {
 /** The next block grows: its title a size up, its subject and its test on a line of their own. */
 const NEXT_ROW_CLASS = cn(
   "group/row before:bg-muted relative isolate flex flex-col gap-2.5 py-3.5 [&+li]:border-t-0",
-  "before:pointer-events-none before:absolute before:-inset-x-bleed before:inset-y-0 before:-z-10 before:rounded-xl",
+  "before:-inset-x-bleed before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:rounded-xl",
 );
 
 /** The row's own open replaces its time with a spinner, leaving the test offer independent. */
