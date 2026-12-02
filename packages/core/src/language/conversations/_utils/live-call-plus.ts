@@ -7,10 +7,13 @@ const SECONDS_PER_MINUTE = 60;
 export function isPlusOnlyLiveCall({
   kind,
   minutes,
-}: Pick<LanguageConversation, "kind" | "minutes">): boolean {
+  studyBlockId,
+}: Pick<LanguageConversation, "kind" | "minutes"> &
+  Partial<Pick<LanguageConversation, "studyBlockId">>): boolean {
   return (
     kind === "checkpoint" ||
     kind === "examSpeaking" ||
-    (kind === "practice" && minutes * SECONDS_PER_MINUTE > getLongestCallSeconds("free"))
+    (kind === "practice" &&
+      (Boolean(studyBlockId) || minutes * SECONDS_PER_MINUTE > getLongestCallSeconds("free")))
   );
 }

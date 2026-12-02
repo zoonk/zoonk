@@ -30,6 +30,11 @@ class ReadoutTest {
     }
 
     @Test
+    fun aRangeIsOneNumber() {
+        assertEquals(listOf(" estimated"), smallParts("450–570 estimated"))
+    }
+
+    @Test
     fun aMonthsYearIsSmallWithItsOwnUnitAndTheGapBesideIt() {
         fun small(
             text: String,

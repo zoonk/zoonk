@@ -26,6 +26,12 @@ import { type GoalPreparationResult } from "../get-goal-preparation";
 import { getMinutesPerItem, getPlanStatus } from "../plan-status";
 import { measurePreparation } from "../section-preparation";
 
+const PREPARATION_ACTIVITY = {
+  fullReviews: "fullReview",
+  mockExams: "mockExam",
+  weeklyChallenges: "trickster",
+} as const;
+
 const WEEK_DAYS = 7;
 
 type SelectedPreparationPlan = Pick<
@@ -138,7 +144,10 @@ export async function loadOwnedGoalPreparation({
   return {
     preparation: {
       areas: areas.areas,
-      components,
+      components: {
+        ...components,
+        mocks: { ...components.mocks, activity: PREPARATION_ACTIVITY[components.mocks.kind] },
+      },
       estimatedScore,
       goalId,
       sections,

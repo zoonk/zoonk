@@ -9,10 +9,6 @@ export type BuddyToday = Pick<NonNullable<BuddyStatusView["today"]>, "fullMeal" 
 
 export type BuddyMission = BuddyToday["missions"][number];
 
-export type FirstSteps = NonNullable<BuddyStatusView["firstSteps"]>;
-
-export type FirstStep = FirstSteps["steps"][number];
-
 export function toLearnBuddy({
   buddy,
   status,

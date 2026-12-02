@@ -2,7 +2,6 @@
 
 import { type MockOptionView } from "@zoonk/core/exams/mocks/mock-contract";
 import { useExtracted, useFormatter } from "next-intl";
-import { useFormatDuration } from "../_utils/time-format";
 
 /** An exam of several tests (an objective test in the morning, a written one in the afternoon). */
 export function getExamTests(options: readonly MockOptionView[]): number {
@@ -48,6 +47,13 @@ export function useMockOptionName() {
         : testName.name;
     }
 
+    if (option.kind === "written") {
+      return t({
+        description: "A mock exam option that is only the exam's written part, an essay.",
+        message: "Essay",
+      });
+    }
+
     if (option.kind === "area") {
       return option.areas[0] ?? option.area ?? t("One subject");
     }
@@ -72,47 +78,32 @@ export function useMockOptionName() {
   };
 }
 
-/** A row's one line: what the mock exam asks. */
-export function useMockOptionDetail() {
-  const t = useExtracted();
-  const format = useFormatter();
+/**
+ * A test of an exam of several says when it happens, if the notice says; its name says the rest.
+ * The notice's own words for each session are labels, so they're listed apart, not set in a sentence.
+ */
+function getMockOptionSessions(option: MockOptionView): string | null {
+  if ((option.sections?.length ?? 0) === 0 || option.kind === "half") {
+    return null;
+  }
 
-  return ({ option, severalDays }: { option: MockOptionView; severalDays: boolean }): string => {
-    const sessions = (option.sections ?? []).flatMap(({ session }) => (session ? [session] : []));
-
-    // A test of an exam of several says when it happens, if the notice says; its name says the rest.
-    // The notice's own words for each session are labels, so they're listed apart, not set in a sentence.
-    if ((option.sections?.length ?? 0) > 0 && option.kind !== "half") {
-      return sessions.join(" · ");
-    }
-
-    const subjects = severalDays && option.kind !== "area" ? option.areas : [];
-    const parts = option.covers ?? [...new Set([...subjects, ...option.written])];
-
-    if (parts.length > 0) {
-      return format.list(parts, { type: "conjunction" });
-    }
-
-    return option.objectiveOnly && option.kind !== "area" ? t("No written part") : "";
-  };
+  const sessions = (option.sections ?? []).flatMap(({ session }) => (session ? [session] : []));
+  return sessions.join(" · ") || null;
 }
 
-const ESTIMATE_STEP_MINUTES = 5;
+/** A written test on an exam of several days is named for itself, so its day goes under the name. */
+export function useMockOptionDetail() {
+  const t = useExtracted();
 
-/**
- * How long learners usually take, to the nearest five minutes, when that's under the time limit.
- * Core gives the limit itself when no estimate covers the whole mock (an essay, too few answers).
- */
-function usualMinutes({
-  estimatedMinutes,
-  minutes,
-}: Pick<MockOptionView, "estimatedMinutes" | "minutes">): number | null {
-  const rounded = Math.max(
-    ESTIMATE_STEP_MINUTES,
-    Math.round(estimatedMinutes / ESTIMATE_STEP_MINUTES) * ESTIMATE_STEP_MINUTES,
-  );
+  return (option: MockOptionView, severalDays: boolean): string | null => {
+    const sessions = getMockOptionSessions(option);
 
-  return estimatedMinutes < minutes && rounded < minutes ? rounded : null;
+    if (sessions || !severalDays || option.kind !== "written") {
+      return sessions;
+    }
+
+    return t("Day {day}", { day: String(option.day ?? 1) });
+  };
 }
 
 /** A written test's questions are its tasks, which the objective count leaves out. */
@@ -124,41 +115,9 @@ function countQuestions(option: Pick<MockOptionView, "questions" | "sections">):
     : option.questions;
 }
 
-/** The mock's questions and time limit, as the exam page and the plan show them. */
-function useMockOptionSize() {
+export function useMockOptionQuestions() {
   const t = useExtracted();
-  const duration = useFormatDuration();
 
-  return (option: Pick<MockOptionView, "minutes" | "questions" | "sections">): string =>
-    t({
-      description: "A mock exam's size: its number of questions, then its time limit.",
-      id: "mockQuestionsAndTime",
-      message: "{count, plural, one {# question} other {# questions}} · {time}",
-      values: { count: countQuestions(option), time: duration(option.minutes) },
-    });
-}
-
-/** The chooser's row's facts: the size, then how long learners usually take when it's less. */
-export function useMockOptionSizeFacts() {
-  const t = useExtracted();
-  const duration = useFormatDuration();
-  const size = useMockOptionSize();
-
-  return (
-    option: Pick<MockOptionView, "estimatedMinutes" | "minutes" | "questions" | "sections">,
-  ): string[] => {
-    const usual = usualMinutes(option);
-
-    return usual === null
-      ? [size(option)]
-      : [
-          size(option),
-          t({
-            description:
-              "After a mock exam's size and time limit: about how long learners usually take.",
-            message: "usually {time}",
-            values: { time: duration(usual) },
-          }),
-        ];
-  };
+  return (option: Pick<MockOptionView, "questions" | "sections">): string =>
+    t("{count, plural, one {# question} other {# questions}}", { count: countQuestions(option) });
 }

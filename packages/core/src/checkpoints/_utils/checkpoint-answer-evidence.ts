@@ -28,3 +28,12 @@ export function getCheckpointQuestionCount({
 }): number {
   return new Set([...answeredItemIds, ...askableItemIds]).size;
 }
+
+export function getSessionAttemptTarget(payload: BlockPayload, itemId: string) {
+  if (payload.checkpoint?.weeklyActivity !== "trickster") {
+    return { itemId };
+  }
+
+  const stored = payload.checkpointAnswers.find((answer) => answer.itemId === itemId);
+  return { id: { in: stored ? [stored.attemptId] : [] } };
+}

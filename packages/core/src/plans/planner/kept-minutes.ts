@@ -1,3 +1,4 @@
+import { readSelectedItemFacts } from "../_utils/selected-item-contract";
 import { getPlannedBossMinutes } from "./boss-minutes";
 import { type BuildPlanInput } from "./build-plan";
 import { toDayMinutes } from "./interval-study-minutes";
@@ -53,7 +54,7 @@ export function getKeptMinutes({
       phase: item.phase,
     }),
     chapter: 0,
-    checkpoint: input.weeklyCheckpointMinutes ?? WEEKLY_CHECKPOINT_MINUTES,
+    checkpoint: getKeptWeeklyMinutes({ input, item }),
     lesson: toDayMinutes({
       lessonMinutes: unit?.minutes ?? DEFAULT_LESSON_MINUTES * input.paceFactor,
       share,
@@ -75,4 +76,18 @@ export function getKeptMinutes({
   };
 
   return byKind[item.kind];
+}
+
+function getKeptWeeklyMinutes({
+  input,
+  item,
+}: {
+  input: BuildPlanInput;
+  item: ExistingPlanItem;
+}): number {
+  return (
+    readSelectedItemFacts(item.facts)?.minutes ??
+    input.weeklyCheckpointMinutes ??
+    WEEKLY_CHECKPOINT_MINUTES
+  );
 }

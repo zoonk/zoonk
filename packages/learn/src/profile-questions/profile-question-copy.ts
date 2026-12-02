@@ -71,9 +71,11 @@ export function useProfileQuestionDescription(
       return t("Past or present, finished or not.");
     case "conditions":
       return from === "settings"
-        ? t(
-            "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime.",
-          )
+        ? t({
+            description:
+              "Under the question about health conditions on the About you settings page: picking one is optional and changes how lessons are written.",
+            message: "Optional. Your lessons adapt to what you pick.",
+          })
         : t(
             "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings.",
           );

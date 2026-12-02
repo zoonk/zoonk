@@ -10,7 +10,10 @@ import {
   sql,
 } from "@zoonk/db";
 import { findActiveSubscription } from "../../auth/subscription";
-import { CHECKPOINT_LEDGER_KINDS } from "../../checkpoints/_utils/checkpoint-results";
+import {
+  CHECKPOINT_LEDGER_KINDS,
+  WEEKLY_TRICKSTER_LEDGER_KIND,
+} from "../../checkpoints/_utils/checkpoint-results";
 import { getExamPrepAccess as getTierExamPrep } from "../../entitlements/limits";
 import { loadAnswerPerItem } from "../../learner/_utils/answer-per-item";
 import { getSkillOwners, loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
@@ -173,7 +176,10 @@ function getTestEvents(kind: PreparationTestKind) {
     case "mockExams":
       return { kind: "mock" as const };
     case "weeklyChallenges":
-      return { kind: "checkpoint" as const, lessonKind: CHECKPOINT_LEDGER_KINDS.weekly };
+      return {
+        kind: "checkpoint" as const,
+        lessonKind: { in: [CHECKPOINT_LEDGER_KINDS.weekly, WEEKLY_TRICKSTER_LEDGER_KIND] },
+      };
     default:
       return kind satisfies never;
   }

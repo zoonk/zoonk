@@ -833,7 +833,7 @@
             "label": "Anxiety"
           },
           {
-            "description": "Tell us in your own words.",
+            "description": null,
             "id": "other",
             "label": "Something else"
           }
@@ -913,7 +913,7 @@
             "label": "Anxiety"
           },
           {
-            "description": "Tell us in your own words.",
+            "description": null,
             "id": "other",
             "label": "Something else"
           }

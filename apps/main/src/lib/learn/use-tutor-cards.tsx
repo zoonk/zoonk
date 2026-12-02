@@ -63,7 +63,9 @@ export function useTutorCardActions(goalId: string): TutorCardActions {
       decide: async (answer) => {
         const answered = await answerPlanChangeAction(goalId, { ...answer, surface: "tutor" });
 
-        if (answered) {
+        // A change still proposed (its numbers moved, so it asks again) changed nothing to redraw,
+        // and a refresh would hold the card's buttons until the page had drawn again.
+        if (answered && answered.status !== "proposed") {
           router.refresh();
         }
 

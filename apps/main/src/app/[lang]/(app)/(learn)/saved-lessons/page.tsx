@@ -1,6 +1,7 @@
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
+import { listCurrentUserCompletedLessons } from "@zoonk/core/completed-lessons/list-current-user-completed-lessons";
 import { listCurrentUserSavedLessons } from "@zoonk/core/saved-lessons/list-saved-lessons";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { type Metadata } from "next";
@@ -9,6 +10,9 @@ import { Suspense } from "react";
 import { LearnNoGoal } from "../_components/learn-no-goal";
 import { LearnNotFound } from "../_components/learn-not-found";
 import { SavedLessonsClient } from "./saved-lessons-client";
+
+/** The same read as the completed lessons page, so its count is that page's and the link opens warm. */
+const MAX_COMPLETED = 1000;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -39,7 +43,10 @@ async function SavedLessonsBody() {
     );
   }
 
-  const result = await listCurrentUserSavedLessons({ goalId: goal.id });
+  const [result, completed] = await Promise.all([
+    listCurrentUserSavedLessons({ goalId: goal.id }),
+    listCurrentUserCompletedLessons({ goalId: goal.id, limit: MAX_COMPLETED, offset: 0 }),
+  ]);
 
   if (result.status !== "ready") {
     return (
@@ -50,7 +57,18 @@ async function SavedLessonsBody() {
   }
 
   // A switch of goal on this page starts the list over: rows kept for one goal never show in another.
-  return <SavedLessonsClient goalId={goal.id} key={goal.id} lessons={result.lessons} />;
+  return (
+    <SavedLessonsClient
+      completed={
+        completed.status === "ready"
+          ? { count: completed.lessons.length, latestTitle: completed.lessons[0]?.title ?? null }
+          : { count: 0, latestTitle: null }
+      }
+      goalId={goal.id}
+      key={goal.id}
+      lessons={result.lessons}
+    />
+  );
 }
 
 async function SavedLessonsSkeleton() {

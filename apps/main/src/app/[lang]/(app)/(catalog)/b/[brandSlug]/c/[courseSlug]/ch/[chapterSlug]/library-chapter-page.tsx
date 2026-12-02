@@ -20,7 +20,7 @@ import { getCourseHref } from "@/data/courses/course-href";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getChapterUrls } from "@/lib/public/public-canonical";
 import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
-import { breadcrumbJsonLd, lessonListJsonLd } from "@/lib/public/structured-data";
+import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/public/structured-data";
 import { getExamChapterAreas } from "@zoonk/core/catalog/course-plan-example";
 import { pickTryLesson } from "@zoonk/core/catalog/try-lesson";
 import { Page, PageSection } from "@zoonk/learn/_components/page";
@@ -188,8 +188,8 @@ export async function LibraryChapterPage({
 
         <JsonLd
           items={[
-            lessonListJsonLd({
-              lessons: chapter.lessons.map((lesson) => ({
+            itemListJsonLd({
+              items: chapter.lessons.map((lesson) => ({
                 name: lesson.title,
                 url: getLocalizedUrl({
                   href: getLessonHref({

@@ -8,11 +8,6 @@ import { cn } from "@zoonk/ui/lib/utils";
  */
 const TILE_ROW_HEIGHT_CLASS = "sm:[&>*:not(:only-child)]:min-h-22";
 
-export const STAT_PAGE_TILES_CLASS = cn(
-  "gap-2 sm:grid-cols-3 sm:[&>li:last-child:nth-child(odd)]:col-span-1",
-  TILE_ROW_HEIGHT_CLASS,
-);
-
 export function StatTilesSkeleton({
   className,
   count,

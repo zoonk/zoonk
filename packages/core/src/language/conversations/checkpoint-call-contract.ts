@@ -52,6 +52,7 @@ export const languageCheckpointCallSchema = z
         }),
         status: z.literal("preparing"),
         unitTitle: z.string(),
+        weeklyActivity: z.literal("conversation").optional(),
       })
       .meta({
         description:

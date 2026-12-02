@@ -1,6 +1,7 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
 import { getCurrentUserMemory } from "@zoonk/core/memory/get-current-user-memory";
 import { Page } from "@zoonk/learn/_components/page";
+import { MemoryIntro } from "@zoonk/learn/memory/memory-screen";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -32,13 +33,10 @@ export default async function MemoryPage() {
 
   return (
     <Page>
-      <SectionPageHeader
-        description={t("What Zoonk remembers to give you examples and plans that fit your life.")}
-        title={t("Memory")}
-      />
+      <SectionPageHeader title={t("Memory")} />
 
-      {/* Nothing stands in for the rows: what is remembered decides how wide they run. */}
-      <Suspense fallback={null}>
+      {/* Only the line stands in: what is remembered decides how wide the rows run. */}
+      <Suspense fallback={<MemoryIntro />}>
         <MemoryContent />
       </Suspense>
     </Page>

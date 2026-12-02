@@ -26,26 +26,23 @@ import {
 } from "../conversation/tutor-conversation-content";
 import { type DecideTutorPlanChange } from "../conversation/tutor-plan-change";
 import { type TutorToolActions } from "../conversation/tutor-tool-offer";
-import { type MissionLinks } from "../missions/mission-links";
 import { focusOnPointer } from "../questions/answer-field";
 import { PageWithAside } from "../shell/learn-shell";
 import {
   type BuddyConversationList,
   BuddyConversations,
-  BuddyConversationsSheet,
+  BuddyConversationsDrawer,
 } from "./buddy-conversations";
 import { BuddyGlassesSheet } from "./buddy-glasses-sheet";
 import { BUDDY_COLUMN_CLASS, BuddyHeader } from "./buddy-header";
-import { type BuddyHrefs, BuddyMenu } from "./buddy-menu";
+import { type BuddyHrefs, BuddyNameMenu } from "./buddy-menu";
 import { type BuddyStatusView, toLearnBuddy } from "./buddy-status-view";
-import { BuddyToday } from "./buddy-today";
 import { type LearnBuddy } from "./use-buddy-name";
 
 export { type BuddyConversation, type BuddyConversationList } from "./buddy-conversations";
 export { BuddyScreenSkeleton } from "./buddy-screen-skeleton";
 export type { BuddyHrefs } from "./buddy-menu";
 export { BuddyGoalStart } from "./buddy-goal-start";
-export type { MissionLinks } from "../missions/mission-links";
 export type { BuddyStatusView } from "./buddy-status-view";
 export type {
   TutorConversationContent,
@@ -66,7 +63,6 @@ export function useBuddyTutor(): TutorConversationContent {
 
 type BuddyScreenActions = {
   decidePlanChange: DecideTutorPlanChange;
-  missionLinks: MissionLinks;
   saveBuddy: (buddy: AppearanceBuddy) => Promise<boolean>;
   tools: TutorToolActions;
 };
@@ -166,6 +162,7 @@ export function BuddyScreen({
   const t = useExtracted();
   const [editing, setEditing] = useState(false);
   const [wearing, setWearing] = useState(false);
+  const [browsing, setBrowsing] = useState(false);
   const columnRef = useFocusComposerOnPointer();
 
   const { current, save } = useBuddyChanges({
@@ -185,11 +182,6 @@ export function BuddyScreen({
 
   const name = content.identity.name;
   const glassesCount = useGlassesCount(status);
-
-  const missionLinks: MissionLinks = {
-    ...actions.missionLinks,
-    askBuddy: () => columnRef.current?.querySelector("textarea")?.focus(),
-  };
 
   const tutorContent: TutorConversationContent = {
     ...content,
@@ -217,35 +209,32 @@ export function BuddyScreen({
       <div className={BUDDY_COLUMN_CLASS} data-slot="buddy-screen" ref={columnRef}>
         <BuddyHeader
           buddy={buddy}
+          energyHref={hrefs.energy}
           faceRef={chatFace.face}
-          menu={
-            <div className="flex items-center gap-4">
-              {conversations && (
-                <BuddyConversationsSheet className="min-[72rem]:hidden" list={conversations} />
-              )}
-              <BuddyMenu
-                buddy={current}
-                glassesCount={glassesCount}
-                hrefs={hrefs}
-                name={name}
-                onEdit={() => setEditing(true)}
-                onGlasses={() => setWearing(true)}
-              />
-            </div>
-          }
           name={name}
-        >
-          <BuddyToday
-            buddy={buddy}
-            energyHref={hrefs.energy}
-            missionLinks={missionLinks}
-            name={name}
-            status={status}
-          />
-        </BuddyHeader>
+          nameMenu={
+            <BuddyNameMenu
+              buddy={current}
+              glassesCount={glassesCount}
+              hrefs={hrefs}
+              name={name}
+              onConversations={
+                conversations && conversations.conversations.length > 0
+                  ? () => setBrowsing(true)
+                  : null
+              }
+              onEdit={() => setEditing(true)}
+              onGlasses={() => setWearing(true)}
+            />
+          }
+        />
 
         <TutorContentContext value={tutorContent}>{children}</TutorContentContext>
       </div>
+
+      {conversations && (
+        <BuddyConversationsDrawer list={conversations} onOpenChange={setBrowsing} open={browsing} />
+      )}
 
       <BuddyGlassesSheet
         buddy={buddy}

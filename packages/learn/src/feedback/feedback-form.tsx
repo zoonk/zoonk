@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_FEEDBACK_MESSAGE_LENGTH } from "@zoonk/core/feedback/contract";
+import { type FeedbackTopic, MAX_FEEDBACK_MESSAGE_LENGTH } from "@zoonk/core/feedback/contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import {
   Field,
@@ -9,7 +9,6 @@ import {
   FieldError,
   FieldLabel,
 } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
@@ -17,79 +16,14 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { parseFormField } from "@zoonk/utils/form";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useActionState, useEffect, useId, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { type ContentFeedbackContextValue, useContentFeedback } from "./feedback-context";
 import { type FeedbackFormContext } from "./feedback-contract";
+import { EmailField, useViewerEmail } from "./feedback-email";
+import { FeedbackTopics, readFeedbackTopic, useTopicPlaceholder } from "./feedback-topics";
 
 type FormStatus = "error" | "idle" | "success";
-
-function useViewerEmail({
-  defaultEmail,
-  feedback,
-}: {
-  defaultEmail?: string | null;
-  feedback: ContentFeedbackContextValue | null;
-}): string | null | undefined {
-  const [viewerEmail, setViewerEmail] = useState(defaultEmail);
-
-  useEffect(() => {
-    if (defaultEmail !== undefined || !feedback) {
-      return;
-    }
-
-    let isCurrent = true;
-
-    void feedback.adapters.getViewerEmail().then((email) => {
-      if (isCurrent) {
-        setViewerEmail(email);
-      }
-    });
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [defaultEmail, feedback]);
-
-  return feedback ? viewerEmail : null;
-}
-
-function EmailField({
-  onChange,
-  required,
-  value,
-}: {
-  onChange: (email: string) => void;
-  required: boolean;
-  value: string;
-}) {
-  const t = useExtracted("feedback");
-  const emailId = useId();
-
-  return (
-    <Field>
-      <FieldContent>
-        <FieldLabel htmlFor={emailId}>
-          {required ? t("Your email, for our reply") : t("Your email, if you'd like a reply")}
-        </FieldLabel>
-        <Input
-          autoComplete="email"
-          id={emailId}
-          name="email"
-          onChange={(event) => onChange(event.target.value)}
-          placeholder={t({
-            description:
-              'An example email address in an empty email field. Localize "you" and keep example.com.',
-            message: "you@example.com",
-          })}
-          required={required}
-          type="email"
-          value={value}
-        />
-      </FieldContent>
-    </Field>
-  );
-}
 
 async function sendMessage({
   context,
@@ -154,19 +88,24 @@ function ScreenAttached() {
   );
 }
 
-/** On a page, `children` sit between the form and the bar, whose Send belongs to the form alone. */
+/**
+ * On a page, `children` sit between the form and the bar, whose Send belongs to the form alone.
+ * With `topics`, the learner first picks what the message is, and the box's prompt follows it.
+ */
 export function FeedbackForm({
   children,
   context,
   defaultEmail,
   layout = "page",
   onSent,
+  topics = false,
 }: {
   children?: React.ReactNode;
   context: FeedbackFormContext;
   defaultEmail?: string | null;
   layout?: FeedbackFormLayout;
   onSent?: () => void;
+  topics?: boolean;
 }) {
   const t = useExtracted("feedback");
   const feedback = useContentFeedback();
@@ -176,6 +115,8 @@ export function FeedbackForm({
   const [typedEmail, setTypedEmail] = useState("");
   const email = (viewerEmail ?? typedEmail).trim();
   const isSaveReport = context.reportType === "saveFailure";
+  const [topic, setTopic] = useState<FeedbackTopic>("question");
+  const placeholder = useTopicPlaceholder(topic);
 
   const [draft, setDraft] = useState(isSaveReport ? t("I couldn't save my answers.") : "");
   // The required field guards empty sends before hydration, while React queues a filled submit.
@@ -190,7 +131,11 @@ export function FeedbackForm({
         return "error";
       }
 
-      const result = await sendMessage({ context, email, feedback, message });
+      const sentContext = topics
+        ? { ...context, topic: readFeedbackTopic(formData.get("topic")) }
+        : context;
+
+      const result = await sendMessage({ context: sentContext, email, feedback, message });
 
       const sent = formData.get("message");
 
@@ -207,9 +152,13 @@ export function FeedbackForm({
   return (
     <>
       <form action={formAction} className="flex w-full flex-col gap-6" id={formId}>
+        {topics && <FeedbackTopics onChange={setTopic} value={topic} />}
+
         <Field>
           <FieldContent>
-            <FieldLabel htmlFor={messageId}>{t("Message")}</FieldLabel>
+            <FieldLabel className={cn(topics && "sr-only")} htmlFor={messageId}>
+              {t("Message")}
+            </FieldLabel>
             <Textarea
               // The box runs to the bar's end; its words still wrap at a width that reads well.
               className={cn("min-h-32", layout === "page" && "lg:pe-[max(0.75rem,100%-42rem)]")}
@@ -217,7 +166,7 @@ export function FeedbackForm({
               maxLength={MAX_FEEDBACK_MESSAGE_LENGTH}
               name="message"
               onChange={(event) => setDraft(event.target.value)}
-              placeholder={t("How can we help you?")}
+              placeholder={placeholder}
               required
               value={draft}
             />
@@ -265,14 +214,16 @@ export function FeedbackForm({
 }
 
 /**
- * Only the message's field and Send. A guest's form is taller by its email field, so what a page
+ * The kinds when the form asks for one, the message's field and Send. A guest's form is taller by its email field, so what a page
  * shows under the form waits for the form.
  */
-export function FeedbackFormSkeleton() {
+export function FeedbackFormSkeleton({ topics = false }: { topics?: boolean }) {
   return (
     <>
+      {topics && <Skeleton className="h-11 w-72 rounded-lg sm:h-9" />}
+
       <div className="flex w-full flex-col gap-2">
-        <Skeleton className="h-4 w-24" />
+        {!topics && <Skeleton className="h-4 w-24" />}
         <Skeleton className="h-32 w-full rounded-xl" />
       </div>
 
