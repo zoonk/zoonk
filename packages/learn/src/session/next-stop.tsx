@@ -195,7 +195,12 @@ export function NextStop({
             />
 
             {limit ? (
-              <LockedWords actions={actions} alternative={alternative} limit={limit} />
+              <LockedWords
+                actions={actions}
+                alternative={alternative}
+                block={block}
+                limit={limit}
+              />
             ) : (
               <StopWords
                 block={block}
