@@ -195,33 +195,6 @@ describe(practiceReducer, () => {
     expect(unknown.answerIds).toStrictEqual(["a1", "a2"]);
   });
 
-  it("celebrates at its end what every count of the run reached, not only the last", () => {
-    const answer = { selectedIndex: 0 };
-
-    const played = [
-      { answer, durationMs: 4000, sender: "check", type: "check" },
-      { feedback: { ...graded("a1"), reached: { energy: 60, level: null } }, type: "answered" },
-      { type: "next" },
-      { answer, durationMs: 4000, sender: "check", type: "check" },
-      {
-        feedback: {
-          ...graded("a2"),
-          reached: { energy: null, level: { color: "yellow", level: 1 } },
-        },
-        type: "answered",
-      },
-      { type: "end" },
-      { summary: SUMMARY, type: "ended" },
-    ] as const;
-
-    const state = played.reduce(
-      (current, action) => practiceReducer(current, action),
-      createPracticeState([entry("first")]),
-    );
-
-    expect(state.reached).toStrictEqual({ energy: 60, level: { color: "yellow", level: 1 } });
-  });
-
   it.each(["notSure", "check"] as const)(
     "sends the failed answer again as %s sent it",
     (sender) => {

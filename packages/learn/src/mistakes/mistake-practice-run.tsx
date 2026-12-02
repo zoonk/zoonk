@@ -279,7 +279,6 @@ export function MistakePracticeRun({
       buddy={buddy}
       dayBlock={dayBlock}
       doneHref={doneHref ?? backHref}
-      reached={run.state.reached}
       score={getPracticeScore(run.state)}
       summary={phase.kind === "ended" ? phase.summary : null}
     />

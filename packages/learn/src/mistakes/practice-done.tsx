@@ -1,6 +1,5 @@
 "use client";
 
-import { type Reached } from "@zoonk/core/sessions/reached";
 import { useExtracted } from "next-intl";
 import { QuestionSecondAction } from "../_components/question-actions";
 import { AnswersSaveError } from "../_components/save-error";
@@ -10,7 +9,7 @@ import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
 import { PendingMoment } from "../session/pending-moment";
 import { Story } from "../session/story/story";
-import { getStoryBeats } from "../session/story/story-beats";
+import { type StoryBeat, getShownBeats } from "../session/story/story-beats";
 import { TaskMainLink } from "../shell/task-frame";
 import { type MistakePracticeSummary } from "./mistake-practice-state";
 
@@ -53,6 +52,21 @@ export function NothingToPractice({ dayBlock, doneHref }: { dayBlock: boolean; d
 
 export type PracticeAgain = { failed: boolean; loading: boolean; start: () => void };
 
+/** A run whose finish didn't save still ends on what its own answers did, with nothing earned to tell. */
+function toUnsavedDone(score: { answered: number; correct: number; fixed: number }): StoryBeat {
+  return {
+    brainPower: 0,
+    correct: score.correct,
+    id: "done:mistakes",
+    kind: "done",
+    mistakesFixed: score.fixed,
+    netScore: null,
+    seconds: null,
+    taskKind: "practice",
+    total: score.answered,
+  };
+}
+
 /**
  * A finished practice of mistakes tells its story like any task: Done with the mistakes it fixed,
  * then what it earned. The way forward leads on the last screen: Done back where the run came
@@ -65,7 +79,6 @@ export function PracticeDone({
   buddy,
   dayBlock,
   doneHref,
-  reached,
   score,
   summary,
 }: {
@@ -74,43 +87,20 @@ export function PracticeDone({
   buddy?: LearnBuddy | null;
   dayBlock: boolean;
   doneHref: string;
-  reached: Reached;
-  /** The run's own answers: a same-day repeat batch earns nothing new but still scored. */
+  /** The run's own answers, for a finish that didn't save. */
   score: { answered: number; correct: number; fixed: number };
   summary: MistakePracticeSummary | null;
 }) {
   const t = useExtracted();
   const { track } = useLearnAnalytics();
 
-  const beats = getStoryBeats({
-    legacy: {
-      brainPower: summary?.brainPower ?? 0,
-      ceremony: summary?.ceremony ?? null,
-      certificates: summary?.certificates ?? [],
-      correct: score.correct,
-      finishedChapter: null,
-      id: "mistakes",
-      missions: summary?.missionMoment ?? null,
-      mistakesFixed: score.fixed,
-      netScore: null,
-      reached,
-      seconds: summary?.seconds ?? null,
-      taskKind: "practice",
-      total: score.answered,
-    },
-    story: undefined,
-  });
+  const beats = summary ? getShownBeats(summary.story.beats) : [toUnsavedDone(score)];
 
   return (
     <Story
       beats={beats}
       exitHref={backHref}
-      facts={{
-        buddy: buddy ?? null,
-        certificates: summary?.certificates ?? [],
-        goalId: null,
-        testedOut: false,
-      }}
+      facts={{ buddy: buddy ?? null, goalId: null, testedOut: false }}
       lastActions={
         <>
           {again && (
