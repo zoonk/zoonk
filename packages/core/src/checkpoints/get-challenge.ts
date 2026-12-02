@@ -251,7 +251,7 @@ export async function getChallenge({
       result: lastResult
         ? { correct: lastResult.correct, passed: lastResult.passed, total: lastResult.total }
         : null,
-      reward: getCheckpointReward({ counts, kind, weeklyActivity }),
+      reward: getCheckpointReward({ counts, kind, mock: isMock, weeklyActivity }),
       sections: size.sections,
       startTime: size.startTime ?? goal.studyTime,
       status: shown,

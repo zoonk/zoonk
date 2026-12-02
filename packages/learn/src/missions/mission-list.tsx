@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
 import {
   ListRow,
   ListRowBody,
@@ -15,17 +14,6 @@ import {
 } from "../_components/list-group";
 import { StepOpenFailed } from "../_components/step-open-failed";
 import { type useMissionOpen } from "./mission-links";
-
-export function useMissionsDoneCount() {
-  const t = useExtracted();
-
-  return ({ done, total }: { done: number; total: number }): string =>
-    t({
-      description: "Under the title Today's missions: how many of today's missions are done.",
-      message: "{done} of {total} done",
-      values: { done: String(done), total: String(total) },
-    });
-}
 
 /**
  * Named by its words on screen, which voice control users say to press it; a label of its own would

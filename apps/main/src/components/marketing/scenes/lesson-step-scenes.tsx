@@ -19,7 +19,7 @@ async function LessonStepCard({
   question: string;
   quote?: string;
 }) {
-  const [t, minutes] = await Promise.all([getExtracted(), getMinutesFormatter()]);
+  const [t, minutes] = await Promise.all([getExtracted("marketing"), getMinutesFormatter()]);
 
   return (
     <SceneCard>
@@ -58,7 +58,7 @@ async function LessonStepCard({
 }
 
 export async function LessonStep() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <LessonStepCard
@@ -70,7 +70,7 @@ export async function LessonStep() {
 }
 
 export async function QuantumLessonStep() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
   const wave = t("A wave");
 
   return (
@@ -83,7 +83,7 @@ export async function QuantumLessonStep() {
 }
 
 export async function BusinessLessonStep() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
   const who = t("Who you asked");
 
   return (
@@ -97,7 +97,7 @@ export async function BusinessLessonStep() {
 
 /** The sentence and its choices are in the language the example learns, like the rest of its drawings. */
 export async function LanguageLessonStep() {
-  const [t, { move }] = await Promise.all([getExtracted(), getExampleSet()]);
+  const [t, { move }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
   const spanish = move === "mexico-city";
 
   return (

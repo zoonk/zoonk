@@ -24,7 +24,7 @@ import {
 
 export async function ExamCountdown({ size = "text-5xl" }: { size?: string }) {
   const [t, locale, examDate, { exam }] = await Promise.all([
-    getExtracted(),
+    getExtracted("marketing"),
     getAppLocale(),
     getExampleExamDate(),
     getExampleSet(),
@@ -81,7 +81,7 @@ function SubjectRow({ label, share }: { label: string; share: number }) {
 }
 
 export async function ExamSubjects() {
-  const [t, { exam }] = await Promise.all([getExtracted(), getExampleSet()]);
+  const [t, { exam }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
   const [firm] = exam.mock.firm;
   const [review] = exam.mock.review;
 
@@ -160,7 +160,7 @@ function LifeStep({
 
 export async function MistakeNotebook({ rows }: { rows?: readonly string[] }) {
   const [t, { exam }, calendar] = await Promise.all([
-    getExtracted(),
+    getExtracted("marketing"),
     getExampleSet(),
     getSceneCalendar(),
   ]);

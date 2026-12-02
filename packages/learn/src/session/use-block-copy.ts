@@ -33,11 +33,11 @@ type BlockCopyInput = Pick<
   | "writingUnit"
 >;
 
-export function isWeeklyCall({ checkpoint }: Pick<BlockCopyInput, "checkpoint">): boolean {
+function isWeeklyCall({ checkpoint }: Pick<BlockCopyInput, "checkpoint">): boolean {
   return checkpoint?.call === true && checkpoint.kind === "weekly";
 }
 
-export function useWeeklyCallLine(): string {
+function useWeeklyCallLine(): string {
   const t = useExtracted();
 
   return t({
@@ -80,7 +80,7 @@ function useCheckpointTitle() {
   };
 }
 
-export function useMapCount() {
+function useMapCount() {
   const t = useExtracted();
 
   return (count: number): string =>
@@ -95,7 +95,7 @@ export function hasCapsules(block: Pick<StudyBlock, "capsules" | "kind">): boole
   return block.kind === "review" && block.capsules.length > 0;
 }
 
-export function practisesTopics(
+function practisesTopics(
   block: Pick<BlockCopyInput, "fullReview" | "kind" | "mistakesOnly" | "topics">,
 ): boolean {
   return (

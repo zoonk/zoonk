@@ -203,7 +203,7 @@ function StudyDays({ planChange: { change, isPending } }: { planChange: PlanChan
   const studyCount = weekdays.filter((day) => day.studies).length;
 
   return (
-    <fieldset className="flex flex-col gap-2" id={getEditorSectionId("days")}>
+    <fieldset className="flex min-w-0 flex-col gap-2" id={getEditorSectionId("days")}>
       <legend className="sr-only">{t("Study days")}</legend>
       <WeekdayGrid>
         {weekdays.map((day) => (

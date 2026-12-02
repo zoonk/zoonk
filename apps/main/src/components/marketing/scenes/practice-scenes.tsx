@@ -49,7 +49,7 @@ function Option({ children, state }: { children: ReactNode; state: OptionState }
 }
 
 export async function SavedMiss() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <SceneCard>
@@ -117,7 +117,7 @@ function CauseCard({
 }
 
 export async function MistakeCauses() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <SceneCard>
@@ -145,7 +145,7 @@ export async function MistakeCauses() {
 }
 
 export async function TutorMemory() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   const notes = [
     t("Studying for an exam in March"),
