@@ -4,100 +4,173 @@ import {
   type FocusRow,
   type FocusTestSubject,
 } from "@zoonk/core/learner/placement/focus-test-contract";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerPopup,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@zoonk/ui/components/drawer";
+import { cn } from "@zoonk/ui/lib/utils";
+import { CrosshairIcon, PenLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useId } from "react";
 import {
   ListGroup,
   ListRow,
   ListRowBody,
-  ListRowButton,
   ListRowContent,
-  ListRowNumberedTitle,
+  ListRowIcon,
+  ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { SheetHeader } from "../_components/sheet-header";
+import { PageSection, PageSectionTitle } from "../_components/page";
+import { AreaDot, getAreaSubjects } from "../exam/exam-areas";
 import { useSubjectStateText } from "./use-focus-test-texts";
 
-export function FocusSubjects({ rows }: { rows: readonly FocusRow[] }) {
+function subjectName(subject: Pick<FocusTestSubject, "name" | "shortName">): string {
+  return subject.shortName ?? subject.name;
+}
+
+function AnswerCells({ subject }: { subject: FocusTestSubject }) {
+  const chosen = subject.asked - subject.dontKnow;
+
+  const cells = [
+    ...Array.from({ length: subject.right }, () => "bg-success"),
+    ...Array.from({ length: chosen - subject.right }, () => "bg-destructive"),
+    ...Array.from({ length: subject.dontKnow }, () => "bg-muted-foreground/30"),
+  ];
+
   return (
-    <ListGroup data-slot="focus-subjects">
-      <ol>
-        {rows.map((row, index) => (
-          <li key={row.subject.key}>
-            <ListRow>
-              <ListRowContent>
-                <ListRowNumberedTitle number={index + 1}>{row.subject.name}</ListRowNumberedTitle>
-              </ListRowContent>
-            </ListRow>
-          </li>
-        ))}
-      </ol>
-    </ListGroup>
+    <span aria-hidden="true" className="flex flex-wrap justify-end gap-1" data-slot="answer-cells">
+      {cells.map((tone, index) => (
+        // oxlint-disable-next-line react/no-array-index-key -- Cells are positions, not items.
+        <span className={cn("rounded-meter size-3", tone)} key={index} />
+      ))}
+    </span>
   );
 }
 
-function SubjectRow({ subject }: { subject: FocusTestSubject }) {
+function SubjectResult({ subject }: { subject: FocusTestSubject }) {
+  const t = useExtracted();
   const state = useSubjectStateText()(subject);
 
+  if (subject.state === "notChecked") {
+    return <ListRowTrailing>{t("not in this test")}</ListRowTrailing>;
+  }
+
+  if (subject.state !== "answered") {
+    return null;
+  }
+
+  const known = subject.asked > subject.dontKnow;
+
   return (
-    <ListRow>
-      <ListRowBody>
+    <ListRowTrailing className="shrink-0 gap-3">
+      <AnswerCells subject={subject} />
+      <span aria-hidden="true" className="text-foreground min-w-[6ch] text-right">
+        {known
+          ? t("{right} of {total}", {
+              right: String(subject.right),
+              total: String(subject.asked - subject.dontKnow),
+            })
+          : "–"}
+      </span>
+      <span className="sr-only">{state}</span>
+    </ListRowTrailing>
+  );
+}
+
+function findSubject(subjects: readonly FocusTestSubject[], key: string) {
+  return subjects.find((subject) => subject.key === key);
+}
+
+export function FocusSubjects({
+  rows,
+  subjects,
+}: {
+  rows: readonly FocusRow[];
+  subjects: readonly FocusTestSubject[];
+}) {
+  return (
+    <ol className="-mx-2.5 flex flex-col gap-2" data-slot="focus-subjects">
+      {rows.map((row) => {
+        const subject = findSubject(subjects, row.subject.key);
+
+        return (
+          <li className="bg-warning/10 rounded-2xl px-2.5" key={row.subject.key}>
+            <ListRow>
+              <ListRowLeading>
+                <ListRowIcon className="text-warning size-5 [&_svg]:size-5">
+                  <CrosshairIcon />
+                </ListRowIcon>
+              </ListRowLeading>
+              <ListRowBody className="min-h-14 flex-nowrap">
+                <ListRowContent>
+                  <ListRowTitle>{subjectName(row.subject)}</ListRowTitle>
+                </ListRowContent>
+                {subject && <SubjectResult subject={subject} />}
+              </ListRowBody>
+            </ListRow>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function SubjectRow({
+  dots,
+  subject,
+}: {
+  dots: ReturnType<typeof getAreaSubjects>;
+  subject: FocusTestSubject;
+}) {
+  const unchecked = subject.state === "notChecked";
+
+  return (
+    <ListRow role="listitem">
+      <ListRowLeading>
+        {unchecked ? (
+          <ListRowIcon>
+            <PenLineIcon />
+          </ListRowIcon>
+        ) : (
+          <AreaDot subject={dots.get(subjectName(subject)) ?? "general"} />
+        )}
+      </ListRowLeading>
+      <ListRowBody className="flex-nowrap">
         <ListRowContent>
-          <ListRowTitle className="font-normal">{subject.name}</ListRowTitle>
+          <ListRowTitle className={cn("font-normal", unchecked && "text-muted-foreground")}>
+            {subjectName(subject)}
+          </ListRowTitle>
         </ListRowContent>
-        {state && <ListRowTrailing>{state}</ListRowTrailing>}
+        <SubjectResult subject={subject} />
       </ListRowBody>
     </ListRow>
   );
 }
 
-function SubjectRows({ subjects }: { subjects: readonly FocusTestSubject[] }) {
-  return (
-    <ListGroup>
-      <ul>
-        {subjects.map((subject) => (
-          <li key={subject.key}>
-            <SubjectRow subject={subject} />
-          </li>
-        ))}
-      </ul>
-    </ListGroup>
-  );
-}
-
-export function FocusTestSubjectsSheet({ subjects }: { subjects: readonly FocusTestSubject[] }) {
+export function OtherSubjects({
+  focusKeys,
+  subjects,
+}: {
+  focusKeys: readonly string[];
+  subjects: readonly FocusTestSubject[];
+}) {
   const t = useExtracted();
+  const titleId = useId();
+  const dots = getAreaSubjects(subjects.map((subject) => subjectName(subject)));
+  const others = subjects.filter((subject) => !focusKeys.includes(subject.key));
+
+  if (others.length === 0) {
+    return null;
+  }
 
   return (
-    <Drawer>
-      <DrawerTrigger render={<ListRowButton />}>
-        <ListRowContent>
-          <ListRowTitle className="font-normal">
-            {t({
-              description:
-                "Opens the list of every exam subject with how its Focus test questions went.",
-              message: "See all subjects",
-            })}
-          </ListRowTitle>
-        </ListRowContent>
-      </DrawerTrigger>
-
-      <DrawerPopup>
-        <SheetHeader>
-          <DrawerTitle>{t("Subjects")}</DrawerTitle>
-        </SheetHeader>
-
-        <DrawerContent className="pt-1">
-          <SubjectRows subjects={subjects} />
-        </DrawerContent>
-      </DrawerPopup>
-    </Drawer>
+    <PageSection aria-labelledby={titleId} className="w-full gap-0">
+      <PageSectionTitle id={titleId}>
+        {focusKeys.length > 0 ? t("Other subjects") : t("Subjects")}
+      </PageSectionTitle>
+      <ListGroup role="list">
+        {others.map((subject) => (
+          <SubjectRow dots={dots} key={subject.key} subject={subject} />
+        ))}
+      </ListGroup>
+    </PageSection>
   );
 }

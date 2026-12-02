@@ -14,8 +14,12 @@ import {
 
 export type RowChoice<Value extends string> = {
   description?: string;
+  /** Something drawn under the title, such as a size to compare the choices by. */
+  figure?: React.ReactNode;
   label: string;
   mark?: string;
+  /** Small marks after the label on its line, such as what the choice covers. */
+  marks?: React.ReactNode;
   /** Why the choice can't be taken now, under its description. */
   note?: string;
   trailing?: React.ReactNode;
@@ -25,8 +29,13 @@ export type RowChoice<Value extends string> = {
 function ChoiceTitle({ choice, markRoom }: { choice: RowChoice<string>; markRoom?: string }) {
   if (!markRoom) {
     return (
-      <ListRowTitle className={cn(choice.mark && "flex flex-wrap items-center gap-x-2 gap-y-1")}>
-        {choice.label}
+      <ListRowTitle
+        className={cn(
+          (choice.mark || choice.marks) && "flex flex-wrap items-center gap-x-2 gap-y-1",
+        )}
+      >
+        {choice.marks ? <span className="min-w-0">{choice.label}</span> : choice.label}
+        {choice.marks}
         {choice.mark && <Badge variant="outline">{choice.mark}</Badge>}
       </ListRowTitle>
     );
@@ -89,10 +98,13 @@ export function ChoiceRows<Value extends string>({
           <ListRowBody
             className={cn(
               stackOnPhone && "max-sm:gap-y-px max-sm:*:first:max-w-none max-sm:*:first:basis-full",
+              // A figure measures against the row, so it takes the room its title leaves.
+              choice.figure && "*:first:max-w-none",
             )}
           >
             <ListRowContent>
               <ChoiceTitle choice={choice} markRoom={markRoom} />
+              {choice.figure}
               {choice.description && <ListRowDescription>{choice.description}</ListRowDescription>}
               {choice.note && <ListRowDescription>{choice.note}</ListRowDescription>}
             </ListRowContent>

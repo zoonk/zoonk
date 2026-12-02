@@ -12,13 +12,10 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { useFormatShare } from "../_utils/percent";
 import { usePassMarksNote } from "../_utils/use-pass-marks-note";
 import { useExamScreen } from "./exam-context";
 import { TargetCutoffRow } from "./target-cutoff";
-
-const SCORING_TITLE_ID = "exam-scoring-title";
 
 function Calibration() {
   const t = useExtracted();
@@ -88,7 +85,7 @@ function useScoringRule(): { rule: string; title: string } | null {
         rule: t(
           "Missing an easy question costs more than missing a hard one, so solve the easy ones first.",
         ),
-        title: t("Getting the easy ones right counts more"),
+        title: t("Easy questions count more"),
       };
     case "raw":
       return { rule: t("Answer every question."), title: t("Each right answer counts one point") };
@@ -183,7 +180,7 @@ function ScoringRuleRow({ rule }: { rule: { rule: string; title: string } }) {
   );
 }
 
-export function ExamScoringSection() {
+export function useExamScoringRow(): { title: string } | null {
   const t = useExtracted();
   const rule = useScoringRule();
   const { exam } = useExamScreen();
@@ -192,18 +189,19 @@ export function ExamScoringSection() {
     return null;
   }
 
-  return (
-    <PageSection aria-labelledby={SCORING_TITLE_ID}>
-      <PageSectionHeader>
-        <PageSectionTitle id={SCORING_TITLE_ID}>{t("How the score works")}</PageSectionTitle>
-      </PageSectionHeader>
+  return { title: rule?.title ?? t("How the score works") };
+}
 
-      <ListGroup variant="panel">
-        {rule && <ScoringRuleRow rule={rule} />}
-        <NoticeScaleRow />
-        <PassMarksRow />
-        <TargetCutoffRow cutoff={exam.cutoff} targetScore={exam.targetScore} />
-      </ListGroup>
-    </PageSection>
+export function ExamScoringList() {
+  const rule = useScoringRule();
+  const { exam } = useExamScreen();
+
+  return (
+    <ListGroup variant="panel">
+      {rule && <ScoringRuleRow rule={rule} />}
+      <NoticeScaleRow />
+      <PassMarksRow />
+      <TargetCutoffRow cutoff={exam.cutoff} targetScore={exam.targetScore} />
+    </ListGroup>
   );
 }
