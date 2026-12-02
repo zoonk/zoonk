@@ -14,13 +14,7 @@ import {
   ListRowTrailing,
 } from "../_components/list-group";
 import { StepOpenFailed } from "../_components/step-open-failed";
-import { useCountOf } from "../_utils/count-of";
 import { type useMissionOpen } from "./mission-links";
-
-export function ProgressCount({ done, total }: { done: number; total: number }) {
-  const countOf = useCountOf();
-  return countOf(done, total);
-}
 
 export function useMissionsDoneCount() {
   const t = useExtracted();

@@ -28,7 +28,6 @@ function MistakeCells({ fixed, open }: { fixed: number; open: number }) {
       {Array.from({ length: total }, (_, index) => (
         <span
           className={cn("flex-1 rounded-full", index < fixed ? "bg-success" : "bg-destructive")}
-          // oxlint-disable-next-line react/no-array-index-key -- one cell a mistake, in order
           key={index}
         />
       ))}
@@ -87,12 +86,7 @@ export function MistakeDots({ count, fixed }: { count: number; fixed: boolean })
     <span className="flex items-center gap-1" data-slot="mistake-dots">
       <span className="sr-only">{count}</span>
       {Array.from({ length: count }, (_, index) => (
-        <span
-          aria-hidden="true"
-          className={cn("size-2 rounded-full", tone)}
-          // oxlint-disable-next-line react/no-array-index-key -- one dot a mistake
-          key={index}
-        />
+        <span aria-hidden="true" className={cn("size-2 rounded-full", tone)} key={index} />
       ))}
     </span>
   );

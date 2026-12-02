@@ -11,7 +11,7 @@ import {
 import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 
-export const ACTIVITY_PERIODS = ["month", "quarter", "year"] as const;
+const ACTIVITY_PERIODS = ["month", "quarter", "year"] as const;
 
 export type ActivityPeriod = (typeof ACTIVITY_PERIODS)[number];
 

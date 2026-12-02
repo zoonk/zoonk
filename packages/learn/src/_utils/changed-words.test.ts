@@ -1,8 +1,8 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, it } from "vitest";
 import { getChangedWords } from "./changed-words";
 
 describe(getChangedWords, () => {
-  test("marks the words between what the sentences share at each end", () => {
+  it("marks the words between what the sentences share at each end", () => {
     expect(
       getChangedWords({
         answer: "I live here since 2020.",
@@ -14,7 +14,7 @@ describe(getChangedWords, () => {
     });
   });
 
-  test("keeps a shared start and end around a one-word change", () => {
+  it("keeps a shared start and end around a one-word change", () => {
     expect(
       getChangedWords({ answer: "Eu comi dois pão", correct: "Eu comi dois pães" }),
     ).toStrictEqual({
@@ -23,7 +23,7 @@ describe(getChangedWords, () => {
     });
   });
 
-  test("marks nothing when the sentences match", () => {
+  it("marks nothing when the sentences match", () => {
     expect(getChangedWords({ answer: "Same here", correct: "Same here" })).toStrictEqual({
       answer: { after: "", before: "Same here", changed: "" },
       correct: { after: "", before: "Same here", changed: "" },
