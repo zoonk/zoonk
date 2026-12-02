@@ -2,12 +2,20 @@ export type Moment = { id: string; summary: string; title: string; where: string
 
 export const MOMENTS: readonly Moment[] = [
   {
+    id: "story",
+    summary:
+      'A lesson, a session\'s block and a notebook practice end on a story: one screen for each thing the work earned, in the order core sends them. Done comes first ("Lesson complete" over Brain Power in violet, the score as marks and the time it took), then a level, Energy, a mission, a new belt, stage or glasses, a certificate and a finished chapter, each as one object with its title and at most one line. A screen plays its beat (motion, sound, haptic) once, when Continue first opens it; Back, a reload and another device show it still and silent. The last screen is Up next: the day as a line of stops, the next one large, with Start beside "Stop for today". A wait, a write that failed and the free limit are that same screen, shown before any tap.',
+    title: "A task's story",
+    where:
+      "`Story` (`BeatScreen`, `StoryFrame`, the kit's `Stage`), then `NextStop`; `PracticeDone` and the lesson's `LessonCompletionMoment` tell it too. Every screen and state: `/kit/show?piece=story`.",
+  },
+  {
     id: "task-end",
     summary:
-      'The end of any work that earns Brain Power or Energy (a lesson in the session or on its own, a session\'s block, a notebook practice, a drill, a round, a quick explanation) opens one way: its title says what happened ("Practice done"), with a quiet line under it where it has one, then what it earned as readouts (the score in the text color, "3 of 5 right" or, for a pronunciation round judged by how each try sounded, "2 of 3 sounded right"; Brain Power in violet) and its other facts on one mono line ("Review on Oct 28"), then what it did to the day and what\'s next. While it saves, a quiet shimmering "Saving your progress…" holds the title\'s place, since the server can still say it isn\'t done, and the main action waits in the bar; an end whose last button sends the work (a drill, a round) keeps that button busy until it opens. A result told in steps (a call, a mock, a test) leads with its own anchor and puts its facts on tiles, Brain Power\'s number violet there too.',
+      'The end of a drill, a round or a quick explanation, which earn Brain Power or Energy outside the story, opens one way: its title says what happened ("Practice done"), with a quiet line under it where it has one, then what it earned as readouts (the score in the text color, "3 of 5 right" or, for a pronunciation round judged by how each try sounded, "2 of 3 sounded right"; Brain Power in violet) and its other facts on one mono line ("Review on Oct 28"), then what it did to the day and what\'s next. While it saves, a quiet shimmering "Saving your progress…" holds the title\'s place, since the server can still say it isn\'t done, and the main action waits in the bar; an end whose last button sends the work (a drill, a round) keeps that button busy until it opens. A result told in steps (a call, a mock, a test) leads with its own anchor and puts its facts on tiles, Brain Power\'s number violet there too.',
     title: "A task's end",
     where:
-      "`MomentHeader` with `MomentReadouts` (`BrainPowerReadout`), then `DayMoment`; `PendingMoment` (`MomentSavingTitle`, `PendingMainAction`) while it saves. `StudyMoment`, the lesson's `LessonCompletionMoment`, `PracticeDone`, `PatternDrillResult`, the round's result and `ExplainEnding` all use them.",
+      "`MomentHeader` with `MomentReadouts` (`BrainPowerReadout`), then `DayMoment`; `PendingMoment` (`MomentSavingTitle`, `PendingMainAction`) while it saves. `PatternDrillResult`, the round's result and `ExplainEnding` all use them.",
   },
   {
     id: "mission",
@@ -58,9 +66,9 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "summary",
     summary:
-      "The session's end: the day's numbers as tiles and the skills that rose, then what it earned: the buddy proud of the day, Brain Power as its violet readout, and the bonus, a belt's new stripes and the best streak as rows. On a wide screen what it earned is the aside, so the tiles leave Brain Power to it.",
-    title: "The session's end",
-    where: "`SessionSummary`, `RewardsStep` and `EarnedToday` (`BrainPowerReadout`, `BeltTicks`).",
+      "The day's end, after the last task's story: Done for today, with the week's rings closing over how long the learner studied and the day's Brain Power; the goal's number when today raised it; then Tomorrow, its first stop and the reminder as one row with a time and a switch. The last screen there is holds Finish. A day stopped early is one screen, Done for now: the day's line with what's left, and Continue beside a quiet Finish.",
+    title: "The day's end",
+    where: "`SessionSummary` (`DayEnd`: `DoneForToday`, `GoalNumber`, `Tomorrow`; `DayStopped`).",
   },
 ];
 
