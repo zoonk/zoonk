@@ -19,7 +19,7 @@ import { MissionTrack } from "./mission-track";
 
 export type MissionsDay = Pick<BuddyToday, "fullMeal"> & { missions: readonly MissionView[] };
 
-function MissionRow({
+export function MissionRow({
   buddy,
   links,
   mission,
