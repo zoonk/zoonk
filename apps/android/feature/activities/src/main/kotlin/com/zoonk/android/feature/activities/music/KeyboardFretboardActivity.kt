@@ -114,9 +114,12 @@ private fun KeyboardFretboardActivity(props: ActivityProps) {
     val audio = rememberMusicAudio()
     val labels = rememberMusicLabels()
 
-    ActivityCanvas {
-        if (board.showsPiano) PianoBoard(props, board, audio, labels) else GuitarOnlyBoard(props, board, audio, labels)
-        MusicSoundNote(audio)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ActivityCanvas {
+            if (board.showsPiano) PianoBoard(props, board, audio, labels) else GuitarOnlyBoard(props, board, audio, labels)
+            MusicSoundNote(audio)
+        }
+        ListenWayOut(board, props, audio.isUnavailable)
     }
 }
 
@@ -163,7 +166,6 @@ private fun PianoBoard(
 
     if (!board.showsKeyboard) {
         SoundName(board, props, audio.isUnavailable, labels)
-        ListenWayOut(board, props, audio.isUnavailable)
         return
     }
 
@@ -180,7 +182,6 @@ private fun PianoBoard(
     ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.SoundAsText)
     if (board.showsGuitar) GuitarMirror(shown, board.spell, isChecked = board.showsAnswer, labels = labels)
     ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.Instruction)
-    ListenWayOut(board, props, audio.isUnavailable)
 }
 
 @Composable
@@ -263,7 +264,6 @@ private fun GuitarOnlyBoard(
     ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.SoundAsText)
     FretWindow(firstFret, enabled = !props.isLocked && !props.isChecked) { firstFret = it }
     ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.Instruction)
-    ListenWayOut(board, props, audio.isUnavailable)
 }
 
 /** Main's `KeyboardFretboardExplain`: a hand shape that plays the answer, for a neck that keeps the learner's own notes on it. */
@@ -432,7 +432,7 @@ private fun SoundName(
     }
 }
 
-/** Main's "I can't listen now": it stays through the check, off, so nothing under it moves. */
+/** Main's "I can't listen now", under the board: it stays through the check, off, so nothing moves. */
 @Composable
 private fun ListenWayOut(
     board: Board,
