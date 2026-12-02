@@ -4,7 +4,7 @@ import { type LanguageConversationSetup } from "@zoonk/core/language/conversatio
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai";
 
-type LiveCallScript = LanguageConversationSetup["script"];
+export type LiveCallScript = LanguageConversationSetup["script"];
 export type LiveCallCue = LiveCallScript["cues"]["opening"];
 
 const SAMPLE_RATE = 24_000;
@@ -17,7 +17,7 @@ const CLOSE_TIMEOUT_MS = 5000;
 const POLL_MS = 100;
 
 /** Node's WebSocket (undici) sends headers on the upgrade; the DOM types this app compiles with omit them. */
-const NodeWebSocket = WebSocket as unknown as new (
+export const NodeWebSocket = WebSocket as unknown as new (
   url: string,
   init: { headers: Record<string, string> },
 ) => WebSocket;
@@ -26,6 +26,7 @@ type CallState = {
   character: string;
   heardUpTo: number;
   lastCharacterAt: number;
+  firstTextAt: number;
   failure: Error | null;
   seconds: number;
   closed: boolean;
@@ -36,13 +37,29 @@ type CallState = {
  * What the character said before the cue went out (more of its last turn, while the learner was
  * writing) and after it, once it fell quiet.
  */
-type LiveExchange = { before: string; reply: string };
+type LiveExchange = {
+  before: string;
+  reply: string;
+  /**
+   * From the cue to the reply's first transcript. Not its first audio: GPT-Live's audio of the
+   * last reply may still be streaming when the cue goes out.
+   */
+  firstTextMs: number | null;
+};
+
+/** GPT-Live bills seconds; Gemini Live bills tokens, priced at text rates in `inputTokens`. */
+export type LiveCallUsage = {
+  seconds: number;
+  inputTokens: number;
+  outputTokens: number;
+  usd?: number;
+  geminiTokens?: Record<string, number>;
+};
 
 export type LiveCall = {
   /** `note` goes right after `cue`, as the app sends a check's note with the learner's reply. */
   exchange: (cue: LiveCallCue, note?: LiveCallCue) => Promise<LiveExchange>;
-  /** Resolves with the seconds GPT-Live billed. */
-  close: () => Promise<number>;
+  close: () => Promise<LiveCallUsage>;
 };
 
 function sleep(ms: number) {
@@ -51,7 +68,7 @@ function sleep(ms: number) {
   });
 }
 
-async function waitFor(condition: () => boolean, deadline: number): Promise<boolean> {
+export async function waitFor(condition: () => boolean, deadline: number): Promise<boolean> {
   if (condition()) {
     return true;
   }
@@ -82,6 +99,7 @@ function onEvent({
   if (event.type === "transcript-fragment" && event.speaker === "assistant") {
     state.character += event.delta;
     state.lastCharacterAt = Date.now();
+    state.firstTextAt ||= state.lastCharacterAt;
   }
 
   if (event.type === "delegation-created") {
@@ -114,6 +132,7 @@ export async function openLiveCall({
   modelId: string;
   script: LiveCallScript;
   targetLanguage: string;
+  targetRegion?: string | null;
 }): Promise<LiveCall> {
   const model = getLiveCallModel(modelId);
   const { headers, url } = await model.getServerWebSocketConfig();
@@ -124,6 +143,7 @@ export async function openLiveCall({
     character: "",
     closed: false,
     failure: null,
+    firstTextAt: 0,
     heardUpTo: 0,
     lastCharacterAt: 0,
     seconds: 0,
@@ -205,7 +225,7 @@ export async function openLiveCall({
     sendEvent({ type: "session-close" });
     await waitFor(() => state.closed, Date.now() + CLOSE_TIMEOUT_MS);
     socket.close();
-    return state.seconds;
+    return { inputTokens: 0, outputTokens: 0, seconds: state.seconds };
   };
 
   const started = await waitFor(
@@ -227,6 +247,7 @@ export async function openLiveCall({
       }, Date.now() + REPLY_TIMEOUT_MS);
 
       const before = takeHeard();
+      state.firstTextAt = 0;
       const sentAt = Date.now();
       send(cue, null);
 
@@ -240,7 +261,12 @@ export async function openLiveCall({
       }, sentAt + REPLY_TIMEOUT_MS);
 
       check();
-      return { before, reply: takeHeard() };
+
+      return {
+        before,
+        firstTextMs: state.firstTextAt ? state.firstTextAt - sentAt : null,
+        reply: takeHeard(),
+      };
     },
   };
 }

@@ -787,6 +787,7 @@
     "google/gemini-3.8-flash-tts": { "input": 5e-7, "output": 0.000009 },
     "google/gemini-3.8-live": { "input": 7.5e-7, "output": 0.0000045 },
     "google/gemini-3.8-live-extended-thinking": { "input": 7.5e-7, "output": 0.0000045 },
+    "google/gemini-4-live": { "input": 7.5e-7, "output": 0.0000045 },
     "google/gemini-4-argon": {
       "input": 0.000002,
       "inputCacheRead": 1e-7,

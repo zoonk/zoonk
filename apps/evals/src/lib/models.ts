@@ -112,6 +112,7 @@ const TRANSCRIPTION_MODELS: { id: string; name: string }[] = [
 const REALTIME_MODELS: { id: string; name: string }[] = [
   { id: "openai/gpt-live-1.1", name: "gpt-live-1.1" },
   { id: "openai/gpt-live-1", name: "gpt-live-1" },
+  { id: "google/gemini-4-live", name: "gemini-4-live" },
 ];
 
 export const EVAL_MODELS: ModelConfig[] = [

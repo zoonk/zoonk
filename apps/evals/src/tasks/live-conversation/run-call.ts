@@ -10,6 +10,7 @@ import {
   getObjectivesProgressCue,
 } from "@zoonk/core/language/conversations/_utils/live-call-script";
 import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
+import { openGeminiLiveCall } from "./gemini-live-call";
 import {
   type CallTurn,
   type SimulatedLearner,
@@ -27,7 +28,16 @@ export type LiveConversationInput = { call: RolePlayCall; learner: SimulatedLear
 
 type LiveCallRun = LiveConversationInput & { model: string };
 
-type CallProgress = { met: string[]; turns: CallTurn[]; allMet: boolean; saidGoodbye: boolean };
+/** Milliseconds from each cue to the first transcript of the character's reply. */
+export type ReplyLatency = { firstTextMs: number | null };
+
+type CallProgress = {
+  met: string[];
+  turns: CallTurn[];
+  allMet: boolean;
+  saidGoodbye: boolean;
+  latencies: ReplyLatency[];
+};
 
 type CallContext = {
   call: RolePlayCall;
@@ -66,10 +76,14 @@ async function say({
   note?: LiveCallCue;
   progress: CallProgress;
 }): Promise<CallProgress> {
-  const { before, reply } = await live.exchange(toTypedReplyCue(cues.typedReply, line), note);
+  const { before, firstTextMs, reply } = await live.exchange(
+    toTypedReplyCue(cues.typedReply, line),
+    note,
+  );
 
   return {
     ...progress,
+    latencies: [...progress.latencies, { firstTextMs }],
     turns: [
       ...addUnprompted(progress.turns, before),
       { objectivesMet: [], speaker: "learner", text: line },
@@ -107,6 +121,7 @@ async function checkObjectives({
   const learnerIndex = progress.turns.findLastIndex((turn) => turn.speaker === "learner");
 
   return {
+    ...progress,
     allMet: open.every((objective) => met.includes(objective.label)),
     met,
     saidGoodbye: data.goodbye,
@@ -158,8 +173,15 @@ async function playStep({
     return playStep({ context, progress: answered, step: step + 1 });
   }
 
-  const { before, reply } = await live.exchange(heard.allMet ? cues.goodbyeDone : cues.goodbye);
-  return { ...answered, turns: [...addUnprompted(answered.turns, before), characterTurn(reply)] };
+  const { before, firstTextMs, reply } = await live.exchange(
+    heard.allMet ? cues.goodbyeDone : cues.goodbye,
+  );
+
+  return {
+    ...answered,
+    latencies: [...answered.latencies, { firstTextMs }],
+    turns: [...addUnprompted(answered.turns, before), characterTurn(reply)],
+  };
 }
 
 /**
@@ -186,11 +208,14 @@ export async function runLiveCall({ call, learner, model }: LiveCallRun) {
     targetLanguage: call.targetLanguage,
   });
 
-  const live = await openLiveCall({
+  const open = model.startsWith("google/") ? openGeminiLiveCall : openLiveCall;
+
+  const live = await open({
     instructions,
     modelId: model,
     script,
     targetLanguage: call.targetLanguage,
+    targetRegion: call.targetRegion,
   });
 
   const context = { call, cues: script.cues, learner, learnerPrompt, live };
@@ -203,6 +228,7 @@ export async function runLiveCall({ call, learner, model }: LiveCallRun) {
       context,
       progress: {
         allMet: false,
+        latencies: [{ firstTextMs: opening.firstTextMs }],
         met: [],
         saidGoodbye: false,
         turns: [characterTurn(opening.reply)],
@@ -210,9 +236,9 @@ export async function runLiveCall({ call, learner, model }: LiveCallRun) {
       step: 0,
     });
 
-    const seconds = await live.close();
+    const usage = await live.close();
 
-    return { instructions, learnerPrompt, seconds, turns: ended.turns };
+    return { instructions, latencies: ended.latencies, learnerPrompt, turns: ended.turns, usage };
   } catch (error) {
     await live.close();
     throw error;
