@@ -1,8 +1,9 @@
 import { type Page, type Request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
+import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { expect, test } from "./fixtures";
-import { createLanguageChallenge } from "./language-challenge-fixtures";
+import { createLanguageChallenge, createWeeklyConversation } from "./language-challenge-fixtures";
 import { answerLiveCalls } from "./live-peer";
 import { openAs } from "./study-day";
 
@@ -56,13 +57,21 @@ test("a Free learner can open the next lesson while the earlier call challenge s
   await page.context().close();
 });
 
-test("a Plus learner's written challenge creates its call only on Start", async ({ browser }) => {
-  const { block, boss, user } = await createLanguageChallenge({ plus: true });
+test("a Plus learner opens and finishes the week's Conversation independently of the Trickster", async ({
+  browser,
+}) => {
+  const { block, conversation, questions, trickster, user } = await createWeeklyConversation();
   const page = await openAs(browser, user);
   await answerLiveCalls(page, "answers");
 
-  await page.goto(`/challenge/${boss.id}`);
+  await page.goto(`/challenge/${trickster.id}`);
+  await expect(page.getByText(new RegExp(`\\b${questions} questions\\b`, "u"))).toBeVisible();
+  await expect(page.getByRole("button", { name: "Call Linda" })).toBeHidden();
+
+  await page.goto(`/challenge/${conversation.id}`);
   await expect(page).toHaveURL(new RegExp(`/checkpoint/${block.id}$`, "u"));
+  await expect(page.getByRole("banner").getByText("Conversation", { exact: true })).toBeVisible();
+  await expect(page.getByText(/to win/u)).toBeHidden();
   await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
   await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(0);
   await expect(prisma.aiCall.count({ where: { userId: user.id } })).resolves.toBe(0);
@@ -74,13 +83,28 @@ test("a Plus learner's written challenge creates its call only on Start", async 
   await page.getByRole("button", { name: "Call Linda" }).click();
 
   await expect(
-    page.getByRole("log", { name: "Conversation" }).getByText("Hi! Are you calling"),
+    page.getByRole("log", { name: "Conversation" }).getByText(RENTING_SCENARIO.openingLine),
   ).toBeVisible();
 
   await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(1);
 
   await page.getByRole("button", { exact: true, name: "End" }).click();
   await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: RENTING_SCENARIO.title })).toBeVisible();
+  await expect(page.getByText("Conversation", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Challenge passed|Not this time/u)).toBeHidden();
+
+  await expect(
+    prisma.languageConversation.findUniqueOrThrow({ where: { studyBlockId: block.id } }),
+  ).resolves.toMatchObject({ kind: "practice", status: "completed" });
+
+  await expect(
+    prisma.planItem.findUniqueOrThrow({ where: { id: conversation.id } }),
+  ).resolves.toMatchObject({ status: "done" });
+
+  await expect(
+    prisma.planItem.findUniqueOrThrow({ where: { id: trickster.id } }),
+  ).resolves.toMatchObject({ status: "todo" });
 
   await expect(
     prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
@@ -94,6 +118,7 @@ test("a Plus learner's written challenge creates its call only on Start", async 
   await page.goto(`/checkpoint/${block.id}`);
   await expect(page).toHaveURL(/\/conversation\//u);
   await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
+  await expect(page.getByText("Conversation", { exact: true })).toBeVisible();
 
   await page.context().close();
 });
@@ -174,7 +199,7 @@ test("leaving cancels a checkpoint Start resolved after returning", async ({ bro
     expect(requests.starts).toBe(2);
 
     await expect(
-      page.getByRole("log", { name: "Conversation" }).getByText("Hi! Are you calling"),
+      page.getByRole("log", { name: "Conversation" }).getByText(RENTING_SCENARIO.openingLine),
     ).toBeVisible();
 
     await expect(microphoneRequests(page)).resolves.toStrictEqual([
