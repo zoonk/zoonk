@@ -41,6 +41,10 @@ export const societyMoneyRenderers: ActivityRendererMap<
     template: "sourceComparison",
   }),
   timeline: defineActivityRenderer({
+    explain: {
+      load: () => import("./timeline/timeline-explain").then((module) => module.TimelineExplain),
+      when: () => true,
+    },
     load: () => import("./timeline/timeline-activity").then((module) => module.TimelineActivity),
     template: "timeline",
   }),
