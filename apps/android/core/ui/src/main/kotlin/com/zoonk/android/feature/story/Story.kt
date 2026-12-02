@@ -26,6 +26,7 @@ import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.audio.Sounds
+import com.zoonk.android.feature.ceremonies.MomentBuddy
 import com.zoonk.android.feature.ceremonies.momentBuddy
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyGlasses
@@ -111,7 +112,7 @@ fun Story(
     doneBusy: Boolean = false,
     doneNote: (@Composable () -> Unit)? = null,
     secondAction: (@Composable (StoryBeat) -> Unit)? = null,
-    duelScreen: (@Composable ColumnScope.(StoryBeat.DuelOutcome, arrives: Boolean) -> Unit)? = null,
+    duelScreen: (@Composable ColumnScope.(StoryBeat.DuelOutcome, MomentBuddy, arrives: Boolean) -> Unit)? = null,
 ) {
     val host = LocalStoryHost.current
     val learnerBuddy = host.learnerBuddy()
@@ -243,7 +244,7 @@ fun Story(
                         }
 
                         is StoryBeat.DuelOutcome -> {
-                            duelScreen?.invoke(this, beat, arrives)
+                            duelScreen?.invoke(this, beat, buddy, arrives)
                         }
 
                         is StoryBeat.Level -> {

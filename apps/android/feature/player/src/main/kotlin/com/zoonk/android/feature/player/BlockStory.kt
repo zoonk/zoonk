@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.player
 
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -27,7 +26,6 @@ fun BlockStory(
     headerActions: @Composable RowScope.() -> Unit = {},
     opening: (@Composable (StoryOpening) -> Unit)? = null,
     secondAction: (@Composable (StoryBeat) -> Unit)? = null,
-    duelScreen: (@Composable ColumnScope.(StoryBeat.DuelOutcome, arrives: Boolean) -> Unit)? = null,
 ) {
     Story(
         beats = beats,
@@ -42,6 +40,5 @@ fun BlockStory(
         doneBusy = move.busy,
         doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
         secondAction = secondAction,
-        duelScreen = duelScreen,
     )
 }

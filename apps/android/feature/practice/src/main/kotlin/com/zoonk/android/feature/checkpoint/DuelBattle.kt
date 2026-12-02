@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -55,6 +56,7 @@ import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.ceremonies.MomentBuddy
 import com.zoonk.android.feature.practice.LocalRunAsideShown
+import com.zoonk.android.feature.story.StageBrainPower
 import com.zoonk.android.ui.characters.ActReaction
 import com.zoonk.android.ui.characters.BuddyAct
 import com.zoonk.android.ui.characters.BuddyActor
@@ -66,12 +68,18 @@ import com.zoonk.android.ui.characters.shieldCracks
 import com.zoonk.android.ui.components.BrainPowerCount
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.StageObject
+import com.zoonk.android.ui.components.StageReadout
+import com.zoonk.android.ui.components.StageReadouts
+import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictStreak
 import com.zoonk.android.ui.components.VerdictWord
 import com.zoonk.android.ui.components.isShortForText
 import com.zoonk.android.ui.components.markColor
+import com.zoonk.android.ui.components.stageIsShort
 import com.zoonk.android.ui.theme.ZoonkMotion
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Checkpoint
 
 /** What the answer just checked did to the duel: its one beat plays where it landed. */
@@ -384,23 +392,6 @@ internal fun DuelAnswerSound(
     }
 }
 
-/** The ending's sound, once, for the learner who just finished; a result opened again is silent. */
-@Composable
-internal fun DuelEndingSound(
-    live: Boolean,
-    won: Boolean,
-    sounds: Sounds,
-    enabled: Boolean,
-) {
-    val view = LocalView.current
-    var played by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(live) {
-        if (!live || played) return@LaunchedEffect
-        played = true
-        sounds.play(if (won) SoundCue.Shatter else SoundCue.Encore, view, silent = !enabled)
-    }
-}
-
 /** When a lost duel can be fought again (main's `useRematch`). */
 @Immutable
 internal data class DuelRematch(
@@ -468,19 +459,14 @@ internal data class DuelShowdownFacts(
  * A duel ends on the Trickster's own screen (main's `DuelShowdown`): on a win the learner's buddy cheers beside him as his
  * shield breaks; on a loss he gloats behind it. It plays once, for the press that opened it ([arrives]).
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun DuelShowdown(
+internal fun ColumnScope.DuelShowdown(
     facts: DuelShowdownFacts,
     buddy: MomentBuddy,
     arrives: Boolean,
 ) {
-    val short = isShortForText()
-    Column(
-        Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
+    val short = stageIsShort()
+    StageObject {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (facts.won) {
                 BuddyActor(
@@ -498,49 +484,43 @@ internal fun DuelShowdown(
                 cracks = if (facts.won) 2 else shieldCracks(facts.correct, facts.passMark),
             )
         }
+    }
 
-        Text(
-            stringResource(if (facts.won) R.string.checkpoint_beat else R.string.checkpoint_not_this_time),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-        )
+    StageTitle(stringResource(if (facts.won) R.string.checkpoint_beat else R.string.checkpoint_not_this_time))
 
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            itemVerticalAlignment = Alignment.Bottom,
+    StageReadouts {
+        if (facts.brainPower > 0) StageBrainPower(facts.brainPower)
+        StageReadout(
+            if (facts.won) {
+                pluralStringResource(R.plurals.checkpoint_right_of, facts.correct, facts.correct, facts.answered)
+            } else {
+                pluralStringResource(R.plurals.checkpoint_to_win_of, facts.correct, facts.correct, facts.passMark)
+            },
         ) {
-            if (facts.brainPower > 0) StageReadout(stringResource(R.string.missions_brain_power)) { BrainPowerCount(facts.brainPower) }
-            StageReadout(
-                if (facts.won) {
-                    pluralStringResource(R.plurals.checkpoint_right_of, facts.correct, facts.correct, facts.answered)
-                } else {
-                    pluralStringResource(R.plurals.checkpoint_to_win_of, facts.correct, facts.correct, facts.passMark)
-                },
-            ) {
-                ShieldPlates(
-                    if (facts.won) facts.passMark else facts.correct,
-                    facts.passMark,
-                    Modifier.width(if (facts.brainPower > 0 && facts.badge) 96.dp else 144.dp),
-                    MeterSize.Band,
-                    spoken = false,
-                )
-            }
-            if (facts.badge) {
-                StageReadout(stringResource(R.string.checkpoint_badge)) {
-                    Box(
-                        Modifier.size(44.dp).background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        StageIcon(R.drawable.ic_search_check, MaterialTheme.colorScheme.onTertiaryContainer)
-                    }
+            ShieldPlates(
+                if (facts.won) facts.passMark else facts.correct,
+                facts.passMark,
+                Modifier.width(if (facts.brainPower > 0 && facts.badge) 96.dp else 144.dp),
+                MeterSize.Band,
+                spoken = false,
+            )
+        }
+        if (facts.badge) {
+            StageReadout(stringResource(R.string.checkpoint_badge)) {
+                Box(
+                    Modifier.size(44.dp).background(MaterialTheme.zoonk.warning.copy(alpha = BADGE_ALPHA), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    StageIcon(R.drawable.ic_search_check, MaterialTheme.zoonk.warningText)
                 }
             }
         }
-
         facts.rematch?.let { rematch ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 StageIcon(
                     if (rematch.passed) R.drawable.ic_check else R.drawable.ic_replay,
                     MaterialTheme.colorScheme.onSurfaceVariant,
@@ -552,21 +532,7 @@ internal fun DuelShowdown(
     }
 }
 
-/** A readout on the duel's ending: what it shows, its words under it. */
-@Composable
-private fun StageReadout(
-    label: String,
-    content: @Composable () -> Unit,
-) {
-    Column(
-        Modifier.semantics(mergeDescendants = true) {},
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        content()
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
-    }
-}
+private const val BADGE_ALPHA = 0.25f
 
 @Composable
 private fun StageIcon(

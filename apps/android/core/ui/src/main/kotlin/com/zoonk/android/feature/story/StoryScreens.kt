@@ -116,7 +116,7 @@ private fun doneTitle(
     )
 
 @Composable
-private fun StageBrainPower(points: Long) {
+fun StageBrainPower(points: Long) {
     StageReadout(stringResource(R.string.missions_brain_power)) { BrainPowerCount(points) }
 }
 
