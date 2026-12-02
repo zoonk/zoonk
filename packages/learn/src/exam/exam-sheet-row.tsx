@@ -18,30 +18,39 @@ import {
 } from "../_components/list-group";
 import { SheetHeader } from "../_components/sheet-header";
 
-/** One fact about the exam as a row; what it holds opens in a sheet under the same title. */
+/**
+ * One fact about the exam as a row; what it holds opens in a sheet under the same title. `row`
+ * draws the row itself, in place of the icon, title and trailing.
+ */
 export function ExamSheetRow({
   children,
   icon,
+  row,
   title,
   trailing,
 }: {
   children: React.ReactNode;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
+  row?: React.ReactNode;
   title: string;
   trailing?: string | null;
 }) {
   return (
     <Drawer>
       <DrawerTrigger render={<ListRowButton />}>
-        <ListRowLeading>
-          <ListRowIcon>{icon}</ListRowIcon>
-        </ListRowLeading>
-        <ListRowBody>
-          <ListRowContent>
-            <ListRowTitle className="font-normal">{title}</ListRowTitle>
-          </ListRowContent>
-          {trailing && <ListRowTrailing>{trailing}</ListRowTrailing>}
-        </ListRowBody>
+        {row ?? (
+          <>
+            <ListRowLeading>
+              <ListRowIcon>{icon}</ListRowIcon>
+            </ListRowLeading>
+            <ListRowBody>
+              <ListRowContent>
+                <ListRowTitle className="font-normal">{title}</ListRowTitle>
+              </ListRowContent>
+              {trailing && <ListRowTrailing>{trailing}</ListRowTrailing>}
+            </ListRowBody>
+          </>
+        )}
       </DrawerTrigger>
       <DrawerPopup>
         <SheetHeader>
