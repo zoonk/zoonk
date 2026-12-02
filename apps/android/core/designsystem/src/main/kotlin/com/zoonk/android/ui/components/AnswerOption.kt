@@ -125,18 +125,12 @@ fun AnswerOption(
     }
     val shape = RoundedCornerShape(ZoonkRadius.option)
     val arrives = LocalAnswerArrives.current && result != null
-    val dip = remember { Animatable(1f) }
+    val dip = missDip(result == AnswerResult.Wrong && picked)
     val drawn = remember { Animatable(1f) }
     LaunchedEffect(result) {
         if (!arrives) return@LaunchedEffect
-        launch {
-            drawn.snapTo(0f)
-            drawn.animateTo(1f, tween(ZoonkMotion.BASE_MILLIS, easing = ZoonkMotion.EaseOut))
-        }
-        if (result == AnswerResult.Wrong && picked) {
-            dip.animateTo(DIP_SCALE, tween(ZoonkMotion.BASE_MILLIS * 2 / 5, easing = ZoonkMotion.EaseOut))
-            dip.animateTo(1f, tween(ZoonkMotion.BASE_MILLIS * 3 / 5, easing = ZoonkMotion.EaseOut))
-        }
+        drawn.snapTo(0f)
+        drawn.animateTo(1f, tween(ZoonkMotion.BASE_MILLIS, easing = ZoonkMotion.EaseOut))
     }
     // Once checked a number key does nothing: its room stays so the words stay put, and shows the verdict only on an option
     // without a pick mark to hold it; a locked option hides its key.
@@ -165,8 +159,8 @@ fun AnswerOption(
             modifier
                 .keptWhole()
                 .graphicsLayer {
-                    scaleX = dip.value
-                    scaleY = dip.value
+                    scaleX = dip()
+                    scaleY = dip()
                 }.fillMaxWidth()
                 .clip(shape)
                 .background(tone.container)
@@ -539,6 +533,22 @@ val LocalAnswerArrives = staticCompositionLocalOf { false }
 
 /** What a press on an answer plays, where its screen has a sound for it (a lesson's pick), and nothing elsewhere. */
 val LocalAnswerPick = staticCompositionLocalOf<() -> Unit> { {} }
+
+/**
+ * Main's `animate-dip`: a missed answer (a wrong pick, a wrong blank) gives once, a press's size, as its verdict arrives
+ * ([LocalAnswerArrives]); read the scale it returns in a layer. Shown again, it stays still.
+ */
+@Composable
+fun missDip(missed: Boolean): () -> Float {
+    val arrives = LocalAnswerArrives.current
+    val dip = remember { Animatable(1f) }
+    LaunchedEffect(missed) {
+        if (!arrives || !missed) return@LaunchedEffect
+        dip.animateTo(DIP_SCALE, tween(ZoonkMotion.BASE_MILLIS * 2 / 5, easing = ZoonkMotion.EaseOut))
+        dip.animateTo(1f, tween(ZoonkMotion.BASE_MILLIS * 3 / 5, easing = ZoonkMotion.EaseOut))
+    }
+    return { dip.value }
+}
 
 private const val DIP_SCALE = 0.98f
 
