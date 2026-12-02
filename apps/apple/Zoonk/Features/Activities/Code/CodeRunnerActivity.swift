@@ -348,8 +348,9 @@ private struct CodeRunnerCanvas: View {
   /// until the refusal lifts, with the notice under it. Checked, Run stays, disabled, so nothing
   /// moves at the verdict.
   private func runControls(refusal limit: HelpLimit?) -> some View {
-    let canReset = !isChecked && (!edits.isEmpty || run != nil)
-    let resetAction: (() -> Void)? = canReset ? { reset() } : nil
+    // Start over stays once checked, unable, as Run does: the bar keeps its shape at the check.
+    let hasUndo = !edits.isEmpty || run != nil
+    let resetAction: (() -> Void)? = hasUndo ? { reset() } : nil
 
     return VStack(alignment: .leading, spacing: 12) {
       if limit?.hasWayOn != true {
@@ -360,6 +361,7 @@ private struct CodeRunnerCanvas: View {
           run: { startRun() },
           retry: retry,
           reset: resetAction,
+          canReset: !isChecked,
           shortcut: nil)
       }
 
