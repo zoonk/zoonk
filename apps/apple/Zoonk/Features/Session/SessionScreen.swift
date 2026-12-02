@@ -238,7 +238,8 @@ private struct SessionStory: View {
     let elsewhere = moment.sessionCompleted ? nil : opensElsewhere
 
     Story(
-      beats: moment.storyBeats, goalID: moment.goalId ?? moment.finishedChapter?.goalId,
+      beats: router.playback.lessonBeats ?? moment.storyBeats,
+      goalID: moment.goalId ?? moment.finishedChapter?.goalId,
       live: true,
       end: moment.sessionCompleted || elsewhere != nil ? nil : { end in AnyView(upNext(end)) },
       lastActions: elsewhere.map { next in { AnyView(openButton(next)) } },

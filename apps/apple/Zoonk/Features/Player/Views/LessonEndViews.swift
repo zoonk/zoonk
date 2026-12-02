@@ -72,7 +72,13 @@ struct LessonCompletionView: View {
           title: LocalizedStringResource("Done", table: "Player"), action: ending.done)
       }
     } else if completion.status == .saved, let summary = completion.summary {
-      story(summary)
+      if let moment = handsStory(summary) {
+        // The page the save showed stays until the session beneath takes the story over.
+        lessonEnd
+          .task { handOff(moment, beats: beats(summary)) }
+      } else {
+        story(summary)
+      }
     } else {
       lessonEnd
     }
@@ -84,6 +90,25 @@ struct LessonCompletionView: View {
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)
+  }
+
+  /// A day's lesson over the session, with nothing of its own to lead to, leaves its story to the
+  /// session, which ends it on Up next.
+  private func handsStory(_ summary: LessonCompletionSummary) -> BlockMoment? {
+    guard let moment = summary.block, !hasOwnLeads, router.tasks.dropLast().last == .session
+    else { return nil }
+
+    return moment
+  }
+
+  private func handOff(_ moment: BlockMoment, beats: [StoryBeat]) {
+    var instant = Transaction()
+    instant.disablesAnimations = true
+
+    withTransaction(instant) {
+      router.playback.finish(lesson: moment, beats: beats)
+      router.dismissTask()
+    }
   }
 
   /// A saved lesson tells its story; what it leads to (a test, a level check, the plan, a guest's
@@ -114,8 +139,12 @@ struct LessonCompletionView: View {
   }
 
   private var hasLeads: Bool {
-    block?.testChapterID != nil
-      || (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
+    block?.testChapterID != nil || hasOwnLeads
+  }
+
+  /// What only the lesson's end offers; Up next offers the chapter's test itself.
+  private var hasOwnLeads: Bool {
+    (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
       || planReveal != nil || guestEnding != nil
   }
 
