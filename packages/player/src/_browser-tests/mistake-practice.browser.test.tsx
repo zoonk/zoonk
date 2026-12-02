@@ -396,6 +396,8 @@ describe("exact lesson mistake practice", () => {
   });
 });
 
+const COMPLETION_ID = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff";
+
 const SUMMARY = {
   brainPower: 0,
   ceremony: null,
@@ -405,6 +407,7 @@ const SUMMARY = {
   missionMoment: null,
   reached: { energy: null, level: null },
   seconds: 30,
+  story: { beats: [], completionId: COMPLETION_ID, version: 1 as const },
   total: 1,
 };
 

@@ -2,6 +2,7 @@ import { StudyBlockKind } from "@zoonk/db/enums";
 import { BELT_COLORS_ORDER } from "@zoonk/utils/belt-level";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { ownedCertificateFactsSchema } from "../certificates/certificate-contract";
 import { missionSchema } from "./mission-contract";
 import { MISSION_KINDS } from "./missions/catalog";
 
@@ -62,7 +63,11 @@ export const storyBeatSchema = z
       milestoneId: uuidSchema(),
       milestoneKind: z.enum(["belt", "buddyStage", "glasses"]),
     }),
-    award.extend({ code: z.string(), kind: z.literal("certificate") }),
+    award.extend({
+      certificate: ownedCertificateFactsSchema,
+      code: z.string(),
+      kind: z.literal("certificate"),
+    }),
     beat.extend({
       chapterId: uuidSchema(),
       kind: z.literal("chapter"),

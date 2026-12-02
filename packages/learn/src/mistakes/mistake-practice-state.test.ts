@@ -63,6 +63,8 @@ function graded(answerId: string, fixed = false) {
   };
 }
 
+const COMPLETION_ID = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff";
+
 const SUMMARY: MistakePracticeSummary = {
   brainPower: 20,
   ceremony: null,
@@ -72,6 +74,7 @@ const SUMMARY: MistakePracticeSummary = {
   missionMoment: null,
   reached: NOTHING_REACHED,
   seconds: 60,
+  story: { beats: [], completionId: COMPLETION_ID, version: 1 as const },
   total: 2,
 };
 

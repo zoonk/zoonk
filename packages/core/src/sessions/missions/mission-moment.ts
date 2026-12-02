@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { hasStartedDay, isCurrentSession } from "../_utils/current-session";
+import { readFullMealReward } from "../_utils/session-snapshot";
 import { STUDY_SESSION_INCLUDE } from "../_utils/study-session-access";
 import { type MissionMomentView } from "../completion-contract";
 import { getMissionBonus } from "../missions";
@@ -17,7 +18,7 @@ function isSource(
 }
 
 /** Replays persisted off-session mission credit; returns null without credit or when now is outside the learner's day. */
-export async function loadMissionMoment({
+export async function loadMissionMomentFacts({
   now,
   source,
   timeZone,
@@ -27,7 +28,7 @@ export async function loadMissionMoment({
   source: MissionCompletionSource;
   timeZone: string;
   userId: string;
-}): Promise<MissionMomentView | null> {
+}) {
   const paying = await prisma.studySession.findFirst({
     include: STUDY_SESSION_INCLUDE,
     orderBy: [{ localDate: "desc" }, { createdAt: "desc" }],
@@ -67,10 +68,20 @@ export async function loadMissionMoment({
   const missions = await getDayMissions({ session, timeZone: zone });
 
   return {
-    completed: (document?.picks ?? [])
-      .filter((pick) => isSource(pick.completedBy, source))
-      .map((pick) => pick.kind),
-    fullMeal: { bonus: getMissionBonus(missions), paid: paying !== null },
-    missions,
+    fullMealReward: paying ? readFullMealReward(paying.startSnapshot) : null,
+    moment: {
+      completed: (document?.picks ?? [])
+        .filter((pick) => isSource(pick.completedBy, source))
+        .map((pick) => pick.kind),
+      fullMeal: { bonus: getMissionBonus(missions), paid: paying !== null },
+      missions,
+    } satisfies MissionMomentView,
   };
+}
+
+export async function loadMissionMoment(
+  input: Parameters<typeof loadMissionMomentFacts>[0],
+): Promise<MissionMomentView | null> {
+  const facts = await loadMissionMomentFacts(input);
+  return facts?.moment ?? null;
 }
