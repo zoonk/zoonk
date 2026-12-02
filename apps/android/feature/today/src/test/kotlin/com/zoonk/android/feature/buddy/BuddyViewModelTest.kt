@@ -201,116 +201,9 @@ class BuddyViewModelTest {
         )
 
     @Test
-    fun aMissionNoLongerFreeToStartReadsTheCardsAgain() =
-        runTest(dispatcher) {
-            val study = FakeStudyApi()
-            study.openings = listOf(opening("changed"))
-            var statusReads = 0
-            val status =
-                object : BuddyApi {
-                    override suspend fun status(
-                        session: AuthenticatedSession,
-                        timeZone: String,
-                    ): BuddyStatus {
-                        statusReads++
-                        throw ApiException(ApiError.Unavailable)
-                    }
-                }
-            val vm = buddy(study, status)
-
-            vm.openMission(BuddyTap(MissionOpens.Block(blockId = BLOCK, position = null)), GOAL)
-            advanceUntilIdle()
-
-            assertEquals(1, study.targets.size)
-            assertEquals(1, statusReads)
-        }
-
-    /** A first step can open the same block as a mission: only the tapped row says it failed, until the learner leaves. */
-    @Test
-    fun aFailedOpenStaysOnTheTappedRowUntilTheVisitEnds() =
-        runTest(dispatcher) {
-            val study = FakeStudyApi()
-            study.failures += ApiException(ApiError.Network)
-            val vm = buddy(study, NoStatusApi)
-            val firstStep = BuddyTap(MissionOpens.Block(blockId = BLOCK, position = null), firstStep = true)
-
-            vm.openMission(firstStep, GOAL)
-            advanceUntilIdle()
-
-            assertNull(vm.opening)
-            assertEquals(firstStep, vm.openFailed)
-
-            vm.endVisit()
-
-            assertNull(vm.openFailed)
-        }
-
-    @Test
-    fun aFailureThatLandsAfterTheLearnerLeftSaysNothing() =
-        runTest(dispatcher) {
-            val study = FakeStudyApi()
-            study.failures += ApiException(ApiError.Network)
-            val vm = buddy(study, NoStatusApi)
-
-            vm.openMission(BuddyTap(MissionOpens.Block(blockId = BLOCK, position = null)), GOAL)
-            vm.endVisit()
-            advanceUntilIdle()
-
-            assertNull(vm.opening)
-            assertNull(vm.openFailed)
-        }
-
-    @Test
-    fun aMissionOpensWhereItsBlockStartedWhileThePageStays() =
-        runTest(dispatcher) {
-            val vm = buddy(opensALesson(), NoStatusApi)
-
-            vm.openMission(BuddyTap(MissionOpens.Block(blockId = BLOCK, position = null)), GOAL)
-            advanceUntilIdle()
-
-            assertEquals(1, shownRoutes(vm).size)
-        }
-
-    @Test
-    fun aMissionOpenedAfterTheLearnerLeftOpensNothingWhenTheyComeBack() =
-        runTest(dispatcher) {
-            val vm = buddy(opensALesson(), NoStatusApi)
-
-            vm.openMission(BuddyTap(MissionOpens.Block(blockId = BLOCK, position = null)), GOAL)
-            vm.endVisit()
-            advanceUntilIdle()
-
-            assertEquals(emptyList<AppRoute>(), shownRoutes(vm))
-        }
-
-    @Test
-    fun aMissionThatOpensWhileThePageIsRecreatedOpensOnce() =
-        runTest(dispatcher) {
-            val vm = buddy(opensALesson(), NoStatusApi)
-
-            // A recreation: no page shows while the block starts; the next one shows it.
-            vm.openMission(BuddyTap(MissionOpens.Block(blockId = BLOCK, position = null)), GOAL)
-            advanceUntilIdle()
-
-            assertEquals(1, shownRoutes(vm).size)
-        }
-
-    @Test
-    fun aMissionThatOpenedBeforeThePageActedAndThenLeftOpensNothingOnReturn() =
-        runTest(dispatcher) {
-            val vm = buddy(opensALesson(), NoStatusApi)
-
-            vm.openMission(BuddyTap(MissionOpens.Block(blockId = BLOCK, position = null)), GOAL)
-            advanceUntilIdle()
-            vm.endVisit()
-
-            assertEquals(emptyList<AppRoute>(), shownRoutes(vm))
-        }
-
-    @Test
     fun aSaveThatLandsWhileThePageIsRecreatedClosesTheEditorOnce() =
         runTest(dispatcher) {
-            val vm = buddy(FakeStudyApi(), NoStatusApi)
+            val vm = buddy()
 
             // A recreation: no page acts while the change saves; the next one closes its editor.
             vm.saveEdit(BuddyKind.Noodle, BuddyGlasses.Star, "Nox")
@@ -324,7 +217,7 @@ class BuddyViewModelTest {
     @Test
     fun aSaveThatLandsAfterTheLearnerLeftClosesNothingOnReturn() =
         runTest(dispatcher) {
-            val vm = buddy(FakeStudyApi(), NoStatusApi)
+            val vm = buddy()
 
             vm.saveEdit(BuddyKind.Noodle, BuddyGlasses.Star, "Nox")
             vm.endVisit()
@@ -336,7 +229,7 @@ class BuddyViewModelTest {
     @Test
     fun aSaveThatFailsAfterTheLearnerLeftSaysNothingOnReturn() =
         runTest(dispatcher) {
-            val vm = buddy(FakeStudyApi(), NoStatusApi, profileFails = true)
+            val vm = buddy(profileFails = true)
 
             vm.saveEdit(BuddyKind.Noodle, BuddyGlasses.Star, "Nox")
             vm.endVisit()
@@ -345,38 +238,19 @@ class BuddyViewModelTest {
             assertEquals(false, vm.editorSaveFailed)
         }
 
-    private fun opensALesson() =
-        FakeStudyApi().apply {
-            openings =
-                listOf(opening("lesson", "blockId" to BLOCK.toString(), "lessonId" to LESSON, "sessionId" to SESSION.toString()))
-        }
-
-    /** The route the page owes its visit, which `BuddyScreen` opens and then acknowledges. */
-    private fun shownRoutes(vm: BuddyViewModel): List<AppRoute> = listOfNotNull(vm.route.value)
-
     private fun TestScope.buddy(
-        study: FakeStudyApi = FakeStudyApi(),
-        status: BuddyApi = NoStatusApi,
         profileFails: Boolean = false,
         tutor: TutorStore? = null,
         saved: SavedStateHandle = SavedStateHandle(),
     ): BuddyViewModel {
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))
         return BuddyViewModel(
-            BuddyStore(status, cache, { "UTC" }, cache.resource(Audience.SignedIn) { learnerSummary() }, backgroundScope),
             LearningProfileStore(ProfileApi(profileFails), cache),
-            StudyOpener(study, { _, _ -> error("Not used") }, cache, { "UTC" }),
             tutor ?: tutorStore(FakeTutorApi(), cache, session),
             saved,
         )
     }
 
-    private object NoStatusApi : BuddyApi {
-        override suspend fun status(
-            session: AuthenticatedSession,
-            timeZone: String,
-        ): BuddyStatus = error("Not used")
-    }
 
     private class ProfileApi(
         private val fails: Boolean,

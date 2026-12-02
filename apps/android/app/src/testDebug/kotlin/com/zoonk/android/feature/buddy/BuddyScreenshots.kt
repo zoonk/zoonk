@@ -14,7 +14,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature
@@ -44,7 +44,6 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.BuddyFirstSteps
 import com.zoonk.api.models.BuddyStatus
 import com.zoonk.api.models.LearnerSummaryLevel
 import com.zoonk.api.models.Memory
@@ -150,30 +149,6 @@ class BuddyScreenshots {
     fun book() = capture("buddy-book", dark = false, fold = true)
 
     @Test
-    @Config(qualifiers = "pt-w411dp-h891dp-xxhdpi")
-    fun daySheetPortuguese() = capture("buddy-day-sheet-pt", dark = false, day = true)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun daySheet() = capture("buddy-day-sheet", dark = false, day = true)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun daySheetDark() = capture("buddy-day-sheet-dark", dark = true, day = true)
-
-    @Test
-    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun daySheetWide() = capture("buddy-day-sheet-wide", dark = false, day = true)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun daySheetWaiting() = capture("buddy-day-sheet-waiting", dark = false, status = STATUS.copy(firstSteps = WAITING), day = true)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun daySheetAllTried() = capture("buddy-day-sheet-all-tried", dark = false, status = STATUS.copy(firstSteps = ALL_TRIED), day = true)
-
-    @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun callsNoMissionsPhone() =
         capture("calls-no-missions-phone", dark = false, status = STATUS.copy(today = STATUS.today?.copy(missions = emptyList())))
@@ -192,7 +167,6 @@ class BuddyScreenshots {
         current: String? = rows.firstOrNull()?.id,
         sheet: Boolean = false,
         more: Boolean = false,
-        day: Boolean = false,
         fold: Boolean = false,
     ) {
         // A signed-in learner, as only one gets the list: the session first, since a new session drops what was read before it.
@@ -243,16 +217,9 @@ class BuddyScreenshots {
         compose.waitForIdle()
         val file = File(folder, "$name.png").apply { parentFile?.mkdirs() }
         if (sheet) {
-            compose.onNodeWithContentDescription(compose.activity.getString(R.string.buddy_page_conversations)).tapForRender()
+            compose.onNodeWithText(status.buddy.name ?: compose.activity.getString(R.string.buddy_name_zu)).tapForRender()
             compose.waitForIdle()
-            writeRender(file, compose.onNode(isDialog()).captureRender().asAndroidBitmap())
-            return
-        }
-        if (day) {
-            val buddy = status.buddy.name ?: compose.activity.getString(R.string.buddy_name_zu)
-            compose
-                .onNodeWithContentDescription(compose.activity.getString(R.string.buddy_page_energy_named, buddy), substring = true)
-                .tapForRender()
+            compose.onNodeWithText(compose.activity.getString(R.string.buddy_page_past_conversations)).tapForRender()
             compose.waitForIdle()
             writeRender(file, compose.onNode(isDialog()).captureRender().asAndroidBitmap())
             return
@@ -311,28 +278,6 @@ class BuddyScreenshots {
                     .copy(question = "Why am I studying this today?", createdAt = now - 1.days),
                 turn("q2", TutorTurn.Status.Completed, "Sure: I made this week lighter. Take a look below.")
                     .copy(question = "I want to study less this week", createdAt = now),
-            )
-        }
-
-        val WAITING: BuddyFirstSteps by lazy {
-            ApiJson.decodeFromString(
-                """
-                {"done":0,"total":3,"steps":[
-                  {"kind":"somethingNew","status":"today","opens":{"kind":"block","blockId":"$BLOCK"}},
-                  {"kind":"challenge","status":"today","waitReason":"lessons","opens":{"kind":"block","blockId":"$BLOCK"}},
-                  {"kind":"askBuddy","status":"available","opens":{"kind":"buddy"}}]}
-                """.trimIndent(),
-            )
-        }
-
-        val ALL_TRIED: BuddyFirstSteps by lazy {
-            ApiJson.decodeFromString(
-                """
-                {"done":3,"total":3,"completedOn":"2026-10-29","steps":[
-                  {"kind":"somethingNew","status":"done"},
-                  {"kind":"askBuddy","status":"done"},
-                  {"kind":"review","status":"done"}]}
-                """.trimIndent(),
             )
         }
 
