@@ -50,7 +50,8 @@ fun HelpScreen(
     val context = LocalContext.current
     val portuguese = currentLocale().language == "pt"
 
-    val form = viewModel { FeedbackViewModel(app.feedback, FeedbackTarget(screen = "support"), handle = createSavedStateHandle()) }
+    val form =
+        viewModel { FeedbackViewModel(app.feedback, FeedbackTarget(screen = "support"), handle = createSavedStateHandle(), topics = true) }
     val accountEmail = accountEmail(app)
 
     PageScaffold(

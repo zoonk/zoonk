@@ -55,6 +55,7 @@ class FeedbackSender(
         target: FeedbackTarget,
         email: String?,
         message: String,
+        topic: FeedbackSubmissionContext.Topic? = null,
     ): Boolean =
         try {
             val context =
@@ -65,6 +66,7 @@ class FeedbackSender(
                     platform = FeedbackSubmissionContext.Platform.ANDROID,
                     screen = target.screen,
                     reportType = target.reportType,
+                    topic = topic,
                 )
             api.send(
                 sessions.current,
@@ -88,7 +90,10 @@ class FeedbackViewModel(
     val target: FeedbackTarget,
     initialMessage: String = "",
     handle: SavedStateHandle,
+    topics: Boolean = false,
 ) : ViewModel() {
+    /** What the message is about, picked on Help, as main's: null where the form has no topics. */
+    var topic by handle.saveable(key = "topic") { mutableStateOf(if (topics) FeedbackSubmissionContext.Topic.QUESTION else null) }
     val messageField = handle.saveable(key = "message", saver = TextFieldState.Saver) { TextFieldState(initialMessage) }
     val emailField = handle.saveable(key = "email", saver = TextFieldState.Saver) { TextFieldState() }
     val message get() = messageField.text.toString()
@@ -133,7 +138,7 @@ class FeedbackViewModel(
         val submitted = message
         status = FeedbackStatus.Sending
         viewModelScope.launch {
-            val sent = sender.send(target, email, submitted.trim())
+            val sent = sender.send(target, email, submitted.trim(), topic)
             if (sent) messageField.clearText()
             sentFrom = message to typedEmail
             status = if (sent) FeedbackStatus.Sent else FeedbackStatus.Failed
