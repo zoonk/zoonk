@@ -125,6 +125,8 @@ export type LimitNoticeProps = {
   allowance?: Allowance | null;
   className?: string;
   linkComponent: LimitLink;
+  /** What's limited, drawn, where a lock would say less (the paperclip for uploads). */
+  mark?: ReactNode;
   routes: { signUp: string; upgrade: string };
 };
 
