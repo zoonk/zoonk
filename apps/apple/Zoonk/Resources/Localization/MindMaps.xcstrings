@@ -5350,6 +5350,52 @@
           }
         }
       }
+    },
+    "%lld chapters with no map" : {
+      "comment" : "The one row the chapters without a map fold behind once no new map can start",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld chapter with no map"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld chapters with no map"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld left today" : {
+      "comment" : "Beside the cells of mind maps a free learner can still start today, as in “2 left today”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld left today"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld left today"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
