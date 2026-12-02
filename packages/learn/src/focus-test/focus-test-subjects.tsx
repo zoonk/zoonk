@@ -90,15 +90,18 @@ export function FocusSubjects({
   subjects: readonly FocusTestSubject[];
 }) {
   return (
-    <ol className="-mx-2.5 flex flex-col gap-2" data-slot="focus-subjects">
+    <ol className="flex flex-col gap-2" data-slot="focus-subjects">
       {rows.map((row) => {
         const subject = findSubject(subjects, row.subject.key);
 
         return (
-          <li className="bg-warning/10 rounded-2xl px-2.5" key={row.subject.key}>
-            <ListRow>
+          <li key={row.subject.key}>
+            <ListRow
+              className="data-highlighted:before:bg-warning/10 before:inset-y-0 before:rounded-2xl"
+              data-highlighted=""
+            >
               <ListRowLeading>
-                <ListRowIcon className="text-warning size-5 [&_svg]:size-5">
+                <ListRowIcon className="text-warning">
                   <CrosshairIcon />
                 </ListRowIcon>
               </ListRowLeading>
