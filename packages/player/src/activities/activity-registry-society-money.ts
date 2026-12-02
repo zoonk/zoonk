@@ -22,6 +22,13 @@ export const societyMoneyRenderers: ActivityRendererMap<
   }),
   lineCrossing: defineActivityRenderer({
     badge: "moveLine",
+    explain: {
+      load: () =>
+        import("./line-crossing/line-crossing-explain").then(
+          (module) => module.LineCrossingExplain,
+        ),
+      when: ({ isCorrect }) => !isCorrect,
+    },
     load: () =>
       import("./line-crossing/line-crossing-activity").then(
         (module) => module.LineCrossingActivity,

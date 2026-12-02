@@ -21,12 +21,12 @@ import {
   shiftAxis,
 } from "./line-crossing-model";
 import {
-  LineCrossingAnswer,
   LineCrossingChanges,
   LineCrossingDescription,
   useChangeWords,
   useLineWords,
 } from "./line-crossing-parts";
+import { shiftOffset } from "./line-crossing-shift";
 
 type LineCrossingProps = ActivityRendererProps<"lineCrossing">;
 type Content = LineCrossingProps["content"];
@@ -35,13 +35,8 @@ type FieldLine = Fields["lines"][number];
 
 const NOT_MOVED: LineOffsets = {};
 
-function realOffset(fields: Fields): number {
-  const { amount, direction } = fields.shift;
-  return direction === "right" || direction === "up" ? amount : -amount;
-}
-
 function realMove(fields: Fields): LineOffsets {
-  return moveLine(fields.shift.line, realOffset(fields));
+  return moveLine(fields.shift.line, shiftOffset(fields.shift));
 }
 
 const SAME_VALUE = 1e-9;
@@ -182,16 +177,6 @@ export function LineCrossingActivity({
         xChange={xChange}
         yChange={yChange}
       />
-
-      {showsAnswer && (
-        <LineCrossingAnswer
-          axis={axis}
-          fields={fields}
-          isInteraction={check.kind === "interaction"}
-          offsets={offsets}
-          realOffset={realOffset(fields)}
-        />
-      )}
 
       <LineCrossingDescription
         computed={
