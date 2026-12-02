@@ -32,6 +32,7 @@ struct ReminderOfferState: Equatable {
 struct ReminderOfferRow: View {
   @Binding var offer: ReminderOfferState
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.scenePhase) private var scenePhase
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PushNotifications.self) private var notifications
@@ -77,7 +78,34 @@ struct ReminderOfferRow: View {
   }
 
   private var row: some View {
-    HStack(spacing: 12) {
+    Group {
+      // At accessibility sizes the time and the switch get a line of their own under the words.
+      if dynamicTypeSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: 8) {
+          words
+
+          HStack {
+            timePicker
+            Spacer()
+            toggle
+          }
+        }
+      } else {
+        HStack(spacing: 12) {
+          words
+          timePicker
+          toggle
+        }
+      }
+    }
+    .disabled(!isAnswerable)
+    .padding(.vertical, 12)
+    .overlay(alignment: .top) { Divider() }
+    .overlay(alignment: .bottom) { Divider() }
+  }
+
+  private var words: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 12) {
       Image(systemName: "bell")
         .foregroundStyle(.mutedForeground)
         .accessibilityHidden(true)
@@ -92,24 +120,25 @@ struct ReminderOfferRow: View {
           .foregroundStyle(.mutedForeground)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-
-      DatePicker(selection: timeBinding, displayedComponents: .hourAndMinute) {
-        Text("Reminder time", tableName: "Reminders", comment: "The time study reminders go out")
-      }
-      .labelsHidden()
-      .environment(\.timeZone, .gmt)
-      .fixedSize()
-
-      Toggle(isOn: switchBinding) {
-        Text("Remind me", tableName: "Reminders", comment: "Turns study reminders on")
-      }
-      .labelsHidden()
-      .fixedSize()
     }
-    .disabled(!isAnswerable)
-    .padding(.vertical, 12)
-    .overlay(alignment: .top) { Divider() }
-    .overlay(alignment: .bottom) { Divider() }
+  }
+
+  private var timePicker: some View {
+    DatePicker(selection: timeBinding, displayedComponents: .hourAndMinute) {
+      Text("Reminder time", tableName: "Reminders", comment: "The time study reminders go out")
+    }
+    .labelsHidden()
+    .environment(\.timeZone, .gmt)
+    .fixedSize()
+  }
+
+  private var toggle: some View {
+    Toggle(isOn: switchBinding) {
+      Text("Remind me", tableName: "Reminders", comment: "Turns study reminders on")
+    }
+    .labelsHidden()
+    .tint(.success)
+    .fixedSize()
   }
 
   /// How the reminder comes and on which days, or the zone it goes by when it isn't this phone's.
