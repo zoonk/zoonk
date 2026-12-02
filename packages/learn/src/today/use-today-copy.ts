@@ -60,9 +60,14 @@ export function useIsDayOff(): boolean {
   return !pastDate && (state === "rest" || (state === "done" && restDay));
 }
 
+/** Every block skipped, or the skipped ones put back for later: nothing is left to do today. */
 export function useAllBlocksSkipped(): boolean {
   const { today } = useTodayScreen();
   const { blocks, state } = today.session;
+
+  if (blocks.length > 0 && blocks.every((block) => block.status === "skipped")) {
+    return true;
+  }
 
   return state === "ahead" && blocks.some((block) => block.skip === "putBack");
 }
