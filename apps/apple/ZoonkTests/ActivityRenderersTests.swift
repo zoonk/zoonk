@@ -418,9 +418,11 @@ final class ActivityRenderersTests: XCTestCase {
 
     let made = [link("plow", "dust"), link("dust", "plow")]
     let graded = fields.shownLinks(learnerLinks: made, isChecked: true, isGuided: false)
-    XCTAssertEqual(graded.map(\.state), [.correct, .incorrect], "the board adds no link at the check")
     XCTAssertEqual(
-      fields.compared(made).map(\.state), [.correct, .incorrect, .missed], "Explain names the missed")
+      graded.map(\.state), [.correct, .incorrect], "the board adds no link at the check")
+    XCTAssertEqual(
+      fields.compared(made).map(\.state), [.correct, .incorrect, .missed],
+      "Explain names the missed")
   }
 
   func testCauseEffectLinksAreASet() throws {
