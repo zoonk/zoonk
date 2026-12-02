@@ -29,15 +29,8 @@
     <string name="mock_chooser_day_without">Day %1$d, without %2$s</string>
     <!-- The whole exam's option that leaves out tests the learner hasn't picked an option for yet. %1$s lists them, such as "Specialty knowledge (P3)". -->
     <string name="mock_chooser_full_exam_without">The full exam, without %1$s</string>
-    <!-- Under an option: the mock exam leaves out the exam's written part. -->
-    <string name="mock_chooser_no_written_part">No written part</string>
-    <!-- A mock exam's size: its number of questions, then its time limit. -->
-    <plurals name="mock_chooser_option_size">
-        <item quantity="one">%1$d question · %2$s</item>
-        <item quantity="other">%1$d questions · %2$s</item>
-    </plurals>
     <string name="mock_chooser_failed">We couldn\'t start the mock exam. Try again.</string>
-    <!-- After a mock exam's size and time limit: about how long learners usually take. -->
-    <string name="mock_chooser_usually">usually %1$s</string>
     <string name="mock_chooser_last_mock">Your last mock exam</string>
+    <!-- A mock exam option that is only the exam's written part, an essay. -->
+    <string name="mock_chooser_essay">Essay</string>
 </resources>
