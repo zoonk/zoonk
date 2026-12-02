@@ -13,7 +13,7 @@
   "checkpoint_hit": "0edd917eb44bd30a814c5bf66386c1629d698053644b69571626789ca16b612d",
   "checkpoint_misses": "ac1647e88d77420063525782adbc4548c09df4ab7d8401ba7a416555f441ba97",
   "checkpoint_misses_value": "2e99e009a6cd13f0429dca3beb3676217c7dee3c24ef13c1dece41381ce79260",
-  "checkpoint_more_and_he_wins": "827f7cea16aff21dd18d85c4acf7b3a331719a1466c1a8e570deec69244d6809",
+  "checkpoint_more_and_he_wins": "f2f957c3cb8eede5fccaea49594513ead908e38472dbc60bf2e1f66720eefa60",
   "checkpoint_more_to_win": "a4cc5b8985861559ae64215424c1ecbe00aee55b5e0acdb4f66cf662e3a47154",
   "checkpoint_new_try_next": "e68fcae2c56972b385e0892c817102750206487945a9f9347b885fd100eb898c",
   "checkpoint_new_try_tomorrow": "01f61a59d7b29ef9881550ce06d8ced59ae20d0e594e67de6865aa326d4e2110",
@@ -137,11 +137,11 @@
         <item quantity="many">%d ancora per vincere</item>
         <item quantity="other">%d ancora per vincere</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first. -->
+    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first. -->
     <plurals name="checkpoint_more_and_he_wins">
-        <item quantity="one">%d ancora e vince lui</item>
-        <item quantity="many">%d ancora e vince lui</item>
-        <item quantity="other">%d ancora e vince lui</item>
+        <item quantity="one">%d in più e vince il Briccone</item>
+        <item quantity="many">%d in più e vince il Briccone</item>
+        <item quantity="other">%d in più e vince il Briccone</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won. -->
     <string name="checkpoint_shield_broken">Scudo rotto</string>

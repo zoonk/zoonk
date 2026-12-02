@@ -59,6 +59,7 @@
   "navigation_exam": "8dd9ee40896da2e847bfb87fb072ed4a2d73b80cb5dbca50e073bd72bf3319a6",
   "navigation_mind_maps": "324a68241b7d169e35fee3ff4af6f72dd461b60b3ce7b48ded59135e7fcfb3bc",
   "navigation_mistakes": "33c940f405b0aebe8ee852196c4570afd5188f05a1fd3d5b02864bcc9a6440a3",
+  "navigation_mock_exam": "98b72c709d3c6873e3a292ed4e01a9470b9d20f229d3d9596eac4b35d2a131a6",
   "navigation_plan": "629ad233c314ca403c83cf2bb3498296954c247f607d76df1050d681049820f2",
   "navigation_saved_lessons": "3091ad42fab16f8098334bb9ed8b90d4e219f7b0a44919bb58447bcc47793fe8",
   "navigation_speaking": "4ef54b7141e311cb926dbf42ee8bfa89b1ae1cdd7281b70c854a8f8909b9375b",
@@ -100,6 +101,7 @@
     <string name="navigation_saved_lessons">Lecciones guardadas</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished, to do them again. -->
     <string name="navigation_completed_lessons">Lecciones completadas</string>
+    <string name="navigation_mock_exam">Simulacro de examen</string>
     <string name="navigation_exam">Tu examen</string>
     <string name="navigation_speaking">Expresión oral</string>
     <string name="navigation_mind_maps">Mapas mentales</string>

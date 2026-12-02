@@ -3,6 +3,7 @@
 {
   "mock_chooser_all_tests": "a59c48fb6a27c9dc9f1567c4803842e4a4570176001bc0cd2d2a57069c787446",
   "mock_chooser_an_essay": "ac8b6fe3de5e01e8cb84c03f49d1571bba155e73fd38cf944fec6762c1f8472a",
+  "mock_chooser_bar_title": "8904802333acf04b683b1b9e68144501c99738d9c81bf1da16d685cf4743052d",
   "mock_chooser_both_tests": "1e353c2ca3d96b9267b842a895e5d625735d7bbd2045e03c8c1624e104e4fafc",
   "mock_chooser_day": "d86c8ad1de5e1c4eb67b678975fbbd2de4662bb6744ea20eb796cea68f52fe4e",
   "mock_chooser_day_without": "91a0c45338efff009ea4eca6351241652ee83a41ac59a79bb0f335f2ac265e05",
@@ -24,6 +25,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="mock_chooser_bar_title">Dodatkowy egzamin próbny</string>
     <string name="mock_chooser_title">Podejdź do egzaminu próbnego</string>
     <string name="mock_chooser_line">Limit czasu jak na prawdziwym egzaminie. Wynik zobaczysz na końcu.</string>
     <string name="mock_chooser_start">Zacznij</string>

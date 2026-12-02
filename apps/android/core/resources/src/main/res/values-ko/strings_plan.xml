@@ -378,6 +378,7 @@
   "plan_score_percent": "f375d3e5e4f46e2f168b5380677899195df22b84a0c40d878981d3242c7cca56",
   "plan_score_percent_range": "ba7368eee6be76b5ddc4cb0d665dea02479b270afe32f15d1fcd3a1808613b96",
   "plan_score_range": "2905eca82b869fb9661bca8d8734b810803a70c1b1189d34f43875208cefbec6",
+  "plan_see": "dd4b7affae0c3b27910c5ff037d692f4ff6bfb24ab5e05ab327828e291a3c67b",
   "plan_see_changes": "a3288553cfd88bf08baeae3f2994641a4c8735301958b0e87a76ce131c534533",
   "plan_setup_left_description": "e7270708459964b6746f18696aa930cafcaac87ed9451ca8dcf8fb4f931e17d1",
   "plan_setup_left_title": "1e7bbd8b2fa4df4928ec35440d36374ad051319eaa6b8a378222460213f55d35",
@@ -1078,6 +1079,8 @@
     <string name="plan_adjust">조정하기</string>
     <string name="plan_go_to_today">오늘</string>
     <string name="plan_suggestion">계획 제안</string>
+    <!-- Opens what a suggested change to the plan would change. -->
+    <string name="plan_see">보기</string>
     <string name="plan_updated">계획을 바꿨어요</string>
     <string name="plan_updated_sentence">계획을 수정했어요.</string>
     <string name="plan_see_changes">달라지는 내용 보기</string>

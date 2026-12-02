@@ -13,7 +13,7 @@
   "checkpoint_hit": "b6881a0513422047d617d0ef4fa76a0a2b7c08cbc3a68df64a04827b0a6a7949",
   "checkpoint_misses": "977f4c602b55322e618ed09f436c746b7cfd23cbb8d6c177e1b5b1bf16fcbe08",
   "checkpoint_misses_value": "cc8405952983fe79692b87f243b5965cb663d39263fc123c376634f631aa11df",
-  "checkpoint_more_and_he_wins": "e4d53f962af6a95b727e7e6485f1b55803319281c9e2fc9e95ffc824cffde323",
+  "checkpoint_more_and_he_wins": "a3b6521ed71273409eb260127ac0bee438c6e4d741606ed351944688bd869f4d",
   "checkpoint_more_to_win": "4dfdadf7f2f7a788d5c84a009ca4ca41cc7f1acb1b7457fbe2735d5387fda6b6",
   "checkpoint_new_try_next": "71ee6f7ab7ff0e45f4a792cdc557de9c3e2c21584faa225bd947a3fee55c6f5a",
   "checkpoint_new_try_tomorrow": "0b088ec25e517c1ef53554b362ca6cde25b59586f4d2d7cdd6fe6e13512f6dff",
@@ -125,9 +125,9 @@
     <plurals name="checkpoint_more_to_win">
         <item quantity="other">%d개 더 맞히면 승리</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first. -->
+    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first. -->
     <plurals name="checkpoint_more_and_he_wins">
-        <item quantity="other">%d번 더 틀리면 트릭스터가 이겨요</item>
+        <item quantity="other">틀린 답을 %d개 더 고르면 트릭스터가 이겨요</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won. -->
     <string name="checkpoint_shield_broken">방패가 깨졌어요</string>

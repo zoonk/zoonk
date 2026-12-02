@@ -378,6 +378,7 @@
   "plan_score_percent": "df6dd61ac0b4754731c69fe6991dfb3e6dcf62e6ae3aeae9871efa82066cf306",
   "plan_score_percent_range": "90b46bec5a13c780a6c32cd695259cb3735c9a589b097c9534e4c946fe99925b",
   "plan_score_range": "5303f4fc768842b96cef40c9722c9fbd87fbd5f28a0453f5a783af7526883811",
+  "plan_see": "fc3eef6a49edc8784648c53e6cbfda1ccf1ac965bac042a3b2a173295227fb51",
   "plan_see_changes": "9f2e01f0deeba8f07a06c94cc67290a2fd59fa7481cd022badf04ffe541d92fe",
   "plan_setup_left_description": "e64639080b699003d3491dcde14c45f52c6d658202e1bb3e22008b1cee6ea7e3",
   "plan_setup_left_title": "a19244006f0413a12dc59a8cf2fe36a5603edd02bdf804570f26f9103c57c62d",
@@ -1078,6 +1079,8 @@
     <string name="plan_adjust">調整する</string>
     <string name="plan_go_to_today">今日</string>
     <string name="plan_suggestion">学習計画の提案</string>
+    <!-- Opens what a suggested change to the plan would change. -->
+    <string name="plan_see">見る</string>
     <string name="plan_updated">学習計画を更新しました</string>
     <string name="plan_updated_sentence">学習計画を更新しました。</string>
     <string name="plan_see_changes">変更内容を見る</string>
