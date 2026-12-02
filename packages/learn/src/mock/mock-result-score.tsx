@@ -27,7 +27,7 @@ function useScore(result: MockResult): { caption: string; value: string } {
 
   if (result.net) {
     return {
-      caption: t("Score out of {max}", { max: String(result.net.max) }),
+      caption: t("Score out of {max}", { max: number(result.net.max) }),
       value: number(result.net.net),
     };
   }
@@ -36,7 +36,7 @@ function useScore(result: MockResult): { caption: string; value: string } {
     caption: t("Right answers"),
     value: t("{correct} of {total}", {
       correct: number(result.correct),
-      total: String(result.total),
+      total: number(result.total),
     }),
   };
 }
