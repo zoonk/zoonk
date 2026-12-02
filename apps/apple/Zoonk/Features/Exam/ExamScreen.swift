@@ -726,12 +726,10 @@ private struct ExamSubjectsSection: View {
 
   var body: some View {
     if !exam.isLastDays, let subjects = exam.progress?.subjects, !subjects.isEmpty {
-      let hues = ExamAreas.subjects(subjects.map(\.name))
-
       Section {
         ForEach(subjects) { subject in
           ExamAreaRow(
-            name: subject.name, subject: hues[subject.name] ?? nil,
+            name: subject.name, color: subject.colorKey,
             share: Double(subject.percents.last ?? 0) / 100)
         }
       } header: {
@@ -1185,7 +1183,7 @@ private struct ExamScoringRow: View {
 /// at accessibility sizes.
 private struct ExamAreaRow: View {
   let name: String
-  let subject: CourseCategory?
+  let color: ExamAreaColor
   let share: Double
 
   @ScaledMetric(relativeTo: .caption) private var meterWidth = 80.0
@@ -1193,7 +1191,7 @@ private struct ExamAreaRow: View {
   var body: some View {
     AccessibilityStack(spacing: 12, stackedSpacing: 6) {
       HStack(spacing: 12) {
-        AreaDot(subject: subject)
+        AreaDot(color: color)
 
         Text(name)
           .typeStyle(.rowTitle)

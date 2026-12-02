@@ -55,8 +55,6 @@ struct FocusOtherSubjects: View {
     let others = subjects.filter { !focusKeys.contains($0.key) }
 
     if !others.isEmpty {
-      let hues = ExamAreas.subjects(subjects.map(\.rowName))
-
       Section {
         ForEach(others) { subject in
           let unchecked = subject.state == .notChecked
@@ -66,7 +64,7 @@ struct FocusOtherSubjects: View {
               RowSymbol("pencil.line")
                 .foregroundStyle(.mutedForeground)
             } else {
-              AreaDot(subject: hues[subject.rowName] ?? nil)
+              AreaDot(color: subject.colorKey)
                 .frame(width: MarkColumnMetrics.width)
             }
           } content: {

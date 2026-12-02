@@ -160,6 +160,7 @@ struct MockCurrent: Hashable, Decodable, Sendable {
 
 struct MockResult: Hashable, Decodable, Sendable {
   struct Area: Hashable, Decodable, Sendable {
+    var colorKey: ExamAreaColor
     var correct: Double
     var name: String
     var score: IRT?
@@ -727,6 +728,8 @@ struct MockOptions: Hashable, Decodable, Sendable {
   }
 
   var access: Access
+  /// Each area's color, by the exact name the options list it under.
+  var areaColors: [String: ExamAreaColor]
   var examDocument: ExamDocument
   var examName: String
   var lastMock: ExamMockSummary?

@@ -723,20 +723,16 @@ private struct MockAreaSection: View {
   @ScaledMetric(relativeTo: .footnote) private var figureWidth = 64.0
 
   var body: some View {
-    let subjects = ExamAreas.subjects(result.areas.map(\.name))
-
     Section {
       ForEach(result.areas.sorted { width($0) > width($1) }, id: \.name) { area in
         let topics = result.topics.filter { $0.area == area.name }
-        let subject = subjects[area.name] ?? nil
-
         if topics.isEmpty {
-          row(area, subject: subject)
+          row(area)
         } else {
           DisclosureGroup(isExpanded: $opened.contains("area:\(area.name)")) {
             MockTopicRows(topics: topics, opened: $opened.contains("topics:\(area.name)"))
           } label: {
-            row(area, subject: subject)
+            row(area)
           }
         }
       }
@@ -752,14 +748,14 @@ private struct MockAreaSection: View {
   /// Stacked at accessibility sizes: the dot and the figure, then the name, then the band across
   /// the row.
   @ViewBuilder
-  private func row(_ area: MockResult.Area, subject: CourseCategory?) -> some View {
+  private func row(_ area: MockResult.Area) -> some View {
     let name = Text(area.name).fontWeight(.medium)
 
     Group {
       if isStacked {
         VStack(alignment: .leading, spacing: 8) {
           HStack(spacing: 12) {
-            AreaDot(subject: subject)
+            AreaDot(color: area.colorKey)
             Spacer(minLength: 8)
             figure(area)
           }
@@ -773,7 +769,7 @@ private struct MockAreaSection: View {
         }
       } else {
         HStack(spacing: 12) {
-          AreaDot(subject: subject)
+          AreaDot(color: area.colorKey)
 
           name
             .frame(maxWidth: .infinity, alignment: .leading)

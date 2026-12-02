@@ -196,16 +196,16 @@ struct MockIntro: View {
 
   @ViewBuilder
   private var shapeMarks: some View {
-    let areas = challenge.sections.compactMap(\.name)
+    let areas = challenge.sections.compactMap { section in
+      section.name.map { (name: $0, color: ExamAreaColor(key: section.colorKey?.value1.rawValue)) }
+    }
     let written = askedWritten
 
     if areas.count > 1 || !written.isEmpty {
-      let subjects = ExamAreas.subjects(areas)
-
       HStack(spacing: 6) {
         if areas.count > 1 {
-          ForEach(areas, id: \.self) { area in
-            AreaDot(subject: subjects[area] ?? nil)
+          ForEach(areas, id: \.name) { area in
+            AreaDot(color: area.color)
           }
         }
 
@@ -216,7 +216,8 @@ struct MockIntro: View {
         }
       }
       .accessibilityElement(children: .ignore)
-      .accessibilityLabel(Text((areas + written.map(\.name)).formatted(.list(type: .and))))
+      .accessibilityLabel(
+        Text((areas.map(\.name) + written.map(\.name)).formatted(.list(type: .and))))
     }
   }
 

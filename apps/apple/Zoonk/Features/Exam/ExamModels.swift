@@ -90,6 +90,7 @@ struct ExamView: Hashable, Decodable, Sendable {
 
     struct Subject: Hashable, Decodable, Sendable, Identifiable {
       var change: Int?
+      var colorKey: ExamAreaColor
       var name: String
       var percents: [Int]
 

@@ -1,61 +1,28 @@
 import SwiftUI
 
-/// Main's `getAreaSubjects`: an exam's areas carry no course subject, so each takes a hue from its
-/// name, and the same area is the same dot on every page whichever others it's listed with. Two
-/// that would share one take the next free hue, in the order given.
-enum ExamAreas {
-  /// Hues far apart on the wheel; nil is `general`.
-  private static let hues: [CourseCategory?] = [
-    .languages, nil, .geography, .health, .business, .math, .history, .tech,
-  ]
+/// An exam area's color, from the API: one per goal, so an area is the same dot on every page.
+/// `general`, and a key this version doesn't know, take the default mark.
+struct ExamAreaColor: Hashable, Decodable, Sendable {
+  let subject: CourseCategory?
 
-  static func subjects(_ names: [String]) -> [String: CourseCategory?] {
-    var taken = Set<Int>()
-    var subjects: [String: CourseCategory?] = [:]
-
-    for name in names where subjects[name] == nil {
-      let preferred = hashSeed(name) % hues.count
-      let hue =
-        (0..<hues.count).map { (preferred + $0) % hues.count }.first { !taken.contains($0) }
-        ?? preferred
-
-      taken.insert(hue)
-      subjects[name] = hues[hue]
-    }
-
-    return subjects
+  init(key: String?) {
+    subject = key.flatMap(CourseCategory.init(rawValue:))
   }
 
-  /// Main's `hashSeed`: each UTF-16 position's code point, as JavaScript's `codePointAt` reads it.
-  static func hashSeed(_ text: String) -> Int {
-    let units = Array(text.utf16)
-    var hash = 0
-
-    for (index, unit) in units.enumerated() {
-      var code = Int(unit)
-
-      if UTF16.isLeadSurrogate(unit), index + 1 < units.count,
-        UTF16.isTrailSurrogate(units[index + 1])
-      {
-        code = 0x10000 + ((Int(unit) - 0xD800) << 10) + (Int(units[index + 1]) - 0xDC00)
-      }
-
-      hash = (hash * 31 + code) % 2_147_483_647
-    }
-
-    return hash
+  init(from decoder: any Decoder) throws {
+    self.init(key: try decoder.singleValueContainer().decode(String.self))
   }
 }
 
 /// Main's `AreaDot`: an exam area's hue.
 struct AreaDot: View {
-  let subject: CourseCategory?
+  let color: ExamAreaColor?
 
   @ScaledMetric(relativeTo: .body) private var size = 10.0
 
   var body: some View {
     Circle()
-      .fill(SubjectColors(subject).mark)
+      .fill(SubjectColors(color?.subject).mark)
       .frame(width: size, height: size)
       .accessibilityHidden(true)
   }

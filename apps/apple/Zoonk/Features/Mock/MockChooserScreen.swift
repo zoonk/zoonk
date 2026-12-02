@@ -358,7 +358,6 @@ private struct MockChooser: View {
     var shown = option
     if tests < 2 { shown.sections = nil }
 
-    let subjects = ExamAreas.subjects(view.options.flatMap(\.areas))
     let longest = view.options.map(\.minutes).max() ?? option.minutes
     let detail = optionDetail(shown)
     let size = [
@@ -379,7 +378,7 @@ private struct MockChooser: View {
               .typeStyle(ChoiceWords.titleStyle)
               .foregroundStyle(Color(.foreground))
 
-            OptionMarks(option: option, subjects: subjects)
+            OptionMarks(option: option, colors: view.areaColors)
           }
 
           DurationBar(minutes: option.minutes, longest: longest)
@@ -470,7 +469,7 @@ private struct MockChooser: View {
 /// a written part; VoiceOver hears them as a list. A one-subject mock is its subject's dot.
 private struct OptionMarks: View {
   let option: MockOption
-  let subjects: [String: CourseCategory?]
+  let colors: [String: ExamAreaColor]
 
   var body: some View {
     let areas = option.kind == .area ? [] : option.areas
@@ -478,11 +477,11 @@ private struct OptionMarks: View {
     let said = spoken(areas: areas, written: written)
 
     if option.kind == .area, let area = option.areas.first ?? option.area {
-      AreaDot(subject: subjects[area] ?? nil)
+      AreaDot(color: colors[area])
     } else if !areas.isEmpty || written {
       HStack(spacing: 6) {
         ForEach(areas, id: \.self) { area in
-          AreaDot(subject: subjects[area] ?? nil)
+          AreaDot(color: colors[area])
         }
 
         if written {
