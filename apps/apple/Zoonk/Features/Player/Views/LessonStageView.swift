@@ -833,7 +833,9 @@ private struct LessonNotice: View {
 
       Spacer(minLength: 8)
 
-      if state.skipRestore != nil, state.phase == .playing {
+      if state.skipRestore != nil {
+        let canRestore = state.phase == .playing
+
         Button {
           store.restoreSkipped()
         } label: {
@@ -844,6 +846,9 @@ private struct LessonNotice: View {
           )
         }
         .buttonStyle(.ghost.onEdge(.trailing))
+        .opacity(canRestore ? 1 : 0)
+        .disabled(!canRestore)
+        .accessibilityHidden(!canRestore)
       }
     }
     .typeStyle(.note)
