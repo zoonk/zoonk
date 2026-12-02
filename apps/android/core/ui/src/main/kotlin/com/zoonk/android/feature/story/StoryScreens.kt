@@ -90,7 +90,6 @@ internal fun ColumnScope.DoneScreen(
             Modifier.size(storyBuddySize()),
             expression = if (hard) BuddyExpression.Kind else BuddyExpression.Happy,
             reaction = ActReaction(BuddyAct.Cheer, 0).takeIf { arrives && !hard },
-            label = buddy.name,
         )
     }
     StageTitle(doneTitle(beat.task, testedOut))
@@ -225,7 +224,6 @@ internal fun ColumnScope.MissionsScreen(
                     Modifier.size(if (stageIsShort()) 80.dp else 160.dp),
                     expression = BuddyExpression.Cheer,
                     reaction = ActReaction(BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS).takeIf { arrives },
-                    label = buddy.name,
                 )
                 MissionDiscs(beat, buddy, DiscSize.Tight)
             }
@@ -358,7 +356,6 @@ internal fun ColumnScope.MilestoneScreen(
             Modifier.size(storyBuddySize()),
             expression = BuddyExpression.Happy,
             reaction = ActReaction(if (glasses != null) BuddyAct.Proud else BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS).takeIf { arrives },
-            label = buddy.name,
         )
     }
     StageTitle(milestoneTitle(beat, belt, glasses, buddy.name))
