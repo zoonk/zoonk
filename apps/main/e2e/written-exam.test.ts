@@ -62,9 +62,11 @@ test.describe("Written exam practice", () => {
         ).toBeVisible();
 
         const resume = other.getByRole("button", { exact: true, name: "Continue" });
+
         await expect(resume).toHaveAccessibleDescription(
           /^Write the 30-line question ?, draft saved$/u,
         );
+
         await resume.click();
 
         await expect(other).toHaveURL(new RegExp(`/essay/${day.blockId}`, "u"));
