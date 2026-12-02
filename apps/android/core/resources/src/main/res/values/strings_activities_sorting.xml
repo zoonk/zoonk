@@ -129,6 +129,13 @@
     <string name="activities_sorting_every_spot_named">Every spot has a name. Tap a spot to change it.</string>
     <!-- The name of the list of names to place, for TalkBack. -->
     <string name="activities_sorting_names">Names</string>
+    <!-- The name of the names no spot took, once the diagram is checked, for TalkBack. -->
+    <string name="activities_sorting_names_left_over">Names left over</string>
+    <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
+    <plurals name="activities_sorting_names_dont_belong">
+        <item quantity="one">%1$d name doesn\'t belong on the diagram.</item>
+        <item quantity="other">%1$d names don\'t belong on the diagram.</item>
+    </plurals>
     <!-- Puts a name on a numbered spot, like "Put Aorta on spot 5". Also a TalkBack action on each name. -->
     <string name="activities_sorting_put_on_spot">Put %1$s on spot %2$d</string>
     <!-- The name of the list of numbered spots, for TalkBack. -->
