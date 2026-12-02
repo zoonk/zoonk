@@ -40,10 +40,8 @@ export function NotFoundBuddy() {
   );
 }
 
-/** A search field holding the words the missing page's path was after; it opens their results. */
-export function NotFoundSearch() {
+function SearchField({ word }: { word: string }) {
   const t = useExtracted();
-  const word = getNotFoundSearchWord(usePathname());
 
   return (
     <button
@@ -58,5 +56,21 @@ export function NotFoundSearch() {
         {word || t("Search or ask…")}
       </span>
     </button>
+  );
+}
+
+function PathSearchField() {
+  return <SearchField word={getNotFoundSearchWord(usePathname())} />;
+}
+
+/**
+ * A search field holding the words the missing page's path was after; it opens their results. The
+ * path is known only when the page is asked for, so a prerendered page shows the empty field first.
+ */
+export function NotFoundSearch() {
+  return (
+    <Suspense fallback={<SearchField word="" />}>
+      <PathSearchField />
+    </Suspense>
   );
 }

@@ -1,3 +1,4 @@
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { expect, test } from "./fixtures";
 
 const MISSING_COURSE = "/b/zoonk/c/light-waves-for-beginners";
@@ -12,7 +13,10 @@ test("searches what a missing course's link was after, for a visitor", async ({ 
     "/courses",
   );
 
-  await page.getByRole("button", { name: "Search for light waves for beginners" }).click();
+  // A 404 found while the page streams is drawn again in the browser, which drops a press made before.
+  const search = page.getByRole("button", { name: "Search for light waves for beginners" });
+  await expectHydrated(search);
+  await search.click();
 
   await expect(
     page.getByRole("dialog", { name: "Search or ask" }).getByLabel("Search or ask"),
@@ -24,7 +28,10 @@ test("searches what a missing course's link was after, for a learner", async ({
 }) => {
   await page.goto(MISSING_COURSE);
 
-  await page.getByRole("button", { name: "Search for light waves for beginners" }).click();
+  // A 404 found while the page streams is drawn again in the browser, which drops a press made before.
+  const search = page.getByRole("button", { name: "Search for light waves for beginners" });
+  await expectHydrated(search);
+  await search.click();
 
   await expect(
     page.getByRole("dialog", { name: "Search or ask" }).getByLabel("Search or ask"),
