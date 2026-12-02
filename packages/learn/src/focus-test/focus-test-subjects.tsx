@@ -63,7 +63,7 @@ function SubjectResult({ subject }: { subject: FocusTestSubject }) {
   const known = subject.asked > subject.dontKnow;
 
   return (
-    <ListRowTrailing className="shrink-0 gap-3">
+    <ListRowTrailing className="gap-3">
       <AnswerCells subject={subject} />
       <span aria-hidden="true" className="text-foreground min-w-[6ch] text-right">
         {known
@@ -105,7 +105,7 @@ export function FocusSubjects({
                   <CrosshairIcon />
                 </ListRowIcon>
               </ListRowLeading>
-              <ListRowBody className="min-h-14 flex-nowrap">
+              <ListRowBody className="min-h-14">
                 <ListRowContent>
                   <ListRowTitle>{subjectName(row.subject)}</ListRowTitle>
                 </ListRowContent>
@@ -139,7 +139,7 @@ function SubjectRow({
           <AreaDot subject={dots.get(subjectName(subject)) ?? "general"} />
         )}
       </ListRowLeading>
-      <ListRowBody className="flex-nowrap">
+      <ListRowBody>
         <ListRowContent>
           <ListRowTitle className={cn("font-normal", unchecked && "text-muted-foreground")}>
             {subjectName(subject)}
