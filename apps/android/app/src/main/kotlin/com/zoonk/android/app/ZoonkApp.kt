@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
@@ -122,6 +123,7 @@ import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.SnackbarHost
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -614,7 +616,7 @@ private fun NavigationMark(icon: @Composable () -> Unit) {
 
 @Composable
 private fun NavigationLabel(label: String) {
-    Text(label, Modifier.layoutPart(LayoutPart.NAVIGATION, LayoutPart.Part.Label))
+    WholeWordsText(label, LocalTextStyle.current, Modifier.layoutPart(LayoutPart.NAVIGATION, LayoutPart.Part.Label))
 }
 
 /** The buddy's tab carries the name the learner gave it. */
