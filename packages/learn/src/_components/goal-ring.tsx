@@ -14,29 +14,38 @@ export const GOAL_RING_SIZE_CLASS = "size-7.5";
 
 const BOX = 36;
 const CENTER = BOX / 2;
-const STROKE = 3;
-/** The stroke's outer edge on the box's, so the ring's ink lines up where its box does. */
-const RADIUS = CENTER - STROKE / 2;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+/** A heavier line at `key` size, where the ring is a mark in a row and holds nothing. */
+const SIZE = {
+  day: { box: GOAL_RING_SIZE_CLASS, stroke: 3 },
+  key: { box: "size-3.5", stroke: 5.5 },
+} as const;
 
 export function GoalRing({
   children,
   className,
   share,
+  size = "day",
   track = "default",
 }: {
   children?: React.ReactNode;
   className?: string;
   /** Between 0 and 1. */
   share: number;
+  size?: keyof typeof SIZE;
   track?: GoalRingTrack;
 }) {
+  const { box, stroke } = SIZE[size];
+  // The stroke's outer edge on the box's, so the ring's ink lines up where its box does.
+  const radius = CENTER - stroke / 2;
+  const circumference = 2 * Math.PI * radius;
+
   return (
     <span
       aria-hidden="true"
       className={cn(
         "relative flex items-center justify-center [&>svg:not(:first-child)]:size-3.5",
-        GOAL_RING_SIZE_CLASS,
+        box,
         className,
       )}
       data-slot="goal-ring"
@@ -47,8 +56,8 @@ export function GoalRing({
           cx={CENTER}
           cy={CENTER}
           fill="none"
-          r={RADIUS}
-          strokeWidth={STROKE}
+          r={radius}
+          strokeWidth={stroke}
         />
         {share > 0 && (
           <circle
@@ -56,11 +65,11 @@ export function GoalRing({
             cx={CENTER}
             cy={CENTER}
             fill="none"
-            r={RADIUS}
-            strokeDasharray={CIRCUMFERENCE}
-            strokeDashoffset={(1 - Math.min(1, share)) * CIRCUMFERENCE}
+            r={radius}
+            strokeDasharray={circumference}
+            strokeDashoffset={(1 - Math.min(1, share)) * circumference}
             strokeLinecap="round"
-            strokeWidth={STROKE}
+            strokeWidth={stroke}
           />
         )}
       </svg>

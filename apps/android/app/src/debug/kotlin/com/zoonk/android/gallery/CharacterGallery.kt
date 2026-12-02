@@ -9,11 +9,15 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -88,10 +92,16 @@ internal fun Acts() {
     val scope = rememberCoroutineScope()
     val buddy = rememberBuddyActorState()
     val trickster = rememberTricksterActorState()
+    var kind by remember { mutableStateOf(BuddyKind.Zu) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            BuddyKind.entries.forEach { entry ->
+                FilterChip(selected = kind == entry, onClick = { kind = entry }, label = { Text(entry.name) })
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            BuddyActor(BuddyLook(BuddyKind.Zu, belt = Belt.Orange, energy = 70.0), Modifier.size(120.dp), state = buddy)
+            BuddyActor(BuddyLook(kind, belt = Belt.Orange, energy = 70.0), Modifier.size(120.dp), state = buddy)
             CharacterActor(
                 remember { TricksterDrawing(cracks = 1) },
                 TricksterExpression.Sly,
