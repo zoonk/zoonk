@@ -9,7 +9,7 @@ import { ArrowUpRightIcon, BadgeCheckIcon, DownloadIcon, PrinterIcon } from "luc
 import { useExtracted } from "next-intl";
 import { Eyebrow } from "../_components/eyebrow";
 import { LearnLink } from "../learn-link";
-import { BlankCertificateSheet } from "./certificate-blank-sheet";
+import { DrawnCertificate } from "./certificate-drawing";
 import { useCertificateDate, useCertificateSentence } from "./certificate-labels";
 import { CertificateNameField, type SaveCertificateName } from "./certificate-name";
 import {
@@ -47,7 +47,7 @@ function CertificateTop({ backHref, children }: { backHref?: string; children: R
 
 /**
  * What a certificate's owner sees at its address without a subscription: the gate is the page, and
- * the blank sheet under it says which certificate is waiting. The page puts `SubscribeMainAction`
+ * the drawn sheet under it says which certificate is waiting. The page puts `SubscribeMainAction`
  * in its bottom bar.
  */
 export function CertificateGate({ facts, href }: { facts: CertificateFacts; href: string }) {
@@ -60,7 +60,7 @@ export function CertificateGate({ facts, href }: { facts: CertificateFacts; href
           {t("Certificates need a subscription")}
         </PageTitle>
       </CertificateTop>
-      <BlankCertificateSheet className="mt-8 max-w-150 rounded-xl" facts={facts} />
+      <DrawnCertificate className="mt-8 max-w-150 rounded-xl" facts={facts} />
     </div>
   );
 }

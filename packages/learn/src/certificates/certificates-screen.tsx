@@ -16,7 +16,7 @@ import { useFormatProgressShare } from "../_utils/percent";
 import { LearnLink } from "../learn-link";
 import { GoalCountryName } from "../shell/goal-mark";
 import { LearnPageBar } from "../shell/learn-bar";
-import { BlankCertificateSheet } from "./certificate-blank-sheet";
+import { CertificateDrawing, DrawnCertificate } from "./certificate-drawing";
 import {
   useCertificateDate,
   useCertificateRowName,
@@ -67,7 +67,7 @@ function CertificateItem({ facts, links }: ListedCertificate) {
             variant="thumb"
           />
         ) : (
-          <BlankCertificateSheet className="rounded-sm lg:rounded-xl" facts={facts} />
+          <DrawnCertificate className="rounded-sm lg:rounded-xl" facts={facts} />
         )}
       </span>
 
@@ -113,7 +113,7 @@ function shownShare(share: number): number {
   return share > 0 ? Math.max(share, SMALLEST_SHOWN_SHARE) : 0;
 }
 
-/** The certificate a goal will earn, drawn blank with its name, over how much of its plan is done. */
+/** The certificate a goal will earn, drawn with its name still to come, over how much of its plan is done. */
 function NextCertificate({ item }: { item: CertificateUpNext }) {
   const t = useExtracted();
   const formatShare = useFormatProgressShare();
@@ -121,22 +121,19 @@ function NextCertificate({ item }: { item: CertificateUpNext }) {
 
   return (
     <li className="flex flex-col gap-4">
-      <span
-        className="bg-muted text-muted-foreground flex aspect-297/210 w-full flex-col items-center justify-center gap-3 rounded-xl p-[3%] shadow-[inset_0_0_0_1px_var(--color-border)]"
-        data-slot="next-certificate"
-      >
-        <span className="flex size-full flex-col items-center justify-center gap-3 rounded-lg px-6 text-center shadow-[inset_0_0_0_1px_var(--color-border)]">
-          <AwardIcon aria-hidden="true" className="text-faint size-8 stroke-[1.5]" />
-          <span className="text-foreground/80 text-xl font-semibold tracking-[-0.01em] text-balance sm:text-2xl">
+      <CertificateDrawing
+        className="rounded-xl"
+        date={null}
+        label={item.goal.displayName}
+        name={null}
+        title={
+          <>
             {item.goal.displayName}
             <GoalCountryName goal={item.goal} />
-          </span>
-          <span aria-hidden="true" className="flex w-full flex-col items-center gap-3 pt-1">
-            <span className="bg-surface-3 h-2 w-1/2 rounded-full" />
-            <span className="bg-surface-3 h-2 w-1/3 rounded-full" />
-          </span>
-        </span>
-      </span>
+          </>
+        }
+        tone="ahead"
+      />
 
       {item.progress !== null && (
         <div className="flex flex-col gap-3">
