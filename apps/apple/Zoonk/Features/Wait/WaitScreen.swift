@@ -450,6 +450,7 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
           .scenePadding(.horizontal)
           .padding(.top, band == nil ? 10 : 16)
           .padding(.bottom, 10)
+          .barHalfWindowCap()
           .background {
             if let band {
               Color.clear.barBackdrop(tone: band.tone)

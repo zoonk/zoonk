@@ -33,7 +33,8 @@ struct BarBand {
   }
 }
 
-/// A band over a bar's buttons, short in a window short for its text.
+/// A band over a bar's buttons, short in a window short for its text. In a bar that would pass half
+/// the window (`barHalfWindowCap`) it scrolls, so a short screen keeps its question and the buttons.
 struct BarBandView: View {
   let band: BarBand
 
@@ -42,10 +43,86 @@ struct BarBandView: View {
   @ScaledMetric(relativeTo: .body) private var em = 16.0
 
   var body: some View {
+    ViewThatFits(in: .vertical) {
+      content
+      BandScroll {
+        content
+      }
+    }
+    .transition(.move(edge: .bottom).combined(with: .opacity))
+  }
+
+  private var content: some View {
     band.content
       .environment(\.verdictBarIsShort, windowHeight > 0 && windowHeight < 36 * em)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .transition(.move(edge: .bottom).combined(with: .opacity))
+  }
+}
+
+/// A band past its room: it scrolls, fading where more waits below.
+private struct BandScroll<Content: View>: View {
+  @ViewBuilder let content: Content
+
+  @State private var hasMore = true
+
+  var body: some View {
+    ScrollView {
+      content
+    }
+    .scrollBounceBehavior(.basedOnSize)
+    .onScrollGeometryChange(for: Bool.self) { scroll in
+      scroll.contentOffset.y + scroll.containerSize.height < scroll.contentSize.height - 1
+    } action: { _, hasMore in
+      self.hasMore = hasMore
+    }
+    .mask {
+      VStack(spacing: 0) {
+        Color.black
+        LinearGradient(
+          colors: [.black, hasMore ? .clear : .black], startPoint: .top, endPoint: .bottom
+        )
+        .frame(height: 32)
+      }
+    }
+  }
+}
+
+extension View {
+  /// A bar with a band never takes more than half the window: its band scrolls inside the rest.
+  func barHalfWindowCap() -> some View {
+    modifier(BarHalfWindowCap())
+  }
+}
+
+private struct BarHalfWindowCap: ViewModifier {
+  @Environment(\.windowHeight) private var windowHeight
+
+  func body(content: Content) -> some View {
+    HeightCap(cap: windowHeight > 0 ? windowHeight / 2 : nil) {
+      content
+    }
+  }
+}
+
+/// Offers its view no more than `cap` and keeps the view's own height under it, where a
+/// `frame(maxHeight:)` would take the whole cap.
+private struct HeightCap: Layout {
+  let cap: CGFloat?
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    subviews.first?.sizeThatFits(capped(proposal)) ?? .zero
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(
+      at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+  }
+
+  private func capped(_ proposal: ProposedViewSize) -> ProposedViewSize {
+    guard let cap else { return proposal }
+    return ProposedViewSize(width: proposal.width, height: min(proposal.height ?? cap, cap))
   }
 }
 
@@ -123,6 +200,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .barColumn(column, listMargins: listMargins, isTask: isTask)
       .scenePadding(.vertical)
     }
+    .barHalfWindowCap()
     .background(ListMarginsReader { listMargins = $0 })
     .keepsOffFold()
     .barBackdrop(hairline: note == nil, tone: band?.tone)

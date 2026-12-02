@@ -146,6 +146,7 @@ private struct PracticeBar: ViewModifier {
       .frame(maxWidth: readableWidth)
       // The bottom bar's inset, so a run's actions sit where every screen's do.
       .scenePadding()
+      .barHalfWindowCap()
       .frame(maxWidth: .infinity)
       .barBackdrop(hairline: !hasNote, tone: tone)
   }

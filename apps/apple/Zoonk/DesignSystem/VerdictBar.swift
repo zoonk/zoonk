@@ -61,8 +61,18 @@ enum VerdictSave: Equatable, Sendable {
 extension EnvironmentValues {
   @Entry var verdictTone = VerdictTone.neutral
   /// Main's `height < 36em`: a screen short for its text (a phone on its side, the largest text
-  /// sizes) keeps the verdict's line, the answer on one line, Explain and the buttons.
+  /// sizes) leaves the reason to Explain when the bar has its row.
   @Entry var verdictBarIsShort = false
+  /// The verdict has its Explain row (`VerdictExplainRow`).
+  @Entry fileprivate var verdictBarHasExplain = false
+}
+
+private struct VerdictExplainKey: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
+  }
 }
 
 /// Main's `VerdictBar`: a check's verdict, for `bottomBar`'s band with the same tone. What the
@@ -73,11 +83,15 @@ struct VerdictBar<Content: View>: View {
   let tone: VerdictTone
   @ViewBuilder let content: Content
 
+  @State private var hasExplain = false
+
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       content
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+    .onPreferenceChange(VerdictExplainKey.self) { hasExplain = $0 }
+    .environment(\.verdictBarHasExplain, hasExplain)
     .environment(\.verdictTone, tone)
     .accessibilityElement(children: .contain)
   }
@@ -211,24 +225,27 @@ struct VerdictBarSave: View {
   }
 }
 
-/// The bar's heaviest line, three lines at most (one on a short screen), in plain text: the right
-/// answer, or with `missing` the point a part-right answer left out. It takes no mark of its own:
-/// the verdict's mark is the bar's only one. A sentence the learner wrote, built or said shows where
-/// it went wrong (`VerdictDiff`).
+/// The bar's heaviest line, three lines at most and never shortened on a short screen, in plain
+/// text: the right answer, or with `missing` the point a part-right answer left out. It takes no
+/// mark of its own: the verdict's mark is the bar's only one. A sentence the learner wrote, built or
+/// said shows where it went wrong (`VerdictDiff`), whole.
 struct VerdictBarAnswer: View {
   let text: AttributedString
   /// What VoiceOver reads for the line, after "Right answer:" or "Missing:".
   let spoken: String
   var missing = false
 
-  @Environment(\.verdictBarIsShort) private var isShort
   @Environment(\.legibilityWeight) private var legibility
+
+  private var isDiff: Bool {
+    text.runs.contains { $0.strikethroughStyle != nil || $0.backgroundColor != nil }
+  }
 
   var body: some View {
     Text(text)
       .typeStyle(.verdictAnswer)
       .foregroundStyle(Color(.foreground))
-      .lineLimit(isShort ? 1 : 3)
+      .lineLimit(isDiff ? nil : 3)
       .fixedSize(horizontal: false, vertical: true)
       .padding(.top, 12)
       .accessibilityLabel(
@@ -239,14 +256,15 @@ struct VerdictBarAnswer: View {
 }
 
 /// One short reason in ink at reading size; everything longer is Explain's. A short screen leaves
-/// it to Explain.
+/// it to Explain when the bar has its row.
 struct VerdictBarReason<Content: View>: View {
   @ViewBuilder let content: Content
 
   @Environment(\.verdictBarIsShort) private var isShort
+  @Environment(\.verdictBarHasExplain) private var hasExplain
 
   var body: some View {
-    if !isShort {
+    if !(isShort && hasExplain) {
       content
         .typeStyle(.reading)
         .foregroundStyle(Color(.foreground))
@@ -284,6 +302,7 @@ struct VerdictExplainRow: View {
       .buttonStyle(.plain)
     }
     .padding(.top, 12)
+    .preference(key: VerdictExplainKey.self, value: true)
   }
 }
 
