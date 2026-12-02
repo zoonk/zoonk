@@ -143,7 +143,6 @@
   "today_week_after_exam": "3ecc695e9ef5b189a77a1d607da940ec6137970448506f2afe335619a5445e95",
   "today_week_before_plan": "cdb658fe57bd69429b4b790928b367cccc51917b9baa87ac97b2926cca0a5693",
   "today_week_challenge_day": "d041b43065ea70751947afbe7e903c2f9246a9f261b00bddf842f55a0d609485",
-  "today_week_challenge_name": "e8cf01e3d98aa33387ee4d4b4d0ca2463957423ebd685fa408463642a0a79ad7",
   "today_week_day": "6ffd24ae4c88b2fc6ca865c9fbeab15d731bc0f9f8c5d466c94653cbd0c2fe97",
   "today_week_day_planned": "9235ea9175f355ff664759aaa857063700d1b243fbf268f897269e5c60ad4a83",
   "today_week_day_studied_of": "3a51ab7b516182d1c5b9006b9e491828070d7c1c926fc6823284d0a18e455eb0",
@@ -263,7 +262,6 @@
     <string name="today_week_not_studied">학습 안 함</string>
     <string name="today_week_full_review_name">복습</string>
     <string name="today_week_mock_name">모의고사</string>
-    <string name="today_week_challenge_name">주간 챌린지</string>
     <string name="today_week_full_review_detail">모든 주제</string>
     <string name="today_study_more_minutes">%1$s분 더 연습하기</string>
     <!-- %1$s is a weekday, such as "Saturday". -->

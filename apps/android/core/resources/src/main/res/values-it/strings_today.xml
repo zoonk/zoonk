@@ -143,7 +143,6 @@
   "today_week_after_exam": "c7e009db3fa5ffd429a71255c95b9cd9e136ec8537378387e1a148eec509ec08",
   "today_week_before_plan": "64a62a2ee070b1c367f9d1fdf382f3e55aaacca51d529e82270dfafb84fa364d",
   "today_week_challenge_day": "46f2b8643bc239d61e3e50cef7ac0690ee6c94ed729ec47ebc26c45681af41a4",
-  "today_week_challenge_name": "f4633bd56112fa6862971ab00c62286f2de1f821aaa1bef1a617ed1a81f3fe39",
   "today_week_day": "47ab676dd03e8e8a6c5b654e54d2592554360c1a44ed0f44f25b9cfd580028d0",
   "today_week_day_planned": "f82b0b1766960d3cd16ff81a44153e11c1cd772008ee8f6a75b46071892a3e5c",
   "today_week_day_studied_of": "e23f0c3c3c9a0eb209be0af17abae7098f10d718f3b1e8958c88ca8e0689bee4",
@@ -275,7 +274,6 @@
     <string name="today_week_not_studied">non hai studiato</string>
     <string name="today_week_full_review_name">ripasso</string>
     <string name="today_week_mock_name">simulazione</string>
-    <string name="today_week_challenge_name">sfida settimanale</string>
     <string name="today_week_full_review_detail">tutti gli argomenti</string>
     <string name="today_study_more_minutes">Esercitati per altri %1$s min</string>
     <!-- %1$s is a weekday, such as "Saturday". -->

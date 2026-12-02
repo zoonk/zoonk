@@ -25,7 +25,6 @@
   "session_block_review_topics": "382178e839ccfe6618409366a15b4fb9c7534453c41df1625829f5a1a05dbc05",
   "session_block_weakest": "2f1e7d0f0d938fc3c542635802502ddc7d03c295201724ac3f562cd8af1c0aa7",
   "session_block_weekly_call": "03b7c3f6334b58b0cb09c9d4f9b122e9b54cd542d6fda4aca7ff0b29f16aed3a",
-  "session_block_weekly_challenge": "428cb49bf066815db87d79f3619e1d330e4f1af38a6bcec36a07d5259ed923d1",
   "session_block_what_you_know": "436e680ef117da403ee6e9272e3078a4c684c4bb575811d24af768e667a00dec",
   "session_block_writing_draft_saved": "72a3914047c9b15b2098b0f96fe748568b631b01db9a5762e135aa7f04e038da",
   "session_catch_up_to_go": "a7db382aeee3696b735945ceabd9c754e74f27e9ff81a072f3b23f8774877168",
@@ -104,7 +103,6 @@
     <!-- A language plan's live call with the Trickster. -->
     <string name="session_block_call">대화</string>
     <string name="session_block_mock_exam">모의고사</string>
-    <string name="session_block_weekly_challenge">주간 챌린지</string>
     <!-- Under "Weekly challenge": this week's challenge is a live voice call in the language being learned, not questions. -->
     <string name="session_block_weekly_call">실시간 대화</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->

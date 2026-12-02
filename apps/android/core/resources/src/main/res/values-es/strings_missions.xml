@@ -37,7 +37,6 @@
   "missions_review": "4b0121e1b01d97f46310d65aa0ef5e42387d1efebcdfe57e373d5b9c73ddf7c8",
   "missions_something_new": "69e959455e4cdc9cbc5fd15bbcb766a23c2633850c38cc9efb04e9d3a5b1fb67",
   "missions_title": "0561d2f0729ca5fc52531236fe4c2dcb567586ddeda12cd2fc505c95bab99ff1",
-  "missions_weekly_challenge": "7beea6f00281966af1c9271bb85b7fde84919b48e6dc763b2a40eac7c6186834"
 }
 -->
 <resources>
@@ -70,7 +69,6 @@
     <string name="missions_finish_chapter">Completa el capítulo</string>
     <string name="missions_rematch">Vuelve a desafiar al Tramposo</string>
     <string name="missions_challenge">Vence al Tramposo</string>
-    <string name="missions_weekly_challenge">Desafío semanal</string>
     <string name="missions_mock">Haz el simulacro</string>
     <string name="missions_essay">Practica la redacción</string>
     <!-- A verb: a mission to practice. -->

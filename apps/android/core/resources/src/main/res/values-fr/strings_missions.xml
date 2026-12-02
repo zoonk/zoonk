@@ -37,7 +37,6 @@
   "missions_review": "113494f5b85244e74ef15581cece6a82ccbb65b750fb8ebab56bd53bb36a13cb",
   "missions_something_new": "a20ba832507bd9c5a2ebeb7bcbbfcb11ca38181b98ae305913ec4934734f02db",
   "missions_title": "cfce00b7a1e70e164d896eedefd5c8bdf26e2fb94f02a7345c0aa965a941d170",
-  "missions_weekly_challenge": "28a44a481e0e60f10c4efed4a0681e869c793054098f2ec439435d311b0b8034"
 }
 -->
 <resources>
@@ -70,7 +69,6 @@
     <string name="missions_finish_chapter">Terminer le chapitre</string>
     <string name="missions_rematch">Reprendre le défi contre le Farceur</string>
     <string name="missions_challenge">Battre le Farceur</string>
-    <string name="missions_weekly_challenge">Défi hebdomadaire</string>
     <string name="missions_mock">Passer l’examen blanc</string>
     <string name="missions_essay">S’entraîner à écrire</string>
     <!-- A verb: a mission to practice. -->

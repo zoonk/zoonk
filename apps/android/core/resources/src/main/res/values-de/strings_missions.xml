@@ -37,7 +37,6 @@
   "missions_review": "dd1884e68287f585f032097028fe8284cd99b9349cb093d13a6d15675bf88a8e",
   "missions_something_new": "502d1d74f449f373e7b9931fd6ac04fd67de027b4c6fe0fae8c82ead3654ec67",
   "missions_title": "50c52bd281b70d59c0268f3a78471c456940b600191e7e7822ac11a5a55b63bd",
-  "missions_weekly_challenge": "0c32ad75a356b015fb505fdc7bb9fd9a62f7017382ed72a6876ebe5e840f4d88"
 }
 -->
 <resources>
@@ -68,7 +67,6 @@
     <string name="missions_finish_chapter">Das Kapitel abschließen</string>
     <string name="missions_rematch">Erneut gegen den Trickser antreten</string>
     <string name="missions_challenge">Den Trickser besiegen</string>
-    <string name="missions_weekly_challenge">Wöchentliche Herausforderung</string>
     <string name="missions_mock">Die Probeprüfung ablegen</string>
     <string name="missions_essay">Schreiben üben</string>
     <!-- A verb: a mission to practice. -->

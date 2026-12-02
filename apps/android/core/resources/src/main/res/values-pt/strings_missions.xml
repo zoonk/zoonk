@@ -37,7 +37,6 @@
   "missions_review": "14a56131e72147ee06b6b2416827e7bcb00392466d47d03a2d0c9fa45b4d3aa5",
   "missions_something_new": "6de95bd0382a152b124ad5669cb43af3310018c1fdfc261e85ea10b482abfc5c",
   "missions_title": "776d6e6b4efd8118d9aa665ec7aa9de8795867a185a746b62ecc458816d45210",
-  "missions_weekly_challenge": "6b8ec6f40f72d25453bf095c899e1924ac2f9d20bb7a6df3d44e4e19122f972b"
 }
 -->
 <resources>
@@ -70,7 +69,6 @@
     <string name="missions_finish_chapter">Concluir o capítulo</string>
     <string name="missions_rematch">Enfrentar o Pegadinha de novo</string>
     <string name="missions_challenge">Vencer o Pegadinha</string>
-    <string name="missions_weekly_challenge">Desafio semanal</string>
     <string name="missions_mock">Fazer o simulado</string>
     <string name="missions_essay">Praticar redação</string>
     <!-- A verb: a mission to practice. -->

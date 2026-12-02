@@ -143,7 +143,6 @@
   "today_week_after_exam": "94629fb359b4b25bab67d3a466e9d57a92449984c5fd80ee06cc7b7a0ec922be",
   "today_week_before_plan": "35e55d803be76737c2c6e0074c567e771d95bfeb5ecaec9e1bd28f9d6014b79e",
   "today_week_challenge_day": "ee2e491baabab1a04a3285cd61e94452a72b9ba23af8d27efed9ca7f115f7869",
-  "today_week_challenge_name": "b7182fd1e770465bdc8c9799dd55ca3ab6452902e700b76fc700e64f670bbb0f",
   "today_week_day": "ab92f589c4934756cf81b5f559915c216062b2750394e4d913a4e6e9d5f7986a",
   "today_week_day_planned": "aa23284032513503eb3089323290a4004fcf8b43bfbcf57d7b7e7ec68815190c",
   "today_week_day_studied_of": "53f76ab9fdf63f10a577d120ed96c03e99f1176909ee9cf88892e74b2555995b",
@@ -263,7 +262,6 @@
     <string name="today_week_not_studied">学習なし</string>
     <string name="today_week_full_review_name">復習</string>
     <string name="today_week_mock_name">模試</string>
-    <string name="today_week_challenge_name">週間チャレンジ</string>
     <string name="today_week_full_review_detail">すべてのトピック</string>
     <string name="today_study_more_minutes">さらに%1$s分練習する</string>
     <!-- %1$s is a weekday, such as "Saturday". -->

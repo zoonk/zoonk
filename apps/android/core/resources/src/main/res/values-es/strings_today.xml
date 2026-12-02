@@ -143,7 +143,6 @@
   "today_week_after_exam": "40783dde1d75d088289e6852b9b7e72299f2b270531ad3d611c60ccdffa2a0a1",
   "today_week_before_plan": "59b648d753c3198bc531a9c68f062b16f0eae708188a2f13dcf441c0428f4625",
   "today_week_challenge_day": "da0a82efa7931ea57e25e5f8e4f99a3fee251e6c42508135ccbf0529b1ebfd05",
-  "today_week_challenge_name": "54c1a552099f7ba5db22bbc3086d0701130b04f91f38637398ff70b0cf1c8150",
   "today_week_day": "d559da0d0a4c849b2679660d74791f8b73fb48127ea328313f9cc5006cfa249d",
   "today_week_day_planned": "55d41fc9c51b4cf8ec97a1b7e09fe74369c80db0864cd3576d20c26d605dc4b7",
   "today_week_day_studied_of": "2e45ac110f696ade46652fa9c63deb304658e029c04f2f6e6c47e19b6a1872c8",
@@ -275,7 +274,6 @@
     <string name="today_week_not_studied">sin estudiar</string>
     <string name="today_week_full_review_name">repaso</string>
     <string name="today_week_mock_name">simulacro</string>
-    <string name="today_week_challenge_name">desafío semanal</string>
     <string name="today_week_full_review_detail">todos los temas</string>
     <string name="today_study_more_minutes">Practicar %1$s min más</string>
     <!-- %1$s is a weekday, such as "Saturday". -->

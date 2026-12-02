@@ -143,7 +143,6 @@
   "today_week_after_exam": "95e4dcf5696bcb8c13f2c2b573c9e906326893c192e1b817cc6721d598510754",
   "today_week_before_plan": "64669b001a0b993dce1a61899f465cabaf668f6b5b8fc3299a5772a665dddbac",
   "today_week_challenge_day": "4bbb37a1e8021282e265708c8d9ad1e5806838abdf96c47e4fcb2b2a90c341c8",
-  "today_week_challenge_name": "968d73e0896ff0cab749b2f88943c2226a3d4f09cdcfb4c5849012f551785531",
   "today_week_day": "e18e70f33a0cc3948dfce01692711b5ff6ffbebf9bf5fdca5280b28613582f5c",
   "today_week_day_planned": "127ff15860ee526c6a876bdd944e06312a2fe8c68fd261561643f58d6341a717",
   "today_week_day_studied_of": "8e0889db4156441174d6b29fcf489b313db1d3bd7e6d553867ddc7f8c8a11d9e",
@@ -269,7 +268,6 @@
     <string name="today_week_not_studied">çalışılmadı</string>
     <string name="today_week_full_review_name">tekrar</string>
     <string name="today_week_mock_name">deneme sınavı</string>
-    <string name="today_week_challenge_name">haftalık meydan okuma</string>
     <string name="today_week_full_review_detail">tüm konular</string>
     <string name="today_study_more_minutes">%1$s dk. daha çalış</string>
     <!-- %1$s is a weekday, such as "Saturday". -->

@@ -37,7 +37,6 @@
   "missions_review": "5b48a45d1d5f094c0362d452987eea2473972e9a9f6feb3eaddd9c49f6da8e12",
   "missions_something_new": "c9580f6a721fc0c5382e584aca2eaf222e05d65b842d35c85c227034624c211b",
   "missions_title": "dab53589ddeae047fc8a2839ec9006e0c7f76532a43f80dcb8439a33a538b8e8",
-  "missions_weekly_challenge": "31b9cacbad8cd8061b655e2841d09909e3818969e14b6a16e735e4fdd43c535d"
 }
 -->
 <resources>
@@ -72,7 +71,6 @@
     <string name="missions_finish_chapter">Ukończ rozdział</string>
     <string name="missions_rematch">Zmierz się ponownie ze Spryciarzem</string>
     <string name="missions_challenge">Pokonaj Spryciarza</string>
-    <string name="missions_weekly_challenge">Wyzwanie tygodnia</string>
     <string name="missions_mock">Podejdź do egzaminu próbnego</string>
     <string name="missions_essay">Poćwicz pisanie</string>
     <!-- A verb: a mission to practice. -->
