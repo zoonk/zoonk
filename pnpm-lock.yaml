@@ -681,9 +681,15 @@ importers:
       '@zoonk/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@zoonk/player':
+        specifier: workspace:*
+        version: link:../../packages/player
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
       typescript:
         specifier: 'catalog:'
         version: 7.1.0-beta
