@@ -168,6 +168,25 @@ export const MOTION_PATTERNS: readonly MotionPattern[] = [
     where: "A pick's tint, a check turning blue, a task's segment filling, a toggle.",
   },
   {
+    communicates: "My check is done, and here is the verdict.",
+    how: "`BottomBar`'s `arrives`: the bar's band opens from nothing in the base time on the ease-out, in the layout, so the screen above gets shorter and the buttons never move. Its tint changes with it.",
+    id: "rise",
+    reduced: "There at once; the tint keeps its time.",
+    tier: "feedback",
+    title: "The bar's rise",
+    where:
+      "The verdict after Check, once, for the press that earned it. Going back to a checked question shows it still.",
+  },
+  {
+    communicates: "Which of my answers was right, on the answer itself.",
+    how: "Inside a container marked `data-arrives` (`AnswerOptionGroup`'s `arrives`): a verdict's mark draws its strokes in (`animate-draw`) and a wrong answer dips to 0.98 and back (`animate-dip`), in the base time. Never a shake.",
+    id: "mark",
+    reduced: "The marks are there at once and nothing dips.",
+    tier: "feedback",
+    title: "An answer takes its mark",
+    where: "An option, a chip or a row the learner answered with, as its check lands.",
+  },
+  {
     communicates: "How much I reached, adding up.",
     how: "`CountUp`, in the fill's time on the ease-out, beside its meter filling; the value is on the page from the first frame, so nothing reflows.",
     id: "count",

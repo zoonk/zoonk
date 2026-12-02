@@ -24,6 +24,32 @@ export const FRAME_GUTTER_CLASS =
 export const BOTTOM_BAR_ROOM_CLASS =
   "keep-touch-size pt-[max(1rem,var(--page-gutter))] pb-[max(1rem,var(--page-gutter),var(--page-safe-bottom))]";
 
+export type BottomBarTone = "almost" | "neutral" | "right" | "wrong";
+
+/** A verdict's tint over the page, so what scrolls under the bar never shows through it. */
+const TONE_CLASS: Readonly<Record<BottomBarTone, string>> = {
+  almost: "border-warning border-t-3 bg-[color-mix(in_srgb,var(--warning)_18%,var(--background))]",
+  neutral: "border-muted-foreground/60 bg-muted border-t-3",
+  right: "border-success border-t-3 bg-[color-mix(in_srgb,var(--success)_15%,var(--background))]",
+  wrong:
+    "border-destructive border-t-3 bg-[color-mix(in_srgb,var(--destructive)_12%,var(--background))]",
+};
+
+/**
+ * The band's column: a task's own (`max-w-column` with its 16px sides), so what the band says starts
+ * on the question's edge at every width. Beside the buttons its end gives way where the bar's corner
+ * (`--bottom-bar-corner`) would reach into it.
+ */
+const BAND_CLASS =
+  "pointer-events-auto mx-auto w-full max-w-column px-4 pt-4 @[70rem]/bottom-bar:py-frame @[70rem]/bottom-bar:pe-[max(1rem,calc(var(--bottom-bar-corner)-(100cqw-var(--container-column))/2))]";
+
+/**
+ * The bar's rise: the band's room opens from nothing in the time of a press's answer, so the screen
+ * above gets shorter instead of jumping. With reduced motion it's there at once.
+ */
+const BAND_RISE_CLASS =
+  "transition-[grid-template-rows] duration-base ease-out motion-reduce:transition-none starting:grid-rows-[0fr]";
+
 /**
  * The one home of a screen's main action, on a phone and a computer: pinned to the bottom of its
  * frame while the screen scrolls under it. Its buttons never move: what the last action couldn't do
@@ -38,17 +64,37 @@ export const BOTTOM_BAR_ROOM_CLASS =
  * buttons fill the content's measure; on a computer the main action sits at the bar's end, one
  * gutter in from its edge, wherever the content's column ends, and the note ends on that edge too.
  * `className` is for the frame's wrapper, to give the row the frame's gutter; a screen passes none.
+ *
+ * After a check the bar is the verdict: `band` grows it upward, in the layout, in `tone`'s tint, so
+ * the screen above gets shorter and the buttons stay where they were. `arrives` plays that rise,
+ * for the verdict a press just earned; a verdict shown again is still. The band is drawn over the
+ * buttons and comes after them in the page, so Tab goes from the main action to what the band
+ * offers. Where the bar is wide enough to hold the task's column between its corners, the band
+ * sits in that column and the buttons stay in the corners beside it: the main action alone, or with
+ * what follows it while a task's aside doesn't hold that.
  */
 function BottomBar({
+  arrives = false,
+  band,
   children,
   className,
   note,
+  tone,
   ...props
-}: React.ComponentProps<"div"> & { note?: React.ReactNode }) {
+}: React.ComponentProps<"div"> & {
+  arrives?: boolean;
+  band?: React.ReactNode;
+  note?: React.ReactNode;
+  tone?: BottomBarTone;
+}) {
   return (
     <div
-      className="bg-background border-border sticky bottom-(--page-dock) z-20 -mx-(--page-gutter) -mb-(--page-bottom) border-t outline-none has-[>[data-slot=bottom-bar-row]:empty]:hidden"
+      className={cn(
+        "bg-background border-border without-aside:has-[[data-enter]~*]:[--bottom-bar-corner:19.5rem] @container/bottom-bar sticky bottom-(--page-dock) z-20 -mx-(--page-gutter) -mb-(--page-bottom) grid grid-cols-1 border-t transition-colors outline-none [--bottom-bar-corner:13rem] has-[>[data-slot=bottom-bar-row]:empty]:hidden",
+        tone && TONE_CLASS[tone],
+      )}
       data-slot="bottom-bar"
+      data-tone={tone}
       {...props}
     >
       {/* Mounted while empty: a screen reader reads a line added to a live region it already knows. */}
@@ -76,13 +122,29 @@ function BottomBar({
       <div
         className={cn(
           ROW_CLASS,
-          "flex flex-col gap-2 lg:items-end",
+          "col-start-1 row-start-2 flex flex-col gap-2 self-end lg:items-end @[70rem]/bottom-bar:row-start-1",
           BOTTOM_BAR_ROOM_CLASS,
           className,
         )}
         data-slot="bottom-bar-row"
       >
         {children}
+      </div>
+
+      {/* Mounted while empty, as the note is, so a verdict is read once as it arrives. */}
+      <div
+        aria-live="polite"
+        className={cn(
+          "pointer-events-none z-10 col-start-1 row-start-1 grid grid-rows-[1fr] empty:hidden",
+          arrives && BAND_RISE_CLASS,
+        )}
+        data-slot="bottom-bar-band"
+      >
+        {band && (
+          <div className="min-h-0 overflow-y-clip">
+            <div className={BAND_CLASS}>{band}</div>
+          </div>
+        )}
       </div>
     </div>
   );

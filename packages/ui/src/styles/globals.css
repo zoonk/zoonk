@@ -266,6 +266,8 @@
   --animate-pop: pop var(--transition-duration-pop) var(--ease-out);
   --animate-fill: fill var(--transition-duration-fill) var(--ease-out) both;
   --animate-spark: spark var(--transition-duration-burst) var(--ease-out) forwards;
+  --animate-draw: draw var(--transition-duration-base) var(--ease-out) backwards;
+  --animate-dip: dip var(--transition-duration-base) var(--ease-out);
 }
 
 /* What each token means and where it goes: `apps/playground/src/design-system/color.ts`. */
@@ -674,6 +676,8 @@
     --animate-pop: none;
     --animate-fill: none;
     --animate-spark: none;
+    --animate-draw: none;
+    --animate-dip: none;
     --press-scale: 1;
   }
 
@@ -799,6 +803,26 @@
 @keyframes fill {
   from {
     scale: var(--fill-from, 0) 1;
+  }
+}
+
+/* A mark's strokes drawn in (an svg's lines, 24 units at most): `--draw-from: -24` starts from the stroke's end. */
+@keyframes draw {
+  from {
+    stroke-dasharray: 24;
+    stroke-dashoffset: var(--draw-from, 24);
+  }
+
+  to {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A checked answer giving under its verdict and coming back: a press's size, never a shake. */
+@keyframes dip {
+  40% {
+    scale: 0.98;
   }
 }
 

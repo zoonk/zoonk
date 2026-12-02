@@ -132,6 +132,7 @@ function DockedConversation({ buddy }: { buddy: TutorBuddy }) {
         "bg-background with-aside:top-0 with-aside:bottom-(--task-aside-bottom) with-aside:z-40 with-aside:flex with-aside:flex-col hidden",
         TASK_ASIDE_PLACE_CLASS,
       )}
+      data-aside-cover=""
       data-slot="tutor-docked-conversation"
     >
       <div className={TASK_ASIDE_HEADER_CLASS}>

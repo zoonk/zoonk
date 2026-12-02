@@ -47,6 +47,7 @@ export function TaskFrame({
   beforeExit,
   children,
   confirmExit = null,
+  escHeld = false,
   exitAsk,
   exitDialog,
   exitHref,
@@ -68,6 +69,8 @@ export function TaskFrame({
   children: React.ReactNode;
   /** Asked first, by the ✕ and by Esc, while leaving would lose something. */
   confirmExit?: TaskExitConfirmation | null;
+  /** `TaskClose`'s `escHeld`. */
+  escHeld?: boolean;
   /** `TaskClose`'s `ask`. */
   exitAsk?: React.ReactNode;
   exitDialog?: typeof TaskExitDialog;
@@ -123,6 +126,7 @@ export function TaskFrame({
               beforeExit={beforeExit}
               confirm={confirmExit}
               confirmationDialog={exitDialog}
+              escHeld={escHeld}
               href={exitHref}
               toApp={exitToApp}
             />
