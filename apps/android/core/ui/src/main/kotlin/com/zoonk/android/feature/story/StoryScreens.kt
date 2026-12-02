@@ -161,7 +161,7 @@ private fun TimeReadout(seconds: Long) {
 
 @Composable
 internal fun ColumnScope.LevelScreen(beat: StoryBeat.Level) {
-    StageObject {
+    StageObject(burst = true) {
         LevelBelt(beat.belt, beat.level, Modifier.widthIn(max = if (stageIsShort()) 192.dp else 300.dp).fillMaxWidth(), marked = true)
     }
     StageTitle(stringResource(R.string.belt_level_words, formatNumber(beat.level.toDouble(), currentLocale())))
@@ -211,7 +211,7 @@ internal fun ColumnScope.MissionsScreen(
     arrives: Boolean,
 ) {
     if (beat.everyDone) {
-        StageObject {
+        StageObject(burst = true) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 BuddyActor(
                     buddy.look,
@@ -345,7 +345,7 @@ internal fun ColumnScope.MilestoneScreen(
 ) {
     val belt = beat.belt
     val glasses = beat.glasses
-    StageObject {
+    StageObject(burst = beat.kind != MilestoneKind.Glasses) {
         BuddyActor(
             buddy.look.copy(belt = belt ?: buddy.look.belt, glasses = glasses ?: buddy.look.glasses),
             Modifier.size(storyBuddySize()),
