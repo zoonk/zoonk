@@ -27,7 +27,6 @@
     "./_components/edit-text-dialog": "./src/_components/edit-text-dialog.tsx",
     "./_components/enter-button": "./src/_components/enter-button.tsx",
     "./_components/eyebrow": "./src/_components/eyebrow.tsx",
-    "./_components/feedback-panel": "./src/_components/feedback-panel.tsx",
     "./_components/finish-readout": "./src/_components/finish-readout.tsx",
     "./_components/finish-ready": "./src/_components/finish-ready.tsx",
     "./_components/gain-meter": "./src/_components/gain-meter.tsx",

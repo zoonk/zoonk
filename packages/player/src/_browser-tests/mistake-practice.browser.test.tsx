@@ -28,11 +28,10 @@ function verdict() {
   return page.getByRole("region", { name: "Answer feedback" });
 }
 
-/** The verdict is the bar's own band, and no card is left under the question. */
+/** The verdict is the bar's own band. */
 function expectVerdictInBar() {
   const bar = document.querySelector("[data-slot='bottom-bar']");
   expect(bar?.contains(verdict().element())).toBe(true);
-  expect(document.querySelector("[data-slot='feedback-panel']")).toBeNull();
 }
 
 describe("exact lesson mistake practice", () => {
