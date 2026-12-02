@@ -1,12 +1,11 @@
 import { StatusMessage } from "@/components/errors/status-message";
-import { MainDocumentLink } from "@/components/main-document-link";
 import { Page } from "@zoonk/learn/_components/page";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { SearchXIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { NotFoundBuddy, NotFoundSearch } from "./not-found-search";
 
 export const NOT_FOUND_ICON = <SearchXIcon aria-hidden="true" />;
 
@@ -16,7 +15,7 @@ export async function getNotFoundWords(locale?: SupportedLocale) {
   return {
     description: t("The link may be old or mistyped."),
     home: t("Go to the home page"),
-    title: t("We couldn't find this page"),
+    title: t("This page isn't here"),
     today: t("Today"),
   };
 }
@@ -51,18 +50,17 @@ export async function NotFoundMessage({
   );
 }
 
-export async function PageNotFound({ action }: { action?: React.ReactNode } = {}) {
+/** Inside the app, with its bars: the learner's buddy puzzled, and a search for what they were after. */
+export async function PageNotFound() {
   const words = await getNotFoundWords();
 
   return (
-    <Page className="flex-1" measure="list">
-      <StatusMessage description={words.description} icon={NOT_FOUND_ICON} title={words.title} />
-
-      <BottomBar>
-        <BottomBarActions>
-          {action ?? <MainDocumentLink href="/today">{words.today}</MainDocumentLink>}
-        </BottomBarActions>
-      </BottomBar>
+    <Page className="flex-1">
+      <div className="mx-auto flex w-full max-w-112 flex-1 flex-col items-center justify-center gap-6 pb-16 text-center">
+        <NotFoundBuddy />
+        <h1 className="text-title">{words.title}</h1>
+        <NotFoundSearch />
+      </div>
     </Page>
   );
 }

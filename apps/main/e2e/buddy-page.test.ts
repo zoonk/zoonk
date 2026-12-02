@@ -321,7 +321,7 @@ test.describe("Buddy tab", () => {
       await expect(page.getByText("A question about my other goal")).toBeHidden();
 
       await page.goto(`/buddy/${theirs.id}`);
-      await expect(page.getByText("We couldn't find this page")).toBeVisible();
+      await expect(page.getByText("This page isn't here")).toBeVisible();
       await expect(page.getByText("A stranger's own question")).toBeHidden();
     });
   });
