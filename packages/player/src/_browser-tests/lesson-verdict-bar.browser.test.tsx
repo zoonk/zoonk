@@ -115,8 +115,8 @@ describe("a check's verdict in the bottom bar", () => {
     await mainAction(/^Check/u).click();
 
     await expect.element(verdict().getByText("Not quite")).toBeVisible();
-    await expect.element(verdict().getByRole("deletion")).toMatchTextContent(/orbit/u);
-    await expect.element(verdict().getByRole("insertion")).toMatchTextContent(/cloud/u);
+    await expect.element(verdict().getByRole("deletion")).toMatchTextContent(/^orbit$/u);
+    await expect.element(verdict().getByRole("insertion")).toMatchTextContent(/^cloud$/u);
     await expect.element(mainAction(/^Continue/u)).toBeVisible();
   });
 
