@@ -81,6 +81,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LIFTED_ELEVATION
@@ -88,6 +90,7 @@ import com.zoonk.android.feature.activities.detectLift
 import com.zoonk.android.feature.activities.orderAnswer
 import com.zoonk.android.feature.activities.orderIds
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -105,6 +108,7 @@ val timelineRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_sorting_badge_place_in_time, R.drawable.ic_height) },
         canvas = { TimelineActivity(it) },
+        explain = ActivityExplain { TimelineExplain(it) },
     )
 
 private data class Dated(
@@ -215,12 +219,14 @@ private fun TimelineQuestion(props: ActivityProps) {
             onMove = ::place,
         )
 
-        if (!props.isChecked && trayEvent != null) {
+        // Checked, what was under the line keeps its room, so the line and the page hold still.
+        if (trayEvent != null) {
             TimelineTray(
+                modifier = if (props.isChecked) Modifier.reservesRoom() else Modifier,
                 label = trayEvent.label,
                 placed = fields.events.size - unplaced.size,
                 total = fields.events.size,
-                enabled = !props.isLocked,
+                enabled = !props.isLocked && !props.isChecked,
                 onPlace = {
                     place(trayEvent.id, snapYear((fields.start + fields.end) / 2.0, fields.start, fields.end))
                     focusId = trayEvent.id
@@ -239,14 +245,18 @@ private fun TimelineQuestion(props: ActivityProps) {
             )
         }
 
-        if (isQuestion && !showTruth && unplaced.isEmpty()) {
-            OutlinedButton(onClick = { revealed = true }, enabled = !props.isLocked) {
+        if (isQuestion && !revealed && unplaced.isEmpty()) {
+            OutlinedButton(
+                onClick = { revealed = true },
+                modifier = if (props.isChecked) Modifier.reservesRoom() else Modifier,
+                enabled = !props.isLocked && !props.isChecked,
+            ) {
                 Text(stringResource(R.string.activities_sorting_show_real_dates))
             }
         }
 
         Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-            if (showTruth) {
+            if (revealed) {
                 TimelineGaps(
                     (fields.anchors.map { Dated(it.label, it.year) } + fields.events.map { Dated(it.label, it.year) }),
                     formatYear,
@@ -653,6 +663,7 @@ private fun TrackIcon(
 
 @Composable
 private fun TimelineTray(
+    modifier: Modifier,
     label: String,
     placed: Int,
     total: Int,
@@ -671,7 +682,7 @@ private fun TimelineTray(
     val end by rememberUpdatedState(onDragEnd)
     val placeLabel = stringResource(R.string.activities_sorting_place_on_timeline, label)
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             pluralStringResource(R.plurals.activities_sorting_events_placed, total, placed, total),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -722,6 +733,16 @@ private fun TimelineTray(
             style = MaterialTheme.typography.labelMedium,
         )
     }
+}
+
+/** The time between the real dates, which the line draws and a check no longer writes under it. */
+@Composable
+private fun TimelineExplain(checked: ActivityChecked) {
+    val fields = (checked.content as TimelineContent).value.fields
+    TimelineGaps(
+        fields.anchors.map { Dated(it.label, it.year) } + fields.events.map { Dated(it.label, it.year) },
+        rememberYearFormat(fields.start),
+    )
 }
 
 @Composable
