@@ -11,15 +11,17 @@ type DaySettlement = { fullMealPaid: boolean; fullMealReward: BrainPowerReward |
 /** Award earned belts before settling the day so a settlement failure cannot lose them; null progress reaches nothing. */
 export async function celebrateProgress({
   progress,
+  brainPowerRewards = progress ? [progress.brainPower] : [],
   settleDay,
   userId,
 }: {
   progress: { brainPower: ProgressChange; energy: ProgressChange } | null;
+  brainPowerRewards?: readonly BrainPowerReward[];
   settleDay?: () => Promise<DaySettlement>;
   userId: string;
 }): Promise<ProgressCelebration> {
-  if (progress) {
-    await awardMilestones({ brainPower: progress.brainPower, userId });
+  if (progress || brainPowerRewards.length > 0) {
+    await awardMilestones({ brainPower: null, brainPowerRewards, userId });
   }
 
   const day = settleDay ? await settleDay() : null;

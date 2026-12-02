@@ -258,6 +258,26 @@
           "id": "certificate:STORYCERT",
           "kind": "certificate",
           "code": "STORYCERT",
+          "certificate": {
+            "canDo": [],
+            "category": "science",
+            "code": "STORYCERT",
+            "completedOn": "2026-12-01",
+            "courseId": null,
+            "courseLevel": "beginner",
+            "kind": "course",
+            "language": "en",
+            "lessonsStudied": 12,
+            "lessonsTestedOut": 0,
+            "level": null,
+            "locked": false,
+            "minutes": 90,
+            "recipientName": "Ana Souza",
+            "shownAt": null,
+            "targetLanguage": null,
+            "title": "Quantum physics from scratch",
+            "topics": ["Light and matter"]
+          },
           "shownAt": null
         }
       ]
@@ -651,6 +671,14 @@
           "brainPower": 320,
           "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657",
           "seconds": 300
+        },
+        {
+          "id": "milestone:744c56b7-16b7-47c4-a09b-83f0b892bc21",
+          "kind": "milestone",
+          "key": "aviator",
+          "milestoneId": "744c56b7-16b7-47c4-a09b-83f0b892bc21",
+          "milestoneKind": "glasses",
+          "shownAt": null
         }
       ]
     }
@@ -707,8 +735,44 @@
           "brainPower": 6,
           "badgeId": null,
           "seconds": 300
+        },
+        {
+          "id": "milestone:744c56b7-16b7-47c4-a09b-83f0b892bc22",
+          "kind": "milestone",
+          "key": "aviator",
+          "milestoneId": "744c56b7-16b7-47c4-a09b-83f0b892bc22",
+          "milestoneKind": "glasses",
+          "shownAt": null
         }
       ]
+    }
+  },
+  "mistake-practice": {
+    "brainPower": 12,
+    "ceremony": null,
+    "certificates": [],
+    "correct": 1,
+    "hasMorePractice": false,
+    "missionMoment": null,
+    "reached": { "energy": null, "level": null },
+    "seconds": 40,
+    "total": 2,
+    "story": {
+      "beats": [
+        {
+          "brainPower": 12,
+          "correct": 1,
+          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff",
+          "kind": "done",
+          "mistakesFixed": 1,
+          "netScore": null,
+          "seconds": 40,
+          "taskKind": "practice",
+          "total": 2
+        }
+      ],
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff",
+      "version": 1
     }
   }
 }
