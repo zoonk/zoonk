@@ -1,5 +1,6 @@
 import {
   BUDDY_EXPRESSIONS,
+  BUDDY_KINDS,
   CHARACTER_IDLE_RULES,
   CHARACTER_LIGHT_RULES,
   CHARACTER_MOMENTS,
@@ -12,7 +13,6 @@ import {
 import { Buddy } from "@zoonk/ui/components/buddy";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type BuddyKind } from "@zoonk/utils/buddy";
 import { type Metadata } from "next";
 import {
   DOC_TABLE_HEAD,
@@ -28,13 +28,6 @@ import { SPECIMEN_ENERGY, SizeSpecimen } from "./_components/size-specimen";
 import { TricksterStage } from "./_components/trickster-stage";
 
 export const metadata: Metadata = { title: "Characters" };
-
-const KINDS: readonly { kind: BuddyKind; name: string }[] = [
-  { kind: "zu", name: "Zu" },
-  { kind: "otto", name: "Otto" },
-  { kind: "noodle", name: "Noodle" },
-  { kind: "beep", name: "Beep" },
-];
 
 const ENERGY_STATES = [
   { energy: 12, label: "Napping, 12%", studiedToday: false },
@@ -56,7 +49,7 @@ const GRID = "grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-8";
 function ExpressionGrid() {
   return (
     <div className="flex flex-col gap-6">
-      {KINDS.map(({ kind, name }) => (
+      {BUDDY_KINDS.map(({ kind, name }) => (
         <div className="flex flex-col gap-2" key={kind}>
           <p className="text-muted-foreground text-xs font-medium">{name}</p>
           <div className={GRID}>
@@ -93,7 +86,7 @@ function ExpressionGrid() {
 function EnergyGrid() {
   return (
     <div className={GRID}>
-      {KINDS.map(({ kind, name }) => (
+      {BUDDY_KINDS.map(({ kind, name }) => (
         <div className="flex flex-col gap-2" key={kind}>
           <p className="text-muted-foreground text-center text-xs font-medium">{name}</p>
           <div className="flex flex-col gap-3">

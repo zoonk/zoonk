@@ -1,5 +1,6 @@
 "use client";
 
+import { BUDDY_KINDS } from "@/design-system/characters";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { type ActorHandle, type BuddyActName, BuddyActor } from "@zoonk/ui/components/buddy-actor";
 import { type BeltColor } from "@zoonk/utils/belt-level";
@@ -16,12 +17,7 @@ const ACTS: readonly { label: string; name: BuddyActName; start: BuddyExpression
   { label: "Proud", name: "proud", start: "happy" },
 ];
 
-const KINDS: readonly { label: string; value: BuddyKind }[] = [
-  { label: "Zu", value: "zu" },
-  { label: "Beep", value: "beep" },
-  { label: "Noodle", value: "noodle" },
-  { label: "Otto", value: "otto" },
-];
+const KINDS = BUDDY_KINDS.map(({ kind, name }) => ({ label: name, value: kind }));
 
 const STAGES: readonly { label: string; value: BeltColor }[] = [
   { label: "Baby", value: "white" },

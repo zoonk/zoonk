@@ -2,12 +2,20 @@ import { type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { type BuddyActName } from "@zoonk/ui/components/buddy-actor";
 import { type TricksterExpression } from "@zoonk/ui/components/trickster";
 import { type TricksterActName } from "@zoonk/ui/components/trickster-actor";
+import { type BuddyKind } from "@zoonk/utils/buddy";
 
 /**
  * The rig and acts live in `@zoonk/ui` (`BuddyActor`, `TricksterActor`), their tokens in
  * `packages/ui/src/styles/globals.css`, and `/design/characters` plays every act. How to apply them:
  * the `zoonk-motion` skill.
  */
+
+export const BUDDY_KINDS: readonly { kind: BuddyKind; name: string }[] = [
+  { kind: "zu", name: "Zu" },
+  { kind: "beep", name: "Beep" },
+  { kind: "noodle", name: "Noodle" },
+  { kind: "otto", name: "Otto" },
+];
 
 export const CHARACTER_RULES: readonly string[] = [
   "A character never moves as a single unit: no hop, pop, landing, tip, slide or fade of the whole buddy or the whole Trickster, its face in the navigation included. Inside an act its body may squash, stretch or lean on its feet, as long as it reads natural, while its face and loose parts do their own thing.",
