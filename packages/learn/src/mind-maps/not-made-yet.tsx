@@ -8,10 +8,9 @@ import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
-import { SHOWS_FROM } from "../_components/allowance-item";
 import { Disclosure } from "../_components/disclosure";
 import { MindMapLimitNotice, useLiveLimit } from "../_components/help-limit-notice";
-import { type Allowance, AllowanceCells } from "../_components/limit-row";
+import { type Allowance } from "../_components/limit-row";
 import { ListGroup } from "../_components/list-group";
 import {
   PageSection,
@@ -33,6 +32,7 @@ import {
   startsNoMap,
   toMindMapLimit,
 } from "./_utils/mind-maps-page";
+import { MapsLeft, useMapsLeft } from "./maps-left";
 import { MindMapRowView } from "./mind-map-row";
 import { type MindMapsLibrary } from "./use-mind-maps-library";
 
@@ -130,35 +130,6 @@ function NotMadeLine({
   }
 
   return null;
-}
-
-/** What's left of a free learner's maps, from three left: cells and the count beside them. */
-function useMapsLeft({ library, tier }: { library: MindMapsLibrary; tier: EntitlementTier }) {
-  const { eligible, startable, stop } = library.page.createOffer;
-  const total = getUsageRule({ kind: "mindMap", tier }).day;
-
-  if (
-    tier !== "free" ||
-    stop !== null ||
-    !total ||
-    startable >= eligible ||
-    startable > SHOWS_FROM
-  ) {
-    return null;
-  }
-
-  return { left: startable, total };
-}
-
-function MapsLeft({ allowance }: { allowance: Allowance }) {
-  const t = useExtracted();
-
-  return (
-    <span className="flex items-center gap-3" data-slot="maps-left">
-      <AllowanceCells allowance={allowance} />
-      {t("{count, plural, one {# left today} other {# left today}}", { count: allowance.left })}
-    </span>
-  );
 }
 
 type RowsProps = {
@@ -278,12 +249,27 @@ export function NotMadeYet({
   const shownStop = useShownStop(library);
   const slot = useHeldSlot<HTMLDivElement>(shownStop !== null);
   const mapsLeft = useMapsLeft({ library, tier });
-  // At the cap nothing here can start, so the chapters fold behind one row under the limit.
+  // At the cap nothing here can start, so the chapters fold behind one row under the limit; a map on
+  // its way or one that didn't finish stays in sight.
   const folded = shownStop !== null && startable === 0;
+  const inSight = [...next, ...rest].filter((chapter) => needsAttention(chapter));
+  const foldedAway = [...next, ...rest].filter((chapter) => !needsAttention(chapter));
   const titleId = useId();
   const lessonsWarningId = useId();
   const warnsLessons = !plus && needLessons > 0 && stop === null;
   const rows = { lessonsWarningId: warnsLessons ? lessonsWarningId : undefined, library, plus };
+
+  // Under the rows, so a line that appears moves nothing the learner is about to tap.
+  const line = (
+    <div
+      className="flex flex-col gap-3 [&:not([data-held]):not(:has(>:not(:empty)))]:contents"
+      ref={slot}
+    >
+      <StatusRegion>
+        <NotMadeLine chapters={chapters} library={library} tier={tier} />
+      </StatusRegion>
+    </div>
+  );
 
   return (
     <PageSection aria-labelledby={titleId} className="gap-3" data-slot="maps-not-made">
@@ -305,18 +291,14 @@ export function NotMadeYet({
         </p>
       )}
 
-      <div
-        className="flex flex-col gap-3 [&:not([data-held]):not(:has(>:not(:empty)))]:contents"
-        ref={slot}
-      >
-        <StatusRegion>
-          <NotMadeLine chapters={chapters} library={library} tier={tier} />
-        </StatusRegion>
-      </div>
+      {folded && line}
 
       <div className="flex flex-col">
         {folded ? (
-          <RestBySubject allFolded chapters={[...next, ...rest]} {...rows} />
+          <>
+            <NotMadeRows chapters={inSight} {...rows} />
+            {foldedAway.length > 0 && <RestBySubject allFolded chapters={foldedAway} {...rows} />}
+          </>
         ) : (
           <>
             <NotMadeRows chapters={next} {...rows} />
@@ -324,6 +306,8 @@ export function NotMadeYet({
           </>
         )}
       </div>
+
+      {!folded && line}
 
       {startable > 1 && !library.refusal && (
         <Button
