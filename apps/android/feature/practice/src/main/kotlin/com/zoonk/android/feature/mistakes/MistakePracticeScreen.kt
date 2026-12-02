@@ -49,9 +49,12 @@ import com.zoonk.android.feature.practice.RunQuestion
 import com.zoonk.android.feature.practice.RunSegments
 import com.zoonk.android.feature.practice.answerAction
 import com.zoonk.android.feature.practice.answerFor
+import com.zoonk.android.feature.practice.checked
+import com.zoonk.android.feature.practice.questionRunVerdict
 import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.practice.runReportTarget
+import com.zoonk.android.feature.questions.MistakeNote
 import com.zoonk.android.feature.session.DayMoment
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.StudyBlockSkipAction
@@ -200,6 +203,9 @@ internal fun PracticeRun(
     }
     var saved by rememberDraft()
     val draft = saved.answerFor(run.index, question)
+    val ask: @Composable () -> Unit = { question?.let { RunAskButton(it, run, blockId = null, app, navigator) } }
+    val checked = run.checked(question, state.read.words)
+    val note = checked?.feedback?.takeIf { it.fixedCount > 1 || it.requiresLaterDay }
 
     RunFrame(
         title = stringResource(R.string.mistakes_practice_title),
@@ -218,13 +224,21 @@ internal fun PracticeRun(
                     run,
                     draft,
                     viewModel,
-                    ask = { RunAskButton(it, run, blockId = null, app, navigator) },
+                    ask = ask,
                     onReportSaveFailure = saveReport::open,
                     notSureOnEvery = true,
                 )
             }
         },
         closeLabel = if (endsRun) stringResource(R.string.mistakes_practice_end) else null,
+        verdict =
+            questionRunVerdict(
+                checked,
+                run.index,
+                { viewModel.next(questions) },
+                ask,
+                notes = note?.let { { MistakeNote(it) } },
+            ),
     ) { part, inlineSet, _ ->
         question?.let {
             key(run.index) {

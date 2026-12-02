@@ -17,9 +17,6 @@
   "practice_net_tally": "c1e7e745721487b8a871b7b4e1bc4c8f318bb3cc4f6b03367f37a4ec13c74cc1",
   "practice_net_wrong": "aa70d02750bc22a47b7dd598a080fce51c979cf49e753f68697760350c08c1cb",
   "practice_next": "e8948f4543ac57fac8b4a2dea129af56a382da6bfef0d0928862a2174845f40b",
-  "practice_pause_failed": "48fd39427339efe2f8a0ccd5aa20ae9cc5469f41eca90a073f3840d72ef9edc0",
-  "practice_pause_stop": "bbbe2659761092cd81203cbff83f7d2ee390d9a605699b19835122baa2d1bb33",
-  "practice_pause_text": "e8863336e6d698500a89bc292cc1d5a72cd366d4b3b5687fbcc2cc6de15f0674",
   "practice_progress": "08fa73db955304ed92ba8210656ac208124a90228a708c6a3a09d6ce51ca03bb",
   "practice_save_error": "93fb049ab782f7702b498355f494032d6e634ad383e00d5b1af046c329fc0c3d",
   "practice_save_error_repeat": "9aff8583bd1d46205c6bba294b5b375c2bbd2b94e86ce26e76202a7e7618ecac",
@@ -64,9 +61,6 @@
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
     <string name="practice_net_hint">Błędna odpowiedź anuluje poprawną. Masz wątpliwości? Zostaw pytanie bez odpowiedzi.</string>
-    <string name="practice_pause_text">Kilka pomyłek z rzędu. Krótka przerwa często pomaga, a cała dzisiejsza nauka się liczy.</string>
-    <string name="practice_pause_stop">Zakończ na dziś</string>
-    <string name="practice_pause_failed">Nie udało się zakończyć nauki. Spróbuj ponownie.</string>
     <string name="practice_done_title">Ćwiczenia ukończone</string>
     <string name="practice_done_review">Powtórka ukończona</string>
 </resources>

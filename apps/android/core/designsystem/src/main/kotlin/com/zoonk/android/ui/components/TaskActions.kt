@@ -56,11 +56,13 @@ fun TaskActionBar(content: @Composable ColumnScope.() -> Unit) {
  * one last, so a label never wraps to stay beside another. A button drawn as a glyph alone (the way back, the buddy's ask) is
  * as wide as it is tall and keeps that size, as main's `icon` buttons do. Where the bar has room (a tablet, a tablet's page
  * in a spread, a wide window), each keeps its own width, [back] at the start and the rest at the end, the main action at
- * least [MAIN_ACTION_WIDTH]. The bar's measured width decides, never the window's.
+ * least [MAIN_ACTION_WIDTH]. The bar's measured width decides, never the window's. The buddy's [ask] is the bar's last item on
+ * every bar, at its end, after the main action, and alone it still holds the end, so no screen places it.
  */
 @Composable
 fun TaskActions(
     back: (@Composable () -> Unit)? = null,
+    ask: (@Composable () -> Unit)? = null,
     content: @Composable (main: Modifier) -> Unit,
 ) {
     CompositionLocalProvider(LocalInTaskActions provides true) {
@@ -68,6 +70,7 @@ fun TaskActions(
             content = {
                 if (back != null) Box(Modifier.barItem(BarRole.Start), propagateMinConstraints = true) { back() }
                 content(Modifier.barItem(BarRole.Main))
+                if (ask != null) Box(Modifier.barItem(BarRole.Ask), propagateMinConstraints = true) { ask() }
             },
             modifier = Modifier.fillMaxWidth(),
             measurePolicy = BarActionsPolicy,
@@ -76,7 +79,7 @@ fun TaskActions(
 }
 
 /** How [TaskActions] lays out one of its buttons; a button with none is one of the others. */
-private enum class BarRole { Start, Main, OwnLine }
+private enum class BarRole { Start, Main, OwnLine, Ask }
 
 /** Adds [role] to the ones a button already has, so the main action can also take a line of its own ([taskOption]). */
 private fun Modifier.barItem(role: BarRole): Modifier = this then BarItemElement(role)
@@ -103,12 +106,17 @@ private object BarActionsPolicy : MeasurePolicy {
         measurables: List<Measurable>,
         constraints: Constraints,
     ): MeasureResult {
+        // A buddy that isn't offered here draws nothing, so it takes no room and no gap.
+        val shown =
+            measurables.filter { measurable ->
+                BarRole.Ask !in (measurable.parentData as? Set<*>).orEmpty() || measurable.maxIntrinsicWidth(Constraints.Infinity) > 0
+            }
         val width = constraints.maxWidth
         val gap = BAR_GAP.roundToPx()
         val roomy = isRoomyBar(width.toDp())
         val mainMin = if (roomy) MAIN_ACTION_WIDTH.roundToPx() else 0
         val slots =
-            measurables.map { measurable ->
+            shown.map { measurable ->
                 val roles = (measurable.parentData as? Set<*>).orEmpty()
                 val main = BarRole.Main in roles
                 val label = measurable.maxIntrinsicWidth(Constraints.Infinity)
@@ -119,13 +127,14 @@ private object BarActionsPolicy : MeasurePolicy {
                     glyph = !main && oneLine <= measurable.minIntrinsicHeight(oneLine),
                     ownLine = BarRole.OwnLine in roles,
                     start = BarRole.Start in roles,
+                    ask = BarRole.Ask in roles,
                 )
             }
         val lines = barLines(slots, width, gap, roomy)
         val placed =
             lines.map { line ->
                 val measure = { index: Int, size: Int ->
-                    measurables[index].measure(Constraints(minWidth = size, maxWidth = size))
+                    shown[index].measure(Constraints(minWidth = size, maxWidth = size))
                 }
                 val labeled = line.associate { (index, size) -> index to if (slots[index].glyph) null else measure(index, size) }
                 // Larger text grows the labeled buttons past a glyph's size, so the glyph takes their height.
@@ -134,7 +143,7 @@ private object BarActionsPolicy : MeasurePolicy {
                     labeled[index] ?: if (tallest == 0) {
                         measure(index, size)
                     } else {
-                        measurables[index].measure(Constraints(minWidth = size, maxWidth = size, minHeight = tallest, maxHeight = tallest))
+                        shown[index].measure(Constraints(minWidth = size, maxWidth = size, minHeight = tallest, maxHeight = tallest))
                     }
                 }
             }
@@ -149,6 +158,8 @@ private object BarActionsPolicy : MeasurePolicy {
                 var x = 0
                 row.forEachIndexed { at, placeable ->
                     if (at == starts) x = width - row.drop(at).sumOf { it.width } - gap * (row.size - at - 1)
+                    // The buddy holds the bar's end, also on a line where nothing grows to reach it.
+                    if (at == row.lastIndex && slots[line[at].first].ask) x = width - placeable.width
                     placeable.placeRelative(x, y + (heights[index] - placeable.height) / 2)
                     x += placeable.width + gap
                 }
@@ -168,6 +179,7 @@ internal data class BarSlot(
     val glyph: Boolean = false,
     val ownLine: Boolean = false,
     val start: Boolean = false,
+    val ask: Boolean = false,
 )
 
 /**

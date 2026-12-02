@@ -174,6 +174,7 @@ import com.zoonk.android.ui.components.TaskBarKeys
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.isRoomyBar
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
@@ -596,50 +597,41 @@ fun LessonPlayer(
     }
 
     if (explainOpen) {
-        LessonExplainSheet(onDismiss = closeExplain) {
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp)
-                    .padding(bottom = 24.dp),
-            ) {
-                val explanations by viewModel.explanations.collectAsStateWithLifecycle()
-                LessonExplain(
-                    shown = shown,
-                    boardMisses = boardMisses.value,
-                    recap = { LessonRecapSection(state, screen) },
-                    explainAnswer = {
-                        ExplainAnswer(
-                            explanation = explanations[shown.step.id],
-                            onExplain = viewModel::explainAnswer,
-                            onCreateAccount = { exits.open(AppRoute.Login) },
-                            onSubscribe = { exits.open(AppRoute.Subscription) },
-                        )
+        VerdictExplainSheet(
+            onDismiss = closeExplain,
+            actions = {
+                ActionBar(
+                    state,
+                    screen,
+                    actions,
+                    remember { TaskBarKeys() },
+                    dontKnow = false,
+                    prompt = language.prompt,
+                    primaryFocus = remember { FocusRequester() },
+                    onBack = closeExplain,
+                    backEnabled = true,
+                    onPrimary = {
+                        explaining = null
+                        actions.runPrimary()
                     },
+                    ask = askButton,
                 )
-            }
-            // The bar's own buttons at Explain's foot, where the way back closes it, inside the sheet's own margins.
-            Box(Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp)) {
-                TaskActionBar {
-                    ActionBar(
-                        state,
-                        screen,
-                        actions,
-                        remember { TaskBarKeys() },
-                        dontKnow = false,
-                        prompt = language.prompt,
-                        primaryFocus = remember { FocusRequester() },
-                        onBack = closeExplain,
-                        backEnabled = true,
-                        onPrimary = {
-                            explaining = null
-                            actions.runPrimary()
-                        },
-                        ask = askButton,
+            },
+        ) {
+            val explanations by viewModel.explanations.collectAsStateWithLifecycle()
+            LessonExplain(
+                shown = shown,
+                boardMisses = boardMisses.value,
+                recap = { LessonRecapSection(state, screen) },
+                explainAnswer = {
+                    ExplainAnswer(
+                        explanation = explanations[shown.step.id],
+                        onExplain = viewModel::explainAnswer,
+                        onCreateAccount = { exits.open(AppRoute.Login) },
+                        onSubscribe = { exits.open(AppRoute.Subscription) },
                     )
-                }
-            }
+                },
+            )
         }
     }
 
@@ -648,26 +640,6 @@ fun LessonPlayer(
 
 /** Main's `AnswerExplained` names: a step's kind and a verdict as the web spells them. */
 private fun Enum<*>.mainName(): String = name.replaceFirstChar { it.lowercase() }
-
-/** Explain over the lesson: the whole window's height on a phone, the page after the split on a spread. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun LessonExplainSheet(
-    onDismiss: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val title = stringResource(R.string.verdict_explain)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.semantics { paneTitle = title },
-        sheetState = rememberExpandedBottomSheetState(),
-    ) {
-        Column(Modifier.fillMaxHeight()) {
-            SectionLabel(title, Modifier.padding(horizontal = 24.dp).padding(bottom = 16.dp))
-            content()
-        }
-    }
-}
 
 private fun handleKey(
     key: Key,
@@ -969,7 +941,7 @@ private fun Notice(
     }
 
     if (screen.secondTry && state.phase == LessonPhase.Playing) {
-        Eyebrow(text = stringResource(R.string.player_second_try), icon = R.drawable.ic_replay)
+        Eyebrow(text = stringResource(R.string.player_again), icon = R.drawable.ic_replay)
         return
     }
 
@@ -1110,7 +1082,7 @@ private fun ActionBar(
             if (second != null && !beside) second(Modifier.fillMaxWidth())
             // The bar's sound and Record take P and Enter from the frame while they show.
             CompositionLocalProvider(LocalTaskBarKeys provides barKeys) {
-                TaskActions(back) { width ->
+                TaskActions(back, ask = ask) { width ->
                     if (second != null && beside) second(Modifier)
                     if (step != null && prompt != null) PromptAudioBarButton(step, state, actions, prompt)
                     if (records && step != null) {
@@ -1123,7 +1095,6 @@ private fun ActionBar(
                             enabled = primary.enabled,
                         ) { Text(stringResource(primary.label.text())) }
                     }
-                    ask()
                 }
             }
         }

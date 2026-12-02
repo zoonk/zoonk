@@ -60,7 +60,6 @@
   "conversation_goal_not_yet": "4197726d8948a1521d22010e02f48e3cbc8221985125db0ec69afbbbea84bbfd",
   "conversation_goals": "fc5ae210aec80a231270cb84388626ea8d4fc5c668b604c8f3cd2bf694c8d20d",
   "conversation_goals_met": "ebe1b5ba2b553d00100e82f775ff73412c420b8e14a66643c323525997c03937",
-  "conversation_goals_tile": "0aef7fc3cb8c3726a24e96145211f8034b0eda61f467e93e4a38cdb937fc4515",
   "conversation_help": "1ec6df061b78bf870f72f6bead4b98bcb44490d48d5b19f584e7f87e502fd028",
   "conversation_ielts_mock": "d80684fe17e2eb2f4f125619d554de2f06e93215e32cd3448d01b86bb36b1bf2",
   "conversation_in_progress": "5032ee870dee9f5af7a1dd963022f189dfc8d03beac5184016ecaa4acdab2b78",
@@ -121,7 +120,6 @@
   "conversation_send": "2d9b0375ad8b0792d0bae1af290b8252e8b40f0479dd98abb7ac5797751c06e7",
   "conversation_sound_note": "9c527a7211ee082783c5b8b9d06d90c3d38b267d7b9c53457cd5a79a8a8e55f7",
   "conversation_stars": "3021807d4d44294351079cfc833d7b20cb767b27c88790e03eece65f56547862",
-  "conversation_stars_rule": "f785b6b35bba4e4576a6f82157e2be066b1a54cd3e59cc9c4f8390b18f3948f4",
   "conversation_start": "9295489c42f8dbefe91b3b36aefddaf4dc025c71101d8d867b7b0827d77ba23c",
   "conversation_start_failed": "205feb2afaa894f369af98bfb877532d0d0aad6111d4e298f2ec6cb123c412a4",
   "conversation_start_preparing": "8f1883b4f3ddd8725ed316c019cf28e52c069e6d5be04fddb099142a36c3d7e5",
@@ -270,10 +268,8 @@
     </plurals>
     <string name="conversation_challenge_passed">Wyzwanie zaliczone</string>
     <string name="conversation_not_this_time">Tym razem się nie udało</string>
-    <string name="conversation_goals_tile">Cele</string>
     <string name="conversation_brain_power">Moc Umysłu</string>
     <string name="conversation_try_again_later">Rewanż, gdy wrócisz do nauki</string>
-    <string name="conversation_stars_rule">Gwiazdka za ukończenie rozmowy, druga za przekazanie wszystkiego, co trzeba, a trzecia za rozmowę bez Pomocy.</string>
     <string name="conversation_went_well">Co poszło dobrze</string>
     <string name="conversation_said_well">Dobrze wypowiedziane zwroty</string>
     <string name="conversation_to_improve">Do poprawy</string>

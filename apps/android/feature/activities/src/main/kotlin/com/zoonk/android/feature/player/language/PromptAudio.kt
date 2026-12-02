@@ -196,7 +196,7 @@ internal fun PromptAudioControls(
         ) {
             stringResource(R.string.audio_stop)
         } else {
-            stringResource(R.string.player_language_play_pronunciation)
+            stringResource(R.string.player_language_play_again)
         }
     val slowLabel =
         if (playing &&
@@ -204,7 +204,7 @@ internal fun PromptAudioControls(
         ) {
             stringResource(R.string.audio_stop)
         } else {
-            stringResource(R.string.pronunciation_listen_slowly)
+            stringResource(R.string.player_language_play_slowly)
         }
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -236,22 +236,40 @@ internal fun PromptAudioControls(
 private val PLAY_SIZE = 56.dp
 private val SLOW_SIZE = 44.dp
 
-/** A quieter copy of the action bar's button, at the word where learners look first; the bar's stays for the thumb. */
+/**
+ * A word or a letter read aloud (main's `PromptAudioInline`): a quieter copy of the action bar's button at the word, where
+ * learners look first, and the same sound slowed down beside it. The bar's button stays for the thumb.
+ */
 @Composable
 internal fun PromptAudioInlineButton(
     url: String,
     prompt: PromptAudio,
 ) {
-    val label = pronunciationLabel(prompt.state)
-    val color = if (prompt.state == SpeechState.Playing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+    val normal = prompt.state.takeUnless { prompt.slow } ?: SpeechState.Idle
+    val slow = prompt.state.takeIf { prompt.slow } ?: SpeechState.Idle
+    val label = pronunciationLabel(normal)
+    val slowLabel = speechActionLabel(slow, stringResource(R.string.player_language_play_slowly))
     IconButton(
         onClick = { prompt.toggle(url) },
         modifier = Modifier.semantics { contentDescription = label },
-        colors = IconButtonDefaults.iconButtonColors(contentColor = color),
+        colors = IconButtonDefaults.iconButtonColors(contentColor = soundColor(normal)),
     ) {
-        SpeechStatusIcon(prompt.state) { PlayIcon() }
+        SpeechStatusIcon(normal) { PlayIcon() }
+    }
+    IconButton(
+        onClick = { prompt.toggleSlow(url) },
+        modifier = Modifier.semantics { contentDescription = slowLabel },
+        colors = IconButtonDefaults.iconButtonColors(contentColor = soundColor(slow)),
+    ) {
+        SpeechStatusIcon(slow) {
+            Icon(painterResource(R.drawable.ic_slow_motion_video), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
+        }
     }
 }
+
+@Composable
+private fun soundColor(state: SpeechState) =
+    if (state == SpeechState.Playing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
 private fun pronunciationLabel(state: SpeechState) = speechActionLabel(state, stringResource(R.string.player_language_play_pronunciation))

@@ -197,7 +197,7 @@ private fun callTitle(
         exam == SpeakingMockExam.IELTS -> stringResource(R.string.conversation_ielts_mock)
         exam == SpeakingMockExam.TOEFL -> stringResource(R.string.conversation_toefl_mock)
         examTask != null -> examTask.title
-        weekly -> stringResource(R.string.checkpoint_weekly)
+        weekly -> stringResource(R.string.conversation_weekly)
         checkpoint -> stringResource(R.string.conversation_unit_challenge)
         else -> stringResource(R.string.conversation_practice_call)
     }

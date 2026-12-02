@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
@@ -43,7 +44,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,6 +97,10 @@ fun BottomBar(
     arrives: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val slotted = LocalBarBandSlot.current?.band?.takeIf { band == null }
+    val shownBand = band ?: slotted?.content
+    val shownTone = tone ?: slotted?.tone
+    val shownArrives = arrives || slotted?.arrives == true
     val anchors = LocalSnackbarAnchors.current
     val key = remember { Any() }
     var span by remember { mutableStateOf<PageSpan?>(null) }
@@ -140,10 +147,14 @@ fun BottomBar(
                     }
                 }
             }
-            Surface(color = tone?.barColor() ?: MaterialTheme.colorScheme.surface) {
+            Surface(color = shownTone?.barColor() ?: MaterialTheme.colorScheme.surface) {
                 Column {
-                    if (tone == null) HorizontalDivider() else HorizontalDivider(thickness = TONE_LINE, color = tone.markColor())
-                    BarBand(band, arrives, columnWidth, columnAtStart, columnMargin, foldEnd)
+                    if (shownTone == null) {
+                        HorizontalDivider()
+                    } else {
+                        HorizontalDivider(thickness = TONE_LINE, color = shownTone.markColor())
+                    }
+                    BarBand(shownBand, shownArrives, columnWidth, columnAtStart, columnMargin, foldEnd)
                     CompositionLocalProvider(LocalButtonSize provides ButtonSize.Large) {
                         BarRow(
                             insets =
@@ -196,6 +207,52 @@ private fun BarBand(
                 Box(Modifier.heightIn(max = half).verticalScroll(rememberScrollState())) { band() }
             }
         }
+    }
+}
+
+/** What a [BottomBarBand] put in its screen's bar. */
+@Immutable
+internal data class SlottedBand(
+    val tone: FeedbackTone?,
+    val arrives: Boolean,
+    val content: @Composable () -> Unit,
+)
+
+/** Where a screen's [BottomBarBand] waits for its [BottomBar], which may be drawn by a host the screen doesn't know. */
+@Stable
+class BarBandSlot {
+    internal var band by mutableStateOf<SlottedBand?>(null)
+}
+
+val LocalBarBandSlot = staticCompositionLocalOf<BarBandSlot?> { null }
+
+/** Main's `BottomBarBandSlot`: around a screen and its bar, so a [BottomBarBand] drawn in the screen shows in its bar. */
+@Composable
+fun BottomBarBandSlot(content: @Composable () -> Unit) {
+    val slot = remember { BarBandSlot() }
+    CompositionLocalProvider(LocalBarBandSlot provides slot, content = content)
+}
+
+/**
+ * Main's `BottomBarBand`: a verdict drawn where the answer is checked (a wait's guess, a review's take), shown in the band of
+ * the screen's [BottomBar] in its [tone] until it leaves the composition. Outside a [BottomBarBandSlot] it draws in place.
+ */
+@Composable
+fun BottomBarBand(
+    tone: FeedbackTone?,
+    arrives: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val slot = LocalBarBandSlot.current
+    if (slot == null) {
+        content()
+        return
+    }
+    val latest = rememberUpdatedState(content)
+    val band = remember(tone, arrives) { SlottedBand(tone, arrives) { latest.value() } }
+    DisposableEffect(slot, band) {
+        slot.band = band
+        onDispose { if (slot.band === band) slot.band = null }
     }
 }
 

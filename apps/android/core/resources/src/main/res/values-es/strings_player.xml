@@ -14,7 +14,6 @@
   "player_ai_note": "efcda00e03b6fc0dbca0214704ce6f47c9be2cc11e2fad15d4fe11fcc8e12370",
   "player_already_knew": "f142c6d391c6fc096fa88dafe3ed474c61f832f6ec34623804a3a8023e9ae987",
   "player_also_correct_label": "fc13078c5e6ead28941343708090f3c6acae65ee473fff66543d13bd13126a2c",
-  "player_answer_feedback": "e1d70dc905cd03cd88edffd650467056cccb479e6f0ba5f992dfbae705c60961",
   "player_answer_options": "850a65a3a2725ba3c9549dba9cb45167b93e3040c7c94aff173dbb838f3599ee",
   "player_ask_something_else": "8629cec6c0d8403d209ee9803ef94a8318ab6fc7c28c9d8d7f95de516b084425",
   "player_back": "e41cf53e62380fc5754ee556a5cc0586d1901e889e3a664685013d6b1b1af0d6",
@@ -238,7 +237,6 @@
     <string name="player_verdict_unchecked">Esta vez no comprobamos tu respuesta</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">Esta pregunta se actualizó después de que empezaras, así que esta respuesta no cuenta.</string>
-    <string name="player_answer_feedback">Comentarios sobre la respuesta</string>
     <string name="player_spelled">Se escribe:</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
     <string name="player_also_correct_label">También es correcto:</string>

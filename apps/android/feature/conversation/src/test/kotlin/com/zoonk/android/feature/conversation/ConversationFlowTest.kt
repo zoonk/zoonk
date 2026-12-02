@@ -84,11 +84,12 @@ class ConversationFlowTest {
         assertEquals(listOf("¡Hola! ¿Qué le pongo?", "Un café, por favor.", "Con leche"), saved.turns.map { it.text })
 
         compose.onNodeWithText("Order at the café").assertExists()
-        compose.onNodeWithText("You did well.").assertExists()
+        compose.onNodeWithText("What went well").performClick()
+        compose.onNodeWithText("Un café, por favor", substring = true).assertExists()
+        compose.onNodeWithText("To improve").performClick()
+        compose.onNodeWithText("Add please.").assertExists()
         compose.onNodeWithText("Continue").performClick()
-        compose.onNodeWithText("What went well").assertExists()
-        compose.onNodeWithText("Continue").performClick()
-        compose.onNodeWithText("To improve").assertExists()
+        compose.onNodeWithText("Brain Power").assertExists()
         compose.onNodeWithText("Continue").performClick()
         assertEquals(1, closed)
     }
@@ -258,7 +259,7 @@ class ConversationFlowTest {
                 .turns
                 .map { it.text },
         )
-        compose.onNodeWithText("You did well.").assertExists()
+        compose.onNodeWithText("Order at the café").assertExists()
     }
 
     private companion object {

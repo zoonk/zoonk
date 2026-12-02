@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
@@ -36,7 +37,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** On a short phone, a match's verdict scrolls into sight whole, and no title or card is left sliced at the top. */
+/** On a short phone, a match's verdict shows whole in the bar under the page, and no title or card is left sliced at the top. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MatchVerdictRevealTest {
@@ -96,9 +97,11 @@ class MatchVerdictRevealTest {
         rule.mainClock.advanceTimeBy(SCROLL)
         rule.waitForIdle()
 
-        val page = rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).getUnclippedBoundsInRoot()
+        val page = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))[0].getUnclippedBoundsInRoot()
         val verdict = rule.onAllNodes(hasText("Not quite"))[0].getUnclippedBoundsInRoot()
-        assertTrue("the verdict ends at ${verdict.bottom}, under the page's ${page.bottom}", verdict.bottom <= page.bottom)
+        val window = rule.onRoot().getUnclippedBoundsInRoot()
+        assertTrue("the verdict starts at ${verdict.top}, over the page's end at ${page.bottom}", verdict.top >= page.bottom)
+        assertTrue("the verdict ends at ${verdict.bottom}, past the window's ${window.bottom}", verdict.bottom <= window.bottom)
 
         (listOf(title) + exchanges + replies).forEach { text ->
             val nodes = rule.onAllNodes(hasText(text, substring = true) or hasContentDescription(text, substring = true))

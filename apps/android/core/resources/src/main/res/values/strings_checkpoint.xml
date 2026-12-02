@@ -6,12 +6,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase">Phase %1$s challenge</string>
     <string name="checkpoint_phase_plain">Phase challenge</string>
-    <string name="checkpoint_confirm">Confirm</string>
-    <string name="checkpoint_next">Next</string>
-    <string name="checkpoint_see_result">See result</string>
-    <string name="checkpoint_why_later">You\'ll see why at the end.</string>
-    <string name="checkpoint_won_line">His shield is broken. You won!</string>
-    <string name="checkpoint_lost_line">His shield held this time.</string>
     <string name="checkpoint_retry_tomorrow">Rematch tomorrow.</string>
     <plurals name="checkpoint_retry_after_lessons">
         <item quantity="one">Rematch tomorrow, after %d short lesson.</item>
@@ -24,18 +18,6 @@
         <item quantity="one">%1$d of %2$d broken</item>
         <item quantity="other">%1$d of %2$d broken</item>
     </plurals>
-    <plurals name="checkpoint_to_go">
-        <item quantity="one">%d to go</item>
-        <item quantity="other">%d to go</item>
-    </plurals>
-    <!-- The shield wasn't broken: the boss won. -->
-    <string name="checkpoint_held">Held</string>
-    <!-- The whole shield is broken: the learner won. -->
-    <string name="checkpoint_broken_all">Broken</string>
-    <plurals name="checkpoint_broken">
-        <item quantity="one">%d broken</item>
-        <item quantity="other">%d broken</item>
-    </plurals>
     <string name="checkpoint_no_questions_left">No questions left</string>
     <plurals name="checkpoint_questions_left">
         <item quantity="one">%d question left</item>
@@ -46,8 +28,6 @@
         <item quantity="one">%d right to win</item>
         <item quantity="other">%d right to win</item>
     </plurals>
-    <string name="checkpoint_no_hints_boss">No hints. You\'ll see right or wrong after each answer, and why at the end, with the traps he set.</string>
-    <string name="checkpoint_no_hints_weekly">No hints. You\'ll see right or wrong after each answer, and why at the end.</string>
     <string name="checkpoint_winning">Winning</string>
     <string name="checkpoint_finishing">Finishing</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
@@ -59,10 +39,6 @@
     <string name="checkpoint_weekly_done">Weekly challenge done</string>
     <string name="checkpoint_beat">You beat the Trickster!</string>
     <string name="checkpoint_not_this_time">Not this time</string>
-    <plurals name="checkpoint_needed_to_win">
-        <item quantity="one">You needed %d right to win.</item>
-        <item quantity="other">You needed %d right to win.</item>
-    </plurals>
     <string name="checkpoint_rewards">Rewards</string>
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase_complete">Phase %1$s complete</string>
@@ -85,4 +61,59 @@
     <string name="checkpoint_next_phase_open">The next phase, %1$s, is already open.</string>
     <string name="checkpoint_answers">The answers</string>
     <string name="checkpoint_review">See answers</string>
+    <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit his shield. One short word, as in a game. -->
+    <string name="checkpoint_hit">Hit!</string>
+    <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so his shield blocked it. One short word, as in a game. -->
+    <string name="checkpoint_blocked">Blocked</string>
+    <!-- In a quiz duel against the Trickster: how many more right answers break his shield. Keep the number first. -->
+    <plurals name="checkpoint_more_to_win">
+        <item quantity="one">%d more to win</item>
+        <item quantity="other">%d more to win</item>
+    </plurals>
+    <!-- In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first. -->
+    <plurals name="checkpoint_more_and_he_wins">
+        <item quantity="one">%d more and he wins</item>
+        <item quantity="other">%d more and he wins</item>
+    </plurals>
+    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won. -->
+    <string name="checkpoint_shield_broken">Shield broken</string>
+    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking his shield, so he won. -->
+    <string name="checkpoint_shield_held">His shield held</string>
+    <!-- Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel. -->
+    <string name="checkpoint_misses">Misses</string>
+    <!-- The misses so far (%1$d), out of the number that loses the duel (%2$d). -->
+    <plurals name="checkpoint_misses_value">
+        <item quantity="one">%1$d of %2$d</item>
+        <item quantity="other">%1$d of %2$d</item>
+    </plurals>
+    <!-- Said to a screen reader once a duel against the Trickster is decided. -->
+    <string name="checkpoint_you_won">You won</string>
+    <!-- Said to a screen reader once the Trickster (he) won the duel. -->
+    <string name="checkpoint_he_won">He won</string>
+    <!-- Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d). -->
+    <plurals name="checkpoint_right_of">
+        <item quantity="one">%1$d of %2$d right</item>
+        <item quantity="other">%1$d of %2$d right</item>
+    </plurals>
+    <!-- Under the shield of a lost quiz duel: the right answers the learner gave (%1$d), of the number needed to win (%2$d). -->
+    <plurals name="checkpoint_to_win_of">
+        <item quantity="one">%1$d of %2$d to win</item>
+        <item quantity="other">%1$d of %2$d to win</item>
+    </plurals>
+    <string name="checkpoint_rematch_won">You won the rematch</string>
+    <string name="checkpoint_rematch_tomorrow">Rematch tomorrow</string>
+    <plurals name="checkpoint_rematch_tomorrow_after">
+        <item quantity="one">Rematch tomorrow, after %d short lesson</item>
+        <item quantity="other">Rematch tomorrow, after %d short lessons</item>
+    </plurals>
+    <string name="checkpoint_rematch_week">Rematch this week</string>
+    <plurals name="checkpoint_rematch_week_after">
+        <item quantity="one">Rematch this week, after %d short lesson</item>
+        <item quantity="other">Rematch this week, after %d short lessons</item>
+    </plurals>
+    <string name="checkpoint_rematch_next">Rematch next time you study</string>
+    <plurals name="checkpoint_rematch_next_after">
+        <item quantity="one">Rematch next time you study, after %d short lesson</item>
+        <item quantity="other">Rematch next time you study, after %d short lessons</item>
+    </plurals>
 </resources>

@@ -18,7 +18,6 @@
   "pronunciation_say_it_like": "be752f3d4e9d3ce46b65c5c7e295bf7eaf7b7ae437a8505692c5494d84ba420b",
   "pronunciation_see_how": "d5c8829426418f0e69cdf1a8a0c10070e72d2413ae524f6fa3106080bbbac540",
   "pronunciation_skip": "4cdfcbcb629eaa7839e527376ef2dc9b2ce7497a89cd13b512170dd6c18009f2",
-  "pronunciation_sounded_right": "aada4170b9581b893713338d97e622e18d116eb976d34b9a2071ad3be791656d",
   "pronunciation_title": "e8b2b031b77d245b52d9e1df95c607fdd44ec3e0a84e13385da4c7907f692388",
   "pronunciation_try_again": "6c4ef723db34e4d0606ec70136b164d6aa66475f78957a0f0037d8a4581634eb"
 }
@@ -35,7 +34,6 @@
     <string name="pronunciation_skip">Salta</string>
     <string name="pronunciation_microphone_off">Per dire la parola, consenti a Zoonk di usare il microfono nelle Impostazioni. Per ora puoi saltarla.</string>
     <string name="pronunciation_microphone_unavailable">Non possiamo usare il microfono, quindi salta questa parola.</string>
-    <string name="pronunciation_sounded_right">L’hai pronunciata bene</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">Abbiamo sentito “%1$s”</string>
     <!-- Says the same word again. -->

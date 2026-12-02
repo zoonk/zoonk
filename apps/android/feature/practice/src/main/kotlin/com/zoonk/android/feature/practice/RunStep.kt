@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,8 +25,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +67,7 @@ import com.zoonk.android.feature.player.steps.LocalStepViewHeight
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerCheck
+import com.zoonk.android.feature.questions.CheckedQuestion
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
 import com.zoonk.android.feature.questions.DrillIdeas
@@ -75,13 +80,18 @@ import com.zoonk.android.feature.questions.NotToday
 import com.zoonk.android.feature.questions.PlacementNote
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
-import com.zoonk.android.feature.questions.QuestionFeedback
+import com.zoonk.android.feature.questions.QuestionExplain
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.questions.QuestionVerdict
+import com.zoonk.android.feature.questions.QuestionVerdictEnd
 import com.zoonk.android.feature.questions.QuotedSource
 import com.zoonk.android.feature.questions.TrueFalseWords
+import com.zoonk.android.feature.questions.hasDrillAnswerNotes
 import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.questions.isLongText
+import com.zoonk.android.feature.questions.questionExplains
+import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.tutor.ScreenHelp
@@ -94,6 +104,8 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.FeedbackTone
+import com.zoonk.android.ui.components.LocalAnswerArrives
 import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.LocalTaskBarKeys
@@ -106,6 +118,8 @@ import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.TaskBarKeys
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
+import com.zoonk.android.ui.components.VerdictExplainActions
+import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.pressesNumberKey
 import com.zoonk.android.ui.components.rememberMoveFocus
@@ -170,6 +184,7 @@ internal fun RunFrame(
     asideTitle: String? = null,
     note: (@Composable () -> Unit)? = null,
     onNumberKey: ((Int) -> Boolean)? = null,
+    verdict: RunVerdict? = null,
     content: @Composable ColumnScope.(part: StepPart, inlineSet: Boolean, asideShown: Boolean) -> Unit,
 ) {
     val focus = remember { FocusRequester() }
@@ -241,6 +256,12 @@ internal fun RunFrame(
                         }
                     },
                 note = note,
+                barBand =
+                    verdict?.let { shown ->
+                        { CompositionLocalProvider(LocalRunAsideShown provides asideShown(hasAside, fold)) { shown.band() } }
+                    },
+                barTone = verdict?.tone,
+                barArrives = verdict?.arrives == true,
                 // A passage takes the rail over the run's own pane, as main's aside; across a fold both go on the page before it.
                 aside =
                     when {
@@ -252,7 +273,7 @@ internal fun RunFrame(
                 val inlineSet = set == null || fold != null || !taskAsideBeside()
                 val shown = asideShown(hasAside, fold)
 
-                CompositionLocalProvider(LocalPickKeys provides pickKeys) {
+                CompositionLocalProvider(LocalPickKeys provides pickKeys, LocalAnswerArrives provides (verdict?.arrives == true)) {
                     Column(Modifier.padding(padding).fillMaxSize()) {
                         Box(if (fold == null) Modifier else Modifier.width(fold.start)) { progress(shown) }
                         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -289,6 +310,17 @@ internal fun RunFrame(
         }
     }
 }
+
+/** After a check the run's bar is the verdict: its [band] over the buttons, in its [tone], rising when a press just earned it. */
+@Immutable
+internal data class RunVerdict(
+    val tone: FeedbackTone,
+    val arrives: Boolean,
+    val band: @Composable () -> Unit,
+)
+
+/** Whether the run's aside shows (beside it, or on the page before a fold), for a verdict that leaves to it what it shows. */
+internal val LocalRunAsideShown = compositionLocalOf { false }
 
 /** Whether a run's own [hasAside] shows: beside the run, or across a fold on the page before it. */
 @Composable
@@ -370,7 +402,6 @@ internal fun RunQuestion(
     draft: Answer?,
     onDraft: (Answer?) -> Unit,
     netScored: Boolean = false,
-    afterFeedback: @Composable () -> Unit = {},
 ) {
     val drill = question.drill
     val checked = run.phase as? RunPhase.Checked
@@ -417,17 +448,75 @@ internal fun RunQuestion(
         onSubmit = { controls.submit(question, it) },
         part = part,
     )
+}
 
-    if (checked != null && part.showsTurn) {
-        QuestionFeedback(
-            question = question,
-            answer = checked.answer,
-            feedback = checked.feedback,
-            words = words,
-        ) {
-            DrillAnswerNotes(drill, notSure = checked.answer == Answer.DontKnow, trap = checked.feedback.trap)
+/** A run's checked question, for its bar's verdict. */
+internal fun QuestionRun.checked(
+    question: Question?,
+    words: TrueFalseWords,
+): CheckedQuestion? {
+    val checked = phase as? RunPhase.Checked ?: return null
+    return CheckedQuestion(question ?: return null, checked.answer, checked.feedback, words)
+}
+
+/**
+ * After a check a run's bar is the question's verdict (main's `BlockBar`): the band, and Explain over the run for the rest,
+ * with its way back, [onContinue] and the buddy's [ask] at its foot. A drill's notes go to Explain. The verdict a press just
+ * earned rises; the same one recreated (a fold, a rotation) is still.
+ */
+@Composable
+internal fun questionRunVerdict(
+    checked: CheckedQuestion?,
+    index: Int,
+    onContinue: () -> Unit,
+    ask: (@Composable () -> Unit)?,
+    end: (@Composable RowScope.() -> Unit)? = null,
+    notes: (@Composable () -> Unit)? = null,
+): RunVerdict? {
+    var explaining by rememberSaveable { mutableStateOf<Int?>(null) }
+    var shown by rememberSaveable { mutableStateOf<Int?>(null) }
+    val row = remember { FocusRequester() }
+    checked ?: return null
+    val arrives = remember(index) { shown != index }
+    SideEffect { shown = index }
+    val drill = checked.question.drill
+    val notSure = checked.answer == Answer.DontKnow
+    val drillNotes = hasDrillAnswerNotes(drill, notSure, checked.feedback.trap)
+    val explains = questionExplains(checked, notes = drillNotes || notes != null)
+
+    if (explains && explaining == index) {
+        val close: () -> Unit = {
+            explaining = null
+            row.requestFocus()
         }
-        afterFeedback()
+        VerdictExplainSheet(
+            onDismiss = close,
+            actions = {
+                VerdictExplainActions(onBack = close, ask = ask) { width ->
+                    Button(
+                        onClick = {
+                            explaining = null
+                            onContinue()
+                        },
+                        modifier = width,
+                    ) { Text(stringResource(R.string.practice_continue)) }
+                }
+            },
+        ) {
+            QuestionExplain(checked) {
+                if (drillNotes) DrillAnswerNotes(drill, notSure = notSure, trap = checked.feedback.trap)
+                notes?.invoke()
+            }
+        }
+    }
+
+    return RunVerdict(checked.verdict().tone, arrives) {
+        QuestionVerdict(
+            checked,
+            onExplain = if (explains) ({ explaining = index }) else null,
+            explainFocus = row,
+            end = end ?: { QuestionVerdictEnd(checked.feedback) },
+        )
     }
 }
 
@@ -463,10 +552,7 @@ internal fun AnswerActions(
     val done = phase is RunPhase.Checked || answeredElsewhere
 
     if (!done && run.stage == DrillStage.Ideas) {
-        TaskActions { width ->
-            DrillStartButton(onStart = controls::startDrill, modifier = width)
-            ask()
-        }
+        TaskActions(ask = ask) { width -> DrillStartButton(onStart = controls::startDrill, modifier = width) }
         return
     }
 
@@ -484,7 +570,7 @@ internal fun AnswerActions(
             SaveErrorText(run.saveFailures, onRetry = controls::retry.takeIf { controls.canRetry }, onReport = onReportSaveFailure)
         }
         if (answeredElsewhere) AlreadyAnsweredText()
-        TaskActions { width ->
+        TaskActions(ask = ask.takeIf { !answeredElsewhere }) { width ->
             notSureOffer(question, every = notSureOnEvery)?.takeUnless { done }?.let { offer ->
                 NotSureButton(
                     onClick = {
@@ -517,7 +603,6 @@ internal fun AnswerActions(
                     ),
                 )
             }
-            if (!answeredElsewhere) ask()
         }
     }
 }

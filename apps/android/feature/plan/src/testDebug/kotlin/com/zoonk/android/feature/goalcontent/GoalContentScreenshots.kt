@@ -36,8 +36,7 @@ import com.zoonk.android.feature.mindmaps.MindMapShown
 import com.zoonk.android.feature.mindmaps.chapterMindMap
 import com.zoonk.android.feature.mindmaps.facts
 import com.zoonk.android.feature.plan.plan
-import com.zoonk.android.feature.tutor.AskTutor
-import com.zoonk.android.feature.tutor.AskTutorAppearance
+import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalPrivatePictures
@@ -191,13 +190,13 @@ class GoalContentScreenshots {
 
         /** The page's own tools, as the screens add them: Ask the buddy and Report a problem. */
         @Composable
-        fun tools(scope: TutorScope): Pair<@Composable () -> Unit, @Composable (AskTutorAppearance) -> Unit> {
+        fun tools(scope: TutorScope): Pair<@Composable () -> Unit, @Composable () -> Unit> {
             val context = LocalContext.current
             val app = remember { AppContainer.preview(context) }
             val navigator = rememberAppNavigator()
             return Pair(
                 { ReportProblemMenu(app, FeedbackTarget(screen = "screenshots")) },
-                { AskTutor(scope, app, navigator, appearance = it) },
+                { TutorAskButton(scope, app, navigator) },
             )
         }
 

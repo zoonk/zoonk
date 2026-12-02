@@ -35,7 +35,6 @@
   "challenge_prize": "18622bd9a90024fc18fc18e9eaa6629fc7a3d14bddb4f2cf161071dc7594c8f2",
   "challenge_questions": "3f6b1eec35498265c2df7240cf5fee2ee1465b1672a288cc963ef42b49a7f85e",
   "challenge_result_at_end": "a17f792f0adeb6fe34e8f1f9bdad037c304869983faf3365c38c91312bfe0256",
-  "challenge_result_right": "b294c0277eb20ecbe7fdb09a549371cbd4764c949e637015877e9c4b0a8d9b2b",
   "challenge_section_questions": "4342d84011bb9df58c3b108922150a6f527b765b8fdff50eac08eea91d38bc4d",
   "challenge_section_size": "97bb46e5f7cc1c2bc3a1363198586b2f7c7a730e61d3118ad170e4c24bc39e73",
   "challenge_see_result": "f9c75eec3357e153553581b82c9c3cfaafae6b57102f0e76fb71c7b45b6e0853",
@@ -47,10 +46,6 @@
   "challenge_topics_asked": "12ccbd2dd8ee557eb5ad6ea46d9b85de404b1292ec8bd47f526d30268cfb407d",
   "challenge_topics_weekly": "c0b05b897280dfcb644792a2aaae51b87e5fb71107f42c7f49257edf8700ea2d",
   "challenge_topics_will_ask": "d1ee9723cb6c97d8fd0909e86c0091b72ee1e9e0e3d8c5ab494696a72623e14a",
-  "challenge_trickster_learned": "574dbbf0609cd73d23027ed0370aea7de7b24c234a62d3f19e40cc7d9464342d",
-  "challenge_trickster_learned_sized": "70d75b3fffa6a34486b53cafa3daa1f20fd7afbd2ee0476a5d5e2ff3fe93a86e",
-  "challenge_trickster_recordings": "bbc9cd08e5858945de7df2e95674fe51573188d1732d1c21e55c77a0f3df1106",
-  "challenge_trickster_recordings_sized": "d64af593546008fed883f627f88be739adf29056993b68e610f72cef6e68b930",
   "challenge_undo": "676b865798867587bd93b1ab9da796314b7fd8b758e2eaaeea8b15fdc5b92249",
   "challenge_weekly_detail": "aac242f9f6774c1cd3da11c8214e4a6306fb07582fd8fdbf52d14a5d7edfbb5f",
   "challenge_writing": "97a653fe44beda98455a50a439d67ae6faa7391e2f1d634bf18eb4b8470a8e12",
@@ -68,20 +63,6 @@
     <string name="challenge_writing_detail">Hier geht es los, sobald alles bereit ist.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Besieg den Trickser</string>
-    <!-- What a listening Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_recordings">Fragen zu Aufnahmen, die wie in der Prüfung abgespielt werden.</string>
-    <!-- What a listening Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_recordings_sized">
-        <item quantity="one">%1$d Frage zu einer Aufnahme, wie sie in der Prüfung abgespielt wird. Beantworte %2$s richtig, um zu gewinnen.</item>
-        <item quantity="other">%1$d Fragen zu Aufnahmen, wie sie in der Prüfung abgespielt werden. Beantworte %2$s richtig, um zu gewinnen.</item>
-    </plurals>
-    <!-- What a Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_learned">Fragen zu dem, was du gerade gelernt hast.</string>
-    <!-- What a Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_learned_sized">
-        <item quantity="one">%1$d Frage zu dem, was du gerade gelernt hast. Beantworte %2$s richtig, um zu gewinnen.</item>
-        <item quantity="other">%1$d Fragen zu dem, was du gerade gelernt hast. Beantworte %2$s richtig, um zu gewinnen.</item>
-    </plurals>
     <string name="challenge_weekly_detail">Fragen zu dem, was du diese Woche gelernt hast.</string>
     <plurals name="challenge_questions">
         <item quantity="one">%d Frage</item>
@@ -89,11 +70,6 @@
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Brain Power</string>
-    <!-- The learner's right answers (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_result_right">
-        <item quantity="one">%1$d von %2$d richtig</item>
-        <item quantity="other">%1$d von %2$d richtig</item>
-    </plurals>
     <string name="challenge_topics_weekly">Themen dieser Woche</string>
     <string name="challenge_topics_asked">Was er gefragt hat</string>
     <string name="challenge_topics_will_ask">Was er fragen wird</string>

@@ -18,7 +18,6 @@
   "pronunciation_say_it_like": "e4e216510b14d167a43645487258efef67559d8714c492f59be3797a03dab069",
   "pronunciation_see_how": "dfba68c70ab37f2d275c96a363c8d0d1e2242c4598344ac6dbaf0dcc403f5eaa",
   "pronunciation_skip": "b1dcfe11bc5d1d3b878808c400d2c952a00d88022ab9eeddae6c80044199e572",
-  "pronunciation_sounded_right": "6e7afce50ec69f9f5ab5242d49d4cd2bb13b51fc90d7bce53a99c800a295eaab",
   "pronunciation_title": "8835bc6d15fded452ad0c3a3dd39826a50ec211648b4ce8ab7d62baa7e40489f",
   "pronunciation_try_again": "2781e726df3a586e0bfa823edd22d10781f33de433437013ad147463d696173a"
 }
@@ -35,7 +34,6 @@
     <string name="pronunciation_skip">Atla</string>
     <string name="pronunciation_microphone_off">Kelimeyi söylemek için Ayarlar’dan Zoonk’a mikrofon izni ver. Şimdilik atlayabilirsin.</string>
     <string name="pronunciation_microphone_unavailable">Mikrofonunu kullanamıyoruz, bu yüzden bu kelimeyi atla.</string>
-    <string name="pronunciation_sounded_right">Doğru söyledin</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">“%1$s” duyduk</string>
     <!-- Says the same word again. -->
