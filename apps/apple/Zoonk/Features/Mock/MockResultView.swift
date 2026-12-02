@@ -685,6 +685,7 @@ private struct MockAreaSection: View {
   let result: MockResult
   @Binding var opened: Set<String>
 
+  @Environment(\.stacksContent) private var isStacked
   @ScaledMetric(relativeTo: .footnote) private var bandWidth = 80.0
   @ScaledMetric(relativeTo: .footnote) private var figureWidth = 64.0
 
@@ -715,33 +716,63 @@ private struct MockAreaSection: View {
     area.score.map { $0.high - $0.low } ?? 0
   }
 
+  /// Stacked at accessibility sizes: the dot and the figure, then the name, then the band across
+  /// the row.
+  @ViewBuilder
   private func row(_ area: MockResult.Area, subject: CourseCategory?) -> some View {
-    HStack(spacing: 12) {
-      AreaDot(subject: subject)
+    let name = Text(area.name).fontWeight(.medium)
 
-      Text(area.name)
-        .fontWeight(.medium)
-        .frame(maxWidth: .infinity, alignment: .leading)
+    Group {
+      if isStacked {
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 12) {
+            AreaDot(subject: subject)
+            Spacer(minLength: 8)
+            figure(area)
+          }
 
-      if let score = area.score {
-        BandScale(low: score.low, high: score.high, min: score.scale.min, max: score.scale.max)
-          .frame(width: bandWidth)
-      }
+          name
 
-      Group {
-        if let score = area.score {
-          Text(MockLabels.range(low: score.low, high: score.high))
-        } else {
-          Text(
-            "\(MockLabels.number(area.correct)) of \(area.total)", tableName: "Mock",
-            comment: "An area's right answers")
+          if let score = area.score {
+            BandScale(
+              low: score.low, high: score.high, min: score.scale.min, max: score.scale.max)
+          }
+        }
+      } else {
+        HStack(spacing: 12) {
+          AreaDot(subject: subject)
+
+          name
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+          if let score = area.score {
+            BandScale(
+              low: score.low, high: score.high, min: score.scale.min, max: score.scale.max
+            )
+            .frame(width: bandWidth)
+          }
+
+          figure(area)
+            .frame(minWidth: figureWidth, alignment: .trailing)
         }
       }
-      .typeStyle(.data)
-      .foregroundStyle(Color(.foreground))
-      .frame(minWidth: figureWidth, alignment: .trailing)
     }
     .accessibilityElement(children: .combine)
+  }
+
+  private func figure(_ area: MockResult.Area) -> some View {
+    Group {
+      if let score = area.score {
+        Text(MockLabels.range(low: score.low, high: score.high))
+      } else {
+        Text(
+          "\(MockLabels.number(area.correct)) of \(area.total)", tableName: "Mock",
+          comment: "An area's right answers")
+      }
+    }
+    .typeStyle(.data)
+    .foregroundStyle(Color(.foreground))
+    .fixedSize()
   }
 }
 
@@ -1294,6 +1325,8 @@ private struct MockSkipRows: View {
 
 private struct MockReviewSection: View {
   @Environment(\.reviewRows) private var rows
+  /// At accessibility sizes one line holds only a word or two of the question.
+  @Environment(\.stacksContent) private var isStacked
 
   let items: [MockReviewItem]
   let labels: PracticeTrueFalseLabels
@@ -1340,7 +1373,7 @@ private struct MockReviewSection: View {
           HStack(spacing: 12) {
             OutcomeMark(outcome: item.outcome)
             LessonRichText(item.question)
-              .lineLimit(1)
+              .lineLimit(isStacked ? 3 : 1)
           }
           .accessibilityElement(children: .combine)
           .accessibilityValue(

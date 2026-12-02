@@ -16,20 +16,20 @@ struct FocusSubjectRows: View {
       ForEach(rows) { row in
         let subject = subjects.first { $0.key == row.subject.key }
 
-        HStack(spacing: 12) {
+        MarkedRow(alignment: .center, stackedSpacing: 8) {
           RowSymbol("scope")
             .foregroundStyle(Color.warning)
-
+        } content: {
           Text(subject?.rowName ?? row.subject.shortName ?? row.subject.name)
             .typeStyle(.rowTitle)
             .foregroundStyle(Color(.foreground))
-            .frame(maxWidth: .infinity, alignment: .leading)
-
+        } end: {
           if let subject {
             FocusSubjectResult(subject: subject)
           }
         }
         .frame(minHeight: 40)
+        .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
         .listRowSeparator(.hidden)
         .listRowBackground(
@@ -59,7 +59,7 @@ struct FocusOtherSubjects: View {
         ForEach(others) { subject in
           let unchecked = subject.state == .notChecked
 
-          HStack(spacing: 12) {
+          MarkedRow(alignment: .center, stackedSpacing: 8) {
             if unchecked {
               RowSymbol("pencil.line")
                 .foregroundStyle(.mutedForeground)
@@ -67,12 +67,11 @@ struct FocusOtherSubjects: View {
               AreaDot(subject: hues[subject.rowName] ?? nil)
                 .frame(width: MarkColumnMetrics.width)
             }
-
+          } content: {
             Text(subject.rowName)
               .typeStyle(.rowTitle)
               .foregroundStyle(unchecked ? .mutedForeground : Color(.foreground))
-              .frame(maxWidth: .infinity, alignment: .leading)
-
+          } end: {
             FocusSubjectResult(subject: subject)
           }
           .accessibilityElement(children: .combine)
@@ -123,6 +122,7 @@ private struct FocusSubjectResult: View {
         }
         .typeStyle(.data)
         .foregroundStyle(Color(.foreground))
+        .fixedSize()
         .frame(minWidth: 44, alignment: .trailing)
       }
       .accessibilityElement(children: .ignore)
