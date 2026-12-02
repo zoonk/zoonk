@@ -96,6 +96,13 @@ export const activityRenderers: {
   }),
   geometryBoard: defineActivityRenderer({
     badge: "dragCorner",
+    explain: {
+      load: () =>
+        import("./geometry-board/geometry-board-explain").then(
+          (module) => module.GeometryBoardExplain,
+        ),
+      when: () => true,
+    },
     load: () =>
       import("./geometry-board/geometry-board-activity").then(
         (module) => module.GeometryBoardActivity,
