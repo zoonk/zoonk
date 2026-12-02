@@ -12,7 +12,7 @@ import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
 import { Steps } from "../_components/steps";
 import { useTaskAsideShown } from "../_components/task-header";
 import { TaskActionBar } from "../_components/task-layout";
-import { SCREEN_STEADY_MS } from "../_utils/use-steady";
+import { SCREEN_STEADY_MS, useSteady } from "../_utils/use-steady";
 import { DayMoment } from "../session/day-moment";
 import { getCeremonyMoment } from "../session/moment-ceremony";
 import { pickDayMoment } from "../session/pick-day-moment";
@@ -204,6 +204,7 @@ function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
   const more = hasEarnedMore(completion);
   const [earnedOpen, setEarnedOpen] = useState(false);
   const hasReview = useReviewedAnswers().length > 0;
+  const isSteady = useSteady(SCREEN_STEADY_MS);
   useEndingSound({ live, won });
 
   if (earnedOpen) {
@@ -218,7 +219,7 @@ function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
             <QuestionBack disabled />
             {hasReview && <CheckpointReviewDrawer />}
             {more ? (
-              <QuestionMainAction action="continue" onPress={() => setEarnedOpen(true)} />
+              <QuestionMainAction action="continue" onPress={() => setEarnedOpen(isSteady())} />
             ) : (
               <ContinueLink />
             )}

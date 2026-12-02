@@ -445,7 +445,9 @@ test.describe("Today's session", () => {
 
     expect(blocks.map((block) => block.status)).toStrictEqual(["completed", "pending", "pending"]);
 
-    await page.getByRole("link", { name: "Finish" }).click();
+    // Finish waits out a press meant for the screen before it.
+    const finish = page.getByRole("link", { name: "Finish" });
+    await pressUntil(() => finish.click({ timeout: 1000 }), finish, { visible: false });
     await expect(page).toHaveURL(/\/today$/u);
 
     await page
