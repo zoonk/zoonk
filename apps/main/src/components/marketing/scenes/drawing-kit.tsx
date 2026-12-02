@@ -180,7 +180,6 @@ export function TextLines({ className, count }: { className?: string; count: num
       {Array.from({ length: count }, (_, line) => (
         <span
           className="bg-surface-3 block h-1.5 rounded-full"
-          // oxlint-disable-next-line react/no-array-index-key -- Drawn lines never move.
           key={line}
           style={{ width: `${LINE_WIDTHS[line % LINE_WIDTHS.length]?.width ?? 0}%` }}
         />

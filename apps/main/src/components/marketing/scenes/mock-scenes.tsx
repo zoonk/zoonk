@@ -246,7 +246,6 @@ export async function MockTrend() {
             {Array.from({ length: WEEKS_TO_EXAM }, (_, week) => (
               <span
                 className="bg-surface-3 h-9 w-1.5 rounded-full"
-                // oxlint-disable-next-line react/no-array-index-key -- Drawn ticks never move.
                 key={week}
               />
             ))}

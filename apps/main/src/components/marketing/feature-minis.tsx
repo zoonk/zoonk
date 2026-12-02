@@ -25,7 +25,6 @@ function Parts({ done, now = 1, total }: { done: number; now?: number; total: nu
             index >= done && index < done + now && "ring-success ring-[1.5px] ring-inset",
             index >= done + now && "bg-surface-3",
           )}
-          // oxlint-disable-next-line react/no-array-index-key -- A fixed row of parts.
           key={index}
         />
       ))}
@@ -196,7 +195,6 @@ export async function FeatureMini({ slug }: { slug: FeatureSlug }) {
                   "h-5 w-1.5 rounded-full",
                   index < CHALLENGE_RIGHT ? "bg-success" : "bg-surface-3",
                 )}
-                // oxlint-disable-next-line react/no-array-index-key -- Ten fixed questions.
                 key={index}
               />
             ))}
