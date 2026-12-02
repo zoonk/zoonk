@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "planlink_about": "c8c6ce668ec657a695b86017267f831bec907185276043c9d934dbf46c465c93",
   "planlink_eyebrow": "5732d0e8d4aaad3cb9258ad22b9065286dff1489c5100a25ecf231d97d5d7170",
-  "planlink_facts": "bc785e3c97704e3a0360628090ba1af111c3696a7cec958b088a36fbaf718016",
   "planlink_failed": "26b09ff04ff0b84eb798920d1809259aafd1be8d77ab7010d7cdb1aa7272f29e",
   "planlink_make_it_yours": "e93c3cde334339827a22c7c2bc49ec34e2d3105e31b10284978b4092a5bfad10",
   "planlink_minutes_label": "769d450d7a9aa37f53ced32c61e11a74af2805278b2f976ddbfed5fb2999533d",
@@ -11,7 +9,6 @@
   "planlink_not_found_description": "cdc034564ed74599a952205e199b3c8b6dcf9a6ebf3aa865ff47abf53c91e903",
   "planlink_phases": "1066b418f2c9513346aca7764d459c12d0d63324a6d682498276366e2a0fb6d1",
   "planlink_refused": "7683c46c9b12971bfe9b9134d25f565e9aca903c4e80b3db06ee38e45c439d49",
-  "planlink_skills": "278c92f3e4a8c109fb59234a2875c0d2059eea5112acc7751d1b93a771a8d271",
   "planlink_start": "87f13c2a578273b650c8cecda0b8e276348496073f4c1c18f9abe730ac98bc52",
   "planlink_study_plan": "634c0c0d3e44b08d1ba155d8eb596cc2de64592b261b31a4e9bc94eddbc80459"
 }
@@ -27,20 +24,11 @@
     <string name="planlink_make_it_yours">Tu obtiens ton propre plan pour la même matière. Il part de ce que tu sais déjà.</string>
     <string name="planlink_refused">Tu ne peux pas commencer un autre objectif pour le moment. Termine ou mets d’abord un objectif en pause.</string>
     <string name="planlink_failed">Ça n’a pas marché. Réessaie dans un instant.</string>
-    <!-- A shared plan's size: %1$s is its study time, such as "40 hr"; %2$s its phases, such as "5 phases"; %3$s its skills, such as "24 skills". -->
-    <string name="planlink_facts">~%1$s d’étude · %2$s · %3$s</string>
     <plurals name="planlink_phases">
         <item quantity="one">%d phase</item>
         <item quantity="many">%d phases</item>
         <item quantity="other">%d phases</item>
     </plurals>
-    <plurals name="planlink_skills">
-        <item quantity="one">%d compétence</item>
-        <item quantity="many">%d compétences</item>
-        <item quantity="other">%d compétences</item>
-    </plurals>
-    <!-- A phase's approximate study time. %1$s is a duration, such as "2 hr". -->
-    <string name="planlink_about">~%1$s</string>
     <string name="planlink_not_found">Ce plan n’est pas disponible</string>
     <string name="planlink_not_found_description">Le lien est peut-être ancien ou la personne qui l’a partagé a arrêté de le partager.</string>
 </resources>
