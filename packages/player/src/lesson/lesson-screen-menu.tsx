@@ -10,8 +10,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSwitchItem,
 } from "@zoonk/ui/components/dropdown-menu";
-import { NetworkIcon, PenOffIcon, SparklesIcon, ZapIcon } from "lucide-react";
+import { NetworkIcon, PenOffIcon, SparklesIcon, Volume2Icon, ZapIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { focusLessonAfterTurn, getLessonFocusTarget } from "./_utils/lesson-focus";
@@ -77,6 +78,18 @@ function useCanSkipWriting(): boolean {
   );
 }
 
+function SoundsItem() {
+  const t = useExtracted();
+  const { setSoundsEnabled, soundsEnabled } = useLessonPlayerConfig();
+
+  return (
+    <DropdownMenuSwitchItem checked={soundsEnabled} onCheckedChange={setSoundsEnabled}>
+      <Volume2Icon aria-hidden="true" />
+      {t("Sounds")}
+    </DropdownMenuSwitchItem>
+  );
+}
+
 export function LessonScreenMenu() {
   const t = useExtracted();
   const { lesson, slots } = useLessonPlayerConfig();
@@ -103,9 +116,8 @@ export function LessonScreenMenu() {
           <AiNote />
         </DropdownMenuGroup>
 
-        {(canSkipWriting || screen.canKnowThis || showsMap || reportItem) && (
-          <DropdownMenuSeparator />
-        )}
+        <DropdownMenuSeparator />
+        <SoundsItem />
 
         {canSkipWriting && (
           <DropdownMenuItem

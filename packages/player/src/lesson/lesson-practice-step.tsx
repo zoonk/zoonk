@@ -262,6 +262,7 @@ export function LessonPracticeStep(props: Props) {
           signUp: "/login",
           upgrade: "/plus",
         },
+        setSoundsEnabled: idle,
         showWritingAlternatives: false,
         slots: {},
         soundsEnabled: false,
