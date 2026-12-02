@@ -3454,12 +3454,6 @@ msgctxt "TEnkdT"
 msgid "From past editions. We'll tell you when the official dates are out."
 msgstr "Önceki sınavlara göre tahmin edildi. Resmî tarihler açıklanınca sana haber vereceğiz."
 
-#. After the number of days until the exam, which is drawn large before it, as in “14 days left”. The number isn't part of this text.
-#: src/exam/exam-hero.tsx
-msgctxt "dU77kL"
-msgid "{days, plural, one {day left} other {days left}}"
-msgstr "{days, plural, one {gün kaldı} other {gün kaldı}}"
-
 #: src/exam/exam-hero.tsx
 #: src/mock/mock-intro.tsx
 #: src/plan/plan-date-text.tsx
@@ -14163,10 +14157,11 @@ msgctxt "HZneUP"
 msgid "{topic} · {from} to {to}"
 msgstr "{topic} · {from} → {to}"
 
+#. A score estimate on its scale, such as “54–61 of 100”: <big> is drawn large and the rest small beside it. Put the scale where your language says it, before or after the score.
 #: src/writing/points-readout.tsx
-msgctxt "j8q20J"
-msgid "of {max}"
-msgstr "{max} üzerinden"
+msgctxt "1OFkqD"
+msgid "<big>{score}</big> of {max}"
+msgstr "<big>{score}</big> / {max}"
 
 #. Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.
 #: src/writing/writing-choice.tsx
