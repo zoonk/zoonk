@@ -483,6 +483,27 @@ describe(checkActivityAnswer, () => {
   });
 });
 
+function scaleGuess(answer: number) {
+  return content(
+    "guessReveal",
+    {
+      max: 3650,
+      min: 1,
+      scale: "log",
+      takeaway: "A billion seconds is about 32 years.",
+      truth: { kind: "cited", value: answer },
+      unit: "days",
+    },
+    {
+      answer,
+      explanation: "Why.",
+      kind: "numeric",
+      question: "How many days is a million seconds?",
+      tolerance: { kind: "relative", value: 0.01 },
+    },
+  );
+}
+
 describe(getActivityRoundedAnswer, () => {
   it.each([
     { answer: 0.1667, places: 1, tolerance: 0.05 },
@@ -509,4 +530,12 @@ describe(getActivityRoundedAnswer, () => {
       expect(getActivityRoundedAnswer(activity)?.places).toBe(places);
     },
   );
+
+  it("writes a guess on a scale as its picture writes the real value, not as the guess may land", () => {
+    expect(checkActivityAnswer(scaleGuess(11.57), { kind: "numeric", value: 12 })).toBe(true);
+    expect(getActivityRoundedAnswer(scaleGuess(11.57))).toStrictEqual({ places: 1, value: 11.6 });
+    expect(getActivityRoundedAnswer(scaleGuess(2.5))).toStrictEqual({ places: 1, value: 2.5 });
+    expect(getActivityRoundedAnswer(scaleGuess(1234.5))).toStrictEqual({ places: 0, value: 1235 });
+    expect(getActivityRoundedAnswer(scaleGuess(32))).toStrictEqual({ places: null, value: 32 });
+  });
 });

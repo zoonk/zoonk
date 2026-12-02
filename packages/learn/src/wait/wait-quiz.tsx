@@ -5,6 +5,7 @@ import {
   type WarmUpCard as Card,
   type WarmUpDeck,
 } from "@zoonk/core/library/warm-ups/warm-up-contract";
+import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
@@ -23,7 +24,14 @@ import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";
 import { type AnswerOptionResult } from "../_components/answer-tone";
 import { Eyebrow } from "../_components/eyebrow";
 import { QuestionTitle } from "../_components/question-title";
-import { VerdictLabel } from "../_components/verdict-label";
+import {
+  VERDICT_TONE,
+  VerdictBar,
+  VerdictBarAnswer,
+  VerdictBarHeader,
+  VerdictBarReason,
+  VerdictBarVerdict,
+} from "../_components/verdict-bar";
 import { tabStorage } from "../_utils/device-storage";
 import { isFocusLost } from "../_utils/is-focus-lost";
 import { useLearnAnalytics } from "../learn-context";
@@ -207,14 +215,27 @@ function getResult({
   return picked ? "guess" : null;
 }
 
-function QuizReveal({ card, pickedId }: { card: Card; pickedId: string }) {
-  const right = card.options.some((option) => option.id === pickedId && option.correct);
+/**
+ * A guess's verdict, placed in the wait's bar as a lesson's is: the answer when the guess missed
+ * it, then the card's reveal.
+ */
+function QuizVerdict({ card, pickedId }: { card: Card; pickedId: string }) {
+  const t = useExtracted();
+  const right = card.options.find((option) => option.correct);
+  const verdict = right?.id === pickedId ? "guessRight" : "guess";
+  const tone = VERDICT_TONE[verdict];
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <VerdictLabel verdict={right ? "guessRight" : "guess"} />
-      <p className="text-reading leading-normal">{card.reveal}</p>
-    </div>
+    <BottomBarBand arrives tone={tone}>
+      <VerdictBar aria-label={t("Answer feedback")} tone={tone}>
+        <VerdictBarHeader>
+          <VerdictBarVerdict verdict={verdict} />
+        </VerdictBarHeader>
+
+        {verdict === "guess" && right && <VerdictBarAnswer>{right.text}</VerdictBarAnswer>}
+        <VerdictBarReason>{card.reveal}</VerdictBarReason>
+      </VerdictBar>
+    </BottomBarBand>
   );
 }
 
@@ -342,18 +363,13 @@ export function WaitQuizCard({
         })}
       </AnswerOptionGroup>
 
-      {/* The live region stays rendered, so the reveal is announced as it lands in it. */}
-      <div>
-        {pickedId === null && (
-          <p className="text-muted-foreground text-sm">
-            {t("Just for fun. Your answers don't count.")}
-          </p>
-        )}
+      {pickedId === null && (
+        <p className="text-muted-foreground text-sm">
+          {t("Just for fun. Your answers don't count.")}
+        </p>
+      )}
 
-        <div aria-live="polite">
-          {pickedId !== null && <QuizReveal card={card} pickedId={pickedId} />}
-        </div>
-      </div>
+      {pickedId !== null && <QuizVerdict card={card} pickedId={pickedId} />}
     </section>
   );
 }

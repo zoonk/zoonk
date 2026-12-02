@@ -9,6 +9,7 @@ import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
+import { usePlayerAnswerFeel } from "../player-context";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { type BlankState, getCompletedUserAnswers } from "./_utils/fill-blank-state";
 import { getTemplateRomanization } from "./_utils/template-romanization";
@@ -34,11 +35,13 @@ function getBlankResultState(
 
 function BlankSlot({
   index,
+  isLocked,
   onRemove,
   resultState,
   word,
 }: {
   index: number;
+  isLocked: boolean;
   onRemove: () => void;
   resultState: "correct" | "incorrect" | null;
   word: string | null;
@@ -70,12 +73,12 @@ function BlankSlot({
         }
         className={cn(
           "text-foreground inline-flex min-w-16 items-center justify-center border-b-2 px-1 transition-colors select-none",
-          hasResult && "pointer-events-none",
+          isLocked && "pointer-events-none",
           !resultState && "border-foreground/40",
           resultState === "correct" && "border-success",
-          resultState === "incorrect" && "border-destructive",
+          resultState === "incorrect" && "border-destructive in-data-arrives:animate-dip",
         )}
-        disabled={hasResult}
+        disabled={isLocked}
         onClick={(event) => removeKeepingFocus(event, onRemove)}
         type="button"
       >
@@ -104,6 +107,7 @@ function TemplateText({
   answers,
   blanks,
   hasResult,
+  isLocked,
   onRemoveWord,
   template,
   titled,
@@ -111,16 +115,19 @@ function TemplateText({
   answers: string[];
   blanks: (string | null)[];
   hasResult: boolean;
+  isLocked: boolean;
   onRemoveWord: (blankIndex: number) => void;
   template: string;
   /** Under the screen's own question, the sentence is what the learner works on, not a second title. */
   titled: boolean;
 }) {
   const segments = template.split("[BLANK]");
+  const { arrives } = usePlayerAnswerFeel();
 
   return (
     <QuestionTitle
       className={cn("leading-10", titled && "font-normal")}
+      data-arrives={arrives ? "" : undefined}
       data-slot="word-answer"
       heading={false}
     >
@@ -132,6 +139,7 @@ function TemplateText({
           {index < segments.length - 1 && (
             <BlankSlot
               index={index}
+              isLocked={isLocked}
               onRemove={() => onRemoveWord(index)}
               resultState={hasResult ? getBlankResultState(index, blanks, answers) : null}
               word={blanks[index] ?? null}
@@ -144,11 +152,13 @@ function TemplateText({
 }
 
 export function FillBlankStep({
+  isLocked,
   onSelectAnswer,
   result,
   selectedAnswer,
   step,
 }: {
+  isLocked: boolean;
   onSelectAnswer: (answer: SelectedAnswer | null) => void;
   result?: StepResult;
   selectedAnswer?: SelectedAnswer;
@@ -171,8 +181,10 @@ export function FillBlankStep({
   }, [content.romanizations, content.answers, content.template]);
 
   const [blanks, setBlanks] = useState<BlankState>(() => {
-    if (result?.answer?.kind === "fillBlank") {
-      return result.answer.userAnswers;
+    const filled = result?.answer ?? selectedAnswer;
+
+    if (filled?.kind === "fillBlank") {
+      return filled.userAnswers;
     }
 
     return Array.from({ length: blankCount }, () => null);
@@ -224,6 +236,7 @@ export function FillBlankStep({
         answers={content.answers}
         blanks={blanks}
         hasResult={hasResult}
+        isLocked={isLocked}
         titled={Boolean(content.question)}
         onRemoveWord={handleRemoveWord}
         template={content.template}
@@ -233,7 +246,7 @@ export function FillBlankStep({
 
       <FillBlankWordBank
         blanks={blanks}
-        disabled={hasResult}
+        disabled={isLocked}
         onPlaceWord={handlePlaceWord}
         options={step.fillBlankOptions}
       />

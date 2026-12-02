@@ -70,9 +70,20 @@ test.describe("Pronunciation reviews", () => {
       await expect(mission).toHaveAttribute("href", `/pronunciation?goal=${user.goalId}`);
       await mission.click();
       await expect(page.getByRole("region", { name: "The word to say" })).toContainText(rent.word);
+
+      const verdict = page
+        .locator("[data-slot=bottom-bar]")
+        .getByRole("region", { name: "Answer feedback" });
+
+      const replay = page
+        .locator("[data-slot=bottom-bar]")
+        .getByRole("button", { name: "Hear the word again" });
+
+      await expect(replay).toBeVisible();
       await page.getByRole("button", { exact: true, name: "Record" }).click();
       await page.getByRole("button", { name: /^Stop/u }).click();
-      await expect(page.getByRole("status")).toContainText("That sounded right");
+      await expect(verdict).toContainText("Correct!");
+      await expect(replay).toBeVisible();
       await expect(page.getByRole("region", { name: "The word to say" })).toContainText(rent.word);
 
       await expect(
@@ -93,7 +104,7 @@ test.describe("Pronunciation reviews", () => {
 
       await page.getByRole("button", { exact: true, name: "Record" }).click();
       await page.getByRole("button", { name: /^Stop/u }).click();
-      await expect(page.getByRole("status")).toContainText("That sounded right");
+      await expect(verdict).toContainText("Correct!");
 
       await expect(page.getByRole("region", { name: "The word to say" })).toContainText(
         deposit.word,

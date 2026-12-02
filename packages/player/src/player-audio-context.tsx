@@ -14,7 +14,6 @@ import { useAudioPreload } from "./use-audio-preload";
 
 /** `playing` says which of the two speeds is heard, so each button shows its own pause. */
 export type PromptAudio = {
-  isPlaying: boolean;
   playing: PromptSpeed | null;
   toggle: () => void;
   toggleSlow: () => void;
@@ -80,12 +79,7 @@ export function PlayerAudioProvider({
   const value = useMemo(
     () =>
       audioUrl && player
-        ? {
-            isPlaying: playing !== null,
-            playing,
-            toggle: () => press("normal"),
-            toggleSlow: () => press("slow"),
-          }
+        ? { playing, toggle: () => press("normal"), toggleSlow: () => press("slow") }
         : null,
     [audioUrl, player, playing, press],
   );

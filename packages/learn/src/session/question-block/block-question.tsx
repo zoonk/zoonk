@@ -248,7 +248,6 @@ export function BlockQuestion({
 }
 
 type BlockActionsProps = {
-  ask?: React.ReactNode;
   blockDrill: BlockDrill;
   draft: DraftAnswer;
   lessonHref: LessonHref | null;
@@ -288,7 +287,6 @@ export function BlockQuestionActions(props: BlockActionsProps) {
       <>
         <DrillLessonLink drill={props.blockDrill.drill} lessonHref={props.lessonHref} />
         <DrillStartButton onStart={props.blockDrill.start} />
-        {props.ask}
       </>
     );
   }
@@ -318,8 +316,6 @@ export function BlockQuestionActions(props: BlockActionsProps) {
       )}
 
       <QuestionMainAction {...getMainAction(props)} />
-
-      {props.ask}
     </>
   );
 }

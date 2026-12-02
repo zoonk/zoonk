@@ -169,6 +169,10 @@ function distanceFromBottom(log: Locator) {
   return element.scrollHeight - element.scrollTop - element.clientHeight;
 }
 
+function offerDot(): number {
+  return document.querySelectorAll("[data-slot='question-ask-offer']").length;
+}
+
 describe("asking the tutor", () => {
   beforeEach(showDrawerSize);
   afterEach(restoreViewport);
@@ -1909,7 +1913,7 @@ describe("the learner's buddy", () => {
     expect(api.inputs[0]).toMatchObject({ question: "Me dê outro exemplo", suggestion: "example" });
   });
 
-  it("opens the buddy ready to explain another way after two misses on the same idea", async () => {
+  it("shows on the buddy's button that it can explain another way after two misses on the same idea", async () => {
     const { lesson } = lessonWithTutor({
       steps: [teachingStep("explanation"), teachingStep("check"), teachingStep("check")],
     });
@@ -1917,20 +1921,34 @@ describe("the learner's buddy", () => {
     playLesson({ lesson });
     await page.getByRole("button", { name: /^Continue/u }).click();
 
+    const offering = page.getByRole("button", {
+      exact: true,
+      name: "Ask Pip. Pip can explain this another way.",
+    });
+
     await page.getByRole("radio", { name: "The electron's exact path" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
     await expect.element(page.getByText("Not quite")).toBeVisible();
+    await expect.element(offering).not.toBeInTheDocument();
+    expect(offerDot()).toBe(0);
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await page.getByRole("radio", { name: "The electron's exact path" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
     await expect.element(page.getByText("Not quite")).toBeVisible();
+    await expect.element(offering).toBeVisible();
     await expectCount(page.getByRole("button", { name: "Ask Pip" }), 1);
+    expect(offerDot()).toBe(1);
 
-    await page.getByRole("button", { name: "Ask Pip" }).click();
+    await offering.click();
     const sheet = page.getByRole("dialog");
     await expect.element(composer(sheet)).toHaveValue("Explain it more simply");
     await expect.element(sheet.getByText("Ask about your answer")).toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(sheet).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { exact: true, name: "Ask Pip" })).toBeVisible();
+    expect(offerDot()).toBe(0);
   });
 
   it("suggests questions in the open buddy panel after two misses", async () => {

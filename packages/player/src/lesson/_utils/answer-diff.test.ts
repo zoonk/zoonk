@@ -8,8 +8,34 @@ describe(diffAnswer, () => {
     ).toStrictEqual([
       { kind: "same", text: "Quero dois " },
       { kind: "wrong", text: "pão" },
-      { kind: "right", text: "pães," },
-      { kind: "same", text: " por favor." },
+      { kind: "right", text: "pães" },
+      { kind: "same", text: ", por favor." },
+    ]);
+  });
+
+  it("keeps the punctuation at a changed word's ends out of what is struck and fixed", () => {
+    expect(
+      diffAnswer({
+        answer: "The electron is drawn as a orbit.",
+        correct: "The electron is drawn as a cloud.",
+      }),
+    ).toStrictEqual([
+      { kind: "same", text: "The electron is drawn as a " },
+      { kind: "wrong", text: "orbit" },
+      { kind: "right", text: "cloud" },
+      { kind: "same", text: "." },
+    ]);
+
+    expect(
+      diffAnswer({
+        answer: "Quando chove o ônibus chegou.",
+        correct: "“Quando chovia, o ônibus chegou.”",
+      }),
+    ).toStrictEqual([
+      { kind: "same", text: "“Quando " },
+      { kind: "wrong", text: "chove" },
+      { kind: "right", text: "chovia" },
+      { kind: "same", text: ", o ônibus chegou.”" },
     ]);
   });
 
@@ -48,6 +74,25 @@ describe(placeCorrections, () => {
       { kind: "wrong", text: "pão" },
       { kind: "right", text: "pães" },
       { kind: "same", text: ", por favor." },
+    ]);
+  });
+
+  it("leaves a wrong part's punctuation in the sentence unless the fix changes it", () => {
+    expect(
+      placeCorrections({
+        answer: "Quero dois pão, por favor.",
+        corrections: [
+          { right: "pães,", wrong: "pão," },
+          { right: "favor!", wrong: "favor." },
+        ],
+      }),
+    ).toStrictEqual([
+      { kind: "same", text: "Quero dois " },
+      { kind: "wrong", text: "pão" },
+      { kind: "right", text: "pães" },
+      { kind: "same", text: ", por " },
+      { kind: "wrong", text: "favor." },
+      { kind: "right", text: "favor!" },
     ]);
   });
 

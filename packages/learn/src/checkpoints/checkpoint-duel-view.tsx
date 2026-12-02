@@ -8,7 +8,6 @@ import { QuestionActions, QuestionMainAction } from "../_components/question-act
 import { QuestionTitle } from "../_components/question-title";
 import { TaskHeaderSegments, TaskHeaderTitle } from "../_components/task-header";
 import { TaskActionBar } from "../_components/task-layout";
-import { useAnswerAboveBar } from "../_utils/use-answer-above-bar";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { ItemSupport } from "../questions/item-text";
@@ -142,7 +141,6 @@ function DuelBar() {
   const { duel } = useCheckpointScreen();
   const { feedback } = duel.state;
   const error = useCheckpointError();
-  const bar = useAnswerAboveBar();
   const tone = feedback?.isCorrect ? "right" : "wrong";
 
   return (
@@ -150,7 +148,6 @@ function DuelBar() {
       arrives
       band={feedback && <DuelBand isCorrect={feedback.isCorrect} />}
       note={error}
-      ref={bar}
       tone={feedback ? tone : undefined}
     >
       <QuestionActions>

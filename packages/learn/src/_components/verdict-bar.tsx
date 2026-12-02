@@ -10,26 +10,30 @@ export type VerdictTone = BottomBarTone;
 
 export type Verdict =
   | "almost"
+  | "blank"
   | "correct"
   | "guess"
   | "guessRight"
   | "incorrect"
+  | "notSure"
   | "sampleAnswer"
   | "typo"
   | "unchecked";
 
 export const VERDICT_TONE: Readonly<Record<Verdict, VerdictTone>> = {
   almost: "almost",
+  blank: "neutral",
   correct: "right",
   guess: "neutral",
   guessRight: "right",
   incorrect: "wrong",
+  notSure: "neutral",
   sampleAnswer: "neutral",
   typo: "right",
   unchecked: "neutral",
 };
 
-export function useVerdictWord(verdict: Verdict): string {
+function useVerdictWord(verdict: Verdict): string {
   const t = useExtracted();
 
   const words: Record<Verdict, string> = {
@@ -37,6 +41,7 @@ export function useVerdictWord(verdict: Verdict): string {
       description: "Verdict on an answer that is almost right.",
       message: "Almost there",
     }),
+    blank: t("Left blank"),
     correct: t("Correct!"),
     guess: t("Here's the answer"),
     guessRight: t("Good guess!"),
@@ -45,6 +50,7 @@ export function useVerdictWord(verdict: Verdict): string {
         "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.",
       message: "Not quite",
     }),
+    notSure: t("I don't know yet"),
     sampleAnswer: t("Here's a good answer"),
     typo: t("Right, watch the spelling"),
     unchecked: t({
@@ -77,9 +83,10 @@ const WORD_CLASS: Readonly<Record<VerdictTone, string>> = {
  * reads to learn is its strongest line: the right answer on a miss, then the reason. The verdict's
  * word is a small label over them: the bar's tint and rise already say the check is done.
  *
- * Where the screen is short for its text (a phone on its side, the largest text size) the bar keeps
- * the verdict's line, the answer on one line, Explain and the buttons: `height < 36em`, since `em`
- * in a media query is the reader's own text size, so one rule holds both.
+ * Where the screen is short for its text (a phone on its side, the largest text size) the reason
+ * leaves the bar only when Explain is there to hold it: `height < 36em`, since `em` in a media query
+ * is the reader's own text size, so one rule holds both. The answer is never shortened there, and
+ * the band scrolls once it would pass half the screen (`BottomBarBand`).
  */
 export function VerdictBar({
   className,
@@ -89,7 +96,7 @@ export function VerdictBar({
   return (
     <ToneContext value={tone}>
       <section
-        className={cn("flex flex-col", className)}
+        className={cn("group/verdict flex flex-col", className)}
         data-slot="verdict-bar"
         data-tone={tone}
         {...props}
@@ -169,7 +176,7 @@ export function VerdictBarWord({ children, className, ...props }: React.Componen
   );
 }
 
-/** The word for one of the checks' eight verdicts, as the line's small label; its tone is `VERDICT_TONE`'s. */
+/** The word for one of the checks' verdicts, as the line's small label; its tone is `VERDICT_TONE`'s. */
 export function VerdictBarVerdict({ verdict }: { verdict: Verdict }) {
   return <VerdictBarWord>{useVerdictWord(verdict)}</VerdictBarWord>;
 }
@@ -266,7 +273,8 @@ export function VerdictBarSave({ save }: { save: VerdictSave }) {
 
 /**
  * The bar's heaviest line, three lines at most, in plain text on the reason's edge: the right
- * answer, or with `missing` the point a part-right answer left out. It takes no mark of its own: a
+ * answer, or with `missing` the point a part-right answer left out. A line that shows a fix is
+ * never cut, since the fix is the one thing the learner came for. It takes no mark of its own: a
  * check under "Not quite" would read as "you were right", so the verdict's mark is the bar's only
  * one. A sentence the learner wrote, built or said shows where it went wrong (`VerdictBarStruck`,
  * `VerdictBarFix`).
@@ -282,7 +290,7 @@ export function VerdictBarAnswer({
   return (
     <p
       className={cn(
-        "mt-3 line-clamp-3 min-w-0 text-xl leading-7 font-semibold tracking-[-0.02em] wrap-break-word [@media(height<36em)]:line-clamp-1",
+        "mt-3 line-clamp-3 min-w-0 text-xl leading-7 font-semibold tracking-[-0.02em] wrap-break-word has-[del]:line-clamp-none has-[ins]:line-clamp-none",
         className,
       )}
       data-slot="verdict-answer"
@@ -322,7 +330,7 @@ export function VerdictBarReason({ className, ...props }: React.ComponentProps<"
   return (
     <p
       className={cn(
-        "text-foreground mt-2 line-clamp-4 text-base leading-6 wrap-break-word [@media(height<36em)]:hidden",
+        "text-foreground mt-2 line-clamp-4 text-base leading-6 wrap-break-word [@media(height<36em)]:group-has-data-[slot=verdict-door]/verdict:hidden",
         className,
       )}
       data-slot="verdict-reason"

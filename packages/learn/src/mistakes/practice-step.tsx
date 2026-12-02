@@ -1,29 +1,28 @@
 "use client";
 
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
+import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
-import {
-  FeedbackExplanation,
-  FeedbackNote,
-  FeedbackPanel,
-  FeedbackVerdict,
-} from "../_components/feedback-panel";
 import { MainActionSlot, usePlacedSound } from "../_components/main-action-slot";
 import { checksEachPair } from "../_components/match-board-state";
 import { QuestionDontKnow, QuestionMainAction } from "../_components/question-actions";
-import { ItemText } from "../questions/item-text";
-import { RightAnswerLine } from "../questions/right-answer-line";
+import { VerdictBarSave } from "../_components/verdict-bar";
 import {
-  AnswerMatchMisses,
-  WorkedSteps,
-  showsItsAnswer,
-  useAnswerLine,
-  useVerdict,
+  VerdictExplain,
+  VerdictExplainActions,
+  VerdictExplainPanel,
+} from "../_components/verdict-explain";
+import {
+  type CheckedQuestion,
+  QuestionExplain,
+  QuestionVerdict,
+  getQuestionTone,
+  useQuestionExplains,
 } from "../session/question-block/question-feedback";
 import { BankPracticeQuestion } from "./bank-practice-question";
-import { DrillAnswerNotes } from "./drill/drill-answer-notes";
+import { DrillAnswerNotes, hasDrillAnswerNotes } from "./drill/drill-answer-notes";
 import { DrillIdeas, DrillLessonLink, DrillNote, DrillStartButton } from "./drill/drill-intro";
-import { type LessonHref, isIdeaFirst } from "./drill/drill-types";
+import { type Drill, type LessonHref, isIdeaFirst } from "./drill/drill-types";
 import {
   type MistakePracticeFeedback,
   type PracticeAnswer,
@@ -69,8 +68,10 @@ function getMainAction(run: Run, step: Step): React.ComponentProps<typeof Questi
 export type LessonPracticeRenderer = (props: {
   answer: PracticeAnswer | null;
   disabled: boolean;
+  /** The foot of Explain's sheet on a phone: the notebook's own row of actions. */
+  explainBar: React.ReactNode;
   lesson: NonNullable<Step["lesson"]>;
-  /** What the notebook adds to the feedback, such as "Mistake fixed", drawn with the step's own. */
+  /** What the notebook adds to Explain, such as a drill's trap; null when it has nothing. */
   notes: React.ReactNode;
   onAnswer: (answer: PracticeAnswer | null) => void;
   onDontKnow: () => void;
@@ -80,15 +81,15 @@ export type LessonPracticeRenderer = (props: {
   spoken: Extract<Run["state"]["phase"], { kind: "feedback" }>["spoken"];
   onRecord: Run["record"];
   recordIssue: Run["recordIssue"];
+  /** What ends the verdict's line when the notebook has a mark for it, such as "Fixed". */
+  verdictEnd: React.ReactNode;
 }) => React.ReactNode;
 
 export function PracticeStepActions({
-  ask,
   lessonHref,
   run,
   step,
 }: {
-  ask?: React.ReactNode;
   lessonHref: LessonHref | null;
   run: Run;
   step: Step;
@@ -105,7 +106,6 @@ export function PracticeStepActions({
       <>
         <DrillLessonLink drill={step.entry.drill} lessonHref={lessonHref} />
         <DrillStartButton onStart={run.start} />
-        {ask}
       </>
     );
   }
@@ -125,95 +125,124 @@ export function PracticeStepActions({
           <QuestionMainAction {...getMainAction(run, step)} />
         </MainActionSlot>
       )}
-
-      {ask}
     </>
   );
 }
 
-/** Fixed entries leave the notebook; a right answer on the day of the miss fixes nothing yet. */
+type Graded = Extract<Run["state"]["phase"], { kind: "feedback" }>;
+
+const EXPLAIN_MAIN_ACTION_ID = "practice-explain-main-action";
+
+/** A fixed entry leaves the notebook, which the verdict's line says with its mark. */
+function getVerdictEnd({ feedback }: Graded): React.ReactNode {
+  return feedback.fixedMistakeIds.length > 0 ? <VerdictBarSave save="fixed" /> : null;
+}
+
+function hasNotebookNote({ feedback }: Graded): boolean {
+  return feedback.fixedMistakeIds.length > 1 || feedback.requiresLaterDay;
+}
+
+/** What the mark can't say: how many entries one answer fixed, or why a right answer fixed none yet. */
 function NotebookNote({ feedback }: { feedback: NonNullable<MistakePracticeFeedback> }) {
   const t = useExtracted();
   const count = feedback.fixedMistakeIds.length;
 
-  if (count > 0) {
+  if (count > 1) {
     return (
-      <FeedbackNote>
+      <p className="text-muted-foreground text-sm">
         {t({
           description: '"Your notebook" is the learner\'s Mistakes notebook.',
           message:
             "{count, plural, =0 {No mistakes fixed} one {Mistake fixed. It leaves your notebook.} other {# mistakes fixed. They leave your notebook.}}",
           values: { count },
         })}
-      </FeedbackNote>
+      </p>
     );
   }
 
   if (feedback.requiresLaterDay) {
     return (
-      <FeedbackNote>
+      <p className="text-muted-foreground text-sm">
         {t({
           description:
             "After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.",
           message: "This question comes back another day to make sure.",
         })}
-      </FeedbackNote>
+      </p>
     );
   }
 
   return null;
 }
 
-function PracticeFeedback({
-  answer,
-  feedback,
-  notSure,
-  notes,
-  question,
-  trueFalseLabels,
-}: {
-  answer: PracticeAnswer;
-  question: NonNullable<Step["question"]>;
-  trueFalseLabels: TrueFalseLabels;
-  feedback: NonNullable<MistakePracticeFeedback>;
-  notSure: boolean;
-  notes: React.ReactNode;
-}) {
-  const t = useExtracted();
-  const verdict = useVerdict({ ...feedback, notSure });
-  const answerLine = useAnswerLine(trueFalseLabels);
+/** What the notebook adds to Explain; null when it has nothing, so Explain isn't offered for it. */
+function getNotes({ drill, graded }: { drill: Drill; graded: Graded }): React.ReactNode {
+  const answer = { drill, notSure: "dontKnow" in graded.answer, trap: graded.feedback.trap };
 
-  const correct =
-    !feedback.isCorrect && !showsItsAnswer(question)
-      ? answerLine({ answer: feedback.correctAnswer, question })
-      : null;
+  if (!hasDrillAnswerNotes(answer) && !hasNotebookNote(graded)) {
+    return null;
+  }
 
   return (
-    <FeedbackPanel aria-label={t("Answer feedback")} aria-live="polite">
-      <FeedbackVerdict tone={verdict.tone}>{verdict.label}</FeedbackVerdict>
+    <>
+      <DrillAnswerNotes {...answer} />
+      <NotebookNote feedback={graded.feedback} />
+    </>
+  );
+}
 
-      <AnswerMatchMisses answer={answer} question={question} />
-      {correct && <RightAnswerLine answer={correct} />}
-      <WorkedSteps steps={feedback.workedSteps} />
+function ExplainBar({ ask, run }: { ask: React.ReactNode; run: Run }) {
+  return (
+    <VerdictExplainActions ask={ask}>
+      <QuestionMainAction
+        action="continue"
+        enter="off"
+        id={EXPLAIN_MAIN_ACTION_ID}
+        onPress={run.next}
+      />
+    </VerdictExplainActions>
+  );
+}
 
-      {feedback.explanation && (
-        <FeedbackExplanation>
-          <ItemText text={feedback.explanation} />
-        </FeedbackExplanation>
+/**
+ * A bank question's verdict, placed in the run's bar as a lesson step's is: the right answer, one
+ * reason and the row that opens Explain.
+ */
+function PracticeFeedback({
+  checked,
+  end,
+  explainBar,
+  notes,
+}: {
+  checked: CheckedQuestion;
+  end: React.ReactNode;
+  explainBar: React.ReactNode;
+  notes: React.ReactNode;
+}) {
+  const explains = useQuestionExplains({ checked, notes: notes !== null });
+
+  return (
+    <VerdictExplain>
+      <BottomBarBand arrives tone={getQuestionTone(checked)}>
+        <QuestionVerdict checked={checked} end={end} explains={explains} />
+      </BottomBarBand>
+
+      {explains && (
+        <VerdictExplainPanel bar={explainBar}>
+          <QuestionExplain checked={checked}>{notes}</QuestionExplain>
+        </VerdictExplainPanel>
       )}
-
-      {notes}
-
-      <NotebookNote feedback={feedback} />
-    </FeedbackPanel>
+    </VerdictExplain>
   );
 }
 
 function ReplayQuestion({
+  ask,
   run,
   step,
   renderLesson,
 }: {
+  ask: React.ReactNode;
   run: Run;
   step: Step;
   renderLesson: LessonPracticeRenderer;
@@ -228,17 +257,9 @@ function ReplayQuestion({
   return renderLesson({
     answer: getPracticeAnswer(run.state),
     disabled: phase.kind === "checking",
+    explainBar: <ExplainBar ask={ask} run={run} />,
     lesson: step.lesson,
-    notes: graded && (
-      <>
-        <DrillAnswerNotes
-          drill={step.entry.drill}
-          notSure={"dontKnow" in graded.answer}
-          trap={graded.feedback.trap}
-        />
-        <NotebookNote feedback={graded.feedback} />
-      </>
-    ),
+    notes: graded && getNotes({ drill: step.entry.drill, graded }),
     onAnswer: run.select,
     onCheck: run.check,
     onContinue: run.next,
@@ -247,16 +268,19 @@ function ReplayQuestion({
     recordIssue: run.recordIssue,
     result: graded?.feedback.lessonResult ?? null,
     spoken: graded?.spoken,
+    verdictEnd: graded && getVerdictEnd(graded),
   });
 }
 
 export function PracticeStepView({
+  ask,
   lessonHref,
   run,
   step,
   trueFalseLabels,
   renderLesson,
 }: {
+  ask: React.ReactNode;
   lessonHref: LessonHref | null;
   run: Run;
   step: Step;
@@ -280,6 +304,7 @@ export function PracticeStepView({
       )}
 
       <ReplayQuestion
+        ask={ask}
         key={step.entry.mistakeId}
         run={run}
         step={step}
@@ -297,18 +322,11 @@ export function PracticeStepView({
 
       {graded && question && (
         <PracticeFeedback
-          answer={graded.answer}
-          question={question}
-          trueFalseLabels={trueFalseLabels}
-          feedback={graded.feedback}
-          notSure={"dontKnow" in graded.answer}
-          notes={
-            <DrillAnswerNotes
-              drill={drill}
-              notSure={"dontKnow" in graded.answer}
-              trap={graded.feedback.trap}
-            />
-          }
+          checked={{ answer: graded.answer, feedback: graded.feedback, question, trueFalseLabels }}
+          end={getVerdictEnd(graded)}
+          explainBar={<ExplainBar ask={ask} run={run} />}
+          key={question.itemId}
+          notes={getNotes({ drill, graded })}
         />
       )}
     </>
