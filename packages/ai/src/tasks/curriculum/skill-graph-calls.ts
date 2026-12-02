@@ -22,7 +22,9 @@ import { buildSkillGraphSystemPrompt, startsWithSubject } from "./skill-graph-sy
  * On 37 cases (8 Nov 2026), Terra scored 8.73 (EN 8.94, PT 8.69) at $56.40/1k against Luna's 8.49
  * at $6.06/1k, and 8.70 to 8.30 on the ten huge goals, keeping foundations Luna dropped. Haiku 5.5
  * scored 8.46 on a 15-case sample. Gemini 4 Hydrogen scored 8.74 to Terra's 8.87 (18 Nov 2026) at
- * $198/1k against $52/1k.
+ * $198/1k against $52/1k. On 12 of those cases (2 Dec 2026), Amazon Ergo 1.0 scored 8.30 in 2 runs
+ * each to Terra's 8.52 at $51.64/1k against $22.89/1k, reasoning ~13k tokens whatever level we
+ * set, and put a narrow goal's own ask 22 to 116 lessons in, past the 20 we expect.
  */
 export const skillGraphModel = "openai/gpt-6.1-terra";
 export const skillGraphFallbackModels = [
