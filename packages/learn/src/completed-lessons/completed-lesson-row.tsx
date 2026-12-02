@@ -1,6 +1,9 @@
 "use client";
 
-import { type CompletedLesson, type CompletedLessonFilter } from "@zoonk/core/completed-lessons/contract";
+import {
+  type CompletedLesson,
+  type CompletedLessonFilter,
+} from "@zoonk/core/completed-lessons/contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useFormatter } from "next-intl";
@@ -130,4 +133,3 @@ export function LessonRow({
     </ListRowLinkWithAction>
   );
 }
-
