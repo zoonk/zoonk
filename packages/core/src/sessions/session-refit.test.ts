@@ -12,6 +12,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
+import { parsePlanSettings } from "../plans/planner/plan-state";
 import { runOwedSettlements } from "./_test-utils/owed-settlements";
 import { completeLessonPlanItems } from "./_utils/plan-items";
 import { refitSessionLessons } from "./_utils/refit-session-lessons";
@@ -657,7 +658,7 @@ describe("a challenge put off for the day's lessons", () => {
 
 describe("completion refits today's lessons", () => {
   it("keeps a finished day complete after Keep learning and an extra lesson finishes", async () => {
-    const { blocks, playable, session } = await setup({ lessons: 6, minutes: 20, queued: 2 });
+    const { blocks, plan, session } = await setup({ lessons: 6, minutes: 20, queued: 2 });
     const [first, second] = blocks;
 
     if (!first || !second) {
@@ -674,6 +675,22 @@ describe("completion refits today's lessons", () => {
 
     const original = await prisma.studySession.findUniqueOrThrow({ where: { id: session.id } });
     expect(original.endedAt).not.toBeNull();
+
+    const { settings } = await prisma.plan.findUniqueOrThrow({
+      select: { settings: true },
+      where: { id: plan.id },
+    });
+
+    await prisma.plan.update({
+      data: {
+        settings: {
+          ...parsePlanSettings(settings),
+          pace: { factor: 0.5, family: "subject", source: "own" },
+        },
+      },
+      where: { id: plan.id },
+    });
+
     const added = await addExtraStudyBlock({ input: {}, sessionId: session.id });
 
     if (added.status !== "ready") {
@@ -698,26 +715,21 @@ describe("completion refits today's lessons", () => {
 
     await expect(read()).resolves.toMatchObject(expected);
 
-    const queuedLessonIds = await prisma.studySessionBlock.findMany({
-      select: { lessonId: true },
-      where: { sessionId: session.id },
+    const extras = await prisma.studySessionBlock.findMany({
+      orderBy: { position: "asc" },
+      where: { position: { gte: added.block.position }, sessionId: session.id },
     });
 
-    const unqueued = playable.find(
-      ({ lesson }) => !queuedLessonIds.some((block) => block.lessonId === lesson.id),
-    );
+    expect(extras).toMatchObject([
+      { estimatedMinutes: 5, id: added.block.id, status: "pending" },
+      { estimatedMinutes: 5, status: "pending" },
+    ]);
 
-    if (!unqueued) {
-      throw new Error("Expected a lesson left for a second extra");
+    const [, lastExtra] = extras;
+
+    if (!lastExtra) {
+      throw new Error("Expected the second bonus lesson");
     }
-
-    const lastExtra = await studySessionBlockFixture({
-      estimatedMinutes: 10,
-      lessonId: unqueued.lesson.id,
-      payload: toBlockPayload({ extra: true }),
-      position: added.block.position + 1,
-      sessionId: session.id,
-    });
 
     const extra = await finish({ block: added.block, elapsedMinutes: 10, sessionId: session.id });
 

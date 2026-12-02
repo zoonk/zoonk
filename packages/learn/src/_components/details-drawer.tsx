@@ -4,6 +4,7 @@ import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
   DrawerContent,
+  DrawerFooter,
   DrawerPopup,
   DrawerTitle,
   DrawerTrigger,
@@ -32,11 +33,14 @@ const TRIGGER: Record<Trigger, React.ReactElement> = {
 
 export function DetailsDrawer({
   children,
+  footer,
   label,
   title,
   trigger = "option",
 }: {
   children: React.ReactNode;
+  /** The sheet's one action, in its bar, such as Subscribe under what a plan allows. */
+  footer?: React.ReactNode;
   label: React.ReactNode;
   title: string;
   trigger?: Trigger;
@@ -50,6 +54,7 @@ export function DetailsDrawer({
           <DrawerTitle>{title}</DrawerTitle>
         </SheetHeader>
         <DrawerContent className="pt-2">{children}</DrawerContent>
+        {footer && <DrawerFooter>{footer}</DrawerFooter>}
       </DrawerPopup>
     </Drawer>
   );

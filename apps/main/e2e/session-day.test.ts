@@ -421,12 +421,8 @@ test.describe("Today's session", () => {
     await page.goto("/today");
 
     await page.getByRole("button", { name: /^Missions/u }).click();
-
-    await page
-      .getByRole("dialog", { name: "Today's missions" })
-      .getByRole("button", { name: /^Practice/u })
-      .click();
-
+    const missions = page.getByRole("dialog", { name: "Missions" });
+    await missions.getByRole("button", { name: /^Practice/u }).click();
     await expect(page).toHaveURL((url) => url.searchParams.get("block") === practice.id);
 
     await expect(
@@ -617,6 +613,22 @@ test.describe("Today's session", () => {
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
 
     const page = await openAs(browser, user);
+    const readinessPath = `/v1/library/lessons/${lesson.id}/readiness`;
+    const readiness = `**${readinessPath}`;
+    const isReadiness = (url: string) => new URL(url).pathname.endsWith(readinessPath);
+    let checksInFlight = 0;
+
+    page.on("request", (request) => {
+      checksInFlight += Number(isReadiness(request.url()));
+    });
+
+    const checkEnded = (request: { url: () => string }) => {
+      checksInFlight -= Number(isReadiness(request.url()));
+    };
+
+    page.on("requestfinished", checkEnded);
+    page.on("requestfailed", checkEnded);
+
     await page.goto("/session");
 
     await expect(page.getByText("This lesson didn't finish writing.")).toBeVisible();
@@ -630,16 +642,15 @@ test.describe("Today's session", () => {
       })
       .toBe("failed");
 
-    // The session's own readiness checks would settle the claim again before Today reads it.
+    // A session check still on its way would settle the claim again before Today reads it.
+    await page.route(readiness, (route) => route.abort());
+    await expect.poll(() => checksInFlight).toBe(0);
     await page.goto("about:blank");
+    await page.unroute(readiness);
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
-    const readiness = `**/v1/library/lessons/${lesson.id}/readiness`;
     const firstRead = Promise.withResolvers<null>();
 
-    let asked = false;
-
     await page.route(readiness, async (route) => {
-      asked = true;
       await firstRead.promise;
       await route.fallback();
     });
@@ -647,14 +658,15 @@ test.describe("Today's session", () => {
     await page.goto("/today");
 
     const row = page.getByRole("listitem").filter({ hasText: lesson.title });
-    const gettingReady = row.getByRole("status", { name: "Loading" });
+    const gettingReady = row.getByRole("status", { name: "Getting ready…" });
     await expect(gettingReady).toBeVisible();
 
-    // Today asks as it loads, well before its next check is due. The answer's own way back (the
-    // API, then Today read again) isn't timed: under load it can pass that check's interval.
-    await expect.poll(() => asked, { timeout: 3000 }).toBe(true);
+    // Today asks as it loads, and that answer clears the row well before its next check is due.
+    const answered = page.waitForResponse((response) => isReadiness(response.url()));
+
     firstRead.resolve(null);
-    await expect(gettingReady).toBeHidden();
+    await answered;
+    await expect(gettingReady).toBeHidden({ timeout: 3000 });
 
     await page.unroute(readiness);
     await prisma.lesson.update({ data: deadClaim, where: { id: lesson.id } });
