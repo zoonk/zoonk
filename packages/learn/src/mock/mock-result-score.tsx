@@ -12,7 +12,6 @@ import { useMockNumber, useMockTitle } from "./mock-labels";
 import { useMockRange } from "./mock-result-breakdown";
 import { useMissedMinimum } from "./mock-result-points";
 
-/** The number a result not scored on a scale leads with, and the one line that names it. */
 function useScore(result: MockResult): { caption: string; value: string } {
   const t = useExtracted();
   const number = useMockNumber();
@@ -69,7 +68,6 @@ function DeltaLine({ result }: { result: MockResult }) {
   );
 }
 
-/** The header names the mock; its title still says which one the number is for. */
 function ScoreTitle({ children }: { children: React.ReactNode }) {
   const title = useMockTitle();
   const { runner } = useMockScreen();
@@ -82,7 +80,6 @@ function ScoreTitle({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** A score on a scale is a range: drawn as a band on that scale, the wider the less sure. */
 function RangeHeading({
   irt,
   result,

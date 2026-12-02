@@ -16,7 +16,6 @@ import { useExamScreen } from "./exam-context";
 
 const PERCENT = 100;
 
-/** Each subject's share right in the latest mock that asked it: what to work on, drawn. */
 export function ExamSubjects() {
   const t = useExtracted();
   const { exam } = useExamScreen();

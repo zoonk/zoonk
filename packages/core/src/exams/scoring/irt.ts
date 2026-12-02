@@ -10,7 +10,6 @@ const GRID_MAX = 4;
 const GRID_STEP = 0.05;
 const DEFAULT_DISCRIMINATION = 1;
 
-/** The scale every item-response score sits on, its ranges and each subject's included. */
 export const IRT_SCALE = { max: 1000, mean: 500, min: 0, sd: 100 } as const;
 
 export const Z_90 = 1.645;

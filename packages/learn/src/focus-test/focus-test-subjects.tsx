@@ -26,7 +26,6 @@ function subjectName(subject: Pick<FocusTestSubject, "name" | "shortName">): str
   return subject.shortName ?? subject.name;
 }
 
-/** One cell per answer: right, wrong, then the ones the learner didn't know yet. */
 function AnswerCells({ subject }: { subject: FocusTestSubject }) {
   const chosen = subject.asked - subject.dontKnow;
 
@@ -46,7 +45,6 @@ function AnswerCells({ subject }: { subject: FocusTestSubject }) {
   );
 }
 
-/** How a subject's questions went: drawn as cells, counted beside them, read in words. */
 function SubjectResult({ subject }: { subject: FocusTestSubject }) {
   const t = useExtracted();
   const state = useSubjectStateText()(subject);
@@ -81,7 +79,6 @@ function findSubject(subjects: readonly FocusTestSubject[], key: string) {
   return subjects.find((subject) => subject.key === key);
 }
 
-/** The subjects the test says to focus on: the screen's one thing, tinted to say "look here". */
 export function FocusSubjects({
   rows,
   subjects,
@@ -148,7 +145,6 @@ function SubjectRow({
   );
 }
 
-/** Every subject the focus rows don't show, in the notice's order. */
 export function OtherSubjects({
   focusKeys,
   subjects,

@@ -10,7 +10,6 @@ type Preparation = NonNullable<MockResult["preparation"]>;
 
 const PERCENT = 100;
 
-/** How prepared the learner is now, large, and how far this mock moved it, at the meter's end. */
 export function PreparationReadout({
   change,
   className,
@@ -54,7 +53,6 @@ export function PreparationReadout({
   );
 }
 
-/** What the learner had, and what this mock added as the lighter part after it. */
 export function PreparationMeter({ change }: { change: Preparation }) {
   return (
     <GainMeter

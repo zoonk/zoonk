@@ -93,7 +93,6 @@ function countQuestions(option: Pick<MockOptionView, "questions" | "sections">):
     : option.questions;
 }
 
-/** The mock's questions, the written test's tasks included. */
 export function useMockOptionQuestions() {
   const t = useExtracted();
 

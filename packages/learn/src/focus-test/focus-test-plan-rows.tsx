@@ -19,7 +19,6 @@ import { type TestPressed } from "../placement-test/test-offer";
 import { type FocusTestPlanActions } from "./focus-test-proposal";
 import { useResultWords } from "./use-result-line";
 
-/** What the plan's focus is now, beside the row that opens the way to change it. */
 function usePlanFocusChip() {
   const t = useExtracted();
 
@@ -141,7 +140,6 @@ function SessionQuestionsSwitch({
   );
 }
 
-/** Both ways to answer more of the test, in one sheet: a few in each lesson, or more now. */
 export function MoreQuestionsRow({
   focusTest,
   onContinueTest,

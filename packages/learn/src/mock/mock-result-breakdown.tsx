@@ -95,7 +95,6 @@ function TopicRows({ topics }: { topics: readonly Topic[] }) {
   );
 }
 
-/** A subject's name with its dot, its range as a band on the score's scale, and the range. */
 function AreaFacts({ area, subject }: { area: Area; subject: Subject }) {
   const rightOf = useRightOf();
   const range = useMockRange();

@@ -8,7 +8,6 @@ import { useFormatDuration } from "../_utils/time-format";
 import { AreaDot } from "../exam/exam-areas";
 import { useMockOptionQuestions } from "./mock-option-labels";
 
-/** Each option's subjects as dots in their hues, and a pen when it has the written part. */
 export function OptionMarks({
   option,
   subjects,

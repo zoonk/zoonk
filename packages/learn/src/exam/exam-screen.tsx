@@ -95,7 +95,6 @@ function ExamMoment() {
   );
 }
 
-/** In the final days the mocks are behind one row, with a way to take another while there's time. */
 function MocksRow({ entry }: { entry: boolean }) {
   const t = useExtracted();
   const { exam } = useExamScreen();
@@ -130,7 +129,6 @@ function MocksRow({ entry }: { entry: boolean }) {
   );
 }
 
-/** The exam's facts, one row each: what's in its days and how it's scored. */
 function ExamAbout({ entry, lastDays }: { entry: boolean; lastDays: boolean }) {
   const format = useExamFormatRow();
   const scoring = useExamScoringRow();

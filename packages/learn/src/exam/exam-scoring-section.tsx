@@ -180,7 +180,6 @@ function ScoringRuleRow({ rule }: { rule: { rule: string; title: string } }) {
   );
 }
 
-/** The row that opens how the score works, named by its rule when the exam has one. */
 export function useExamScoringRow(): { title: string } | null {
   const t = useExtracted();
   const rule = useScoringRule();

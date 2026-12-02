@@ -35,7 +35,6 @@ function MonthFacts() {
   ) : null;
 }
 
-/** Why the dates may change, behind a tap: the page says once that they're estimated. */
 function useDateTag(): { label: string; text: string } | null {
   const t = useExtracted();
   const { exam } = useExamScreen();
@@ -126,7 +125,6 @@ function Countdown() {
   );
 }
 
-/** The day the final days lead with: the first one not yet past. */
 function useComingDay(): { day: ExamDay; index: number } | null {
   const { exam } = useExamScreen();
   const today = useIsoToday();

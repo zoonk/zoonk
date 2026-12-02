@@ -48,7 +48,6 @@ function hasSummary(result: MockResult): boolean {
   return hasAnswerCounts(result) || hasBreakdown(result);
 }
 
-/** What supports the number: how the answers went and where each subject sits. */
 function MockResultSummary({ result }: { result: MockResult }) {
   const t = useExtracted();
 
@@ -64,7 +63,6 @@ function MockResultSummary({ result }: { result: MockResult }) {
   );
 }
 
-/** The questions to go over: under the score on a phone, beside it on a wide screen. */
 function ResultReview() {
   const { runner } = useMockScreen();
 

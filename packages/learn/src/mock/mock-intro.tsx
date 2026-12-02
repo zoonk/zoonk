@@ -83,7 +83,6 @@ function MockSections() {
   );
 }
 
-/** A scheduled mock is the exam or half of it. */
 function useShapeName(): string {
   const t = useExtracted();
   const { challenge } = useChallengeScreen();
@@ -165,7 +164,6 @@ function ShapeRowBody() {
   );
 }
 
-/** Several parts open in a sheet that lists each one's size, tools and tasks. */
 function ShapeRow() {
   const name = useShapeName();
   const written = useAskedWritten();
@@ -237,7 +235,6 @@ function DaysReadout({ days }: { days: number }) {
   );
 }
 
-/** The day it opens, drawn as a leaf beside how far off it is. */
 function MockWhen() {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -289,7 +286,6 @@ function PenaltyRule() {
   });
 }
 
-/** Said once the mock can start; before then the page only says when and how big it is. */
 function MockRule() {
   const t = useExtracted();
   const { challenge } = useChallengeScreen();

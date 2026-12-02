@@ -34,9 +34,7 @@ const PERCENT = 100;
 const LEAST_FILL = 4;
 
 /** The share a column fills: right answers, or the net score where wrong answers cost. */
-function getMockShare(
-  mock: Pick<ExamMockSummary, "correct" | "measure" | "scoring" | "total">,
-) {
+function getMockShare(mock: Pick<ExamMockSummary, "correct" | "measure" | "scoring" | "total">) {
   if (mock.total <= 0) {
     return 0;
   }
@@ -226,7 +224,6 @@ function useStubsLabel(count: number): string | null {
     : null;
 }
 
-/** The mocks taken as columns at their share right, oldest first, then what's next up to the exam. */
 export function MockColumnsChart({ exam }: { exam: ExamView }) {
   const taken = exam.mocks.toSorted((one, other) => one.finishedAt.localeCompare(other.finishedAt));
   const running = exam.runningMocks;

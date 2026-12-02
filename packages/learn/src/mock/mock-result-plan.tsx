@@ -111,7 +111,6 @@ function useOfferCopy(adapt: MockAdaptView) {
 
 type OpenPlanChange = PlanChange & { adapt: MockAdaptView };
 
-/** The topics the mock showed the learner knows, each a row marked as coming out of the plan. */
 function SkipRows({ topics }: { topics: readonly string[] }) {
   return (
     <ListGroup className="w-full" role="list">

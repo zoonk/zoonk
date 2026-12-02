@@ -109,7 +109,6 @@ function DayRow({ day, numbered }: { day: ExamFormatDay; numbered: boolean }) {
   );
 }
 
-/** The row that opens the days: its title names them, its value counts their questions. */
 export function useExamFormatRow(): { title: string; trailing: string | null } | null {
   const { exam } = useExamScreen();
   const title = useFormatTitle(exam.format.length);

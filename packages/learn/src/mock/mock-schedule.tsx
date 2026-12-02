@@ -25,7 +25,6 @@ import { useMockSchedule } from "../learn-context";
 
 const LINK_TRIGGER = <Button className="relative z-1 self-start" size="sm" variant="link" />;
 
-/** `children`: what the trigger shows, "Change schedule" when left out. */
 export function MockSchedule({
   children,
   disabled = false,
