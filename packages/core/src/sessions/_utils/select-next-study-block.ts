@@ -24,7 +24,7 @@ export async function selectNextStudyBlock<Block extends Candidate>({
   }
 
   const cap = allowance && getReachedCap({ allowance, kind: "lessonStart" });
-  const needsAdmission = (block: Block) => block.kind === "learn" && block.status !== "active";
+  const needsAdmission = (block: Block) => block.kind === "learn";
 
   if (!cap || !needsAdmission(first)) {
     return { availability: { status: "allowed" }, block: first };

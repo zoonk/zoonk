@@ -34,7 +34,18 @@ import { getMockDays } from "./mock-plan";
 import { getMockVerdict } from "./mock-verdict";
 import { withMockWrittenPoints } from "./mock-written-points";
 
-const keptReachedSchema = z.object({ reached: reachedSchema });
+const keptReachedSchema = z.object({
+  reached: reachedSchema.extend({
+    level: z.union([
+      reachedSchema.shape.level,
+      reachedSchema.shape.level
+        .unwrap()
+        .omit({ brainPower: true })
+        .strict()
+        .transform(() => null),
+    ]),
+  }),
+});
 
 export type MockViewResult =
   | { mock: MockView; status: "ready" }

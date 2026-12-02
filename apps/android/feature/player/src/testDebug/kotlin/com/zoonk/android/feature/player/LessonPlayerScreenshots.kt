@@ -325,10 +325,11 @@ class LessonPlayerScreenshots {
             "completed" to { completed(COMPLETION) },
             "completed-reached" to {
                 completed(
-                    COMPLETION.replace(
-                        """"reached":{"energy":null,"level":null}""",
-                        """"reached":{"energy":80,"level":{"color":"yellow","level":3}}""",
-                    ),
+                    COMPLETION
+                        .replace(
+                            """"reached":{"energy":null,"level":null}""",
+                            """"reached":{"energy":80,"level":{"brainPower":3501,"color":"yellow","level":3}}""",
+                        ).replace(""""totalBrainPower":130""", """"totalBrainPower":3501"""),
                 )
             },
         )
