@@ -5,7 +5,7 @@ import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../player-audio-context";
 import { PlayerReadScene, PlayerReadSceneStack } from "./player-read-scene";
-import { PromptAudioButton } from "./prompt-audio-button";
+import { PromptAudioInline } from "./prompt-audio-button";
 
 type AlphabetContent = ReturnType<typeof getAlphabetContent>;
 type AlphabetForm = AlphabetContent["forms"][number];
@@ -86,7 +86,7 @@ export function AlphabetStep({ step }: { step: SerializedStep }) {
           {script && <p className="text-muted-foreground text-xs font-medium">{script}</p>}
           <div className="flex items-center gap-2">
             <AlphabetSymbol>{content.symbol}</AlphabetSymbol>
-            {audio && <PromptAudioButton audio={audio} variant="inline" />}
+            {audio && <PromptAudioInline audio={audio} />}
           </div>
           <AlphabetReading pronunciation={content.pronunciation} readingAid={content.readingAid} />
         </PlayerReadSceneStack>
