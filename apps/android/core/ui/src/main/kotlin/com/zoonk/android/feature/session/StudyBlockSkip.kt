@@ -21,6 +21,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.EventTracker
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionSource
@@ -182,10 +183,13 @@ fun studyBlockSkip(
     select: (DayStep) -> Boolean,
     prepare: suspend () -> Boolean = { true },
     stops: Boolean = true,
+    surface: BlockSkipSurface = BlockSkipSurface.Task,
 ): StudyBlockSkipAction {
     val model = viewModel(key = modelKey) { StudyBlockSkipViewModel(app, prepare) }
     StudyBlockSkipVisit(model, app.snackbars)
-    ActOn(model.completed) { navigator.showRoot(AppTab.Today) }
+    ActOn(model.completed) { id ->
+        if (surface == BlockSkipSurface.NextStop) navigator.afterNextStopSkip(app, id, shown = null) else navigator.showRoot(AppTab.Today)
+    }
     ActOn(model.stopped) { route ->
         navigator.closeTask()
         navigator.open(route)
@@ -207,12 +211,30 @@ fun studyBlockSkip(
         noun = step?.skipNoun,
         skip =
             if (day != null && goal != null && step != null) {
-                { model.change(goal, day, step, BlockSkipSurface.Task) }
+                { model.change(goal, day, step, surface) }
             } else {
                 null
             },
         stop = day?.sessionId?.takeIf { stops && step != null }?.let { saved -> { model.stop(saved) } },
     )
+}
+
+/** Main's skip from a next stop: the session's screen with its next stop in place, or Today once the skip ends the day. */
+fun AppNavigator.afterNextStopSkip(
+    app: AppContainer,
+    sessionId: UUID,
+    shown: UUID?,
+) {
+    val resource = app.studySessions.day[sessionId]
+    val next =
+        resource.state.value.value
+            ?.nextBlockId
+    if (resource.freshState.value !is LoadState.Loaded || next == null) {
+        showRoot(AppTab.Today)
+    } else if (shown != sessionId) {
+        closeTask()
+        open(AppRoute.Session(sessionId = sessionId.toString()))
+    }
 }
 
 val LocalStudyBlockSkip = staticCompositionLocalOf { StudyBlockSkipAction() }

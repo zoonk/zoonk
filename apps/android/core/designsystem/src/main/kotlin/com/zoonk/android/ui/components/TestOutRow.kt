@@ -12,9 +12,10 @@ import com.zoonk.android.R
 fun TestOutRow(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    title: String = stringResource(R.string.test_out_title),
 ) {
     ListRow(
-        headline = { Text(stringResource(R.string.test_out_title)) },
+        headline = { Text(title) },
         modifier = modifier,
         onClick = onOpen,
         leading = { MarkIcon(R.drawable.ic_fast_forward) },

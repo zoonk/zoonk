@@ -74,12 +74,7 @@ fun StoryUpNext(
                 availableAt = it.availableAt?.toJavaInstant(),
             )
         }
-    val free =
-        if (limit == null) {
-            null
-        } else {
-            steps.firstOrNull { it.id != step.id && it.kind != StudyBlock.Kind.LEARN && it.status in OPEN_STEPS }
-        }
+    val free = queue.alternative?.takeIf { limit != null }?.toDayStep()
     val testChapter = queue.testOutChapterId ?: next.block.takeIf { it.canTestOut && it.chapterId != queue.finishedChapterId }?.chapterId
     val reviewStarts = rememberReviewStarts()
     val earlyReview = reviewStarts.isEarly(queue.goalId)
@@ -93,6 +88,7 @@ fun StoryUpNext(
             modelKey = "up-next-skip:${queue.sessionId}",
             select = { it.id == step.id },
             stops = false,
+            surface = BlockSkipSurface.NextStop,
         )
 
     LaunchedEffect(move.leaving) { move.leaving?.let(navigator::leaveTaskFor) }
@@ -171,7 +167,21 @@ fun StoryUpNext(
                     if (input.extra != null || testChapter != null) {
                         Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             input.extra?.invoke()
-                            testChapter?.let { TestOutRow(onOpen = { navigator.open(AppRoute.TestOut(it.toString())) }) }
+                            testChapter?.let {
+                                TestOutRow(
+                                    onOpen = { navigator.open(AppRoute.TestOut(it.toString())) },
+                                    title =
+                                        stringResource(
+                                            if (queue.testOutChapterId !=
+                                                null
+                                            ) {
+                                                R.string.session_test_out_this_chapter
+                                            } else {
+                                                R.string.session_test_out_next_chapter
+                                            },
+                                        ),
+                                )
+                            }
                         }
                     }
                 }
@@ -179,5 +189,3 @@ fun StoryUpNext(
         }
     }
 }
-
-private val OPEN_STEPS = setOf(StudyBlock.Status.ACTIVE, StudyBlock.Status.PENDING)

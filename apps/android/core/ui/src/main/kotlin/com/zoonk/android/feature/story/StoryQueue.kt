@@ -21,7 +21,12 @@ data class StoryQueue(
     val dayProgress: StudyDayProgress,
     val finishedChapterId: UUID?,
     val testOutChapterId: UUID? = null,
+    /** The `blocks[].position` of the step that's free to start while the next one is held, as the contract names it. */
+    val alternativePosition: Long? = null,
 ) {
+    /** The step that's free to start while the next one is held. */
+    val alternative: StudyBlock? get() = alternativePosition?.let { position -> blocks.firstOrNull { it.position == position } }
+
     val shownNext: StudyBlockCompletionNext? get() = next.takeUnless { sessionCompleted }
 
     val upNextInPlace: Boolean
@@ -50,6 +55,7 @@ val StudyBlockCompletion.queue: StoryQueue
             dayProgress = dayProgress,
             finishedChapterId = finishedChapterId,
             testOutChapterId = testOutOffer?.chapterId,
+            alternativePosition = alternativePosition,
         )
 
 val StudyCompletionQueue.queue: StoryQueue
@@ -63,4 +69,5 @@ val StudyCompletionQueue.queue: StoryQueue
             sessionCompleted = sessionCompleted,
             dayProgress = dayProgress,
             finishedChapterId = finishedChapterId,
+            alternativePosition = alternativePosition,
         )

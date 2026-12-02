@@ -137,18 +137,7 @@ fun SessionScreen(
 
     val skips = viewModel(key = "next-stop-block-skip") { StudyBlockSkipViewModel(app) }
     StudyBlockSkipVisit(skips, app.snackbars)
-    ActOn(skips.completed) { id ->
-        val resource = app.studySessions.day[id]
-        val next =
-            resource.state.value.value
-                ?.nextBlockId
-        if (resource.freshState.value !is LoadState.Loaded || next == null) {
-            navigator.showRoot(AppTab.Today)
-        } else if (sessionId != id) {
-            navigator.closeTask()
-            navigator.open(AppRoute.Session(sessionId = id.toString()))
-        }
-    }
+    ActOn(skips.completed) { id -> navigator.afterNextStopSkip(app, id, shown = sessionId) }
 
     VisitOf(viewModel.visit)
     ActOn(viewModel.route) {
