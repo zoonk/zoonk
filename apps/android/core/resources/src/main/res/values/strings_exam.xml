@@ -95,7 +95,7 @@
     <string name="exam_rule_net_costs">A wrong answer costs %1$s of a right one</string>
     <!-- %1$s is a share, such as 50%. -->
     <string name="exam_rule_net">Answer only when you\'re more than %1$s sure.</string>
-    <string name="exam_rule_irt_title">Getting the easy ones right counts more</string>
+    <string name="exam_rule_irt_title">Easy questions count more</string>
     <string name="exam_rule_irt">Missing an easy question costs more than missing a hard one, so solve the easy ones first.</string>
     <string name="exam_rule_raw_title">Each right answer counts one point</string>
     <string name="exam_rule_raw">Answer every question.</string>
