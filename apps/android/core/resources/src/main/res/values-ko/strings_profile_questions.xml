@@ -6,12 +6,13 @@
   "profile_questions_activities_title": "98bafbf978de934c2f01913fea46e1c9d7d8b63d7b848064418655b157599685",
   "profile_questions_add": "84a9dfa8332523c01f1228b875fa9c1e6ba5b65ca9c46756c7bfb1be0526a133",
   "profile_questions_address_title": "618aebe3788d8c734e107d63129be001670cdf52e6da5964a90a5db7eba967a6",
+  "profile_questions_answered_of": "e12f676c7e4b959284276b4168da5d6b8843a4c80d7aad42243bd31ce0a282cb",
   "profile_questions_condition_note": "94b84b91fcb7ffb267f80babf4b30638946c1d7d1c6c57ffb5fc9496c937baef",
   "profile_questions_conditions_description": "eb1feda258c46d10e969c2dc230200cb18e821d49370396493b72aa74c97471d",
-  "profile_questions_conditions_description_settings": "a6c67f54d835de1e0588ec492736336617ebcff26a0e7176eedb224806c5030a",
+  "profile_questions_conditions_description_settings": "2ef953da0c3f6f1b001b156bdfdafdda0bb620955fe6ab4e9afcd8677f20cf7d",
   "profile_questions_conditions_saved": "4b6ad5691478e86710740421c422a3ccbbec9a7677ccab100914f44dfd476ec3",
   "profile_questions_conditions_title": "8d166896a970fc3bb9dce6e5c91c574ccc863ac7838f64131c78aa9a5e6cbba1",
-  "profile_questions_description": "2b7e129301372058e29449306ae0baae192ce5639ec384dda022cd9a7d595301",
+  "profile_questions_description": "64f495f2ee280e73f87cf326dc86756555af73899180725c15cb19c636d44da1",
   "profile_questions_earlier_answer": "2181daf0095cda194d9d7db77e0671fc05f07ead9e87702b4771c9c6ee5ce866",
   "profile_questions_for_fun": "07e6fb1fc47529659580a5003d92b07e7b4ef1e022344009772681114300b26d",
   "profile_questions_how_learn": "e65be1d74194a836e3c047181beb3eb5d1fe660accf51b84e0b404726c41a71b",
@@ -34,16 +35,16 @@
   "profile_questions_read_placeholder": "b345c2ba10f80164903a883a34159f24a7e8a63f7849249d3d732b691f55ae46",
   "profile_questions_read_title": "f2f11e45600e24225e42b55ba5d018fd4d476b7290725b47202e87df03d65e42",
   "profile_questions_remove_tool": "2d329ed758cf027308d3640caefbe95dbcb74ee297bfcc10ac1ea752954df849",
-  "profile_questions_row_activities": "a926821d66e4cf8dc9d6e743b4b0e06f613ba07a3d0dd2b0d5971c87c011c220",
+  "profile_questions_row_activities": "7df32d6a38164bddfb6cd735f5945e61a13066c55103fc270ba1196e82cc2f9e",
   "profile_questions_row_address": "1730de624f369dbf30ffff039ede0a0b707e695e182bf0f72ba3a8b6f7aa61e5",
   "profile_questions_row_conditions": "292ac61ff33ec3583ba322e01e2619ce64faaeb5653140b0748535ebec204f5b",
-  "profile_questions_row_listen": "e20880a9b798590b3c6638d90b8af8fa7f7a8f74714d2c8b05adf07193ffff7b",
-  "profile_questions_row_play": "629cfb08d958e74acd00b8258a9a18da04d96e7f8405f098bd3cc7a2f0101ffd",
-  "profile_questions_row_read": "7e1762235d596fc1f2fb8b2b1c5e75487b9a4656a89925e5220311a6f95cca9f",
+  "profile_questions_row_listen": "28a99f41c826de0e800565bdd6d6c158085b332211fd16a1880a9663e7ae54f1",
+  "profile_questions_row_play": "87bde1a4393d533e81960d7abb83f33ae0d355507daad6f7dc4c9b8fc3d0c379",
+  "profile_questions_row_read": "01b35f4981b878f2b9d643a57c8aa21c781164ef25eb68ac0f645c5ac5d5eb5f",
   "profile_questions_row_studies": "60f1a2c0e49b304ab84045d1a6f56b06b2fc834c4ace4ff3c22620d8fe5da09f",
   "profile_questions_row_support": "0287638d765d8d229f341c3ad2eb54975d2c2d3053c84e2f4063eb4e49bfb893",
   "profile_questions_row_tools": "fd5619af77c30c1c193b7157e053bb6ebebe65b412d5dba229bae9dd7253fbfa",
-  "profile_questions_row_watch": "fed525b90d769866cd28f260feecc1e63b4ed38851a19d27041a5086f3eb3a06",
+  "profile_questions_row_watch": "04c1fc6daae636c234e62d51e9e9f04a0b428666f806f797fda1f378b4baef8c",
   "profile_questions_row_work": "a83839fcff89255a74280ca87a17d63ab9c7b86703098e59eaf3f6495c8fc2fb",
   "profile_questions_save_start_lesson": "f211eef82c22805b784cbbda4be995c7b1760ddccdc594e9507aad833e347b8f",
   "profile_questions_saved": "33cdb0b6e655f36b4cf0a3b6a0e6f2ba28ea4c45c4d15fe6296018ff4ef36289",
@@ -78,7 +79,7 @@
 -->
 <resources>
     <string name="profile_questions_title">내 소개</string>
-    <string name="profile_questions_description">여기서 알려 주신 내용은 예시와 짝꿍에 반영돼요. 모든 항목은 선택 사항이에요.</string>
+    <string name="profile_questions_description">답변에 따라 예시와 짝꿍이 달라져요.</string>
     <string name="profile_questions_skip_all">모두 건너뛰기</string>
     <string name="profile_questions_skip_all_label">나에 대한 나머지 질문 건너뛰기</string>
     <string name="profile_questions_never_ask">이 질문들 다시 묻지 않기</string>
@@ -114,7 +115,7 @@
     <string name="profile_questions_activities_placeholder">예: 빵 굽기, 자동차, 천문학</string>
     <string name="profile_questions_conditions_title">해당하는 항목이 있나요?</string>
     <string name="profile_questions_conditions_description">선택 사항이에요. 선택한 내용을 바탕으로 콘텐츠를 필요에 맞게 조정해요. 설정에서 언제든 삭제할 수 있어요.</string>
-    <string name="profile_questions_conditions_description_settings">선택 사항이에요. 선택한 내용을 바탕으로 필요에 맞게 학습 내용을 조정해요. 언제든 삭제할 수 있어요.</string>
+    <string name="profile_questions_conditions_description_settings">선택 사항이에요. 선택한 내용에 맞춰 레슨이 달라져요.</string>
     <string name="profile_questions_condition_note">어떤 점을 알아 두면 좋을까요?</string>
     <string name="profile_questions_support_title">어떤 방법이 공부에 도움이 되나요?</string>
     <string name="profile_questions_support_description">도움이 되는 건 모두 고르세요. 특정 유형에 해당하지 않아도, 진단을 받지 않았어도 괜찮아요.</string>
@@ -135,16 +136,17 @@
     <string name="profile_questions_row_work">지금 하는 일</string>
     <string name="profile_questions_row_tools">앱과 도구</string>
     <string name="profile_questions_row_studies">지금까지 공부한 내용</string>
-    <!-- About you row: what the learner likes to watch. A category heading, not a playback control. -->
+    <!-- What the learner likes to watch. -->
     <string name="profile_questions_row_watch">즐겨 보는 것</string>
-    <!-- About you row: what the learner likes to listen to. A category heading, not a pronunciation playback button. -->
+    <!-- What the learner likes to listen to. -->
     <string name="profile_questions_row_listen">즐겨 듣는 것</string>
-    <!-- About you row: sports and games the learner likes to play, not playing audio or video. -->
-    <string name="profile_questions_row_play">즐기는 스포츠와 게임</string>
-    <!-- About you row: what the learner likes to read. A category heading. -->
+    <!-- What the learner likes to play. -->
+    <string name="profile_questions_row_play">즐겨 하는 놀이</string>
+    <!-- What the learner likes to read. -->
     <string name="profile_questions_row_read">즐겨 읽는 것</string>
-    <!-- About you row: what the learner likes to do. A category heading for hobbies and activities. -->
-    <string name="profile_questions_row_activities">즐기는 활동</string>
+    <!-- What the learner likes to do for fun. -->
+    <string name="profile_questions_row_activities">즐겨 하는 활동</string>
+    <!-- Health conditions or disabilities the learner chose to save. -->
     <string name="profile_questions_row_conditions">건강 상태</string>
     <string name="profile_questions_row_support">학습에 도움이 되는 것</string>
     <!-- Which grammatical forms (feminine, masculine or neutral wording) the app uses for words about the learner. -->
@@ -161,4 +163,8 @@
     </plurals>
     <string name="profile_questions_memory_off">메모리가 꺼져 있어 Zoonk가 일상이나 여가 활동에 관한 정보를 사용하지 않아요. 이 정보를 수정하려면 메모리에서 기능을 켜세요.</string>
     <string name="profile_questions_you_told_us">직접 알려 주셨어요</string>
+    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
+    <plurals name="profile_questions_answered_of">
+        <item quantity="other">%2$s개 중 %1$s개 답변 완료</item>
+    </plurals>
 </resources>

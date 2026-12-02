@@ -11,6 +11,7 @@
   "mindmaps_chapter_finished": "616586994a6641aa6234a1919f26b68184b85cb1191796f5555ade1f5e88fed2",
   "mindmaps_chapter_map": "0a753ebf5f719fddae2b9c455595b253d20274b2d26a0351e40aaf63a396e36a",
   "mindmaps_chapter_number": "2c1f1d51fb44844abd6c1929f9d3de3d0c4adc686b4e8d6c1bbd3a8b4ae1cf8d",
+  "mindmaps_chapters_with_no_map": "b834020d4b9f081e35cfa1065329c6ee547d189e3271720d4590b10f911188ba",
   "mindmaps_count": "35070cc2fcb058d6048da506466afbddcf76726db85f8a2d874b452b59f62c38",
   "mindmaps_create": "6baf318ab485765ffcc73d97ae957b469f353903a0b83e3b544631c789cf82d8",
   "mindmaps_create_all": "1f9b9464d49d3c6e6b9a0aa4822c20828b07c4de2d2d8359b2a2da3431dd55ff",
@@ -25,6 +26,7 @@
   "mindmaps_finish_review": "a0f0e951bddc8e7b6ce5249090cc770313c364446bc60236de70b044eb6625bc",
   "mindmaps_fit": "5b0cbb0433980cf81aa01c5f3a46bab5e334ed604db7154eaf6eab0e17518ad6",
   "mindmaps_in_short": "f4ec32fee0f215d1d091d939873ba11c4d5c343440cfdcb6ed6fbee8fe7ee184",
+  "mindmaps_left_today": "4d906cf0913e60a02cdb8225f91b3bbd1f52050ecc45da6513c9c0c55fe7a801",
   "mindmaps_lesson_map": "753240e94f4b610f1b961667775a9c73f49b5e8ecccf789e636eafa62cdd6712",
   "mindmaps_lesson_maps": "a710a21552e39fcdfbc4bc3ffede3e87167b9eabb93c18272b34a4f87fe64e5c",
   "mindmaps_lessons_count_free": "438032d404a722a0c543903dbabe6747ee227e0525e149c3f6fd80f0e780eefa",
@@ -194,6 +196,14 @@
     <!-- Under "Not made yet", while chapter maps are being made. %1$s is how many. -->
     <plurals name="mindmaps_being_made">
         <item quantity="other">%1$s개를 만들고 있어요. 만드는 동안 나가도 괜찮아요.</item>
+    </plurals>
+    <!-- Beside the cells of new mind maps a free learner has left today, as in "2 left today". -->
+    <plurals name="mindmaps_left_today">
+        <item quantity="other">%1$s개 남음</item>
+    </plurals>
+    <!-- At the cap on new mind maps: the row the chapters without a map fold behind. %1$d is how many. -->
+    <plurals name="mindmaps_chapters_with_no_map">
+        <item quantity="other">마인드맵이 없는 챕터 %1$d개</item>
     </plurals>
     <!-- Saves a map to study again. -->
     <string name="mindmaps_save">저장</string>

@@ -2,18 +2,14 @@
 <!-- eloqnt-fingerprints-v1
 {
   "reminders_cancel": "68f40434d64866054cd727f5510b8be84d0feb23aba6ec1d18c6d66336a22ab3",
+  "reminders_change": "1396d8ae82c38462fde5d123731f279021d70a9ffc77c45b555bccd4b2990eb4",
   "reminders_channel_description": "0a5fa73a775a8762f7ca7ed61ec45f27e99154f1bb5c661869498aa239af7de7",
   "reminders_channel_name": "567f42641ff97c650c32a19337147da28ef2057f5a36197ad8ee1c8c61b13c87",
   "reminders_email": "e80751a0f7d2ce50a79a70d431866711641ddc0d5630ccedc7312a37742259a3",
   "reminders_email_instead": "da5bf077fb888ca7dd5ab1660519f487bb267c6f311203096c94d7531c0e0caf",
   "reminders_email_needs_account": "fd40b8e8e0a10988ffb8f0c924205d56c3b9f63044a0808a045c956c0d73d44a",
-  "reminders_email_on": "45d4a9318a5510beb9036df056bdeec8917971d00aca19cf737255b77c7122b2",
-  "reminders_no_thanks": "860768fe656c254fde0ecfce8098456298524be9d45803f42d463e687c2badac",
   "reminders_not_now": "d4e6fcaab6e0a3c41516edf0d91f31e29d35d2f5666ed73d396d9c7c6c8bfb58",
   "reminders_notifications_off": "a364ef3049c189ed0a9ff69f9e9a957cf7fda314905ad8ecdae7354af058315b",
-  "reminders_offer_body": "5d994d3c898d6318a1b5f95bd4874be90a531738974ce96298d80b1d5722c221",
-  "reminders_offer_title": "1ca1e31527a875247bd86936db05f3c167bdae63dccd008fe9c34730fe50153a",
-  "reminders_on": "aff6a3b632340dd9da9bf5c768d307661f831e3e9627479f07373d54f4769dd2",
   "reminders_open_settings": "572584dd9d8a88219eb7ed6f47d236e2f7d42f11783d5b63eb5bda3b2bbd9fc0",
   "reminders_permission_body": "0d64b1b458debf0e188f9c1e7e649f48776546fb952ed3663c7b18286c2f37d6",
   "reminders_permission_continue": "2d9c074792beca2be8b8bc7967b862b4ab2633bc7d98d685697c0079cc8eb035",
@@ -21,8 +17,11 @@
   "reminders_push": "7a76f51a6d0240666bee6de092bc61e794501adbfae13c00958d1dff8a726f1a",
   "reminders_quiet": "63915a44c655cf75aabac90a0b8d5bd1125f555187522a872272c8a7a1d9f484",
   "reminders_remind_me": "135009e71183fcf256b4094f1e97214eb331e59aa00c0deeae9113cffad76e60",
+  "reminders_row_detail": "245567abde3aafb0bdd231d70abd2b03f4221d35229792cc20137721994a31bd",
   "reminders_save": "e2c57f30a65dda9d839cec48a5a5b5bb69c76e962cc0a020810a78dc39376502",
   "reminders_save_failed": "01f5072f961bc0ff6e2d5616e6b0a8f96d5b13fd1dfdcc46a2ebc0e818554a5b",
+  "reminders_study_days_label": "f6976f62f4c8ffb242ccf135493476d3e240afbf2efc4ef868c2dcb77e0cf099",
+  "reminders_study_days_open": "4b168428784e8f05856ae31115331b7685825b1f04392f8bbdcd3752ea96dae3",
   "reminders_this_device": "b43f5915c9c2ae556fdc49ec1f81492cb8e003495b139587867193d6aae1703e",
   "reminders_time": "b283db11afc396bf766dfa2567f3778fbdcecf4102e06e48ab4b1a6e2b58d020",
   "reminders_time_title": "d35817898eb984cfd87d6381df1c15dce564d220ce82b0e098661d3b3efdfa72",
@@ -35,9 +34,9 @@
     <string name="reminders_channel_name">학습 알림</string>
     <!-- Under the channel's name in Android's settings. -->
     <string name="reminders_channel_description">공부하기로 한 날에 아직 학습을 마치지 않았다면 알림을 한 번 보내요.</string>
-    <!-- Under the reminders page's title: what reminders do; %1$s is the link "study days", which opens the Plan. -->
-    <!-- Link to the Plan inside "One reminder on your study days…" -->
     <string name="reminders_remind_me">알림 받기</string>
+    <!-- Under "Remind me" on the day's end: when the study reminder comes. -->
+    <string name="reminders_row_detail">학습하는 날에</string>
     <!-- Android blocks Zoonk's notifications, so the phone can't show reminders. -->
     <string name="reminders_notifications_off">Zoonk 알림이 꺼져 있어요.</string>
     <!-- Opens Android's notification settings for Zoonk. -->
@@ -57,6 +56,12 @@
     <string name="reminders_title">알림</string>
     <!-- The time of day a reminder goes out, not an amount of time. -->
     <string name="reminders_time">시간</string>
+    <!-- Opens the list of times to pick when the study reminder goes out. -->
+    <string name="reminders_change">바꾸기</string>
+    <!-- Small label over the seven weekday marks on Reminders: the days the learner's plan has them study. -->
+    <string name="reminders_study_days_label">학습 일수</string>
+    <!-- Names the row of study day marks on Reminders, which opens the plan to change them, such as "Study days: Monday, Tuesday. Change them in your plan". -->
+    <string name="reminders_study_days_open">학습일: %1$s. 계획에서 변경하기</string>
     <string name="reminders_email">이메일 학습 알림</string>
     <!-- Guests have no email address yet. -->
     <string name="reminders_email_needs_account">계정을 만들고 이메일 알림 받기</string>

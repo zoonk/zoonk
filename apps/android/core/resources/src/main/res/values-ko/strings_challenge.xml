@@ -19,8 +19,8 @@
   "challenge_mock_gate": "2eff569650928353cf683c5c154d05c59515250afade6d9f886a61d2fdc8ef45",
   "challenge_mock_start": "77301a7dfb6f73ddeb6da3be97e659ba26e837fc02f60f5497887bca79731f94",
   "challenge_move": "ca6bfd3ade7fc9a8e41fa3a980256ddcce0e915d4ca070c01136f25d5aa58a53",
-  "challenge_move_before_monday": "f3b88b01388c1ecc51c188fff0ee56c3b235b88b0671f783924942a4c992f9e8",
-  "challenge_move_collision": "5312d2e5369efd67cd7d7e98a866efb414076f79bdad489d4f046969b329001f",
+  "challenge_move_before_monday": "0d5a285da531cec3f20b0c5b6a29b2f0c94b1c9860f66f327061416a9378e49e",
+  "challenge_move_collision": "7722f56fd4340a7a52cdc68dc04fcf2c7eb38cf84c863ec1f7a6ab089c32b729",
   "challenge_move_no_room": "bccf1671af0da8059519245e086c6df38f6caaaf387e74bdb30c3a350af25bef",
   "challenge_move_unfunded": "c0751ed73e58c13d44e368fd1276430b11a476a0032a45e89349d27fea836157",
   "challenge_moved_detail": "9a4846de5faf73bf9e9864cd4f9c4990d21f4e163e6a59ff6c4e57fed8362fbb",
@@ -34,6 +34,7 @@
   "challenge_penalty_costs": "114b960fc011e87eadc6439eeb72f2a7e0ed72ce6379586b639c364563658711",
   "challenge_prize": "3944494d0aea69d5092b8a6b42836ca760a24d7b5e1981227b9f787b240d8b75",
   "challenge_questions": "7b02144f59588febc3ff5dd3993030c8eaa954a35d5412cefd09b231ba376469",
+  "challenge_questions_recordings": "4642e1d085a1e91461baa9db6e3bc8673b5fbcfa5736b7ef2ff03c8738cc615b",
   "challenge_result_at_end": "0f49eaf0c35397f1e21b81b47c33c96fde70ba9530c1fe8e1f8511d97af89402",
   "challenge_section_questions": "cd65c66ce28f8735ce5337d5ec6f689ad27552df62219801d223052396622db5",
   "challenge_section_size": "8ce0dbd7fe337cb509b3ac407b1064b4b84443043b64a2f4ab799674ea5374fc",
@@ -66,6 +67,10 @@
     <string name="challenge_weekly_detail">이번 주에 공부한 내용을 다루는 문제예요.</string>
     <plurals name="challenge_questions">
         <item quantity="other">문제 %d개</item>
+    </plurals>
+    <!-- How many questions a Trickster duel asks, each on a recording played as in the exam. -->
+    <plurals name="challenge_questions_recordings">
+        <item quantity="other">녹음으로 듣는 문제 %d개</item>
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">두뇌력 +%1$s</string>
@@ -122,8 +127,8 @@
     <string name="challenge_moved_title">%1$s로 옮겼어요</string>
     <string name="challenge_moved_detail">챌린지를 넣을 수 있도록 이후 레슨 일정을 옮겼어요.</string>
     <string name="challenge_undo">실행 취소</string>
-    <string name="challenge_move_before_monday">주간 챌린지나 모의고사는 다음 주 월요일이나 그 이후 날짜로만 옮길 수 있어요. 원래 일정대로 진행해요.</string>
-    <string name="challenge_move_collision">그날은 이미 주간 챌린지나 모의고사가 있어서 원래 일정대로 진행해요.</string>
+    <string name="challenge_move_before_monday">다음 주 월요일이나 그 이후 날짜로만 옮길 수 있어요. 현재 날짜에 그대로 있어요.</string>
+    <string name="challenge_move_collision">그날에는 이미 트릭스터, 대화 또는 모의고사가 있어서 이 일정은 그대로예요.</string>
     <string name="challenge_move_no_room">월요일 계획에 이 챌린지를 넣을 시간이 없어요. 원래 일정대로 진행해요.</string>
     <!-- %1$s is the mock's length, like 5 hr, describing the mock as in "a 5-hour mock exam"; %2$s is the day it would move to, like Nov 3 ("on Nov 3"). -->
     <string name="challenge_move_unfunded">현재 계획에 여유가 없어 %1$s짜리 모의고사를 %2$s로 옮길 수 없어요. 원래 날짜를 유지해요.</string>

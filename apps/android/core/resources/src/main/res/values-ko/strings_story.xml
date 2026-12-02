@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "story_answers_right": "c95432ba8dd8fec1c9807cd6f8b3f27ad98b03358d5a628330730aece7e1941e",
+  "story_certificate_kind": "3ad01f272789d23932cf1f8945cb4594e933cd19332d6ba05c8efa1add0a0091",
+  "story_kind_call": "5ece5841c51a6f44c754aa23c455df5079e4232b4c26dddbdfe2c05e6c2c759a",
+  "story_kind_challenge": "7d11a0da664e46d8d2ae2c1ccc1fb5c4fd09ad41342d57cc04088d18ea7cd20e",
+  "story_kind_lesson": "44e85f17e137b9192e26d9f77c893055d4289fcd74575f243a09e87c2b6001d9",
+  "story_kind_mind_maps": "05ef70215337b1ba64b2967f3b15e8633f3f20add84a0a6e1bc5f7383af1e8cc",
+  "story_kind_mistakes": "bbd6f2bed0268c53758ec730d3afbd427340b1de48bc1cff539d7dd1f9956a59",
+  "story_kind_mock": "f141e21b4273c4e3635482f4651ff80875caeaa21169407c8d7ff66783777945",
+  "story_kind_practice": "1683266bcba3f20c30fea6c9c7e53ed5c7c3a42229446f6d2ea0b313b27d5c14",
+  "story_kind_review": "96df1d4f8b1e62bbbd56010d88cca613f46dbc236d54fd8d78fbc3bad120358e",
+  "story_kind_writing": "97b823ebcd1e1fb74aff593b3e1fb17170bb40baee7f819282f910c1c0da5c47",
+  "story_missions_all_done": "9baeda16dc5b03550b89b11ce57fa1da9bbf3f77f5697e389b9052b2ccfe099f",
+  "story_missions_done": "f0e33de61d913d4c80d64b6dc81e58d59b29ed453ed626ecc12b1ae4fe7a87f5",
+  "story_mistakes_fixed": "a714dcbff0e01d5796d21e42e250e86eb71f47e943dcadb6b0daddca9bbc19b9",
+  "story_practice_complete": "a086f9632f81eff5683574898e9b81068a7b1c4d8ee5910ecfbced31c25b4eab",
+  "story_review_complete": "2715edf7158bacbacfe6fd959219d277f687c8c2d97b384da346cd2f55095ff5",
+  "story_score": "6fc141c66cb0cb4ce09c13003f0d88ca0f69b61a2ef15564ac1cadb373850c07",
+  "story_time": "8f17fd049f39277e4454f2555c64d3b192429b433061499df24c1e8e30d3f7dd",
+  "story_view": "ace201c70d2a47d8023bf372d2e22cc9e3162e4e16bb271dbe1972df52a63ffb",
+  "story_writing_complete": "62a09b6cca73200ca803e247a103b13d4fc2a430911489392c976db8774fd87a"
+}
+-->
+<resources>
+    <!-- A screen's title after a finished review of earlier lessons. -->
+    <string name="story_review_complete">복습 완료</string>
+    <!-- A screen's title after a finished practice. -->
+    <string name="story_practice_complete">연습 완료</string>
+    <!-- A screen's title after a finished writing task. -->
+    <string name="story_writing_complete">쓰기 완료</string>
+    <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
+    <plurals name="story_answers_right">
+        <item quantity="other">정답 %1$s개 / 전체 %2$s개</item>
+    </plurals>
+    <!-- Under a number: a swipe round's score, its right answers minus its wrong. -->
+    <string name="story_score">점수</string>
+    <!-- Under a duration such as "6 min": how long the task just finished took. -->
+    <string name="story_time">시간</string>
+    <!-- Under a row of checks: how many mistakes a practice fixed. -->
+    <plurals name="story_mistakes_fixed">
+        <item quantity="other">고친 실수 %d개</item>
+    </plurals>
+    <!-- A screen's title when a task finished the last of today's missions. -->
+    <string name="story_missions_all_done">오늘의 미션 완료</string>
+    <!-- Opens the certificate the learner just earned. -->
+    <string name="story_view">보기</string>
+    <!-- The kind of document, above the learner's name on a drawn certificate. -->
+    <string name="story_certificate_kind">수료 인증서</string>
+    <!-- The kind of the day's next stop, as a small chip over its title. -->
+    <string name="story_kind_lesson">레슨</string>
+    <string name="story_kind_review">복습</string>
+    <string name="story_kind_practice">연습하기</string>
+    <string name="story_kind_mistakes">오답</string>
+    <string name="story_kind_mock">모의고사</string>
+    <string name="story_kind_challenge">챌린지</string>
+    <string name="story_kind_writing">쓰기</string>
+    <string name="story_kind_call">대화</string>
+    <string name="story_kind_mind_maps">마인드맵</string>
+    <!-- A screen's title when a task finished one or more of today's missions. -->
+    <plurals name="story_missions_done">
+        <item quantity="other">미션 %d개 완료</item>
+    </plurals>
+</resources>
