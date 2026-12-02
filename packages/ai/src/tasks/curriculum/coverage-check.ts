@@ -28,13 +28,16 @@ import {
 
 /**
  * On 10 cases (8 Nov 2026), Sonnet 5.5 found every gap at $7.67/1k and 6.46 s p95 and left alone
- * exam weights the notice didn't support; Haiku 5.5's 10.00 hid such edits, and Terra (9.93)
- * missed a planted gap. On 18 Nov 2026 Gemini 4 Hydrogen tied Sonnet 5.5 at 10.00 for $12.23/1k
- * against $7.05/1k; GPT-6.2 Sol scored 9.97 at $4.30/1k but twice flagged a topic the course already
- * covered.
+ * exam weights the notice didn't support, and Terra (9.93) missed a planted gap. On 18 Nov 2026
+ * Gemini 4 Hydrogen tied Sonnet 5.5 at 10.00 for $12.23/1k against $7.05/1k; GPT-6.2 Sol scored
+ * 9.97 at $4.30/1k but twice flagged a topic the course already covered. On 13 cases x 2 runs (2 Dec
+ * 2026), Sonnet scored 9.99 at $8.22/1k (9.5 s p95). Gemini 4 Neon scored 10.00 on all 26 runs at
+ * $39/1k (32 s p95), so it's the last fallback in place of Haiku 5.5, which shares Sonnet's provider
+ * and changed four exam weights a notice gave no basis for. Amazon Ergo 1.0 scored 9.88 at $9.00/1k
+ * and made the same kind of change.
  */
 const defaultModel = "anthropic/claude-sonnet-5.5";
-const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-haiku-5.5"] as const;
+const fallbackModels = ["openai/gpt-6.1-terra", "google/gemini-4-neon"] as const;
 
 const examWeightsSchema = z.array(z.object({ examWeight: z.number(), key: z.string() }));
 
