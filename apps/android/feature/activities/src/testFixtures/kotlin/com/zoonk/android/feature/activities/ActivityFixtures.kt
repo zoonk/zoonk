@@ -46,7 +46,7 @@ object ActivityFixtures {
 
     private fun contentJson(name: String): JsonObject = entry(name).getValue("content").jsonObject
 
-    private fun fields(name: String) = contentJson(name).getValue("fields").jsonObject
+    fun fields(name: String): JsonObject = contentJson(name).getValue("fields").jsonObject
 
     fun value(name: String): Double? = entry(name)["value"]?.jsonPrimitive?.doubleOrNull
 
@@ -94,6 +94,10 @@ object ActivityFixtures {
                 null
             }
         }
+
+    /** The answer main's board sweep checks as a miss: close to the right one where the answer has parts, another pick where it's one. */
+    fun missed(name: String): ActivityAnswer? =
+        entry(name)["missed"]?.takeUnless { it is JsonNull }?.let { ApiJson.decodeFromJsonElement(ActivityAnswer.serializer(), it) }
 
     /** The fixture's step, sent as the API sends it and read by the player's own loader, with [check] in place of its own when given. */
     fun step(
