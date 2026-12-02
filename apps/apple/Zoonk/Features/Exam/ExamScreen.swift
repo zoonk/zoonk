@@ -243,7 +243,7 @@ private struct ExamHero: View {
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 24) {
-        PageHeader(Text(exam.examName))
+        PageHeader(exam.examName)
         ExamDays(exam: exam)
         ExamDateTag(exam: exam)
       }

@@ -169,7 +169,7 @@ private struct ChapterContent: View {
 
   private var header: some View {
     Section {
-      PageHeader(Text(chapter.chapter.title))
+      PageHeader(chapter.chapter.title)
 
       if !lessons.isEmpty {
         LessonsMeter(lessons: lessons, place: place)

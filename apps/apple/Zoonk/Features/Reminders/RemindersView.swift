@@ -31,8 +31,8 @@ struct RemindersView: View {
     ZoonkList {
       Section {
         PageHeader(
-          Text(
-            "Reminders", tableName: "Reminders", comment: "Title of the reminders settings page"))
+          LocalizedStringResource(
+            "Reminders", table: "Reminders", comment: "Title of the reminders settings page"))
       }
 
       if let reminder = reminders.reminder.value {

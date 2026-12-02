@@ -7,9 +7,12 @@ import SwiftUI
 /// and its bar shows the name only once this title scrolls under it. A page about someone, as the
 /// buddy's is, leads its title with their `mark` and puts their status `beside` it; at
 /// accessibility sizes the mark and the trailing share the first line, as a `MarkedRow`'s do, over
-/// the title and its status.
+/// the title and its status. A title built from its words (a `String` or a
+/// `LocalizedStringResource`) keeps each word whole: where its longest word is wider than the line, as
+/// at the largest text sizes, the title steps down a text size at a time until that word fits.
 struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
   let title: Text
+  let titleWords: String?
   var chip: Chip?
   /// Where the learner is, on its own line under the chip: a test's time.
   var position: Text?
@@ -26,18 +29,20 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
+  @State private var titleWidth: CGFloat?
 
   private var titleCapHeight: Double {
     TypeStyle.pageTitle.uiFont(dynamicTypeSize, legibility: legibility).capHeight
   }
 
   init(
-    _ title: Text, chip: Chip? = nil, position: Text? = nil, keepsChipRoom: Bool = false,
-    supporting: Text? = nil, supportingIsFacts: Bool = false, facts: [String] = [],
-    @ViewBuilder mark: () -> Mark, @ViewBuilder beside: () -> Beside,
+    _ title: some PageTitleSource, chip: Chip? = nil, position: Text? = nil,
+    keepsChipRoom: Bool = false, supporting: Text? = nil, supportingIsFacts: Bool = false,
+    facts: [String] = [], @ViewBuilder mark: () -> Mark, @ViewBuilder beside: () -> Beside,
     @ViewBuilder trailing: () -> Trailing
   ) {
-    self.title = title
+    self.title = title.pageTitleText
+    self.titleWords = title.pageTitleWords
     self.chip = chip
     self.position = position
     self.keepsChipRoom = keepsChipRoom
@@ -66,6 +71,7 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
         AccessibilityStack(alignment: .firstTextBaseline, spacing: 12) {
           titled(titleCapHeight)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self, of: \.size.width) { titleWidth = $0 }
 
           trailing
             .centeredOnCaps(titleCapHeight)
@@ -98,6 +104,16 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
     .listRowSeparator(.hidden)
   }
 
+  /// The largest text size, up to the learner's, at which the title's longest word fits its line.
+  private var wholeWordsSize: DynamicTypeSize {
+    guard let titleWords, let titleWidth else {
+      return dynamicTypeSize
+    }
+
+    return TypeStyle.pageTitle.wholeWordsSize(
+      titleWords, width: titleWidth, upTo: dynamicTypeSize, legibility: legibility)
+  }
+
   private func titled(_ capHeight: Double) -> some View {
     AccessibilityStack(alignment: .firstTextBaseline, spacing: 10, stackedSpacing: 0) {
       title
@@ -106,6 +122,7 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
         .balancedLines()
         .foregroundStyle(Color(.foreground))
         .accessibilityAddTraits(.isHeader)
+        .dynamicTypeSize(wholeWordsSize)
         .heroTitle()
 
       beside
@@ -116,9 +133,9 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
 
 extension PageHeader where Mark == EmptyView, Beside == EmptyView {
   init(
-    _ title: Text, chip: Chip? = nil, position: Text? = nil, keepsChipRoom: Bool = false,
-    supporting: Text? = nil, supportingIsFacts: Bool = false, facts: [String] = [],
-    @ViewBuilder trailing: () -> Trailing
+    _ title: some PageTitleSource, chip: Chip? = nil, position: Text? = nil,
+    keepsChipRoom: Bool = false, supporting: Text? = nil, supportingIsFacts: Bool = false,
+    facts: [String] = [], @ViewBuilder trailing: () -> Trailing
   ) {
     self.init(
       title, chip: chip, position: position, keepsChipRoom: keepsChipRoom,
@@ -129,8 +146,9 @@ extension PageHeader where Mark == EmptyView, Beside == EmptyView {
 
 extension PageHeader where Mark == EmptyView, Beside == EmptyView, Trailing == EmptyView {
   init(
-    _ title: Text, chip: Chip? = nil, position: Text? = nil, keepsChipRoom: Bool = false,
-    supporting: Text? = nil, supportingIsFacts: Bool = false, facts: [String] = []
+    _ title: some PageTitleSource, chip: Chip? = nil, position: Text? = nil,
+    keepsChipRoom: Bool = false, supporting: Text? = nil, supportingIsFacts: Bool = false,
+    facts: [String] = []
   ) {
     self.init(
       title, chip: chip, position: position, keepsChipRoom: keepsChipRoom,
@@ -138,6 +156,52 @@ extension PageHeader where Mark == EmptyView, Beside == EmptyView, Trailing == E
     ) {
       EmptyView()
     }
+  }
+}
+
+/// What a page's title is built from. Its words, when they're known, let the title keep each word
+/// whole; a `Text` built elsewhere (styled, or joined from parts) wraps as text does.
+protocol PageTitleSource {
+  var pageTitleText: Text { get }
+  var pageTitleWords: String? { get }
+}
+
+extension Text: PageTitleSource {
+  var pageTitleText: Text { self }
+  var pageTitleWords: String? { nil }
+}
+
+extension String: PageTitleSource {
+  var pageTitleText: Text { Text(verbatim: self) }
+  var pageTitleWords: String? { self }
+}
+
+extension LocalizedStringResource: PageTitleSource {
+  var pageTitleText: Text { Text(self) }
+  var pageTitleWords: String? { String(localized: self) }
+}
+
+extension TypeStyle {
+  /// The largest text size, from `size` down to the default one, at which the widest of `words`
+  /// fits `width`; below the default size a title shrinks no further and the word wraps.
+  func wholeWordsSize(
+    _ words: String, width: CGFloat, upTo size: DynamicTypeSize, legibility: LegibilityWeight?
+  ) -> DynamicTypeSize {
+    let longest = words.split(whereSeparator: \.isWhitespace)
+
+    let fits = { (candidate: DynamicTypeSize) in
+      let font = uiFont(candidate, legibility: legibility)
+      let attributes: [NSAttributedString.Key: Any] = [
+        .font: font, .kern: tracking * font.pointSize,
+      ]
+
+      return longest.allSatisfy { word in
+        ceil((String(word) as NSString).size(withAttributes: attributes).width) <= width
+      }
+    }
+
+    return DynamicTypeSize.allCases.filter { $0 >= .large && $0 <= size }.reversed()
+      .first(where: fits) ?? min(size, .large)
   }
 }
 

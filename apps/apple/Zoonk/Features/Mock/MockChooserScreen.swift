@@ -161,7 +161,7 @@ private struct MockChooser: View {
   private var intro: some View {
     Section {
       PageHeader(
-        Text("Take a mock exam", tableName: "Mock", comment: "Mock chooser title"),
+        LocalizedStringResource("Take a mock exam", table: "Mock", comment: "Mock chooser title"),
         supporting: detail
       )
     }

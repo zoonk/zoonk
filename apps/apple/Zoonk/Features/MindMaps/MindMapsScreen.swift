@@ -55,8 +55,8 @@ private struct MindMapsPage: View {
     }
   }
 
-  private var title: Text {
-    Text("Mind maps", tableName: "MindMaps", comment: "Title of the mind maps page")
+  private var title: LocalizedStringResource {
+    LocalizedStringResource("Mind maps", table: "MindMaps", comment: "Title of the mind maps page")
   }
 
   @ViewBuilder

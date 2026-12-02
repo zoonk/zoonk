@@ -16,8 +16,8 @@ struct PreferencesView: View {
     ZoonkList {
       Section {
         PageHeader(
-          Text(
-            "Preferences", tableName: "Account",
+          LocalizedStringResource(
+            "Preferences", table: "Account",
             comment:
               "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”."
           ))

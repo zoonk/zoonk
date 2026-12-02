@@ -297,7 +297,7 @@ private struct SubjectContent: View {
   private var header: some View {
     Section {
       PageHeader(
-        Text(subject.shortName),
+        subject.shortName,
         facts: facts)
 
       if let knownLine {

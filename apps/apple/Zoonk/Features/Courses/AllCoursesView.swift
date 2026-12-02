@@ -13,7 +13,7 @@ struct AllCoursesView: View {
     ZoonkList {
       Section {
         PageHeader(
-          Text(catalogTitle(category)),
+          catalogTitle(category),
           supporting: Text(
             "Start from a course, or tell Zoonk what you're getting ready for.",
             tableName: "Courses", comment: "The line under the catalog's title"))

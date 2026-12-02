@@ -403,8 +403,8 @@ private struct TodayGoalPaused: View {
           TitleBuddy(expression: .sleepy)
 
           PageHeader(
-            Text(
-              "Paused", tableName: "Today",
+            LocalizedStringResource(
+              "Paused", table: "Today",
               comment: "Today's title while the learner's goal is paused."))
         }
       }

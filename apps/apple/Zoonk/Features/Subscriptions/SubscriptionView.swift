@@ -61,7 +61,7 @@ extension View {
 
 private struct SubscriptionHeader: View {
   var body: some View {
-    PageHeader(Text("Subscription", tableName: "Subscriptions"))
+    PageHeader(LocalizedStringResource("Subscription", table: "Subscriptions"))
   }
 }
 

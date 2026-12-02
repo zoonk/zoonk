@@ -97,7 +97,7 @@ private struct SpeakingPaperView: View {
 
   private func exam(_ paper: Components.Schemas.SpeakingPaper) -> some View {
     Section {
-      PageHeader(Text(paper.title))
+      PageHeader(paper.title)
     }
   }
 
