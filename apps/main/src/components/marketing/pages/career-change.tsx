@@ -23,7 +23,7 @@ export async function getCareerChangePage(): Promise<MarketingPageContent> {
       {
         art: <CareerPlan />,
         body: t(
-          "Your plan puts the skills the job asks for in the order you'll need them, each split into short lessons and sized to the time you have each day.",
+          "Your plan puts what the job asks for in the order you'll need it, each part split into short lessons and sized to the time you have each day.",
         ),
         fix: t("One list, in the order the job needs it."),
         link: { label: t("How the study plan works"), slug: "study-plan" },
@@ -58,25 +58,25 @@ export async function getCareerChangePage(): Promise<MarketingPageContent> {
       },
     ],
     description: t(
-      "Tell Zoonk the job you want. It builds a plan of the skills that job asks for, in order, skips what you already know and fits your study around the time you have. Start free.",
+      "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and fits your study around the time you have. Start free.",
     ),
     example: goals["career-change"],
     lead: t(
-      "Tell us the job you want. We lay out the skills it asks for in the order you need them, and a short test skips what you already know.",
+      "Tell us the job you want. We lay out what it asks for in the order you need it, and a short test skips what you already know.",
     ),
     pain: t("I want a new career. I don't know what to study first."),
-    promise: t("Career change: the skills the job asks for, in order."),
+    promise: t("Career change: what the job asks for, in order."),
     questions: [
       {
         answer: t(
-          "Any career you can study toward, such as data analysis, design, programming, marketing or nursing. Tell us the job and we build the plan around the skills it asks for.",
+          "Any career you can study toward, such as data analysis, design, programming, marketing or nursing. Tell us the job and we build the plan around what it asks for.",
         ),
         id: "which-careers",
         question: t("Which careers can I plan for?"),
       },
       {
         answer: t(
-          "We can't promise a job. Zoonk teaches the skills the job asks for and shows how far you've come. The applications and interviews are yours.",
+          "We can't promise a job. Zoonk teaches what the job asks for and shows how far you've come. The applications and interviews are yours.",
         ),
         id: "job",
         question: t("Will this get me a job?"),

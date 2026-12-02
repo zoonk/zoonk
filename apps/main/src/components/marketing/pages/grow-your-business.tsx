@@ -25,7 +25,7 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
         body: t(
           "Your goal becomes parts, each with its lessons: who your customers are, where they look, what to offer them and how to ask for the sale.",
         ),
-        fix: t("The skills your next step takes, in order."),
+        fix: t("What your next step takes, in order."),
         link: { label: t("How the study plan works"), slug: "study-plan" },
         pain: t("I don't know what I don't know."),
       },
@@ -58,7 +58,7 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
           />
         ),
         body: t(
-          "What you learned comes back in your day a little before you'd forget it, so the skill is there when you need it.",
+          "What you learned comes back in your day a little before you'd forget it, so it's there when you need it.",
         ),
         fix: t("It comes back before you forget it."),
         link: { label: t("How spaced review works"), slug: "spaced-review" },
@@ -66,18 +66,18 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
       },
     ],
     description: t(
-      "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on the skills that step takes, a few minutes a day. Start free.",
+      "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes, a few minutes a day. Start free.",
     ),
     example: goals["grow-your-business"],
     lead: t(
-      "Tell us your next step: your first customers, an audience, more sales. You get a plan of short lessons on the skills it takes.",
+      "Tell us your next step: your first customers, an audience, more sales. You get a plan of short lessons on what it takes.",
     ),
     pain: t("I need customers, and I'm guessing at how to get them."),
-    promise: t("Grow your business with the skills each step takes."),
+    promise: t("Grow your business: learn what each step takes."),
     questions: [
       {
         answer: t(
-          "No one can promise that, and we don't. Zoonk teaches the skills behind it, like finding customers, making an offer and selling. What you do with them is yours.",
+          "No one can promise that, and we don't. Zoonk teaches what's behind it, like finding customers, making an offer and selling. What you do with them is yours.",
         ),
         id: "promise",
         question: t("Will this get me customers?"),
@@ -113,6 +113,6 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
       ],
       title: t("Everything your business plan comes with"),
     },
-    title: t("Grow your business: learn the skills your next step takes | Zoonk"),
+    title: t("Grow your business: learn what your next step takes | Zoonk"),
   };
 }
