@@ -1,7 +1,6 @@
 import { CatalogAsideBlock } from "@/components/catalog/catalog-aside";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { HERO_CLASS, HERO_LEAD_CLASS } from "@/components/public/landing-styles";
-import { NumberedRows } from "@/components/public/numbered-rows";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { PublicPage, PublicPageSkeleton } from "@/components/public/public-page";
 import { StartBlock, getStartControlClassName } from "@/components/public/public-start";
@@ -12,7 +11,7 @@ import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { getPlanLink } from "@zoonk/core/plans/get-plan-link";
 import { getSession } from "@zoonk/core/users/get-session";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
-import { PlanPhaseName } from "@zoonk/learn/plan/plan-phase-name";
+import { SharedPlanPath } from "@zoonk/learn/plan/shared-plan-path";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
@@ -130,13 +129,9 @@ async function PlanLinkBody({ params }: Props) {
             message: "What's in it",
           })}
         >
-          <NumberedRows
-            rows={outline.phases.map((phase, index) => ({
-              description: phase.milestone ?? undefined,
-              id: String(index),
-              title: <PlanPhaseName phase={{ index, kind: "learn", name: phase.name }} />,
-            }))}
-          />
+          <ClientMessagesProvider scope="learn">
+            <SharedPlanPath phases={outline.phases} />
+          </ClientMessagesProvider>
         </CatalogAsideBlock>
       </section>
     </PublicPage>
