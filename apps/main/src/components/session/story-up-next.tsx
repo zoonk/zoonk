@@ -14,7 +14,7 @@ import {
 import { getAlternativeStudyBlockPosition } from "@zoonk/core/sessions/alternative-study-block";
 import { NextStop } from "@zoonk/learn/session/next-stop";
 import { type StoryHost } from "@zoonk/learn/session/story/story-host";
-import { getDateInTimeZone, getLocalTimeZone } from "@zoonk/utils/time-zone";
+import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
 type UpNextInput = Parameters<NonNullable<StoryHost["renderUpNext"]>>[0];
 
@@ -46,14 +46,8 @@ export function StoryUpNext({ extra, hosted, moment, story }: UpNextInput) {
       ) ?? null)
     : null;
 
-  // The result was just written, so the day it shows is the learner's today.
   const skipBlock = (block: Parameters<typeof toStudyBlockSkip>[0]) =>
-    skip(
-      toStudyBlockSkip(block, {
-        goalId: moment.goalId ?? "",
-        localDate: getDateInTimeZone({ date: new Date(), timeZone: getLocalTimeZone() }),
-      }),
-    );
+    skip(toStudyBlockSkip(block, { goalId: moment.goalId ?? "", localDate: moment.localDate }));
 
   return (
     <NextStop
