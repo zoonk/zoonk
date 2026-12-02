@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
@@ -55,7 +56,9 @@ fun Modifier.pageTitle(): Modifier {
     val focus = LocalTitleFocus.current ?: return semantics { heading() }
     val target = focus.heading
     DisposableEffect(target) { onDispose { target.shown = false } }
-    return onGloballyPositioned { focus.headingBottom = it.localToScreen(Offset(0f, it.size.height.toFloat())).y }.titleTarget(target)
+    return onGloballyPositioned { focus.headingBottom = it.localToScreen(Offset(0f, it.size.height.toFloat())).y }
+        .onVisibilityChanged(minFractionVisible = ANY_OF_IT) { focus.headingPlaced = it }
+        .titleTarget(target)
 }
 
 /** The scaffold around a screen's content, whose heading [pageTitle] marks. */
@@ -78,10 +81,13 @@ internal class TitleFocus {
     var barBottom by mutableFloatStateOf(0f)
     var headingBottom by mutableFloatStateOf(0f)
 
+    // A list keeps a heading that scrolled away composed for a while without placing it, which only its visibility tells.
+    var headingPlaced by mutableStateOf(true)
+
     fun content(): Rect? = area?.let { it.copy(top = maxOf(it.top, barBottom)) }
 
     /** The page's heading is in view below its top bar, so the bar needn't name the page too. */
-    fun headingInView(): Boolean = heading.shown && headingBottom > barBottom
+    fun headingInView(): Boolean = heading.shown && headingPlaced && headingBottom > barBottom
 
     /** The heading while it's in view; once it scrolls under the bar, the bar's title, which names the page then. */
     fun shownTitle(): TitleTarget? = if (headingInView()) heading else listOf(bar, heading).firstOrNull { it.shown }
@@ -140,6 +146,7 @@ internal fun rememberTitleFocus(): TitleFocus {
 }
 
 private const val SCREEN_READER_ASKS = 6
+private const val ANY_OF_IT = 0.01f
 
 private fun View.isScreenReaderOn(): Boolean = context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
 
