@@ -19,7 +19,7 @@ import {
   VerdictExplainPanel,
   useVerdictExplain,
 } from "@zoonk/learn/_components/verdict-explain";
-import { useLayoutEffect, useRef } from "react";
+import { useAnswerAboveBar } from "@zoonk/learn/_utils/use-answer-above-bar";
 import { PromptAudioButton } from "../components/prompt-audio-button";
 import { usePromptAudio } from "../player-audio-context";
 import { TutorAskButton } from "../questions/tutor-dock";
@@ -187,37 +187,6 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
   );
 }
 
-/** What the bar adds over the screen when it grows must not cover the answer the learner just gave. */
-function useAnswerAboveBar() {
-  const bar = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const element = bar.current;
-    const scroller = element?.closest(`#${LESSON_CONTENT_ID}`);
-
-    if (!element || !scroller) {
-      return;
-    }
-
-    const last = { height: element.offsetHeight };
-
-    const observer = new ResizeObserver(() => {
-      const height = element.offsetHeight;
-
-      if (height > last.height) {
-        scroller.scrollBy({ top: height - last.height });
-      }
-
-      last.height = height;
-    });
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return bar;
-}
-
 function getScreenName(screen: LessonScreen, position: number): string {
   return `${position}:${screen.step?.id ?? ""}`;
 }
@@ -236,7 +205,7 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
   const placedNote = usePlacedMainActionNote();
   const shown = useShownVerdict();
   const explains = useExplains({ boardMisses, shown });
-  const bar = useAnswerAboveBar();
+  const bar = useAnswerAboveBar(`#${LESSON_CONTENT_ID}`);
   const name = getScreenName(screen, state.position);
 
   if (!primary) {

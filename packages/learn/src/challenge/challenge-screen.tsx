@@ -23,8 +23,9 @@ import {
   useChallengeFooterEmpty,
   useChallengeFooterNote,
 } from "./challenge-footer";
-import { ChallengeIntro, useChallengeIntroAside } from "./challenge-intro";
+import { ChallengeIntro, useChallengeIntroAside, useIsDuelIntro } from "./challenge-intro";
 import { ChallengeMovedScreen } from "./challenge-moved-screen";
+import { DuelIntro, DuelIntroMenu, useDuelIntroAside } from "./duel-intro";
 import { useChallengeMove } from "./use-challenge-move";
 import { useChallengeStart } from "./use-challenge-start";
 
@@ -46,7 +47,7 @@ function ChallengeWritingScreen({ run }: { run: GenerationRun }) {
   );
 }
 
-function ChallengeIntroScreen() {
+function QuestionsIntroScreen() {
   const { hrefs } = useChallengeScreen();
   const aside = useChallengeIntroAside();
   const note = useChallengeFooterNote();
@@ -65,12 +66,38 @@ function ChallengeIntroScreen() {
   );
 }
 
+function DuelIntroScreen({ soundsEnabled }: { soundsEnabled: boolean }) {
+  const { hrefs } = useChallengeScreen();
+  const aside = useDuelIntroAside();
+  const note = useChallengeFooterNote();
+  const empty = useChallengeFooterEmpty() && !note;
+
+  return (
+    <TaskFrame
+      aside={aside}
+      exitHref={hrefs.exit}
+      fit="always"
+      footer={empty ? null : <ChallengeFooter />}
+      footerNote={note}
+      headerEnd={<DuelIntroMenu />}
+    >
+      <DuelIntro soundsEnabled={soundsEnabled} />
+    </TaskFrame>
+  );
+}
+
+function ChallengeIntroScreen({ soundsEnabled }: { soundsEnabled: boolean }) {
+  const isDuel = useIsDuelIntro();
+  return isDuel ? <DuelIntroScreen soundsEnabled={soundsEnabled} /> : <QuestionsIntroScreen />;
+}
+
 export function ChallengeScreen({
   actions,
   challenge,
   hrefs,
   moved,
   rereading = false,
+  soundsEnabled,
   writing = null,
 }: {
   actions: ChallengeActions;
@@ -78,6 +105,7 @@ export function ChallengeScreen({
   hrefs: ChallengeHrefs;
   moved: { changeId: string; effect: PlanChangeView["effect"] | null } | null;
   rereading?: boolean;
+  soundsEnabled: boolean;
   writing?: ChallengeWriting | null;
 }) {
   const move = useChallengeMove(actions);
@@ -90,7 +118,9 @@ export function ChallengeScreen({
     >
       {moved && <ChallengeMovedScreen changeId={moved.changeId} effect={moved.effect} />}
       {!moved && writing?.kind === "writing" && <ChallengeWritingScreen run={writing.run} />}
-      {!moved && writing?.kind !== "writing" && <ChallengeIntroScreen />}
+      {!moved && writing?.kind !== "writing" && (
+        <ChallengeIntroScreen soundsEnabled={soundsEnabled} />
+      )}
     </ChallengeProvider>
   );
 }

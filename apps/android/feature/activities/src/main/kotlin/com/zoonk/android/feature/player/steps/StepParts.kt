@@ -30,12 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.data.recode
-import com.zoonk.android.feature.player.LocalFeedbackReveal
-import com.zoonk.android.feature.player.RevealPart
 import com.zoonk.android.feature.player.engine.isOwnPictureDrawing
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepVisual
-import com.zoonk.android.feature.player.revealPart
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.PendingPicture
 import com.zoonk.android.ui.components.PictureFrame
@@ -151,7 +148,7 @@ fun QuestionText(text: String) {
     if (question.isNotBlank()) {
         RichText(
             text = question,
-            modifier = Modifier.keptWhole().semantics { heading() }.revealPart(LocalFeedbackReveal.current, RevealPart.Question),
+            modifier = Modifier.keptWhole().semantics { heading() },
             style =
                 MaterialTheme.typography.titleLarge
                     .copy(

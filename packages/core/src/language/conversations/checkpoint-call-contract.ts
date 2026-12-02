@@ -18,6 +18,7 @@ const languageConversationIntroSchema = languageConversationViewSchema
     situation: true,
     targetLanguage: true,
     title: true,
+    weeklyActivity: true,
   })
   .meta({ id: "LanguageConversationIntro" });
 

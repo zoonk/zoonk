@@ -40,19 +40,29 @@ export function CheckpointScreen({
   checkpoint,
   hrefs,
   renderCeremony,
+  soundsEnabled,
 }: {
   actions: CheckpointActions;
   buddy?: LearnBuddy | null;
   checkpoint: CheckpointView;
   hrefs: CheckpointHrefs;
   renderCeremony?: MomentCeremony;
+  soundsEnabled: boolean;
 }) {
   const given = useAnswersGiven(actions);
   const duel = useCheckpointDuel({ actions: given.actions, checkpoint });
 
   return (
     <CheckpointProvider
-      value={{ answersGiven: given.answersGiven, buddy, checkpoint, duel, hrefs, renderCeremony }}
+      value={{
+        answersGiven: given.answersGiven,
+        buddy,
+        checkpoint,
+        duel,
+        hrefs,
+        renderCeremony,
+        soundsEnabled,
+      }}
     >
       {duel.state.phase === "duel" ? <CheckpointDuelView /> : <CheckpointResultView />}
     </CheckpointProvider>

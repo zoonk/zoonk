@@ -43,9 +43,9 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "challenge",
     summary:
-      "The Trickster acting out the result (his defeat when the learner won, smug when he did), the title, the score as a readout, then the day's moment (missions, a level or Energy reached) and what the duel earned as rows, with what comes next.",
-    title: "A challenge's end",
-    where: "`CheckpointResultView` (`MomentReadouts`, `DayMoment`).",
+      "The Trickster's own screen. A win: his shield breaks and he falls with the buddy cheering beside him, the prize counts up, the shield's plates are all blue and the badge sits beside them. A loss: his laugh, what the learner still earned, how close they came (\"5 of 7 to win\") and when the rematch is. It plays once with its sound, for the answer that ended the fight; opened again it's still. What the day earned (missions, a level, a belt) comes on the screens after it.",
+    title: "A duel's showdown",
+    where: "`DuelShowdown` on a `Stage`, drawn by `CheckpointResultView`.",
   },
   {
     id: "mock",

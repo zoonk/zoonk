@@ -10,6 +10,7 @@ import { getSessionBlockReturn } from "@/lib/session/session-block-return";
 import { withQuery } from "@/lib/with-query";
 import { getCheckpoint } from "@zoonk/core/checkpoints/get-checkpoint";
 import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/start-language-conversation";
+import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getSession } from "@zoonk/core/users/get-session";
 import { QuestionSkeleton, TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
@@ -97,7 +98,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
 
   // A duel or the week's challenge is the learner's own and reads as of today: render per request.
   await connection();
-  const result = await getCheckpoint(blockId);
+  const [result, profile] = await Promise.all([getCheckpoint(blockId), getLearningProfile()]);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={withQuery(`/checkpoint/${blockId}`, query)} />;
@@ -142,6 +143,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
             buddy={buddy}
             checkpoint={checkpoint}
             continueHref={sessionReturn.continueHref}
+            soundsEnabled={profile?.soundsEnabled ?? true}
           />
         </DrawnMath>
       </TaskStudyBlockSkip>

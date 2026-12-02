@@ -202,7 +202,7 @@ const WEEKS_TO_EXAM = 5;
 
 function MockBar({ label, value }: { label: string; value: number }) {
   return (
-    <span className="flex w-12 shrink-0 flex-col items-center gap-1.5 sm:w-14">
+    <span className="flex w-9 shrink-0 flex-col items-center gap-1.5 sm:w-14">
       <Mono className="text-foreground">{`${value}%`}</Mono>
       <span className="bg-surface-3 relative block h-28 w-full overflow-hidden rounded-lg">
         <span
@@ -227,7 +227,7 @@ export async function MockTrend() {
           {MOCK_RESULTS.map((result, index) => (
             <MockBar key={result.value} label={String(index + 1)} value={result.value} />
           ))}
-          <span className="flex w-12 shrink-0 flex-col items-center gap-1.5 sm:w-14">
+          <span className="flex w-9 shrink-0 flex-col items-center gap-1.5 sm:w-14">
             <Mono>{"\u00A0"}</Mono>
             <span className="border-input flex h-28 w-full items-end justify-center rounded-lg border border-dashed pb-2">
               <CalendarIcon aria-hidden="true" className="text-muted-foreground size-4" />
@@ -236,14 +236,15 @@ export async function MockTrend() {
               {t({ description: "The next practice exam, under its bar.", message: "Next" })}
             </Mono>
           </span>
-          <span className="flex grow items-end justify-between gap-1 pb-6">
+          <span className="grow sm:hidden" />
+          <span className="hidden grow items-end justify-between gap-1 pb-6 sm:flex">
             {Array.from({ length: WEEKS_TO_EXAM }, (_, week) => (
               <span className="bg-surface-3 h-9 w-1.5 rounded-full" key={week} />
             ))}
           </span>
           <span className="flex shrink-0 flex-col items-center gap-1.5">
             <FlagIcon aria-hidden="true" className="mb-3 size-5" />
-            <Mono>{t("Exam day")}</Mono>
+            <Mono className="max-w-20 text-center hyphens-auto">{t("Exam day")}</Mono>
           </span>
         </div>
       </SceneBody>

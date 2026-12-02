@@ -2,10 +2,11 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { LessonStep, ReviewToday } from "../scenes/day-scenes";
+import { ReviewToday } from "../scenes/day-scenes";
+import { BusinessLessonStep } from "../scenes/lesson-step-scenes";
 import { BusinessPlan } from "../scenes/plan-scenes";
-import { TutorChat } from "../scenes/practice-scenes";
 import { GuessworkChart } from "../scenes/solution-pains";
+import { BusinessChat } from "../scenes/tutor-chat-scenes";
 import { getAiLessonsQuestion } from "./shared-questions";
 
 export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
@@ -30,7 +31,7 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
         pain: t("I don't know what I don't know."),
       },
       {
-        art: <LessonStep />,
+        art: <BusinessLessonStep />,
         body: t(
           "Each lesson takes a few minutes and has something to do on every screen, so you can study between customers.",
         ),
@@ -39,7 +40,7 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
         pain: t("Running the business takes my whole day."),
       },
       {
-        art: <TutorChat />,
+        art: <BusinessChat />,
         body: t(
           "Stuck on a lesson? Ask about it in your own words. The answer starts from the question you're on, the lesson and your plan.",
         ),

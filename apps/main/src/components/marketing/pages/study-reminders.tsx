@@ -1,9 +1,10 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { LessonStep, MissedDay, ReminderScene } from "../scenes/day-scenes";
+import { MissedDay, ReminderScene } from "../scenes/day-scenes";
 import { DayFillsUp } from "../scenes/every-day-pains";
 import { ExamDay } from "../scenes/exam-scenes";
+import { LessonStep } from "../scenes/lesson-step-scenes";
 
 export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
@@ -47,7 +48,7 @@ export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
     description: t(
       "Pick a time and Zoonk emails you when it's time to study, with your day already planned. Start free.",
     ),
-    example: goals["language-learning"],
+    example: goals["exam-prep"],
     lead: t(
       "Pick a time and we email you when it's time to study. When you open Zoonk, today is already planned.",
     ),

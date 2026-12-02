@@ -8,7 +8,6 @@ import { getLanguageWords } from "./language-scenes";
 import {
   Kind,
   Mono,
-  SceneBar,
   SceneBody,
   SceneCard,
   SceneHead,
@@ -21,7 +20,6 @@ import {
 const MISSED_DAY_MINUTES = 30;
 const REVIEW_MINUTES = 6;
 const LESSON_MINUTES = 8;
-const STEP_MINUTES = 4;
 
 export async function MissedDay() {
   const [t, minutes] = await Promise.all([getExtracted(), getMinutesFormatter()]);
@@ -55,42 +53,6 @@ export async function MissedDay() {
           ))}
         </div>
       </div>
-    </SceneCard>
-  );
-}
-
-export async function LessonStep() {
-  const [t, minutes] = await Promise.all([getExtracted(), getMinutesFormatter()]);
-
-  return (
-    <SceneCard>
-      <SceneBody>
-        <div className="flex items-center gap-3">
-          <span className="grow">
-            <SceneBar share={0.45} />
-          </span>
-          <Mono>{minutes(STEP_MINUTES)}</Mono>
-        </div>
-        <p className="mt-6 text-lg leading-6 font-semibold tracking-[-0.02em]">
-          {t("A price goes up 10%. What do you multiply it by?")}
-        </p>
-        <ul className="mt-4 grid grid-cols-3 gap-2">
-          {["0.1", "1.1", "10"].map((option) => (
-            <li
-              className={cn(
-                "flex h-12 items-center justify-center rounded-xl border font-mono text-base font-medium",
-                option === "1.1" && "border-foreground ring-foreground ring-1",
-              )}
-              key={option}
-            >
-              {option}
-            </li>
-          ))}
-        </ul>
-        <span className="bg-primary text-primary-foreground mt-5 flex h-11 items-center justify-center rounded-lg text-sm font-medium">
-          {t("Check")}
-        </span>
-      </SceneBody>
     </SceneCard>
   );
 }
@@ -136,29 +98,31 @@ export async function ReminderScene() {
   );
 }
 
-export async function ReviewToday({ rows }: { rows?: readonly [string, string, string] }) {
+export async function ReviewToday({ rows }: { rows?: readonly string[] }) {
   const [t, minutes] = await Promise.all([getExtracted(), getMinutesFormatter()]);
 
-  const [first, second, third] = rows ?? [
+  const titles = rows ?? [
     t("Changes in a row multiply"),
     t("Discounts and markups"),
     t("Percent of a percent"),
   ];
+
+  const lastSeen = [t("Last seen 2 weeks ago"), t("Last seen 4 days ago"), t("Missed yesterday")];
 
   return (
     <SceneCard>
       <SceneHead title={t("Review")} trail={<Mono>{minutes(REVIEW_MINUTES)}</Mono>} />
       <SceneBody className="py-2">
         <SceneRows>
-          <SceneRow lead={<Kind kind="review" />} trail={<Mono>{t("Last seen 2 weeks ago")}</Mono>}>
-            {first}
-          </SceneRow>
-          <SceneRow lead={<Kind kind="review" />} trail={<Mono>{t("Last seen 4 days ago")}</Mono>}>
-            {second}
-          </SceneRow>
-          <SceneRow lead={<Kind kind="review" />} trail={<Mono>{t("Missed yesterday")}</Mono>}>
-            {third}
-          </SceneRow>
+          {titles.map((title, index) => (
+            <SceneRow
+              key={title}
+              lead={<Kind kind="review" />}
+              trail={<Mono>{lastSeen[index]}</Mono>}
+            >
+              {title}
+            </SceneRow>
+          ))}
         </SceneRows>
       </SceneBody>
     </SceneCard>

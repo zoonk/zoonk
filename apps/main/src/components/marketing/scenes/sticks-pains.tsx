@@ -4,6 +4,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getExtracted } from "next-intl/server";
 import { Drawing, Heap, WORKDAYS, WORKWEEK } from "./drawing-kit";
+import { getLanguageWords } from "./language-scenes";
 import { Mono, WrongMark, getSceneCalendar } from "./scene-kit";
 
 const LAST_DAY = WORKDAYS - 1;
@@ -79,7 +80,12 @@ export async function ThreePapers() {
 }
 
 export async function FadingWords() {
-  const [t, calendar] = await Promise.all([getExtracted(), getSceneCalendar()]);
+  const [{ language, words }, calendar] = await Promise.all([
+    getLanguageWords(),
+    getSceneCalendar(),
+  ]);
+
+  const [word] = words;
   const days = WORKWEEK.map((weekday) => calendar.day(weekday));
 
   return (
@@ -90,9 +96,10 @@ export async function FadingWords() {
             <Mono className="w-10">{day}</Mono>
             <span
               className="ring-border bg-card flex h-12 grow items-center rounded-lg px-4 text-lg font-semibold ring-1 ring-inset"
+              lang={language}
               style={{ opacity: 1 - index * FADE_PER_DAY }}
             >
-              {index < LAST_DAY ? t("Changes in a row multiply") : "…"}
+              {index < LAST_DAY ? word?.word : "…"}
             </span>
           </div>
         ))}

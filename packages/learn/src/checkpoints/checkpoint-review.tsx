@@ -206,7 +206,15 @@ export function CheckpointReviewDrawer() {
   const t = useExtracted();
 
   return (
-    <DetailsDrawer label={t("Review the answers")} title={t("The answers")} trigger="secondary">
+    <DetailsDrawer
+      label={t({
+        description:
+          "Button on a finished challenge: opens its questions with the right answers and why.",
+        message: "Review",
+      })}
+      title={t("The answers")}
+      trigger="secondary"
+    >
       <ReviewList />
     </DetailsDrawer>
   );

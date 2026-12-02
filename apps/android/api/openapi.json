@@ -37158,7 +37158,7 @@
         "properties": {
           "challenge": {
             "nullable": true,
-            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or a legacy weekly call (`weekly`). Finishing a legacy weekly call completes its challenge. Null for other calls",
             "type": "string",
             "enum": [
               "boss",
@@ -37260,6 +37260,12 @@
           },
           "title": {
             "type": "string"
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "conversation"
+            ]
           }
         },
         "required": [
@@ -43956,7 +43962,7 @@
         "properties": {
           "challenge": {
             "nullable": true,
-            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or a legacy weekly call (`weekly`). Finishing a legacy weekly call completes its challenge. Null for other calls",
             "type": "string",
             "enum": [
               "boss",
@@ -44041,7 +44047,7 @@
           },
           "locked": {
             "type": "boolean",
-            "description": "A checkpoint call (including a completed result) or an unfinished certificate exam speaking call requires Plus; completed feedback remains readable and practice calls are never locked"
+            "description": "True when a call requires Plus and the learner lacks it. Checkpoints require Plus, including completed results. Weekly Conversation lessons and certificate exam speaking calls require Plus until completed"
           },
           "minutes": {
             "type": "integer",
@@ -44160,6 +44166,12 @@
               "title"
             ],
             "additionalProperties": false
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "conversation"
+            ]
           }
         },
         "required": [
@@ -44667,7 +44679,7 @@
         "properties": {
           "challenge": {
             "nullable": true,
-            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`). The weekly challenge has no pass mark: finishing the call completes and passes it. Null for other calls",
+            "description": "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or a legacy weekly call (`weekly`). Finishing a legacy weekly call completes its challenge. Null for other calls",
             "type": "string",
             "enum": [
               "boss",
@@ -44752,7 +44764,7 @@
           },
           "locked": {
             "type": "boolean",
-            "description": "A checkpoint call (including a completed result) or an unfinished certificate exam speaking call requires Plus; completed feedback remains readable and practice calls are never locked"
+            "description": "True when a call requires Plus and the learner lacks it. Checkpoints require Plus, including completed results. Weekly Conversation lessons and certificate exam speaking calls require Plus until completed"
           },
           "minutes": {
             "type": "integer",
@@ -44871,6 +44883,12 @@
               "title"
             ],
             "additionalProperties": false
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "conversation"
+            ]
           },
           "ceremony": {
             "nullable": true,

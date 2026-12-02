@@ -3,10 +3,10 @@ import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { MistakeNotebook } from "../scenes/exam-scenes";
-import { MindMap } from "../scenes/mind-map-scenes";
+import { MatrixMindMap } from "../scenes/mind-map-scenes";
 import { SchoolPlan } from "../scenes/plan-scenes";
-import { TutorChat } from "../scenes/practice-scenes";
 import { SlideStack } from "../scenes/solution-pains";
+import { LinearAlgebraChat } from "../scenes/tutor-chat-scenes";
 import { getAiLessonsQuestion } from "./shared-questions";
 
 export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
@@ -31,7 +31,7 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
         pain: t("My teacher's slides make no sense to me."),
       },
       {
-        art: <MindMap />,
+        art: <MatrixMindMap />,
         body: t(
           "Every lesson and every chapter has a mind map, so you see the big idea and its parts before the details.",
         ),
@@ -40,7 +40,7 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
         pain: t("I can't see how it all fits together."),
       },
       {
-        art: <TutorChat />,
+        art: <LinearAlgebraChat />,
         body: t(
           "Ask about the question you're on, your answer or the lesson, in your own words. The answer starts from where you are.",
         ),
@@ -49,7 +49,7 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
         pain: t("I'm too embarrassed to ask in class."),
       },
       {
-        art: <MistakeNotebook />,
+        art: <MistakeNotebook rows={[t("Determinants"), t("Matrix multiplication")]} />,
         body: t(
           "A wrong answer is saved with the reason you missed it. It comes back another day and leaves only when you get it right.",
         ),

@@ -1,5 +1,5 @@
-import { type DuelDecision } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { type TricksterActName } from "@zoonk/ui/components/trickster-actor";
+import { type SoundName } from "@zoonk/ui/lib/sounds";
 
 /** One mark once a right answer lands, the second from half the shield on; the last one breaks it. */
 export function getShieldCracks({ broken, segments }: { broken: number; segments: number }) {
@@ -10,17 +10,11 @@ export function getShieldCracks({ broken, segments }: { broken: number; segments
   return broken * 2 >= segments ? 2 : 1;
 }
 
-/** He reacts to each answer, and to the one that decides the duel with its ending. */
-export function getVerdictAct({
-  decision,
-  isCorrect,
-}: {
-  decision: DuelDecision | null;
-  isCorrect: boolean;
-}): TricksterActName {
-  if (decision) {
-    return decision === "won" ? "defeat" : "triumph";
-  }
+/** The answer that decides the duel plays the same as any other: the ending waits for the showdown. */
+export function getAnswerBeat(isCorrect: boolean): { act: TricksterActName; sound: SoundName } {
+  return isCorrect ? { act: "flinch", sound: "crack" } : { act: "smug", sound: "knock" };
+}
 
-  return isCorrect ? "sly" : "smug";
+export function getEndingBeat(won: boolean): { act: TricksterActName; sound: SoundName } {
+  return won ? { act: "defeat", sound: "shatter" } : { act: "triumph", sound: "encore" };
 }

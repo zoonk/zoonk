@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.ui.components.AlertDialog
+import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.TASK_COLUMN_WIDTH
@@ -172,6 +173,9 @@ fun TaskScaffold(
     note: (@Composable () -> Unit)? = null,
     aside: TaskAside? = null,
     lonePage: Boolean = false,
+    barBand: (@Composable () -> Unit)? = null,
+    barTone: FeedbackTone? = null,
+    barArrives: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     var isConfirmingExit by rememberSaveable { mutableStateOf(false) }
@@ -185,7 +189,18 @@ fun TaskScaffold(
         WithStatusAction(enabled = bottomBar == null) { retry ->
             Scaffold(
                 topBar = { Box(Modifier.pageBar(focus)) { TaskTopBar(title, actions, onClose = leave, closeLabel, focus.bar) } },
-                bottomBar = { (bottomBar ?: retry)?.let { TaskBottomBar(it, note.takeIf { bottomBar != null }, noteRoom) } },
+                bottomBar = {
+                    (bottomBar ?: retry)?.let {
+                        TaskBottomBar(
+                            it,
+                            note.takeIf { bottomBar != null },
+                            noteRoom,
+                            barBand,
+                            barTone,
+                            barArrives,
+                        )
+                    }
+                },
                 snackbarHost = { if (snackbars) SnackbarHost(LocalSnackbarHostState.current) },
                 content = { padding ->
                     // The note draws over the content just above the bar, so the content's end keeps its room clear.
@@ -292,6 +307,9 @@ private fun TaskBottomBar(
     content: @Composable () -> Unit,
     note: (@Composable () -> Unit)? = null,
     noteRoom: BarNoteRoom? = null,
+    band: (@Composable () -> Unit)? = null,
+    tone: FeedbackTone? = null,
+    arrives: Boolean = false,
 ) {
     // Below a wide layout the bar keeps to the task's column, and so does its note; on one it spans the frame.
     BottomBar(
@@ -300,5 +318,8 @@ private fun TaskBottomBar(
         columnAtStart = spreadShows(),
         columnMargin = TASK_MARGIN,
         noteRoom = noteRoom,
+        band = band,
+        tone = tone,
+        arrives = arrives,
     ) { content() }
 }

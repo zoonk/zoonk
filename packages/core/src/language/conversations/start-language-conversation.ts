@@ -159,6 +159,7 @@ async function readCheckpointCall({
       situation: scenario.situation,
       targetLanguage,
       title: scenario.title,
+      ...(conversation && { weeklyActivity: "conversation" as const }),
     },
     status: "notStarted",
   };

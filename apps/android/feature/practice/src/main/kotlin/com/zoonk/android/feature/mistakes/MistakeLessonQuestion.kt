@@ -23,22 +23,21 @@ import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
-import com.zoonk.android.feature.player.LessonStepResultView
+import com.zoonk.android.feature.player.LessonExplain
+import com.zoonk.android.feature.player.LessonVerdict
 import com.zoonk.android.feature.player.LocalLessonSpeech
-import com.zoonk.android.feature.player.ResultNext
+import com.zoonk.android.feature.player.ShownVerdict
 import com.zoonk.android.feature.player.engine.LessonPhase
-import com.zoonk.android.feature.player.engine.canSelfCorrect
 import com.zoonk.android.feature.player.engine.screen
-import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.language.PromptAudioBarButton
 import com.zoonk.android.feature.player.language.PromptAudioEffect
 import com.zoonk.android.feature.player.language.rememberLessonLanguage
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.toApi
+import com.zoonk.android.feature.player.shownVerdict
 import com.zoonk.android.feature.player.steps.FillingColumn
 import com.zoonk.android.feature.player.steps.LocalBoardMisses
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
-import com.zoonk.android.feature.player.steps.LocalWordBankCheck
 import com.zoonk.android.feature.player.steps.SpokenRecordAction
 import com.zoonk.android.feature.player.steps.StepActions
 import com.zoonk.android.feature.player.steps.StepKeys
@@ -66,6 +65,7 @@ import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.FeedbackPanel
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
@@ -225,26 +225,6 @@ internal fun MistakeLessonQuestion(
                 IdeasPage(task.drill, asks = true, part, app, navigator)
                 return@CompositionLocalProvider
             }
-            val result: @Composable () -> Unit = {
-                lesson.results[task.step.id]?.let {
-                    LessonStepResultView(
-                        lesson.shownStep(task.step, viewModel.cantTalk, viewModel.cantListen),
-                        it,
-                        ResultNext(savedMistake = false, willReturn = false),
-                        null,
-                        notes = {
-                            DrillAnswerNotes(
-                                task.drill,
-                                notSure = state.run.answers[state.run.index]?.blank == true,
-                                trap = state.lessonGrade?.trap,
-                            )
-                            (state.run.phase as? RunPhase.Checked)?.let { graded -> MistakeNote(graded.feedback) }
-                        },
-                    )
-                }
-            }
-            // As in the lesson, a word bank places the verdict itself and the screen's column reaches the actions.
-            val inBank = part.showsTurn && task.step.canSelfCorrect
             FillingColumn(
                 Modifier
                     .heightIn(min = LocalStepViewHeight.current ?: 0.dp)
@@ -254,10 +234,17 @@ internal fun MistakeLessonQuestion(
                 if (part.showsScreen && !task.drill.isIdeaFirst) {
                     DrillNote(task.drill, openLesson, answered = checked)
                 }
-                CompositionLocalProvider(LocalWordBankCheck provides if (inBank) result else null) {
-                    StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
+                StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
+                if (part.showsTurn) {
+                    PracticeVerdict(lesson.shownVerdict(viewModel.cantTalk, viewModel.cantListen), task.language, boardMisses.value) {
+                        DrillAnswerNotes(
+                            task.drill,
+                            notSure = state.run.answers[state.run.index]?.blank == true,
+                            trap = state.lessonGrade?.trap,
+                        )
+                        (state.run.phase as? RunPhase.Checked)?.let { graded -> MistakeNote(graded.feedback) }
+                    }
                 }
-                if (part.showsTurn && !inBank) result()
             }
         }
     }
@@ -265,3 +252,25 @@ internal fun MistakeLessonQuestion(
 
 /** The lesson's gap between a word bank and the actions under it. */
 private val LESSON_BANK_GAP = 16.dp
+
+/**
+ * The notebook's task owns its bar, so here the lesson's verdict and what Explain holds sit under the question, in the
+ * notebook's own feedback card, with its [notes].
+ */
+@Composable
+private fun PracticeVerdict(
+    shown: ShownVerdict?,
+    language: String,
+    boardMisses: (@Composable () -> Unit)?,
+    notes: @Composable () -> Unit,
+) {
+    if (shown == null) {
+        notes()
+        return
+    }
+    FeedbackPanel(stringResource(R.string.player_answer_feedback)) {
+        LessonVerdict(shown, next = null, hyperdriveStreak = null, language = language, onExplain = null, whole = true)
+        LessonExplain(shown, boardMisses, recap = {}, explainAnswer = {}, asked = true)
+        notes()
+    }
+}

@@ -13,8 +13,8 @@ import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 
 /**
- * A sound and its haptic when a check comes back and when the lesson ends, never while the learner
- * goes back to review a screen; with the sounds setting off only the haptic plays.
+ * A sound and its haptic when a check comes back, on a first miss the learner fixes themselves, and when the lesson ends,
+ * never while the learner goes back to review a screen; with the sounds setting off only the haptic plays.
  */
 @Composable
 fun LessonSounds(
@@ -27,8 +27,16 @@ fun LessonSounds(
     val phase = state?.phase
     val stepId = state?.currentStep?.id
     val isCorrect = stepId?.let { state.results[it]?.isCorrect }
+    val missedTry = state?.missedTry != null
 
-    LaunchedEffect(sounds) { sounds.preload(listOf(SoundCue.Right, SoundCue.Miss, SoundCue.Done)) }
+    LaunchedEffect(sounds) { sounds.preload(listOf(SoundCue.Select, SoundCue.Right, SoundCue.Miss, SoundCue.Done)) }
+
+    var wasMissed by remember { mutableStateOf(missedTry) }
+    LaunchedEffect(missedTry) {
+        val missed = missedTry && !wasMissed
+        wasMissed = missedTry
+        if (missed) sounds.play(SoundCue.Miss, view, silent = !enabled)
+    }
 
     LaunchedEffect(phase) {
         val changed = previous != null && previous != phase
@@ -45,4 +53,13 @@ fun LessonSounds(
 
         cue?.let { sounds.play(it, view, silent = !enabled) }
     }
+}
+
+@Composable
+fun rememberPickSound(
+    sounds: Sounds,
+    enabled: Boolean,
+): () -> Unit {
+    val view = LocalView.current
+    return remember(sounds, view, enabled) { { sounds.play(SoundCue.Select, view, silent = !enabled) } }
 }
