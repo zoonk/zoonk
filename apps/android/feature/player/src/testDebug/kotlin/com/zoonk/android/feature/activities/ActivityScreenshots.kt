@@ -9,10 +9,16 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -79,7 +85,7 @@ private class Shot(
 
 private const val UNSAFE_PATTERN = "(a+)+"
 
-/** Every fixture of a template with a renderer, checked right, and one wrong guess to show a miss. */
+/** Every fixture of a template with a renderer, checked right and missed, and wrong guesses to show their misses. */
 private val shots =
     listOf(
         Shot("guessReveal", numericAnswer(40.0), isCorrect = false),
@@ -103,7 +109,12 @@ private val shots =
         ActivityFixtures.names
             .filter { it.substringBefore('.') in activityRenderers }
             .sorted()
-            .map { Shot(it, ActivityFixtures.rightAnswer(it), isCorrect = true) }
+            .map { Shot(it, ActivityFixtures.rightAnswer(it), isCorrect = true) } +
+        // The miss main's board sweep checks, held before the check, so the two pictures show what a check changes.
+        ActivityFixtures.names
+            .filter { it.substringBefore('.') in activityRenderers }
+            .sorted()
+            .mapNotNull { name -> ActivityFixtures.missed(name)?.let { Shot(name, it, false, "$name-missed", entered = true) } }
 
 /**
  * Review screenshots of each activity template, answering, checked and explored, written only on demand:
@@ -264,6 +275,15 @@ class ActivityScreenshots {
             compose.waitForIdle()
             val scenario = screens[screen].first
             write("$scenario-$name", compose.onRoot().captureRender(scenario = scenario).asAndroidBitmap())
+            // A miss's Explain holds the words its board no longer adds under itself.
+            val explain = compose.onAllNodesWithText(compose.activity.getString(R.string.verdict_explain))
+            if (scenario.endsWith("-missed-checked") && explain.fetchSemanticsNodes().isNotEmpty()) {
+                explain.onFirst().performClick()
+                compose.waitForIdle()
+                // The sheet opens in a window of its own, over the board.
+                val sheet = compose.onAllNodes(isRoot()).onLast()
+                write("$scenario-explain-$name", sheet.captureRender(scenario = "$scenario-explain").asAndroidBitmap())
+            }
         }
     }
 
