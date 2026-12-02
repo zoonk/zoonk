@@ -5,10 +5,10 @@ import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "../_components/page";
 import { TITLE_ROW_CLASS } from "../_components/title-row";
-import { BuddyArt } from "../buddies/buddy-art";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { useShortDayRange } from "../plan/use-short-plan";
+import { TitleBuddy } from "./today-at-rest";
 import { useTodayScreen } from "./today-context";
 import { DayTime } from "./today-day-progress";
 import { useAllBlocksSkipped, useDayState, useIsDayOff, useWelcomeBack } from "./use-today-copy";
@@ -103,28 +103,15 @@ function useDayTitle(): string {
   return welcomeBack ? t("Welcome back") : t("Today");
 }
 
-/** On a day off the buddy sleeps over the title. */
-function DayOffBuddy() {
-  const { buddy } = useTodayScreen();
-
-  return (
-    <BuddyArt
-      buddy={buddy}
-      className="mb-1 [--buddy-height:7.5rem]"
-      expression="sleepy"
-      fit="ink"
-    />
-  );
-}
-
 export function TodayHeading({ className }: { className?: string }) {
   const title = useDayTitle();
   const dayOff = useIsDayOff();
+  const { buddy } = useTodayScreen();
 
   return (
     <PageHeader className={className}>
       <PageHeaderContent className="w-full">
-        {dayOff && <DayOffBuddy />}
+        {dayOff && <TitleBuddy buddy={buddy} sleeping />}
         <div className={cn(TITLE_ROW_CLASS, "items-baseline")}>
           <PageTitle>{title}</PageTitle>
           <DayTime className="text-2xl" />
