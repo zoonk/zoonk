@@ -4,7 +4,6 @@
   "feedback_email": "af8259b8edd2eeb3605381765612e873814972e3891c0554fa669f186c1b9e03",
   "feedback_email_optional": "250c82f9fdaf5e28635496608227141e3fcd0f21dd2b127c88696b609331aa8a",
   "feedback_failed": "6584bc26a8827e726a79b2c923bfbd981836441335bef8386d6de3898e16f06d",
-  "feedback_follow_us": "ba2d558d8fa408a8ac278e8a4f62cbbbc194ef5524c8e57c5db8fac5ee33a4af",
   "feedback_help_description": "8a10e2cebeae15daa835528f67a1d888b791855dc83447a4d2b10bd8e3477964",
   "feedback_message": "e0b95995ffd31e50c7bd8c4ba0f85fab1245faad936ab6b03e661fcccb2903c2",
   "feedback_message_placeholder": "b3f37bcfbac28347bec4bbb66b18f59ed1533c7058e05e1ef84483e0fce601be",
@@ -27,7 +26,6 @@
     <string name="feedback_send">Nachricht senden</string>
     <string name="feedback_sent">Nachricht gesendet! Wir melden uns bald bei dir.</string>
     <string name="feedback_failed">Wir konnten deine Nachricht nicht senden. Versuch es noch einmal oder schreib uns an hello@zoonk.com.</string>
-    <string name="feedback_follow_us">Folge uns</string>
     <string name="feedback_report_problem">Problem melden</string>
     <string name="feedback_send_feedback">Feedback senden</string>
     <string name="feedback_thanks">Danke! Deine Nachricht ist bei uns angekommen.</string>

@@ -4,19 +4,23 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
 import com.zoonk.android.data.summary
+import com.zoonk.android.feature.feedback.HelpScreen
 import com.zoonk.android.feature.onboarding.DAILY_TIMES
 import com.zoonk.android.feature.plan.PlanRead
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -39,7 +43,7 @@ import java.time.ZoneId
 import java.util.UUID
 import kotlin.time.Clock
 
-/** Profile, Preferences, Reminders and Help for a signed-in learner, written only with `-Pzoonk.shots=<folder>`. No goldens. */
+/** Profile, Preferences, Reminders and Help (its Follow Zoonk sheet open too) for a signed-in learner, written only with `-Pzoonk.shots=<folder>`. No goldens. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AccountPagesScreenshots {
@@ -109,6 +113,22 @@ class AccountPagesScreenshots {
             reminderWithPlan(on = true)
         }) { app, navigator -> RemindersScreen(app, navigator) }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun help() = capture("help-phone") { app, navigator -> HelpScreen(app, navigator) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun helpDark() = capture("help-phone-dark") { app, navigator -> HelpScreen(app, navigator) }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 2f)
+    fun helpLargeText() = capture("help-large-text") { app, navigator -> HelpScreen(app, navigator) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun helpFollow() = capture("help-follow", open = "Follow Zoonk") { app, navigator -> HelpScreen(app, navigator) }
+
     private fun AppContainer.reminderWithPlan(on: Boolean) {
         reminders.reminder.replace(
             StudyReminder(
@@ -127,6 +147,7 @@ class AccountPagesScreenshots {
     private fun capture(
         name: String,
         prepare: AppContainer.() -> Unit = {},
+        open: String? = null,
         screen: @Composable (AppContainer, AppNavigator) -> Unit,
     ) {
         val app = AppContainer.preview(compose.activity, account = account(ANA))
@@ -140,7 +161,16 @@ class AccountPagesScreenshots {
         app.prepare()
         compose.setContent { ZoonkTheme { screen(app, rememberAppNavigator()) } }
         compose.waitForIdle()
-        val bitmap = compose.onRoot().captureRender().asAndroidBitmap()
+        open?.let {
+            compose.onNodeWithText(it).tapForRender()
+            compose.waitForIdle()
+        }
+        val bitmap =
+            compose
+                .onAllNodes(isRoot())
+                .onLast()
+                .captureRender()
+                .asAndroidBitmap()
         writeRender(File(folder, "$name.png").apply { parentFile?.mkdirs() }, bitmap)
     }
 

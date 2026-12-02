@@ -4,28 +4,22 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
@@ -34,12 +28,19 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.openWebPage
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.PageHeader
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.android.ui.theme.zoonkType
 
 /** Main's help page: a message to the team, then where else to find Zoonk. */
 @Composable
@@ -78,35 +79,38 @@ fun HelpScreen(
                         .padding(horizontal = pageMargin(), vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
-                PageHeader(stringResource(R.string.account_menu_help), stringResource(R.string.feedback_help_description))
+                PageHeader(stringResource(R.string.account_menu_help), stringResource(R.string.feedback_help_by_email))
 
                 FeedbackForm(app, form, withSend = false)
 
-                // Main's row of quiet icons, each a 48dp target whose mark lines up with the page's margin; rows that
-                // wrap share the icons evenly, so none is left alone on a row of its own.
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SectionHeader(stringResource(R.string.feedback_follow_us))
-                    BoxWithConstraints(Modifier.offset(x = -ICON_INSET)) {
-                        val fits = ((maxWidth + ICON_INSET * 2) / ICON_TARGET).toInt().coerceIn(1, SOCIALS.size)
-                        val rows = (SOCIALS.size + fits - 1) / fits
-                        Column {
-                            SOCIALS.chunked((SOCIALS.size + rows - 1) / rows).forEach { row ->
-                                Row {
-                                    row.forEach { social ->
-                                        IconButton(onClick = { openWebPage(context, if (portuguese) social.urlPt else social.url) }) {
-                                            Icon(
-                                                painterResource(social.icon),
-                                                contentDescription = social.label?.let { stringResource(it) } ?: social.name,
-                                                modifier = Modifier.size(18.dp),
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                FollowZoonkRow(portuguese)
+            }
+        }
+    }
+}
+
+/** Main's `FollowZoonkRow`: one row with how many places Zoonk posts in, opening a sheet that names each of them. */
+@Composable
+private fun FollowZoonkRow(portuguese: Boolean) {
+    val context = LocalContext.current
+    val count = pluralStringResource(R.plurals.feedback_follow_places, SOCIALS.size, formatNumber(SOCIALS.size.toDouble(), currentLocale()))
+
+    SheetRow(
+        icon = R.drawable.ic_alternate_email,
+        title = stringResource(R.string.feedback_follow_zoonk),
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        trailing = { Text(count, style = MaterialTheme.zoonkType.data) },
+    ) {
+        Column {
+            SOCIALS.forEachIndexed { index, social ->
+                if (index > 0) ListDivider()
+                ListRow(
+                    headline = { Text(social.label?.let { stringResource(it) } ?: social.name) },
+                    modifier = Modifier.bleed(LIST_ITEM_INSET),
+                    onClick = { openWebPage(context, if (portuguese) social.urlPt else social.url) },
+                    leading = { MarkIcon(social.icon) },
+                    trailing = { MarkIcon(R.drawable.ic_open_in_new, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                )
             }
         }
     }
@@ -120,7 +124,7 @@ private data class Social(
     @param:StringRes val label: Int? = null,
 )
 
-/** Main's "Follow us" row: the blog, then `getSocialProfiles` in its order, with the Brazilian profiles in Portuguese. */
+/** Where Zoonk posts: the blog, then `getSocialProfiles` in its order, with the Brazilian profiles in Portuguese. */
 private val SOCIALS =
     listOf(
         Social("Blog", R.drawable.ic_newspaper, "https://blog.zoonk.com", label = R.string.search_blog),
@@ -134,8 +138,3 @@ private val SOCIALS =
         Social("TikTok", R.drawable.ic_brand_tiktok, "https://www.tiktok.com/@zoonkcom", "https://www.tiktok.com/@zoonkbr"),
         Social("Facebook", R.drawable.ic_brand_facebook, "https://www.facebook.com/zoonkcom", "https://www.facebook.com/zoonkbr"),
     )
-
-/** How far a 48dp target reaches past its 18dp mark on each side. */
-private val ICON_INSET = 15.dp
-
-private val ICON_TARGET = 48.dp

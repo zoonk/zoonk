@@ -4,7 +4,6 @@
   "feedback_email": "7fe000456f56c0d3894829c7e599455154ab2ad2c39bc5f1dc14680b47db99a2",
   "feedback_email_optional": "e98fd329fd2e34aaf0760de79c957ab484b903e6a312608ed37fea3e50993b22",
   "feedback_failed": "a6f78eaf4a989709afa310887e908b23775997f819ad24ec079fd703aa6d8e3d",
-  "feedback_follow_us": "4dd47fd635004e19395f019e7760e86d4c1bc4bdd4047db2d5d8749ceb6ed751",
   "feedback_help_description": "f0c370a0060274d054d6eeb615289bbe2038692a0751f2e8b278ac5138b04658",
   "feedback_message": "31413100e3c2673fe5f6cec9aca8e72751fd69e0a7d2c3d5f1f8cb1ac5e736f4",
   "feedback_message_placeholder": "88e028376e413ebdeededc67dec18f7a16e5c1de3f8652ffb55af18e249af4aa",
@@ -27,7 +26,6 @@
     <string name="feedback_send">Mesaj gönder</string>
     <string name="feedback_sent">Mesajın gönderildi! Yakında sana yanıt vereceğiz.</string>
     <string name="feedback_failed">Mesajını gönderemedik. Tekrar dene veya hello@zoonk.com adresine e-posta gönder.</string>
-    <string name="feedback_follow_us">Bizi takip et</string>
     <string name="feedback_report_problem">Sorun bildir</string>
     <string name="feedback_send_feedback">Geri bildirim gönder</string>
     <string name="feedback_thanks">Teşekkürler! Mesajını aldık.</string>
