@@ -80,8 +80,8 @@ private struct CertificatesHeader: View {
   var body: some View {
     Section {
       PageHeader(
-        Text(
-          "Certificates", tableName: "Certificates", comment: "Title of the learner's certificates")
+        LocalizedStringResource(
+          "Certificates", table: "Certificates", comment: "Title of the learner's certificates")
       )
     }
   }

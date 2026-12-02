@@ -105,7 +105,7 @@ struct ShellGate<Content: View>: View {
       ZoonkList {
         Section {
           PageHeader(
-            Text(title),
+            title,
             supporting: Text(
               "Tell us what you want to learn, and we'll plan every day until you get there.",
               tableName: "Navigation",

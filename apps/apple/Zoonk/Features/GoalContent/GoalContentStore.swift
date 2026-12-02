@@ -4,8 +4,6 @@ import Observation
 struct GoalChapter: Decodable, Equatable, Sendable {
   struct Chapter: Decodable, Equatable, Sendable {
     let chapterId: String
-    /// The plan's next chapter after this one, which a finished chapter offers.
-    let nextChapterId: String?
     let position: Int
     let state: String
     let title: String
@@ -73,6 +71,8 @@ struct GoalChapter: Decodable, Equatable, Sendable {
   let chapter: Chapter
   let lessons: [Lesson]
   let mistakes: Mistakes
+  /// The plan's next chapter after this one, which a finished chapter offers.
+  let nextChapterId: String?
   let skills: [Skill]
   let summaries: [Summary]
   let testOut: TestOut

@@ -86,7 +86,7 @@ struct SearchScreen: View {
   private var header: some View {
     if horizontalSizeClass != .compact {
       Section {
-        PageHeader(Text(AppTab.search.title))
+        PageHeader(AppTab.search.title)
       }
     }
   }

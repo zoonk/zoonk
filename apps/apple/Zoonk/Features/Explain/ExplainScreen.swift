@@ -112,7 +112,7 @@ private struct ExplanationOutline: View {
   var body: some View {
     ZoonkList {
       Section {
-        PageHeader(Text(explanation.title), chip: Chip(quickExplanationLabel))
+        PageHeader(explanation.title, chip: Chip(quickExplanationLabel))
           .listRowBackground(Color.clear)
       }
 
@@ -235,8 +235,8 @@ private struct ExplainEnding: View {
       Section {
         VStack(alignment: .leading, spacing: 24) {
           PageHeader(
-            Text(
-              "Now you know", tableName: "Explain",
+            LocalizedStringResource(
+              "Now you know", table: "Explain",
               comment: "Title of a quick explanation's ending; the question shows under it"),
             supporting: Text(explanation.title))
 

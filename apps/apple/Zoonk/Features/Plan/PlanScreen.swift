@@ -209,7 +209,9 @@ private struct PlanContent: View {
           BlockGridSection(asideWidth: 300) {
             VStack(alignment: .leading, spacing: 32) {
               PageSection {
-                PageHeader(Text("Plan", tableName: "Plan", comment: "Title of the Plan tab")) {
+                PageHeader(
+                  LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab")
+                ) {
                   PlanHeaderActions(context: context)
                 }
                 .rowSeparatorHiddenBelow()
@@ -346,7 +348,7 @@ private struct PlanContent: View {
     -> some View
   {
     Section {
-      PageHeader(Text("Plan", tableName: "Plan", comment: "Title of the Plan tab")) {
+      PageHeader(LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab")) {
         PlanHeaderActions(context: context)
       }
       .listRowSeparator(.hidden)

@@ -39,6 +39,79 @@ struct DailyTimeMenu: View {
   }
 }
 
+/// Main's `DailyTimePicker stepper`: the time a day between a minus and a plus, each a step through
+/// the times there are; the time itself still opens the whole list. Dimmed while a change saves.
+struct DailyTimeStepper: View {
+  let minutes: Int
+  let times: [Int]
+  let suggested: Int?
+  var updating = false
+  let onPick: (Int) -> Void
+
+  var body: some View {
+    let at = times.firstIndex(of: minutes)
+    let less = at.flatMap { $0 > 0 ? times[$0 - 1] : nil }
+    let more = at.flatMap { $0 + 1 < times.count ? times[$0 + 1] : nil }
+
+    HStack(spacing: 16) {
+      step(to: less, symbol: "minus") {
+        Text("Less time", tableName: "Plan", comment: "Lowers the daily study time by one step")
+      }
+
+      Menu {
+        Picker(selection: Binding(get: { minutes }, set: { onPick($0) })) {
+          ForEach(times, id: \.self) { time in
+            Text(TimeAnswer.choiceLabel(time, suggested: suggested))
+              .tag(time)
+          }
+        } label: {
+          label
+        }
+      } label: {
+        BigQuantity(perDay, style: .momentReadout)
+          .multilineTextAlignment(.center)
+          .frame(maxWidth: .infinity)
+      }
+      .accessibilityLabel(label)
+      .accessibilityValue(perDay)
+
+      step(to: more, symbol: "plus") {
+        Text("More time", tableName: "Plan", comment: "Raises the daily study time by one step")
+      }
+    }
+    .opacity(updating ? 0.6 : 1)
+    .disabled(updating)
+  }
+
+  private var perDay: String {
+    String(
+      localized: "\(planDurationText(minutes: Double(minutes))) a day", table: "Plan",
+      comment: "A plan's time a day when every day has the same, like '15 min a day'")
+  }
+
+  private var label: Text {
+    Text("Daily study time", tableName: "Plan")
+  }
+
+  private func step(to next: Int?, symbol: String, name: () -> Text) -> some View {
+    Button {
+      if let next {
+        onPick(next)
+      }
+    } label: {
+      Label {
+        name()
+      } icon: {
+        Image(systemName: symbol)
+      }
+      .labelStyle(.iconOnly)
+    }
+    .buttonStyle(.outline.round)
+    .controlSize(.large)
+    .disabled(next == nil)
+  }
+}
+
 /// The time a day with when it finishes beside it, two big numbers side by side, stacked once the
 /// text is too big for both. The finish dims while a new one is worked out, and says itself when
 /// it changes.

@@ -83,8 +83,9 @@ struct MistakesScreen: View {
     .onDisappear { lesson.leave() }
   }
 
-  private var title: Text {
-    Text("Mistakes notebook", tableName: "Practice", comment: "Title of the mistakes notebook.")
+  private var title: LocalizedStringResource {
+    LocalizedStringResource(
+      "Mistakes notebook", table: "Practice", comment: "Title of the mistakes notebook.")
   }
 
   private func picker() -> some View {

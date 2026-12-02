@@ -44,7 +44,8 @@ struct ProfileEditorView: View {
         } else {
           Section {
             PageHeader(
-              Text("Profile", tableName: "Account", comment: "Profile editor navigation title"))
+              LocalizedStringResource(
+                "Profile", table: "Account", comment: "Profile editor navigation title"))
           }
         }
 

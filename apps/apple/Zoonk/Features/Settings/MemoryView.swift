@@ -13,7 +13,7 @@ struct MemoryView: View {
     ZoonkList {
       Section {
         PageHeader(
-          Text("Memory", tableName: "Settings", comment: "Title of the Memory page"))
+          LocalizedStringResource("Memory", table: "Settings", comment: "Title of the Memory page"))
       }
 
       if let memory = settings.memory.value {

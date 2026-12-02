@@ -197,8 +197,8 @@ extension ProfileQuestion {
   }
 }
 
-private var aboutYouTitle: Text {
-  Text("About you", tableName: "AboutYou", comment: "Title of the About you page")
+private var aboutYouTitle: LocalizedStringResource {
+  LocalizedStringResource("About you", table: "AboutYou", comment: "Title of the About you page")
 }
 
 struct AboutYouQuestionView: View {

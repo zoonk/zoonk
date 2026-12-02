@@ -284,7 +284,7 @@ struct LanguageUnitContent: View {
     let done = lessons.filter { $0.state == .done }.count
 
     Section {
-      PageHeader(Text(unit.unit.title))
+      PageHeader(unit.unit.title)
 
       if !lessons.isEmpty {
         LessonsMeter(lessons: lessons, place: place)

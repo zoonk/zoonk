@@ -54,8 +54,8 @@ private struct SavedLessonsList: View {
         ZoonkList {
           Section {
             PageHeader(
-              Text(
-                "Saved lessons", tableName: "SavedLessons"))
+              LocalizedStringResource(
+                "Saved lessons", table: "SavedLessons"))
           }
 
           Section {
@@ -135,7 +135,7 @@ private struct NothingSaved: View {
     ZoonkList {
       Section {
         PageHeader(
-          Text("Saved lessons", tableName: "SavedLessons"),
+          LocalizedStringResource("Saved lessons", table: "SavedLessons"),
           supporting: Text(
             "Tap the bookmark in any lesson.", tableName: "SavedLessons",
             comment:

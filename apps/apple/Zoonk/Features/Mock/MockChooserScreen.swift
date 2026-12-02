@@ -10,8 +10,7 @@ struct MockChooserScreen: View {
         MockChooserContent(goalId: goalId, options: exam.mockOptions(goalId: goalId))
       }
     }
-    .barTitleAfterHero(
-      String(localized: "Take a mock exam", table: "Mock", comment: "Mock chooser title"))
+    .barTitleAfterHero(String(localized: "An extra mock exam", table: "Mock"))
   }
 }
 
@@ -161,7 +160,7 @@ private struct MockChooser: View {
   private var intro: some View {
     Section {
       PageHeader(
-        Text("Take a mock exam", tableName: "Mock", comment: "Mock chooser title"),
+        LocalizedStringResource("An extra mock exam", table: "Mock"),
         supporting: detail
       )
     }
@@ -214,7 +213,7 @@ private struct MockChooser: View {
 
     if !rest.isEmpty {
       Section {
-        ForEach(rest) { optionRow($0, objectiveTitled: tests > 1) }
+        ForEach(rest) { optionRow($0) }
       } header: {
         if tests > 1 {
           SectionTitle(
@@ -336,9 +335,7 @@ private struct MockChooser: View {
   }
 
   private var detail: Text {
-    Text(
-      "Timed like the real exam. You see your result at the end.", tableName: "Mock",
-      comment: "Under the mock exam chooser's title")
+    Text("Your plan's mock exams stay as they are.", tableName: "Mock")
   }
 
   private var startLabel: Text {
@@ -356,17 +353,17 @@ private struct MockChooser: View {
 
   /// An exam taken as one test reads its options as it always did; its sections say nothing new.
   /// Main's `useMockChoices`: the name with what the mock covers marked after it, its size at the
-  /// end and its length to scale under the words.
-  private func optionRow(_ option: MockOption, objectiveTitled: Bool = false) -> some View {
+  /// end, its length to scale under the name and when it's held under that.
+  private func optionRow(_ option: MockOption) -> some View {
     var shown = option
     if tests < 2 { shown.sections = nil }
 
     let subjects = ExamAreas.subjects(view.options.flatMap(\.areas))
     let longest = view.options.map(\.minutes).max() ?? option.minutes
-    let detail = objectiveTitled ? nil : optionDetail(shown)
+    let detail = optionDetail(shown)
     let size = [
       String(
-        localized: "\(MockLabels.questions(shown)) questions", table: "Mock",
+        localized: "\(MockLabels.questions(option)) questions", table: "Mock",
         comment: "The number of questions in a mock exam."),
       MockLabels.duration(minutes: option.minutes),
     ]
@@ -385,8 +382,11 @@ private struct MockChooser: View {
               .foregroundStyle(Color(.foreground))
 
             OptionMarks(option: option, subjects: subjects)
-              .accessibilityHidden(detail?.isEmpty == false)
           }
+
+          DurationBar(minutes: option.minutes, longest: longest)
+            .padding(.top, 8)
+            .padding(.bottom, 2)
 
           ForEach(
             [detail, rowLimit(option)].compactMap { $0?.isEmpty == false ? $0 : nil }, id: \.self
@@ -397,10 +397,6 @@ private struct MockChooser: View {
               .typeStyle(.meta)
               .foregroundStyle(.mutedForeground)
           }
-
-          DurationBar(minutes: option.minutes, longest: longest)
-            .padding(.top, 8)
-            .padding(.bottom, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -414,27 +410,19 @@ private struct MockChooser: View {
     .disabled(busy)
   }
 
-  private func optionDetail(_ option: MockOption) -> String {
+  /// Main's `useMockOptionDetail`: a test of an exam of several says when it happens, if the
+  /// notice says, and a written test on an exam of several days says its day; the name says the
+  /// rest.
+  private func optionDetail(_ option: MockOption) -> String? {
     let sessions = (option.sections ?? []).compactMap(\.session)
 
-    // A test of an exam of several says when it happens, if the notice says; its name says the rest.
-    if !(option.sections ?? []).isEmpty, option.kind != .half {
+    if !(option.sections ?? []).isEmpty, option.kind != .half, !sessions.isEmpty {
       return sessions.joinedFacts()
     }
 
-    let subjects = severalDays && option.kind != .area ? option.areas : []
-    var seen = Set<String>()
-    let parts = option.covers ?? (subjects + option.written).filter { seen.insert($0).inserted }
+    guard severalDays, option.kind == .written else { return nil }
 
-    if !parts.isEmpty {
-      return parts.formatted(.list(type: .and))
-    }
-
-    return option.objectiveOnly && option.kind != .area
-      ? String(
-        localized: "No written part", table: "Mock",
-        comment: "A mock exam with only the exam's objective questions, without its essay")
-      : ""
+    return MockLabels.daySize(fullLength: true, day: option.day ?? 1)
   }
 
   private func start() {
