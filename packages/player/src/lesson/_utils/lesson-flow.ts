@@ -44,10 +44,6 @@ function startsOver(state: LessonPlayerState, position: number): boolean {
 }
 
 function getEntryNotice(state: LessonPlayerState, id: string): LessonPlayerState["notice"] {
-  if (state.selfCorrected.includes(id)) {
-    return "selfCorrect";
-  }
-
   return id in state.firstVerdicts ? null : (state.missing[id] ?? null);
 }
 
@@ -245,7 +241,7 @@ function offerSelfCorrection({
     checkFailed: false,
     firstVerdicts: isFirst ? { ...state.firstVerdicts, [stepId]: false } : state.firstVerdicts,
     missedTry: result,
-    notice: "selfCorrect",
+    notice: null,
     phase: "playing",
     selfCorrected: [...state.selfCorrected, stepId],
   };

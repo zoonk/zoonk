@@ -91,8 +91,6 @@ export function LessonNotice() {
   }
 
   switch (state.notice) {
-    case "selfCorrect":
-      return null;
     case "answerNotSaved":
       return (
         <NoticeLine icon={<CloudOffIcon aria-hidden="true" className="size-4" />}>
