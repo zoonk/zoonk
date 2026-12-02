@@ -181,8 +181,10 @@ export function FillBlankStep({
   }, [content.romanizations, content.answers, content.template]);
 
   const [blanks, setBlanks] = useState<BlankState>(() => {
-    if (result?.answer?.kind === "fillBlank") {
-      return result.answer.userAnswers;
+    const filled = result?.answer ?? selectedAnswer;
+
+    if (filled?.kind === "fillBlank") {
+      return filled.userAnswers;
     }
 
     return Array.from({ length: blankCount }, () => null);
