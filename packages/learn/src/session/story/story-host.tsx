@@ -4,7 +4,7 @@ import { type CertificateFacts } from "@zoonk/core/certificates/certificate-cont
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
 import { type CertificateLinks } from "@zoonk/utils/certificate-links";
 import { type ReactNode, createContext, use } from "react";
-import { type StudyMomentView } from "../session-types";
+import { type StoryMoment } from "../session-types";
 import { type StoryEnd } from "./story";
 
 /**
@@ -25,7 +25,7 @@ export type StoryHost = {
   renderUpNext?: (input: {
     extra: ReactNode;
     hosted: boolean;
-    moment: StudyMomentView;
+    moment: StoryMoment;
     story: StoryEnd;
   }) => ReactNode;
   /** Whether the learner keeps Sounds on; haptics play either way. */

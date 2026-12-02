@@ -5,7 +5,7 @@ import { type TestOutStart, TestOutStartLink } from "../../_components/test-out-
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../../learn-context";
 import { getQueuedLesson } from "../queued-lesson";
-import { type StudyBlock, type StudyMomentView } from "../session-types";
+import { type StoryMoment, type StudyBlock } from "../session-types";
 import { Story, type StoryEnd, type StoryOpening } from "./story";
 import { type StoryBeat } from "./story-beats";
 import { useStoryHost } from "./story-host";
@@ -25,7 +25,7 @@ const OWN_START_SCREENS: ReadonlySet<StudyBlock["screen"]> = new Set([
  * quiz. A cap holds the stop whatever its lesson's state, and its screen waits for nothing, so
  * that one is drawn in place too.
  */
-function opensElsewhere({ availability, block }: NonNullable<StudyMomentView["next"]>): boolean {
+function opensElsewhere({ availability, block }: NonNullable<StoryMoment["next"]>): boolean {
   if (OWN_START_SCREENS.has(block.screen)) {
     return true;
   }
@@ -33,7 +33,7 @@ function opensElsewhere({ availability, block }: NonNullable<StudyMomentView["ne
   return availability?.status !== "limitReached" && getQueuedLesson(block) !== "ready";
 }
 
-function getNext(moment: StudyMomentView) {
+function getNext(moment: StoryMoment) {
   return moment.sessionCompleted ? null : moment.next;
 }
 
@@ -41,7 +41,7 @@ function getNext(moment: StudyMomentView) {
  * After a run of easy lessons core offers the chapter's test; before a new chapter the next
  * lesson's can be taken. Either way it's one row, the one Today uses.
  */
-function getTestChapterId(moment: StudyMomentView): string | null {
+function getTestChapterId(moment: StoryMoment): string | null {
   if (moment.testOutOffer) {
     return moment.testOutOffer.chapterId;
   }
@@ -79,7 +79,7 @@ export function SessionStory({
   hosted?: boolean;
   /** The last screen's own way on, where the host leaves by a link instead of `onContinue`. */
   lastActions?: ReactNode;
-  moment: StudyMomentView;
+  moment: StoryMoment;
   /** An offer to check the learner's level, after a run of easy lessons. */
   offer?: ReactNode;
   onContinue?: () => Promise<boolean>;

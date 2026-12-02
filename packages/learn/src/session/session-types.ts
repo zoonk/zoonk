@@ -27,10 +27,23 @@ export type StudySessionSummary = Extract<
 
 export type StudyMomentView = StudyBlockCompletionView;
 
+/** The day's queue a story ends on, with the offers only a block's own result makes. */
+export type StoryMoment = Pick<
+  StudyMomentView,
+  | "blocks"
+  | "finishedChapterId"
+  | "goalId"
+  | "localDate"
+  | "minutes"
+  | "next"
+  | "sessionBar"
+  | "sessionCompleted"
+  | "sessionId"
+> &
+  Partial<Pick<StudyMomentView, "finishedChapter" | "testOutOffer">>;
+
 /** Whether the queue's next start is admitted, said with the result before it. */
-export type NextStartAvailability = NonNullable<
-  NonNullable<StudyMomentView["next"]>["availability"]
->;
+export type NextStartAvailability = NonNullable<NonNullable<StoryMoment["next"]>["availability"]>;
 
 export type StudyQuestionAnswer = QuestionAnswer;
 
