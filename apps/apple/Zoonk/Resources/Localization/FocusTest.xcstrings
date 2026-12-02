@@ -1358,65 +1358,6 @@
         }
       }
     },
-    "See all subjects" : {
-      "comment" : "Opens every subject with how its Focus test answers went",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Fächer ansehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver todas las materias"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voir toutes les matières"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vedi tutte le materie"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべての科目を見る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전체 과목 보기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zobacz wszystkie przedmioty"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver todas as matérias"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm branşları gör"
-          }
-        }
-      }
-    },
     "See my result" : {
       "comment" : "Button that ends the Focus test with the answers given so far and shows its result.",
       "localizations" : {
@@ -3067,6 +3008,61 @@
           }
         }
       }
+    },
+    "%lld of %lld" : {
+      "comment" : "A subject's right answers of those chosen, as in “1 of 4”.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "More questions" : {
+      "comment" : "A row on the Focus test's result: more of the test's questions"
+    },
+    "None" : {
+      "comment" : "Beside “Your plan's focus”: the plan gives no subject more time."
+    },
+    "Other subjects" : {
+      "comment" : "Over the Focus test's subjects that aren't in the focus"
+    },
+    "These %lld" : {
+      "comment" : "Beside “Your plan's focus”: the plan gives these subjects more time",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "These %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "These %lld"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "This subject" : {
+      "comment" : "Beside “Your plan's focus”: the plan gives its one subject more time"
+    },
+    "Your choice" : {
+      "comment" : "Beside “Your plan's focus”: the focus is one the learner picked."
+    },
+    "Your plan's focus" : {
+      "comment" : "A row on the Focus test's result: the subjects the plan gives more time"
+    },
+    "not in this test" : {
+      "comment" : "A part the Focus test can't ask about"
     }
   },
   "version" : "1.0"

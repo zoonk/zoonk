@@ -2340,128 +2340,6 @@
         }
       }
     },
-    "Manage in App Store" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Im App Store verwalten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Administrar en el App Store"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gérer dans l’App Store"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestisci su App Store"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Storeで管理する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Store에서 관리하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zarządzaj w App Store"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerenciar na App Store"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Store’da yönet"
-          }
-        }
-      }
-    },
-    "Manage in Google Play" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Google Play verwalten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manage in Google Play"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Administrar en Google Play"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gérer sur Google Play"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestisci su Google Play"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Playで管理する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Play에서 관리하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zarządzaj w Google Play"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerenciar no Google Play"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Play’de yönet"
-          }
-        }
-      }
-    },
     "Manage on the website" : {
       "localizations" : {
         "de" : {
@@ -8455,63 +8333,47 @@
         }
       }
     },
-    "Zoonk added Plus to your account. To change it, write to us." : {
+    "%lld days left" : {
+      "comment" : "On the Plus card of the subscription page, beside the big date: how many days are left until it.",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk hat Plus für dein Konto freigeschaltet. Um das zu ändern, schreib uns."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk agregó Plus a tu cuenta. Para hacer cambios, escríbenos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk a ajouté Plus à ton compte. Pour modifier cet abonnement, écris-nous."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk ha attivato Plus sul tuo account. Per modificare l’abbonamento, scrivici."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ZoonkがアカウントにPlusを追加しました。変更するには、お問い合わせください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk가 계정에 Plus를 추가했어요. 변경하려면 문의해 주세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk włączył pakiet Plus na twoim koncie. Aby to zmienić, napisz do nas."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Zoonk adicionou o Plus à sua conta. Para mudar isso, escreva para a gente."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoonk hesabına Plus ekledi. Değiştirmek için bize yaz."
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld day left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld days left"
+                }
+              }
+            }
           }
         }
       }
+    },
+    "Added by Zoonk" : {
+      "comment" : "On the subscription page, labels Plus that Zoonk added to the learner's account for free."
+    },
+    "Manage" : {
+      "comment" : "At the end of the “Through the website” row: opens the website, where Plus bought there is changed."
+    },
+    "Payment failed" : {
+      "comment" : "Beside Plus on the subscription page when the last renewal payment didn't go through."
+    },
+    "Update payment" : {
+      "comment" : "At the end of the “Through the website” row when the last renewal payment failed: opens the website to fix it."
+    },
+    "What's included" : {},
+    "renews" : {
+      "comment" : "Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”."
+    },
+    "until" : {
+      "comment" : "Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”."
     }
   },
   "version" : "1.0"

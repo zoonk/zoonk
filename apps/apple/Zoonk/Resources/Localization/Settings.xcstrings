@@ -131,64 +131,6 @@
         }
       }
     },
-    "A copy of your memory" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Kopie deiner Erinnerungen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una copia de tu memoria"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une copie des informations mémorisées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una copia della tua memoria"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メモリのコピー"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 메모리 사본"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kopia zapisanych informacji"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma cópia da sua memória"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belleğinin bir kopyası"
-          }
-        }
-      }
-    },
     "A monocle" : {
       "comment" : "What the buddy wears: a monocle",
       "localizations" : {
@@ -1365,64 +1307,6 @@
         }
       }
     },
-    "Download your memory" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Erinnerungen herunterladen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descargar tu memoria"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Télécharger les informations mémorisées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scarica la tua memoria"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メモリをダウンロードする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "메모리 다운로드"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pobierz zapisane informacje"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Baixar sua memória"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belleğini indir"
-          }
-        }
-      }
-    },
     "Edit" : {
       "comment" : "Corrects a remembered fact",
       "localizations" : {
@@ -2012,123 +1896,6 @@
         }
       }
     },
-    "Language" : {
-      "comment" : "Row opening the app's language",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprache"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idioma"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langue"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lingua"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "言語"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "언어"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Język"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idioma"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dil"
-          }
-        }
-      }
-    },
-    "Language and region" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprache und Region"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idioma y región"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langue et région"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lingua e area geografica"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "言語と地域"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "언어 및 지역"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Język i region"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idioma e região"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dil ve bölge"
-          }
-        }
-      }
-    },
     "Learning" : {
       "comment" : "Memory category: learning",
       "localizations" : {
@@ -2184,65 +1951,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öğrenme"
-          }
-        }
-      }
-    },
-    "Lessons" : {
-      "comment" : "Preferences section about lessons",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lektionen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecciones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leçons"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lezioni"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レッスン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "레슨"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lekcje"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aulas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dersler"
           }
         }
       }
@@ -2831,71 +2539,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otto"
-          }
-        }
-      }
-    },
-    "Personal examples, plans that fit your week and calls with %@ that remember what you share" : {
-      "comment" : "What memory does while it's on; the placeholder is the learner's buddy name, Zu unless they renamed it.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Persönliche Beispiele, Pläne, die zu deiner Woche passen, und Gespräche mit %@, bei denen alles Wichtige im Gedächtnis bleibt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personal examples, plans that fit your week and calls with %@ that remember what you share"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ejemplos personales, planes que se adaptan a tu semana y conversaciones con %@ que recuerdan lo que compartes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exemples personnalisés, plans adaptés à ta semaine et conversations avec %@ qui gardent en mémoire ce que tu racontes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esempi personali, piani adatti alla tua settimana e conversazioni con %@ che ricordano ciò che racconti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "共有したことを覚えている%@との会話や、週に合わせた学習計画、個人に合わせた例"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "개인 맞춤 예시, 한 주에 맞는 계획, 공유한 내용을 기억하는 %@와의 대화"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Osobiste przykłady, plany dopasowane do twojego tygodnia i rozmowy, w których %@ pamięta to, co opowiadasz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exemplos personalizados, planos que cabem na sua semana e conversas com %@ que lembram do que você conta"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paylaştıklarını hatırlayan %@ ile sohbetler, kişisel örnekler ve haftana uyan planlar"
           }
         }
       }
@@ -3546,64 +3189,6 @@
         }
       }
     },
-    "So examples and exams match your country." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Damit Beispiele und Prüfungen zu deinem Land passen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para que los ejemplos y exámenes se adapten a tu país."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour adapter les exemples et les examens à ton pays."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Così esempi ed esami sono adatti al tuo paese."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "国に合わせた例や試験を表示します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "선택한 나라에 맞는 예시와 시험을 보여 드려요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dzięki temu dopasujemy przykłady i egzaminy do twojego kraju."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para adaptar os exemplos e as provas ao seu país."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Böylece örnekler ve sınavlar ülkene uygun olur."
-          }
-        }
-      }
-    },
     "Sounds" : {
       "comment" : "Switch for the lessons' sounds",
       "localizations" : {
@@ -4190,64 +3775,6 @@
         }
       }
     },
-    "When you get it right or finish" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn du richtig antwortest oder fertig bist"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando aciertas o terminas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quand tu réponds correctement ou que tu termines"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando rispondi bene o finisci"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正解したときや学習を終えたとき"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정답을 맞히거나 학습을 마쳤을 때"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gdy odpowiesz poprawnie lub skończysz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando você acerta ou termina"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doğru cevap verdiğinde veya bitirdiğinde"
-          }
-        }
-      }
-    },
     "Where you live" : {
       "comment" : "Row with the country the learner lives in, which they tell us",
       "localizations" : {
@@ -4543,7 +4070,7 @@
       }
     },
     "Your buddy" : {
-      "comment" : "Preferences section about the buddy",
+      "comment" : "Preferences: over the buddy's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4776,6 +4303,9 @@
           }
         }
       }
+    },
+    "App language" : {
+      "comment" : "Row opening the language the app shows"
     }
   },
   "version" : "1.0"

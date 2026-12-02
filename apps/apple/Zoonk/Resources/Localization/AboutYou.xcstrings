@@ -275,7 +275,7 @@
       }
     },
     "Add" : {
-      "comment" : "About you row value for an answer whose facts were deleted in Memory\nAdds the tool typed in the box as a chip",
+      "comment" : "Adds the tool typed in the box as a chip",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -452,7 +452,7 @@
       }
     },
     "Conditions" : {
-      "comment" : "About you row: health conditions",
+      "comment" : "Health conditions or disabilities the learner chose to save.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -506,65 +506,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sağlık durumun"
-          }
-        }
-      }
-    },
-    "Do" : {
-      "comment" : "About you row: what the learner likes to do",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktivitäten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hacer"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activités"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attività"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好きなこと"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "즐기는 활동"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zajęcia"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fazer"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yapmayı sevdiklerin"
           }
         }
       }
@@ -1867,183 +1808,6 @@
         }
       }
     },
-    "Listen" : {
-      "comment" : "About you row: what the learner likes to listen to",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hören"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escuchar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Écouter"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ascolto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "聴くもの"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "즐겨 듣는 것"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Słuchanie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvir"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dinlediklerin"
-          }
-        }
-      }
-    },
-    "Memory is off, so Zoonk isn't using your day or what you do for fun. Turn it on in Memory to change them." : {
-      "comment" : "About you while memory is off; opens Memory",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Gedächtnis ist ausgeschaltet, deshalb nutzt Zoonk deine Angaben zum Alltag und zu deinen Freizeitinteressen nicht. Schalt es unter „Gedächtnis“ ein, um diese Angaben zu ändern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memoria está desactivada, así que Zoonk no usa los datos sobre tu día ni sobre lo que haces para divertirte. Actívala en Memoria para cambiarlos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La fonction Mémoire est désactivée, donc Zoonk n’utilise pas les informations sur ton quotidien ou tes loisirs. Active-la dans Mémoire pour les modifier."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La Memoria è disattivata, quindi Zoonk non usa le informazioni sulla tua giornata o su ciò che fai nel tempo libero. Attivala in Memoria per modificarle."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メモリがオフのため、Zoonkは日常生活や趣味の情報を使っていません。編集するには「メモリ」でオンにしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "메모리가 꺼져 있어서 Zoonk가 일상이나 취미 정보를 활용하지 않아요. 이 정보를 수정하려면 메모리에서 기능을 켜세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pamięć jest wyłączona, więc Zoonk nie korzysta z informacji o twojej codzienności ani o tym, co robisz dla przyjemności. Włącz ją w sekcji Pamięć, aby je zmienić."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Memória está desativada, então o Zoonk não usa as informações sobre sua rotina ou o que você faz para se divertir. Ative essa opção em Memória para mudar essas informações."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bellek kapalı olduğu için Zoonk günlük hayatın ve keyif aldığın uğraşlarla ilgili bilgileri kullanmıyor. Bunları değiştirmek için Bellek bölümünden bu özelliği aç."
-          }
-        }
-      }
-    },
-    "Not answered" : {
-      "comment" : "About you row value",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht beantwortet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin responder"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans réponse"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Senza risposta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未回答"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 답변하지 않음"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brak odpowiedzi"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sem resposta"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevaplanmadı"
-          }
-        }
-      }
-    },
     "Not shared" : {
       "comment" : "About you row value for a declined question",
       "localizations" : {
@@ -2338,124 +2102,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sana yardımcı olanları seç."
-          }
-        }
-      }
-    },
-    "Play" : {
-      "comment" : "About you row: sports and games the learner likes to play",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spielen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jugar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jouer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giochi e sport"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スポーツ・ゲーム"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "즐기는 스포츠와 게임"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gry i sport"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jogar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oynadıkların"
-          }
-        }
-      }
-    },
-    "Read" : {
-      "comment" : "About you row: what the learner likes to read",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lesen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leer"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lire"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lettura"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "読むもの"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "즐겨 읽는 것"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czytanie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ler"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Okudukların"
           }
         }
       }
@@ -2869,65 +2515,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başla"
-          }
-        }
-      }
-    },
-    "Watch" : {
-      "comment" : "About you row: what the learner likes to watch",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anschauen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regarder"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa guardi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "見るのが好きなもの"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "즐겨 보는 것"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oglądanie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assistir"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İzlediklerin"
           }
         }
       }
@@ -3875,65 +3462,6 @@
         }
       }
     },
-    "What you tell us here shapes your examples and your buddy. Everything is optional." : {
-      "comment" : "What the About you page is for",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit deinen Angaben hier passen wir deine Beispiele und deinen Buddy an dich an. Alles ist freiwillig."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usamos lo que nos cuentes aquí para personalizar tus ejemplos y tu compa. Todo es opcional."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que tu nous dis ici nous aide à adapter tes exemples et ton binôme. Tout est facultatif."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con quello che ci racconti qui personalizziamo i tuoi esempi e il tuo socio. È tutto facoltativo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ここで教えてもらった内容を、学習で使う例や相棒に生かします。回答はすべて任意です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "여기서 알려 준 내용을 예시와 짝꿍에 반영해요. 모든 항목은 선택 사항이에요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dzięki temu, co nam tu opowiesz, dopasujemy do ciebie przykłady i kumpla. Wszystko jest opcjonalne."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que você conta aqui ajuda a adaptar seus exemplos e seu colega. Tudo é opcional."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Burada anlattıkların örneklerini ve arkadaşını şekillendirir. Her şey isteğe bağlı."
-          }
-        }
-      }
-    },
     "What you've studied" : {
       "comment" : "About you row",
       "localizations" : {
@@ -4287,6 +3815,39 @@
           }
         }
       }
+    },
+    "%lld of %lld answered" : {
+      "comment" : "About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld answered"
+          }
+        }
+      }
+    },
+    "Turn on Memory" : {
+      "comment" : "About you while memory is off: opens Memory to turn it on"
+    },
+    "What you do for fun" : {
+      "comment" : "What the learner likes to do for fun."
+    },
+    "What you listen to" : {
+      "comment" : "What the learner likes to listen to."
+    },
+    "What you play" : {
+      "comment" : "What the learner likes to play."
+    },
+    "What you read" : {
+      "comment" : "What the learner likes to read."
+    },
+    "What you watch" : {
+      "comment" : "What the learner likes to watch."
+    },
+    "Your answers shape your examples and your buddy." : {},
+    "“Your day” and “For fun” need Memory." : {
+      "comment" : "About you while memory is off: the two groups it can't change"
     }
   },
   "version" : "1.0"

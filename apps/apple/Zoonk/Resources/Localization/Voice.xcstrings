@@ -4716,65 +4716,6 @@
         }
       }
     },
-    "No words to say again today." : {
-      "comment" : "Nothing due in a pronunciation round",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute gibt es keine Wörter, die du noch einmal aussprechen musst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No tienes palabras que repetir hoy."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun mot à redire aujourd’hui."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessuna parola da ripetere oggi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日はもう一度声に出して言う単語はありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘 다시 소리 내어 말할 단어가 없어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na dziś nie ma słów do powtórzenia."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhuma palavra para repetir hoje."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün tekrar söylemen gereken kelime yok."
-          }
-        }
-      }
-    },
     "Not rated" : {
       "comment" : "A criterion without an estimate",
       "localizations" : {
@@ -4948,65 +4889,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu kez bir şey söylenmedi"
-          }
-        }
-      }
-    },
-    "Nothing to say again" : {
-      "comment" : "No pronunciation round found",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nichts zum Wiederholen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay nada que repetir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun mot à répéter"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niente da ripetere"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "もう一度声に出して言う単語はありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 소리 내어 말할 단어가 없어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brak słów do powtórzenia"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada para repetir"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tekrar söylenecek kelime yok"
           }
         }
       }
@@ -11454,7 +11336,9 @@
           }
         }
       }
-    }
+    },
+    "No words to say again today" : {},
+    "Words that were hard to say come back here." : {}
   },
   "version" : "1.0"
 }
