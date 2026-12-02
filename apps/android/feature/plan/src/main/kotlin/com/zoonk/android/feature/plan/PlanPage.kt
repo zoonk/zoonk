@@ -111,6 +111,8 @@ class PlanLinks(
 
     fun exam() = open(AppRoute.Exam)
 
+    fun mocks() = open(AppRoute.MockChooser)
+
     fun mindMaps() = open(AppRoute.MindMaps())
 
     fun completedLessons() = open(AppRoute.CompletedLessons)

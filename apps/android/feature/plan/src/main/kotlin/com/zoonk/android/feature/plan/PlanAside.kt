@@ -45,8 +45,8 @@ import com.zoonk.api.models.PlanSteering
 import kotlinx.datetime.toJavaLocalDate
 
 /**
- * Main's "More": the lessons saved and already done and the mind maps, which the drawer lists on wide windows instead, then the
- * exam's page, which the page's menu holds beside the aside.
+ * Main's "More": an exam's mock exams, the lessons saved and already done and the mind maps, which the drawer lists on wide
+ * windows instead, then the exam's page, which the page's menu holds beside the aside.
  */
 @Composable
 internal fun MoreSection(
@@ -63,6 +63,7 @@ internal fun MoreSection(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.plan_more))
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            if (showsExam) LinkRow(R.drawable.ic_timer, stringResource(R.string.plan_mock_exams), links::mocks)
             if (savedLessons) LinkRow(R.drawable.ic_bookmark, stringResource(R.string.navigation_saved_lessons), links::savedLessons)
             if (completedLessons) {
                 LinkRow(
