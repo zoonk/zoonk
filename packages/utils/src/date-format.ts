@@ -160,7 +160,7 @@ export function getMonthYearParts({
 
 const REFERENCE_SUNDAY = Date.parse("2023-01-01T00:00:00Z");
 
-/** A weekday's name from its number, Sunday 0: "Tuesday" or "Tue". */
+/** A weekday's name from its number, Sunday 0: "Tuesday", "Tue" or "T". */
 export function formatWeekdayName({
   locale,
   weekday,
@@ -168,7 +168,7 @@ export function formatWeekdayName({
 }: {
   locale: string;
   weekday: number;
-  width?: "long" | "short";
+  width?: "long" | "narrow" | "short";
 }): string {
   return new Intl.DateTimeFormat(getFormattingLocale(locale), {
     timeZone: "UTC",
