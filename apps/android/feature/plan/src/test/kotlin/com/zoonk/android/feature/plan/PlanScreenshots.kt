@@ -20,8 +20,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
@@ -238,7 +238,14 @@ class PlanScreenshots {
         compose.waitForIdle()
         compose.onNodeWithText("See").tapForRender()
         compose.waitForIdle()
-        write("plan-exam-suggestion-sheet", compose.onAllNodes(isRoot()).onLast().captureRender().asAndroidBitmap())
+        write(
+            "plan-exam-suggestion-sheet",
+            compose
+                .onAllNodes(isRoot())
+                .onLast()
+                .captureRender()
+                .asAndroidBitmap(),
+        )
     }
 
     @Test
