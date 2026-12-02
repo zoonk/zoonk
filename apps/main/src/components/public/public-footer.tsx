@@ -23,7 +23,7 @@ import { PageStartMark } from "./page-start";
 const COPYRIGHT_YEAR = String(new Date().getFullYear());
 
 const LIST_TITLE_CLASS = "text-foreground text-sm font-medium";
-const GROUP_TITLE_CLASS = "text-compact flex min-h-9 items-end pb-1 opacity-80";
+const GROUP_TITLE_CLASS = "text-compact flex min-h-9 items-end pb-1";
 
 const LIST_LINK_CLASS =
   "hover:text-foreground focus-visible:ring-ring/50 hit-area relative inline-flex min-h-9 items-center rounded-md outline-none focus-visible:ring-[3px]";
