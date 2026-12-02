@@ -9,7 +9,7 @@ import {
 } from "./checkpoint-fixtures";
 import { expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
-import { openAs, pressUntil } from "./study-day";
+import { openAs, pressThrough, pressUntil } from "./study-day";
 
 const question = (number: number) => `Question ${number} of ${CHECKPOINT_QUESTIONS}`;
 
@@ -48,13 +48,20 @@ test.describe("A checkpoint from today's session", () => {
 
     await pressUntil(
       () => page.keyboard.press("Enter"),
-      page.getByRole("heading", { level: 1, name: /^Done in /u }),
+      page.getByRole("heading", { level: 1, name: "Done for today" }),
     );
 
     // The summary's address may name its goal once it's read (`?goal=`), so only its path counts.
     await expect(page).toHaveURL((url) => url.pathname === "/session");
     await expect(ceremony).toBeHidden();
-    await expect(page.getByRole("link", { name: "Finish" })).toBeVisible();
+
+    // The day's end shows its screens one at a time, and the last one holds Finish.
+    await pressThrough(
+      page,
+      () => page.keyboard.press("Enter"),
+      page.getByRole("link", { name: "Finish" }),
+    );
+
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/today$/u);
 

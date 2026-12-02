@@ -283,6 +283,32 @@ export async function pressUntil(
   }).toPass({ timeout: 10_000 });
 }
 
+/**
+ * A finished task's story and the day's end show one screen per press, each under its own title, so
+ * this presses once per screen until `arrived` shows.
+ */
+export async function pressThrough(page: Page, press: () => Promise<void>, arrived: Locator) {
+  const title = page.getByRole("heading", { level: 1 }).first();
+  const readTitle = () => title.textContent({ timeout: 1000 }).catch(() => null);
+
+  await expect(async () => {
+    if (await arrived.isVisible()) {
+      return;
+    }
+
+    const before = await readTitle();
+    await press();
+
+    await expect
+      .poll(async () => (await arrived.isVisible()) || (await readTitle()) !== before, {
+        timeout: ARRIVED_TIMEOUT_MS,
+      })
+      .toBe(true);
+
+    await expect(arrived).toBeVisible({ timeout: 1 });
+  }).toPass({ intervals: [0], timeout: 15_000 });
+}
+
 export async function answerRight(page: Page, question: RegExp | string) {
   await expect(page.getByRole("heading", { name: question })).toBeVisible();
   const right = page.getByRole("radio", { exact: true, name: "Right answer" });

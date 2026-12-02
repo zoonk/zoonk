@@ -112,7 +112,7 @@ test.describe("Map review", () => {
     });
 
     await expect(page).toHaveURL(/\/today$/u);
-    await expect(page.getByRole("heading", { name: "Review done" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Review complete" })).toHaveCount(0);
 
     await page.context().close();
   });
