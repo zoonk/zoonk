@@ -117,7 +117,7 @@ struct TodaySessionSection: View {
 
     if let next {
       // The next block grows: its title a size up, its subject and its test on a line of their own.
-      VStack(alignment: .blockTitle, spacing: 10) {
+      UnderBlockTitle(spacing: 10) {
         blockButton(next, isNext: true)
           .contentShape(.rect)
 
@@ -691,6 +691,24 @@ struct NextBlockLine: View {
 
   var body: some View {
     if subject != nil || refusal != nil || testChapter != nil {
+      // Main's wrapping line: the test keeps to the end, on a line of its own when there's no room.
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 8) {
+          facts
+          Spacer(minLength: 0)
+          test
+        }
+
+        VStack(alignment: .leading, spacing: 8) {
+          facts
+          test.frame(maxWidth: .infinity, alignment: .trailing)
+        }
+      }
+    }
+  }
+
+  @ViewBuilder private var facts: some View {
+    if subject != nil || refusal != nil {
       HStack(spacing: 8) {
         if let subject {
           Text(subject)
@@ -703,23 +721,23 @@ struct NextBlockLine: View {
             .typeStyle(.meta)
             .foregroundStyle(.mutedForeground)
         }
+      }
+    }
+  }
 
-        Spacer(minLength: 0)
-
-        if let testChapter {
-          Button {
-            takeTest(testChapter)
-          } label: {
-            Label {
-              Text("Take the test", tableName: "Today")
-            } icon: {
-              Image(systemName: "forward")
-            }
-          }
-          .buttonStyle(.outline)
-          .controlSize(.small)
+  @ViewBuilder private var test: some View {
+    if let testChapter {
+      Button {
+        takeTest(testChapter)
+      } label: {
+        Label {
+          Text("Take the test", tableName: "Today")
+        } icon: {
+          Image(systemName: "forward")
         }
       }
+      .buttonStyle(.outline)
+      .controlSize(.small)
     }
   }
 
@@ -741,6 +759,48 @@ struct NextBlockLine: View {
 
   private var testChapter: String? {
     block.canTestOut ? block.chapterId : nil
+  }
+}
+
+/// A row over a line that starts where the row's title does and ends where the row does, so the
+/// line never pushes the row wider than its cell.
+private struct UnderBlockTitle: Layout {
+  var spacing: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let row = subviews.first else { return .zero }
+
+    let rowSize = row.sizeThatFits(proposal)
+    let width = proposal.width ?? rowSize.width
+    let line = lineSize(subviews, row: row, width: width)
+
+    return CGSize(
+      width: width, height: rowSize.height + (line.height > 0 ? spacing + line.height : 0))
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    guard let row = subviews.first else { return }
+
+    let rowProposal = ProposedViewSize(width: bounds.width, height: nil)
+    let rowDimensions = row.dimensions(in: rowProposal)
+    row.place(at: bounds.origin, proposal: rowProposal)
+
+    guard subviews.count > 1 else { return }
+
+    let inset = min(max(0, rowDimensions[.blockTitle]), bounds.width)
+    subviews[1].place(
+      at: CGPoint(x: bounds.minX + inset, y: bounds.minY + rowDimensions.height + spacing),
+      proposal: ProposedViewSize(width: bounds.width - inset, height: nil))
+  }
+
+  private func lineSize(_ subviews: Subviews, row: LayoutSubview, width: CGFloat) -> CGSize {
+    guard subviews.count > 1 else { return .zero }
+
+    let inset = min(
+      max(0, row.dimensions(in: ProposedViewSize(width: width, height: nil))[.blockTitle]), width)
+    return subviews[1].sizeThatFits(ProposedViewSize(width: width - inset, height: nil))
   }
 }
 
