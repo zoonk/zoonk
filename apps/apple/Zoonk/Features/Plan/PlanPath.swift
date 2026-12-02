@@ -90,19 +90,37 @@ struct PlanPathRows: View {
       (phases.first { phase in phase.chapters.contains { $0.state == .current } }
       ?? phases.first { $0.state == .current })?.index
     let beforeFinish = phases.filter { $0.kind != .afterExam }
+    let afterFinish = phases.filter { $0.kind == .afterExam }
+    let rail = PathRail(phases: phases)
 
-    ForEach(beforeFinish) { phase in
+    Group {
+      rows(beforeFinish: beforeFinish, afterFinish: afterFinish, open: open, rail: rail)
+    }
+    .railPath()
+  }
+
+  @ViewBuilder
+  private func rows(
+    beforeFinish: [PlanPhase], afterFinish: [PlanPhase], open: Int?, rail: PathRail
+  ) -> some View {
+    ForEach(Array(beforeFinish.enumerated()), id: \.element.id) { position, phase in
       PlanPhaseRow(
-        context: context, phase: phase, isOpen: phase.index == open)
+        context: context, phase: phase, isOpen: phase.index == open, rail: rail.state(phase),
+        edge: position == 0 ? .start : nil)
     }
 
+    // The goal's flag ends the line, unless what comes after the exam goes on from it.
     PlanMarkedRow(title: Text(context.goal.displayName), when: planFinish(context)) {
       Image(systemName: "flag")
     }
+    .railNode(
+      context.plan.status?.kind == .finished ? .walked : .ahead,
+      edge: beforeFinish.isEmpty ? .start : afterFinish.isEmpty ? .end : nil)
 
-    ForEach(phases.filter { $0.kind == .afterExam }) { phase in
+    ForEach(Array(afterFinish.enumerated()), id: \.element.id) { position, phase in
       PlanPhaseRow(
-        context: context, phase: phase, isOpen: phase.index == open)
+        context: context, phase: phase, isOpen: phase.index == open, rail: rail.state(phase),
+        edge: position == afterFinish.count - 1 ? .end : nil)
     }
   }
 }
@@ -127,6 +145,8 @@ private struct PlanPhaseRow: View {
   let context: PlanContext
   let phase: PlanPhase
   let isOpen: Bool
+  let rail: RailState
+  let edge: RailEdge?
 
   private var disclosure: PlanStore.PhaseDisclosure {
     store.phaseDisclosure(goalId: context.goal.id, phase: phase.index)
@@ -166,9 +186,12 @@ private struct PlanPhaseRow: View {
       header(next: false)
     } else {
       DisclosureGroup(isExpanded: expansion) {
-        chapterRows
-        leftOutRows
-        events
+        Group {
+          chapterRows
+          leftOutRows
+          events
+        }
+        .railBeside(edge == .end ? nil : rail == .walked ? .walked : .ahead)
       } label: {
         // Open, a phase named like one of its chapters goes by its place, so the two rows don't read
         // the same; the current phase keeps its name, as main's does.
@@ -296,7 +319,7 @@ private struct PlanPhaseRow: View {
       context: context, phase: phase,
       description: foldsLeftOut && phase.outOfPlan == .topics(phase.leftOutTopics.count)
         ? nil : meta,
-      next: next, byPlace: byPlace)
+      next: next, byPlace: byPlace, rail: (rail, edge))
   }
 
   private var meta: Text? {
@@ -353,6 +376,9 @@ struct PlanPhaseLabel: View {
   var next = false
   /// "Phase 2", for a phase named like one of the chapters under it.
   var byPlace = false
+  /// Its node on the path's rail, else its status mark.
+  var rail: (state: RailState, edge: RailEdge?)?
+  var monthly = false
 
   var body: some View {
     let title = Text(byPlace ? phase.placeName : phase.label)
@@ -360,17 +386,22 @@ struct PlanPhaseLabel: View {
       .foregroundStyle(phase.state == .done ? Color.mutedForeground : Color(.foreground))
 
     ListRow(title, description: description, stackedLeadingSpacing: 4) {
-      StatusMark(status: next ? .next : phase.mark)
+      if rail != nil {
+        PhaseNode(state: phase.state)
+      } else {
+        StatusMark(status: next ? .next : phase.mark)
+      }
     } trailing: {
       end?.when
         .accessibilityHidden(true)
     }
+    .railNode(rail?.state, edge: rail?.edge)
     .accessibilityElement(children: .combine)
     .accessibilityValue(Text(verbatim: spokenState))
   }
 
   private var end: PhaseEnd? {
-    context.isPaused ? nil : context.plan.phaseEnd(phase)
+    context.isPaused ? nil : context.plan.phaseEnd(phase, monthly: monthly)
   }
 
   /// "You are here" on the current phase, then its end.

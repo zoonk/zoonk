@@ -179,7 +179,8 @@ extension GoalPlan {
   /// estimate while it's ahead, and while it's current with its challenge, which has no booked
   /// day, still to come. A phase that ends on its challenge's day is an estimate too, and so is
   /// every phase of a plan whose own date is one, since its phases are laid out back from it.
-  func phaseEnd(_ phase: PlanPhase) -> PhaseEnd? {
+  /// `monthly` gives every phase its month, for a plan seen whole before it starts.
+  func phaseEnd(_ phase: PlanPhase, monthly: Bool = false) -> PhaseEnd? {
     guard phase.state == .current || phase.state == .upcoming else {
       return nil
     }
@@ -205,9 +206,11 @@ extension GoalPlan {
       phase.endingChallengeDay != nil || schedule.targetDateEstimated
       || (learns && (ahead || phase.checkpoint?.state == .upcoming))
 
+    let grain = phaseGrain(lastDay, phase: phase, estimate: isEstimate)
+
     return PhaseEnd(
-      lastDay, estimate: isEstimate,
-      grain: phaseGrain(lastDay, phase: phase, estimate: isEstimate), today: today)
+      lastDay, estimate: isEstimate, grain: monthly && grain == .day ? .month : grain,
+      today: today)
   }
 
   /// When the plan finished, or the goal's date or estimated end while it's under way.

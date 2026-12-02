@@ -109,6 +109,9 @@ extension EnvironmentValues {
   @Entry fileprivate var pageColumnFillsRoom = false
   /// Inside a sheet (`zoonkSheet()`).
   @Entry var isInSheet = false
+  /// Rows drawn on a path's rail: no hairline crosses the line, so a fold or a current row keeps
+  /// them hidden too.
+  @Entry var hidesRowSeparators = false
   /// How far folds moved a row's content in from its column's edge, so the current row's band
   /// still spans the column.
   @Entry var rowIndent: CGFloat = 0
@@ -166,6 +169,7 @@ private struct CurrentRow: ViewModifier {
   let isCurrent: Bool
 
   @Environment(\.rowIndent) private var rowIndent
+  @Environment(\.hidesRowSeparators) private var hidesRowSeparators
 
   func body(content: Content) -> some View {
     content
@@ -178,7 +182,7 @@ private struct CurrentRow: ViewModifier {
             .padding(.leading, -rowIndent)
         }
       }
-      .listRowSeparator(isCurrent ? .hidden : .automatic)
+      .listRowSeparator(isCurrent || hidesRowSeparators ? .hidden : .automatic)
       .containerValue(\.hidesSeparatorsAround, isCurrent)
   }
 }
