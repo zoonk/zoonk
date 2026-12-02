@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { readMissionDocument } from "../missions/catalog";
 import { settleMissions } from "../missions/settle-missions";
+import { withCappedNext } from "./capped-next";
 import { loadStudySessionView } from "./load-session-view";
 import { type PlannedStudyDay } from "./plan-study-day";
 import { type StudySessionView } from "./session-view";
@@ -42,7 +43,8 @@ export async function loadOpenedDayView({
   });
 
   if (!needsMissionSettlement(session, view)) {
-    return view;
+    const capped = await withCappedNext({ userId, view });
+    return capped.view;
   }
 
   await settleMissions({ revalidation: "skip", sessionId: session.id, timeZone, userId });
@@ -52,5 +54,13 @@ export async function loadOpenedDayView({
     where: { id: session.id },
   });
 
-  return loadStudySessionView({ session: current, showsMapReview, timeZone, userId });
+  const refreshed = await loadStudySessionView({
+    session: current,
+    showsMapReview,
+    timeZone,
+    userId,
+  });
+
+  const capped = await withCappedNext({ userId, view: refreshed });
+  return capped.view;
 }

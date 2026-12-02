@@ -7,7 +7,6 @@
   "stats_answer_more": "71e9e2a69a5d5df9cacb1eb6cfb844f9d011063329ac336d8f24021ff6fc1310",
   "stats_answers_to_count": "2cba2f2fdcace6685ea0808cd1522d49bede1df05570b11fab55ea3f3de0e09e",
   "stats_any_day": "2ee96da0346b29d2173ca67a2ac6fab56385e7000be95364d57f7f7cee4958d2",
-  "stats_any_time": "0eaf6fbb0457242d71ed8f47763e9cf8530d3a9bbb0d0de067059dc6679908b7",
   "stats_belt_black": "97f8131281bff8b71a6e951df2e46b9f2fa591668d4927072f0175a0fb7fb72d",
   "stats_belt_blue": "f31dab86824293f575ec2e4b92aad68cf05f67dad85af35740389176c55a8e14",
   "stats_belt_brown": "ab65829306f93b7916e70fe3aed0160d053c1d7c58d21dd53cf4f058e18ee6ce",
@@ -22,21 +21,14 @@
   "stats_belt_white": "5b556b242b93134fb22f976cc31cc71c0cf7c121cd5e18815017ca94cfd41f27",
   "stats_belt_yellow": "f4dec2345f0b0ec8c1893c8533e8e4b71ee3041c7e32badbfd6c25f05a627a0a",
   "stats_best_day": "5594002f27e440769998407d05d75bfca5c7c26b77dd7206c12e030b91f58323",
-  "stats_best_day_is": "a3fe8ffe1908ddf2ac9debff6c83bbcb7e075c2d26937160f7415eb1e38f3f7e",
   "stats_best_time": "6b7587fbbfc71cf0dc1c8619add2106ecb0090e77b90f75e317cee60532856a3",
-  "stats_best_time_afternoon": "d2d2c8f0203d76a6e1203e9a87fba4c2f8de2c6200eed42710d73c7dc4a09710",
-  "stats_best_time_evening": "0cd427a22a2f2f6470d6f9b27075acf510154f3a951e7ff9314b3b91b32bb672",
-  "stats_best_time_morning": "fb17f48bd8f04a945d09b122fdbba9618bcf90cd3a6a45caf972832590883f87",
-  "stats_best_time_night": "799ed938045a05d2fb76601db61428454aa7eec04f8e0d360c0020a3febf3aa1",
   "stats_calendar_activity_summary": "aee3de24a7d2d68f1edec9620f6f6640a0241692026ad101fa23d79643b452d1",
-  "stats_days_same": "17a7be8d931e33ed9c9de4ec3332f53875b52627a96c1b7a02ba07b44fc42191",
   "stats_empty_line": "18f3060f30500a25c80c8ff73796578e348c19332b20b6dee694a950811ccc4e",
   "stats_empty_title": "d6dab6971f6c6c73df87d6d7004718a10721a9f4eb5b3a2e307caa2e88f70c9a",
   "stats_energy": "d22491c2910a2442d1fd85e975d2d897c4adf2ca914187f2858b3cfb5002250c",
   "stats_energy_amount": "e2f98b4b7ca49f99885c5894bf70874a4be898f9b685ce9bc41414c167e4c653",
   "stats_evening": "c8df8e6c13ceee7afc1329c9792b632abf1a96b960113e55f21aa3a85875e696",
   "stats_every_belt": "57b79a02c67e45c91c12cd56956b771e069b3095c7270c0d459e1b7e735147e5",
-  "stats_few_answers_legend": "cf0e33bc3f2d88b4b380a1f3371261d7722df8dd3d4b96fdc2ff0857096c2e74",
   "stats_go_to_today": "4271a6a28487ec64610c4d35b5d5fe4fe6932ad361d36f97da7873275575cc9f",
   "stats_less": "bdcb21d895d63930bd80ed0109afcfab3df8d92b1ef34fdc91acaf7c58741651",
   "stats_lesson_count": "5a04a1bf8d9bb55f440ae3f5690b8bf8d0bdb157b81e2559515878966e567e82",
@@ -51,7 +43,6 @@
   "stats_overview": "a6a615115eb749bc9c117fc5cec6cd9071c0218cef4b63cd75287e03b563d8d9",
   "stats_part_failed": "bb8f42070e64c2f4d76b2e4e6186514bd85a3c0e858e2d124d3a3e03c0481723",
   "stats_past_6_months": "3c73d4b58b785792e0d9c6505624b55346cb9f142df1f8544fbb919f9ce3fe81",
-  "stats_past_90_days": "d7a1ec146ef2524cfb94cb6dc1b7aedadb6607d5654f1680754d71b05be093cc",
   "stats_past_year": "299c03e60c939909aa7f332bb39db08f6b083658705d3eed0d93fe535dbbc072",
   "stats_patterns": "82e493daf98856c796c25c39b42b83f7e99d90e33e7f1d85b3d667296e612dca",
   "stats_right_in_last_days": "dde05a89d3196422b65c682a3314c8ef47953571d0582b61579bc98d50c62689",
@@ -59,9 +50,6 @@
   "stats_score_across": "646b29d81008a8bb8a18f0f91c5a54a2f7d7414b7c72edb59b3a468098aa0d1c",
   "stats_score_trend": "26c1aceed3ff333f8999395a35054195f23123f88f501cbae09185075422eb00",
   "stats_score_week": "e80317ca01d8e7c0eeba40577e4834e6340574d4535eb109c5a668d581a1617f",
-  "stats_throughout_day": "c6298c26e77d4d6e10fa32b9303dfc6e1b5359eeda3d92ae8d7681a07a97d8b1",
-  "stats_throughout_week": "f16e4910941caefbad13b2ccfb831e566506c7f6460ec065852150140b08f579",
-  "stats_times_same": "ac82c86e68a6e3b60d29d49859849d4f890ee130359208937cb848acffb24341",
   "stats_today": "d64a77387256a92045c126b0e68dc89d1c376270848892f4a35072d38fa5764e",
   "stats_trend_after_two_weeks": "3a647069921371e125562e4633a95f64c2e71cddf487fd7b8b67bf3ad9208f85"
 }
@@ -103,9 +91,7 @@
     <string name="stats_past_year">지난 12개월</string>
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">최근 6개월</string>
-    <string name="stats_past_90_days">지난 90일</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
-    <string name="stats_few_answers_legend">점선 막대는 통계를 내기에 아직 답한 문제가 적다는 뜻이에요.</string>
     <string name="stats_less">적음</string>
     <string name="stats_more">많음</string>
     <plurals name="stats_calendar_activity_summary">
@@ -140,21 +126,11 @@
     <plurals name="stats_answers_to_count">
         <item quantity="other">응답 %1$s개, %2$s개부터 반영</item>
     </plurals>
-    <string name="stats_throughout_week">요일별</string>
-    <string name="stats_throughout_day">시간대별</string>
-    <string name="stats_any_time">언제든지</string>
     <!-- Best day when every day of the week scores about the same -->
     <string name="stats_any_day">모든 요일</string>
     <!-- %1$s is a weekday's full name, such as "Thursday". -->
-    <string name="stats_best_day_is">%1$s에 가장 잘해요.</string>
-    <string name="stats_days_same">요일마다 정답률이 비슷해요.</string>
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from midnight to 6 AM. -->
-    <string name="stats_best_time_night">밤에 가장 잘 풀어요.</string>
-    <string name="stats_best_time_morning">아침에 가장 잘 풀어요.</string>
-    <string name="stats_best_time_afternoon">오후에 가장 잘 풀어요.</string>
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from 6 PM to midnight. -->
-    <string name="stats_best_time_evening">저녁에 가장 잘 풀어요.</string>
-    <string name="stats_times_same">시간대에 따른 차이는 없어요.</string>
     <string name="stats_answer_more">언제 가장 잘하는지 보려면 문제를 더 풀어 보세요.</string>
     <!-- Answers given from midnight to 6 AM. -->
     <string name="stats_night">새벽</string>

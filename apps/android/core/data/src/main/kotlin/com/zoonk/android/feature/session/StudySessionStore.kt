@@ -12,6 +12,7 @@ import com.zoonk.api.models.StudyBlockSkipTargetBlock
 import com.zoonk.api.models.StudyBlockSkipTargetRef
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
+import com.zoonk.api.models.StudySessionSummaryVisitInput
 import java.util.UUID
 
 class StudySessionStore(
@@ -28,7 +29,8 @@ class StudySessionStore(
     suspend fun recordSummaryVisit(
         sessionId: UUID,
         visitId: UUID,
-    ) = cache.mutate { api.recordSummaryVisit(it, sessionId, visitId) }
+        kind: StudySessionSummaryVisitInput.Kind,
+    ) = cache.mutate { api.recordSummaryVisit(it, sessionId, visitId, kind) }
 
     suspend fun setBlockSkipped(
         goalId: UUID,

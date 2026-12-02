@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -227,6 +229,9 @@ private fun ScoreHeader(
                     Readout(score.value, style = MaterialTheme.typography.displayMedium)
                 }
             }
+        }
+        result.irt?.takeIf { missed == null }?.let { irt ->
+            BandScale(irt.low, irt.high, irt.scale.min, irt.scale.max, Modifier.fillMaxWidth().padding(vertical = 8.dp), page = true)
         }
         (missed?.line ?: score.label)?.let {
             Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)

@@ -4,7 +4,6 @@
   "feedback_email": "737f320ae99fd0dac8ab1a690c6282baaf497d3558fca94a6d883652667ca5fe",
   "feedback_email_optional": "62dc211e24fbae3bba6e1aca4d25191746a80f0b52ca4551971ce51a4d80c5bf",
   "feedback_failed": "502bd80720b5bddd2af09ae6b757e0cc924a2d3403ff6555f15112b2795aa533",
-  "feedback_follow_us": "3c691fff9ebb15c22564fafbcb1d4cdce2589e4810e257c401436e31e1364722",
   "feedback_help_description": "db60809d681f30d411fae95c169a6ac4bd74ef13e5ca795929acb5cdedff4524",
   "feedback_message": "d335cfbcf12b7627a8022c9fdb9b43fd79fa072d58e282afd0aba3ffc22cc391",
   "feedback_message_placeholder": "a4cd5551f1321a14b26a29a419632d8838637d803d14cdcaf1c269f1186f18c5",
@@ -27,7 +26,6 @@
     <string name="feedback_send">메시지 보내기</string>
     <string name="feedback_sent">메시지를 보냈어요! 곧 답변드릴게요.</string>
     <string name="feedback_failed">메시지를 보내지 못했어요. 다시 시도해 보거나 hello@zoonk.com으로 이메일을 보내 주세요.</string>
-    <string name="feedback_follow_us">팔로우하기</string>
     <string name="feedback_report_problem">문제 신고하기</string>
     <string name="feedback_send_feedback">의견 보내기</string>
     <string name="feedback_thanks">고마워요! 메시지를 받았어요.</string>

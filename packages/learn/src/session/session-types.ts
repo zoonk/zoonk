@@ -34,6 +34,7 @@ export type StoryMoment = Pick<
   | "blocks"
   | "finishedChapterId"
   | "goalId"
+  | "held"
   | "localDate"
   | "minutes"
   | "next"

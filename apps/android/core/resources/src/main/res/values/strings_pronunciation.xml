@@ -24,7 +24,10 @@
     <string name="pronunciation_save_failed">That didn\'t go through. Your answers are kept.</string>
     <!-- Retries saving the round. -->
     <string name="pronunciation_save_retry">Try again</string>
-    <string name="pronunciation_no_words">No words to say again today.</string>
+    <string name="pronunciation_no_words">No words to say again today</string>
+    <string name="pronunciation_no_words_detail">Words that were hard to say come back here.</string>
+    <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
+    <string name="pronunciation_continue_studying">Continue studying</string>
     <string name="pronunciation_practice_done">Practice done</string>
     <string name="pronunciation_nothing_said">Nothing said this time</string>
     <!-- Closes the finished round. -->

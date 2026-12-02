@@ -32,7 +32,11 @@ async function openSession({
   };
 
   await tx.studySession.update({
-    data: { ...(opened && { startSnapshot, startedAt: now }), status: "active" },
+    data: {
+      ...(opened && { startSnapshot, startedAt: now }),
+      ...(session.summaryStopId && { stopSummaryVisitId: null, summaryStopId: null }),
+      status: "active",
+    },
     where: { id: session.id },
   });
 

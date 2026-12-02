@@ -71,6 +71,7 @@ import com.zoonk.api.models.StudyBlockSkipInput
 import com.zoonk.api.models.StudyBlockSkipResult
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
+import com.zoonk.api.models.StudySessionSummaryVisitInput
 import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CompletableDeferred
@@ -740,6 +741,7 @@ class TodayFlowTest {
             session: AuthenticatedSession,
             sessionId: UUID,
             visitId: UUID,
+            kind: StudySessionSummaryVisitInput.Kind,
         ): Boolean = error("Not used")
 
         override suspend fun addExtraBlock(

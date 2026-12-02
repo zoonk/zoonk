@@ -7,7 +7,6 @@
   "stats_answer_more": "4b2ceabd8df8974111852e315072b2c43c220867bb9d0f07b0bd52b643381c49",
   "stats_answers_to_count": "15f51156f9067ada03523768a117d40cd86f1255894045f94a4689c86eb1fcc4",
   "stats_any_day": "68769b80d063cc2d10103546f72a603e36a459fe2778ab518bcb76b1af2369d2",
-  "stats_any_time": "ccc7f443619903aee4bcbe17b10f1b6eb956ded1d5d3be59a28bb3c115241af4",
   "stats_belt_black": "11e1613f370908bb83e1d225e6abaf77777ecb167cd13dd7aee67cdcba6f818a",
   "stats_belt_blue": "94bf3ea52e3a53960709ceeb9be153dbcf891a17d27334f68d982b0b7b791173",
   "stats_belt_brown": "04cb33b9ef25d4fbf72c795a0f881d78d234fe05765760da734852e16dd82af9",
@@ -22,21 +21,14 @@
   "stats_belt_white": "a98a8a19f016bcc3c229a27e093fcbe4715a78abe08e2673d657ebf6cb46d477",
   "stats_belt_yellow": "3be4e2b029c5dce39ca0dd28dcf5a7b8c11ed822a4b3d6bb82b25f98f3d94e92",
   "stats_best_day": "625f136a5c0832cf6c95bb5aa974ab8f6c1d2c123c066319a8e8a4a264199d21",
-  "stats_best_day_is": "033f885ad22402e6f9e5966a89b0ae4a7289d32f1e43d907aac9ec60c58d5fc2",
   "stats_best_time": "62f05858edf7f99679b59ab30d37ccfe216f4d706d983377a6e477bab8e67c85",
-  "stats_best_time_afternoon": "cd90d316abff0331c7fbe3b31cfaaa90907877c84066bdbfd1cbe22989ec03a5",
-  "stats_best_time_evening": "47f14bd81f14ecc74dd893cd40c6b9282fffcc7c48853705c9573b3ae89259ce",
-  "stats_best_time_morning": "5d1486ca9f28934dc988854dc2fb1f0b6c66075bfb803722ddfd96c62678ee94",
-  "stats_best_time_night": "6712bed33d8c432951ab2483eb76b57d31c1b84026790eed88eb4386cbea7a5e",
   "stats_calendar_activity_summary": "9176b2b9669c74e726d84be6b12ac8f72a8cc8bfaf99dbe8cf3aa282a2ffc88c",
-  "stats_days_same": "28f5b021c869c0508347e03343e2c0511c50829fba5f0ce462c48b6730808ec1",
   "stats_empty_line": "d6495dc4f8fe878cb3206b14a7d81dd9da4202cdf5fcc441b184f70f7b97bd5e",
   "stats_empty_title": "05e21555a46da05179698d6775e0e72378a6b13d409e446d9a1db2e7bb7f038b",
   "stats_energy": "07d22c95c50c8fa146c3ea70c3154dfd2cf740ff0763d54336cd934134fec9ec",
   "stats_energy_amount": "a6ffdaf920724c2864b61ce6677acee8511bc18ada68f4a53dcfd503e319b42f",
   "stats_evening": "5fbc1e9fc97d10925c851611727a4d2a63fe270c6f1a1601890b459de3c2ed5a",
   "stats_every_belt": "136ce2ec6a4eb3a27aad0ad4fa556297dd245fb8c4b82b78f3fb04061256c034",
-  "stats_few_answers_legend": "7ea4e44eab354d6acd371ad4ed4f8456e9ebe8bda1b23dc3a970ff5de8b476c0",
   "stats_go_to_today": "0789652f8fbc6e7e730ffee55a184f9557bf6b8c1bb2c98cdd9b9878fbee57f9",
   "stats_less": "ff14373454bdb374154cd68dec7747bfd367166030441dd11b380771dff99372",
   "stats_lesson_count": "be492d16493f7b8ffd754a9fcd68a2d0779f4d221075e72e1639bec74a8bbd55",
@@ -51,7 +43,6 @@
   "stats_overview": "e69870ba694ad885fda085221b01b0f8bdd17abeb12b254d16f4e410adf1493e",
   "stats_part_failed": "b950aa736f1216c067e9b9a09a89d27c75291b112933d115872f9b3d04c321d2",
   "stats_past_6_months": "bd02978e4d93b624ba41e31cd8450aaf6c66483f2094ce93012eeeb27ee1beff",
-  "stats_past_90_days": "c09204a0280d3e1e22a0811e659a90742ca63827c31a8e5b3bb7be031df6cdb9",
   "stats_past_year": "98dc6286ab96619015b09d1534d6b8bc521a709b3e4b16d94d1eb80880356a88",
   "stats_patterns": "db8e73d58e3677b06797c3f22bc3a043daa7b0dd9e4a1e8ae3f9aedf3c2c6407",
   "stats_right_in_last_days": "f4d9b1a7b48a7207dc0f6b29f81619ab248d27599e53b4cb55cf56b5df24ee28",
@@ -59,9 +50,6 @@
   "stats_score_across": "2fb627b1f720ecd201e3591d223d26cf7cc2a31b4ceffaacf8c503fbcc959591",
   "stats_score_trend": "157ab8664b879fb6513856ff6f759d79a06f51507ba24452696e540c80f2d323",
   "stats_score_week": "8f9aa4a34150b8a37b15f5fe426247996917481b795d4533accbc1d868741c28",
-  "stats_throughout_day": "db7b281990f07247b98cbc37933c98b7bdce613a0724597c2847e847ae7261b3",
-  "stats_throughout_week": "f2993fa78a09db1df6ded3cd6a01c4cbf697c69cabec3c9d33365f6d86896706",
-  "stats_times_same": "c1fb432d19df8b715d9458688d8df8936d74959b39c6ed753ae55ed6fee87e46",
   "stats_today": "633f6af1ca5f4704d6b132279eebedae9066bec7c7b06b8a765cac22e79d748f",
   "stats_trend_after_two_weeks": "077cdb61279cf629e2d7de77b96b2647e5b01eee3892d473a7d4ff839eb3a0e3"
 }
@@ -103,9 +91,7 @@
     <string name="stats_past_year">Últimos 12 meses</string>
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">Últimos 6 meses</string>
-    <string name="stats_past_90_days">Últimos 90 días</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
-    <string name="stats_few_answers_legend">Una barra con borde discontinuo aún tiene muy pocas respuestas para tenerla en cuenta.</string>
     <string name="stats_less">Menos</string>
     <string name="stats_more">Más</string>
     <plurals name="stats_calendar_activity_summary">
@@ -154,21 +140,11 @@
         <item quantity="many">%1$s respuestas, se necesitan %2$s para que cuente</item>
         <item quantity="other">%1$s respuestas, se necesitan %2$s para que cuente</item>
     </plurals>
-    <string name="stats_throughout_week">A lo largo de la semana</string>
-    <string name="stats_throughout_day">A lo largo del día</string>
-    <string name="stats_any_time">Cualquier momento</string>
     <!-- Best day when every day of the week scores about the same -->
     <string name="stats_any_day">Cualquier día</string>
     <!-- %1$s is a weekday's full name, such as "Thursday". -->
-    <string name="stats_best_day_is">Tu mejor día es el %1$s.</string>
-    <string name="stats_days_same">Respondes más o menos igual todos los días.</string>
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from midnight to 6 AM. -->
-    <string name="stats_best_time_night">Te va mejor de madrugada.</string>
-    <string name="stats_best_time_morning">Te va mejor por la mañana.</string>
-    <string name="stats_best_time_afternoon">Te va mejor por la tarde.</string>
     <!-- Over the patterns charts: the part of the day the learner answers best. Answers from 6 PM to midnight. -->
-    <string name="stats_best_time_evening">Te va mejor por la noche.</string>
-    <string name="stats_times_same">La hora del día no influye.</string>
     <string name="stats_answer_more">Responde más preguntas para ver cuándo te va mejor.</string>
     <!-- Answers given from midnight to 6 AM. -->
     <string name="stats_night">Madrugada</string>

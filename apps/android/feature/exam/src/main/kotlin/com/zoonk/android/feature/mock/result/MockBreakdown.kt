@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -107,7 +108,12 @@ private fun AreaRow(
             onClick = if (folds) ({ onToggle(key) }) else null,
             expanded = open.takeIf { folds },
             leading = { AreaDot(subject) },
-            meta = { Text(score, style = MaterialTheme.zoonkType.data) },
+            meta = {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    area.score?.let { BandScale(it.low, it.high, it.scale.min, it.scale.max, Modifier.width(AREA_BAND_WIDTH)) }
+                    Text(score, style = MaterialTheme.zoonkType.data)
+                }
+            },
         )
         if (open) {
             Column(Modifier.padding(start = 16.dp, bottom = 8.dp)) {
@@ -314,3 +320,5 @@ private const val HALF_TURN = 180f
 
 private const val AREA = "area:"
 private const val MORE_TOPICS = "more:"
+
+private val AREA_BAND_WIDTH = 80.dp

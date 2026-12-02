@@ -41,7 +41,7 @@ export async function SessionSummaryView({
       requested={requested}
       key={session.id}
       sessionId={session.id}
-      stopped={stopped}
+      stopped={stopped && (session.state !== "done" || session.nextBlockId !== null)}
       summary={result.summary}
     />
   );

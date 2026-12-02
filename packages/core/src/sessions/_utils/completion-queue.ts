@@ -13,7 +13,7 @@ import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
 import { getAlternativeStudyBlockPosition } from "../alternative-study-block";
 import { readBlockPayload } from "../block-payload";
-import { type StudyCompletionQueue } from "../completion-queue-contract";
+import { type StudyCompletionQueue, getNextHold } from "../completion-queue-contract";
 import { getSessionMinutes, getVisibleSessionTotal } from "../session-minutes";
 import { loadCarriedItemIds } from "./catch-up";
 import { getGoalDayMinutes } from "./day-minutes";
@@ -171,6 +171,7 @@ export async function loadCompletionQueue({
     ).deferredLessonsCount,
     finishedChapterId: projection.blocks.find((block) => block.id === blockId)?.chapterId ?? null,
     goalId: session.goalId,
+    held: getNextHold(selection?.availability),
     localDate: toIsoDate(session.localDate),
     minutes,
     next: nextBlock

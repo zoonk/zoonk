@@ -16,6 +16,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { milestoneListResponseSchema } from "../src/lib/openapi/schemas/milestones";
@@ -468,6 +469,57 @@ test.describe("Study sessions API", () => {
     });
 
     expect(extra).toMatchObject({ extra: true, kind: "practice", status: "pending" });
+  });
+
+  test("returns the same next-lesson hold before a tap and in a completion queue", async () => {
+    const { api, userId } = await createBearerLearner({ baseURL, prefix: "held-lesson" });
+    const { goal } = await createGoal(userId);
+    const day = await openStudyDay({ api, goalId: goal.id });
+    const [review, lesson, practice] = day.blocks;
+
+    if (!review || !lesson || !practice) {
+      throw new Error("Expected the review, lesson, and practice");
+    }
+
+    await Promise.all([
+      usageRecordsFixture({ count: 20, kind: "lessonStart", userId }),
+      prisma.studySessionBlock.update({ data: { status: "skipped" }, where: { id: practice.id } }),
+    ]);
+
+    const getDay = async () =>
+      readBody({
+        response: await api.get(`/v1/study-sessions/${day.id}`),
+        schema: studySessionResponseSchema,
+      });
+
+    await expect(getDay()).resolves.toMatchObject({ held: null, nextBlockId: review.id });
+
+    const finished = await playBlock({ api, blockId: review.id, sessionId: day.id });
+
+    expect(finished).toMatchObject({
+      alternativePosition: null,
+      held: {
+        limit: {
+          availableAt: expect.any(String),
+          limit: 20,
+          period: "rolling30Days",
+          resource: "lessonStart",
+          tier: "free",
+        },
+        status: "limitReached",
+      },
+      nextBlockId: lesson.id,
+    });
+
+    expect(finished.held).toEqual(finished.next?.availability);
+
+    await expect(getDay()).resolves.toMatchObject({
+      alternativePosition: null,
+      held: finished.held,
+      nextBlockId: lesson.id,
+    });
+
+    await api.dispose();
   });
 
   test("opens a later saved block while remedial work stays pending", async () => {

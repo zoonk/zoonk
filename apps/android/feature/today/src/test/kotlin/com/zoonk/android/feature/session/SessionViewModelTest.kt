@@ -14,6 +14,7 @@ import com.zoonk.api.models.LessonGenerationStatus
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.StudyBlockLesson
 import com.zoonk.api.models.StudyBlockOpeningTarget
+import com.zoonk.api.models.StudySessionSummaryVisitInput.Kind.FINISHED
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -109,17 +110,18 @@ class SessionViewModelTest {
             val viewModel = viewModel(api)
             val visitId = UUID.randomUUID()
 
-            viewModel.recordSummaryVisit(SESSION, visitId, requested = false)
+            viewModel.recordSummaryVisit(SESSION, visitId, FINISHED, requested = false)
             advanceUntilIdle()
             assertEquals(SummaryVisit.Failed, viewModel.summaryVisit)
 
-            viewModel.recordSummaryVisit(SESSION, visitId, requested = false)
-            viewModel.recordSummaryVisit(SESSION, visitId, requested = false)
+            viewModel.recordSummaryVisit(SESSION, visitId, FINISHED, requested = false)
+            viewModel.recordSummaryVisit(SESSION, visitId, FINISHED, requested = false)
             advanceUntilIdle()
-            viewModel.recordSummaryVisit(SESSION, visitId, requested = false)
+            viewModel.recordSummaryVisit(SESSION, visitId, FINISHED, requested = false)
             advanceUntilIdle()
 
             assertEquals(listOf(visitId, visitId), api.summaryVisits)
+            assertEquals(listOf(FINISHED, FINISHED), api.summaryVisitKinds)
             assertEquals(SummaryVisit.First, viewModel.summaryVisit)
             assertEquals(null, viewModel.summaryExit.value)
         }
@@ -133,18 +135,18 @@ class SessionViewModelTest {
             val afterStudying = UUID.randomUUID()
             val requested = UUID.randomUUID()
 
-            viewModel.recordSummaryVisit(SESSION, firstVisit, requested = false)
+            viewModel.recordSummaryVisit(SESSION, firstVisit, FINISHED, requested = false)
             advanceUntilIdle()
             assertEquals(SummaryVisit.First, viewModel.summaryVisit)
 
             viewModel.summaryOpening.end()
             api.firstSummaryVisit = false
-            viewModel.recordSummaryVisit(SESSION, afterStudying, requested = false)
+            viewModel.recordSummaryVisit(SESSION, afterStudying, FINISHED, requested = false)
             advanceUntilIdle()
             assertEquals(SummaryExit.Repeat, viewModel.summaryExit.value)
 
             viewModel.summaryOpening.end()
-            viewModel.recordSummaryVisit(SESSION, requested, requested = true)
+            viewModel.recordSummaryVisit(SESSION, requested, FINISHED, requested = true)
             advanceUntilIdle()
             assertEquals(SummaryVisit.Repeat, viewModel.summaryVisit)
             assertEquals(null, viewModel.summaryExit.value)
@@ -162,7 +164,7 @@ class SessionViewModelTest {
                 }
             val viewModel = viewModel(api)
 
-            viewModel.recordSummaryVisit(SESSION, UUID.randomUUID(), requested = false)
+            viewModel.recordSummaryVisit(SESSION, UUID.randomUUID(), FINISHED, requested = false)
             runCurrent()
             assertEquals(1, api.summaryVisits.size)
             viewModel.summaryOpening.end()
@@ -179,7 +181,7 @@ class SessionViewModelTest {
             val api = FakeStudyApi().apply { failures += ApiException(ApiError.Unavailable, "STUDY_SUMMARY_NOT_READY", 409) }
             val viewModel = viewModel(api)
 
-            viewModel.recordSummaryVisit(SESSION, UUID.randomUUID(), requested = false)
+            viewModel.recordSummaryVisit(SESSION, UUID.randomUUID(), FINISHED, requested = false)
             advanceUntilIdle()
 
             assertEquals(SummaryExit.DayChanged, viewModel.summaryExit.value)

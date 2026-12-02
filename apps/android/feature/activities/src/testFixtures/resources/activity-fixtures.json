@@ -2587,6 +2587,37 @@
     "roundedAnswer": null,
     "value": null
   },
+  "keyboardFretboard.guitar": {
+    "baseMap": null,
+    "content": {
+      "check": { "explanation": "G major is G, B and D.", "kind": "interaction" },
+      "fields": {
+        "instruments": ["guitar"],
+        "target": { "kind": "chord", "quality": "major", "root": "G" }
+      },
+      "prompt": "Play a G major chord.",
+      "template": "keyboardFretboard"
+    },
+    "expected": {
+      "answer": { "kind": "pitchClasses", "pitchClasses": [2, 7, 11] },
+      "kind": "interaction"
+    },
+    "explore": {
+      "content": {
+        "fields": {
+          "instruments": ["guitar"],
+          "target": { "kind": "chord", "quality": "major", "root": "G" }
+        },
+        "template": "keyboardFretboard"
+      },
+      "expected": null,
+      "picture": null
+    },
+    "picture": null,
+    "minTolerance": null,
+    "roundedAnswer": null,
+    "value": null
+  },
   "lineCrossing.breakEven": {
     "baseMap": null,
     "content": {
