@@ -153,6 +153,8 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
     return <PendingMoment action={next} />;
   }
 
+  // A lesson that settled one of the day's stops carries what it earned on that stop's result.
+  const block = result.studyBlock;
   const planReveal = result.planReveal ?? null;
   const details = slots.completionDetails?.(props);
 
@@ -188,8 +190,8 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
       exitHref={routes.exit}
       facts={{
         buddy: buddy ?? null,
-        certificates: result.certificates,
-        goalId: result.finishedChapter?.goalId ?? null,
+        certificates: block?.certificates ?? result.certificates,
+        goalId: (block?.finishedChapter ?? result.finishedChapter)?.goalId ?? null,
         testedOut: completion.testedOut,
       }}
       headerEnd={props.menu}
