@@ -270,6 +270,7 @@ describe("exact standalone bank mistake practice", () => {
         await page.getByRole("button", { exact: true, name: "Positive charge" }).click();
         await expect.element(verdict().getByText("Correct!")).toBeInViewport();
         await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeInViewport();
+
         expect(
           document.querySelector("[data-slot=bottom-bar]")?.contains(verdict().element()),
         ).toBe(true);

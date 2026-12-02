@@ -98,6 +98,7 @@ describe("exact lesson mistake practice", () => {
       const mark = 28;
 
       expect(word.left - mark).toBe(answer.left);
+
       expect(document.querySelector("[data-slot='bottom-bar']")).toHaveAttribute(
         "data-tone",
         "right",
@@ -389,9 +390,8 @@ describe("exact lesson mistake practice", () => {
     openPractice(spokenAnswerStep(), { record });
     await page.getByRole("button", { exact: true, name: "Record" }).click();
     await page.getByRole("button", { name: /^Stop/u }).click();
-    const verdict = page.getByRole("region", { name: "Answer feedback" });
-    await expect.element(verdict).toBeVisible();
-    await expect.element(verdict).toMatchTextContent(/Correct/u);
+    await expect.element(verdict()).toBeVisible();
+    await expect.element(verdict()).toMatchTextContent(/Correct/u);
     await expect.element(page.getByText("What we heard")).toBeVisible();
     await expect.element(page.getByText("How much is the rent?", { exact: true })).toBeVisible();
   });

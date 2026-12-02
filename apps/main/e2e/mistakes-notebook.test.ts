@@ -206,9 +206,15 @@ test.describe("Mistakes notebook", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
     await expect(feedback.getByText("Correct!")).toBeVisible();
 
+    await feedback.getByRole("button", { name: "Explain" }).click();
+    const explain = page.getByRole("region", { name: "Explain" });
+
     await expect(
-      feedback.getByText("This question comes back another day to make sure."),
+      explain.getByText("This question comes back another day to make sure."),
     ).toBeVisible();
+
+    await explain.getByRole("button", { name: "Back" }).click();
+    await expect(explain).toBeHidden();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
     await expect(page.getByRole("heading", { name: "Practice done" })).toBeVisible();

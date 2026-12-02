@@ -106,13 +106,20 @@ test.describe("Review match", () => {
     await card(page, "la sera").click();
     await card(page, "the evening").click();
 
-    const feedback = page.getByRole("region", { name: "Answer feedback" });
-    const miss = feedback.getByText("il martedì → Thursday");
+    const feedback = page
+      .locator("[data-slot=bottom-bar]")
+      .getByRole("region", { name: "Answer feedback" });
+
     await expect(feedback.getByText("Not quite")).toBeVisible();
-    await expect(miss).toBeVisible();
     await expect(feedback.getByText(REASON)).toBeVisible();
     await expect(next).toBeEnabled();
     await expect(next).toBeFocused();
+
+    await feedback.getByRole("button", { name: "Explain" }).click();
+
+    await expect(
+      page.getByRole("region", { name: "Explain" }).getByText("il martedì → Thursday"),
+    ).toBeVisible();
 
     const attempt = await prisma.attempt.findFirstOrThrow({
       where: { itemId: item.id, userId: user.id },
