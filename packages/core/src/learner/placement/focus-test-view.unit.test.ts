@@ -1,18 +1,28 @@
 import { describe, expect, it } from "vitest";
+import { type ExamAreaColor } from "../../exams/exam-area-colors";
 import { type PlanChangeView } from "../../plans/plan-view-contract";
 import { type FocusRow } from "./focus-test-contract";
 import { type FocusPlan, toFocus } from "./focus-test-view";
 
+const colorFor: ExamAreaColor = () => "tech";
+
 const SUBJECTS = [
-  { areas: ["Direito"], key: "Direito", name: "Direito", shortName: null },
-  { areas: ["Português"], key: "Português", name: "Português", shortName: null },
+  { areas: ["Direito"], colorKey: "history", key: "Direito", name: "Direito", shortName: null },
+  {
+    areas: ["Português"],
+    colorKey: "languages",
+    key: "Português",
+    name: "Português",
+    shortName: null,
+  },
   {
     areas: ["Ética geral", "Ética no serviço público"],
+    colorKey: "business",
     key: "Ética na Administração Pública",
     name: "Ética na Administração Pública",
     shortName: "Ética",
   },
-];
+] satisfies (FocusRow["subject"] & { areas: string[] })[];
 
 const ROWS: FocusRow[] = SUBJECTS.slice(0, 2).map(({ areas, ...subject }) => ({ areas, subject }));
 
@@ -57,14 +67,14 @@ describe(toFocus, () => {
     ["suggested", { ...SHORT, focusAreas: ["Ética"] }],
     ["suggested", SHORT],
   ] as const)("reads %s from the plan's focus and the test's proposals", (state, plan) => {
-    const focus = toFocus({ plan, rows: ROWS, subjects: SUBJECTS });
+    const focus = toFocus({ colorFor, plan, rows: ROWS, subjects: SUBJECTS });
 
     expect(focus?.state ?? null).toBe(state);
     expect(focus?.proposal ?? null).toBe(state === "proposed" ? PROPOSAL : null);
   });
 
   it("shows no focus without rows", () => {
-    expect(toFocus({ plan: SHORT, rows: [], subjects: SUBJECTS })).toBeNull();
+    expect(toFocus({ colorFor, plan: SHORT, rows: [], subjects: SUBJECTS })).toBeNull();
   });
 
   it("lists the subjects the waiting proposal names, whatever the test would suggest now", () => {
@@ -78,7 +88,12 @@ describe(toFocus, () => {
       ],
     };
 
-    const focus = toFocus({ plan: { ...SHORT, proposal }, rows: ROWS, subjects: SUBJECTS });
+    const focus = toFocus({
+      colorFor,
+      plan: { ...SHORT, proposal },
+      rows: ROWS,
+      subjects: SUBJECTS,
+    });
 
     expect(focus).toStrictEqual({
       proposal,
@@ -86,6 +101,7 @@ describe(toFocus, () => {
         {
           areas: ["Ética geral", "Ética no serviço público"],
           subject: {
+            colorKey: "business",
             key: "Ética na Administração Pública",
             name: "Ética na Administração Pública",
             shortName: "Ética",
@@ -93,16 +109,24 @@ describe(toFocus, () => {
         },
         {
           areas: ["Informática"],
-          subject: { key: "Informática", name: "Informática", shortName: null },
+          subject: { colorKey: "tech", key: "Informática", name: "Informática", shortName: null },
         },
-        { areas: ["Direito"], subject: { key: "Direito", name: "Direito", shortName: null } },
+        {
+          areas: ["Direito"],
+          subject: { colorKey: "history", key: "Direito", name: "Direito", shortName: null },
+        },
       ],
       state: "proposed",
     });
   });
 
   it("lists a waiting proposal's subjects when the test suggests nothing now", () => {
-    const focus = toFocus({ plan: { ...SHORT, proposal: PROPOSAL }, rows: [], subjects: SUBJECTS });
+    const focus = toFocus({
+      colorFor,
+      plan: { ...SHORT, proposal: PROPOSAL },
+      rows: [],
+      subjects: SUBJECTS,
+    });
 
     expect(focus?.rows.map((row) => row.subject.name)).toStrictEqual(["Direito", "Português"]);
   });

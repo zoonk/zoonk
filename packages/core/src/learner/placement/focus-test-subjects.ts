@@ -1,6 +1,11 @@
 import { followsNotice, matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { getSubjectShareFallback } from "../../exams/_utils/subject-share-fallback";
 import { type ExamPicks, toChosenStructure } from "../../exams/choices/exam-choices";
+import {
+  type ExamAreaColor,
+  type ExamAreaColorKey,
+  getExamAreaColor,
+} from "../../exams/exam-area-colors";
 import { getPaperKind, isWrittenSubject } from "../../exams/mocks/written-subject";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { isQualifyingSubject, listPlanShares } from "../../library/exams/subject-shares";
@@ -11,6 +16,7 @@ import { type UncheckedPart } from "./focus-test-contract";
 /** A subject of the exam's notice with the plan areas that study it; a plan without one lists its own areas. */
 export type TestSubject = {
   areas: string[];
+  colorKey: ExamAreaColorKey;
   key: string;
   minimumScore: boolean;
   name: string;
@@ -70,10 +76,12 @@ function getCalledName({
 
 function listNoticeSubjects({
   areas,
+  colorFor,
   listeningSkillIds,
   structure,
 }: {
   areas: readonly PlanArea[];
+  colorFor: ExamAreaColor;
   listeningSkillIds: ReadonlySet<string>;
   structure: ExamStructure;
 }): TestSubject[] | null {
@@ -100,15 +108,18 @@ function listNoticeSubjects({
       getPaperKind({ structure, subject }) ??
       (isOnlyListened({ listeningSkillIds, skillIds }) ? "listening" : null);
 
+    const shortName = getCalledName({ own, subject });
+
     return [
       {
         areas: own.map((area) => area.name),
+        colorKey: colorFor(shortName ?? subject.name),
         key: subject.name,
         minimumScore: isQualifyingSubject({ structure, subject }),
         name: subject.name,
         part: paper,
         share: shares[index] ?? fallback,
-        shortName: getCalledName({ own, subject }),
+        shortName,
       },
     ];
   });
@@ -116,10 +127,12 @@ function listNoticeSubjects({
 
 function listAreaSubjects({
   areas,
+  colorFor,
   graph,
   listeningSkillIds,
 }: {
   areas: readonly PlanArea[];
+  colorFor: ExamAreaColor;
   graph: PlanGraph;
   listeningSkillIds: ReadonlySet<string>;
 }): TestSubject[] {
@@ -128,6 +141,7 @@ function listAreaSubjects({
 
   return areas.map((area) => ({
     areas: [area.name],
+    colorKey: colorFor(area.name),
     key: area.name,
     minimumScore: false,
     name: area.name,
@@ -150,7 +164,9 @@ export function listTestSubjects({
   listeningSkillIds,
   settings,
   structure,
+  colorFor = getExamAreaColor({ graph, structure }),
 }: {
+  colorFor?: ExamAreaColor;
   graph: PlanGraph;
   /** The skills the exam practices only with recordings, which quick questions can't check. */
   listeningSkillIds: ReadonlySet<string>;
@@ -162,10 +178,11 @@ export function listTestSubjects({
   const noticed = structure
     ? listNoticeSubjects({
         areas,
+        colorFor,
         listeningSkillIds,
         structure: toChosenStructure({ picks: settings, structure }),
       })
     : null;
 
-  return noticed ?? listAreaSubjects({ areas, graph, listeningSkillIds });
+  return noticed ?? listAreaSubjects({ areas, colorFor, graph, listeningSkillIds });
 }

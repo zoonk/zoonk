@@ -26,7 +26,7 @@ import { useFormatShare } from "../_utils/percent";
 import { useFormatDuration, useFormatTimeOfDay } from "../_utils/time-format";
 import { useChallengeScreen } from "../challenge/challenge-context";
 import { useQuestionsFact } from "../challenge/challenge-intro-parts";
-import { AreaDot, getAreaSubjects } from "../exam/exam-areas";
+import { AreaDot } from "../exam/exam-areas";
 import { ExamSheetRow } from "../exam/exam-sheet-row";
 import { DurationBar } from "./duration-bar";
 import { MockSchedule } from "./mock-schedule";
@@ -104,8 +104,10 @@ function ShapeMarks() {
   const format = useFormatter();
   const written = useAskedWritten();
   const { challenge } = useChallengeScreen();
-  const areas = challenge.sections.flatMap(({ name }) => (name ? [name] : []));
-  const subjects = getAreaSubjects(areas);
+
+  const areas = challenge.sections.flatMap(({ colorKey, index, name }) =>
+    name && colorKey ? [{ colorKey, index, name }] : [],
+  );
 
   if (areas.length < 2 && written.length === 0) {
     return null;
@@ -114,12 +116,14 @@ function ShapeMarks() {
   return (
     <span className="flex items-center gap-1.5">
       {areas.length > 1 &&
-        areas.map((area) => <AreaDot key={area} subject={subjects.get(area) ?? "general"} />)}
+        areas.map(({ colorKey, index }) => <AreaDot colorKey={colorKey} key={index} />)}
       {written.length > 0 && (
         <PenLineIcon aria-hidden="true" className="text-muted-foreground size-3.5" />
       )}
       <span className="sr-only">
-        {format.list([...areas, ...written.map(({ name }) => name)], { type: "conjunction" })}
+        {format.list([...areas.map(({ name }) => name), ...written.map(({ name }) => name)], {
+          type: "conjunction",
+        })}
       </span>
     </span>
   );

@@ -1,5 +1,6 @@
 import { CHALLENGE_STATUSES, type ChallengeView } from "@zoonk/core/checkpoints/challenge-contract";
 import { EXAM_DAY_CHECKLIST } from "@zoonk/core/checkpoints/weekly-challenge-rules";
+import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
 import { BRAIN_POWER_BONUS } from "@zoonk/core/sessions/brain-power";
@@ -221,6 +222,7 @@ export const challengeResponseSchema = z
     reward: rewardSchema,
     sections: z.array(
       z.object({
+        colorKey: examAreaColorKeySchema.nullable(),
         index: z.number().int().min(0),
         minutes: z.number().int().min(0),
         name: z.string().nullable(),

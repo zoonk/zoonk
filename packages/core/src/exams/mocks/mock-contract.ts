@@ -12,7 +12,8 @@ import { type PassMarks } from "../../library/exams/pass-marks";
 import { type TrueFalseLabels } from "../../library/exams/true-false-labels";
 import { type MilestoneView, type MissionMomentView } from "../../sessions/completion-contract";
 import { type Reached } from "../../sessions/reached";
-import { type WritingNeedsChoice, writingNeedsChoiceSchema } from "../essays/writing-contract";
+import { type WritingNeedsChoice } from "../essays/writing-contract";
+import { type ColoredExamArea, type ExamAreaColorKey } from "../exam-area-colors";
 import { type ExamDocument } from "../exam-document";
 import { IRT_SCORE_BOUNDS } from "../scoring/irt";
 import { type ExamMockSummary } from "../view/exam-view-contract";
@@ -31,6 +32,7 @@ import {
   type MockScoreNotes,
   type MockSectionView,
   type MockSizeSource,
+  type mockOptionSectionsSchema,
 } from "./mock-view-contract";
 
 export const MOCK_ABANDONMENT_DELAY_MS = 10 * MS_PER_MINUTE;
@@ -159,52 +161,50 @@ export const netCalibrationSchema = z
   })
   .meta({ id: "NetCalibration" });
 
-export const mockResultSchema = z
-  .object({
-    areas: z.array(areaResultSchema),
-    blank: z.int(),
-    calibration: netCalibrationSchema.nullable(),
-    coherence: z
-      .object({ easyWrong: z.int(), hardRight: z.int(), isCoherent: z.boolean() })
-      .nullable(),
-    correct: z.number(),
-    irt: overallIrtSchema.nullable(),
-    minutesUsed: z.number(),
-    movedTopics: z
-      .array(z.string())
-      .min(1)
-      .optional()
-      .meta({
-        description:
-          "Up to three topics this mock missed that the plan hadn't taught yet and moved earlier after it finished, soonest first; absent when nothing moved",
-      }),
-    net: z
-      .object({
-        blank: z.int(),
-        max: z.int(),
-        net: z.number(),
-        partial: z.int(),
-        penalty: z.number(),
-        right: z.int(),
-        wrong: z.int(),
-      })
-      .nullable(),
-    plannedMinutes: z.number(),
-    points: mockPointsSchema
-      .nullable()
-      .optional()
-      .meta({
-        description:
-          "The result in points, `earned` of `asked`; null for an exam not scored in points, such as one scored by item response theory or on a scale",
-      }),
-    preparation: z.object({ after: z.number(), before: z.number() }).nullable(),
-    previous: z.number().nullable(),
-    scoring: z.enum(MOCK_SCORINGS),
-    topics: z.array(topicResultSchema),
-    total: z.int(),
-    unansweredAtTimeout: z.int(),
-  })
-  .meta({ id: "MockResult" });
+export const mockResultSchema = z.object({
+  areas: z.array(areaResultSchema),
+  blank: z.int(),
+  calibration: netCalibrationSchema.nullable(),
+  coherence: z
+    .object({ easyWrong: z.int(), hardRight: z.int(), isCoherent: z.boolean() })
+    .nullable(),
+  correct: z.number(),
+  irt: overallIrtSchema.nullable(),
+  minutesUsed: z.number(),
+  movedTopics: z
+    .array(z.string())
+    .min(1)
+    .optional()
+    .meta({
+      description:
+        "Up to three topics this mock missed that the plan hadn't taught yet and moved earlier after it finished, soonest first; absent when nothing moved",
+    }),
+  net: z
+    .object({
+      blank: z.int(),
+      max: z.int(),
+      net: z.number(),
+      partial: z.int(),
+      penalty: z.number(),
+      right: z.int(),
+      wrong: z.int(),
+    })
+    .nullable(),
+  plannedMinutes: z.number(),
+  points: mockPointsSchema
+    .nullable()
+    .optional()
+    .meta({
+      description:
+        "The result in points, `earned` of `asked`; null for an exam not scored in points, such as one scored by item response theory or on a scale",
+    }),
+  preparation: z.object({ after: z.number(), before: z.number() }).nullable(),
+  previous: z.number().nullable(),
+  scoring: z.enum(MOCK_SCORINGS),
+  topics: z.array(topicResultSchema),
+  total: z.int(),
+  unansweredAtTimeout: z.int(),
+});
 
 export type MockResult = z.infer<typeof mockResultSchema>;
 
@@ -254,7 +254,9 @@ export type MockView = {
   purpose: MockPurpose;
   questions: number;
   reached: Reached;
-  result: MockResult | null;
+  result:
+    | (Omit<MockResult, "areas"> & { areas: ColoredExamArea<MockResult["areas"][number]>[] })
+    | null;
   reusedQuestions: number;
   review: MockReviewEntry[];
   scoring: MockScoring;
@@ -288,17 +290,6 @@ export const anytimeMockInputSchema = anytimeMockChoiceSchema
 export type AnytimeMockInput = Omit<z.infer<typeof anytimeMockInputSchema>, "shape"> &
   AnytimeMockChoice;
 
-export const mockOptionSectionsSchema = z.array(
-  z.object({
-    availability: writingNeedsChoiceSchema.optional(),
-    kind: z.enum(["objective", "written", "listening", "speaking", "practical"]),
-    minutes: z.int().positive().nullable(),
-    name: z.string(),
-    questions: z.int().nonnegative().nullable(),
-    session: z.string().nullable(),
-  }),
-);
-
 export type MockOptionView = MockShape & {
   areas: string[];
   availability?: WritingNeedsChoice;
@@ -315,6 +306,7 @@ export type MockOptionView = MockShape & {
 
 export type MockOptionsView = {
   access: "open" | "plusRequired";
+  areaColors: Record<string, ExamAreaColorKey>;
   examDocument: ExamDocument;
   examName: string;
   sizeSource: MockSizeSource;

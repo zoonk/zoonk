@@ -410,7 +410,7 @@ describe(finishGoalPlacement, () => {
     ]);
 
     expect(result.status === "ready" && result.completion).toStrictEqual({
-      areas: [{ area: null, confident: true, startSkillId: skills[0]?.id }],
+      areas: [{ area: null, colorKey: null, confident: true, startSkillId: skills[0]?.id }],
       changeId: null,
       complete: true,
       focusTest: null,

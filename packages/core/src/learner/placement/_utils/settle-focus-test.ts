@@ -80,7 +80,7 @@ export async function settleFocusTest({
   }
 
   const proposal = await loadPlanChangeView(proposed.changeId);
-  const { plan, rows, subjects } = focusTest;
+  const { colorFor, plan, rows, subjects } = focusTest;
 
   return {
     offer,
@@ -90,7 +90,7 @@ export async function settleFocusTest({
         ...state.focusTest,
         checkpoint: {
           ...checkpoint,
-          focus: toFocus({ plan: { ...plan, proposal }, rows, subjects }),
+          focus: toFocus({ colorFor, plan: { ...plan, proposal }, rows, subjects }),
         },
       },
     },

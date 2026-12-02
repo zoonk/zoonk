@@ -1,3 +1,4 @@
+import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { TOPIC_FREQUENCY_LEVELS } from "@zoonk/core/library/exams/blueprint-past-contract";
 import { z } from "zod";
 
@@ -15,6 +16,7 @@ const examMapTopicSchema = z.object({
 });
 
 const examMapSubjectSchema = z.object({
+  colorKey: examAreaColorKeySchema,
   frequency: z.enum(TOPIC_FREQUENCY_LEVELS).nullable(),
   group: z
     .string()

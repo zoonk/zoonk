@@ -704,7 +704,7 @@ describe("the Focus test's suggested focus", () => {
       proposal: null,
       rows: ["Matéria 01", "Matéria 02"].map((name) => ({
         areas: [name],
-        subject: { key: name, name, shortName: null },
+        subject: { colorKey: expect.any(String), key: name, name, shortName: null },
       })),
       state: "ifTimeShort",
     });

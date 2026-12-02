@@ -1,3 +1,4 @@
+import { type ExamAreaColor } from "../../exams/exam-area-colors";
 import { type PlanChangeView } from "../../plans/plan-view-contract";
 import {
   type FocusRow,
@@ -19,10 +20,15 @@ import { type FocusTestSummaryRecord } from "./focus-test-state";
 import { isSameFocus, suggestsFocus } from "./focus-test-summary";
 import { PRIOR_BELIEF, type SkillBeliefs } from "./placement-beliefs";
 
-type NamedSubject = Pick<SubjectProgress, "areas" | "key" | "name" | "shortName">;
+type NamedSubject = Pick<SubjectProgress, "areas" | "colorKey" | "key" | "name" | "shortName">;
 
 function toSubjectName(subject: NamedSubject) {
-  return { key: subject.key, name: subject.name, shortName: subject.shortName };
+  return {
+    colorKey: subject.colorKey,
+    key: subject.key,
+    name: subject.name,
+    shortName: subject.shortName,
+  };
 }
 
 function getSubjectState(subject: SubjectProgress): FocusTestSubject["state"] {
@@ -102,9 +108,11 @@ function toFocusRow(subject: NamedSubject): FocusRow {
  * own name, so the list still says what applying the proposal focuses.
  */
 function listProposedRows({
+  colorFor,
   proposal,
   subjects,
 }: {
+  colorFor: ExamAreaColor;
   proposal: PlanChangeView;
   subjects: readonly NamedSubject[];
 }): FocusRow[] {
@@ -117,7 +125,10 @@ function listProposedRows({
 
     return subject
       ? toFocusRow(subject)
-      : { areas: [area], subject: { key: area, name: area, shortName: null } };
+      : {
+          areas: [area],
+          subject: { colorKey: colorFor(area), key: area, name: area, shortName: null },
+        };
   });
 
   return rows.filter(
@@ -168,10 +179,12 @@ function getFocusState({
 }
 
 export function toFocus({
+  colorFor,
   plan,
   rows,
   subjects,
 }: {
+  colorFor: ExamAreaColor;
   plan: FocusPlan;
   /** What the test suggests now. */
   rows: FocusRow[];
@@ -179,7 +192,7 @@ export function toFocus({
 }): FocusTestFocus | null {
   const state = getFocusState({ plan, suggested: rows.flatMap((row) => row.areas) });
   const proposal = state === "proposed" ? plan.proposal : null;
-  const shown = proposal ? listProposedRows({ proposal, subjects }) : rows;
+  const shown = proposal ? listProposedRows({ colorFor, proposal, subjects }) : rows;
 
   return shown.length === 0 || state === null ? null : { proposal, rows: shown, state };
 }
@@ -324,6 +337,7 @@ export function toFocusTestSummary({
 
 export function toFocusTestView({
   asking,
+  colorFor,
   dated,
   lessonsSkipped,
   offer,
@@ -333,6 +347,7 @@ export function toFocusTestView({
   sessionQuestions,
 }: {
   asking: AskingNow;
+  colorFor: ExamAreaColor;
   dated: boolean;
   lessonsSkipped: number;
   offer: SittingOffer | null;
@@ -346,7 +361,7 @@ export function toFocusTestView({
   return {
     checkpoint:
       progress.answers > 0
-        ? { focus: dated ? toFocus({ plan, rows, subjects }) : null, lessonsSkipped }
+        ? { focus: dated ? toFocus({ colorFor, plan, rows, subjects }) : null, lessonsSkipped }
         : null,
     offer: offer && { minutes: offer.minutes, questions: offer.questions },
     sessionQuestions,

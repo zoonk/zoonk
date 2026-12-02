@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { useExtracted } from "next-intl";
 import { StepCard } from "../_components/step-card";
 import { Steps, type StepsItem } from "../_components/steps";
@@ -34,6 +34,8 @@ import { useSpeakingItems } from "./mock-result-speaking";
 import { type MockResultPart, getResultAsideParts, getResultSteps } from "./mock-result-steps";
 import { MockReview } from "./mock-review";
 import { useMockVerdict } from "./use-mock-verdict";
+
+type MockResult = NonNullable<MockView["result"]>;
 
 function hasSummary(result: MockResult): boolean {
   return hasAnswerCounts(result) || hasBreakdown(result);

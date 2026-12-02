@@ -1,6 +1,6 @@
 "use client";
 
-import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import {
   Collapsible,
   CollapsibleContent,
@@ -10,13 +10,14 @@ import {
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { StepRow, StepRows } from "../_components/step-card";
-import { type Subject } from "../_components/subject-label";
 import { useFormatRange } from "../_utils/range";
-import { AreaDot, getAreaSubjects } from "../exam/exam-areas";
+import { AreaDot } from "../exam/exam-areas";
 import { FoldRow, focusRevealedRow } from "../today/today-fold-row";
 import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
 import { ResultSection } from "./mock-result-section";
+
+type MockResult = NonNullable<MockView["result"]>;
 
 type Topic = MockResult["topics"][number];
 type Area = MockResult["areas"][number];
@@ -94,13 +95,13 @@ function TopicRows({ topics }: { topics: readonly Topic[] }) {
   );
 }
 
-function AreaFacts({ area, subject }: { area: Area; subject: Subject }) {
+function AreaFacts({ area }: { area: Area }) {
   const rightOf = useRightOf();
   const range = useMockRange();
 
   return (
     <>
-      <AreaDot subject={subject} />
+      <AreaDot colorKey={area.colorKey} />
       <span className="min-w-0 flex-1 font-medium">{area.name}</span>
       {area.score && (
         <BandScale
@@ -118,19 +119,11 @@ function AreaFacts({ area, subject }: { area: Area; subject: Subject }) {
   );
 }
 
-function AreaRow({
-  area,
-  subject,
-  topics,
-}: {
-  area: Area;
-  subject: Subject;
-  topics: readonly Topic[];
-}) {
+function AreaRow({ area, topics }: { area: Area; topics: readonly Topic[] }) {
   if (topics.length === 0) {
     return (
       <StepRow className="gap-4">
-        <AreaFacts area={area} subject={subject} />
+        <AreaFacts area={area} />
       </StepRow>
     );
   }
@@ -139,7 +132,7 @@ function AreaRow({
     <li className="border-border border-b last:border-b-0">
       <Collapsible>
         <CollapsibleTrigger className="focus-visible:ring-ring/50 flex min-h-12 w-full items-center gap-4 rounded-lg py-3 text-left text-sm outline-none focus-visible:ring-[3px]">
-          <AreaFacts area={area} subject={subject} />
+          <AreaFacts area={area} />
           <FoldChevron />
         </CollapsibleTrigger>
         <CollapsibleContent>
@@ -173,8 +166,6 @@ export function MockResultBreakdown({ result }: { result: MockResult }) {
     );
   }
 
-  const subjects = getAreaSubjects(result.areas.map(({ name }) => name));
-
   return (
     <ResultSection rows title={t("By subject")}>
       <StepRows>
@@ -182,7 +173,6 @@ export function MockResultBreakdown({ result }: { result: MockResult }) {
           <AreaRow
             area={area}
             key={area.name}
-            subject={subjects.get(area.name) ?? "general"}
             topics={result.topics.filter((topic) => topic.area === area.name)}
           />
         ))}

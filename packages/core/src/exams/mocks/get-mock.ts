@@ -7,16 +7,19 @@ import { canMoveToMonday, loadChallengeMoveRules } from "../../checkpoints/_util
 import { EXAM_DAY_CHECKLIST } from "../../checkpoints/weekly-challenge-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type PassMarks, getPassMarks } from "../../library/exams/pass-marks";
+import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { getTrueFalseLabels } from "../../library/exams/true-false-labels";
 import { NO_RESULT_MOMENTS, loadResultMoments } from "../../milestones/load-ceremony";
 import { loadPracticeEntries } from "../../mistakes/_utils/practice-entries";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { parsePlanGraph } from "../../plans/planner/plan-state";
 import { BRAIN_POWER_BONUS } from "../../sessions/brain-power";
 import { NOTHING_REACHED, reachedSchema } from "../../sessions/reached";
+import { colorExamAreas, getExamAreaColor } from "../exam-area-colors";
 import { getExamDocument } from "../exam-document";
 import { getScoreNotes } from "../scoring/mock-scoring";
 import { loadMockPlanOffers } from "./_utils/mock-adapt";
-import { loadSkillAreas } from "./_utils/mock-candidates";
+import { loadExamPlanAreas } from "./_utils/mock-candidates";
 import { previewMockConditions } from "./_utils/mock-conditions";
 import { loadCurrentSection } from "./_utils/mock-current-section";
 import { loadMockEssayViews } from "./_utils/mock-essays";
@@ -28,7 +31,12 @@ import { loadMockSpeaking } from "./_utils/mock-speaking";
 import { loadAskedTypedParts } from "./_utils/mock-typed-parts";
 import { type MockSitting, type OwnedMock, findOwnedMock } from "./_utils/owned-mock";
 import { readMockSizeSource } from "./_utils/read-mock-structure";
-import { type MockConditions, type MockView, readStoredMockResult } from "./mock-contract";
+import {
+  type MockConditions,
+  type MockResult,
+  type MockView,
+  readStoredMockResult,
+} from "./mock-contract";
 import { type MockTypedPart, listSatMockLeftOut } from "./mock-left-out";
 import { getMockDays } from "./mock-plan";
 import { getMockVerdict } from "./mock-verdict";
@@ -59,6 +67,19 @@ async function getMockNumber(owned: OwnedMock): Promise<number> {
   });
 
   return earlier + 1;
+}
+
+async function loadMockAreas(owned: OwnedMock) {
+  const { areas, graph } = owned.goal
+    ? await loadExamPlanAreas(owned.goal.id)
+    : { areas: new Map<string, string>(), graph: parsePlanGraph(null) };
+
+  const colorFor = getExamAreaColor({
+    graph,
+    structure: owned.blueprint ? readBlueprintContent(owned.blueprint).structure : null,
+  });
+
+  return { areas, colorFor };
 }
 
 async function canMoveMock(owned: OwnedMock): Promise<boolean> {
@@ -161,7 +182,7 @@ function describeOwner({
 }: {
   conditions: MockConditions;
   owned: OwnedMock;
-  result: MockView["result"];
+  result: MockResult | null;
   typed: readonly MockTypedPart[];
 }) {
   return {
@@ -199,7 +220,7 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
 
   const conditions = mock?.conditions ?? (await previewMockConditions(owned));
 
-  const areas = owned.goal ? await loadSkillAreas(owned.goal.id) : new Map<string, string>();
+  const { areas, colorFor } = await loadMockAreas(owned);
   const running = mock?.status === "active" ? mock : null;
 
   const breakUntil =
@@ -242,11 +263,15 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
       purpose: conditions.purpose,
       questions: conditions.sections.reduce((sum, section) => sum + section.questions, 0),
       reached: finished.reached,
-      result: finished.result,
+      result: finished.result && {
+        ...finished.result,
+        areas: colorExamAreas({ areas: finished.result.areas, colorFor }),
+      },
       reusedQuestions: conditions.reused,
       review: finished.review,
       scoring: conditions.scoring,
       sections: toSectionViews({
+        colorFor,
         conditions,
         current: running ? running.sectionIndex : null,
         finished: mock?.status === "finished",

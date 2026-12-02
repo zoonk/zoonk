@@ -257,7 +257,7 @@ internal fun area(
     name: String,
     focused: Boolean = false,
     partOf: String? = null,
-) = """{"focusPart":null,"focused":$focused,"name":"$name","partOf":${partOf?.let { "\"$it\"" }},"pastBasics":false,
+) = """{"colorKey":"general","focusPart":null,"focused":$focused,"name":"$name","partOf":${partOf?.let { "\"$it\"" }},"pastBasics":false,
     "reduced":false,"skillCount":4,"skipped":false}"""
 
 internal fun timeToCover(

@@ -6,8 +6,7 @@ import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { ChoiceRows } from "../_components/choice-rows";
 import { DetailContent } from "../_components/detail-page";
 import { PageSectionTitle } from "../_components/page";
-import { type Subject } from "../_components/subject-label";
-import { AreaDot, getAreaSubjects } from "../exam/exam-areas";
+import { AreaDot } from "../exam/exam-areas";
 import { useChoiceLine } from "../writing/writing-choice";
 import { useGradingReturnsLine } from "../writing/writing-labels";
 import { DurationBar } from "./duration-bar";
@@ -86,18 +85,18 @@ function useRowLimit(status: MockChooserStatus) {
 }
 
 function useMockChoices({
+  areaColors,
   longest,
   options,
   rowLimit,
   severalDays,
-  subjects,
   tests = 0,
 }: {
+  areaColors: MockOptionsView["areaColors"];
   longest: number;
   options: readonly MockOptionView[];
   rowLimit: (option: MockOptionView) => string | null;
   severalDays: boolean;
-  subjects: Map<string, Subject>;
   tests?: number;
 }) {
   const name = useMockOptionName();
@@ -113,9 +112,9 @@ function useMockChoices({
       label: name({ option: shown, severalDays, tests }),
       marks:
         option.kind === "area" ? (
-          <AreaDot subject={subjects.get(option.areas[0] ?? option.area ?? "") ?? "general"} />
+          <AreaDot colorKey={areaColors[option.areas[0] ?? ""] ?? "general"} />
         ) : (
-          <OptionMarks option={option} subjects={subjects} />
+          <OptionMarks areaColors={areaColors} option={option} />
         ),
       note: rowLimit(option) ?? undefined,
       trailing: <OptionSize option={option} />,
@@ -183,8 +182,7 @@ function MockOptionLists({
   const exam = view.options.filter((option) => leads(option));
   const rest = view.options.filter((option) => !leads(option));
   const longest = Math.max(...view.options.map((option) => option.minutes));
-  const subjects = getAreaSubjects(view.options.flatMap((option) => option.areas));
-  const shared = { longest, rowLimit, severalDays, subjects };
+  const shared = { areaColors: view.areaColors, longest, rowLimit, severalDays };
   const examChoices = useMockChoices({ ...shared, options: exam, tests });
   const restChoices = useMockChoices({ ...shared, options: rest });
 
