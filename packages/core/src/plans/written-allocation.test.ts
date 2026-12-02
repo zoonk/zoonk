@@ -33,6 +33,7 @@ import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
 import { refreshOwedStudyDay } from "../sessions/refresh-owed-study-day";
 import { buildSessionBlocks } from "../sessions/session-builder";
 import { getTodayView } from "../view-models/today/get-today-view";
+import { keepPaceOwn } from "./_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import * as plannerInputs from "./_utils/planner-inputs";
 import { changeGoalPlan } from "./change-goal-plan";
@@ -64,6 +65,7 @@ async function setup({
 }) {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-09-30T12:00:00Z"));
+  await keepPaceOwn();
 
   const [user, blueprint, library] = await Promise.all([
     userFixture(),
