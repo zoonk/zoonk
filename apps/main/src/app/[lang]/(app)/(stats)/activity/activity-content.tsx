@@ -10,7 +10,7 @@ import { ProgressContent } from "../_components/progress-content";
 import { ProgressEmptyState } from "../_components/progress-empty-state";
 import { StatsCalendarSkeleton } from "../_components/stats-calendar";
 import { lastWeeks } from "./_utils/last-weeks";
-import { ActivityChart } from "./activity-chart";
+import { ActivityChart, ActivityWeeks } from "./activity-chart";
 import { type ActivityPeriod, ActivityPeriods } from "./activity-periods";
 import { ActivityTotals, DaysStudied } from "./activity-stats";
 
@@ -31,15 +31,18 @@ async function getPeriodView({
   const studied = days.filter((day) => day.lessonCompletions > 0);
 
   return {
-    grid: (
-      <ActivityChart
-        days={days}
-        recentOnPhone={false}
-        title={label}
-        titleHidden
-        titleId={`activity-${period}-title`}
-      />
-    ),
+    grid:
+      period === "year" ? (
+        <ActivityChart
+          days={days}
+          recentOnPhone={false}
+          title={label}
+          titleHidden
+          titleId="activity-year-title"
+        />
+      ) : (
+        <ActivityWeeks days={days} label={label} />
+      ),
     label,
     readout: <DaysStudied days={studied.length} />,
     totals: (

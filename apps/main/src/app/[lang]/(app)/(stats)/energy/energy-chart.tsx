@@ -8,6 +8,7 @@ import {
   ChartInspectorTooltip,
   type ChartPointDetail,
 } from "@zoonk/ui/components/chart-inspector";
+import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatMetricPercent } from "@zoonk/utils/number";
@@ -19,7 +20,7 @@ const SHOWN_DAYS = 30;
 const PERCENT = 100;
 const TITLE_ID = "energy-history-title";
 
-/** `--energy-bar` is how tall a day at 100% is; the line over the bars marks it. */
+/** `--energy-bar` is how tall a day at 100% is; the dashed line over the bars marks it. */
 const PLOT_CLASS =
   "relative flex h-(--energy-bar) items-end gap-0.5 [--energy-bar:7rem] sm:[--energy-bar:9rem]";
 
@@ -43,7 +44,10 @@ function EnergyBar({ day, index, today }: { day: EnergyDay; index: number; today
   );
 }
 
-/** The past 30 days as bars, today's solid, under a dashed line at 100% that counts the days it was reached. */
+/**
+ * The past 30 days as bars, today's solid, under a dashed line at 100%; beside the title, how many
+ * of them were full.
+ */
 export async function EnergyChart({ days }: { days: EnergyDay[] }) {
   const [t, format, locale] = await Promise.all([getExtracted(), getFormatter(), getAppLocale()]);
   const shown = days.slice(-SHOWN_DAYS);
@@ -72,21 +76,20 @@ export async function EnergyChart({ days }: { days: EnergyDay[] }) {
     <PageSection aria-labelledby={TITLE_ID}>
       <PageSectionHeader>
         <PageSectionTitle id={TITLE_ID}>{t("Past 30 days")}</PageSectionTitle>
+        <p className="text-muted-foreground flex items-center gap-1.5 text-xs tabular-nums">
+          <EnergyBattery className="w-5" share={1} />
+          {t({
+            description:
+              "Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”, or “Never full” when it didn't in those 30 days.",
+            message: "{count, plural, =0 {Never full} one {Full on # day} other {Full on # days}}",
+            values: { count: fullDays },
+          })}
+        </p>
       </PageSectionHeader>
 
       <ChartInspector defaultIndex={Math.max(0, shown.length - 1)} details={details}>
         <div className="flex flex-col gap-2">
-          <div className="text-muted-foreground flex items-center gap-2 font-mono text-xs tabular-nums">
-            <span aria-hidden="true" className="border-faint grow border-t border-dashed" />
-            <span>
-              {t({
-                description:
-                  "Label on the dashed line at the top of an Energy chart: full Energy, and on how many of the shown days it was reached, such as “100% · 3 days”.",
-                message: "100% · {count, plural, one {# day} other {# days}}",
-                values: { count: fullDays },
-              })}
-            </span>
-          </div>
+          <span aria-hidden="true" className="border-faint border-t border-dashed" />
 
           <ChartInspectorPoints aria-label={t("Energy by day")}>
             <ul className={PLOT_CLASS}>

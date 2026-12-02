@@ -30,7 +30,9 @@ function SourceRowParts({
         <ListRowContent>
           <ListRowTitle>{title}</ListRowTitle>
         </ListRowContent>
-        {trailing && <ListRowTrailing className="font-sans">{trailing}</ListRowTrailing>}
+        {trailing && (
+          <ListRowTrailing className="text-foreground font-sans">{trailing}</ListRowTrailing>
+        )}
       </ListRowBody>
     </>
   );
@@ -63,7 +65,7 @@ async function StoreRow({ provider }: { provider: "apple" | "google" }) {
       <SourceRowParts
         icon={<SmartphoneIcon aria-hidden="true" />}
         title={title}
-        trailing={<ExternalLinkIcon aria-hidden="true" className="size-4" />}
+        trailing={<ExternalLinkIcon aria-hidden="true" className="text-muted-foreground size-4" />}
       />
     </a>
   );
