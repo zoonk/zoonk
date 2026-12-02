@@ -16,6 +16,7 @@ const STATE_LABELS = {
   answering: "Answering",
   checked: "Checked",
   explore: "Explore",
+  missed: "Missed",
   reading: "Reading",
 } as const;
 
