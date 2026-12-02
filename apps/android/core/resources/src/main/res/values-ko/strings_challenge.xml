@@ -35,7 +35,6 @@
   "challenge_prize": "3944494d0aea69d5092b8a6b42836ca760a24d7b5e1981227b9f787b240d8b75",
   "challenge_questions": "7b02144f59588febc3ff5dd3993030c8eaa954a35d5412cefd09b231ba376469",
   "challenge_result_at_end": "0f49eaf0c35397f1e21b81b47c33c96fde70ba9530c1fe8e1f8511d97af89402",
-  "challenge_result_right": "21addbddf7d377fd6daaa14ff63254ace1a7ed1a176250f77f436c7bf759c713",
   "challenge_section_questions": "cd65c66ce28f8735ce5337d5ec6f689ad27552df62219801d223052396622db5",
   "challenge_section_size": "8ce0dbd7fe337cb509b3ac407b1064b4b84443043b64a2f4ab799674ea5374fc",
   "challenge_see_result": "2bbc8b02ff733fc35f1267a0ae3048eceb83d0df15ed7b908a734ffe8f0bcce1",
@@ -47,10 +46,6 @@
   "challenge_topics_asked": "afcfa60203bce18e002dcaa7c82527890bca1d456a1c5b1fcf22e4ec5755141d",
   "challenge_topics_weekly": "e3d27d990e145d333e414938a34ab23bbd63821433652bf6c8b7ee5723ba3a8e",
   "challenge_topics_will_ask": "78e1d44cd84545b2f3376a633506c09f3a8dd85ac26b0328721ec995e7d5b378",
-  "challenge_trickster_learned": "578065ed0d76980c253342aaa1c8aee844da4341e346ed25758add3a30210acc",
-  "challenge_trickster_learned_sized": "89c6dfdce14d1f3653a388bed8bf1126ceed826b5e876af0e8a2beefc0d94e84",
-  "challenge_trickster_recordings": "b28aaa39f2e3958414fa255110534dd9cd68fbd298e359fed43710d05e1bb27a",
-  "challenge_trickster_recordings_sized": "8364b4697a342d01a3bf820cdbb110bec4ebd161d89745550280443a4c118bfa",
   "challenge_undo": "17f4a348cc6de7111f94f6cdfbd5625a483a14a112144677ce25719d7fc91b93",
   "challenge_weekly_detail": "8790f234993ef25b2aadb431ecfe583b0be60e5b5bcffd9233309242358251cd",
   "challenge_writing": "8fdd9c2f8d24a32033323abd62800091e79c6fa3de9fe80080bc283b5d21d997",
@@ -68,28 +63,12 @@
     <string name="challenge_writing_detail">준비가 끝나면 여기서 시작돼요.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">트릭스터 이기기</string>
-    <!-- What a listening Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_recordings">시험과 같은 방식으로 녹음을 듣고 문제를 풀어요.</string>
-    <!-- What a listening Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_recordings_sized">
-        <item quantity="other">%1$d개의 녹음 문제를 시험처럼 풀어요. 이기려면 %2$s개를 맞히세요.</item>
-    </plurals>
-    <!-- What a Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_learned">방금 배운 내용으로 문제를 풀어요.</string>
-    <!-- What a Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_learned_sized">
-        <item quantity="other">방금 배운 내용에 관한 문제 %1$d개가 나와요. 이기려면 %2$s개를 맞히세요.</item>
-    </plurals>
     <string name="challenge_weekly_detail">이번 주에 공부한 내용을 다루는 문제예요.</string>
     <plurals name="challenge_questions">
         <item quantity="other">문제 %d개</item>
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">두뇌력 +%1$s</string>
-    <!-- The learner's right answers (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_result_right">
-        <item quantity="other">정답 %1$d개 / 전체 %2$d문제</item>
-    </plurals>
     <string name="challenge_topics_weekly">이번 주 주제</string>
     <string name="challenge_topics_asked">물어본 내용</string>
     <string name="challenge_topics_will_ask">물어볼 내용</string>

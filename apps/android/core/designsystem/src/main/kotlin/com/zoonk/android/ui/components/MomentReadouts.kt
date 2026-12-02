@@ -87,6 +87,13 @@ private fun BrainPowerReadout(points: Long) {
     Readout(sentence, "+" + formatNumber(shown.toDouble(), locale), MaterialTheme.zoonk.brainText)
 }
 
+/** Main's `BrainPowerCount`: the points alone, large, counting up where the moment celebrates, for a readout with its words under it. */
+@Composable
+fun BrainPowerCount(points: Long) {
+    val large = MaterialTheme.typography.displaySmall.withTabularFigures()
+    Text("+" + formatNumber(countedUp(points).toDouble(), currentLocale()), color = MaterialTheme.zoonk.brainText, style = large)
+}
+
 /** The sentence's words small and muted, its number large, wherever the language puts it. */
 @Composable
 private fun Readout(

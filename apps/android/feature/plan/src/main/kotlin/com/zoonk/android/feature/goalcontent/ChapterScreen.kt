@@ -49,8 +49,7 @@ import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.language.LanguageUnitScreen
 import com.zoonk.android.feature.mindmaps.ChapterMindMapRow
 import com.zoonk.android.feature.mindmaps.chapterMindMapShown
-import com.zoonk.android.feature.tutor.AskTutor
-import com.zoonk.android.feature.tutor.AskTutorAppearance
+import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -137,7 +136,7 @@ fun ChapterScreen(
                     store = app.goalContent,
                     navigator = navigator,
                     menu = { ReportProblemMenu(report) },
-                    ask = { AskTutor(TutorScope.Chapter(route.chapterId), app, navigator, appearance = it) },
+                    ask = { TutorAskButton(TutorScope.Chapter(route.chapterId), app, navigator) },
                     mindMap = { ChapterMapSlot(chapterMindMapShown(key, app)) { ChapterMindMapRow(key, app, navigator::open, it) } },
                 )
             }
@@ -157,7 +156,7 @@ internal fun ChapterContent(
     store: GoalContentStore,
     navigator: AppNavigator,
     menu: (@Composable () -> Unit)? = null,
-    ask: (@Composable (AskTutorAppearance) -> Unit)? = null,
+    ask: (@Composable () -> Unit)? = null,
     mindMap: @Composable () -> ChapterMapSlot? = { null },
 ) {
     val resource = store.chapter[key]
@@ -249,7 +248,7 @@ internal fun ChapterPage(
     practice: PracticeState,
     actions: ChapterActions,
     menu: (@Composable () -> Unit)? = null,
-    ask: (@Composable (AskTutorAppearance) -> Unit)? = null,
+    ask: (@Composable () -> Unit)? = null,
     mindMap: ChapterMapSlot? = null,
 ) {
     val shownMap = mindMap?.takeIf { it.shown }

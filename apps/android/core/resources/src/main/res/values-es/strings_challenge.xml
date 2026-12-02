@@ -35,7 +35,6 @@
   "challenge_prize": "48686fa07d6d9aeb1cff2673088a8fbfbdc4b6262856c9562505298180c363a9",
   "challenge_questions": "19af3b1e2ac50643166367b5d5f838b63d126d8f639f315134db55c03b6e0072",
   "challenge_result_at_end": "1a98516c8eae6f1f92bd5e5b92e3b2d64f2aaa23c7cf3f352560641694af7291",
-  "challenge_result_right": "e1f131f87ae4a2d3f787194ffc3f248422195af7bb8160032a52e6ab0ff46f8e",
   "challenge_section_questions": "1d1759b34b3276349bb93f536638165b80495c4aaa44c398c27423c1c4ff67a9",
   "challenge_section_size": "e20314603d800f0b65d6f65078b90ff37221cc03b033b4e28b3248052444188e",
   "challenge_see_result": "2271f0fd6bba39d0f2a3a9c674dc73ee8bf2457cd4be57a1abc3003b40fbcf26",
@@ -47,10 +46,6 @@
   "challenge_topics_asked": "789a270e313aee3a08a8cbce1bbbd1cd86aa6cb59a63cce0149bd2b04962ccd5",
   "challenge_topics_weekly": "15b388cde7f8e9c4c7c6519141da94d8c2c7c13920b0f2324786941b4ddef728",
   "challenge_topics_will_ask": "9f2daf9343d06a0bf03a11188451e4f69ec15d3b2181e14c70a63c51589f6641",
-  "challenge_trickster_learned": "3d74818eafff47809494ca5ca056a1c27e7ea53eb5f74ee77a4f7bd6cef833a2",
-  "challenge_trickster_learned_sized": "cc1d8bd08b6f378a49009946a5ef086d6e488975a83b779ed1414f5b2722297d",
-  "challenge_trickster_recordings": "afec6666d3c5f64acb15f032431d9142229a5cf055c50c23dbef2e2ec5d8eac1",
-  "challenge_trickster_recordings_sized": "98efeb05286c81fb7824bd53f07a615efc28ecabde0aef5efa544622d71e5a3a",
   "challenge_undo": "b6431e30a3dbe22216573eab92ea72f9438dbad96266e5a42b6dd2def1b32119",
   "challenge_weekly_detail": "52d2292fdd36a6baae55db9e39635758ee699ed862550277d753918fc7ad4efd",
   "challenge_writing": "bf74f5044f26274995d6e265636f4897426ad44bf558074a43fd875794a9bf21",
@@ -68,22 +63,6 @@
     <string name="challenge_writing_detail">Empezará aquí cuando esté listo.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Vence al Tramposo</string>
-    <!-- What a listening Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_recordings">Preguntas sobre grabaciones que se reproducen como en el examen.</string>
-    <!-- What a listening Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_recordings_sized">
-        <item quantity="one">%1$d pregunta sobre una grabación, como en el examen. Responde bien %2$s para ganar.</item>
-        <item quantity="many">%1$d preguntas sobre grabaciones, como en el examen. Responde bien %2$s para ganar.</item>
-        <item quantity="other">%1$d preguntas sobre grabaciones, como en el examen. Responde bien %2$s para ganar.</item>
-    </plurals>
-    <!-- What a Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_learned">Preguntas sobre lo que acabas de aprender.</string>
-    <!-- What a Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_learned_sized">
-        <item quantity="one">%1$d pregunta sobre lo que acabas de aprender. Responde bien %2$s para ganar.</item>
-        <item quantity="many">%1$d preguntas sobre lo que acabas de aprender. Responde bien %2$s para ganar.</item>
-        <item quantity="other">%1$d preguntas sobre lo que acabas de aprender. Responde bien %2$s para ganar.</item>
-    </plurals>
     <string name="challenge_weekly_detail">Preguntas sobre lo que estudiaste esta semana.</string>
     <plurals name="challenge_questions">
         <item quantity="one">%d pregunta</item>
@@ -92,12 +71,6 @@
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s de Poder Mental</string>
-    <!-- The learner's right answers (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_result_right">
-        <item quantity="one">%1$d acierto de %2$d</item>
-        <item quantity="many">%1$d aciertos de %2$d</item>
-        <item quantity="other">%1$d aciertos de %2$d</item>
-    </plurals>
     <string name="challenge_topics_weekly">Temas de esta semana</string>
     <string name="challenge_topics_asked">Lo que preguntó</string>
     <string name="challenge_topics_will_ask">Lo que preguntará</string>

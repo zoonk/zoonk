@@ -60,7 +60,6 @@
   "conversation_goal_not_yet": "5af3fff0f14accae2be14869b96d567b275459627917147070a27f2635c982aa",
   "conversation_goals": "19ce2e66e62fca77c6964c017ebff347c367f2ba000f95cc70eded765312f8f6",
   "conversation_goals_met": "7d05bc7a5d313dcc97bfb0e1908403f4614385fe252d55028dfbd84b8bbcedb8",
-  "conversation_goals_tile": "7b96bcd42265770a0afcb068ed3d873e056fbf5db8722b3d96876b5925391a04",
   "conversation_help": "f959f39c5a317f0a079d11d8592052e2c1aee90f467c355bc20df8a3e8666ea3",
   "conversation_ielts_mock": "f54caacdc8bb5e1e86cd35577e6c5d2f6390c3b25682def90292a5176b0be6f7",
   "conversation_in_progress": "e5415fa55aeb8b52ac01c60b6b9ca12584dd8b8840a0132838101c0740c32646",
@@ -121,7 +120,6 @@
   "conversation_send": "2f138c8176ffaad15b0aa9f9ecc98c738d334ac1dfd2e91e9a02ec4984acb8e2",
   "conversation_sound_note": "df76823556c3f91f48a472f40b94c25c1dbb84ac82ec65876a85689bf5c6dada",
   "conversation_stars": "df88215f9b14fafcaad9856b9b26cb3bb6c09d3eeeafc8b47b951b563da8251b",
-  "conversation_stars_rule": "3904bdb49a34703d2854c2db482aa994baf8dd1e3cca628c4b2ae0a52cbb5fe5",
   "conversation_start": "0b181a145246b047ea8a9009480749c5781256045de1b9999bd56be6a9965268",
   "conversation_start_failed": "22d1931bd3c5a20a1f0a5e7c8ba3378eea2734afe72c94caa36ae14d454743f3",
   "conversation_start_preparing": "06daed1770416273515317d3cae894ab153b7d42ccd1cbb1a9899c968a003737",
@@ -267,10 +265,8 @@
     </plurals>
     <string name="conversation_challenge_passed">챌린지 통과</string>
     <string name="conversation_not_this_time">이번엔 아쉬워요</string>
-    <string name="conversation_goals_tile">목표</string>
     <string name="conversation_brain_power">두뇌력</string>
     <string name="conversation_try_again_later">다음에 공부할 때 재대결</string>
-    <string name="conversation_stars_rule">대화를 마치면 별 1개, 할 말을 모두 전하면 1개, 도움 없이 해내면 1개를 받아요.</string>
     <string name="conversation_went_well">잘한 점</string>
     <string name="conversation_said_well">잘 사용한 표현</string>
     <string name="conversation_to_improve">보완할 점</string>

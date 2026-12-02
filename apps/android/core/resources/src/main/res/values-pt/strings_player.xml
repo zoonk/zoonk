@@ -14,7 +14,6 @@
   "player_ai_note": "7b586434692e8d5561a6d49f93e84deb6a43be7e5b0ad26d7797530d76542cfa",
   "player_already_knew": "65a76faa876042fc1cf38f42b77915a2a573a016ca9770ab054d81913c6e5c28",
   "player_also_correct_label": "5705193257c42e2b8c2b6c4e84f5f8eb78f1018f34641ca86c32ffcba0d00c8d",
-  "player_answer_feedback": "ae4a18be314bde2d3344259001fc0226513d8696b7f47dc1d6c9e43863d3c128",
   "player_answer_options": "0c74c21523c4b62bb978156c0bfc878ab8434aafad975fe6d4fa95cc20dec03a",
   "player_ask_something_else": "b1180aeefdd7fe9e5dd7dee525bc4f9c1fe9e872d41b77fb92dd062b0ce26aab",
   "player_back": "f8316b4205950cc8032be1d861aee7cd24e1b50fb37b30dade548034d6ff2f6b",
@@ -238,7 +237,6 @@
     <string name="player_verdict_unchecked">Não conferida desta vez</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">Esta pergunta foi atualizada depois que você começou, então esta resposta não conta.</string>
-    <string name="player_answer_feedback">Feedback da resposta</string>
     <string name="player_spelled">Escrito:</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
     <string name="player_also_correct_label">Também está certo:</string>

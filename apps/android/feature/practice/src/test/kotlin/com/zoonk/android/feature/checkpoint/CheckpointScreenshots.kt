@@ -119,7 +119,7 @@ class CheckpointScreenshots {
 
     private fun confirm() {
         rule.onNodeWithText("Mars", substring = true).tapForRender()
-        rule.onNodeWithText("Confirm").tapForRender()
+        rule.onNodeWithText("Check").tapForRender()
     }
 
     @Test

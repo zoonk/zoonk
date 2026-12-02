@@ -80,6 +80,9 @@ class MistakeMatchTest {
         val sent = ApiJson.encodeToJsonElement(QuestionAnswer.serializer(), api.answers.single().answer)
         assertEquals(ApiJson.parseToJsonElement("""{"matches":[1,0],"misses":[{"left":0,"right":0}]}"""), sent)
         rule.onNodeWithText("Continue").assertIsEnabled()
+        // The first tries are Explain's: the bar keeps to the verdict.
+        rule.onNode(hasClickAction() and hasText("Explain")).performClick()
+        rule.waitForIdle()
         rule.onNodeWithText("You first matched:").assertExists()
         rule.onNodeWithText("il martedì → tomorrow").assertExists()
     }

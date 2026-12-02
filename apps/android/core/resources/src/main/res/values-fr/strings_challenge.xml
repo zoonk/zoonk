@@ -35,7 +35,6 @@
   "challenge_prize": "f2310295adcdfc7cfb2ea5daeafa4ce06bdafd877b438b8943b4a970f57c6819",
   "challenge_questions": "dc35a3d6a24b496d8de9ea4f4bbbf11d00d6f722bbf785f8159c2fac1f1cc543",
   "challenge_result_at_end": "9daca7f73930af2f0bfcf1a57f109ace1ed6758b4071fdbaf8ff0a2f0b9911ce",
-  "challenge_result_right": "c053cf9c1e607381bd60249eb95217b202134eee8422c6bc3d37ecd8fa81d829",
   "challenge_section_questions": "da229c8f8242ca3140bda13d1c2379465a20e8f280b37d614d3d988fbf0061bc",
   "challenge_section_size": "c687d605f5fbddf820795c211723d82c1faabdce7a6f5bb8aa6fa0f7fd6f4278",
   "challenge_see_result": "0918de4e575de3e79d113019dbb8c745fb7ea55a217beae610c1dc93dea5bd49",
@@ -47,10 +46,6 @@
   "challenge_topics_asked": "eed791ef08743272b61b2f3e81796c52dfad92e83b534db591fc952f2f8f944b",
   "challenge_topics_weekly": "2df99ef095d7aba871cadee83d5afcc5b580ccc20626d21e6793cf84e989360a",
   "challenge_topics_will_ask": "5cc314d5d7cafdb11f6db84a5674e398cdc02fffa8a26900404441b5878d5b0a",
-  "challenge_trickster_learned": "53ae9fd2bdf313b03d2b10fc905fbf1aaa4d03188291db9622fe6cf970000738",
-  "challenge_trickster_learned_sized": "288fb0ebbb06eed28194d856557a5b58af00321615a487dfd28dcceee254695d",
-  "challenge_trickster_recordings": "bb3f5c490fbe1e39e5e91d2d2a46a4981e278bff741d3dea8d6e622eaa084ae3",
-  "challenge_trickster_recordings_sized": "aa51d697299b21f792d6fb688a656b954b36b24e9fabe0c3b4f6cbc56e6077b0",
   "challenge_undo": "87d93eff54465f5dda3ec2338421f27583948ab28f291861528ddc11ed9026ae",
   "challenge_weekly_detail": "39d5875b36488f79b088cdb77ebf8b7bc577f02b32a946762ea3ed30746fc468",
   "challenge_writing": "a8c7d5787c299e63979e0880e3070af6afbcf505aaf11d08b6570153c0d9e46d",
@@ -68,22 +63,6 @@
     <string name="challenge_writing_detail">Le défi commencera ici dès qu’il sera prêt.</string>
     <!-- Title of a Trickster duel's intro. -->
     <string name="challenge_beat_trickster">Bats le Farceur</string>
-    <!-- What a listening Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_recordings">Des questions sur des enregistrements, diffusés comme à l’examen.</string>
-    <!-- What a listening Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_recordings_sized">
-        <item quantity="one">%1$d question sur un enregistrement, comme à l’examen. Il te faut %2$s bonnes réponses pour gagner.</item>
-        <item quantity="many">%1$d questions sur des enregistrements, comme à l’examen. Il te faut %2$s bonnes réponses pour gagner.</item>
-        <item quantity="other">%1$d questions sur des enregistrements, comme à l’examen. Il te faut %2$s bonnes réponses pour gagner.</item>
-    </plurals>
-    <!-- What a Trickster duel asks, before its count is known. -->
-    <string name="challenge_trickster_learned">Des questions sur ce que tu viens d’apprendre.</string>
-    <!-- What a Trickster duel asks (%1$d questions), then how many right answers win it (%2$s). -->
-    <plurals name="challenge_trickster_learned_sized">
-        <item quantity="one">%1$d question sur ce que tu viens d’apprendre. Il te faut %2$s bonnes réponses pour gagner.</item>
-        <item quantity="many">%1$d questions sur ce que tu viens d’apprendre. Il te faut %2$s bonnes réponses pour gagner.</item>
-        <item quantity="other">%1$d questions sur ce que tu viens d’apprendre. Il te faut %2$s bonnes réponses pour gagner.</item>
-    </plurals>
     <string name="challenge_weekly_detail">Des questions sur ce que tu as étudié cette semaine.</string>
     <plurals name="challenge_questions">
         <item quantity="one">%d question</item>
@@ -92,12 +71,6 @@
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Puissance Mentale</string>
-    <!-- The learner's right answers (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_result_right">
-        <item quantity="one">%1$d bonne réponse sur %2$d</item>
-        <item quantity="many">%1$d bonnes réponses sur %2$d</item>
-        <item quantity="other">%1$d bonnes réponses sur %2$d</item>
-    </plurals>
     <string name="challenge_topics_weekly">Sujets de la semaine</string>
     <string name="challenge_topics_asked">Ce qu’il a demandé</string>
     <string name="challenge_topics_will_ask">Ce qu’il demandera</string>

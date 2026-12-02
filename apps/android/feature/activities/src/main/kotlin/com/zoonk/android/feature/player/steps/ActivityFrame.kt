@@ -83,9 +83,7 @@ import com.zoonk.android.feature.player.model.canvasOwnsAnswer
 import com.zoonk.android.feature.questions.decimalEntryRule
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.FeedbackPanel
 import com.zoonk.android.ui.components.FeedbackTone
-import com.zoonk.android.ui.components.FeedbackVerdict
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PictureFrame

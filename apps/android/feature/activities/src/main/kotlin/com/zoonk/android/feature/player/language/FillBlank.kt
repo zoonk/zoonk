@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -34,6 +35,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.steps.WordBankScene
+import com.zoonk.android.ui.components.missDip
 
 private const val BLANK = "[BLANK]"
 
@@ -198,9 +200,14 @@ private fun BlankSlot(
             }
         }
 
+    val dip = missDip(correct == false)
+
     Box(
         modifier
-            .widthIn(min = 64.dp)
+            .graphicsLayer {
+                scaleX = dip()
+                scaleY = dip()
+            }.widthIn(min = 64.dp)
             .heightIn(min = 48.dp)
             .then(
                 if (word != null && enabled) {
