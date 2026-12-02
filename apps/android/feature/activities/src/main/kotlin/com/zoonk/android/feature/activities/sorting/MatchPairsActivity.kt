@@ -27,6 +27,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LineMarker
@@ -55,7 +56,7 @@ val matchPairsRenderer =
     ActivityRenderer(
         badge = { null },
         canvas = { MatchPairsActivity(it) },
-        feedback = { content, answer -> MatchPairsMisses(content as MatchPairsContent, answer) },
+        explain = ActivityExplain({ !it.isCorrect }) { MatchPairsMisses(it.content as MatchPairsContent, it.answer) },
     )
 
 /**

@@ -42,8 +42,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Main's `ActivityGuessReveal`: a guess on [scale], then, once checked, the [actual] value on the
- * same scale, how far off the guess was and what [explains] it.
+ * Main's `ActivityGuessReveal`: a guess on [scale], then, once checked, the [actual] value on the same scale, in room the scale
+ * holds from the start. How far off the guess was and why are in Explain.
  */
 @Composable
 fun ActivityGuessReveal(
@@ -53,7 +53,6 @@ fun ActivityGuessReveal(
     actual: Double?,
     props: ActivityProps,
     onGuessChange: (Double) -> Unit,
-    explains: @Composable ColumnScope.() -> Unit,
 ) {
     val locale = currentLocale()
     val format = { value: Double -> formatAmount(value, locale, currencyUnit(unit)) }
@@ -68,12 +67,6 @@ fun ActivityGuessReveal(
     val unitLabel = guessUnitLabel(unit)
     ActivityCanvas(description = listOfNotNull(description, unitLabel).joinToString(" ")) {
         ActivityGuessScale(scale, unit, guess, revealed, disabled = props.isLocked, onGuessChange = onGuessChange)
-        if (revealed != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (guess != null) ActivityGuessComparison(revealed, guess, props.isCorrect == true, unit)
-                explains()
-            }
-        }
     }
 }
 
@@ -90,7 +83,10 @@ fun ActivityGuessScale(
     val format = { value: Double -> formatAmount(value, locale, currencyUnit(unit)) }
     val share = guess?.let(scale::shareOf) ?: HALF
     val actualShare = actual?.let(scale::shareOf)
-    val highlight = MaterialTheme.zoonk.vizHighlight
+    val colors = MaterialTheme.colorScheme
+    // Main's colors: the real value in a right answer's, the gap to the guess in the guess's own grey.
+    val right = colors.tertiary
+    val gap = colors.onSurfaceVariant.copy(alpha = GAP)
     val guessName = stringResource(R.string.activities_guess_slider)
     val unitLabel = guessUnitLabel(unit)
     val guessValue = listOfNotNull(guess?.let(format) ?: stringResource(R.string.activities_guess_none), unitLabel).joinToString(". ")
@@ -99,7 +95,7 @@ fun ActivityGuessScale(
         // The real value's row holds its room from the start, so the slider the learner just dragged stays put at Check.
         val shown = actual != null && actualShare != null
         AtShare(actualShare ?: HALF, if (shown) Modifier else Modifier.reservesRoom()) {
-            ScaleChip(container = highlight.copy(alpha = SOFT), content = highlight) {
+            ScaleChip(container = colors.tertiaryContainer, content = colors.onTertiaryContainer) {
                 Text(
                     stringResource(R.string.activities_guess_real_value, format(actual ?: scale.max)),
                     style =
@@ -143,15 +139,15 @@ fun ActivityGuessScale(
                     val from = min(x(share), x(actualShare))
                     val to = max(x(share), x(actualShare))
                     drawRoundRect(
-                        highlight.copy(alpha = SOFT),
+                        gap,
                         Offset(from, 0f),
                         Size(to - from, trackHeight),
                         CornerRadius(trackHeight / 2),
                     )
                 }
                 val center = Offset(x(actualShare), trackHeight / 2)
-                drawCircle(highlight.copy(alpha = SOFT), radius = DOT.toPx() + RING.toPx(), center = center)
-                drawCircle(highlight, radius = DOT.toPx(), center = center)
+                drawCircle(right.copy(alpha = SOFT), radius = DOT.toPx() + RING.toPx(), center = center)
+                drawCircle(right, radius = DOT.toPx(), center = center)
             },
         )
         ScaleTicks(scale, unit)
@@ -289,6 +285,7 @@ private fun ScaleTicks(
 
 private const val HALF = 0.5
 private const val SOFT = 0.18f
+private const val GAP = 0.2f
 private val DOT = 8.dp
 private val RING = 4.dp
 

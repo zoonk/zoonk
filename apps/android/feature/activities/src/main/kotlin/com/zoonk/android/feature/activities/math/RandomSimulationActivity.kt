@@ -58,6 +58,8 @@ import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasHeader
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityPlot
 import com.zoonk.android.feature.activities.ActivityProps
@@ -71,6 +73,7 @@ import com.zoonk.android.feature.activities.measureLine
 import com.zoonk.android.ui.components.LinearScale
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.niceTicks
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.pluralQuantity
@@ -101,8 +104,8 @@ val randomSimulationRenderer =
             }
         },
         canvas = { RandomSimulationActivity(it) },
-        checkFirst = { (it as RandomSimulationContent).value.fields is ChanceMode },
         showsData = { (it as RandomSimulationContent).value.fields is SamplingMode },
+        explain = ActivityExplain({ (it.content as RandomSimulationContent).value.fields is SamplingMode }) { RandomSimulationExplain(it) },
     )
 
 /** Main's simulations: the first run is seeded by the lesson so everyone sees the same one; "Run again" draws anew. */
@@ -144,8 +147,8 @@ private fun ChanceSimulation(
     val running = props.phase != ActivityPhase.Answering
     val seed = hashSeed(seedText) + runIndex
     val runs = fields.runs.toInt()
-    val outcomes = remember(running, seed) { if (running) runSimulation(fields.model, runs, seed) else emptyList() }
-    val revealed = revealCount(if (running) seed else -1, outcomes.size)
+    val outcomes = remember(seed) { runSimulation(fields.model, runs, seed) }
+    val revealed = revealCount(if (running) seed else -1, if (running) outcomes.size else 0)
     val shown = outcomes.take(revealed)
     val hits = shown.map { isHit(fields.model, it) }
     val share = if (hits.isEmpty()) 0.0 else hits.count { it }.toDouble() / hits.size
@@ -173,6 +176,7 @@ private fun ChanceSimulation(
     }
     val runsLabel = stringResource(R.string.activities_math_chance_runs, formatAmount(fields.runs.toDouble(), locale), fields.trialLabel)
     val guessLabel = guess?.let { stringResource(R.string.activities_math_chance_your_guess, percent(it)) }
+    val isChoice = content.check is ChoiceCheckValue && !props.isExploring
     val description =
         if (running) {
             stringResource(
@@ -188,26 +192,42 @@ private fun ChanceSimulation(
     ActivityCanvas(description = description) {
         ActivityCanvasHeader(
             readout = {
-                if (running) {
-                    ActivityReadout(
-                        percent(share),
-                        Modifier.clearAndSetSemantics {},
-                        color = MaterialTheme.zoonk.vizAccent,
-                    )
-                }
+                ActivityReadout(
+                    if (shown.isEmpty()) "–" else percent(share),
+                    Modifier.clearAndSetSemantics {},
+                    color = MaterialTheme.zoonk.vizAccent,
+                )
             },
         ) {
             Text(runsLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             ActivityCanvasLabel(fields.hitLabel)
-            if (running &&
-                guessLabel != null
-            ) {
-                Text(guessLabel, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium))
+            if (isChoice) {
+                Text(
+                    guessLabel ?: stringResource(R.string.activities_math_chance_your_guess, "–"),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                )
             }
         }
-        when {
-            !running -> {
-                Box(Modifier.fillMaxWidth().heightIn(min = WAITING_HEIGHT), contentAlignment = Alignment.Center) {
+        // The run's chart and result have their room before the check, so the question under the board stays put.
+        Box {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(if (running) Modifier else Modifier.reservesRoom()) {
+                    if (fields.model is SharedBirthdayModel) {
+                        RunningShareChart(hits, runs, guess, guessLabel.orEmpty(), isGuessRight = props.isCorrect == true)
+                    } else {
+                        OutcomeHistogram(outcomes, shown) { isHit(fields.model, it) }
+                    }
+                }
+                RunRow(enabled = done, onRunAgain = { runIndex += 1 }, modifier = if (done) Modifier else Modifier.reservesRoom()) {
+                    Text(
+                        stringResource(R.string.activities_math_chance_exact, percent(hitProbability(fields.model))),
+                        it.semantics { if (done) liveRegion = LiveRegionMode.Polite },
+                        style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+                    )
+                }
+            }
+            if (!running) {
+                Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
                     Text(
                         stringResource(R.string.activities_math_chance_pick_first),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -215,28 +235,6 @@ private fun ChanceSimulation(
                         textAlign = TextAlign.Center,
                     )
                 }
-            }
-
-            fields.model is SharedBirthdayModel -> {
-                RunningShareChart(hits, runs, guess, guessLabel.orEmpty(), isGuessRight = props.isCorrect == true)
-            }
-
-            else -> {
-                OutcomeHistogram(outcomes, shown) { isHit(fields.model, it) }
-            }
-        }
-        if (done) {
-            RunRow(enabled = true, onRunAgain = { runIndex += 1 }) {
-                Text(
-                    stringResource(
-                        R.string.activities_math_chance_result,
-                        fields.hitLabel,
-                        percent(share),
-                        percent(hitProbability(fields.model)),
-                    ),
-                    it.semantics { liveRegion = LiveRegionMode.Polite },
-                    style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
-                )
             }
         }
     }
@@ -247,10 +245,11 @@ private fun ChanceSimulation(
 private fun RunRow(
     enabled: Boolean,
     onRunAgain: () -> Unit,
+    modifier: Modifier = Modifier,
     text: @Composable (Modifier) -> Unit,
 ) {
     FlowRow(
-        Modifier.fillMaxWidth(),
+        modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
@@ -433,8 +432,20 @@ private fun SamplingSimulation(
                 style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
             )
         }
-        if (props.isChecked) ExpectedSpread(fields, sizes, isShare, formatSize)
     }
+}
+
+/** The margin the math expects at each sample size, beside the ones the runs gave. */
+@Composable
+private fun RandomSimulationExplain(checked: ActivityChecked) {
+    val fields = ((checked.content as RandomSimulationContent).value.fields as? SamplingMode)?.value ?: return
+    val locale = currentLocale()
+    ExpectedSpread(
+        fields,
+        fields.sampleSizes.map { it.toInt() },
+        isShare = fields.population is ProportionPopulation,
+        formatSize = { formatAmount(it.toDouble(), locale) },
+    )
 }
 
 @Composable
@@ -679,7 +690,6 @@ private const val AXIS_TICKS = 4
 private const val MIDDLE_95 = 1.96
 private const val MIDDLE_PERCENT = 95.0
 private val CHART_AREA = 112.dp
-private val WAITING_HEIGHT = 128.dp
 private val GUESS_DASH = 5.dp
 private val GUESS_LIFT = 10.dp
 private val SAMPLING_AREA = 100.dp

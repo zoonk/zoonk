@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySelectGrid
@@ -46,7 +48,9 @@ import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.ui.code.CodeLineTone
 import com.zoonk.android.ui.code.CodeListing
+import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.OutlinedIconButton
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -59,6 +63,7 @@ val codeTracerRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_code_badge_step_through, R.drawable.ic_footprint) },
         canvas = { CodeTracerActivity(it) },
+        explain = ActivityExplain({ !it.isCorrect }) { CodeTracerExplain(it) },
     )
 
 private const val SHORT_OPTION_LENGTH = 8
@@ -80,6 +85,7 @@ private fun PlayableLibraryStepActivityContentCodeTracerFields.tracedText(pause:
         .orEmpty()
 
 private data class PauseResult(
+    val step: Int,
     val question: String,
     val guess: String,
     val traced: String,
@@ -101,8 +107,9 @@ private fun CodeTracerActivity(props: ActivityProps) {
     val lastStep = fields.trace.size - 1
     val asksNothing = props.isChecked || props.isExploring
     val blocking = if (asksNothing) null else blockingPause(fields.pauses, predictions, step)
-    val upcoming = if (asksNothing) null else upcomingPause(fields.pauses, predictions, step)
-    val isRevealed = { pause: Pause -> props.isChecked || furthest >= pause.step }
+    // At a check the prediction still open stays where it was and marks the right value.
+    val upcoming = if (props.isExploring) null else upcomingPause(fields.pauses, predictions, step)
+    val isRevealed = { pause: Pause -> furthest >= pause.step }
     val asking = upcoming?.takeUnless { isRevealed(it.value) }
 
     fun goTo(next: Int) {
@@ -119,19 +126,7 @@ private fun CodeTracerActivity(props: ActivityProps) {
         onAnswerChange(tracerAnswer(fields.pauses, predictions))
     }
 
-    val revealed =
-        fields.pauses.withIndex().mapNotNull { (index, pause) ->
-            val guess = predictions[index.toString()]?.takeIf { isRevealed(pause) } ?: return@mapNotNull null
-            val guessText =
-                pause.options
-                    .firstOrNull { it.id == guess }
-                    ?.text
-                    .orEmpty()
-            val traced = fields.tracedText(pause)
-            val rightId = expectedPairs?.get(index.toString())
-            val isRight = if (rightId == null) guessText.jsTrim() == traced else guess == rightId
-            PauseResult(pause.question, guessText, traced, isRight)
-        }
+    val revealed = predictionResults(fields, predictions, expectedPairs).filter { furthest >= it.step }
 
     ActivityCanvas {
         TracerVariables(watchedValues(step, fields.trace, fields.watch))
@@ -155,8 +150,22 @@ private fun CodeTracerActivity(props: ActivityProps) {
             onForward = { goTo(step + 1) },
         )
         if (asking != null) {
-            Prediction(asking, predictions[asking.index.toString()], props.isLocked) { predict(asking.index, it) }
-        } else if (!props.isChecked) {
+            val picked = predictions[asking.index.toString()]
+            Prediction(
+                asking,
+                picked,
+                isLocked = props.isLocked || props.isChecked,
+                isChecked = props.isChecked,
+                result = { optionId ->
+                    when {
+                        !props.isChecked -> null
+                        fields.isRightOption(asking, optionId, expectedPairs) -> AnswerResult.Right
+                        optionId == picked -> AnswerResult.Wrong
+                        else -> null
+                    }
+                },
+            ) { predict(asking.index, it) }
+        } else {
             // Main's `RunHint`: before the end, only a reminder that predictions are still ahead.
             val hint =
                 when {
@@ -166,7 +175,12 @@ private fun CodeTracerActivity(props: ActivityProps) {
                     else -> null
                 }
             hint?.let {
-                Text(stringResource(it), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(it),
+                    Modifier.then(if (props.isChecked) Modifier.reservesRoom() else Modifier),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         }
         PredictionLog(revealed)
@@ -292,6 +306,8 @@ private fun Prediction(
     pause: IndexedValue<Pause>,
     pickedId: String?,
     isLocked: Boolean,
+    isChecked: Boolean,
+    result: (String) -> AnswerResult?,
     onPick: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -299,7 +315,7 @@ private fun Prediction(
         ActivitySelectGrid(pause.value.options, label = pause.value.question, columns = optionColumns(pause.value)) { option ->
             ActivityTile(
                 picked = pickedId == option.id,
-                result = null,
+                result = result(option.id),
                 onClick = { onPick(option.id) },
                 enabled = !isLocked,
                 role = Role.RadioButton,
@@ -309,11 +325,55 @@ private fun Prediction(
         }
         Text(
             stringResource(if (pickedId == null) R.string.activities_code_predict_first else R.string.activities_code_step_to_see),
+            Modifier.then(if (isChecked) Modifier.reservesRoom() else Modifier),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
     }
 }
+
+/** Every prediction with what the run gave, for one the learner checked before stepping past it. */
+@Composable
+private fun CodeTracerExplain(checked: ActivityChecked) {
+    val fields = (checked.content as CodeTracerContent).value.fields
+    PredictionLog(predictionResults(fields, checked.answer.assignmentPairs.orEmpty(), checked.expected.assignmentPairs))
+}
+
+private fun PlayableLibraryStepActivityContentCodeTracerFields.isRightOption(
+    asked: IndexedValue<Pause>,
+    optionId: String,
+    expectedPairs: Map<String, String>?,
+): Boolean {
+    val rightId = expectedPairs?.get(asked.index.toString())
+    val text =
+        asked.value.options
+            .firstOrNull { it.id == optionId }
+            ?.text
+            .orEmpty()
+    return if (rightId == null) text.jsTrim() == tracedText(asked.value) else optionId == rightId
+}
+
+/** Each prediction made, with what the learner said and what the run gave. */
+private fun predictionResults(
+    fields: PlayableLibraryStepActivityContentCodeTracerFields,
+    predictions: Map<String, String>,
+    expectedPairs: Map<String, String>?,
+): List<PauseResult> =
+    fields.pauses.withIndex().mapNotNull { indexed ->
+        val guess = predictions[indexed.index.toString()] ?: return@mapNotNull null
+        val pause = indexed.value
+        PauseResult(
+            step = pause.step.toInt(),
+            question = pause.question,
+            guess =
+                pause.options
+                    .firstOrNull { it.id == guess }
+                    ?.text
+                    .orEmpty(),
+            traced = fields.tracedText(pause),
+            isRight = fields.isRightOption(indexed, guess, expectedPairs),
+        )
+    }
 
 /** Main's `TracerPredictionLog`: each revealed prediction against what the run did. */
 @Composable

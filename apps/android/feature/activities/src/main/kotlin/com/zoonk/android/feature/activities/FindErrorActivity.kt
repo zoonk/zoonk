@@ -53,6 +53,7 @@ val findErrorRenderer =
                 .getOrNull(index)
                 ?.let { selectionAnswer(listOf(it.id)) }
         },
+        explain = ActivityExplain { FindErrorExplain(it) },
     )
 
 @Composable
@@ -95,7 +96,7 @@ private fun FindErrorActivity(props: ActivityProps) {
                 StepRow(
                     number = index + 1,
                     text = step.text,
-                    correction = fields.correction.takeIf { result == AnswerResult.Right },
+                    struck = result == AnswerResult.Right,
                     picked = step.id == pickedId,
                     result = result,
                     enabled = !props.isLocked,
@@ -103,17 +104,30 @@ private fun FindErrorActivity(props: ActivityProps) {
                 )
             }
         }
-        if (props.isChecked) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (pickedId != errorId) {
-                    Text(
-                        stringResource(R.string.activities_find_error_wrong_step, fields.steps.indexOfFirst { it.id == errorId } + 1),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                RichText(fields.why, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
+    }
+}
+
+/** Main's `FindErrorExplain`: which step is wrong, what it should say, and why. */
+@Composable
+private fun FindErrorExplain(checked: ActivityChecked) {
+    val fields = (checked.content as FindErrorContent).value.fields
+    val errorId = checked.expected.selectionIds?.firstOrNull()
+    val errorIndex = fields.steps.indexOfFirst { it.id == errorId }
+    val body = MaterialTheme.typography.bodyMedium
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!checked.isCorrect && errorIndex >= 0) {
+            Text(stringResource(R.string.activities_find_error_wrong_step, errorIndex + 1), style = body)
+        }
+        fields.steps.getOrNull(errorIndex)?.let { error ->
+            Column {
+                RichText(
+                    error.text,
+                    style = body.copy(color = MaterialTheme.colorScheme.onSurfaceVariant, textDecoration = TextDecoration.LineThrough),
+                )
+                RichText(fields.correction, style = body.copy(color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Medium))
             }
         }
+        RichText(fields.why, style = body.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
     }
 }
 
@@ -121,7 +135,7 @@ private fun FindErrorActivity(props: ActivityProps) {
 private fun StepRow(
     number: Int,
     text: String,
-    correction: String?,
+    struck: Boolean,
     picked: Boolean,
     result: AnswerResult?,
     enabled: Boolean,
@@ -150,26 +164,15 @@ private fun StepRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         StepNumber(number, result)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            RichText(
-                text,
-                style =
-                    MaterialTheme.typography.bodyLarge.copy(
-                        color = if (correction != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                        textDecoration = if (correction != null) TextDecoration.LineThrough else null,
-                    ),
-            )
-            correction?.let {
-                RichText(
-                    it,
-                    style =
-                        MaterialTheme.typography.bodyLarge.copy(
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            fontWeight = FontWeight.Medium,
-                        ),
-                )
-            }
-        }
+        RichText(
+            text,
+            Modifier.weight(1f),
+            style =
+                MaterialTheme.typography.bodyLarge.copy(
+                    color = if (struck) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                    textDecoration = if (struck) TextDecoration.LineThrough else null,
+                ),
+        )
     }
 }
 

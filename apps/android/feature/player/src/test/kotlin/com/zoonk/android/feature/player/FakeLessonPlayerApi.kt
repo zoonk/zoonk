@@ -28,6 +28,7 @@ import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
 
 const val LESSON_ID = "00000000-0000-4000-8000-0000000000aa"
@@ -62,12 +63,12 @@ fun checkResult(
 ): LessonStepCheckResult =
     ApiJson.decodeFromString(
         """
-        {"checked":$checked,"correctAnswer":${correctAnswer?.let { "\"$it\"" } ?: "null"},"corrections":[],"expected":${expected?.let {
+        {"checked":$checked,"correctAnswer":${JsonPrimitive(correctAnswer)},"corrections":[],"expected":${expected?.let {
             ApiJson.encodeToString(
                 ActivityExpected.serializer(),
                 it,
             )
-        }},"feedback":${feedback?.let { "\"$it\"" } ?: "null"},
+        }},"feedback":${JsonPrimitive(feedback)},
          "isCorrect":$isCorrect,"keyPoints":$keyPoints,"savedMistake":false,"score":null,"spelling":null}
         """.trimIndent(),
     )

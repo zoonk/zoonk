@@ -61,6 +61,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySelectGrid
@@ -84,6 +86,7 @@ val balanceRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_math_badge_hands_on, R.drawable.ic_back_hand) },
         canvas = { BalanceActivity(it) },
+        explain = ActivityExplain { BalanceExplain(it) },
     )
 
 private class BalanceObject(
@@ -164,29 +167,41 @@ private fun BlockBalance(
     )
     Equation(left, right, level = tilt == 0.0)
     if (tilt != 0.0 && hint != null) Hint(hint)
-    if (!props.isChecked) {
-        BalanceControls(
-            state = current,
-            unknown = unknown,
-            unit = unit,
-            enabled = !props.isLocked,
-            canUndo = history.isNotEmpty(),
-            splitGroups = if (tilt == 0.0) splitGroups(current) else null,
-            format = format,
-            onMove = move,
-            onUndo = { update(history.lastOrNull() ?: start, history.dropLast(1)) },
-        )
-    }
-    BalanceSteps(
-        steps =
-            fields.steps.mapIndexed { index, step ->
-                val (stepLeft, stepRight) = steps[index]?.let(text) ?: (step.left to step.right)
-                step.move to "$stepLeft = $stepRight"
-            },
-        reached = reached,
-        showAll = props.isChecked,
+    // Checked, the controls stay where they were, disabled, so nothing under them moves.
+    BalanceControls(
+        state = current,
+        unknown = unknown,
+        unit = unit,
+        enabled = !props.isLocked && !props.isChecked,
+        canUndo = history.isNotEmpty(),
+        splitGroups = if (tilt == 0.0) splitGroups(current) else null,
+        format = format,
+        onMove = move,
+        onUndo = { update(history.lastOrNull() ?: start, history.dropLast(1)) },
     )
+    BalanceSteps(balanceStepLines(fields, format), reached = reached, showAll = false)
 }
+
+/** Every move of the worked solution, with the equation it leaves. */
+@Composable
+private fun BalanceExplain(checked: ActivityChecked) {
+    val fields = (checked.content as BalanceContent).value.fields
+    val locale = currentLocale()
+    val lines = balanceStepLines(fields) { formatAmount(it, locale) }
+    BalanceSteps(lines, reached = lines.size, showAll = true)
+}
+
+private fun balanceStepLines(
+    fields: BalanceFields,
+    format: (Double) -> String,
+): List<Pair<String, String>> =
+    fields.steps.map { step ->
+        val equation =
+            parseBalance(step.left, step.right, fields.variable)?.let {
+                "${panText(it.left, fields.variable, format)} = ${panText(it.right, fields.variable, format)}"
+            } ?: "${step.left} = ${step.right}"
+        step.move to equation
+    }
 
 @Composable
 private fun SymbolicBalance(
@@ -198,13 +213,7 @@ private fun SymbolicBalance(
     val text = { state: BalanceState ->
         "${panText(state.left, fields.variable, format)} = ${panText(state.right, fields.variable, format)}"
     }
-    val steps =
-        fields.steps.map { step ->
-            parseBalance(step.left, step.right, fields.variable).let {
-                step.move to
-                    (it?.let(text) ?: "${step.left} = ${step.right}")
-            }
-        }
+    val steps = balanceStepLines(fields, format)
     val answer =
         fields.steps
             .lastOrNull()
@@ -249,7 +258,6 @@ private fun SymbolicBalance(
         }
     }
     hint?.let { Hint(it) }
-    if (props.isChecked) BalanceSteps(steps, reached = steps.size, showAll = true)
 }
 
 @Composable
