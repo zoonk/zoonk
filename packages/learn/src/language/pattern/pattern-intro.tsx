@@ -1,12 +1,12 @@
 "use client";
 
 import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-contract";
-import { MicIcon, PenLineIcon } from "lucide-react";
+import { cn } from "@zoonk/ui/lib/utils";
+import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId } from "react";
-import { DiffLines } from "../../_components/diff-lines";
 import { ListGroup } from "../../_components/list-group";
-import { PageSectionTitle, PageTitle } from "../../_components/page";
+import { PageTitle } from "../../_components/page";
+import { type ChangedWords, getChangedWords } from "../../_utils/changed-words";
 
 type PatternExample = MistakePatternView["examples"][number];
 
@@ -21,21 +21,81 @@ function ContrastLabel({ label }: { label: string }) {
   );
 }
 
-function RuleExample({ example, rule }: { example: PatternExample | undefined; rule: string }) {
-  const t = useExtracted();
+/** A changed run of words keeps its spacing outside the mark, so the mark hugs the words. */
+function ChangedRun({ changed, result }: { changed: string; result: "right" | "wrong" }) {
+  const words = changed.trimEnd();
+
+  if (!words) {
+    return changed;
+  }
 
   return (
-    <section aria-label={t("The rule")} className="flex flex-col gap-3">
-      {example && (
-        <DiffLines
-          labels={{ added: t("Correct version"), removed: t("You said") }}
-          lines={[
-            { kind: "removed", text: example.answer },
-            { kind: "added", text: example.correctAnswer },
-          ]}
-        />
-      )}
-      <p className="text-reading leading-relaxed">{rule}</p>
+    <>
+      <span
+        className={cn(
+          "rounded-sm px-0.5",
+          result === "wrong"
+            ? "bg-destructive/12 text-destructive-text decoration-destructive/70 line-through"
+            : "bg-success/12 text-success-text",
+        )}
+      >
+        {words}
+      </span>
+      {changed.slice(words.length)}
+    </>
+  );
+}
+
+function CaseLine({ parts, result }: { parts: ChangedWords; result: "right" | "wrong" }) {
+  const t = useExtracted();
+  const Mark = result === "wrong" ? XIcon : CheckIcon;
+
+  return (
+    <li className="flex items-baseline gap-3">
+      <Mark
+        aria-hidden="true"
+        className={cn(
+          "size-4 shrink-0 translate-y-0.5",
+          result === "wrong" ? "text-destructive" : "text-success",
+        )}
+      />
+      <span className="sr-only">{result === "wrong" ? t("You said") : t("Correct version")}</span>
+      <span>
+        {parts.before}
+        <ChangedRun changed={parts.changed} result={result} />
+        {parts.after}
+      </span>
+    </li>
+  );
+}
+
+/** Where the learner slipped, with the changed words marked: the first case with its fix, the others as said. */
+function PatternCases({ examples }: { examples: readonly PatternExample[] }) {
+  const t = useExtracted();
+  const [first, ...others] = examples;
+
+  if (!first) {
+    return null;
+  }
+
+  const firstParts = getChangedWords({ answer: first.answer, correct: first.correctAnswer });
+
+  return (
+    <section aria-label={t("Where you slipped")} className="flex flex-col text-lg">
+      <ul className="flex flex-col gap-2 pb-4">
+        <CaseLine parts={firstParts.answer} result="wrong" />
+        <CaseLine parts={firstParts.correct} result="right" />
+      </ul>
+      {others.map((example) => (
+        <ul className="border-t py-4 last:pb-0" key={example.answer}>
+          <CaseLine
+            parts={
+              getChangedWords({ answer: example.answer, correct: example.correctAnswer }).answer
+            }
+            result="wrong"
+          />
+        </ul>
+      ))}
     </section>
   );
 }
@@ -69,73 +129,39 @@ export function PatternRule({ pattern }: { pattern: MistakePatternView }) {
 }
 
 export function PatternSlip({ pattern }: { pattern: MistakePatternView }) {
-  const t = useExtracted();
-  const titleId = useId();
-  const [example] = pattern.examples;
-
-  if (!example) {
-    return null;
-  }
-
-  return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <PageSectionTitle id={titleId}>{t("Where you slipped")}</PageSectionTitle>
-      <DiffLines
-        labels={{ added: t("Correct version"), removed: t("You said") }}
-        lines={[
-          { kind: "removed", text: example.answer },
-          { kind: "added", text: example.correctAnswer },
-        ]}
-      />
-    </section>
-  );
-}
-
-function AlsoCameUp({ examples }: { examples: PatternExample[] }) {
-  const t = useExtracted();
-
-  if (examples.length === 0) {
-    return null;
-  }
-
-  return (
-    <section aria-labelledby="pattern-also" className="flex flex-col gap-2">
-      <PageSectionTitle id="pattern-also">{t("Also came up in")}</PageSectionTitle>
-      <ul className="text-muted-foreground flex flex-col gap-1.5 text-sm">
-        {examples.map((example) => {
-          const Icon = example.format.startsWith("spoken") ? MicIcon : PenLineIcon;
-
-          return (
-            <li className="flex items-start gap-3" key={example.answer}>
-              <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-              {t("“{sentence}”", { sentence: example.answer })}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
+  return <PatternCases examples={pattern.examples} />;
 }
 
 export function PatternIntro({ pattern }: { pattern: MistakePatternView }) {
   const t = useExtracted();
-  const [first, ...others] = pattern.examples;
 
   return (
     <>
-      <header className="flex flex-col gap-2">
+      <header className="flex items-start justify-between gap-4">
         <PageTitle className="text-balance">{pattern.title}</PageTitle>
-        <p className="text-muted-foreground">
-          {t(
-            "{count, plural, =0 {It came up in your recent answers.} one {It came up once in your recent answers.} other {It came up # times in your recent answers.}}",
-            { count: pattern.occurrences },
-          )}
-        </p>
+        {pattern.occurrences > 1 && (
+          <span className="bg-destructive/12 text-destructive-text mt-2 shrink-0 rounded-md px-2 py-1 font-mono text-sm font-medium tabular-nums">
+            <span aria-hidden="true">
+              {t({
+                description:
+                  "A small badge beside a mistake pattern's title: how many times it came up, such as “2×”.",
+                message: "{count, number}×",
+                values: { count: pattern.occurrences },
+              })}
+            </span>
+            <span className="sr-only">
+              {t(
+                "{count, plural, one {It came up once in your recent answers.} other {It came up # times in your recent answers.}}",
+                { count: pattern.occurrences },
+              )}
+            </span>
+          </span>
+        )}
       </header>
 
-      <RuleExample example={first} rule={pattern.rule} />
+      <PatternCases examples={pattern.examples} />
+      <p className="text-reading leading-relaxed">{pattern.rule}</p>
       <ContrastRows contrast={pattern.contrast} />
-      <AlsoCameUp examples={others} />
     </>
   );
 }

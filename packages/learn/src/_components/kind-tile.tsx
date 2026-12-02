@@ -46,10 +46,6 @@ const KIND_MARKS = {
   review: { fill: "bg-kind-review", icon: RotateCcwIcon, text: "text-kind-review" },
 } as const satisfies Readonly<Record<LearnKind, KindMarks>>;
 
-export function kindTextClass(kind: LearnKind): string {
-  return KIND_MARKS[kind].text;
-}
-
 export function kindFillClass(kind: LearnKind): string {
   return KIND_MARKS[kind].fill;
 }

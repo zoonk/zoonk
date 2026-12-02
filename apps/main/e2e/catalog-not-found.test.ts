@@ -1,42 +1,39 @@
-import { holdScripts } from "@zoonk/e2e/hydration";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { expect, test } from "./fixtures";
 
-const MISSING_COURSE = "/b/zoonk/c/no-course-with-this-slug";
+const MISSING_COURSE = "/b/zoonk/c/light-waves-for-beginners";
 
-test("offers the course catalog as the main action when a visitor opens a missing course", async ({
-  page,
-}) => {
+test("searches what a missing course's link was after, for a visitor", async ({ page }) => {
   await page.goto(MISSING_COURSE);
 
-  await expect(page.getByRole("heading", { name: "We couldn't find this page" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
+
+  await expect(page.getByRole("link", { name: "Explore courses" })).toHaveAttribute(
+    "href",
+    "/courses",
+  );
+
+  // A 404 found while the page streams is drawn again in the browser, which drops a press made before.
+  const search = page.getByRole("button", { name: "Search for light waves for beginners" });
+  await expectHydrated(search);
+  await search.click();
 
   await expect(
-    page.locator('[data-slot="bottom-bar"]').getByRole("link", { name: "Explore courses" }),
-  ).toHaveAttribute("href", "/courses");
-
-  await expect(
-    page.locator('[data-slot="bottom-bar"]').getByRole("link", { exact: true, name: "Today" }),
-  ).toHaveCount(0);
+    page.getByRole("dialog", { name: "Search or ask" }).getByLabel("Search or ask"),
+  ).toHaveValue("light waves for beginners");
 });
 
-test("offers Today as the main action when a learner opens a missing course", async ({
+test("searches what a missing course's link was after, for a learner", async ({
   userWithoutProgress: page,
 }) => {
   await page.goto(MISSING_COURSE);
 
+  // A 404 found while the page streams is drawn again in the browser, which drops a press made before.
+  const search = page.getByRole("button", { name: "Search for light waves for beginners" });
+  await expectHydrated(search);
+  await search.click();
+
   await expect(
-    page.locator('[data-slot="bottom-bar"]').getByRole("link", { exact: true, name: "Today" }),
-  ).toHaveAttribute("href", "/today");
-});
-
-test("offers a learner Today on the missing course's first paint, before its scripts load", async ({
-  userWithoutProgress: page,
-}) => {
-  await holdScripts(page);
-  await page.goto(MISSING_COURSE, { waitUntil: "domcontentloaded" });
-
-  const bar = page.locator('[data-slot="bottom-bar"]');
-
-  await expect(bar.getByRole("link", { exact: true, name: "Today" })).toBeVisible();
-  await expect(bar.getByRole("link", { name: "Explore courses" })).toHaveCount(0);
+    page.getByRole("dialog", { name: "Search or ask" }).getByLabel("Search or ask"),
+  ).toHaveValue("light waves for beginners");
 });

@@ -470,8 +470,8 @@ enum ProfileCopy {
     case .conditions:
       inSettings
         ? Text(
-          "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime.",
-          tableName: "AboutYou")
+          "Optional. Your lessons adapt to what you pick.", tableName: "AboutYou",
+          comment: "Under the conditions question in About you settings")
         : Text(
           "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings.",
           tableName: "AboutYou", comment: "Under the conditions question")

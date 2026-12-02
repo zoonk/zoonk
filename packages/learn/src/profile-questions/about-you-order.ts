@@ -23,3 +23,18 @@ export function firstOpenAboutYouQuestion(view: ProfileQuestionsView) {
 
   return open.find((question) => question.status === null) ?? open[0] ?? null;
 }
+
+/** How many of the listed questions have an answer, out of how many are listed. */
+export function countAboutYouAnswers(view: ProfileQuestionsView): {
+  answered: number;
+  total: number;
+} {
+  const listed = ABOUT_YOU_GROUPS.flatMap((group) => group.questions).flatMap(
+    (id) => view.questions.find((question) => question.id === id) ?? [],
+  );
+
+  return {
+    answered: listed.filter((question) => question.status === "answered").length,
+    total: listed.length,
+  };
+}

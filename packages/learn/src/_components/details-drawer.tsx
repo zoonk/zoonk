@@ -8,16 +8,18 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
+import { ListRowButton } from "./list-group";
 import { SheetHeader } from "./sheet-header";
 import { TaskHeaderAction } from "./task-header";
 import { TASK_OPTION_CLASS } from "./task-layout";
 
-type Trigger = "bar" | "link" | "option" | "secondary" | "small" | "tag";
+type Trigger = "bar" | "link" | "option" | "row" | "secondary" | "small" | "tag";
 
 const TRIGGER: Record<Trigger, React.ReactElement> = {
   bar: <TaskHeaderAction />,
   link: <Button className="self-start" variant="link" />,
   option: <Button className={TASK_OPTION_CLASS} size="xl" variant="ghost" />,
+  row: <ListRowButton />,
   secondary: <Button className="shrink-0" size="xl" variant="outline" />,
   small: <Button className="shrink-0 self-start" size="sm" variant="outline" />,
   tag: (
@@ -35,7 +37,7 @@ export function DetailsDrawer({
   trigger = "option",
 }: {
   children: React.ReactNode;
-  label: string;
+  label: React.ReactNode;
   title: string;
   trigger?: Trigger;
 }) {

@@ -25,9 +25,7 @@ async function expectOwnerOnly({
     viewers.map(async (viewer) => {
       await viewer.goto(path);
 
-      await expect(
-        viewer.getByRole("heading", { name: "We couldn't find this page" }),
-      ).toBeVisible();
+      await expect(viewer.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
 
       await expect(viewer).not.toHaveTitle(new RegExp(course.title, "u"));
       expect(await viewer.content()).not.toContain(course.title);

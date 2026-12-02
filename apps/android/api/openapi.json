@@ -29629,6 +29629,15 @@
                 "type": "string",
                 "maxLength": 100
               },
+              "topic": {
+                "type": "string",
+                "enum": [
+                  "question",
+                  "problem",
+                  "idea"
+                ],
+                "x-zoonk-closed-enum": true
+              },
               "url": {
                 "type": "string",
                 "maxLength": 2000

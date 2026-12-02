@@ -1,4 +1,9 @@
-import { type FeedbackReportType, feedbackReportTypeSchema } from "@zoonk/core/feedback/contract";
+import {
+  type FeedbackReportType,
+  type FeedbackTopic,
+  feedbackReportTypeSchema,
+  feedbackTopicSchema,
+} from "@zoonk/core/feedback/contract";
 import { FeedbackContentKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 
@@ -16,6 +21,7 @@ type FeedbackMessageContext = {
   provenance: MessageProvenance | null;
   reportType: FeedbackReportType | null;
   screen: string | null;
+  topic: FeedbackTopic | null;
   url: string | null;
 };
 
@@ -56,6 +62,7 @@ export function parseFeedbackMessageContext(context: unknown): FeedbackMessageCo
     provenance: readProvenance(record.provenance),
     reportType: feedbackReportTypeSchema.safeParse(record.reportType).data ?? null,
     screen: readString(record, "screen"),
+    topic: feedbackTopicSchema.safeParse(record.topic).data ?? null,
     url: readString(record, "url"),
   };
 }

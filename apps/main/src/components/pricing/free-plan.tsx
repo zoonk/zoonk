@@ -52,7 +52,7 @@ async function FreePlanAction({ viewerState }: { viewerState: PlusViewerState })
       {viewerState.status === "free"
         ? t({
             description:
-              "On the Free card, in the button's place, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan.",
+              "On the Free card, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan.",
             message: "What you have now",
           })
         : t({
@@ -66,11 +66,9 @@ async function FreePlanAction({ viewerState }: { viewerState: PlusViewerState })
 
 export async function FreePlan({
   currency,
-  usedToday,
   viewerState,
 }: {
   currency: string | null;
-  usedToday?: React.ReactNode;
   viewerState?: PlusViewerState;
 }) {
   const t = await getExtracted();
@@ -106,8 +104,6 @@ export async function FreePlan({
             {(reader.status === "visitor" || reader.status === "guest") && (
               <p className={PLAN_ACTION_NOTE_CLASS}>{t("No card needed.")}</p>
             )}
-
-            {reader.status === "free" && usedToday}
           </>
         )}
         viewerState={viewerState}

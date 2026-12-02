@@ -4,10 +4,8 @@ import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { RowPlus } from "@zoonk/ui/components/row-chevron";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { cn } from "@zoonk/ui/lib/utils";
-import { MessagesSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useId } from "react";
 import {
   ListGroup,
   ListRowBody,
@@ -135,49 +133,30 @@ export function BuddyConversations({
   );
 }
 
-/**
- * The same list under 72rem, behind one button in the title row. The button keeps its room before
- * the goal has a conversation, so the first one's arrival moves nothing in the row.
- */
-export function BuddyConversationsSheet({
-  className,
+/** The same list under 72rem, opened from the buddy's name menu. */
+export function BuddyConversationsDrawer({
   list,
+  onOpenChange,
+  open,
 }: {
-  className?: string;
   list: BuddyConversationList;
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
 }) {
   const t = useExtracted();
-  const [open, setOpen] = useState(false);
-
-  if (list.conversations.length === 0) {
-    return <span aria-hidden="true" className={cn("size-7.5 shrink-0", className)} />;
-  }
 
   return (
-    <>
-      <Button
-        aria-haspopup="dialog"
-        className={className}
-        onClick={() => setOpen(true)}
-        size="icon-sm"
-        variant="ghost"
-      >
-        <MessagesSquareIcon aria-hidden="true" />
-        <span className="sr-only">{t("Conversations")}</span>
-      </Button>
+    <Drawer onOpenChange={onOpenChange} open={open}>
+      <DrawerPopup>
+        <SheetHeader>
+          <DrawerTitle>{t("Conversations")}</DrawerTitle>
+        </SheetHeader>
 
-      <Drawer onOpenChange={setOpen} open={open}>
-        <DrawerPopup>
-          <SheetHeader>
-            <DrawerTitle>{t("Conversations")}</DrawerTitle>
-          </SheetHeader>
-
-          <DrawerContent className="flex flex-col gap-3 pt-2">
-            <ConversationRows list={list} onOpen={() => setOpen(false)} />
-          </DrawerContent>
-        </DrawerPopup>
-      </Drawer>
-    </>
+        <DrawerContent className="flex flex-col gap-3 pt-2">
+          <ConversationRows list={list} onOpen={() => onOpenChange(false)} />
+        </DrawerContent>
+      </DrawerPopup>
+    </Drawer>
   );
 }
 

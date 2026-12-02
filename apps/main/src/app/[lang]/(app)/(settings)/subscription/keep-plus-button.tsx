@@ -2,6 +2,7 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { Undo2Icon } from "lucide-react";
@@ -9,7 +10,8 @@ import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { type KeepPlusResult, keepPlusAction } from "./keep-plus-action";
 
-export function KeepPlusButton() {
+/** In the bottom bar while Plus is ending; a row's small action where another Plus stays on. */
+export function KeepPlusButton({ place = "bar" }: { place?: "bar" | "row" }) {
   const t = useExtracted();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -28,20 +30,22 @@ export function KeepPlusButton() {
     });
   };
 
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="text-muted-foreground text-sm">{t("Keep Plus, and it renews as before.")}</p>
-
+  if (place === "row") {
+    return (
       <Button
         busy={pending}
-        className="w-max"
         icon={<Undo2Icon aria-hidden="true" />}
-        size="lg"
         onClick={keep}
         variant="outline"
       >
         {t("Keep Plus")}
       </Button>
-    </div>
+    );
+  }
+
+  return (
+    <EnterButton busy={pending} onClick={keep}>
+      {t("Keep Plus")}
+    </EnterButton>
   );
 }

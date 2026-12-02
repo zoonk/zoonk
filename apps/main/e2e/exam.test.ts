@@ -106,10 +106,10 @@ test.describe("Exam goal", () => {
         .click();
 
       await expect(
-        page.getByRole("heading", { level: 1, name: /^Mock exam 2\s*\d+–\d+$/u }),
+        page.getByRole("heading", { level: 1, name: /^Mock exam 2\s*\d+–\d+ estimated$/u }),
       ).toBeVisible();
 
-      const review = page.getByRole("region", { name: "Questions to review" });
+      const review = page.getByRole("region", { name: "To review" });
 
       await expect(
         review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u }),
@@ -121,17 +121,20 @@ test.describe("Exam goal", () => {
     });
   });
 
-  test("a learner with one finished mock exam sees its score on the exam page", async ({
+  test("a learner with one finished mock exam sees it as a column that opens its result", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "exam" }, async ({ page }) => {
       await page.goto("/exam");
 
-      await expect(
-        page
-          .getByRole("region", { name: "Your progress" })
-          .getByText(/^\d+%\s*Right answers in Mock exam 1$/u),
-      ).toBeVisible();
+      const mocks = page.getByRole("region", { name: "Mock exams" });
+      const taken = mocks.getByRole("link", { name: /^Mock exam 1, .+, \d+%$/u });
+
+      await expect(taken).toBeVisible();
+      await expect(mocks.getByRole("link", { name: /^Next mock exam, /u })).toBeVisible();
+
+      await taken.click();
+      await expect(page).toHaveURL(/\/mock\/[^/]+$/u);
     });
   });
 });
