@@ -39,6 +39,9 @@ import com.zoonk.android.feature.plan.MoreChaptersRow
 import com.zoonk.android.feature.saves.SaveMenu
 import com.zoonk.android.feature.saves.SaveSwipe
 import com.zoonk.android.feature.saves.UnavailableSaveRow
+import com.zoonk.android.feature.subscription.ALLOWANCE_SHOWS_FROM
+import com.zoonk.android.feature.subscription.ShownAllowance
+import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.HeldSlot
@@ -55,10 +58,12 @@ import com.zoonk.android.ui.components.rememberOpeningDay
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.GoalMindMap
 import com.zoonk.api.models.GoalMindMaps
 import com.zoonk.api.models.LessonMapGroup
 import com.zoonk.api.models.MindMapAllowanceStop
+import com.zoonk.api.models.MindMapCreateOffer
 import com.zoonk.api.models.SavedMindMap
 import com.zoonk.api.models.SavedMindMapKind
 import kotlinx.coroutines.launch
@@ -249,12 +254,19 @@ internal fun LazyListScope.notMadeBlock(
     val note =
         stop == null && !actions.state.plus && notMade.any { it.lessonsToWrite > 0 && it.status != GoalMindMap.Status.WRITING_LESSONS }
 
+    val mapsLeft = mindMaps.createOffer.mapsLeft(actions.state)
+    // At the cap nothing here can start, so the chapters fold behind one row under the limit; a map on its way or one
+    // that didn't finish stays in sight.
+    val folded = stop != null && mindMaps.createOffer.startable == 0L
+
     item(key = "not-made-title", contentType = "title") {
-        SectionHeader(
-            stringResource(R.string.mindmaps_other_chapters),
-            Modifier.padding(top = if (beside) 0.dp else 24.dp, bottom = 8.dp),
-            detail = formatNumber(notMade.size.toDouble(), currentLocale()),
-        )
+        val modifier = Modifier.padding(top = if (beside) 0.dp else 24.dp, bottom = 8.dp)
+        val title = stringResource(R.string.mindmaps_other_chapters)
+        if (mapsLeft == null) {
+            SectionHeader(title, modifier, detail = formatNumber(notMade.size.toDouble(), currentLocale()))
+        } else {
+            SectionHeader(title, modifier) { MapsLeft(mapsLeft) }
+        }
     }
     if (note) {
         item(key = "not-made-spends", contentType = "line") {
@@ -265,6 +277,10 @@ internal fun LazyListScope.notMadeBlock(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+    }
+    if (folded) {
+        foldedAtCap(mindMaps, notMade, open, actions)
+        return
     }
     items(order.next, key = { "next-${it.chapterId}" }, contentType = { "map" }) { map ->
         Divided(map != order.next.first()) { ChapterRow(map, actions, stop = stop, numbered = false, compact = true) }
@@ -300,11 +316,74 @@ internal fun LazyListScope.notMadeBlock(
     }
 }
 
+/** At the cap: the limit leads, then only the maps that need the learner, and the rest behind one row that counts them. */
+private fun LazyListScope.foldedAtCap(
+    mindMaps: GoalMindMaps,
+    notMade: List<GoalMindMap>,
+    open: Boolean,
+    actions: TabActions,
+) {
+    val stop = mindMaps.createOffer.stop
+    val (inSight, away) = notMade.partition { it.needsAttention() }
+
+    item(key = "not-made", contentType = "not-made") { NotMadeSummary(mindMaps, notMade, actions, Modifier.padding(bottom = 8.dp)) }
+    items(inSight, key = { "next-${it.chapterId}" }, contentType = { "map" }) { map ->
+        Divided(map != inSight.first()) { ChapterRow(map, actions, stop = stop, numbered = false, compact = true) }
+    }
+    if (away.isEmpty()) return
+    item(key = "fold-away", contentType = "fold") {
+        MoreChaptersRow(
+            text =
+                if (open) {
+                    stringResource(R.string.plan_show_fewer_chapters)
+                } else {
+                    pluralStringResource(R.plurals.mindmaps_chapters_with_no_map, away.size, away.size)
+                },
+            open = open,
+            onClick = actions.toggleNotMade,
+        )
+    }
+    if (open) {
+        items(away, key = { "rest-${it.chapterId}" }, contentType = { "map" }) { map ->
+            Divided(true) { ChapterRow(map, actions, stop = stop, numbered = false, compact = true) }
+        }
+    }
+}
+
+/** Main's `useMapsLeft`: a free learner's maps left today, from three, while some chapters can't all start. */
+private fun MindMapCreateOffer.mapsLeft(state: MindMapsState): ShownAllowance? {
+    val day = state.mapCaps?.day ?: return null
+    if (state.tier != LimitTier.Free || stop != null || startable >= eligible || startable > ALLOWANCE_SHOWS_FROM) return null
+    return ShownAllowance(startable.toInt(), day, null)
+}
+
+/** The maps left today as cells, the count beside them. */
+@Composable
+private fun MapsLeft(left: ShownAllowance) {
+    val count = formatNumber(left.left.toDouble(), currentLocale())
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        AllowanceCells(left.left, left.total)
+        Text(
+            pluralStringResource(R.plurals.mindmaps_left_today, left.left, count),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.zoonkType.data,
+        )
+    }
+}
+
+/** Main's `getStopAllowance`: a day's maps or a month's, as the cells a stop on new maps draws. */
+private fun MindMapAllowanceStop.cells(caps: MapCaps?): ShownAllowance? {
+    if (resource != MindMapAllowanceStop.Resource.MIND_MAP) return null
+    val total = (if (period == MindMapAllowanceStop.Period.DAY || period == null) caps?.day else caps?.rolling) ?: return null
+    return ShownAllowance(0, total, null)
+}
+
 @Composable
 private fun NotMadeSummary(
     mindMaps: GoalMindMaps,
     notMade: List<GoalMindMap>,
     actions: TabActions,
+    modifier: Modifier = Modifier.padding(top = 16.dp),
 ) {
     val offer = mindMaps.createOffer
     // What stops a new map also takes the rows' Create away, so it shows whether or not a chapter is ready to make.
@@ -312,7 +391,7 @@ private fun NotMadeSummary(
         offer.stop
             ?.takeIf { offer.startable == 0L }
             ?.gate(actions.state.tier)
-    HeldSlot(gated = limit != null, Modifier.padding(top = 16.dp)) {
+    HeldSlot(gated = limit != null, modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (offer.startable > 1) {
                 OutlinedButton(
@@ -329,7 +408,7 @@ private fun NotMadeSummary(
 
 /**
  * The block's one line about [notMade], the first that applies (main's order): the tap didn't reach the
- * server, what stops every map from starting, maps on their way, or how many more fit now. What stops the
+ * server, what stops every map from starting, or maps on their way. What stops the
  * learner outranks what's in progress; each map on its way, and each that didn't finish, says so on its own row.
  */
 @Composable
@@ -351,16 +430,12 @@ private fun NotMadeLine(
             }
 
             limit != null -> {
-                MindMapLimit(limit, offer.stop.limitSubject, actions.page.navigate)
+                MindMapLimit(limit, offer.stop.limitSubject, actions.page.navigate, allowance = offer.stop?.cells(actions.state.mapCaps))
                 return
             }
 
             onTheWay > 0 -> {
                 counted(R.plurals.mindmaps_being_made, onTheWay.toLong())
-            }
-
-            offer.startable in 1..<offer.eligible -> {
-                counted(R.plurals.mindmaps_can_make_more, offer.startable)
             }
 
             else -> {

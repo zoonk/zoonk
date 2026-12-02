@@ -142,6 +142,7 @@ internal fun MindMapsContent(
                             createAll,
                             host.plus(),
                             host.tier(),
+                            host.mapCaps(),
                             savedShown = maps.savedShown(shown.value.saved, saves),
                         ),
                     actions =
@@ -234,6 +235,7 @@ internal data class MindMapsState(
     val createAll: CreateAll? = null,
     val plus: Boolean = false,
     val tier: LimitTier = LimitTier.Free,
+    val mapCaps: MapCaps? = null,
     /** The Saved tab's maps, each one changed on this visit kept where it showed; null lists them as read. */
     val savedShown: List<SavedMindMap>? = null,
 )
