@@ -9,8 +9,3 @@ export function useResumeEffectText() {
     "Your plan picks up from today, starting with the lessons planned for the days you paused.",
   );
 }
-
-export function ResumeEffect({ preview }: { preview: boolean }) {
-  const text = useResumeEffectText();
-  return preview ? <p className="text-muted-foreground text-sm">{text}</p> : null;
-}

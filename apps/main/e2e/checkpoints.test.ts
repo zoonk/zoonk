@@ -31,8 +31,12 @@ test.describe("A checkpoint from today's session", () => {
 
     await playDuel(page);
 
+    const won = page.getByRole("heading", { level: 1, name: "You beat the Trickster!" });
+    await expect(won).toBeVisible();
+
     // The plan's last challenge finishes the course: its certificate plays before the glasses.
     const certificate = page.getByRole("dialog", { name: "Course complete!" });
+    await pressUntil(() => page.keyboard.press("Enter"), certificate);
     await expect(certificate.getByRole("button", { name: /^Continue/u })).toBeFocused();
     await pressUntil(() => page.keyboard.press("Enter"), certificate, { visible: false });
 
@@ -40,9 +44,7 @@ test.describe("A checkpoint from today's session", () => {
     await expect(ceremony.getByRole("button", { name: "Wear them" })).toBeFocused();
     await pressUntil(() => page.keyboard.press("Enter"), ceremony, { visible: false });
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: "You beat the Trickster!" }),
-    ).toBeFocused();
+    await expect(won).toBeFocused();
 
     await expect(page.getByRole("link", { name: "Continue" })).toHaveAttribute("href", "/session");
 
@@ -75,7 +77,7 @@ test.describe("A checkpoint from today's session", () => {
     const page = await openAs(browser, user);
 
     await page.goto("/challenge/0f3a9c1e-5b7d-4e2a-9c61-7d8e4b2a1f30");
-    await expect(page.getByRole("heading", { name: "We couldn't find this page" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
 
     await page.context().close();
   });
@@ -137,9 +139,9 @@ test.describe("A checkpoint from today's session", () => {
     await checkDuelQuestion(page, CHECKPOINT_PASS_MARK);
 
     await holdActionAnswer(page, `/checkpoint/${block.id}`, {
-      start: () => page.getByRole("button", { name: /^See result/u }).click(),
+      start: () => page.getByRole("button", { name: /^Continue/u }).click(),
       whileHeld: async () => {
-        await expect(page.getByRole("status")).toHaveText(/^Correct!/u);
+        await expect(page.getByRole("status")).toHaveText(/^Hit!.*Shield broken$/u);
         await expect(page.getByRole("radio", { name: "Right answer" })).toBeVisible();
 
         await expect(
@@ -148,8 +150,9 @@ test.describe("A checkpoint from today's session", () => {
       },
     });
 
-    // The plan's last challenge finishes the course, so its certificate plays first.
-    await expect(page.getByRole("dialog", { name: "Course complete!" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "You beat the Trickster!" }),
+    ).toBeVisible();
 
     await page.context().close();
   });

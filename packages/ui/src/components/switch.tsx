@@ -41,4 +41,28 @@ function Switch({
   );
 }
 
-export { Switch };
+/** A switch drawn as a value beside a row that opens its page, where it can't be pressed. */
+function SwitchMark({ checked, className }: { checked: boolean; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-flex h-[18.4px] w-8 shrink-0 items-center rounded-full",
+        checked ? "bg-primary" : "bg-foreground/15 contrast-more:bg-foreground/50",
+        className,
+      )}
+      data-slot="switch-mark"
+    >
+      <span
+        className={cn(
+          "block size-4 rounded-full shadow-xs dark:shadow-none",
+          checked
+            ? "bg-background translate-x-[calc(100%-1px)]"
+            : "bg-background dark:bg-muted-foreground translate-x-px",
+        )}
+      />
+    </span>
+  );
+}
+
+export { Switch, SwitchMark };

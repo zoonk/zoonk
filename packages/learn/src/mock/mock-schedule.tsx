@@ -26,11 +26,13 @@ import { useMockSchedule } from "../learn-context";
 const LINK_TRIGGER = <Button className="relative z-1 self-start" size="sm" variant="link" />;
 
 export function MockSchedule({
+  children,
   disabled = false,
   planItemId,
   menuLabel,
   trigger = LINK_TRIGGER,
 }: {
+  children?: React.ReactNode;
   disabled?: boolean;
   planItemId: string;
   menuLabel?: string;
@@ -131,7 +133,7 @@ export function MockSchedule({
         </TaskHeaderMenu>
       ) : (
         <DrawerTrigger disabled={disabled} render={trigger}>
-          {t("Change schedule")}
+          {children ?? t("Change schedule")}
         </DrawerTrigger>
       )}
       <DrawerPopup>

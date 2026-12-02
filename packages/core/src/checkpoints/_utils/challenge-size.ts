@@ -1,5 +1,5 @@
-import "server-only";
 import { type StudySessionBlock } from "@zoonk/db";
+import "server-only";
 import { countFinishedMocksBefore } from "../../exams/mocks/_utils/mock-number";
 import { loadMockPace } from "../../exams/mocks/_utils/mock-pace";
 import { getMock } from "../../exams/mocks/get-mock";
@@ -7,11 +7,17 @@ import { estimateMockMinutes } from "../../exams/mocks/mock-estimate";
 import { readMockWrittenParts } from "../../exams/mocks/mock-left-out";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
+import { WEEKLY_CHECKPOINT_MINUTES } from "../../plans/planner/plan-days";
 import { countAskableQuestions } from "../../sessions/_utils/askable-questions";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { type ChallengeSection, type ChallengeView } from "../challenge-contract";
 import { getCheckpointMinutes } from "../checkpoint-minutes";
-import { CHECKPOINT_QUESTIONS, getPlannedQuestions } from "../checkpoint-rules";
+import {
+  CHECKPOINT_QUESTIONS,
+  WEEKLY_TRICKSTER_QUESTIONS,
+  getPlannedQuestions,
+} from "../checkpoint-rules";
 import { getOfferQuestions, readBossOffer } from "./challenge-offer";
 import { loadMockCard } from "./mock-card";
 import { type ChallengeBlock, type OwnedChallenge } from "./owned-challenge";
@@ -117,7 +123,12 @@ async function loadCheckpointSize(block: ChallengeBlock): Promise<ChallengeSize>
     );
   }
 
-  return getCheckpointSize(getPlannedQuestions(itemIds.length));
+  return getCheckpointSize(
+    getPlannedQuestions(
+      itemIds.length,
+      payload.checkpoint?.weeklyActivity === "trickster" ? WEEKLY_TRICKSTER_QUESTIONS : undefined,
+    ),
+  );
 }
 
 function getCheckpointSize(questions: number | null): ChallengeSize {
@@ -166,7 +177,13 @@ export function loadChallengeSize({
   }
 
   if (plannedBlock) {
-    const questions = getPlannedQuestions(readBlockPayload(plannedBlock).itemIds.length);
+    const payload = readBlockPayload(plannedBlock);
+
+    const questions = getPlannedQuestions(
+      payload.itemIds.length,
+      payload.checkpoint?.weeklyActivity === "trickster" ? WEEKLY_TRICKSTER_QUESTIONS : undefined,
+    );
+
     const minutes = plannedBlock.estimatedMinutes;
     return { ...getCheckpointSize(questions), estimatedMinutes: minutes, minutes };
   }
@@ -175,6 +192,16 @@ export function loadChallengeSize({
 }
 
 function getOfferSize(challenge: OwnedChallenge): ChallengeSize {
+  if (getWeeklyActivity(challenge.item) === "trickster") {
+    const size = getCheckpointSize(WEEKLY_TRICKSTER_QUESTIONS);
+
+    return {
+      ...size,
+      estimatedMinutes: WEEKLY_CHECKPOINT_MINUTES,
+      minutes: WEEKLY_CHECKPOINT_MINUTES,
+    };
+  }
+
   const offer = readBossOffer(challenge);
   const questions = getOfferQuestions(offer);
 

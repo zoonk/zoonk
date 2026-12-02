@@ -7,10 +7,6 @@ import { arePhaseChallengesRequired } from "./phase-challenge-access";
 
 const FIRST_CALL_LEVEL = CEFR_LEVELS.indexOf("A2");
 
-/**
- * A Plus learner of a language who already speaks at A2 takes the weekly challenge as a live call
- * on their current unit; everyone else answers its questions. Decided when the day is built.
- */
 export async function isWeeklyCall({
   goal,
   readSubscription,

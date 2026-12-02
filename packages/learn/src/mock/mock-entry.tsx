@@ -7,7 +7,6 @@ import { DETAIL_PRIMARY_CLASS } from "../_components/detail-page";
 import { EnterLink } from "../_components/enter-button";
 import {
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
@@ -28,10 +27,6 @@ export function useMockEntryDescription({ bySubject }: { bySubject: boolean }): 
 export function MockEntryRow({ hrefs, view }: { hrefs: MockEntryHrefs; view: MockOptionsView }) {
   const t = useExtracted();
   const target = getMockEntryTarget({ hrefs, view });
-
-  const description = useMockEntryDescription({
-    bySubject: view.options.some((option) => option.kind === "area"),
-  });
 
   if (!target) {
     return null;
@@ -54,18 +49,22 @@ export function MockEntryRow({ hrefs, view }: { hrefs: MockEntryHrefs; view: Moc
               })
             : t("Take a mock exam")}
         </ListRowTitle>
-        {!target.resume && <ListRowDescription>{description}</ListRowDescription>}
       </ListRowContent>
     </ListRowLink>
   );
 }
 
-/** `runningId`: a mock the plan started, which the exam page lists and the chooser's view doesn't. */
+/**
+ * `runningId`: a mock the plan started, which the exam page lists and the chooser's view doesn't.
+ * `extra`: the plan already has a mock coming, which this one doesn't replace.
+ */
 export function MockEntryButton({
+  extra = false,
   hrefs,
   runningId,
   view,
 }: {
+  extra?: boolean;
   hrefs: MockEntryHrefs;
   runningId?: string | null;
   view: MockOptionsView;
@@ -77,14 +76,17 @@ export function MockEntryButton({
     return null;
   }
 
+  const startLabel = extra
+    ? t({
+        description:
+          "Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming.",
+        message: "Take an extra mock",
+      })
+    : t("Take a mock exam");
+
   return (
     <EnterLink className={DETAIL_PRIMARY_CLASS} href={target.href} size="lg">
-      {target.resume
-        ? t("Continue")
-        : t({
-            description: "Opens the mock exam chooser, from the exam page.",
-            message: "New mock",
-          })}
+      {target.resume ? t("Continue") : startLabel}
     </EnterLink>
   );
 }

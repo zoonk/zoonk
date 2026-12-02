@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="profile_questions_title">About you</string>
-    <string name="profile_questions_description">What you tell us here shapes your examples and your buddy. Everything is optional.</string>
+    <string name="profile_questions_description">Your answers shape your examples and your buddy.</string>
     <string name="profile_questions_skip_all">Skip all</string>
     <string name="profile_questions_skip_all_label">Skip the rest of the questions about you</string>
     <string name="profile_questions_never_ask">Don\'t ask me these again</string>
@@ -37,7 +37,7 @@
     <string name="profile_questions_activities_placeholder">E.g., baking bread, cars, astronomy</string>
     <string name="profile_questions_conditions_title">Do any of these apply to you?</string>
     <string name="profile_questions_conditions_description">Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings.</string>
-    <string name="profile_questions_conditions_description_settings">Optional. We use what you pick to adapt the content to your needs. You can remove it anytime.</string>
+    <string name="profile_questions_conditions_description_settings">Optional. Your lessons adapt to what you pick.</string>
     <string name="profile_questions_condition_note">What should we know?</string>
     <string name="profile_questions_support_title">What helps you learn?</string>
     <string name="profile_questions_support_description">Pick anything that helps. No label or diagnosis needed.</string>
@@ -58,16 +58,17 @@
     <string name="profile_questions_row_work">What you do now</string>
     <string name="profile_questions_row_tools">Apps and tools</string>
     <string name="profile_questions_row_studies">What you\'ve studied</string>
-    <!-- About you row: what the learner likes to watch. A category heading, not a playback control. -->
-    <string name="profile_questions_row_watch">Watch</string>
-    <!-- About you row: what the learner likes to listen to. A category heading, not a pronunciation playback button. -->
-    <string name="profile_questions_row_listen">Listen</string>
-    <!-- About you row: sports and games the learner likes to play, not playing audio or video. -->
-    <string name="profile_questions_row_play">Play</string>
-    <!-- About you row: what the learner likes to read. A category heading. -->
-    <string name="profile_questions_row_read">Read</string>
-    <!-- About you row: what the learner likes to do. A category heading for hobbies and activities. -->
-    <string name="profile_questions_row_activities">Do</string>
+    <!-- What the learner likes to watch. -->
+    <string name="profile_questions_row_watch">What you watch</string>
+    <!-- What the learner likes to listen to. -->
+    <string name="profile_questions_row_listen">What you listen to</string>
+    <!-- What the learner likes to play. -->
+    <string name="profile_questions_row_play">What you play</string>
+    <!-- What the learner likes to read. -->
+    <string name="profile_questions_row_read">What you read</string>
+    <!-- What the learner likes to do for fun. -->
+    <string name="profile_questions_row_activities">What you do for fun</string>
+    <!-- Health conditions or disabilities the learner chose to save. -->
     <string name="profile_questions_row_conditions">Conditions</string>
     <string name="profile_questions_row_support">What helps you learn</string>
     <!-- Which grammatical forms (feminine, masculine or neutral wording) the app uses for words about the learner. -->

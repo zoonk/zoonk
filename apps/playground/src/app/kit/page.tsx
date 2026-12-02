@@ -4,15 +4,13 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { PreviewDeviceNav } from "../_components/preview-device-nav";
 import { PreviewFrame } from "../_components/preview-frame";
 import { SiteNav } from "../_components/site-nav";
 import { TabNav } from "../_components/tab-nav";
-import { PREVIEW_DEVICES } from "../_utils/gallery-params";
 import { type KitSelection, kitHref, kitShowHref, parseKit } from "./_utils";
 
 export const metadata: Metadata = { title: "Screen kit" };
-
-const DEVICE_LABELS = { desktop: "Desktop", phone: "Phone" } as const;
 
 function KitNav({ current, device }: Pick<KitSelection, "device"> & { current: string }) {
   return (
@@ -69,23 +67,11 @@ async function Kit({ searchParams }: Pick<PageProps<"/kit">, "searchParams">) {
             }))}
           />
 
-          <TabNav
-            label="Device"
-            options={PREVIEW_DEVICES.map((option) => ({
-              href: kitHref({ device: option, piece: piece.id, state }),
-              isActive: option === device,
-              label: DEVICE_LABELS[option],
-            }))}
+          <PreviewDeviceNav
+            device={device}
+            hrefFor={(option) => kitHref({ device: option, piece: piece.id, state })}
+            src={src}
           />
-
-          <a
-            className="text-muted-foreground text-compact hit-area relative underline-offset-4 hover:underline"
-            href={src}
-            rel="noreferrer"
-            target="_blank"
-          >
-            Open alone
-          </a>
         </div>
 
         <PreviewFrame device={device} src={src} title={piece.title} />

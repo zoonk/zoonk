@@ -1,7 +1,7 @@
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { type MockLeftOut } from "../exams/mocks/mock-view-contract";
 import { type MockDayWrittenPart } from "../exams/mocks/written-parts";
-import { type CheckpointKind } from "../sessions/brain-power";
+import { type CheckpointKind, type WeeklyActivity } from "../sessions/brain-power";
 import { type CheckpointPhase } from "./checkpoint-contract";
 import { type CheckpointReward } from "./checkpoint-reward";
 
@@ -75,7 +75,7 @@ export type ChallengeView = {
   leftOut: MockLeftOut[];
   netScored: boolean;
   number: number | null;
-  /** Questions needed to pass, or goals for a call; null while unknown. Weekly challenges reward finishing. */
+  /** Questions needed to win, or goals for a phase call; null while unknown or inapplicable. */
   passMark: number | null;
   phase: CheckpointPhase | null;
   planItemId: string;
@@ -85,10 +85,11 @@ export type ChallengeView = {
   recordings: number | null;
   rematch: boolean;
   reinforcementLessons: number;
-  /** Null before the first try and for weekly challenges. */
+  /** Null before the first try. */
   result: { correct: number; passed: boolean; total: number } | null;
   reward: CheckpointReward;
   sections: ChallengeSection[];
+  weeklyActivity?: WeeklyActivity;
   /** The share of a right answer each wrong one takes away; 0 where wrong answers cost nothing. */
   wrongPenalty: number;
   written: MockDayWrittenPart[];

@@ -499,10 +499,11 @@ describe("the week's challenge before its day", () => {
       canMove: true,
       date: "2020-10-11",
       kind: "weekly",
-      passMark: null,
+      passMark: 4,
       status: "upcoming",
       today: "2020-10-05",
       topics: [],
+      weeklyActivity: "trickster",
     });
 
     const moved = await moveChallenge({ input: {}, planItemId: challenge.id });

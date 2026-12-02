@@ -207,6 +207,12 @@ export const languageUnitViewSchema = z
           description:
             'The CEFR level of its lessons in the plan ("B1"), the span when they differ ("A2–B1"), or its band until each has a level ("A1–A2")',
         }),
+      nextChapterId: uuidSchema()
+        .nullable()
+        .meta({
+          description:
+            "The unit the plan teaches after this one, the way on once this one is done; null for the plan's last unit or a unit outside the plan",
+        }),
       objectives: z.array(z.string()),
       position: z.int().min(1).nullable(),
       title: z.string(),

@@ -132,50 +132,50 @@ function VerdictMark() {
 
 /**
  * The verdict's line: its mark, the word, and what ends it (a count, a streak, the notebook's
- * mark). `character` stands before it where one reacts to the answer (a duel's Trickster): then the
- * character is the band's object and the line sits beside it.
+ * mark).
  */
-export function VerdictBarHeader({
-  character,
-  children,
-  className,
-  ...props
-}: React.ComponentProps<"div"> & { character?: React.ReactNode }) {
+export function VerdictBarHeader({ children, className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div className={cn("flex items-center gap-4", className)} data-slot="verdict-header" {...props}>
-      {character && (
-        <span
-          aria-hidden="true"
-          className="relative flex size-32 shrink-0 items-center justify-center [@media(height<36em)]:size-16"
-          data-slot="verdict-character"
-        >
-          {character}
-        </span>
-      )}
-
-      <div className="flex min-h-5 min-w-0 flex-1 items-center gap-2">
-        <VerdictMark />
-        {children}
-      </div>
+    <div
+      className={cn("flex min-h-5 min-w-0 items-center gap-2", className)}
+      data-slot="verdict-header"
+      {...props}
+    >
+      <VerdictMark />
+      {children}
     </div>
+  );
+}
+
+/**
+ * The line's small label in the bar's tone, for a screen with its own word (a duel's "Hit!"). A
+ * check's verdict is `VerdictBarVerdict`.
+ */
+export function VerdictBarWord({ children, className, ...props }: React.ComponentProps<"h2">) {
+  const tone = use(ToneContext);
+
+  return (
+    <h2
+      className={cn(
+        "min-w-0 text-sm leading-5 font-medium wrap-break-word",
+        WORD_CLASS[tone],
+        className,
+      )}
+      data-slot="verdict-word"
+      {...props}
+    >
+      {children}
+    </h2>
   );
 }
 
 /** The word for one of the checks' eight verdicts, as the line's small label; its tone is `VERDICT_TONE`'s. */
 export function VerdictBarVerdict({ verdict }: { verdict: Verdict }) {
-  const tone = use(ToneContext);
-
-  return (
-    <h2
-      className={cn("min-w-0 text-sm leading-5 font-medium wrap-break-word", WORD_CLASS[tone])}
-      data-slot="verdict-word"
-    >
-      {useVerdictWord(verdict)}
-    </h2>
-  );
+  return <VerdictBarWord>{useVerdictWord(verdict)}</VerdictBarWord>;
 }
 
-const END_CLASS = "text-muted-foreground ms-auto text-xs font-medium";
+/** What ends the verdict's line. A second one (a count, then the notebook's mark) follows the first. */
+const END_CLASS = "text-muted-foreground ms-auto text-xs font-medium [[data-verdict-end]~&]:ms-1";
 
 /** A count at the row's end ("2 of 3"), in the data face. */
 export function VerdictBarCount({ className, ...props }: React.ComponentProps<"p">) {
@@ -183,6 +183,7 @@ export function VerdictBarCount({ className, ...props }: React.ComponentProps<"p
     <p
       className={cn(END_CLASS, "shrink-0 font-mono tabular-nums", className)}
       data-slot="verdict-count"
+      data-verdict-end=""
       {...props}
     />
   );
@@ -196,6 +197,7 @@ export function VerdictBarStreak({ count }: { count: number }) {
     <p
       className={cn(END_CLASS, "flex shrink-0 items-center gap-1.5 font-mono tabular-nums")}
       data-slot="verdict-streak"
+      data-verdict-end=""
     >
       <ZapIcon aria-hidden="true" className="size-4" />
       <span aria-hidden="true">{count}</span>
@@ -249,6 +251,7 @@ export function VerdictBarSave({ save }: { save: VerdictSave }) {
         save === "pending" && "invisible",
       )}
       data-slot="verdict-save"
+      data-verdict-end=""
     >
       {save === "fixed" ? (
         <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
@@ -261,45 +264,32 @@ export function VerdictBarSave({ save }: { save: VerdictSave }) {
   );
 }
 
-type AnswerMark = "missed" | "right";
-
 /**
- * The bar's heaviest line, three lines at most: the right answer after a blue check, or after a
- * pink-red ✕ the point a part-right answer left out.
+ * The bar's heaviest line, three lines at most, in plain text on the reason's edge: the right
+ * answer, or with `missing` the point a part-right answer left out. It takes no mark of its own: a
+ * check under "Not quite" would read as "you were right", so the verdict's mark is the bar's only
+ * one. A sentence the learner wrote, built or said shows where it went wrong (`VerdictBarStruck`,
+ * `VerdictBarFix`).
  */
 export function VerdictBarAnswer({
   children,
   className,
-  mark = "right",
+  missing = false,
   ...props
-}: React.ComponentProps<"p"> & { mark?: AnswerMark }) {
+}: React.ComponentProps<"p"> & { missing?: boolean }) {
   const t = useExtracted();
 
   return (
     <p
       className={cn(
-        "mt-3 flex items-start gap-2 text-xl leading-7 font-semibold tracking-[-0.02em]",
+        "mt-3 line-clamp-3 min-w-0 text-xl leading-7 font-semibold tracking-[-0.02em] wrap-break-word [@media(height<36em)]:line-clamp-1",
         className,
       )}
       data-slot="verdict-answer"
       {...props}
     >
-      <span
-        className={cn(
-          "flex h-lh w-5 shrink-0 items-center justify-center",
-          mark === "right" ? "text-success-text" : "text-destructive-text",
-        )}
-      >
-        {mark === "right" ? (
-          <CheckIcon aria-hidden="true" className="size-5" />
-        ) : (
-          <XIcon aria-hidden="true" className="size-5" />
-        )}
-        <span className="sr-only">{mark === "right" ? t("Right answer:") : t("Missing:")}</span>
-      </span>
-      <span className="line-clamp-3 min-w-0 wrap-break-word [@media(height<36em)]:line-clamp-1">
-        {children}
-      </span>
+      <span className="sr-only">{missing ? t("Missing:") : t("Right answer:")} </span>
+      {children}
     </p>
   );
 }

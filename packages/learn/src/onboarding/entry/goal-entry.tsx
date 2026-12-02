@@ -72,13 +72,11 @@ export function GoalEntry({
       ) : (
         <OnboardingHeading>
           <OnboardingTitle>{t("What's your goal?")}</OnboardingTitle>
-          <OnboardingDescription>
-            {fromSharedPlan
-              ? t(
-                  "Tell us in your own words. Your plan starts from the plan someone shared with you.",
-                )
-              : t("Tell us in your own words. We'll build the plan.")}
-          </OnboardingDescription>
+          {fromSharedPlan && (
+            <OnboardingDescription>
+              {t("Your plan starts from the plan someone shared with you.")}
+            </OnboardingDescription>
+          )}
         </OnboardingHeading>
       )}
 

@@ -18,6 +18,7 @@ import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { Button } from "@zoonk/ui/components/button";
 import { ChevronRightIcon, DumbbellIcon, LockOpenIcon, NotebookPenIcon } from "lucide-react";
 import { ADAPTERS } from "../../design/moments/celebration-specimens";
+import { DAY_MS } from "./specimen-dates";
 
 const ROUTES = { signUp: "#", upgrade: "#" };
 
@@ -42,7 +43,6 @@ function Link({
 }
 
 const SHARED = { linkComponent: Link, routes: ROUTES };
-const DAY_MS = 86_400_000;
 const DAYS_AWAY = 26;
 const BREAK_SECONDS = 42;
 const MONTH = 20;

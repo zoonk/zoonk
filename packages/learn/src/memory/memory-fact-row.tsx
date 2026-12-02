@@ -10,11 +10,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
-import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { EllipsisIcon, EyeIcon, MessageCircleIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { EditTextDialog } from "../_components/edit-text-dialog";
-import { ListRowDescription, ListRowTitle } from "../_components/list-group";
+import { ListRowTitle } from "../_components/list-group";
 import { LearnLink } from "../learn-link";
 import { aboutYouQuestionHref } from "../profile-questions/about-you-screen";
 import { MemoryFactSource } from "./memory-labels";
@@ -56,14 +56,17 @@ export function MemoryFactRow({
 
   return (
     <li className="flex items-start gap-3 py-2.75" data-slot="memory-fact">
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <ListRowTitle className="text-reading leading-snug font-normal text-wrap">
-          {fact.statement}
-        </ListRowTitle>
-        <ListRowDescription className="text-compact leading-snug">
-          <MemoryFactSource fact={fact} />
-        </ListRowDescription>
-      </div>
+      <span className="text-muted-foreground text-reading flex h-lh shrink-0 items-center leading-snug [&_svg]:size-4">
+        {fact.origin === "noticed" ? (
+          <EyeIcon aria-hidden="true" />
+        ) : (
+          <MessageCircleIcon aria-hidden="true" />
+        )}
+      </span>
+
+      <ListRowTitle className="text-reading min-w-0 flex-1 leading-snug font-normal text-wrap">
+        {fact.statement}
+      </ListRowTitle>
 
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -80,7 +83,10 @@ export function MemoryFactRow({
           <EllipsisIcon aria-hidden="true" />
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuContent align="end" className="w-56">
+          <p className="text-muted-foreground px-3 py-2.5 text-xs">
+            <MemoryFactSource fact={fact} />
+          </p>
           {aboutYouHref ? (
             <DropdownMenuItem render={<LearnLink href={aboutYouHref} />}>
               <PencilIcon aria-hidden="true" />

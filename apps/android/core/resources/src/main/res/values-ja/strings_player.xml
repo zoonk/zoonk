@@ -83,7 +83,6 @@
   "player_guest_limit_description": "b9ee01300cdd0d9f754bb357ee39bbcfd9cd701b7ca716750a6b50facb0e531c",
   "player_guest_save_note": "b0b633821f86ef8e6e907423959a3e2fc07f584d7f625bc3d99fb9b966a00029",
   "player_how_to_say": "badc9184d5969cac2974d9902fd210aea15640d2c4f3547fb1df8d467921d7b1",
-  "player_hyperdrive_streak": "b6d5b7f81b61d0d21a2cc43ae576739d06be521641690f5c92fb6a2a20b27eef",
   "player_idea_position": "4eb3d2138a46ef7560e9245d61ec28a017cffb9ee8f5ab33b940974619d6a91a",
   "player_in_your_own_words": "dcc06bab3f5e7ab90af3845352784775bcf2368f878f9844f0021ab6e6b142ea",
   "player_keep_writing": "67fa4dbd179dad2fbdabb6b512d626fb659c3e019cb906bcb164d2ed86e44245",
@@ -109,12 +108,10 @@
   "player_nothing_left_title": "e0ccb0f337e77f5876b007aa508befa2fb7122549ad7b4b2995a801115c84074",
   "player_notice_answer_not_saved": "0fd793d07d09efdb1491ae3d3cb108330b802939371467ee1efd533a81fe4040",
   "player_notice_picture_ready": "376e19d769b6a20991b0705e38e12108c7a2684956989f240de13827bd4bde31",
-  "player_notice_self_correct": "f2dd7fd9e38d9a4d5d3a879c1526907ca47e445b4841004909c4f2a8b8324553",
   "player_notice_speaking_skipped": "e8c508cdc3a522be5abef7b34e6b07c15b2b75099b4afe0a953c4f163be16595",
   "player_notice_writing_skipped": "8f1b25454876121f8ce4721d29d18031cfc4d5b24fd698ebf3bf926bcfd72251",
   "player_offer_no_thanks": "6746925ee9a0d649b62060162bcbff0b96a0f408f78af5cf33a8732992d9eec0",
   "player_offer_taking_time": "07a7964ad76bc6785c1b40101010a1207321f1ef158c395b4afbab1203e6ffee",
-  "player_offer_tricky": "a11fc80a555409235e6d43b60cb117f4fa77f79d25f8e28bf86262380ed29b5c",
   "player_open_failed": "1e5b88b39dcf0baaf3a9c086b52b33fe848624e2d3baf8f9b7a64a6ab7d7ba6d",
   "player_opening_lesson": "93a1a95fac960dea805841cba36cb2798df9781534e7671fe01312cfc0be691a",
   "player_opening_map_hint": "962f86521870ac20e071fd42dbdc7fc11c8896fb135204d625b98188658f2a33",
@@ -139,8 +136,6 @@
   "player_ready_now": "eb3c30106cb0eea6df872114e3ba8d2c8b897aac447884ec4ac407d6294b497e",
   "player_review_ideas": "0bc279247074a777c60e36e01699a99949c9a9e70c9d474681a3904b426cb429",
   "player_save_failed": "ecb3f699e33fce633df023bf50ca2882de9579568a3e29243657204085776c62",
-  "player_saved_to_mistakes": "4802ce138af5b670ef1ee4ecee353be3c33b908c3f5627a227995249680f62b2",
-  "player_saved_to_mistakes_back_at_end": "f09263f6928d2bd4876e9a286ea1038c8646ee4d468fb4859329aeed21cc981c",
   "player_saving_progress": "1b97c936b457ec649c07c3914d357ef065ef365d1876f3a26d014053761a7678",
   "player_screen_options": "95751c6cf9db4249ccaaf7fa72763b2ce39d1d554b7e2b6c687b49c2353fcd6b",
   "player_set_aside_description": "2e5459cf0b8380e8fdeeab8fadad809e471c88e212818a68202ea3e98dbe9d4e",
@@ -163,7 +158,6 @@
   "player_time_studied": "de809d138f482b1ab33389771eebbdf8d9351f3b123c45d02dfb518835869ec7",
   "player_try_again": "98c42e59730cf58e9c534343d929414f919eb4b3d2e66179d23be4828287cd4e",
   "player_turn_back_on": "872169422f9fba93d783be85a9daf1e2824482bbf8e608159f3200d4146cbc9e",
-  "player_unchecked_compare": "0d34c3fd5c5cc6dc3fb94325f2497695982069a7b44951cca100a8f7c8492bec",
   "player_unchecked_updated": "02b2fd227ff9b38072057147a46520e2aecc40a16ab0372a19216e0ab045ea4d",
   "player_unsupported_description": "f0c129d5ffa57d89e812b44d6733afbe25e4830e9a084b5d8d0903fa88ceee57",
   "player_unsupported_title": "f74c9b10dfc0b655b3a58d69592c006f58895955c7e2f33f8ce0dd683290ff65",
@@ -226,8 +220,6 @@
     <string name="player_action_start">始める</string>
     <string name="player_previous_screen">前の画面へ</string>
     <string name="player_quick_check">ミニテスト · %1$s/%2$s</string>
-    <!-- Shown on a wrong answer the learner can still fix right away. "Not quite" means "that isn't right", not "better luck next time". -->
-    <string name="player_notice_self_correct">正解ではありません。もう一度見直して自分で直し、答え合わせをしてください。</string>
     <string name="player_notice_answer_not_saved">この問題の回答が保存されませんでした。レッスンを完了するには、もう一度答えてください。</string>
     <string name="player_notice_picture_ready">画像の準備ができました。この問題に答えてレッスンを完了してください。</string>
     <string name="player_notice_writing_skipped">今日は記述式の問題を出しません。</string>
@@ -255,12 +247,10 @@
     <string name="player_explain_answer_title">この答えが正解ではない理由</string>
     <!-- Heading of the panel that recaps the lesson, not a button. -->
     <string name="player_from_the_lesson">レッスンの内容</string>
-    <string name="player_offer_tricky">この問題は少し難しいですね。%1$sが別の言い方で説明してくれます。</string>
     <string name="player_offer_taking_time">じっくり考えていますか？%1$sが別の言い方で説明してくれます。</string>
     <string name="player_offer_no_thanks">いいえ</string>
     <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
     <string name="player_ask_something_else">ほかのことを聞く</string>
-    <string name="player_unchecked_compare">この問題は今日すでに何度か答え合わせをしたので、今回の回答はカウントされません。こちらの答えと比べてみてください：</string>
     <plurals name="player_key_points">
         <item quantity="other">要点%1$s個 / 全%2$s個</item>
     </plurals>
@@ -268,10 +258,7 @@
     <string name="player_key_point_missing">抜けている要点：%1$s</string>
     <string name="player_correction_yours">選んだ答え</string>
     <string name="player_correction_right">正解</string>
-    <string name="player_hyperdrive_streak">%1$s問連続正解</string>
     <string name="player_comes_back_at_end">この問題はレッスンの最後にもう一度出題されます</string>
-    <string name="player_saved_to_mistakes">間違いノートに保存しました</string>
-    <string name="player_saved_to_mistakes_back_at_end">間違いノートに保存しました · このレッスンの最後にもう一度出てきます</string>
     <!-- Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored. -->
     <string name="player_guess_chip">予想なので、採点されません</string>
     <string name="player_answer_options">選択肢</string>

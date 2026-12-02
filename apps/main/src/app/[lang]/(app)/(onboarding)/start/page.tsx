@@ -31,7 +31,7 @@ function readParam(value: string | string[] | undefined): string | null {
 async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
   const [language, query] = await Promise.all([lang(), searchParams]);
 
-  const { canAttach, draft, goalLimit, hasSession, needsAccount } = await loadStartView(
+  const { allowance, canAttach, draft, goalLimit, hasSession, needsAccount } = await loadStartView(
     readParam(query[DRAFT_PARAM]),
   );
 
@@ -51,6 +51,7 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
         // "Start over" comes back here with a new key, so nothing typed before is kept, and
         // opening another draft, or a link with other words or another plan, shows those.
         key={`${readParam(query[START_AGAIN_PARAM]) ?? "start"}:${draft?.id ?? ""}:${goal}:${plan ?? ""}`}
+        allowance={allowance}
         canAttach={canAttach}
         defaultGoal={goal}
         goalLimit={goalLimit}

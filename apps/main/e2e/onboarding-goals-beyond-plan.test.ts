@@ -156,9 +156,7 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await page.getByRole("button", { name: "Plan options" }).click();
     await page.getByRole("menuitem", { name: "Pause goal" }).click();
 
-    await expect(
-      page.getByText("Nothing is planned until you resume it.").filter({ visible: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { exact: true, name: "Resume" })).toBeVisible();
 
     const words = await typeCard({ page, userId: user.id });
     await expect(page.getByText(LOCKED_NOTE)).toBeVisible();
@@ -190,9 +188,7 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await page.getByRole("button", { name: "Plan options" }).click();
     await page.getByRole("menuitem", { name: "Pause goal" }).click();
 
-    await expect(
-      page.getByText("Nothing is planned until you resume it.").filter({ visible: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { exact: true, name: "Resume" })).toBeVisible();
 
     await page.goBack();
 

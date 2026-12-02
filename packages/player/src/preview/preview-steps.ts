@@ -161,12 +161,16 @@ const HOW_MUCH = {
   translationDistractors: ["renda", "custa"],
 };
 
-type PairWord = typeof RENT;
+/** One second of silence, so a question asked by ear has a sound to play without a network. */
+const SILENT_AUDIO = `data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=`;
 
-function pairWith(word: PairWord): ExerciseResources {
+type PairWord = typeof RENT;
+type Sentence = Omit<typeof HOW_MUCH, "audioUrl"> & { audioUrl: string | null };
+
+function pairWith(word: PairWord, sentence: Sentence): ExerciseResources {
   return {
     distractorWords: [],
-    lessonSentences: [HOW_MUCH],
+    lessonSentences: [sentence],
     lessonWords: [word],
     sentenceWords: [word],
   };
@@ -206,21 +210,28 @@ export function languageStep(
   content: object = STORED_CONTENT[kind] ?? {},
   {
     id = crypto.randomUUID(),
+    sound = false,
     word: taught,
-  }: { id?: string; word?: Pick<PairWord, "translation" | "word"> } = {},
+  }: {
+    id?: string;
+    /** The sentence has its recording, so a listening question is asked by ear. */
+    sound?: boolean;
+    word?: Pick<PairWord, "translation" | "word">;
+  } = {},
 ): PlayableLanguageStep {
   const word = taught ? { ...RENT, id: crypto.randomUUID(), ...taught } : RENT;
+  const sentence: Sentence = sound ? { ...HOW_MUCH, audioUrl: SILENT_AUDIO } : HOW_MUCH;
 
   const [exercise] = serializeExerciseSteps({
     languages: { language: "pt", targetLanguage: "en" },
-    resources: pairWith(word),
+    resources: pairWith(word, sentence),
     steps: [
       {
         content,
         id,
         kind,
         position: 0,
-        sentence: SENTENCE_KINDS.has(kind) ? HOW_MUCH : null,
+        sentence: SENTENCE_KINDS.has(kind) ? sentence : null,
         word: WORD_KINDS.has(kind) ? word : null,
       },
     ],

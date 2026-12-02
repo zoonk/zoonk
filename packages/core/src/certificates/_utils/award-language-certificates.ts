@@ -72,7 +72,7 @@ function getLevelKey({ language, level }: { language: string; level: CefrLevel }
 }
 
 async function loadPlanLevels(tx: TransactionClient, plan: LanguagePlan): Promise<PlanLevel[]> {
-  const scope = await loadPlanScope({ goal: plan.goal, plan });
+  const scope = await loadPlanScope(tx, { goal: plan.goal, plan });
 
   const skillIds = new Set([
     ...scope.graphSkillIds,

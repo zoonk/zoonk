@@ -17,10 +17,12 @@ export function CheckpointClient({
   buddy,
   checkpoint,
   continueHref,
+  soundsEnabled,
 }: {
   buddy: LearnBuddy;
   checkpoint: CheckpointView;
   continueHref: string;
+  soundsEnabled: boolean;
 }) {
   const { blockId, sessionId } = checkpoint;
   const router = useRouter();
@@ -60,6 +62,7 @@ export function CheckpointClient({
       buddy={buddy}
       checkpoint={checkpoint}
       hrefs={hrefs}
+      soundsEnabled={soundsEnabled}
       renderCeremony={(moments, onClose) => (
         <SessionCeremony buddy={buddy} moments={moments} onClose={onClose} />
       )}

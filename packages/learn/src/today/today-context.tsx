@@ -77,6 +77,8 @@ export type TodayActions = {
   examHref: string;
   plusHref: string;
   summaryHref: string;
+  /** The week's summary, behind Today's standing row. */
+  weekSummaryHref: string;
 };
 
 /** Today shows the one notice its read picked (`today.notice`), so the host passes every one it has. */
@@ -95,6 +97,8 @@ export const NO_TODAY_HOST_NOTICES: TodayHostNotices = {
 type TodayScreenValue = {
   actions: TodayActions;
   buddy: LearnBuddy | null;
+  /** The positions of the blocks the learner can't start until more free lessons come back. */
+  capped: ReadonlySet<number>;
   missions: MissionsDay | null;
   notices: TodayHostNotices;
   planEnd: string | null;

@@ -58,12 +58,8 @@ fun LessonPlayerState.enterPosition(
     return entered.copy(
         checkFailed = false,
         checkIssue = null,
-        notice =
-            when {
-                answered -> null
-                id in selfCorrected -> LessonNotice.SelfCorrect
-                else -> entered.recoveryNotice(position)
-            },
+        missedTry = null,
+        notice = if (answered) null else entered.recoveryNotice(position),
         phase = if (answered) LessonPhase.Feedback else LessonPhase.Playing,
         position = position,
         reviewing = answered,
@@ -206,6 +202,7 @@ fun LessonPlayerState.goBack(now: Long): LessonPlayerState {
     return copy(
         checkFailed = false,
         checkIssue = null,
+        missedTry = null,
         notice = if (reviewingPrevious) null else recoveryNotice(position - 1),
         phase = if (reviewingPrevious) LessonPhase.Feedback else LessonPhase.Playing,
         position = position - 1,
@@ -217,11 +214,13 @@ fun LessonPlayerState.goBack(now: Long): LessonPlayerState {
 private fun LessonPlayerState.offerSelfCorrection(
     isFirst: Boolean,
     stepId: String,
+    result: StepResult,
 ): LessonPlayerState =
     copy(
         checkFailed = false,
         firstVerdicts = if (isFirst) firstVerdicts + (stepId to false) else firstVerdicts,
-        notice = LessonNotice.SelfCorrect,
+        missedTry = result,
+        notice = null,
         phase = LessonPhase.Playing,
         selfCorrected = selfCorrected + stepId,
     )
@@ -245,7 +244,7 @@ fun LessonPlayerState.resolveCheck(
     val isMiss = counts && !result.isCorrect
 
     if (isMiss && step != null && step.canSelfCorrect && quickCheck == null && stepId !in selfCorrected) {
-        return offerSelfCorrection(isFirst, stepId)
+        return offerSelfCorrection(isFirst, stepId, result)
     }
 
     val willRetry =
@@ -254,8 +253,9 @@ fun LessonPlayerState.resolveCheck(
     return copy(
         checkFailed = false,
         firstVerdicts = if (isFirst) firstVerdicts + (stepId to result.isCorrect) else firstVerdicts,
+        missedTry = null,
         misses = missesAfter(counts, result.isCorrect, step),
-        notice = notice.takeUnless { it == LessonNotice.SelfCorrect || stepId in recovery },
+        notice = notice.takeUnless { stepId in recovery },
         phase = LessonPhase.Feedback,
         queue = if (willRetry) queue + stepId else queue,
         quickCheck = if (isMiss) quickCheck?.copy(missed = true) else quickCheck,

@@ -2,6 +2,7 @@
 
 import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
+import { isInAnotherYear } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { usePlanScreen } from "../plan/plan-context";
 import { useFormatPlanDate } from "../plan/plan-date-text";
@@ -25,21 +26,21 @@ export function usePhaseEnd() {
   };
 }
 
-/** "Ends Dec 12", "Ends ~Dec 12", "Ends ~Jan" or "Ends ~2031": a day, a month and a year take their own words. */
+/** "Ends Sat, Dec 12", "Ends Jan 2027" or "Ends 2031": a day, a month and a year take their own words. */
 function useEndsWords() {
   const t = useExtracted();
 
   return (date: string, dateKind: DatePrecision) =>
     t({
       description:
-        'When a phase of the plan ends, under the plan\'s phase bar. In the month form, {date} is a month, like "~Jan" or "~Jan 2028"; in the year form, a year, like "~2031"; otherwise a day, like "Dec 12" or "~Dec 12". "~" marks an estimate.',
+        'When a phase of the plan ends. In the month form, {date} is a month and year, like "Jan 2028"; in the year form, a year, like "2031"; otherwise a day, like "Sat, Dec 12".',
       message: "{dateKind, select, month {Ends {date}} year {Ends {date}} other {Ends {date}}}",
       values: { date, dateKind },
     });
 }
 
 /** How a phase's end is read aloud: "Ends Dec 12", "Ends around Dec 12", "Ends later", or a short plan's days. */
-export function usePhaseEndSpoken() {
+function usePhaseEndSpoken() {
   const t = useExtracted();
   const phaseEnd = usePhaseEnd();
   const formatPlanDate = useFormatPlanDate();
@@ -75,19 +76,21 @@ export function usePhaseEndSpoken() {
 }
 
 /**
- * When a phase ends. In a column of dates (a row's end, the timeline's axis) the place says it's
- * the end, so the date stands alone in the data face: "Dec 12", "~Dec 12", "~Jan" or "~2031"; a phase
- * whose work has no place yet reads "Later" in words. Under the
- * compact bar nothing else says so, so `labelled` names it in words: "Ends ~Dec 12". Either is read
- * aloud as "Ends around Dec 12".
+ * When a phase ends. In a column of dates (a row's end, the meter's labels) the place says it's
+ * the end, so the date stands alone in the data face: "Sat, Dec 12" in the phase the learner is in,
+ * "Jan 2027" or "2031" after it; a phase whose work has no place yet reads "Later" in words.
+ * `labelled` names it in words: "Ends Jan 2027". An estimate is read aloud as "Ends around …".
+ * `monthly` gives every phase its month and year, for a plan seen whole before it starts.
  */
 export function PhaseWhen({
   className,
   labelled = false,
+  monthly = false,
   phase,
 }: {
   className?: string;
   labelled?: boolean;
+  monthly?: boolean;
   phase: PlanPhaseView;
 }) {
   const t = useExtracted();
@@ -95,6 +98,7 @@ export function PhaseWhen({
   const phaseEndSpoken = usePhaseEndSpoken();
   const formatPlanDate = useFormatPlanDate();
   const endsWords = useEndsWords();
+  const { today } = usePlanScreen();
   const end = phaseEnd(phase);
 
   if (!end) {
@@ -118,8 +122,15 @@ export function PhaseWhen({
     );
   }
 
-  const date = formatPlanDate(end.isoDate, { precision: end.precision });
-  const shownDate = end.estimate ? t("~{date}", { date }) : date;
+  const precision = monthly && end.precision === "day" ? "month" : end.precision;
+
+  const date = formatPlanDate(end.isoDate, {
+    precision,
+    weekday:
+      phase.state === "current" &&
+      precision === "day" &&
+      !isInAnotherYear({ isoDate: end.isoDate, today }),
+  });
 
   return (
     <span
@@ -130,7 +141,7 @@ export function PhaseWhen({
       )}
       data-slot="phase-when"
     >
-      <span aria-hidden="true">{labelled ? endsWords(shownDate, end.precision) : shownDate}</span>
+      <span aria-hidden="true">{labelled ? endsWords(date, precision) : date}</span>
       <span className="sr-only">{phaseEndSpoken(phase)}</span>
     </span>
   );

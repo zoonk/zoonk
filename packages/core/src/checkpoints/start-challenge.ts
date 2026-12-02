@@ -7,6 +7,7 @@ import { ensureStudySession } from "../sessions/ensure-study-session";
 import { type StartStudyBlockResult, startStudyBlock } from "../sessions/start-study-block";
 import { needsPlus } from "./_utils/challenge-plus";
 import { findOwnedChallenge } from "./_utils/owned-challenge";
+import { admitWeeklyRematch, findLatestWeeklyBlock } from "./_utils/weekly-rematch";
 import { type ChallengeDestination } from "./challenge-contract";
 
 /** On questionsNeeded, request question generation before starting again; plusRequired requires upgrading. */
@@ -75,10 +76,13 @@ export async function startChallenge({
 
   const session = await ensureStudySession({ goal, localDate: today, timeZone, userId });
 
-  const block = session.blocks.find(
-    (candidate) =>
-      candidate.kind === "checkpoint" && readBlockPayload(candidate).planItemId === item.id,
-  );
+  const saved = findLatestWeeklyBlock(session, item.id);
+
+  const block =
+    saved?.status === "completed" &&
+    readBlockPayload(saved).checkpoint?.weeklyActivity === "trickster"
+      ? ((await admitWeeklyRematch(owned.challenge, session)) ?? saved)
+      : saved;
 
   if (!block) {
     return { status: "notToday" };

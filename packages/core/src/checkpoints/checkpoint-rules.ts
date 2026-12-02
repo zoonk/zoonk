@@ -7,6 +7,8 @@ export const CHECKPOINT_QUESTIONS = 10;
 
 export const MIN_CHECKPOINT_QUESTIONS = 5;
 
+export const WEEKLY_TRICKSTER_QUESTIONS = 5;
+
 export const PASS_SHARE = 0.7;
 
 export const REINFORCEMENT_LESSONS = 2;
@@ -18,8 +20,8 @@ export function getPassMark(questions: number): number {
 }
 
 /** Reserves the full size when missing questions will be written on Start. */
-export function getPlannedQuestions(available: number): number {
-  return available < MIN_CHECKPOINT_QUESTIONS ? CHECKPOINT_QUESTIONS : available;
+export function getPlannedQuestions(available: number, target = CHECKPOINT_QUESTIONS): number {
+  return available < MIN_CHECKPOINT_QUESTIONS ? target : available;
 }
 
 export function hasPassedCheckpoint({
@@ -49,8 +51,10 @@ function rankCandidate(candidate: CheckpointItemCandidate): number {
 export function selectCheckpointItems({
   candidates,
   skillIds,
+  target = CHECKPOINT_QUESTIONS,
 }: {
   candidates: readonly CheckpointItemCandidate[];
+  target?: number;
   skillIds: readonly string[];
 }): string[] {
   const perSkill = skillIds.map((skillId) =>
@@ -60,7 +64,7 @@ export function selectCheckpointItems({
   );
 
   return interleave(perSkill)
-    .slice(0, CHECKPOINT_QUESTIONS)
+    .slice(0, target)
     .map((candidate) => candidate.id);
 }
 
@@ -209,6 +213,7 @@ export type ChallengeQuestionWrite = {
 /** Input order breaks ties between equally short skills. */
 export function planChallengeWrites(
   counts: readonly { questions: number; skillId: string }[],
+  target = CHECKPOINT_QUESTIONS,
 ): ChallengeQuestionWrite[] {
   const total = counts.reduce((sum, count) => sum + count.questions, 0);
   const written = new Map(counts.map((count) => [count.skillId, 0]));
@@ -216,7 +221,7 @@ export function planChallengeWrites(
   const held = (count: { questions: number; skillId: string }) =>
     count.questions + (written.get(count.skillId) ?? 0);
 
-  for (let missing = CHECKPOINT_QUESTIONS - total; missing > 0 && counts.length > 0; missing -= 1) {
+  for (let missing = target - total; missing > 0 && counts.length > 0; missing -= 1) {
     const fewest = counts.reduce((low, count) => (held(count) < held(low) ? count : low));
     written.set(fewest.skillId, (written.get(fewest.skillId) ?? 0) + 1);
   }

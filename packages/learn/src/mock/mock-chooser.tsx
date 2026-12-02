@@ -6,18 +6,16 @@ import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { ChoiceRows } from "../_components/choice-rows";
 import { DetailContent } from "../_components/detail-page";
 import { PageSectionTitle } from "../_components/page";
-import { FactSegments } from "../_components/task-meta";
+import { type Subject } from "../_components/subject-label";
+import { AreaDot, getAreaSubjects } from "../exam/exam-areas";
 import { useChoiceLine } from "../writing/writing-choice";
 import { useGradingReturnsLine } from "../writing/writing-labels";
+import { DurationBar } from "./duration-bar";
 import { ChooserLastMock } from "./mock-chooser-last-mock";
 import { ChooserBar, ChooserHeader, ChooserLayout } from "./mock-chooser-page";
 import { type MockChooserStatus, getMockOptionKey, getPreparingKey } from "./mock-chooser-parts";
-import {
-  getExamTests,
-  useMockOptionDetail,
-  useMockOptionName,
-  useMockOptionSizeFacts,
-} from "./mock-option-labels";
+import { getExamTests, useMockOptionDetail, useMockOptionName } from "./mock-option-labels";
+import { OptionMarks, OptionSize } from "./mock-option-parts";
 import { type MockWriting } from "./mock-preparing";
 
 export { type MockChooserStatus, getMockOptionKey } from "./mock-chooser-parts";
@@ -87,33 +85,40 @@ function useRowLimit(status: MockChooserStatus) {
   };
 }
 
-/** `objectiveTitled`: the group's title already says its options hold objective questions only. */
 function useMockChoices({
-  objectiveTitled = false,
+  longest,
   options,
   rowLimit,
   severalDays,
+  subjects,
   tests = 0,
 }: {
-  objectiveTitled?: boolean;
+  longest: number;
   options: readonly MockOptionView[];
   rowLimit: (option: MockOptionView) => string | null;
   severalDays: boolean;
+  subjects: Map<string, Subject>;
   tests?: number;
 }) {
   const name = useMockOptionName();
   const detail = useMockOptionDetail();
-  const sizeFacts = useMockOptionSizeFacts();
 
   return options.map((option) => {
     // An exam taken as one test reads its options as it always did; its sections say nothing new.
     const shown = tests > 1 ? option : { ...option, sections: undefined };
 
     return {
-      description: (!objectiveTitled && detail({ option: shown, severalDays })) || undefined,
+      description: detail(shown, severalDays) ?? undefined,
+      figure: <DurationBar className="mt-2.5 mb-1" longest={longest} minutes={option.minutes} />,
       label: name({ option: shown, severalDays, tests }),
+      marks:
+        option.kind === "area" ? (
+          <AreaDot subject={subjects.get(option.areas[0] ?? option.area ?? "") ?? "general"} />
+        ) : (
+          <OptionMarks option={option} subjects={subjects} />
+        ),
       note: rowLimit(option) ?? undefined,
-      trailing: <FactSegments facts={sizeFacts(shown)} />,
+      trailing: <OptionSize option={option} />,
       value: getMockOptionKey(option),
     };
   });
@@ -145,6 +150,7 @@ function OptionGroup({
         choices={choices}
         label={label}
         onChange={onPick}
+        stackOnPhone={false}
         value={choices.some((choice) => choice.value === picked) ? picked : null}
       />
     </section>
@@ -176,14 +182,11 @@ function MockOptionLists({
 
   const exam = view.options.filter((option) => leads(option));
   const rest = view.options.filter((option) => !leads(option));
-  const examChoices = useMockChoices({ options: exam, rowLimit, severalDays, tests });
-
-  const restChoices = useMockChoices({
-    objectiveTitled: tests > 1,
-    options: rest,
-    rowLimit,
-    severalDays,
-  });
+  const longest = Math.max(...view.options.map((option) => option.minutes));
+  const subjects = getAreaSubjects(view.options.flatMap((option) => option.areas));
+  const shared = { longest, rowLimit, severalDays, subjects };
+  const examChoices = useMockChoices({ ...shared, options: exam, tests });
+  const restChoices = useMockChoices({ ...shared, options: rest });
 
   const examTitle =
     tests > 1
@@ -214,6 +217,11 @@ function MockOptionLists({
   );
 }
 
+function getFirstPick(view: MockOptionsView): string | null {
+  const first = view.options.find((option) => option.kind === "half") ?? view.options[0];
+  return first ? getMockOptionKey(first) : null;
+}
+
 type MockChooserProps = {
   bar: ReactNode;
   busy: boolean;
@@ -239,8 +247,8 @@ export function MockChooserScreen({
   view,
 }: MockChooserProps) {
   const t = useExtracted();
-  // Nothing is picked as the page opens, so a first tap on Start can't begin an hours-long exam.
-  const [picked, setPicked] = useState<string | null>(null);
+  // The shortest whole-exam size is picked as the page opens, so Start is never a dead end.
+  const [picked, setPicked] = useState<string | null>(() => getFirstPick(view));
   const option = view.options.find((candidate) => getMockOptionKey(candidate) === picked) ?? null;
   const severalDays = view.options.filter((candidate) => candidate.kind === "full").length > 1;
   // A free learner sees the chooser as a subscriber does; Start is where the gate shows.
@@ -286,8 +294,8 @@ export function MockChooserScreen({
       }
     >
       <ChooserHeader
-        detail={t("Timed like the real exam. You see your result at the end.")}
-        title={t("Take a mock exam")}
+        detail={t("Your plan's mock exams stay as they are.")}
+        title={t("An extra mock exam")}
       />
 
       <DetailContent>

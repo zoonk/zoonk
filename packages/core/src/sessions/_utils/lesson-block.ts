@@ -6,7 +6,8 @@ import { z } from "zod";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { NOT_A_CAPSULE } from "../../lesson-player/_utils/lesson-runs";
-import { finishLessonChapters } from "../../mind-maps/finished-chapters";
+import { finishLessonChapters, toFinishedChapterIds } from "../../mind-maps/finished-chapters";
+import { mergeLearningEventContentIds } from "../../stats/record-learning-event";
 import { readBlockPayload } from "../block-payload";
 import { oweDaySettlement } from "../settle-owed-session-day";
 import { completeLessonPlanItems, scheduleLessonCanDos } from "./plan-items";
@@ -155,7 +156,11 @@ export async function markLessonBlockDone({
         userId,
       });
 
-      await finishLessonChapters(tx, { eventId, goalId, planItemIds, userId });
+      const chapter = await finishLessonChapters(tx, { goalId, planItemIds, userId });
+
+      if (chapter) {
+        await mergeLearningEventContentIds(tx, eventId, toFinishedChapterIds(chapter));
+      }
 
       return { languageGoals };
     }),

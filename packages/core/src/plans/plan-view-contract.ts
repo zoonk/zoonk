@@ -18,6 +18,7 @@ import {
 import { type OwnLevel } from "../learner/placement/placement-steps";
 import { type PlanStatus } from "../preparation/plan-status";
 import { type WeeklyStudyTime } from "../progress/weekly-study-time-contract";
+import { type WeeklyActivity } from "../sessions/brain-power";
 import { type WeekDay } from "../sessions/daily-goal";
 import { type NotPlannedReason } from "../view-models/syllabus/syllabus-contract";
 import { type DeepenCard } from "./deepen-card-contract";
@@ -86,6 +87,7 @@ export type PlanItemView = {
   skillId: string | null;
   status: PlanItemStatus;
   title: string;
+  weeklyActivity?: WeeklyActivity;
   writing: boolean;
 };
 

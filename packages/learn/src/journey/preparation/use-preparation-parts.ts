@@ -79,7 +79,7 @@ export function usePreparationParts({
             label: {
               fullReviews: t("Reviews of every topic"),
               mockExams: t("Mock exams"),
-              weeklyChallenges: t("Weekly challenges"),
+              weeklyChallenges: t("Trickster fights"),
             }[mocks.kind],
             value:
               mocks.kind === "fullReviews"

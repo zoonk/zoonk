@@ -2,7 +2,12 @@ import "server-only";
 import { type Goal, type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
 import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 import { getCheckpointMinutes } from "../checkpoint-minutes";
-import { CHECKPOINT_QUESTIONS, MIN_CHECKPOINT_QUESTIONS, getPassMark } from "../checkpoint-rules";
+import {
+  CHECKPOINT_QUESTIONS,
+  MIN_CHECKPOINT_QUESTIONS,
+  WEEKLY_TRICKSTER_QUESTIONS,
+  getPassMark,
+} from "../checkpoint-rules";
 import { loadBossQuestions } from "./load-boss";
 import { loadMixedItems } from "./load-weekly-challenge";
 
@@ -51,9 +56,12 @@ export async function fillCheckpointQuestions({
     return true;
   }
 
+  const target =
+    checkpoint.weeklyActivity === "trickster" ? WEEKLY_TRICKSTER_QUESTIONS : CHECKPOINT_QUESTIONS;
+
   const { itemIds } =
     checkpoint.kind === "weekly"
-      ? await loadMixedItems({ examBlueprintId, now, skillIds, userId })
+      ? await loadMixedItems({ examBlueprintId, now, skillIds, target, userId })
       : await loadBossQuestions({
           examBlueprintId,
           listeningSkillIds: new Set(),
@@ -61,7 +69,7 @@ export async function fillCheckpointQuestions({
           userId,
         });
 
-  if (itemIds.length < (afterWriting ? MIN_CHECKPOINT_QUESTIONS : CHECKPOINT_QUESTIONS)) {
+  if (itemIds.length < (afterWriting ? MIN_CHECKPOINT_QUESTIONS : target)) {
     return false;
   }
 

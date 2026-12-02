@@ -14,6 +14,17 @@ function matchCard(name: string) {
   return page.getByRole("button", { exact: true, name });
 }
 
+/** The card under the question that holds the verdict, what explains it and the notebook's line. */
+function feedbackCard(): DOMRect {
+  const card = document.querySelector("[data-slot='feedback-panel']");
+
+  if (!card) {
+    throw new Error("The practice shows no feedback card");
+  }
+
+  return card.getBoundingClientRect();
+}
+
 describe("exact lesson mistake practice", () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -69,33 +80,30 @@ describe("exact lesson mistake practice", () => {
       await expect.element(verdict).toBeVisible();
 
       const answer = option.element().getBoundingClientRect();
-      const card = verdict.element().getBoundingClientRect();
+      const card = feedbackCard();
 
       expect([answer.left, answer.right]).toStrictEqual([card.left, card.right]);
     });
   });
 
-  it("puts a word bank's feedback above the bank, which holds still, on a phone", async () => {
+  it("puts a word bank's feedback between the bank and the bar, on a phone", async () => {
     await atViewport({ height: 844, width: 390 }, async () => {
       openPractice(languageStep("reading"));
 
       const bank = page.getByRole("group", { name: "Word bank" });
       await expect.element(bank).toBeVisible();
-      const before = bank.element().getBoundingClientRect();
 
       await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
       const verdict = page.getByRole("region", { name: "Answer feedback" });
       await expect.element(verdict).toBeVisible();
 
-      await expect
-        .element(verdict.getByText("Mistake fixed. It leaves your notebook."))
-        .toBeVisible();
+      await expect.element(page.getByText("Mistake fixed. It leaves your notebook.")).toBeVisible();
 
-      const after = bank.element().getBoundingClientRect();
       const bar = document.querySelector("[data-slot=bottom-bar]")!.getBoundingClientRect();
-      expect(verdict.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(after.top);
-      expect(after.bottom).toBe(before.bottom);
-      expect(bar.top - after.bottom).toBe(24);
+      const card = feedbackCard();
+      await expect.element(bank).toBeInViewport();
+      expect(card.top).toBeGreaterThanOrEqual(bank.element().getBoundingClientRect().bottom);
+      expect(bar.top - card.bottom).toBe(24);
     });
   });
 
@@ -171,10 +179,10 @@ describe("exact lesson mistake practice", () => {
     await matchCard("Neutron").click();
     await matchCard("No charge").click();
 
-    const result = page.getByRole("region", { name: "Answer feedback" });
+    await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
     await expect
-      .element(result.getByText("Electron → Positive charge", { exact: true }))
+      .element(page.getByText("Electron → Positive charge", { exact: true }))
       .toBeVisible();
 
     expect(answer).toHaveBeenCalledWith(
@@ -363,7 +371,8 @@ describe("exact lesson mistake practice", () => {
     const verdict = page.getByRole("region", { name: "Answer feedback" });
     await expect.element(verdict).toBeVisible();
     await expect.element(verdict).toMatchTextContent(/Correct/u);
-    await expect.element(verdict).toMatchTextContent(/How much is the rent\?/u);
+    await expect.element(page.getByText("What we heard")).toBeVisible();
+    await expect.element(page.getByText("How much is the rent?", { exact: true })).toBeVisible();
   });
 });
 

@@ -12,8 +12,9 @@ import {
 import {
   BrainCircuitIcon,
   CalendarDaysIcon,
-  EllipsisIcon,
+  ChevronDownIcon,
   GlassesIcon,
+  MessagesSquareIcon,
   PencilIcon,
   SmileIcon,
 } from "lucide-react";
@@ -22,11 +23,16 @@ import { LearnLink } from "../learn-link";
 
 export type BuddyHrefs = { energy: string; logbook: string; memory: string };
 
-export function BuddyMenu({
+/**
+ * The buddy's name, opening what's the buddy's own: who it is, its glasses, what it remembers, its
+ * weekly summary, and on a phone the past conversations the page's side shows on a computer.
+ */
+export function BuddyNameMenu({
   buddy,
   glassesCount,
   hrefs,
   name,
+  onConversations,
   onEdit,
   onGlasses,
 }: {
@@ -34,6 +40,8 @@ export function BuddyMenu({
   glassesCount: string;
   hrefs: BuddyHrefs;
   name: string;
+  /** Null while there are no past conversations. */
+  onConversations: (() => void) | null;
   onEdit: () => void;
   onGlasses: () => void;
 }) {
@@ -41,12 +49,21 @@ export function BuddyMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button edge="end" size="icon-sm" variant="ghost" />}>
-        <EllipsisIcon aria-hidden="true" />
-        <span className="sr-only">{t("More about {buddy}", { buddy: name })}</span>
-      </DropdownMenuTrigger>
+      <h1 className="flex">
+        <DropdownMenuTrigger
+          render={
+            <Button
+              className="h-auto gap-1 px-2 py-0.5 text-xl font-semibold tracking-tight"
+              variant="ghost"
+            />
+          }
+        >
+          {name}
+          <ChevronDownIcon aria-hidden="true" className="text-muted-foreground size-4" />
+        </DropdownMenuTrigger>
+      </h1>
 
-      <DropdownMenuContent align="end" className="w-60">
+      <DropdownMenuContent align="center" className="w-60">
         <DropdownMenuItem onClick={onEdit}>
           {buddy.picked ? <PencilIcon aria-hidden="true" /> : <SmileIcon aria-hidden="true" />}
           {buddy.picked ? t("Change {buddy}", { buddy: name }) : t("Choose your buddy")}
@@ -71,6 +88,13 @@ export function BuddyMenu({
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
+
+        {onConversations && (
+          <DropdownMenuItem className="min-[72rem]:hidden" onClick={onConversations}>
+            <MessagesSquareIcon aria-hidden="true" />
+            {t("Past conversations")}
+          </DropdownMenuItem>
+        )}
 
         <DropdownMenuItem render={<LearnLink href={hrefs.logbook} />}>
           <CalendarDaysIcon aria-hidden="true" />

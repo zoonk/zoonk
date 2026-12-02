@@ -14,7 +14,6 @@ import {
   type VerdictTone,
 } from "@zoonk/learn/_components/verdict-bar";
 import { VerdictExplainRow } from "@zoonk/learn/_components/verdict-explain";
-import { TricksterActor } from "@zoonk/ui/components/trickster-actor";
 
 type Option = { label: string; picked?: boolean; result?: "right" | "wrong" };
 
@@ -45,13 +44,6 @@ const PHOTONS: readonly Option[] = [
   { label: "A radio photon" },
 ];
 
-const GROUND_STATE = [
-  "The state with the electron at rest",
-  "The lowest energy the atom can have",
-  "The state closest to the nucleus",
-  "Any state that lasts a long time",
-] as const;
-
 export const VERDICT_SHOTS: Readonly<Record<string, Shot>> = {
   almost: {
     band: (
@@ -75,44 +67,6 @@ export const VERDICT_SHOTS: Readonly<Record<string, Shot>> = {
     question: "Which of these does the cloud picture explain?",
     segments: [...BEFORE, "almost", ...AHEAD],
     tone: "almost",
-  },
-  "duel-right": {
-    back: false,
-    band: (
-      <VerdictBar tone="right">
-        <VerdictBarHeader
-          character={<TricksterActor className="size-full" cracks={2} expression="sly" />}
-        >
-          <VerdictBarVerdict verdict="correct" />
-        </VerdictBarHeader>
-      </VerdictBar>
-    ),
-    buddy: false,
-    options: GROUND_STATE.map((label, index) =>
-      index === 1 ? { label, picked: true, result: "right" } : { label },
-    ),
-    question: "An atom's ground state is…",
-    segments: ["right", "right", "wrong", "right", ...AHEAD],
-    tone: "right",
-  },
-  "duel-wrong": {
-    back: false,
-    band: (
-      <VerdictBar tone="wrong">
-        <VerdictBarHeader
-          character={<TricksterActor className="size-full" cracks={1} expression="smug" />}
-        >
-          <VerdictBarVerdict verdict="incorrect" />
-        </VerdictBarHeader>
-      </VerdictBar>
-    ),
-    buddy: false,
-    options: GROUND_STATE.map((label, index) =>
-      index === 0 ? { label, picked: true, result: "wrong" } : { label },
-    ),
-    question: "An atom's ground state is…",
-    segments: ["right", "wrong", "right", "wrong", ...AHEAD],
-    tone: "wrong",
   },
   fixed: {
     back: false,

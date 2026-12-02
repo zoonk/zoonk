@@ -7,6 +7,7 @@ import {
   type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useAppLocale } from "../_utils/locale";
+import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
 import { type PlanActions } from "../plan/plan-context";
 import { ClaimedDeckProvider, usePreloadedDeck } from "../wait/wait-deck";
@@ -176,7 +177,11 @@ function StepScreen({
   /** A change made on a screen without answering it, such as the aim, read back. */
   onViewChange: (view: OnboardingView) => void;
   pending: boolean;
-  plan: { initialPlan: RevealedPlan | null; planActions: Omit<PlanActions, "readPlanAgain"> };
+  plan: {
+    buddy?: LearnBuddy | null;
+    initialPlan: RevealedPlan | null;
+    planActions: Omit<PlanActions, "readPlanAgain">;
+  };
   profile: ProfileStepState;
   routes: OnboardingRoutes;
   schedule: { draft: ScheduleDraft | null; onChangeDate: (draft: ScheduleDraft) => void };
@@ -228,6 +233,7 @@ function StepScreen({
         <ScheduleStep
           {...props}
           {...wait}
+          buddy={plan.buddy}
           // Its answers are for one date, so a date saved while it shows asks them again.
           key={view.goal.targetDate ?? "none"}
           // An exam takes its notice's day when the learner gave none.
@@ -276,6 +282,7 @@ function StepScreen({
         <PlanReveal
           {...wait}
           actions={actions}
+          buddy={plan.buddy}
           goal={{ displayName: view.goal.displayName, kind: view.goal.kind }}
           goalId={view.goal.id}
           initialPlan={plan.initialPlan}

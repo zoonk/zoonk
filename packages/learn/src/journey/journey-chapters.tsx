@@ -11,7 +11,6 @@ import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { ChapterMark } from "../_components/chapter-mark";
 import { LearnLink } from "../learn-link";
 import { usePlanScreen } from "../plan/plan-context";
 import { useLeftOutTopicsLabel } from "../syllabus/left-out-topics";
@@ -19,7 +18,7 @@ import { TopicMark } from "../syllabus/topic-mark";
 import { FoldRow } from "../today/today-fold-row";
 import { FarTopicSheet } from "../topic-outline/far-topic-sheet";
 import { useTopicOutlineActions } from "../topic-outline/topic-outline-actions";
-import { useWritingLine } from "../topic-outline/use-far-topic-line";
+import { ChapterRowMark } from "./chapter-row-mark";
 import { getChapterWindow } from "./chapter-window";
 import { type JourneyPathLinks } from "./journey-links";
 import {
@@ -28,6 +27,9 @@ import {
   PATH_ROW_LEADING_CLASS,
   PathRowBody,
 } from "./journey-phase-events";
+import { RailLine, type RailState, getChapterRail, railProps, usePhaseRail } from "./rail";
+
+const NO_PHASE = { index: -1, state: "upcoming" } as const;
 
 function getChapterKey(chapter: PlanChapterView): string {
   return chapter.chapterId ?? `${chapter.writing ? "writing" : "settled"}:${chapter.title}`;
@@ -47,10 +49,6 @@ function useChapterTitle() {
 
     return chapter.title || t("More lessons");
   };
-}
-
-function isSkipped(chapter: PlanChapterView): boolean {
-  return chapter.skills.length > 0 || chapter.testedOut;
 }
 
 function isWritingAhead(chapter: PlanChapterView): boolean {
@@ -80,42 +78,31 @@ function ChapterRow({
   chapter,
   isNext,
   links,
+  rail,
 }: {
   chapter: PlanChapterView;
   isNext: boolean;
   links: JourneyPathLinks | null;
+  rail: RailState | null;
 }) {
-  const t = useExtracted();
   const title = useChapterTitle();
-  const writingLine = useWritingLine();
   const outlineActions = useTopicOutlineActions();
-
-  const writing = chapter.writing
-    ? writingLine({ far: chapter.far, lessons: chapter.plannedLessons, nextDate: chapter.nextDate })
-    : null;
-
-  const line =
-    writing ??
-    (chapter.testedOut && chapter.skills.length === 0
-      ? t("Skipped · you already know it")
-      : null) ??
-    (chapter.deeper ? t("More on an earlier topic") : null);
+  const onRail = railProps(getChapterRail({ phaseRail: rail, state: chapter.state }));
 
   const content = (
     <>
       <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-        <ChapterMark chapter={chapter} isNext={isNext} skipped={isSkipped(chapter)} />
+        <ChapterRowMark chapter={chapter} isNext={isNext} onRail={rail !== null} />
       </span>
       <PathRowBody>
         <span
           className={cn(
             "line-clamp-2 font-medium",
-            chapter.state === "done" && "text-muted-foreground",
+            (chapter.state === "done" || chapter.writing) && "text-muted-foreground",
           )}
         >
           {title(chapter)}
         </span>
-        {line && <span className="text-muted-foreground text-xs">{line}</span>}
       </PathRowBody>
     </>
   );
@@ -134,6 +121,7 @@ function ChapterRow({
             className={cn(PATH_ROW_CLASS, "hover:bg-muted/70")}
             data-slot="path-row"
             type="button"
+            {...onRail}
           />
         }
       >
@@ -149,6 +137,7 @@ function ChapterRow({
         <CollapsibleTrigger
           className={cn(PATH_ROW_CLASS, "hover:bg-muted/70")}
           data-slot="path-row"
+          {...onRail}
         >
           {content}
           <FoldChevron />
@@ -162,7 +151,7 @@ function ChapterRow({
 
   if (!links || !chapter.chapterId) {
     return (
-      <div className={PATH_ROW_CLASS} data-slot="path-row">
+      <div className={PATH_ROW_CLASS} data-slot="path-row" {...onRail}>
         {content}
       </div>
     );
@@ -174,6 +163,7 @@ function ChapterRow({
       data-highlighted={isNext || undefined}
       data-slot="path-row"
       href={links.chapter(chapter.chapterId)}
+      {...onRail}
     >
       {content}
       <RowChevron />
@@ -203,9 +193,11 @@ function useShowMoreLabel({ hidden, showAll }: { hidden: number; showAll: boolea
 export function LeftOutTopicsRow({
   className,
   names,
+  rail = null,
 }: {
   className?: string;
   names: readonly string[];
+  rail?: RailState | null;
 }) {
   const label = useLeftOutTopicsLabel();
 
@@ -214,6 +206,7 @@ export function LeftOutTopicsRow({
       <CollapsibleTrigger
         className={cn(PATH_ROW_CLASS, "hover:bg-muted/70", className)}
         data-slot="path-row"
+        {...railProps(rail)}
       >
         <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
           <TopicMark mark={{ kind: "notPlanned" }} />
@@ -247,6 +240,8 @@ export function JourneyChapters({
 }) {
   const [showAll, setShowAll] = useState(false);
   const listId = useId();
+  const phaseRail = usePhaseRail(phase ?? NO_PHASE);
+  const aheadRail = phaseRail === "walked" ? "walked" : phaseRail && "ahead";
   const rows = chapters.filter((chapter) => !isWritingAhead(chapter));
 
   const range = links
@@ -261,12 +256,18 @@ export function JourneyChapters({
     <ul className="flex flex-col" id={listId}>
       {shown.map((chapter) => (
         <li key={getChapterKey(chapter)}>
-          <ChapterRow chapter={chapter} isNext={chapter.state === "current"} links={links} />
+          <ChapterRow
+            chapter={chapter}
+            isNext={chapter.state === "current"}
+            links={links}
+            rail={phaseRail}
+          />
         </li>
       ))}
 
       {hidden > 0 && (
-        <li>
+        <li className="relative">
+          <RailLine state={aheadRail} />
           <FoldRow
             controls={listId}
             label={showMoreLabel}
@@ -278,13 +279,18 @@ export function JourneyChapters({
 
       {leftOut && leftOut.length > 0 && (
         <li>
-          <LeftOutTopicsRow names={leftOut} />
+          <LeftOutTopicsRow names={leftOut} rail={aheadRail} />
         </li>
       )}
 
       {phase?.checkpoint && links && (
         <li>
-          <CheckpointRow checkpoint={phase.checkpoint} links={links} phase={phase} />
+          <CheckpointRow
+            checkpoint={phase.checkpoint}
+            links={links}
+            phase={phase}
+            rail={aheadRail}
+          />
         </li>
       )}
     </ul>

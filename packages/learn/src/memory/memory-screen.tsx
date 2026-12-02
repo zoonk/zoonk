@@ -3,7 +3,6 @@
 import {
   type MemoryChange,
   type MemoryChangeReference,
-  type MemoryExport,
   type MemoryFactView,
   type MemoryView,
 } from "@zoonk/core/memory/memory-contract";
@@ -11,8 +10,7 @@ import { Switch } from "@zoonk/ui/components/switch";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useId, useOptimistic } from "react";
-import { DownloadRow } from "../_components/download-row";
+import { useOptimistic } from "react";
 import { ListGroup } from "../_components/list-group";
 import {
   PageSection,
@@ -21,18 +19,14 @@ import {
   PageSectionTitle,
 } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
-import { SettingRow } from "../_components/setting-rows";
-import { PageAsideNote } from "../_components/side-detail";
 import { findRowMenu, useKeepFocus } from "../_utils/use-keep-focus";
 import { useOptimisticSave } from "../_utils/use-optimistic-save";
-import { type LearnBuddy, useBuddyName } from "../buddies/use-buddy-name";
 import { MemoryFactRow } from "./memory-fact-row";
 import { type MemoryCategory, MemoryCategoryName } from "./memory-labels";
 import { type MemoryUndoOutcome, toMemoryChangeReferences } from "./memory-updated";
 
 export type MemoryActions = {
   deleteFact: (factId: string) => Promise<MemoryChange | null>;
-  exportMemory: () => Promise<MemoryExport | null>;
   setEnabled: (enabled: boolean) => Promise<boolean>;
   undo: (changes: MemoryChangeReference[]) => Promise<MemoryUndoOutcome>;
   updateFact: (input: { factId: string; statement: string }) => Promise<boolean>;
@@ -74,40 +68,17 @@ function findMemorySwitch() {
   return findMemoryScreen()?.querySelector<HTMLElement>("[role=switch]");
 }
 
-function MemorySwitch({
-  buddyName,
-  enabled,
-  onChange,
-}: {
-  buddyName: string;
-  enabled: boolean;
-  onChange: (enabled: boolean) => void;
-}) {
+/** The page's one line, with memory's switch at its end; without `control`, the switch's room. */
+export function MemoryIntro({ control }: { control?: React.ReactNode }) {
   const t = useExtracted();
-  const labelId = useId();
-  const descriptionId = useId();
 
   return (
-    <ListGroup>
-      <SettingRow
-        description={t({
-          description:
-            "What memory does while it's on; the placeholder is the learner's buddy name, Zu unless they renamed it.",
-          message:
-            "Personal examples, plans that fit your week and calls with {buddy} that remember what you share",
-          values: { buddy: buddyName },
-        })}
-        descriptionId={descriptionId}
-        label={<span id={labelId}>{t("Use memory")}</span>}
-      >
-        <Switch
-          aria-describedby={descriptionId}
-          aria-labelledby={labelId}
-          checked={enabled}
-          onCheckedChange={onChange}
-        />
-      </SettingRow>
-    </ListGroup>
+    <div className="flex items-start justify-between gap-4">
+      <p className="text-muted-foreground max-w-prose text-sm">
+        {t("What Zoonk remembers to give you examples and plans that fit your life.")}
+      </p>
+      {control ?? <span aria-hidden="true" className="h-[18.4px] w-8 shrink-0" />}
+    </div>
   );
 }
 
@@ -180,29 +151,23 @@ function useMemoryScreen({ actions, memory }: { actions: MemoryActions; memory: 
   };
 }
 
-export function MemoryScreen({
-  actions,
-  buddy,
-  memory,
-}: {
-  actions: MemoryActions;
-  buddy: Pick<LearnBuddy, "kind" | "name"> | null;
-  memory: MemoryView;
-}) {
-  const buddyName = useBuddyName(buddy);
+export function MemoryScreen({ actions, memory }: { actions: MemoryActions; memory: MemoryView }) {
   const t = useExtracted();
   const screen = useMemoryScreen({ actions, memory });
   const groups = groupByCategory(screen.facts);
 
-  const sensitiveNote = (
-    <PageSectionFooter>
-      {t("Zoonk doesn't keep health, religion or other sensitive details unless you ask it to.")}
-    </PageSectionFooter>
-  );
-
   return (
     <div className="flex flex-col gap-7" data-slot="memory-screen">
-      <MemorySwitch buddyName={buddyName} enabled={screen.enabled} onChange={screen.setEnabled} />
+      <MemoryIntro
+        control={
+          <Switch
+            aria-label={t("Use memory")}
+            checked={screen.enabled}
+            className="mt-px"
+            onCheckedChange={screen.setEnabled}
+          />
+        }
+      />
 
       {groups.length === 0 && screen.enabled && (
         <p className="text-muted-foreground text-sm">
@@ -232,21 +197,9 @@ export function MemoryScreen({
         </PageSection>
       ))}
 
-      {groups.length > 0 ? (
-        <PageAsideNote className="flex flex-col gap-4">
-          <ListGroup>
-            <DownloadRow
-              actionLabel={t("Download your memory")}
-              fileName="zoonk-memory.json"
-              label={t("A copy of your memory")}
-              load={actions.exportMemory}
-            />
-          </ListGroup>
-          {sensitiveNote}
-        </PageAsideNote>
-      ) : (
-        sensitiveNote
-      )}
+      <PageSectionFooter>
+        {t("Zoonk doesn't keep health, religion or other sensitive details unless you ask it to.")}
+      </PageSectionFooter>
     </div>
   );
 }

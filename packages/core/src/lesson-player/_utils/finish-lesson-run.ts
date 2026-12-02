@@ -242,14 +242,7 @@ export async function finishLessonRun({
 
     const blockDone =
       block !== null &&
-      (await completeRunBlock(tx, {
-        block,
-        brainPower,
-        now: completedAt,
-        run: currentRun,
-        timeZone,
-        userId,
-      }));
+      (await completeRunBlock(tx, { block, brainPower, now: completedAt, timeZone, userId }));
 
     const { certificateCodes, languageGoals, planItemIds }: CompletedLessonItems =
       secondTakeSkillId || isOutsidePlanReplay({ block, isReplay, run })
@@ -257,7 +250,7 @@ export async function finishLessonRun({
         : await completeLessonPlanItems(tx, { lessonId, now: completedAt, userId });
 
     await recordLessonStoryFacts(tx, {
-      blockId: blockDone ? block?.id : undefined,
+      block: blockDone ? block : null,
       earned: { brainPower, certificateCodes, outcome },
       energy: { after: clampedEnergy, before: currentEnergy },
       goalId: block?.session.goalId ?? null,

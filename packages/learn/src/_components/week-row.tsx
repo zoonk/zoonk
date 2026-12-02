@@ -116,20 +116,29 @@ export function WeekDayRing({
   className,
   day,
   localDate,
+  size = "day",
 }: {
   children?: React.ReactNode;
   /** A size, where the week is a screen's object rather than a row. */
   className?: string;
   day: WeekDay;
   localDate: Date;
+  /** `key` is the ring as a mark in a row: a heavier line, and only `children` inside. */
+  size?: "day" | "key";
 }) {
+  const isKey = size === "key";
+
   if (isOutsidePlan(day) && !day.isToday) {
     return (
       <span
         aria-hidden="true"
-        className={cn("flex items-center justify-center", GOAL_RING_SIZE_CLASS, className)}
+        className={cn(
+          "flex items-center justify-center",
+          isKey ? "size-3.5" : GOAL_RING_SIZE_CLASS,
+          className,
+        )}
       >
-        <span className="bg-foreground/15 h-0.5 w-3 rounded-full" />
+        <span className={cn("bg-foreground/15 h-0.5 rounded-full", isKey ? "w-2" : "w-3")} />
       </span>
     );
   }
@@ -137,10 +146,15 @@ export function WeekDayRing({
   const isTarget = !day.studied && (day.kind === "exam" || day.kind === "deadline");
 
   return (
-    <GoalRing className={className} share={getDayShare(day)} track={getTrack(day, localDate)}>
-      {day.hitGoal && <DoneMark />}
-      {isTarget && <GraduationCapIcon className="text-foreground" />}
-      {!day.hitGoal && !isTarget && children}
+    <GoalRing
+      className={className}
+      share={getDayShare(day)}
+      size={size}
+      track={getTrack(day, localDate)}
+    >
+      {!isKey && day.hitGoal && <DoneMark />}
+      {!isKey && isTarget && <GraduationCapIcon className="text-foreground" />}
+      {(isKey || (!day.hitGoal && !isTarget)) && children}
     </GoalRing>
   );
 }

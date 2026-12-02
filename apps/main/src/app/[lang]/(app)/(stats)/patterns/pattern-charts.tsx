@@ -2,14 +2,8 @@ import { getAppLocale } from "@/i18n/locale";
 import { type ScorePatternsData } from "@zoonk/core/progress/get-score-patterns";
 import { WEEKDAYS_FROM_MONDAY } from "@zoonk/utils/calendar-day";
 import { getExtracted } from "next-intl/server";
-import { getScoreTimePeriodRange } from "./_utils/time-period";
 import { getScoreWeekdayLabel, getScoreWeekdayShortLabel } from "./_utils/weekday";
 import { PatternChart } from "./pattern-chart";
-import { getTimePeriodNames } from "./pattern-names";
-import { TimePeriodIcon } from "./time-period-icon";
-
-/** Core counts periods from midnight; a learner's day runs from the morning to the night after it. */
-const DAY_ORDER = [1, 2, 3, 0] as const;
 
 export async function WeekPatterns({
   patterns,
@@ -36,44 +30,13 @@ export async function WeekPatterns({
     <PatternChart
       bestLabel={t("Best day")}
       columns={columns}
+      detail={t({
+        description:
+          "Says what a chart's bars measure and over how long: the share of answers right in the past 90 days.",
+        message: "% right · 90 days",
+      })}
       id="week-patterns"
-      title={t("Throughout the week")}
-    />
-  );
-}
-
-export async function DayPatterns({
-  patterns,
-  verdict,
-}: {
-  patterns: ScorePatternsData["times"];
-  verdict: ScorePatternsData["timeVerdict"];
-}) {
-  const [t, locale, names] = await Promise.all([
-    getExtracted(),
-    getAppLocale(),
-    getTimePeriodNames(),
-  ]);
-
-  const best = verdict.kind === "best" ? verdict.best : null;
-
-  const columns = DAY_ORDER.map((period) => patterns.find((pattern) => pattern.period === period))
-    .filter((pattern) => pattern !== undefined)
-    .map((pattern) => ({
-      best: pattern.period === best?.period,
-      caption: getScoreTimePeriodRange({ locale, period: pattern.period }),
-      icon: <TimePeriodIcon period={pattern.period} />,
-      id: `day-patterns-${pattern.period}`,
-      name: names.at(pattern.period) ?? "",
-      pattern,
-    }));
-
-  return (
-    <PatternChart
-      bestLabel={t("Best time")}
-      columns={columns}
-      id="day-patterns"
-      title={t("Throughout the day")}
+      title={t("By day")}
     />
   );
 }

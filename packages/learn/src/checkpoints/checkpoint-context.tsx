@@ -16,6 +16,7 @@ type CheckpointScreenValue = {
   duel: CheckpointDuel;
   hrefs: CheckpointHrefs;
   renderCeremony?: MomentCeremony;
+  soundsEnabled: boolean;
 };
 
 const CheckpointContext = createContext<CheckpointScreenValue | null>(null);

@@ -1,3 +1,5 @@
+import { STORY_STATES } from "./story-states";
+
 /**
  * The shared pieces screens are composed from, each with every state it draws. `/kit` shows them in
  * a phone or a desktop frame, and `/kit/show?piece=…&state=…` shows one alone.
@@ -27,8 +29,6 @@ export const KIT_PIECES = [
       { id: "listening", label: "With replay" },
       { id: "fixed", label: "Fixed" },
       { id: "neutral", label: "Not checked" },
-      { id: "duel-right", label: "Duel, right" },
-      { id: "duel-wrong", label: "Duel, wrong" },
       { id: "question", label: "Before the check" },
     ],
     summary:
@@ -73,41 +73,7 @@ export const KIT_PIECES = [
   {
     file: "packages/learn/src/session/story/story.tsx",
     id: "story",
-    states: [
-      { id: "plain", label: "A plain lesson" },
-      { id: "long", label: "A long day" },
-      { id: "last", label: "The day's last task" },
-      { id: "limit-after", label: "Then a cap" },
-      { id: "done-lesson", label: "Done, a lesson" },
-      { id: "done-review", label: "Done, mistakes fixed" },
-      { id: "done-practice", label: "Done, a score" },
-      { id: "done-hard", label: "Done, a hard one" },
-      { id: "done-read", label: "Done, nothing asked" },
-      { id: "duel", label: "A duel's end" },
-      { id: "level", label: "Level" },
-      { id: "energy", label: "Energy" },
-      { id: "mission", label: "A mission" },
-      { id: "missions-all", label: "Today's missions" },
-      { id: "belt", label: "New belt" },
-      { id: "stage", label: "The buddy grew" },
-      { id: "glasses", label: "New glasses" },
-      { id: "certificate", label: "Certificate" },
-      { id: "certificate-unnamed", label: "Certificate, unnamed" },
-      { id: "chapter", label: "Chapter" },
-      { id: "chapter-uncounted", label: "Chapter, no count" },
-      { id: "next-lesson", label: "Up next, a lesson" },
-      { id: "next-first", label: "Up next, the day's first" },
-      { id: "next-review", label: "Up next, a review" },
-      { id: "next-practice", label: "Up next, practice" },
-      { id: "next-wait", label: "Up next, being written" },
-      { id: "next-failed", label: "Up next, didn't write" },
-      { id: "next-limit", label: "Up next, at the cap" },
-      { id: "day-end", label: "The day's end" },
-      { id: "day-still", label: "The day's end, later" },
-      { id: "day-plain", label: "The day's end, one screen" },
-      { id: "day-guest", label: "The day's end, no account" },
-      { id: "day-stopped", label: "Done for now" },
-    ],
+    states: STORY_STATES,
     summary:
       "What a finished task earned, one screen per thing in the order core sends: Done, a level, Energy, missions, a milestone, a certificate, a chapter, then Up next or the day's end. Each screen plays once as Continue opens it; Back and a later read are still.",
     title: "Story",
@@ -201,6 +167,121 @@ export const KIT_PIECES = [
     summary:
       "A step's quiet second choice: an outline button in the bar before the main action, never a text link under the bar.",
     title: "The bar's second choice",
+  },
+  {
+    file: "packages/learn/src/_components/standing-row.tsx",
+    id: "standing-row",
+    states: [
+      { id: "on-track", label: "Up to date" },
+      { id: "behind", label: "Behind" },
+      { id: "ahead", label: "Ahead" },
+      { id: "first", label: "Day 1" },
+      { id: "rest", label: "Day off" },
+      { id: "long", label: "Long words" },
+      { id: "sheet", label: "Its sheet's week" },
+    ],
+    summary:
+      "Where the learner stands, as one row on Today and the Plan: a calendar mark, the standing as its words and the week as seven rings, today marked by a dot.",
+    title: "Standing row",
+  },
+  {
+    file: "packages/learn/src/_components/phases-meter.tsx",
+    id: "phases-meter",
+    states: [
+      { id: "plan", label: "A plan" },
+      { id: "exam", label: "Mid-plan" },
+      { id: "short", label: "Short on time" },
+      { id: "done", label: "Done" },
+      { id: "many", label: "Many phases" },
+    ],
+    summary:
+      "A plan's phases as one meter: a part per phase, sized by its days and filled as far as it's done, and dashed where the time left can't cover it.",
+    title: "Phases meter",
+  },
+  {
+    file: "packages/ui/src/components/date-leaf.tsx",
+    id: "date-leaf",
+    states: [
+      { id: "row", label: "Beside a readout" },
+      { id: "page", label: "A page's leaf" },
+      { id: "soon", label: "The day before" },
+      { id: "languages", label: "Other languages" },
+    ],
+    summary:
+      "A date a learner plans around, drawn as a calendar's leaf: the month on top, the day large, the weekday under.",
+    title: "Date leaf",
+  },
+  {
+    file: "packages/ui/src/components/week-grid.tsx",
+    id: "week-grid",
+    states: [
+      { id: "stats", label: "Statistics" },
+      { id: "activity", label: "Activity" },
+      { id: "empty", label: "Nothing yet" },
+      { id: "months", label: "Three months" },
+      { id: "year", label: "A year" },
+    ],
+    summary:
+      "Days as a grid of weeks, a row a week from the learner's first one, with each day's value on hover or the arrow keys. A year is the calendar of days that scrolls sideways.",
+    title: "Week grid",
+  },
+  {
+    file: "packages/learn/src/checkpoints/checkpoint-duel-view.tsx",
+    id: "duel",
+    states: [
+      { id: "live", label: "Play a phase fight" },
+      { id: "weekly", label: "Play a weekly fight" },
+      { id: "hit", label: "A hit" },
+      { id: "miss", label: "A block" },
+      { id: "last-chance", label: "One more and he wins" },
+      { id: "deciding", label: "The last plate" },
+      { id: "tenth", label: "The last miss" },
+      { id: "weekly-hit", label: "Weekly, a hit" },
+      { id: "weekly-miss", label: "Weekly, a block" },
+      { id: "near-win", label: "Play the win" },
+      { id: "near-loss", label: "Play the loss" },
+      { id: "quiet", label: "Play the win, sounds off" },
+      { id: "won", label: "Won, opened again" },
+      { id: "lost", label: "Lost, opened again" },
+      { id: "weekly-won", label: "Weekly won" },
+      { id: "weekly-lost", label: "Weekly lost" },
+    ],
+    summary:
+      "A fight against the Trickster. After a check the bar is the fight's beat: he takes the hit or blocks it beside the plates or rings it changed and one number that counts down. The fight ends on his own screen. In the playable states the right answer is always the second option.",
+    title: "The duel",
+  },
+  {
+    file: "packages/learn/src/challenge/duel-intro.tsx",
+    id: "duel-intro",
+    states: [
+      { id: "phase", label: "A phase's fight" },
+      { id: "weekly", label: "A weekly fight" },
+      { id: "rematch", label: "A rematch" },
+      { id: "weekly-rematch", label: "Weekly, a rematch" },
+      { id: "listening", label: "On recordings" },
+      { id: "upcoming", label: "Not open yet" },
+      { id: "tried", label: "Lost, rematch tomorrow" },
+      { id: "won", label: "Won" },
+    ],
+    summary:
+      "The Trickster's own screen before a fight: him, the title, his shield as the plates it takes to break and the prize. A weekly bout and a phase's fight are one screen, told apart by the plates and the prize. What he'll ask sits behind the header's menu on a phone and beside the screen from a laptop up.",
+    title: "The duel's intro",
+  },
+  {
+    file: "packages/learn/src/checkpoints/trickster-shield.tsx",
+    id: "duel-header",
+    states: [
+      { id: "live", label: "Try it" },
+      { id: "start", label: "First question" },
+      { id: "mid", label: "Mid-duel" },
+      { id: "last", label: "One miss left" },
+      { id: "won", label: "Won" },
+      { id: "lost", label: "Lost" },
+      { id: "long", label: "A long duel" },
+    ],
+    summary:
+      "A duel's header: the Trickster's face, his shield as plates that break one by one, and the misses the learner can afford as rings. A hit slams a plate in; a block lands a ring.",
+    title: "The duel's header",
   },
 ] as const satisfies readonly KitPiece[];
 
