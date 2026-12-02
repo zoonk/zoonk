@@ -3,6 +3,8 @@ package com.zoonk.android.feature.player
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.toStepResult
+import com.zoonk.android.ui.components.VerdictReasonText
+import com.zoonk.android.ui.components.verdictReason
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.SpokenAnswerGrade
 import org.junit.Assert.assertEquals
