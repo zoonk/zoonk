@@ -17,6 +17,9 @@
   "exam_checklist_route": "61200820337818f78c9d44e04ca045708e0a58d1eec6db398c52d60d1ef74bd8",
   "exam_checklist_sleep": "1dd1d37304788154509c9f44d5c845bb3d73f3fd2bfaa7865433ef9ce5c6d14b",
   "exam_checklist_title": "75c91866a5ad5d9c6644c77f09fd4a0d16a8e9d5cbf73fd48330b7b3bd633ba9",
+  "exam_coming_today": "43d52a5d448df1c324c264b29a0722e77211986312d5b11898a27f86e94ee8d9",
+  "exam_coming_tomorrow": "d0786e1f6500128ffe81bd94cd2a37d89e2f4a48194041c727b4b2bc82d78c61",
+  "exam_continue": "dc1521c7d4bc52d0a5ca324f37cf297a6bd215b4079af231dec56a1d641709f8",
   "exam_current": "3fc5342dbcc7c590ec129a7a543a4e458eb9353ebbd40108bdd7153d31079010",
   "exam_cutoff_goal": "f7736af80ce7603f94e5f23663744def686c3a0400b12ca52ef6da467cf30a97",
   "exam_cutoff_score": "0deac5277fa3267c02d08835ab34e6ceee004efce43177c65f3285a3571c13a1",
@@ -36,7 +39,12 @@
   "exam_format_one_day": "61e077111c9fa7f6f30000c0186831958b3591595617359527cf43c9173c45ff",
   "exam_format_two_days": "44c4cf65f7605eeeacb58f2fe6525bdb890ca8e6991d9f35246f352cf0ebe23b",
   "exam_how_did_it_go": "5b618b1a919c6f31a56cc916b1d3a76a02f5b78d69b7712c0e2409c8b105fc31",
+  "exam_mock_continue_label": "8073e10bb176b7bff1db38107ada26aef0985c6fea8fc698a30ddef8de4f7fa6",
   "exam_mocks": "e39876e49b675073256d574db104005f9d269edb5859bd69656df712a364a5df",
+  "exam_mocks_planned": "71cd0c869f781f84c1b8120d3798e3bead72e5b6ce5dbcfdc955c44001054a99",
+  "exam_mocks_right_answers": "5f48e2e461ae3f8c81be4533968374921b254d3e89c99a67047fd0b96653fa18",
+  "exam_mocks_score": "d57157f26d02d5613eba5ae54a1537291eadccf8c6ad4d2ba5e3c90526c48441",
+  "exam_mocks_taken": "fa75310651b8048510821446bc38728e7fde9a1baa1cd7e74d2006c82a97e3f8",
   "exam_mocks_title": "b03672885704a42b3ffbb279ea725fdfa14af8ec7cbd40d0c050da2b2534e7cf",
   "exam_next_mock": "736dbf7c46a934253f39eab8f2caa8f021a03aa0a3268991820153424789bfaa",
   "exam_no_sitting_detail_one": "e1f1694664f452f1d0e8dde54a06e2dfbbdff8b4f15c6cf32a93c3570d5412b2",
@@ -53,7 +61,7 @@
   "exam_result_saved": "5e628220478164edc1c7534cb966b0fc60c426ffc4e598a67d2d84618a9ad18f",
   "exam_result_saved_score": "9814c6393af56f5df65838778c06353045bba2dfaf3b594004b1464658598719",
   "exam_rule_irt": "1e2565f9e5785b0c6bd911717d2eac86556810b562004bd93e9f6623dad38dd0",
-  "exam_rule_irt_title": "7d2b0a5c8bc8f94dd992afa814642fa1756693e63f905dbc0cafd942b04c04e5",
+  "exam_rule_irt_title": "8ac4b392860403c11ed26ffc271296ebff2e9ca549dde96f6cd69c027c6e5bbb",
   "exam_rule_net": "872377f66f52e9288e37c3b850570cf319e06b65bd953a203acc2d10e5c8669c",
   "exam_rule_net_cancels": "0c23cfafda8145f7c485b4a89c0da5041ea4fe6a0becd5b04d0234f6307aab16",
   "exam_rule_net_costs": "34de5fc1ad5d0570cf2f4e86ead9b4ec3496cf38a03a7ce777ac8bb6091ee66c",
@@ -184,7 +192,7 @@
     <string name="exam_rule_net_costs">Una respuesta incorrecta resta %1$s del valor de una correcta</string>
     <!-- %1$s is a share, such as 50%. -->
     <string name="exam_rule_net">Responde solo si tienes más de %1$s de confianza.</string>
-    <string name="exam_rule_irt_title">Acertar las preguntas fáciles cuenta más</string>
+    <string name="exam_rule_irt_title">Las preguntas fáciles cuentan más</string>
     <string name="exam_rule_irt">Fallar una pregunta fácil resta más puntos que fallar una difícil, así que resuelve primero las fáciles.</string>
     <string name="exam_rule_raw_title">Cada respuesta correcta vale un punto</string>
     <string name="exam_rule_raw">Responde todas las preguntas.</string>
@@ -212,4 +220,31 @@
     <string name="exam_cutoff_source">%1$s, según %2$s</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">Tu objetivo: %1$s</string>
+    <!-- Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
+    <string name="exam_mocks_right_answers">Respuestas correctas</string>
+    <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
+    <string name="exam_mocks_score">Puntaje</string>
+    <plurals name="exam_mocks_planned">
+        <item quantity="one">%d simulacro de examen más antes del examen</item>
+        <item quantity="many">%d simulacros de examen más antes del examen</item>
+        <item quantity="other">%d simulacros de examen más antes del examen</item>
+    </plurals>
+    <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
+    <plurals name="exam_mock_continue_label">
+        <item quantity="one">Continuar %1$s: %2$d de %3$d respondidas</item>
+        <item quantity="many">Continuar %1$s: %2$d de %3$d respondidas</item>
+        <item quantity="other">Continuar %1$s: %2$d de %3$d respondidas</item>
+    </plurals>
+    <!-- Under a running mock's column on the exam page. -->
+    <string name="exam_continue">Continuar</string>
+    <!-- How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
+    <plurals name="exam_mocks_taken">
+        <item quantity="one">%d realizado</item>
+        <item quantity="many">%d realizados</item>
+        <item quantity="other">%d realizados</item>
+    </plurals>
+    <!-- Beside the exam day's calendar leaf, the day before it. -->
+    <string name="exam_coming_tomorrow">Mañana</string>
+    <!-- Beside the exam day's calendar leaf, on the day. -->
+    <string name="exam_coming_today">Hoy</string>
 </resources>
