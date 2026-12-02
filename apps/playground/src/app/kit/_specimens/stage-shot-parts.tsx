@@ -12,10 +12,19 @@ import { BUDDY } from "../../design/moments/celebration-specimens";
 
 type Expression = React.ComponentProps<typeof BuddyArt>["expression"];
 
-export function Buddy({ expression }: { expression: Expression }) {
+type BeltColor = NonNullable<typeof BUDDY>["beltColor"];
+
+/** `beltColor` is the belt a screen is about, when it's newer than the one the buddy wore. */
+export function Buddy({
+  beltColor = BUDDY.beltColor,
+  expression,
+}: {
+  beltColor?: BeltColor;
+  expression: Expression;
+}) {
   return (
     <BuddyArt
-      buddy={BUDDY}
+      buddy={{ ...BUDDY, beltColor }}
       className="[--buddy-height:--spacing(60)] lg:[--buddy-height:--spacing(72)] [@media(height<36em)]:[--buddy-height:--spacing(28)]"
       expression={expression}
       fit="ink"

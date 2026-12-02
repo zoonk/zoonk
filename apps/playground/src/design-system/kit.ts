@@ -58,6 +58,7 @@ export const KIT_PIECES = [
       { id: "long", label: "Many answers" },
       { id: "mission", label: "One label" },
       { id: "level", label: "Level" },
+      { id: "belt", label: "New belt" },
       { id: "energy", label: "Energy" },
       { id: "week", label: "Week" },
       { id: "goal", label: "Goal" },

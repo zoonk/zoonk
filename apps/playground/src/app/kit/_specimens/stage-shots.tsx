@@ -15,7 +15,7 @@ function getTaskEndShots(arrives: boolean): Record<string, StageShot> {
         <>
           <StageObject>
             <div className="border-border bg-card mb-4 flex h-44 w-64 flex-col items-center justify-center gap-3.5 rounded-xl border shadow-sm">
-              <span className="bg-belt-yellow flex size-14 items-center justify-center rounded-full text-black/80">
+              <span className="bg-foreground text-background flex size-14 items-center justify-center rounded-full">
                 <AwardIcon aria-hidden="true" className="size-7" />
               </span>
               <span className="bg-foreground/70 rounded-meter h-1.5 w-32" />

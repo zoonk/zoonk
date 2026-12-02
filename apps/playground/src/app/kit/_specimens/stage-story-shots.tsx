@@ -11,7 +11,7 @@ import { TricksterArt } from "@zoonk/learn/checkpoints/trickster-art";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { ArrowUpIcon, BrainIcon, RotateCcwIcon } from "lucide-react";
 import { type StageShot } from "./stage-screen";
-import { Answers, BrainPower, LESSON, Time } from "./stage-shot-parts";
+import { Answers, BrainPower, Buddy, LESSON, Time } from "./stage-shot-parts";
 
 const MONDAY = Date.parse("2026-11-30T00:00:00Z");
 const DAY_MS = 86_400_000;
@@ -42,6 +42,16 @@ export function getStoryShots(arrives: boolean): Record<string, StageShot> {
   const beat = arrives ? { delayMs: 0 } : null;
 
   return {
+    belt: {
+      body: (
+        <>
+          <StageObject>
+            <Buddy beltColor="orange" expression="cheer" />
+          </StageObject>
+          <StageTitle>Orange belt!</StageTitle>
+        </>
+      ),
+    },
     energy: {
       body: (
         <>
