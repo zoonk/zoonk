@@ -31,6 +31,8 @@
   "activities_sorting_name_on_spot": "45709328d8ada092ca65c65e5ff68d0e9005088fe8a114471f56d64fbb3d00f1",
   "activities_sorting_name_taken_off": "a170fd1ceb9074e95aad2e4ec4c510deddd5864b0220cacde5ccb87a9d12bd5b",
   "activities_sorting_names": "ffa97042e684ec692fa095bb1aabb8431264f3a87417c0ec81b4a6dc6a5496a7",
+  "activities_sorting_names_dont_belong": "4174118aebef929fe8cd010cbe4fbf99fbed07864b8de12cc935c4145654324e",
+  "activities_sorting_names_left_over": "c719aae2588ff04fabe05191a26a0ac2358ae6509c3549e501db53f7b9b74c8e",
   "activities_sorting_no_cards": "ea5d04714303498b9b700a573b74ab0fb56dede8e77714d822828173da839ca6",
   "activities_sorting_not_a_link": "3f79f58bdad2f5ec5b80b445316d8139fa90861db6915747596db52d9810bfa5",
   "activities_sorting_not_quite": "1ddaa1d455e83abf4dbdf0446ca6a3a6acfd1f9c8d78264b21e9d3e9fd4c45f8",
@@ -42,6 +44,7 @@
   "activities_sorting_put_on_spot": "b8b05d7eb5377bdc8d263ebea6a517eee8e553a89e505ca4f2c02725e12d0699",
   "activities_sorting_remove_link": "ee2fc7dc9520a620dd0ea4f3c84fab36c111f5ef10ae740716e320b3d5d427f1",
   "activities_sorting_removed": "9a3f335556b5fbb97ac9ca2be5a469cdc6af098d498f8519dc0929d5699bab7e",
+  "activities_sorting_right_count": "51fdd8fafce61a8bfd771bbc68644f46758bfa3a1ab3462b4ca1e559533c632d",
   "activities_sorting_right_group": "4d278612ec191e2632dbe9ed6ec40260c3851fc040a3da2cd8b697c7b9a68310",
   "activities_sorting_right_order": "aeeb67e0056c484ca7321bf722a06fcbdbbbedf068d6db655751a698fb474ade",
   "activities_sorting_show_real_dates": "776f0e573446237f69731efd0f73b47db79512abfcc5dbab1b5f4454703a8bee",
@@ -49,6 +52,8 @@
   "activities_sorting_spot_empty": "d321e1ee714649a7b4ae36c1ea16af9080b78865a38094788b432e158d3e5663",
   "activities_sorting_spot_named": "aa5da8ff37a19671bc5e986c1f507c6f29a50ec53e87a0c604311f31f5a6a033",
   "activities_sorting_spots_to_label": "cc979ef70fcb662f528c1294664d86f7137e03c36a99c735f52c460a2f753e08",
+  "activities_sorting_step_where_you_had_it": "6b4609ebb8bfb3071f4e7f03733c80cfac1d55e8aae79a8ae309b5600cef71bf",
+  "activities_sorting_step_you_had_it_at": "1b4acdf3a81a5e6b39f76181e8eabaccf05fb386fef9cdf24da7ee84bf7f3221",
   "activities_sorting_steps_in_your_order": "4714a9d7e2553e7bafe180ab1d3559d64b7c8dd26e9d2e613bcc1a9fee4820ba",
   "activities_sorting_tap_a_name": "c87b76616ab1d35ee104cd3b145b9c1ee704d95b970650c5077f168a2af866f7",
   "activities_sorting_time_between": "750845865b8cbe5853f77b800cfbcd8441b69ee0e1d123e9465ef597d205f087",
@@ -96,16 +101,24 @@
     <string name="activities_sorting_right_group">%1$s, doğru grupta</string>
     <!-- An item once checked, for TalkBack, like "Melting ice, wrong group". -->
     <string name="activities_sorting_wrong_group">%1$s, yanlış grupta</string>
-    <!-- How many items were sorted right, like "2 of 3 in the right group". -->
+    <!-- After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number. -->
+    <plurals name="activities_sorting_right_count">
+        <item quantity="one">%1$d / %2$d öğe doğru grupta</item>
+        <item quantity="other">%1$d / %2$d öğe doğru grupta</item>
+    </plurals>
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">%1$s öğesi %2$s grubunda olmalı.</string>
     <string name="activities_sorting_badge_put_in_order">Sıraya koy</string>
     <string name="activities_sorting_steps_in_your_order">Senin sıraladığın adımlar</string>
     <string name="activities_sorting_drag_steps">Adımları basılı tutup sürükleyerek sırala.</string>
-    <!-- Above a process's steps in their true order, once checked. -->
+    <!-- In Explain, above a process's steps in their true order with why each comes there. -->
     <string name="activities_sorting_right_order">Doğru sıralama</string>
     <!-- Where the learner had a step that's out of place, like "You had it at 3". -->
     <string name="activities_sorting_you_had_it_at">Senin sıralamanda: %1$d</string>
+    <!-- For TalkBack, before a checked step the learner had in its right place, like "Step 2, where you had it:". -->
+    <string name="activities_sorting_step_where_you_had_it">Adım %1$d, senin sıralamanda:</string>
+    <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
+    <string name="activities_sorting_step_you_had_it_at">%1$d. adım, %2$d. sıraya koymuştun:</string>
     <!-- The name of the two columns of cards, for TalkBack. -->
     <string name="activities_sorting_cards_to_match">Eşleştirilecek kartlar</string>
     <!-- Before why a picked pair is wrong, like "Not quite: those two don't go together." The pair is wrong, not almost right. -->
@@ -187,6 +200,13 @@
     <string name="activities_sorting_every_spot_named">Tüm noktalar adlandırıldı. Bir adı değiştirmek için o noktaya dokun.</string>
     <!-- The name of the list of names to place, for TalkBack. -->
     <string name="activities_sorting_names">Adlar</string>
+    <!-- The name of the names no spot took, once the diagram is checked, for TalkBack. -->
+    <string name="activities_sorting_names_left_over">Artakalan adlar</string>
+    <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
+    <plurals name="activities_sorting_names_dont_belong">
+        <item quantity="one">%1$d isim şemaya uymuyor.</item>
+        <item quantity="other">Şemaya uymayan %1$d isim var.</item>
+    </plurals>
     <!-- Puts a name on a numbered spot, like "Put Aorta on spot 5". Also a TalkBack action on each name. -->
     <string name="activities_sorting_put_on_spot">%1$s adını %2$d numaralı noktaya yerleştir</string>
     <!-- The name of the list of numbered spots, for TalkBack. -->

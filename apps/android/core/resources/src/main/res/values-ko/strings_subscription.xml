@@ -2,6 +2,10 @@
 <!-- eloqnt-fingerprints-v1
 {
   "subscription_active": "58f7101a4efae06c8db931526c52a31222608ce167763b6d6ffe197da301661a",
+  "subscription_allowance_goals": "b15e57d0d81ad05f5873c102b25663a349a37cd891f457920488c45e46a59d87",
+  "subscription_allowance_left": "a0b5ebbfc4d45c11b64e91a8a18c5ef956c60c36221b06754e4e6ee25bea88bc",
+  "subscription_allowance_lessons": "62ccd63ceabcb713eea92aaa7e41c7a22b5256672bfb00494306bd18835d743d",
+  "subscription_allowance_uploads": "54dca77811f2921e999c8dc775b5c9e5da9609e78ae79843e1ffe8abd19ae8e5",
   "subscription_already_plus": "9bcec4957ab5096b0acfee28b72037b65f7128248cacfe33f45374fb869ff991",
   "subscription_already_plus_apple": "1481742fd58c7b8752485d2b2f4d847f8d9b3ace6a6c58da720158149af732fb",
   "subscription_already_plus_google": "5494de3fb73b85cac1d142c72be7c8bea2e23e7dc51a6c955c1131cc77f9f6d9",
@@ -26,6 +30,9 @@
   "subscription_cancel_anytime": "b3889b437557ca1e77edda1805888eb26d4b35be3ae0bb922a8610abf89966fb",
   "subscription_contact_support": "377eed1872744835e794f472abf805372f0cd1a1feff5ff6a8043c6e763ec5e9",
   "subscription_current_plan": "64b88f84a0cd48e7d3e45c3c65c27745bd81dbf3187a35add8028112e81fc79c",
+  "subscription_date_renews": "fb8c5d39af81ea18d87f11682c424a465c13ec963498a2e169d1e84508d71701",
+  "subscription_date_until": "1462abf85f52563012eab9e5500d74a72a71f694a6c14f7fd76096451eefb9fb",
+  "subscription_days_left": "964ab272ec0383090d29db2a4e9ed2c4b939ed00866b794670ab93d556d5b956",
   "subscription_deletion_app_store": "54d9440b369895659179511285fc8f3d572a03eccac15f73462416453a59d004",
   "subscription_deletion_google_play": "2a6bcf306b865822e29746370fdf79613a8289767ff2843c798602e9ff28831f",
   "subscription_deletion_notice": "0865f2035ce6f8047616126c50c6da4886137bd50502b22d4e5a22d4119dac61",
@@ -46,6 +53,7 @@
   "subscription_managed_zoonk": "5b84b382678cca2f6bde1de202cde35f954c09a5b4115f0d5a5f86b632b2eb3f",
   "subscription_monthly": "4d93dc22fffcc050deca96f38a3e933d528a17aecf3d83cbc1b31d1214fcc203",
   "subscription_no_card_needed": "39990f1313b3ca81856f6f643da3697547775ea2c7b1afa15783911b77fb0aea",
+  "subscription_payment_failed": "09c31e9f759b5128239b64f61054b26eda8002770ee80977daf2921d8dca238a",
   "subscription_per_month": "94b3e4f02f0f6939b85d89b45ec49cc67fdc42871383bde19fba9ef2ef2a6622",
   "subscription_per_year": "4a3982ad8f3fb38f5d9ceaeb939dd524c628448b562f90a73af9b308ddab4364",
   "subscription_period_ends_on": "2e1c9b2742047a7e1c3e1462afb9d487347cd8d6528c2e4e37a3fb8f76936538",
@@ -72,6 +80,7 @@
   "subscription_through_google": "0d4c674ac6233419f5a2c2fc0000025170a2ac585edd52a17b6cb7fefc92259f",
   "subscription_through_website": "608002de4aacbdd16fa55a5d9316ad6960c1d017fa8554eecb23446842d80cf5",
   "subscription_unavailable": "a2745cab686169e6507892ce258349924920fbf9ba32a7074211b9f972ff9d4c",
+  "subscription_whats_included": "8ec4a46bff080f7f8595a1870db6717c01a2bae387dd3a6e6114388cc27ac7f9",
   "subscription_yearly": "08b6faca888c087cdd5fc6a438e0b06b28448d9d7b5fc756a62436d65b5e53a9",
   "subscription_yearly_per_month": "a2f3d4fc6c2b677c6af11e4bac9c5a081d99fab9df6cefd4604b02fc623b004c"
 }
@@ -188,4 +197,24 @@
     <string name="subscription_through_website">웹사이트에서 구독</string>
     <string name="subscription_manage_apple">App Store에서 관리하기</string>
     <string name="subscription_manage_website">웹사이트에서 관리하기</string>
+    <!-- On the Free card of the subscription page, names the lessons a learner can start in 30 days. -->
+    <string name="subscription_allowance_lessons">레슨</string>
+    <!-- On the Free card of the subscription page, names how many goals a learner can follow at the same time. -->
+    <string name="subscription_allowance_goals">동시에 설정할 수 있는 목표</string>
+    <!-- On the Free card of the subscription page, names the files a learner can upload today. -->
+    <string name="subscription_allowance_uploads">오늘 업로드할 수 있는 파일</string>
+    <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->
+    <string name="subscription_allowance_left">%1$s/%2$s 남음</string>
+    <!-- Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”. -->
+    <string name="subscription_date_renews">갱신일</string>
+    <!-- Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”. -->
+    <string name="subscription_date_until">이용 종료일</string>
+    <!-- On the Plus card of the subscription page, beside the big date: how many days are left until it. -->
+    <plurals name="subscription_days_left">
+        <item quantity="other">%d일 남음</item>
+    </plurals>
+    <!-- Beside Plus on the subscription page when the last renewal payment didn't go through. -->
+    <string name="subscription_payment_failed">결제 실패</string>
+    <!-- A row on the subscription page that opens what Plus includes. -->
+    <string name="subscription_whats_included">포함된 혜택</string>
 </resources>

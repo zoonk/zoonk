@@ -24,6 +24,8 @@
   "citation_slide": "34a9af9bacc07051aea670bdfe7e1b1313156c91c8b11fd06e0a4aeb7316eb6e",
   "citation_sources_chip": "95652b5fb20619960b564c752130694a057b21f42498a03fcebdc0a046075787",
   "close_sheet": "20b525d1bcddb994166b795a27a404eb5240692aad9afb7a223c592baeb18ddb",
+  "daily_time_less": "f209db2c6a35c30063004122e543b6124a935d45d49bef8f85aade379fe9ceaa",
+  "daily_time_more": "f33cb3a2f3b85e2e49b1fe67e2601940aae3f6837be77b25ba57bb9a7a20acb3",
   "daily_time_suggested": "c58f2409afad4dcaf2ce2f7fd34b525cde6c2b0abf2b1f70517a5a14e2498b4c",
   "diff_line_spoken": "b0fa1b59cb061d7ccf4c51bc7b0b742f6895b527242bafeb42b7ee061f61f6ff",
   "disclosure_collapsed": "2c949888045de91fdf88192313ad12ce396489bf2ee588cdb2be6dd96137ca37",
@@ -73,7 +75,17 @@
   "suggestion_save_failed": "3201328931b215cc862758f886986add42f378c955330e0da377b83466bd972d",
   "suggestion_view": "1dcbae3a8851c1faf1f89a935ef862acc0be17cc10baf7fc0590148e7a03cde7",
   "task_leave": "6db565c745931437e4b0783c99b62b93de0ebe9c62e972e0f5db499b0a9c51ad",
+  "test_out_take": "2ba1b109e60139108025aa8182318d9fd5c44dd60b50abf9eaf55bd8f9fa2f04",
   "test_out_title": "a9cf12aea9bf4e2a49c1f8fb19d2f2ba0449f567cd38a64a6840a8b36dd0630f",
+  "verdict_count_of": "cfb7d0e1bb8bcc61f98b870ab06a67d1c24a8619e6271dd7ff782e64f46c3a20",
+  "verdict_explain": "8796f276731a13496b22ce522fa3ee4f4cc281e9830ad5e3f7edd65e757ca6a7",
+  "verdict_fixed": "8f3563fbfcbc4b7fb1f48bb2f4038a6fadd373154ce5385ac56561e2b4c81f09",
+  "verdict_fixed_said": "518697a9d5fad9dd692aff48e0a60f0fd7f295bcddf48d9978f6f4c7012f393c",
+  "verdict_missing": "730e3eed00cd3a1b4f911dd69372e48a3e92417e87dd8541c161d19b74b7e8d1",
+  "verdict_right_answer": "a7a6f8a21e31f835909432a25e0d7823e5eaa4f44591270a8aa6736c70466f6b",
+  "verdict_saved": "5389eafafa1b4aa5a70ea168239e31c663ea6815450fd4e0989a830fbf4f8a70",
+  "verdict_saved_said": "73324ff10300374981c0922133fa5e508382f1c38f5a3e51bfdf941c5dc7b396",
+  "verdict_streak": "0e4ba0e5453c5ba12ea94d9ff5c486ef416709a7496ef7153f602681e1ae33ae",
   "web_page_unavailable": "9ef279e0596c77e29607918adc2d7d35e4c5705ad96a749caffde284360ceee2",
   "weekend_time_differs": "42ab31d5604e79fe1777c33283a1b47019e928d5a6fb60dd4ac0de229ab1a6f4",
   "weekend_time_label": "3e77a5cbb3e7bbb3719df3fba66e8fc65412ee8885e09d461eb1a6ececc16977"
@@ -155,6 +167,8 @@
     <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
     <string name="lesson_summaries_title">Résumés</string>
     <string name="test_out_title">Tu connais déjà ce contenu ?</string>
+    <!-- At the end of the "Already know this?" row: what pressing it does. -->
+    <string name="test_out_take">Passer le test</string>
     <string name="not_found_title">Nous n’avons pas trouvé cette page</string>
     <string name="not_found_description">Le lien est peut-être ancien ou mal saisi.</string>
     <string name="not_found_go_home">Aujourd’hui</string>
@@ -165,6 +179,10 @@
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">Fermer le panneau</string>
     <string name="daily_time_suggested">%1$s (suggéré)</string>
+    <!-- TalkBack's label for the minus button that lowers the daily study time one step. -->
+    <string name="daily_time_less">Moins de temps</string>
+    <!-- TalkBack's label for the plus button that raises the daily study time one step. -->
+    <string name="daily_time_more">Plus de temps</string>
     <!-- When the sources were last checked: %1$s is a month and year, like "Oct 2026", never a day. -->
     <string name="citation_sources_chip">Sources · Vérifiées en %1$s</string>
     <string name="citation_checked_by">%1$s · Vérifié en %2$s</string>
@@ -177,4 +195,24 @@
     <string name="player_not_saved_description">Certaines réponses ne sont pas encore enregistrées. On continuera d’essayer tant que cette leçon restera ouverte.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Unité : %1$s</string>
+    <!-- Read by TalkBack before the right answer in the bar after a check. -->
+    <string name="verdict_right_answer">Bonne réponse :</string>
+    <!-- Read by TalkBack before the point a part-right written answer left out. -->
+    <string name="verdict_missing">Manquant :</string>
+    <!-- One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
+    <string name="verdict_saved">Ajouté</string>
+    <!-- "your mistakes" is the learner's Mistakes notebook, in lowercase as in the English. -->
+    <string name="verdict_saved_said">Ajouté à ton carnet d’erreurs</string>
+    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <string name="verdict_fixed">Corrigées</string>
+    <string name="verdict_fixed_said">Erreur corrigée. Elle est retirée de ton carnet d’erreurs.</string>
+    <!-- A row in the bar after a check, and the title of what it opens: everything about the answer the bar leaves out. -->
+    <string name="verdict_explain">Explication</string>
+    <!-- At a verdict's end: how many parts of a missed answer were right, such as "1 of 3". -->
+    <string name="verdict_count_of">%1$s sur %2$s</string>
+    <plurals name="verdict_streak">
+        <item quantity="one">%d bonnes réponses d’affilée</item>
+        <item quantity="many">%d bonnes réponses d’affilée</item>
+        <item quantity="other">%d bonnes réponses d’affilée</item>
+    </plurals>
 </resources>

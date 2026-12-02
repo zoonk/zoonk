@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "country_home_tag": "89c16ccd26484edec7f71be09d6ca761d9d674031d9a207058bcc55a0b4ed01a",
+  "settings_about_you_value": "2c2cab546ba8d4824b9284eeeccca243ea3260856264a382b8f000b33371cd06",
   "settings_account_deleted": "ca40da6f207e6de0b896df0c99ca448676378cc257441246abfb80607e10293b",
   "settings_account_deleted_title": "01765b04f6fa3447200f0beca34c704598e3bfdc9cfb9a4e8d08d332cc9de43f",
   "settings_apple_not_revoked": "e9ed36b41f2e5a1d9016a688412d3c6a9a7bc1061d66cba692d538f98939f78e",
@@ -39,6 +40,7 @@
   "settings_preferences_sounds": "44fbc42b458b7b831e0375356efbda421231a2068aeaba0ca6692316d583439d",
   "settings_privacy": "1d341e85c24a92e3f9952ae9ba8ce258dd2bd9e1dc116e98da33efa99f1864ed",
   "settings_profile": "9f86008b362735deb20b4e79433277e4dad9771d65a6b3fd2b2a87c087232375",
+  "settings_profile_name_preview": "0b76899c5e4410cc731330aa47f249c439e143decd74a10fc1e305387d96a903",
   "settings_profile_needs_account": "8f3f37a96cdeb079d947e162eddc009e098a4a3434d48159c73f74408e026aac",
   "settings_reminders_off": "002bef0605e337f6826033af7c6fad5903e39fb302b217a894c12fa8cecf2fd7",
   "settings_save": "2c82e47d87bd48a981a2363944192cefd4a54300361627e9bef32cedbb9c5fee",
@@ -55,6 +57,8 @@
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">꺼짐</string>
     <string name="settings_profile">프로필</string>
+    <!-- Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty. -->
+    <string name="settings_profile_name_preview">이름</string>
     <string name="settings_profile_needs_account">계정을 만들면 프로필을 사용할 수 있어요. 계획과 진도는 그대로 이어져요.</string>
     <string name="settings_save">저장</string>
     <string name="settings_saved">저장했어요.</string>
@@ -96,9 +100,10 @@
     <string name="settings_home_country">사는 나라</string>
     <!-- Tag beside the country the learner said they live in, in a list of countries -->
     <string name="country_home_tag">여기에 살아요</string>
-    <!-- Under that setting. -->
     <!-- The tutor's offer to save where the learner lives: what it changes. -->
     <string name="settings_home_country_description">예시와 새 목표에 반영돼요.</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">설정 안 됨</string>
+    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
+    <string name="settings_about_you_value">%2$s개 중 %1$s개</string>
 </resources>

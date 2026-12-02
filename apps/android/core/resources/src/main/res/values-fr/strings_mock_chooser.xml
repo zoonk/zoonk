@@ -2,9 +2,12 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "95efe10142c1b355ad581dd087f46ad282346ebc20b05901cd72285c403c12ec",
+  "mock_chooser_an_essay": "37be272fb40e4b3503587f53250711864e72e8f8301005ac7c55e6d7f78811d4",
   "mock_chooser_both_tests": "71366aed4a14bf87945a1bb8b865d8f7ad1bd15fffb727dd324ca9910615840a",
   "mock_chooser_day": "fdefa2f49263d35c47e7cc05f426e09c4684e83a3c62873b0d4c6f6cf86bf791",
   "mock_chooser_day_without": "9b6c53bf9fcf53712b512a02b8bf11dff76fe4826738031bb91f1a8577fdaadb",
+  "mock_chooser_essay": "9abc0f566dd4626877a7447761a019f51d38b86f59ad8124391a6bab059463d4",
+  "mock_chooser_essays": "0fe371461dc428002f37905034587a673ce7d056ea35e43433b48a4b066347e8",
   "mock_chooser_exam_tests": "926100b91515a1be9af52a9d655fc8c942bb485005d83aa84bd3a3927e192617",
   "mock_chooser_failed": "f7317a980213b87e0930228f5a592899d30bdbe5de4ccd01170a196e816b9fdc",
   "mock_chooser_full_exam": "65ded4bc1469dd4d1cfe78ff25f104a6e4561fcbec04e58650d093c08ae40233",
@@ -54,4 +57,14 @@
     <string name="mock_chooser_full_exam_without">L’examen complet, sans %1$s</string>
     <string name="mock_chooser_failed">Impossible de lancer l’examen blanc. Réessaie.</string>
     <string name="mock_chooser_last_mock">Ton dernier examen blanc</string>
+    <!-- A mock exam option that is only the exam's written part, an essay. -->
+    <string name="mock_chooser_essay">Rédaction</string>
+    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
+    <plurals name="mock_chooser_essays">
+        <item quantity="one">%1$d rédaction</item>
+        <item quantity="many">%1$d rédactions</item>
+        <item quantity="other">%1$d rédactions</item>
+    </plurals>
+    <!-- Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
+    <string name="mock_chooser_an_essay">une rédaction</string>
 </resources>

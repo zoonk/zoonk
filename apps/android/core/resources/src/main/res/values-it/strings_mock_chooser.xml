@@ -2,9 +2,12 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "eda1f1b97cd9196f1d8e086d2deaab6b687c1e5a5c20c1b0f16ae495227b5afc",
+  "mock_chooser_an_essay": "b0dcc518b5861dd71e8b1429f0b65c6056bf9ca5eef30202f7859f46ce17bd56",
   "mock_chooser_both_tests": "2c9b74ab0d09e55f1912b47a9dbed2c1c9cbb2b5ec3234514cbadd00b8a966ef",
   "mock_chooser_day": "24f99dc153976e5cc2c2639897117a0dd3b548fe92d39f0a08fbadddaa2f4358",
   "mock_chooser_day_without": "11bd3a411120f75819f903d6e9dab16c6b5165bd3c0e21f5d204b895cb181c87",
+  "mock_chooser_essay": "87aa1080e87cbfcaaa49f96bd6482bd3a83e8e6f297e30791c4b62c595651a90",
+  "mock_chooser_essays": "26695e425646c1db38d55983a989ad9ba5cd34afb0c2d90ede03ea1d177139c9",
   "mock_chooser_exam_tests": "ca1db0be5b9c5cc7d4fdafc5ba0882203c2a488b47519a26941a9267d4974cc6",
   "mock_chooser_failed": "dda930727357ec12c08013ed34542e96d270e8a45fac0a752844746eaf988bfb",
   "mock_chooser_full_exam": "8c3c3f34fc282ffda0a5b2ae89770cce014e2a99e68affc05e4a9a2b3e5e4855",
@@ -54,4 +57,14 @@
     <string name="mock_chooser_full_exam_without">L’esame completo, senza %1$s</string>
     <string name="mock_chooser_failed">Non siamo riusciti ad avviare la simulazione. Riprova.</string>
     <string name="mock_chooser_last_mock">La tua ultima simulazione d’esame</string>
+    <!-- A mock exam option that is only the exam's written part, an essay. -->
+    <string name="mock_chooser_essay">Tema</string>
+    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
+    <plurals name="mock_chooser_essays">
+        <item quantity="one">%1$d tema</item>
+        <item quantity="many">%1$d temi</item>
+        <item quantity="other">%1$d temi</item>
+    </plurals>
+    <!-- Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
+    <string name="mock_chooser_an_essay">un tema</string>
 </resources>

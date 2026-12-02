@@ -2,29 +2,24 @@
 <!-- eloqnt-fingerprints-v1
 {
   "missions_after_lessons": "b33e388b65daa7463185a8bb1ada8b7953ae4e740a3957374b4295edbc3cd715",
-  "missions_ask_buddy": "ce5d79053d44d310d3234911fd52f3337b966e81838a0a0727317dec5c105b09",
+  "missions_ask_buddy": "c1be1b6158ac25ef7f5d636a35079b17b780e4311fdb420d944cd341d8bc8981",
   "missions_brain_power": "a52d954584632cefadbaf2ff28fb99e9b7088bcc6d821c32ed9b1b962be0afad",
   "missions_brain_power_short": "5f0c8a3063526fb3fc96ee898154785e268f72b3ec1494964a9324e459828ef0",
   "missions_call": "c1b68cc43fc8e09d7b6c7a0714b21b37356cae201e9280e8287902481e769869",
   "missions_challenge": "f567cdccda0c4af1f1891fd94c7b452f5b44459ab0aedcc3bef40656ef6ec6a0",
+  "missions_conversation": "c7a13542898e5c437b8944224b59cc090d2ae4aaf8ac71dbd66a64ce9ad2da20",
   "missions_done": "5e08635321be81bcf62d029b61d235024b1089eac0bed896574bb8204a2d04f6",
-  "missions_earned": "a05a95f7af20dac97c6518ab28da6351e2306e95593372e8132d9b565e1395e8",
-  "missions_essay": "128eca1212d6b12fc64e774f8bf02177ab039e10907acb55c4a68cad52edf464",
+  "missions_essay": "5e6ea7e3a12268cb6cf0847be36154e553ca4050570901bef1b340f375d9315c",
   "missions_finish_chapter": "ae5da4753d86e7f75195f067c6c9a2d0c70033b37d1c7d612f7751a8e4d21f85",
   "missions_finish_chapter_named": "b896b6f890fbfe11f58854a35ac66679ccc25aa28acc36d999539458aeb881f2",
-  "missions_just_done": "41f053405141ee64e940cc33256d206264baff3d893120a95a7204f0072abdbb",
   "missions_mock": "6f04b7c7f8e4f68f735c3b56d10dc97b719c4bcd3d383478f7ffe99bd451aa3f",
-  "missions_moment_all_done": "2672ea2d2050a67da62c828174c9033838950cf9dec0013738c25815e634cdf5",
-  "missions_moment_done": "faca9abfd855ecc683b7755ee495c75aefe625bc034bbafa0924270578f3e23d",
-  "missions_moment_more": "d6ab1e107ba852ce933a92a081194e63fc8e1f50ce6b52d615d3daafb358b003",
-  "missions_moment_one_done": "8b2a81c9601e7fd4c2a5c0dbc7d16e4ff7141cb6496fa09057c754c7a678d885",
-  "missions_open_buddy": "3d1524d1aab9c1c97ae44f5ccb1e1e82fa46a713c9c192e6e6cb3ae07385e93a",
-  "missions_open_call": "decc31f5b3c8bb7c3eb66bb7320fa78fcf0661697d52247432fa0c4a0af00f1f",
+  "missions_open_buddy": "e6dccd3ccfad25a012048ab411776dd6ec142fcfe8fafcdac8bd3561bae6ee23",
+  "missions_open_call": "f9538003448569fce29f9ac156eb9778436682b88f117b065920203ae15241ff",
   "missions_open_challenge": "f1fe1a7f08b9f68dd4e1728c495f97562ebccd1e5506b2bb166654c163972239",
   "missions_open_chapter": "b0ddbe54f2fd713050171d694decfa47c95da1736a35a49b19fc4813189e05bf",
   "missions_open_essay": "c380a7180efb7a7003882a258bbebc317a39a27e348bc1c1f79f79ba2303c773",
   "missions_open_mock": "dffbcd31f67cb8b0ef44bba661ef21a97c75ca6fef4fa9625f14d74f169de6e6",
-  "missions_open_mock_chooser": "43ed67af2c14d5d38fad218aee7073be1a02b6439ca37acdaf9ebb41bbf9548d",
+  "missions_open_mock_chooser": "e2a86d16a7d7633955984a3e5fb79917e8c76bf0406e8f7f12a753b9b93957fc",
   "missions_open_new_lesson": "d03e9757aee6f5e0b60931acae57a613bd3e54629bea8527d253ef6fe31047ee",
   "missions_open_practice": "fa427b3844cad5f697d3d8595ae226d2041bb2932ed5014f13e17a6ea05702db",
   "missions_open_pronunciation": "f5ce651d7683aa40ae3096d960c2ac86f8c7a7eba29c0838187d66f735390aee",
@@ -35,8 +30,7 @@
   "missions_pronunciation": "d48f4b10fbe221ddf8042993a990c37bf1633df28be04e114363fc425f9a0e44",
   "missions_rematch": "f952fccc9145f1ad7fd1cc285c5c06ef36cb33f666d4d7d7414e78bc1bc85836",
   "missions_review": "207ac8c41d3c0ec43bc563d2e83328db3e1f8eca7fdc753eb8f8491b15845aae",
-  "missions_something_new": "8175f69f025d90f2e859bbdb9dd3df782dc3c6b36cadba449e3ab4f9d96272d0",
-  "missions_title": "77edf7666bd65cc3d849bf29ba4ad3a1a2c8f62aafd478575d1bb285e26d6f1c",
+  "missions_something_new": "8175f69f025d90f2e859bbdb9dd3df782dc3c6b36cadba449e3ab4f9d96272d0"
 }
 -->
 <resources>
@@ -53,14 +47,15 @@
     <string name="missions_finish_chapter">챕터 끝내기</string>
     <string name="missions_rematch">트릭스터와 재대결하기</string>
     <string name="missions_challenge">트릭스터 이기기</string>
+    <string name="missions_conversation">대화하기</string>
     <string name="missions_mock">모의고사 보기</string>
-    <string name="missions_essay">쓰기 연습하기</string>
+    <string name="missions_essay">쓰기 연습</string>
     <!-- A verb: a mission to practice. -->
     <string name="missions_practice">연습하기</string>
     <string name="missions_pronunciation">발음 연습하기</string>
     <string name="missions_call">대화하기</string>
     <!-- %1$s is the learner's buddy's name. -->
-    <string name="missions_ask_buddy">%1$s에게 물어보기</string>
+    <string name="missions_ask_buddy">%1$s에게 질문하기</string>
     <!-- %1$s is a skill area's title. -->
     <string name="missions_practice_area">%1$s 연습하기</string>
     <string name="missions_after_lessons">오늘 레슨을 마친 뒤</string>
@@ -69,12 +64,12 @@
     <string name="missions_open_new_lesson">오늘의 새 레슨으로 이동</string>
     <string name="missions_open_chapter">챕터의 다음 레슨으로 이동</string>
     <string name="missions_open_challenge">챌린지로 이동</string>
-    <string name="missions_open_mock_chooser">모의고사 선택</string>
+    <string name="missions_open_mock_chooser">모의고사 선택하기</string>
     <string name="missions_open_mock">오늘의 모의고사로 이동</string>
     <string name="missions_open_essay">오늘의 에세이로 이동</string>
     <string name="missions_open_practice">오늘의 연습으로 이동</string>
     <string name="missions_open_pronunciation">발음 연습으로 이동</string>
-    <string name="missions_open_call">대화 선택</string>
+    <string name="missions_open_call">대화 선택하기</string>
     <!-- %1$s is the learner's buddy's name. -->
-    <string name="missions_open_buddy">%1$s에게 가기</string>
+    <string name="missions_open_buddy">%1$s 페이지로 이동</string>
 </resources>

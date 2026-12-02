@@ -6,10 +6,23 @@
   "limit_create_account": "ed409ce630796d67a3ee883b1aae6b3d6d864979d1710f9ae9b5df69ffb7a042",
   "limit_explanations_day": "670d0d4bac2390871df5b4f2ed1e2017f60681b8ae1d86f5381d56cd1fc6e4d7",
   "limit_explanations_used": "4a86739da4b530c193348038ef2c1142f8e608875519ca197ccd18a1194c4611",
+  "limit_free_lessons": "d965cdf18b6c5f1fafd24110b50894cef3154518efc36a08f09b68d24254a785",
   "limit_goals_used": "856c81b63184f57df50439eeda139968cf5ae627e9dc4cf0867fafac239faaf1",
   "limit_help_day": "3c6a7cfe78309056dcf9c13940e0c35b2a03209cd968688157f2bf6c2ec48f66",
   "limit_help_guest": "db4bd93dcbcbcbb54f407f120682fb8b5b10ebd6b05cf1231564116d9ea51c99",
   "limit_help_used": "ef4aec0c88cd069072ea953da18a8dd742ffb8745d5713fd338ff463ba1d5f59",
+  "limit_label_call_time": "894a69e51d17dcd8365366057d80958222090768315d1da453b7d69d30306b41",
+  "limit_label_early_lessons": "f4ad315de355ec4df35dff5278ea3a57fd5a68f880fbf554e450c5af8d8a888f",
+  "limit_label_explanations": "fb5890e9dda328281fd1ecdbb8137f69ce99561212412d2fccdab80ad9da20e2",
+  "limit_label_limit": "c97b5f382eec9bd767556301c9c82f31bcb1f5873b0b62c3ebfc7d5409dd33f9",
+  "limit_label_maps": "4c5a270a0929c7102b850a60d3206e605c2dcff574d1a40093f4d611fd2796c9",
+  "limit_label_messages": "2b0208f3cbfe271880f7f3003ce532ec0412137daca97b3de8c0f8b2f267be8a",
+  "limit_label_new_lessons": "6c8c3709ba84adb562b2fbc1ab6a36fbd9de8cb2e3d292d0c324a479f7554815",
+  "limit_label_questions": "d2ff9a190f1e33160b1950d749a8e4048bb0c13392d04a4719307505ef919c44",
+  "limit_label_runs": "6138418023f4388c480ae43c5e79cf107cc1a35a61a5b6a3816d953c15c393be",
+  "limit_label_uploads": "b3736d3462b487308b7bc8bb79b43c09381e7919697c128dd7f8bc91787c4d03",
+  "limit_left": "06b9d3f8e4bc5e7831eeb7796c25055d0c962c9a0210ab9405d8194d818d2914",
+  "limit_left_of_total": "7f10df40755f49b6d04654ef75e1bd0cd3bc88de9722220b9c838ee14aeaa125",
   "limit_lesson_ready": "4d2c1de49def5744182288f9450c5dfdb0220d863975c1fdff95304364d8bd76",
   "limit_lessons_day": "4781f3ca2661e8d7e96ea8163b0bfaa0b3fce0a3b3696fba1a71facff215e47b",
   "limit_lessons_free": "4bfe8e0e4777a8c69b98771755da72d108d493aad42079763303809ffd5b867d",
@@ -38,6 +51,12 @@
   "limit_questions_day": "0456df92f5515b74818776138c7f0b4e09a91bbaaa68c59f85314df44024cee4",
   "limit_questions_used": "a468838a67fbbc19b547e509bcd37dfdabb1e3a92eedb9f973a49713408e5f52",
   "limit_quick_explanations_used": "5e5a02996572f52502f7d2a00f98b624b7df2e12e97d7dba4c6e125d7f68ab0f",
+  "limit_readout_later_today": "209e29b2e8f00211201c65f57da7c6d1325dd9a7565f94b1c05b178df6cda723",
+  "limit_readout_on": "20ceddaa0a5f585a9cc1d9112a52289798620b875947108e3c7f6d0e1ed4ff76",
+  "limit_readout_tomorrow": "54b5d6c8c0c23451c8a7cccb8b787c348f75c79ba0b925a02bdf9cd42e2c66e6",
+  "limit_readout_when": "63cb53c7df740ddee146565ec8a78bb113caba916830f4292847a1f2dd7cba91",
+  "limit_row_later_today": "51d345b0e4bd637e50634df3d8036b030c62f81201d556bb5585962860a2b0e2",
+  "limit_row_tomorrow": "af4a0192f3d10c2ebd782a971063ff0736102aa3c0d6cf2ba4dd1acbc451d813",
   "limit_runs_day": "e83bf6707cb1aeafc22bb61094867df32d60091af4868212bc052d1d310d954c",
   "limit_runs_used": "4be4ca5e9b45f906dad50492b6f937958a9c16c0cec710a8782b8f7d077460ec",
   "limit_sentence": "31450e9c865b50909733b4e60d7e55ad8130c525b3c7e810f934d89258fd50bc",
@@ -122,4 +141,46 @@
     <string name="limit_outlines_day">Plus de leçons en avance aujourd’hui</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">Tu as utilisé tes leçons en avance</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it. -->
+    <string name="limit_row_tomorrow">Demain</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it. -->
+    <string name="limit_row_later_today">Plus tard aujourd’hui</string>
+    <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
+    <string name="limit_readout_when">à nouveau %1$s</string>
+    <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->
+    <string name="limit_readout_tomorrow">demain</string>
+    <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day. -->
+    <string name="limit_readout_later_today">plus tard aujourd’hui</string>
+    <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
+    <string name="limit_readout_on">à nouveau le %1$s</string>
+    <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
+    <string name="limit_left_of_total">Il t’en reste %1$s sur %2$s</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_free_lessons">Leçons gratuites</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_new_lessons">Nouvelles leçons</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_messages">Messages</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_explanations">Explications</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_questions">Questions</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_runs">Exécutions de code</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_uploads">Envois</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_maps">Nouvelles cartes mentales</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_call_time">Durée d’appel</string>
+    <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
+    <string name="limit_label_early_lessons">Leçons en avance</string>
+    <!-- On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back. -->
+    <string name="limit_label_limit">Limite atteinte</string>
+    <!-- On Today's row of free lessons, beside their cells: how many are left, as in "2 left". -->
+    <plurals name="limit_left">
+        <item quantity="one">Il reste %1$s</item>
+        <item quantity="many">Il reste %1$s</item>
+        <item quantity="other">Il reste %1$s</item>
+    </plurals>
 </resources>

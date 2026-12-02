@@ -291,7 +291,7 @@
   "onboarding_set_end_date": "c04d4c54c4f7f5dc2caa17eddc64ce157e113073d50d559ff4159c40e5c0d261",
   "onboarding_skip": "3333e00ee78d91bed4e2d042b1cefc2d35603ed09962a1e2187cc3919ca7fb62",
   "onboarding_source": "8ee806d5199d759f3429f95b1d02571845cad108e7bce4b86161666f5eec876f",
-  "onboarding_start_description_shared": "eb6ac8e9c615269e8033479bec1a3f8cd1694a7292c997eadf83bd2a2997400c",
+  "onboarding_start_description_shared": "0ec6ac49d7f3ef617c111b61b9a8376a744d89069d4dc8fe9869aed5ca6b4e1f",
   "onboarding_start_free": "7d7cc065004c0219cf4984a1e625abc1b1579802a152e55f48326c2568c384e7",
   "onboarding_start_musicianship": "34aecf1633e38865cb02a5121df7ca92deb2f40a7f79da0fee9bd0d643868175",
   "onboarding_start_over": "573dcff3be988c22869e61d7a894aed34288dca8a9ed6a6f0524a67eb8fa69f3",
@@ -312,13 +312,14 @@
   "onboarding_unclear_title": "d47bdc737497d5ee22e5743b336cc9d2ef7294d3c93cc61aa1cb644095cff4b2",
   "onboarding_understanding_description": "df791b3011f2a5e1494a84ac7fecd797dd2b6ebd54fa44c386bebbbcc894d73e",
   "onboarding_understanding_title": "db578fe0851a0541051a1c52ac672801a7edd551371effd7d157c64cf02008af",
-  "onboarding_understood_description_shared": "f9e5a09e5a82b9a4f0b10b532743fcfb7034b8e4a8b5b0e05e708583e10b97fe",
+  "onboarding_understood_description_shared": "321daf82eb994242200c2f6f4e523cbe48b98444d7cbbf2734d174e5749944f6",
   "onboarding_understood_free_account_title": "364e935c469955589696038e5b0928c5fdc59963996fec3f194a068441a1e9e3",
   "onboarding_understood_locked_line_more": "f183c46858db549e9fd92ef137569d36fe8abca5f48bbf6446e47a7e3a6c44d8",
   "onboarding_understood_locked_line_one": "0ef9b81d07a5e51619b6e217d67a9ef75b57b2958ad867ed934fed398316aafb",
   "onboarding_understood_locked_title": "78f81b96ff853406f6c3d8c3c93fc3d5037c071fe790d901c96e5a4d4f0a7133",
   "onboarding_understood_title": "7a8f1a5d8961a6ff9a01c1f81a4728ec51ad9d3137dae9efc94665a80a032f4d",
   "onboarding_upload_file": "e6c7609943a0fa9aead409bb4deecc6f6e34fcf0fd17d8192cd291d6d16afda6",
+  "onboarding_uploads_left": "3337026face6c3a7173b5222e2ce8b7c836b4590895f955f706c39e6d3fe50b7",
   "onboarding_use_this_date": "bf9e4939558bc15e0c02136a5bd33b06ab8bf369f5ad3b06a96c3f8c3bae317a",
   "onboarding_variety_description": "1750b6d49af0b05577bb17ccd1bce08682dddaf1dc173683915965912697678b",
   "onboarding_variety_none": "360a2a1bff565a6bf8a59c1ccaca4f9d5bab08da7f335beb8d0239f445a2e6c1",
@@ -338,8 +339,8 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="onboarding_start_title">Qual é o seu objetivo?</string>
-    <!-- Under the title when the goal starts from a plan someone shared. "Tell us in your own words" asks the learner to describe their goal. -->
-    <string name="onboarding_start_description_shared">Conte com suas próprias palavras. Seu plano vai partir do plano que alguém compartilhou com você.</string>
+    <!-- Under the title when the goal starts from a plan someone shared. -->
+    <string name="onboarding_start_description_shared">Seu plano começa com base no plano que alguém compartilhou com você.</string>
     <!-- Aside on wide screens. -->
     <string name="onboarding_how_it_works">Como funciona</string>
     <string name="onboarding_how_it_works_say">Conte o que você quer alcançar</string>
@@ -386,7 +387,7 @@
     <string name="onboarding_understanding_description">A seguir, a gente vai mostrar o que entendeu.</string>
     <string name="onboarding_understood_title">Foi isso que a gente entendeu</string>
     <!-- When the learner's words became more than one goal. -->
-    <string name="onboarding_understood_description_shared">Esses objetivos dividem seu tempo diário. Você pode mudar tudo isso depois.</string>
+    <string name="onboarding_understood_description_shared">Esses objetivos dividem seu tempo diário.</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
     <string name="onboarding_understood_free_account_title">Com uma conta grátis, você estuda mais objetivos ao mesmo tempo</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
@@ -781,4 +782,10 @@
     <!-- A badge beside the content country in "Here's what we understood": the country came from where the learner said they live, as "you said" marks what came from their words. -->
     <string name="onboarding_country_from_home">onde você mora</string>
     <string name="onboarding_test_question_progress">Pergunta %1$d de %2$d</string>
+    <!-- Beside the cells of uploads a free learner has left, as in "2 uploads left". -->
+    <plurals name="onboarding_uploads_left">
+        <item quantity="one">%1$s disponível para envio</item>
+        <item quantity="many">%1$s disponíveis para envio</item>
+        <item quantity="other">%1$s disponíveis para envio</item>
+    </plurals>
 </resources>

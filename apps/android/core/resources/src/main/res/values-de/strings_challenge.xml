@@ -19,8 +19,8 @@
   "challenge_mock_gate": "968a321e7f237c253e79973e5666a5bc92eef07d1a90503a1b9f4ecf08b4b089",
   "challenge_mock_start": "7b569efc3a3001a4788437c48309985f50a622e3a92a761e02ba566c232376c1",
   "challenge_move": "525714a17a1441c6ebe4d1ecf05af6572494e58823309a486b33926a9086ac7c",
-  "challenge_move_before_monday": "e9f993d83fa9504374c21db51d191678a6c493c47ec1dd20250589776c45ff00",
-  "challenge_move_collision": "8950bf4501273f91925caa6b460b9448121cefcc41ec5ed2e03e35fbfb617a0c",
+  "challenge_move_before_monday": "f945d68365bc4ef4ba1e4a11cde35c9914d62607431dab0faa5324fadaa7974c",
+  "challenge_move_collision": "64b1be022916c96d532c248fd64ff3b0e63c4a0ae1b805aed5f3a2947408f3be",
   "challenge_move_no_room": "19e05f91d25f83bda61ea79bae048539b2d70ebd4a068a456e3a219e59c1210f",
   "challenge_move_unfunded": "d00961c34a8d70d5ab6ec30b4e9b1538009a8c93582aafef783734fabad0ff9f",
   "challenge_moved_detail": "14ad0d26c8fee3f9dcea613f50005dff48a0d8a634e5682bc35b8e325f9be77e",
@@ -34,6 +34,7 @@
   "challenge_penalty_costs": "88e507e3f479950029faaa8a5d4d3951a7bcfc1ce66a41b979d1151af1c93f68",
   "challenge_prize": "18622bd9a90024fc18fc18e9eaa6629fc7a3d14bddb4f2cf161071dc7594c8f2",
   "challenge_questions": "3f6b1eec35498265c2df7240cf5fee2ee1465b1672a288cc963ef42b49a7f85e",
+  "challenge_questions_recordings": "4f690745cc42a4ad619a624866b5c8238171e7e3cbb50661d36d3d5a77e62668",
   "challenge_result_at_end": "a17f792f0adeb6fe34e8f1f9bdad037c304869983faf3365c38c91312bfe0256",
   "challenge_section_questions": "4342d84011bb9df58c3b108922150a6f527b765b8fdff50eac08eea91d38bc4d",
   "challenge_section_size": "97bb46e5f7cc1c2bc3a1363198586b2f7c7a730e61d3118ad170e4c24bc39e73",
@@ -67,6 +68,11 @@
     <plurals name="challenge_questions">
         <item quantity="one">%d Frage</item>
         <item quantity="other">%d Fragen</item>
+    </plurals>
+    <!-- How many questions a Trickster duel asks, each on a recording played as in the exam. -->
+    <plurals name="challenge_questions_recordings">
+        <item quantity="one">%d Frage in einer Aufnahme</item>
+        <item quantity="other">%d Fragen in Aufnahmen</item>
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Brain Power</string>
@@ -127,8 +133,8 @@
     <string name="challenge_moved_title">Auf %1$s verschoben</string>
     <string name="challenge_moved_detail">Dein Plan hat spätere Lektionen verschoben, damit Platz dafür ist.</string>
     <string name="challenge_undo">Rückgängig machen</string>
-    <string name="challenge_move_before_monday">Eine wöchentliche Herausforderung oder Probeprüfung kann nur auf einen Tag ab dem kommenden Montag verschoben werden. Sie bleibt an ihrem Platz.</string>
-    <string name="challenge_move_collision">An diesem Tag gibt es bereits eine wöchentliche Herausforderung oder Probeprüfung. Diese bleibt an ihrem Platz.</string>
+    <string name="challenge_move_before_monday">Das kann nur auf einen Tag ab nächstem Montag verschoben werden. Es bleibt, wo es ist.</string>
+    <string name="challenge_move_collision">An dem Tag stehen schon der Trickser, ein Gespräch oder eine Probeprüfung an, deshalb bleibt diese Aktivität an ihrem Platz.</string>
     <string name="challenge_move_no_room">Dein Plan kann am Montag keinen Platz für diese Herausforderung schaffen. Sie bleibt an ihrem Platz.</string>
     <!-- %1$s is the mock's length, like 5 hr, describing the mock as in "a 5-hour mock exam"; %2$s is the day it would move to, like Nov 3 ("on Nov 3"). -->
     <string name="challenge_move_unfunded">Dein Plan hat am %2$s keinen Platz für diese Probeprüfung (%1$s). Sie bleibt, wo sie ist.</string>

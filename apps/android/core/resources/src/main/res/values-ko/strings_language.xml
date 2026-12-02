@@ -39,8 +39,10 @@
   "language_unit_continue": "52e48c19941addb535cb06c888d4069e41fa2cedb1c795eb98c39d8ff8344496",
   "language_unit_grammar_tips": "9a3999302c86b05ebe5017195d2b00eb593c9a07c391281d5ae993e4514a8009",
   "language_unit_mistakes": "8b451d252dcb0b370bb91dabf7ba6bbf04153784ca6686315b53e69ff4859d97",
+  "language_unit_number": "c1a0a60049b3eb850a276bb273900da191aa517fe29a490bb3fe7e697a97fb34",
   "language_unit_objectives": "4ec74803db15223ff606819e38682c16a62dc4bc98fd09563dfd388ac2743834",
   "language_unit_practice": "9ae98396d8412d23368887d843fcf7d54838e967a2bd8bb8d1201e4978aa9dc2",
+  "language_unit_practice_nothing": "fa774db524835ca3a5720b8139ce807f7d7b279f1bb950dd0abbd8b929acd9a1",
   "language_unit_reference": "7f05fe741289a10e60c09cdd74153fc560a028ad0657a42c55817bb642a3d9da",
   "language_unit_start": "0f5ee7e3d45a2cf3513e13f2ed2fd7ad32c60e02f74e1ad743bb39bd6bcbe8c5",
   "language_unit_summary": "c3b4b4c40654e6ecce2d45131c6dbf6b7ccb151df0bd94faeb67c3133f3d5a3f",
@@ -49,11 +51,13 @@
 }
 -->
 <resources>
-    <!-- How much of the unit is done, the unit being the subject: "33% done". -->
+    <!-- Under a unit's lessons meter: where it sits in the course, like "Unit 3". -->
+    <string name="language_unit_number">단원 %1$s</string>
     <string name="language_unit_start">시작하기</string>
     <string name="language_unit_continue">계속하기</string>
     <string name="language_unit_objectives">이 단원을 마치면</string>
     <string name="language_unit_practice">연습하기</string>
+    <string name="language_unit_practice_nothing">아직 이 단원에서 연습할 내용이 없어요.</string>
     <string name="language_unit_mistakes">내 실수</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->
     <string name="language_unit_reference">참고 자료</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "savedlessons_empty": "1c13627840298e81ce330810a62dadb3db02ccdd97f294b62996764dd7a2aabc",
+  "savedlessons_empty": "ab85e877da457ffb11e6088d45805e4679eda996638b9da633294fc6fa0be4e3",
   "savedlessons_no_longer_available": "9ae3ba95bab4a8e293173153cca245335e817fbb2d79f8e636d4602c724971c9",
   "savedlessons_remove": "8e86423fad8c9f1f7b2958e55f582f634ddff0dc99aac84f5649ff43275e31d7",
   "savedlessons_remove_failed": "8f34851505fb58b3c450c29b1f87c22164badd403b9cf7e4ab4a7e09aa9c1584",
@@ -24,7 +24,8 @@
     <string name="savedlessons_saved_named">%1$s kaydedildi</string>
     <!-- Takes a lesson out of the saved lessons, from its row's menu or swipe -->
     <string name="savedlessons_unsave">Kaydedilenlerden kaldır</string>
-    <string name="savedlessons_empty">Henüz kaydedilen bir şey yok. Bir dersi burada tutmak için dersin yer imi simgesine dokun.</string>
+    <!-- Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed. -->
+    <string name="savedlessons_empty">Herhangi bir derste yer imi simgesine dokun.</string>
     <string name="savedlessons_no_longer_available">Artık kullanılamıyor</string>
     <string name="savedlessons_remove">Kaldır</string>
     <!-- What screen readers say for Remove, naming the lesson. -->

@@ -98,17 +98,36 @@ test("check reports a fingerprint left after a hand deletion until the offline p
   await synchronizeCatalogs({ ...options, check: true });
 });
 
-test("synchronization cannot bless stale translations in any catalog and changes no file", async () => {
+test("prune removes deleted keys while a stale translation stays stale and a missing one stays missing", async () => {
   const { file, root } = await fixture();
+  const options = { locales: ["en", "es"], root };
+  const yourDay = TODAY.replace(">Today<", ">Your day<");
+  const withAdded = SOURCE.replace('removed">Old', 'added">New');
+
+  await writeFile(file("strings", "en"), withAdded);
+  await writeFile(file("strings_today", "en"), yourDay);
+  await synchronizeCatalogs(options);
+
   const strings = await readFile(file("strings", "es"), "utf8");
-  await writeFile(file("strings", "en"), SOURCE.replace('<string name="removed">Old</string>', ""));
-  await writeFile(file("strings_today", "en"), TODAY.replace("Today", "Your day"));
+  const today = await readFile(file("strings_today", "es"), "utf8");
+  const codec = createTrackedAndroidXmlCodec({ readSources: () => [yourDay] });
+  const stale = codec.decode(today, { locale: "es", sourceLocale: "en" });
 
-  await assert.rejects(
-    synchronizeCatalogs({ locales: ["es"], root }),
-    /strings_today es: missing or stale/u,
-  );
+  assert.doesNotMatch(strings, /removed|added/u);
+  assert.equal(today, translate(TODAY));
+  assert.equal(stale.find((message) => message.id === "today_title")?.message, "");
+  await synchronizeCatalogs({ ...options, check: true });
+});
 
-  assert.equal(await readFile(file("strings", "es"), "utf8"), strings);
-  assert.equal(await readFile(file("strings_today", "es"), "utf8"), translate(TODAY));
+test("a new catalog with no translations yet is left for the translation step", async () => {
+  const { file, root } = await fixture();
+
+  await write({
+    content: '<resources><string name="story_title">Story</string></resources>',
+    path: file("strings_story", "en"),
+  });
+
+  await synchronizeCatalogs({ locales: ["en", "es"], root });
+  await synchronizeCatalogs({ check: true, locales: ["en", "es"], root });
+  await assert.rejects(readFile(file("strings_story", "es"), "utf8"), { code: "ENOENT" });
 });

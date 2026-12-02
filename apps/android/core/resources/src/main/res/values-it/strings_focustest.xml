@@ -5,6 +5,9 @@
   "focustest_answer_more": "b40b18a8196a38d9b70148b277022d0c44f0a19c3fcde7a82005695941a66a68",
   "focustest_answers_saved_title": "b5df38ffddcb2d7bd36e2c60ed26825ff3ffe9fbe6410870006eac0bff34201d",
   "focustest_change_focus": "f7294414fd872c668557b3c0c5eca92f5a1d5f1dfa73897d92afcb383fab1a4d",
+  "focustest_chip_current": "763c1ecbf52d1cff0cf2d6a616abc248f28e2c46487152ad7ea8bccbc1efdabc",
+  "focustest_chip_declined": "c0c16214e3a213c565bf1284f4fb0be488a7825373a23feab3a4c2335ea22f8f",
+  "focustest_chip_hand_picked": "9485bb04e6c7a9e625d97fc35446c1d0226328fe91a605f0768cf4573314fa8b",
   "focustest_continue": "e2527f174106e11a8a532e54480a6dfeb1163d2f37944dc7b603664d3c333748",
   "focustest_done": "9a76544f3d8d28aeda4c2ac3ad1aa6f03d92e6c6d5c2e2aa8d584626377e0d99",
   "focustest_find_focus": "addf167ba07dfc8a0927e003b3287d266fcefe4736b3d1f7bd5e962cc42a7dbb",
@@ -12,12 +15,16 @@
   "focustest_in_progress": "8c23b916bb5e118779da0ef541f2f61935b6633ac002fd07bc37b473bb7d0bbb",
   "focustest_listening_not_checked": "141257575709504bc32387f471dd00152c86459919137725cd3049d1f0dbbc79",
   "focustest_many_unknown": "8cc80a2a20ceca1fb63d05662f2c2f7eeb5cda0144c872b654eb4400ffb6a000",
+  "focustest_more_questions": "a6addaa801d52e30ef8967cc56a1a51b1084ffeead5503b4b4f62b972d7ef70c",
+  "focustest_not_in_test": "b4df4c3171b9658f6d400aa8917316e62bdf6282b3897ac1712362c6ed1c60f2",
   "focustest_not_known_yet": "a6e8248a91c1f7c878bcf0bdbd792fde96a9da8ec6f7173be389b4c1a7c90d55",
   "focustest_not_now": "93a19b9a5c0a98311503b5193b34a86f39004141819d37f6fa392d3d1c5bd523",
   "focustest_not_today": "62c2c61396b7511374137201e34f72661a5dd46bd172c93faad0d0d9cc94c840",
   "focustest_not_today_failed": "b2ad3d148a8da3e34524883b5e7117dae0d35efc1742bd3d47330ba60182390b",
   "focustest_offer_line": "0b161f076dc0e8f3f5dbf44df0aa59681e1b25086ab495ef15359bcc2a14d87c",
   "focustest_offer_sentence": "5c2bfd445b43f9e8d1ecbf4a4d89f9665936ef69c03dbe81b3fc4783a36fb465",
+  "focustest_other_subjects": "d153fbd5a351aa0a5a7e09b6fca81ae089bda20c32c41577a09a8bafc98eb456",
+  "focustest_plan_focus": "6407b0a20d8f01db9f64180e7a767141de3b9ef0aef11760c47add77fb998fc8",
   "focustest_practical_not_checked": "6de288cc4c0bd19cbb74c82982e8d7ed3770f4031e97676114583c5261204846",
   "focustest_proposal_applied": "7595ccafe93e204a9d052c812c76db3a15627c82335aa3cb28cbf1d9b5e562b8",
   "focustest_proposal_declined": "427695e5e2cd863c390fd97eb20177731bf11ee7c730aee4c774c173d862e818",
@@ -25,8 +32,9 @@
   "focustest_proposal_title": "5484d38e87e5a6d866e54a84675de898777ffe24834b49d167d828110659e222",
   "focustest_proposal_undone": "7f701c924b195149e7e1cae631f7145f3f8e2c1e2014d42bbb45cdbafc10ff6a",
   "focustest_result_current": "00cf374105234a002c7cb7f17a5e788f5de411dc168d4c0e7220498a98a8fcf3",
-  "focustest_result_declined": "22143e43602501bb733e7fb46316de11497b795fb0fd7cfc0d638de42d7af81c",
-  "focustest_result_hand_picked": "a029d27afcbafa796e6f5f3c0d54170e7c4b90fff9061b8203645f464926e2f5",
+  "focustest_result_declined": "d0885c4e03a462b1d3c3a7aa02c09e7064f067ed698ff98d947bc94751247ee3",
+  "focustest_result_hand_picked": "6007ef90d6bc9919ec8fde3ed60660c18f962e03ef6ebe1e3b6b204a1e765e94",
+  "focustest_right_of": "828ebfca04f4c5ba1eecf4122440408a8aeff3665ef5c96bc877456327f02077",
   "focustest_see_my_result": "03f4fb539ed3aab8d5d25f57d6937502ce86282411c7f27d3b7d13f7d089c14a",
   "focustest_see_your_result": "5b85a53e4478c00a810c42919071ca1880ad547c5fadb3ff57ccbc16310f0fad",
   "focustest_session_questions": "2db6c03887f9d1af9e09fd9645d332dff8997ff49472e76765ccf5a22e274ed2",
@@ -41,12 +49,16 @@
   "focustest_suggestion_line": "f2c33e6cf869b04a2eb0686c085e7874f96bece25d0afffeb924706aadb1e505",
   "focustest_take_test": "036b00e43a7561e7484afa2dfbd8ef88db94a7c37cc1fae999afab8949f77925",
   "focustest_title": "3684186f8f424ee65236d78561e8d4d8cdca47614b3b15014855a9945b7564f1",
+  "focustest_title_basics": "42ccfbfb891dcd12ec36e896f85712e85169b7010329bb1bde53cf3fe6589326",
+  "focustest_title_focus": "aa2cc673ff03790f84f2bf9e66710620332e9ec31e54024e6163da6cc22e66ac",
+  "focustest_title_skips": "f028e391cbd2550b3399b2dbb5528b93073f252a0324da7f6a1292fdd2c376e3",
+  "focustest_title_suggests": "b69e7f496c45f14cde1a5d632af5728d95dcedcafd45b8d437266ac97abca0f3",
   "focustest_undo": "4ffe5160c5a135d949d77a4065b554b1960e9db4f2ae5dc6169ef795b47478a2",
   "focustest_update_plan": "45c275afe1036c5cd816e6ffbcc831abac8975e61e7f6b6ddbd5b656ab8db779",
   "focustest_written_not_checked": "589f86c7ce047ef248b54ca9f70a94e1eedf171c7d3138654263c9a049f9683c"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="focustest_title">Test delle priorità</string>
     <string name="focustest_find_focus">Scopri cosa studiare di più</string>
     <string name="focustest_find_start">Ne sai già qualcosa?</string>
@@ -66,9 +78,9 @@
         <item quantity="other">Il tuo piano salta anche %d lezioni su ciò che sai già.</item>
     </plurals>
     <string name="focustest_result_current">Il tuo piano dedica più tempo a queste materie.</string>
-    <string name="focustest_result_hand_picked">Il tuo piano mantiene le priorità che hai scelto. Ecco cosa suggerisce il test.</string>
+    <string name="focustest_result_hand_picked">Il tuo piano mantiene le priorità che hai scelto.</string>
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
-    <string name="focustest_result_declined">Hai mantenuto il piano così com’è. Ecco cosa suggerisce il test.</string>
+    <string name="focustest_result_declined">Il tuo piano resta com’è.</string>
     <string name="focustest_change_focus">Cambia priorità</string>
     <string name="focustest_subjects">Materie</string>
     <!-- Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons. -->
@@ -110,4 +122,44 @@
     <string name="focustest_suggestion_dismissed">Va bene. Puoi fare il test dal tuo piano.</string>
     <string name="focustest_not_today">Salta per oggi</string>
     <string name="focustest_not_today_failed">Il salvataggio non è riuscito. Riprova.</string>
+    <!-- The Focus test's result headline when the plan gives these subjects more time. -->
+    <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Concentrati su questa materia</item>
+        <item quantity="many">Concentrati su queste %d materie</item>
+        <item quantity="other">Concentrati su queste %d materie</item>
+    </plurals>
+    <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
+    <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Il test suggerisce questa materia</item>
+        <item quantity="many">Il test suggerisce queste %d materie</item>
+        <item quantity="other">Il test suggerisce queste %d materie</item>
+    </plurals>
+    <!-- The Focus test's result headline when it found no subject to focus on but lessons the learner already knows. -->
+    <plurals name="focustest_title_skips">
+        <item quantity="one">Il tuo piano salta %d lezione su ciò che sai già</item>
+        <item quantity="many">Il tuo piano salta %d lezioni su ciò che sai già</item>
+        <item quantity="other">Il tuo piano salta %d lezioni su ciò che sai già</item>
+    </plurals>
+    <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
+    <string name="focustest_title_basics">Il tuo piano parte dalle basi</string>
+    <!-- Over the subjects outside the focus on the Focus test's result. -->
+    <string name="focustest_other_subjects">Altre materie</string>
+    <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
+    <string name="focustest_not_in_test">non inclusa in questo test</string>
+    <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->
+    <string name="focustest_right_of">%1$d su %2$d</string>
+    <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
+    <string name="focustest_plan_focus">Focus del tuo piano</string>
+    <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
+    <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Questa materia</item>
+        <item quantity="many">Queste %d</item>
+        <item quantity="other">Queste %d</item>
+    </plurals>
+    <!-- Beside "Your plan's focus": the focus is one the learner picked. -->
+    <string name="focustest_chip_hand_picked">Scelto da te</string>
+    <!-- Beside "Your plan's focus": the plan gives no subject more time. -->
+    <string name="focustest_chip_declined">Nessuna</string>
+    <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
+    <string name="focustest_more_questions">Altre domande</string>
 </resources>

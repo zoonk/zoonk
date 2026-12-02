@@ -2,13 +2,16 @@
 <!-- eloqnt-fingerprints-v1
 {
   "pronunciation_continue": "8dd5f087670b30801618d8224a5f64ea11ad4675843051882d66cdf5c94be897",
+  "pronunciation_continue_studying": "b6e542b4764f6a24c6a5bf63dd236e89afbe4569f63650a833296312bcada8db",
   "pronunciation_done": "553bf1e6c41559c70790808ca98742dbb745e6a0e2abb44908b9def3a7228204",
+  "pronunciation_hear_again": "3247dd08ab9dec0670179cc84a0fca247c136895b7237e54f40f8a832916d28e",
   "pronunciation_heard": "d5a96ceef2a9a907d288e2c14b53d6c7b31d9c1dac9157a9d5ed88832d657455",
   "pronunciation_listen": "76ac75c032492fa7783783865e222450324c2d02fb6203521896c51b8b1980b8",
   "pronunciation_listen_slowly": "254bfbb9b2e6c5fbee2a5baf92e798ca2feddf6619186b38187dd1c5cbef6f73",
   "pronunciation_microphone_off": "150f4365cae63d4fdd09ff15cef841a0d3d953f6ef7f2dbe6ddc8f5b66b48b46",
   "pronunciation_microphone_unavailable": "18c10814764e6f51ff6ce1b867a9ecf63aa2e33e66f3db959dce96456bfa143c",
-  "pronunciation_no_words": "34696164ae65a1bda2253610b79f1d048e865ca40886c5f382efb6b18540c9b9",
+  "pronunciation_no_words": "ffa22b809255546d55e33781476ab9768e622b060707863ae58680bdf0f310d9",
+  "pronunciation_no_words_detail": "885bfce67b967de651d26ceef3f813c71b6b0251abf6150f1d4c9bb695ace34b",
   "pronunciation_nothing_said": "3b1992749193fa57ec2c4084365f6fbd2cfbbe2b6b4764ddc5d014996f8bb3fa",
   "pronunciation_options": "fc887e60c14f455ade6ddfeb18926e4d4510ccd7c9260246cbc688783d124cd1",
   "pronunciation_position": "a797a7fe49d4e1f2944372ca5730db18c501de7340cad4e16dd1a468483acf24",
@@ -28,6 +31,8 @@
     <string name="pronunciation_position">%1$s. kelime (toplam %2$s)</string>
     <string name="pronunciation_listen">Dinle</string>
     <string name="pronunciation_listen_slowly">Yavaş dinle</string>
+    <!-- Screen reader name of the speaker button at the bar's start that plays the word to say again. -->
+    <string name="pronunciation_hear_again">Kelimeyi tekrar dinle</string>
     <!-- %1$s is the word spelled the way it sounds in the learner's language, shown in a fixed-width font. -->
     <string name="pronunciation_say_it_like">Şöyle söyle: %1$s</string>
     <string name="pronunciation_options">Ekran seçeneklerini aç</string>
@@ -45,7 +50,10 @@
     <string name="pronunciation_save_failed">Gönderilemedi. Cevapların saklanıyor.</string>
     <!-- Retries saving the round. -->
     <string name="pronunciation_save_retry">Tekrar dene</string>
-    <string name="pronunciation_no_words">Bugün tekrar söylemen gereken kelime yok.</string>
+    <string name="pronunciation_no_words">Bugün tekrar söylemen gereken kelime yok</string>
+    <string name="pronunciation_no_words_detail">Söylemesi zor gelen kelimeler burada yeniden karşına çıkar.</string>
+    <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
+    <string name="pronunciation_continue_studying">Çalışmaya devam et</string>
     <string name="pronunciation_practice_done">Alıştırma tamamlandı</string>
     <string name="pronunciation_nothing_said">Bu kez hiçbir şey söylemedin</string>
     <!-- Closes the finished round. -->

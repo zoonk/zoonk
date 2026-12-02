@@ -4,7 +4,7 @@
   "buddy_glasses": "b10105d3dcd1a36de58330a6af31ddfee3c68a0370ff4f0822d19602b97612ab",
   "buddy_glasses_aviator": "52052c72f66c67445ff06b1feb9d0301f48b5dc8d04018c84ecef66b763ddc45",
   "buddy_glasses_cat_eye": "dabf969ce803c34b6943413bf787dd70c0c6a2e025f5b50f52082e554bb241f3",
-  "buddy_glasses_earn_aviator": "36ddf2b3271155a78e95d18abdfd71cb64773106af43ba6290ab9f303c472aa4",
+  "buddy_glasses_earn_aviator": "7cf5b4a8c1ea429fb7d7d9dcfe4e5eb667dee17667a0fb79f5f3d8644fe857a3",
   "buddy_glasses_earn_cat_eye": "1e66817f420b60f940c9e97681aae74c0090b16754ccda2fcdf581729d36f05d",
   "buddy_glasses_earn_monocle": "ef81dcb5f1efb4d451c4f8ea50431e47c7622ee276f32dd9cc9b9b5832ea9403",
   "buddy_glasses_earn_retro": "9a01a061c649da7a1e26a457335714ef4a9163694d1c58537ddb113b590e2d9d",
@@ -41,7 +41,7 @@
     <string name="buddy_glasses_worn_monocle">片眼鏡</string>
     <string name="buddy_glasses_earn_round">相棒が最初から持っています</string>
     <string name="buddy_glasses_earn_star">初めてチャレンジに勝つ</string>
-    <string name="buddy_glasses_earn_aviator">週間チャレンジを初めて終える</string>
+    <string name="buddy_glasses_earn_aviator">初めての週間トリックスター対決を完了する</string>
     <string name="buddy_glasses_earn_cat_eye">1日のミッションをすべて終える日を合計7日つくる</string>
     <string name="buddy_glasses_earn_retro">復習を50回終える</string>
     <string name="buddy_glasses_earn_monocle">学習計画の最後のチャレンジに勝つ</string>

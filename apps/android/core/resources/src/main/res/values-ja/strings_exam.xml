@@ -17,6 +17,9 @@
   "exam_checklist_route": "aca42b4ae4ebccee4ca7ec1301f5296a56cad6b832b7724ab9fb5f05e5d2f3fd",
   "exam_checklist_sleep": "85872038def958ce927f665241e640ee0da57577b3f23571940cfce85638bb63",
   "exam_checklist_title": "684b6e4713f4387743ddcbadda2fa344981793735be7bfe75533620c665012d8",
+  "exam_coming_today": "6f9f2b7138e7b4345e161b1a5552b7a79bcaaf988ed0266f35382773c166cb63",
+  "exam_coming_tomorrow": "30aa7b000294bdab1d9f0b010c5f9bc84fcf1017d693cc3308fe4cddff2eb7c4",
+  "exam_continue": "bacb14ee781384b699b680184bd45464577f2e9083151612cbd039b63ab4b872",
   "exam_current": "a4c2bab05b11a4295ec1c8ef565472e68ae0c3aac48fbe262114a79dd83797d1",
   "exam_cutoff_goal": "3bd38761971d9db80c901ae9d3798a495571ecb57a98eab3f3b159d0f6c64afd",
   "exam_cutoff_score": "6c5941668d3520eb7a1b5ba44fba198789422e4096755bce74002388a45f7f87",
@@ -36,7 +39,12 @@
   "exam_format_one_day": "57913ce075937c8cff821d7b6291229adc08c9c52dd390fcb214c5bdb2d571eb",
   "exam_format_two_days": "7f4a6a842003a56a77499c342120a2f85b064ed73248b6def152f750842b6082",
   "exam_how_did_it_go": "c4b9efa43b1b3d9ba74e6fb491818e890c3277cc36f74205838b82efe1e29c54",
+  "exam_mock_continue_label": "c0882b945d496bc6db25b30d4629b24e42ac0af89008a18c2ae8a2068ead6cc3",
   "exam_mocks": "18b257f5146d3e193ea653126f5fe480f7eb8972cabe9d42b216f34b77e793aa",
+  "exam_mocks_planned": "3dd674f992784281ec21113a9ce1f53b8fd64cd23c8997f0640bb7b0b29194cd",
+  "exam_mocks_right_answers": "11224b499e3ad754b6fa1912ad424168b47b91f12567872e880f097b5b296df7",
+  "exam_mocks_score": "71e97e137000b4eca736096bb2afe3be12aa676dc0b29bd4a613fdae567eebe9",
+  "exam_mocks_taken": "119d28421efe49f09bd402154e35d9484b56725585c98308007aedb4eea87b5e",
   "exam_mocks_title": "ff663c22a19f0ecc82ad3fefff2bcf667fabcb80dfedffd02cc210db76c042bc",
   "exam_next_mock": "46a45ac93faf1cf002dda025ee97393df4a3622c1db1148abc35ec11f45d1348",
   "exam_no_sitting_detail_one": "498c1d4e1f1b3f51e8e88af406900813ffdae49dff2f1ec3145d3c419e069a71",
@@ -53,7 +61,7 @@
   "exam_result_saved": "039f6c989229900ecca27d2dad815e9757536e74df9f12b799b77ed00a63c463",
   "exam_result_saved_score": "59570a25c08a80ec05a4f5d1967d6ab907e7cf3f9204a6be47fbf2ec1bcd4abf",
   "exam_rule_irt": "41f841e58cd93a8c6e7d815414efee94c5fd31d6f252aee78ec4f81075d8932d",
-  "exam_rule_irt_title": "ac9fdd859ffaed879e3f88c908350a83d2f9da9bb13fd4b25c07f9400aa15595",
+  "exam_rule_irt_title": "a4b08ed806e2a2efe818112e275646c4b24f5b85d32057a23cd977ead328177c",
   "exam_rule_net": "8ac888a2b00b3b816b3586af0da25a889256844190ad77879837a6f7caa67354",
   "exam_rule_net_cancels": "37e7205e5481a229dfbacf9384de15e35e787a5cb8125983c565696eed6a848c",
   "exam_rule_net_costs": "5b192b72971c404f7cd41da4d585a20cf16326826c039078d4d87ac126334072",
@@ -174,7 +182,7 @@
     <string name="exam_rule_net_costs">誤答1問につき、正解1問分の%1$sを減点</string>
     <!-- %1$s is a share, such as 50%. -->
     <string name="exam_rule_net">正解する自信が%1$sを超えるときだけ答えてください。</string>
-    <string name="exam_rule_irt_title">簡単な問題の正解がより重視されます</string>
+    <string name="exam_rule_irt_title">簡単な問題ほど配点が高い</string>
     <string name="exam_rule_irt">簡単な問題での間違いは、難しい問題での間違いよりも得点に響くので、簡単な問題から解きましょう。</string>
     <string name="exam_rule_raw_title">正解1問につき1点</string>
     <string name="exam_rule_raw">すべての問題に回答しましょう。</string>
@@ -200,4 +208,25 @@
     <string name="exam_cutoff_source">%1$s（出典：%2$s）</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">目標：%1$s</string>
+    <!-- Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
+    <string name="exam_mocks_right_answers">正解率</string>
+    <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
+    <string name="exam_mocks_score">スコア</string>
+    <plurals name="exam_mocks_planned">
+        <item quantity="other">本番までにあと%d回の模試を予定</item>
+    </plurals>
+    <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
+    <plurals name="exam_mock_continue_label">
+        <item quantity="other">%1$sを続ける：%3$d問中%2$d問回答済み</item>
+    </plurals>
+    <!-- Under a running mock's column on the exam page. -->
+    <string name="exam_continue">続ける</string>
+    <!-- How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
+    <plurals name="exam_mocks_taken">
+        <item quantity="other">%d回受験済み</item>
+    </plurals>
+    <!-- Beside the exam day's calendar leaf, the day before it. -->
+    <string name="exam_coming_tomorrow">明日</string>
+    <!-- Beside the exam day's calendar leaf, on the day. -->
+    <string name="exam_coming_today">今日</string>
 </resources>

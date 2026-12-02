@@ -12,7 +12,9 @@
   "player_language_move_earlier": "f5aee31f7182ad7e7bab97dedee559cbd31aa872932dea7a9b890de0a6632cfd",
   "player_language_move_later": "f916a48fb4ba560a02031f3d66d285536b3f4445c96696d71396a0ae9a578850",
   "player_language_pick_words": "27241c79c4c6b19a0feaf1f326d7d083d659283e1ae1df36e0207047c17b991c",
+  "player_language_play_again": "dc3d2e8c330076d343b1f0e7f041936e10fc41e2efe65ec5090b32014f6b64ba",
   "player_language_play_pronunciation": "d0e5aa73fe74536b15521d45183570d9b67148a9de75ea21adba00823cd2fd82",
+  "player_language_play_slowly": "2e2dcbbf8fe249ccb9b3437a196222f79a05406878ee08f72ba58560bbbaa9cf",
   "player_language_position": "53be05b3f546962c21f3f538785e02329d5e5bddea47db3d07aee084b387b785",
   "player_language_pronunciation_tip": "3774bed6789c3489e454de8d6a50b5d778d5e43be5ed528d0cddea3068589b3d",
   "player_language_remove": "6023582fd97f79ebe7ee821b057bb50f53e752101f12692c2d7724405dd7aef6",
@@ -32,6 +34,10 @@
     <string name="player_language_which_means_this">Was bedeutet das?</string>
     <string name="player_language_what_do_you_hear">Was hörst du?</string>
     <string name="player_language_play_pronunciation">Aussprache abspielen</string>
+    <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
+    <string name="player_language_play_slowly">Langsam abspielen</string>
+    <!-- Screen reader name of the large button at the top of a question asked by ear, which plays its sentence again. -->
+    <string name="player_language_play_again">Noch einmal abspielen</string>
     <!-- Screen reader name of a vocabulary screen; %1$s is the word. -->
     <string name="player_language_vocabulary">Wortschatz: %1$s</string>
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->

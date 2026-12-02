@@ -12,7 +12,9 @@
   "player_language_move_earlier": "519e95c7694aa18e366e0a63ba2e2e2a73b55149dee4787163800ebd921e008a",
   "player_language_move_later": "478939e9424653fa135ecf7f0fdf43e360a3edafaa1295144f1d460e0e6eed82",
   "player_language_pick_words": "e3f016c63f67dd907141e09e0b5b4f5fc9f081f58d1b5cf5c52d6a4883ae958d",
+  "player_language_play_again": "304947e25e80ca2c162271241641ad7ad7b488697d9fdb47d7599d6ee51a49be",
   "player_language_play_pronunciation": "abff9aaea7929f84830216c4265bb3a498a30b1a3e3b885103da4c472331fa00",
+  "player_language_play_slowly": "a26fefc4e86fbca1c36cdb510477ca88af71a5a4cfcd67ac7b821478c97d75ff",
   "player_language_position": "1bd6f54ab6d0cdc1a75df3f0af59babc955cf6be8eb323bf25c38688c132b4d2",
   "player_language_pronunciation_tip": "c984919ac2648e7ae4ff16c0baf210285fa6e0db6f6e97798e5641073ad2028d",
   "player_language_remove": "e8acaa5d0b8cf3247ba6d9008fa65e0968867ff83d29bda46fc47b550b8a32b7",
@@ -32,6 +34,10 @@
     <string name="player_language_which_means_this">同じ意味のものはどれですか？</string>
     <string name="player_language_what_do_you_hear">何と聞こえますか？</string>
     <string name="player_language_play_pronunciation">発音を再生する</string>
+    <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
+    <string name="player_language_play_slowly">ゆっくり再生</string>
+    <!-- Screen reader name of the large button at the top of a question asked by ear, which plays its sentence again. -->
+    <string name="player_language_play_again">もう一度再生</string>
     <!-- Screen reader name of a vocabulary screen; %1$s is the word. -->
     <string name="player_language_vocabulary">語彙：%1$s</string>
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->

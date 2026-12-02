@@ -17,6 +17,7 @@
   "goalcontent_covers": "7e8c3365eb584146a5c65bf19290cd4a0b6b9333f480a51f263dad4cd542c8cd",
   "goalcontent_details": "f0972f4e74e4f82493d0b1bb63b0c10258ebefb2fe4b7dc530eccdc0ff87f118",
   "goalcontent_done_and_known": "f40b10de066255d2fa049e1fd08813e5ae5bfd7d0912f532b3842aa13ce10936",
+  "goalcontent_exam_asks": "21774707d9e70e22ab22bc506b01c8e04cd06bce62aebe82e9b797c6fd479a06",
   "goalcontent_for_reference": "f475caaddb09769605421e899e1c488aee10ef1c7efa75407f7fb3d0ca230ad3",
   "goalcontent_frequency_source": "afa76b4cd12f0558363ea87b65de758eef379ca784d58448d6b95454909c2bb0",
   "goalcontent_from_material": "9c8bdaaeeb73f07372b89e95af3c53bea91a9ba3b178a3f74fac325ba151b355",
@@ -25,6 +26,7 @@
   "goalcontent_left_out_why": "9f1f05d3d139dd0bbe0495d357836c5e37cbfb814f53d75a1b7bd9c55340d04c",
   "goalcontent_lessons_known_skipped": "6c697764c918a0b386c79e055e3b3a13e7f486520c9fb789a9e89fd0c7035d2f",
   "goalcontent_lessons_skipped": "ae0c80232a723983083b00e0df9129a82c420741076831dae59003432881394b",
+  "goalcontent_material_covers": "8a16bdfcfbca9094a2d31803afe6a5492e4cceafa5f0e22ee0dfc2a07303afd4",
   "goalcontent_matrix_title": "70a62fcd8fa9b6f8a93c4fd81b8c2c8a5bbfcbdac2913caaba0424de09570e88",
   "goalcontent_module_missing": "018c379c7e7ab239fb8b160cb461b94557a09b56d9c015a5637d16e3695d00af",
   "goalcontent_module_skipped": "774ea409b136aa621701b24ad72e6bc1ca82eadbe20d2d679601bb0c8b396134",
@@ -32,7 +34,9 @@
   "goalcontent_modules": "fd5ee7a77628ff793c52a7856d78007b0c660186b8c6b8085c05f0001ae5b9c3",
   "goalcontent_more_chapters": "0fba75557ce1fb2a6344b53c3726fe490235a05e05d9fa41605e5a1d02a5c510",
   "goalcontent_new": "9c48b296cfa5ebbdb66fcee7ab400e08f79c0e72778bf4a5b4db343c617cd389",
+  "goalcontent_next_chapter": "d72d3ef27bac0a6620aa3632ecd88eac7e36b67352cdb83a6106bcd3b046ab79",
   "goalcontent_next_date": "7dc0031da4630c6c367a8e0194962940496203fbc40fca739e1356f0eab07738",
+  "goalcontent_next_unit": "c7be93e67b38e9724af4d9d836e0d81d19b69eeb3ae4c6511bb54696a4c4aad7",
   "goalcontent_not_in_guide": "1671f358e80c3039473692589ee35b81a1123c65dc12c5b6f42f964ba1e0b858",
   "goalcontent_not_in_notice": "39651a845a9e10181ed34e4f7fea5ec78692c5b4f845f6b04476e2354e2269e0",
   "goalcontent_not_in_plan": "2b6bc017200119929a583870ff96a64b513fe2d87a919be054c00d3f5de9398a",
@@ -45,6 +49,7 @@
   "goalcontent_questions": "61a48d375e996ca9bb616d4670e99daa83f0cff07b0b1ff0a1ddc15f3c77699d",
   "goalcontent_questions_source_edition": "8ec5af33908d934a389e998b29eed3bed81b75ffc5b96b778435d2d31a7ac69a",
   "goalcontent_questions_source_latest": "8c3561899da0c0c32be62a78a55aed2826d5d81c90435eaf271cf1e4a4dbfd24",
+  "goalcontent_right_of_answered": "0277be42be733074f31f7626a28fb52419f775062b342defa4eeafc9f03a6c09",
   "goalcontent_save_failed": "3622d3d6c61a27177592b8aa029cc598e1f6f097129b42d16aabacbc6934191e",
   "goalcontent_see_all": "d15382a6e1855dca0077f291de8574b440f0a3e45c8ed34efe852c8457d68a7f",
   "goalcontent_share_of_exam": "37ebcb387da2021d5be4b7d9e22ab95ff4596936b6f57da87d9e5161031acff7",
@@ -164,6 +169,12 @@
     <string name="goalcontent_continue">Devam et</string>
     <!-- Opens the first chapter or lesson. -->
     <string name="goalcontent_start">Başla</string>
+    <!-- Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right". -->
+    <string name="goalcontent_right_of_answered">%1$s / %2$s doğru</string>
+    <!-- A subject's row that opens the topics the exam asks about it. -->
+    <string name="goalcontent_exam_asks">Sınavda neler soruluyor?</string>
+    <!-- A subject's row that opens the topics the learner's own material covers. -->
+    <string name="goalcontent_material_covers">Materyalinde neler var?</string>
     <string name="goalcontent_details">Ayrıntılar</string>
     <!-- Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Sorular</string>
@@ -221,6 +232,10 @@
     <string name="goalcontent_see_all">Tümünü gör (%1$s)</string>
     <string name="goalcontent_chapter_number">Ünite %1$s</string>
     <string name="goalcontent_practice">Alıştırma</string>
+    <!-- A finished chapter's main action: opens the chapter the plan teaches after it. -->
+    <string name="goalcontent_next_chapter">Sonraki ünite</string>
+    <!-- A finished language unit's main action: opens the unit the plan teaches after it. -->
+    <string name="goalcontent_next_unit">Sonraki ünite</string>
     <string name="goalcontent_practice_chapter">Bu ünitede alıştırma yap</string>
     <string name="goalcontent_practice_nothing">Bu ünitede henüz alıştırma yapabileceğin bir şey yok.</string>
     <string name="goalcontent_practice_failed">Bir sorun oluştu. Birazdan tekrar dene.</string>
