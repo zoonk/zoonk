@@ -92,6 +92,7 @@ internal fun ColumnScope.FocusTestFlow(
             test = TestContext.Kind.Focus,
             surface = if (onboarding) TestContext.Surface.Onboarding else TestContext.Surface.Plan,
             questions = question?.sitting?.questions ?: (shown as? FocusTestPhase.Offer)?.test?.offer?.questions,
+            attemptId = question?.sitting?.id,
         )
     val title = question?.let { it.sitting.subject?.name ?: subject }
     val stopHint = stringResource(R.string.focustest_many_unknown)
@@ -192,7 +193,7 @@ internal fun ColumnScope.FocusTestFlow(
         }
 
         shown is FocusTestPhase.Question -> {
-            TrackFirstQuestion(vm.sitting, test, shown.sitting.answered + 1, "focus:${vm.sittingsEntered}")
+            TrackFirstQuestion(vm.sitting, test, shown.sitting.answered + 1, shown.sitting.id)
             TestQuestion(shown, vm, onReportSaveFailure)
         }
 

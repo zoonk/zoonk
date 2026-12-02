@@ -59,6 +59,12 @@ const focusTestSittingSchema = z
       .meta({
         description: '`manyUnknown`: the last five answers in a row were "I don\'t know yet"',
       }),
+    id: z
+      .string()
+      .meta({
+        description:
+          "Identifies this sitting; a start that finds it open keeps it, and the next sitting gets a new one",
+      }),
     minutes: countSchema.meta({
       description: "About how long the questions it has left take at the learner's pace",
     }),

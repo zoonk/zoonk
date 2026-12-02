@@ -162,6 +162,7 @@ describe("an exam goal's Focus test", () => {
       subjects: THREE_SUBJECTS.map((subject) => ({ ...subject, skills: 2 })),
     });
 
+    const flush = runDeferredWork();
     const first = await startSitting(goal.id);
 
     expect(first).toMatchObject({
@@ -182,12 +183,26 @@ describe("an exam goal's Focus test", () => {
 
     const opened = await readRecord(goal.id);
     expect(opened?.sitting).toMatchObject({ kind: "first", questions: 6 });
-    await startSitting(goal.id);
+    const again = await startSitting(goal.id);
 
     await expect(readRecord(goal.id)).resolves.toMatchObject({
       sitting: { id: opened?.sitting?.id },
       startedAt: opened?.startedAt,
     });
+
+    await flush();
+    const sittingId = opened?.sitting?.id;
+
+    expect([first.focusTest?.sitting?.id, again.focusTest?.sitting?.id]).toStrictEqual([
+      sittingId,
+      sittingId,
+    ]);
+
+    expect(
+      analytics.trackServerEvent.mock.calls
+        .flat()
+        .filter((event) => event.name === "Test Started" && event.properties.goal_id === goal.id),
+    ).toMatchObject([{ properties: { attempt_id: sittingId, test: "focus" } }]);
 
     const second = await answer({ goalId: goal.id, placement: first });
     const third = await answer({ goalId: goal.id, placement: second });

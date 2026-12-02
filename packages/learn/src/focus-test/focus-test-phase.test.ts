@@ -23,6 +23,7 @@ function sittingWith(sitting: Partial<FocusTestSitting> = {}): FocusTestSitting 
   return {
     answered: 0,
     hint: null,
+    id: "sitting-1",
     minutes: 15,
     questions: 15,
     subject: { key: "law", name: "Administrative Law", shortName: null },

@@ -93,8 +93,12 @@ export function FocusTestFlow({
   useFirstQuestionShown({
     onShown: () =>
       sitting &&
-      analytics.firstQuestionShown({ number: sitting.answered + 1, questions: sitting.questions }),
-    sitting: sitting && `sitting:${test.sittingsStarted}`,
+      analytics.firstQuestionShown({
+        attemptId: sitting.id,
+        number: sitting.answered + 1,
+        questions: sitting.questions,
+      }),
+    sitting: sitting && sitting.id,
   });
 
   const waitLeave = useWaitLeave(onboarding);
@@ -141,6 +145,7 @@ export function FocusTestFlow({
             onAnswer={test.answer(shown)}
             onClose={() =>
               analytics.left({
+                attemptId: shown.sitting.id,
                 number: shown.sitting.answered + 1,
                 questions: shown.sitting.questions,
               })
