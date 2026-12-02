@@ -88,7 +88,8 @@ export function PageTab({
   row = false,
 }: {
   children: React.ReactNode;
-  count: number;
+  /** How many the tab holds, after its name; none when the page's readout already says. */
+  count?: number;
   current: boolean;
   href: string;
   /** Shows the tab on the page itself, which already holds every tab, instead of loading `href`. */
@@ -115,9 +116,11 @@ export function PageTab({
         prefetch={!onSelect}
       >
         {row ? <span className="truncate">{children}</span> : children}
-        <span className={row ? TAB_ROW_COUNT_CLASS : "font-mono text-xs tabular-nums"}>
-          {count}
-        </span>
+        {count !== undefined && (
+          <span className={row ? TAB_ROW_COUNT_CLASS : "font-mono text-xs tabular-nums"}>
+            {count}
+          </span>
+        )}
       </LearnLink>
     </li>
   );
