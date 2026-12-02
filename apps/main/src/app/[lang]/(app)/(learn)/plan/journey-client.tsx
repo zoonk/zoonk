@@ -166,7 +166,12 @@ const FOCUS_PARAM = "focus";
 const CHOOSE_FOCUS = "choose";
 const STUDY_EVERYTHING = "everything";
 const ADJUST_PLAN = "adjust";
-const ADJUST_TIME = "time";
+const ADJUST_SECTIONS = ["days", "time"] as const;
+
+/** `?focus=adjust` opens the Adjust sheet; `?focus=time` and `?focus=days` open it at that control. */
+function getAdjustArrival(arrival: string | null): boolean | (typeof ADJUST_SECTIONS)[number] {
+  return ADJUST_SECTIONS.find((section) => section === arrival) ?? arrival === ADJUST_PLAN;
+}
 
 function useArrivalChoice(): string | null {
   return useBrowserValue(
@@ -318,7 +323,7 @@ export function JourneyClient({
         }}
         goalStatus={status}
         links={getJourneyLinks(props.goal.kind, { completedLessons, hasMindMaps, savedLessons })}
-        openAdjust={arrival === ADJUST_TIME ? "time" : arrival === ADJUST_PLAN}
+        openAdjust={getAdjustArrival(arrival)}
         openFocus={arrival === CHOOSE_FOCUS}
         openFullCourse={arrival === STUDY_EVERYTHING}
         refresh={refreshOnPlanChange}
