@@ -53,6 +53,13 @@ test.describe("Written exam practice", () => {
 
       try {
         await other.goto("/today");
+
+        await expect(
+          other
+            .getByRole("button", { name: /, draft saved$/u })
+            .or(other.getByRole("link", { name: /, draft saved$/u })),
+        ).toBeVisible();
+
         const resume = other.getByRole("button", { exact: true, name: "Continue" });
         await expect(resume).toHaveAccessibleDescription("Write the 30-line question");
         await resume.click();

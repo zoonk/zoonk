@@ -10,7 +10,6 @@ import { useFormatDuration } from "../_utils/time-format";
 import { isAlreadyFixed } from "../session/block-kind";
 import { type DayStep } from "../session/session-types";
 import { useBlockTitle } from "../session/use-block-copy";
-import { type BackAgain, BackAgainMark, useBackAgain } from "./today-back-again";
 import { TodayBlockOptions } from "./today-block-options";
 import { useTodayScreen } from "./today-context";
 import { NEXT_TITLE_ID } from "./today-ids";
@@ -18,6 +17,13 @@ import { NextLine } from "./today-next-line";
 import { getLessonAgainId, isFinished } from "./today-queue";
 import { ROW_MARK_CLASS, RowMark } from "./today-row-mark";
 import { LessonAgainLink, ROW_OPEN_CLASS, RowOpen } from "./today-row-open";
+import {
+  type BackAgain,
+  BackAgainMark,
+  DraftMark,
+  useBackAgain,
+  useDraftSaved,
+} from "./today-title-marks";
 
 const ROW_HIGHLIGHT_CLASS =
   "before:pointer-events-none before:absolute before:-inset-x-2.5 before:inset-y-0.5 before:-z-10 before:rounded-lg before:transition-colors";
@@ -103,6 +109,7 @@ function RowName({
     >
       {title}
       {reason && <BackAgainMark isNext={isNext} reason={reason} />}
+      {block.hasWritingDraft && <DraftMark isNext={isNext} />}
       {status && <span className="sr-only">{status}</span>}
     </span>
   );
@@ -121,7 +128,8 @@ function RowTarget({
 }) {
   const title = useBlockTitle()(block);
   const { capped } = useTodayScreen();
-  const status = useRowStatus(block, capped.has(block.position));
+  const draftSaved = useDraftSaved()(block);
+  const status = `${draftSaved}${useRowStatus(block, capped.has(block.position))}`;
   const reason = useBackAgain(block);
   const label = `${title}${status}`;
   const describedBy = reason?.id;
