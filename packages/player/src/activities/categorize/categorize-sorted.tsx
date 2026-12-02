@@ -3,7 +3,6 @@
 import { useExtracted } from "next-intl";
 import { CategorizeGroupList } from "./categorize-group";
 import { type Placements, misplacedItems } from "./categorize-placements";
-import { CategorizeResults } from "./categorize-results";
 import { CategorizeMoveRow, CategorizeResultRow } from "./categorize-row";
 
 type Item = { groupId: string; id: string; text: string; why: string };
@@ -81,10 +80,6 @@ export function CategorizeSorted({
           );
         })}
       </div>
-
-      {checkedPairs && misplaced.length > 0 && (
-        <CategorizeResults groups={groups} misplaced={misplaced} pairs={checkedPairs} />
-      )}
     </>
   );
 }

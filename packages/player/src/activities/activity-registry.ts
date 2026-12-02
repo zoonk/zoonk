@@ -34,6 +34,11 @@ export const activityRenderers: {
     template: "beforeAfter",
   }),
   categorize: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./categorize/categorize-explain").then((module) => module.CategorizeExplain),
+      when: ({ isCorrect }) => !isCorrect,
+    },
     load: () =>
       import("./categorize/categorize-activity").then((module) => module.CategorizeActivity),
     template: "categorize",
@@ -62,6 +67,11 @@ export const activityRenderers: {
     template: "distributionExplorer",
   }),
   findError: defineActivityRenderer({
+    explain: {
+      load: () =>
+        import("./find-error/find-error-explain").then((module) => module.FindErrorExplain),
+      when: () => true,
+    },
     load: () =>
       import("./find-error/find-error-activity").then((module) => module.FindErrorActivity),
     template: "findError",
