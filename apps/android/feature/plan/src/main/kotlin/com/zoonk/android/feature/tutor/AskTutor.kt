@@ -1,9 +1,12 @@
 package com.zoonk.android.feature.tutor
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
@@ -92,6 +95,7 @@ fun TutorAskButton(
     offer: TutorOffer? = null,
     onOfferTaken: () -> Unit = {},
     quote: String? = null,
+    nudged: Boolean = false,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val identity = tutorIdentity(summary.value)
@@ -102,8 +106,11 @@ fun TutorAskButton(
         tooltip = { PlainTooltip { Text(label) } },
         state = rememberTooltipState(),
     ) {
-        OutlinedIconButton(onClick = { onOpenChange(true) }, modifier = Modifier.semantics { contentDescription = label }) {
-            TutorAskIcon(identity)
+        // A dot while the buddy has another way to explain what the learner keeps missing ready.
+        BadgedBox(badge = { if (nudged) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
+            OutlinedIconButton(onClick = { onOpenChange(true) }, modifier = Modifier.semantics { contentDescription = label }) {
+                TutorAskIcon(identity)
+            }
         }
     }
 

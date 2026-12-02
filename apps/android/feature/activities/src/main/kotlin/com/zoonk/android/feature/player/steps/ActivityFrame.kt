@@ -66,8 +66,6 @@ import com.zoonk.android.feature.activities.sorting.matchPairsRenderer
 import com.zoonk.android.feature.activities.sorting.processOrderRenderer
 import com.zoonk.android.feature.activities.sorting.timelineRenderer
 import com.zoonk.android.feature.activities.stepSolverRenderer
-import com.zoonk.android.feature.player.LocalFeedbackReveal
-import com.zoonk.android.feature.player.RevealPart
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
@@ -82,7 +80,6 @@ import com.zoonk.android.feature.player.model.NumericCheck
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.canvasOwnsAnswer
-import com.zoonk.android.feature.player.revealPart
 import com.zoonk.android.feature.questions.decimalEntryRule
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.Eyebrow
@@ -250,12 +247,6 @@ internal fun ActivityView(
             if (!canvasOnScreen && !checkFirst) canvas()
             check()
             if (!canvasOnScreen && checkFirst) canvas()
-
-            if (result != null) {
-                ActivityFeedback(frame.check, activityAnswer, result.isCorrect, rounded, showsNumbers = !ownsAnswer) {
-                    renderer?.feedback?.invoke(content.content, activityAnswer)
-                }
-            }
         }
     }
 }
@@ -463,66 +454,14 @@ private fun ActivityDataNote(frame: ActivityFrame) {
     }
 }
 
-/** Main's `ActivityFeedback`: the verdict, the template's own [added] lines, then the check's reasons, numbers or explanation. */
+/** What an activity's template adds to Explain after a check, such as the pairs a match first confused. */
 @Composable
-private fun ActivityFeedback(
-    check: ActivityCheck,
-    answer: ActivityAnswer?,
-    isCorrect: Boolean,
-    rounded: ActivityRoundedAnswer?,
-    showsNumbers: Boolean,
-    added: @Composable () -> Unit,
+fun ActivityExplainParts(
+    step: LessonStep,
+    answer: LessonAnswer?,
 ) {
-    val reveal = LocalFeedbackReveal.current
-
-    FeedbackPanel(label = stringResource(R.string.player_answer_feedback), modifier = Modifier.revealPart(reveal, RevealPart.Feedback)) {
-        FeedbackVerdict(
-            text = stringResource(if (isCorrect) R.string.player_verdict_correct else R.string.player_verdict_incorrect),
-            tone = if (isCorrect) FeedbackTone.Right else FeedbackTone.Wrong,
-            modifier = Modifier.revealPart(reveal, RevealPart.Verdict),
-        )
-
-        added()
-
-        when (check) {
-            is ChoiceCheckValue -> {
-                val options = check.value.options
-                val chosenId = answer.choiceId
-                val chosen = options.firstOrNull { it.id == chosenId }
-                val correct = options.firstOrNull { it.isCorrect }
-
-                chosen?.let { FeedbackText(it.reason) }
-                if (correct != null && chosen?.isCorrect != true) {
-                    RightAnswerLine(correct.text)
-                    FeedbackText(correct.reason)
-                }
-            }
-
-            is NumericCheckValue -> {
-                val numeric = check.value
-                // The learner's number is in its field right above, so only the right one is added.
-                if (showsNumbers && !isCorrect) {
-                    val right = numeric.rightAnswer(rounded, answer.numericValue)
-                    RightAnswerLine(
-                        formatAmount(right.value, currentLocale(), numeric.unit, maximumFractionDigits = right.digits),
-                        tabular = true,
-                    )
-                }
-                FeedbackText(numeric.explanation)
-            }
-
-            is InteractionCheckValue -> {
-                FeedbackText(check.value.explanation)
-            }
-
-            else -> {}
-        }
-
-        LocalResultNotes.current?.invoke()
-    }
-}
-
-@Composable
-private fun FeedbackText(text: String) {
-    RichText(text = text, style = MaterialTheme.typography.bodyMedium)
+    val content = step.content as? StepContent.Activity ?: return
+    content.frame.renderer
+        ?.feedback
+        ?.invoke(content.content, (answer as? LessonAnswer.Activity)?.answer)
 }

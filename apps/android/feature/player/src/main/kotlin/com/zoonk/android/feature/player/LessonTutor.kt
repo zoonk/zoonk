@@ -50,7 +50,8 @@ import kotlinx.coroutines.delay
 /**
  * The buddy beside a lesson: who it is, the lesson's suggestions, whether the learner can ask it (a
  * guest can't yet, so nothing offers it beside a screen), and its ask button, whose conversation shows
- * while `open`, taking [offer] once: in its composer, or asked at once.
+ * while `open`, taking [offer] once: in its composer, or asked at once. `nudged` marks the button while it has another way to
+ * explain an idea the learner keeps missing.
  */
 @Immutable
 class LessonTutor(
@@ -61,33 +62,27 @@ class LessonTutor(
         scope: TutorScope,
         open: Boolean,
         offer: TutorOffer?,
+        nudged: Boolean,
         onOfferTaken: () -> Unit,
         onOpenChange: (Boolean) -> Unit,
     ) -> Unit,
 )
 
-enum class BuddyOfferReason { Misses, Pause }
-
 internal val SIMPLER_SUGGESTION = LessonTutorSuggestion.Id.SIMPLER.value
 
-/** Main's `AskBuddyOffer`: after two misses on one idea, or a long pause on an explanation. */
+/** Main's `AskBuddyOffer` after a long pause on an explanation. */
 @Composable
 internal fun AskBuddyOffer(
-    reason: BuddyOfferReason,
     identity: TutorIdentity,
     onAsk: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val message = if (reason == BuddyOfferReason.Misses) R.string.player_offer_tricky else R.string.player_offer_taking_time
-
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HorizontalDivider()
-        Text(stringResource(message, identity.name), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.player_offer_taking_time, identity.name), style = MaterialTheme.typography.bodyMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onAsk) {
-                if (identity.look !=
-                    null
-                ) {
+                if (identity.look != null) {
                     TutorAvatar(identity, ButtonDefaults.IconSize, Modifier.padding(end = ButtonDefaults.IconSpacing))
                 }
                 Text(identity.askText())

@@ -8,7 +8,7 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.ui.components.TaskSegment
 
-enum class PrimaryLabel { Check, Confirm, Continue, Next, NextStep, SeeAnswer, SeeHowItWent, Start }
+enum class PrimaryLabel { Check, Confirm, Continue, Next, NextStep, SeeAnswer, SeeHowItWent, Start, TryAgain }
 
 /** [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
 @Immutable
@@ -38,6 +38,8 @@ data class LessonScreen(
     val struggleOffer: LessonStep?,
     val unsentAnswer: Boolean,
     val showProgress: Boolean,
+    /** A question missed earlier, asked again at the lesson's end. */
+    val secondTry: Boolean = false,
 )
 
 private val LessonStep.isMatchBoard: Boolean
@@ -57,6 +59,7 @@ private fun LessonPlayerState.readLabel(step: LessonStep): PrimaryLabel {
 private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (phase == LessonPhase.Completed || run is LessonRun.Refused) return null
     if (phase == LessonPhase.Feedback) return PrimaryAction(isCheck = false, label = PrimaryLabel.Continue)
+    if (missedTry != null) return PrimaryAction(isCheck = false, label = PrimaryLabel.TryAgain)
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
 
@@ -147,5 +150,6 @@ fun LessonPlayerState.screen(): LessonScreen {
         struggleOffer = struggleOffer(),
         showProgress = phase != LessonPhase.Completed,
         unsentAnswer = awaitingCheck && step != null && answers[step.id]?.writtenText?.isNotBlank() == true,
+        secondTry = quickCheck == null && step != null && queue.indexOf(step.id) < position,
     )
 }

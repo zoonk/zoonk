@@ -14,6 +14,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.EventTracker
+import com.zoonk.android.data.LearningProfileStore
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionSource
@@ -242,6 +243,8 @@ class LessonPlayerViewModel(
     private val hosted: Boolean = false,
     /** Called as the run's start is sent: what the run says of its save, or one the server took since. */
     private val runStarting: (lessonId: String) -> (saved: Boolean) -> Boolean = { { it } },
+    /** Where the lesson's "…" menu turns sounds on and off; none in a host that keeps the menu without it. */
+    private val profile: LearningProfileStore? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<LessonPlayerState?>(null)
     val blockSessionId: String? get() = studySessionId
@@ -575,6 +578,12 @@ class LessonPlayerViewModel(
     fun select(answer: LessonAnswer?) {
         val step = mutableState.value?.currentStep ?: return
         dispatch(LessonAction.SelectAnswer(step.id, answer))
+    }
+
+    /** The learner's Sounds preference, which every lesson and the settings share. */
+    fun setSoundsEnabled(enabled: Boolean) {
+        val store = profile ?: return
+        viewModelScope.launch { store.setSoundsEnabled(enabled) }
     }
 
     /** "Can't write now", kept for the rest of the day on this device. */

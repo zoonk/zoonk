@@ -186,14 +186,8 @@ fun FillingColumn(
     }
 }
 
-/** What a check adds to a word bank's screen (its feedback, or "fix it yourself"), which the bank places itself. */
-val LocalWordBankCheck = compositionLocalOf<(@Composable () -> Unit)?> { null }
-
-/** Where a checked question goes next ("Saved to your mistakes"), drawn inside the activity's own feedback card. */
-val LocalResultNotes = compositionLocalOf<(@Composable () -> Unit)?> { null }
-
 /**
- * How a language step's match board hands the verdict under it the pairs the learner first confused: only the board saw
+ * How a language step's match board hands Explain the pairs the learner first confused: only the board saw
  * its wrong tries. The screen that draws both holds them ([rememberBoardMisses]).
  */
 val LocalBoardMisses = compositionLocalOf<MutableState<(@Composable () -> Unit)?>?> { null }
@@ -219,50 +213,9 @@ internal fun WordBankScene(
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         QuestionScene(question)
-        CheckBesideBank(wide, LocalWordBankCheck.current, bank, Modifier.padding(top = QUESTION_SPACING))
+        Box(Modifier.padding(top = QUESTION_SPACING)) { bank() }
     }
 }
-
-/**
- * What a check adds takes the room the bank leaves, so the bank and the answer above it hold still: right above the
- * bank in one narrow column, where the bank waits above the actions, and under it in a wide layout. Both are always
- * composed in the same place and only placed in a different order, so crossing widths keeps what the learner did in
- * the feedback and where focus was.
- */
-@Composable
-private fun CheckBesideBank(
-    wide: Boolean,
-    added: (@Composable () -> Unit)?,
-    bank: @Composable () -> Unit,
-    modifier: Modifier,
-) {
-    Layout(listOf<@Composable () -> Unit>({ added?.invoke() }, bank), modifier) { (addedParts, bankParts), constraints ->
-        val loose = constraints.copy(minHeight = 0)
-        val check = addedParts.map { it.measure(loose) }
-        val words = bankParts.map { it.measure(loose) }
-        val checkHeight = check.sumOf { it.height }
-        val bankHeight = words.sumOf { it.height }
-        val gap = if (checkHeight > 0) CHECK_GAP.roundToPx() else 0
-        val width = (check + words).maxOfOrNull { it.width } ?: 0
-
-        layout(constraints.constrainWidth(width), constraints.constrainHeight(checkHeight + gap + bankHeight)) {
-            val stack = { parts: List<Placeable>, top: Int ->
-                parts.fold(top) { y, part ->
-                    part.placeRelative(0, y)
-                    y + part.height
-                }
-            }
-            // Placed in the order they show, which is the order focus moves through them.
-            if (wide) {
-                stack(check, stack(words, 0) + gap)
-            } else {
-                stack(words, stack(check, 0) + gap)
-            }
-        }
-    }
-}
-
-private val CHECK_GAP = 16.dp
 
 @Composable
 private fun BodyText(text: String) {

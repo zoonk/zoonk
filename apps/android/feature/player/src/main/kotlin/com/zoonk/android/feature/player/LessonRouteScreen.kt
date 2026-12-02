@@ -217,6 +217,7 @@ internal fun PlayingLesson(
                 saved = createSavedStateHandle(),
                 hosted = endSlot != null,
                 runStarting = { id -> runCatching { UUID.fromString(id) }.getOrNull()?.let(app.savedLessons::runStarting) ?: { it } },
+                profile = app.learningProfile,
             )
         }
     VisitOf(viewModel.visit)
@@ -237,8 +238,8 @@ internal fun PlayingLesson(
     val guest = (session as? SessionState.SignedIn)?.isGuest == true
     val tutor =
         remember(identity, suggestions, guest) {
-            LessonTutor(identity, suggestions, canAsk = !guest) { scope, open, offer, onOfferTaken, onOpenChange ->
-                TutorAskButton(scope, app, navigator, open, onOpenChange, suggestions, offer, onOfferTaken)
+            LessonTutor(identity, suggestions, canAsk = !guest) { scope, open, offer, nudged, onOfferTaken, onOpenChange ->
+                TutorAskButton(scope, app, navigator, open, onOpenChange, suggestions, offer, onOfferTaken, nudged = nudged)
             }
         }
 
@@ -297,6 +298,7 @@ internal fun PlayingLesson(
             bookmark = bookmark,
             blockSkip = if (endSlot == null) lessonBlockSkip(route, app, navigator, viewModel.blockSessionId) else StudyBlockSkipAction(),
             stepReport = stepReport.takeIf { endSlot == null },
+            soundsEnabled = profile.value?.soundsEnabled,
         )
         LessonSounds(state, app.sounds, enabled = profile.value?.soundsEnabled ?: true)
     }

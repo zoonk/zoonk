@@ -1,0 +1,208 @@
+package com.zoonk.android.feature.player
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
+import com.zoonk.android.feature.player.engine.isLanguageStep
+import com.zoonk.android.feature.player.language.WordHintsView
+import com.zoonk.android.feature.player.model.AnswerKeyPoint
+import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.steps.ActivityExplainParts
+import com.zoonk.android.feature.player.steps.LessonCitation
+import com.zoonk.android.feature.player.steps.count
+import com.zoonk.android.feature.player.steps.splitQuestionData
+import com.zoonk.android.ui.components.AnswerDiffKind
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.DiffKind
+import com.zoonk.android.ui.components.DiffLine
+import com.zoonk.android.ui.components.DiffLines
+import com.zoonk.android.ui.components.LimitNotice
+import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.answerDiffText
+import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.richtext.RichText
+
+/** The question a knowledge screen asked, said again at Explain's top; a language screen's is its own exercise. */
+private fun LessonStep.question(): String? {
+    if (isLanguageStep) return null
+    return when (val content = content) {
+        is StepContent.Activity -> content.frame.prompt
+        is StepContent.Check -> splitQuestionData(content.content.question).second
+        is StepContent.TypedAnswer -> splitQuestionData(content.content.question).second
+        is StepContent.Guess -> splitQuestionData(content.content.question).second
+        else -> null
+    }
+}
+
+/** A word or a number is Explain's title; a sentence reads at the bar's own answer size. */
+private const val TITLE_LENGTH = 40
+
+/**
+ * Everything a verdict leaves out of the bar, for Explain (main's `LessonExplain`): the question, the answer in full, the whole
+ * reason, the points a written answer made and missed, the pairs first confused ([boardMisses]), the word's hints, why this
+ * answer misses ([explainAnswer]), the lesson's own screen ([recap]) and its source. The buddy's ask stays the bar's. [asked] is
+ * the question in sight right above it, which it then doesn't repeat.
+ */
+@Composable
+fun LessonExplain(
+    shown: ShownVerdict,
+    boardMisses: (@Composable () -> Unit)?,
+    recap: @Composable () -> Unit,
+    explainAnswer: @Composable () -> Unit,
+    asked: Boolean = false,
+) {
+    val result = shown.result
+    val step = shown.step
+    val reading = MaterialTheme.typography.bodyLarge
+
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        val asks = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+        step.question()?.takeUnless { asked }?.let { RichInlineText(it, style = asks) }
+
+        val answer = shown.barAnswer()
+        val right = result.correctAnswer.takeIf { result.checked && !result.isCorrect }
+        val answerStyle = MaterialTheme.typography.titleLarge
+        val prefix = stringResource(R.string.verdict_right_answer)
+        if (answer is BarAnswer.Diff) {
+            val said = answer.parts.filter { it.kind != AnswerDiffKind.Wrong }.joinToString("") { it.text }
+            Text(answerDiffText(answer.parts), Modifier.clearAndSetSemantics { contentDescription = "$prefix $said" }, style = answerStyle)
+        } else if (right != null) {
+            RichText(
+                text = right,
+                modifier = Modifier.semantics { contentDescription = "$prefix $right" },
+                style = if (right.length > TITLE_LENGTH) answerStyle else MaterialTheme.typography.headlineLarge,
+            )
+        }
+
+        if (result.isCorrect && result.checked) {
+            result.correctAnswer?.let { Labeled(stringResource(R.string.player_also_correct_label)) { RichText(it, style = reading) } }
+        }
+        if (!result.checked) result.correctAnswer?.let { RichText(it, style = reading) }
+
+        result.spelling?.let { Labeled(stringResource(R.string.player_spelled)) { RichText(it, style = reading) } }
+
+        if (result.corrections.isNotEmpty()) {
+            DiffLines(
+                lines = result.corrections.flatMap { listOf(DiffLine(DiffKind.Removed, it.wrong), DiffLine(DiffKind.Added, it.right)) },
+                added = stringResource(R.string.player_correction_right),
+                removed = stringResource(R.string.player_correction_yours),
+            )
+        }
+
+        result.shownKeyPoints()?.let { KeyPoints(it) }
+        result.feedback?.takeIf { result.checked }?.let { RichText(it, style = reading) }
+        shown.rightReason()?.let { RichText(it, style = reading) }
+
+        boardMisses?.invoke()
+        ActivityExplainParts(step, shown.answer)
+        (step.content as? StepContent.Language)?.wordHints?.let { WordHintsView(it) }
+        if (shown.canAskWhy()) explainAnswer()
+        recap()
+        step.citation?.takeIf { !step.isLanguageStep }?.let { LessonCitation(it) }
+    }
+}
+
+@Composable
+private fun Labeled(
+    label: String,
+    content: @Composable () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
+        content()
+    }
+}
+
+/** Main's "Explain my answer": after a failure or a limit the button stays, so the learner can ask again. */
+@Composable
+internal fun ExplainAnswer(
+    explanation: AnswerExplanation?,
+    onExplain: () -> Unit,
+    onCreateAccount: () -> Unit,
+    onSubscribe: () -> Unit,
+) {
+    val loading = explanation == AnswerExplanation.Loading
+
+    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (explanation is AnswerExplanation.Explained) {
+            Labeled(stringResource(R.string.player_explain_answer_title)) {
+                RichText(text = explanation.text, style = MaterialTheme.typography.bodyLarge)
+            }
+        } else {
+            OutlinedButton(
+                busy = loading,
+                onClick = onExplain,
+                leadingIcon = { ButtonIcon(R.drawable.ic_lightbulb) },
+            ) {
+                Text(stringResource(R.string.player_explain_answer))
+            }
+        }
+
+        when (explanation) {
+            AnswerExplanation.Failed -> {
+                Text(
+                    stringResource(R.string.player_explain_answer_failed),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
+            is AnswerExplanation.Refused -> {
+                LimitNotice(explanation.limit, LimitSubject.Explanations, onCreateAccount, onSubscribe)
+            }
+
+            else -> {}
+        }
+    }
+}
+
+@Composable
+private fun KeyPoints(keyPoints: List<AnswerKeyPoint>) {
+    val met = keyPoints.count { it.met }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = pluralStringResource(R.plurals.player_key_points, keyPoints.size, count(met), count(keyPoints.size)),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleSmall,
+        )
+        keyPoints.forEach { point ->
+            val described =
+                stringResource(if (point.met) R.string.player_key_point_stated else R.string.player_key_point_missing, point.text)
+            Row(Modifier.clearAndSetSemantics { contentDescription = described }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(
+                    painterResource(if (point.met) R.drawable.ic_check else R.drawable.ic_remove),
+                    contentDescription = null,
+                    modifier = Modifier.padding(top = 2.dp).size(16.dp),
+                    tint = if (point.met) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                RichInlineText(
+                    text = point.text,
+                    style =
+                        MaterialTheme.typography.bodyMedium.copy(
+                            color = if (point.met) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                )
+            }
+        }
+    }
+}
