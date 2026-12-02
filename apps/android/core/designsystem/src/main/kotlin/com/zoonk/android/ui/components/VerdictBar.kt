@@ -194,12 +194,17 @@ fun VerdictAnswer(
 fun VerdictAnswer(
     parts: List<AnswerDiffPart>,
     modifier: Modifier = Modifier,
+    /** What a screen reader says in place of "Right answer" and the right sentence, such as what a take was heard as. */
+    spoken: String? = null,
 ) {
     val prefix = stringResource(R.string.verdict_right_answer)
     val text = answerDiffText(parts)
     Text(
         text = text,
-        modifier = modifier.padding(top = 12.dp).answerPrefix(prefix, parts.spoken()),
+        modifier =
+            modifier.padding(top = 12.dp).clearAndSetSemantics {
+                contentDescription = spoken ?: "$prefix ${parts.spoken()}"
+            },
         style = verdictAnswerStyle(),
         maxLines = ANSWER_LINES,
         overflow = TextOverflow.Ellipsis,

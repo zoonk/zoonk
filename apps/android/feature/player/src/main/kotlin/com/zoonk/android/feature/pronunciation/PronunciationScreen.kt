@@ -23,6 +23,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,6 +78,7 @@ import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.SpeechFailedNote
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpeechState
+import com.zoonk.android.feature.audio.SpeechStatusIcon
 import com.zoonk.android.feature.audio.SpokenAudio
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.VoiceRecorder
@@ -84,6 +86,7 @@ import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.recordNote
 import com.zoonk.android.feature.audio.rememberRecordTap
 import com.zoonk.android.feature.audio.rememberSpokenAudio
+import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.audio.withoutFailure
 import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.ceremonies.MomentCeremony
@@ -92,17 +95,19 @@ import com.zoonk.android.feature.ceremonies.momentBuddy
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.questions.ItemLine
+import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.session.DayMoment
 import com.zoonk.android.feature.session.ReachedFacts
 import com.zoonk.android.feature.session.missionMomentFacts
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.AnswerDiffKind
+import com.zoonk.android.ui.components.AnswerDiffPart
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.FeedbackTone
-import com.zoonk.android.ui.components.FeedbackVerdict
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
@@ -113,6 +118,9 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.VerdictAnswer
+import com.zoonk.android.ui.components.VerdictBar
+import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -267,6 +275,9 @@ private fun WordStep(
             },
         )
     val haptics = LocalHapticFeedback.current
+    val segments = remember(word.id) { word.spoken() }
+    // The verdict rises when a take earns it, and is still when the screen comes back to it.
+    val arrives = remember(word.id, step.grade == null) { step.grade == null }
     val note =
         when {
             step.grade != null -> {
@@ -315,23 +326,22 @@ private fun WordStep(
                             onReport = onReportSaveFailure,
                         )
                     }
-                    WordActions(round, step, model, status, tapRecord)
+                    WordActions(round, step, model, status, tapRecord) {
+                        if (listens) WordReplayButton(normal, segments, slow)
+                    }
                 }
             },
             note = note,
+            barBand = step.grade?.let { grade -> { GradeVerdict(grade, word.word) } },
+            barTone = step.grade?.let { if (it.isCorrect) FeedbackTone.Right else FeedbackTone.Wrong },
+            barArrives = arrives,
         ) { padding ->
             WordPages(
                 Modifier.fillMaxSize().padding(padding),
                 meter = { RoundMeter(round) },
-                word = {
-                    key(word.id) {
-                        WordCard(word, round.language, normal, slow, navigator, listens = listens) {
-                            if (step.grade == null && !micUnavailable) SpeakCue(model.recorder, checking = round.pending)
-                        }
-                    }
-                },
+                word = { key(word.id) { WordCard(word, round.language, normal, slow, navigator, listens = listens) } },
             ) {
-                step.grade?.let { GradeNote(it) }
+                if (step.grade == null && !micUnavailable) SpeakCue(model.recorder, checking = round.pending)
             }
         }
     }
@@ -339,7 +349,7 @@ private fun WordStep(
 
 /**
  * A word as a spread, as a practice question: the [meter] and the [word] on the page before the split, the learner's
- * [turn] on the page after it, above the docked actions, saying how it sounded. The turn's page is
+ * [turn] on the page after it, above the docked actions, cueing the take; the bar says how it sounded. The turn's page is
  * the one column's place.
  */
 @Composable
@@ -435,9 +445,8 @@ private fun WordCard(
     slow: SpokenAudio,
     navigator: AppNavigator,
     listens: Boolean,
-    cue: @Composable () -> Unit,
 ) {
-    val segments = listOf(SpokenText(word.word, recording = word.audioUrl, personal = false))
+    val segments = word.spoken()
     // One sound plays at a time, so at most one of them failed.
     val failed =
         when {
@@ -495,8 +504,6 @@ private fun WordCard(
         word.tip?.let {
             ItemLine(it, style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
         }
-
-        cue()
     }
 }
 
@@ -519,18 +526,51 @@ private fun SayItLike(respelling: String) {
     )
 }
 
+/** Main's `GradeVerdict`: a take's verdict in the bar, as a lesson's is; on a miss its one line is what we heard, struck, beside the word. */
 @Composable
-private fun GradeNote(grade: PronunciationAnswerGrade) {
-    if (grade.isCorrect) {
-        FeedbackVerdict(stringResource(R.string.pronunciation_sounded_right), FeedbackTone.Right)
-    } else {
-        Text(
-            stringResource(R.string.pronunciation_heard, grade.transcript),
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = MaterialTheme.typography.titleSmall,
-        )
+private fun GradeVerdict(
+    grade: PronunciationAnswerGrade,
+    word: String,
+) {
+    val verdict = verdict(grade.isCorrect)
+    VerdictBar(verdict.tone) {
+        VerdictHeader(verdict.label)
+        grade.transcript.takeIf { !grade.isCorrect && it.isNotBlank() }?.let { heard ->
+            VerdictAnswer(
+                listOf(
+                    AnswerDiffPart(AnswerDiffKind.Wrong, heard),
+                    AnswerDiffPart(AnswerDiffKind.Same, " "),
+                    AnswerDiffPart(AnswerDiffKind.Right, word),
+                ),
+                spoken = stringResource(R.string.pronunciation_heard, heard),
+            )
+        }
     }
 }
+
+/** Main's `WordReplayButton`: the word again from the bar's start, where the thumb is, while the take's verdict shows or before it. */
+@Composable
+private fun WordReplayButton(
+    normal: SpokenAudio,
+    segments: List<SpokenText>,
+    slow: SpokenAudio,
+) {
+    val state = normal.state.withoutFailure()
+    val label = speechActionLabel(state, stringResource(R.string.pronunciation_hear_again))
+    OutlinedIconButton(
+        onClick = {
+            slow.cancel()
+            if (normal.isBusy) normal.cancel() else normal.speak(segments)
+        },
+        modifier = Modifier.semantics { contentDescription = label },
+    ) {
+        SpeechStatusIcon(state) {
+            Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
+        }
+    }
+}
+
+private fun ReviewWord.spoken() = listOf(SpokenText(word, recording = audioUrl, personal = false))
 
 @Composable
 private fun WordMenu(
@@ -561,11 +601,13 @@ private fun WordActions(
     model: PronunciationViewModel,
     status: VoiceRecorder.Status,
     tapRecord: () -> Unit,
+    replay: @Composable () -> Unit,
 ) {
     val grade = step.grade
     when {
         grade != null -> {
             TaskActions { width ->
+                replay()
                 if (!grade.isCorrect) {
                     OutlinedButton(
                         onClick = round::tryAgain,
@@ -611,6 +653,7 @@ private fun WordActions(
 
         else -> {
             TaskActions { width ->
+                replay()
                 RecordButton(
                     status = status,
                     onStart = tapRecord,
