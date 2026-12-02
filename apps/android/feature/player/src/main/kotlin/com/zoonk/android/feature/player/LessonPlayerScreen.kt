@@ -620,24 +620,26 @@ fun LessonPlayer(
                     },
                 )
             }
-            // The bar's own buttons at Explain's foot, where the way back closes it.
-            TaskActionBar {
-                ActionBar(
-                    state,
-                    screen,
-                    actions,
-                    remember { TaskBarKeys() },
-                    dontKnow = false,
-                    prompt = language.prompt,
-                    primaryFocus = remember { FocusRequester() },
-                    onBack = closeExplain,
-                    backEnabled = true,
-                    onPrimary = {
-                        explaining = null
-                        actions.runPrimary()
-                    },
-                    ask = askButton,
-                )
+            // The bar's own buttons at Explain's foot, where the way back closes it, inside the sheet's own margins.
+            Box(Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp)) {
+                TaskActionBar {
+                    ActionBar(
+                        state,
+                        screen,
+                        actions,
+                        remember { TaskBarKeys() },
+                        dontKnow = false,
+                        prompt = language.prompt,
+                        primaryFocus = remember { FocusRequester() },
+                        onBack = closeExplain,
+                        backEnabled = true,
+                        onPrimary = {
+                            explaining = null
+                            actions.runPrimary()
+                        },
+                        ask = askButton,
+                    )
+                }
             }
         }
     }
