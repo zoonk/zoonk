@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -91,8 +92,14 @@ fun AllowanceReadout(
         },
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-            Readout(leftWords.text, leftWords.strong, Modifier.weight(1f), MaterialTheme.typography.headlineLarge)
+        // When both don't fit on a line, as with large text, the day more come back takes the next line whole.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.Bottom,
+        ) {
+            Readout(leftWords.text, leftWords.strong, style = MaterialTheme.typography.headlineLarge)
             back?.let { Readout(it.text, it.strong, style = MaterialTheme.typography.headlineSmall) }
         }
         AllowanceCells(left, total, screen = true)

@@ -33,6 +33,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -73,6 +74,13 @@ class GateScreenshots {
     @Test
     @Config(qualifiers = TABLET)
     fun lessonFreeOnADayTablet() = capture("gate-lesson-free-on-day-tablet") { Access(free(Instant.now().plus(9, ChronoUnit.DAYS))) }
+
+    @Test
+    @Config(qualifiers = PHONE_TALL)
+    fun lessonFreeOnADayLargeText() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("gate-lesson-free-on-day-phone-font200") { Access(free(Instant.now().plus(9, ChronoUnit.DAYS))) }
+    }
 
     @Test
     @Config(qualifiers = PHONE)
@@ -182,6 +190,10 @@ class GateScreenshots {
             }
         }
 
+    private companion object {
+        const val FREE_LESSONS = 20
+    }
+
     private fun free(availableAt: Instant?) = Limit.Reached(LimitTier.Free, LimitPeriod.Rolling30Days, availableAt)
 
     @Composable
@@ -190,7 +202,7 @@ class GateScreenshots {
     @Composable
     private fun Access(refusal: LessonRefusal) =
         LessonFrame(title = "Multiplying powers of ten", onClose = {}, bottomBar = lessonAccessBar(refusal, onRetry = {}, exits = EXITS)) {
-            LessonAccessScreen(refusal, onRetry = {})
+            LessonAccessScreen(refusal, onRetry = {}, freeLessons = { FREE_LESSONS })
         }
 
     private fun capture(

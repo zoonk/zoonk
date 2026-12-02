@@ -39,7 +39,7 @@ import com.zoonk.android.feature.plan.shortDayRange
 import com.zoonk.android.feature.session.FreshStart
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
-import com.zoonk.android.ui.characters.StandingBuddy
+import com.zoonk.android.ui.characters.TitleBuddy
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PageTitleRow
@@ -105,20 +105,6 @@ internal fun TodayHeading(
         if (!model.allSkipped) TodayLine(model, onAdjustPlan)
     }
 }
-
-/**
- * Main's `TitleBuddy`: the learner's buddy over a title, asleep on a day off and while a goal is paused, awake on a
- * return with no goal, cheering over a plan that's ready.
- */
-@Composable
-internal fun TitleBuddy(
-    buddy: BuddyLook,
-    expression: BuddyExpression = buddy.everydayExpression,
-) {
-    StandingBuddy(buddy, TITLE_BUDDY_HEIGHT, Modifier.padding(bottom = 4.dp), expression = expression)
-}
-
-private val TITLE_BUDDY_HEIGHT = 120.dp
 
 /** One line at most, and only what changes today: a normal day has none. A return after days away leads with its title. */
 @Composable

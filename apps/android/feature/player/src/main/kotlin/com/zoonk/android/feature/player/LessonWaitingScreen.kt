@@ -58,6 +58,7 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.freeLessonReady
 import com.zoonk.android.ui.components.layoutPart
+import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.ReadyAlternative
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
@@ -80,6 +81,8 @@ fun LessonWaitingScreen(
     readLesson: suspend () -> Unit,
     goalId: String? = null,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
+    buddy: LearnerSummaryBuddy? = null,
+    freeLessons: FreeLessons? = null,
 ) {
     val writing by viewModel.writing.collectAsStateWithLifecycle()
     val run by viewModel.run.collectAsStateWithLifecycle()
@@ -201,7 +204,7 @@ fun LessonWaitingScreen(
 
                 LessonWriting.SetAside, is LessonWriting.Refused -> {
                     if (refused != null) {
-                        LessonAccessScreen(refused, viewModel::start)
+                        LessonAccessScreen(refused, viewModel::start, buddy, freeLessons)
                     } else {
                         LessonNotWrittenNotice(current, viewModel::start, exits::open)
                     }

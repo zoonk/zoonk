@@ -52,7 +52,11 @@ import com.zoonk.android.feature.session.CatchUpLine
 import com.zoonk.android.feature.session.DayMoment
 import com.zoonk.android.feature.session.SessionDayProgress
 import com.zoonk.android.feature.session.ownBrainPower
+import com.zoonk.android.feature.subscription.LessonAllowance
+import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.characters.BuddyExpression
+import com.zoonk.android.ui.characters.TitleBuddy
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
@@ -106,6 +110,8 @@ private fun AccessLayout(
 fun LessonAccessScreen(
     refusal: LessonRefusal,
     onRetry: () -> Unit,
+    buddy: LearnerSummaryBuddy? = null,
+    freeLessons: FreeLessons? = null,
 ) {
     when (refusal) {
         is LessonRefusal.Limited -> {
@@ -113,7 +119,7 @@ fun LessonAccessScreen(
             if (limit is Limit.SlowDown) {
                 SlowDown(limit.until, onRetry)
             } else {
-                refusal.reached()?.let { Limited(it) }
+                refusal.reached()?.let { Limited(it, buddy, freeLessons) }
             }
         }
 
@@ -185,8 +191,8 @@ private fun GuestLessonsBar(onAccount: () -> Unit) {
 }
 
 /**
- * "Subscribe", and once the next free lesson has opened, "Start" in its place, which asks the server
- * again; it never starts by itself. Nothing ran out then, so nothing is offered to buy.
+ * The mistakes, which need no new lesson, beside "Subscribe", and once the next free lesson has opened, "Start" in its
+ * place, which asks the server again; it never starts by itself. Nothing ran out then, so nothing is offered to buy.
  */
 @Composable
 private fun FreeLessonsBar(
@@ -196,19 +202,13 @@ private fun FreeLessonsBar(
 ) {
     TaskActionBar {
         TaskActions { main ->
-            Column(
-                main.width(IntrinsicSize.Max),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (freeLessonReady(reached)) {
-                    Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.player_start_the_lesson)) }
-                } else {
-                    Button(onClick = {
-                        exits.open(AppRoute.Subscription)
-                    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.subscription_subscribe)) }
+            OutlinedButton(onClick = { exits.open(AppRoute.Mistakes) }) { Text(stringResource(R.string.mistakes_practice)) }
+            if (freeLessonReady(reached)) {
+                Button(onClick = onRetry, modifier = main) { Text(stringResource(R.string.player_start_the_lesson)) }
+            } else {
+                Button(onClick = { exits.open(AppRoute.Subscription) }, modifier = main) {
+                    Text(stringResource(R.string.subscription_subscribe))
                 }
-                TextButton(onClick = { exits.open(AppRoute.Mistakes) }) { Text(stringResource(R.string.mistakes_practice)) }
             }
         }
     }
@@ -230,7 +230,11 @@ private fun LessonRefusal.reached(): Limit.Reached? =
     }
 
 @Composable
-private fun Limited(reached: Limit.Reached) {
+private fun Limited(
+    reached: Limit.Reached,
+    buddy: LearnerSummaryBuddy?,
+    freeLessons: FreeLessons?,
+) {
     val title = limitWords(reached, LimitSubject.Lessons).title.orEmpty()
 
     when (reached.tier) {
@@ -240,11 +244,39 @@ private fun Limited(reached: Limit.Reached) {
 
         LimitTier.Free -> {
             TrackShown(AnalyticsEvent.SubscriptionGateShown)
-            AccessLayout(R.drawable.ic_auto_awesome, title, if (freeLessonReady(reached)) null else stillReviewLine(reached))
+            FreeLessonsGate(reached, title, buddy, freeLessons)
         }
 
         LimitTier.Plus -> {
             AccessLayout(R.drawable.ic_hourglass_empty, title, stillReviewLine(reached))
+        }
+    }
+}
+
+/** How many lessons a free learner starts in 30 days, read only once the gate shows them. */
+typealias FreeLessons = @Composable () -> Int?
+
+/**
+ * Main's free lessons' gate: the buddy asleep over what ran out, awake once the next lesson is back, then none of the [freeLessons] left as cells with the
+ * day more come back, which go once the next lesson is back.
+ */
+@Composable
+private fun FreeLessonsGate(
+    reached: Limit.Reached,
+    title: String,
+    buddy: LearnerSummaryBuddy?,
+    freeLessons: FreeLessons?,
+) {
+    LessonColumnBeforeFold {
+        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+                val look = buddy.momentBuddy().look
+                TitleBuddy(look, if (freeLessonReady(reached)) look.everydayExpression else BuddyExpression.Sleepy)
+                Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+            }
+            if (reached.period == LimitPeriod.Rolling30Days && !freeLessonReady(reached)) {
+                freeLessons?.invoke()?.let { LessonAllowance(ShownAllowance(left = 0, total = it, limit = reached)) }
+            }
         }
     }
 }
