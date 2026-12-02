@@ -1,15 +1,16 @@
 "use client";
 
+import { FeedbackPanel } from "@zoonk/learn/_components/feedback-panel";
 import { QuestionMainAction } from "@zoonk/learn/_components/question-actions";
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
 import { useMemo, useState } from "react";
-import { WordBankCheckContext } from "../components/word-bank";
 import { PlayerAudioProvider } from "../player-audio-context";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
-import { canSelfCorrect, getAnsweredStep } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
-import { LessonStepResultView } from "./feedback/lesson-step-result";
+import { LessonExplain } from "./feedback/lesson-explain";
+import { LessonSpokenWords } from "./feedback/lesson-spoken-words";
+import { LessonVerdict, useShownVerdict } from "./feedback/lesson-verdict";
 import { runPrimary } from "./lesson-action-bar";
 import {
   type LessonPlayerActions,
@@ -26,7 +27,7 @@ import {
   type LessonStepResult,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
-import { LessonStepView, showsOwnResult } from "./steps/lesson-step-view";
+import { LessonStepView } from "./steps/lesson-step-view";
 import { useIsQuietListening } from "./use-today-choice";
 
 type Props = Parameters<LessonPracticeRenderer>[0] & Pick<LessonPlayerAdapters, "runCode">;
@@ -92,7 +93,34 @@ function ChallengePracticeAction() {
   );
 }
 
-/** As in a lesson, a word bank places the feedback itself, so the bank holds still. */
+/**
+ * The notebook's task owns its bar, so here the lesson's verdict and what Explain holds sit under
+ * the question, in the notebook's own feedback card.
+ */
+function PracticeVerdict({
+  boardMisses,
+  notes,
+}: {
+  boardMisses: React.ReactNode;
+  notes: React.ReactNode;
+}) {
+  const shown = useShownVerdict();
+
+  if (!shown) {
+    return notes;
+  }
+
+  return (
+    <FeedbackPanel>
+      <div role="status">
+        <LessonVerdict explains={false} shown={shown} whole />
+      </div>
+      <LessonExplain asked boardMisses={boardMisses} shown={shown} />
+      {notes}
+    </FeedbackPanel>
+  );
+}
+
 function PracticeStepScreen({
   disabled,
   graded,
@@ -108,37 +136,24 @@ function PracticeStepScreen({
   selected: LessonPlayerAnswer | undefined;
   step: PlayableLibraryStep;
 }) {
-  const answered = getAnsweredStep({ answer: selected, step });
-  const inBank = canSelfCorrect(answered);
   const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
-
-  const resultView = graded && (!showsOwnResult(step) || !selected) && (
-    <LessonStepResultView
-      boardMisses={boardMisses}
-      hyperdriveStreak={null}
-      next={{ savePending: false, savedMistake: false, willReturn: false }}
-      notes={notes}
-      result={graded}
-      step={answered}
-    />
-  );
 
   return (
     <>
-      <WordBankCheckContext value={inBank ? resultView : null}>
-        <BoardMissesContext value={setBoardMisses}>
-          <LessonStepView
-            answer={selected}
-            isLocked={disabled || graded !== null}
-            onAnswer={onAnswer}
-            result={graded ?? undefined}
-            step={step}
-          />
-        </BoardMissesContext>
-      </WordBankCheckContext>
+      <BoardMissesContext value={setBoardMisses}>
+        <LessonStepView
+          answer={selected}
+          isLocked={disabled || graded !== null}
+          onAnswer={onAnswer}
+          result={graded ?? undefined}
+          step={step}
+        />
+      </BoardMissesContext>
       {step.kind === "challenge" && !graded && <ChallengePracticeAction />}
-      {!inBank && resultView}
-      {graded && !resultView && notes}
+      {graded?.heard && step.kind === "spokenAnswer" && (
+        <LessonSpokenWords heard={graded.heard} language={step.content.language} />
+      )}
+      {graded && <PracticeVerdict boardMisses={boardMisses} notes={notes} />}
     </>
   );
 }
@@ -211,6 +226,7 @@ export function LessonPracticeStep(props: Props) {
     skipWriting: onDontKnow,
     startRecording: idle,
     submitSpokenAnswer: onRecord ?? idle,
+    tryAgain: idle,
   };
 
   const isQuiet = useIsQuietListening(step.kind);
@@ -250,6 +266,7 @@ export function LessonPracticeStep(props: Props) {
           signUp: "/login",
           upgrade: "/plus",
         },
+        setSoundsEnabled: idle,
         showWritingAlternatives: false,
         slots: {},
         soundsEnabled: false,

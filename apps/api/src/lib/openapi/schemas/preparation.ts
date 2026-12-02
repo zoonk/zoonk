@@ -139,6 +139,7 @@ const componentsSchema = z
       }),
     mocks: z
       .object({
+        activity: z.enum(["fullReview", "mockExam", "trickster"]).optional(),
         kind: z
           .enum(["fullReviews", "mockExams", "weeklyChallenges"])
           .meta({
@@ -150,7 +151,7 @@ const componentsSchema = z
       })
       .meta({
         description:
-          "The fourth part: an exam goal's mock exams (or its full reviews when its plan has no mocks), or another goal's weekly challenges (it has no exam to rehearse). Preparation stays under 75% until one is taken, never for a test the learner's plan can't take",
+          "The fourth part: an exam goal's mock exams (or its full reviews when its plan has no mocks), or another goal's Trickster fights (it has no exam to rehearse). Preparation stays under 75% until one is taken, never for a test the learner's plan can't take",
       }),
     retention: z.object({
       studiedSkills: z.number().int().min(0),

@@ -4,6 +4,7 @@ import { awardMilestones } from "../../milestones/award-milestones";
 import { loadCeremony } from "../../milestones/load-ceremony";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
 import { type BlockPayload } from "../block-payload";
+import { isTricksterDuel } from "../brain-power";
 import { type StudyBlockCompletion } from "../completion-contract";
 import { getMissionBonus } from "../missions";
 import { type MissionCompletionSource } from "../missions/settle-missions";
@@ -75,7 +76,7 @@ export async function completeBlockMoment({
   const fullMeal = missionResult.fullMealPaid ? bonus : 0;
 
   const bossWon =
-    result.checkpoint && result.checkpoint.kind !== "weekly" && result.checkpoint.passed;
+    result.checkpoint && isTricksterDuel(result.checkpoint) && result.checkpoint.passed;
 
   // Retries must award milestones from the original paid reward evidence.
   const reward = payload.milestoneReward ?? {

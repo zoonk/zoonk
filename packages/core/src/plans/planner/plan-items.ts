@@ -1,4 +1,5 @@
 import { type PlanItem, type PlanItemKind, type PlanItemStatus } from "@zoonk/db";
+import { type WeeklyActivity } from "../../sessions/brain-power";
 import { toIsoDate } from "./plan-calendar";
 import { getBossKey, getLessonKey, getSkillKey } from "./plan-units";
 import { type ScheduledEvent, type ScheduledUnit } from "./schedule-units";
@@ -23,6 +24,7 @@ export type PlannedItem = Omit<ExistingPlanItem, "id" | "position"> & {
   id: string | null;
   key: string;
   minutes: number;
+  weeklyActivity?: WeeklyActivity;
 };
 
 export function getItemKey(
@@ -99,6 +101,7 @@ function fromEvent(event: ScheduledEvent): PlannedItem {
     skillId: null,
     status: "todo",
     titleSnapshot: event.title,
+    ...(event.weeklyActivity && { weeklyActivity: event.weeklyActivity }),
   };
 }
 

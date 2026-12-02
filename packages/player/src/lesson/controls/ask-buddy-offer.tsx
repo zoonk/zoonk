@@ -11,7 +11,7 @@ import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context
 import { DidntGetItButton, hasDidntGetIt } from "./didnt-get-it-button";
 import { useStrugglePause } from "./use-struggle-pause";
 
-export function AskBuddyOffer({ reason }: { reason: "misses" | "pause" }) {
+function AskBuddyOffer() {
   const t = useExtracted();
   const buddy = useTutorBuddy();
   const asideShown = useTaskAsideShown();
@@ -46,11 +46,7 @@ export function AskBuddyOffer({ reason }: { reason: "misses" | "pause" }) {
       data-slot="lesson-ask-buddy-offer"
       ref={offerRef}
     >
-      <p>
-        {reason === "misses"
-          ? t("This one is tricky. {name} can explain it another way.", { name })
-          : t("Taking your time? {name} can explain it another way.", { name })}
-      </p>
+      <p>{t("Taking your time? {name} can explain it another way.", { name })}</p>
 
       <div className="flex flex-wrap gap-2">
         <Button
@@ -78,7 +74,7 @@ function StrugglePauseOffer({ step }: { step: ExplainingStep }) {
   const { screen } = useLessonPlayer();
   const isStuck = useStrugglePause(step);
 
-  return isStuck && !screen.quickCheck ? <AskBuddyOffer reason="pause" /> : null;
+  return isStuck && !screen.quickCheck ? <AskBuddyOffer /> : null;
 }
 
 export function ExplainingScreenHelp({ step }: { step: ExplainingStep }) {

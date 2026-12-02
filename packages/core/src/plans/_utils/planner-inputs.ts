@@ -10,6 +10,7 @@ import { toSkillStatus } from "../../learner/_utils/skill-status";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
+import { WEEKLY_CHECKPOINT_MINUTES } from "../planner/plan-days";
 import { type DifficultyBias, type PlanGraph, type PlanSettings } from "../planner/plan-state";
 import { type MockMiss, type SkillReadiness } from "../planner/skill-order";
 import { getLevelFloor } from "./level-bands";
@@ -205,8 +206,8 @@ export async function loadPlannerInputs({
     startLessonId,
     strongAreas: new Set([...strongAreas].toSorted()),
     unprovenWrittenSkillIds,
-    // Absent for a weekly challenge of questions, so those plans keep the inputs key they were saved with.
-    ...(weeklyCall && { weeklyCheckpointMinutes: CHECKPOINT_CALL_BLOCK_MINUTES }),
+    ...(goal.kind !== "exam" && { weeklyCheckpointMinutes: WEEKLY_CHECKPOINT_MINUTES }),
+    ...(weeklyCall && { weeklyConversationMinutes: CHECKPOINT_CALL_BLOCK_MINUTES }),
     writtenSkillIds,
     ...examFacts,
     ...(writing && { writing }),

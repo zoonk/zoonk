@@ -16,9 +16,12 @@ import { type ExplainingStep, getStruggleOffer } from "./_utils/lesson-struggle"
 import { type LessonPlayerState, getCurrentStep } from "./lesson-player-state";
 import { type LessonPlayerAnswer, type PlayableLibraryStep } from "./lesson-player-types";
 
-/** `reveal`: an opening guess with nothing picked shows its answer, counting for nothing. */
+/**
+ * `reveal`: an opening guess with nothing picked shows its answer, counting for nothing.
+ * `tryAgain`: a first miss the learner fixes themselves gives the answer back.
+ */
 type LessonPrimaryAction = {
-  action: "check" | "continue" | "reveal";
+  action: "check" | "continue" | "reveal" | "tryAgain";
   busy: boolean;
   disabled: boolean;
   label: QuestionAction;
@@ -34,6 +37,8 @@ export type LessonScreen = {
   progress: { current: number; total: number };
   segments: TaskSegment[];
   quickCheck: { current: number; total: number } | null;
+  /** The question came back after a miss: this is its second try. */
+  secondTry: boolean;
   step: PlayableLibraryStep | null;
   struggleOffer: ExplainingStep | null;
   unsentAnswer: boolean;
@@ -132,6 +137,10 @@ function getPrimaryAction(
     return { action: "continue", busy: false, disabled: false, label: "continue" };
   }
 
+  if (state.missedTry) {
+    return { action: "tryAgain", busy: false, disabled: false, label: "tryAgain" };
+  }
+
   const action = getAnswerAction(state, step);
   return state.phase === "checking" ? { ...action, busy: true, disabled: true } : action;
 }
@@ -169,17 +178,20 @@ function isDone(state: LessonPlayerState, index: number): boolean {
 
 function getDoneSegment(state: LessonPlayerState, index: number): TaskSegment {
   const stepId = state.queue[index] ?? "";
-
-  const verdict =
-    state.queue.indexOf(stepId) === index
-      ? state.firstVerdicts[stepId]
-      : state.results[stepId]?.isCorrect;
+  const isFirstCopy = state.queue.indexOf(stepId) === index;
+  const result = state.results[stepId];
+  const shown = isFirstCopy ? (state.firstAttempts[stepId]?.result ?? result) : result;
+  const verdict = isFirstCopy ? state.firstVerdicts[stepId] : result?.isCorrect;
 
   if (verdict === undefined) {
     return "read";
   }
 
-  return verdict ? "right" : "wrong";
+  if (verdict) {
+    return "right";
+  }
+
+  return shown && shown.score !== null && shown.score > 0 ? "almost" : "wrong";
 }
 
 function endsOnMap(state: LessonPlayerState): boolean {
@@ -200,7 +212,11 @@ function getSegments(state: LessonPlayerState): TaskSegment[] {
       return getDoneSegment(state, index);
     }
 
-    return index === state.position ? "current" : "ahead";
+    if (index === state.position) {
+      return "current";
+    }
+
+    return state.queue.indexOf(state.queue[index] ?? "") < index ? "returns" : "ahead";
   });
 
   return endsOnMap(state) ? [...screens, getMapSegment(state)] : screens;
@@ -214,7 +230,10 @@ const MAP_PRIMARY: LessonPrimaryAction = {
 };
 
 function getProgress(segments: TaskSegment[]): LessonScreen["progress"] {
-  const done = segments.filter((segment) => segment !== "ahead" && segment !== "current");
+  const done = segments.filter(
+    (segment) => segment !== "ahead" && segment !== "current" && segment !== "returns",
+  );
+
   return { current: done.length, total: segments.length };
 }
 
@@ -254,6 +273,7 @@ export function getLessonScreen(state: LessonPlayerState): LessonScreen {
       state.phase === "feedback" && step ? getHyperdriveStreak({ state, stepId: step.id }) : null,
     progress: getProgress(segments),
     quickCheck: state.quickCheck ? { current: state.position, total: state.queue.length } : null,
+    secondTry: !state.quickCheck && step !== null && state.queue.indexOf(step.id) < state.position,
     segments,
     step,
     struggleOffer: getStruggleOffer(state),

@@ -24,7 +24,7 @@ import { useChallengeName } from "./checkpoint-labels";
 import { CheckpointOptions } from "./checkpoint-options";
 import { getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
-import { TricksterShield, TricksterShieldPlates } from "./trickster-shield";
+import { type DuelBeat, TricksterShield, TricksterShieldPlates } from "./trickster-shield";
 import { useVerdictReactions } from "./use-verdict-reactions";
 
 const PERCENT = 100;
@@ -58,6 +58,14 @@ function useDuelNumbers() {
   ];
 
   return { position, question, score, segments, total: score.questions };
+}
+
+function getDuelBeat(feedback: { isCorrect: boolean } | null): DuelBeat | null {
+  if (!feedback) {
+    return null;
+  }
+
+  return feedback.isCorrect ? "hit" : "block";
 }
 
 function getVerdictResult(verdict: { isCorrect: boolean } | null) {
@@ -269,7 +277,8 @@ function useDuelAside(): TaskFrameAside {
 
 export function CheckpointDuelView() {
   const t = useExtracted();
-  const { checkpoint } = useCheckpointScreen();
+  const { checkpoint, duel } = useCheckpointScreen();
+  const { feedback } = duel.state;
   const { position, question, score, segments, total } = useDuelNumbers();
   const aside = useDuelAside();
   const error = useCheckpointError();
@@ -284,10 +293,13 @@ export function CheckpointDuelView() {
   const shieldThenQuestions = (
     <>
       <TricksterShield
+        beat={getDuelBeat(feedback)}
         broken={score.correct}
+        chances={total - checkpoint.passMark + 1}
         className="with-aside:hidden"
         held={score.decision === "lost"}
         label={label}
+        misses={score.answered - score.correct}
         segments={checkpoint.passMark}
         value={value}
       />

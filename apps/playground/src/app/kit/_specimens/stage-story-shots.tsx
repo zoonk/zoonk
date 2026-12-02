@@ -10,11 +10,10 @@ import {
 import { TricksterArt } from "@zoonk/learn/checkpoints/trickster-art";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { ArrowUpIcon, BrainIcon, RotateCcwIcon } from "lucide-react";
+import { DAY_MS, MONDAY } from "./specimen-dates";
 import { type StageShot } from "./stage-screen";
 import { Answers, BrainPower, Buddy, LESSON, Time } from "./stage-shot-parts";
 
-const MONDAY = Date.parse("2026-11-30T00:00:00Z");
-const DAY_MS = 86_400_000;
 const TODAY_INDEX = 4;
 const WEEK_DONE = [true, true, false, true, true, false, false];
 

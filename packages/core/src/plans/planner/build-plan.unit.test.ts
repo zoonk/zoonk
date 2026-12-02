@@ -369,21 +369,16 @@ describe(buildPlan, () => {
     });
   });
 
-  it("adds a weekly checkpoint from the second week on, which takes that day's time", () => {
+  it("budgets the smaller fight from the second week and gives the phase fight its own week", () => {
     const lessons = Array.from({ length: 30 }, (_, index) => lesson(`l${index}`, ["s1"]));
     const plan = buildPlan(planInput({ lessons }));
-    const checkpoints = plan.items.filter((item) => item.kind === "checkpoint");
+    const checkpoints = plan.items.filter((item) => item.weeklyActivity === "trickster");
 
-    expect(checkpoints.map((item) => toIsoDate(item.scheduledFor ?? TODAY))).toStrictEqual([
+    expect(checkpoints.map(({ scheduledFor }) => toIsoDate(scheduledFor ?? TODAY))).toStrictEqual([
       "2026-10-11",
-      "2026-10-18",
     ]);
 
-    expect(
-      plan.items.some(
-        (item) => item.kind === "lesson" && toIsoDate(item.scheduledFor ?? TODAY) === "2026-10-11",
-      ),
-    ).toBe(false);
+    expect(checkpoints[0]?.minutes).toBe(8);
   });
 
   it("puts nothing more on a day the learner already studied, pinned to a Sunday", () => {
@@ -421,7 +416,7 @@ describe(buildPlan, () => {
   });
 
   it("moves the week's checkpoint to Monday and gives Sunday its lessons back", () => {
-    const lessons = Array.from({ length: 30 }, (_, index) => lesson(`l${index}`, ["s1"]));
+    const lessons = Array.from({ length: 65 }, (_, index) => lesson(`l${index}`, ["s1"]));
 
     const plan = buildPlan(
       planInput({
@@ -432,12 +427,16 @@ describe(buildPlan, () => {
 
     const checkpoints = plan.items.filter((item) => item.kind === "checkpoint");
 
-    expect(
-      checkpoints.map((item) => [item.key, toIsoDate(item.scheduledFor ?? TODAY)]),
-    ).toStrictEqual([
-      ["checkpoint:2026-10-12", "2026-10-12"],
-      ["checkpoint:2026-10-18", "2026-10-18"],
-    ]);
+    expect(checkpoints).toContainEqual(
+      expect.objectContaining({
+        scheduledFor: fromIsoDate("2026-10-12"),
+        weeklyActivity: "trickster",
+      }),
+    );
+
+    expect(checkpoints.some((item) => toIsoDate(item.scheduledFor ?? TODAY) === "2026-10-18")).toBe(
+      false,
+    );
 
     expect(
       plan.items.some(

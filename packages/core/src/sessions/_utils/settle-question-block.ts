@@ -9,6 +9,7 @@ import {
   capExtraPractice,
   getAnswersEnergyDelta,
   getOutcomeBonus,
+  isTricksterDuel,
 } from "../brain-power";
 import { getBlockMinutes } from "../daily-goal";
 import { type MissionCompletionSource } from "../missions/settle-missions";
@@ -99,7 +100,7 @@ async function getBlockBrainPower(
 
   const outcome: BlockOutcome = {
     capsulesOpened: countOpenedCapsules(prepared),
-    checkpoint: checkpoint ? { kind: checkpoint.kind, passed: checkpoint.passed } : null,
+    checkpoint,
     firstLessonCompletion: false,
     skillsMastered: masteryRewards.mastered.length,
     skillsSolid: masteryRewards.solid.length,
@@ -197,17 +198,16 @@ export async function settleLockedQuestionBlock(
     userId,
   });
 
-  // A lost phase checkpoint retries tomorrow; a finished weekly challenge does not.
-  const done = checkpoint ? checkpoint.passed || checkpoint.kind === "weekly" : true;
+  const lost = checkpoint !== null && isTricksterDuel(checkpoint) && !checkpoint.passed;
 
   let certificateCodes: string[] = [];
 
   if (payload.planItemId) {
     const item = { planItemId: payload.planItemId, userId };
 
-    if (!done) {
+    if (lost && checkpoint.weeklyActivity !== "trickster") {
       await moveLostCheckpoint(tx, { ...item, localDate: session.localDate });
-    } else if (await isPlanItemFinished(tx, { block, ...item })) {
+    } else if (!lost && (await isPlanItemFinished(tx, { block, ...item }))) {
       certificateCodes = await completePlanItem(tx, { ...item, now: lock.completedAt });
     }
   }
@@ -240,7 +240,7 @@ export async function settleLockedQuestionBlock(
       payload: {
         ...payload,
         milestoneReward: {
-          bossWon: checkpoint !== null && checkpoint.kind !== "weekly" && checkpoint.passed,
+          bossWon: checkpoint !== null && isTricksterDuel(checkpoint) && checkpoint.passed,
           brainPower: progress.brainPower,
         },
         settledBySkip,

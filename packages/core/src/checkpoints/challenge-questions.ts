@@ -1,5 +1,5 @@
-import "server-only";
 import { createHash } from "node:crypto";
+import "server-only";
 import { type Goal, type PlanItem, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -14,6 +14,7 @@ import {
   type PlacementQuickFormat,
   getPlacementQuickFormat,
 } from "../learner/placement/placement-quick-format";
+import { getWeeklyActivity } from "../plans/_utils/selected-item-contract";
 import { parsePlanGraph, parsePlanPhases } from "../plans/planner/plan-state";
 import { loadExamStructure } from "../sessions/_utils/exam-structure";
 import { loadExamPrepAccess } from "../sessions/_utils/load-exam-access";
@@ -25,6 +26,7 @@ import { findNextWeeklyItem, loadWeekSkillIds } from "./_utils/load-weekly-chall
 import { findOwnedChallenge } from "./_utils/owned-challenge";
 import {
   type ChallengeQuestionWrite,
+  WEEKLY_TRICKSTER_QUESTIONS,
   getBossSkillIds,
   planChallengeWrites,
 } from "./checkpoint-rules";
@@ -172,6 +174,7 @@ async function planWrites({
       questions: candidates.filter((candidate) => candidate.skillId === skillId).length,
       skillId,
     })),
+    getWeeklyActivity(item) === "trickster" ? WEEKLY_TRICKSTER_QUESTIONS : undefined,
   );
 
   return { key, writes };

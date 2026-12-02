@@ -1,4 +1,5 @@
 import { once } from "@zoonk/utils/once";
+import { type WeeklyActivity } from "../../sessions/brain-power";
 import { findDayIndex, findDayIndexFrom } from "./day-index";
 import { type StudyPortion, getUnitStudy } from "./interval-study-minutes";
 import { closeWhatFits, makeRoomForOutcomes } from "./outcome-room";
@@ -16,6 +17,7 @@ export type FixedEvent = {
   ownPhase?: number;
   replacesDay: boolean;
   title: string;
+  weeklyActivity?: WeeklyActivity;
 };
 
 export type DayShape = {
