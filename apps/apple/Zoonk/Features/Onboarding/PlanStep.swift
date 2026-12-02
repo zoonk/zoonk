@@ -605,7 +605,7 @@ private struct PlanReveal: View {
   private func heading(_ goal: LearnerGoal) -> some View {
     StepHeader(
       title: Text(.planReady), description: Text(verbatim: goal.displayName),
-      linesUpWithSteps: false)
+      linesUpWithSteps: false, buddy: .cheer)
   }
 
   /// Main's `RevealPlan`: what the learner chose, to check before starting: the time a day and
@@ -615,7 +615,8 @@ private struct PlanReveal: View {
   private func planSections(goal: LearnerGoal, titled: Bool) -> some View {
     Section {
       VStack(alignment: .leading, spacing: 20) {
-        RevealReadouts(plan: plan, isExam: goal.kind == .exam)
+        RevealReadouts(
+          context: PlanContext(goal: goal, plan: plan, adjust: { adjusting = $0 }, show: { _ in }))
         ForEach(plan.examChoices) { choice in
           if let line = choice.followingLine {
             PlanChoiceLine(line: line) { adjusting = .choice(choice.group) }

@@ -43,12 +43,12 @@ struct PlanSummary: View {
         HStack(alignment: .lastTextBaseline, spacing: 12) {
           standingReadout
           Spacer(minLength: 0)
-          endReadout
+          PlanEndReadout(context: context)
         }
 
         VStack(alignment: .leading, spacing: 4) {
           standingReadout
-          endReadout
+          PlanEndReadout(context: context)
         }
       }
 
@@ -128,54 +128,6 @@ struct PlanSummary: View {
     }
   }
 
-  // MARK: Until when
-
-  /// The days left to a date the learner or the exam set, else the month the plan finishes.
-  @ViewBuilder private var endReadout: some View {
-    let plan = context.plan
-    let isExam = context.goal.kind == .exam
-
-    if let days = daysLeft, isExam || !plan.schedule.targetDateEstimated {
-      FigureLine(
-        days == 0
-          ? AttributedString(
-            localized: "**Today**", table: "Plan",
-            comment: "The Plan's readout on the goal's own day")
-          : AttributedString(
-            localized: "**\(days)** days left", table: "Plan",
-            comment: "The days left to the goal's date on the Plan, the number drawn large"))
-    } else if let finish = plan.roadmapFinish(isExam: isExam) {
-      HStack(alignment: .firstTextBaseline, spacing: 6) {
-        Image(systemName: "flag")
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-          .accessibilityHidden(true)
-
-        MonthYear(isoDate: finish.isoDate, style: .momentReadout)
-      }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(
-        Text(
-          "You finish \(PlanDate.finishText(finish.isoDate, grain: .month))", tableName: "Plan",
-          comment: "Spoken for the flag and month on the Plan's top, like \"You finish March 2027\""
-        ))
-    }
-  }
-
-  /// Main's `getPlanDaysLeft`: a paused goal counts no days down to its own date; an exam's comes
-  /// all the same.
-  private var daysLeft: Int? {
-    let plan = context.plan
-
-    guard let targetDate = plan.schedule.targetDate, targetDate >= plan.today,
-      context.goal.kind == .exam || !context.isPaused
-    else {
-      return nil
-    }
-
-    return PlanDate.days(from: plan.today, to: targetDate)
-  }
-
   // MARK: The phases
 
   /// For an exam it's the door to the whole path: the current phase's name and the exam's day
@@ -251,6 +203,57 @@ struct PlanSummary: View {
     return PlanDate.format(
       finish.isoDate, finish.grain == .day ? .row : .rowMonth, today: context.plan.today,
       year: .always)
+  }
+}
+
+/// Main's `PlanEndReadout`: until when, as the days left to a date the learner or the exam set,
+/// else the month the plan finishes, on the Plan's top and the plan's reveal.
+struct PlanEndReadout: View {
+  let context: PlanContext
+
+  var body: some View {
+    let plan = context.plan
+    let isExam = context.goal.kind == .exam
+
+    if let days = daysLeft, isExam || !plan.schedule.targetDateEstimated {
+      FigureLine(
+        days == 0
+          ? AttributedString(
+            localized: "**Today**", table: "Plan",
+            comment: "The Plan's readout on the goal's own day")
+          : AttributedString(
+            localized: "**\(days)** days left", table: "Plan",
+            comment: "The days left to the goal's date on the Plan, the number drawn large"))
+    } else if let finish = plan.roadmapFinish(isExam: isExam) {
+      HStack(alignment: .firstTextBaseline, spacing: 6) {
+        Image(systemName: "flag")
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+          .accessibilityHidden(true)
+
+        MonthYear(isoDate: finish.isoDate, style: .momentReadout)
+      }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(
+        Text(
+          "You finish \(PlanDate.finishText(finish.isoDate, grain: .month))", tableName: "Plan",
+          comment: "Spoken for the flag and month on the Plan's top, like \"You finish March 2027\""
+        ))
+    }
+  }
+
+  /// Main's `getPlanDaysLeft`: a paused goal counts no days down to its own date; an exam's comes
+  /// all the same.
+  private var daysLeft: Int? {
+    let plan = context.plan
+
+    guard let targetDate = plan.schedule.targetDate, targetDate >= plan.today,
+      context.goal.kind == .exam || !context.isPaused
+    else {
+      return nil
+    }
+
+    return PlanDate.days(from: plan.today, to: targetDate)
   }
 }
 
