@@ -216,6 +216,22 @@ export const KIT_PIECES = [
       "Days as a grid of weeks, a row a week from the learner's first one, with each day's value on hover or the arrow keys. A year is the calendar of days that scrolls sideways.",
     title: "Week grid",
   },
+  {
+    file: "packages/learn/src/checkpoints/trickster-shield.tsx",
+    id: "duel-header",
+    states: [
+      { id: "live", label: "Try it" },
+      { id: "start", label: "First question" },
+      { id: "mid", label: "Mid-duel" },
+      { id: "last", label: "One miss left" },
+      { id: "won", label: "Won" },
+      { id: "lost", label: "Lost" },
+      { id: "long", label: "A long duel" },
+    ],
+    summary:
+      "A duel's header: the Trickster's face, his shield as plates that break one by one, and the misses the learner can afford as rings. A hit slams a plate in; a block lands a ring.",
+    title: "The duel's header",
+  },
 ] as const satisfies readonly KitPiece[];
 
 export type KitPieceId = (typeof KIT_PIECES)[number]["id"];

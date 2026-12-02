@@ -115,6 +115,7 @@
     "./chapter/chapter-screen": "./src/chapter/chapter-screen.tsx",
     "./checkpoints/checkpoint-screen": "./src/checkpoints/checkpoint-screen.tsx",
     "./checkpoints/trickster-art": "./src/checkpoints/trickster-art.tsx",
+    "./checkpoints/trickster-shield": "./src/checkpoints/trickster-shield.tsx",
     "./code/code-listing": "./src/code/code-listing.tsx",
     "./code/highlight-code": "./src/code/highlight-code.ts",
     "./code/program-output": "./src/code/program-output.tsx",
