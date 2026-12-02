@@ -70,6 +70,10 @@
         <item quantity="other">%1$d of %2$d phases done</item>
     </plurals>
     <string name="plan_today">Today</string>
+    <!-- The exam preparation readout at the Plan's top, big over its phases: "14% prepared". -->
+    <string name="plan_readout_prepared">%1$s prepared</string>
+    <!-- How much of the plan is done, big at the Plan's top: "3% done". -->
+    <string name="plan_readout_done">%1$s done</string>
     <string name="plan_mock_exam">Mock exam</string>
     <!-- Names the day the plan works out it finishes when the learner set no end date: beside the flag in the roadmap's legend, and as the label of that date in the plan's settings. -->
     <string name="plan_roadmap_you_finish">You finish</string>

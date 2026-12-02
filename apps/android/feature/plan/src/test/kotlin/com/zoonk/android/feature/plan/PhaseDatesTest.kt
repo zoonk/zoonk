@@ -173,7 +173,6 @@ class PhaseDatesTest {
 
         assertEquals(PlanEnd(day("2026-12-05"), estimate = false, month = false), shaped.finish(LEARN))
         assertEquals(day(EXAM_DAY), shaped.finish(EXAM)?.date)
-        assertNull(shaped.overrun(LEARN))
     }
 
     @Test
@@ -238,135 +237,14 @@ class PhaseDatesTest {
         assertEquals(listOf(0L, 2L), shaped.roadmapPhases.map { it.index })
     }
 
-    @Test
-    fun theAxisDatesTheCurrentPhaseAndEachAfterItButNotTheLast() {
-        assertEquals(setOf(0L, 1L), axis(threePhases("2026-11-20", "2026-12-01", "2026-12-10")))
-    }
-
-    @Test
-    fun theAxisDatesADayOnceWhenTwoPhasesEndOnIt() {
-        assertEquals(setOf(1L), axis(threePhases("2026-11-20", "2026-11-20", "2026-12-01")))
-    }
-
-    @Test
-    fun theAxisLeavesNoDateForAFinishedPhase() {
-        assertEquals(setOf(1L), axis(threePhases("2026-11-10", "2026-11-20", "2026-12-01", states = listOf("done", "current"))))
-    }
-
-    @Test
-    fun theAxisLeavesTheCurrentPhaseEndingTodayToTodayOnTheLearnersDay() {
-        val learnersDay = "2026-11-16"
-        val shaped = threePhases(learnersDay, "2026-11-25", "2026-12-01")
-        assertEquals(setOf(1L), axis(shaped, today = learnersDay))
-        assertEquals(setOf(0L, 1L), axis(shaped))
-    }
-
-    @Test
-    fun theAxisLeavesAPhaseEndingOnTheGoalsDayToTheGoalsDate() {
-        val shaped =
-            planOf(
-                phase(0, "current", "2026-11-20"),
-                phase(1, end = EXAM_DAY),
-                phase(2, end = EXAM_DAY),
-                target = EXAM_DAY,
-                targetEstimated = true,
-            )
-        assertEquals(setOf(0L), axis(shaped, goalKind = EXAM))
-    }
-
-    @Test
-    fun theAxisLeavesAnyPhaseEndingOnTheLearnersTodayToToday() {
-        assertEquals(emptySet<Long>(), axis(threePhases(TODAY, TODAY, "2026-12-01")))
-    }
-
-    @Test
-    fun theAxisDatesOnlyThePhasesTheRoadmapDraws() {
-        val shaped =
-            planOf(
-                phase(0, "current", "2026-11-20"),
-                phase(1, "leftOut", "2026-11-25"),
-                phase(2, end = "2026-12-01"),
-                phase(3, end = "2026-12-10"),
-                phase(4, end = "2027-01-10", kind = "afterExam"),
-            )
-        assertEquals(setOf(0L, 2L), axis(shaped))
-    }
-
-    @Test
-    fun theAxisDatesAShortPlansPhasesOnceEach() {
-        val shaped =
-            planOf(
-                phase(0, "current", "2026-11-16", short = short(1, 2)),
-                phase(1, end = "2026-11-18", short = short(3, 4)),
-                phase(2, end = "2026-11-19", short = short(5, 5)),
-                shortPlan = true,
-            )
-        assertEquals(setOf(0L, 1L), axis(shaped))
-    }
-
-    @Test
-    fun theAxisDatesNothingOnAOnePhasePlanWhoseEndIsTheGoals() {
-        assertEquals(emptySet<Long>(), axis(planOf(phase(0, "current", "2026-12-01"))))
-    }
-
-    @Test
-    fun theAxisDatesNothingWhileNoPhaseIsUnderWay() {
-        assertEquals(emptySet<Long>(), axis(threePhases("2026-11-20", "2026-12-01", "2026-12-10", states = listOf("upcoming"))))
-    }
-
-    /** The reviewer's plan: the last phase under way ends today, the goal's day. */
+    /** The last phase under way ends today, the goal's day. */
     private val endsToday = planOf(phase(0, "done", "2026-11-10"), phase(1, "current", TODAY), target = TODAY)
-
-    @Test
-    fun theAxisLeavesTheGoalsDayToTodayWhenItsTheLearnersToday() {
-        assertNull(endsToday.axisFinish(LEARN, day(TODAY)))
-    }
 
     @Test
     fun theListAndTheFinishRowStillNameTheGoalsDayAndThePhasesEnd() {
         assertEquals(PlanEnd(day(TODAY), estimate = false, month = false), endsToday.finish(LEARN))
         assertEquals(PlanEnd(day(TODAY), estimate = false, month = false), endsToday.phaseEnd(endsToday.phases[1]))
     }
-
-    @Test
-    fun theAxisDatesTheGoalsDayWhenItsAnotherDay() {
-        assertEquals(PlanEnd(day(TODAY), estimate = false, month = false), endsToday.axisFinish(LEARN, day("2026-11-14")))
-    }
-
-    @Test
-    fun theAxisDatesTheGoalsDayWhileNoPhaseIsUnderWayWithNoTodayToSayIt() {
-        val notStarted = planOf(phase(0, end = TODAY), target = TODAY)
-        assertTrue(notStarted.axisFinish(LEARN, day(TODAY))?.date == day(TODAY))
-    }
-
-    private fun axis(
-        shaped: Plan,
-        goalKind: LearnerSummaryGoal.Kind = LEARN,
-        today: String = TODAY,
-    ) = shaped.axisDatedPhases(goalKind, day(today))
-
-    /** Three phases ending on these days, the first under way unless [states] say otherwise. */
-    private fun threePhases(
-        vararg ends: String,
-        states: List<String> = emptyList(),
-    ) = planOf(
-        *ends
-            .mapIndexed { index, end ->
-                phase(
-                    index,
-                    states.getOrElse(index) {
-                        if (index ==
-                            0
-                        ) {
-                            "current"
-                        } else {
-                            "upcoming"
-                        }
-                    },
-                    end,
-                )
-            }.toTypedArray(),
-    )
 
     private fun planOf(
         vararg phases: String,

@@ -15,22 +15,22 @@ import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h1600dp")
-class PlanNumbersTest {
+class PlanSummaryTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun aPausedGoalKeepsTheScheduleItResumesTo() {
+    fun aPausedGoalStandsPaused() {
         val summary = learnerSummary()
         val goal = summary.goals.first().copy(status = LearnerSummaryGoal.Status.PAUSED)
         val page = PlanPageState(goal, learnPlan(), summary)
 
         compose.setContent {
             ZoonkTheme {
-                PlanNumbers(page, standing = null, variant = NumberVariant.Tiles, links = PlanLinks(rememberAppNavigator(), page))
+                PlanSummary(page, standing = null, links = PlanLinks(rememberAppNavigator(), page))
             }
         }
 
-        compose.onNodeWithText("Schedule").assertIsDisplayed()
+        compose.onNodeWithText("Paused").assertIsDisplayed()
     }
 }
