@@ -22,10 +22,15 @@ const OWN_START_SCREENS: ReadonlySet<StudyBlock["screen"]> = new Set([
  * Up next is drawn in place unless the next stop has a screen of its own to open on: a challenge, a
  * mock, a writing task and a mistakes practice start on theirs, and a lesson still being written
  * (or one whose writing failed) waits on the session's, which follows its run and holds the wait's
- * quiz.
+ * quiz. A cap holds the stop whatever its lesson's state, and its screen waits for nothing, so
+ * that one is drawn in place too.
  */
-function opensElsewhere(block: Pick<StudyBlock, "kind" | "lesson" | "screen">): boolean {
-  return OWN_START_SCREENS.has(block.screen) || getQueuedLesson(block) !== "ready";
+function opensElsewhere({ availability, block }: NonNullable<StudyMomentView["next"]>): boolean {
+  if (OWN_START_SCREENS.has(block.screen)) {
+    return true;
+  }
+
+  return availability?.status !== "limitReached" && getQueuedLesson(block) !== "ready";
 }
 
 function getNext(moment: StudyMomentView) {
@@ -89,7 +94,7 @@ export function SessionStory({
   const host = useStoryHost();
   const { track } = useLearnAnalytics();
   const next = getNext(moment);
-  const upNext = next && !opensElsewhere(next.block) ? host?.renderUpNext : undefined;
+  const upNext = next && !opensElsewhere(next) ? host?.renderUpNext : undefined;
   const testChapterId = onStartTestOut ? getTestChapterId(moment) : null;
 
   const extra = (offer || testChapterId) && (
