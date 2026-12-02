@@ -44,10 +44,14 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPlaceHandle
 import com.zoonk.android.feature.activities.ActivityPlaceTrack
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ExplainLine
+import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.PlaceOrientation
 import com.zoonk.android.feature.activities.axisTitle
 import com.zoonk.android.feature.activities.drawPlotAxes
@@ -57,6 +61,7 @@ import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.components.LinearScale
 import com.zoonk.android.ui.components.TICK_LABEL_GAP
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
@@ -76,6 +81,7 @@ val lineCrossingRenderer =
         badge = { ActivityBadge(R.string.activities_geometry_badge_move_curve, R.drawable.ic_swap_horiz) },
         canvas = { LineCrossingActivity(it) },
         showsData = { true },
+        explain = ActivityExplain({ !it.isCorrect }) { LineCrossingExplain(it) },
     )
 
 private typealias LineCrossingFields = PlayableLibraryStepActivityContentLineCrossingFields
@@ -189,27 +195,35 @@ private fun LineCrossingActivity(props: ActivityProps) {
                 ChangeRow(fields.yLabel, yChange, isVertical = true)
                 ChangeRow(fields.xLabel, xChange, isVertical = false)
             }
-        } else if (!props.isChecked) {
-            ActivityCanvasLabel(stringResource(R.string.activities_geometry_line_hint))
+        } else {
+            // Checked, the drag hint keeps its room; the chart draws what happened beside the learner's line.
+            ActivityCanvasLabel(
+                stringResource(R.string.activities_geometry_line_hint),
+                if (props.isChecked) Modifier.reservesRoom() else Modifier,
+            )
+        }
+    }
+}
+
+/** Which line really moved and which way, with what the learner's own move got wrong. */
+@Composable
+private fun LineCrossingExplain(checked: ActivityChecked) {
+    val fields = (checked.content as LineCrossingContent).value.fields
+    val shifted = fields.lines.firstOrNull { it.id == fields.shift.line } ?: return
+    val axis = LineCrossingModel.axis(fields.shift.direction)
+    val realOffset = LineCrossingModel.offset(fields.shift.direction, fields.shift.amount)
+    val answer = checked.answer.curveShift
+    val feedback =
+        when {
+            answer == null -> null
+            answer.curve != fields.shift.line -> fields.feedback.wrongLine
+            answer.direction.name != fields.shift.direction.name -> fields.feedback.wrongDirection
+            else -> null
         }
 
-        if (showsAnswer && shifted != null) {
-            val feedback =
-                when {
-                    content.check !is InteractionCheckValue -> null
-                    movedId != fields.shift.line || !moved -> fields.feedback.wrongLine
-                    LineCrossingModel.direction(movedBy, axis) != fields.shift.direction -> fields.feedback.wrongDirection
-                    else -> null
-                }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    movedText(shifted, realOffset, axis),
-                    color = MaterialTheme.colorScheme.onTertiaryContainer,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                )
-                feedback?.let { RichText(it, style = MaterialTheme.typography.bodyMedium) }
-            }
-        }
+    ExplainLines {
+        val note: (@Composable () -> Unit)? = feedback?.let { text -> @Composable { RichText(text) } }
+        ExplainLine(note = note) { Text(movedText(shifted, realOffset, axis)) }
     }
 }
 
