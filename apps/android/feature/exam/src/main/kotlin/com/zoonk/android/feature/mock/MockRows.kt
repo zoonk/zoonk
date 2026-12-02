@@ -4,10 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Dp
 import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -83,21 +80,6 @@ fun MockListRow(
     )
 }
 
-/**
- * Whether a list of mock rows [width] wide puts its facts under their lines: all of them once one
- * would squeeze its title (large fonts, narrow windows), so the rows keep one shape.
- */
-@Composable
-fun factsUnderLines(
-    facts: List<String>,
-    width: Dp,
-): Boolean {
-    val measurer = rememberTextMeasurer()
-    val style = factStyle()
-    val limit = with(LocalDensity.current) { width.toPx() } * TRAILING_SHARE
-    return facts.any { measurer.measure(it, style).size.width > limit }
-}
-
 @Composable
 private fun factStyle() = MaterialTheme.zoonkType.data
 
@@ -119,5 +101,3 @@ fun MockEntryButton(
         Text(stringResource(if (running) R.string.mock_continue else R.string.mock_take))
     }
 }
-
-private const val TRAILING_SHARE = 0.3f

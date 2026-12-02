@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.mock.result
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -21,19 +20,24 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.exam.AreaDot
+import com.zoonk.android.feature.exam.areaSubjects
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockResult
 import com.zoonk.api.models.MockResultAreasInner
 import com.zoonk.api.models.MockResultTopicsInner
@@ -60,11 +64,13 @@ internal fun Breakdown(
         return
     }
 
+    val subjects = areaSubjects(result.areas.map { it.name })
+
     ResultSection(stringResource(R.string.mock_result_by_area)) {
         Column {
-            result.areas.forEachIndexed { index, area ->
+            result.areas.sortedWith(widestFirst).forEachIndexed { index, area ->
                 if (index > 0) HorizontalDivider()
-                AreaRow(area, result.topics.filter { it.area == area.name }, opened, onToggle)
+                AreaRow(area, subjects[area.name] ?: Subject.General, result.topics.filter { it.area == area.name }, opened, onToggle)
             }
         }
     }
@@ -84,6 +90,7 @@ internal fun ResultSection(
 @Composable
 private fun AreaRow(
     area: MockResultAreasInner,
+    subject: Subject,
     topics: List<MockResultTopicsInner>,
     opened: List<String>,
     onToggle: (String) -> Unit,
@@ -91,16 +98,16 @@ private fun AreaRow(
     val score = area.score?.let { scoreRange(it.low, it.high) } ?: rightOf(area.correct, area.total)
     val key = "$AREA${area.name}"
     val open = key in opened
-    val state = stringResource(if (open) R.string.disclosure_expanded else R.string.disclosure_collapsed)
     val folds = topics.isNotEmpty()
 
     Column {
-        com.zoonk.android.ui.components.ListRow(
-            headline = { Text(area.name) },
-            modifier = Modifier.bleed(com.zoonk.android.ui.components.LIST_ITEM_INSET),
+        ListRow(
+            headline = { Text(area.name, fontWeight = FontWeight.Medium) },
+            modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = if (folds) ({ onToggle(key) }) else null,
             expanded = open.takeIf { folds },
-            meta = { Text(score) },
+            leading = { AreaDot(subject) },
+            meta = { Text(score, style = MaterialTheme.zoonkType.data) },
         )
         if (open) {
             Column(Modifier.padding(start = 16.dp, bottom = 8.dp)) {
@@ -109,6 +116,9 @@ private fun AreaRow(
         }
     }
 }
+
+/** The widest range first: the subject the estimate is least sure of. */
+private val widestFirst = compareByDescending<MockResultAreasInner> { area -> area.score?.let { it.high - it.low } ?: 0.0 }
 
 private val worstFirst =
     compareBy<MockResultTopicsInner> { it.correct.toDouble() / it.total }.thenByDescending { it.total }

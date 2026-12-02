@@ -113,6 +113,7 @@ fun ItemLine(
     text: String,
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     val code = remember(text) { readWholeCodeFence(text) }
     if (code != null) {
@@ -120,7 +121,7 @@ fun ItemLine(
         return
     }
 
-    RichTextLine(itemLine(text), modifier, style)
+    RichTextLine(itemLine(text), modifier, style, maxLines)
 }
 
 /** An item line as [ItemLine] shows it, with the words TalkBack says for its math. */

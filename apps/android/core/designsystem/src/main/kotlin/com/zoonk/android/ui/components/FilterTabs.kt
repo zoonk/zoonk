@@ -77,8 +77,10 @@ fun FilterChips(
                 colors =
                     FilterChipDefaults.filterChipColors(
                         labelColor = MaterialTheme.colorScheme.onSurface,
+                        iconColor = MaterialTheme.colorScheme.onSurface,
                         selectedContainerColor = MaterialTheme.colorScheme.primary,
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
                     ),
                 border =
                     FilterChipDefaults.filterChipBorder(

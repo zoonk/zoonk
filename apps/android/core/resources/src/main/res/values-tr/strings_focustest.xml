@@ -9,9 +9,7 @@
   "focustest_done": "e15addfe2cb2e3ced70db8af97ff5d91835db3a4b5cbf9dff12c50a825ea6e22",
   "focustest_find_focus": "6930e1d30f1c8369c434e3a3f69157700cb5c6d949d929014e092e00f6d754fc",
   "focustest_find_start": "4cc6a7b681fbce894da16553bcd34b61010786744c14c44f7cdde114a6076d4d",
-  "focustest_from_basics": "8b4108ea463d5160a117097914290e069937bccf8c32e22136a9c41a3996041c",
   "focustest_in_progress": "85387194816fb572883f0a5576339ffb6f01e0c0a8fb048d33e0233e6c8c50e8",
-  "focustest_lessons_skipped": "3fbd19a98ca0bd18d74b6b59167e281a6a37b2af3cf3bda58a715e89dfbe25d3",
   "focustest_listening_not_checked": "c0f1d8bd4a7768e86ce7f9d76957a19ecc2e5f402995d178e7ae0f01dcc5fba8",
   "focustest_many_unknown": "77e7ffc43f603a90e7f8e18d631ef7ae0c3aef63513adad8da6f2d5a5c692971",
   "focustest_not_known_yet": "004f73400d2279699da23f5e0aef2544712fcb1f9165cb85fee3a2369414ad13",
@@ -28,10 +26,7 @@
   "focustest_proposal_undone": "aeb4a9de4e06a6428e1fee3d485a11c2fa511c1ef58c20895dc6bd1d7aa9ee69",
   "focustest_result_current": "525f510e60512da7d81e9ac46dd83a8e5abad07572f2a36bd8a9751605e527ef",
   "focustest_result_declined": "d35ced93655e48486d44492fffec0f718828322b021e22b4e465e869d63a90cb",
-  "focustest_result_description": "95eafced20f4bf12fe48635f1c3558b167732760c79eb89c76b957615083bf75",
   "focustest_result_hand_picked": "87085c2f8e23e9ff5979cb74cac992bb1f32062116cb7fc335afcfd975f5be33",
-  "focustest_result_title": "7c7de4d9c8955ff270e534ebee64ea5f89c3da7827d933b95041e908d6b01082",
-  "focustest_see_all_subjects": "a4a72dad5a5ad4affe0d18da1428789415c68fd9878aea4e209b1946c89d7136",
   "focustest_see_my_result": "914b3fcd4f66021086ff7cc0be1b4eacd8fcd2eb7008fbeedf9ad1ce8d9b0dd0",
   "focustest_see_your_result": "4720f6a30d3c33a4f16ed6368d2b975e7faeefd146952748d9d24140e85d26d7",
   "focustest_session_questions": "bce89da9cf3414c3690f10048b80b5547a9d67c13d95e48dc75e26daec41c427",
@@ -39,7 +34,6 @@
   "focustest_skip_note": "ac83484e4b22c65dc511e2435159c6f213d5c98aea546c86bacbf9b0c15e67b6",
   "focustest_speaking_not_checked": "87676ccbcf6d89c7a3bc7af5b356e5c89d51c2837916529dd6c6890659940101",
   "focustest_start": "4ab9c05dc69e281186fe3fcafeadde580d66a38c885e89ca09ddafb4795bf7a9",
-  "focustest_starting_point_title": "130658eb4101d0dc8b94d717101a3b0ef7df71f3c490add2e08ac30b193c59b1",
   "focustest_subject_right": "dd9ae875db6708a3719d58b0368431bf861080627403069f98fa61a30787cc8e",
   "focustest_subjects": "c812afb6dfda2e49a1c6b915d0f34894c2f0ef1f5ccd615ba504d15d36c7cc63",
   "focustest_suggestion_body": "6bde3d8007cff10917b48a35cfe69a53aa030b71670010cba46cec96f49ea8e3",
@@ -66,27 +60,15 @@
     <string name="focustest_see_my_result">Sonucumu gör</string>
     <string name="focustest_many_unknown">Bu konuların çoğuna henüz çalışmadın mı? Sorun değil. Burada durup öğrenmeye başlayabilirsin.</string>
     <string name="focustest_answers_saved_title">Cevapların kaydedildi</string>
-    <!-- The test's result: the exam subjects that need the most study time, most needed first. -->
-    <string name="focustest_result_title">İşte odaklanman gereken branşlar</string>
-    <string name="focustest_result_description">Cevaplarına ve branşların sınavındaki ağırlığına göre belirlendi. Odaklanmak hiçbir branşı plandan çıkarmaz.</string>
     <plurals name="focustest_also_skips">
         <item quantity="one">Planın ayrıca zaten bildiğin %d dersi atlar.</item>
         <item quantity="other">Planın ayrıca zaten bildiğin %d dersi atlar.</item>
     </plurals>
-    <!-- The test's result when it suggests no subjects to focus on: where the plan starts. -->
-    <string name="focustest_starting_point_title">Başlangıç noktan belirlendi</string>
-    <plurals name="focustest_lessons_skipped">
-        <item quantity="one">Planın zaten bildiğin %d dersi atlıyor.</item>
-        <item quantity="other">Planın zaten bildiğin %d dersi atlıyor.</item>
-    </plurals>
-    <string name="focustest_from_basics">Planında her branş temelden başlar.</string>
     <string name="focustest_result_current">Planın bu branşlara daha fazla zaman ayırıyor.</string>
     <string name="focustest_result_hand_picked">Planın seçtiğin branşlara odaklanmaya devam ediyor. Testin önerdiği branşlar bunlar.</string>
     <!-- The learner answered “Not now” to giving these subjects more time, or undid it. -->
     <string name="focustest_result_declined">Planını olduğu gibi bıraktın. Testin önerdiği branşlar bunlar.</string>
     <string name="focustest_change_focus">Odağını değiştir</string>
-    <!-- Opens the list of every exam subject with how its Focus test questions went. -->
-    <string name="focustest_see_all_subjects">Tüm branşları gör</string>
     <string name="focustest_subjects">Branşlar</string>
     <!-- Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons. -->
     <string name="focustest_session_questions">Çalışırken bana birkaç soru daha sor</string>

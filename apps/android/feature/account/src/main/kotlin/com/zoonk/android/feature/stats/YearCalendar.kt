@@ -53,7 +53,7 @@ internal data class CalendarDay(
 )
 
 /**
- * Main's year calendars (Activity, Energy): a week per column from the first day the API sends,
+ * Main's year calendar (Statistics, Activity's year): a week per column from the first day the API sends,
  * which starts its week. Where the year's days would be too small to pick, it shows the last 26 weeks
  * and its title says so ([recentTitle]). A tapped day shows its date and value in a tooltip among the
  * days, never over the months. TalkBack reads [summary], then each day.
@@ -70,6 +70,8 @@ internal fun YearCalendar(
     summary: String,
     inspector: ChartInspector,
     modifier: Modifier = Modifier,
+    titled: Boolean = true,
+    wholeYear: Boolean = false,
 ) {
     if (days.isEmpty()) return
 
@@ -82,7 +84,7 @@ internal fun YearCalendar(
     fun fill(band: Int) = if (band == 0) track else lerp(track, color, shades[(band - 1).coerceIn(shades.indices)])
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val size = calendarSize(maxWidth, weeks.size)
+        val size = calendarSize(maxWidth, weeks.size, wholeYear)
         val shown = weeks.takeLast(size.weeks)
         val first = (weeks.size - shown.size) * DAYS_PER_WEEK
         val list = rememberLazyListState(initialFirstVisibleItemIndex = shown.lastIndex)
@@ -90,12 +92,12 @@ internal fun YearCalendar(
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FlowRow(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = if (titled) Arrangement.SpaceBetween else Arrangement.End,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                SectionHeader(if (size.recent) recentTitle else yearTitle)
-                Legend(low, high, (0..shades.size).map(::fill))
+                if (titled) SectionHeader(if (size.recent) recentTitle else yearTitle)
+                CalendarLegend(low, high, (0..shades.size).map(::fill))
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
@@ -118,7 +120,7 @@ internal fun YearCalendar(
                     LazyRow(
                         state = list,
                         modifier = Modifier.fillMaxWidth().semantics { contentDescription = summary },
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = if (size.scrolls) Arrangement.spacedBy(GAP) else Arrangement.SpaceBetween,
                     ) {
                         itemsIndexed(shown, key = { _, week -> week.first().date.toEpochDay() }) { weekIndex, week ->
                             Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
@@ -188,21 +190,25 @@ internal class CalendarSize(
     val cell: Dp,
     val weeks: Int,
     val recent: Boolean,
+    val scrolls: Boolean = false,
 )
 
 /**
- * The whole year when its days stay at least [FITTED_CELL_MIN] wide; otherwise its last [RECENT_WEEKS]
+ * The whole year when its days stay at least [FITTED_CELL_MIN] wide, or at that width scrolling sideways for [wholeYear]
+ * (main's `recentOnPhone={false}`, Activity's year); otherwise its last [RECENT_WEEKS]
  * weeks, as main's phone shows, each as wide as the column allows so weeks sit as close as days. That
  * column is under a year at the smallest cell, so a recent week is never wider than about 26 dp.
  */
 internal fun calendarSize(
     available: Dp,
     weeks: Int,
+    wholeYear: Boolean = false,
 ): CalendarSize {
     fun fitted(count: Int) = floor(((available + GAP) / count - GAP).value).dp
 
     val year = fitted(weeks)
     if (year >= FITTED_CELL_MIN) return CalendarSize(minOf(year, FITTED_CELL_MAX), weeks, recent = false)
+    if (wholeYear) return CalendarSize(FITTED_CELL_MIN, weeks, recent = false, scrolls = true)
 
     val recent = minOf(weeks, RECENT_WEEKS)
     return CalendarSize(fitted(recent), recent, recent = true)
@@ -261,8 +267,9 @@ private fun MonthLabels(
     }
 }
 
+/** The shades from [low] to [high], as main's `StatsLegend` reads a calendar's. */
 @Composable
-private fun Legend(
+internal fun CalendarLegend(
     low: String,
     high: String,
     fills: List<Color>,
@@ -293,19 +300,8 @@ internal fun activityBand(
         else -> maxOf(1, Math.ceil(seconds.toDouble() / maximumSeconds * ACTIVITY_SHADES.size).toInt())
     }
 
-/** Energy's 0–100% is absolute, so its bands are fixed; the strongest is full Energy alone. */
-internal fun energyBand(energy: Double?): Int =
-    when {
-        energy == null || energy <= 0 -> 0
-        energy >= FULL_ENERGY -> ENERGY_SHADES.size
-        else -> Math.ceil(energy / ENERGY_STEP).toInt()
-    }
-
 /** Main's `bg-success/25` to `bg-success`, blended over the empty day so each band is brighter than the last in both themes. */
 internal val ACTIVITY_SHADES = listOf(0.25f, 0.45f, 0.7f, 1f)
-
-/** Main softened Energy's steps so its calendar isn't the loudest thing on the page. */
-internal val ENERGY_SHADES = listOf(0.15f, 0.3f, 0.45f, 0.6f, 0.8f)
 
 /** Weeks a partial first month needs before the next month's name for its own to fit beside it. */
 private const val LEADING_MONTH_WEEKS = 3
@@ -316,8 +312,6 @@ private val CELL_CORNER = 2.dp
 private val RING = 2.dp
 private val RING_INNER_LINE = 1.dp
 private val LABEL_GAP = 4.dp
-private const val ENERGY_STEP = 25.0
-private const val FULL_ENERGY = 100.0
 private const val DAYS_PER_WEEK = 7
 
 /** Main's phone calendar: the last 26 weeks, titled "Past 6 months". */

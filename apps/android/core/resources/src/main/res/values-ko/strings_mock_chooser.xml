@@ -13,14 +13,11 @@
   "mock_chooser_half_exam": "1bfe44dc66bedb8519e0473b4ac84dc645877af6ec3f700f651de065b501a96b",
   "mock_chooser_last_mock": "3995d50ff26ddbc4242ac008a2d2a27f2a32a759140ec590fe0a38790217bac7",
   "mock_chooser_line": "266dedaa78f0e90bf83611c1f09015e49f8ab3d1822f063b868a98091063263a",
-  "mock_chooser_no_written_part": "965308a8aa80b49a57d6cf37015588eeaf6ac80305dae830a80c53894d883262",
   "mock_chooser_objective_only": "627730f424150294395ac328cbe658d83a23f2f3f29c8aadb58e42398199919b",
   "mock_chooser_one_subject": "ecf1a837b56fa65fa1d930cd28ffe2b8d6f20e48c6171086022feb6dbf105782",
-  "mock_chooser_option_size": "1edd91f911a679aa5146249c252e5f634c7c7a340050d69cabdb77caa1f0709b",
   "mock_chooser_start": "d9503f3c347b873925fbe36a228211f591701404193c3ae726479d1064616aa7",
   "mock_chooser_the_exam": "131cc03d39e89aa83d86d24b8c0837482a9fb08ba850d1cd8e12ddb0bdc04340",
-  "mock_chooser_title": "374b1e8a7cdbc974af1754f911897365247525d8808a4cb7602876ca86e1cb75",
-  "mock_chooser_usually": "66a3c1e078a8230df0c18ba012e6d2ab7aca3267c94b58850bcb4d3712ca6c80"
+  "mock_chooser_title": "374b1e8a7cdbc974af1754f911897365247525d8808a4cb7602876ca86e1cb75"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -51,14 +48,6 @@
     <string name="mock_chooser_day_without">%1$d일 차, %2$s 제외</string>
     <!-- The whole exam's option that leaves out tests the learner hasn't picked an option for yet. %1$s lists them, such as "Specialty knowledge (P3)". -->
     <string name="mock_chooser_full_exam_without">전체 시험, %1$s 제외</string>
-    <!-- Under an option: the mock exam leaves out the exam's written part. -->
-    <string name="mock_chooser_no_written_part">서술형 제외</string>
-    <!-- A mock exam's size: its number of questions, then its time limit. -->
-    <plurals name="mock_chooser_option_size">
-        <item quantity="other">%1$d문제 · %2$s</item>
-    </plurals>
     <string name="mock_chooser_failed">모의고사를 시작하지 못했어요. 다시 시도해 보세요.</string>
-    <!-- After a mock exam's size and time limit: about how long learners usually take. -->
-    <string name="mock_chooser_usually">보통 %1$s</string>
     <string name="mock_chooser_last_mock">최근 모의고사</string>
 </resources>

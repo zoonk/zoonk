@@ -9,20 +9,15 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
-import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Memory
 import com.zoonk.api.models.MemoryChangeReference
-import com.zoonk.api.models.MemoryExport
 import com.zoonk.api.models.MemoryFact
 import com.zoonk.api.models.MemoryFactDeletionChange
 import com.zoonk.api.models.MemoryFactUpdate
 import com.zoonk.api.models.MemorySettingsUpdate
 import com.zoonk.api.models.MemoryUndoInput
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -50,8 +45,6 @@ interface MemoryApi {
         session: AuthenticatedSession,
         changes: List<MemoryChangeReference>,
     )
-
-    suspend fun export(session: AuthenticatedSession): MemoryExport
 }
 
 class LiveMemoryApi(
@@ -81,9 +74,6 @@ class LiveMemoryApi(
     ) {
         perform { api.clients(session).memory.createMemoryChangeReversal(MemoryUndoInput(changes)) }
     }
-
-    override suspend fun export(session: AuthenticatedSession): MemoryExport =
-        perform { api.clients(session).memory.exportCurrentUserMemory() }
 }
 
 /**
@@ -120,19 +110,6 @@ class MemoryStore(
             if (it is MutationResult.Failed) memory.invalidate()
         }
 
-    suspend fun export(): String? =
-        when (val result = cache.mutate { session -> api.export(session) }) {
-            is MutationResult.Done -> {
-                withContext(
-                    Dispatchers.Default,
-                ) { ExportJson.encodeToString(MemoryExport.serializer(), result.value) }
-            }
-
-            else -> {
-                null
-            }
-        }
-
     private val writing = Mutex()
 
     /**
@@ -155,9 +132,3 @@ class MemoryStore(
         return result is MutationResult.Done
     }
 }
-
-private val ExportJson =
-    Json(from = ApiJson) {
-        prettyPrint = true
-        explicitNulls = true
-    }

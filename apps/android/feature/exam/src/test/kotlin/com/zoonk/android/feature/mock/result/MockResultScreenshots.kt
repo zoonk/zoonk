@@ -8,9 +8,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -120,7 +122,12 @@ class MockResultScreenshots {
 
     /** Opens every question to review, each row in place. */
     private fun openQuestions() {
-        val rows = compose.onAllNodesWithText("Question ", substring = true)
+        val rows =
+            compose.onAllNodes(
+                SemanticsMatcher("a question to review") {
+                    it.config.getOrNull(SemanticsProperties.StateDescription)?.startsWith("Question ") == true
+                },
+            )
         repeat(rows.fetchSemanticsNodes().size) { rows[it].tapForRender() }
         compose.waitForIdle()
     }
