@@ -37,7 +37,7 @@ export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
         pain: t("I only have a few minutes here and there."),
       },
       {
-        art: <MissedDay />,
+        art: <MissedDay plan="exam" />,
         body: t(
           "What's left comes first the next day. Fall behind, and you choose whether to add time or keep yours.",
         ),

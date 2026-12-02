@@ -204,7 +204,7 @@ class CheckpointScreenshots {
                         JsonObject(
                             mapOf(
                                 "badge" to JsonPrimitive(true),
-                                "brainPower" to JsonPrimitive(30),
+                                "brainPower" to JsonPrimitive(506),
                                 "glasses" to kotlinx.serialization.json.JsonNull,
                                 "phaseComplete" to JsonPrimitive(true),
                             ),
@@ -414,18 +414,18 @@ class CheckpointScreenshots {
             "total" to JsonPrimitive(3),
         )
 
-    private val noReward =
+    private val weeklyReward =
         "reward" to
             JsonObject(
                 mapOf(
                     "badge" to JsonPrimitive(false),
-                    "brainPower" to JsonPrimitive(30),
+                    "brainPower" to JsonPrimitive(300),
                     "glasses" to kotlinx.serialization.json.JsonNull,
                     "phaseComplete" to JsonPrimitive(false),
                 ),
             )
 
-    private val weekly = checkpoint(kind = "weekly", fields = arrayOf(noReward))
+    private val weekly = checkpoint(kind = "weekly", fields = arrayOf(weeklyReward))
 
     private fun missions(
         kind: String,
@@ -492,7 +492,7 @@ class CheckpointScreenshots {
             "book-result-weekly-again",
             checkpoint(
                 kind = "weekly",
-                fields = arrayOf(noReward, "status" to "completed", "result" to JsonObject(weeklyDone - "kind" - "passMark")),
+                fields = arrayOf(weeklyReward, "status" to "completed", "result" to JsonObject(weeklyDone - "kind" - "passMark")),
             ),
             play = { rule.unfoldBook(folds) },
         )

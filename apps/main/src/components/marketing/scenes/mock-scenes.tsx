@@ -233,7 +233,12 @@ export async function MockTrend() {
               <CalendarIcon aria-hidden="true" className="text-muted-foreground size-4" />
             </span>
             <Mono>
-              {t({ description: "The next practice exam, under its bar.", message: "Next" })}
+              {t({
+                description:
+                  "Labels the bar of the practice exam still to come, as in “the next one” (German: “Nächster”), not a button that moves on.",
+                id: "mockTrendNext",
+                message: "Next",
+              })}
             </Mono>
           </span>
           <span className="grow sm:hidden" />
