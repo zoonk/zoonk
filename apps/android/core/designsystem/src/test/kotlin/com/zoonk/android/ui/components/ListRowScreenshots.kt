@@ -1,8 +1,12 @@
 package com.zoonk.android.ui.components
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
@@ -76,6 +80,14 @@ class ListRowScreenshots {
                             headline = { Text("Mixed practice\nfor your next lesson") },
                             meta = { Text("12 min") },
                             supporting = { Text("Mathematics") },
+                        )
+                        // A day's row: its mark, a long title, its minutes and the "⋯" column.
+                        ListRow(
+                            headline = { Text("The rule of three") },
+                            leading = { Box(Modifier.size(20.dp)) },
+                            meta = { Text("5 min") },
+                            trailing = { Spacer(Modifier.width(48.dp)) },
+                            chevron = false,
                         )
                     }
                 }
