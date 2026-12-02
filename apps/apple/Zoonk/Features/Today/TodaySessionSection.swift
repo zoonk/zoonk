@@ -689,6 +689,8 @@ struct NextBlockLine: View {
   let view: TodayView
   let takeTest: (String) -> Void
 
+  @ScaledMetric(relativeTo: .footnote) private var testIcon: CGFloat = 14
+
   var body: some View {
     if subject != nil || refusal != nil || testChapter != nil {
       // Main's wrapping line: the test keeps to the end, on a line of its own when there's no room.
@@ -733,7 +735,11 @@ struct NextBlockLine: View {
         Label {
           Text("Take the test", tableName: "Today")
         } icon: {
+          // The button keeps 16pt for its icon, and this glyph runs wider, so it's drawn square.
           Image(systemName: "forward")
+            .resizable()
+            .scaledToFit()
+            .frame(width: testIcon, height: testIcon)
         }
       }
       .buttonStyle(.outline)
