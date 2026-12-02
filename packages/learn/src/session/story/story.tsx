@@ -115,6 +115,7 @@ function BeatBar({
   canGoBack,
   failed,
   lastActions,
+  lastNote,
   link: Link = LearnLink,
   onBack,
   onNext,
@@ -124,6 +125,7 @@ function BeatBar({
   canGoBack: boolean;
   failed: boolean;
   lastActions: React.ReactNode;
+  lastNote: React.ReactNode;
   link?: StoryLink;
   onBack: () => void;
   onNext: () => void;
@@ -133,7 +135,7 @@ function BeatBar({
   const glasses = useGlassesChoice({ beat, onNext });
 
   return (
-    <TaskActionBar note={failed && <NextStepFailed />}>
+    <TaskActionBar note={failed ? <NextStepFailed /> : lastNote}>
       <QuestionActions>
         <QuestionBack disabled={!canGoBack} onClick={onBack} />
 
@@ -177,7 +179,10 @@ function useTitleFocus(index: number) {
     }
 
     shown.current = index;
-    stage.current?.querySelector<HTMLElement>("[data-slot=stage-title]")?.focus();
+
+    stage.current
+      ?.querySelector<HTMLElement>("[data-slot=stage-title]")
+      ?.focus({ preventScroll: true });
   }, [index]);
 
   return stage;
@@ -197,6 +202,7 @@ export function Story({
   headerEnd,
   hosted = false,
   lastActions,
+  lastNote,
   link,
   live,
   onDone,
@@ -213,6 +219,8 @@ export function Story({
   hosted?: boolean;
   /** The last screen's own actions in place of Continue, where the story ends on links. */
   lastActions?: React.ReactNode;
+  /** A note over `lastActions`, such as one of them failing. */
+  lastNote?: React.ReactNode;
   /** The host's own link where the story runs outside the app's frame (a lesson). */
   link?: StoryLink;
   live: boolean;
@@ -302,6 +310,7 @@ export function Story({
           failed={done.failed}
           key={beat.id}
           lastActions={index === last && !renderEnd ? lastActions : null}
+          lastNote={index === last && !renderEnd && lastNote}
           link={link}
           onBack={() => go(index - 1)}
           onNext={() => (index < last ? go(index + 1) : done.run())}

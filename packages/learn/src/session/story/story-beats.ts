@@ -23,6 +23,8 @@ export type LegacyResult = {
     fullMeal: { bonus: number; paid: boolean };
     missions: Mission[];
   } | null;
+  /** A mistakes practice's count, which takes the score's place. */
+  mistakesFixed?: number;
   netScore: number | null;
   reached: Reached;
   seconds: number | null;
@@ -82,6 +84,7 @@ function getLegacyBeats(result: LegacyResult): StoryBeat[] {
       correct: result.correct,
       id: `done:${id}`,
       kind: "done",
+      mistakesFixed: result.mistakesFixed,
       netScore: result.netScore,
       seconds: result.seconds,
       taskKind: result.taskKind,

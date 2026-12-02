@@ -1,7 +1,7 @@
 import { AuthGateScreen } from "@/components/auth-gate";
 import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { MainStoryHost } from "@/components/session/main-story-host";
+import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { ReadAgainAtDayEnd } from "@/lib/learn/read-again-at-day-end";
@@ -19,7 +19,6 @@ import {
 import { withQuery } from "@/lib/with-query";
 import { getFirstLessonWarmUp } from "@zoonk/core/lookahead/get-first-lesson-warm-up";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
-import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { findAlternativeStudyBlock } from "@zoonk/core/sessions/alternative-study-block";
 import { type NextStopFacts, getSessionPageView } from "@zoonk/core/sessions/get-session-page-view";
 import { getStudyBlock } from "@zoonk/core/sessions/get-study-block";
@@ -51,17 +50,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function SessionMain({ children }: { children: React.ReactNode }) {
   return <main className="bg-background flex min-h-dvh flex-col">{children}</main>;
-}
-
-/** What a story on this screen marks as seen, links to and plays from, for this learner. */
-async function StoryHostView({ children }: { children: React.ReactNode }) {
-  const [profile, buddy] = await Promise.all([getLearningProfile(), getLearnerBuddy()]);
-
-  return (
-    <MainStoryHost buddy={buddy} soundsEnabled={profile?.soundsEnabled ?? true}>
-      {children}
-    </MainStoryHost>
-  );
 }
 
 type ScreenRequest = {

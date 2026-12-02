@@ -84,6 +84,8 @@ type PracticePhase =
 type PracticeState = {
   answerIds: string[];
   failures: number;
+  /** Mistakes this run took out of the notebook. */
+  fixed: number;
   index: number;
   phase: PracticePhase;
   reached: Reached;
@@ -136,6 +138,7 @@ export function createPracticeState(practice: readonly PracticeEntry[]): Practic
   return {
     answerIds: [],
     failures: 0,
+    fixed: 0,
     index: 0,
     phase: getOpeningPhase(steps[0]),
     reached: NOTHING_REACHED,
@@ -172,6 +175,7 @@ function answered(state: PracticeState, action: Extract<PracticeAction, { type: 
       ? [...state.answerIds, action.feedback.answerId]
       : state.answerIds,
     failures: 0,
+    fixed: state.fixed + action.feedback.fixedMistakeIds.length,
     phase: {
       ...phase,
       answer: action.spoken
@@ -266,10 +270,15 @@ export function canPracticeAgain(state: PracticeState): boolean {
 }
 
 /** The run's own score, from its answers: a batch whose answers earn nothing new still has one. */
-export function getPracticeScore(state: PracticeState): { answered: number; correct: number } {
+export function getPracticeScore(state: PracticeState): {
+  answered: number;
+  correct: number;
+  fixed: number;
+} {
   return {
     answered: state.answerIds.length,
     correct: state.verdicts.filter((verdict) => verdict === "right").length,
+    fixed: state.fixed,
   };
 }
 

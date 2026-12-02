@@ -52,7 +52,7 @@ function graded(answerId: string, fixed = false) {
     correctAnswer: { selectedIndex: 0 },
     explanation: null,
     fixed,
-    fixedMistakeIds: [],
+    fixedMistakeIds: fixed ? [answerId] : [],
     isCorrect: true,
     lessonResult: null,
     mistakeStatus: fixed ? ("fixed" as const) : ("open" as const),
@@ -369,10 +369,10 @@ describe(canPracticeAgain, () => {
     expect(canPracticeAgain(end(false, ...unfixed))).toBe(false);
   });
 
-  it("scores the run from its own answers, whatever the finish counted", () => {
+  it("scores the run from its own answers and the mistakes they fixed, whatever the finish counted", () => {
     const ended = end(false, ...answered("first", true), ...answered("second", false));
 
-    expect(getPracticeScore(ended)).toStrictEqual({ answered: 2, correct: 2 });
+    expect(getPracticeScore(ended)).toStrictEqual({ answered: 2, correct: 2, fixed: 1 });
   });
 
   it("starts the fresh batch it's given", () => {

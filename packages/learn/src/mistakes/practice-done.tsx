@@ -1,17 +1,16 @@
 "use client";
 
 import { type Reached } from "@zoonk/core/sessions/reached";
-import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { MomentReadouts } from "../_components/moment-readouts";
+import { QuestionSecondAction } from "../_components/question-actions";
 import { AnswersSaveError } from "../_components/save-error";
 import { StepCard, StepHeader } from "../_components/step-card";
 import { TaskActionBar, TaskActions, TaskBody } from "../_components/task-layout";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { DayMoment } from "../session/day-moment";
-import { MomentAfterCeremony, type MomentCeremony } from "../session/moment-ceremony";
-import { MomentHeader } from "../session/moment-header";
+import { useLearnAnalytics } from "../learn-context";
 import { PendingMoment } from "../session/pending-moment";
+import { Story } from "../session/story/story";
+import { getStoryBeats } from "../session/story/story-beats";
 import { TaskMainLink } from "../shell/task-frame";
 import { type MistakePracticeSummary } from "./mistake-practice-state";
 
@@ -22,22 +21,6 @@ function EndBar({ href, label }: { href: string; label: string }) {
         <TaskMainLink href={href}>{label}</TaskMainLink>
       </TaskActions>
     </TaskActionBar>
-  );
-}
-
-/** The score is the run's own answers: a same-day repeat batch earns nothing new but still scored. */
-function PracticeEarned({
-  score,
-  summary,
-}: {
-  score: { answered: number; correct: number };
-  summary: MistakePracticeSummary | null;
-}) {
-  return (
-    <MomentReadouts
-      brainPower={summary?.brainPower ?? 0}
-      score={score.answered > 0 ? score : null}
-    />
   );
 }
 
@@ -71,78 +54,84 @@ export function NothingToPractice({ dayBlock, doneHref }: { dayBlock: boolean; d
 export type PracticeAgain = { failed: boolean; loading: boolean; start: () => void };
 
 /**
- * The way forward leads: Done back where the run came from, or Continue into a day's next stop.
- * Practicing again is the second action, only while it can still fix something today.
+ * A finished practice of mistakes tells its story like any task: Done with the mistakes it fixed,
+ * then what it earned. The way forward leads on the last screen: Done back where the run came
+ * from, or Continue into a day's next stop. Practicing again is the second action, only while it
+ * can still fix something today.
  */
-function DoneBar({
-  again,
-  dayBlock,
-  doneHref,
-}: {
-  again: PracticeAgain | null;
-  dayBlock: boolean;
-  doneHref: string;
-}) {
-  const t = useExtracted();
-
-  return (
-    <TaskActionBar note={again?.failed && <AnswersSaveError failures={1} />}>
-      <TaskActions>
-        {again && (
-          <Button busy={again.loading} onClick={again.start} size="xl" variant="outline">
-            {t({
-              description:
-                "Beside Done at the end of a practice of mistakes: starts another round right away.",
-              message: "Practice again",
-            })}
-          </Button>
-        )}
-
-        <TaskMainLink href={doneHref}>{dayBlock ? t("Continue") : t("Done")}</TaskMainLink>
-      </TaskActions>
-    </TaskActionBar>
-  );
-}
-
 export function PracticeDone({
   again,
+  backHref,
   buddy,
   dayBlock,
   doneHref,
   reached,
-  renderCeremony,
   score,
   summary,
 }: {
   again: PracticeAgain | null;
+  backHref: string;
   buddy?: LearnBuddy | null;
   dayBlock: boolean;
   doneHref: string;
   reached: Reached;
-  renderCeremony?: MomentCeremony;
-  score: { answered: number; correct: number };
+  /** The run's own answers: a same-day repeat batch earns nothing new but still scored. */
+  score: { answered: number; correct: number; fixed: number };
   summary: MistakePracticeSummary | null;
 }) {
   const t = useExtracted();
-  const ceremony = summary?.ceremony ?? null;
+  const { track } = useLearnAnalytics();
+
+  const beats = getStoryBeats({
+    legacy: {
+      brainPower: summary?.brainPower ?? 0,
+      ceremony: summary?.ceremony ?? null,
+      certificates: summary?.certificates ?? [],
+      correct: score.correct,
+      finishedChapter: null,
+      id: "mistakes",
+      missions: summary?.missionMoment ?? null,
+      mistakesFixed: score.fixed,
+      netScore: null,
+      reached,
+      seconds: summary?.seconds ?? null,
+      taskKind: "practice",
+      total: score.answered,
+    },
+    story: undefined,
+  });
 
   return (
-    <MomentAfterCeremony moments={summary} render={renderCeremony}>
-      <TaskBody>
-        <MomentHeader title={t("Practice done")}>
-          <PracticeEarned score={score} summary={summary} />
-        </MomentHeader>
+    <Story
+      beats={beats}
+      exitHref={backHref}
+      facts={{
+        buddy: buddy ?? null,
+        certificates: summary?.certificates ?? [],
+        goalId: null,
+        testedOut: false,
+      }}
+      lastActions={
+        <>
+          {again && (
+            <QuestionSecondAction busy={again.loading} onClick={again.start}>
+              {t({
+                description:
+                  "Beside Done at the end of a practice of mistakes: starts another round right away.",
+                message: "Practice again",
+              })}
+            </QuestionSecondAction>
+          )}
 
-        <DayMoment
-          buddy={buddy}
-          ceremony={ceremony}
-          missionMoment={summary?.missionMoment ?? null}
-          reached={reached}
-        />
-      </TaskBody>
-
-      <DoneBar again={again} dayBlock={dayBlock} doneHref={doneHref} />
-    </MomentAfterCeremony>
+          <TaskMainLink data-slot="question-main-action" href={doneHref}>
+            {dayBlock ? t("Continue") : t("Done")}
+          </TaskMainLink>
+        </>
+      }
+      lastNote={again?.failed && <AnswersSaveError failures={1} />}
+      live
+      track={track}
+    />
   );
 }
 

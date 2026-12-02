@@ -33,7 +33,10 @@ function useTitleFocus(index: number) {
     }
 
     shown.current = index;
-    stage.current?.querySelector<HTMLElement>("[data-slot=stage-title]")?.focus();
+
+    stage.current
+      ?.querySelector<HTMLElement>("[data-slot=stage-title]")
+      ?.focus({ preventScroll: true });
   }, [index]);
 
   return stage;

@@ -20,7 +20,6 @@ import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
 import { type QuestionTutor } from "../questions/question-tutor";
 import { usePreloadMath } from "../rich-text/use-preload-math";
 import { FailedMoment } from "../session/failed-moment";
-import { type MomentCeremony } from "../session/moment-ceremony";
 import { QuestionBlockHeader } from "../session/question-block/question-block-header";
 import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
 import { type LessonHref } from "./drill/drill-types";
@@ -51,6 +50,17 @@ type Run = ReturnType<typeof useMistakePractice>;
 /** The run asks nothing more: its finish is out, failed or done. */
 function isOver(kind: Run["state"]["phase"]["kind"]): boolean {
   return kind === "ending" || kind === "finishFailed" || kind === "ended";
+}
+
+/** The run asked something and its finish is in, or it has nothing left to ask. */
+function hasFinished(run: Run): boolean {
+  const { kind } = run.state.phase;
+
+  if (run.steps.length === 0 || kind === "ending" || kind === "finishFailed") {
+    return false;
+  }
+
+  return kind === "ended" || !run.step;
 }
 
 function EndButton({ backHref, run }: { backHref: string; run: Run }) {
@@ -133,20 +143,16 @@ function getScreen(kind: Run["state"]["phase"]["kind"]) {
 function PracticeBody({
   askButton,
   doneHref,
-  buddy,
   dayBlock,
   lessonHref,
-  renderCeremony,
   renderLesson,
   run,
   trueFalseLabels,
 }: {
   askButton: React.ReactNode;
   doneHref: string;
-  buddy?: LearnBuddy | null;
   dayBlock: boolean;
   lessonHref: LessonHref | null;
-  renderCeremony?: MomentCeremony;
   renderLesson: LessonPracticeRenderer;
   run: Run;
   trueFalseLabels: TrueFalseLabels;
@@ -197,19 +203,8 @@ function PracticeBody({
     return <NothingToPractice dayBlock={dayBlock} doneHref={doneHref} />;
   }
 
-  if (phase.kind === "ended" || !run.step) {
-    return (
-      <PracticeDone
-        again={!dayBlock && canPracticeAgain(run.state) ? run.again : null}
-        buddy={buddy}
-        dayBlock={dayBlock}
-        doneHref={doneHref}
-        reached={run.state.reached}
-        renderCeremony={renderCeremony}
-        score={getPracticeScore(run.state)}
-        summary={phase.kind === "ended" ? phase.summary : null}
-      />
-    );
+  if (!run.step) {
+    return null;
   }
 
   return (
@@ -242,7 +237,6 @@ export function MistakePracticeRun({
   doneHref,
   lessonHref,
   practice,
-  renderCeremony,
   renderLesson,
   trueFalseLabels,
   tutor = null,
@@ -255,7 +249,6 @@ export function MistakePracticeRun({
   doneHref?: string;
   lessonHref: LessonHref | null;
   practice: PracticeEntry[];
-  renderCeremony?: MomentCeremony;
   renderLesson: LessonPracticeRenderer;
   trueFalseLabels: TrueFalseLabels;
   tutor?: QuestionTutor | null;
@@ -268,7 +261,20 @@ export function MistakePracticeRun({
   const asking = !isOver(phase.kind) && run.step !== null;
   const asideRoot = tutor && asking ? getTaskAsideRootProps() : null;
 
-  const content = (
+  const done = hasFinished(run);
+
+  const content = done ? (
+    <PracticeDone
+      again={!dayBlock && canPracticeAgain(run.state) ? run.again : null}
+      backHref={backHref}
+      buddy={buddy}
+      dayBlock={dayBlock}
+      doneHref={doneHref ?? backHref}
+      reached={run.state.reached}
+      score={getPracticeScore(run.state)}
+      summary={phase.kind === "ended" ? phase.summary : null}
+    />
+  ) : (
     <div
       className={cn("flex flex-1 flex-col", asideRoot?.className)}
       data-aside={asideRoot?.["data-aside"]}
@@ -285,10 +291,8 @@ export function MistakePracticeRun({
       <PracticeBody
         askButton={tutor?.button}
         doneHref={doneHref ?? backHref}
-        buddy={buddy}
         dayBlock={dayBlock}
         lessonHref={lessonHref}
-        renderCeremony={renderCeremony}
         renderLesson={renderLesson}
         run={run}
         trueFalseLabels={trueFalseLabels}

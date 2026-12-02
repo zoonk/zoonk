@@ -23,7 +23,7 @@ describe("exact lesson mistake practice", () => {
     await userEvent.keyboard("{Enter>8}{/Enter}");
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
     await userEvent.keyboard("{Enter}");
-    await expect.element(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     expect(actions.finish).toHaveBeenCalledWith({ answerIds: ["saved-answer"] });
   });
 
@@ -51,7 +51,7 @@ describe("exact lesson mistake practice", () => {
     );
 
     await page.getByRole("button", { name: "Leave. What you answered counts." }).click();
-    await expect.element(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     expect(actions.finish).toHaveBeenCalledWith({ answerIds: ["saved-answer"] });
   });
 
@@ -145,7 +145,7 @@ describe("exact lesson mistake practice", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
     await page.getByRole("button", { name: /^Continue/u }).click();
-    await expect.element(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     expect(actions.finish).toHaveBeenCalledExactlyOnceWith({ answerIds: [] });
   });
 
@@ -433,7 +433,7 @@ describe("the end of a mistake practice run", () => {
       .not.toBeInTheDocument();
   });
 
-  it("scores a batch from its own answers when the finish counted nothing new", async () => {
+  it("counts the mistakes a batch fixed from its own answers when the finish counted nothing new", async () => {
     openPractice(teachingStep("typedAnswer"), {
       finish: vi
         .fn<Actions["finish"]>()
@@ -441,7 +441,7 @@ describe("the end of a mistake practice run", () => {
     });
 
     await answerAndContinue();
-    await expect.element(page.getByText(/of 1 right/u)).toBeVisible();
+    await expect.element(page.getByText("1 mistake fixed")).toBeVisible();
   });
 
   it("goes on to the day's next stop from a day's block", async () => {
