@@ -105,10 +105,7 @@ struct StatsCalendar: View {
   /// Monday, Wednesday and Friday, in the app's language, beside the second, fourth and sixth rows.
   private var weekdayNames: [(row: Int, name: String)] {
     guard !typeSize.isAccessibilitySize else { return [] }
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.locale = .appLanguage
-    let names = calendar.shortWeekdaySymbols
-    return [1, 3, 5].map { ($0, names[$0]) }
+    return [1, 3, 5].map { ($0, PlanDate.weekdayName(number: $0, short: true)) }
   }
 
   private var visibleDays: [CalendarDay] {
