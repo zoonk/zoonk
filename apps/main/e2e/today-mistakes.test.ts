@@ -132,10 +132,11 @@ test.describe("Today's mistakes", () => {
     await page.goto("/today");
 
     const mistakesRow = page.getByRole("listitem").filter({ hasText: "Fix 1 mistake" });
-    await expect(mistakesRow.getByText("Questions you missed before")).toBeVisible();
+    await expect(mistakesRow).toBeVisible();
 
-    const returningRow = page.getByRole("listitem").filter({ hasText: "Percent off, again" });
-    await expect(returningRow.getByText("Once more: this one's been tricky")).toBeVisible();
+    await expect(
+      page.getByRole("listitem").filter({ hasText: "Percent off, again" }),
+    ).toBeVisible();
 
     await mistakesRow.getByRole("button", { exact: true, name: "Fix 1 mistake" }).click();
     await expect(page.getByRole("heading", { name: MISSED_QUESTION })).toBeVisible();
@@ -175,7 +176,6 @@ test.describe("Today's mistakes", () => {
     await page.goto("/today");
 
     const patternRow = page.getByRole("listitem").filter({ hasText: "Practice: since and for" });
-    await expect(patternRow.getByText("A pattern in your mistakes")).toBeVisible();
 
     await patternRow.getByRole("button", { exact: true, name: "Practice: since and for" }).click();
 

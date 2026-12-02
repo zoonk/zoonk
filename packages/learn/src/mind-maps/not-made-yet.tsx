@@ -1,6 +1,7 @@
 "use client";
 
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
+import { getUsageRule } from "@zoonk/core/entitlements/limits";
 import { type MindMapAllowanceStop } from "@zoonk/core/mind-maps/mind-map-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
@@ -9,6 +10,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { Disclosure } from "../_components/disclosure";
 import { MindMapLimitNotice, useLiveLimit } from "../_components/help-limit-notice";
+import { type Allowance } from "../_components/limit-row";
 import { ListGroup } from "../_components/list-group";
 import {
   PageSection,
@@ -30,6 +32,7 @@ import {
   startsNoMap,
   toMindMapLimit,
 } from "./_utils/mind-maps-page";
+import { MapsLeft, useMapsLeft } from "./maps-left";
 import { MindMapRowView } from "./mind-map-row";
 import { type MindMapsLibrary } from "./use-mind-maps-library";
 
@@ -46,6 +49,20 @@ function useNoticeStop(stop: MindMapAllowanceStop): MindMapAllowanceStop {
   return comingDay ?? { ...stop, availableAt: null };
 }
 
+/** A day's maps or a month's, as the cells a stop on new maps draws. */
+function getStopAllowance({
+  stop,
+  tier,
+}: {
+  stop: MindMapAllowanceStop;
+  tier: EntitlementTier;
+}): Allowance | null {
+  const rule = getUsageRule({ kind: "mindMap", tier });
+  const total = stop.period === "day" ? rule.day : rule.rolling30Days;
+
+  return stop.resource === "mindMap" && total ? { left: 0, total } : null;
+}
+
 function PageStopNotice({ stop, tier }: { stop: MindMapAllowanceStop; tier: EntitlementTier }) {
   const routes = useLearnRoutes();
   const mountedAt = useMountTime();
@@ -53,6 +70,7 @@ function PageStopNotice({ stop, tier }: { stop: MindMapAllowanceStop; tier: Enti
 
   return (
     <MindMapLimitNotice
+      allowance={getStopAllowance({ stop, tier })}
       limit={toMindMapLimit({ now: mountedAt.getTime(), stop: shown, tier })}
       linkComponent={LearnLink}
       routes={routes}
@@ -75,8 +93,7 @@ function NotMadeLine({
   tier: EntitlementTier;
 }) {
   const t = useExtracted();
-  const { bulk, follower, page } = library;
-  const { eligible, startable } = page.createOffer;
+  const { bulk, follower } = library;
   const shownStop = useShownStop(library);
   const { onTheWay } = countChapterMaps(chapters);
 
@@ -107,17 +124,6 @@ function NotMadeLine({
         {t(
           "{count, plural, one {# on the way. You can leave while it's made.} other {# on the way. You can leave while they're made.}}",
           { count: onTheWay },
-        )}
-      </p>
-    );
-  }
-
-  if (startable > 0 && startable < eligible) {
-    return (
-      <p className={LINE_CLASS}>
-        {t(
-          "{count, plural, one {You can create # more map right now.} other {You can create # more maps right now.}}",
-          { count: startable },
         )}
       </p>
     );
@@ -158,9 +164,10 @@ function NotMadeRows({
 }
 
 function RestBySubject({
+  allFolded = false,
   chapters,
   ...rows
-}: RowsProps & { chapters: readonly MindMapsPageChapter[] }) {
+}: RowsProps & { allFolded?: boolean; chapters: readonly MindMapsPageChapter[] }) {
   const t = useExtracted();
   const listId = useId();
   const [open, setOpen] = useState(false);
@@ -176,7 +183,15 @@ function RestBySubject({
     focusOnOpen.current = false;
   }, [open]);
 
-  if (groups.every((group) => group.name !== null)) {
+  const closedLabel = allFolded
+    ? t("{count, plural, one {# chapter with no map} other {# chapters with no map}}", {
+        count: chapters.length,
+      })
+    : t("{count, plural, one {# more chapter} other {# more chapters}}", {
+        count: chapters.length,
+      });
+
+  if (!allFolded && groups.every((group) => group.name !== null)) {
     return (
       <ListGroup data-slot="maps-not-made-subjects">
         {groups.map((group) => (
@@ -201,13 +216,7 @@ function RestBySubject({
       </div>
       <FoldRow
         controls={listId}
-        label={
-          open
-            ? t("Show fewer chapters")
-            : t("{count, plural, one {# more chapter} other {# more chapters}}", {
-                count: chapters.length,
-              })
-        }
+        label={open ? t("Show fewer chapters") : closedLabel}
         onToggle={() => {
           focusOnOpen.current = !open;
           setOpen(!open);
@@ -237,11 +246,30 @@ export function NotMadeYet({
   const plus = tier === "plus";
   const studied = new Set(page.lessonGroups.map((group) => group.chapterId));
   const { next, rest } = orderNotMade({ chapters, studied });
-  const slot = useHeldSlot<HTMLDivElement>(useShownStop(library) !== null);
+  const shownStop = useShownStop(library);
+  const slot = useHeldSlot<HTMLDivElement>(shownStop !== null);
+  const mapsLeft = useMapsLeft({ library, tier });
+  // At the cap nothing here can start, so the chapters fold behind one row under the limit; a map on
+  // its way or one that didn't finish stays in sight.
+  const folded = shownStop !== null && startable === 0;
+  const inSight = [...next, ...rest].filter((chapter) => needsAttention(chapter));
+  const foldedAway = [...next, ...rest].filter((chapter) => !needsAttention(chapter));
   const titleId = useId();
   const lessonsWarningId = useId();
   const warnsLessons = !plus && needLessons > 0 && stop === null;
   const rows = { lessonsWarningId: warnsLessons ? lessonsWarningId : undefined, library, plus };
+
+  // Under the rows, so a line that appears moves nothing the learner is about to tap.
+  const line = (
+    <div
+      className="flex flex-col gap-3 [&:not([data-held]):not(:has(>:not(:empty)))]:contents"
+      ref={slot}
+    >
+      <StatusRegion>
+        <NotMadeLine chapters={chapters} library={library} tier={tier} />
+      </StatusRegion>
+    </div>
+  );
 
   return (
     <PageSection aria-labelledby={titleId} className="gap-3" data-slot="maps-not-made">
@@ -252,7 +280,9 @@ export function NotMadeYet({
             message: "No map yet",
           })}
         </PageSectionTitle>
-        <PageSectionDetail>{chapters.length}</PageSectionDetail>
+        <PageSectionDetail>
+          {mapsLeft ? <MapsLeft allowance={mapsLeft} /> : chapters.length}
+        </PageSectionDetail>
       </PageSectionHeader>
 
       {warnsLessons && (
@@ -261,32 +291,36 @@ export function NotMadeYet({
         </p>
       )}
 
+      {folded && line}
+
       <div className="flex flex-col">
-        <NotMadeRows chapters={next} {...rows} />
-        {rest.length > 0 && <RestBySubject chapters={rest} {...rows} />}
-      </div>
-
-      <div
-        className="flex flex-col gap-3 [&:not([data-held]):not(:has(>:not(:empty)))]:contents"
-        ref={slot}
-      >
-        {startable > 1 && !library.refusal && (
-          <Button
-            busy={bulk.status === "sending"}
-            className="self-start"
-            icon={<PlusIcon aria-hidden="true" />}
-            onClick={bulk.createAll}
-            size="sm"
-            variant="outline"
-          >
-            {t("Create all")}
-          </Button>
+        {folded ? (
+          <>
+            <NotMadeRows chapters={inSight} {...rows} />
+            {foldedAway.length > 0 && <RestBySubject allFolded chapters={foldedAway} {...rows} />}
+          </>
+        ) : (
+          <>
+            <NotMadeRows chapters={next} {...rows} />
+            {rest.length > 0 && <RestBySubject chapters={rest} {...rows} />}
+          </>
         )}
-
-        <StatusRegion>
-          <NotMadeLine chapters={chapters} library={library} tier={tier} />
-        </StatusRegion>
       </div>
+
+      {!folded && line}
+
+      {startable > 1 && !library.refusal && (
+        <Button
+          busy={bulk.status === "sending"}
+          className="self-start"
+          icon={<PlusIcon aria-hidden="true" />}
+          onClick={bulk.createAll}
+          size="sm"
+          variant="outline"
+        >
+          {t("Create all")}
+        </Button>
+      )}
     </PageSection>
   );
 }

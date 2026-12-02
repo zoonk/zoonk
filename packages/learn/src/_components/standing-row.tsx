@@ -32,7 +32,7 @@ function isSameDay(left: Date, right: Date | null | undefined): boolean {
 /**
  * A week as seven small rings: a studied day full, today as far as its list is done with a dot
  * under it, a missed day dashed, a day outside the plan a dash. `markedDate` is a day that holds
- * something of its own, such as the week's challenge: a dot in its ring.
+ * something of its own, such as the week's Trickster: a dot in its ring.
  */
 function WeekRings({
   className,

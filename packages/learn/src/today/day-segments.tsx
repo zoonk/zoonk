@@ -5,6 +5,10 @@ const PERCENT = 100;
 
 export type DaySegmentState = "ahead" | "current" | "done";
 
+/** A part the learner can't start, such as a lesson past the free ones: hatched on the track. */
+const CAPPED_CLASS =
+  "[background:repeating-linear-gradient(-45deg,color-mix(in_oklab,var(--color-foreground)_22%,transparent)_0_1.5px,transparent_1.5px_4px)]";
+
 const SEGMENT_STATE_CLASS: Record<DaySegmentState, string> = {
   ahead: "",
   current: "bg-transparent ring-success ring-[1.5px] ring-inset",
@@ -16,12 +20,14 @@ const SEGMENT_STATE_CLASS: Record<DaySegmentState, string> = {
  * too (the public pages' example day and plan phases).
  */
 export function DaySegment({
+  capped = false,
   className,
   filling = false,
   share = 0,
   state,
   weight = 1,
 }: {
+  capped?: boolean;
   className?: string;
   filling?: boolean;
   share?: number;
@@ -31,7 +37,13 @@ export function DaySegment({
   return (
     <MeterPart
       as="span"
-      className={cn("relative overflow-hidden", !filling && SEGMENT_STATE_CLASS[state], className)}
+      className={cn(
+        "relative overflow-hidden",
+        !filling && SEGMENT_STATE_CLASS[state],
+        capped && CAPPED_CLASS,
+        className,
+      )}
+      data-capped={capped || undefined}
       data-filling={filling || undefined}
       weight={Math.max(1, weight)}
     >
@@ -46,7 +58,12 @@ export function DaySegment({
   );
 }
 
-export type DayMeterPart = { id: number | string; share?: number; state: DaySegmentState };
+export type DayMeterPart = {
+  capped?: boolean;
+  id: number | string;
+  share?: number;
+  state: DaySegmentState;
+};
 
 /** A day of one part draws no meter. */
 export function drawsDayMeter({
@@ -92,6 +109,7 @@ export function DayMeter({
     >
       {parts.map((part) => (
         <DaySegment
+          capped={part.capped}
           filling={part.id === fillingId}
           key={part.id}
           share={part.share}
