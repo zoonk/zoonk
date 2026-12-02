@@ -368,7 +368,12 @@ test.describe("Study sessions API", () => {
     const [review, learn, practice] = today.blocks;
     const reviewDone = await playBlock({ api, blockId: review?.id ?? "", sessionId: today.id });
 
-    expect(reviewDone).toMatchObject({ capsulesOpened: 1, sessionCompleted: false });
+    expect(reviewDone).toMatchObject({
+      capsulesOpened: 1,
+      localDate: today.localDate,
+      sessionCompleted: false,
+    });
+
     expect(reviewDone.brainPower).toBeGreaterThan(0);
 
     const learnPath = `/v1/study-sessions/${today.id}/blocks/${learn?.id}`;

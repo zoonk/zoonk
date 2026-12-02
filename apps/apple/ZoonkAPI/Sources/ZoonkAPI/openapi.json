@@ -47075,6 +47075,12 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "localDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The saved session's learner-local calendar day"
+          },
           "minutes": {
             "$ref": "#/components/schemas/StudySessionMinutes"
           },
@@ -47104,6 +47110,36 @@
               "opensInPlayer",
               "target"
             ]
+          },
+          "nextBlockId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "sessionBar": {
+            "type": "object",
+            "properties": {
+              "completed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "completed",
+              "total"
+            ],
+            "description": "Completed day blocks and total day blocks not skipped, excluding extra work."
+          },
+          "sessionCompleted": {
+            "type": "boolean",
+            "description": "Whether nothing is left to play: the session is completed and no block is next. A finished day with extra work next stays false; dayProgress says the day is complete."
           },
           "sessionId": {
             "type": "string",
@@ -47298,12 +47334,6 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "nextBlockId": {
-            "nullable": true,
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
           "reached": {
             "type": "object",
             "properties": {
@@ -47355,30 +47385,6 @@
           },
           "reminderOffer": {
             "$ref": "#/components/schemas/StudyReminderOffer"
-          },
-          "sessionBar": {
-            "type": "object",
-            "properties": {
-              "completed": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "total": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              }
-            },
-            "required": [
-              "completed",
-              "total"
-            ],
-            "description": "Completed day blocks and total day blocks not skipped, excluding extra work."
-          },
-          "sessionCompleted": {
-            "type": "boolean",
-            "description": "Whether nothing is left to play: the session is completed and no block is next. A finished day with extra work next stays false; dayProgress says the day is complete."
           },
           "story": {
             "allOf": [
@@ -47437,8 +47443,12 @@
           "deferredLessonsCount",
           "finishedChapterId",
           "goalId",
+          "localDate",
           "minutes",
           "next",
+          "nextBlockId",
+          "sessionBar",
+          "sessionCompleted",
           "sessionId",
           "brainPower",
           "capsulesOpened",
@@ -47452,11 +47462,8 @@
           "milestones",
           "missions",
           "netScore",
-          "nextBlockId",
           "reached",
           "reminderOffer",
-          "sessionBar",
-          "sessionCompleted",
           "testOutOffer",
           "topHyperdrive",
           "total"
@@ -59327,6 +59334,15 @@
               }
             ]
           },
+          "queue": {
+            "nullable": true,
+            "description": "The saved day's queue after the practice block completes. Null for practice outside the day or while the block is unfinished.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyCompletionQueue"
+              }
+            ]
+          },
           "seconds": {
             "type": "integer",
             "minimum": 0,
@@ -59351,9 +59367,128 @@
           "correct",
           "hasMorePractice",
           "missionMoment",
+          "queue",
           "seconds",
           "story",
           "total"
+        ]
+      },
+      "StudyCompletionQueue": {
+        "type": "object",
+        "properties": {
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyBlock"
+            },
+            "description": "The authoritative queue after completion. A completion may shorten or extend its unstarted lesson tail to fit today's time."
+          },
+          "dayProgress": {
+            "$ref": "#/components/schemas/StudyDayProgress"
+          },
+          "deferredLessonsCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons moved from the unstarted tail to a later study day by this completion. Persisted with the completion and replayed on retries. Zero when nothing moved."
+          },
+          "finishedChapterId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "goalId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "localDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "The saved session's learner-local calendar day"
+          },
+          "minutes": {
+            "$ref": "#/components/schemas/StudySessionMinutes"
+          },
+          "next": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "availability": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/StudyNextStartAvailability"
+                  }
+                ]
+              },
+              "block": {
+                "$ref": "#/components/schemas/StudyBlock"
+              },
+              "opensInPlayer": {
+                "type": "boolean"
+              },
+              "target": {
+                "$ref": "#/components/schemas/StudyBlockOpeningBlock"
+              }
+            },
+            "required": [
+              "block",
+              "opensInPlayer",
+              "target"
+            ]
+          },
+          "nextBlockId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "sessionBar": {
+            "type": "object",
+            "properties": {
+              "completed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "completed",
+              "total"
+            ],
+            "description": "Completed day blocks and total day blocks not skipped, excluding extra work."
+          },
+          "sessionCompleted": {
+            "type": "boolean",
+            "description": "Whether nothing is left to play: the session is completed and no block is next. A finished day with extra work next stays false; dayProgress says the day is complete."
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "blocks",
+          "dayProgress",
+          "deferredLessonsCount",
+          "finishedChapterId",
+          "goalId",
+          "localDate",
+          "minutes",
+          "next",
+          "nextBlockId",
+          "sessionBar",
+          "sessionCompleted",
+          "sessionId"
         ]
       },
       "MistakeList": {

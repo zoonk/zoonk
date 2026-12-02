@@ -9,7 +9,7 @@ import {
 import { type CheckpointOutcome } from "../checkpoints/_utils/checkpoint-outcome";
 import { type ReminderOffer, reminderOfferSchema } from "../reminders/study-reminder-contract";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
-import { type StudyCompletionQueue, studyCompletionQueueShape } from "./completion-queue-contract";
+import { type StudyCompletionQueue, studyCompletionQueueSchema } from "./completion-queue-contract";
 import { type CompletionStory, completionStorySchema } from "./completion-story-contract";
 import { type QuestionAnswer } from "./contract";
 import { missionSchema } from "./mission-contract";
@@ -52,12 +52,9 @@ export type StudyBlockCompletion = StudyCompletionQueue & {
   missions: Mission[];
   /** Right minus wrong for net-scored swipe capsules; null for other blocks. */
   netScore: number | null;
-  nextBlockId: string | null;
   /** Only the settling request reports newly reached levels; retries report none. */
   reached: Reached;
   reminderOffer: ReminderOffer;
-  sessionBar: { completed: number; total: number };
-  sessionCompleted: boolean;
   /** Null unless the lesson completes a qualifying streak and the chapter has lessons left to skip. */
   testOutOffer: TestOutOffer | null;
   topHyperdrive: number;
@@ -164,7 +161,7 @@ const checkpointResultSchema = z.object({
 export const studyBlockCompletionSchema = z
   .object({
     blockId: idSchema,
-    ...studyCompletionQueueShape,
+    ...studyCompletionQueueSchema.shape,
     brainPower: countSchema.meta({
       description: "Earned by the block, with the bonus for all offered missions when it just paid",
     }),
@@ -199,23 +196,11 @@ export const studyBlockCompletionSchema = z
       .meta({
         description: "Right minus wrong, for net-scored (Cebraspe) swipe capsules and practice",
       }),
-    nextBlockId: idSchema.nullable(),
     reached: reachedSchema.meta({
       description:
         "What the block took the learner to, for its moment to celebrate; nothing on a retry, which celebrates none of it again",
     }),
     reminderOffer: reminderOfferSchema,
-    sessionBar: z
-      .object({ completed: countSchema, total: countSchema })
-      .meta({
-        description: "Completed day blocks and total day blocks not skipped, excluding extra work.",
-      }),
-    sessionCompleted: z
-      .boolean()
-      .meta({
-        description:
-          "Whether nothing is left to play: the session is completed and no block is next. A finished day with extra work next stays false; dayProgress says the day is complete.",
-      }),
     story: completionStorySchema.optional(),
     testOutOffer: z
       .object({

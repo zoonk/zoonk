@@ -721,6 +721,7 @@
     "./sessions/catch-up-today": "./src/sessions/catch-up-today.ts",
     "./sessions/claim-study-session-summary-visit": "./src/sessions/claim-study-session-summary-visit.ts",
     "./sessions/completion-contract": "./src/sessions/completion-contract.ts",
+    "./sessions/completion-queue-contract": "./src/sessions/completion-queue-contract.ts",
     "./sessions/completion-story-contract": "./src/sessions/completion-story-contract.ts",
     "./sessions/contract": "./src/sessions/contract.ts",
     "./sessions/day-block": "./src/sessions/day-block.ts",
