@@ -71,3 +71,30 @@ struct BigQuantity: View {
     return parts
   }
 }
+
+/// A readout whose one `lead` is large and the rest of the line small, as main's readouts set
+/// "Tuesday best day" or "4 of 11 answered", where a second number is part of the words.
+struct LeadReadout: View {
+  let text: String
+  let lead: String
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibilityWeight
+
+  var body: some View {
+    let unitFont = BigQuantity.unitFont(
+      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight)
+
+    Group {
+      if let range = text.range(of: lead) {
+        Text(
+          "\(Text(verbatim: String(text[..<range.lowerBound])).font(unitFont).foregroundStyle(.mutedForeground))\(Text(verbatim: lead))\(Text(verbatim: String(text[range.upperBound...])).font(unitFont).foregroundStyle(.mutedForeground))"
+        )
+      } else {
+        BigQuantity.text(text, unitFont: unitFont)
+      }
+    }
+    .typeStyle(.readout)
+    .foregroundStyle(Color(.foreground))
+  }
+}

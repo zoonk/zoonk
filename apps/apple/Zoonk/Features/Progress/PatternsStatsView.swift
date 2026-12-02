@@ -373,7 +373,12 @@ private struct PatternsFinding: View {
           .foregroundStyle(.success)
           .accessibilityHidden(true)
 
-        BestDay(day: day)
+        LeadReadout(
+          text: String(
+            localized: "\(day) best day", table: "Progress",
+            comment:
+              "The weekday the learner answers best on, big, then a small label, such as “Friday best day”. On an even week, the day is “Any day”."
+          ), lead: day)
       }
     } else {
       Text("Answer more questions to see when you do best.", tableName: "Progress")
@@ -495,35 +500,5 @@ private struct TimeRings: View {
           localized: "Not enough answers yet", table: "Progress",
           comment: "A time of day with too few answers to count"),
       note: answers)
-  }
-}
-
-/// "Tuesday best day" with the day as large as a readout's number.
-private struct BestDay: View {
-  let day: String
-
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
-  var body: some View {
-    let line = String(
-      localized: "\(day) best day", table: "Progress",
-      comment:
-        "The weekday the learner answers best on, big, then a small label, such as “Friday best day”. On an even week, the day is “Any day”."
-    )
-    let unitFont = BigQuantity.unitFont(
-      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight)
-
-    Group {
-      if let range = line.range(of: day) {
-        Text(
-          "\(Text(verbatim: String(line[..<range.lowerBound])).font(unitFont).foregroundStyle(.mutedForeground))\(Text(verbatim: day))\(Text(verbatim: String(line[range.upperBound...])).font(unitFont).foregroundStyle(.mutedForeground))"
-        )
-      } else {
-        Text(verbatim: line)
-      }
-    }
-    .typeStyle(.readout)
-    .foregroundStyle(Color(.foreground))
   }
 }

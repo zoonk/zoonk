@@ -23,18 +23,28 @@ struct AboutYouView: View {
       }
 
       if let profile = settings.profileQuestions.value {
+        Section {
+          AnsweredTally(profile: profile)
+        }
+
         if !profile.memoryEnabled {
           Section {
-            Button(action: openMemory) {
+            VStack(alignment: .leading, spacing: 12) {
               Text(
-                "Memory is off, so Zoonk isn't using your day or what you do for fun. Turn it on in Memory to change them.",
-                tableName: "AboutYou", comment: "About you while memory is off; opens Memory"
+                "“Your day” and “For fun” need Memory.", tableName: "AboutYou",
+                comment: "About you while memory is off: the two groups it can't change"
               )
               .typeStyle(.note)
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .disclosureChevron()
+
+              Button(action: openMemory) {
+                Text(
+                  "Turn on Memory", tableName: "AboutYou",
+                  comment: "About you while memory is off: opens Memory to turn it on")
+              }
+              .buttonStyle(.outline)
+              .controlSize(.small)
             }
-            .foregroundStyle(Color(.foreground))
+            .frame(maxWidth: .infinity, alignment: .leading)
           }
         }
 
@@ -71,29 +81,118 @@ struct AboutYouView: View {
     Section {
       ForEach(questions, id: \.self) { question in
         if let view = profile.questions.first(where: { $0.id == question }) {
-          Button {
+          QuestionRow(
+            view: view, isEditable: !question.isBiography || profile.memoryEnabled,
+            summaryWidth: summaryWidth, isStacked: isStacked
+          ) {
             open(question)
-          } label: {
-            ListRow(AboutYouCopy.rowName(question)) {
-              EmptyView()
-            } trailing: {
-              AboutYouCopy.summary(view)
-                .typeStyle(.meta)
-                .lineLimit(1)
-                .frame(
-                  maxWidth: isStacked ? .infinity : summaryWidth,
-                  alignment: isStacked ? .leading : .trailing)
-            }
-            .disclosureChevron()
           }
-          .foregroundStyle(.primary)
-          // Without memory, Zoonk keeps nothing new about the learner's life, so only how they
-          // learn can change.
-          .disabled(question.isBiography && !profile.memoryEnabled)
         }
       }
     } header: {
       SectionTitle(title)
+    }
+  }
+}
+
+/// Main's `AnsweredTally`: how many questions have an answer, as a number over one cell each.
+private struct AnsweredTally: View {
+  let profile: ProfileQuestions
+
+  var body: some View {
+    let listed = ProfileQuestion.aboutYouOrder.compactMap { question in
+      profile.questions.first { $0.id == question }
+    }
+    let answered = listed.count { $0.status == .answered }
+
+    VStack(alignment: .leading, spacing: 12) {
+      LeadReadout(
+        text: String(
+          localized: "\(answered) of \(listed.count) answered", table: "AboutYou",
+          locale: .appLanguage,
+          comment:
+            "About you's readout: how many of its questions the learner answered, such as “4 of 11 answered”; the words after the number show smaller."
+        ), lead: answered.formatted(.number.locale(.appLanguage)))
+
+      MeterParts(
+        parts: listed.indices.map {
+          MeterParts.Part(fill: $0 < answered ? .color(Color(.foreground).opacity(0.6)) : .track)
+        }
+      )
+      .accessibilityHidden(true)
+    }
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// An answered question shows what's saved and opens it; one never answered ends in a plus, its
+/// mark and name quiet. Without memory, the questions about the learner's life don't open.
+private struct QuestionRow: View {
+  let view: ProfileQuestionView
+  let isEditable: Bool
+  let summaryWidth: Double
+  let isStacked: Bool
+  let open: () -> Void
+
+  var body: some View {
+    let summary = AboutYouCopy.summary(view)
+    let isOpen = summary == nil
+    let isQuiet = isOpen || !isEditable
+
+    Button(action: open) {
+      Group {
+        if isOpen {
+          row(summary: nil, isQuiet: isQuiet).disclosurePlus()
+        } else {
+          row(summary: summary, isQuiet: isQuiet).disclosureChevron()
+        }
+      }
+    }
+    .foregroundStyle(.primary)
+    .disabled(!isEditable)
+  }
+
+  private func row(summary: Text?, isQuiet: Bool) -> some View {
+    ListRow(
+      AboutYouCopy.rowName(view.id).foregroundStyle(
+        isQuiet ? Color.mutedForeground : Color(.foreground))
+    ) {
+      RowSymbol(view.id.symbolName)
+        .foregroundStyle(isQuiet ? Color.faint : Color(.foreground))
+    } trailing: {
+      if let summary {
+        summary
+          .typeStyle(.meta)
+          .lineLimit(1)
+          .frame(
+            maxWidth: isStacked ? .infinity : summaryWidth,
+            alignment: isStacked ? .leading : .trailing)
+      }
+    }
+  }
+}
+
+extension ProfileQuestion {
+  /// About you's questions in its list's order.
+  static let aboutYouOrder: [ProfileQuestion] = [
+    .work, .studies, .tools, .watch, .listen, .play, .read, .activities, .addressForm, .conditions,
+    .learningSupport,
+  ]
+
+  fileprivate var symbolName: String {
+    switch self {
+    case .unrecognized: "questionmark.circle"
+    case .work: "briefcase"
+    case .studies: "graduationcap"
+    case .tools: "wrench.adjustable"
+    case .watch: "tv"
+    case .listen: "headphones"
+    case .play: "gamecontroller"
+    case .read: "book"
+    case .activities: "party.popper"
+    case .addressForm: "bubble.left"
+    case .conditions: "heart.text.square"
+    case .learningSupport: "lightbulb"
     }
   }
 }
@@ -263,9 +362,9 @@ private enum AboutYouCopy {
     }
   }
 
-  /// Conditions show only how many and the address form only that it's saved, never which, so the
-  /// list is safe on a shared screen.
-  static func summary(_ view: ProfileQuestionView) -> Text {
+  /// What's saved, short, or nil when nothing is. Conditions show only how many and the address
+  /// form only that it's saved, never which, so the list is safe on a shared screen.
+  static func summary(_ view: ProfileQuestionView) -> Text? {
     if view.status == .declined {
       return Text(
         "Not shared", tableName: "AboutYou", comment: "About you row value for a declined question")
@@ -313,11 +412,7 @@ private enum AboutYouCopy {
     let summary = parts.filter { !$0.isEmpty }
 
     guard !summary.isEmpty else {
-      return view.status == .answered
-        ? Text(
-          "Add", tableName: "AboutYou",
-          comment: "About you row value for an answer whose facts were deleted in Memory")
-        : Text("Not answered", tableName: "AboutYou", comment: "About you row value")
+      return nil
     }
 
     return Text(verbatim: summary.joined(separator: "\u{00A0}· "))

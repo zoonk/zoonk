@@ -24,56 +24,32 @@ struct PreferencesView: View {
       }
 
       if let preferences = settings.preferences.value {
-        PageSection {
-          IconLabeledContent {
-            Button {
-              isEditingBuddy = true
-            } label: {
-              if preferences.buddyPicked {
-                Text("Change", tableName: "Settings", comment: "Opens the buddy editor")
-              } else {
-                Text(
-                  "Choose your buddy", tableName: "Settings")
-              }
-            }
-            .buttonStyle(.outline)
-            .controlSize(.small)
-          } title: {
-            Text(preferences.buddy.displayName)
-          } icon: {
-            BuddyFace(kind: preferences.buddy.kind, glasses: preferences.buddy.glasses)
-              .typeStyle(.section.weight(.regular))
+        Section {
+          BuddyCard(preferences: preferences) {
+            isEditingBuddy = true
           }
-        } header: {
-          SectionTitle(
-            Text(
-              "Your buddy", tableName: "Settings", comment: "Preferences section about the buddy"))
         }
+      }
 
-        PageSection {
+      Section {
+        if let preferences = settings.preferences.value {
           SettingToggle(
             isOn: soundsBinding(preferences),
             title: Text("Sounds", tableName: "Settings", comment: "Switch for the lessons' sounds"),
-            description: Text(
-              "When you get it right or finish", tableName: "Settings"))
-
-        } header: {
-          SectionTitle(
-            Text("Lessons", tableName: "Settings", comment: "Preferences section about lessons"))
+            systemImage: "speaker.wave.2")
         }
 
-      }
-
-      PageSection {
         Button {
           if let url = URL(string: UIApplication.openSettingsURLString) {
             openURL(url)
           }
         } label: {
           ListRow(
-            Text("Language", tableName: "Settings", comment: "Row opening the app's language")
+            Text(
+              "App language", tableName: "Settings",
+              comment: "Row opening the language the app shows")
           ) {
-            EmptyView()
+            RowSymbol("character.bubble")
           } trailing: {
             Text(appLanguageName)
               .typeStyle(.meta)
@@ -82,7 +58,6 @@ struct PreferencesView: View {
         }
         .foregroundStyle(.primary)
 
-        // Beside the language's own name, which says whose words it is ("Português (Brasil)").
         if let preferences = settings.preferences.value {
           Button {
             isPickingHome = true
@@ -91,7 +66,7 @@ struct PreferencesView: View {
               Text(
                 "Where you live", tableName: "Settings")
             ) {
-              EmptyView()
+              RowSymbol("mappin.and.ellipse")
             } trailing: {
               homeCountryName(preferences)
                 .typeStyle(.meta)
@@ -100,17 +75,6 @@ struct PreferencesView: View {
             .disclosureChevron()
           }
           .foregroundStyle(.primary)
-        }
-      } header: {
-        SectionTitle(
-          Text(
-            "Language and region", tableName: "Settings"))
-      } footer: {
-        if settings.preferences.value != nil {
-          SectionFooter {
-            Text(
-              "So examples and exams match your country.", tableName: "Settings")
-          }
         }
       }
 
@@ -180,6 +144,44 @@ struct PreferencesView: View {
 
   private func save(_ update: PreferencesUpdate, in request: VisitRequest<Bool>) {
     request.run { [settings] in await settings.updatePreferences(update) }
+  }
+}
+
+/// Main's `BuddySettings` card: the buddy's face and name, and the button that opens its editor.
+private struct BuddyCard: View {
+  let preferences: LearningPreferences
+  let edit: () -> Void
+
+  @ScaledMetric(relativeTo: .title) private var faceSize = 48.0
+
+  var body: some View {
+    HStack(spacing: 16) {
+      BuddyFace(kind: preferences.buddy.kind, glasses: preferences.buddy.glasses)
+        .frame(width: faceSize, height: faceSize)
+
+      VStack(alignment: .leading, spacing: 2) {
+        Text("Your buddy", tableName: "Settings", comment: "Preferences: over the buddy's name")
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+
+        Text(preferences.buddy.displayName)
+          .typeStyle(.rowTitle.weight(.semibold))
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .accessibilityElement(children: .combine)
+
+      Button(action: edit) {
+        if preferences.buddyPicked {
+          Text("Change", tableName: "Settings", comment: "Opens the buddy editor")
+        } else {
+          Text(
+            "Choose your buddy", tableName: "Settings")
+        }
+      }
+      .buttonStyle(.outline)
+      .controlSize(.small)
+    }
+    .padding(.vertical, 8)
   }
 }
 
