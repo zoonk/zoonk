@@ -16,6 +16,7 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.start.AttachControls
 import com.zoonk.android.feature.onboarding.start.shownReadStatus
 import com.zoonk.android.feature.onboarding.start.unreadHint
+import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
@@ -48,6 +49,7 @@ fun UploadRequestNotice(
     onSubscribe: () -> Unit,
     modifier: Modifier = Modifier,
     onAnswering: () -> Unit = {},
+    uploads: ShownAllowance? = null,
 ) {
     val vm = viewModel(key = "upload-request-$goalId") { UploadRequestViewModel(store, goalId, createSavedStateHandle()) }
     val answer = vm.on(visit)
@@ -98,6 +100,7 @@ fun UploadRequestNotice(
                     onSubscribe = onSubscribe,
                     pendingText = if (vm.work == UploadWork.Sending) stringResource(R.string.research_upload_sending) else null,
                     draft = vm.draft,
+                    uploads = uploads,
                 )
             } else {
                 SuggestionActions {

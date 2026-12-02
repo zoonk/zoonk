@@ -81,10 +81,14 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.planlink.PlanLinkScreen
 import com.zoonk.android.feature.research.SourceChangeNotice
 import com.zoonk.android.feature.research.UploadRequestNotice
+import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.GenerationWait
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LimitPeriod
+import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.pageMargin
@@ -1386,6 +1390,17 @@ class OnboardingScreenshots {
             ) = WriteOutcome.Refused(Refusal.Limit(UsageLimit(period, resource, "free", availableAt).received(Instant.now())))
             Column(Modifier.padding(horizontal = pageMargin(), vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 AttachPanel(false, refused("upload", "rolling30Days", opens), {}, {}, {}, onCreateAccount = {}, onSubscribe = {})
+                AttachPanel(false, null, {}, {}, {}, onCreateAccount = {}, onSubscribe = {}, uploads = ShownAllowance(2, 3, null))
+                AttachPanel(
+                    false,
+                    null,
+                    {},
+                    {},
+                    {},
+                    onCreateAccount = {},
+                    onSubscribe = {},
+                    uploads = ShownAllowance(0, 3, Limit.Reached(LimitTier.Free, LimitPeriod.Day)),
+                )
                 MaterialAnswer(refused("materialQuestion", "rolling30Days", opens), onCreateAccount = {}, onSubscribe = {})
                 MaterialAnswer(refused("materialQuestion", "day", null), onCreateAccount = {}, onSubscribe = {})
             }

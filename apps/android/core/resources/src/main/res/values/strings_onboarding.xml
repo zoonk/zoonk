@@ -451,4 +451,9 @@
     <!-- A badge beside the content country in "Here's what we understood": the country came from where the learner said they live, as "you said" marks what came from their words. -->
     <string name="onboarding_country_from_home">where you live</string>
     <string name="onboarding_test_question_progress">Question %1$d of %2$d</string>
+    <!-- Beside the cells of uploads a free learner has left, as in "2 uploads left". -->
+    <plurals name="onboarding_uploads_left">
+        <item quantity="one">%1$s upload left</item>
+        <item quantity="other">%1$s uploads left</item>
+    </plurals>
 </resources>
