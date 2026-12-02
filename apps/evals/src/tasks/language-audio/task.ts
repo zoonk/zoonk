@@ -7,12 +7,13 @@ import { type LanguageAudioInput, TEST_CASES } from "./test-cases";
 
 const TASK_ID = "language-audio";
 
+/** Named by run, so a case's second run doesn't overwrite the first run's clip before scoring. */
 async function voiceText({
-  caseId,
   language,
   model,
+  runId,
   text,
-}: LanguageAudioInput & { model: string }) {
+}: LanguageAudioInput & { model: string; runId: string }) {
   if (!isSpeechModelName(model)) {
     throw new Error(`${model} is not a speech model.`);
   }
@@ -26,7 +27,7 @@ async function voiceText({
   const audioPath = await saveEvalAudio({
     audio: data.audio,
     modelId: model,
-    name: caseId,
+    name: runId,
     taskId: TASK_ID,
   });
 

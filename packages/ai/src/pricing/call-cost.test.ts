@@ -64,7 +64,7 @@ describe(computeCallCostUsd, () => {
 
   it("prices calls billed by length", () => {
     expect(
-      computeCallCostUsd({ model: "openai/gpt-live-1", usage: { audioSeconds: 60 } }),
+      computeCallCostUsd({ model: "openai/gpt-live-1.1", usage: { audioSeconds: 60 } }),
     ).toBeCloseTo(0.05);
 
     expect(

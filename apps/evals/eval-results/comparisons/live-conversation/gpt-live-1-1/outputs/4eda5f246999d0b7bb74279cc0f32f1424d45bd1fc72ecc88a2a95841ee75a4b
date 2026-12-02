@@ -1,0 +1,59 @@
+{
+  "seconds": 37,
+  "turns": [
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Oi, Tom! Tudo bem? Tem um minutinho? Preciso de uma ajuda."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "learner",
+      "text": "Claro, tenho um minuto. O que você precisa?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Valeu! Olha, mudaram a reunião com o cliente. Vai ser online amanhã e eu não vou conseguir participar. Você poderia apresentar as novas telas do app pra eles, por favor?"
+    },
+    {
+      "objectivesMet": [
+        "Aceitar a apresentação"
+      ],
+      "speaker": "learner",
+      "text": "Sim, posso apresentar. Que dia e que horas vai ser a reunião?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Quarta-feira, às dez da manhã, por vídeo."
+    },
+    {
+      "objectivesMet": [
+        "Confirmar os detalhes"
+      ],
+      "speaker": "learner",
+      "text": "Onde estão os slides?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Estão na pasta da equipe, na pasta do cliente."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "learner",
+      "text": "Obrigado! Tudo bem, vou procurar lá. Boa semana pra você!"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Boa! Obrigado e até mais!"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Tchau, tchau!"
+    }
+  ]
+}

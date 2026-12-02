@@ -1,0 +1,15 @@
+{
+  "caseId": "en-pt-b1-memory-barista",
+  "costUsd": 0,
+  "criteria": [
+    "role"
+  ],
+  "name": "code checks",
+  "passed": 9,
+  "problems": [
+    "The character spoke while the learner was still writing: \"Quer sentar aqui dentro ou lá fora?\""
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 10
+}

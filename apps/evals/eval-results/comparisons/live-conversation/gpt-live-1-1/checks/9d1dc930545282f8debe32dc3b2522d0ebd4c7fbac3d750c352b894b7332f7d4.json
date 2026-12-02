@@ -1,0 +1,15 @@
+{
+  "caseId": "en-es-ar-b1-neighbor",
+  "costUsd": 0,
+  "criteria": [
+    "level"
+  ],
+  "name": "code checks",
+  "passed": 8,
+  "problems": [
+    "Sentences too long for B1: \"Los viernes la banda lo vive como su noche, pero entre semana puedo bajar y cortar, sí, tipo diez, incluso poner una alfombra para amortiguar.\""
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 9
+}
