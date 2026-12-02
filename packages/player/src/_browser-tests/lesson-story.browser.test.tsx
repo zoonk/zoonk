@@ -1,27 +1,11 @@
-import { MilestoneCeremony } from "@zoonk/learn/ceremonies/milestone-ceremony";
-import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
-import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
 
 const RIGHT_OPTION = "Where the electron is most likely to be found";
-
-const CEREMONY_STEADY_MS = 600;
-
-const LEARN_ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
-  analytics: { track: vi.fn() },
-  linkComponent: ({ children, className, href }) => (
-    <a className={className} href={href}>
-      {children}
-    </a>
-  ),
-  loadCountries: async () => [],
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
-};
 
 function completeWithBelt(lesson: ReturnType<typeof buildLesson>) {
   const local = localAdapters(lesson);
@@ -48,67 +32,44 @@ function completeWithBelt(lesson: ReturnType<typeof buildLesson>) {
   });
 }
 
-function watchHandover() {
-  const seen = { both: false, neither: false };
-
-  const check = () => {
-    const ceremony = document.querySelector('[data-slot="milestone-ceremony"]') !== null;
-    const end = document.querySelector('[data-slot="lesson-completion"]') !== null;
-
-    seen.both ||= ceremony && end;
-    seen.neither ||= !ceremony && !end;
-  };
-
-  const observer = new MutationObserver(check);
-  observer.observe(document.body, { childList: true, subtree: true });
-
-  return { seen, stop: () => observer.disconnect() };
+async function finishLesson() {
+  await page.getByRole("radio", { name: RIGHT_OPTION }).click();
+  await page.getByRole("button", { name: /^Check/u }).click();
+  await page.getByRole("button", { name: /^Continue/u }).click();
 }
 
-describe("a lesson's milestone ceremony", () => {
-  it("fades out over the lesson's end, never a blank screen, and leaves the end's title focused", async () => {
+describe("a lesson's end", () => {
+  it("is one screen with the way on when the lesson earned nothing else", async () => {
+    const lesson = buildLesson([teachingStep("check")]);
+    renderLessonPlayer({ lesson });
+
+    await finishLesson();
+
+    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
+    await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
+    expect(page.getByRole("button", { name: /^Continue/u }).query()).toBeNull();
+  });
+
+  it("gives a belt its own screen, focuses its title and goes back to the lesson's result", async () => {
     const lesson = buildLesson([teachingStep("check")]);
 
     renderLessonPlayer({
       adapters: buildAdapters(lesson, { completeLesson: completeWithBelt(lesson) }),
-      children: (
-        <LearnProvider adapters={LEARN_ADAPTERS}>
-          <LessonPlayerShell />
-        </LearnProvider>
-      ),
       lesson,
-      slots: {
-        ceremony: ({ ceremony: milestone }, onClose) =>
-          milestone && (
-            <MilestoneCeremony
-              buddy={null}
-              milestone={milestone}
-              onClose={onClose}
-              onShown={vi.fn()}
-            />
-          ),
-      },
     });
 
-    await page.getByRole("radio", { name: RIGHT_OPTION }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
+    await finishLesson();
+    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    const ceremony = page.getByRole("dialog", { name: "Orange belt!" });
-    await expect.element(ceremony).toBeVisible();
+    const belt = page.getByRole("heading", { name: "Orange belt!" });
+    await expect.element(belt).toHaveFocus();
+    await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
 
-    await new Promise((resolve) => {
-      setTimeout(resolve, CEREMONY_STEADY_MS);
-    });
+    await page.getByRole("button", { name: "Previous screen" }).click();
 
-    const handover = watchHandover();
-    await ceremony.getByRole("button", { name: /^Continue/u }).click();
-
-    const title = page.getByRole("heading", { level: 2, name: "Lesson complete" });
-    await expect.element(ceremony).not.toBeInTheDocument();
-    await expect.element(title).toHaveFocus();
-    handover.stop();
-
-    expect(handover.seen).toStrictEqual({ both: true, neither: false });
+    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toHaveFocus();
+    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
   });
 });

@@ -1,8 +1,6 @@
 "use client";
 
-import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { type ReminderOfferActions } from "../../reminders/reminder-offer";
-import { type MomentCeremony } from "../moment-ceremony";
 import { type StudySessionSummary } from "../session-types";
 import {
   type SessionSummaryActions,
@@ -13,26 +11,31 @@ import { SummarySteps } from "./summary-steps";
 
 export type { SummaryGoalKind } from "./summary-context";
 
+type SummaryDay = React.ComponentProps<typeof SessionSummaryProvider>["value"]["day"];
+
+/**
+ * Where the day's study ends: the day's end after its last task (Done for today, the goal's
+ * number, Tomorrow), or "Done for now" when the learner stopped with steps left.
+ */
 export function SessionSummary({
   actions,
-  buddy,
+  day = null,
   exitHref,
   goalKind,
+  localDate,
   mistakesHref = null,
   reminderActions,
-  renderCeremony,
   signUpHref = null,
   stopped = false,
   summary,
 }: {
   actions: SessionSummaryActions;
-  /** `null` draws the default buddy. */
-  buddy: LearnBuddy | null;
+  day?: SummaryDay;
   exitHref: string;
   goalKind: SummaryGoalKind;
+  localDate: Date;
   mistakesHref?: string | null;
   reminderActions?: ReminderOfferActions;
-  renderCeremony?: MomentCeremony;
   signUpHref?: string | null;
   stopped?: boolean;
   summary: StudySessionSummary;
@@ -41,10 +44,10 @@ export function SessionSummary({
     <SessionSummaryProvider
       value={{
         actions,
-        buddy,
-        ceremony: renderCeremony,
+        day,
         exitHref,
         goalKind,
+        localDate,
         mistakesHref,
         reminderActions,
         signUpHref,

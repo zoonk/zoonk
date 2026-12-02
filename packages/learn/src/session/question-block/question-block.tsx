@@ -10,11 +10,11 @@ import { ContentFeedbackMenu } from "../../feedback/content-feedback-menu";
 import { type LessonHref } from "../../mistakes/drill/drill-types";
 import { type QuestionTutor } from "../../questions/question-tutor";
 import { usePreloadMath } from "../../rich-text/use-preload-math";
-import { type MomentCeremony } from "../moment-ceremony";
 import { SessionFrame } from "../session-frame";
-import { type StudyBlock, type StudyBlockDetail } from "../session-types";
+import { type StudyBlockDetail } from "../session-types";
+import { SessionStory } from "../story/session-story";
+import { getBlockStoryBeats } from "../story/story-beats";
 import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../study-block-skip-menu";
-import { StudyMoment } from "../study-moment";
 import { useBlockTitle } from "../use-block-copy";
 import { useBlockAside } from "./block-aside";
 import { BlockBody } from "./block-body";
@@ -65,31 +65,24 @@ type SessionActions = QuestionBlockActions & {
 
 function FinishedBlock({
   actions,
-  blocks,
   buddy,
   detail,
   exitHref,
   moment,
-  renderCeremony,
 }: {
   actions: SessionActions;
-  blocks: readonly StudyBlock[];
   buddy?: LearnBuddy | null;
   detail: StudyBlockDetail;
   exitHref: string;
   moment: Extract<QuestionBlockPhase, { kind: "finished" }>["moment"];
-  renderCeremony?: MomentCeremony;
 }) {
   return (
-    <StudyMoment
-      buddy={buddy}
-      renderCeremony={renderCeremony}
+    <SessionStory
+      beats={getBlockStoryBeats({ result: moment, taskKind: detail.block.kind })}
+      buddy={buddy ?? null}
       exitHref={exitHref}
-      kind={detail.block.kind}
       moment={moment}
-      next={blocks.find((block) => block.id === moment.nextBlockId) ?? null}
       onContinue={actions.continueSession}
-      onStop={actions.stop}
     />
   );
 }
@@ -124,21 +117,17 @@ function BlockMenu({ target }: { target: VoteTarget }) {
 
 export function QuestionBlock({
   actions,
-  blocks,
   buddy,
   detail,
   exitHref,
   lessonHref = null,
-  renderCeremony,
   tutor,
 }: {
   actions: SessionActions;
-  blocks: readonly StudyBlock[];
   buddy?: LearnBuddy | null;
   detail: StudyBlockDetail;
   exitHref: string;
   lessonHref?: LessonHref | null;
-  renderCeremony?: MomentCeremony;
   tutor?: QuestionTutor | null;
 }) {
   const blockTitle = useBlockTitle();
@@ -156,9 +145,7 @@ export function QuestionBlock({
     return (
       <FinishedBlock
         actions={actions}
-        blocks={blocks}
         buddy={buddy}
-        renderCeremony={renderCeremony}
         detail={detail}
         exitHref={exitHref}
         moment={phase.moment}

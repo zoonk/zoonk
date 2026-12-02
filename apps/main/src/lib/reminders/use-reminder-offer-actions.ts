@@ -14,7 +14,8 @@ export function useReminderOfferActions() {
   return {
     claim: () => claimStudyReminderOfferAction({ locale }),
     load: getStudyReminderAction,
-    remindByEmail: (time: string) => updateStudyReminderAction({ emailOn: true, locale, time }),
+    setEmailReminder: ({ on, time }: { on: boolean; time: string }) =>
+      updateStudyReminderAction({ emailOn: on, locale, time }),
     signUpHref: getRemindersSignUpHref(locale),
   };
 }

@@ -98,6 +98,7 @@ function createExplainEnding({
           />
         </>
       ),
+    completionKeepsHeader: true,
     completionTitled: true,
   };
 }

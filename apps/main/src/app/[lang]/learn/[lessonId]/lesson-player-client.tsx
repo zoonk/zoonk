@@ -3,11 +3,9 @@
 import { LESSON_FEEDBACK_SLOTS } from "@/components/feedback/lesson-feedback-slots";
 import { LearningLink } from "@/components/learn/learning-link";
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
-import { useLessonSessionSlots } from "@/components/session/use-lesson-session-slots";
+import { useLessonStorySlots } from "@/components/session/use-lesson-session-slots";
 import { redirect, useRouter } from "@/i18n/navigation";
 import { requestCodeRun } from "@/lib/code-runs/code-run-request";
 import { useTutorConfig } from "@/lib/learn/tutor-config";
@@ -29,7 +27,6 @@ import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contrac
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { FinishedChapterMoment } from "@zoonk/learn/mind-maps/finished-chapter-map";
 import {
   LessonPlayerProvider,
   type LessonPlayerProviderProps,
@@ -47,27 +44,9 @@ import { useMemo } from "react";
 import { completeLibraryLessonAction, getLessonPicturesAction } from "./lesson-player-actions";
 import { startLibraryLesson } from "./start-library-lesson";
 
-type LessonPlayerSlots = NonNullable<LessonPlayerProviderProps["slots"]>;
-
 export type LessonRouting = Pick<LessonPlayerRoutes, "exit" | "exitTo" | "nextLesson">;
 
 const DEFAULT_ROUTING: LessonRouting = { exit: "/", exitTo: null, nextLesson: null };
-
-function createCeremonySlot(buddy: TutorViewer["buddy"]): Pick<LessonPlayerSlots, "ceremony"> {
-  return {
-    ceremony: (moments, onClose) => (
-      <SessionCeremony buddy={buddy} moments={moments} onClose={onClose} />
-    ),
-  };
-}
-
-const FINISHED_CHAPTER_SLOT: Pick<LessonPlayerSlots, "finishedChapter"> = {
-  finishedChapter: (chapter) => (
-    <MainFinishedChapterMaps>
-      <FinishedChapterMoment chapter={chapter} />
-    </MainFinishedChapterMaps>
-  ),
-};
 
 function createAdapters({
   goalId,
@@ -118,7 +97,11 @@ type LessonPlayerClientProps = {
   challengeTeam?: ChallengeTeam | null;
   endingSlots?: Pick<
     NonNullable<LessonPlayerProviderProps["slots"]>,
-    "completion" | "completionActions" | "completionDetails" | "completionTitled"
+    | "completion"
+    | "completionActions"
+    | "completionDetails"
+    | "completionKeepsHeader"
+    | "completionTitled"
   >;
   firstAnswer: string | null;
   goalId?: string | null;
@@ -208,20 +191,16 @@ function LessonPlayerVisit({
 
   const tutor = useTutorConfig({ buddy, canAsk, cards, suggestions: tutorSuggestions });
 
-  const sessionSlots = useLessonSessionSlots({
+  const storySlots = useLessonStorySlots({
     buddy,
     inSession: opening !== null || studySessionId !== null,
+    lessonId: lesson.id,
+    soundsEnabled,
   });
 
   const slots = useMemo(
-    () => ({
-      ...LESSON_FEEDBACK_SLOTS,
-      ...FINISHED_CHAPTER_SLOT,
-      ...createCeremonySlot(buddy),
-      ...sessionSlots,
-      ...endingSlots,
-    }),
-    [buddy, endingSlots, sessionSlots],
+    () => ({ ...LESSON_FEEDBACK_SLOTS, ...storySlots, ...endingSlots }),
+    [endingSlots, storySlots],
   );
 
   const signUp = useSignUpHref();

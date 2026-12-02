@@ -1,0 +1,140 @@
+"use client";
+
+import { type ReactNode } from "react";
+import { type TestOutStart, TestOutStartLink } from "../../_components/test-out-start-link";
+import { type LearnBuddy } from "../../buddies/use-buddy-name";
+import { useLearnAnalytics } from "../../learn-context";
+import { type StudyBlock, type StudyMomentView } from "../session-types";
+import { Story, type StoryEnd } from "./story";
+import { type StoryBeat } from "./story-beats";
+import { useStoryHost } from "./story-host";
+
+const OWN_START_SCREENS: ReadonlySet<StudyBlock["screen"]> = new Set([
+  "challenge",
+  "essay",
+  "mistakesPractice",
+  "pattern",
+]);
+
+/** A challenge, a mock, a writing task and a mistakes practice open on a start screen of their own. */
+function hasOwnStart(block: Pick<StudyBlock, "screen">): boolean {
+  return OWN_START_SCREENS.has(block.screen);
+}
+
+function getNext(moment: StudyMomentView) {
+  return moment.sessionCompleted ? null : moment.next;
+}
+
+/**
+ * After a run of easy lessons core offers the chapter's test; before a new chapter the next
+ * lesson's can be taken. Either way it's one row, the one Today uses.
+ */
+function getTestChapterId(moment: StudyMomentView): string | null {
+  if (moment.testOutOffer) {
+    return moment.testOutOffer.chapterId;
+  }
+
+  const block = getNext(moment)?.block;
+  return block?.canTestOut && block.chapterId !== moment.finishedChapterId ? block.chapterId : null;
+}
+
+/**
+ * The story after one of the day's tasks. It ends on Up next, drawn in place from the queue the
+ * result carried. After the day's last task, or before a task with a start screen of its own, the
+ * last Continue goes there instead (`onContinue`).
+ */
+export function SessionStory({
+  beats,
+  buddy,
+  exitHref,
+  headerEnd,
+  hosted = false,
+  moment,
+  offer,
+  onContinue,
+  onStartTestOut,
+  openingSound = true,
+  testedOut = false,
+}: {
+  beats: readonly StoryBeat[];
+  buddy: LearnBuddy | null;
+  exitHref: string;
+  headerEnd?: ReactNode;
+  hosted?: boolean;
+  moment: StudyMomentView;
+  /** An offer to check the learner's level, after a run of easy lessons. */
+  offer?: ReactNode;
+  onContinue: () => Promise<boolean>;
+  onStartTestOut?: (chapterId: string) => Promise<TestOutStart>;
+  openingSound?: boolean;
+  testedOut?: boolean;
+}) {
+  const host = useStoryHost();
+  const { track } = useLearnAnalytics();
+  const next = getNext(moment);
+  const upNext = next && !hasOwnStart(next.block) ? host?.renderUpNext : undefined;
+  const testChapterId = onStartTestOut ? getTestChapterId(moment) : null;
+
+  const extra = (offer || testChapterId) && (
+    <>
+      {offer}
+      {testChapterId && onStartTestOut && (
+        <TestOutStartLink
+          nextChapter={!moment.testOutOffer}
+          onStart={() => onStartTestOut(testChapterId)}
+        />
+      )}
+    </>
+  );
+
+  return (
+    <Story
+      beats={beats}
+      exitHref={exitHref}
+      facts={{
+        buddy,
+        certificates: moment.certificates,
+        goalId: moment.goalId ?? moment.finishedChapter?.goalId ?? null,
+        testedOut,
+      }}
+      headerEnd={headerEnd}
+      hosted={hosted}
+      live
+      onDone={onContinue}
+      openingSound={openingSound}
+      renderEnd={upNext ? (story) => upNext({ extra, hosted, moment, story }) : undefined}
+      track={track}
+    />
+  );
+}
+
+/**
+ * A finished task's story read back later (a reload, a second device, Back): it opens on `end`,
+ * still and silent, with the earned screens behind it.
+ */
+export function StoryReadback({
+  beats,
+  buddy,
+  renderEnd,
+  exitHref,
+  goalId,
+}: {
+  beats: readonly StoryBeat[];
+  buddy: LearnBuddy | null;
+  renderEnd: (story: StoryEnd) => ReactNode;
+  exitHref: string;
+  goalId: string;
+}) {
+  const { track } = useLearnAnalytics();
+
+  return (
+    <Story
+      beats={beats}
+      renderEnd={renderEnd}
+      exitHref={exitHref}
+      facts={{ buddy, certificates: [], goalId, testedOut: false }}
+      live={false}
+      track={track}
+    />
+  );
+}

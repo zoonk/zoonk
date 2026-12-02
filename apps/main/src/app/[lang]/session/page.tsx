@@ -1,8 +1,7 @@
 import { AuthGateScreen } from "@/components/auth-gate";
-import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { TaskNotFound } from "@/components/learn/task-not-found";
+import { MainStoryHost } from "@/components/session/main-story-host";
 import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { ReadAgainAtDayEnd } from "@/lib/learn/read-again-at-day-end";
@@ -20,15 +19,11 @@ import {
 import { withQuery } from "@/lib/with-query";
 import { getFirstLessonWarmUp } from "@zoonk/core/lookahead/get-first-lesson-warm-up";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
+import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { findAlternativeStudyBlock } from "@zoonk/core/sessions/alternative-study-block";
-import {
-  type NextStopFacts,
-  type SessionPageView,
-  getSessionPageView,
-} from "@zoonk/core/sessions/get-session-page-view";
+import { type NextStopFacts, getSessionPageView } from "@zoonk/core/sessions/get-session-page-view";
 import { getStudyBlock } from "@zoonk/core/sessions/get-study-block";
-import { getStudySessionSummary } from "@zoonk/core/sessions/get-study-session-summary";
-import { getSession } from "@zoonk/core/users/get-session";
+import { getStudyBlockStory } from "@zoonk/core/sessions/get-study-block-story";
 import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type MindMapPlace, readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
@@ -40,14 +35,14 @@ import { lang } from "next/root-params";
 import { Suspense } from "react";
 import { getAskedRunId, getNextStopLesson, getNotWritten } from "./next-step-lesson";
 import { findActiveQuestionBlock, findMapReview, findOpenedBlock } from "./session-blocks";
-import { SessionBlockClient, SessionNextStopClient, SessionSummaryClient } from "./session-client";
+import { SessionBlockClient, SessionNextStopClient } from "./session-client";
 import { SessionEntryFallback } from "./session-entry-fallback";
 import { SESSION_EXIT_HREF } from "./session-exit";
 import { MapReviewView } from "./session-map-review";
+import { SessionNotFound } from "./session-not-found";
+import { type SessionFacts, SessionSummaryView } from "./session-summary";
 
 type Props = PageProps<"/[lang]/session">;
-
-type SessionFacts = Pick<SessionPageView, "goal" | "localDate" | "userId">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -58,46 +53,14 @@ function SessionMain({ children }: { children: React.ReactNode }) {
   return <main className="bg-background flex min-h-dvh flex-col">{children}</main>;
 }
 
-function SessionNotFound() {
-  return (
-    <NotFoundPage>
-      <TaskNotFound />
-    </NotFoundPage>
-  );
-}
-
-async function SessionSummaryView({
-  facts,
-  requested,
-  session,
-  stopped,
-}: {
-  facts: SessionFacts;
-  requested: boolean;
-  session: StudySession;
-  stopped: boolean;
-}) {
-  const [result, viewer, buddy] = await Promise.all([
-    getStudySessionSummary({ input: {}, sessionId: session.id, showsMapReview: true }),
-    getSession(),
-    getLearnerBuddy(),
-  ]);
-
-  if (result.status !== "ready") {
-    return <SessionNotFound />;
-  }
+/** What a story on this screen marks as seen, links to and plays from, for this learner. */
+async function StoryHostView({ children }: { children: React.ReactNode }) {
+  const [profile, buddy] = await Promise.all([getLearningProfile(), getLearnerBuddy()]);
 
   return (
-    <SessionSummaryClient
-      goalKind={facts.goal.kind}
-      isGuest={Boolean(viewer?.user.isAnonymous)}
-      buddy={buddy}
-      requested={requested}
-      key={session.id}
-      sessionId={session.id}
-      stopped={stopped}
-      summary={result.summary}
-    />
+    <MainStoryHost buddy={buddy} soundsEnabled={profile?.soundsEnabled ?? true}>
+      {children}
+    </MainStoryHost>
   );
 }
 
@@ -121,6 +84,7 @@ async function NextStepView({
   alternative,
   day,
   facts,
+  finished = null,
   next,
   screen,
   step,
@@ -128,6 +92,8 @@ async function NextStepView({
   alternative: DayStep | null;
   day: Parameters<typeof SessionNextStopClient>[0]["day"];
   facts: SessionFacts;
+  /** The finished task the address names: its story is read back before this screen. */
+  finished?: { blockId: string; sessionId: string } | null;
   next: NextStopFacts | null;
   screen: ScreenRequest;
   step: DayStep;
@@ -139,10 +105,12 @@ async function NextStepView({
     lesson !== "ready" && !notWritten && step.kind === "learn" ? step.lessonId : null;
 
   // The card is optional: a deck that can't be read leaves the wait without it.
-  const [{ data: warmUp }, waited, readAt] = await Promise.all([
+  const [{ data: warmUp }, waited, readAt, told, buddy] = await Promise.all([
     waitedId ? safeAsync(() => getFirstLessonWarmUp({ lessonId: waitedId })) : { data: null },
     waitedId ? getLessonWaitingState({ lessonId: waitedId }) : null,
     getReadAt(),
+    finished ? getStudyBlockStory(finished) : null,
+    getLearnerBuddy(),
   ]);
 
   return (
@@ -150,6 +118,7 @@ async function NextStepView({
       <ReadAgainAtDayEnd dayEndsAt={day.dayEndsAt} readAt={readAt} />
       <SessionNextStopClient
         alternative={lesson === "ready" ? null : alternative}
+        buddy={buddy}
         day={day}
         generationId={getAskedRunId({ request: screen.request, step })}
         goalId={facts.goal.id}
@@ -157,6 +126,7 @@ async function NextStepView({
         lesson={lesson}
         lessonKind={waited?.status === "ready" ? waited.state.kind : "lesson"}
         notWritten={notWritten}
+        readback={told?.status === "ready" ? told.story : null}
         step={step}
         stepRef={next?.ref.position === step.position ? next.ref : null}
         userId={facts.userId}
@@ -248,11 +218,16 @@ async function SavedDayView({
     );
   }
 
+  const finished = session.blocks.find(
+    (block) => block.id === blockId && block.status === "completed",
+  );
+
   return (
     <NextStepView
       alternative={findAlternativeStudyBlock(session)}
       day={session}
       facts={facts}
+      finished={finished ? { blockId: finished.id, sessionId: session.id } : null}
       next={next}
       screen={step.id === blockId ? screen : UNASKED}
       step={step}
@@ -331,7 +306,9 @@ export default function SessionPage({ searchParams }: Props) {
             </SessionMain>
           }
         >
-          <SessionContent searchParams={searchParams} />
+          <StoryHostView>
+            <SessionContent searchParams={searchParams} />
+          </StoryHostView>
         </Suspense>
       </MainFinishedChapterMaps>
     </MainLearnProvider>
