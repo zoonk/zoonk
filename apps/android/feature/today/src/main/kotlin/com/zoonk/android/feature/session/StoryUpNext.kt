@@ -81,6 +81,8 @@ fun StoryUpNext(
             steps.firstOrNull { it.id != step.id && it.kind != StudyBlock.Kind.LEARN && it.status in OPEN_STEPS }
         }
     val testChapter = queue.testOutChapterId ?: next.block.takeIf { it.canTestOut && it.chapterId != queue.finishedChapterId }?.chapterId
+    val reviewStarts = rememberReviewStarts()
+    val earlyReview = reviewStarts.isEarly(queue.goalId)
     val canStop = steps.any { it.status == StudyBlock.Status.COMPLETED }
     val skip =
         studyBlockSkip(
@@ -120,7 +122,10 @@ fun StoryUpNext(
                     } else {
                         Button(
                             busy = move.pending == SessionStep.Continue,
-                            onClick = mover::continueSession,
+                            onClick = {
+                                queue.goalId?.let { reviewStarts.note(step, it) }
+                                mover.continueSession()
+                            },
                             modifier = main,
                             enabled = !move.busy,
                         ) {
@@ -164,7 +169,7 @@ fun StoryUpNext(
                     }
                 } else {
                     StageTitle(blockTitle(step))
-                    blockDetail(step)?.let { StageText(it) }
+                    reviewLine(step, earlyReview)?.let { StageText(it) }
                     if (input.extra != null || testChapter != null) {
                         Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             input.extra?.invoke()

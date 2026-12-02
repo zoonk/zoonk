@@ -76,11 +76,17 @@ import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.Stage
+import com.zoonk.android.ui.components.StageAlign
+import com.zoonk.android.ui.components.StageText
+import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.components.taskOption
@@ -468,7 +474,6 @@ internal fun NextStop(
         TaskScaffold(
             onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else navigator.closeTask() },
             modifier = Modifier.onFocusChanged { screenFocused = it.hasFocus }.then(guessing),
-            title = { Text(stringResource(R.string.navigation_today), maxLines = 1, style = MaterialTheme.typography.titleSmall) },
             actions = {
                 if (skips != null && goalId != null && step.skip == StudyBlock.Skip.OFFER) {
                     TaskBlockMenu(
@@ -540,166 +545,82 @@ internal fun NextStop(
                     null
                 },
         ) { padding ->
-            var span by remember { mutableStateOf<PageSpan?>(null) }
-
-            BoxWithConstraints(Modifier.padding(padding).fillMaxSize().onPageSpan { span = it }) {
-                val fold = spreadFold(maxWidth, span)
-
-                if (fold != null) {
-                    SessionSegments(
-                        day,
-                        step,
-                        Modifier.width(fold.start).padding(horizontal = 16.dp, vertical = 24.dp).semantics { isTraversalGroup = true },
-                        counted = true,
+            Stage(Modifier.padding(padding), align = StageAlign.Start) {
+                val state =
+                    when {
+                        failed -> NextStopState.Failed
+                        waiting -> NextStopState.Waiting
+                        else -> NextStopState.Ready
+                    }
+                UpNextLine(day.steps, step.position, state)
+                UpNextKicker(step)
+                StageTitle(blockTitle(step))
+                if (ready) reviewLine(step, earlyReview)?.let { StageText(it) }
+                if (ready) ReviewIntro(step, Modifier.padding(top = 24.dp))
+                if (written && !hold.holding) {
+                    Text(
+                        stringResource(R.string.session_next_lesson_ready),
+                        Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                // What's next keeps its place in the composition, only padded past a fold, so folding keeps a guess on its card.
-                Column(
-                    Modifier.fillMaxSize().padding(start = fold?.end ?: 0.dp).semantics { isTraversalGroup = true },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    if (fold ==
-                        null
+                refusal?.let { reason ->
+                    Surface(
+                        Modifier.padding(top = 24.dp).fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = MaterialTheme.shapes.medium,
                     ) {
-                        SessionSegments(day, step, Modifier.taskColumn())
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            LessonNotWrittenNotice(
+                                reason,
+                                onRetry = { goalId?.let { viewModel.start(day, step, it) } },
+                                onOpen = navigator::open,
+                            )
+                        }
                     }
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
-                                .padding(vertical = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Column(Modifier.taskColumn(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Eyebrow(stringResource(R.string.session_next_eyebrow))
-                            Text(blockTitle(step), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-                            reviewLine(step, earlyReview)?.let {
-                                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                            }
-                            StepFacts(step)
-                            ReviewIntro(step, Modifier.padding(top = 16.dp))
-                            if (written && !hold.holding) {
-                                Text(
-                                    stringResource(R.string.session_next_lesson_ready),
-                                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            }
-                            refusal?.let { reason ->
-                                Surface(
-                                    Modifier.padding(top = 16.dp).fillMaxWidth(),
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    shape = MaterialTheme.shapes.medium,
-                                ) {
-                                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        LessonNotWrittenNotice(
-                                            reason,
-                                            onRetry = { goalId?.let { viewModel.start(day, step, it) } },
-                                            onOpen = navigator::open,
-                                        )
-                                    }
-                                }
-                            }
-                            if (failed) {
-                                GenerationFailureNotice(
-                                    GenerationFailure.Generation,
-                                    onRetry = { retry() },
-                                    modifier = Modifier.padding(top = 16.dp),
-                                )
-                            } else if (waiting || hold.holding) {
-                                // Only the lesson's readiness says whether its writing stopped.
-                                val shown =
-                                    when {
-                                        ready -> {
-                                            GenerationRun(status = GenerationRun.Status.Ready)
-                                        }
-
-                                        run.status == GenerationRun.Status.Failed -> {
-                                            run.copy(
-                                                status = GenerationRun.Status.Following,
-                                                failure = null,
-                                            )
-                                        }
-
-                                        else -> {
-                                            run
-                                        }
-                                    }
-                                quiz.open()
-                                val share =
-                                    com.zoonk.android.ui.components.rememberGenerationProgress(
-                                        waitKind,
-                                        shown,
-                                    )
-                                val words = lessonWaitWords(waitKind)
-                                WaitContent(
-                                    quiz,
-                                    hold,
-                                    AnalyticsEvent.WarmUpSurface.LessonWait,
-                                    waitKind,
-                                    shown,
-                                    stringResource(if (ready) words.ready else words.gettingReady),
-                                    goalId = goalId?.toString(),
-                                    progressShare = share,
-                                    onRetry = { retry() },
-                                ) {
-                                    LessonWritingProgress(
-                                        waitKind,
-                                        shown,
-                                        { retry() },
-                                        stringResource(R.string.session_next_writing_note).takeUnless { ready },
-                                        progressShare = share,
-                                    )
-                                }
-                            }
+                }
+                if (failed) {
+                    GenerationFailureNotice(
+                        GenerationFailure.Generation,
+                        onRetry = { retry() },
+                        modifier = Modifier.padding(top = 24.dp),
+                    )
+                } else if (waiting || hold.holding) {
+                    // Only the lesson's readiness says whether its writing stopped.
+                    val shown =
+                        when {
+                            ready -> GenerationRun(status = GenerationRun.Status.Ready)
+                            run.status == GenerationRun.Status.Failed -> run.copy(status = GenerationRun.Status.Following, failure = null)
+                            else -> run
+                        }
+                    quiz.open()
+                    val share = rememberGenerationProgress(waitKind, shown)
+                    val words = lessonWaitWords(waitKind)
+                    Column(Modifier.padding(top = 24.dp)) {
+                        WaitContent(
+                            quiz,
+                            hold,
+                            AnalyticsEvent.WarmUpSurface.LessonWait,
+                            waitKind,
+                            shown,
+                            stringResource(if (ready) words.ready else words.gettingReady),
+                            goalId = goalId?.toString(),
+                            progressShare = share,
+                            onRetry = { retry() },
+                        ) {
+                            LessonWritingProgress(
+                                waitKind,
+                                shown,
+                                { retry() },
+                                stringResource(R.string.session_next_writing_note).takeUnless { ready },
+                                progressShare = share,
+                            )
                         }
                     }
                 }
             }
         }
     }
-}
-
-/**
- * Main's session header bar. [counted] says how many are done above it, for a pane of its own; over
- * the next step only TalkBack reads the count, as main's header does.
- */
-@Composable
-private fun SessionSegments(
-    day: DayView,
-    step: DayStep,
-    modifier: Modifier,
-    counted: Boolean = false,
-) {
-    val parts = dayParts(day.steps, isNext = { it.position == step.position })
-    val held = day.heldMinutes > 0
-    if (parts.isEmpty() && !held) return
-    val progress = stepsDone(day.sessionBar)
-    val draws = drawsDayProgress(parts.size, held)
-
-    if (counted) {
-        Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(progress, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)
-            if (draws) DayProgress(parts, held)
-        }
-    } else if (draws) {
-        DayProgress(parts, held, modifier, contentDescription = progress)
-    }
-}
-
-@Composable
-private fun StepFacts(step: DayStep) {
-    val facts =
-        listOfNotNull(
-            formatMinutes(step.estimatedMinutes.toInt(), currentLocale()),
-            stringResource(R.string.today_step_often_tested).takeIf { step.oftenTested },
-        )
-    Text(
-        facts.factsLine(),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.zoonkType.data,
-    )
 }
 
 @Composable
