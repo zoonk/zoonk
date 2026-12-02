@@ -29,8 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.exam.ExamSheetRow
 import com.zoonk.android.ui.components.LocalClock
+import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMomentDay
@@ -172,7 +172,7 @@ private fun PlanDateReadout(date: PlanDate) {
 /** Main's "What's included": Plus's benefits behind one row, so the card leads with the date. */
 @Composable
 internal fun PlusIncludedRow() {
-    ExamSheetRow(
+    SheetRow(
         R.drawable.ic_checklist,
         stringResource(R.string.subscription_whats_included),
         trailing = { Text(PLUS_BENEFITS.size.toString(), style = MaterialTheme.zoonkType.data) },

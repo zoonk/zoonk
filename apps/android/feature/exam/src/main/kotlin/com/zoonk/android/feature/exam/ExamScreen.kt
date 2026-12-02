@@ -53,6 +53,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.DetailPage
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -276,7 +277,7 @@ private fun MocksRow(
     navigator: AppNavigator,
 ) {
     val taken = exam.mocks.size
-    ExamSheetRow(
+    SheetRow(
         R.drawable.ic_timer,
         stringResource(R.string.exam_mocks_title),
         trailing = if (taken > 0) ({ Text(pluralStringResource(R.plurals.exam_mocks_taken, taken, taken)) }) else null,

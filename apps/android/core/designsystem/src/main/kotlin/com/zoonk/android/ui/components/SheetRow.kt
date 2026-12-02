@@ -1,5 +1,6 @@
 package com.zoonk.android.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -26,7 +27,6 @@ import com.zoonk.android.ui.theme.zoonkType
  * Main's `SheetRow`: a row that opens a sheet titled [title], as Today's limit, missions and week rows do. [row] draws
  * the row with the tap it's given; [footer] is the sheet's one action, pinned under what scrolls.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SheetRow(
     title: String,
@@ -39,18 +39,54 @@ fun SheetRow(
 
     if (open) {
         val close = { open = false }
-        ModalBottomSheet(onDismissRequest = close, sheetState = rememberExpandedBottomSheetState()) {
+        TitledSheet(title, onDismiss = close, footer = footer?.let { { it(close) } }) { content(close) }
+    }
+}
+
+/** The plain [SheetRow]: one fact as a row, its [icon], [title] and [trailing], opening what it holds under that title. */
+@Composable
+fun SheetRow(
+    @DrawableRes icon: Int,
+    title: String,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    SheetRow(
+        title = title,
+        row = { open ->
+            ListRow(
+                headline = { Text(title) },
+                modifier = modifier,
+                onClick = open,
+                leading = { MarkIcon(icon) },
+                meta = trailing,
+            )
+        },
+    ) { content() }
+}
+
+/** Main's `DetailsDrawer`: a sheet under its [title], over the page; [footer] stays under what scrolls. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TitledSheet(
+    title: String,
+    onDismiss: () -> Unit,
+    footer: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
+        Column(
+            Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp).navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.zoonkType.sheetTitle)
             Column(
-                Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp).navigationBarsPadding(),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(title, Modifier.semantics { heading() }, style = MaterialTheme.zoonkType.sheetTitle)
-                Column(
-                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(24.dp),
-                ) { content(close) }
-                footer?.let { Column(Modifier.fillMaxWidth()) { it(close) } }
-            }
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(24.dp),
+                content = content,
+            )
+            footer?.let { Column(Modifier.fillMaxWidth()) { it() } }
         }
     }
 }
