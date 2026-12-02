@@ -1,0 +1,10 @@
+{
+  "caseId": "pt-estabilidade-sourced",
+  "costUsd": 0.06931999999999999,
+  "name": "answer keys",
+  "passed": 7,
+  "problems": [],
+  "run": 2,
+  "side": "incumbent",
+  "total": 7
+}

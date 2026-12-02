@@ -1,0 +1,13 @@
+{
+  "caseId": "visual-pt-partes-da-flor",
+  "challenger": {
+    "costUsd": 0.426771,
+    "durationMs": 262063.89595799986,
+    "hash": "23413f9946db503981b0508b2992fe2a05117613b456cca4b3bdd1d3118957f4",
+    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
+    "userPromptHash": "772ba194dfd6a799d7c0bcec6ebd5da8b43046ea5bc265f29a1c48a15a0df6eb"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 1
+}

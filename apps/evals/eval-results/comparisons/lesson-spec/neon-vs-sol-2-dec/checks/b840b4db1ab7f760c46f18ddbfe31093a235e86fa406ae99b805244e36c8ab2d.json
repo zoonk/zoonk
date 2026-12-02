@@ -1,0 +1,12 @@
+{
+  "blockingProblems": [],
+  "caseId": "visual-pt-juros-compostos",
+  "costUsd": 0,
+  "criteria": [],
+  "name": "code checks",
+  "passed": 1,
+  "problems": [],
+  "run": 2,
+  "side": "challenger",
+  "total": 1
+}

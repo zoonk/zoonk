@@ -1,0 +1,13 @@
+{
+  "caseId": "visual-en-soccer-formation",
+  "challenger": {
+    "costUsd": 0.288102,
+    "durationMs": 163833.04133400042,
+    "hash": "68877d1fdf4690edf3cbf7daeca90a7d5761b01690c0bfb1eceb9265646d3c86",
+    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
+    "userPromptHash": "6f6edcd932f5054acd4e7b3ddd370bb79df43c4223f8fe2423ddd0b1adc5c455"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 1
+}

@@ -1,0 +1,13 @@
+
+      - MUST be in Brazilian Portuguese
+      - Overview lesson for a curious adult: why the electron doesn't fall into the nucleus, told as a story with an everyday comparison (a blurred fan, a cloud) and no formulas, equations or notation
+      - The hook is a scene that asks nothing: the atom's picture as a story, ending on the question the lesson answers (why doesn't the electron fall in?), with no options; checks are light and come after at least two teaching screens
+      - No worked examples are needed for an overview idea; a visual of the cloud versus the old orbit picture helps
+      - Orbitals in detail, quantum numbers and the uncertainty principle's math belong elsewhere
+
+      
+  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
+  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
+  - Don't evaluate JSON formatting
+
+    
