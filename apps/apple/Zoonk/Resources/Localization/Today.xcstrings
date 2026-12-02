@@ -592,7 +592,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiempo restante: %@"
+            "value" : "Quedan %@"
           }
         },
         "fr" : {

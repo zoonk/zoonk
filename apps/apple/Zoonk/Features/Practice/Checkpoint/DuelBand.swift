@@ -39,7 +39,7 @@ enum DuelCopy {
         localized: "\(state.chances - state.misses) more and the Trickster wins", table: "Practice",
         locale: .appLanguage,
         comment:
-          "In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first."
+          "In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. The number is drawn large wherever the sentence puts it."
       )
   }
 }

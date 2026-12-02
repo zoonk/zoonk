@@ -4100,13 +4100,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새 지도"
+            "value" : "새 마인드맵"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nowe mapy"
+            "value" : "Nowe mapy myśli"
           }
         },
         "pt" : {
@@ -4118,7 +4118,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni haritalar"
+            "value" : "Yeni zihin haritaları"
           }
         }
       }
@@ -8294,7 +8294,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지금 이 지도를 만들 수 있어요"
+            "value" : "지금 이 마인드맵을 만들 수 있어요"
           }
         },
         "pl" : {

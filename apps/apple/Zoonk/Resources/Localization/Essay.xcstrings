@@ -7822,13 +7822,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**%1$@** / %2$@"
+            "value" : "**%1$@**／%2$@点"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**%1$@** / %2$@"
+            "value" : "총 %2$@점 중 **%1$@**"
           }
         },
         "pl" : {

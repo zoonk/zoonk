@@ -942,7 +942,7 @@
       }
     },
     "%lld more and the Trickster wins" : {
-      "comment" : "In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first.",
+      "comment" : "In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. The number is drawn large wherever the sentence puts it.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -950,13 +950,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld weitere und der Trickser gewinnt"
+                  "value" : "Noch %lld Fehler, dann gewinnt der Trickser"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld weitere und der Trickser gewinnt"
+                  "value" : "Noch %lld Fehler, dann gewinnt der Trickser"
                 }
               }
             }
@@ -986,13 +986,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld más y gana el Tramposo"
+                  "value" : "Con %lld error más, gana el Tramposo"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld más y gana el Tramposo"
+                  "value" : "Con %lld errores más, gana el Tramposo"
                 }
               }
             }
@@ -1004,13 +1004,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld de plus et le Farceur gagne"
+                  "value" : "%lld erreur de plus et le Farceur gagne"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld de plus et le Farceur gagne"
+                  "value" : "%lld erreurs de plus et le Farceur gagne"
                 }
               }
             }
@@ -1022,13 +1022,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld errore in più e il Briccone vince"
+                  "value" : "Ancora %lld errore e vince il Briccone"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld errori in più e il Briccone vince"
+                  "value" : "Ancora %lld errori e vince il Briccone"
                 }
               }
             }
@@ -1040,7 +1040,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "あと%lld問でトリックスターの勝ち"
+                  "value" : "あと%lld問間違えるとトリックスターの勝ちです"
                 }
               }
             }
@@ -1052,7 +1052,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld번 더 틀리면 트릭스터 승리"
+                  "value" : "%lld번 더 틀리면 트릭스터가 이겨요"
                 }
               }
             }
@@ -1064,25 +1064,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld kolejna pomyłka i Spryciarz wygrywa"
+                  "value" : "Jeszcze %lld błąd i Spryciarz wygra"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld kolejne pomyłki i Spryciarz wygrywa"
+                  "value" : "Jeszcze %lld błędy i Spryciarz wygra"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld kolejnych pomyłek i Spryciarz wygrywa"
+                  "value" : "Jeszcze %lld błędów i Spryciarz wygra"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld kolejnej pomyłki i Spryciarz wygrywa"
+                  "value" : "Jeszcze %lld błędu i Spryciarz wygra"
                 }
               }
             }
@@ -1094,13 +1094,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld a mais e o Pegadinha vence"
+                  "value" : "Mais %lld erro e o Pegadinha vence"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld a mais e o Pegadinha vence"
+                  "value" : "Mais %lld erros e o Pegadinha vence"
                 }
               }
             }
@@ -1112,13 +1112,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld daha ve Hilebaz kazanıyor"
+                  "value" : "Hilebaz’ın kazanmasına %lld yanlış cevap kaldı"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld daha ve Hilebaz kazanıyor"
+                  "value" : "Hilebaz’ın kazanmasına %lld yanlış cevap kaldı"
                 }
               }
             }

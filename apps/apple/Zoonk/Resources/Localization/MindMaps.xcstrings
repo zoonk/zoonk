@@ -5344,7 +5344,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "지도 없는 챕터 %lld개"
+                  "value" : "마인드맵 없는 챕터 %lld개"
                 }
               }
             }
