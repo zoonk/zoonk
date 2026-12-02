@@ -10,7 +10,7 @@ import {
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
 import { cn } from "@zoonk/ui/lib/utils";
-import { LockIcon } from "lucide-react";
+import { ChartNoAxesColumnIcon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { BrainPowerAmount } from "../_components/brain-power-amount";
 import { EnterLink } from "../_components/enter-button";
@@ -23,6 +23,7 @@ import {
   ListRowContent,
   ListRowIcon,
   ListRowLeading,
+  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
@@ -35,6 +36,7 @@ import { useTodayScreen } from "./today-context";
 import { MissionsFace } from "./today-missions-face";
 import { TodayWeekSheet } from "./today-week-sheet";
 import { useStanding } from "./use-standing";
+import { useDayState } from "./use-today-copy";
 
 /** A row that opens a sheet: the row is the sheet's trigger, and the sheet is titled by its row. */
 export function SheetRow({
@@ -115,6 +117,30 @@ export function TodayLimitRow() {
     >
       <LessonAllowance allowance={shown.allowance} limit={shown.limit} />
     </SheetRow>
+  );
+}
+
+/** Once the day is done, its summary leads the rows. */
+function TodaySummaryRow() {
+  const t = useExtracted();
+  const { actions } = useTodayScreen();
+  const state = useDayState();
+
+  if (state !== "done") {
+    return null;
+  }
+
+  return (
+    <ListRowLink data-slot="today-summary-row" href={actions.summaryHref} prefetch={false}>
+      <ListRowLeading>
+        <ListRowIcon>
+          <ChartNoAxesColumnIcon />
+        </ListRowIcon>
+      </ListRowLeading>
+      <ListRowContent>
+        <ListRowTitle>{t("Today's summary")}</ListRowTitle>
+      </ListRowContent>
+    </ListRowLink>
   );
 }
 
@@ -199,6 +225,7 @@ export function TodayStatusRows({
         className="empty:hidden [[data-slot=today-notice]:has([data-slot=suggestion-row])+&]:border-t"
         data-slot="today-status"
       >
+        <TodaySummaryRow />
         <TodayLimitRow />
         <TodayMissionsRow />
         <TodayStandingRow />

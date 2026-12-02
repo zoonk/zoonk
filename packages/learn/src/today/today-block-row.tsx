@@ -266,7 +266,7 @@ export function BlockRow({
         data-position={block.position}
         data-slot="today-next"
       >
-        <div className="flex items-start gap-3">{line}</div>
+        <div className="flex items-center gap-3">{line}</div>
         <NextLine block={block} showSubject={showSubject} />
       </li>
     );

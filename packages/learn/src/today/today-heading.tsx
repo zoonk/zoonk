@@ -5,12 +5,13 @@ import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "../_components/page";
 import { TITLE_ROW_CLASS } from "../_components/title-row";
+import { BuddyArt } from "../buddies/buddy-art";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { useShortDayRange } from "../plan/use-short-plan";
 import { useTodayScreen } from "./today-context";
 import { DayTime } from "./today-day-progress";
-import { useAllBlocksSkipped, useWelcomeBack } from "./use-today-copy";
+import { useAllBlocksSkipped, useDayState, useIsDayOff, useWelcomeBack } from "./use-today-copy";
 
 function FitToTimeLeft() {
   const t = useExtracted();
@@ -46,11 +47,7 @@ function TodayLine() {
   const { exam, goal, shortPlan } = today;
 
   if (welcomeBack) {
-    return (
-      <PageSubtitle data-slot="today-welcome-back">
-        <p>{t("Welcome back. Today is short, so it's easy to start again.")}</p>
-      </PageSubtitle>
-    );
+    return null;
   }
 
   if (shortPlan) {
@@ -83,15 +80,53 @@ function TodayLine() {
   return null;
 }
 
-export function TodayHeading({ className }: { className?: string }) {
+/** The day's title says where the day stands: a day off, a done day, a return after days away. */
+function useDayTitle(): string {
   const t = useExtracted();
   const allSkipped = useAllBlocksSkipped();
+  const welcomeBack = useWelcomeBack();
+  const dayOff = useIsDayOff();
+  const state = useDayState();
+
+  if (allSkipped) {
+    return t("Nothing left for today");
+  }
+
+  if (dayOff) {
+    return t({ description: "Today's title on a day the plan has no study.", message: "Day off" });
+  }
+
+  if (state === "done") {
+    return t("Done for today");
+  }
+
+  return welcomeBack ? t("Welcome back") : t("Today");
+}
+
+/** On a day off the buddy sleeps over the title. */
+function DayOffBuddy() {
+  const { buddy } = useTodayScreen();
+
+  return (
+    <BuddyArt
+      buddy={buddy}
+      className="mb-1 [--buddy-height:7.5rem]"
+      expression="sleepy"
+      fit="ink"
+    />
+  );
+}
+
+export function TodayHeading({ className }: { className?: string }) {
+  const title = useDayTitle();
+  const dayOff = useIsDayOff();
 
   return (
     <PageHeader className={className}>
       <PageHeaderContent className="w-full">
+        {dayOff && <DayOffBuddy />}
         <div className={cn(TITLE_ROW_CLASS, "items-baseline")}>
-          <PageTitle>{allSkipped ? t("Nothing left for today") : t("Today")}</PageTitle>
+          <PageTitle>{title}</PageTitle>
           <DayTime className="text-2xl" />
         </div>
 

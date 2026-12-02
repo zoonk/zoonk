@@ -50,6 +50,16 @@ export function useDayState(): DayState {
   return state === "waiting" && writingStalled ? "prepare" : state;
 }
 
+/** A day the plan has no study, its date not past: studying on it keeps it a day off. */
+export function useIsDayOff(): boolean {
+  const { today } = useTodayScreen();
+  const state = useDayState();
+  const pastDate = useTodayPastDate();
+  const restDay = today.session.minutes.dailyGoal === 0;
+
+  return !pastDate && (state === "rest" || (state === "done" && restDay));
+}
+
 export function useAllBlocksSkipped(): boolean {
   const { today } = useTodayScreen();
   const { blocks, state } = today.session;
