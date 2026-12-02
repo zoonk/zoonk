@@ -146,6 +146,7 @@ function kotlinKey(key: Key): string {
 
 function kotlinRest(rest: Pose): string {
   const fields = kotlinPose(rest);
+
   return fields.join(", ") === "opacity = 0f"
     ? "PartPose.Hidden"
     : `PartPose(${fields.join(", ")})`;

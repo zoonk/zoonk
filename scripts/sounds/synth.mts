@@ -14,7 +14,7 @@ const A4 = 440;
 
 type Partial = { amplitude: number; decay: number; ratio: number };
 
-export function frequency(pitch: string): number {
+function frequency(pitch: string): number {
   const match = /^(?<name>[A-G]#?)(?<octave>-?\d)$/u.exec(pitch);
   const index = NOTE_NAMES.indexOf(match?.groups?.name ?? "");
 
