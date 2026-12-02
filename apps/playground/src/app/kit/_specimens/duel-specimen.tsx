@@ -4,6 +4,7 @@ import { CheckpointProvider } from "@zoonk/learn/checkpoints/checkpoint-context"
 import { CheckpointDuelView } from "@zoonk/learn/checkpoints/checkpoint-duel-view";
 import { CheckpointScreen } from "@zoonk/learn/checkpoints/checkpoint-screen";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
+import { type StoryHost, StoryHostProvider } from "@zoonk/learn/session/story/story-host";
 import { useRef } from "react";
 import { ADAPTERS, BUDDY } from "../../design/moments/celebration-specimens";
 import {
@@ -57,6 +58,21 @@ const ENDED: Readonly<Record<string, DuelCheckpoint>> = {
   won: duelCheckpoint({ result: { correct: 7, passed: true, total: 8 }, size: "phase" }),
 };
 
+function ignoreMark() {
+  // A picture marks nothing as shown.
+}
+
+/** The showdown is the first screen of the fight's story, which plays its sound through a host. */
+const HOST: StoryHost = {
+  certificateLinks: null,
+  certificatePath: () => "/kit",
+  markCertificateShown: ignoreMark,
+  markMilestoneShown: ignoreMark,
+  soundsEnabled: true,
+};
+
+const QUIET_HOST: StoryHost = { ...HOST, soundsEnabled: false };
+
 function wait(ms: number) {
   return new Promise<void>((resolve) => {
     setTimeout(resolve, ms);
@@ -74,13 +90,15 @@ function Screen({
 }) {
   return (
     <LearnProvider adapters={ADAPTERS}>
-      <CheckpointScreen
-        actions={actions}
-        buddy={BUDDY}
-        checkpoint={checkpoint}
-        hrefs={HREFS}
-        soundsEnabled={!quiet}
-      />
+      <StoryHostProvider host={quiet ? QUIET_HOST : HOST}>
+        <CheckpointScreen
+          actions={actions}
+          buddy={BUDDY}
+          checkpoint={checkpoint}
+          hrefs={HREFS}
+          soundsEnabled={!quiet}
+        />
+      </StoryHostProvider>
     </LearnProvider>
   );
 }
