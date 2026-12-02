@@ -54,6 +54,8 @@ struct FocusTest: Decodable, Equatable, Sendable {
       case manyUnknown
     }
 
+    /// Stays the same while this sitting is open; the next sitting gets a new one.
+    let id: String
     /// The count promised when it started: "Question 7 of 15".
     let questions: Int
     let answered: Int

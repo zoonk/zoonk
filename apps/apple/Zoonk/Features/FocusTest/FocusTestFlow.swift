@@ -53,8 +53,6 @@ struct FocusTestFlow: View {
   @State private var run: GenerationWait?
   @State private var waitStartedAt = Date.now
   @State private var visit = TestVisit()
-  /// Sittings started in this visit, which tell one sitting's first question from the next's.
-  @State private var sittingsStarted = 0
 
   private var waitRun: GenerationWait {
     let kind: GenerationWait.Kind = host == .onboarding ? .placement : .placementQuestions
@@ -179,15 +177,15 @@ struct FocusTestFlow: View {
     }
   }
 
-  private func context(questions: Int?) -> AnalyticsEvent.TestContext {
+  private func context(questions: Int?, attemptID: String? = nil) -> AnalyticsEvent.TestContext {
     AnalyticsEvent.TestContext(
       goalID: goalID, test: .focus, surface: host == .onboarding ? .onboarding : .plan,
-      questions: questions)
+      questions: questions, attemptID: attemptID)
   }
 
   private func question(_ asked: FocusTestQuestion) -> some View {
     let sitting = asked.sitting
-    let analytics = context(questions: sitting.questions)
+    let analytics = context(questions: sitting.questions, attemptID: sitting.id)
 
     return PlacementQuestionScreen(
       subject: sitting.subject?.shown ?? subject, number: sitting.answered + 1,
@@ -209,7 +207,7 @@ struct FocusTestFlow: View {
     .onAppear {
       shownAt = .now
       visit.firstQuestion(
-        analytics, number: sitting.answered + 1, sitting: "sitting:\(sittingsStarted)"
+        analytics, number: sitting.answered + 1, sitting: sitting.id
       ).map(UsageAnalytics.track)
     }
   }
@@ -274,7 +272,6 @@ struct FocusTestFlow: View {
 
   /// Opens the next sitting; asked again, it answers with the one already open.
   private func start() async throws {
-    sittingsStarted += 1
     visit.started()
     try await show(try await store.startPlacementSitting(goalID: goalID))
   }
