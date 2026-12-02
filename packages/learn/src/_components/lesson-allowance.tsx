@@ -7,13 +7,16 @@ import { isRollingCap, receivedAtOf, useOpeningDay } from "./comes-back-words";
 import { type HelpLimit } from "./help-limit-notice";
 import { type Allowance, AllowanceReadout } from "./limit-row";
 
+function strong(chunks: React.ReactNode) {
+  return <strong>{chunks}</strong>;
+}
+
 /** When more comes back, as the readout beside what's left: "more on Dec 27", "more tomorrow". */
 function useComesBackReadout(limit: HelpLimit | null): React.ReactNode {
   const t = useExtracted("limits");
   const formatDate = useFormatIsoDate();
   const rolling = limit && isRollingCap(limit);
   const opensOn = useOpeningDay(rolling ? limit.availableAt : null, receivedAtOf(limit));
-  const strong = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
 
   if (!limit || limit.status !== "limitReached" || limit.tier === "guest") {
     return null;
@@ -61,7 +64,7 @@ export function LessonAllowance({
       className={className}
       left={t.rich("<strong>{left}</strong> of {total} left", {
         left: String(allowance.left),
-        strong: (chunks) => <strong>{chunks}</strong>,
+        strong,
         total: String(allowance.total),
       })}
     />
