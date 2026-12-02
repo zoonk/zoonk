@@ -12,8 +12,8 @@ import {
   SuggestionActions,
   SuggestionDescription,
   SuggestionHeader,
-  SuggestionOpen,
   SuggestionResult,
+  SuggestionRow,
   SuggestionSaveError,
   SuggestionSheet,
   useMainActionVariant,
@@ -161,53 +161,39 @@ function InsightNotice({ insight: opened }: { insight: MemoryInsightView }) {
       label={t("From your recent answers")}
       mark={insightMark(insight)}
     >
-      <TodaySuggestionCard>
+      {result ? (
+        <TodaySuggestionCard>
+          <SuggestionResult>{result}</SuggestionResult>
+          {failed && <SuggestionSaveError />}
+        </TodaySuggestionCard>
+      ) : (
+        <SuggestionRow>{insight.message}</SuggestionRow>
+      )}
+
+      <SuggestionSheet>
+        <SuggestionHeader>{t("From your recent answers")}</SuggestionHeader>
+        <SuggestionDescription>{insight.message}</SuggestionDescription>
+        {insight.planChange?.status === "proposed" && (
+          <PlanEffectDiff
+            dateKind={dateKind}
+            effect={insight.planChange.effect}
+            repriced={repriced}
+          />
+        )}
+
         {result ? (
           <SuggestionResult>{result}</SuggestionResult>
         ) : (
-          <>
-            <SuggestionHeader>{t("From your recent answers")}</SuggestionHeader>
-            <SuggestionDescription>{insight.message}</SuggestionDescription>
-            {choices.open ? (
-              <SuggestionActions main={<SuggestionOpen>{choices.open}</SuggestionOpen>} />
-            ) : (
-              <InsightActions
-                choices={choices}
-                insight={insight}
-                isPending={isPending}
-                onAnswer={answer}
-              />
-            )}
-          </>
+          <InsightActions
+            choices={choices}
+            insight={insight}
+            isPending={isPending}
+            onAnswer={answer}
+          />
         )}
+
         {failed && <SuggestionSaveError />}
-      </TodaySuggestionCard>
-
-      {choices.open && (
-        <SuggestionSheet>
-          <SuggestionHeader>{t("From your recent answers")}</SuggestionHeader>
-          {insight.planChange?.status === "proposed" && (
-            <PlanEffectDiff
-              dateKind={dateKind}
-              effect={insight.planChange.effect}
-              repriced={repriced}
-            />
-          )}
-
-          {result ? (
-            <SuggestionResult>{result}</SuggestionResult>
-          ) : (
-            <InsightActions
-              choices={choices}
-              insight={insight}
-              isPending={isPending}
-              onAnswer={answer}
-            />
-          )}
-
-          {failed && <SuggestionSaveError />}
-        </SuggestionSheet>
-      )}
+      </SuggestionSheet>
     </Suggestion>
   );
 }

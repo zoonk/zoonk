@@ -14,7 +14,7 @@ import { DurationBar } from "./duration-bar";
 import { ChooserLastMock } from "./mock-chooser-last-mock";
 import { ChooserBar, ChooserHeader, ChooserLayout } from "./mock-chooser-page";
 import { type MockChooserStatus, getMockOptionKey, getPreparingKey } from "./mock-chooser-parts";
-import { getExamTests, getMockOptionSessions, useMockOptionName } from "./mock-option-labels";
+import { getExamTests, useMockOptionDetail, useMockOptionName } from "./mock-option-labels";
 import { OptionMarks, OptionSize } from "./mock-option-parts";
 import { type MockWriting } from "./mock-preparing";
 
@@ -101,13 +101,14 @@ function useMockChoices({
   tests?: number;
 }) {
   const name = useMockOptionName();
+  const detail = useMockOptionDetail();
 
   return options.map((option) => {
     // An exam taken as one test reads its options as it always did; its sections say nothing new.
     const shown = tests > 1 ? option : { ...option, sections: undefined };
 
     return {
-      description: getMockOptionSessions(shown) ?? undefined,
+      description: detail(shown, severalDays) ?? undefined,
       figure: <DurationBar className="mt-2.5 mb-1" longest={longest} minutes={option.minutes} />,
       label: name({ option: shown, severalDays, tests }),
       marks:

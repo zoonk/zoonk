@@ -25,6 +25,7 @@ import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.api.models.ScreenPicture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -345,18 +346,17 @@ class LessonPlayerReducerTest {
         )
     }
 
-    /** A language answer still waiting for its one chance to fix itself shows the notice again when the learner returns. */
     @Test
-    fun aScreenWaitingForItsSelfCorrectionShowsItsNoticeAgain() {
+    fun aScreenWaitingForItsSelfCorrectionComesBackOpenToFix() {
         val built = LessonAnswer.FillBlank(listOf("wrong"))
         val wrong = LessonAction.CheckResolved("order", stepResult(false), counts = true)
         val steps = listOf(explanationStep("intro"), fillBlankStep("order"), summaryStep("end"))
         val correcting = play(steps, LessonAction.Continue, LessonAction.SelectAnswer("order", built), wrong)
+        assertNotNull(correcting.missedTry)
 
-        val left = correcting.then(LessonAction.GoBack)
-        assertNull(left.notice)
-        val returned = left.then(LessonAction.Continue)
-        assertEquals(LessonNotice.SelfCorrect to built, returned.notice to returned.answers["order"])
+        val returned = correcting.then(LessonAction.GoBack).then(LessonAction.Continue)
+        assertEquals(Triple(null, LessonPhase.Playing, built), Triple(returned.missedTry, returned.phase, returned.answers["order"]))
+        assertEquals(PrimaryLabel.Check, returned.screen().primary?.label)
     }
 
     @Test
@@ -637,12 +637,14 @@ class LessonPlayerReducerTest {
         val wrong = LessonAction.CheckResolved("order", stepResult(false), counts = true)
         val firstTry = play(listOf(fillBlankStep("order"), summaryStep("end")), wrong)
 
-        assertEquals(LessonNotice.SelfCorrect, firstTry.notice)
+        assertNull(firstTry.notice)
+        assertNotNull(firstTry.missedTry)
         assertEquals(LessonPhase.Playing, firstTry.phase)
         assertTrue(firstTry.results.isEmpty())
+        assertEquals(PrimaryLabel.TryAgain, firstTry.screen().primary?.label)
 
-        val secondTry = firstTry.then(wrong)
-        assertNull(secondTry.notice)
+        val secondTry = firstTry.then(LessonAction.TryAgain).then(wrong)
+        assertNull(secondTry.missedTry)
         assertEquals(LessonPhase.Feedback, secondTry.phase)
         assertEquals("Right", secondTry.results["order"]?.correctAnswer)
         assertEquals(mapOf("order" to false), secondTry.firstVerdicts)

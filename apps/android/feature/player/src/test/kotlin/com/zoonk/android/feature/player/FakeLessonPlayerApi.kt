@@ -58,10 +58,11 @@ fun checkResult(
     keyPoints: String = "null",
     checked: Boolean = true,
     expected: ActivityExpected? = null,
+    correctAnswer: String? = null,
 ): LessonStepCheckResult =
     ApiJson.decodeFromString(
         """
-        {"checked":$checked,"correctAnswer":null,"corrections":[],"expected":${expected?.let {
+        {"checked":$checked,"correctAnswer":${correctAnswer?.let { "\"$it\"" } ?: "null"},"corrections":[],"expected":${expected?.let {
             ApiJson.encodeToString(
                 ActivityExpected.serializer(),
                 it,

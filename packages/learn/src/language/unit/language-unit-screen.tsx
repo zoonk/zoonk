@@ -191,12 +191,8 @@ export function LanguageUnitScreen({
         </>
       }
       asideLabel={t("About this unit")}
-      bar={
-        <UnitBar backHref={hrefs.back} view={unit}>
-          {ask}
-        </UnitBar>
-      }
-      bottomBar={<UnitBottomBar lessonHref={hrefs.lesson} view={unit} />}
+      bar={<UnitBar backHref={hrefs.back} view={unit} />}
+      bottomBar={<UnitBottomBar ask={ask} lessonHref={hrefs.lesson} view={unit} />}
       data-slot="language-unit"
     >
       <DetailAside>

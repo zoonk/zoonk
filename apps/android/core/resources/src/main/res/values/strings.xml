@@ -105,4 +105,23 @@
     <string name="player_not_saved_description">Some answers aren\'t saved yet. We\'ll keep trying while this lesson is open.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Unit: %1$s</string>
+    <!-- Read by TalkBack before the right answer in the bar after a check. -->
+    <string name="verdict_right_answer">Right answer:</string>
+    <!-- Read by TalkBack before the point a part-right written answer left out. -->
+    <string name="verdict_missing">Missing:</string>
+    <!-- One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
+    <string name="verdict_saved">Saved</string>
+    <!-- "your mistakes" is the learner's Mistakes notebook, in lowercase as in the English. -->
+    <string name="verdict_saved_said">Saved to your mistakes</string>
+    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <string name="verdict_fixed">Fixed</string>
+    <string name="verdict_fixed_said">Mistake fixed. It leaves your notebook.</string>
+    <!-- A row in the bar after a check, and the title of what it opens: everything about the answer the bar leaves out. -->
+    <string name="verdict_explain">Explain</string>
+    <!-- At a verdict's end: how many parts of a missed answer were right, such as "1 of 3". -->
+    <string name="verdict_count_of">%1$s of %2$s</string>
+    <plurals name="verdict_streak">
+        <item quantity="one">%d right in a row</item>
+        <item quantity="other">%d right in a row</item>
+    </plurals>
 </resources>

@@ -19,16 +19,18 @@ import { MissionTrack } from "./mission-track";
 
 export type MissionsDay = Pick<BuddyToday, "fullMeal"> & { missions: readonly MissionView[] };
 
-function MissionRow({
+export function MissionRow({
   buddy,
   links,
   mission,
+  weeklyCall,
 }: {
   buddy: LearnBuddy | null;
   links: MissionLinks;
   mission: MissionView;
+  weeklyCall?: boolean;
 }) {
-  const missionName = useMissionName(buddy);
+  const missionName = useMissionName(buddy, { weeklyCall });
   const stateLabel = useMissionStateLabel(buddy);
   const done = mission.status === "done";
   const opens = done || mission.waitReason ? undefined : mission.opens;

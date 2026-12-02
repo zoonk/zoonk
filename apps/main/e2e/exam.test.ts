@@ -86,7 +86,7 @@ test.describe("Exam goal", () => {
         .getByRole("button", { name: "Hand in" });
 
       await expect(handIn).toBeDisabled();
-      await handingIn.intercepted;
+      const heldHandIn = await handingIn.intercepted;
       await page.clock.fastForward(11_000);
 
       await expect(
@@ -100,10 +100,24 @@ test.describe("Exam goal", () => {
 
       await handIn.click();
 
+      const submitted = page.waitForResponse((response) => {
+        const request = response.request();
+
+        return (
+          request.method() === "POST" &&
+          request.headers()["next-action"] === heldHandIn.headers()["next-action"] &&
+          isHandIn(request.postData() ?? "")
+        );
+      });
+
       await page
         .getByRole("alertdialog", { name: "Hand in the mock exam?" })
         .getByRole("button", { name: "Hand in" })
         .click();
+
+      const response = await submitted;
+      expect(response.ok()).toBe(true);
+      expect(await response.finished()).toBeNull();
 
       await expect(
         page.getByRole("heading", { level: 1, name: /^Mock exam 2\s*\d+–\d+ estimated$/u }),

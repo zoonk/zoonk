@@ -83,7 +83,6 @@
   "player_guest_limit_description": "9d772aef3fbc7e8b0748b11613e77c029b690270fa8c12f5802d041061c2a1d8",
   "player_guest_save_note": "c82a9e4783dcda584d54879e29ba747a43f55f588d9cbd91195ad42f09464e4e",
   "player_how_to_say": "635d20b1aa497a4fab77bf9c12543482c1983fd6cc39930c8a48ca0d51ab8337",
-  "player_hyperdrive_streak": "aec071f9abf8c3a6dd78ccc1fd4a891ccad7eeb3f44205d3f439ce8d8effc3f6",
   "player_idea_position": "4585c24dca5c75fcffde6e7cceb30f58db5f31932afaae66def1b0becc754e63",
   "player_in_your_own_words": "8452c9555d0e7793e4bb17ade24489b46bce419ae4e015e0fe1483728642fab0",
   "player_keep_writing": "1738a521549f9acd86df222980bb7239ebb4b0bfd91131614fd6175ebfcbb35b",
@@ -109,12 +108,10 @@
   "player_nothing_left_title": "66c3d49cc4420b1bd53a8d6a1545227a9c7d30dfc694b074885beb4c5e582e5e",
   "player_notice_answer_not_saved": "2d6bd0ce41024031f31f1a65aa1c74c2c33fc94f33ad09dbb958088f6ad0c4dc",
   "player_notice_picture_ready": "b39390e81b40f532fc388b654a7a5c404b9ab57202cf216f2657fc4bb530b276",
-  "player_notice_self_correct": "9c1aa63606682080135b519f4898ab60878336e95a680fba69f18cec2dc530f7",
   "player_notice_speaking_skipped": "274c7db48db74bd5513990bcbf0091e1602e4cc1e4e294283fb12f68304f07ce",
   "player_notice_writing_skipped": "9886157c3671d70005a3365312955f1881ec19dd698e488a90d7bd0ec2eb3308",
   "player_offer_no_thanks": "3699164534c0f13ab2823dfdbc9c6ac661f776312502d1662b1503f396b41f9b",
   "player_offer_taking_time": "cb86d072ad7330935ccf24817f62ca81a0c8d981b2f6f2fe40d573d515114397",
-  "player_offer_tricky": "70e94f5832c4f0026325afb45a41a41ccec0f440767ad1f97b55358679f9a4fd",
   "player_open_failed": "870de9fa9acdfdb2ec1add47ef0c5569891dc87ba421b32fc49ada6d365e6c1b",
   "player_opening_lesson": "63f60303b73d28ed3f33641d86b9ff6e279527bf7882857a3b981f6daea86a8c",
   "player_opening_map_hint": "49d4a9d3aab9431a58d7c62278ddaa20815f00737370e57a1e68783e7eff2705",
@@ -139,8 +136,6 @@
   "player_ready_now": "6a18bb30970b5fca478993ecdb588e1b82af633689baf212e40080717c56d9ca",
   "player_review_ideas": "8531a5ec5d44163d7e991cdd1e8177791fa16b8992fefea4cbff545205d2fa2b",
   "player_save_failed": "e30cc356ad34049d72cbe3b4eb55e0a534b84e182cac1832817f2e53f25660e8",
-  "player_saved_to_mistakes": "244b0be6e348b234e15371f7cf310f5244d89e1bf741599e0c0e3a01453fe057",
-  "player_saved_to_mistakes_back_at_end": "1f721365893c1a7c0252ffde72a27cfb89fd82843b10afe6026e3856bc2c862e",
   "player_saving_progress": "6a98361c9b1f53b6897e58a86dfcba2d398952c5160d118d4a764377f85e7b16",
   "player_screen_options": "2457d65f7d98920e0771fe07f484f9d2310c9c4db6c72c3907333cb59837d19f",
   "player_set_aside_description": "dd8d49c8ac09a476b7a6a8702b377168fa565ae58b481e86ed98adc401c1c156",
@@ -163,7 +158,6 @@
   "player_time_studied": "90900aa4993095195ff3b1a35f6be396b52cbdb430c9a7a6ca5f2ed99c096b62",
   "player_try_again": "143b4053cb00f929da1efac948a68f7339f44f937f3b116de40d81fa1e715773",
   "player_turn_back_on": "f5213d75ea0dcd48773fa5e4ee581c8e41f0c739c526f7ef1c59164c0bf52322",
-  "player_unchecked_compare": "1358aab539f854c18632ac783912e40cc32081993cc0ea5e164db95ad4aee0cc",
   "player_unchecked_updated": "aca0bcf35d5a877e4625a7eadf36abf6b3c7cd9953412b5330be08197020ed9a",
   "player_unsupported_description": "2b338b7368a4665f2191517bad1f8a34ef798836f2faa0273b331b2d4f9477d2",
   "player_unsupported_title": "01d38248565d8461696d73aa9dad5fd60174b1b2d280de8f95e8e63241427fb3",
@@ -226,8 +220,6 @@
     <string name="player_action_start">Começar</string>
     <string name="player_previous_screen">Tela anterior</string>
     <string name="player_quick_check">Teste rápido · %1$s de %2$s</string>
-    <!-- Shown on a wrong answer the learner can still fix right away. "Not quite" means "that isn't right", not "better luck next time". -->
-    <string name="player_notice_self_correct">Não está certo. Olhe de novo, corrija a resposta e depois confira.</string>
     <string name="player_notice_answer_not_saved">Sua resposta aqui não foi salva. Responda de novo para concluir a aula.</string>
     <string name="player_notice_picture_ready">Esta pergunta estava esperando a imagem ficar pronta. Responda para concluir a aula.</string>
     <string name="player_notice_writing_skipped">Perguntas de escrita desativadas por hoje.</string>
@@ -255,12 +247,10 @@
     <string name="player_explain_answer_title">Por que essa resposta não está certa</string>
     <!-- Heading of the panel that recaps the lesson, not a button. -->
     <string name="player_from_the_lesson">Da aula</string>
-    <string name="player_offer_tricky">Essa é difícil. %1$s pode explicar de outra forma.</string>
     <string name="player_offer_taking_time">Precisa de mais tempo? %1$s pode explicar de outra forma.</string>
     <string name="player_offer_no_thanks">Agora não</string>
     <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
     <string name="player_ask_something_else">Perguntar outra coisa</string>
-    <string name="player_unchecked_compare">Esta pergunta já foi conferida algumas vezes hoje, então esta resposta não conta. Compare sua resposta com esta:</string>
     <plurals name="player_key_points">
         <item quantity="one">%1$s de %2$s ponto principal</item>
         <item quantity="many">%1$s de %2$s pontos principais</item>
@@ -270,10 +260,7 @@
     <string name="player_key_point_missing">Faltou: %1$s</string>
     <string name="player_correction_yours">Sua resposta</string>
     <string name="player_correction_right">Resposta correta</string>
-    <string name="player_hyperdrive_streak">%1$s acertos seguidos</string>
     <string name="player_comes_back_at_end">Esta pergunta volta no fim da aula</string>
-    <string name="player_saved_to_mistakes">Salvo no seu caderno de erros</string>
-    <string name="player_saved_to_mistakes_back_at_end">Salvo no seu caderno de erros · volta no fim desta aula</string>
     <!-- Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored. -->
     <string name="player_guess_chip">Só um palpite, não vale ponto</string>
     <string name="player_answer_options">Alternativas de resposta</string>

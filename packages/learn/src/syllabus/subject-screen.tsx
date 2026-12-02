@@ -158,23 +158,27 @@ function SubjectFacts({
 
 /** The subject's main action, pinned under the page: its next chapter to study. */
 function SubjectBottomBar({
+  ask,
   chapterHref,
   subject,
 }: {
+  ask?: React.ReactNode;
   chapterHref: (chapterId: string) => string;
   subject: SyllabusSubject;
 }) {
   const next = subject.chapters.find((chapter) => chapter.state !== "done" && chapter.chapterId);
   const nextId = subject.notPlannedReason ? null : (next?.chapterId ?? null);
 
-  if (!nextId) {
+  if (!nextId && !ask) {
     return null;
   }
 
   return (
     <BottomBar>
-      <BottomBarActions>
-        <DetailContinueLink href={chapterHref(nextId)} started={subject.lessonsDone > 0} />
+      <BottomBarActions ask={ask}>
+        {nextId && (
+          <DetailContinueLink href={chapterHref(nextId)} started={subject.lessonsDone > 0} />
+        )}
       </BottomBarActions>
     </BottomBar>
   );
@@ -269,7 +273,6 @@ export function SubjectScreen({
           back={{ href: hrefs.back, label: t("Plan") }}
           title={subject.shortName ?? subject.name}
         >
-          {ask}
           <ReportProblemMenu
             label={isModule ? t("Module options") : t("Subject options")}
             screen="subject"
@@ -278,9 +281,14 @@ export function SubjectScreen({
       }
       bottomBar={
         written && actions.write ? (
-          <WriteBottomBar essayHref={hrefs.essay} write={actions.write} written={written} />
+          <WriteBottomBar
+            ask={ask}
+            essayHref={hrefs.essay}
+            write={actions.write}
+            written={written}
+          />
         ) : (
-          <SubjectBottomBar chapterHref={hrefs.chapter} subject={subject} />
+          <SubjectBottomBar ask={ask} chapterHref={hrefs.chapter} subject={subject} />
         )
       }
       data-slot="subject"
