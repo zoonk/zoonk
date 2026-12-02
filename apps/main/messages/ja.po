@@ -2772,15 +2772,17 @@ msgctxt "marketing.zWgbGg"
 msgid "Today"
 msgstr "今日"
 
+#. A study plan's time for today, such as “25 min today”: the number drawn large.
 #: src/components/marketing/feature-minis.tsx
-msgctxt "marketing.mcD2Nb"
-msgid "min today"
-msgstr "今日の学習時間（分）"
+msgctxt "marketing._49F6V"
+msgid "{minutes, plural, one {# min today} other {# min today}}"
+msgstr "{minutes, plural, other {今日 #分}}"
 
+#. How long a short lesson takes, such as “3 min”: the number drawn large.
 #: src/components/marketing/feature-minis.tsx
-msgctxt "marketing.TZr4xU"
-msgid "min"
-msgstr "分"
+msgctxt "marketing.a-oHjQ"
+msgid "{minutes, plural, one {# min} other {# min}}"
+msgstr "{minutes, plural, other {#分}}"
 
 #: src/components/marketing/feature-minis.tsx
 msgctxt "marketing.-z_cSw"
@@ -2793,13 +2795,11 @@ msgid "Why not 4% higher?"
 msgstr "あと4％上を目指しませんか？"
 
 #: src/components/marketing/feature-minis.tsx
-#: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.lUv_f7"
 msgid "affect"
 msgstr "affect"
 
 #: src/components/marketing/feature-minis.tsx
-#: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.DV3YtL"
 msgid "effect"
 msgstr "effect"
@@ -3138,10 +3138,11 @@ msgctxt "marketing.zP4GPk"
 msgid "Mock exams"
 msgstr "模試"
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.V0kk6W"
 msgid "Ask about the question you're on"
-msgstr "取り組んでいる問題について質問する"
+msgstr "今解いている問題について質問する"
 
 #. The page's name, as people search for it: help you can ask for while studying.
 #: src/components/marketing/marketing-names.ts
@@ -4033,12 +4034,13 @@ msgstr "事業を回すだけで一日が終わります。"
 #: src/components/marketing/pages/grow-your-business.tsx
 msgctxt "marketing.Vbgq2z"
 msgid "Stuck on a lesson? Ask about it in your own words. The answer starts from the question you're on, the lesson and your plan."
-msgstr "レッスンでわからないことがあれば、自分の言葉で質問できます。今取り組んでいる問題やレッスン、学習計画に沿って答えます。"
+msgstr "レッスンでつまずいたら、自分の言葉で質問できます。答えは、今解いている問題やレッスン、学習計画を踏まえたものです。"
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/grow-your-business.tsx
 msgctxt "marketing.Qpv9E_"
 msgid "Ask about the question you're on."
-msgstr "今取り組んでいる問題について質問する"
+msgstr "今解いている問題について質問する。"
 
 #: src/components/marketing/pages/grow-your-business.tsx
 #: src/components/marketing/pages/mind-maps.tsx
@@ -4755,10 +4757,11 @@ msgctxt "marketing.VEvlsp"
 msgid "The question, your answer and the lesson are already there when you ask, so you don't have to explain."
 msgstr "質問するときには、問題と答え、レッスンがすでに表示されています。説明し直す必要はありません。"
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.hOIncQ"
 msgid "Ask about the exact question you're on."
-msgstr "今解いている問題について質問できます。"
+msgstr "今解いている問題について質問する。"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.AKmeAX"
@@ -4810,25 +4813,28 @@ msgctxt "marketing.FXyG4t"
 msgid "I have to explain myself every time."
 msgstr "毎回、自分のことを説明しないといけません。"
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.Pl88tA"
 msgid "Ask about the question you're on, your answer, the lesson or your plan. Zoonk's personal tutor answers from where you are and remembers what you tell it. Start free."
-msgstr "今解いている問題や自分の答え、レッスン、学習計画について質問できます。Zoonkの学習チューターは、今の学習状況に合わせて答え、伝えたことを覚えておきます。無料で始められます。"
+msgstr "今解いている問題や自分の答え、レッスン、学習計画について質問できます。Zoonkの専属チューターは、今の学習状況に合わせて答え、教えてくれたことを覚えています。無料で始める。"
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.jYy_6V"
 msgid "Ask about the question you're on, your answer, the lesson or your plan. The answer starts from where you are, and it remembers what you tell it."
-msgstr "今解いている問題や自分の答え、レッスン、学習計画について質問できます。今の学習状況に合わせて答え、伝えたことを覚えておきます。"
+msgstr "今解いている問題や自分の答え、レッスン、学習計画について質問できます。答えは今の学習状況に合わせたもので、教えてくれたことを覚えています。"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.Jhkblz"
 msgid "I'm stuck, and there's nobody to ask."
 msgstr "行き詰まっても、質問できる人がいません。"
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.N7w7bS"
 msgid "A personal tutor for the question you're on."
-msgstr "今解いている問題について質問できる学習チューター。"
+msgstr "今解いている問題に寄り添うパーソナルチューター。"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.ccbhNU"
@@ -4865,10 +4871,11 @@ msgctxt "marketing.2IJ7R4"
 msgid "What asking works with"
 msgstr "質問できる内容"
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.Qrit1U"
 msgid "Personal tutor: ask about the question you're on | Zoonk"
-msgstr "パーソナルチューター：取り組んでいる問題について質問 | Zoonk"
+msgstr "パーソナルチューター：今解いている問題について質問 | Zoonk"
 
 #: src/components/marketing/pages/school-and-college.tsx
 msgctxt "marketing.fh8nt7"
@@ -4907,10 +4914,11 @@ msgctxt "marketing.HeErbK"
 msgid "How mind maps work"
 msgstr "マインドマップの仕組み"
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/school-and-college.tsx
 msgctxt "marketing.P60FYQ"
 msgid "Ask about the question you're on, your answer or the lesson, in your own words. The answer starts from where you are."
-msgstr "今取り組んでいる問題や自分の答え、レッスンについて、自分の言葉で質問できます。今の理解度に合わせて答えます。"
+msgstr "今解いている問題や自分の答え、レッスンについて、自分の言葉で質問できます。答えは今の学習状況に合わせたものです。"
 
 #: src/components/marketing/pages/school-and-college.tsx
 msgctxt "marketing.3wx6AV"
@@ -5805,10 +5813,11 @@ msgctxt "marketing.3E1Hix"
 msgid "Challenge · End of Chapter 3"
 msgstr "チャレンジ · 第3章の最後"
 
+#. A quiz duel's score: the right answers so far, of the number needed to win, such as “3 of 5 to win”. The numbers are drawn large.
 #: src/components/marketing/scenes/challenge-scenes.tsx
-msgctxt "marketing.UqU5RO"
-msgid "of {count} to win"
-msgstr "勝つには{count}問中"
+msgctxt "marketing.sGdfOh"
+msgid "{broken, plural, =0 {# of {count} to win} one {# of {count} to win} other {# of {count} to win}}"
+msgstr "{broken, plural, =0 {勝利に必要な{count}問中#問正解} other {勝利に必要な{count}問中#問正解}}"
 
 #: src/components/marketing/scenes/challenge-scenes.tsx
 msgctxt "marketing.UIUcbm"
@@ -5982,17 +5991,17 @@ msgctxt "marketing.UTFsoN"
 msgid "Study"
 msgstr "学習"
 
-#. Follows a number of an exam's topics.
+#. How many topics an exam covers: the number drawn large.
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "marketing.K7IhVU"
-msgid "topics"
-msgstr "トピック"
+msgctxt "marketing.eNbJHf"
+msgid "{count, plural, one {# topic} other {# topics}}"
+msgstr "{count, plural, other {#トピック}}"
 
-#. Follows a number of days until an exam.
+#. The days until an exam: the number drawn large.
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "marketing.YA1Ydf"
-msgid "days left"
-msgstr "日"
+msgctxt "marketing.m4QgXr"
+msgid "{days, plural, one {# day left} other {# days left}}"
+msgstr "{days, plural, other {あと#日}}"
 
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.cMaydB"
@@ -6039,11 +6048,11 @@ msgctxt "marketing.jzcSPW"
 msgid "Fixed"
 msgstr "克服済み"
 
-#. Follows a number of mistakes.
+#. How many mistakes are still to fix: the number drawn large.
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "marketing.6Jrjil"
-msgid "to fix"
-msgstr "未克服"
+msgctxt "marketing.TvgQVZ"
+msgid "{count, plural, one {# to fix} other {# to fix}}"
+msgstr "{count, plural, other {未修正 #件}}"
 
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.1qzP4X"
@@ -6330,11 +6339,11 @@ msgctxt "marketing.nZv2h7"
 msgid "Mock exam 2 · {exam}"
 msgstr "模試2・{exam}"
 
-#. Follows an estimated score range.
+#. A practice exam's estimated score range, such as “450–570 estimated”: the range drawn large, the word small beside it.
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "marketing.iHytXv"
-msgid "estimated"
-msgstr "推定"
+msgctxt "marketing.ReJFaN"
+msgid "{range} estimated"
+msgstr "{range}（推定）"
 
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.zS88-Y"
@@ -6425,7 +6434,7 @@ msgctxt "marketing.yQlMuI"
 msgid "Right answers"
 msgstr "正解率"
 
-#. Labels the bar of the practice exam still to come, as in “the next one” (German: “Nächster”), not a button that moves on.
+#. Labels the bar of the practice exam still to come, as in “the next one”, not a button that moves on. It agrees with the word for a practice exam: German “Nächste”, since “Probeprüfung” is feminine.
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.mockTrendNext"
 msgid "Next"
@@ -6499,10 +6508,11 @@ msgctxt "marketing.kxXAOm"
 msgid "14 days left"
 msgstr "残り14日"
 
+#. Where a study plan came from: the files the learner uploaded, as in “From: lecture-slides.pdf, syllabus.pdf”.
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "marketing.B8gq5g"
-msgid "From: lecture-slides.pdf, syllabus.pdf"
-msgstr "資料：lecture-slides.pdf、syllabus.pdf"
+msgctxt "marketing.ucENe8"
+msgid "From: {files}"
+msgstr "元ファイル：{files}"
 
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.Gtw-2W"
@@ -6741,20 +6751,11 @@ msgctxt "marketing.y1Z3or"
 msgid "Language"
 msgstr "言語"
 
+#. A sentence from a learner's essay written in your language, then the rule it breaks. <struck> is the learner's wrong word and <fix> the correction right after it. Write a mistake learners writing in your language really make, with a rule that explains it; it needn't match the English mistake.
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.CC39eY"
-msgid "Their"
-msgstr "Their"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.k-cx0-"
-msgid "on prices was small."
-msgstr "on prices was small."
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.w7UOV1"
-msgid "“Effect” is the noun; “affect” is the verb."
-msgstr "「Effect」は名詞で、「affect」は動詞です。"
+msgctxt "marketing.zVGZ-D"
+msgid "<sentence>Their <struck>affect</struck> <fix>effect</fix> on prices was small.</sentence><rule>“Effect” is the noun; “affect” is the verb.</rule>"
+msgstr "<sentence>昨日、友達<struck>を</struck><fix>に</fix>会いました。</sentence><rule>「会う」の相手には「に」を使います。</rule>"
 
 #: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.iXLaVW"
@@ -6802,50 +6803,17 @@ msgctxt "marketing.WN8c1h"
 msgid "Opens with a subscription"
 msgstr "サブスクリプションに登録すると利用できます"
 
+#. A sentence from a learner's essay written in your language, then the rule it breaks. <struck> is the learner's wrong word and <fix> the correction right after it. Write a mistake learners writing in your language really make, with a rule that explains it; it needn't match the English mistake.
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.fo6nxA"
-msgid "was"
-msgstr "was"
+msgctxt "marketing.lK1Rhy"
+msgid "<sentence>Each of the studies <struck>were</struck> <fix>was</fix> published in 2020.</sentence><rule>“Each” takes a singular verb.</rule>"
+msgstr "<sentence>毎朝、駅<struck>で</struck><fix>に</fix>着きます。</sentence><rule>到着する場所には「に」を使います。</rule>"
 
+#. A sentence from a learner's essay written in your language, then the rule it breaks. <struck> is the learner's wrong word and <fix> the correction right after it. Write a mistake learners writing in your language really make, with a rule that explains it; it needn't match the English mistake.
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.yvUaSc"
-msgid "were"
-msgstr "were"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.4FD07G"
-msgid "published in 2020."
-msgstr "published in 2020."
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.7CWjal"
-msgid "“Each” takes a singular verb."
-msgstr "「Each」の後には単数形の動詞を使います。"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.wZQR9i"
-msgid "Each of the studies"
-msgstr "Each of the studies"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.8zADMN"
-msgid "Its"
-msgstr "Its"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.g__PIP"
-msgid "It's"
-msgstr "It's"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.Yn0jYx"
-msgid "impact grew every year."
-msgstr "impact grew every year."
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.ENR5_C"
-msgid "“Its” shows whose; “it's” means “it is”."
-msgstr "「Its」は所有を表し、「it's」は「it is」を意味します。"
+msgctxt "marketing.ecre3M"
+msgid "<sentence><struck>It's</struck> <fix>Its</fix> impact grew every year.</sentence><rule>“Its” shows whose; “it's” means “it is”.</rule>"
+msgstr "<sentence>朝早く<struck>起きれる</struck><fix>起きられる</fix>ようになりました。</sentence><rule>「起きる」の可能形は「起きられる」です。</rule>"
 
 #: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.9fXIEL"
@@ -6902,20 +6870,22 @@ msgctxt "marketing.ITVOZe"
 msgid "Lower my prices?"
 msgstr "値下げする？"
 
+#. A small business's count of new customers this month: the number drawn large.
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.Yo4Jip"
-msgid "new customers this month"
-msgstr "今月の新規顧客"
+msgctxt "marketing.t7SKAZ"
+msgid "{count, plural, =0 {# new customers this month} one {# new customer this month} other {# new customers this month}}"
+msgstr "{count, plural, =0 {今月の新規顧客 #人} other {今月の新規顧客 #人}}"
 
 #: src/components/marketing/scenes/solution-pains.tsx
 msgctxt "marketing.wN7tMP"
 msgid "Lecture 12: Eigenvalues"
 msgstr "講義12：固有値"
 
+#. The days until a student's exam: the number drawn large.
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.45Q8QR"
-msgid "days to the exam"
-msgstr "試験までの日数"
+msgctxt "marketing.YgAdok"
+msgid "{days, plural, one {# day to the exam} other {# days to the exam}}"
+msgstr "{days, plural, other {試験まであと#日}}"
 
 #: src/components/marketing/scenes/solution-pains.tsx
 msgctxt "marketing.mP3DlB"
@@ -6987,16 +6957,6 @@ msgstr "割引"
 msgctxt "marketing.IJXOe2"
 msgid "Why lower??"
 msgstr "なぜ低くなる？？"
-
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.hbmrza"
-msgid "notes-final-FINAL.docx"
-msgstr "ノート最終版-最終版.docx"
-
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.fqddz9"
-msgid "past-exam.pdf"
-msgstr "過去問.pdf"
 
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
 msgctxt "marketing.ZT0z9z"
@@ -7077,6 +7037,36 @@ msgstr "じゃあ、まずは相手がすでに信頼している人たちから
 msgctxt "marketing.gVN1Kk"
 msgid "Remembered: you sell to small bakeries"
 msgstr "記憶：小さなパン屋に商品を販売している"
+
+#. A file name a student uploads, in your language as people name files (words joined by hyphens), keeping the extension. {number} is the lecture's number, such as 07.
+#: src/components/marketing/scenes/upload-names.ts
+msgctxt "marketing.UbyDk1"
+msgid "lecture-{number}.pptx"
+msgstr "講義-{number}.pptx"
+
+#. A file name a student uploads, in your language as people name files, keeping the extension: a notes document saved as final more than once.
+#: src/components/marketing/scenes/upload-names.ts
+msgctxt "marketing.hbmrza"
+msgid "notes-final-FINAL.docx"
+msgstr "ノート-最終版-最終.docx"
+
+#. A file name a student uploads, in your language as people name files (words joined by hyphens), keeping the extension: last year's exam.
+#: src/components/marketing/scenes/upload-names.ts
+msgctxt "marketing.fqddz9"
+msgid "past-exam.pdf"
+msgstr "過去問.pdf"
+
+#. A file name a student uploads, in your language as people name files (words joined by hyphens), keeping the extension: a teacher's lecture slides.
+#: src/components/marketing/scenes/upload-names.ts
+msgctxt "marketing.GtCNtX"
+msgid "lecture-slides.pdf"
+msgstr "講義スライド.pdf"
+
+#. A file name a student uploads, in your language as people name files (words joined by hyphens), keeping the extension: a course's syllabus.
+#: src/components/marketing/scenes/upload-names.ts
+msgctxt "marketing.MqJezG"
+msgid "syllabus.pdf"
+msgstr "シラバス.pdf"
 
 #. On the Free card, in the button's place, for a learner who has Plus: everything listed on this card is part of what they already have.
 #: src/components/pricing/free-plan.tsx
