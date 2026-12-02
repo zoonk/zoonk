@@ -40,7 +40,7 @@ function useEndsWords() {
 }
 
 /** How a phase's end is read aloud: "Ends Dec 12", "Ends around Dec 12", "Ends later", or a short plan's days. */
-export function usePhaseEndSpoken() {
+function usePhaseEndSpoken() {
   const t = useExtracted();
   const phaseEnd = usePhaseEnd();
   const formatPlanDate = useFormatPlanDate();

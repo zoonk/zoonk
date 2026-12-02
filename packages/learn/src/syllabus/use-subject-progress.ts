@@ -9,7 +9,7 @@ export type SubjectBar = { known: number; studied: number };
 
 type SubjectProgress = { bar: SubjectBar | null; known: string | null; label: string };
 
-export function getSubjectBar(
+function getSubjectBar(
   subject: Pick<SyllabusSubject, "lessonsDone" | "lessonsKnown" | "lessonsTotal" | "preparation">,
 ): SubjectBar {
   if (subject.preparation !== null) {

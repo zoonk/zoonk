@@ -2,17 +2,8 @@
 
 import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { useExtracted } from "next-intl";
-import { getShareInPhase } from "../plan/phase-weight";
 import { usePlanScreen } from "../plan/plan-context";
-import {
-  type PlanDate,
-  getAxisDatedPhases,
-  getAxisFinish,
-  getPlanFinish,
-  getRoadmapPhases,
-  isPlanFinishLater,
-} from "./phase-dates";
-import { getRoadmapPlace } from "./roadmap-place";
+import { type PlanDate, getPlanFinish, isPlanFinishLater } from "./phase-dates";
 
 export function getLessonShare(phase: PlanPhaseView): number {
   if (phase.state === "done") {
@@ -20,16 +11,6 @@ export function getLessonShare(phase: PlanPhaseView): number {
   }
 
   return phase.lessonsTotal > 0 ? Math.min(1, phase.lessonsDone / phase.lessonsTotal) : 0;
-}
-
-export function useRoadmapPhases() {
-  const { goal, plan, today } = usePlanScreen();
-
-  const phases = getRoadmapPhases(plan.phases, goal.kind === "exam" ? null : plan.end?.finishedOn);
-
-  const currentIndex = phases.findIndex((phase) => phase.state === "current");
-
-  return { currentIndex, phases, today };
 }
 
 export function useRoadmapFinish(): PlanDate | null {
@@ -59,50 +40,4 @@ export function useFinishLabel() {
 export function useRoadmapFinishLater(): boolean {
   const { goal, paused, plan } = usePlanScreen();
   return isPlanFinishLater({ goalKind: goal.kind, paused, plan });
-}
-
-/** The goal's date under the timeline's axis (`getAxisFinish`). */
-export function useAxisFinish(): PlanDate | null {
-  const { goal, plan, today } = usePlanScreen();
-  return getAxisFinish({ goalKind: goal.kind, plan, today });
-}
-
-/** The phases whose end the timeline's axis dates (`getAxisDatedPhases`). */
-export function useAxisDatedPhases(): Set<number> {
-  const { goal, plan, today } = usePlanScreen();
-  return getAxisDatedPhases({ goalKind: goal.kind, plan, today });
-}
-
-export function useRoadmapOverrun(): { phaseIndex: number; share: number } | null {
-  const finish = useRoadmapFinish();
-  const { phases } = useRoadmapPhases();
-  const end = phases.at(-1)?.endDate;
-
-  if (!finish || !end || end <= finish.isoDate) {
-    return null;
-  }
-
-  const phase = phases.find(({ endDate }) => endDate !== null && endDate >= finish.isoDate);
-  const share = phase ? getShareInPhase({ at: "end", date: finish.isoDate, phase }) : null;
-
-  return phase && share !== null ? { phaseIndex: phase.index, share } : null;
-}
-
-/** Where the learner is: the row under it already names the phase. */
-export function useRoadmapPosition() {
-  const t = useExtracted();
-  const { phases } = useRoadmapPhases();
-  const place = getRoadmapPlace(phases);
-
-  if (!place) {
-    return null;
-  }
-
-  return {
-    phase: place.phase,
-    place: t("Phase {number, number} of {total, number}", {
-      number: place.number,
-      total: place.total,
-    }),
-  };
 }

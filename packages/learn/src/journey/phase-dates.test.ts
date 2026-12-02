@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  getAxisDatedPhases,
-  getAxisFinish,
   getChallengeDate,
   getPhaseEnd,
   getPhaseStart,
   getPlanFinish,
-  getRoadmapPhases,
   isPlanFinishLater,
 } from "./phase-dates";
 
@@ -56,24 +53,6 @@ function plan(phases: Phase[], attrs: Partial<Plan> = {}): Plan {
 
 function shortDays(firstDay: number, lastDay: number): NonNullable<Phase["short"]> {
   return { firstDay, focus: "practice", lastDay };
-}
-
-/** Three phases ending on these days, the first under way unless the states say otherwise. */
-function threePhases(ends: [string, string, string], states: Phase["state"][] = []): Plan {
-  return plan(
-    ends.map((endDate, index) =>
-      phase(index, { endDate, state: states[index] ?? (index === 0 ? "current" : "upcoming") }),
-    ),
-  );
-}
-
-type GoalKind = Parameters<typeof getAxisDatedPhases>[0]["goalKind"];
-
-function axis(
-  shaped: Plan,
-  { goalKind = "learn", today = TODAY }: { goalKind?: GoalKind; today?: string } = {},
-): number[] {
-  return [...getAxisDatedPhases({ goalKind, plan: shaped, today })];
 }
 
 describe(getPhaseEnd, () => {
@@ -510,157 +489,5 @@ describe(isPlanFinishLater, () => {
         plan: { ...shaped, schedule: { ...shaped.schedule, targetDate: "2027-08-01" } },
       }),
     ).toBe(false);
-  });
-});
-
-describe(getRoadmapPhases, () => {
-  it("ends all phases by the day the learner finished ahead of schedule", () => {
-    const finishedOn = "2026-12-05";
-
-    const phases = [
-      phase(0, { endDate: "2026-11-28", state: "done" }),
-      phase(1, { endDate: "2026-12-19", startDate: "2026-11-29", state: "done" }),
-      phase(2, { endDate: "2027-01-02", startDate: "2026-12-20", state: "done" }),
-    ];
-
-    expect(
-      getRoadmapPhases(phases, finishedOn).map(({ startDate, endDate }) => [startDate, endDate]),
-    ).toStrictEqual([
-      [null, "2026-11-28"],
-      ["2026-11-29", finishedOn],
-      [finishedOn, finishedOn],
-    ]);
-  });
-
-  it("draws neither the phases after the exam nor those left out", () => {
-    const drawn = getRoadmapPhases([
-      phase(0, { state: "current" }),
-      phase(1, { state: "leftOut" }),
-      phase(2),
-      phase(3, { kind: "afterExam" }),
-    ]);
-
-    expect(drawn.map((entry) => entry.index)).toStrictEqual([0, 2]);
-  });
-});
-
-describe(getAxisDatedPhases, () => {
-  it("dates the current phase and each after it, but not the last", () => {
-    expect(axis(threePhases(["2026-11-20", "2026-12-01", "2026-12-10"]))).toStrictEqual([0, 1]);
-  });
-
-  it("dates a day once when two phases end on it", () => {
-    expect(axis(threePhases(["2026-11-20", "2026-11-20", "2026-12-01"]))).toStrictEqual([1]);
-  });
-
-  it("leaves no date under a phase whose work has no place yet", () => {
-    const shaped = plan([
-      phase(0, { endDate: "2026-11-20", state: "current" }),
-      phase(1, { later: true }),
-      phase(2, { later: true }),
-    ]);
-
-    expect(axis(shaped)).toStrictEqual([0]);
-  });
-
-  it("leaves no date for a finished phase", () => {
-    const shaped = threePhases(["2026-11-10", "2026-11-20", "2026-12-01"], ["done", "current"]);
-    expect(axis(shaped)).toStrictEqual([1]);
-  });
-
-  it("leaves the current phase ending today to Today, on the learner's day, not UTC's", () => {
-    const learnersDay = "2026-11-16";
-    const shaped = threePhases([learnersDay, "2026-11-25", "2026-12-01"]);
-    expect(axis(shaped, { today: learnersDay })).toStrictEqual([1]);
-    expect(axis(shaped, { today: TODAY })).toStrictEqual([0, 1]);
-  });
-
-  it("leaves a phase ending on the goal's day to the goal's date", () => {
-    const shaped = plan(
-      [
-        phase(0, { endDate: "2026-11-20", state: "current" }),
-        phase(1, { endDate: "2027-11-14" }),
-        phase(2, { endDate: "2027-11-14" }),
-      ],
-      { schedule: EXAM_DAY },
-    );
-
-    expect(axis(shaped, { goalKind: "exam" })).toStrictEqual([0]);
-  });
-
-  it("leaves any phase ending on the learner's today to Today, not only the current one", () => {
-    const shaped = threePhases([TODAY, TODAY, "2026-12-01"]);
-    expect(axis(shaped)).toStrictEqual([]);
-  });
-
-  it("dates only the phases the roadmap draws", () => {
-    const shaped = plan([
-      phase(0, { endDate: "2026-11-20", state: "current" }),
-      phase(1, { endDate: "2026-11-25", state: "leftOut" }),
-      phase(2, { endDate: "2026-12-01" }),
-      phase(3, { endDate: "2026-12-10" }),
-      phase(4, { endDate: "2027-01-10", kind: "afterExam" }),
-    ]);
-
-    expect(axis(shaped)).toStrictEqual([0, 2]);
-  });
-
-  it("dates a short plan's phases once each", () => {
-    const shaped = plan(
-      [
-        phase(0, { endDate: "2026-11-16", short: shortDays(1, 2), state: "current" }),
-        phase(1, { endDate: "2026-11-18", short: shortDays(3, 4) }),
-        phase(2, { endDate: "2026-11-19", short: shortDays(5, 5) }),
-      ],
-      { shortPlan: { days: 5, mockDate: null } },
-    );
-
-    expect(axis(shaped)).toStrictEqual([0, 1]);
-  });
-
-  it("dates nothing on a one-phase plan, whose end is the goal's", () => {
-    expect(axis(plan([phase(0, { endDate: "2026-12-01", state: "current" })]))).toStrictEqual([]);
-  });
-
-  it("dates nothing while no phase is under way", () => {
-    const shaped = threePhases(["2026-11-20", "2026-12-01", "2026-12-10"], ["upcoming"]);
-    expect(axis(shaped)).toStrictEqual([]);
-  });
-});
-
-describe(getAxisFinish, () => {
-  // The reviewer's plan: the last phase under way ends today, the goal's day.
-  const endsToday = plan(
-    [
-      phase(0, { endDate: "2026-11-10", state: "done" }),
-      phase(1, { endDate: TODAY, state: "current" }),
-    ],
-    { schedule: { targetDate: TODAY, targetDateEstimated: false, targetDateNamedMonth: false } },
-  );
-
-  it("leaves the goal's day to Today when it's the learner's today", () => {
-    expect(getAxisFinish({ goalKind: "learn", plan: endsToday, today: TODAY })).toBeNull();
-  });
-
-  it("still names the goal's day and the phase's end everywhere else", () => {
-    const finish = getPlanFinish({ goalKind: "learn", plan: endsToday });
-    const end = getPhaseEnd({ phase: endsToday.phases[1] ?? phase(1), plan: endsToday });
-    expect(finish).toStrictEqual({ estimate: false, isoDate: TODAY, precision: "day" });
-    expect(end).toStrictEqual({ estimate: false, isoDate: TODAY, precision: "day" });
-  });
-
-  it("dates the goal's day when it's another day", () => {
-    const later = getAxisFinish({ goalKind: "learn", plan: endsToday, today: "2026-11-14" });
-    expect(later).toStrictEqual({ estimate: false, isoDate: TODAY, precision: "day" });
-  });
-
-  it("dates the goal's day while no phase is under way, with no Today to say it", () => {
-    const notStarted = plan([phase(0, { endDate: TODAY })], {
-      schedule: { targetDate: TODAY, targetDateEstimated: false, targetDateNamedMonth: false },
-    });
-
-    expect(getAxisFinish({ goalKind: "learn", plan: notStarted, today: TODAY })).toMatchObject({
-      isoDate: TODAY,
-    });
   });
 });

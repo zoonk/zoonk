@@ -90,17 +90,6 @@ export function usePhaseRowName() {
     phase.milestone ?? phaseName(phase, { mocksRequirePlus: plan.access.mocksRequirePlus });
 }
 
-/**
- * One run of words: a browser reads hidden text as its own block, so a band named from its parts
- * read "Phase 3 , you are here".
- */
-export function usePhaseLabel() {
-  const phaseRowName = usePhaseRowName();
-  const phaseState = usePhaseState();
-
-  return (phase: PlanPhaseView): string => `${phaseRowName(phase)}${phaseState(phase)}`;
-}
-
 const FINAL_WORD_PAIR = /(?<=\s)\S+\s+\S+$/u;
 
 export function PhaseTitleText({ name }: { name: string }) {

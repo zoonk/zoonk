@@ -104,7 +104,7 @@ function useAimLabel() {
  * plan lays out, a language aim's too. No "~": the label already says it's an estimate. Nothing while there's no date to
  * show.
  */
-export function FinishReadout({
+function FinishReadout({
   aim = null,
   className,
   forecast,

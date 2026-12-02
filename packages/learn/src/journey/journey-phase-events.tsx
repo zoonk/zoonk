@@ -124,7 +124,7 @@ export function PendingRedoSection() {
   );
 }
 
-export function PhaseCheckpointMark() {
+function PhaseCheckpointMark() {
   const { goal } = usePlanScreen();
 
   return goal.kind === "language" ? (
