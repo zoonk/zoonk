@@ -98,47 +98,52 @@ struct ChallengeScreen: View {
           .frame(width: 112, height: 112)
       }
 
-      VStack(alignment: .leading, spacing: 6) {
-        if isCall(challenge), challenge.kind == .weekly, !won {
-          Chip(Text("Weekly challenge", tableName: "Practice"))
-            .padding(.bottom, 2)
-        } else if challenge.rematch, isCheckpoint(challenge), challenge.status != .done {
-          Chip(Text("Rematch", tableName: "Practice", comment: "Over a challenge's second go"))
-            .padding(.bottom, 2)
+      if challenge.mock {
+        MockIntro(
+          challenge: challenge, title: titleString(challenge), isBusy: isStarting || isMoving)
+      } else {
+        VStack(alignment: .leading, spacing: 6) {
+          if isCall(challenge), challenge.kind == .weekly, !won {
+            Chip(Text("Weekly challenge", tableName: "Practice"))
+              .padding(.bottom, 2)
+          } else if challenge.rematch, isCheckpoint(challenge), challenge.status != .done {
+            Chip(Text("Rematch", tableName: "Practice", comment: "Over a challenge's second go"))
+              .padding(.bottom, 2)
+          }
+
+          Text(titleString(challenge))
+            .typeStyle(.pageTitle)
+            .accessibilityAddTraits(.isHeader)
+            .heroTitle()
+
+          if won {
+            if let result = challenge.result {
+              Group {
+                if challenge.call != nil {
+                  Text(
+                    "\(result.correct) of \(result.total) goals", tableName: "Practice",
+                    comment: "How a passed challenge call went, as in “2 of 3 goals”.")
+                } else {
+                  Text(
+                    "\(result.correct) of \(result.total) right", tableName: "Practice",
+                    comment: "How a won challenge went, as in “8 of 10 right”.")
+                }
+              }
+              .typeStyle(.data)
+              .foregroundStyle(.mutedForeground)
+            }
+          } else {
+            Text(description(challenge))
+              .typeStyle(.reading)
+              .foregroundStyle(.mutedForeground)
+          }
         }
 
-        Text(titleString(challenge))
-          .typeStyle(.pageTitle)
-          .accessibilityAddTraits(.isHeader)
-          .heroTitle()
-
-        if won {
-          if let result = challenge.result {
-            Group {
-              if challenge.call != nil {
-                Text(
-                  "\(result.correct) of \(result.total) goals", tableName: "Practice",
-                  comment: "How a passed challenge call went, as in “2 of 3 goals”.")
-              } else {
-                Text(
-                  "\(result.correct) of \(result.total) right", tableName: "Practice",
-                  comment: "How a won challenge went, as in “8 of 10 right”.")
-              }
-            }
+        if !won, let meta = meta(challenge) {
+          FactSegments(facts: meta)
             .typeStyle(.data)
             .foregroundStyle(.mutedForeground)
-          }
-        } else {
-          Text(description(challenge))
-            .typeStyle(.reading)
-            .foregroundStyle(.mutedForeground)
         }
-      }
-
-      if !won, let meta = meta(challenge) {
-        FactSegments(facts: meta)
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
       }
 
       if isLocked(challenge) {
@@ -342,14 +347,11 @@ struct ChallengeScreen: View {
     }
   }
 
-  /// Main's `ScheduleButton`: a mock opens its date sheet, a weekly challenge moves to Monday.
+  /// Main's `ScheduleButton`: a weekly challenge moves to Monday; a mock's date changes from its
+  /// page.
   @ViewBuilder
   private func scheduleButton(_ challenge: Components.Schemas.Challenge) -> some View {
-    if canSchedule(challenge) {
-      MockScheduleButton(
-        planItemId: challenge.planItemId, today: challenge.today,
-        isDisabled: isStarting || isMoving)
-    } else if !challenge.mock, challenge.canMove, moved == nil {
+    if !challenge.mock, challenge.canMove, moved == nil {
       PracticeSecondaryButton(
         title: LocalizedStringResource(
           "Move to Monday", table: "Practice",
@@ -398,7 +400,8 @@ struct ChallengeScreen: View {
           "Next time you study", table: "Practice",
           comment: "A challenge that opens in the learner's next study session.")
     case .upcoming, .queued:
-      return opensLine(challenge)
+      // A mock's page already says when it opens.
+      return challenge.mock ? nil : opensLine(challenge)
     case .done, .plusRequired:
       return nil
     }
@@ -430,15 +433,10 @@ struct ChallengeScreen: View {
     challenge.locked || challenge.status == .plusRequired
   }
 
-  /// Before its day a challenge has nothing to do yet: no pinned bar.
-  private func canSchedule(_ challenge: Components.Schemas.Challenge) -> Bool {
-    challenge.mock && challenge.access != .plusRequired && challenge.date != nil
-      && [.ready, .upcoming, .waiting].contains(challenge.status)
-  }
-
   private func hasActions(_ challenge: Components.Schemas.Challenge) -> Bool {
+    // Before its day a mock has nothing to do yet: no pinned bar.
     isLocked(challenge)
-      || canSchedule(challenge) || (!challenge.mock && challenge.canMove)
+      || (!challenge.mock && challenge.canMove)
       || statusLine(challenge) != nil
       || [.ready, .started].contains(challenge.status)
       || ([.done, .tried].contains(challenge.status) && challenge.blockId != nil)
@@ -465,9 +463,9 @@ struct ChallengeScreen: View {
     isCheckpoint(challenge) && challenge.call == nil
   }
 
-  /// A mock always says when it is; a weekly challenge only once it has a start time, as on main.
+  /// A weekly challenge says when it is only once it has a start time, as on main.
   private func when(_ challenge: Components.Schemas.Challenge) -> [String]? {
-    guard let date = challenge.date, challenge.mock || challenge.startTime != nil else {
+    guard let date = challenge.date, challenge.startTime != nil else {
       return nil
     }
 
@@ -538,12 +536,6 @@ struct ChallengeScreen: View {
       return String(
         localized: "A live call where you get your point across. Speak or type.", table: "Practice",
         comment: "What a challenge call is.")
-    }
-
-    if challenge.mock {
-      return String(
-        localized: "Your result only shows at the end, like on exam day.", table: "Practice",
-        comment: "What a mock exam challenge is.")
     }
 
     if challenge.kind == .weekly {
@@ -630,11 +622,6 @@ struct ChallengeScreen: View {
         String(
           localized: "\(questions) questions", table: "Practice",
           locale: .appLanguage, comment: "How many questions a test asks."))
-    }
-
-    // Main says how long only a mock takes; a duel's length is its questions.
-    if challenge.mock, let minutes = challenge.minutes {
-      facts.append(studyDuration(minutes: minutes))
     }
 
     if let date = challenge.date, challenge.status == .upcoming, when(challenge) == nil {
