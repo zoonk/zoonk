@@ -291,7 +291,6 @@ class RecordNoteScreenshots {
         val store = PronunciationStore(api, cache) { "UTC" }
         val model = PronunciationViewModel(rule.activity).apply { start(GOAL_ID, fake.words, store) }
         if (taken != null) runBlocking { model.round!!.record(model.round!!.attempt, RECORDING) }
-        val app = AppContainer.preview(rule.activity)
         rule.setContent {
             ZoonkTheme {
                 CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
@@ -301,7 +300,6 @@ class RecordNoteScreenshots {
                         previewSpeech(),
                         rememberAppNavigator(),
                         buddy = null,
-                        ceremony = { milestone, onClose -> SessionCeremony(app, milestone, onClose) },
                     )
                 }
             }

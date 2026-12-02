@@ -206,7 +206,7 @@ class ExplainScreenshots {
                 "ending" to
                     {
                         SpreadScreen(result = true) {
-                            ExplainEnding(written, completed(), MomentBuddy(BuddyLook(), "Zu"), rememberAppNavigator(), readAgain = {})
+                            ExplainEnding(written, completed(), rememberAppNavigator(), readAgain = {})
                         }
                     },
             )

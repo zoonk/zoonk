@@ -42,11 +42,7 @@ class PronunciationFlowTest {
     ) {
         rule.setContent {
             ZoonkTheme {
-                PronunciationTask(GOAL_ID, "local", store, previewSpeech(), rememberAppNavigator(), buddy = null, ceremony = {
-                    _,
-                    _,
-                    ->
-                })
+                PronunciationTask(GOAL_ID, "local", store, previewSpeech(), rememberAppNavigator(), buddy = null)
             }
         }
     }
@@ -76,7 +72,7 @@ class PronunciationFlowTest {
             ZoonkTheme {
                 navigator = rememberAppNavigator()
                 if (navigator.currentRoute != com.zoonk.android.navigation.AppRoute.Login) {
-                    PronunciationRoundScreen(round, model, previewSpeech(), navigator, buddy = null, ceremony = { _, _ -> })
+                    PronunciationRoundScreen(round, model, previewSpeech(), navigator, buddy = null)
                 }
             }
         }

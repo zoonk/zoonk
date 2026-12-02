@@ -3,6 +3,7 @@ package com.zoonk.android.feature.player
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,6 +22,7 @@ import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.StoryBeat
 import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
 import com.zoonk.android.feature.story.queue
@@ -34,6 +36,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.StepBackButton
+import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
@@ -219,3 +222,38 @@ private fun guestPlan(
 ): AppRoute =
     ending.fit?.course?.let { AppRoute.CourseStart(it.id.toString(), it.startChapterId?.toString()) }
         ?: AppRoute.StartGoal(goal = lesson.title)
+
+/** A host's own end (a quick explanation's) as the story's first page, then what the lesson earned one screen each. */
+@Composable
+internal fun OwnEndStory(
+    lesson: PlayableLesson,
+    state: LessonPlayerState,
+    result: LibraryLessonCompletion,
+    end: LessonEndSlot,
+    exits: LessonPlayerExits,
+) {
+    val earned = remember(result) { result.storyBeats(lesson.id, 0, 0).filterNot { it is StoryBeat.Done } }
+
+    Story(
+        beats = earned,
+        live = true,
+        onClose = exits::close,
+        navigate = exits::open,
+        lastActions = { main -> Button(onClick = end.done, modifier = main) { Text(stringResource(R.string.player_done)) } },
+        opening = { page ->
+            TaskScaffold(
+                onClose = exits::close,
+                title = { if (page.after > 0) StepDots(page.after + 1, 0) },
+                bottomBar = {
+                    TaskActionBar {
+                        TaskActions { main ->
+                            Button(onClick = { page.next?.invoke(1) ?: end.done() }, modifier = main) {
+                                Text(stringResource(if (page.next != null) R.string.steps_continue else R.string.player_done))
+                            }
+                        }
+                    }
+                },
+            ) { padding -> Column(Modifier.fillMaxSize().padding(padding)) { end.body(state) } }
+        },
+    )
+}

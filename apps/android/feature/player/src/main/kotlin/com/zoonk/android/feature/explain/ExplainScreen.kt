@@ -171,7 +171,7 @@ private fun ExplanationView(
             exits = exits,
             endSlot =
                 LessonEndSlot(
-                    body = { state -> ExplainEnding(explanation, state, momentBuddy(app), navigator, readAgain) },
+                    body = { state -> ExplainEnding(explanation, state, navigator, readAgain) },
                     done = { finish(explanation, navigator) },
                 ),
         )
@@ -418,19 +418,17 @@ private val SECTION_GAP = 8.dp
 internal fun ExplainEnding(
     explanation: Explanation,
     state: LessonPlayerState,
-    buddy: MomentBuddy,
     navigator: AppNavigator,
     readAgain: suspend () -> Unit,
 ) {
     val saving = state.completion?.status == CompletionStatus.Saving
-    val result = state.completion?.result
     val locale = currentLocale()
 
     // The course to go further is linked a few seconds after the explanation can be read.
     LaunchedEffect(Unit) { if (explanation.goFurther.course == null) readAgain() }
 
     ResultPages(
-        withMoment = !saving,
+        withMoment = false,
         columnModifier = Modifier.taskColumn(),
         done = {
             ExplainHeading(stringResource(R.string.explain_now_you_know), subtitle = explanation.title, eyebrow = {})
@@ -440,8 +438,6 @@ internal fun ExplainEnding(
             } else {
                 LessonReadouts(state, withFacts = false)
             }
-
-            if (!saving && result != null) DayMoment(result, buddy.look, buddy.name)
 
             if (!saving && explanation.recap.isNotEmpty()) {
                 Column(Modifier.padding(top = SECTION_GAP), verticalArrangement = Arrangement.spacedBy(4.dp)) {

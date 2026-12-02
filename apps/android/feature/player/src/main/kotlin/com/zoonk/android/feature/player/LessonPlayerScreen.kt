@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -446,13 +447,20 @@ fun LessonPlayer(
         }
     }
 
-    val told = state?.takeIf { it.phase == LessonPhase.Completed && it.run !is LessonRun.Refused && ownEnd == null }
+    val told = state?.takeIf { it.phase == LessonPhase.Completed && it.run !is LessonRun.Refused }
     val result = told?.completion?.takeIf { it.status == CompletionStatus.Saved }?.result
     if (told != null && result != null) {
-        LessonStory(lesson, told, result, ending, viewModel, exits) {
+        val menu: @Composable RowScope.() -> Unit = {
             if (viewModel.hasUnsent) UnsavedAnswers()
             bookmark?.invoke()
             ScreenMenu(told, screen, viewModel, blockSkip, stepReport, soundsEnabled)
+        }
+        if (ownEnd ==
+            null
+        ) {
+            LessonStory(lesson, told, result, ending, viewModel, exits, menu)
+        } else {
+            OwnEndStory(lesson, told, result, ownEnd, exits)
         }
         return
     }
