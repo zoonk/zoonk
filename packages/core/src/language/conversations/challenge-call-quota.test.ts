@@ -129,6 +129,31 @@ describe("Plus challenge call quota", () => {
     expect(createLiveCallSession).toHaveBeenCalledTimes(2);
   });
 
+  it("shows the points paid when a completed phase call still used the old prize", async () => {
+    const { block, conversationId } = await reachedChallenge();
+    const now = new Date();
+
+    await Promise.all([
+      prisma.studySessionBlock.update({
+        data: { brainPower: 230, completedAt: now, status: "completed" },
+        where: { id: block.id },
+      }),
+      prisma.languageConversation.update({
+        data: {
+          endedAt: now,
+          objectivesMet: RENTING_SCENARIO.objectives.map(({ label }) => label),
+          status: "completed",
+        },
+        where: { id: conversationId },
+      }),
+    ]);
+
+    await expect(getLanguageConversation(conversationId)).resolves.toMatchObject({
+      conversation: { result: { brainPower: 230, passed: true }, status: "completed" },
+      status: "ready",
+    });
+  });
+
   it("keeps completed challenge feedback readable after Plus lapses", async () => {
     const { block, conversationId, item, user } = await reachedChallenge();
     await connectTestCall(conversationId);

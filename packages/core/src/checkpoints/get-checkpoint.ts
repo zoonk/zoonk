@@ -159,6 +159,8 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
 
   const phase = phases.find((candidate) => candidate.index === checkpoint.phase) ?? null;
   const result = getResult({ detail, payload, savedScore });
+  const reward = getCheckpointReward({ counts, ...checkpoint });
+  const won = result?.passed && isTricksterDuel(checkpoint);
   const weekly = checkpoint.weeklyActivity === "trickster";
   const canRetry = weekly ? isWeeklyRematchOffered(block) : isTricksterDuel(checkpoint);
 
@@ -190,7 +192,7 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
             weekly,
           })
         : null,
-      reward: getCheckpointReward({ counts, ...checkpoint }),
+      reward: won ? { ...reward, brainPower: detail.block.brainPower } : reward,
       ...(checkpoint.weeklyActivity && { weeklyActivity: checkpoint.weeklyActivity }),
       sessionId: block.sessionId,
       status: detail.block.status,

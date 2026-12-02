@@ -2,6 +2,7 @@ import { CHALLENGE_STATUSES, type ChallengeView } from "@zoonk/core/checkpoints/
 import { EXAM_DAY_CHECKLIST } from "@zoonk/core/checkpoints/weekly-challenge-rules";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
+import { BRAIN_POWER_BONUS } from "@zoonk/core/sessions/brain-power";
 import { BuddyGlasses } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -23,7 +24,19 @@ const rewardSchema = z
     badge: z
       .boolean()
       .meta({ description: 'A won boss puts a "Trap hunter" badge in the logbook' }),
-    brainPower: z.number().int().min(0),
+    brainPower: z
+      .number()
+      .int()
+      .min(0)
+      .meta({
+        description:
+          "The advertised prize. In a checkpoint response for a won duel, the block's stored earnings, including answers and excluding the full meal bonus",
+        examples: [
+          BRAIN_POWER_BONUS.weeklyChallenge,
+          BRAIN_POWER_BONUS.phaseBoss,
+          BRAIN_POWER_BONUS.finalBoss,
+        ],
+      }),
     glasses: z
       .enum(BuddyGlasses)
       .exclude(["round"])
@@ -32,7 +45,7 @@ const rewardSchema = z
     phaseComplete: z.boolean(),
   })
   .meta({
-    description: "What it's worth, said upfront: a boss pays when won",
+    description: "The prize for winning a duel or finishing a legacy weekly challenge or mock",
     id: "CheckpointReward",
   });
 
