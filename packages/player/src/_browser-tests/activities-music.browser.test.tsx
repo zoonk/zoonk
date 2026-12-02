@@ -65,14 +65,7 @@ const HALF_TAP_TARGET_PX = 21;
 const KEY_CORNER_PX = 12;
 const SUBPIXEL_PX = 1;
 
-const { byEar, byEarChoice } = engineModeFixtures.keyboardFretboard;
-
-const guitarChord = {
-  check: { explanation: "G major is G, B and D.", kind: "interaction" },
-  fields: { instruments: ["guitar"], target: { kind: "chord", quality: "major", root: "G" } },
-  prompt: "Play a G major chord.",
-  template: "keyboardFretboard",
-};
+const { byEar, byEarChoice, guitar: guitarChord } = engineModeFixtures.keyboardFretboard;
 
 function keysTop() {
   const board = document.querySelector('[data-slot="piano-keyboard"]');
