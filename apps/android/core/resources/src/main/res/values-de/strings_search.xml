@@ -27,7 +27,7 @@
   "search_log_in": "5f2c956b029eb784e0a64e2f0424db7c72d16e580508c21e1ad34546d8ba2526",
   "search_log_out": "7cafac042cae3c9127a8002a25ffc068900d6a5a726f8b64b48aefddf52e87dc",
   "search_logbook": "a5cd6a3a102faa4b181be40f2f6583e74b1f9a28e376e483b7e0f7bcfcc18b5d",
-  "search_memory": "8180e532b0f05f73279526b39afa51a90942c8d7b5a4c4bfca16775dac1e0840",
+  "search_memory": "9970f62e86e6ded9c2ce10b376ca109ca03536b8c5b3de041781097483029717",
   "search_mistakes_notebook": "4e3e946372cf6019819a1d6a0d8530864a281f48605e14d40def3a13c40a4d0b",
   "search_mock_exam": "22b7d5f321102ffa7a5596a8ee45ca79b775af0ce29618d43fda4679e934eb46",
   "search_open": "77284e5a0eef0dc347488af1ebfda5e2f476d434a2aad40be9cdce61b4e05a31",
@@ -87,7 +87,7 @@
     <string name="search_help">Hilfe</string>
     <string name="search_settings">Einstellungen</string>
     <string name="search_profile">Profil</string>
-    <string name="search_memory">Erinnerungen</string>
+    <string name="search_memory">Gedächtnis</string>
     <string name="search_subscription">Abonnement</string>
     <string name="search_preferences">Vorlieben</string>
     <string name="search_appearance">Erscheinungsbild</string>
