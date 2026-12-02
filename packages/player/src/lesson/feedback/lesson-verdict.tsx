@@ -281,17 +281,27 @@ function ComesBack({ shown }: { shown: ShownVerdict }) {
 
 /**
  * The lesson's verdict for the bottom bar's band: the small label, the right answer on a miss as
- * its heaviest line, one reason, and the row that opens everything else (`explains`).
+ * its heaviest line, one reason, and the row that opens everything else (`explains`). With `whole`
+ * what Explain holds follows it on the same card, so it keeps only its line and what Explain
+ * doesn't say.
  */
-export function LessonVerdict({ explains, shown }: { explains: boolean; shown: ShownVerdict }) {
+export function LessonVerdict({
+  explains,
+  shown,
+  whole = false,
+}: {
+  explains: boolean;
+  shown: ShownVerdict;
+  whole?: boolean;
+}) {
   const t = useExtracted();
   const { lesson } = useLessonPlayerConfig();
   const { fixing, result } = shown;
-  const answer = getBarAnswer(shown);
+  const answer = whole ? null : getBarAnswer(shown);
   const unchecked = useUncheckedReason(result);
 
   const { reason } = getVerdictReason({
-    feedback: fixing || !result.checked ? null : result.feedback,
+    feedback: whole || fixing || !result.checked ? null : result.feedback,
     language: lesson.language,
   });
 

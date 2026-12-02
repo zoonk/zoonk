@@ -9,6 +9,7 @@ import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonExplain } from "./feedback/lesson-explain";
+import { LessonSpokenWords } from "./feedback/lesson-spoken-words";
 import { LessonVerdict, useShownVerdict } from "./feedback/lesson-verdict";
 import { runPrimary } from "./lesson-action-bar";
 import {
@@ -111,10 +112,10 @@ function PracticeVerdict({
 
   return (
     <FeedbackPanel>
-      <div aria-live="polite" role="status">
-        <LessonVerdict explains={false} shown={shown} />
+      <div role="status">
+        <LessonVerdict explains={false} shown={shown} whole />
       </div>
-      <LessonExplain boardMisses={boardMisses} shown={shown} />
+      <LessonExplain asked boardMisses={boardMisses} shown={shown} />
       {notes}
     </FeedbackPanel>
   );
@@ -149,6 +150,9 @@ function PracticeStepScreen({
         />
       </BoardMissesContext>
       {step.kind === "challenge" && !graded && <ChallengePracticeAction />}
+      {graded?.heard && step.kind === "spokenAnswer" && (
+        <LessonSpokenWords heard={graded.heard} language={step.content.language} />
+      )}
       {graded && <PracticeVerdict boardMisses={boardMisses} notes={notes} />}
     </>
   );
