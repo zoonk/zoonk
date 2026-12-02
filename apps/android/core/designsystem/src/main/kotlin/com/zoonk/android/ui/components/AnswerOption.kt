@@ -138,17 +138,19 @@ fun AnswerOption(
             dip.animateTo(1f, tween(ZoonkMotion.BASE_MILLIS * 3 / 5, easing = ZoonkMotion.EaseOut))
         }
     }
-    // Once checked a number key does nothing, so its room shows the verdict's mark and the words stay put, as main's
-    // does; a locked option without one hides its key.
+    // Once checked a number key does nothing: its room stays so the words stay put, and shows the verdict only on an option
+    // without a pick mark to hold it; a locked option hides its key.
     val key =
         if (glyph != null) {
             AnswerKey.Visible
         } else {
             answerKey(LocalConfiguration.current.keyboard, result != null || !enabled, tag != null, keyed = LocalOptionKeys.current)
         }
-    val keyGlyph = result?.let { painterResource(it.glyph()) } ?: glyph
+    val verdictGlyph = result?.let { painterResource(it.glyph()) }
     val several = role == Role.Checkbox
     val marked = several || role == Role.RadioButton
+    // A checked option with a pick mark shows its verdict in the mark's place, so the key's room stays empty.
+    val keyGlyph = if (marked) glyph else verdictGlyph ?: glyph
     val interactions = remember { MutableInteractionSource() }
     val indication = LocalIndication.current
     val inputModes = LocalInputModeManager.current
@@ -206,7 +208,7 @@ fun AnswerOption(
                     OptionKey(
                         marker,
                         picked && result == null && !marked,
-                        (if (key == AnswerKey.Visible || result != null) Modifier else Modifier.reservesRoom())
+                        (if (key == AnswerKey.Visible || keyGlyph != null) Modifier else Modifier.reservesRoom())
                             .drawnIn { drawn.value }
                             .then(
                                 if (stacked) {
@@ -225,7 +227,7 @@ fun AnswerOption(
         mark =
             if (marked) {
                 {
-                    val verdict = keyGlyph.takeIf { key == AnswerKey.None && result != null }
+                    val verdict = verdictGlyph
                     AnswerMark(picked, several, optionStyle, onPicture = stacked, verdict) { drawn.value }
                 }
             } else {
@@ -257,7 +259,7 @@ private fun Modifier.passingEnter(
 
 /**
  * A pick at an option's end, as the app's choice lists end theirs: a radio where one answer counts, a checkbox where
- * several do, empty until picked and filled after. Without number keys a checked option's [verdict] (✓, ✗) takes its
+ * several do, empty until picked and filled after. A checked option's [verdict] (✓, ✗) takes its
  * place, so the check is marked on the answer (main's `PickMark`). The option is the control, so TalkBack hears it
  * once. Beside words it's one [line] of them tall, so it centers on their first line; on a picture, a disc of the
  * surface keeps it clear over any image.
