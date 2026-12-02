@@ -15,6 +15,7 @@ import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activ
 import { expectedInteraction } from "../_utils/activity-expected";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { TracerCode, TracerControls, TracerPredictionLog, TracerVariables } from "./tracer-parts";
+import { optionResult, predictionResults } from "./tracer-predictions";
 import {
   blockingPause,
   firstStep,
@@ -37,41 +38,27 @@ function optionColumns(options: Pause["options"]): 1 | 2 | 3 {
   return options.length === 3 ? 3 : 2;
 }
 
-function tracedText(fields: Fields, pause: Pause): string {
-  const value = fields.trace[pause.step]?.values.find(
-    (item) => item.name === pause.variable,
-  )?.value;
-
-  return value === undefined ? "" : String(value);
-}
-
-function optionText(pause: Pause, optionId: string | undefined): string {
-  return pause.options.find((option) => option.id === optionId)?.text ?? "";
-}
-
+/** A hint that leaves at a check keeps its room, so the predictions under it stay put. */
 function RunHint({
   asksAhead,
   isExploring,
+  isHeld,
   isLastStep,
 }: {
   asksAhead: boolean;
   isExploring: boolean;
+  isHeld: boolean;
   isLastStep: boolean;
 }) {
   const t = useExtracted();
+  const className = cn("text-muted-foreground text-xs", isHeld && "invisible");
 
   if (!isLastStep) {
-    return (
-      asksAhead && (
-        <p className="text-muted-foreground text-xs">
-          {t("We'll stop for you to predict a value.")}
-        </p>
-      )
-    );
+    return asksAhead && <p className={className}>{t("We'll stop for you to predict a value.")}</p>;
   }
 
   return (
-    <p className="text-muted-foreground text-xs">
+    <p className={className}>
       {isExploring
         ? t("That's the whole run.")
         : t("That's the whole run. Check your predictions when you're ready.")}
@@ -116,8 +103,9 @@ export function CodeTracerActivity({
 
   const expectedPairs = expectedInteraction(expected, "assignment")?.pairs ?? null;
   const blocking = asksNothing ? null : blockingPause({ pauses: fields.pauses, predictions, step });
-  const upcoming = asksNothing ? null : upcomingPause({ pauses: fields.pauses, predictions, step });
-  const isRevealed = (pause: Pause) => isChecked || furthest >= pause.step;
+  const upcoming = isExploring ? null : upcomingPause({ pauses: fields.pauses, predictions, step });
+  const isRevealed = (pause: Pause) => furthest >= pause.step;
+  const asked = upcoming && !isRevealed(upcoming.pause) ? upcoming : null;
   const values = watchedValues({ step, trace: fields.trace, watch: fields.watch });
 
   function goTo(next: number) {
@@ -131,21 +119,21 @@ export function CodeTracerActivity({
     onAnswerChange(tracerAnswer(fields.pauses, next));
   }
 
-  const revealed = fields.pauses.flatMap((pause, index) => {
-    const guess = predictions[String(index)];
+  const revealed = predictionResults({ expected: expectedPairs, fields, predictions }).filter(
+    (result) => isRevealed(result.pause),
+  );
 
-    if (!isRevealed(pause) || guess === undefined) {
-      return [];
+  const askedResult = (optionId: string) => {
+    if (!isChecked || !asked) {
+      return null;
     }
 
-    const rightId = expectedPairs?.[String(index)];
-    const traced = tracedText(fields, pause);
+    if (optionResult({ asked, expectedPairs, fields, optionId }) === "right") {
+      return "correct";
+    }
 
-    const isRight =
-      rightId === undefined ? optionText(pause, guess).trim() === traced : guess === rightId;
-
-    return [{ guess: optionText(pause, guess), isRight, question: pause.question, traced }];
-  });
+    return predictions[String(asked.index)] === optionId ? "incorrect" : null;
+  };
 
   const position =
     step < 0
@@ -172,38 +160,41 @@ export function CodeTracerActivity({
         />
       </div>
 
-      {upcoming && !isRevealed(upcoming.pause) && (
+      {asked && (
         <div className="flex flex-col gap-2 pt-1" data-slot="code-tracer-prediction">
-          <ActivityCheckQuestion>{upcoming.pause.question}</ActivityCheckQuestion>
+          <ActivityCheckQuestion>{asked.pause.question}</ActivityCheckQuestion>
 
           <ActivitySelectGrid
             className="font-mono"
-            columns={optionColumns(upcoming.pause.options)}
-            label={spoken.blocks(upcoming.pause.question)}
+            columns={optionColumns(asked.pause.options)}
+            label={spoken.blocks(asked.pause.question)}
           >
-            {upcoming.pause.options.map((option) => (
+            {asked.pause.options.map((option) => (
               <ActivitySelectGridItem
-                isSelected={predictions[String(upcoming.index)] === option.id}
+                disabled={isChecked}
+                isSelected={predictions[String(asked.index)] === option.id}
                 key={option.id}
-                onToggle={() => predict(upcoming.index, option.id)}
+                onToggle={() => predict(asked.index, option.id)}
+                resultState={askedResult(option.id)}
               >
                 {option.text}
               </ActivitySelectGridItem>
             ))}
           </ActivitySelectGrid>
 
-          <p className="text-muted-foreground text-xs">
-            {predictions[String(upcoming.index)] === undefined
+          <p className={cn("text-muted-foreground text-xs", isChecked && "invisible")}>
+            {predictions[String(asked.index)] === undefined
               ? t("Predict first. Then step forward to see what happens.")
               : t("Step forward to see if you're right.")}
           </p>
         </div>
       )}
 
-      {!isChecked && !(upcoming && !isRevealed(upcoming.pause)) && (
+      {!asked && (
         <RunHint
           asksAhead={!asksNothing && tracerAnswer(fields.pauses, predictions) === null}
           isExploring={isExploring}
+          isHeld={isChecked}
           isLastStep={step >= lastStep}
         />
       )}

@@ -66,6 +66,11 @@ export const activityRenderers: {
   }),
   codeTracer: defineActivityRenderer({
     badge: "stepThrough",
+    explain: {
+      load: () =>
+        import("./code-tracer/code-tracer-explain").then((module) => module.CodeTracerExplain),
+      when: ({ isCorrect }) => !isCorrect,
+    },
     load: () =>
       import("./code-tracer/code-tracer-activity").then((module) => module.CodeTracerActivity),
     template: "codeTracer",
