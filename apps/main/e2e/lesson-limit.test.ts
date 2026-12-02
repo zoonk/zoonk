@@ -16,7 +16,10 @@ async function useUpFreeLessons(userId: string) {
 }
 
 async function expectUsedUp(page: Page) {
-  await expect(page.getByText("You've used your free lessons", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "You've used your free lessons" }),
+  ).toBeVisible();
+
   await expect(page.getByRole("link", { name: /^Subscribe/u })).toBeVisible();
   await expect(page.getByRole("button", { name: "Stop for today" })).toBeVisible();
 }

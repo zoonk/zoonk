@@ -77,7 +77,7 @@ export function LockedWords({
   return (
     <>
       <StopKicker block={block} />
-      <StageTitle role="status">{words.title}</StageTitle>
+      <StageTitle>{words.title}</StageTitle>
       <div className="row-start-5 mt-3 flex flex-col gap-6 lg:mt-4" data-slot="next-stop-limit">
         {words.line && <p className="text-muted-foreground text-base leading-6">{words.line}</p>}
         {alternative && <FreeStep actions={actions} step={alternative} />}
