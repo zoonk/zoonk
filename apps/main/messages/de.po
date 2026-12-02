@@ -348,7 +348,7 @@ msgstr "Über dich"
 #: src/app/[lang]/(app)/(settings)/settings/memory/page.tsx
 msgctxt "dVx3yz"
 msgid "Memory"
-msgstr "Erinnerungen"
+msgstr "Gedächtnis"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
@@ -1342,7 +1342,7 @@ msgstr "Dein Konto löschen?"
 #: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
 msgctxt "yF2UF2"
 msgid "Your goals, plans, progress, memory and uploads are deleted for good. This can't be undone."
-msgstr "Deine Ziele, Pläne, dein Fortschritt, deine Erinnerungen und Uploads werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+msgstr "Deine Ziele, Pläne, dein Fortschritt, dein Gedächtnis und deine Uploads werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
 
 #: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
 msgctxt "OR6zpA"

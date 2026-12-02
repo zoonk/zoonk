@@ -3117,7 +3117,7 @@ msgstr "Sieh dir an, was dein Buddy über dich weiß, und korrigiere oder lösch
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "dVx3yz"
 msgid "Memory"
-msgstr "Erinnerungen"
+msgstr "Gedächtnis"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "p1281P"
@@ -6958,7 +6958,7 @@ msgstr "Was Zoonk sich merkt"
 #: src/memory/memory-fact-row.tsx
 msgctxt "XjSodK"
 msgid "Edit memory"
-msgstr "Erinnerung bearbeiten"
+msgstr "Eintrag bearbeiten"
 
 #: src/memory/memory-labels.tsx
 msgctxt "memoryCategories.XHLYdJ"
@@ -7043,7 +7043,7 @@ msgstr "Das ließ sich nicht rückgängig machen. Der Eintrag wurde inzwischen g
 #: src/memory/memory-screen.tsx
 msgctxt "z7tQIR"
 msgid "Use memory"
-msgstr "Erinnerungen verwenden"
+msgstr "Gedächtnis verwenden"
 
 #: src/memory/memory-screen.tsx
 msgctxt "PulZNg"
@@ -7058,7 +7058,7 @@ msgstr "Zoonk speichert keine Angaben zu Gesundheit, Religion oder andere sensib
 #: src/memory/memory-updated.tsx
 msgctxt "0U54N2"
 msgid "Memory updated:"
-msgstr "Erinnerungen aktualisiert:"
+msgstr "Gedächtnis aktualisiert:"
 
 #: src/memory/memory-updated.tsx
 msgctxt "4djuRG"
@@ -11733,7 +11733,7 @@ msgstr "{count, plural, other {# gespeichert}}"
 #: src/profile-questions/about-you-screen.tsx
 msgctxt "k_33XN"
 msgid "“Your day” and “For fun” need Memory."
-msgstr "„Dein Tag“ und „Zum Spaß“ benötigen Memory."
+msgstr "„Dein Tag“ und „Zum Spaß“ brauchen das Gedächtnis."
 
 #: src/profile-questions/about-you-screen.tsx
 msgctxt "D86MHA"

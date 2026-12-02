@@ -986,7 +986,7 @@ msgstr "Moc Umysłu"
 #: src/_components/standing-row.tsx
 msgctxt "MX1GTL"
 msgid "{count, plural, one {# day studied this week} other {# days studied this week}}"
-msgstr "{count, plural, one {# dzień nauki w tym tygodniu} few {# dni nauki w tym tygodniu} other {# dnia nauki w tym tygodniu}}"
+msgstr "{count, plural, one {# dzień nauki w tym tygodniu} few {# dni nauki w tym tygodniu} many {# dni nauki w tym tygodniu} other {# dnia nauki w tym tygodniu}}"
 
 #: src/_components/step-dots.tsx
 msgctxt "KPL2U8"
@@ -8150,7 +8150,7 @@ msgstr "{count, plural, one {# pytanie się powtórzyło.} few {# pytania się p
 #: src/mock/mock-option-labels.ts
 msgctxt "EZ8FbD"
 msgid "{count, plural, =2 {Both tests} other {All # tests}}"
-msgstr "{count, plural, =2 {Oba testy} other {Wszystkie # testów}}"
+msgstr "{count, plural, =2 {Oba testy} few {Wszystkie # testy} many {Wszystkie # testów} other {Wszystkie # testów}}"
 
 #. A mock exam option that is only the exam's written part, an essay.
 #: src/mock/mock-option-labels.ts
