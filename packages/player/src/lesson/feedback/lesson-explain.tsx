@@ -15,7 +15,13 @@ import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-playe
 import { WordHints } from "../steps/word-hints";
 import { ExplainAnswer } from "./explain-answer";
 import { LessonKeyPoints } from "./lesson-key-points";
-import { BarAnswerText, type ShownVerdict, getBarAnswer } from "./lesson-verdict";
+import {
+  ANSWER_LENGTH,
+  type BarAnswer,
+  BarAnswerText,
+  type ShownVerdict,
+  getBarAnswer,
+} from "./lesson-verdict";
 
 function getQuestion(step: PlayableLibraryStep): string | null {
   if (isLanguageStep(step)) {
@@ -61,9 +67,27 @@ function getKeyPoints(result: LessonStepResult): LessonStepResult["keyPoints"] {
   return allMet === result.isCorrect ? result.keyPoints : null;
 }
 
-/** A word or a number is Explain's title; a sentence reads at the bar's own answer size. */
+/**
+ * A word or a number is Explain's title, a sentence reads at the bar's own answer size, and a
+ * passage is text to read: the answer is never larger than a title, and never a wall of bold.
+ */
 const TITLE_LENGTH = 40;
-const ANSWER_CLASS = "text-xl leading-7 font-semibold tracking-[-0.02em] wrap-break-word";
+
+function getAnswerClass({ length, titled }: { length: number; titled: boolean }): string {
+  if (titled && length <= TITLE_LENGTH) {
+    return "text-title";
+  }
+
+  return length <= ANSWER_LENGTH
+    ? "text-xl leading-7 font-semibold tracking-[-0.02em] wrap-break-word"
+    : "text-reading leading-relaxed wrap-break-word";
+}
+
+function getAnswerLength(answer: BarAnswer): number {
+  return answer.kind === "diff"
+    ? answer.parts.reduce((length, part) => length + part.text.length, 0)
+    : answer.text.length;
+}
 
 function canAskWhy({ result, step }: ShownVerdict): boolean {
   return (
@@ -135,14 +159,14 @@ function ExplainHead({ asked, shown }: { asked: boolean; shown: ShownVerdict }) 
       )}
 
       {answer?.kind === "diff" && (
-        <p className={ANSWER_CLASS}>
+        <p className={getAnswerClass({ length: getAnswerLength(answer), titled: false })}>
           <span className="sr-only">{t("Right answer:")} </span>
           <BarAnswerText answer={answer} />
         </p>
       )}
 
       {answer?.kind !== "diff" && right && (
-        <div className={right.length > TITLE_LENGTH ? ANSWER_CLASS : "text-title"}>
+        <div className={getAnswerClass({ length: right.length, titled: true })}>
           <span className="sr-only">{t("Right answer:")} </span>
           <RichTextBlocks text={right} />
         </div>

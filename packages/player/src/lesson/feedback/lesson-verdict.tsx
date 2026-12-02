@@ -89,7 +89,7 @@ export function getVerdictTone(shown: ShownVerdict): VerdictTone {
 }
 
 /** Past this, a right answer is a passage to read in Explain, not the bar's one line. */
-const ANSWER_LENGTH = 120;
+export const ANSWER_LENGTH = 120;
 
 const SENTENCE_KINDS = new Set<PlayableLibraryStep["kind"]>([
   "fillBlank",
