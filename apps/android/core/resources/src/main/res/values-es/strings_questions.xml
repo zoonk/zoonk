@@ -28,7 +28,6 @@
   "questions_match_paired": "305e04a4ec1b4e6464489345e077af6466dfad8f24b3a37e105edbcd54513b3e",
   "questions_match_unpaired": "fb4ffd38a1bb71df8a07bd7c48fb909e1254eb56df10794b010c35ecac64291d",
   "questions_matched_with": "11598db986b902cdbf09c02a943b7af1ae7f07267070cfa80fc5781e32c35416",
-  "questions_mistake_fixed": "5ce4d03976d7237dc364a17cb9f165c2721b431a01daba2d01242a40b237b287",
   "questions_mistakes_fixed": "89ea0a599ed8208f9a698f7cf549138e05ffc1ee183ffc90e7c6ab119353686d",
   "questions_not_quite": "3cb5439bcc39ddee31e890dbca3efabde317fe32740f74210344fa874b41a737",
   "questions_pick_all": "4b50b2e5b5fa1f13cc6bb3743261ad9bc8ee90d4a6037058c46cb654df54f9c4",
@@ -41,13 +40,11 @@
   "questions_result": "49d4d62ad386d6ad4eb88d796647ecc46cb397ff50c7a164f9271054f91c21d7",
   "questions_right": "a6de96fdc470204f67467381174840309f3834b80e36ed6459f8f034fc2a59cf",
   "questions_right_answer": "44756f617ee7425ab2b09266192fb9e9e4c4772de73276fefc3f2f70252bd08c",
-  "questions_saved": "d73f0f361cac5edc7bba0b15266147fcc9031d1d87e612e8a8f66cc35ca42b92",
   "questions_set_place_audio": "23d0fa482b9e41a6178a8f14344c3206e24962242e9ff7f78e5929e19e2acd0f",
   "questions_set_place_case": "e04b2f692f8ae21ef3f8f0276ca935c0b5c45ee3804acfa1b4e9872902557977",
   "questions_set_place_chart": "5a1d7eda7f16a846a2214e4e6f999cb1d42164c2739464ce2ad9d163d84d1435",
   "questions_set_place_text": "7e010c53ff4f8fa54ba71392d4a7b7c3403983c84b3becc4bd0585a23cffb741",
   "questions_show_less": "1c76be7ebeff589e2888eecc03bcd7225ea12de4686b465ae9d147390ea2c635",
-  "questions_streak": "9a77e823b0c1c23c5ab297db4a1d72dba340cdcca2c38bc9dfe2bce0c835e47e",
   "questions_true": "e23b3f5010d3690a9d9827bd8e0ade7ecfe84386f03a5d91050c808ffb0c8b14",
   "questions_wrong": "89e9d2803359e0913b4f05ce355dba363ec8ec03d21a45aac42ca1fcca52c256",
   "questions_your_answer": "7bd3f4b9e5efbf2eed160e160cb339846dcd6b91ea10c1e8bef183fef464241d"
@@ -96,23 +93,15 @@ Marks the learner's answer as wrong. -->
     <string name="questions_not_quite">No es correcto</string>
     <string name="questions_left_blank">En blanco</string>
     <string name="questions_dont_know_yet">Aún no lo sé</string>
-    <plurals name="questions_streak">
-        <item quantity="one">%d acierto seguido</item>
-        <item quantity="many">%d aciertos seguidos</item>
-        <item quantity="other">%d aciertos seguidos</item>
-    </plurals>
     <string name="questions_right_answer">Respuesta correcta: %1$s</string>
     <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Resultado</string>
-    <string name="questions_mistake_fixed">Error corregido. Se elimina de tu cuaderno.</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
         <item quantity="one">%d errores corregidos. Ya no están en tu cuaderno.</item>
         <item quantity="many">%d errores corregidos. Ya no están en tu cuaderno.</item>
         <item quantity="other">%d errores corregidos. Ya no están en tu cuaderno.</item>
     </plurals>
-    <!-- "Your mistakes" is the learner's Mistakes notebook. -->
-    <string name="questions_saved">Guardado en tu cuaderno de errores</string>
     <string name="questions_show_less">Mostrar menos</string>
     <string name="questions_read_again">Volver a leer todo</string>
     <string name="questions_set_place_audio">Pregunta %1$d de %2$d sobre esta grabación</string>

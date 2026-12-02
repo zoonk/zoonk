@@ -60,7 +60,6 @@
     <string name="player_verdict_unchecked">Not checked this time</string>
     <!-- Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way. -->
     <string name="player_unchecked_updated">This question was updated after you started, so this answer doesn\'t count.</string>
-    <string name="player_answer_feedback">Answer feedback</string>
     <string name="player_spelled">Spelled:</string>
     <!-- After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too. -->
     <string name="player_also_correct_label">Also correct:</string>

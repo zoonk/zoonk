@@ -40,21 +40,14 @@ Marks the learner's answer as wrong. -->
     <string name="questions_not_quite">Not quite</string>
     <string name="questions_left_blank">Left blank</string>
     <string name="questions_dont_know_yet">I don\'t know yet</string>
-    <plurals name="questions_streak">
-        <item quantity="one">%d right in a row</item>
-        <item quantity="other">%d right in a row</item>
-    </plurals>
     <string name="questions_right_answer">Right answer: %1$s</string>
     <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Result</string>
-    <string name="questions_mistake_fixed">Mistake fixed. It leaves your notebook.</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
         <item quantity="one">%d mistakes fixed. They leave your notebook.</item>
         <item quantity="other">%d mistakes fixed. They leave your notebook.</item>
     </plurals>
-    <!-- "Your mistakes" is the learner's Mistakes notebook. -->
-    <string name="questions_saved">Saved to your mistakes</string>
     <string name="questions_show_less">Show less</string>
     <string name="questions_read_again">Read it all again</string>
     <string name="questions_set_place_audio">Question %1$d of %2$d on this recording</string>

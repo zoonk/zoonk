@@ -28,7 +28,6 @@
   "questions_match_paired": "347b588660b7c6b2ddaf200f94ec600c6886350d42814e8613a97fd40ca8be37",
   "questions_match_unpaired": "16a86435f79c0cc6ecfd8b3daee7303887d6548687ed22d2e6cc92f38cef02aa",
   "questions_matched_with": "fe35c3bfe4188e5c08e4f2f90a28d3d82d7babd3ddb62f51fc14db1fe17d3397",
-  "questions_mistake_fixed": "cd5460a3f4fe549052ed9d0a9c456ae159294f5156ef4457e6f1bf702e4eeb58",
   "questions_mistakes_fixed": "dd935979acfeac761f921a8a20c7b70c1809d9eb0de4415e40c7d70576d69c5b",
   "questions_not_quite": "483a3850f38401bbf8c591eb1e09b15be4f6feb87700d8e0eb97f54eb2be2bea",
   "questions_pick_all": "b243c73a143410df84faea675eb40ac9a33296249cb0e4cdeea94f23804f0420",
@@ -41,13 +40,11 @@
   "questions_result": "8e4def5ae20f6d0aa55ab0d72c22b65ec1f2db5bf0101003a4751335cc76832a",
   "questions_right": "62a40bcddb8d456520e2cf539b0b27a2a18d1aa741dca3c10fdbf0bda3a0f69b",
   "questions_right_answer": "8b60dc780199ae0b45632baf05f2a9245e2a858cf9e5126241a847296f0609f3",
-  "questions_saved": "1f61e64c95e98651ad209c08719064910d8b3956bac15a8019a683afa2dd45ca",
   "questions_set_place_audio": "0d6ef4d250f2e69e52f7cbe903d1de6a230843a87b2ed2fd02a659c963862c62",
   "questions_set_place_case": "4765937817a9621837eb827a292a2daa6748599a950b95857aaf6eaaa9b21539",
   "questions_set_place_chart": "2ceced7efa1e5ab8d2e3d373058a86b653b0141c67377bdff04b102c0b234a68",
   "questions_set_place_text": "589fec78098e3cc1b13cffdfcad77646ca409ae0d7e34bb31e507d490e197eca",
   "questions_show_less": "98c190d851de95a6fa7305704c62c4557ab3e5c187ba54a0c9c14de54f652362",
-  "questions_streak": "76b03d35ca10fba96805abdab9011dfa2afd26c6c75d2000165ae4339fbff2c3",
   "questions_true": "f6cf4c903c2c674f1d918e543835b6a2a8908b3d249df3a439c37cf984dbe483",
   "questions_wrong": "b2a4ba73d5b7f6523853a768dc74a29973d7dedfc4de64bb0412ae05dd6e5a69",
   "questions_your_answer": "f0d00a06c0d4f36b8a99844cf17634584679784735adaee80959f5303c51b5d6"
@@ -92,19 +89,13 @@ Marks the learner's answer as wrong. -->
     <string name="questions_not_quite">少し違います</string>
     <string name="questions_left_blank">未回答</string>
     <string name="questions_dont_know_yet">まだわからない</string>
-    <plurals name="questions_streak">
-        <item quantity="other">%d問連続正解</item>
-    </plurals>
     <string name="questions_right_answer">正解：%1$s</string>
     <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">結果</string>
-    <string name="questions_mistake_fixed">間違いを克服しました。間違いノートから外れます。</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
         <item quantity="other">%d件の間違いを克服しました。間違いノートから削除されます。</item>
     </plurals>
-    <!-- "Your mistakes" is the learner's Mistakes notebook. -->
-    <string name="questions_saved">間違いノートに保存しました</string>
     <string name="questions_show_less">折りたたむ</string>
     <string name="questions_read_again">全文をもう一度読む</string>
     <string name="questions_set_place_audio">この音声の%1$d問目（全%2$d問）</string>

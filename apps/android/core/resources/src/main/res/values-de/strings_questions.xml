@@ -28,7 +28,6 @@
   "questions_match_paired": "4628a4d9a7a98ee409525c98c82d42b1291f7528c6d1befe7a84401d43a71df0",
   "questions_match_unpaired": "9ad5d567b18894e3078cc85026d3b281a39e7c1b72e59f8aa42e4d8b94da27a6",
   "questions_matched_with": "97628d68b1cd118e24dc5a5560b6af67e432bb22d2a3ceaa86fef1931550cfb6",
-  "questions_mistake_fixed": "41d3e614911d5e9d21c23e6e18b271a2e00c7fd108aadb92cd2246d91f0361be",
   "questions_mistakes_fixed": "b94fa654949463d15703b017a7392de4f2d8b6c1669f270162c46f62bc640ecd",
   "questions_not_quite": "30f56e8678e6522b0808f86ae39a8c224a69c8b7987f3a5a3ff3027bcdadfae6",
   "questions_pick_all": "e6a9e8849803f03475f76638bac80d04562de14025a9f1e13950cf89c1665e9e",
@@ -41,13 +40,11 @@
   "questions_result": "07e82c87677694881bd451fb8b6148182e2b0996b66cf4b07760c274d7ed6792",
   "questions_right": "9b10dbf6d9c437b0430f7fe9e067cbf5702484bdb818d4bf6aa5b2cd4ea44238",
   "questions_right_answer": "16e7a7cd7e1aa12f8bae9255abee742e86864d70d01a6bc7a3a2b59e3772b815",
-  "questions_saved": "fd669137d45db761532b81624644287dc706dba2214b28783165fcdbe87c6158",
   "questions_set_place_audio": "aae4048a94645da7e7f4729036d0d358d93074290347a87163e715afd637b3c6",
   "questions_set_place_case": "8c91d0b034ac276cbcebae9933c71a8528348136fcc895f53c68077cd6a8cd25",
   "questions_set_place_chart": "4975c43ae9ad369e83aef9605253dc90516edf98e39954bc4781514c8a01db52",
   "questions_set_place_text": "e90a6a9013c7f7eacbb352432a1d7e85c3503573ca404add0147fc8b314fa0fe",
   "questions_show_less": "aea18fc70677bd45f1fcdad1688dc6a628d1326217cdf014c3d00f6564d6525f",
-  "questions_streak": "706081ac6cd98a179645586510c42c1c60001db04007c05c35371813c302bdfd",
   "questions_true": "617e712d49ffc3f15d2a19f08f1706738ffc0f1d6eac8244f1e0d6e1aee07573",
   "questions_wrong": "d8f8005b57242854323ac33cc9beb14361e4293abe61ea3873abdf5d44655948",
   "questions_your_answer": "c8aebde9870a36abf332ca3d1f5f3b27987cbfa4401ae1734ddc986982bebd35"
@@ -94,21 +91,14 @@ Marks the learner's answer as wrong. -->
     <string name="questions_not_quite">Das stimmt so nicht</string>
     <string name="questions_left_blank">Keine Antwort</string>
     <string name="questions_dont_know_yet">Das weiß ich noch nicht</string>
-    <plurals name="questions_streak">
-        <item quantity="one">%d richtig hintereinander</item>
-        <item quantity="other">%d richtig hintereinander</item>
-    </plurals>
     <string name="questions_right_answer">Richtige Antwort: %1$s</string>
     <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Ergebnis</string>
-    <string name="questions_mistake_fixed">Fehler korrigiert. Er wird aus deinem Fehlerheft entfernt.</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
         <item quantity="one">%d Fehler korrigiert. Er wird aus deinem Fehlerheft entfernt.</item>
         <item quantity="other">%d Fehler korrigiert. Sie werden aus deinem Fehlerheft entfernt.</item>
     </plurals>
-    <!-- "Your mistakes" is the learner's Mistakes notebook. -->
-    <string name="questions_saved">In deinem Fehlerheft gespeichert</string>
     <string name="questions_show_less">Weniger anzeigen</string>
     <string name="questions_read_again">Alles noch einmal lesen</string>
     <string name="questions_set_place_audio">Frage %1$d von %2$d zu dieser Aufnahme</string>

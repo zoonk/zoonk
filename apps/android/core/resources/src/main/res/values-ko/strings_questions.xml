@@ -28,7 +28,6 @@
   "questions_match_paired": "90ae5a90c39491a62ea8e575b0d77d692cf82a30f034e0ef5b6951fab582797e",
   "questions_match_unpaired": "e4a00c8c5987993c85159beb51853187c43e14f48e2cd626a812fb8746f1bfb7",
   "questions_matched_with": "0dcac052fc7beeb98be796b8eb1830291bcd02c7fac53396bf6a3c27f014202a",
-  "questions_mistake_fixed": "9ebfa1cdcda5602c4d111df264321e267dcadb3f92febe3cf8e4a4d7d8515b7b",
   "questions_mistakes_fixed": "acb3820d35f1709094fe89227d421638143166c71949d72a02490b46c601fd1d",
   "questions_not_quite": "1cc0cfef3c1a9b06305c65c56f639bf5443c70d5831391ccd82389bb0ff5cd05",
   "questions_pick_all": "5e40865407ecf31cbfc49eac61c494a52e310ca3cd145cc89ca351ab251a8c02",
@@ -41,13 +40,11 @@
   "questions_result": "9853c749c88a4707296b70b3ec70d90129b0d250b7a5106d35f9fc6f0656c57f",
   "questions_right": "d399db5c429f4f92089bbf9daded23e14ca60e69cc43001022563fab9469a5da",
   "questions_right_answer": "76ee67c2a648f47a631f77c8244a374a85c4f63b4292243cbc74f79a6a1d1040",
-  "questions_saved": "7aa1fd07cbf13ebd6a3ba61355a7a44ccee67cf3c59479f19127e38c27fd3b0c",
   "questions_set_place_audio": "084c22565b293651337c4cbe606f42820bb8aa2cb545b62dfe9e3b6034ee06e8",
   "questions_set_place_case": "1ede0044bf58b2cdcfb914a61321ad1a64e56b71f6b2c9b4d7a8aa935c4e80c9",
   "questions_set_place_chart": "d670e2718fe59cde64405ba035d299d0c125345252b17227acfdf5c19883f879",
   "questions_set_place_text": "c0382cceb118a4a6c103db9baafeea9db35cb585552bad64f5eaaa5016ae52a9",
   "questions_show_less": "8fd0c7dab6e58cc423527e99c518ca1e94f96d16d1dcb644ce6341496f32bef9",
-  "questions_streak": "93f1b272ce33e5faf4d2db08b4a7637a1be032a8daefcbb52618d6da25286d55",
   "questions_true": "3150be553b23ce1b6330ca3b4a691f4ddce254f1280c4447f4211f6f96cc5235",
   "questions_wrong": "8467412468171dba8f50e3134a7974263d847d323bf5f71a63ba16dff6133601",
   "questions_your_answer": "fd109a6cf459468fbe3a1dbdba2b706f29ac93f3b35e33cf368fbd6a69cd168a"
@@ -92,19 +89,13 @@ Marks the learner's answer as wrong. -->
     <string name="questions_not_quite">정답이 아니에요</string>
     <string name="questions_left_blank">미응답</string>
     <string name="questions_dont_know_yet">아직 모르겠어요</string>
-    <plurals name="questions_streak">
-        <item quantity="other">연속 %d문제 정답</item>
-    </plurals>
     <string name="questions_right_answer">정답: %1$s</string>
     <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">결과</string>
-    <string name="questions_mistake_fixed">오답을 고쳤어요. 오답 노트에서 지워져요.</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
         <item quantity="other">오답 %d개를 고쳤어요. 오답 노트에서 사라져요.</item>
     </plurals>
-    <!-- "Your mistakes" is the learner's Mistakes notebook. -->
-    <string name="questions_saved">오답 노트에 저장했어요</string>
     <string name="questions_show_less">접기</string>
     <string name="questions_read_again">전체 다시 읽기</string>
     <string name="questions_set_place_audio">이 녹음에 관한 %1$d번째 문제(총 %2$d문제)</string>
