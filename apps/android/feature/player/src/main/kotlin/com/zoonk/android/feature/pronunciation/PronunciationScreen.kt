@@ -716,7 +716,13 @@ private fun RoundEnd(
                 TaskActionBar {
                     TaskActions { width ->
                         Button(onClick = main, modifier = width) {
-                            Text(stringResource(if (page.next != null) R.string.steps_continue else R.string.pronunciation_done))
+                            val label =
+                                when {
+                                    page.next != null -> R.string.steps_continue
+                                    noWords -> R.string.pronunciation_continue_studying
+                                    else -> R.string.pronunciation_done
+                                }
+                            Text(stringResource(label))
                         }
                     }
                 }
@@ -729,11 +735,7 @@ private fun RoundEnd(
                 done = {
                     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         if (noWords) {
-                            Text(
-                                stringResource(R.string.pronunciation_no_words),
-                                Modifier.semantics { heading() },
-                                style = MaterialTheme.typography.headlineSmall,
-                            )
+                            NoWordsToSay()
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(

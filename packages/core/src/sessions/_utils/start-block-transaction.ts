@@ -198,11 +198,18 @@ export async function startBlockInTransaction({
     isRunningBlock(current)
   ) {
     const { id, kind, lessonId, startedAt, status } = current;
+    const block = { id, kind, lessonId, startedAt, status };
 
-    throw new StudyBlockStartUnchangedError({
-      block: { id, kind, lessonId, startedAt, status },
-      status: "ready",
-    });
+    if (locked.summaryStopId) {
+      await tx.studySession.update({
+        data: { stopSummaryVisitId: null, summaryStopId: null },
+        where: { id: locked.id },
+      });
+
+      return { block, opened: false, session: locked, status: "ready" as const };
+    }
+
+    throw new StudyBlockStartUnchangedError({ block, status: "ready" });
   }
 
   const filled = await fillCheckpointQuestions({

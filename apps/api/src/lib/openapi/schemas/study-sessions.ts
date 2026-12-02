@@ -4,6 +4,7 @@ import {
   studyBlockSchema,
 } from "@zoonk/core/sessions/block-view-contract";
 import { questionAnswerSchema } from "@zoonk/core/sessions/completion-contract";
+import { studyNextHoldSchema } from "@zoonk/core/sessions/completion-queue-contract";
 import { missionSchema } from "@zoonk/core/sessions/mission-contract";
 import { sessionMinutesSchema } from "@zoonk/core/sessions/session-minutes";
 import { StudyFreshStart, StudySessionStatus } from "@zoonk/db";
@@ -139,6 +140,7 @@ export const studySessionResponseSchema = z
           "The completion bonus for every offered mission: 50 Brain Power whether one, two or three were possible, or 0 when missions is empty. Ready means at least one mission was offered and all are done, counting this goal's completions from any supported source. Earned means this day already paid the bonus. Each goal's day pays its own bonus once.",
       }),
     goalId: idSchema.nullable(),
+    held: studyNextHoldSchema,
     hyperdrive: hyperdriveSchema,
     id: idSchema,
     lessonPlaceholder: lessonPlaceholderSchema,

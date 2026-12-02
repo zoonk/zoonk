@@ -100,6 +100,10 @@
     <string name="session_next_writing_note">Your lesson is usually ready in a few minutes.</string>
     <string name="session_next_lesson_ready">Your lesson is ready.</string>
     <string name="session_next_stop">Stop for today</string>
+    <!-- Up next's offer to test out of the chapter a lesson just finished in. -->
+    <string name="session_test_out_this_chapter">Already know this chapter?</string>
+    <!-- Up next's offer to test out of the chapter the next lesson starts. -->
+    <string name="session_test_out_next_chapter">Already know the next chapter?</string>
     <string name="session_next_stop_failed">We couldn\'t stop the session. Try again.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">Review now</string>

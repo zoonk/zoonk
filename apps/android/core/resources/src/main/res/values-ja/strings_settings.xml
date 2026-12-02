@@ -23,7 +23,6 @@
   "settings_home_country": "e00f9ba1039fefcb171c5ab4024ce7a430cee5fc2b7067bbafd080d2be1ddad6",
   "settings_home_country_description": "491d136258fee044ca850b090f554ee383470724076a7245468c908476735884",
   "settings_home_country_none": "bf1b6c1e0771b1772b563978503bfe6743ec232868b09a42740292340f8f867e",
-  "settings_home_country_why": "0cf686180da4ea1bbb305cbd5901c4aa387a4f196692042950b9f536f44dde42",
   "settings_licenses": "e67176f270e3c7a2202b7fd0f4e3abd2f0e5d68716bd9685452b89f1a1f56331",
   "settings_licenses_read": "6ff2e9e1c44b43d43dc87b6a0ce886127f2243a71d8c03b694fe26697f9e150f",
   "settings_licenses_website": "dd60760a564df5a2d31db75c27655e4310057561b43b90d11ff88da573fd80fe",
@@ -34,13 +33,10 @@
   "settings_preferences_buddy": "73c76d51e9f7524079b0645156cdf074696a9cbd6760a9fb1dae647919e71815",
   "settings_preferences_change": "1bf18033162686dd2157f0d2cc2f05c509997aed1fd3c14474b9221b49eba489",
   "settings_preferences_choose_buddy": "dc2f308bf984da7b35eeff9b2cbc9a34a71bbf99998c104075148c0cee779220",
-  "settings_preferences_language": "0e1715ad64ef6c247719dd27b916344154d9105cbd9e24e90972a58e4286b63b",
-  "settings_preferences_lessons": "422c40ecdd74e50813995134072e8ff9c5557aad4715b0a2bc5c5fe9840455aa",
   "settings_preferences_save_failed": "ccd1308e7ba482b252d245b98f159063851645f50643921432e9c9884aafb90c",
   "settings_preferences_share_usage_data": "17e99e362edaadae762d517b6c2e46f8eca99ced22c312ac50756fe08819a4f7",
   "settings_preferences_share_usage_data_description": "f72f54da4d515ca69c81c523a3ff2acd9ac262f36465c1bdeef0bb197114854e",
   "settings_preferences_sounds": "692afa6fa1188e5418851868b0afc8f545493d0f3754d5fbae92cb958b2f031b",
-  "settings_preferences_sounds_description": "4d521392c771733e62dccdd4970acd85523f3ead84f84d559d02b09a1eedbe7d",
   "settings_privacy": "297bf223f12f59adf52e06c52973f742105caae1af954f6f9c6ba655bb7741c6",
   "settings_profile": "4171c5a7113475bbac170fc53db85122d4b31a7ea4be88a5bd441f71a7fbc7cc",
   "settings_profile_needs_account": "d70968acc3fa587fc5afccc7fbe1ef3f6c6c02d7345d5a001326e12cb1c2c1d4",
@@ -87,10 +83,7 @@
     <string name="settings_preferences_buddy">相棒</string>
     <string name="settings_preferences_change">変更する</string>
     <string name="settings_preferences_choose_buddy">相棒を選ぶ</string>
-    <string name="settings_preferences_lessons">レッスン</string>
     <string name="settings_preferences_sounds">効果音</string>
-    <string name="settings_preferences_sounds_description">正解したときや学習を終えたとき</string>
-    <string name="settings_preferences_language">言語と地域</string>
     <string name="settings_preferences_app_language">アプリの言語</string>
     <string name="settings_preferences_save_failed">保存できませんでした。もう一度お試しください。</string>
     <string name="settings_licenses">オープンソースライセンス</string>
@@ -104,7 +97,6 @@
     <!-- Tag beside the country the learner said they live in, in a list of countries -->
     <string name="country_home_tag">ここに住んでいる</string>
     <!-- Under that setting. -->
-    <string name="settings_home_country_why">国に合った例や試験を使うためです。</string>
     <!-- The tutor's offer to save where the learner lives: what it changes. -->
     <string name="settings_home_country_description">学習中の例や新しい目標に反映します。</string>
     <!-- That setting's value when nobody knows where the learner lives. -->

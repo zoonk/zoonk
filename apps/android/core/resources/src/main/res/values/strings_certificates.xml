@@ -2,7 +2,6 @@
 <resources>
     <!-- A place name, like "Completed lessons": the page listing the learner's completion certificates, to print, download or share. -->
     <string name="certificates_title">Certificates</string>
-    <string name="certificates_lead">A certificate for every course level, language level and plan you finish.</string>
     <!-- A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
     <string name="certificates_language_level">%1$s %2$s</string>
     <!-- A course level's certificate name, such as "Python · Beginner": the course's title, then the level's name. -->
@@ -10,6 +9,10 @@
     <string name="certificates_empty_title">No certificates yet</string>
     <string name="certificates_continue_learning">Continue learning</string>
     <string name="certificates_your_next">Your next certificate</string>
+    <!-- Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”. -->
+    <string name="certificates_plan_share">%1$s of your plan</string>
+    <!-- The kind of document, above the learner's name on a certificate. -->
+    <string name="certificates_of_completion">Certificate of completion</string>
     <string name="certificates_gate_title">Certificates need a subscription</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">View certificate</string>

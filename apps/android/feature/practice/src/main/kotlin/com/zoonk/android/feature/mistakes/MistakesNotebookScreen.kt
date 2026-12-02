@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -78,6 +79,7 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.DisclosureRow
@@ -96,7 +98,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMomentDay
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -106,6 +108,7 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.GoalMistakePatternPattern
 import com.zoonk.api.models.Mistake
@@ -229,7 +232,13 @@ internal fun Notebook(
             BottomBar {
                 TaskActions { main ->
                     Button(onClick = { navigator.open(AppRoute.MistakePractice()) }, modifier = main) {
-                        Text(stringResource(R.string.mistakes_practice))
+                        Text(
+                            pluralStringResource(
+                                R.plurals.mistakes_practice_count,
+                                ready.toInt(),
+                                formatNumber(ready.toDouble(), currentLocale()),
+                            ),
+                        )
                     }
                 }
             }
@@ -453,7 +462,7 @@ private fun NarrowNotebook(
                         expanded = groupKey in open,
                         onExpandedChange = { actions.onPick(groupKey, it) },
                         leading = group.fixedMark(),
-                        count = group.size,
+                        meta = { group.Dots() },
                     ) { Entries(group, page, actions) }
                 }
             }
@@ -490,7 +499,7 @@ private fun WideNotebook(
                             onClick = { actions.onPick(groupKey, true) },
                             highlighted = groupKey == selectedKey,
                             leading = group.fixedMark(),
-                            meta = { Text(group.size.toString()) },
+                            meta = { group.Dots() },
                             chevron = false,
                         )
                     }
@@ -543,7 +552,14 @@ private fun LazyListScope.notebookHead(
 ) {
     // The same items with or without the hero, so a list's scroll keeps its place as the book opens or closes. Each
     // item brings its own gap: a list's spacing would also follow the hero's empty slot.
-    item { if (lead.hero) Box(Modifier.padding(bottom = ITEM_GAP)) { PageTitleRow(stringResource(R.string.mistakes_notebook_title)) } }
+    item {
+        if (lead.hero) {
+            Column(Modifier.padding(bottom = ITEM_GAP), verticalArrangement = Arrangement.spacedBy(ITEM_GAP)) {
+                PageTitleRow(stringResource(R.string.mistakes_notebook_title))
+                MistakesTally(open = page.head.counts.open, fixed = page.head.counts.fixed)
+            }
+        }
+    }
     item { if (lead.tabs) NotebookTabs(page, actions.onTab) else NotebookListTitle(page) }
     page.pattern?.let { pattern ->
         item {
@@ -577,19 +593,17 @@ private fun LazyListScope.notebookMore(
     }
 }
 
-/** Main's "To fix / Fixed" toggle, as the app's tabs. */
+/** Main's "To fix / Fixed" toggle, as the app's tabs, with no counts: the readout above them says. */
 @Composable
 private fun NotebookTabs(
     page: NotebookPage,
     onTab: (Boolean) -> Unit,
 ) {
-    val counts = page.head.counts
-
     CountTabs(
         tabs =
             listOf(
-                CountTab(stringResource(R.string.mistakes_tab_open), counts.open.toInt()),
-                CountTab(stringResource(R.string.mistakes_tab_fixed), counts.fixed.toInt()),
+                CountTab(stringResource(R.string.mistakes_tab_open)),
+                CountTab(stringResource(R.string.mistakes_tab_fixed)),
             ),
         selected = if (page.fixed) 1 else 0,
         onPick = { onTab(it == 1) },
@@ -598,23 +612,11 @@ private fun NotebookTabs(
 
 @Composable
 private fun NotebookListTitle(page: NotebookPage) {
-    val counts = page.head.counts
-
-    Row(
-        Modifier.semantics(mergeDescendants = true) { heading() },
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            stringResource(if (page.fixed) R.string.mistakes_tab_fixed else R.string.mistakes_tab_open),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            (if (page.fixed) counts.fixed else counts.open).toString(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.zoonkType.data,
-        )
-    }
+    Text(
+        stringResource(if (page.fixed) R.string.mistakes_tab_fixed else R.string.mistakes_tab_open),
+        Modifier.semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+    )
 }
 
 @Composable
@@ -625,6 +627,9 @@ private fun EmptyNotebook(fixed: Boolean) {
         style = MaterialTheme.typography.bodyMedium,
     )
 }
+
+@Composable
+private fun List<Mistake>.Dots() = MistakeDots(size, fixed = first().status == MistakeStatus.FIXED)
 
 private fun List<Mistake>.fixedMark(): (@Composable () -> Unit)? = if (first().status == MistakeStatus.FIXED) ({ DoneMark() }) else null
 
@@ -663,19 +668,10 @@ private fun MistakeEntry(
     modifier: Modifier = Modifier,
 ) {
     val snapshot = mistake.snapshot
-    val fixed = mistake.status == MistakeStatus.FIXED
-    val instant = mistake.fixedAt?.takeIf { fixed } ?: mistake.createdAt
     val skillId = mistake.skill?.id?.takeIf { mistake.practiceAvailable }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { mistake.cause?.let { CauseLabel(it) } }
-            Text(
-                formatMomentDay(instant, currentLocale()),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.zoonkType.data,
-            )
-        }
+        mistake.cause?.let { CauseLabel(it) }
         snapshot.set?.let { ItemSetText(it.recode(), continued = continued) }
         ItemSupport(
             context = snapshot.context,
@@ -709,6 +705,7 @@ private fun MistakeEntry(
                 onClick = { actions.lesson.open(mistake) },
                 busy = actions.lesson.busy == mistake.id,
                 edge = if (skillId == null) ButtonEdge.Start else null,
+                leadingIcon = { ButtonIcon(R.drawable.ic_menu_book) },
             ) { Text(stringResource(R.string.mistakes_open_lesson)) }
         }
         if (mistake.id in actions.lesson.failed) {
@@ -726,7 +723,20 @@ private fun CauseLabel(
 
     MarkedLine(
         firstLine = MaterialTheme.typography.labelMedium,
-        mark = { MarkIcon(cause.icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        // A gap is something still to learn, so it gets the attention color; the others stay quiet.
+        mark = {
+            MarkIcon(
+                cause.icon,
+                tint =
+                    if (cause ==
+                        MistakeCause.GAP
+                    ) {
+                        MaterialTheme.zoonk.energy
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+            )
+        },
         modifier = modifier,
     ) {
         Text(

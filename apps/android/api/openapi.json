@@ -27156,7 +27156,7 @@
     },
     "/study-sessions/{sessionId}/summary/visit": {
       "post": {
-        "description": "Records the first summary visit across the learner's sessions on the session's local day, once a session has stopped, finished at least once (even with extras remaining), or every block is done or skipped. Retrying the first visit with its original ID returns the same result.",
+        "description": "Records the first visit for the session's current stop or for the finished day across the learner's sessions on that local date. Retrying the winning visit ID returns the same result while that summary is eligible.",
         "operationId": "createStudySessionSummaryVisit",
         "security": [
           {
@@ -27196,7 +27196,7 @@
         },
         "responses": {
           "200": {
-            "description": "The daily summary visit result",
+            "description": "The summary visit result",
             "content": {
               "application/json": {
                 "schema": {
@@ -27236,7 +27236,7 @@
             }
           },
           "409": {
-            "description": "The session has never finished, has not been stopped and has no finished queue (STUDY_SUMMARY_NOT_READY)",
+            "description": "The requested summary is unavailable for the session's current state (STUDY_SUMMARY_NOT_READY)",
             "content": {
               "application/json": {
                 "schema": {
@@ -31752,6 +31752,15 @@
       "StudySessionSummaryVisitInput": {
         "type": "object",
         "properties": {
+          "kind": {
+            "description": "The summary being visited. When omitted, the server uses the session's current state.",
+            "type": "string",
+            "enum": [
+              "finished",
+              "stopped"
+            ],
+            "x-zoonk-closed-enum": true
+          },
           "visitId": {
             "type": "string",
             "format": "uuid",
@@ -47399,6 +47408,9 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "held": {
+            "$ref": "#/components/schemas/StudyNextHold"
+          },
           "localDate": {
             "type": "string",
             "format": "date",
@@ -47772,6 +47784,7 @@
           "deferredLessonsCount",
           "finishedChapterId",
           "goalId",
+          "held",
           "localDate",
           "minutes",
           "next",
@@ -48322,6 +48335,70 @@
         ],
         "additionalProperties": false,
         "description": "Today's session progress after this block."
+      },
+      "StudyNextHold": {
+        "nullable": true,
+        "description": "The lesson-start cap holding the selected next block, or null when it is not held by that cap or there is no next block.",
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "object",
+            "properties": {
+              "availableAt": {
+                "nullable": true,
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "period": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "rolling30Days",
+                  "total"
+                ]
+              },
+              "resource": {
+                "type": "string",
+                "enum": [
+                  "lessonStart"
+                ]
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "free",
+                  "guest",
+                  "plus"
+                ]
+              }
+            },
+            "required": [
+              "availableAt",
+              "limit",
+              "period",
+              "resource",
+              "tier"
+            ],
+            "additionalProperties": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "limitReached"
+            ]
+          }
+        },
+        "required": [
+          "limit",
+          "status"
+        ],
+        "additionalProperties": false
       },
       "StudySessionMinutes": {
         "type": "object",
@@ -59938,6 +60015,9 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "held": {
+            "$ref": "#/components/schemas/StudyNextHold"
+          },
           "localDate": {
             "type": "string",
             "format": "date",
@@ -60019,6 +60099,7 @@
           "deferredLessonsCount",
           "finishedChapterId",
           "goalId",
+          "held",
           "localDate",
           "minutes",
           "next",
@@ -63932,6 +64013,9 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "held": {
+            "$ref": "#/components/schemas/StudyNextHold"
+          },
           "hyperdrive": {
             "type": "object",
             "properties": {
@@ -64097,6 +64181,7 @@
           "freshStart",
           "fullMeal",
           "goalId",
+          "held",
           "hyperdrive",
           "id",
           "lessonsComing",
@@ -64266,6 +64351,9 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "held": {
+            "$ref": "#/components/schemas/StudyNextHold"
           },
           "hyperdrive": {
             "type": "object",
@@ -64954,6 +65042,7 @@
           "freshStart",
           "fullMeal",
           "goalId",
+          "held",
           "hyperdrive",
           "lessonsComing",
           "lessonsToPrepare",
@@ -68808,7 +68897,7 @@
         "properties": {
           "first": {
             "type": "boolean",
-            "description": "This visit recorded the first summary visit for the session's local day"
+            "description": "This visit is the first for this stop or for the finished local day"
           }
         },
         "required": [

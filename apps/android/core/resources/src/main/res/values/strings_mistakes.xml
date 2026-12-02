@@ -6,6 +6,15 @@
     <string name="mistakes_nothing_title">Nothing to practice</string>
     <string name="mistakes_notebook_title">Mistakes notebook</string>
     <string name="mistakes_practice">Practice mistakes</string>
+    <!-- Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”. %1$s is the number. -->
+    <plurals name="mistakes_practice_count">
+        <item quantity="one">Practice %1$s mistake</item>
+        <item quantity="other">Practice %1$s mistakes</item>
+    </plurals>
+    <!-- The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”. %1$s is the number. -->
+    <string name="mistakes_to_fix_count">%1$s to fix</string>
+    <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
+    <string name="mistakes_fixed_count">%1$s fixed</string>
     <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">To fix</string>
     <!-- The notebook's tab of mistakes the learner fixed in practice. -->

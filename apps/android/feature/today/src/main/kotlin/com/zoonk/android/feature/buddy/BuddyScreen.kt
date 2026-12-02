@@ -163,7 +163,7 @@ fun BuddyPage(
     navigator: AppNavigator,
     access: TutorAccess = rememberTutorAccess(app),
 ) {
-    val vm = viewModel { BuddyViewModel(app.buddy, app.learningProfile, app.studyOpener, app.tutor, createSavedStateHandle()) }
+    val vm = viewModel { BuddyViewModel(app.learningProfile, app.tutor, createSavedStateHandle()) }
     val look = status.look()
     val name = buddyName(look.kind, status.buddy.name)
     val face = rememberBuddyActorState()
@@ -175,20 +175,6 @@ fun BuddyPage(
     // Only while awake: asleep it naps on, and glowing it's already beaming.
     val react: (BuddyAct) -> Unit = { act -> if (look.energyState == BuddyEnergyState.Awake) coroutines.launch { face.play(act) } }
     val composer = remember { FocusRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
-    var asking by remember { mutableStateOf(false) }
-    // The day's sheet stays open while a mission's block opens, so its row shows the wait or the failure, and closes once a tap leads somewhere.
-    var dayOpen by rememberSaveable { mutableStateOf(false) }
-    // Asking the buddy happens in this page's own composer, so its mission puts the cursor there.
-    val onMission: (BuddyTap) -> Unit = { tap ->
-        if (tap.opens == MissionOpens.Buddy) {
-            dayOpen = false
-            asking = true
-        } else {
-            vm.openMission(tap, goalId)
-        }
-    }
-    val taps = BuddyDayTaps(onMission, vm.opening, vm.openFailed)
     val asks = access == TutorAccess.Ask
     val listRead = if (asks) remember(goalId) { app.tutor.conversations[goalId] }.collectShown().value else null
     val list = listRead?.value
@@ -198,16 +184,6 @@ fun BuddyPage(
     val conversationId = if (asks) vm.openConversation(goalId) else guestConversation
 
     OnVisitEnd(vm, goalId, onEnd = vm::endVisit)
-    ActOn(vm.route) {
-        dayOpen = false
-        navigator.open(it)
-    }
-    LaunchedEffect(asking) {
-        if (!asking) return@LaunchedEffect
-        composer.requestFocus()
-        keyboard?.show()
-        asking = false
-    }
     LaunchedEffect(goalId, list, asks) { if (asks) vm.choose(goalId, route, list) }
 
     val page =
@@ -266,22 +242,23 @@ fun BuddyPage(
             Column(Modifier.widthIn(max = BUDDY_COLUMN_WIDTH).weight(1f)) {
                 BuddyHeader(
                     look,
-                    face,
-                    name,
-                    status,
-                    Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp),
-                    line = { BuddyTodayLine(status, look, name, taps, dayOpen, { dayOpen = it }, navigator) },
-                    menu = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (asks && !beside) BuddyConversationsButton(hasConversations, onOpen = { listing = true })
-                            BuddyMenu(
-                                status,
-                                name,
-                                onEdit = { editing = true },
-                                onGlasses = { wearing = true },
-                                navigator,
-                            )
+                    talked = sending || !threadRead?.value?.turns.isNullOrEmpty(),
+                    Modifier.padding(horizontal = 16.dp),
+                    face = face,
+                    energy = {
+                        BuddyEnergyMark(status.energy.current, name, compact = sending || !threadRead?.value?.turns.isNullOrEmpty()) {
+                            navigator.open(AppRoute.StatsEnergy)
                         }
+                    },
+                    nameMenu = {
+                        BuddyNameMenu(
+                            status,
+                            name,
+                            onEdit = { editing = true },
+                            onGlasses = { wearing = true },
+                            onConversations = if (asks && !beside && hasConversations) ({ listing = true }) else null,
+                            navigator,
+                        )
                     },
                 )
                 when {
@@ -372,86 +349,6 @@ private fun suggestions(
 }
 
 @Composable
-internal fun BuddyHeader(
-    look: BuddyLook,
-    face: BuddyActorState?,
-    name: String,
-    status: BuddyStatus,
-    modifier: Modifier = Modifier,
-    line: (@Composable () -> Unit)? = null,
-    menu: (@Composable () -> Unit)? = null,
-) {
-    Row(
-        modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(IDENTITY_GAP),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(FACE_SIZE)) {
-            if (face != null) BuddyActor(look, Modifier.size(FACE_SIZE), crop = BuddyCrop.Face, state = face) else BuddyStill(look)
-        }
-        NameAndLine(Modifier.weight(1f), line) {
-            Text(
-                name,
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        menu?.invoke()
-    }
-}
-
-/**
- * Main's `BuddyIdentityRow`: the day's [line] beside the name while they fit, and under it when they
- * don't, pulled back by its padding so its ink sits the row's gap from the name, or starts on its edge.
- */
-@Composable
-internal fun NameAndLine(
-    modifier: Modifier,
-    line: (@Composable () -> Unit)?,
-    name: @Composable () -> Unit,
-) {
-    Layout(content = {
-        name()
-        line?.invoke()
-    }, modifier = modifier) { measurables, constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val title = measurables[0].measure(loose)
-        val inset = DAY_LINE_PADDING.roundToPx()
-        val start = title.width + IDENTITY_GAP.roundToPx() - inset
-        // Beside the name only while the line fits there on one line of its own.
-        val beside = measurables.getOrNull(1)?.let { start + it.maxIntrinsicWidth(title.height) <= constraints.maxWidth } == true
-        val day = measurables.getOrNull(1)?.measure(loose)
-        when {
-            day == null -> {
-                layout(constraints.constrainWidth(title.width), title.height) { title.placeRelative(0, 0) }
-            }
-
-            beside -> {
-                val height = maxOf(title.height, day.height)
-                layout(constraints.constrainWidth(start + day.width), height) {
-                    title.placeRelative(0, (height - title.height) / 2)
-                    day.placeRelative(start, (height - day.height) / 2)
-                }
-            }
-
-            else -> {
-                layout(constraints.constrainWidth(maxOf(title.width, day.width)), title.height + day.height) {
-                    title.placeRelative(0, 0)
-                    day.placeRelative(-inset, title.height)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BuddyStill(look: BuddyLook) {
-    Buddy(look, Modifier.size(FACE_SIZE), crop = BuddyCrop.Face)
-}
-
-@Composable
 private fun PickBuddyButton(onPick: () -> Unit) {
     OutlinedButton(onClick = onPick) {
         Icon(painterResource(R.drawable.ic_mood), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
@@ -459,46 +356,45 @@ private fun PickBuddyButton(onPick: () -> Unit) {
     }
 }
 
+/**
+ * Main's `BuddyNameMenu`: the buddy's name, opening what's the buddy's own: who it is, its glasses,
+ * what it remembers, its weekly summary, and on a phone the past conversations a wide window shows beside.
+ */
 @Composable
-private fun BuddyMenu(
+private fun BuddyNameMenu(
     status: BuddyStatus,
     name: String,
     onEdit: () -> Unit,
     onGlasses: () -> Unit,
+    onConversations: (() -> Unit)?,
     navigator: AppNavigator,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
-    val more = stringResource(R.string.buddy_page_more, name)
 
     Box {
-        MoreButton(onClick = { open = true }, contentDescription = more, quiet = true)
+        val editLabel =
+            if (status.buddy.picked) {
+                stringResource(
+                    R.string.buddy_page_change,
+                    name,
+                )
+            } else {
+                stringResource(R.string.buddy_page_choose)
+            }
+        BuddyNameButton(name, onOpen = { open = true })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = {
-                    Text(
-                        if (status.buddy.picked) {
-                            stringResource(
-                                R.string.buddy_page_change,
-                                name,
-                            )
-                        } else {
-                            stringResource(R.string.buddy_page_choose)
-                        },
-                    )
-                },
+                text = { Text(editLabel) },
                 onClick = {
                     open = false
                     onEdit()
                 },
                 leadingIcon = {
-                    Icon(
-                        painterResource(if (status.buddy.picked) R.drawable.ic_edit else R.drawable.ic_mood),
-                        contentDescription = null,
-                    )
+                    Icon(painterResource(if (status.buddy.picked) R.drawable.ic_edit else R.drawable.ic_mood), contentDescription = null)
                 },
             )
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.buddy_glasses)) },
+                text = { Text(stringResource(R.string.buddy_page_glasses_named, name)) },
                 onClick = {
                     open = false
                     onGlasses()
@@ -515,6 +411,16 @@ private fun BuddyMenu(
                 leadingIcon = { Icon(painterResource(R.drawable.ic_psychology), contentDescription = null) },
             )
             HorizontalDivider()
+            onConversations?.let {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.buddy_page_past_conversations)) },
+                    onClick = {
+                        open = false
+                        it()
+                    },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_forum), contentDescription = null) },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.buddy_page_weekly_summary)) },
                 onClick = {
@@ -582,8 +488,4 @@ private fun SaveFailed() {
     )
 }
 
-private val FACE_SIZE = 32.dp
-
-/** Main's `gap-2.5` in its identity row: face to name, and name to the day's line. */
-private val IDENTITY_GAP = 10.dp
 internal val BUDDY_COLUMN_WIDTH = 720.dp

@@ -53,6 +53,8 @@ const REASONS: Record<string, string> = {
   "feature/onboarding GoalSetupViewModel.reveal(opened)":
     "Private: the view model's own continuation, run only while the visit that asked lasts.",
   "feature/onboarding LevelTestPlanViewModel.save(action)": "Private: the view model's own save.",
+  "feature/onboarding PlanLinkViewModel.makeRoom(pause)":
+    "PlanStore's own pause, awaited on the view model's scope; it sets only the view model's state, never a frame.",
   "feature/onboarding PlacementTestViewModel.save(action)": "Private: the view model's own save.",
   "feature/onboarding StartGoalViewModel.attach(add)": "Private: the view model's own attach call.",
   "feature/onboarding StartGoalViewModel.settle(explanation)":

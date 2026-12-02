@@ -86,6 +86,7 @@ import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusMoveTarget
+import com.zoonk.android.ui.components.reached
 import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.components.taskColumn
@@ -104,6 +105,7 @@ import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyDay
 import com.zoonk.api.models.StudyReminderOffer
 import com.zoonk.api.models.StudySession
+import com.zoonk.api.models.StudySessionSummaryVisitInput
 import com.zoonk.api.models.TodayGoal
 import java.util.UUID
 
@@ -137,18 +139,7 @@ fun SessionScreen(
 
     val skips = viewModel(key = "next-stop-block-skip") { StudyBlockSkipViewModel(app) }
     StudyBlockSkipVisit(skips, app.snackbars)
-    ActOn(skips.completed) { id ->
-        val resource = app.studySessions.day[id]
-        val next =
-            resource.state.value.value
-                ?.nextBlockId
-        if (resource.freshState.value !is LoadState.Loaded || next == null) {
-            navigator.showRoot(AppTab.Today)
-        } else if (sessionId != id) {
-            navigator.closeTask()
-            navigator.open(AppRoute.Session(sessionId = id.toString()))
-        }
-    }
+    ActOn(skips.completed) { id -> navigator.afterNextStopSkip(app, id, shown = sessionId) }
 
     VisitOf(viewModel.visit)
     ActOn(viewModel.route) {
@@ -232,6 +223,8 @@ private fun SavedDay(
             val opened = session.opened(route.blockId)
             val step = opened ?: session.blocks.firstOrNull { it.id == session.nextBlockId }
             val summaryOfDoneDay = route.summaryRequested && opened == null && session.state == StudySession.State.DONE
+            // A Stop that settled the day shows the finished day's end, as main's `SessionSummary` does.
+            val stopped = route.stopped && (session.state != StudySession.State.DONE || session.nextBlockId != null)
             if (!route.stopped && !route.summaryRequested && step == null && (skips.busy || skips.completed.value != null)) {
                 SessionLoading(navigator::closeTask)
             } else if (route.stopped || summaryOfDoneDay || step == null) {
@@ -240,7 +233,7 @@ private fun SavedDay(
                     navigator,
                     viewModel,
                     session,
-                    stopped = route.stopped,
+                    stopped = stopped,
                     requested = route.summaryRequested && !route.stopped,
                     goalKind =
                         todayDay
@@ -305,7 +298,8 @@ private fun SessionSummaryContent(
         navigator.open(AppRoute.Today)
         if (reason == SummaryExit.DayChanged) app.today.today.invalidate()
     }
-    val visitId = rememberSaveable(session.id) { UUID.randomUUID() }
+    val kind = if (stopped) StudySessionSummaryVisitInput.Kind.STOPPED else StudySessionSummaryVisitInput.Kind.FINISHED
+    val visitId = rememberSaveable(session.id, kind) { UUID.randomUUID() }
     val resource = app.studySessions.summary[session.id]
     val read by resource.collectShown()
     val fresh by resource.freshState.collectAsStateWithLifecycle()
@@ -331,12 +325,12 @@ private fun SessionSummaryContent(
 
     val visit = viewModel.summaryVisit
     LaunchedEffect(visitId) {
-        if (viewModel.summaryVisit == null) viewModel.recordSummaryVisit(session.id, visitId, requested)
+        if (viewModel.summaryVisit == null) viewModel.recordSummaryVisit(session.id, visitId, kind, requested)
     }
     if (visit == SummaryVisit.Failed) {
         TaskScaffold(onClose = navigator::closeTask) { padding ->
             LoadFailedMessage(
-                onRetry = { viewModel.recordSummaryVisit(session.id, visitId, requested) },
+                onRetry = { viewModel.recordSummaryVisit(session.id, visitId, kind, requested) },
                 modifier = Modifier.padding(padding),
             )
         }
@@ -410,10 +404,11 @@ internal fun NextStop(
     skips: StudyBlockSkipViewModel? = null,
 ) {
     ResultScreen {
-        val refused = notWritten?.takeIf { step.isUnwrittenLesson() }
+        val limit = day.held?.takeIf { step.position == day.nextPosition }?.reached()
+        val refused = notWritten?.takeIf { limit == null && step.isUnwrittenLesson() }
         val watched =
             step.lessonId?.takeIf {
-                refused == null && step.kind == StudyBlock.Kind.LEARN && step.screen != StudyBlock.Screen.LESSON
+                limit == null && refused == null && step.kind == StudyBlock.Kind.LEARN && step.screen != StudyBlock.Screen.LESSON
             }
         val known = viewModel.lesson?.takeIf { it.id == watched }
         val status = known?.status?.value ?: step.lesson?.status?.value
@@ -432,7 +427,7 @@ internal fun NextStop(
         val run by viewModel.run.collectAsStateWithLifecycle()
         val failed = lesson == NextStopLesson.Failed
         val busy = viewModel.busy != null || skips?.busy == true
-        val ready = lesson == NextStopLesson.Ready && refusal == null
+        val ready = lesson == NextStopLesson.Ready && refusal == null && limit == null
         val hold = rememberReadyHold(ready)
         val warmUpId = viewModel.lesson?.takeIf { it.id == step.lessonId && refusal == null && !hold.over }?.warmUpId
         val guessing = if (warmUpId != null) Modifier.watchTouches(hold) else Modifier
@@ -446,7 +441,7 @@ internal fun NextStop(
         val reviewStarts = rememberReviewStarts()
         val earlyReview = reviewStarts.isEarly(goalId)
         val opening = rememberWaitState(viewModel.busy == SessionAction.Start)
-        val instead = alternative?.takeIf { !ready && lesson != NextStopLesson.Unknown && goalId != null }
+        val instead = alternative?.takeIf { limit == null && !ready && lesson != NextStopLesson.Unknown && goalId != null }
 
         LaunchedEffect(step.position, waiting, step.screen) {
             when {
@@ -485,6 +480,7 @@ internal fun NextStop(
             bottomBar =
                 if ((waiting && !failed && quiz.hasQuiz && (quiz.showingProgress || quiz.hasNext)) || startsFor != null ||
                     instead != null ||
+                    limit != null ||
                     onStop != null ||
                     viewModel.failed != null
                 ) {
@@ -505,6 +501,7 @@ internal fun NextStop(
                                         leadingIcon = { ButtonIcon(R.drawable.ic_stop_circle) },
                                     ) { Text(stringResource(R.string.session_next_stop)) }
                                 }
+                                if (limit != null) HeldSubscribe(navigator, main)
                                 startsFor?.let { goal ->
                                     LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
                                     Button(
@@ -548,13 +545,18 @@ internal fun NextStop(
             Stage(Modifier.padding(padding), align = StageAlign.Start) {
                 val state =
                     when {
+                        limit != null -> NextStopState.Locked
                         failed -> NextStopState.Failed
                         waiting -> NextStopState.Waiting
                         else -> NextStopState.Ready
                     }
                 UpNextLine(day.steps, step.position, state)
-                UpNextKicker(step)
-                StageTitle(blockTitle(step))
+                if (limit != null) {
+                    HeldWords(step, limit, alternative) { other -> goalId?.let { start(other, it) } }
+                } else {
+                    UpNextKicker(step)
+                    StageTitle(blockTitle(step))
+                }
                 if (ready) reviewLine(step, earlyReview)?.let { StageText(it) }
                 if (ready) ReviewIntro(step, Modifier.padding(top = 24.dp))
                 if (written && !hold.holding) {

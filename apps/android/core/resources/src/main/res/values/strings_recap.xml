@@ -4,20 +4,20 @@
         <item quantity="one">%d day studied</item>
         <item quantity="other">%d days studied</item>
     </plurals>
-    <string name="recap_more_time">%1$s more than the week before.</string>
-    <plurals name="recap_more_questions">
-        <item quantity="one">%d more question than the week before.</item>
-        <item quantity="other">%d more questions than the week before.</item>
+    <!-- Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”. -->
+    <string name="recap_time_more">%1$s more</string>
+    <!-- Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”. -->
+    <string name="recap_questions_more">%1$s more</string>
+    <!-- The week's questions as a large number with its word, such as “106 questions”. -->
+    <plurals name="recap_questions_count">
+        <item quantity="one">%1$s question</item>
+        <item quantity="other">%1$s questions</item>
     </plurals>
     <!-- %1$s is the name of a part of the learner's plan they finished this week, such as "Foundations". -->
     <string name="recap_phase_finished">You finished %1$s.</string>
-    <!-- %1$s is the week's dates, such as "Oct 20 – 26". -->
-    <string name="recap_weekly_summary">Weekly summary · %1$s</string>
     <!-- %1$s is the learner's first name. -->
     <string name="recap_what_a_week_name">What a week, %1$s!</string>
     <string name="recap_what_a_week">What a week!</string>
-    <string name="recap_time">Time</string>
-    <string name="recap_questions">Questions</string>
     <string name="recap_quiet_week">A quiet week</string>
     <string name="recap_first_summary">Your first weekly summary comes this Sunday</string>
     <string name="recap_fresh_week">Every week starts fresh.</string>
@@ -25,10 +25,13 @@
     <string name="recap_reviews_done">Reviews done</string>
     <string name="recap_mistakes_fixed">Mistakes fixed</string>
     <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
-    <string name="recap_trap_hunter_badges">Trap hunter badges</string>
+    <plurals name="recap_trap_hunter_badge_count">
+        <item quantity="one">Trap hunter badge</item>
+        <item quantity="other">Trap hunter badges</item>
+    </plurals>
     <string name="recap_most_improved">Most improved</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · %2$s to %3$s</string>
     <string name="recap_up_next">Up next</string>
-    <string name="recap_done">Done</string>
+    <string name="recap_start">Start</string>
 </resources>

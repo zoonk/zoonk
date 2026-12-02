@@ -35,6 +35,7 @@ import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudyCheckpointRef
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
+import com.zoonk.api.models.StudySessionSummaryVisitInput
 import kotlinx.datetime.LocalDate
 import java.util.UUID
 import com.zoonk.api.models.LibraryLessonStartInputOpening.LibraryLessonStartInputOpeningDayValue as DayOpening
@@ -74,10 +75,12 @@ interface StudyApi {
         timeZone: String,
     ): StudySessionSummary
 
+    /** [kind] is the summary on screen: an early stop and the finished day each claim their own visit. */
     suspend fun recordSummaryVisit(
         session: AuthenticatedSession,
         sessionId: UUID,
         visitId: UUID,
+        kind: StudySessionSummaryVisitInput.Kind,
     ): Boolean
 
     /** A "10 more minutes" block after the day's session; null when its day is over, so the time goes to today's. */

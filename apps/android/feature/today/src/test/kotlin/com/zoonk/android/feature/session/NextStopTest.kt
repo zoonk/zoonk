@@ -41,6 +41,8 @@ import com.zoonk.api.models.LessonGenerationStatus
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockLesson
+import com.zoonk.api.models.StudyNextHold
+import com.zoonk.api.models.StudyNextHoldLimit
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -145,6 +147,7 @@ class NextStopTest {
     private fun show(
         onStop: (() -> Unit)? = null,
         alternative: DayStep? = null,
+        held: StudyNextHold? = null,
     ): () -> Unit {
         val viewModel = viewModel()
         var drawn by mutableIntStateOf(0)
@@ -156,7 +159,7 @@ class NextStopTest {
                 key(drawn) {
                     NextStop(
                         viewModel = viewModel,
-                        day = day(steps = listOf(shown)),
+                        day = day(steps = listOf(shown), nextPosition = shown.position, held = held),
                         step = shown,
                         goalId = GOAL,
                         notWritten = null,
@@ -529,6 +532,21 @@ class NextStopTest {
         rule.onNodeWithText("Practice now").assertExists()
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aNextStopTheCapHoldsSaysTheCapAndOffersTheFreeStepWithoutAskingForItsLesson() {
+        show(onStop = {}, alternative = practice, held = HOLD)
+        rule.waitForIdle()
+        shot("next-stop-held-phone", "session.next-stop.held")
+
+        rule.onNodeWithText("Subscribe").assertExists()
+        rule.onNodeWithText("Practice: Lesson 1").assertExists()
+        rule.onNodeWithText("Start").assertDoesNotExist()
+        rule.onNodeWithText("Practice now").assertDoesNotExist()
+        assertEquals(0, readinessReads)
+    }
+
     /** A review picture of the screen and its layout, written only on demand: `-Pzoonk.shots=<folder>`. */
     private fun shot(
         name: String,
@@ -652,5 +670,18 @@ class NextStopTest {
         const val QUIZ_QUESTION = "Why do beekeepers puff smoke into a hive before opening it?"
 
         val WRITTEN: UUID = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2f00")
+
+        val HOLD =
+            StudyNextHold(
+                limit =
+                    StudyNextHoldLimit(
+                        availableAt = null,
+                        limit = 3,
+                        period = StudyNextHoldLimit.Period.DAY,
+                        resource = StudyNextHoldLimit.Resource.LESSON_START,
+                        tier = StudyNextHoldLimit.Tier.FREE,
+                    ),
+                status = StudyNextHold.Status.LIMIT_REACHED,
+            )
     }
 }

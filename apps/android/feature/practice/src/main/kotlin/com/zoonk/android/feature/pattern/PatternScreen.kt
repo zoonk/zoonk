@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.pattern
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -25,12 +27,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -83,25 +88,25 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.DiffKind
-import com.zoonk.android.ui.components.DiffLine
-import com.zoonk.android.ui.components.DiffLines
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.VerdictAnswer
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.layoutEnd
+import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MistakePattern
 import com.zoonk.api.models.MistakePatternContrastInner
 import com.zoonk.api.models.MistakePatternDrillInner
-import com.zoonk.api.models.MistakePatternExamplesInner
 import com.zoonk.api.models.MistakePatternPracticeResult
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -251,25 +256,34 @@ private fun PatternIntroPage(
             }
         },
     ) {
-        val count = pattern.occurrences.toInt()
-        val seen =
-            if (count ==
-                0
-            ) {
-                stringResource(R.string.pattern_seen)
-            } else {
-                pluralStringResource(R.plurals.pattern_seen_times, count, count)
-            }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(pattern.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-            Text(seen, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            pattern.examples.firstOrNull()?.let { ExampleLines(it) }
-            Text(pattern.rule, style = MaterialTheme.typography.bodyLarge)
-        }
+        PatternHeader(pattern)
+        PatternCases(pattern.examples)
+        Text(pattern.rule, style = MaterialTheme.zoonkType.lessonText)
         ContrastRows(pattern.contrast)
-        AlsoCameUp(pattern.examples.drop(1))
+    }
+}
+
+/** The pattern's title, with how often it came up in a badge beside it once it came up more than once. */
+@Composable
+private fun PatternHeader(pattern: MistakePattern) {
+    val count = pattern.occurrences.toInt()
+
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
+        Text(pattern.title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.displaySmall)
+        if (count > 1) {
+            val spoken = pluralStringResource(R.plurals.pattern_seen_times, count, count)
+            Text(
+                stringResource(R.string.pattern_times, formatNumber(count.toDouble(), currentLocale())),
+                Modifier
+                    .padding(top = 8.dp)
+                    .clip(RoundedCornerShape(ZoonkRadius.md))
+                    .background(MaterialTheme.zoonk.destructive.copy(alpha = 0.12f))
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .clearAndSetSemantics { contentDescription = spoken },
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.zoonkType.data.copy(fontWeight = FontWeight.Medium),
+            )
+        }
     }
 }
 
@@ -417,21 +431,7 @@ private fun RuleSheet(
 private fun RuleDetails(pattern: MistakePattern) {
     ContrastRows(pattern.contrast)
     Text(pattern.rule, style = MaterialTheme.typography.bodyMedium)
-    pattern.examples.firstOrNull()?.let { example ->
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionHeader(stringResource(R.string.pattern_where_you_slipped))
-            ExampleLines(example)
-        }
-    }
-}
-
-@Composable
-private fun ExampleLines(example: MistakePatternExamplesInner) {
-    DiffLines(
-        lines = listOf(DiffLine(DiffKind.Removed, example.answer), DiffLine(DiffKind.Added, example.correctAnswer)),
-        added = stringResource(R.string.pattern_correct_version),
-        removed = stringResource(R.string.pattern_you_said),
-    )
+    PatternCases(pattern.examples)
 }
 
 @Composable
@@ -466,29 +466,6 @@ private fun contrastLabel(
     val parts = label.split(" + ")
     withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(parts.first()) }
     if (parts.size > 1) withStyle(SpanStyle(color = quiet)) { append(" + " + parts.drop(1).joinToString(" + ")) }
-}
-
-@Composable
-private fun AlsoCameUp(examples: List<MistakePatternExamplesInner>) {
-    if (examples.isEmpty()) return
-    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-    val style = MaterialTheme.typography.bodyMedium
-    val glyph = with(LocalDensity.current) { style.fontSize.toDp() }
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.pattern_also_came_up))
-        examples.forEach { example ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(
-                    painterResource(if (example.format.startsWith("spoken")) R.drawable.ic_mic else R.drawable.ic_edit),
-                    contentDescription = null,
-                    modifier = Modifier.padding(top = 2.dp).size(glyph),
-                    tint = quiet,
-                )
-                Text(stringResource(R.string.pattern_quoted, example.answer), color = quiet, style = style)
-            }
-        }
-    }
 }
 
 @Composable

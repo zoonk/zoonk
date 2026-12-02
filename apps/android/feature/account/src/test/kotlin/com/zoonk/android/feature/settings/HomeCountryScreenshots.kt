@@ -113,7 +113,7 @@ class HomeCountryScreenshots {
         compose.setContent {
             ZoonkTheme(darkTheme = dark) {
                 CompositionLocalProvider(LocalCountryCatalog provides countries.catalog) {
-                    Surface { Column(Modifier.padding(vertical = 16.dp)) { LanguageSection(profile(home), preferences) } }
+                    Surface { Column(Modifier.padding(vertical = 16.dp)) { PreferenceRows(profile(home), preferences) } }
                 }
             }
         }

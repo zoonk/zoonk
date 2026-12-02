@@ -4,7 +4,6 @@
   "feedback_email": "0b9b0af7f5e3fe3a7874419c84c0988e58932c052435f28d5d0e155701bc5546",
   "feedback_email_optional": "602a656446d958d19390b7a5c7f418f988c6fa3a509dada15d3755c0bc9595a4",
   "feedback_failed": "96e04d152d392e00cbb2fb05808a9dc2940badcf76daf723f0daea99804d46aa",
-  "feedback_follow_us": "20343960c1ef56ceae5dd989a878463f814295733fdc135c1286cec827c98347",
   "feedback_help_description": "8b1920b886097a3ad0cfc431762c7f61b9002f1335e4aa487682cfcefe5ef9c2",
   "feedback_message": "de05b4aba1c2b7b3c6aa5b5c1b875a7229e916338c9363022441d4f4c8942fbc",
   "feedback_message_placeholder": "d5eaf2139cf5bee1be20d80911fd86c8f92d7a13386fec02a7322ef44271f4bf",
@@ -27,7 +26,6 @@
     <string name="feedback_send">メッセージを送信する</string>
     <string name="feedback_sent">メッセージを送信しました！近いうちにお返事します。</string>
     <string name="feedback_failed">メッセージを送信できませんでした。もう一度試すか、hello@zoonk.comにメールでご連絡ください。</string>
-    <string name="feedback_follow_us">フォローする</string>
     <string name="feedback_report_problem">問題を報告する</string>
     <string name="feedback_send_feedback">フィードバックを送る</string>
     <string name="feedback_thanks">ありがとうございます！メッセージを受け取りました。</string>

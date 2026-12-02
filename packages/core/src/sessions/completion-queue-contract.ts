@@ -53,23 +53,35 @@ const studyDayProgressSchema = z
 
 export type StudyDayProgress = z.infer<typeof studyDayProgressSchema>;
 
+const heldStartSchema = z.object({
+  limit: z.object({
+    availableAt: z.iso.datetime().nullable(),
+    limit: countSchema,
+    period: z.enum(USAGE_PERIODS),
+    resource: z.literal("lessonStart"),
+    tier: z.enum(["free", "guest", "plus"]),
+  }),
+  status: z.literal("limitReached"),
+});
+
+export const studyNextHoldSchema = heldStartSchema
+  .nullable()
+  .meta({
+    description:
+      "The lesson-start cap holding the selected next block, or null when it is not held by that cap or there is no next block.",
+    id: "StudyNextHold",
+  });
+
 const nextStartAvailabilitySchema = z
-  .discriminatedUnion("status", [
-    z.object({ status: z.literal("allowed") }),
-    z.object({
-      limit: z.object({
-        availableAt: z.iso.datetime().nullable(),
-        limit: countSchema,
-        period: z.enum(USAGE_PERIODS),
-        resource: z.literal("lessonStart"),
-        tier: z.enum(["free", "guest", "plus"]),
-      }),
-      status: z.literal("limitReached"),
-    }),
-  ])
+  .discriminatedUnion("status", [z.object({ status: z.literal("allowed") }), heldStartSchema])
   .meta({ id: "StudyNextStartAvailability" });
 
 export type NextStartAvailability = z.infer<typeof nextStartAvailabilitySchema>;
+export type HeldStart = z.infer<typeof heldStartSchema>;
+
+export function getNextHold(availability: NextStartAvailability | undefined): HeldStart | null {
+  return availability?.status === "limitReached" ? availability : null;
+}
 
 export type StudyCompletionQueue = {
   alternativePosition: number | null;
@@ -81,6 +93,7 @@ export type StudyCompletionQueue = {
   goalId: string | null;
   localDate: string;
   finishedChapterId: string | null;
+  held: HeldStart | null;
   next: {
     availability?: NextStartAvailability;
     block: StudyBlockView;
@@ -108,6 +121,7 @@ export const studyCompletionQueueSchema = z
     }),
     finishedChapterId: uuidSchema().nullable(),
     goalId: uuidSchema().nullable(),
+    held: studyNextHoldSchema,
     localDate: z.iso.date().meta({ description: "The saved session's learner-local calendar day" }),
     minutes: sessionMinutesSchema,
     next: z

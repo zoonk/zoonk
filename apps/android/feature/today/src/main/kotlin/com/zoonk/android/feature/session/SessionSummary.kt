@@ -79,6 +79,7 @@ import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.stageFigure
 import com.zoonk.android.ui.components.stageIsShort
 import com.zoonk.android.ui.components.taskOption
 import com.zoonk.android.ui.format.currentLocale
@@ -243,7 +244,7 @@ private fun DayReadouts(summary: StudySessionSummary) {
         StageReadout(stringResource(R.string.session_day_studied)) {
             Readout(
                 formatDuration(summary.minutes.coerceAtLeast(1) * SECONDS_PER_MINUTE, currentLocale()),
-                style = MaterialTheme.typography.displaySmall,
+                style = stageFigure(),
             )
         }
         StageBrainPower(summary.brainPower)

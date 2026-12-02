@@ -90,7 +90,7 @@ private fun BrainPowerReadout(points: Long) {
 /** Main's `BrainPowerCount`: the points alone, large, counting up where the moment celebrates, for a readout with its words under it. */
 @Composable
 fun BrainPowerCount(points: Long) {
-    val large = MaterialTheme.typography.displaySmall.withTabularFigures()
+    val large = stageFigure().withTabularFigures()
     Text("+" + formatNumber(countedUp(points).toDouble(), currentLocale()), color = MaterialTheme.zoonk.brainText, style = large)
 }
 
