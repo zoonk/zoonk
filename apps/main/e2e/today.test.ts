@@ -235,7 +235,7 @@ test("an expanded day highlights only the current lesson on a touch screen", asy
   }
 });
 
-test("today's tip opens from its row and is acknowledged on a phone", async ({ browser }) => {
+test("today's tip is acknowledged in its row with one tap on a phone", async ({ browser }) => {
   const { goal, user } = await createStudyDay({ reviewDone: true });
 
   const [insight] = await Promise.all([
@@ -256,11 +256,9 @@ test("today's tip opens from its row and is acknowledged on a phone", async ({ b
     await page.goto("/today");
 
     const tip = page.getByRole("region", { name: "From your recent answers" });
-    await tip.getByRole("button").first().tap();
-
-    const sheet = page.getByRole("dialog", { name: "From your recent answers" });
-    await sheet.getByRole("button", { name: "Got it" }).tap();
-    await expect(sheet.getByText("Noted.")).toBeVisible();
+    await tip.getByRole("button", { name: "Got it" }).tap();
+    await expect(tip.getByText("Noted.")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
 
     await expect(
       prisma.memoryInsight.findUniqueOrThrow({ where: { id: insight.id } }),

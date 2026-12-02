@@ -117,14 +117,11 @@ function InsightActions({
   return (
     <SuggestionActions
       main={
-        // A tip's only answer is outline, so Today's own action stays the screen's one filled button.
-        (insight.kind !== "planChange" ||
-          insight.planChange?.status === "applied" ||
-          insight.planChange?.canApply) && (
+        (insight.planChange?.status === "applied" || insight.planChange?.canApply) && (
           <SuggestionAction
             onClick={() => onAnswer("accepted")}
             busy={isPending}
-            variant={choices.dismiss ? mainVariant : "outline"}
+            variant={mainVariant}
           >
             {choices.accept}
           </SuggestionAction>
@@ -154,6 +151,14 @@ function InsightNotice({ insight: opened }: { insight: MemoryInsightView }) {
   const choices = useInsightChoices(insight);
   const failed = state !== null && "failed" in state;
   const result = state && "answer" in state ? answeredText(state.answer) : null;
+  // A tip is read in its row and answered there; only a plan change opens a sheet to show what changes.
+  const answersInRow = insight.kind !== "planChange";
+
+  const gotIt = (
+    <SuggestionAction busy={isPending} onClick={() => answer("accepted")} variant="outline">
+      {choices.accept}
+    </SuggestionAction>
+  );
 
   return (
     <Suggestion
@@ -167,33 +172,37 @@ function InsightNotice({ insight: opened }: { insight: MemoryInsightView }) {
           {failed && <SuggestionSaveError />}
         </TodaySuggestionCard>
       ) : (
-        <SuggestionRow>{insight.message}</SuggestionRow>
+        <SuggestionRow action={answersInRow ? gotIt : undefined}>{insight.message}</SuggestionRow>
       )}
 
-      <SuggestionSheet>
-        <SuggestionHeader>{t("From your recent answers")}</SuggestionHeader>
-        <SuggestionDescription>{insight.message}</SuggestionDescription>
-        {insight.planChange?.status === "proposed" && (
-          <PlanEffectDiff
-            dateKind={dateKind}
-            effect={insight.planChange.effect}
-            repriced={repriced}
-          />
-        )}
+      {answersInRow && failed && <SuggestionSaveError />}
 
-        {result ? (
-          <SuggestionResult>{result}</SuggestionResult>
-        ) : (
-          <InsightActions
-            choices={choices}
-            insight={insight}
-            isPending={isPending}
-            onAnswer={answer}
-          />
-        )}
+      {!answersInRow && (
+        <SuggestionSheet>
+          <SuggestionHeader>{t("From your recent answers")}</SuggestionHeader>
+          <SuggestionDescription>{insight.message}</SuggestionDescription>
+          {insight.planChange?.status === "proposed" && (
+            <PlanEffectDiff
+              dateKind={dateKind}
+              effect={insight.planChange.effect}
+              repriced={repriced}
+            />
+          )}
 
-        {failed && <SuggestionSaveError />}
-      </SuggestionSheet>
+          {result ? (
+            <SuggestionResult>{result}</SuggestionResult>
+          ) : (
+            <InsightActions
+              choices={choices}
+              insight={insight}
+              isPending={isPending}
+              onAnswer={answer}
+            />
+          )}
+
+          {failed && <SuggestionSaveError />}
+        </SuggestionSheet>
+      )}
     </Suggestion>
   );
 }
