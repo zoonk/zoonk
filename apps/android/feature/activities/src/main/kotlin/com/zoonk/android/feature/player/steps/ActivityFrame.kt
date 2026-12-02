@@ -82,6 +82,11 @@ import com.zoonk.android.feature.player.model.NumericCheck
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.canvasOwnsAnswer
+import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.questions.AnswerMark
+import com.zoonk.android.feature.questions.NumericAnswerField
+import com.zoonk.android.feature.questions.NumericEntry
+import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.decimalEntryRule
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.Eyebrow
@@ -298,9 +303,9 @@ private fun CheckQuestion(text: String) {
 }
 
 /**
- * Main's `NumericAnswerField`: the learner's own typing stays as typed until Check, which writes it with the fewest
- * digits that keep its grade, as core decides; money keeps its sign where the language writes it. The keyboard's
- * Done checks, as main's Enter does.
+ * The shared answer box, as main's activity check uses it: the learner's own typing stays as typed until Check, which
+ * writes it with the fewest digits that keep its grade, as core decides, and marks it; money keeps its sign where the
+ * language writes it. The keyboard's Done checks, as main's Enter does.
  */
 @Composable
 private fun NumericCheckField(
@@ -317,49 +322,28 @@ private fun NumericCheckField(
     val locale = currentLocale()
     val value = answer.numericValue
     val places = rounded?.places?.toInt()
-    val field = rememberTextFieldState(value?.let { formatNumber(it, locale, check.answerDigits(it, places), grouping = false) }.orEmpty())
-    field.ObserveEdits { text -> onAnswerChange(parseLocalizedNumber(text, locale)?.let(::numericAnswer)) }
-    val shown =
-        if (value != null && isCorrect != null) {
-            readOnlyFieldState(
-                formatNumber(value, locale, check.checkedAnswerDigits(value, isCorrect, rounded, minTolerance), grouping = false),
-            )
-        } else {
-            field
-        }
-    val unit = check.unit
-    val unitFirst = unit != null && unitBeforeNumber(unit, locale)
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (showQuestion) CheckQuestion(check.question)
-        places?.let { places ->
-            Text(decimalEntryRule(places), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-        }
-        OutlinedTextField(
-            state = shown,
-            modifier = Modifier.widthIn(min = 160.dp, max = 240.dp),
-            readOnly = locked,
-            label = stringResource(R.string.player_your_answer),
-            // A unit after the number waits for one, so an empty field doesn't hold a stray sign; one before it shows from the start.
-            outputTransformation =
-                unit?.takeIf { unitFirst || shown.text.isNotEmpty() }?.let {
-                    com.zoonk.android.ui.components.NumberUnitTransformation(
-                        it,
-                        locale,
-                        MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        NumericAnswerField(
+            entry = places?.let { NumericEntry(NumericEntry.Kind.Decimals, it) },
+            unit =
+                check.unit?.let {
+                    NumericUnit(if (unitBeforeNumber(it, locale)) NumericUnit.Position.Prefix else NumericUnit.Position.Suffix, it)
                 },
-            lineLimits = TextFieldLineLimits.SingleLine,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-            // An edit's observer runs a dispatch later, so the answer goes to the player again as the key is pressed.
-            onKeyboardAction = { performDefault ->
-                if (!locked) {
-                    onAnswerChange(parseLocalizedNumber(field.text.toString(), locale)?.let(::numericAnswer))
-                    onSubmit()
-                }
-                performDefault()
+            mark = isCorrect?.let { if (it) AnswerMark.Correct else AnswerMark.Wrong },
+            enabled = !locked,
+            onAnswer = { onAnswerChange((it as? Answer.Numeric)?.let { typed -> numericAnswer(typed.value) }) },
+            // An edit's observer runs a dispatch later, so the answer goes to the player again as Done is pressed.
+            onSubmit = {
+                (it as? Answer.Numeric)?.let { typed -> onAnswerChange(numericAnswer(typed.value)) }
+                onSubmit()
             },
-            textStyle = MaterialTheme.typography.bodyLarge.withTabularFigures(),
+            initialText = value?.let { formatNumber(it, locale, check.answerDigits(it, places), grouping = false) }.orEmpty(),
+            checkedText =
+                isCorrect?.let { right ->
+                    value?.let { formatNumber(it, locale, check.checkedAnswerDigits(it, right, rounded, minTolerance), grouping = false) }
+                },
         )
     }
 }
