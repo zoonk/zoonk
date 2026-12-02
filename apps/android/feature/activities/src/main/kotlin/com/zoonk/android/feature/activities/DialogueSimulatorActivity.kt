@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
@@ -191,14 +190,14 @@ private fun DialogueSimulatorExplain(checked: ActivityChecked) {
             val picked = reply.id == pickedId
             ExplainLine(
                 lead = {
-                    Box(
-                        Modifier.width(16.dp).then(if (picked) Modifier.semantics { contentDescription = yours } else Modifier),
-                    ) {
+                    ExplainMark(
                         when {
-                            reply.isBest -> ActivityResultMark(AnswerResult.Right)
-                            picked -> ActivityResultMark(AnswerResult.Wrong)
-                        }
-                    }
+                            reply.isBest -> AnswerResult.Right
+                            picked -> AnswerResult.Wrong
+                            else -> null
+                        },
+                        if (picked) Modifier.semantics { contentDescription = yours } else Modifier,
+                    )
                 },
                 note = {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -209,12 +209,15 @@ fun RowScope.ActivityTile(
 
 /** A checked piece's ✓ or ✕, in its verdict's color. */
 @Composable
-fun ActivityResultMark(result: AnswerResult) {
+fun ActivityResultMark(
+    result: AnswerResult,
+    size: Dp = 16.dp,
+) {
     val right = result == AnswerResult.Right
     Icon(
         painter = painterResource(if (right) R.drawable.ic_check else R.drawable.ic_close),
         contentDescription = null,
-        modifier = Modifier.size(16.dp),
+        modifier = Modifier.size(size),
         tint = if (right) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
     )
 }

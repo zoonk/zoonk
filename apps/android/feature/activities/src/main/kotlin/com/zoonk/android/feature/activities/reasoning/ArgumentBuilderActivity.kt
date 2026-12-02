@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,12 +60,13 @@ import com.zoonk.android.feature.activities.ActivityDragDropState
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
-import com.zoonk.android.feature.activities.ActivityResultMark
 import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
+import com.zoonk.android.feature.activities.ExplainMark
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.activityDraggable
 import com.zoonk.android.feature.activities.activityDropTarget
+import com.zoonk.android.feature.activities.explainMarkSize
 import com.zoonk.android.feature.activities.rememberActivityDragDrop
 import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.feature.activities.selectionAnswer
@@ -492,9 +491,7 @@ private fun PickedLine(
     val word = stringResource(if (isStrong) R.string.activities_reasoning_strong else R.string.activities_reasoning_weak)
     ExplainLine(
         lead = {
-            Box(Modifier.width(MARK_ROOM).semantics { contentDescription = word }) {
-                ActivityResultMark(if (isStrong) AnswerResult.Right else AnswerResult.Wrong)
-            }
+            ExplainMark(if (isStrong) AnswerResult.Right else AnswerResult.Wrong, Modifier.semantics { contentDescription = word })
         },
         note = { RichText(why) },
         content = content,
@@ -507,7 +504,7 @@ private fun StrongerLine(
     why: String,
     content: @Composable () -> Unit,
 ) {
-    ExplainLine(Modifier.padding(start = MARK_ROOM + 10.dp), note = { RichText(why) }) {
+    ExplainLine(Modifier.padding(start = explainMarkSize() + 10.dp), note = { RichText(why) }) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 label,
@@ -519,7 +516,6 @@ private fun StrongerLine(
     }
 }
 
-private val MARK_ROOM: Dp = 16.dp
 private val CORNER: Dp = 12.dp
 private val SLOT_BORDER: Dp = 2.dp
 private val DASH: Dp = 5.dp
