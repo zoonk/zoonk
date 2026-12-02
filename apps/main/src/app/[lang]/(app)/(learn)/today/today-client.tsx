@@ -12,6 +12,7 @@ import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
 import { useAnswerSuggestedGoal } from "@/lib/goals/use-answer-suggested-goal";
 import { useFollowTimeZone } from "@/lib/goals/use-follow-time-zone";
 import { toStudyDayDate } from "@/lib/learn/tab-missions";
+import { getMenu } from "@/lib/menu";
 import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
@@ -239,7 +240,6 @@ export function TodayClient({
   return (
     <TodayScreen
       banner={banner}
-      language={data.language ?? null}
       readAt={readAt}
       actions={{
         ...focusTestActions,
@@ -297,6 +297,7 @@ export function TodayClient({
           startTestOut({ chapterId, fromSession: true, goalId: today.goal.id }),
         studyEverythingHref: "/plan?focus=everything",
         summaryHref: getSessionHref({ goalId, limit: null, summary: true }),
+        weekSummaryHref: getMenu("logbook").url,
       }}
       buddy={data.buddy}
       completedLessons={data.completedLessons}

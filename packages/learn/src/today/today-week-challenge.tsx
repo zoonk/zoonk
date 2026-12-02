@@ -1,9 +1,10 @@
 "use client";
 
 import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
+import { Trickster } from "@zoonk/ui/components/trickster";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
-import { KindDot } from "../_components/kind-tile";
+import { KindDot, KindMark } from "../_components/kind-tile";
 import {
   ListRow,
   ListRowContent,
@@ -15,7 +16,6 @@ import {
 import { useFormatWeekday } from "../_utils/iso-date";
 import { toLabelCase } from "../_utils/label-case";
 import { useFormatDuration } from "../_utils/time-format";
-import { useWeeklyCallLine } from "../session/use-block-copy";
 import { useTodayScreen } from "./today-context";
 
 export type Challenge = NonNullable<TodayView["weeklyChallenge"]>;
@@ -29,12 +29,37 @@ function isFullReview(challenge: Challenge): boolean {
   return challenge.kind === "mock" && challenge.access === "plusRequired";
 }
 
-export function getChallengeEventKind(challenge: Pick<Challenge, "kind">): "challenge" | "mock" {
-  return challenge.kind === "mock" ? "mock" : "challenge";
+type WeeklyKind = "challenge" | "conversation" | "mock";
+
+/** The week's item by what the learner does: a mock exam, a conversation or a Trickster fight. */
+export function getChallengeEventKind(challenge: Pick<Challenge, "call" | "kind">): WeeklyKind {
+  if (challenge.kind === "mock") {
+    return "mock";
+  }
+
+  return challenge.call ? "conversation" : "challenge";
 }
 
-export function getChallengeKind(challenge: Challenge): "challenge" | "mock" | "review" {
+export function getChallengeKind(challenge: Challenge): WeeklyKind | "review" {
   return isFullReview(challenge) ? "review" : getChallengeEventKind(challenge);
+}
+
+/** The week's item, named by what the learner does. */
+export function useWeeklyName() {
+  const t = useExtracted();
+
+  return (challenge: Pick<Challenge, "call" | "kind">): string => {
+    switch (getChallengeEventKind(challenge)) {
+      case "mock":
+        return t("Mock exam");
+      case "conversation":
+        return t("Conversation");
+      case "challenge":
+        return t("The Trickster");
+      default:
+        return t("The Trickster");
+    }
+  };
 }
 
 export function useChallengeDayName() {
@@ -45,13 +70,33 @@ export function useChallengeDayName() {
       return t("review");
     }
 
-    return challenge.kind === "mock" ? t("mock exam") : t("weekly challenge");
+    switch (getChallengeEventKind(challenge)) {
+      case "mock":
+        return t("mock exam");
+      case "conversation":
+        return t("conversation");
+      case "challenge":
+        return t("the Trickster");
+      default:
+        return t("the Trickster");
+    }
   };
 }
 
 export function useWeekdayLabel() {
   const formatWeekday = useFormatWeekday();
   return (date: Date) => toLabelCase(formatWeekday(date));
+}
+
+/** The Trickster wears his own face; a mock or a conversation its kind's mark. */
+export function WeeklyMark({ challenge }: { challenge: Pick<Challenge, "call" | "kind"> }) {
+  const kind = getChallengeEventKind(challenge);
+
+  return kind === "challenge" ? (
+    <Trickster className="size-4" view="face" />
+  ) : (
+    <KindMark kind={kind} />
+  );
 }
 
 function ChallengeLine({ facts, name }: { facts: string; name: string }) {
@@ -68,7 +113,7 @@ function FullReviewRow({ date }: { date: Date }) {
   const weekdayLabel = useWeekdayLabel();
 
   return (
-    <ListRow className="border-t">
+    <ListRow>
       <ListRowLeading>
         <KindDot kind="review" />
       </ListRowLeading>
@@ -84,18 +129,17 @@ export function ChallengeRow({ challenge, date }: { challenge: Challenge; date: 
   const t = useExtracted();
   const formatDuration = useFormatDuration();
   const weekdayLabel = useWeekdayLabel();
-  const weeklyCallLine = useWeeklyCallLine();
+  const weeklyName = useWeeklyName();
   const { actions } = useTodayScreen();
 
   if (isFullReview(challenge)) {
     return <FullReviewRow date={date} />;
   }
 
-  const name = challenge.kind === "mock" ? t("Mock exam") : t("Weekly challenge");
+  const name = weeklyName(challenge);
 
   const facts = [
     weekdayLabel(date),
-    challenge.call && weeklyCallLine,
     challenge.questions !== null &&
       challenge.questions > 0 &&
       t("{count, plural, one {# question} other {# questions}}", { count: challenge.questions }),
@@ -105,19 +149,15 @@ export function ChallengeRow({ challenge, date }: { challenge: Challenge; date: 
   const content = (
     <>
       <ListRowLeading>
-        <KindDot kind={getChallengeEventKind(challenge)} />
+        <WeeklyMark challenge={challenge} />
       </ListRowLeading>
       <ChallengeLine facts={facts.join(FACT_SEPARATOR)} name={name} />
     </>
   );
 
   if (challenge.planItemId === null) {
-    return <ListRow className="border-t">{content}</ListRow>;
+    return <ListRow>{content}</ListRow>;
   }
 
-  return (
-    <ListRowLink className="border-t" href={actions.challengeHref(challenge.planItemId)}>
-      {content}
-    </ListRowLink>
-  );
+  return <ListRowLink href={actions.challengeHref(challenge.planItemId)}>{content}</ListRowLink>;
 }
