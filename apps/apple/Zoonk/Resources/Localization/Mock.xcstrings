@@ -8398,65 +8398,6 @@
         }
       }
     },
-    "No written part" : {
-      "comment" : "A mock exam with only the exam's objective questions, without its essay",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ohne Aufsatz"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin redacción"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans rédaction"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Senza tema"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小論文なし"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서술형 없음"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bez wypracowania"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sem redação"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kompozisyon bölümü yok"
-          }
-        }
-      }
-    },
     "Not done" : {
       "comment" : "A speaking task left undone",
       "localizations" : {
@@ -10844,65 +10785,6 @@
         }
       }
     },
-    "Take a mock exam" : {
-      "comment" : "Mock chooser title",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probeprüfung ablegen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hacer un simulacro de examen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passer un examen blanc"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fai una simulazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模試を受ける"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모의고사 보기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podejdź do egzaminu próbnego"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fazer um simulado"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deneme sınavına gir"
-          }
-        }
-      }
-    },
     "Take another" : {
       "comment" : "Starts over after expiring",
       "localizations" : {
@@ -12693,65 +12575,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Süre doldu"
-          }
-        }
-      }
-    },
-    "Timed like the real exam. You see your result at the end." : {
-      "comment" : "Under the mock exam chooser's title",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit den gleichen Zeitvorgaben wie in der echten Prüfung. Dein Ergebnis siehst du am Ende."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con el mismo límite de tiempo que el examen real. Verás tu resultado al final."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chronométré comme le vrai examen. Ton résultat s’affiche à la fin."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A tempo, come l’esame vero. Vedrai il risultato alla fine."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "制限時間は本番と同じです。結果は終了後に確認できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "실제 시험처럼 제한 시간이 있어요. 결과는 끝난 뒤에 볼 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z limitem czasu jak na prawdziwym egzaminie. Wynik zobaczysz na końcu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cronometrado, como na prova de verdade. Você vê seu resultado no final."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerçek sınav gibi süreli. Sonucunu sınavın sonunda görürsün."
           }
         }
       }
@@ -15464,7 +15287,9 @@
     },
     "wrong" : {
       "comment" : "After a count of a mock exam's answers, like “9 wrong”."
-    }
+    },
+    "An extra mock exam" : {},
+    "Your plan's mock exams stay as they are." : {}
   },
   "version" : "1.0"
 }
