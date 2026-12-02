@@ -10,8 +10,9 @@ function endEdge(element: Element) {
   return element.getBoundingClientRect().right;
 }
 
-function notebookTab(page: Page, name: RegExp) {
-  return page.getByRole("navigation", { name: "Mistakes" }).getByRole("link", { name });
+/** The readout over the tabs, such as "2 to fix" or "1 fixed". */
+function tally(page: Page, text: string) {
+  return page.locator('[data-slot="mistakes-tally"]').getByText(text, { exact: true });
 }
 
 test.describe("Mistakes notebook", () => {
@@ -50,7 +51,7 @@ test.describe("Mistakes notebook", () => {
 
     const page = await openAs(browser, user);
     await page.goto("/mistakes");
-    await page.getByRole("link", { name: /^Practice mistakes/u }).click();
+    await page.getByRole("link", { name: /^Practice \d+ mistakes?/u }).click();
 
     await expect(
       page.getByRole("heading", { name: playableStepContent.check.question }),
@@ -92,9 +93,9 @@ test.describe("Mistakes notebook", () => {
     await page.getByRole("button", { name: "Leave. What you answered counts." }).click();
     await expect(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
     await page.getByRole("link", { name: "Done" }).click();
-    await expect(notebookTab(page, /^Fixed\s*1$/u)).toBeVisible();
-    await expect(notebookTab(page, /^To fix\s*1$/u)).toBeVisible();
-    await expect(page.getByRole("link", { name: /^Practice mistakes/u })).toBeVisible();
+    await expect(tally(page, "1 fixed")).toBeVisible();
+    await expect(tally(page, "1 to fix")).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Practice \d+ mistakes?/u })).toBeVisible();
     await page.context().close();
   });
 
@@ -105,9 +106,9 @@ test.describe("Mistakes notebook", () => {
     const page = await openAs(browser, user);
 
     await page.goto("/mistakes");
-    await expect(notebookTab(page, /^To fix\s*2$/u)).toBeVisible();
+    await expect(tally(page, "2 to fix")).toBeVisible();
 
-    await page.getByRole("link", { name: /^Practice mistakes/u }).click();
+    await page.getByRole("link", { name: /^Practice \d+ mistakes?/u }).click();
     await page.getByRole("radio", { name: "Right answer" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
 
@@ -138,13 +139,11 @@ test.describe("Mistakes notebook", () => {
 
     // Once, not retried: the browser's old copy shows until a fresh read replaces it. Visible only,
     // since Next keeps the page it left in the DOM, hidden.
-    await expect(notebookTab(page, /^To fix\s*2$/u).filter({ visible: true })).toHaveCount(0, {
-      timeout: 1,
-    });
+    await expect(tally(page, "2 to fix").filter({ visible: true })).toHaveCount(0, { timeout: 1 });
 
-    await expect(notebookTab(page, /^To fix\s*1$/u)).toBeVisible();
+    await expect(tally(page, "1 to fix")).toBeVisible();
 
-    await page.getByRole("link", { name: /^Practice mistakes/u }).click();
+    await page.getByRole("link", { name: /^Practice \d+ mistakes?/u }).click();
     await expect(page.getByRole("heading", { name: "guess first question?" })).toBeVisible();
 
     await page.context().close();
@@ -157,13 +156,13 @@ test.describe("Mistakes notebook", () => {
     const page = await openAs(browser, user);
 
     await page.goto("/mistakes");
-    await page.getByRole("link", { name: /^Practice mistakes/u }).click();
+    await page.getByRole("link", { name: /^Practice \d+ mistakes?/u }).click();
     await expect(page.getByRole("heading", { name: "trap first question?" })).toBeVisible();
     await page.getByRole("link", { name: "Leave" }).click();
 
     const other = await page.context().newPage();
     await other.goto("/mistakes");
-    await other.getByRole("link", { name: /^Practice mistakes/u }).click();
+    await other.getByRole("link", { name: /^Practice \d+ mistakes?/u }).click();
     await other.getByRole("radio", { name: "Wrong answer" }).click();
     await other.getByRole("button", { name: /^Check/u }).click();
 
@@ -175,9 +174,9 @@ test.describe("Mistakes notebook", () => {
 
     await expect(other.getByRole("heading", { name: "Practice done" })).toBeVisible();
     await other.getByRole("link", { name: "Done" }).click();
-    await expect(notebookTab(other, /^To fix\s*2$/u)).toBeVisible();
+    await expect(tally(other, "2 to fix")).toBeVisible();
 
-    await page.getByRole("link", { name: /^Practice mistakes/u }).click();
+    await page.getByRole("link", { name: /^Practice \d+ mistakes?/u }).click();
     await expect(page.getByRole("heading", { name: "guess first question?" })).toBeVisible();
 
     await page.context().close();
@@ -196,7 +195,7 @@ test.describe("Mistakes notebook", () => {
 
     const page = await openAs(browser, user);
     await page.goto("/mistakes");
-    await page.getByRole("link", { name: /^Practice mistakes/u }).click();
+    await page.getByRole("link", { name: /^Practice \d+ mistakes?/u }).click();
 
     const question = page.getByRole("heading", { name: "trap first question?" });
     const feedback = page.getByRole("region", { name: "Answer feedback" });
@@ -240,7 +239,7 @@ test.describe("Mistakes notebook", () => {
     await page.setViewportSize({ height: 900, width: 1440 });
 
     await page.goto("/mistakes");
-    const practice = page.getByRole("link", { name: /^Practice mistakes/u });
+    const practice = page.getByRole("link", { name: /^Practice \d+ mistakes?/u });
     await expect(practice).toBeVisible();
 
     const entryEnd = await page.locator('[data-slot="mistake-entry"]').first().evaluate(endEdge);

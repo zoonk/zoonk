@@ -31,6 +31,7 @@ import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { LearnPageBar } from "../shell/learn-bar";
 import { MistakeEntryCard, getMistakeEntryLinks } from "./mistake-entry";
+import { MistakeDots, MistakesTally } from "./mistakes-tally";
 import { useMistakesInbox } from "./use-mistakes-inbox";
 
 type Notebook = Extract<CurrentUserMistakes, { status: "ready" }>;
@@ -66,7 +67,7 @@ function getGroupKey(group: readonly MistakeEntry[]): string {
   return group[0]?.skill?.id ?? "none";
 }
 
-function NotebookHero() {
+function NotebookHero({ counts }: { counts: Notebook["counts"] }) {
   const t = useExtracted();
 
   return (
@@ -74,6 +75,7 @@ function NotebookHero() {
       <DetailHeroText>
         <DetailTitle>{t("Mistakes notebook")}</DetailTitle>
       </DetailHeroText>
+      <MistakesTally fixed={counts.fixed} open={counts.open} />
     </DetailHero>
   );
 }
@@ -96,9 +98,10 @@ function PracticeBar({ hrefs, notebook }: { hrefs: MistakesHrefs; notebook: Note
           size="lg"
         >
           {t({
-            description: "Opens practice on the mistakes that are ready to fix.",
-            id: "practiceMistakesAction",
-            message: "Practice mistakes",
+            description:
+              "Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”.",
+            message: "Practice {count, plural, one {# mistake} other {# mistakes}}",
+            values: { count: notebook.availability.ready },
           })}
         </EnterLink>
       </BottomBarActions>
@@ -107,26 +110,23 @@ function PracticeBar({ hrefs, notebook }: { hrefs: MistakesHrefs; notebook: Note
 }
 
 function NotebookTabs({
-  counts,
   notebookHref,
   showingFixed,
 }: {
-  counts: Notebook["counts"];
   notebookHref: string;
   showingFixed: boolean;
 }) {
   const t = useExtracted();
 
   const tabs = [
-    { count: counts.open, current: !showingFixed, label: t("To fix"), status: "open" as const },
-    { count: counts.fixed, current: showingFixed, label: t("Fixed"), status: "fixed" as const },
+    { current: !showingFixed, label: t("To fix"), status: "open" as const },
+    { current: showingFixed, label: t("Fixed"), status: "fixed" as const },
   ];
 
   return (
     <PageTabs data-slot="mistakes-tabs" label={t("Mistakes")}>
       {tabs.map((tab) => (
         <PageTab
-          count={tab.count}
           current={tab.current}
           href={buildNotebookHref({ notebook: notebookHref, status: tab.status })}
           key={tab.status}
@@ -187,7 +187,9 @@ function MistakesInbox({
                 <ListRowContent>
                   <ListRowTitle>{name}</ListRowTitle>
                 </ListRowContent>
-                <ListRowTrailing>{group.length}</ListRowTrailing>
+                <ListRowTrailing>
+                  <MistakeDots count={group.length} fixed={group[0]?.status === "fixed"} />
+                </ListRowTrailing>
               </ListRowBody>
               <FoldChevron className="lg:hidden" />
             </button>
@@ -268,11 +270,11 @@ export function MistakesNotebook({
       data-slot="mistakes-notebook"
     >
       <DetailAside>
-        <NotebookHero />
+        <NotebookHero counts={counts} />
       </DetailAside>
 
       <PageTabsGroup>
-        <NotebookTabs counts={counts} notebookHref={hrefs.notebook} showingFixed={showingFixed} />
+        <NotebookTabs notebookHref={hrefs.notebook} showingFixed={showingFixed} />
 
         <DetailContent>
           {pattern && !showingFixed && (

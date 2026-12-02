@@ -34,20 +34,44 @@ function useAnswerParts(counts: AnswerCounts) {
   const partial = {
     count: counts.partial,
     dot: "bg-muted-foreground/70",
-    label: t("Partly right"),
+    label: t({
+      description: 'After a count of a mock exam\'s answers, like "2 partly right".',
+      message: "partly right",
+    }),
     part: "bg-muted-foreground/70",
   };
 
+  const blank = {
+    count: counts.blank,
+    dot: "ring-muted-foreground/70 ring-1 ring-inset",
+    label: t({
+      description: 'After a count of a mock exam\'s answers, like "3 blank".',
+      message: "blank",
+    }),
+    part: "",
+  };
+
   return [
-    { count: counts.right, dot: "bg-success", label: t("Right"), part: "bg-success" },
-    { count: counts.wrong, dot: "bg-destructive", label: t("Wrong"), part: "bg-destructive" },
-    ...(counts.partial > 0 ? [partial] : []),
     {
-      count: counts.blank,
-      dot: "ring-muted-foreground/70 ring-1 ring-inset",
-      label: t("Blank"),
-      part: "",
+      count: counts.right,
+      dot: "bg-success",
+      label: t({
+        description: 'After a count of a mock exam\'s answers, like "22 right".',
+        message: "right",
+      }),
+      part: "bg-success",
     },
+    {
+      count: counts.wrong,
+      dot: "bg-destructive",
+      label: t({
+        description: 'After a count of a mock exam\'s answers, like "9 wrong".',
+        message: "wrong",
+      }),
+      part: "bg-destructive",
+    },
+    ...(counts.partial > 0 ? [partial] : []),
+    ...(counts.blank > 0 ? [blank] : []),
   ];
 }
 
@@ -65,14 +89,14 @@ function AnswerMeter({ counts }: { counts: AnswerCounts }) {
           ))}
       </MeterParts>
 
-      <ul className="text-muted-foreground text-2xs flex flex-wrap items-center gap-x-3 gap-y-1">
+      <ul className="text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
         {parts.map((part) => (
           <li className="flex items-center gap-1.5" key={part.label}>
-            <span aria-hidden="true" className={cn("size-1.5 rounded-full", part.dot)} />
-            {part.label}
+            <span aria-hidden="true" className={cn("size-2 rounded-full", part.dot)} />
             <span className="text-foreground font-mono tabular-nums">
               {format.number(part.count)}
             </span>
+            {part.label}
           </li>
         ))}
       </ul>

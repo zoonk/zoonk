@@ -9,8 +9,7 @@ test("a page the browser translates keeps working when React replaces the transl
   await expectHydrated(page.getByRole("textbox", { exact: true, name: "Name" }));
   await translatePage(page);
 
-  // The name's hint is bare text, which React removes itself when the error takes its place.
+  // The certificate's name is bare text, which React replaces itself with each letter typed.
   await page.getByRole("textbox", { exact: true, name: "[Name]" }).fill("a".repeat(151));
   await expect(page.getByText("[Use ][150][ characters or fewer.]")).toBeVisible();
-  await expect(page.getByText(/Your buddy and all your certificates use this name/u)).toBeHidden();
 });

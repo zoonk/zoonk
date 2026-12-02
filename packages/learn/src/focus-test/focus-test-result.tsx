@@ -2,95 +2,51 @@
 
 import { type FocusTestView } from "@zoonk/core/learner/placement/focus-test-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { Switch } from "@zoonk/ui/components/switch";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState, useTransition } from "react";
-import { ListGroup, ListRowContent, ListRowLink, ListRowTitle } from "../_components/list-group";
-import { ChangeSaveError } from "../_components/save-error";
-import { SettingRow } from "../_components/setting-rows";
-import { OnboardingDescription, OnboardingSecondaryButton } from "../onboarding/onboarding-frame";
+import { ListGroup } from "../_components/list-group";
+import { OnboardingDescription } from "../onboarding/onboarding-frame";
 import { TestOutcome } from "../onboarding/test-outcome";
 import { type TestPressed } from "../placement-test/test-offer";
+import { MoreQuestionsRow, PlanFocusRow } from "./focus-test-plan-rows";
 import {
   type FocusTestPlanActions,
   FocusTestProposal,
   type ProposalAnswer,
   useProposalAnswer,
 } from "./focus-test-proposal";
-import { FocusSubjects, FocusTestSubjectsSheet } from "./focus-test-subjects";
+import { FocusSubjects, OtherSubjects } from "./focus-test-subjects";
 import { useResultWords } from "./use-result-line";
 
 export type FocusTestHost = "onboarding" | "plan";
 
-function ResultRows({
-  changesFocus,
-  focusTest,
-  plan,
+function AnswerLead({
+  answer,
+  onUndo,
+  undoing,
 }: {
-  changesFocus: boolean;
-  focusTest: FocusTestView;
-  plan: FocusTestPlanActions;
+  answer: ProposalAnswer;
+  onUndo: () => void;
+  undoing: boolean;
 }) {
   const t = useExtracted();
-  const labelId = useId();
-  const noteId = useId();
-  const [sessionQuestions, setSessionQuestions] = useState(focusTest.sessionQuestions);
-  const [failed, setFailed] = useState(false);
-  const [isPending, startTransition] = useTransition();
-
-  const setAsking = (asking: boolean) => {
-    const before = sessionQuestions;
-    const next = asking ? "on" : "paused";
-    setSessionQuestions(next);
-
-    startTransition(async () => {
-      const saved = await plan.setSessionQuestions(next).catch(() => null);
-      setFailed(!saved);
-      setSessionQuestions(saved?.sessionQuestions ?? before);
-    });
-  };
+  const words = useResultWords();
 
   return (
-    <div className="flex flex-col gap-2">
-      <ListGroup>
-        {changesFocus && (
-          <ListRowLink href={plan.changeFocusHref}>
-            <ListRowContent>
-              <ListRowTitle className="font-normal">{t("Change focus")}</ListRowTitle>
-            </ListRowContent>
-          </ListRowLink>
-        )}
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-1">
+      <OnboardingDescription role="status">{words.answered(answer.decision)}</OnboardingDescription>
 
-        <FocusTestSubjectsSheet subjects={focusTest.subjects} />
-
-        {sessionQuestions !== "off" && (
-          <SettingRow
-            description={t("During your first week")}
-            descriptionId={noteId}
-            label={
-              <span className="font-normal" id={labelId}>
-                {t({
-                  description:
-                    "Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons.",
-                  message: "Ask a few more questions as I study",
-                })}
-              </span>
-            }
-          >
-            <Switch
-              aria-busy={isPending || undefined}
-              aria-describedby={noteId}
-              aria-labelledby={labelId}
-              checked={sessionQuestions !== "paused"}
-              onCheckedChange={setAsking}
-              readOnly={isPending}
-            />
-          </SettingRow>
-        )}
-      </ListGroup>
-
-      {failed && <ChangeSaveError />}
+      {answer.decision === "applied" && answer.change.canUndo && (
+        <Button
+          busy={undoing}
+          icon={<Undo2Icon aria-hidden="true" />}
+          onClick={onUndo}
+          size="sm"
+          variant="outline"
+        >
+          {t("Undo")}
+        </Button>
+      )}
     </div>
   );
 }
@@ -125,7 +81,6 @@ function FocusTestResult({
   const lessonsSkipped = focusTest.checkpoint?.lessonsSkipped ?? 0;
   // A goal still being set up has no plan page to choose a focus on.
   const changesFocus = focus !== null && focus.state !== "ifTimeShort";
-  const line = focus && words.line(focus.state);
 
   return (
     <TestOutcome
@@ -133,50 +88,12 @@ function FocusTestResult({
       continueLabel={host === "onboarding" ? undefined : t("Done")}
       disabled={pressed === "other"}
       failed={failed}
-      lead={
-        answer ? (
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-1">
-            <OnboardingDescription role="status">
-              {words.answered(answer.decision)}
-            </OnboardingDescription>
-
-            {answer.decision === "applied" && answer.change.canUndo && (
-              <Button
-                busy={undoing}
-                icon={<Undo2Icon aria-hidden="true" />}
-                onClick={onUndo}
-                size="sm"
-                variant="outline"
-              >
-                {t("Undo")}
-              </Button>
-            )}
-          </div>
-        ) : (
-          line && <OnboardingDescription>{line}</OnboardingDescription>
-        )
-      }
+      lead={answer && <AnswerLead answer={answer} onUndo={onUndo} undoing={undoing} />}
       onContinue={onDone}
-      other={
-        host === "plan" &&
-        focusTest.offer && (
-          <OnboardingSecondaryButton
-            busy={pressed === "other"}
-            disabled={pressed === "main"}
-            onClick={onContinueTest}
-          >
-            {t({
-              description:
-                "Button on the Focus test's result: continues the test with more questions.",
-              message: "Answer more questions",
-            })}
-          </OnboardingSecondaryButton>
-        )
-      }
       subject={t("Focus test")}
       title={words.title({ focus, lessonsSkipped })}
     >
-      {focus && <FocusSubjects rows={focus.rows} />}
+      {focus && <FocusSubjects rows={focus.rows} subjects={focusTest.subjects} />}
 
       {focus && lessonsSkipped > 0 && (
         <p className="text-muted-foreground text-sm">
@@ -187,7 +104,23 @@ function FocusTestResult({
         </p>
       )}
 
-      {plan && <ResultRows changesFocus={changesFocus} focusTest={focusTest} plan={plan} />}
+      <OtherSubjects
+        focusKeys={focus?.rows.map((row) => row.subject.key) ?? []}
+        subjects={focusTest.subjects}
+      />
+
+      {plan && (
+        <ListGroup>
+          {changesFocus && <PlanFocusRow focus={focus} plan={plan} />}
+          <MoreQuestionsRow
+            focusTest={focusTest}
+            onContinueTest={onContinueTest}
+            plan={plan}
+            pressed={pressed}
+            sitsNow={host === "plan" && focusTest.offer !== null}
+          />
+        </ListGroup>
+      )}
     </TestOutcome>
   );
 }
@@ -234,6 +167,7 @@ export function FocusTestCheckpoint({
         proposal={proposal}
         repriced={repriced !== null}
         rows={focus.rows}
+        subjects={focusTest.subjects}
       />
     );
   }

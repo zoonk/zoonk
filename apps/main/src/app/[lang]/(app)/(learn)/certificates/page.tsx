@@ -30,12 +30,24 @@ function toUpNext(goals: GoalView[]): CertificateUpNext[] {
   return goals
     .filter((goal) => goal.status === "active" && CERTIFIED_GOAL_KINDS.has(goal.kind))
     .filter((goal) => goal.kind === "language" || goal.plan?.lessonsTotal)
-    .map(({ displayName, id, kind, languageFlag, plan, targetLanguage, targetRegion }) => ({
-      goal: { displayName, languageFlag, targetLanguage, targetRegion },
-      id,
-      progress:
-        kind === "language" || !plan?.lessonsTotal ? null : plan.lessonsDone / plan.lessonsTotal,
-    }));
+    .map(
+      ({
+        displayName,
+        id,
+        kind,
+        languageFlag,
+        plan,
+        targetDate,
+        targetLanguage,
+        targetRegion,
+      }) => ({
+        endDate: targetDate ?? plan?.endDate ?? null,
+        goal: { displayName, languageFlag, targetLanguage, targetRegion },
+        id,
+        progress:
+          kind === "language" || !plan?.lessonsTotal ? null : plan.lessonsDone / plan.lessonsTotal,
+      }),
+    );
 }
 
 async function CertificatesContent() {

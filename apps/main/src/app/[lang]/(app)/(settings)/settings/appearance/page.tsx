@@ -60,26 +60,13 @@ async function AppearanceContent() {
   );
 }
 
-function SectionSkeleton({ className, label }: { className: string; label: string }) {
-  return (
-    <PageSection>
-      <PageSectionHeader>
-        <PageSectionTitle>{label}</PageSectionTitle>
-      </PageSectionHeader>
-      <Skeleton className={className} />
-    </PageSection>
-  );
-}
-
-/** Laid out as the page is, rows and the buddy's pane where it has one, so nothing moves as it loads. */
+/** Laid out as the page is, the buddy's card or pane and the rows, so nothing moves as it loads. */
 async function AppearanceSkeleton() {
   const t = await getExtracted();
 
   return (
     <div className={cn("flex flex-col gap-7", LIST_DETAIL_GRID_CLASS)}>
-      <div className="xl:in-data-signed-in:hidden">
-        <SectionSkeleton className="h-15 rounded-lg" label={t("Your buddy")} />
-      </div>
+      <Skeleton className="h-22 rounded-xl xl:in-data-signed-in:hidden" />
 
       <div
         className={cn(
@@ -87,13 +74,15 @@ async function AppearanceSkeleton() {
           SIDE_DETAIL_PANE_CLASS,
         )}
       >
-        <SectionSkeleton className="h-41 rounded-xl" label={t("Your buddy")} />
+        <PageSection>
+          <PageSectionHeader>
+            <PageSectionTitle>{t("Your buddy")}</PageSectionTitle>
+          </PageSectionHeader>
+          <Skeleton className="h-41 rounded-xl" />
+        </PageSection>
       </div>
 
-      <div className="flex flex-col gap-7 xl:in-data-signed-in:col-start-1 xl:in-data-signed-in:row-start-1">
-        <SectionSkeleton className="h-30 rounded-lg" label={t("Lessons")} />
-        <SectionSkeleton className="h-30 rounded-lg" label={t("Language and region")} />
-      </div>
+      <Skeleton className="h-40 rounded-lg xl:in-data-signed-in:col-start-1 xl:in-data-signed-in:row-start-1" />
     </div>
   );
 }

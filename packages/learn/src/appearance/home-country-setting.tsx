@@ -1,6 +1,7 @@
 "use client";
 
 import { NativeSelectButton } from "@zoonk/ui/components/native-select";
+import { MapPinIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { SettingRow } from "../_components/setting-rows";
@@ -36,19 +37,16 @@ export function HomeCountrySetting({
   const t = useExtracted();
   const locale = useAppLocale();
   const labelId = useId();
-  const descriptionId = useId();
   const valueId = useId();
   const [open, setOpen] = useState(false);
   const title = t("Where you live");
 
   return (
     <SettingRow
-      description={t("So examples and exams match your country")}
-      descriptionId={descriptionId}
       label={<span id={labelId}>{title}</span>}
+      leading={<MapPinIcon aria-hidden="true" />}
     >
       <NativeSelectButton
-        aria-describedby={descriptionId}
         aria-haspopup="dialog"
         aria-labelledby={`${labelId} ${valueId}`}
         className="max-w-56"

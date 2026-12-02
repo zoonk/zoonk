@@ -8,7 +8,6 @@ import {
 import { BottomBarBand, BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@zoonk/ui/components/empty";
 import { RotateCcwIcon, SkipForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { MomentReadouts } from "../../_components/moment-readouts";
@@ -31,6 +30,7 @@ import { TaskFrame, TaskMainButton, TaskMainLink } from "../../shell/task-frame"
 import { RecordButton } from "../../speech/record-button";
 import { RecordCue } from "../../speech/record-cue";
 import { type RecordProblem, useRecordNote } from "../../speech/record-note";
+import { PronunciationReviewEmpty } from "./pronunciation-review-empty";
 import {
   PronunciationWord,
   WordReplayButton,
@@ -183,21 +183,14 @@ export function PronunciationReviewScreen({
           footer={
             <TaskActions>
               <TaskMainLink href={exitHref} toApp>
-                {total === 0 ? t("Today") : t("Done")}
+                {total === 0 ? t("Continue studying") : t("Done")}
               </TaskMainLink>
             </TaskActions>
           }
           headerTitle={<TaskHeaderTitle title={t("Say it again")} />}
         >
           {total === 0 ? (
-            <Empty className="py-6" role="status">
-              <EmptyHeader>
-                <EmptyTitle>{t("No words to say again today")}</EmptyTitle>
-                <EmptyDescription>
-                  {t("Words that were hard to say come back here to practice.")}
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
+            <PronunciationReviewEmpty />
           ) : (
             <RoundResult buddy={buddy} result={result} />
           )}
