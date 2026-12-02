@@ -2,31 +2,26 @@
 <!-- eloqnt-fingerprints-v1
 {
   "missions_after_lessons": "a3f8a6ed596b3c80457dca9508f81bb7de1e962867d04592094f8a25dd2af7e6",
-  "missions_ask_buddy": "05241478e2154739e16569698b75be79c3fc6a351604b317faadcd939d16c4f8",
+  "missions_ask_buddy": "d034b9c817e7e3687f2ba08b0750e32df418e95cb22fe1c39cec2b3faabe14d0",
   "missions_brain_power": "8733c75a1aa7c30a94b91bd11aff21ba012b3996bff7aaa5f336a7734a9c9635",
   "missions_brain_power_short": "0e672fd0b038c854ca78ba2df049f23fd9943dcd3bbe408a23c2dc23fc927865",
   "missions_call": "68cf7765ad1da69cb73541613fc52e62184afefa873025a26600cf456fa0f9e9",
   "missions_challenge": "60995bac42ec51403304843037d53b85909b3663963e722a147210d455079544",
+  "missions_conversation": "fd9248783db64822a6654b4db6b28c158949ded4e7d498aeee4880e1a1d1a3f8",
   "missions_done": "d0025288f2b757730d479d0f0672cf2bd95654bc78bf43b697421d44b552fb2b",
-  "missions_earned": "63b40a1fbfa3435e57f83471a3c3dfb2b305e31ce82a871365f8be17d372c0d9",
   "missions_essay": "8d76ff068ffb918a0012f4927867254290833826db31c46b9eedf085dc4c2809",
   "missions_finish_chapter": "df564bf80a6bd28e9f45e31468c0f22460682b77c2e9a4a30d71c01fcce1ec64",
-  "missions_finish_chapter_named": "36ce72548dc18734d2dfda11ffb708625e2cdf1bf62ad3981b18e206f1d3dedd",
-  "missions_just_done": "aa634b4b6ad44b4bc903fab2d15c8587fb94e6aafe555bfcce296cbcd8754c8d",
+  "missions_finish_chapter_named": "a7cb4920c445268ceda32423fff327ac584f78349a888ecfd4d12ce26a6922bd",
   "missions_mock": "9a53915c56b7230f9126bb3db70ab6bdb492f3e6d190ad958246ba15d42a9db4",
-  "missions_moment_all_done": "f684f61b963c73f18e47dfea320cd1a269dba8fdaa83a938d6515f0a8a130679",
-  "missions_moment_done": "974df94039e9cb7f6e41803d4d6837452719837e0d9f164bf706a485f70bad9f",
-  "missions_moment_more": "837ef07aa21688fc769af9b3a7b9280f614986dbb75a328e341539f38ade701e",
-  "missions_moment_one_done": "bf3502cfe5bdbb354a891f9a5f2b347745ba142b085b7842267e9c7c7d324d0f",
-  "missions_open_buddy": "67271dd5e7d7f4f4a6df60aa4d24b8735fadfde687808f5cd5fccd9378a3d2b3",
+  "missions_open_buddy": "bc1ed06a34bce6812e3cce8e041560dc1a382063d8829596b3fa17d09854afd5",
   "missions_open_call": "df9994a115b030c8b0583cd59165c16851aedca1d2040038a4bccc8c291ddb5c",
   "missions_open_challenge": "3c17b7d70a254d922da3c26e0802ff82e060e8490b202b07a9e4185f305a8c78",
   "missions_open_chapter": "3b8594c4dfa4248162b13ac99cb55ae44290b661d751afb3c9e77241ee97afff",
   "missions_open_essay": "72a15774c097e8f18439718dfca8d0b26ee083bc29bb5fa294cfd9b2e1dc1cc9",
   "missions_open_mock": "34e999f2886a1f0d9714aab361c5b79bfcded31f3a5337c02aa7ee3652f80d69",
   "missions_open_mock_chooser": "0cf997e4983645e39cc9efa47d27b12ac5c48b8b07cdda595ec767b5b588c110",
-  "missions_open_new_lesson": "384d3f176e3ec224b7ce878a8e8f03b620f9d33d5fd75e1859e2a491de4d89f0",
-  "missions_open_practice": "3e65484db2b4cba80287ad473fce560e029234089b2ab41763edf297fe779946",
+  "missions_open_new_lesson": "69a034a65a815c4e6a444e311afc53a9e6ec2d39c474f1c4c9bb8877fb9a66d4",
+  "missions_open_practice": "0cd80217491db83271fe9a0ac87db04e3425700dc1d01d385c63afdb59c69ba2",
   "missions_open_pronunciation": "46e0abf96716b60921e149464ca481f170339afb96247df3c5a7d9832709ab6a",
   "missions_open_review": "21fbcc365e8f2412a86ce143c343dca5ba1731825f0a75466344b9987fe75441",
   "missions_points": "436ad8ab90b53b18d5a67c124c64aaa3dbe4419d4ab149757e4c1947b1c252f4",
@@ -35,8 +30,7 @@
   "missions_pronunciation": "40ef24ba7ac7f96acdf2ae7ed44290b02ab620bf6c59125101fa45ada280692a",
   "missions_rematch": "8798b76e7c9cbc70e3bda9eaa8e0823078b4b6e407e80b6cf59373ed654bc7fb",
   "missions_review": "5b48a45d1d5f094c0362d452987eea2473972e9a9f6feb3eaddd9c49f6da8e12",
-  "missions_something_new": "c9580f6a721fc0c5382e584aca2eaf222e05d65b842d35c85c227034624c211b",
-  "missions_title": "dab53589ddeae047fc8a2839ec9006e0c7f76532a43f80dcb8439a33a538b8e8",
+  "missions_something_new": "c9580f6a721fc0c5382e584aca2eaf222e05d65b842d35c85c227034624c211b"
 }
 -->
 <resources>
@@ -49,10 +43,11 @@
     <string name="missions_review">Powtórz materiał</string>
     <string name="missions_something_new">Ukończ nową lekcję</string>
     <!-- %1$s is a chapter's title. -->
-    <string name="missions_finish_chapter_named">Ukończ rozdział: „%1$s”</string>
+    <string name="missions_finish_chapter_named">Ukończ „%1$s”</string>
     <string name="missions_finish_chapter">Ukończ rozdział</string>
     <string name="missions_rematch">Zmierz się ponownie ze Spryciarzem</string>
     <string name="missions_challenge">Pokonaj Spryciarza</string>
+    <string name="missions_conversation">Odbyj rozmowę</string>
     <string name="missions_mock">Podejdź do egzaminu próbnego</string>
     <string name="missions_essay">Poćwicz pisanie</string>
     <!-- A verb: a mission to practice. -->
@@ -60,21 +55,21 @@
     <string name="missions_pronunciation">Ćwicz wymowę</string>
     <string name="missions_call">Porozmawiaj</string>
     <!-- %1$s is the learner's buddy's name. -->
-    <string name="missions_ask_buddy">Zapytaj o coś. Odpowie %1$s</string>
+    <string name="missions_ask_buddy">Zapytaj %1$s o coś</string>
     <!-- %1$s is a skill area's title. -->
     <string name="missions_practice_area">Poćwicz: %1$s</string>
     <string name="missions_after_lessons">Po dzisiejszych lekcjach</string>
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->
     <string name="missions_open_review">Przejdź do dzisiejszej powtórki</string>
-    <string name="missions_open_new_lesson">Przejdź do nowej lekcji na dziś</string>
+    <string name="missions_open_new_lesson">Przejdź do dzisiejszej nowej lekcji</string>
     <string name="missions_open_chapter">Przejdź do następnej lekcji w rozdziale</string>
     <string name="missions_open_challenge">Przejdź do wyzwania</string>
     <string name="missions_open_mock_chooser">Wybierz egzamin próbny</string>
     <string name="missions_open_mock">Przejdź do dzisiejszego egzaminu próbnego</string>
     <string name="missions_open_essay">Przejdź do dzisiejszego wypracowania</string>
-    <string name="missions_open_practice">Przejdź do ćwiczeń na dziś</string>
+    <string name="missions_open_practice">Przejdź do dzisiejszych ćwiczeń</string>
     <string name="missions_open_pronunciation">Przejdź do ćwiczeń wymowy</string>
     <string name="missions_open_call">Wybierz rozmowę</string>
     <!-- %1$s is the learner's buddy's name. -->
-    <string name="missions_open_buddy">Przejdź do: %1$s</string>
+    <string name="missions_open_buddy">Przejdź do %1$s</string>
 </resources>
