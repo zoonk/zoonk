@@ -30,6 +30,7 @@
     "./_components/kind-tile": "./src/_components/kind-tile.tsx",
     "./_components/lesson-not-written-notice": "./src/_components/lesson-not-written-notice.tsx",
     "./_components/lesson-summary-ideas": "./src/_components/lesson-summary-ideas.tsx",
+    "./_components/limit-row": "./src/_components/limit-row.tsx",
     "./_components/list-group": "./src/_components/list-group.tsx",
     "./_components/main-action-slot": "./src/_components/main-action-slot.tsx",
     "./_components/match-board": "./src/_components/match-board.tsx",

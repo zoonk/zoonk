@@ -88,6 +88,25 @@ export const KIT_PIECES = [
       "Up next: the day as a line of stops. Done stops are blue checks, the next one is large with its kind's mark, later ones are small outlines.",
     title: "Line of stops",
   },
+  {
+    file: "packages/learn/src/_components/limit-row.tsx",
+    id: "limit-row",
+    states: [
+      { id: "cap", label: "At the cap" },
+      { id: "month", label: "Monthly cap" },
+      { id: "unknown", label: "No allowance known" },
+      { id: "left", label: "A few left" },
+      { id: "plus", label: "Subscribed" },
+      { id: "guest", label: "No account" },
+      { id: "break", label: "Short break" },
+      { id: "back", label: "Back again" },
+      { id: "action", label: "With an action" },
+      { id: "screen", label: "On its screen" },
+    ],
+    summary:
+      "A limit as one row where the thing it limits is started: the allowance as cells in ink, the day more comes back, Subscribe as a small outline button. Every limit notice draws it.",
+    title: "Limit row",
+  },
 ] as const satisfies readonly KitPiece[];
 
 export type KitPieceId = (typeof KIT_PIECES)[number]["id"];
