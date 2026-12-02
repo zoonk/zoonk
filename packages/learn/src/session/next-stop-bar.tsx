@@ -69,16 +69,23 @@ function StartButton({
   );
 }
 
+function ignore() {
+  return false;
+}
+
 function useStartState({
   actions,
   block,
   isReady,
+  stopping,
   story,
   tap,
 }: {
   actions: NextStopActions;
   block: DayStep;
   isReady: boolean;
+  /** "Stop for today" is on its way, so Start no longer answers: the bar takes the learner one way. */
+  stopping: boolean;
   story: StoryEnd | null;
   tap: NextStopTap | null;
 }) {
@@ -86,7 +93,7 @@ function useStartState({
 
   const start = useSessionAction({
     action: () => actions.start(block),
-    enterKey: isReady && !opening,
+    enterKey: isReady && !opening && !stopping,
     // After a story's Continue, Start stands where that button was.
     steadyMs: story?.arrives ? SCREEN_STEADY_MS : 0,
   });
@@ -106,7 +113,7 @@ function useStartState({
 
   const wait = useSlowWait(busy, { since: opening ? tap.tappedAt : tappedAt });
 
-  return { busy, failed, run: start.run, wait };
+  return { busy, failed, run: stopping ? ignore : start.run, wait };
 }
 
 function BarNote({
@@ -202,9 +209,18 @@ export function NextStopActionBar({
   written: boolean;
 }) {
   const t = useExtracted();
-  const start = useStartState({ actions, block, isReady: state !== "waiting", story, tap });
   // The story's Continue stood where these are, so a second tap meant for it never stops the day.
   const stop = useSessionAction({ action: actions.stop, steadyMs: SCREEN_STEADY_MS });
+
+  const start = useStartState({
+    actions,
+    block,
+    isReady: state !== "waiting",
+    stopping: stop.isPending,
+    story,
+    tap,
+  });
+
   const hasNote = start.failed || stop.failed || start.wait !== "none";
 
   return (
@@ -217,7 +233,7 @@ export function NextStopActionBar({
         {story?.back && <QuestionBack onClick={story.back} />}
 
         {canStop && (
-          <QuestionSecondAction busy={stop.isPending} onClick={stop.run}>
+          <QuestionSecondAction busy={stop.isPending} disabled={start.busy} onClick={stop.run}>
             {t("Stop for today")}
           </QuestionSecondAction>
         )}
