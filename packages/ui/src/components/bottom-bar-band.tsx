@@ -16,12 +16,16 @@ const TONE_CLASS: Readonly<Record<BottomBarTone, string>> = {
 };
 
 /**
- * The band's column: a task's own (`max-w-column` with its 16px sides), so what the band says starts
- * on the question's edge at every width. Beside the buttons its end gives way where the bar's corner
- * (`--bottom-bar-corner`) would reach into it.
+ * The band's column is the screen's own, so what the band says starts on the question's edge at
+ * every width: the page's measure and gutter, or a task's column (`max-w-column` with its 16px
+ * sides) under a bar marked `data-column="task"`. Beside the buttons its end gives way where the
+ * bar's corner (`--bottom-bar-corner`) would reach into it.
  */
-const BAND_CLASS =
-  "pointer-events-auto mx-auto w-full max-w-column px-4 pt-4 @[70rem]/bottom-bar:py-frame @[70rem]/bottom-bar:pe-[max(1rem,calc(var(--bottom-bar-corner)-(100cqw-var(--container-column))/2))]";
+const BAND_CLASS = cn(
+  "@[70rem]/bottom-bar:py-frame pointer-events-auto w-full pt-4",
+  "max-w-[calc(var(--page-measure,100%)+2*var(--page-gutter))] px-(--page-gutter) @[70rem]/bottom-bar:pe-[max(var(--page-gutter),calc(var(--bottom-bar-corner)-100cqw+min(100cqw,var(--page-measure,100cqw)+2*var(--page-gutter))))]",
+  "in-data-[column=task]:max-w-column in-data-[column=task]:mx-auto in-data-[column=task]:px-4 in-data-[column=task]:@[70rem]/bottom-bar:pe-[max(1rem,calc(var(--bottom-bar-corner)-(100cqw-var(--container-column))/2))]",
+);
 
 /**
  * The bar's rise: the band's room opens from nothing in the time of a press's answer, so the screen
