@@ -4,10 +4,13 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { ProgressRoot, type ProgressRootProps, ProgressValue } from "@zoonk/ui/components/progress";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, CircleAlertIcon } from "lucide-react";
+import { CheckIcon, CirclePauseIcon } from "lucide-react";
 import { type GenerationTimelineStepStatus, getSegmentFills } from "./_utils/segment-fills";
 
-/** `data-paused` (a lost connection) stops the rows' working animations; their statuses stay. */
+/**
+ * `data-paused` (a lost connection) stops the rows' working animations; their statuses stay.
+ * `data-stopped` (the run stopped) draws the steps after the stopped one dashed, as never reached.
+ */
 function GenerationTimeline({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -137,11 +140,11 @@ function GenerationTimelineStepIndicator({ className, ...props }: React.Componen
       data-slot="generation-timeline-step-indicator"
       {...props}
     >
-      {/* One 10px mark in every state: the ring, the dot, and the ink of the check and the alert. */}
-      <span className="ring-faint size-2.5 rounded-full ring-1 ring-inset group-data-[status=active]/generation-timeline-step:hidden group-data-[status=completed]/generation-timeline-step:hidden group-data-[status=failed]/generation-timeline-step:hidden" />
+      {/* One small mark in every state: the ring, the dot, the check and the pause where it stopped. */}
+      <span className="ring-faint group-data-stopped/generation-timeline:border-faint size-2.5 rounded-full ring-1 ring-inset group-data-stopped/generation-timeline:size-3.5 group-data-stopped/generation-timeline:border group-data-stopped/generation-timeline:border-dashed group-data-stopped/generation-timeline:ring-0 group-data-[status=active]/generation-timeline-step:hidden group-data-[status=completed]/generation-timeline-step:hidden group-data-[status=failed]/generation-timeline-step:hidden" />
       <span className="bg-foreground hidden size-2.5 rounded-full group-data-[status=active]/generation-timeline-step:block" />
       <CheckIcon className="text-success hidden size-4 group-data-[status=completed]/generation-timeline-step:block" />
-      <CircleAlertIcon className="text-destructive-text hidden size-3 group-data-[status=failed]/generation-timeline-step:block" />
+      <CirclePauseIcon className="text-warning-text hidden size-4 group-data-[status=failed]/generation-timeline-step:block" />
     </span>
   );
 }
