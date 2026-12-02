@@ -14,6 +14,7 @@ import com.zoonk.android.data.ANA
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
 import com.zoonk.android.data.summary
+import com.zoonk.android.feature.certificates.CertificatesScreen
 import com.zoonk.android.feature.feedback.HelpScreen
 import com.zoonk.android.feature.onboarding.DAILY_TIMES
 import com.zoonk.android.feature.plan.PlanRead
@@ -24,6 +25,7 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.Goal
 import com.zoonk.api.models.LearningProfile
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.StudyReminder
@@ -43,7 +45,7 @@ import java.time.ZoneId
 import java.util.UUID
 import kotlin.time.Clock
 
-/** Profile, Preferences, Reminders and Help (its Follow Zoonk sheet open too) for a signed-in learner, written only with `-Pzoonk.shots=<folder>`. No goldens. */
+/** Profile, Preferences, Reminders, Help (its Follow Zoonk sheet open too) and an empty Certificates for a signed-in learner, written only with `-Pzoonk.shots=<folder>`. No goldens. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AccountPagesScreenshots {
@@ -129,6 +131,29 @@ class AccountPagesScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun helpFollow() = capture("help-follow", open = "Follow Zoonk") { app, navigator -> HelpScreen(app, navigator) }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun certificatesNext() = capture("certificates-next", { withGoals(EXAM_GOAL) }) { app, navigator -> CertificatesScreen(app, navigator) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun certificatesNextDark() =
+        capture("certificates-next-dark", { withGoals(EXAM_GOAL) }) { app, navigator -> CertificatesScreen(app, navigator) }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 2f)
+    fun certificatesNextLargeText() =
+        capture("certificates-next-large-text", { withGoals(EXAM_GOAL) }) { app, navigator -> CertificatesScreen(app, navigator) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun certificatesNone() = capture("certificates-none", { withGoals() }) { app, navigator -> CertificatesScreen(app, navigator) }
+
+    private fun AppContainer.withGoals(vararg goals: String) {
+        certificates.certificates.replace(emptyList())
+        certificates.goals.replace(goals.map { ApiJson.decodeFromString<Goal>(it) })
+    }
+
     private fun AppContainer.reminderWithPlan(on: Boolean) {
         reminders.reminder.replace(
             StudyReminder(
@@ -192,6 +217,16 @@ class AccountPagesScreenshots {
              "steering":{"difficultyBias":"standard","lessonsStudied":0,"practiceBias":"balanced","skippedActivities":[]},
              "tools":[],"languageAim":null,"week":{"days":[],"endDate":"2026-11-01","startDate":"2026-10-26"},
              "weekTime":{"studiedMinutes":0,"targetMinutes":100}}
+            """.trimIndent()
+        val EXAM_GOAL =
+            """
+            {"createdAt":"2026-11-03T00:00:00.000Z","dailyMinutes":20,"details":{},"examBlueprintId":null,
+             "id":"$GOAL","isActive":true,"kind":"exam","language":"en",
+             "plan":{"currentPhase":null,"endDate":"2027-11-14","lessonsDone":1,"lessonsTotal":240,"phaseCount":3,"ready":true},
+             "primaryCourseId":null,"prompt":"ENEM 2027","status":"active","studyDays":[1,2,3],"studyTime":null,
+             "targetDate":null,"targetLanguage":null,"targetRegion":null,"regionChoices":[],"contentCountry":null,"countryDependent":false,
+             "examCountry":null,"examplesCountry":null,"languageCountry":{"code":"BR","name":"Brazil"},"suggested":[],"timezone":null,
+             "title":"ENEM 2027","displayName":"ENEM 2027"}
             """.trimIndent()
         const val DAY_MILLIS = 86_400_000L
         const val RESTORE_TRIES = 100
