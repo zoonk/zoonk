@@ -195,7 +195,7 @@ export function TodayStandingRow() {
           data-slot="today-standing-row"
           days={days}
           localDate={localDate}
-          markedDate={today.weeklyChallenge?.date}
+          markedDate={today.weeklyActivities?.[0]?.date}
           standing={standing.kind}
         >
           {standing.title}

@@ -45,7 +45,9 @@ export function MissionsSheet() {
                 buddy={buddy}
                 links={actions.missionLinks}
                 mission={mission}
-                weeklyCall={today.weeklyChallenge?.call}
+                weeklyCall={today.weeklyActivities?.some(
+                  (weekly) => weekly.activity === "conversation",
+                )}
               />
             </li>
           ))}

@@ -16,7 +16,7 @@ import { useBuddyName } from "../buddies/use-buddy-name";
 import { ExtraTimeButton } from "../session/extra-time-button";
 import { useTodayScreen } from "./today-context";
 import { EarlierLessons } from "./today-earlier-lessons";
-import { getChallengeEventKind, useWeekdayLabel, useWeeklyName } from "./today-week-challenge";
+import { getWeeklyKind, useWeekdayLabel, useWeeklyAhead, useWeeklyName } from "./today-weekly";
 import { useDayState, useHasNextBlock, useTodayPastDate, useUpNextLessons } from "./use-today-copy";
 
 function MoreTime() {
@@ -43,33 +43,30 @@ function MoreTime() {
   );
 }
 
-function ChallengeRow() {
+function WeeklyRows() {
   const t = useExtracted();
   const weekdayLabel = useWeekdayLabel();
   const weeklyName = useWeeklyName();
-  const { actions, today } = useTodayScreen();
-  const challenge = today.weeklyChallenge;
+  const { actions } = useTodayScreen();
 
-  if (!challenge?.date || !challenge.planItemId || challenge.date < today.session.localDate) {
-    return null;
-  }
-
-  return (
-    <ListRowLink href={actions.challengeHref(challenge.planItemId)}>
-      <ListRowLeading>
-        <KindDot kind={getChallengeEventKind(challenge)} />
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>
-          {t({
-            description:
-              'A row on Today once the day is done, opening the week\'s item, like "The Trickster on Saturday" or "Mock exam on Saturday".',
-            message: "{name} on {day}",
-            values: { day: weekdayLabel(challenge.date), name: weeklyName(challenge) },
-          })}
-        </ListRowTitle>
-      </ListRowContent>
-    </ListRowLink>
+  return useWeeklyAhead().map((weekly) =>
+    weekly.planItemId ? (
+      <ListRowLink href={actions.challengeHref(weekly.planItemId)} key={weekly.activity}>
+        <ListRowLeading>
+          <KindDot kind={getWeeklyKind(weekly)} />
+        </ListRowLeading>
+        <ListRowContent>
+          <ListRowTitle>
+            {t({
+              description:
+                'A row on Today once the day is done, opening the week\'s item, like "The Trickster on Saturday", "Conversation on Saturday" or "Mock exam on Saturday".',
+              message: "{name} on {day}",
+              values: { day: weekdayLabel(weekly.date), name: weeklyName(weekly) },
+            })}
+          </ListRowTitle>
+        </ListRowContent>
+      </ListRowLink>
+    ) : null,
   );
 }
 
@@ -105,7 +102,7 @@ export function TodayMore({ className }: { className?: string }) {
   if (state === "ahead") {
     return (
       <ListGroup className={cn("empty:hidden", className)} data-slot="today-more">
-        <ChallengeRow />
+        <WeeklyRows />
         <BuddyPracticeRow />
       </ListGroup>
     );

@@ -17,8 +17,8 @@ import { WEEK_ROW_CLASS, isMissed } from "../_components/week-row";
 import { moveFocusWithArrows } from "../_utils/arrow-focus";
 import { useFormatDuration } from "../_utils/time-format";
 import { useTodayScreen } from "./today-context";
-import { ChallengeRow, isSameDay } from "./today-week-challenge";
 import { WEEK_DAY_SLOT, WeekDayCell } from "./today-week-day";
+import { WeeklyRow, isSameDay } from "./today-weekly";
 
 const moveBetweenDays = moveFocusWithArrows(WEEK_DAY_SLOT);
 
@@ -26,7 +26,7 @@ const moveBetweenDays = moveFocusWithArrows(WEEK_DAY_SLOT);
 function WeekDays() {
   const t = useExtracted();
   const { today } = useTodayScreen();
-  const challenge = today.weeklyChallenge;
+  const weeklies = today.weeklyActivities ?? [];
   const { days } = today.session.week;
   const todayIndex = days.findIndex((day) => day.isToday);
   const localDate = days[todayIndex]?.date ?? today.session.localDate;
@@ -43,9 +43,9 @@ function WeekDays() {
         {days.map((day, index) => (
           <li key={day.date.toISOString()}>
             <WeekDayCell
-              challenge={challenge && isSameDay(day.date, challenge.date) ? challenge : null}
               day={day}
               focusable={index === focusIndex}
+              weekly={weeklies.find((weekly) => isSameDay(day.date, weekly.date)) ?? null}
             />
           </li>
         ))}
@@ -69,9 +69,12 @@ export function TodayWeekSheet() {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
   const { actions, today } = useTodayScreen();
-  const challenge = today.weeklyChallenge;
   const { days } = today.session.week;
-  const inWeek = days.some((day) => isSameDay(day.date, challenge?.date ?? null));
+
+  const inWeek = (today.weeklyActivities ?? []).filter((weekly) =>
+    days.some((day) => isSameDay(day.date, weekly.date)),
+  );
+
   const perDay = today.session.minutes.dailyGoal;
 
   return (
@@ -91,7 +94,10 @@ export function TodayWeekSheet() {
           {perDay > 0 && <ListRowTrailing>{formatDuration(perDay)}</ListRowTrailing>}
         </ListRowLink>
 
-        {challenge?.date && inWeek && <ChallengeRow challenge={challenge} date={challenge.date} />}
+        {inWeek.map(
+          (weekly) =>
+            weekly.date && <WeeklyRow date={weekly.date} key={weekly.activity} weekly={weekly} />,
+        )}
 
         <ListRowLink href={actions.weekSummaryHref}>
           <ListRowLeading>
