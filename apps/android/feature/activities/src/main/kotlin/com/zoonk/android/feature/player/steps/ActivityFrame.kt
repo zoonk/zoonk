@@ -177,7 +177,6 @@ internal fun ActivityView(
     val activityAnswer = (answer as? LessonAnswer.Activity)?.answer
     val locked = state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing
     val onAnswerChange = { next: ActivityAnswer? -> if (!locked) actions.select(next?.let(LessonAnswer::Activity)) }
-    val checkFirst = renderer?.checkFirst?.invoke(content.content) == true
     val ownsAnswer = canvasOwnsAnswer(frame.template)
     val rounded = content.roundedAnswer
     val numericQuestion =
@@ -249,9 +248,8 @@ internal fun ActivityView(
 
         if (part.showsTurn) {
             // The question keeps one place as the book folds, so a number half typed stays as typed.
-            if (!canvasOnScreen && !checkFirst) canvas()
+            if (!canvasOnScreen) canvas()
             check()
-            if (!canvasOnScreen && checkFirst) canvas()
         }
     }
 }

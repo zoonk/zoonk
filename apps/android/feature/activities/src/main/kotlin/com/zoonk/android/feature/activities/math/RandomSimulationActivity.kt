@@ -104,7 +104,6 @@ val randomSimulationRenderer =
             }
         },
         canvas = { RandomSimulationActivity(it) },
-        checkFirst = { (it as RandomSimulationContent).value.fields is ChanceMode },
         showsData = { (it as RandomSimulationContent).value.fields is SamplingMode },
         explain = ActivityExplain({ (it.content as RandomSimulationContent).value.fields is SamplingMode }) { RandomSimulationExplain(it) },
     )

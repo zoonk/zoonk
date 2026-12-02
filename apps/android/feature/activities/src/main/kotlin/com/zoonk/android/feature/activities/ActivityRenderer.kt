@@ -87,7 +87,6 @@ class ActivityExplain(
 class ActivityRenderer(
     val badge: (ActivityStepContent) -> ActivityBadge?,
     val canvas: @Composable (ActivityProps) -> Unit,
-    val checkFirst: (ActivityStepContent) -> Boolean = { false },
     val showsData: (ActivityStepContent) -> Boolean = { false },
     val keyPick: ((ActivityStepContent, Int) -> ActivityAnswer?)? = null,
     val explain: ActivityExplain? = null,
