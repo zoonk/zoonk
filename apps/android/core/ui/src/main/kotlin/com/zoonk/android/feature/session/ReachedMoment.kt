@@ -2,15 +2,13 @@ package com.zoonk.android.feature.session
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,7 +18,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -29,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.Belt
+import com.zoonk.android.ui.components.BeltMark
 import com.zoonk.android.ui.components.BeltTicks
 import com.zoonk.android.ui.components.LEVELS_PER_BELT
 import com.zoonk.android.ui.components.Meter
@@ -38,7 +36,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.ZoonkMotion
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.MistakePracticeFeedbackReachedLevel
 
@@ -125,42 +122,29 @@ private fun LevelReached(
             next?.let {
                 stringResource(R.string.session_next_belt, stringResource(it.label), formatNumber(LEVELS_PER_BELT.toDouble(), locale))
             },
-        mark = { LevelBadge(belt, number, delayMillis) },
+        mark = { LevelBadge(belt, delayMillis) },
         bar = { BeltTicks(belt, level.level.toInt(), fillsLast = delayMillis != null, delayMillis = delayMillis ?: 0) },
     )
 }
 
+/** Main's `BeltBadge`: the knotted belt in its color as the row's mark, settling in on the moment's beat. */
 @Composable
 private fun LevelBadge(
     belt: Belt,
-    number: String,
     delayMillis: Int?,
 ) {
-    val color = belt.color
     val scale = remember { Animatable(if (delayMillis != null) 0f else 1f) }
     LaunchedEffect(delayMillis) {
         if (delayMillis != null) scale.animateTo(1f, tween(SETTLE_MILLIS, delayMillis, ZoonkMotion.EaseSpring))
     }
 
-    Box(
-        modifier =
-            Modifier
-                .size(40.dp)
-                .graphicsLayer {
-                    scaleX = scale.value
-                    scaleY = scale.value
-                }.background(color, CircleShape)
-                .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = EDGE_ALPHA), CircleShape)
-                .clearAndSetSemantics {},
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = number,
-            color = if (belt in LIGHT_BELTS) Color.Black.copy(alpha = LIGHT_BELT_TEXT_ALPHA) else Color.White,
-            style = MaterialTheme.typography.titleMedium.withTabularFigures(),
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
+    BeltMark(
+        belt,
+        Modifier.width(40.dp).graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+        },
+    )
 }
 
 /** Its bar shows where Energy is now, never filling from empty: the moment doesn't know where it came from. */
@@ -203,13 +187,9 @@ private fun EnergyReached(
     )
 }
 
-private val LIGHT_BELTS = setOf(Belt.White, Belt.Yellow, Belt.Orange)
-
 private const val PERCENT = 100.0
 
 /** Where the buddy starts glowing (core's `getBuddyEnergyState`). */
 private const val GLOWING_ENERGY = 80L
 private const val MAX_ENERGY = 100L
 private const val SETTLE_MILLIS = 650
-private const val EDGE_ALPHA = 0.1f
-private const val LIGHT_BELT_TEXT_ALPHA = 0.8f
