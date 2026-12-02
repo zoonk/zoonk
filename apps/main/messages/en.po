@@ -1990,9 +1990,9 @@ msgstr "<line>{exam}.</line> <line>{language, select, spanish {Speak Spanish.} o
 
 #. The home page's description for search results.
 #: src/app/[lang]/(home)/page.tsx
-msgctxt "meT9DW"
-msgid "Say what you want to learn or pass: an exam, a language, a new career, a skill for your business. Zoonk builds a plan of short lessons for each day. Start free, no account needed."
-msgstr "Say what you want to learn or pass: an exam, a language, a new career, a skill for your business. Zoonk builds a plan of short lessons for each day. Start free, no account needed."
+msgctxt "6iFbt_"
+msgid "Say what you want to learn or pass: an exam, a language, a new career, your business. Zoonk builds a plan of short lessons for each day. Start free, no account needed."
+msgstr "Say what you want to learn or pass: an exam, a language, a new career, your business. Zoonk builds a plan of short lessons for each day. Start free, no account needed."
 
 #. The home page's title in search results and the browser tab.
 #: src/app/[lang]/(home)/page.tsx
@@ -3188,9 +3188,9 @@ msgid "See prices"
 msgstr "See prices"
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "fMRUCT"
-msgid "Your plan puts the skills the job asks for in the order you'll need them, each split into short lessons and sized to the time you have each day."
-msgstr "Your plan puts the skills the job asks for in the order you'll need them, each split into short lessons and sized to the time you have each day."
+msgctxt "7458E0"
+msgid "Your plan puts what the job asks for in the order you'll need it, each part split into short lessons and sized to the time you have each day."
+msgstr "Your plan puts what the job asks for in the order you'll need it, each part split into short lessons and sized to the time you have each day."
 
 #: src/components/marketing/pages/career-change.tsx
 msgctxt "pZhSeQ"
@@ -3282,24 +3282,24 @@ msgid "I need something to show for it."
 msgstr "I need something to show for it."
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "YAduRH"
-msgid "Tell Zoonk the job you want. It builds a plan of the skills that job asks for, in order, skips what you already know and fits your study around the time you have. Start free."
-msgstr "Tell Zoonk the job you want. It builds a plan of the skills that job asks for, in order, skips what you already know and fits your study around the time you have. Start free."
+msgctxt "wmVPvh"
+msgid "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and fits your study around the time you have. Start free."
+msgstr "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and fits your study around the time you have. Start free."
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "SNRLhs"
-msgid "Tell us the job you want. We lay out the skills it asks for in the order you need them, and a short test skips what you already know."
-msgstr "Tell us the job you want. We lay out the skills it asks for in the order you need them, and a short test skips what you already know."
+msgctxt "pOr9Pe"
+msgid "Tell us the job you want. We lay out what it asks for in the order you need it, and a short test skips what you already know."
+msgstr "Tell us the job you want. We lay out what it asks for in the order you need it, and a short test skips what you already know."
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "WmAUlu"
-msgid "Career change: the skills the job asks for, in order."
-msgstr "Career change: the skills the job asks for, in order."
+msgctxt "ljnXz0"
+msgid "Career change: what the job asks for, in order."
+msgstr "Career change: what the job asks for, in order."
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "b0_YYd"
-msgid "Any career you can study toward, such as data analysis, design, programming, marketing or nursing. Tell us the job and we build the plan around the skills it asks for."
-msgstr "Any career you can study toward, such as data analysis, design, programming, marketing or nursing. Tell us the job and we build the plan around the skills it asks for."
+msgctxt "GZLc4o"
+msgid "Any career you can study toward, such as data analysis, design, programming, marketing or nursing. Tell us the job and we build the plan around what it asks for."
+msgstr "Any career you can study toward, such as data analysis, design, programming, marketing or nursing. Tell us the job and we build the plan around what it asks for."
 
 #: src/components/marketing/pages/career-change.tsx
 msgctxt "Ic_COk"
@@ -3307,9 +3307,9 @@ msgid "Which careers can I plan for?"
 msgstr "Which careers can I plan for?"
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "2qrN3Q"
-msgid "We can't promise a job. Zoonk teaches the skills the job asks for and shows how far you've come. The applications and interviews are yours."
-msgstr "We can't promise a job. Zoonk teaches the skills the job asks for and shows how far you've come. The applications and interviews are yours."
+msgctxt "aJ42tI"
+msgid "We can't promise a job. Zoonk teaches what the job asks for and shows how far you've come. The applications and interviews are yours."
+msgstr "We can't promise a job. Zoonk teaches what the job asks for and shows how far you've come. The applications and interviews are yours."
 
 #: src/components/marketing/pages/career-change.tsx
 msgctxt "f_byvp"
@@ -3903,9 +3903,9 @@ msgid "Your goal becomes parts, each with its lessons: who your customers are, w
 msgstr "Your goal becomes parts, each with its lessons: who your customers are, where they look, what to offer them and how to ask for the sale."
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "3yv-W9"
-msgid "The skills your next step takes, in order."
-msgstr "The skills your next step takes, in order."
+msgctxt "JoTXm7"
+msgid "What your next step takes, in order."
+msgstr "What your next step takes, in order."
 
 #: src/components/marketing/pages/grow-your-business.tsx
 msgctxt "cDXpA4"
@@ -3968,9 +3968,9 @@ msgid "Your first offer"
 msgstr "Your first offer"
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "ArofTb"
-msgid "What you learned comes back in your day a little before you'd forget it, so the skill is there when you need it."
-msgstr "What you learned comes back in your day a little before you'd forget it, so the skill is there when you need it."
+msgctxt "xX1l8l"
+msgid "What you learned comes back in your day a little before you'd forget it, so it's there when you need it."
+msgstr "What you learned comes back in your day a little before you'd forget it, so it's there when you need it."
 
 #: src/components/marketing/pages/grow-your-business.tsx
 msgctxt "34zSoU"
@@ -3983,24 +3983,24 @@ msgid "I read a book about sales and forgot it in a week."
 msgstr "I read a book about sales and forgot it in a week."
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "-oajHE"
-msgid "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on the skills that step takes, a few minutes a day. Start free."
-msgstr "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on the skills that step takes, a few minutes a day. Start free."
+msgctxt "h_my5A"
+msgid "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes, a few minutes a day. Start free."
+msgstr "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes, a few minutes a day. Start free."
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "3gbYr4"
-msgid "Tell us your next step: your first customers, an audience, more sales. You get a plan of short lessons on the skills it takes."
-msgstr "Tell us your next step: your first customers, an audience, more sales. You get a plan of short lessons on the skills it takes."
+msgctxt "OEWsWS"
+msgid "Tell us your next step: your first customers, an audience, more sales. You get a plan of short lessons on what it takes."
+msgstr "Tell us your next step: your first customers, an audience, more sales. You get a plan of short lessons on what it takes."
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "V2sqS1"
-msgid "Grow your business with the skills each step takes."
-msgstr "Grow your business with the skills each step takes."
+msgctxt "coJ9cG"
+msgid "Grow your business: learn what each step takes."
+msgstr "Grow your business: learn what each step takes."
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "m3QGCu"
-msgid "No one can promise that, and we don't. Zoonk teaches the skills behind it, like finding customers, making an offer and selling. What you do with them is yours."
-msgstr "No one can promise that, and we don't. Zoonk teaches the skills behind it, like finding customers, making an offer and selling. What you do with them is yours."
+msgctxt "dokj4j"
+msgid "No one can promise that, and we don't. Zoonk teaches what's behind it, like finding customers, making an offer and selling. What you do with them is yours."
+msgstr "No one can promise that, and we don't. Zoonk teaches what's behind it, like finding customers, making an offer and selling. What you do with them is yours."
 
 #: src/components/marketing/pages/grow-your-business.tsx
 msgctxt "ibqGzZ"
@@ -4029,9 +4029,9 @@ msgid "Everything your business plan comes with"
 msgstr "Everything your business plan comes with"
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "ARAiL8"
-msgid "Grow your business: learn the skills your next step takes | Zoonk"
-msgstr "Grow your business: learn the skills your next step takes | Zoonk"
+msgctxt "-hU_Y4"
+msgid "Grow your business: learn what your next step takes | Zoonk"
+msgstr "Grow your business: learn what your next step takes | Zoonk"
 
 #: src/components/marketing/pages/language-learning.tsx
 msgctxt "cbELEM"
