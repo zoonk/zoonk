@@ -33,7 +33,7 @@ export const VERDICT_TONE: Readonly<Record<Verdict, VerdictTone>> = {
   unchecked: "neutral",
 };
 
-export function useVerdictWord(verdict: Verdict): string {
+function useVerdictWord(verdict: Verdict): string {
   const t = useExtracted();
 
   const words: Record<Verdict, string> = {
