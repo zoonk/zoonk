@@ -107,6 +107,19 @@ export const KIT_PIECES = [
       "A limit as one row where the thing it limits is started: the allowance as cells in ink, the day more comes back, Subscribe as a small outline button. Every limit notice draws it.",
     title: "Limit row",
   },
+  {
+    file: "packages/ui/src/components/belt.tsx",
+    id: "belt",
+    states: [
+      { id: "live", label: "Try it" },
+      { id: "levels", label: "Levels" },
+      { id: "colors", label: "Every belt" },
+      { id: "marks", label: "As a mark" },
+    ],
+    summary:
+      "A belt drawn as a belt: tied and stitched with a white stripe per level on its rank bar, or as a small knotted mark in its color, folded while it's still ahead.",
+    title: "Belt",
+  },
 ] as const satisfies readonly KitPiece[];
 
 export type KitPieceId = (typeof KIT_PIECES)[number]["id"];

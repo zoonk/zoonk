@@ -1,5 +1,6 @@
 "use client";
 
+import { LevelBelt } from "@zoonk/ui/components/belt";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BeltColor } from "@zoonk/utils/belt-level";
 import { getFormattingLocale } from "@zoonk/utils/locale";
@@ -8,15 +9,13 @@ import { useFormatter } from "next-intl";
 import { useFormatWeekday } from "../_utils/iso-date";
 import { useAppLocale } from "../_utils/locale";
 import { type StudySession } from "../session/session-types";
-import { BeltBadge } from "./belt-badge";
-import { BeltTicks } from "./belt-ticks";
 import { GainMeter } from "./gain-meter";
 import { ProgressRing } from "./progress-ring";
 import { WeekDayLetter, WeekDayRing, useWeekDayStatus } from "./week-row";
 
 type Arrives = { delayMs: number } | null;
 
-/** A level reached, as a story screen's object: the number on its belt over the belt's ten ticks, the new one ringed. */
+/** A level reached, as a story screen's object: the belt with a stripe per level, the new one ringed. */
 export function StageLevel({
   arrives = null,
   color,
@@ -27,20 +26,13 @@ export function StageLevel({
   level: number;
 }) {
   return (
-    <div
-      className="flex w-full flex-col items-center gap-7 pb-6 lg:gap-9 [@media(height<36em)]:gap-4 [@media(height<36em)]:pb-2"
-      data-slot="stage-level"
-    >
-      <BeltBadge arrives={arrives} color={color} level={level} size="stage" />
-      <BeltTicks
-        className="h-2.5 max-w-83.5 gap-1.5 lg:h-3 lg:max-w-lg lg:gap-2"
-        color={color}
-        delayMs={arrives?.delayMs}
-        filling={1}
-        level={level}
-        marked
-      />
-    </div>
+    <LevelBelt
+      arrives={arrives}
+      className="mb-4 w-full max-w-75 lg:max-w-104 [@media(height<36em)]:mb-0 [@media(height<36em)]:max-w-48"
+      color={color}
+      level={level}
+      marked
+    />
   );
 }
 

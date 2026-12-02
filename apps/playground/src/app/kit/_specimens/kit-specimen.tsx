@@ -1,6 +1,7 @@
 "use client";
 
 import { type KitPieceId } from "@/design-system/kit";
+import { BeltSpecimen } from "./belt-specimen";
 import { LimitRowSpecimen } from "./limit-row-specimen";
 import { StageSpecimen } from "./stage-specimen";
 import { StopsSpecimen } from "./stops-specimen";
@@ -9,6 +10,7 @@ import { ExplainSpecimen, VerdictBarSpecimen } from "./verdict-bar-specimen";
 type Specimen = (props: { state: string }) => React.ReactNode;
 
 const SPECIMENS = {
+  belt: BeltSpecimen,
   explain: ExplainSpecimen,
   "limit-row": LimitRowSpecimen,
   stage: StageSpecimen,

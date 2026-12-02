@@ -85,7 +85,7 @@ function BeltReached({
         />
       }
       detail={nextBeltLine(level)}
-      mark={<BeltBadge arrives={motion} color={level.color} level={level.level} />}
+      mark={<BeltBadge arrives={motion} color={level.color} />}
       slot="reached-belt"
       title={beltStep(level)}
     />
