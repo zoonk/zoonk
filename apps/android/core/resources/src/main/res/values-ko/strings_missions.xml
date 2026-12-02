@@ -32,7 +32,6 @@
   "missions_points": "71309757ed1f522714ad0e2f7763f0803720051d11fed6bdd60428587cd00ee0",
   "missions_practice": "41282f6dfad7a0bf3aeb7d13e00358f1da73bdb6abd07e81935ded1de12fe7ea",
   "missions_practice_area": "7673fe8073e0b9c5fbd2b49ccd9f725612d2d81285aa7d51a35479724e415d3a",
-  "missions_progress": "ecb9031f0213a856946a760d142145f249784c26a1e23933912ddb0013c5c3d9",
   "missions_pronunciation": "d48f4b10fbe221ddf8042993a990c37bf1633df28be04e114363fc425f9a0e44",
   "missions_rematch": "f952fccc9145f1ad7fd1cc285c5c06ef36cb33f666d4d7d7414e78bc1bc85836",
   "missions_review": "207ac8c41d3c0ec43bc563d2e83328db3e1f8eca7fdc753eb8f8491b15845aae",
@@ -55,8 +54,6 @@
         <item quantity="other">미션 %1$d개 더 끝내면 두뇌력 +%2$s</item>
     </plurals>
     <string name="missions_just_done">방금 완료</string>
-    <!-- Read by TalkBack after the missions' status: "2 of 3 done". -->
-    <string name="missions_progress">완료 %1$s/%2$s</string>
     <string name="missions_brain_power">두뇌력</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">두뇌력</string>

@@ -177,6 +177,14 @@ private fun RowTitle(
 private const val BACK_MARK = "back-again"
 private const val DRAFT_MARK = "draft"
 
+/** What the bar's Continue opens, for TalkBack: the block's title and whether its draft is saved. */
+@Composable
+fun stepDescription(step: DayStep): String =
+    listOfNotNull(
+        blockTitle(step),
+        stringResource(R.string.today_step_draft_saved).takeIf { step.writing == WritingRow.DraftSaved },
+    ).joinToString(", ")
+
 /** Main's `showSubject`: a row names its subject only on a day that mixes subjects. */
 private val DayView.mixesSubjects: Boolean
     get() = steps.mapNotNull { it.subject ?: it.subjectExtra?.value }.distinct().size > 1

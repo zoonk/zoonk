@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -425,7 +427,14 @@ private fun TodayAction(
 
             TodayMainAction.Continue -> {
                 val label = if (model.day.started) R.string.today_continue_session else R.string.today_start_session
-                ActionButton(stringResource(label), busy, buttonModifier, waiting, onClick = actions.next)
+                ActionButton(
+                    stringResource(label),
+                    busy,
+                    buttonModifier,
+                    waiting,
+                    description = model.day.nextStep?.let { stepDescription(it) },
+                    onClick = actions.next,
+                )
             }
 
             TodayMainAction.Summary -> {
@@ -515,12 +524,13 @@ private fun ActionButton(
     modifier: Modifier,
     waiting: Boolean = false,
     leadingIcon: (@Composable () -> Unit)? = null,
+    description: String? = null,
     onClick: () -> Unit,
 ) {
     Button(
         busy = busy,
         onClick = onClick,
-        modifier = modifier,
+        modifier = if (description != null) modifier.semantics { stateDescription = description } else modifier,
         enabled = !waiting,
         focusableWhenDisabled = waiting,
         leadingIcon = leadingIcon,

@@ -32,7 +32,6 @@
   "missions_points": "c33ff2d1d734e4ce817ef007f37bed0d18999362ed049adc031c53ed475982e5",
   "missions_practice": "c2a4ee26148ad722d114cf0aeddde7b5a39d34162615b2df9070692058de4ccb",
   "missions_practice_area": "9f89a00e19bcb6dd0a320f6ab9f00e68e87670ea496509ba1e7c58d680bbfadd",
-  "missions_progress": "7eaefb592c309a7150edcdca298c76b990e554bba3f14d9740f6d5c5fa5ab5a9",
   "missions_pronunciation": "8cfabd9e1729e42eeb6c72bc2fcf4b8ea4149e49340aad0e4885327f113d04f7",
   "missions_rematch": "df0fcbe87c7469df43282c508917743a89276c9ce55b0dbdca72c932b7619642",
   "missions_review": "dd1884e68287f585f032097028fe8284cd99b9349cb093d13a6d15675bf88a8e",
@@ -57,8 +56,6 @@
         <item quantity="other">Noch %1$d Missionen für +%2$s Brain Power</item>
     </plurals>
     <string name="missions_just_done">Gerade geschafft</string>
-    <!-- Read by TalkBack after the missions' status: "2 of 3 done". -->
-    <string name="missions_progress">%1$s von %2$s abgeschlossen</string>
     <string name="missions_brain_power">Brain Power</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">BP</string>

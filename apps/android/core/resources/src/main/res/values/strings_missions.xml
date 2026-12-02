@@ -15,8 +15,6 @@
         <item quantity="other">%1$d more missions for +%2$s Brain Power</item>
     </plurals>
     <string name="missions_just_done">Just done</string>
-    <!-- Read by TalkBack after the missions' status: "2 of 3 done". -->
-    <string name="missions_progress">%1$s of %2$s done</string>
     <string name="missions_brain_power">Brain Power</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">BP</string>

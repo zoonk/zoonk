@@ -32,7 +32,6 @@
   "missions_points": "b1a7bdf731c4ef84dcc795f9d36033a15dae5c0f9835fa9eaa8273b8afc04d5a",
   "missions_practice": "ad5e97e9252b0db0d8b33ad69cd6b2ee14671e3bdcbe2e36fcb2dc6cfb5223d7",
   "missions_practice_area": "ddfc270ceae25cbf3fd0ef5296859c73ef4e05ab4973428cd462fe9ef4cfa543",
-  "missions_progress": "57544b5002c5345edbf27a27df8753b855c9f6544dcf57e1a2f0f4dac19ed4ed",
   "missions_pronunciation": "66ecac6e5a41f6f2d8e8aaa19ee54df7372ab7cdcff9745d328517c1f0bf4045",
   "missions_rematch": "d0a87b8d2d85bc91e0fe40345fb703242fc1370267e446077ea36140bd76ec58",
   "missions_review": "113494f5b85244e74ef15581cece6a82ccbb65b750fb8ebab56bd53bb36a13cb",
@@ -59,8 +58,6 @@
         <item quantity="other">%1$d missions de plus pour +%2$s points de Puissance Mentale</item>
     </plurals>
     <string name="missions_just_done">Tout juste terminé</string>
-    <!-- Read by TalkBack after the missions' status: "2 of 3 done". -->
-    <string name="missions_progress">%1$s sur %2$s terminés</string>
     <string name="missions_brain_power">Puissance Mentale</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">PM</string>
