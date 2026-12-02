@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -61,6 +62,7 @@ import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.Plan
@@ -84,7 +86,7 @@ internal fun PathSection(
     links: PlanLinks,
     modifier: Modifier = Modifier,
     alphabet: (@Composable () -> Unit)? = null,
-    brief: Boolean = false,
+    inSheet: Boolean = false,
     course: PlanCourse? = null,
     test: (@Composable () -> Unit)? = null,
 ) {
@@ -103,14 +105,26 @@ internal fun PathSection(
 
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             beforeFinish.forEachIndexed { position, phase ->
-                if (position > 0) ListDivider()
-                PhaseItem(page, phase, phase.index == openIndex, links, brief, alignChevron)
+                val edge = RailEdge.Start.takeIf { position == 0 }
+                PhaseItem(page, phase, phase.index == openIndex, links, alignChevron, phaseRail(phase, openIndex), edge)
             }
-            if (beforeFinish.isNotEmpty()) ListDivider()
-            FinishItem(page, links, brief, alignChevron)
+            FinishItem(
+                page,
+                links,
+                inSheet,
+                alignChevron,
+                rail =
+                    if (phases.all {
+                            it.state == PlanPhase.State.DONE
+                        }
+                    ) {
+                        RailState.Walked
+                    } else {
+                        RailState.Ahead
+                    },
+            )
             afterExam.forEach { phase ->
-                ListDivider()
-                PhaseItem(page, phase, phase.index == openIndex, links, brief, alignChevron)
+                PhaseItem(page, phase, phase.index == openIndex, links, alignChevron)
             }
             course?.let {
                 ListDivider()
@@ -157,16 +171,18 @@ private fun PhaseItem(
     phase: PlanPhase,
     open: Boolean,
     links: PlanLinks,
-    brief: Boolean,
     alignChevron: Boolean,
+    rail: RailState? = null,
+    edge: RailEdge? = null,
 ) {
     val name = phaseName(phase, page.mocksRequirePlus)
     val own = phase.ownChapter(name)
-    val nested = listRowWordsStart() - LIST_ITEM_INSET
+    val under = rail.under()
 
     if (own != null) {
         val chapterId = own.chapterId.toString()
         val isNext = own.state == PlanPhaseChaptersInner.State.CURRENT
+        val hasMore = phase.leftOut.isNotEmpty() || (open && (phase.checkpoint != null || phase.mocks.nextDate != null))
         Column {
             PhaseRow(
                 page.plan,
@@ -177,18 +193,28 @@ private fun PhaseItem(
                 onClick = { links.chapter(chapterId) },
                 highlighted = isNext,
                 nextChapter = own.takeIf { isNext },
+                rail = if (rail == RailState.Place && hasMore) RailState.Walked else rail,
+                edge = edge,
             )
-            LeftOutTopicsRow(phase.leftOut, indent = nested)
+            LeftOutTopicsRow(phase.leftOut, indent = 0.dp, rail = under)
             if (open) {
-                phase.mocks.nextDate?.let { MockRow(page, it.toJavaLocalDate(), links, phase.mocks.nextPlanItemId) }
-                phase.checkpoint?.let { CheckpointRow(page, phase, it, links, indent = nested, brief = brief) }
+                phase.mocks.nextDate?.let { MockRow(page, it.toJavaLocalDate(), links, phase.mocks.nextPlanItemId, rail = under) }
+                phase.checkpoint?.let { CheckpointRow(page, phase, it, links, rail = under) }
             }
         }
         return
     }
 
     if (!phase.canOpen()) {
-        PhaseRow(page.plan, phase, phaseMeta(page, phase, open), paused = page.isPaused, alignChevron = alignChevron)
+        PhaseRow(
+            page.plan,
+            phase,
+            phaseMeta(page, phase, open),
+            paused = page.isPaused,
+            alignChevron = alignChevron,
+            rail = rail,
+            edge = edge,
+        )
         return
     }
 
@@ -207,10 +233,12 @@ private fun PhaseItem(
             leftOutTopics = leftOutLine(phase),
             // The current phase keeps its name open, as main's does.
             byPlace = byPlace && expanded && phase.state != PlanPhase.State.CURRENT,
+            rail = if (rail == RailState.Place && expanded) RailState.Walked else rail,
+            edge = edge,
         )
         if (expanded) {
-            PhaseChapters(page, phase, links, indent = nested, brief = brief)
-            phase.mocks.nextDate?.let { MockRow(page, it.toJavaLocalDate(), links, phase.mocks.nextPlanItemId) }
+            PhaseChapters(page, phase, links, rail = rail)
+            phase.mocks.nextDate?.let { MockRow(page, it.toJavaLocalDate(), links, phase.mocks.nextPlanItemId, rail = under) }
         }
     }
 }
@@ -229,6 +257,8 @@ internal fun PhaseRow(
     paused: Boolean = false,
     leftOutTopics: Int = 0,
     alignChevron: Boolean = false,
+    rail: RailState? = null,
+    edge: RailEdge? = null,
 ) {
     // A paused plan's phases end when the learner resumes, so no date says otherwise, as main's `usePhaseEnd`.
     val date = if (paused) null else phaseEnd(plan, phase, plan.today)
@@ -242,6 +272,7 @@ internal fun PhaseRow(
     val color = if (phase.state == PlanPhase.State.DONE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
 
     ListRow(
+        modifier = Modifier.rail(rail, edge, gap = railNode() / 2),
         chevronSpace = alignChevron,
         headline = {
             Text(
@@ -253,7 +284,13 @@ internal fun PhaseRow(
         onClick = onClick,
         highlighted = highlighted,
         expanded = expanded,
-        leading = { if (nextChapter != null) ChapterMark(nextChapter, isNext = true) else PhaseMark(phase) },
+        leading = {
+            when {
+                nextChapter != null -> ChapterMark(nextChapter, isNext = true)
+                rail != null -> PhaseNode(phase.state)
+                else -> PhaseMark(phase)
+            }
+        },
         // Open, the fold under it names what the left-out line counts.
         supporting =
             if (line == null && (leftOutTopics == 0 || expanded == true)) {
@@ -277,7 +314,7 @@ internal fun leftOutLine(phase: PlanPhase): Int =
         else -> phase.leftOut.size
     }
 
-/** Main's `usePhaseEnd`: when a phase ends ([phaseEnd]'s rule), the same wherever it shows: a short plan's days or its end ("~Nov 10", "~Jan"). */
+/** Main's `PhaseWhen`: when a phase ends ([phaseEnd]'s rule), the same wherever it shows: a short plan's days or its end ("Wed, Nov 10", "Jan 2027"). */
 @Composable
 internal fun phaseEnd(
     page: PlanPageState,
@@ -304,8 +341,10 @@ fun phaseEnd(
         }
 
         is PlanEnd -> {
+            val day = !end.month && !end.year
+            val weekday = day && phase.state == PlanPhase.State.CURRENT && !isInAnotherYear(end.date, today)
             endWords(
-                formatPlanDate(end.date, today, currentLocale(), month = end.month, year = end.year),
+                formatPlanDate(end.date, today, currentLocale(), month = end.month, weekday = weekday, year = end.year),
                 end.estimate,
                 month = end.month,
                 year = end.year,
@@ -319,8 +358,8 @@ internal fun laterWords() =
     stringResource(R.string.plan_ends_later).let { ends -> PlanDateWords(stringResource(R.string.plan_later), ends, line = ends) }
 
 /**
- * A phase's or the goal's end as it's shown ("Nov 10", "~Nov 10"), as TalkBack says it ("Ends about Nov 10") and under
- * the roadmap's bar, where a day, a month ([month]) and a year ([year]) each take their own words ("Ends ~Jan").
+ * A phase's or the goal's end as it's shown ("Nov 10", "Jan 2027"), as TalkBack says it ("Ends about Nov 10"), and in
+ * words where a day, a month ([month]) and a year ([year]) each take their own ("Ends Jan 2027").
  */
 @Composable
 fun endWords(
@@ -329,12 +368,11 @@ fun endWords(
     month: Boolean,
     year: Boolean = false,
 ): PlanDateWords {
-    val shown = if (estimate) stringResource(R.string.plan_date_estimate, date) else date
     val line =
         when {
-            year -> stringResource(R.string.plan_ends_year, shown)
-            month -> stringResource(R.string.plan_ends_month, shown)
-            else -> stringResource(R.string.plan_ends, shown)
+            year -> stringResource(R.string.plan_ends_year, date)
+            month -> stringResource(R.string.plan_ends_month, date)
+            else -> stringResource(R.string.plan_ends, date)
         }
     val spoken =
         when {
@@ -343,7 +381,7 @@ fun endWords(
             month -> stringResource(R.string.plan_ends_about_month, date)
             else -> stringResource(R.string.plan_ends_about, date)
         }
-    return PlanDateWords(shown, spoken, date = true, line = line)
+    return PlanDateWords(date, spoken, date = true, line = line)
 }
 
 @Composable
@@ -437,9 +475,11 @@ internal fun MoreChaptersRow(
     text: String,
     open: Boolean = false,
     indent: Dp = 0.dp,
+    rail: RailState? = null,
     onClick: () -> Unit,
 ) {
     ListRow(
+        modifier = Modifier.railLine(rail),
         headline = { Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         onClick = onClick,
         indent = indent,
@@ -488,8 +528,7 @@ internal fun PhaseChapters(
     page: PlanPageState,
     phase: PlanPhase,
     links: PlanLinks,
-    indent: Dp = 0.dp,
-    brief: Boolean = false,
+    rail: RailState? = null,
 ) {
     var showAll by rememberSaveable { mutableStateOf(false) }
     val rows = phase.chapters.filterNot { it.isWritingAhead }
@@ -498,8 +537,10 @@ internal fun PhaseChapters(
     val shown = if (showAll) rows else rows.slice(window)
     val units = page.goal.kind == LearnerSummaryGoal.Kind.LANGUAGE
 
+    val under = rail.under()
+
     Column {
-        shown.forEach { ChapterRow(it, links, indent) }
+        shown.forEach { ChapterRow(it, links, indent = 0.dp, rail = rail) }
         if (hidden > 0) {
             MoreChaptersRow(
                 text =
@@ -510,11 +551,11 @@ internal fun PhaseChapters(
                         else -> pluralStringResource(R.plurals.plan_more_chapters, hidden, hidden)
                     },
                 open = showAll,
-                indent = indent,
+                rail = under,
             ) { showAll = !showAll }
         }
-        LeftOutTopicsRow(phase.leftOut, indent)
-        phase.checkpoint?.let { CheckpointRow(page, phase, it, links, indent, brief) }
+        LeftOutTopicsRow(phase.leftOut, indent = 0.dp, rail = under)
+        phase.checkpoint?.let { CheckpointRow(page, phase, it, links, rail = under) }
     }
 }
 
@@ -523,6 +564,7 @@ internal fun PhaseChapters(
 internal fun LeftOutTopicsRow(
     names: List<String>,
     indent: Dp,
+    rail: RailState? = null,
 ) {
     if (names.isEmpty()) return
     var open by rememberSaveable { mutableStateOf(false) }
@@ -530,13 +572,14 @@ internal fun LeftOutTopicsRow(
 
     Column {
         ListRow(
+            modifier = Modifier.rail(rail),
             headline = { Text(pluralStringResource(R.plurals.plan_left_out_topics, names.size, names.size), color = muted) },
             onClick = { open = !open },
             indent = indent,
             expanded = open,
             leading = { LeftOutMark(FOLD_MARK) },
         )
-        if (open) FoldedNames(names, indent)
+        if (open) FoldedNames(names, indent, Modifier.railLine(rail))
     }
 }
 
@@ -577,10 +620,15 @@ private val LINE_MARK = 12.dp
 private fun FoldedNames(
     names: List<String>,
     indent: Dp,
+    modifier: Modifier = Modifier,
 ) {
     val style = MaterialTheme.typography.bodyMedium
     Column(
-        Modifier.padding(start = indent + listRowWordsStart() - BULLET_WIDTH - BULLET_GAP, end = LIST_ITEM_INSET, bottom = 8.dp),
+        modifier.fillMaxWidth().padding(
+            start = indent + listRowWordsStart() - BULLET_WIDTH - BULLET_GAP,
+            end = LIST_ITEM_INSET,
+            bottom = 8.dp,
+        ),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
@@ -603,20 +651,22 @@ internal fun ChapterRow(
     chapter: PlanPhaseChaptersInner,
     links: PlanLinks?,
     indent: Dp,
+    rail: RailState? = null,
 ) {
     val isNext = chapter.state == PlanPhaseChaptersInner.State.CURRENT
     val chapterId = chapter.chapterId?.toString()
     val skillId = chapter.skillId
     val title = chapterTitle(chapter)
     val opensChapter = !(chapter.writing && skillId != null) && chapterId != null
-    val line = chapterLine(chapter)
+    val node = rail != null && chapter.onRailNode(isNext)
 
     ListRow(
+        modifier = Modifier.rail(chapterRail(rail, chapter.state), gap = if (node) chapterNodeGap() else railNode() / 2),
         headline = {
             Text(
                 text = title,
                 color =
-                    if (chapter.state == PlanPhaseChaptersInner.State.DONE) {
+                    if (chapter.state == PlanPhaseChaptersInner.State.DONE || chapter.writing) {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
                         MaterialTheme.colorScheme.onSurface
@@ -634,10 +684,62 @@ internal fun ChapterRow(
             },
         highlighted = isNext && opensChapter && links != null,
         indent = indent,
-        leading = { ChapterMark(chapter, isNext) },
-        supporting = listRowDescription(line),
+        leading = { ChapterRowMark(chapter, isNext, node) },
     )
 }
+
+/** A chapter on the rail that its mark needn't say anything about: next, part done, skipped, being written or deeper. */
+private fun PlanPhaseChaptersInner.onRailNode(isNext: Boolean): Boolean =
+    !isNext && !writing && !(deeper && state != PlanPhaseChaptersInner.State.DONE) &&
+        !(state != PlanPhaseChaptersInner.State.DONE && lessonsDone > 0) && skills.isEmpty() && !testedOut
+
+/**
+ * Main's `ChapterRowMark`: what a chapter's row says by its mark, where it once said it in a line: being written (a
+ * spinner), more on an earlier topic (the review mark), and on the rail ([node]) a dot, blue once done.
+ */
+@Composable
+private fun ChapterRowMark(
+    chapter: PlanPhaseChaptersInner,
+    isNext: Boolean,
+    node: Boolean,
+) {
+    val words = chapterLine(chapter)
+    val spoken = Modifier.clearAndSetSemantics { words?.let { contentDescription = it } }
+    when {
+        chapter.writing && !isNext -> {
+            Box(Modifier.size(markSize()).then(spoken), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    Modifier.size(railNode() * SPINNER_SHARE),
+                    strokeWidth = 1.5.dp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        chapter.deeper && !isNext && chapter.state != PlanPhaseChaptersInner.State.DONE -> {
+            Box(Modifier.size(markSize()).then(spoken), contentAlignment = Alignment.Center) {
+                Icon(
+                    painterResource(R.drawable.ic_replay),
+                    contentDescription = null,
+                    modifier = Modifier.size(railNode()),
+                    tint = MaterialTheme.zoonk.kindReview,
+                )
+            }
+        }
+
+        node -> {
+            val done = chapter.state == PlanPhaseChaptersInner.State.DONE
+            val doneWords = stringResource(R.string.plan_done)
+            Box(Modifier.clearAndSetSemantics { if (done) contentDescription = doneWords }) { ChapterNode(done) }
+        }
+
+        else -> {
+            Box(if (words != null) spoken else Modifier) { ChapterMark(chapter, isNext) }
+        }
+    }
+}
+
+private const val SPINNER_SHARE = 0.75f
 
 /** Main's `PhaseCheckpointMark`: what ends a phase, a call for a language and the Trickster's face otherwise, wherever the plan shows it. */
 @Composable
@@ -674,15 +776,14 @@ private fun challengeNotInPlan(page: PlanPageState): String =
         },
     )
 
-/** [brief] leaves out what a challenge is in a list of every phase's, where it would repeat. */
+/** A phase's challenge on the path: the Trickster or a language plan's call, and when it comes. */
 @Composable
 internal fun CheckpointRow(
     page: PlanPageState,
     phase: PlanPhase,
     checkpoint: PlanPhaseCheckpoint,
     links: PlanLinks,
-    indent: Dp = 0.dp,
-    brief: Boolean = false,
+    rail: RailState? = null,
 ) {
     val done = checkpoint.state == PlanPhaseCheckpoint.State.DONE
     // A locked one is never in a session, so it keeps its planned day.
@@ -717,24 +818,9 @@ internal fun CheckpointRow(
             }
         }
     val planItemId = checkpoint.planItemId?.toString()
-    val lines =
-        listOfNotNull(
-            if (brief || done) {
-                null
-            } else {
-                stringResource(
-                    if (page.goal.kind ==
-                        LearnerSummaryGoal.Kind.LANGUAGE
-                    ) {
-                        R.string.plan_challenge_live_call
-                    } else {
-                        R.string.plan_challenge_questions
-                    },
-                )
-            },
-        )
 
     ListRow(
+        modifier = Modifier.rail(if (done && rail != null) RailState.Walked else rail),
         chevronSpace = true,
         headline = {
             Text(
@@ -743,9 +829,7 @@ internal fun CheckpointRow(
             )
         },
         onClick = planItemId?.let { { links.challenge(it) } },
-        indent = indent,
         leading = { PhaseCheckpointMark(page, Modifier.size(markSize())) },
-        supporting = if (lines.isEmpty()) null else ({ lines.forEach { Text(it) } }),
         meta =
             trailing?.let { { TrailingText(it) } },
     )
@@ -757,6 +841,7 @@ internal fun MockRow(
     date: LocalDate,
     links: PlanLinks,
     itemId: UUID?,
+    rail: RailState? = null,
 ) {
     val funded = page.plan.fundedMocks.firstOrNull { it.scheduledFor?.toJavaLocalDate() == date }
     val scheduled = itemId ?: funded?.id
@@ -778,6 +863,7 @@ internal fun MockRow(
     val minutes = funded?.minutes?.takeIf { it > 0 }
 
     ListRow(
+        modifier = Modifier.rail(rail),
         chevronSpace = true,
         headline = { Text(stringResource(R.string.plan_mock_exam)) },
         onClick = onClick,
@@ -798,6 +884,7 @@ private fun FinishItem(
     links: PlanLinks,
     inSheet: Boolean,
     alignChevron: Boolean,
+    rail: RailState? = null,
 ) {
     val finish =
         page.finish?.let { planDate(it.date, page.today, it.estimate, it.month, it.year) }
@@ -808,6 +895,7 @@ private fun FinishItem(
             }
 
     ListRow(
+        modifier = Modifier.rail(rail, RailEdge.End),
         chevronSpace = alignChevron,
         headline = { Text(page.goal.displayName) },
         onClick = if (links.hasExam) links::exam else null,

@@ -25,9 +25,9 @@ class PhaseDatesTest {
     }
 
     @Test
-    fun marksALearningPhaseAheadAsAnEstimate() {
+    fun marksALearningPhaseAheadAsAnEstimateSaidByItsMonth() {
         val shaped = planOf(phase(0), phase(1, end = "2026-12-01"))
-        assertEquals(PlanEnd(day("2026-12-01"), estimate = true, month = false), shaped.phaseEnd(shaped.phases[1]))
+        assertEquals(PlanEnd(day("2026-12-01"), estimate = true, month = true), shaped.phaseEnd(shaped.phases[1]))
     }
 
     @Test
@@ -45,15 +45,14 @@ class PhaseDatesTest {
     @Test
     fun endsTheLastPhaseWithoutADayOfItsOwnWithThePlan() {
         val shaped = planOf(phase(0, "current"), planEnd = "2026-12-12")
-        assertEquals(PlanEnd(day("2026-12-12"), estimate = true, month = false), shaped.phaseEnd(shaped.phases[0]))
+        assertEquals(PlanEnd(day("2026-12-12"), estimate = true, month = true), shaped.phaseEnd(shaped.phases[0]))
     }
 
     @Test
-    fun saysAnEstimateByItsDayUpTo42DaysFromThePlansWeekByItsMonthAfter() {
-        val near = planOf(phase(0), phase(1, end = "2026-12-27"))
-        val far = planOf(phase(0), phase(1, end = "2026-12-28"))
-        assertEquals(false, (near.phaseEnd(near.phases[1]) as PlanEnd).month)
-        assertEquals(true, (far.phaseEnd(far.phases[1]) as PlanEnd).month)
+    fun datesOnlyThePhaseUnderWayByItsDayHoweverNearAPhaseAheadEnds() {
+        val ahead = planOf(phase(0, "current", "2026-11-20"), phase(1, end = "2026-11-27"))
+        assertEquals(false, (ahead.phaseEnd(ahead.phases[0]) as PlanEnd).month)
+        assertEquals(true, (ahead.phaseEnd(ahead.phases[1]) as PlanEnd).month)
     }
 
     @Test
@@ -64,9 +63,9 @@ class PhaseDatesTest {
     }
 
     @Test
-    fun saysAFarEstimatedEndOfThePhaseUnderWayByItsMonthAsOneAhead() {
+    fun datesAFarEstimatedEndOfThePhaseUnderWayByItsDay() {
         val shaped = planOf(phase(0, "current", "2027-02-20", checkpoint = challenge("2027-03-01")))
-        assertEquals(PlanEnd(day("2027-03-01"), estimate = true, month = true), shaped.phaseEnd(shaped.phases[0]))
+        assertEquals(PlanEnd(day("2027-03-01"), estimate = true, month = false), shaped.phaseEnd(shaped.phases[0]))
     }
 
     @Test
@@ -114,14 +113,14 @@ class PhaseDatesTest {
         val near = planOf(phase(0, end = "2026-12-01", checkpoint = challenge("2026-12-01")))
         assertEquals(PlanEnd(day("2031-04-02"), estimate = true, month = false, year = true), byYear.challengeDay(byYear.phases[0]))
         assertEquals(PlanEnd(day("2027-04-02"), estimate = true, month = true), far.challengeDay(far.phases[0]))
-        assertEquals(PlanEnd(day("2026-12-01"), estimate = true, month = false), near.challengeDay(near.phases[0]))
+        assertEquals(PlanEnd(day("2026-12-01"), estimate = true, month = true), near.challengeDay(near.phases[0]))
     }
 
     @Test
-    fun datesAFarChallengeOnTheLastDayOfThePhaseUnderWayByItsMonthAsThePhase() {
+    fun datesAFarChallengeOnTheLastDayOfThePhaseUnderWayByItsDayAsThePhase() {
         val shaped =
             planOf(phase(0, "current", "2027-02-27", checkpoint = challenge("2027-02-27", precision = "month"), precision = "month"))
-        val phaseEnd = PlanEnd(day("2027-02-27"), estimate = true, month = true)
+        val phaseEnd = PlanEnd(day("2027-02-27"), estimate = true, month = false)
         assertEquals(phaseEnd, shaped.phaseEnd(shaped.phases[0]))
         assertEquals(phaseEnd, shaped.challengeDay(shaped.phases[0]))
     }
@@ -135,7 +134,7 @@ class PhaseDatesTest {
     @Test
     fun estimatesTheEndOfAPhaseAfterTheExamLikeALearningPhase() {
         val shaped = planOf(phase(0), phase(1, end = "2026-12-01", kind = "afterExam"))
-        assertEquals(PlanEnd(day("2026-12-01"), estimate = true, month = false), shaped.phaseEnd(shaped.phases[1]))
+        assertEquals(PlanEnd(day("2026-12-01"), estimate = true, month = true), shaped.phaseEnd(shaped.phases[1]))
     }
 
     @Test
@@ -194,23 +193,22 @@ class PhaseDatesTest {
     }
 
     @Test
-    fun theFinishIsThePlansOwnEndAboutWhenTheLearnerSetNoDate() {
+    fun theFinishIsThePlansOwnEndAboutItsMonthWhenTheLearnerSetNoDate() {
         val shaped = planOf(phase(0), planEnd = "2026-12-12")
-        assertEquals(PlanEnd(day("2026-12-12"), estimate = true, month = false), shaped.finish(LEARN))
+        assertEquals(PlanEnd(day("2026-12-12"), estimate = true, month = true), shaped.finish(LEARN))
     }
 
     @Test
-    fun usesTheSavedFinishPrecisionForTheFinishRowAndThePhaseEndingOnThatDate() {
+    fun usesTheSavedFinishPrecisionForTheFinishRowWhileThePhaseUnderWayKeepsItsDay() {
         val end = "2026-12-12"
         val shaped = planOf(phase(0, "current", end, checkpoint = challenge(end)), planEnd = end, precision = "month")
-        val expected = PlanEnd(day(end), estimate = true, month = true)
 
-        assertEquals(expected, shaped.finish(LEARN))
-        assertEquals(expected, shaped.phaseEnd(shaped.phases[0]))
+        assertEquals(PlanEnd(day(end), estimate = true, month = true), shaped.finish(LEARN))
+        assertEquals(PlanEnd(day(end), estimate = true, month = false), shaped.phaseEnd(shaped.phases[0]))
     }
 
     @Test
-    fun aPhaseUnderWayIsSaidByHowNearItsEstimatedEndIsOrByItsYearWhenCoreSays() {
+    fun aPhaseUnderWayIsSaidByItsDayOrByItsYearWhenCoreSays() {
         val byDay = planOf(phase(0, "current", "2026-12-10", checkpoint = challenge("2026-12-10"), precision = "month"))
         val byYear = planOf(phase(0, "current", "2029-02-23", checkpoint = challenge("2029-02-23"), precision = "year"))
 

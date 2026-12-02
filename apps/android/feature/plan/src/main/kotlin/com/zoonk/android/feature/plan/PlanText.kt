@@ -37,15 +37,8 @@ fun planDate(
     year: Boolean = false,
 ): PlanDateWords {
     val formatted = formatPlanDate(date, today, currentLocale(), month, year = year)
-    return if (estimate) {
-        PlanDateWords(
-            stringResource(R.string.plan_date_estimate, formatted),
-            stringResource(R.string.plan_date_estimate_spoken, formatted),
-            date = true,
-        )
-    } else {
-        PlanDateWords(formatted, formatted, date = true)
-    }
+    val spoken = if (estimate) stringResource(R.string.plan_date_estimate_spoken, formatted) else formatted
+    return PlanDateWords(formatted, spoken, date = true)
 }
 
 /** Main's `NearPlanDate`: a day the plan holds soon, "Today" and "Tomorrow" in words, its date after that. */

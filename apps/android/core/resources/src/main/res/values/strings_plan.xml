@@ -14,7 +14,6 @@
         <item quantity="one">About %d day left</item>
         <item quantity="other">About %d days left</item>
     </plurals>
-    <string name="plan_date_estimate">~%1$s</string>
     <string name="plan_date_estimate_spoken">About %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Ends %1$s</string>
@@ -22,9 +21,9 @@
     <string name="plan_ends_about">Ends around %1$s</string>
     <!-- When a phase of the plan is expected to end. %1$s is a month, like "Jan". -->
     <string name="plan_ends_about_month">Ends around %1$s</string>
-    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a month, like "~Jan" or "~Jan 2028". "~" marks an estimate. -->
+    <!-- When a phase of the plan ends. %1$s is a month and year, like "Jan 2028". -->
     <string name="plan_ends_month">Ends %1$s</string>
-    <!-- When a phase of the plan ends, under the plan's phase bar. %1$s is a year, like "~2031". "~" marks an estimate. -->
+    <!-- When a phase of the plan ends. %1$s is a year, like "2031". -->
     <string name="plan_ends_year">Ends %1$s</string>
     <!-- When a phase of the plan is expected to end. %1$s is a year, like "2031". -->
     <string name="plan_ends_about_year">Ends around %1$s</string>
@@ -160,8 +159,6 @@
     <!-- Status beside a phase challenge the learner has won. -->
     <string name="plan_challenge_won">Won</string>
     <string name="plan_challenge_next_session">Next time</string>
-    <string name="plan_challenge_questions">Questions on this phase, with no hints</string>
-    <string name="plan_challenge_live_call">A live call where you get your point across</string>
     <plurals name="plan_mock_exams_count">
         <item quantity="one">%d mock exam</item>
         <item quantity="other">%d mock exams</item>
@@ -669,11 +666,11 @@
     <string name="plan_updated_sentence">Your plan is updated.</string>
     <string name="plan_see_changes">See what changes</string>
     <string name="plan_study_everything_after_exam">Keep studying after the exam</string>
-    <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole exam by its date. %1$s is a day, such as "May 5", or "~May 5" when the date is estimated. -->
+    <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole exam by its date. %1$s is a day, such as "May 5". -->
     <string name="plan_time_enough_exam">That\'s enough to be ready for your exam by %1$s.</string>
     <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole exam by its date. %1$s is a month and year, such as "May 2027". -->
     <string name="plan_time_enough_exam_month">That\'s enough to be ready for your exam by %1$s.</string>
-    <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole goal by its date. %1$s is a day, such as "May 5", or "~May 5" when the date is estimated. -->
+    <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole goal by its date. %1$s is a day, such as "May 5". -->
     <string name="plan_time_enough_goal">That\'s enough to reach your goal by %1$s.</string>
     <!-- On the plan's time card, under "We suggest 2 h a day", when that time covers the whole goal by its date. %1$s is a month and year, such as "May 2027". -->
     <string name="plan_time_enough_goal_month">That\'s enough to reach your goal by %1$s.</string>

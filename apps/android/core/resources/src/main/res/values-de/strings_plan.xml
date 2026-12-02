@@ -75,9 +75,7 @@
   "plan_cadence_weekly_recommended": "ff26f2552bb960cb3a04e5d12723db31506e0e31cce1ffdb2e13fb71f7959241",
   "plan_call_not_in_plan": "add5c351df8c6182d27e49c072ca3309e16473d65b3cb645ded7e88e2d7ddaa6",
   "plan_cancel": "4a6066629d56c6438adde1b5b43ee6d3524e9b7ac82b536bd5970ab3eb09a70a",
-  "plan_challenge_live_call": "d66056f428354919892c724e4975a4e86d83b4d489face5ca69b7a7237ea755e",
   "plan_challenge_next_session": "49a64cd88fa30422a23409b647f45b68d4abb8f33db85ba83c544d70d4963d88",
-  "plan_challenge_questions": "190092701fcaa2a0462abdb1bf8e33d450ec8835cd628d6977595dcdb69c94b0",
   "plan_challenge_won": "8c5790dc42fc8970a5d979cd6552f58523228a1cf96fb88372bd8673d846d843",
   "plan_change_about_more_lessons": "27675525e84b66eabf4b576e8e2189d9dffaba3838ad023d04b45eba81e91ca7",
   "plan_change_activities_back": "536886a70e8c6bcc18ac2abb7de2a76bdf959166fb93d3b413ae2d90a2d74b12",
@@ -179,7 +177,6 @@
   "plan_couldnt_check_changes": "0d17019de2d4c4fadd6692296edd67775ac9d2fd84a5233f28fafe37a8b35a29",
   "plan_course_complete": "da4810818429a8b9782685c380a2413b91a24b3eace04933acefc9ff53f5f49e",
   "plan_daily_study_time": "fac6b07384977be9b09dbb3408a5f75859b738c38edf8f492e60e2e371723216",
-  "plan_date_estimate": "6dbdfc78caed94556523acdb0ff5dbf236858a42db61fe18da32c0559ce37c52",
   "plan_date_estimate_spoken": "621950205e46c0c93478472ef65f090ea8f6d5c04f6e5c8ca1109685cc197bf2",
   "plan_date_range": "c5768e61a3f773fe32e40f50a5abbd38fb7afd435d5aa6bbee59a695d5a4f007",
   "plan_date_to_be_confirmed": "5d73b0c0b30e02e6e9eb111d3d1860f34782b2cbcc361fdeae55cdfe41e77562",
@@ -552,7 +549,6 @@
         <item quantity="one">Noch etwa %d Tag</item>
         <item quantity="other">Noch etwa %d Tage</item>
     </plurals>
-    <string name="plan_date_estimate">~%1$s</string>
     <string name="plan_date_estimate_spoken">Etwa %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Endet am %1$s</string>
@@ -689,8 +685,6 @@
     <!-- Status beside a phase challenge the learner has won. -->
     <string name="plan_challenge_won">Gewonnen</string>
     <string name="plan_challenge_next_session">Nächstes Mal</string>
-    <string name="plan_challenge_questions">Fragen zu dieser Phase ohne Hinweise</string>
-    <string name="plan_challenge_live_call">Ein Live-Gespräch, in dem du dich verständlich machst</string>
     <plurals name="plan_mock_exams_count">
         <item quantity="one">%d Probeprüfung</item>
         <item quantity="other">%d Probeprüfungen</item>

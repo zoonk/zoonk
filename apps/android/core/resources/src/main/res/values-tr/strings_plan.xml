@@ -75,9 +75,7 @@
   "plan_cadence_weekly_recommended": "6b4087c4f6e58f42a18a506b350e742a43e2c95cdf0bea37769958074447ba39",
   "plan_call_not_in_plan": "c96253c962f81966285269c78bee8848863bf440b17dc981bd2c195ea701c66e",
   "plan_cancel": "a536b26bc303dc48560bdeae1df9b6360c6cc2914ab85b40b57afc2744866b7d",
-  "plan_challenge_live_call": "ebb386320c58684873ed554ba9537dca1a1961bc5ee3e825a9f7f5eb6f9a0397",
   "plan_challenge_next_session": "fb01e4dc35185f00c23e410d73f623fb254c9254dc43670ac8a997d6d5fdb53a",
-  "plan_challenge_questions": "f55c6b3c6150cc79408d7ad4c08a9703aeca1278d818f91fd2907c442db3c041",
   "plan_challenge_won": "01e32640058e84195373ef3b9a697d990c622592d12637106d8b4b8249761588",
   "plan_change_about_more_lessons": "c1c5563b8aa8f02217b5b98a8fb89d65d21e8227613cba7e23d8fe9449492e7f",
   "plan_change_activities_back": "56d45511b0ebba4bbda055b032f36f1b8ca34a8353e7da005588f4f6f613ee17",
@@ -179,7 +177,6 @@
   "plan_couldnt_check_changes": "b80c51d21c7108cd3575fdf2efd4f3191fdf9580a5e861fee34ddf45a9089a54",
   "plan_course_complete": "d294c11d5f831abd524fd34ba246294c6e9cbd19ac08263b7a1a2c1d2b393007",
   "plan_daily_study_time": "2ed8edec6b84931ba7f7a2def0ce2ef8b1ad86669aa5127977b43e2010b98808",
-  "plan_date_estimate": "e6cd4ccd47abb578af5f7bf6a73f8a9942c489e923508e2d737094e2e2311770",
   "plan_date_estimate_spoken": "9f2deee4e9147dd0949531cdb5e74aa9e628ec41a1979ccbba59f8e13901e913",
   "plan_date_range": "06346c9ab74b77b842e68ca39e79449da88d8400c792a1177349b89fa68e299f",
   "plan_date_to_be_confirmed": "045ff01cf6e043d813d161fa7e8c6901fef0b4f36b48c3462161fddbb6ed93ef",
@@ -552,7 +549,6 @@
         <item quantity="one">Yaklaşık %d gün kaldı</item>
         <item quantity="other">Yaklaşık %d gün kaldı</item>
     </plurals>
-    <string name="plan_date_estimate">~%1$s</string>
     <string name="plan_date_estimate_spoken">Yaklaşık %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">%1$s tarihinde biter</string>
@@ -689,8 +685,6 @@
     <!-- Status beside a phase challenge the learner has won. -->
     <string name="plan_challenge_won">Kazanıldı</string>
     <string name="plan_challenge_next_session">Bir sonraki çalışma</string>
-    <string name="plan_challenge_questions">Bu aşamayla ilgili ipucusuz sorular</string>
-    <string name="plan_challenge_live_call">Kendini ifade ettiğin canlı bir sohbet</string>
     <plurals name="plan_mock_exams_count">
         <item quantity="one">%d deneme sınavı</item>
         <item quantity="other">%d deneme sınavı</item>

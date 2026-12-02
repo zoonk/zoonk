@@ -75,9 +75,7 @@
   "plan_cadence_weekly_recommended": "5ad885e4a3b5d1738554697bb99c81c62c427c289a239a88c01ce48073d55849",
   "plan_call_not_in_plan": "f870b444870ddbd4388e8b85941a383d9745ac8ad54b7813c16f41875b456c3f",
   "plan_cancel": "d3505c361b31efac0ab630c68e84df61a9a7fdc99840b0d2bd076497651fb14c",
-  "plan_challenge_live_call": "d8a5a0215756c2e4057bbeff7d2aff02c06c5cf81499e1ccbb73fd8d7c267767",
   "plan_challenge_next_session": "e84894af1699a5e16362b924d80668a0faf4d9ac5c8fe24d1b86b3801c9615b5",
-  "plan_challenge_questions": "9e3a827768410395a8fa4d24fc64c6e8640593beeac57d54a40543801d1a728a",
   "plan_challenge_won": "4919493b722f9a29fe37b8a7dc48eeb22642cc6fabc962b32419261621d719a8",
   "plan_change_about_more_lessons": "8606be470bcc9442d4a6e18af4cdff9dcfe25e04ea2bddb40666bf96bbfe28d8",
   "plan_change_activities_back": "7e45aab44a26813d6ecf486d39cf7971e7b935fda2cf8a3a291e89b180bfbe88",
@@ -179,7 +177,6 @@
   "plan_couldnt_check_changes": "3510a81d42f72132592cf0cb0e8f9ada77a04e39974d3dc280fb07aab5071072",
   "plan_course_complete": "54c1725cef636905c0382f495c4a737c03a6fb3719f31caa675d353d5acdc35b",
   "plan_daily_study_time": "7deec70724cda4ffcb78ea65b54fabcd62ec19d27e77264956499036cc690e66",
-  "plan_date_estimate": "3f82713c6f6507407917c1e31d70b3e2a2d1906062b0152151f7ef917683fdbc",
   "plan_date_estimate_spoken": "1e6bcb046568cebda44059bdf8a3d89885e46de5af6ef5caaa5f13e1209b4aab",
   "plan_date_range": "f52ed071a893aee457b60640ef30c3e6a36a7ec1700ccbeb49f142d39825d03a",
   "plan_date_to_be_confirmed": "e34074249c1c5eb3b243b50fbe03160c6d9dc8ef88f9649aebca10d6bfd7d6b2",
@@ -555,7 +552,6 @@
         <item quantity="many">Mancano circa %d giorni</item>
         <item quantity="other">Mancano circa %d giorni</item>
     </plurals>
-    <string name="plan_date_estimate">~%1$s</string>
     <string name="plan_date_estimate_spoken">Circa %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Termina il %1$s</string>
@@ -700,8 +696,6 @@
     <!-- Status beside a phase challenge the learner has won. -->
     <string name="plan_challenge_won">Vinta</string>
     <string name="plan_challenge_next_session">La prossima volta</string>
-    <string name="plan_challenge_questions">Domande su questa fase, senza suggerimenti</string>
-    <string name="plan_challenge_live_call">Una conversazione dal vivo in cui ti fai capire</string>
     <plurals name="plan_mock_exams_count">
         <item quantity="one">%d simulazione</item>
         <item quantity="many">%d simulazioni</item>

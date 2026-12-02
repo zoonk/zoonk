@@ -75,9 +75,7 @@
   "plan_cadence_weekly_recommended": "2ab7a618f0e677f6e9bc45db4153a7b0a5e4b4385787b2732d5dad2c281c2a54",
   "plan_call_not_in_plan": "7017d4d4110c529b93cb80c38eca09aa288680a10d520c2bce2cd57bff1b72f8",
   "plan_cancel": "4f8e8234a33f8e6a966fd36361c1ca533fc6ac2c7065e630b52bb546c7c7fba3",
-  "plan_challenge_live_call": "f7a6e77ab091ca4de038d0afe2c60b27853be1fb6d073985bb5e5416bf5ec149",
   "plan_challenge_next_session": "e79a49da40d0ce5a74e63d00199ae706182157c732d6eb91e7aae0f09944e151",
-  "plan_challenge_questions": "010e6153892ac2cac4a1dfcb584c43d4d64114a25f934abd3c38c4e5b5228edc",
   "plan_challenge_won": "8242ea9396f7409e4736f4f963f1620ad1a8f7d5d9c4c39338a8c5f1b5a55061",
   "plan_change_about_more_lessons": "2c7de3f0fe61c91ebbcd65ae6b7724d56cb42d4be46a4fb29d1c1da5bc8270cc",
   "plan_change_activities_back": "fcb79b8639b613f3704ddd2ddc62dbba47ee3210374e920a6a32ac2a9234c2ba",
@@ -179,7 +177,6 @@
   "plan_couldnt_check_changes": "22b78ac9b2b6a9e75ceae29f3718dae35245940c901db509c6bf3c963127cbf8",
   "plan_course_complete": "37b09c86d5aeb82d2ca3564a77870b96e84b6c70f940fe7c1babf0baaf72dd22",
   "plan_daily_study_time": "0cb8f19183f0794b0be3cc57b37c7b2425a702ce73abb852bf99d154d425a7a4",
-  "plan_date_estimate": "461a95866e0833f79cfe17676c81c516c94c32362fe681793491062027a53d04",
   "plan_date_estimate_spoken": "8252c831fba8ca789fdde2b4bfbfa29879b3ebf7f61d2079c70cab5b4fa2a4bd",
   "plan_date_range": "99a667755dd19b16dd930d9547ad636dc413d52fc1c9fac0d0bcae5cdd300ead",
   "plan_date_to_be_confirmed": "e624bd4835b6f0581a2c29f28e535a2ef19ba5071ede45c4c01c25a6e46aaae9",
@@ -549,7 +546,6 @@
     <plurals name="plan_days_left_estimate_spoken">
         <item quantity="other">약 %d일 남음</item>
     </plurals>
-    <string name="plan_date_estimate">%1$s쯤</string>
     <string name="plan_date_estimate_spoken">%1$s쯤</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">%1$s에 끝나요</string>
@@ -678,8 +674,6 @@
     <!-- Status beside a phase challenge the learner has won. -->
     <string name="plan_challenge_won">승리</string>
     <string name="plan_challenge_next_session">다음 학습 때</string>
-    <string name="plan_challenge_questions">힌트 없이 푸는 이번 단계의 문제</string>
-    <string name="plan_challenge_live_call">하고 싶은 말을 전하는 실시간 대화</string>
     <plurals name="plan_mock_exams_count">
         <item quantity="other">모의고사 %d회</item>
     </plurals>
