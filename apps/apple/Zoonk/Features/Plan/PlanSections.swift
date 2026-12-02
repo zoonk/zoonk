@@ -365,6 +365,16 @@ struct PlanMoreSection: View {
       PageSection {
         testRow
 
+        if listsPlaces, goal.kind == .exam {
+          PageLink(route: .mockChooser) {
+            Label {
+              Text("Mock exams", tableName: "Plan")
+            } icon: {
+              Image(systemName: AppTab.mockExam.systemImage)
+            }
+          }
+        }
+
         if listsPlaces {
           PlanStudyPlaceRows()
         }
