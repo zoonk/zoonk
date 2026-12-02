@@ -26,6 +26,7 @@ import { TodayNotice } from "./today-notice";
 import { TodayPractice } from "./today-practice";
 import { TodaySession } from "./today-session-card";
 import { TodayStatusRows } from "./today-status-rows";
+import { useRereadWhenLessonsReturn } from "./use-reread-when-lessons-return";
 import { isStopBeingWritten } from "./use-today-copy";
 
 export type { TodayHostNotices } from "./today-context";
@@ -116,6 +117,7 @@ export function TodayScreen({
   }, [analytics]);
 
   useLessonsBeingWritten({ actions, today });
+  useRereadWhenLessonsReturn({ reread: actions.reread, today });
 
   const poll = usePoll({
     active: isWaitingForOutlines(today),

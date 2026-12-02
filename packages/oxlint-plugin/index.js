@@ -1,6 +1,8 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
+import buddyInAsk from "./rules/buddy-in-ask.js";
 import focusVisibleOutlineStyle from "./rules/focus-visible-outline-style.js";
 import heldPressControl from "./rules/held-press-control.js";
+import motionReducedForm from "./rules/motion-reduced-form.js";
 import noCurrentPromptVersion from "./rules/no-current-prompt-version.js";
 import noCustomRetry from "./rules/no-custom-retry.js";
 import noDynamicTranslationKey from "./rules/no-dynamic-translation-key.js";
@@ -18,16 +20,21 @@ import noUncaughtTransitionAwait from "./rules/no-uncaught-transition-await.js";
 import oneAnswerOption from "./rules/one-answer-option.js";
 import oneGlyphButton from "./rules/one-glyph-button.js";
 import oneQuestionActionBar from "./rules/one-question-action-bar.js";
+import oneSoundPlayer from "./rules/one-sound-player.js";
+import oneStage from "./rules/one-stage.js";
 import paddingAroundMultilineStatements from "./rules/padding-around-multiline-statements.js";
 import shortcutKeys from "./rules/shortcut-keys.js";
+import storyNotDialog from "./rules/story-not-dialog.js";
 import tailwindCanonicalClasses from "./rules/tailwind-canonical-classes.js";
 
 /** @public */
 export default eslintCompatPlugin({
   meta: { name: "zoonk" },
   rules: {
+    "buddy-in-ask": buddyInAsk,
     "focus-visible-outline-style": focusVisibleOutlineStyle,
     "held-press-control": heldPressControl,
+    "motion-reduced-form": motionReducedForm,
     "no-current-prompt-version": noCurrentPromptVersion,
     "no-custom-retry": noCustomRetry,
     "no-dynamic-translation-key": noDynamicTranslationKey,
@@ -45,7 +52,10 @@ export default eslintCompatPlugin({
     "one-answer-option": oneAnswerOption,
     "one-glyph-button": oneGlyphButton,
     "one-question-action-bar": oneQuestionActionBar,
+    "one-sound-player": oneSoundPlayer,
+    "one-stage": oneStage,
     "shortcut-keys": shortcutKeys,
+    "story-not-dialog": storyNotDialog,
     "padding-around-multiline-statements": paddingAroundMultilineStatements,
     "tailwind-canonical-classes": tailwindCanonicalClasses,
   },

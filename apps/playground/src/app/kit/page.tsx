@@ -1,4 +1,5 @@
 import { KIT_PIECES } from "@/design-system/kit";
+import { HorizontalScroll } from "@zoonk/ui/components/horizontal-scroll";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
@@ -58,14 +59,20 @@ async function Kit({ searchParams }: Pick<PageProps<"/kit">, "searchParams">) {
         </div>
 
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-          <TabNav
-            label="State"
-            options={piece.states.map((option) => ({
-              href: kitHref({ device, piece: piece.id, state: option.id }),
-              isActive: option.id === state,
-              label: option.label,
-            }))}
-          />
+          <HorizontalScroll
+            className="-mx-4 -my-1.5 max-w-[calc(100%+2rem)] min-w-0 [--scroll-inset:--spacing(4)]"
+            labels={{ left: "Scroll left", right: "Scroll right" }}
+          >
+            <TabNav
+              className="mx-0 w-max min-w-full px-1.5 py-1.5"
+              label="State"
+              options={piece.states.map((option) => ({
+                href: kitHref({ device, piece: piece.id, state: option.id }),
+                isActive: option.id === state,
+                label: option.label,
+              }))}
+            />
+          </HorizontalScroll>
 
           <PreviewDeviceNav
             device={device}

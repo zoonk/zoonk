@@ -52,10 +52,10 @@ function wait(ms: number) {
 
 async function perform(actor: ActorHandle<TricksterActName>, take: Take, rate: number) {
   if (take === "smugThenDefeat") {
-    playSound("knock");
+    playSound("knock", { silent: false });
     await actor.play("smug", { playbackRate: rate });
     await wait(BEAT_BETWEEN_MS / rate);
-    playSound("shatter");
+    playSound("shatter", { silent: false });
     await actor.play("defeat", { playbackRate: rate });
     return;
   }
@@ -63,7 +63,7 @@ async function perform(actor: ActorHandle<TricksterActName>, take: Take, rate: n
   const sound = ACTS.find((act) => act.name === take)?.sound;
 
   if (sound) {
-    playSound(sound);
+    playSound(sound, { silent: false });
   }
 
   await actor.play(take, { playbackRate: rate });
