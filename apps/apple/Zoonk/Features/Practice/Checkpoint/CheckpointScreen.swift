@@ -444,7 +444,7 @@ private struct CheckpointResultView: View {
           continueButton(close)
         }
       } else {
-        PracticeTaskLayout(isResult: true) {
+        PracticeTaskLayout(isResult: true, centersContent: state.isDuel) {
           if state.isDuel {
             DuelShowdown(
               facts: facts, buddy: buddy, arrives: state.completion != nil,

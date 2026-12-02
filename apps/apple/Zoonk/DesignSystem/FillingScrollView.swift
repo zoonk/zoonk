@@ -2,9 +2,10 @@ import SwiftUI
 
 /// A scroll view whose content, when it fills the height, is at least as tall as the scroll view,
 /// so a part that waits at its bottom (a word bank) sits there and holds still while what's above it
-/// grows.
+/// grows. Centered, a short page sits in the middle of the room, as main's stage.
 struct FillingScrollView<Content: View>: View {
   var fillsHeight = false
+  var centersContent = false
   @ViewBuilder let content: Content
 
   @State private var visibleHeight: CGFloat?
@@ -13,7 +14,9 @@ struct FillingScrollView<Content: View>: View {
     ScrollViewReader { proxy in
       ScrollView {
         content
-          .frame(minHeight: fillsHeight ? visibleHeight : nil, alignment: .top)
+          .frame(
+            minHeight: fillsHeight || centersContent ? visibleHeight : nil,
+            alignment: centersContent ? .center : .top)
       }
       .onScrollGeometryChange(for: CGFloat.self, of: \.containerSize.height) { _, height in
         visibleHeight = height

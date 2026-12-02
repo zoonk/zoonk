@@ -113,7 +113,9 @@ struct ChallengeScreen: View {
     // played, as on main.
     let won = (challenge.isDuelIntro || isCall(challenge)) && challenge.status == .done
 
-    return PracticeTaskLayout(note: startNote(challenge)) {
+    return PracticeTaskLayout(
+      note: startNote(challenge), centersContent: challenge.isDuelIntro
+    ) {
       if challenge.isDuelIntro {
         DuelIntroStage(
           challenge: challenge, soundsEnabled: settings.preferences.value?.soundsEnabled ?? true

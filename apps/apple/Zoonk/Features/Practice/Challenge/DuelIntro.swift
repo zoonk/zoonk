@@ -14,7 +14,6 @@ struct DuelIntroStage: View {
   let soundsEnabled: Bool
 
   @Environment(\.celebrates) private var celebrates
-  @ScaledMetric(relativeTo: .largeTitle) private var size = 176.0
 
   private var won: Bool { challenge.status == .done }
 
@@ -31,7 +30,7 @@ struct DuelIntroStage: View {
         ? Text("Rematch", tableName: "Practice", comment: "Over a challenge's second go") : nil
     ) {
       him
-        .frame(width: size, height: size)
+        .frame(width: DuelStageSize.object, height: DuelStageSize.object)
     } readouts: {
       VStack(spacing: 24) {
         shield
@@ -72,17 +71,24 @@ struct DuelIntroStage: View {
         TricksterShieldPlates(broken: landed, segments: passMark, size: .band)
           .accessibilityHidden(landed == 0)
 
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        Group {
           if won, let result = challenge.result {
             Text(DuelCopy.rightOf(result.correct, total: result.total))
           } else {
-            Text(
-              "\(passMark) right to win", tableName: "Practice",
-              comment: "Under the Trickster's shield before a duel: the right answers that win it")
+            // Side by side while both fit whole, one over the other at the largest text.
+            ViewThatFits(in: .horizontal) {
+              HStack(alignment: .firstTextBaseline, spacing: 12) {
+                winLine(passMark)
+                Spacer(minLength: 0)
+                Text(questionsLine(questions))
+              }
 
-            Spacer(minLength: 0)
-
-            Text(questionsLine(questions))
+              VStack(alignment: .leading, spacing: 4) {
+                winLine(passMark)
+                Text(questionsLine(questions))
+              }
+              .frame(maxWidth: .infinity, alignment: .leading)
+            }
           }
         }
         .typeStyle(.body)
@@ -111,6 +117,12 @@ struct DuelIntroStage: View {
           "+\(points) Brain Power", tableName: "Practice",
           comment: "A challenge's Brain Power reward."))
     }
+  }
+
+  private func winLine(_ passMark: Int) -> Text {
+    Text(
+      "\(passMark) right to win", tableName: "Practice",
+      comment: "Under the Trickster's shield before a duel: the right answers that win it")
   }
 
   private func questionsLine(_ count: Int) -> LocalizedStringResource {

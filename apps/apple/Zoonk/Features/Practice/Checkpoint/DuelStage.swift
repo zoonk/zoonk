@@ -1,5 +1,10 @@
 import SwiftUI
 
+enum DuelStageSize {
+  /// Main's stage object keeps its size at every text size, so the words get the room.
+  static let object: CGFloat = 176
+}
+
 /// Main's stage: one object, its title, then what it holds, centered on the page.
 struct DuelStage<Object: View, Readouts: View>: View {
   let title: Text
@@ -106,9 +111,22 @@ struct DuelShowdown: View {
   let soundsEnabled: Bool
 
   @Environment(\.celebrates) private var celebrates
-  @ScaledMetric(relativeTo: .largeTitle) private var size = 176.0
+  @Environment(\.horizontalSizeClass) private var sizeClass
+  @ScaledMetric(relativeTo: .body) private var wideShield = 144.0
+  @ScaledMetric(relativeTo: .body) private var narrowShield = 96.0
+
+  private let size = DuelStageSize.object
 
   private var plays: Bool { arrives && celebrates }
+
+  /// Beside two other readouts on a phone the plates are narrower, so the row holds.
+  private var shieldWidth: CGFloat {
+    let won = facts.outcome == .won
+    let third = won ? facts.badge : facts.rematch != nil
+    let crowded = facts.brainPower > 0 && third && sizeClass == .compact
+
+    return min(crowded ? narrowShield : wideShield, 320)
+  }
 
   var body: some View {
     let won = facts.outcome == .won
@@ -154,7 +172,7 @@ struct DuelShowdown: View {
           TricksterShieldPlates(
             broken: won ? facts.passMark : facts.correct, segments: facts.passMark, size: .band
           )
-          .frame(width: facts.passMark > 6 ? 168 : 120)
+          .frame(width: shieldWidth)
         }
 
         if won, facts.badge {
@@ -163,8 +181,7 @@ struct DuelShowdown: View {
               "Trap hunter badge", tableName: "Practice",
               comment: "A badge for catching the Trickster's traps.")
           ) {
-            Image(systemName: "checkmark.magnifyingglass")
-              .font(.title3.weight(.medium))
+            TrapHunterMark()
               .foregroundStyle(.warningText)
               .frame(width: 44, height: 44)
               .background(Color.warning.opacity(0.25), in: .circle)
@@ -173,10 +190,11 @@ struct DuelShowdown: View {
       }
 
       if !won, let rematch = facts.rematch {
-        Label {
-          Text(rematch.title)
-        } icon: {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
           Image(systemName: rematch.passed ? "checkmark" : "arrow.counterclockwise")
+            .accessibilityHidden(true)
+          Text(rematch.title)
+            .multilineTextAlignment(.center)
         }
         .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
@@ -196,5 +214,18 @@ struct DuelShowdown: View {
         comment:
           "Under the shield of a lost quiz duel: the right answers the learner gave, of the number needed to win."
       )
+  }
+}
+
+/// Main's search-check: a magnifier with a check in its lens, which SF Symbols doesn't draw.
+private struct TrapHunterMark: View {
+  var body: some View {
+    Image(systemName: "magnifyingglass")
+      .font(.system(size: 20, weight: .medium))
+      .overlay {
+        Image(systemName: "checkmark")
+          .font(.system(size: 7, weight: .heavy))
+          .offset(x: -1.5, y: -1.5)
+      }
   }
 }

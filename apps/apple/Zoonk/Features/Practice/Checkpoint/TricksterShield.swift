@@ -110,8 +110,9 @@ struct TricksterShieldBar: View {
     let beat = state.feedback.map { $0.isCorrect ? DuelBeat.hit : .block }
 
     HStack(spacing: 12) {
+      // Grows with the text, up to main's 44 at the largest, so the plates keep their room.
       TricksterCharacter(faceOnly: true)
-        .frame(width: face, height: face)
+        .frame(width: min(face, 44), height: min(face, 44))
 
       TricksterShieldPlates(broken: state.broken, segments: state.plates, beat: beat)
       TricksterShieldRings(misses: state.misses, chances: state.chances, beat: beat)
