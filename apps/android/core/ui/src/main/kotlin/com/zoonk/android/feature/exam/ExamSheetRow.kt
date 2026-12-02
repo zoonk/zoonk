@@ -29,11 +29,11 @@ import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
  * it holds opens in a sheet under the same title.
  */
 @Composable
-internal fun ExamSheetRow(
+fun ExamSheetRow(
     @DrawableRes icon: Int,
     title: String,
     modifier: Modifier = Modifier,
-    trailing: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -43,7 +43,7 @@ internal fun ExamSheetRow(
         modifier = modifier,
         onClick = { open = true },
         leading = { MarkIcon(icon) },
-        meta = trailing?.let { { Text(it) } },
+        meta = trailing,
     )
 
     if (open) TitledSheet(title, onDismiss = { open = false }, content = content)

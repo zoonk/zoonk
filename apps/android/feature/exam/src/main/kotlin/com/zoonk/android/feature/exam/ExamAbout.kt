@@ -91,7 +91,7 @@ private fun ExamFormatRow(format: List<ExamFormatDay>) {
     ExamSheetRow(
         R.drawable.ic_calendar_month,
         title,
-        trailing = questions.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.exam_questions, it, it) },
+        trailing = questions.takeIf { it > 0 }?.let { { Text(pluralStringResource(R.plurals.exam_questions, it, it)) } },
     ) {
         Column {
             format.forEachIndexed { index, day ->

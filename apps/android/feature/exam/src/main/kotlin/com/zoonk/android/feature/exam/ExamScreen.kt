@@ -279,7 +279,7 @@ private fun MocksRow(
     ExamSheetRow(
         R.drawable.ic_timer,
         stringResource(R.string.exam_mocks_title),
-        trailing = if (taken > 0) pluralStringResource(R.plurals.exam_mocks_taken, taken, taken) else null,
+        trailing = if (taken > 0) ({ Text(pluralStringResource(R.plurals.exam_mocks_taken, taken, taken)) }) else null,
     ) {
         if (exam.hasMockColumns) MockColumnsChart(exam, navigator)
         if (entry) {
