@@ -5,6 +5,7 @@ import {
   activityBrainPowerSchema,
   missionMomentSchema,
 } from "@zoonk/core/sessions/completion-contract";
+import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { progressCelebrationShape } from "@zoonk/core/sessions/progress-celebration";
 import { CourseLevel, MistakeCause, MistakeStatus } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -155,6 +156,7 @@ export const mistakePracticeCompletionSchema = z
       }),
     missionMoment: missionMomentSchema.nullable(),
     seconds: z.number().int().min(0).meta({ description: "Learning time the run added to today" }),
+    story: completionStorySchema,
     total: z.number().int().min(0).meta({ description: "Answers the run counted" }),
   })
   .meta({ id: "MistakePracticeCompletion" });

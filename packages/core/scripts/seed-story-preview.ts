@@ -70,17 +70,23 @@ try {
           await tx.certificate.create({
             data: {
               code,
-              completedOn: new Date(),
+              completedOn: new Date(beat.certificate.completedOn),
+              courseLevel: beat.certificate.courseLevel,
               issuedAt: new Date(),
               key: blockId,
               kind: "course",
-              language: "en",
-              title: "Waves",
+              language: beat.certificate.language,
+              title: beat.certificate.title,
               userId: user.id,
             },
           });
 
-          return { ...beat, code, id: `certificate:${code}` };
+          return {
+            ...beat,
+            certificate: { ...beat.certificate, code },
+            code,
+            id: `certificate:${code}`,
+          };
         }
 
         if (beat.kind === "duelOutcome" && beat.outcome === "won") {

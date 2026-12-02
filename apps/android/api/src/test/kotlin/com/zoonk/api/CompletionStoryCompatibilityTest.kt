@@ -1,7 +1,9 @@
 package com.zoonk.api
 
 import com.zoonk.api.models.LibraryLessonCompletion
+import com.zoonk.api.models.MistakePracticeCompletion
 import com.zoonk.api.models.StudyBlockCompletion
+import com.zoonk.api.models.StudyStoryBeat
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
@@ -17,9 +19,17 @@ class CompletionStoryCompatibilityTest {
         scenarios.forEach { (name, response) ->
             if (name == "standalone-lesson") {
                 assertNotNull(ApiJson.decodeFromJsonElement<LibraryLessonCompletion>(response).story)
+            } else if (name == "mistake-practice") {
+                val practice = ApiJson.decodeFromJsonElement<MistakePracticeCompletion>(response)
+                val beat = practice.story.beats.single() as StudyStoryBeat.StudyStoryBeatDoneValue
+                assertEquals(1L, beat.value.mistakesFixed)
             } else {
                 val completion = ApiJson.decodeFromJsonElement<StudyBlockCompletion>(response)
                 assertEquals(name == "old-server", completion.story == null)
+                if (name == "certificate") {
+                    val beat = completion.story?.beats?.last() as StudyStoryBeat.StudyStoryBeatCertificateValue
+                    assertEquals("Quantum physics from scratch", beat.value.certificate.title)
+                }
             }
         }
     }

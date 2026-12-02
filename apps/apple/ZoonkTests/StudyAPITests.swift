@@ -5,6 +5,30 @@ import XCTest
 @testable import Zoonk
 
 final class StudyAPITests: XCTestCase {
+  func testCompletionStoriesDecodeFromSharedFixtures() throws {
+    let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("../../../packages/core/fixtures/completion-stories.json")
+    let objects = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+
+    let practiceData = try JSONSerialization.data(
+      withJSONObject: XCTUnwrap(objects["mistake-practice"]))
+    let practice = try JSONDecoder().decode(
+      Components.Schemas.MistakePracticeCompletion.self, from: practiceData)
+    guard case .StudyStoryBeatDone(let done)? = practice.story.beats.first else {
+      return XCTFail("Expected a Done beat")
+    }
+    XCTAssertEqual(done.mistakesFixed, 1)
+
+    let blockData = try JSONSerialization.data(withJSONObject: XCTUnwrap(objects["certificate"]))
+    let block = try JSONDecoder().decode(
+      Components.Schemas.StudyBlockCompletion.self, from: blockData)
+    guard case .StudyStoryBeatCertificate(let beat)? = block.story?.value1.beats.last else {
+      return XCTFail("Expected a certificate beat")
+    }
+    XCTAssertEqual(beat.certificate.title, "Quantum physics from scratch")
+  }
+
   func testCheckpointRefsKeepTheirKindWhenTheServerAddsFields() throws {
     let decoder = JSONDecoder()
     let mock = try decoder.decode(
