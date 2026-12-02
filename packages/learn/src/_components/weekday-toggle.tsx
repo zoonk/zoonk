@@ -10,7 +10,8 @@ export function WeekdayGrid({ children }: { children: React.ReactNode }) {
 
 /**
  * A day as a round toggle under its first letter: a study day filled, a day off a dashed ring, so
- * the week reads at a glance. Its name in full is what a screen reader says.
+ * the week reads at a glance. Its name in full is what a screen reader says. Where seven don't fit
+ * at full size, each shrinks and stays round, so the week keeps one row.
  */
 export function WeekdayToggle({
   weekday,
@@ -24,10 +25,12 @@ export function WeekdayToggle({
   return (
     <Toggle
       aria-label={formatWeekday(weekday)}
-      className="border-input text-muted-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground/90 data-[held=checked]:border-foreground data-[held=checked]:bg-foreground data-[held=checked]:text-background size-10 min-w-0 shrink-0 rounded-full border border-dashed px-0 capitalize aria-pressed:border-solid data-[held=checked]:border-solid"
+      className="border-input text-muted-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground/90 data-[held=checked]:border-foreground data-[held=checked]:bg-foreground data-[held=checked]:text-background aspect-square h-auto w-10 min-w-0 shrink rounded-full border border-dashed px-0 capitalize aria-pressed:border-solid data-[held=checked]:border-solid"
       {...props}
     >
-      <span aria-hidden="true">{formatWeekday(weekday, "narrow")}</span>
+      <span aria-hidden="true" data-slot="weekday-label">
+        {formatWeekday(weekday, "narrow")}
+      </span>
     </Toggle>
   );
 }
