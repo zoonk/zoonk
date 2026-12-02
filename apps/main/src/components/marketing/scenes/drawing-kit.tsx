@@ -88,7 +88,7 @@ export function Heap({
   words: readonly string[];
 }) {
   return (
-    <div className={cn("relative h-84 sm:h-108", className)}>
+    <div className={cn("relative h-84 sm:h-108", className)} data-overlap="pile">
       {words.slice(0, spots.length).map((word, index) => {
         const spot = spots[spreadIndex({ count: words.length, index, spots: spots.length })] ?? {
           left: 0,

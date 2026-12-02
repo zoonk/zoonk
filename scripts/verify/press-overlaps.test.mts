@@ -15,6 +15,7 @@ function line(
     left: box.left,
     name: `p "Text ${element}"`,
     overlay: false,
+    pile: null,
     right: box.left + 160,
     top: box.top,
     within: [],
@@ -50,6 +51,13 @@ describe("text over text", () => {
     );
 
     assert.deepEqual(findOverlaps([page, line(3, { left: 0, top: 5 }, { layer: 5 })]), []);
+  });
+
+  it("leaves a decorative pile's chips over each other, but not over the page's text", () => {
+    const chip = line(1, { left: 0, top: 0 }, { pile: 7 });
+
+    assert.deepEqual(findOverlaps([chip, line(2, { left: 20, top: 5 }, { pile: 7 })]), []);
+    assert.equal(findOverlaps([chip, line(3, { left: 20, top: 5 })]).length, 1);
   });
 
   it("leaves text inside the element whose own text it crosses", () => {
