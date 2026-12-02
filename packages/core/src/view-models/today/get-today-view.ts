@@ -29,6 +29,7 @@ import {
 import { type MockFundingView } from "../../plans/mock-funding-contract";
 import { daysBetween } from "../../plans/planner/plan-calendar";
 import { type PlanStatus } from "../../preparation/plan-status";
+import { withCappedNext } from "../../sessions/_utils/capped-next";
 import { type ReadStudyDay, readStudyDay } from "../../sessions/_utils/read-study-day";
 import { type TodayStudySessionInput } from "../../sessions/contract";
 import { type DayView } from "../../sessions/day-view";
@@ -41,7 +42,6 @@ import { loadAroundSession } from "./_utils/load-around-session";
 import { loadFocusTestSuggestion } from "./_utils/load-focus-test-suggestion";
 import { loadDayMockFunding } from "./_utils/load-mock-funding";
 import { hasStudiedOn } from "./_utils/studied-on-day";
-import { withTodayNext } from "./_utils/today-next";
 import { hasPronunciationDue } from "./_utils/today-pronunciation";
 import { type TodayNoticeKind, pickTodayNotice } from "./today-notice";
 import { type TodayWeeklyChallenge, type WeeklyActivityCard } from "./weekly-activity-card";
@@ -264,7 +264,13 @@ async function readAdmittedToday({
   ]);
 
   const { exam, lessonStates, shortPlan, studied } = sessionDay;
-  const studySession = await withTodayNext({ allowance, userId, view: sessionDay.studySession });
+
+  const { view: studySession } = await withCappedNext({
+    allowance,
+    userId,
+    view: sessionDay.studySession,
+  });
+
   const insight = around.insight.status === "ready" ? around.insight.insight : null;
 
   const lessonsToday = around.lessons

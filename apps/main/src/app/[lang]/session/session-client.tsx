@@ -38,6 +38,7 @@ import { NextStop, type NextStopLesson, type NextStopTap } from "@zoonk/learn/se
 import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
 import {
   type DayStep,
+  type NextStartAvailability,
   type StudyBlockDetail,
   type StudyDay,
   type StudySession,
@@ -178,6 +179,7 @@ function useApplyTap({ entry, tap }: { entry: DayEntry | null; tap: NextStopTap 
 
 export function SessionNextStopClient({
   alternative,
+  availability,
   buddy,
   day,
   generationId,
@@ -192,6 +194,8 @@ export function SessionNextStopClient({
   warmUp,
 }: {
   alternative: DayStep | null;
+  /** The cap holding this step, read with the day: shown before any tap. */
+  availability: NextStartAvailability | null;
   buddy: LearnerBuddy;
   day: StudyDay;
   generationId: string | null;
@@ -249,6 +253,7 @@ export function SessionNextStopClient({
         stop: navigation.stop,
       }}
       alternative={tapped ? null : alternative}
+      availability={own ? availability : null}
       block={drawn}
       blocks={day.blocks}
       exitHref={SESSION_EXIT_HREF}
