@@ -18,7 +18,11 @@ import { PageSectionLabel } from "../_components/page";
 import { type MindMapActions } from "./mind-map-actions";
 import { MIND_MAP_ROW_CLASS, MindMapRow } from "./mind-map-row";
 
-type FinishedChapterMapProps = { chapter: FinishedChapter };
+type FinishedChapterMapProps = {
+  /** On a screen that already says the chapter finished: the row alone, named "Mind map". */
+  bare?: boolean;
+  chapter: FinishedChapter;
+};
 
 const FinishedChapterMapContext = createContext<ComponentType<FinishedChapterMapProps> | null>(
   null,
@@ -36,7 +40,13 @@ export function FinishedChapterMapProvider({
 }
 
 /** After the day's moment, when the completion finished a chapter. */
-export function FinishedChapterMoment({ chapter }: { chapter: FinishedChapter | null }) {
+export function FinishedChapterMoment({
+  bare = false,
+  chapter,
+}: {
+  bare?: boolean;
+  chapter: FinishedChapter | null;
+}) {
   const ChapterMap = use(FinishedChapterMapContext);
 
   if (!chapter || !ChapterMap) {
@@ -44,7 +54,7 @@ export function FinishedChapterMoment({ chapter }: { chapter: FinishedChapter | 
   }
 
   // oxlint-disable-next-line react/static-components -- The host supplies a stable module-level component through context; nothing is created here.
-  return <ChapterMap chapter={chapter} />;
+  return <ChapterMap bare={bare} chapter={chapter} />;
 }
 
 function Unreachable({ onRetry, title }: { onRetry: () => void; title: string }) {
@@ -81,10 +91,11 @@ function RowSkeleton({ title }: { title: string }) {
   );
 }
 
-type FinishedChapterMapInput = { actions: MindMapActions; chapter: FinishedChapter; plus: boolean };
+type FinishedChapterMapInput = FinishedChapterMapProps & { actions: MindMapActions; plus: boolean };
 
 function ReadChapterMap({
   actions,
+  bare = false,
   chapter,
   onRetry,
   plus,
@@ -116,14 +127,16 @@ function ReadChapterMap({
 
   return (
     <section aria-labelledby={labelId} className="flex flex-col gap-1" data-slot="finished-chapter">
-      <PageSectionLabel id={labelId}>{t("Chapter finished")}</PageSectionLabel>
+      <PageSectionLabel className={cn(bare && "sr-only")} id={labelId}>
+        {t("Chapter finished")}
+      </PageSectionLabel>
       {view === null && <RowSkeleton title={chapter.title} />}
       {view === "unreachable" && <Unreachable onRetry={onRetry} title={chapter.title} />}
       {view !== null && view !== "unreachable" && (
         <MindMapRow
           actions={actions}
           onViewChange={setView}
-          place="finish"
+          place={bare ? "chapter" : "finish"}
           plus={plus}
           view={view}
         />
