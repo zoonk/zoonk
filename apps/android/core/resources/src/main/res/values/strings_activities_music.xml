@@ -109,9 +109,9 @@
     <!-- For TalkBack: one bar of the melody and its notes, like "Bar 1: E, E, F, G." -->
     <string name="activities_music_bar_notes">Bar %1$d: %2$s.</string>
 
-    <!-- The rhythm's tempo while one round plays, like "90 bpm · Round 1 of 2". -->
+    <!-- The rhythm's tempo while one round plays, like "90 beats a minute · Round 1 of 2". -->
     <string name="activities_music_rhythm_round">%1$d bpm · Round %2$d of %3$d</string>
-    <!-- The rhythm's tempo and how many times it repeats, like "90 bpm · 2 rounds". -->
+    <!-- The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds". -->
     <plurals name="activities_music_rhythm_rounds">
         <item quantity="one">%1$d bpm · %2$d round</item>
         <item quantity="other">%1$d bpm · %2$d rounds</item>
