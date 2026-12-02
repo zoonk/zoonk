@@ -32,8 +32,6 @@ extension WaitVisit {
 /// built like a lesson's question. Once what they wait for is ready they can still answer this card
 /// and read its reveal, but no new card is dealt.
 struct WaitQuiz: View {
-  static let revealRow = "waitQuizReveal"
-
   let dealt: DealtCard
   var goalID: String?
 
@@ -74,30 +72,16 @@ struct WaitQuiz: View {
       }
       .listRowBackground(Color.clear)
 
-      Group {
-        if let picked = dealt.picked {
-          let verdict = LessonVerdict.guess(isRight: isRight(picked))
-
-          VStack(alignment: .leading, spacing: 4) {
-            FeedbackVerdict(
-              Text(verdict.title), tone: verdict.tone,
-              symbol: verdict.tone == .neutral ? "sparkles" : nil)
-
-            Text(card.reveal)
-          }
-          .accessibilityElement(children: .combine)
-        } else {
-          Text(
-            "Just for fun. Your answers don't count.", tableName: "Onboarding",
-            comment:
-              "Under a quiz question shown while the learner waits for their course: a guess never counts. The quiz is a short side game of questions shown while the learner waits for their course. Use the same word for it in every string about it."
-          )
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        }
+      if dealt.picked == nil {
+        Text(
+          "Just for fun. Your answers don't count.", tableName: "Onboarding",
+          comment:
+            "Under a quiz question shown while the learner waits for their course: a guess never counts. The quiz is a short side game of questions shown while the learner waits for their course. Use the same word for it in every string about it."
+        )
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+        .listRowBackground(Color.clear)
       }
-      .id(Self.revealRow)
-      .listRowBackground(Color.clear)
     }
     .listRowSeparator(.hidden)
     .task(id: dealt.deck.id) {
@@ -123,8 +107,7 @@ struct WaitQuiz: View {
 
     warmUps.guessed(card: dealt.position, deckID: dealt.deck.id)
 
-    let verdict = LessonVerdict.guess(isRight: option.correct)
-    announcePolitely([String(localized: verdict.title), card.reveal].joinedSentences())
+    announcePolitely(WaitQuizVerdict.announcement(card: card, pickedID: option.id))
   }
 
   /// Main's `getResult`: the right answer once answered, and a wrong pick as the learner's guess.
@@ -139,8 +122,41 @@ struct WaitQuiz: View {
 
     return option.id == dealt.picked ? .guess : nil
   }
+}
 
-  private func isRight(_ optionID: String) -> Bool {
-    dealt.card.options.contains { $0.id == optionID && $0.correct }
+/// Main's `QuizVerdict`: a guess's verdict, placed in the wait's bar as a lesson's is, with the
+/// answer when the guess missed it, then the card's reveal.
+struct WaitQuizVerdict: View {
+  let card: WarmUpCard
+  let pickedID: String
+
+  private var right: WarmUpCard.OptionsPayloadPayload? {
+    card.options.first { $0.correct }
+  }
+
+  var verdict: LessonVerdict {
+    LessonVerdict.guess(isRight: right?.id == pickedID)
+  }
+
+  var body: some View {
+    VerdictBar(tone: verdict.tone) {
+      VerdictBarHeader(Text(verdict.title))
+
+      if let right, right.id != pickedID {
+        VerdictBarAnswer(text: AttributedString(right.text), spoken: right.text)
+      }
+
+      VerdictBarReason { Text(card.reveal) }
+    }
+  }
+
+  static func announcement(card: WarmUpCard, pickedID: String) -> String {
+    let shown = WaitQuizVerdict(card: card, pickedID: pickedID)
+    let answer = shown.right.flatMap {
+      $0.id == pickedID ? nil : String(localized: "Right answer: \($0.text)", table: "DesignSystem")
+    }
+
+    return [String(localized: shown.verdict.title), answer, card.reveal].compactMap { $0 }
+      .joinedSentences()
   }
 }

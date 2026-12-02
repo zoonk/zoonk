@@ -117,6 +117,46 @@ struct LessonAudioButton: View {
   }
 }
 
+/// Main's `PromptAudioControls`: a question asked by ear, at its top, the sound again, large, and
+/// the same sound slowed down. The bar's own button holds the P key, so these answer a press only.
+/// Both stay after the check.
+struct LessonPromptControls: View {
+  @Environment(\.lessonAudio) private var audio
+  @Environment(LessonPromptAudio.self) private var prompt
+
+  let url: URL
+
+  var body: some View {
+    let normal = prompt.isPlaying(url, slow: false)
+    let slow = prompt.isPlaying(url, slow: true)
+
+    HStack(spacing: 12) {
+      Button {
+        prompt.toggle(url, slow: false, audio: audio)
+      } label: {
+        Image(systemName: normal ? "pause.fill" : "speaker.wave.2")
+          .imageScale(.large)
+      }
+      .buttonStyle(.mainAction.round)
+      .controlSize(.extraLarge)
+      .accessibilityLabel(normal ? Self.pause : Text("Play again", tableName: "Player"))
+
+      Button {
+        prompt.toggle(url, slow: true, audio: audio)
+      } label: {
+        Image(systemName: slow ? "pause.fill" : "tortoise")
+      }
+      .buttonStyle(.outline.round)
+      .controlSize(.large)
+      .accessibilityLabel(slow ? Self.pause : Text("Play slowly", tableName: "Player"))
+    }
+  }
+
+  private static var pause: Text {
+    Text("Pause", tableName: "Player")
+  }
+}
+
 extension LanguageExercise {
   /// A learner who can't listen today reads a listening sentence, so it stays quiet.
   func promptAudio(cantListen: Bool) -> URL? {
@@ -143,6 +183,8 @@ extension LanguageExercise {
 @Observable
 final class LessonPromptAudio {
   private(set) var playing: URL?
+  /// The prompt plays at `LessonAudio.slowRate`.
+  private(set) var isSlow = false
   /// The prompt the screen in view shows, which Explain's foot replays too.
   private(set) var prompt: URL?
   @ObservationIgnored private var task: Task<Void, Never>?
@@ -158,12 +200,17 @@ final class LessonPromptAudio {
     }
   }
 
-  func toggle(_ url: URL, audio: LessonAudio) {
-    if playing == url {
+  /// `slow` picks a pace; without one, as the bar's button, a press stops either.
+  func toggle(_ url: URL, slow: Bool? = nil, audio: LessonAudio) {
+    if isPlaying(url, slow: slow) {
       stop(audio: audio)
     } else {
-      play(url, audio: audio, autoplay: false)
+      play(url, audio: audio, autoplay: false, slow: slow ?? false)
     }
+  }
+
+  func isPlaying(_ url: URL, slow: Bool? = nil) -> Bool {
+    playing == url && (slow == nil || slow == isSlow)
   }
 
   private func stop(audio: LessonAudio) {
@@ -174,12 +221,13 @@ final class LessonPromptAudio {
     audio.stop()
   }
 
-  private func play(_ url: URL, audio: LessonAudio, autoplay: Bool) {
+  private func play(_ url: URL, audio: LessonAudio, autoplay: Bool, slow: Bool = false) {
     task?.cancel()
     playing = url
+    isSlow = slow
     task = Task {
       guard !Task.isCancelled else { return }
-      await audio.play(url, autoplay: autoplay)
+      await audio.play(url, rate: slow ? LessonAudio.slowRate : 1, autoplay: autoplay)
 
       if !Task.isCancelled {
         playing = nil
@@ -573,6 +621,10 @@ struct ArrangeWordsView<WayOut: View>: View {
           )
           .typeStyle(.question)
           .accessibilityAddTraits(.isHeader)
+
+          if let url = exercise.promptAudio(cantListen: cantListen) {
+            LessonPromptControls(url: url)
+          }
         } else {
           VStack(alignment: .leading, spacing: 8) {
             Chip(

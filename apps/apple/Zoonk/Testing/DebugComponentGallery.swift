@@ -624,14 +624,35 @@
 
       ForEach(
         [
-          ("Correct", VerdictTone.right), ("Not graded", .neutral), ("Almost", .almost),
+          ("Correct!", VerdictTone.right), ("Not graded", .neutral), ("Almost there", .almost),
           ("Not quite", .wrong),
         ], id: \.0
       ) { title, tone in
-        FeedbackVerdict(Text(verbatim: title), tone: tone) {
-          Text(verbatim: "3 right in a row")
+        VerdictBar(tone: tone) {
+          VerdictBarHeader(Text(verbatim: title)) {
+            if tone == .right {
+              VerdictBarStreak(count: 3)
+            } else if tone == .almost {
+              VerdictBarCount(right: 2, total: 3)
+            } else if tone == .wrong {
+              VerdictBarSave(save: .saved)
+            }
+          }
+
+          if tone == .wrong {
+            VerdictBarAnswer(
+              text: VerdictDiff.text([
+                .init(kind: .same, text: "Je "), .init(kind: .wrong, text: "suis"),
+                .init(kind: .right, text: "ai"), .init(kind: .same, text: " faim"),
+              ]),
+              spoken: "J'ai faim")
+          }
+
+          VerdictBarReason { Text(verbatim: "Hunger is something you have in French.") }
+          VerdictExplainRow {}
         }
-        .feedbackPanel()
+        .padding(16)
+        .background(tone.tint, in: .rect(cornerRadius: Radius.lg))
       }
     }
   }

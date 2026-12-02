@@ -13824,7 +13824,10 @@
     "Sounds" : {},
     "This question was already checked a few times today, so this answer doesn't count." : {
       "comment" : "Under “Not checked this time”, over a sample answer the learner can compare theirs with."
-    }
+    },
+    "Pause" : {},
+    "Play again" : {},
+    "Play slowly" : {}
   },
   "version" : "1.0"
 }

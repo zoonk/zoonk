@@ -134,6 +134,7 @@ struct TutorAskToolbarItem: ToolbarContent {
 struct TutorAskButton: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var summary
+  @Environment(\.opensTutor) private var opensTutor
 
   let scope: TutorScope
   var quote: String?
@@ -142,7 +143,13 @@ struct TutorAskButton: View {
     // The router presents the panel over the screen: the button can sit in a pane or a bar that a
     // resize draws again, and the panel stays.
     Button {
-      router.present(.tutor(scope, quote: quote))
+      let sheet = AppSheet.tutor(scope, quote: quote)
+
+      if let opensTutor {
+        opensTutor(sheet)
+      } else {
+        router.present(sheet)
+      }
     } label: {
       TutorAskLabel()
     }
@@ -189,4 +196,20 @@ extension View {
       .buttonStyle(.outline.icon)
       .controlSize(.large)
   }
+}
+
+/// Where the buddy's button opens its panel when the router can't yet, from inside another sheet.
+/// One per sheet, so any two are equal and a new closure on each update doesn't redraw the button.
+struct OpenTutorAction: Equatable {
+  let open: @MainActor (AppSheet) -> Void
+
+  @MainActor func callAsFunction(_ sheet: AppSheet) {
+    open(sheet)
+  }
+
+  static func == (lhs: Self, rhs: Self) -> Bool { true }
+}
+
+extension EnvironmentValues {
+  @Entry var opensTutor: OpenTutorAction?
 }

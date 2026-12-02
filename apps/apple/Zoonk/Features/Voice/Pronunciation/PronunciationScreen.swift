@@ -143,7 +143,7 @@ private struct PronunciationRoundView: View {
 
         QuestionSpread(
           readableWidth: PracticeLayout.readableWidth, spacing: 24, note: note(state)?.note,
-          usesPracticeBar: true
+          band: band(state, word: word), usesPracticeBar: true
         ) {
           EmptyView()
         } stimulus: {
@@ -210,13 +210,19 @@ private struct PronunciationRoundView: View {
 
   @ViewBuilder
   private func wordStatus(_ state: PronunciationRound.WordState) -> some View {
-    switch state {
-    case .graded(let grade):
-      GradeNote(grade: grade)
-    case .ready(let notice):
-      if case .limit(let limit) = notice, !recorder.isRecording {
-        LimitNotice(limit: limit)
-      }
+    if case .ready(let notice) = state, case .limit(let limit) = notice, !recorder.isRecording {
+      LimitNotice(limit: limit)
+    }
+  }
+
+  private func band(_ state: PronunciationRound.WordState, word: PronunciationRound.Word)
+    -> BarBand?
+  {
+    guard case .graded(let grade) = state else { return nil }
+    let verdict = PracticeVerdict(isCorrect: grade.isCorrect)
+
+    return BarBand(tone: verdict.tone, arrives: true) {
+      GradeVerdict(grade: grade, word: word.word)
     }
   }
 
@@ -259,7 +265,7 @@ private struct PronunciationRoundView: View {
   private func announcement(_ state: PronunciationRound.WordState) -> String? {
     switch state {
     case .graded(let grade):
-      return grade.verdict
+      return grade.verdict(word: round?.current?.word)
     case .ready(let notice):
       guard !recorder.isRecording, case .limit(let limit) = notice else {
         return nil
@@ -379,32 +385,43 @@ private struct RoundMeter: View {
   }
 }
 
-private struct GradeNote: View {
+/// A take's verdict, placed in the bar as a lesson's is. On a miss its one line is what we heard,
+/// struck, beside the word.
+private struct GradeVerdict: View {
   let grade: PronunciationRound.Grade
+  let word: String
 
   var body: some View {
-    if grade.isCorrect {
-      Label {
-        Text(grade.verdict)
-      } icon: {
-        Image(systemName: "checkmark.circle.fill")
+    let verdict = PracticeVerdict(isCorrect: grade.isCorrect)
+
+    VerdictBar(tone: verdict.tone) {
+      VerdictBarHeader(Text(verdict.label))
+
+      if !grade.isCorrect, !grade.transcript.isEmpty {
+        VerdictBarAnswer(
+          text: VerdictDiff.text([
+            VerdictDiff.Part(kind: .wrong, text: grade.transcript),
+            VerdictDiff.Part(kind: .right, text: word),
+          ]),
+          spoken: word)
       }
-      .typeStyle(.body.weight(.semibold))
-      .foregroundStyle(.successText)
-    } else {
-      Text(grade.verdict)
-        .typeStyle(.body.weight(.semibold))
     }
   }
 }
 
 extension PronunciationRound.Grade {
-  fileprivate var verdict: String {
-    isCorrect
-      ? String(localized: "That sounded right", table: "Voice", comment: "A word said right")
-      : String(
-        localized: "We heard “\(transcript)”", table: "Voice",
-        comment: "What the grader heard when a word didn't sound right")
+  /// The bar whole, once, with what we heard, which the bar shows struck.
+  fileprivate func verdict(word: String?) -> String {
+    let label = String(localized: PracticeVerdict(isCorrect: isCorrect).label)
+
+    guard !isCorrect, !transcript.isEmpty else { return label }
+
+    let heard = String(
+      localized: "We heard “\(transcript)”", table: "Voice",
+      comment: "What the grader heard when a word didn't sound right")
+    let right = word.map { String(localized: "Right answer: \($0)", table: "DesignSystem") }
+
+    return [label, heard, right].compactMap { $0 }.joinedSentences()
   }
 }
 

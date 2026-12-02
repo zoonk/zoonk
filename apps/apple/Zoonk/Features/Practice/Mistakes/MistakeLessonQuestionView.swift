@@ -75,26 +75,17 @@ struct MistakeLessonQuestionView: View {
 
   private var announcement: String? {
     guard let shown = ShownVerdict(state) else { return nil }
-    let verdict = LessonBarVerdict.announcement(
+    return LessonBarVerdict.announcement(
       shown, language: nil, answersOnCanvas: shown.answersOnCanvas(activityRenderers),
       comesBack: false)
-    return [verdict, drillReasonLine].compactMap { $0 }.joinedSentences()
   }
 
-  /// A drill's own reason stands in for the feedback in the bar: saying "I'm not sure" on a
-  /// no-guessing drill, or the trap a trap drill's miss fell for.
-  private var drillReasonLine: String? {
-    if grade?.notSure == true, entry.drill.kind == .noGuessing {
-      return String(
-        localized: "Good call. Saying you're not sure beats a guess.", table: "Practice",
-        comment: "After saying 'I'm not sure' in a no-guessing drill.")
-    }
-
-    return grade?.trap.map {
-      String(
-        localized: "The trap: \($0)", table: "Practice",
-        comment: "The misconception a trap drill's wrong answer fell for.")
-    }
+  /// What the notebook adds to Explain: a drill's own note (saying "I'm not sure" on a no-guessing
+  /// drill, the trap a trap drill's miss fell for) and what the "Fixed" mark can't say.
+  private var hasNotes: Bool {
+    guard let grade else { return false }
+    return DrillAnswerNotes.has(drill: entry.drill, notSure: grade.notSure, trap: grade.trap)
+      || FixedMistakesNote.has(grade)
   }
 
   private var band: BarBand? {
@@ -104,20 +95,16 @@ struct MistakeLessonQuestionView: View {
       LessonBarVerdict(
         shown: shown, language: nil,
         save: grade?.fixedMistakeIds.isEmpty == false ? .fixed : nil,
-        reason: drillReasonLine.map { Text(LessonRichText.typeset($0).text) },
         explain: explains(shown) ? { isExplaining = true } : nil)
     }
   }
 
   private func explains(_ shown: ShownVerdict) -> Bool {
-    let laterDay = grade?.fixedMistakeIds.isEmpty != false && grade?.requiresLaterDay == true
-
-    return laterDay
+    hasNotes
       || shown.explains(
         language: nil, answersOnCanvas: shown.answersOnCanvas(activityRenderers),
         boardMisses: LessonExplainView.boardMisses(shown, work: work) != nil, hasRecap: false,
         canExplainAnswer: false)
-      || (drillReasonLine != nil && shown.reason(language: nil).reason != nil)
   }
 
   private func goOn() {
@@ -229,17 +216,16 @@ struct MistakeLessonQuestionView: View {
     .onDisappear { sounds.stop() }
     .sheet(isPresented: $isExplaining) {
       if let shown = ShownVerdict(state) {
-        VerdictExplainSheet(close: { isExplaining = false }) {
+        PracticeExplainSheet(close: { isExplaining = false }) {
           LessonExplainView(
             shown: shown, store: nil, recap: nil,
-            notes: AnyView(
-              Group {
-                if drillReasonLine != nil, let reason = shown.reason(language: nil).reason {
-                  LessonRichText(reason)
-                    .typeStyle(.reading)
-                }
-                if let grade { FixedMistakesNote(grade: grade) }
-              }))
+            notes: grade.map { grade in
+              AnyView(
+                Group {
+                  DrillAnswerNotes(drill: entry.drill, notSure: grade.notSure, trap: grade.trap)
+                  FixedMistakesNote(grade: grade)
+                })
+            })
         } bar: {
           actionRow
         }

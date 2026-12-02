@@ -202,8 +202,6 @@ struct LessonBarVerdict: View {
   let language: String?
   var save: VerdictSave?
   var streak: Int?
-  /// The screen's own reason, such as the trap a drill's miss fell for, in the feedback's place.
-  var reason: Text?
   var explain: (() -> Void)?
 
   var body: some View {
@@ -227,9 +225,7 @@ struct LessonBarVerdict: View {
         VerdictBarAnswer(text: line.text, spoken: line.spoken, missing: answer.isMissing)
       }
 
-      if let reason {
-        VerdictBarReason { reason }
-      } else if let unchecked = shown.uncheckedReason {
+      if let unchecked = shown.uncheckedReason {
         VerdictBarReason { Text(unchecked) }
       } else if let reason = shown.reason(language: language).reason {
         VerdictBarReason { LessonRichText(reason) }

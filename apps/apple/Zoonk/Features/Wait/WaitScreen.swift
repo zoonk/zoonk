@@ -95,13 +95,8 @@ struct WaitScreen<Status: View, Progress: View, Extra: View>: View {
   }
 
   private func list(_ deal: WaitDeal) -> some View {
-    ScrollViewReader { proxy in
-      ZoonkList {
-        WaitSections(deal: deal, goalID: goalID, status: status, progress: progress)
-      }
-      .onChange(of: visit.guesses) {
-        withAnimation { proxy.scrollTo(WaitQuiz.revealRow) }
-      }
+    ZoonkList {
+      WaitSections(deal: deal, goalID: goalID, status: status, progress: progress)
     }
     .waitBar(bar(.page, deal))
   }
@@ -298,6 +293,14 @@ struct WaitBar<Extra: View>: View {
     ready == nil && library == nil && slot == nil && Extra.self == EmptyView.self
   }
 
+  /// A guess's verdict, over the bar's buttons, on the quiz's own page.
+  var band: BarBand? {
+    guard place == .page, page == .quiz, let dealt, let picked = dealt.picked else { return nil }
+    let verdict = WaitQuizVerdict(card: dealt.card, pickedID: picked)
+
+    return BarBand(tone: verdict.verdict.tone, arrives: true) { verdict }
+  }
+
   var body: some View {
     VStack(spacing: 12) {
       if let ready {
@@ -421,16 +424,45 @@ private struct LibraryCourseRow: View {
 
 extension View {
   func waitBar<Extra: View>(_ bar: WaitBar<Extra>) -> some View {
-    safeAreaBar(edge: .bottom) {
-      if !bar.isEmpty {
-        bar
+    modifier(WaitBarPlacement(bar: bar))
+  }
+}
+
+private struct WaitBarPlacement<Extra: View>: ViewModifier {
+  let bar: WaitBar<Extra>
+
+  @State private var pageHeight: CGFloat = 0
+
+  func body(content: Content) -> some View {
+    let band = bar.band
+
+    content
+      .onGeometryChange(for: CGFloat.self, of: \.size.height) { pageHeight = $0 }
+      .safeAreaBar(edge: .bottom) {
+        if !bar.isEmpty || band != nil {
+          VStack(spacing: 16) {
+            if let band {
+              BarBandView(band: band, pageHeight: pageHeight)
+            }
+
+            if !bar.isEmpty {
+              bar
+            }
+          }
           .keepsOffFold()
           .scenePadding(.horizontal)
-          .padding(.vertical, 10)
+          .padding(.top, band == nil ? 10 : 16)
+          .padding(.bottom, 10)
+          .background {
+            if let band {
+              Color.clear.barBackdrop(tone: band.tone)
+            }
+          }
+          .bandArrival(band)
+        }
       }
-    }
-    // Its outlined buttons are see-through, so what scrolls under the bar stops at its edge.
-    .scrollEdgeEffectStyle(.hard, for: .bottom)
+      // Its outlined buttons are see-through, so what scrolls under the bar stops at its edge.
+      .scrollEdgeEffectStyle(.hard, for: .bottom)
   }
 }
 

@@ -31,6 +31,7 @@ struct ZoonkButtonStyle: ButtonStyle {
   var isIcon = false
   var edge: HorizontalEdge?
   var isTight = false
+  var isRound = false
 
   /// Main's `size="icon"`: a square as tall as the size, for a label that is only an icon.
   var icon: ZoonkButtonStyle {
@@ -48,6 +49,13 @@ struct ZoonkButtonStyle: ButtonStyle {
 
   var endsRow: ZoonkButtonStyle { onEdge(.trailing) }
 
+  /// Main's `rounded-full` icon button: a disc.
+  var round: ZoonkButtonStyle {
+    var style = icon
+    style.isRound = true
+    return style
+  }
+
   /// Main's `px-3` on a large button, for the quieter of two answers on a phone's bar, so the main
   /// action beside it keeps the larger part.
   var tight: ZoonkButtonStyle { ZoonkButtonStyle(variant: variant, isTight: true) }
@@ -55,7 +63,7 @@ struct ZoonkButtonStyle: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
     ZoonkButton(
       configuration: configuration, variant: variant, isIcon: isIcon, edge: edge,
-      isTight: isTight
+      isTight: isTight, isRound: isRound
     )
     .layoutAction(configuration.role == .destructive ? "destructive" : variant.layoutName)
   }
@@ -66,6 +74,7 @@ struct ZoonkButtonStyle: ButtonStyle {
     case .mini: 24
     case .small: 30
     case .regular: 36
+    case .extraLarge: 56
     default: 44
     }
   }
@@ -111,10 +120,12 @@ private struct ZoonkButton: View {
   let isIcon: Bool
   let edge: HorizontalEdge?
   let isTight: Bool
+  let isRound: Bool
 
   var body: some View {
     let shape = RoundedRectangle(
-      cornerRadius: isSmall && !isIcon ? Radius.md : Radius.lg, style: .continuous)
+      cornerRadius: isRound ? side / 2 : isSmall && !isIcon ? Radius.md : Radius.lg,
+      style: .continuous)
 
     configuration.label
       // A button's icon stays at its words when they wrap, never above them as a row's does.

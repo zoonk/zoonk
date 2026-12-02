@@ -110,21 +110,21 @@ struct DrillIdeaActions: View {
   }
 }
 
-/// Fixed entries leave the notebook, and an answer can fix more than the mistake it replays when
-/// others were the same mistake; a right answer on the day of the miss fixes nothing yet. Drawn as
-/// the lesson's own note under a verdict ("Saved to your mistakes"), as on the web and Android.
+/// What the verdict's "Fixed" mark can't say, for Explain: how many entries one answer fixed, as
+/// an answer can fix more than the mistake it replays when others were the same mistake, or why a
+/// right answer on the day of the miss fixed none yet.
 struct FixedMistakesNote: View {
   let grade: MistakePracticeGrade
+
+  static func has(_ grade: MistakePracticeGrade) -> Bool {
+    grade.fixedMistakeIds.count > 1 || grade.requiresLaterDay
+  }
 
   var body: some View {
     let count = grade.fixedMistakeIds.count
 
     Group {
-      if count == 1 {
-        Text(
-          "Mistake fixed. It leaves your notebook.", tableName: "Practice",
-          comment: "After answering a saved mistake right.")
-      } else if count > 1 {
+      if count > 1 {
         Text(
           "\(count) mistakes fixed. They leave your notebook.", tableName: "Practice",
           comment:
@@ -147,6 +147,11 @@ struct DrillAnswerNotes: View {
   let drill: PracticeDrill?
   let notSure: Bool
   let trap: String?
+
+  /// Whether there's a note to show, which Explain then holds.
+  static func has(drill: PracticeDrill?, notSure: Bool, trap: String?) -> Bool {
+    (notSure && drill?.kind == .noGuessing) || trap != nil
+  }
 
   var body: some View {
     if notSure, drill?.kind == .noGuessing {

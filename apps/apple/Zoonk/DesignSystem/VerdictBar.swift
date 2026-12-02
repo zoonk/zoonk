@@ -52,10 +52,9 @@ enum VerdictTone: Equatable, Sendable {
   }
 }
 
-/// What a miss did to the notebook: `pending` keeps the mark's room until the save is known.
+/// What an answer did to the notebook.
 enum VerdictSave: Equatable, Sendable {
   case fixed
-  case pending
   case saved
 }
 
@@ -184,10 +183,8 @@ struct VerdictBarSave: View {
       glyph
     }
     .labelStyle(.titleAndIcon)
-    .opacity(save == .pending ? 0 : 1)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(name)
-    .accessibilityHidden(save == .pending)
   }
 
   private var glyph: some View {
