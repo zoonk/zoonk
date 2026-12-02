@@ -3,7 +3,14 @@
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { Button } from "@zoonk/ui/components/button";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
-import { CloudOffIcon, ImageIcon, MicOffIcon, PenOffIcon, ZapIcon } from "lucide-react";
+import {
+  CloudOffIcon,
+  ImageIcon,
+  MicOffIcon,
+  PenOffIcon,
+  RotateCcwIcon,
+  ZapIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PlayerContentFrame } from "../components/step-layouts";
 import { focusLessonAfterTurn } from "./_utils/lesson-focus";
@@ -69,9 +76,22 @@ export function LessonNotice() {
     );
   }
 
+  if (screen.secondTry && state.phase === "playing") {
+    return (
+      <PlayerContentFrame className="pt-4">
+        <Eyebrow icon={<RotateCcwIcon aria-hidden="true" />}>
+          {t({
+            description:
+              "Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.",
+            message: "Second try",
+          })}
+        </Eyebrow>
+      </PlayerContentFrame>
+    );
+  }
+
   switch (state.notice) {
     case "selfCorrect":
-      // Drawn with what the check adds (`CheckAdditions`), so nothing above the answer moves.
       return null;
     case "answerNotSaved":
       return (

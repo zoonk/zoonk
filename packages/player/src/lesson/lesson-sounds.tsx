@@ -8,11 +8,12 @@ export function LessonSounds() {
   const { soundsEnabled } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
   const previousPhase = useRef(state.phase);
+  const missedTry = state.missedTry !== null;
   const stepId = screen.step?.id;
   const isCorrect = stepId ? state.results[stepId]?.isCorrect : undefined;
 
   useEffect(() => {
-    preloadSounds(["right", "miss", "done"]);
+    preloadSounds(["select", "right", "miss", "done"]);
   }, []);
 
   useEffect(() => {
@@ -29,6 +30,12 @@ export function LessonSounds() {
       playSound(isCorrect ? "right" : "miss", { silent: !soundsEnabled });
     }
   }, [isCorrect, soundsEnabled, state.phase, state.reviewing]);
+
+  useEffect(() => {
+    if (missedTry) {
+      playSound("miss", { silent: !soundsEnabled });
+    }
+  }, [missedTry, soundsEnabled]);
 
   return null;
 }

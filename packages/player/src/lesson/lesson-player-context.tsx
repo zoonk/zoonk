@@ -37,6 +37,8 @@ export type LessonPlayerActions = {
   skipSpeaking: (stepIds: string[], options: { opening: boolean }) => void;
   skipSteps: (stepIds: string[]) => void;
   startRecording: () => void;
+  /** Hands back a missed answer the learner fixes themselves, its verdict put away. */
+  tryAgain: () => void;
   submitSpokenAnswer: (input: {
     attemptId: string;
     audio: Blob;

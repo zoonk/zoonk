@@ -141,7 +141,6 @@ export function DialogueSimulatorActivity({
       <PlayerChoiceSceneOptions
         ariaLabel={t("Your reply")}
         isChecked={isChecked}
-        keepsEveryOption
         onSelect={(id) =>
           onAnswerChange(id === selectedId ? null : { ids: [id], kind: "selection" })
         }
