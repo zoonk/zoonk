@@ -231,21 +231,35 @@ export const CHARACTER_ACTS: readonly CharacterAct[] = [
     character: "trickster",
     does: "A squint lowers his lids, the far brow climbs, the grin widens, a two-beat chuckle runs through his body and arms, the crown cocks and the tail swishes.",
     name: "Smug",
-    when: "A challenge's intro, a duel's miss, a challenge lost.",
+    when: "A challenge's intro, and a duel's miss with the `knock` sound.",
+  },
+  {
+    act: "flinch",
+    character: "trickster",
+    does: "His eyes dart to the new crack, a wince shuts them as the shield arm jolts a beat later, his brows jump, the crown hops and the tail curls last, while three sparks flare at the crack and fade. He lands sly.",
+    name: "Flinch",
+    when: "A duel's right answer, with the `crack` sound.",
   },
   {
     act: "sly",
     character: "trickster",
     does: "A blink, his face swapping while his eyes are shut (the grin drops, the lids lift), the crown and the tail easing back after it. From sly it's only a blink.",
     name: "Back to sly",
-    when: "A duel's answer that got past him.",
+    when: "From smug back to his running face, where no flinch plays.",
   },
   {
     act: "defeat",
     character: "trickster",
     does: "A take (eyes wide, brows high, the crown hopping), a held beat, eyes shut through the swap, then the slump: the arms drop a frame apart, the tail wilts, the crown slides over his brow last, a sigh, a drop of sweat.",
     name: "Defeated",
-    when: "A challenge won.",
+    when: "A challenge won, with the `shatter` sound.",
+  },
+  {
+    act: "triumph",
+    character: "trickster",
+    does: "A squint and a widening grin, the shield pushes out and comes back whole, lifts toward the learner while a glint crosses it, and a chuckle runs through his body.",
+    name: "Triumph",
+    when: "A challenge lost, with the `encore` sound.",
   },
 ];
 

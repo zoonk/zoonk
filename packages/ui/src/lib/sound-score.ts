@@ -52,7 +52,7 @@ export const SOUNDS = {
       },
     ],
     room: 0.1,
-    use: "A right answer in a duel, in right's place",
+    use: "A right answer in a duel",
   },
   day: {
     haptics: [{ at: 0, kind: "success" }],
@@ -93,7 +93,7 @@ export const SOUNDS = {
       { at: 0.58, decay: 0.4, gain: 0.08, pitch: "E6", voice: "bell" },
     ],
     room: 0.14,
-    use: "The Trickster wins",
+    use: "A duel lost: he wins",
   },
   fanfare: {
     haptics: [
@@ -119,7 +119,7 @@ export const SOUNDS = {
     level: -5,
     notes: [{ at: 0, decay: 0.08, pitch: "D4", voice: "knock" }],
     room: 0.08,
-    use: "A wrong answer in a duel, in miss's place",
+    use: "A wrong answer in a duel",
   },
   level: {
     haptics: [{ at: 0, kind: "success" }],
@@ -192,7 +192,7 @@ export const SOUNDS = {
       { at: 0.78, decay: 0.8, gain: 0.1, pitch: "C7", voice: "bell" },
     ],
     room: 0.2,
-    use: "The Trickster's shield breaks, in done's place",
+    use: "A duel won: his shield breaks",
   },
   theme: {
     haptics: [],
