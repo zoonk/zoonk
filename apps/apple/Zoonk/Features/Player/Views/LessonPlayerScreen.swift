@@ -453,19 +453,18 @@ private struct LessonPlayerContent: View {
       }
     }
 
-    Toggle(
-      isOn: Binding {
-        store.soundsEnabled
-      } set: {
-        store.setSoundsEnabled($0)
-      }
-    ) {
+    // iOS 27's toolbar overflow menu shows a Toggle disabled, so the switch is a button whose
+    // speaker says whether sounds are on.
+    Button {
+      store.setSoundsEnabled(!store.soundsEnabled)
+    } label: {
       Label {
         Text("Sounds", tableName: "Player")
       } icon: {
-        Image(systemName: "speaker.wave.2")
+        Image(systemName: store.soundsEnabled ? "speaker.wave.2" : "speaker.slash")
       }
     }
+    .accessibilityAddTraits(store.soundsEnabled ? [.isToggle, .isSelected] : .isToggle)
 
     if state.canSkipWriting {
       Button {
