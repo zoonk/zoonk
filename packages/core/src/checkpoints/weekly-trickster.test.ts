@@ -119,7 +119,12 @@ describe("the weekly Trickster", () => {
     expect(first).toMatchObject({
       completion: {
         checkpoint: { passed: false, total: 3, weeklyActivity: "trickster" },
-        story: { beats: [{ brainPower: 2, kind: "duelOutcome", outcome: "lost", passMark: 4 }] },
+        story: {
+          beats: [
+            { brainPower: 2, kind: "duelOutcome", outcome: "lost", passMark: 4 },
+            { key: "aviator", kind: "milestone", milestoneKind: "glasses" },
+          ],
+        },
       },
       status: "ready",
     });
@@ -192,6 +197,42 @@ describe("the weekly Trickster", () => {
     await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
       status: "done",
     });
+  });
+
+  it("awards the Aviator glasses for a first weekly win, once", async () => {
+    const { answer, block, finish, user } = await setup();
+
+    await expect(getCheckpoint(block.id)).resolves.toMatchObject({
+      checkpoint: { reward: { glasses: "aviator" } },
+    });
+
+    await answer(block.id, [true, true, true, true]);
+    const first = await finish(block.id);
+    const again = await finish(block.id);
+
+    expect(first).toMatchObject({
+      completion: {
+        story: {
+          beats: expect.arrayContaining([
+            expect.objectContaining({ key: "aviator", kind: "milestone" }),
+          ]),
+        },
+      },
+    });
+
+    expect(again).toMatchObject({
+      completion: {
+        story: {
+          beats: expect.arrayContaining([
+            expect.objectContaining({ key: "aviator", kind: "milestone" }),
+          ]),
+        },
+      },
+    });
+
+    await expect(
+      prisma.milestone.count({ where: { key: "aviator", kind: "glasses", userId: user.id } }),
+    ).resolves.toBe(1);
   });
 
   it("finishes a saved legacy quiz with its original completion bonus and story", async () => {
