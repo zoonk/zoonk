@@ -29,7 +29,7 @@ export async function getLanguageWords() {
     cards: [
       { meaning: t("apple"), word: spanish ? "la manzana" : "the apple" },
       { meaning: t("cat"), word: spanish ? "el gato" : "the cat" },
-      { meaning: t("library"), word: spanish ? "la biblioteca" : "the library" },
+      { meaning: t("book"), word: spanish ? "el libro" : "the book" },
     ],
     heard: spanish ? { heard: "pero", meant: "perro" } : { heard: "sink", meant: "think" },
     language: spanish ? "es" : "en",

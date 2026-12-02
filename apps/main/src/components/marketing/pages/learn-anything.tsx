@@ -2,7 +2,7 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { LessonStep } from "../scenes/day-scenes";
+import { QuantumLessonStep } from "../scenes/lesson-step-scenes";
 import { ShortAnswer, TopicCourse } from "../scenes/plan-scenes";
 import { ChallengeScene } from "../scenes/proof-scenes";
 import { StalledWeeks } from "../scenes/solution-pains";
@@ -30,7 +30,7 @@ export async function getLearnAnythingPage(): Promise<MarketingPageContent> {
         pain: t("I don't know where to begin."),
       },
       {
-        art: <LessonStep />,
+        art: <QuantumLessonStep />,
         body: t(
           "Each lesson takes a few minutes and asks something of you on every screen, so you're doing, not watching.",
         ),

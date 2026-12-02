@@ -2,9 +2,9 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { LessonStep } from "../scenes/day-scenes";
 import { LongVideo } from "../scenes/every-day-pains";
 import { ExamDay } from "../scenes/exam-scenes";
+import { LessonStep } from "../scenes/lesson-step-scenes";
 import { MindMap } from "../scenes/mind-map-scenes";
 import { SavedMiss } from "../scenes/practice-scenes";
 import { getAiLessonsQuestion } from "./shared-questions";
@@ -58,7 +58,7 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
     description: t(
       "Zoonk lessons take a few minutes and give you something to do on every screen, with each answer checked as you go. A few of them make your day. Start free.",
     ),
-    example: goals["learn-anything"],
+    example: goals["exam-prep"],
     lead: t(
       "Each lesson takes a few minutes and gives you something to do on every screen, with each answer checked as you go.",
     ),

@@ -3,8 +3,9 @@ import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { ExamSubjects } from "../scenes/exam-scenes";
-import { SavedMiss, TutorChat, TutorMemory } from "../scenes/practice-scenes";
+import { SavedMiss, TutorMemory } from "../scenes/practice-scenes";
 import { UnansweredQuestion } from "../scenes/sticks-pains";
+import { TutorChat } from "../scenes/tutor-chat-scenes";
 
 export async function getPersonalTutorPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
