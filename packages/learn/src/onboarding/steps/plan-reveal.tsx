@@ -141,6 +141,7 @@ export function PlanReveal({
 
   return (
     <PlanWait
+      buddy={buddy}
       firstLesson={firstLesson}
       lessonHref={lessonHref}
       library={library}

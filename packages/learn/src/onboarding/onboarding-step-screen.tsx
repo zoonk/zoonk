@@ -233,6 +233,7 @@ function StepScreen({
         <ScheduleStep
           {...props}
           {...wait}
+          buddy={plan.buddy}
           // Its answers are for one date, so a date saved while it shows asks them again.
           key={view.goal.targetDate ?? "none"}
           // An exam takes its notice's day when the learner gave none.
