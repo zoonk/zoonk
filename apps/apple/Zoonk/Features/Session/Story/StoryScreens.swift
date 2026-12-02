@@ -138,7 +138,7 @@ private struct StoryDoneScreen: View {
           comment: "Under a number: a swipe round's score, its right answers minus its wrong.")
       ) {
         Text(score, format: .number)
-          .typeStyle(.momentReadout)
+          .stageReadoutStyle()
           .foregroundStyle(Color(.foreground))
       }
     } else if done.total > 0 {
@@ -253,6 +253,9 @@ private struct StoryLevelScreen: View {
 
   let level: StoryBeat.Level
 
+  /// Main's `StageLabel` at `lg:text-xl`.
+  private static let wideLabel = TypeStyle(size: 20, relativeTo: .title3, weight: .regular)
+
   var body: some View {
     DuelStage(
       title: Text(
@@ -273,7 +276,7 @@ private struct StoryLevelScreen: View {
         } icon: {
           Image(systemName: "brain")
         }
-        .typeStyle(.reading)
+        .typeStyle(width == .regular && height == .regular ? Self.wideLabel : .reading)
         .foregroundStyle(.brainText)
         .accessibilityLabel(
           Text(
@@ -384,7 +387,7 @@ private struct StoryMissionsScreen: View {
           label: Text("Brain Power", tableName: "Session", comment: "Beside the day's bonus")
         ) {
           EarnedNumber(value: missions.bonus.amount, delay: .beat * 2)
-            .typeStyle(.momentReadout)
+            .stageReadoutStyle()
             .foregroundStyle(.brainText)
         }
       }

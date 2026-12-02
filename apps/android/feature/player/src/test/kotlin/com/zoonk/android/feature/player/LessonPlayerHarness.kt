@@ -31,6 +31,7 @@ import com.zoonk.android.feature.catalog.FakeCatalogApi
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
 import com.zoonk.android.feature.player.engine.LessonRun
+import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.tutor.TutorIdentity
@@ -94,6 +95,7 @@ internal class LessonPlayerHarness(
         tutorCanAsk: Boolean = true,
         withSpeech: Boolean = false,
         targetLanguage: String? = null,
+        heldAnswer: LessonAnswer? = null,
         configure: FakeLessonPlayerApi.() -> Unit = {},
     ) {
         val lesson = playable(steps).copy(targetLanguage = targetLanguage)
@@ -140,7 +142,11 @@ internal class LessonPlayerHarness(
                 ) {
                     val state by viewModel.state.collectAsState()
                     val ending by viewModel.ending.collectAsState()
-                    LaunchedEffect(Unit) { viewModel.open(lesson) }
+                    LaunchedEffect(Unit) {
+                        viewModel.open(lesson)
+                        // Held before the first screen draws, as an answer the learner left on it.
+                        heldAnswer?.let(viewModel::select)
+                    }
                     LessonPlayer(
                         lesson,
                         state,

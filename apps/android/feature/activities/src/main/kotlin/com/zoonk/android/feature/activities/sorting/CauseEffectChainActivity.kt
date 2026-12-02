@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -48,12 +49,11 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -61,11 +61,18 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ExplainLine
+import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.links
 import com.zoonk.android.feature.activities.linksAnswer
+import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
@@ -82,6 +89,10 @@ val causeEffectChainRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_sorting_badge_link_causes, R.drawable.ic_flowchart) },
         canvas = { CauseEffectChainActivity(it) },
+        explain =
+            ActivityExplain({ (it.content as CauseEffectContent).value.check !is ChoiceCheck }) {
+                CauseEffectChainExplain(it)
+            },
     )
 
 @Composable
@@ -127,12 +138,14 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
         val effect = labelOf(effectId)
         if (isGuided && link !in truth) {
             notice = resources.getString(R.string.activities_sorting_not_straight, cause, effect)
+            announcement = notice
             return
         }
         val removing = link in links && !isGuided
         update(if (isGuided && link in links) links else links.toggle(link))
         notice =
             resources.getString(if (removing) R.string.activities_sorting_removed else R.string.activities_sorting_linked, cause, effect)
+        announcement = notice
     }
 
     fun press(id: String) {
@@ -158,10 +171,14 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
         ActivityCanvas {
             if (!isLessonChain) {
                 Row(Modifier.padding(start = ARC_GUTTER.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // What a press did is said where the hint was, and its room is held at a check.
                     Text(
                         causeId?.let { stringResource(R.string.activities_sorting_now_pick, labelOf(it)) }
-                            ?: stringResource(R.string.activities_sorting_pick_cause),
-                        Modifier.weight(1f).alignByBaseline(),
+                            ?: notice.ifEmpty { stringResource(R.string.activities_sorting_pick_cause) },
+                        Modifier
+                            .weight(1f)
+                            .alignByBaseline()
+                            .then(if (locked) Modifier.reservesRoom() else Modifier),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -204,22 +221,20 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
                 }
             }
 
-            if (!locked) {
-                Text(
-                    notice,
-                    Modifier.fillMaxWidth().heightIn(min = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-
+            val ownChecked = props.isChecked && !isGuided && !isLessonChain
             LinkList(
-                results = results,
+                // A missed link is drawn dashed on the chain; Explain names it.
+                results = results.filter { it.state != LinkState.Missed },
                 isLessonChain = isLessonChain,
                 labelOf = labelOf,
                 why = { link -> fields.links.firstOrNull { it.from == link.from && it.to == link.to }?.why },
-                showWhy = isGuided || locked,
-                canRemove = !locked && !isGuided,
+                showWhy = !ownChecked && (isGuided || locked),
+                remove =
+                    when {
+                        ownChecked -> RemoveRoom.Held
+                        !locked && !isGuided -> RemoveRoom.Can
+                        else -> RemoveRoom.None
+                    },
                 onRemove = { update(links.toggle(it)) },
             )
         }
@@ -289,7 +304,7 @@ private fun LinkList(
     labelOf: (String) -> String,
     why: (CauseLink) -> String?,
     showWhy: Boolean,
-    canRemove: Boolean,
+    remove: RemoveRoom,
     onRemove: (CauseLink) -> Unit,
 ) {
     if (results.isEmpty()) return
@@ -297,36 +312,60 @@ private fun LinkList(
     val label = stringResource(if (isLessonChain) R.string.activities_sorting_how_they_connect else R.string.activities_sorting_your_links)
     val ledTo = stringResource(R.string.activities_sorting_led_to)
 
-    Column(Modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier.padding(start = ARC_GUTTER.dp).semantics { contentDescription = label },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         results.forEach { (link, state) ->
             val shape = RoundedCornerShape(ZoonkRadius.option)
+            val tone =
+                when (state) {
+                    LinkState.Correct -> answerTone(picked = true, result = AnswerResult.Right)
+                    LinkState.Incorrect -> answerTone(picked = true, result = AnswerResult.Wrong)
+                    else -> null
+                }
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .clip(shape)
                     .then(
-                        if (state ==
-                            LinkState.Missed
-                        ) {
-                            Modifier.dashedOutline(colors.outline)
-                        } else {
-                            Modifier.border(1.dp, colors.outlineVariant, shape)
+                        when {
+                            state == LinkState.Missed -> Modifier.dashedOutline(colors.outline)
+                            tone != null -> Modifier.background(tone.container).border(tone.border, shape)
+                            else -> Modifier.border(1.dp, colors.outlineVariant, shape)
                         },
-                    ).padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = if (canRemove) 0.dp else 12.dp),
+                    ).padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = if (remove == RemoveRoom.None) 12.dp else 0.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                StateIcon(state)
-                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    LinkLine(labelOf(link.from), labelOf(link.to), ledTo)
+                val note =
                     when (state) {
                         LinkState.Incorrect -> R.string.activities_sorting_not_a_link
                         LinkState.Missed -> R.string.activities_sorting_missed_link
                         else -> null
-                    }?.let { Text(stringResource(it), color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelSmall) }
+                    }?.let { stringResource(it) }
+                Column(
+                    Modifier.weight(1f).semantics(mergeDescendants = true) {
+                        // Once checked, the mark says it; a reader still hears it.
+                        if (remove == RemoveRoom.Held && note != null) stateDescription = note
+                    },
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    LinkLine(labelOf(link.from), labelOf(link.to), ledTo)
+                    note?.takeIf { remove != RemoveRoom.Held }?.let {
+                        Text(it, color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                    }
                     why(link)?.takeIf { showWhy && state != LinkState.Incorrect }?.let {
                         RichText(it, style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurfaceVariant))
                     }
                 }
-                if (canRemove) {
+                if (remove == RemoveRoom.None) {
+                    StateIcon(state)
+                }
+                if (remove == RemoveRoom.Held) {
+                    // The remove button's room, with the link's mark in it, so no row changes size.
+                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { StateIcon(state) }
+                }
+                if (remove == RemoveRoom.Can) {
                     IconButton(onClick = { onRemove(link) }) {
                         Icon(
                             painterResource(R.drawable.ic_close),
@@ -342,6 +381,44 @@ private fun LinkList(
                     }
                 }
             }
+        }
+    }
+}
+
+private enum class RemoveRoom { Can, Held, None }
+
+/** Why each link of the story holds, the links the learner missed named, and the ones that aren't in it. */
+@Composable
+private fun CauseEffectChainExplain(checked: ActivityChecked) {
+    val fields = (checked.content as CauseEffectContent).value.fields
+    val truth = fields.links.map { CauseLink(it.from, it.to) }
+    val learner =
+        checked.answer.links
+            .orEmpty()
+            .map { (from, to) -> CauseLink(from, to) }
+    val labelOf = { id: String -> fields.nodes.firstOrNull { it.id == id }?.label ?: id }
+    val ledTo = stringResource(R.string.activities_sorting_led_to)
+
+    ExplainLines {
+        compareLinks(learner, truth).forEach { (link, state) ->
+            ExplainLine(
+                note = {
+                    if (state == LinkState.Incorrect) {
+                        Text(stringResource(R.string.activities_sorting_not_a_link))
+                    } else {
+                        Column {
+                            if (state == LinkState.Missed) {
+                                Text(
+                                    stringResource(R.string.activities_sorting_missed_link),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                )
+                            }
+                            fields.links.firstOrNull { it.from == link.from && it.to == link.to }?.let { RichText(it.why) }
+                        }
+                    }
+                },
+            ) { LinkLine(labelOf(link.from), labelOf(link.to), ledTo) }
         }
     }
 }

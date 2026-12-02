@@ -307,7 +307,7 @@ private struct GoalSteps: View {
 
       if testTop == nil, let progress {
         ToolbarItem(placement: .principal) {
-          StepDashes(progress: progress)
+          StepDots(current: progress.step - 1, total: progress.total)
         }
       }
 

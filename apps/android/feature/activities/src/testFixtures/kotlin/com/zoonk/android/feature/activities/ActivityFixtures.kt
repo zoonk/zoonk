@@ -21,6 +21,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -46,7 +47,7 @@ object ActivityFixtures {
 
     private fun contentJson(name: String): JsonObject = entry(name).getValue("content").jsonObject
 
-    private fun fields(name: String) = contentJson(name).getValue("fields").jsonObject
+    fun fields(name: String): JsonObject = contentJson(name).getValue("fields").jsonObject
 
     fun value(name: String): Double? = entry(name)["value"]?.jsonPrimitive?.doubleOrNull
 
@@ -93,6 +94,16 @@ object ActivityFixtures {
             null -> {
                 null
             }
+        }
+
+    /** The answer main's board sweep checks as a miss: close to the right one where the answer has parts, another pick where it's one. */
+    fun missed(name: String): ActivityAnswer? =
+        entry(name)["missed"]?.takeUnless { it is JsonNull }?.let { ApiJson.decodeFromJsonElement(ActivityAnswer.serializer(), it) }
+
+    /** Core's grade of [missed], as the API answers its check: the right answer the bar writes, if any, and the reason it gives. */
+    fun missedCheck(name: String): Pair<String?, String?>? =
+        entry(name)["missedCheck"]?.takeUnless { it is JsonNull }?.jsonObject?.let {
+            it["correctAnswer"]?.jsonPrimitive?.contentOrNull to it["feedback"]?.jsonPrimitive?.contentOrNull
         }
 
     /** The fixture's step, sent as the API sends it and read by the player's own loader, with [check] in place of its own when given. */

@@ -81,8 +81,8 @@ class LessonPicturesFlowTest {
         val options = rule.onAllNodes(isSelectable(), useUnmergedTree = true).fetchSemanticsNodes()
         assertEquals((step.content as StepContent.Check).content.options.size, options.size)
         options.forEach { option ->
-            // The option's key and its mark are the only parts that clear their own semantics.
-            val corners = option.children.filter { it.config.isClearingSemantics }.map { it.boundsInRoot }
+            // The option's key and its mark are the only placed parts that clear their own semantics; the name is measured, not placed.
+            val corners = option.children.filter { it.config.isClearingSemantics && it.layoutInfo.isPlaced }.map { it.boundsInRoot }
             val lines = option.textLinesInRoot()
             assertEquals(2, corners.size)
             assertTrue(lines.isNotEmpty())

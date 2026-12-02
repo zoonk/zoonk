@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.activities.reasoning
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +42,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -55,18 +54,25 @@ import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityDragDrop
 import com.zoonk.android.feature.activities.ActivityDragDropState
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ExplainLine
+import com.zoonk.android.feature.activities.ExplainLines
+import com.zoonk.android.feature.activities.ExplainMark
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.activityDraggable
 import com.zoonk.android.feature.activities.activityDropTarget
+import com.zoonk.android.feature.activities.explainMarkSize
 import com.zoonk.android.feature.activities.rememberActivityDragDrop
 import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentArgumentBuilderValue as ArgumentBuilderContent
@@ -75,6 +81,7 @@ val argumentBuilderRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_reasoning_badge_build_argument, R.drawable.ic_extension) },
         canvas = { ArgumentBuilderActivity(it) },
+        explain = ActivityExplain { ArgumentBuilderExplain(it) },
     )
 
 private enum class ArgumentPart { Evidence, Reasoning }
@@ -163,10 +170,7 @@ private fun ArgumentBuilderActivity(props: ActivityProps) {
                         clearLabel = stringResource(R.string.activities_reasoning_take_quote_out),
                         onClear = if (editable && quote != null) ({ update(null, reasoningId) }) else null,
                     ) {
-                        quote?.let {
-                            QuoteText(it.quote, it.citation)
-                            if (props.isChecked) Why(it.why)
-                        }
+                        quote?.let { QuoteText(it.quote, it.citation) }
                     }
                     ArgumentSlot(
                         part = ArgumentPart.Reasoning,
@@ -187,10 +191,7 @@ private fun ArgumentBuilderActivity(props: ActivityProps) {
                         onClear = if (editable && line != null) ({ update(evidenceId, null) }) else null,
                         clearFocus = next.takeIf { openPart == null },
                     ) {
-                        line?.let {
-                            ReasoningText(it.text)
-                            if (props.isChecked) Why(it.why)
-                        }
+                        line?.let { ReasoningText(it.text) }
                     }
                 }
 
@@ -234,31 +235,14 @@ private fun ArgumentBuilderActivity(props: ActivityProps) {
                     }
 
                     null -> {
-                        if (!props.isChecked) {
-                            Text(
-                                stringResource(R.string.activities_reasoning_argument_ready),
-                                Modifier.fillMaxWidth(),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                style = MaterialTheme.typography.labelMedium,
-                            )
-                        }
+                        Text(
+                            stringResource(R.string.activities_reasoning_argument_ready),
+                            Modifier.fillMaxWidth().then(if (props.isChecked) Modifier.reservesRoom() else Modifier),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
                     }
-                }
-            }
-        }
-
-        if (props.isChecked && strongIds != null) {
-            fields.evidence.find { it.id in strongIds && it.id != quote?.id }?.let {
-                Stronger(stringResource(R.string.activities_reasoning_stronger_evidence)) {
-                    QuoteText(it.quote, it.citation)
-                    Why(it.why)
-                }
-            }
-            fields.reasoning.find { it.id in strongIds && it.id != line?.id }?.let {
-                Stronger(stringResource(R.string.activities_reasoning_stronger_reasoning)) {
-                    ReasoningText(it.text)
-                    Why(it.why)
                 }
             }
         }
@@ -330,12 +314,13 @@ private fun ArgumentSlot(
             .activityDropTarget(drag, part.name, enabled = isOpen)
             .slotFrame(fill, border, dashed = !isFilled)
             .semantics(mergeDescendants = true) {}
-            // The clear button's 48dp row takes the top padding's place, so the label stays where it was.
-            .padding(start = 14.dp, end = 14.dp, top = if (onClear == null) 10.dp else 0.dp, bottom = 10.dp),
+            // A filled slot's row holds the clear button's 48dp in the top padding's place, so the label stays where it was,
+            // and a check that takes the button away moves nothing.
+            .padding(start = 14.dp, end = 14.dp, top = if (isFilled) 0.dp else 10.dp, bottom = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(
-            Modifier.heightIn(min = LABEL_ROW),
+            Modifier.heightIn(min = if (isFilled) CLEAR_ROW else LABEL_ROW),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -430,11 +415,6 @@ private fun ReasoningText(text: String) {
 }
 
 @Composable
-private fun Why(text: String) {
-    RichText(text, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
-}
-
-@Composable
 private fun Candidates(
     label: String,
     content: @Composable ColumnScope.() -> Unit,
@@ -483,19 +463,49 @@ private fun Candidate(
     }
 }
 
-/** Main's `ArgumentReview`: the strong part the learner didn't pick, and why it's stronger. */
+/** Main's `ArgumentBuilderExplain`: why each picked part is strong or weak, with the stronger one where a pick was weak. */
 @Composable
-private fun Stronger(
-    label: String,
-    content: @Composable ColumnScope.() -> Unit,
+private fun ArgumentBuilderExplain(checked: ActivityChecked) {
+    val fields = (checked.content as ArgumentBuilderContent).value.fields
+    val ids = checked.answer.selectionIds.orEmpty()
+    val quote = fields.evidence.find { it.id in ids }
+    val line = fields.reasoning.find { it.id in ids }
+    ExplainLines {
+        quote?.let { PickedLine(it.isStrong, it.why) { QuoteText(it.quote, it.citation) } }
+        fields.evidence.find { it.isStrong }?.takeIf { quote?.isStrong != true }?.let {
+            StrongerLine(stringResource(R.string.activities_reasoning_stronger_evidence), it.why) { QuoteText(it.quote, it.citation) }
+        }
+        line?.let { PickedLine(it.isStrong, it.why) { ReasoningText(it.text) } }
+        fields.reasoning.find { it.isStrong }?.takeIf { line?.isStrong != true }?.let {
+            StrongerLine(stringResource(R.string.activities_reasoning_stronger_reasoning), it.why) { ReasoningText(it.text) }
+        }
+    }
+}
+
+@Composable
+private fun PickedLine(
+    isStrong: Boolean,
+    why: String,
+    content: @Composable () -> Unit,
 ) {
-    Surface(
-        shape = RoundedCornerShape(CORNER),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-    ) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val word = stringResource(if (isStrong) R.string.activities_reasoning_strong else R.string.activities_reasoning_weak)
+    ExplainLine(
+        lead = {
+            ExplainMark(if (isStrong) AnswerResult.Right else AnswerResult.Wrong, Modifier.semantics { contentDescription = word })
+        },
+        note = { RichText(why) },
+        content = content,
+    )
+}
+
+@Composable
+private fun StrongerLine(
+    label: String,
+    why: String,
+    content: @Composable () -> Unit,
+) {
+    ExplainLine(Modifier.padding(start = explainMarkSize() + 10.dp), note = { RichText(why) }) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 label,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -512,4 +522,5 @@ private val DASH: Dp = 5.dp
 private const val SOFT = 0.16f
 private const val OPEN_ALPHA = 0.07f
 private val LABEL_ROW: Dp = 28.dp
+private val CLEAR_ROW: Dp = 48.dp
 private val CLEAR_OVERHANG: Dp = 8.dp

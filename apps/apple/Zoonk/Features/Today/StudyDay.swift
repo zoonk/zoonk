@@ -58,8 +58,8 @@ struct StudyDay: Decodable, Equatable, Sendable {
   typealias Minutes = Components.Schemas.StudySessionMinutes
 
   let id: String?
-  /// The block core offers while the next one's lesson is written or failed.
-  let alternativePosition: Int?
+  /// The block core offers while the next one's lesson is written, failed or held.
+  var alternativePosition: Int?
   var blocks: [StudyBlock]
   let brainPower: Int
   let catchUp: CatchUp?
@@ -71,6 +71,8 @@ struct StudyDay: Decodable, Equatable, Sendable {
   let freshStart: FreshStart?
   let fullMeal: FullMeal
   let goalId: String?
+  /// The lesson cap holding the next block, which stays locked while it holds.
+  var held: StudyNextHold?
   let lessonPlaceholder: LessonPlaceholder?
   let lessonsComing: Bool
   let lessonsToPrepare: Bool
@@ -135,6 +137,8 @@ struct StudyDay: Decodable, Equatable, Sendable {
     day.minutes = moment.minutes
     day.nextBlockId = moment.next?.block.id
     day.nextPosition = moment.next?.block.position
+    day.alternativePosition = moment.alternativePosition
+    day.held = moment.held
     if moment.dayProgress.lead == .complete { day.state = .done }
 
     return day
@@ -619,6 +623,21 @@ struct DayBlockRef: Encodable, Hashable, Sendable {
 }
 
 /// Through JSON, so features decode only the fields they draw from the API's large generated types.
+/// Core's `StudyNextHold`: the lesson cap holding a day's next block.
+struct StudyNextHold: Decodable, Hashable, Sendable {
+  struct Limit: Decodable, Hashable, Sendable {
+    let availableAt: Date?
+    let period: String
+    let tier: LearnerTier
+  }
+
+  let limit: Limit
+
+  var helpLimit: HelpLimit {
+    .reached(period: limit.period, tier: limit.tier, availableAt: limit.availableAt)
+  }
+}
+
 enum StudyJSON {
   static func recode<Value: Decodable>(_ value: some Encodable, as type: Value.Type = Value.self)
     throws -> Value

@@ -55,6 +55,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "choice", "optionId": "o0" },
+    "missedCheck": {
+      "correctAnswer": "322 m²",
+      "feedback": "That adds only two of the four pieces, 200 and 12."
+    },
     "value": 322
   },
   "balance": {
@@ -110,6 +115,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": null, "value": 3 },
+    "missed": { "kind": "numeric", "value": 10 },
+    "missedCheck": {
+      "correctAnswer": "3 kg",
+      "feedback": "Take 2 bags and 1 kg off each side and 2 bags balance 6 kg, so one bag weighs 3 kg."
+    },
     "value": 3
   },
   "formulaModel": {
@@ -184,6 +194,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 0, "value": 3870 },
+    "missed": { "kind": "numeric", "value": 11610.039999999999 },
+    "missedCheck": {
+      "correctAnswer": "$3,870",
+      "feedback": "At 7% a year, $1,000 grows to $3,869.68 in 20 years."
+    },
     "value": 2653.2977051444223
   },
   "guessReveal": {
@@ -220,6 +235,11 @@
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
     "roundedAnswer": { "places": 1, "value": 11.6 },
+    "missed": { "kind": "numeric", "value": 35.71 },
+    "missedCheck": {
+      "correctAnswer": "11.6",
+      "feedback": "A day has 86,400 seconds, and 1,000,000 ÷ 86,400 is about 11.6."
+    },
     "value": 11.574074074074074
   },
   "numberLine": {
@@ -265,6 +285,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": null, "value": 5 },
+    "missed": { "kind": "numeric", "value": 16 },
+    "missedCheck": {
+      "correctAnswer": "5 °C",
+      "feedback": "Start at −3 and go up 8: it takes 3 to reach zero, then 5 more."
+    },
     "value": 5
   },
   "stepSolver": {
@@ -334,6 +359,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "assignment", "pairs": { "discount": "b", "tax": "a" } },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "The discount comes first: $60 less 25% is $45. Then the tax is added to $45, so you pay $48.60."
+    },
     "value": 3.6
   },
   "chartReader": {
@@ -415,6 +445,8 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "choice", "optionId": "o0" },
+    "missedCheck": { "correctAnswer": "24 ppm", "feedback": "That's the rise from 1960 to 1970." },
     "value": 9
   },
   "distributionExplorer": {
@@ -458,6 +490,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 0, "value": 95 },
+    "missed": { "kind": "numeric", "value": 287.35 },
+    "missedCheck": {
+      "correctAnswer": "95%",
+      "feedback": "Two standard deviations on each side of 100 is 70 to 130, and 95.45% of scores fall there."
+    },
     "value": 95.44998742254873
   },
   "geometryBoard": {
@@ -503,6 +540,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": null, "value": 180 },
+    "missed": { "kind": "numeric", "value": 541 },
+    "missedCheck": {
+      "correctAnswer": "180°",
+      "feedback": "When one corner opens up, the other two together close by just as much."
+    },
     "value": 180
   },
   "randomSimulation": {
@@ -580,6 +622,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "choice", "optionId": "o0" },
+    "missedCheck": {
+      "correctAnswer": "About 25% of the time",
+      "feedback": "5 heads is the most likely count, but 4 and 6 come up almost as often."
+    },
     "value": 0.24609375000000025
   },
   "unitCircle": {
@@ -620,6 +667,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 1, "value": 0.5 },
+    "missed": { "kind": "numeric", "value": 2.5 },
+    "missedCheck": {
+      "correctAnswer": "0.5",
+      "feedback": "At 30° the seat is half the wheel's radius above the middle, so sin 30° = 0.5."
+    },
     "value": 0
   },
   "combinationGrid": {
@@ -680,6 +732,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "choice", "optionId": "o0" },
+    "missedCheck": {
+      "correctAnswer": "1 in 2",
+      "feedback": "That's the white share when both parents are Pp. Here one parent is pp."
+    },
     "value": 0.5
   },
   "labeledDiagram": {
@@ -773,6 +830,20 @@
     },
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": {
+      "kind": "assignment",
+      "pairs": {
+        "1": "Left atrium",
+        "2": "Right ventricle",
+        "3": "Left ventricle",
+        "4": "Aorta",
+        "5": "Right atrium"
+      }
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "The atria sit on top and the ventricles under them, with the aorta arching over the heart. You face the heart, so its right side is on your left."
+    },
     "value": null
   },
   "lineCrossing": {
@@ -831,6 +902,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "curve": "supply", "direction": "right", "kind": "curveShift" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Fewer hens lay fewer eggs at every price, so Supply moves left. Along Demand, the price goes up and fewer eggs are sold."
+    },
     "value": 4.666666666666666
   },
   "moleculeBuilder": {
@@ -859,6 +935,22 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": {
+      "atoms": [
+        { "element": "C", "id": "c1" },
+        { "element": "O", "id": "o1" },
+        { "element": "O", "id": "o2" }
+      ],
+      "bonds": [
+        { "from": "c1", "order": 1, "to": "o1" },
+        { "from": "c1", "order": 2, "to": "o2" }
+      ],
+      "kind": "molecule"
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Carbon makes four bonds and oxygen two, so each oxygen joins the carbon with a double bond: O=C=O."
+    },
     "value": 4
   },
   "processOrder": {
@@ -946,6 +1038,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "ids": ["split", "store", "calvin", "starch", "absorb"], "kind": "order" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Light comes first. It splits water and charges ATP and NADPH, which power the Calvin cycle that builds the sugar a plant stores."
+    },
     "value": null
   },
   "codeRunner": {
@@ -985,6 +1082,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "output", "output": "0" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "range(1, 101) stops before 101, so the loop adds 1 through 100 and prints 5050."
+    },
     "value": null
   },
   "codeTracer": {
@@ -1108,6 +1210,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "assignment", "pairs": { "0": "a" } },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Each pass halves the range: mid is 3, then 5, then 6, where the search stops."
+    },
     "value": null
   },
   "dialogueSimulator": {
@@ -1159,6 +1266,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "ids": ["blunt"], "kind": "selection" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "She spoke to you as usted (dígame), so tiene matches her tone. Greeting before you ask is expected in Spanish shops."
+    },
     "value": null
   },
   "patternTable": {
@@ -1230,6 +1342,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "assignment", "pairs": { "4": "en", "5": "éis" } },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Comer follows hablar's pattern with e in place of a: habláis becomes coméis and hablan becomes comen."
+    },
     "value": null
   },
   "patternTester": {
@@ -1283,6 +1400,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "pattern", "pattern": "1" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Five digits, then an optional hyphen and four more, with ^ and $ so nothing can come before or after."
+    },
     "value": null
   },
   "sqlPlayground": {
@@ -1412,6 +1534,18 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": {
+      "columns": ["name", "pop_millions"],
+      "kind": "rows",
+      "rows": [
+        ["China", 1419],
+        ["Indonesia", 283]
+      ]
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "WHERE keeps the rows that pass both tests, in Asia and over 200 million: India, China and Indonesia."
+    },
     "value": null
   },
   "argumentBuilder": {
@@ -1462,6 +1596,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "ids": ["e2", "r1"], "kind": "selection" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "“Too rash, too unadvised, too sudden” names the speed, and Juliet saying it herself ties the quote to the claim."
+    },
     "value": null
   },
   "categorize": {
@@ -1496,6 +1635,14 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": {
+      "kind": "assignment",
+      "pairs": { "i1": "physical", "i2": "chemical", "i3": "chemical" }
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Burning and rusting make something new: ash and gas, iron oxide. Melted ice is still water."
+    },
     "value": null
   },
   "causeEffectChain": {
@@ -1550,6 +1697,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "links", "links": [{ "from": "drought", "to": "dust" }] },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Plowing left the soil bare and the drought dried it out, so the wind could lift it into dust storms."
+    },
     "value": null
   },
   "findError": {
@@ -1588,6 +1740,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "ids": [], "kind": "selection" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Taking 20% off 120 removes 24, more than the 20 the rise added, so the price ends at $96."
+    },
     "value": null
   },
   "mapExplorer": {
@@ -1794,6 +1951,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "choice", "optionId": "o1" },
+    "missedCheck": {
+      "correctAnswer": "Their water didn't come from the Broad Street pump",
+      "feedback": "Everyone on these streets breathed the same air. What differed was the water they drank."
+    },
     "value": null
   },
   "matchPairs": {
@@ -1822,6 +1984,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "assignment", "pairs": { "a": "b", "b": "c", "c": "a" } },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Embarazada, éxito and librería look like embarrassed, exit and library, but they mean pregnant, success and bookstore."
+    },
     "value": null
   },
   "sourceComparison": {
@@ -1866,6 +2033,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "ids": ["p2"], "kind": "selection" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Each writer says the other side fired first: the captain blames the regulars, the officer the rebels."
+    },
     "value": null
   },
   "timeline": {
@@ -1907,6 +2079,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "ids": ["moon", "cleo"], "kind": "order" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Cleopatra ruled about 2,500 years after the Great Pyramid was built and about 2,000 years before the Moon landing."
+    },
     "value": null
   },
   "beforeAfter": {
@@ -1962,6 +2139,8 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 2, "value": 0.12 },
+    "missed": { "kind": "numeric", "value": 1.3599999999999999 },
+    "missedCheck": { "correctAnswer": "0.12", "feedback": "1.5 hours ÷ 12.5 hours = 0.12." },
     "value": 0.12
   },
   "keyboardFretboard": {
@@ -1998,6 +2177,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "notes", "notes": ["D#", "G"] },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Moving the middle note down a half step, from E to E♭, makes the chord minor. C and G stay where they are."
+    },
     "value": null
   },
   "notationPlayer": {
@@ -2045,6 +2229,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "choice", "optionId": "o1" },
+    "missedCheck": {
+      "correctAnswer": "By steps",
+      "feedback": "A leap skips over notes. Here almost every note sits next to the one before."
+    },
     "value": null
   },
   "rhythmTapper": {
@@ -2079,6 +2268,17 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": {
+      "kind": "rhythm",
+      "tapTimesMs": [
+        500, 1000, 1666.6666666666665, 2000, 2666.6666666666665, 3166.6666666666665,
+        3666.6666666666665, 4333.333333333333, 4666.666666666666
+      ]
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "The son clave is three hits, then two: beat 1, just before beat 2, the and of 2, then the and of 3 and beat 4."
+    },
     "value": null
   },
   "combinationGrid.dice": {
@@ -2118,6 +2318,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 2, "value": 0.17 },
+    "missed": { "kind": "numeric", "value": 1.5001 },
+    "missedCheck": {
+      "correctAnswer": "0.17",
+      "feedback": "6 of the 36 squares add up to 7, and 6 ÷ 36 is about 0.167."
+    },
     "value": null
   },
   "combinationGrid.timesTable": {
@@ -2156,6 +2361,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "cells": ["4", "6", "3", "6", "9", "4", "8", "12"], "kind": "grid" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Each square is its row's number times its column's."
+    },
     "value": null
   },
   "formulaModel.calculator": {
@@ -2225,6 +2435,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 0, "value": 252 },
+    "missed": { "kind": "numeric", "value": 755.62 },
+    "missedCheck": {
+      "correctAnswer": "252",
+      "feedback": "With $200 extra a month the loan is paid off in 251.54 months, about 9 years sooner than with no extra."
+    },
     "value": 360.08488878299187
   },
   "formulaModel.scenario": {
@@ -2304,6 +2519,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": null, "value": 1000 },
+    "missed": { "kind": "numeric", "value": 3001 },
+    "missedCheck": {
+      "correctAnswer": "$1,000",
+      "feedback": "At $4 a cup the cart sells 1,000 cups and keeps $3 on each: $3,000. Take off $1,500 in costs and the $500 of extra rent and $1,000 is left."
+    },
     "value": 1000
   },
   "formulaModel.simulation": {
@@ -2410,6 +2630,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 0, "value": 41 },
+    "missed": { "kind": "numeric", "value": 123.31 },
+    "missedCheck": {
+      "correctAnswer": "41 m",
+      "feedback": "At 45° and 20 m/s the ball lands 40.77 m away, farther than at any other angle."
+    },
     "value": 35.311943069701876
   },
   "guessReveal.cited": {
@@ -2439,6 +2664,11 @@
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
     "roundedAnswer": { "places": null, "value": 14 },
+    "missed": { "kind": "numeric", "value": 43 },
+    "missedCheck": {
+      "correctAnswer": "14",
+      "feedback": "Africa covers about 30 million km² and Greenland about 2.2 million, so about 14 Greenlands fit."
+    },
     "value": 14
   },
   "guessReveal.money": {
@@ -2472,6 +2702,8 @@
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
     "roundedAnswer": { "places": null, "value": 1200 },
+    "missed": { "kind": "numeric", "value": 3601 },
+    "missedCheck": { "correctAnswer": "R$1,200", "feedback": "Cost" },
     "value": 1200
   },
   "guessReveal.moneyMillions": {
@@ -2505,6 +2737,8 @@
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
     "roundedAnswer": { "places": null, "value": 1200000 },
+    "missed": { "kind": "numeric", "value": 3600001 },
+    "missedCheck": { "correctAnswer": "R$1,200,000", "feedback": "Cost" },
     "value": 1200000
   },
   "keyboardFretboard.byEar": {
@@ -2538,6 +2772,8 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "notes", "notes": ["G"] },
+    "missedCheck": { "correctAnswer": null, "feedback": "The sound is C and G played together." },
     "value": null
   },
   "keyboardFretboard.byEarChoice": {
@@ -2585,6 +2821,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "choice", "optionId": "o0" },
+    "missedCheck": {
+      "correctAnswer": "A minor chord",
+      "feedback": "A major has C♯ where A minor has C, which sounds brighter."
+    },
     "value": null
   },
   "keyboardFretboard.guitar": {
@@ -2616,6 +2857,8 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "notes", "notes": ["G", "B"] },
+    "missedCheck": { "correctAnswer": null, "feedback": "G major is G, B and D." },
     "value": null
   },
   "lineCrossing.breakEven": {
@@ -2673,6 +2916,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": null, "value": 250 },
+    "missed": { "kind": "numeric", "value": 751 },
+    "missedCheck": {
+      "correctAnswer": "250",
+      "feedback": "The rent adds $500 to the cost at every quantity, so Cost moves up to start at $2,500. Each lamp brings in $10 more than it costs, so it takes 250 lamps to cover that."
+    },
     "value": 3750
   },
   "patternTester.algebra": {
@@ -2746,6 +2994,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "pattern", "pattern": "1" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "Each kit costs p plus 2 for shipping, and five kits cost 5(p + 2)."
+    },
     "value": null
   },
   "patternTester.spreadsheet": {
@@ -2835,6 +3088,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "pattern", "pattern": "1" },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "The new price is the price plus the price times the rate: A1*(1+B1)."
+    },
     "value": null
   },
   "randomSimulation.sampling": {
@@ -2899,6 +3157,11 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
+    "missed": { "kind": "choice", "optionId": "o1" },
+    "missedCheck": {
+      "correctAnswer": "Half as big",
+      "feedback": "The margin shrinks more slowly than the sample grows: 4 times the people only halves it."
+    },
     "value": 0.5
   }
 }
