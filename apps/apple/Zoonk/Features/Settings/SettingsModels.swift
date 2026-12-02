@@ -244,8 +244,8 @@ extension PlanAllowance {
           LearnerAllowance.Item(
             kind: item.kind.rawValue, remaining: item.remaining, dailyLimit: item.dailyLimit,
             rollingLimit: item.rollingLimit, totalLimit: item.totalLimit,
-            usedToday: item.usedToday ?? 0, usedLast30Days: item.usedLast30Days ?? 0,
-            usedTotal: item.usedTotal ?? 0, availableAt: item.availableAt)
+            usedToday: item.usedToday, usedLast30Days: item.usedLast30Days,
+            usedTotal: item.usedTotal, availableAt: item.availableAt)
         }))
   }
 }
