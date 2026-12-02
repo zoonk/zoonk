@@ -1899,6 +1899,7 @@
       "output": 0.00003
     },
     "openai/gpt-live-1": { "input": 0, "output": 0, "perSecond": 0.0008334 },
+    "openai/gpt-live-1.1": { "input": 0, "output": 0, "perSecond": 0.0008334 },
     "openai/gpt-live-transcribe": { "input": 2e-10, "output": 0, "perSecond": 0.00028334 },
     "openai/gpt-oss-120b": { "input": 1e-7, "inputCacheRead": 1e-7, "output": 5e-7 },
     "openai/gpt-oss-20b": { "input": 3e-8, "output": 1.4e-7 },

@@ -43,7 +43,7 @@ function taskCall({
       kind: "examSpeaking",
       language: "en",
       level: "B2",
-      liveModel: "openai/gpt-live-1",
+      liveModel: "openai/gpt-live-1.1",
       minutes: 7,
       scenario: {
         character: { name: "Lucía", place: "Sala de examen", role: "examinadora" },

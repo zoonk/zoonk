@@ -2,7 +2,7 @@
  * No backup on another provider yet: Gemini Live would need its own server-made session and a
  * second realtime client in each app.
  */
-export const LIVE_CONVERSATION_MODEL = "openai/gpt-live-1";
+export const LIVE_CONVERSATION_MODEL = "openai/gpt-live-1.1";
 
 /**
  * Brazilian Portuguese has natural voices of its own; GPT-Live's others are English with a regional
