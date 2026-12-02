@@ -4,8 +4,6 @@ import {
   type PlanView,
   type ShortPhaseView,
 } from "@zoonk/core/plans/plan-view-contract";
-import { isNearEstimate } from "../_utils/iso-date";
-
 type GoalKind = GoalView["kind"];
 
 type DatedPhase = Pick<
@@ -43,24 +41,9 @@ export type PlanDate = { estimate: boolean; isoDate: string; precision: DatePrec
  */
 export type PhaseEnd = PlanDate | { later: true } | { short: ShortPhaseView };
 
-/**
- * An estimate this far from the plan's week is said by its month ("~Jan"), never a day, and one
- * core dates only by its year ("~2031") by that year.
- */
-function getEstimatePrecision({
-  isoDate,
-  plan,
-  precision,
-}: {
-  isoDate: string;
-  plan: Pick<DatedPlan, "week">;
-  precision: PlanPhaseView["precision"];
-}): DatePrecision {
-  if (precision === "year") {
-    return "year";
-  }
-
-  return isNearEstimate({ date: isoDate, today: plan.week.startDate }) ? "day" : "month";
+/** An estimate is said by its month and year, never a day; one core dates only by its year, by that year. */
+function getEstimatePrecision(precision: PlanPhaseView["precision"]): DatePrecision {
+  return precision === "year" ? "year" : "month";
 }
 
 /** The day of a challenge still ahead that comes on or after the phase's last lesson. */
@@ -81,32 +64,31 @@ function getEndWithPlan({ phase, plan }: { phase: DatedPhase; plan: DatedPlan })
   return {
     estimate: true,
     isoDate: planEnd,
-    precision:
-      plan.estimate.precision ?? getEstimatePrecision({ isoDate: planEnd, plan, precision: null }),
+    precision: plan.estimate.precision ?? getEstimatePrecision(null),
   };
 }
 
+/**
+ * Only the phase the learner is in is dated by its day; a later one by its month and year, since a
+ * day eight months out claims a precision the plan doesn't have.
+ */
 function getPhaseEndPrecision({
-  estimate,
   lastDay,
   phase,
   plan,
 }: {
-  estimate: boolean;
   lastDay: string;
   phase: DatedPhase;
   plan: DatedPlan;
 }): DatePrecision {
-  if (!estimate) {
-    return "day";
-  }
-
   const finishPrecision =
     !plan.schedule.targetDate && lastDay === plan.estimate.endDate ? plan.estimate.precision : null;
 
-  return (
-    finishPrecision ?? getEstimatePrecision({ isoDate: lastDay, plan, precision: phase.precision })
-  );
+  if (finishPrecision === "year" || phase.precision === "year") {
+    return "year";
+  }
+
+  return phase.state === "current" && phase.precision !== "month" ? "day" : "month";
 }
 
 /**
@@ -155,7 +137,7 @@ export function getPhaseEnd({
   return {
     estimate,
     isoDate: lastDay,
-    precision: getPhaseEndPrecision({ estimate, lastDay, phase, plan }),
+    precision: getPhaseEndPrecision({ lastDay, phase, plan }),
   };
 }
 
@@ -183,7 +165,7 @@ export function getChallengeDate({
   return {
     estimate: true,
     isoDate: checkpoint.date,
-    precision: getPhaseEndPrecision({ estimate: true, lastDay: checkpoint.date, phase, plan }),
+    precision: getPhaseEndPrecision({ lastDay: checkpoint.date, phase, plan }),
   };
 }
 
@@ -247,7 +229,7 @@ export function getPlanFinish({
   return {
     estimate: true,
     isoDate: endDate,
-    precision: precision ?? getEstimatePrecision({ isoDate: endDate, plan, precision: null }),
+    precision: precision ?? getEstimatePrecision(null),
   };
 }
 
