@@ -2,11 +2,14 @@ import { z } from "zod";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { type CompletionStory, storyBeatSchema } from "./completion-story-contract";
 
-export const storyFactsSchema = z.object({
+export const storyProgressSchema = z.object({
   brainPower: brainPowerRewardSchema,
+  energy: brainPowerRewardSchema,
+});
+
+export const storyFactsSchema = storyProgressSchema.extend({
   certificateCodes: z.array(z.string()).optional(),
   chapter: storyBeatSchema.options[7].optional(),
-  energy: brainPowerRewardSchema,
   glasses: z.array(z.string()).optional(),
   opening: z.union([storyBeatSchema.options[0], storyBeatSchema.options[1]]),
 });

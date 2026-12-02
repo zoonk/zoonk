@@ -8,7 +8,12 @@ import { LanguageLessonStep } from "../scenes/lesson-step-scenes";
 import { FadingWords } from "../scenes/sticks-pains";
 
 export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
-  const [t, goals, day] = await Promise.all([getExtracted(), getExampleGoals(), getLanguageDay()]);
+  const [t, goals, day] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getLanguageDay(),
+  ]);
+
   const topics = day.steps.slice(1).map((step) => step.title);
 
   return {

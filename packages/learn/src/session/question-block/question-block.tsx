@@ -1,9 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
-import { QuestionActions } from "../../_components/question-actions";
 import { type TaskSegment } from "../../_components/task-header";
-import { TaskActionBar } from "../../_components/task-layout";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { ContentFeedbackMenu } from "../../feedback/content-feedback-menu";
@@ -17,21 +15,13 @@ import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../study-block-s
 import { StudyMoment } from "../study-moment";
 import { useBlockTitle } from "../use-block-copy";
 import { useBlockAside } from "./block-aside";
+import { BlockBar } from "./block-bar";
 import { BlockBody } from "./block-body";
-import { FinishReadyActions, FinishReadyBody } from "./block-finish-ready";
-import {
-  BlockDrillNotes,
-  BlockQuestion,
-  BlockQuestionActions,
-  useBlockDrill,
-  useDraftAnswer,
-} from "./block-question";
+import { FinishReadyBody } from "./block-finish-ready";
+import { BlockQuestion, useBlockDrill, useDraftAnswer } from "./block-question";
 import { getBlockTutorItem } from "./block-tutor-item";
-import { PauseSuggestion } from "./pause-suggestion";
 import { QuestionBlockClose, QuestionBlockHeader } from "./question-block-header";
 import { type QuestionBlockPhase, type QuestionBlockState } from "./question-block-state";
-import { QuestionBlockStatus } from "./question-block-status";
-import { QuestionFeedback } from "./question-feedback";
 import { isNetScoredQuestion } from "./question-view";
 import { SwipeScore } from "./swipe-score";
 import { type QuestionBlockActions, useQuestionBlock } from "./use-question-block";
@@ -91,16 +81,6 @@ function FinishedBlock({
       onContinue={actions.continueSession}
       onStop={actions.stop}
     />
-  );
-}
-
-function isQuestionPhase(phase: QuestionBlockPhase): boolean {
-  return (
-    phase.kind === "answering" ||
-    phase.kind === "checking" ||
-    phase.kind === "answerFailed" ||
-    phase.kind === "feedback" ||
-    phase.kind === "alreadyAnswered"
   );
 }
 
@@ -203,45 +183,17 @@ export function QuestionBlock({
             run={run}
           />
         )}
-
-        {phase.kind === "feedback" && question && (
-          <>
-            <QuestionFeedback
-              answer={phase.answer}
-              feedback={phase.feedback}
-              question={question}
-              trueFalseLabels={detail.trueFalseLabels}
-            >
-              <BlockDrillNotes blockDrill={blockDrill} feedback={phase.feedback} phase={phase} />
-            </QuestionFeedback>
-            {phase.feedback.pauseSuggested && <PauseSuggestion onStop={actions.stop} />}
-          </>
-        )}
       </BlockBody>
 
       {phase.kind !== "finishing" && (
-        <TaskActionBar>
-          <QuestionBlockStatus
-            failures={run.state.failures}
-            onRetryAnswer={run.retry}
-            onRetryFinish={run.retryFinish}
-            phase={phase}
-          />
-
-          <FinishReadyActions onFinish={run.retryFinish} phase={phase} />
-
-          {question && isQuestionPhase(phase) && (
-            <QuestionActions>
-              <BlockQuestionActions
-                ask={phase.kind !== "alreadyAnswered" && askButton}
-                blockDrill={blockDrill}
-                draft={draft}
-                question={question}
-                run={run}
-              />
-            </QuestionActions>
-          )}
-        </TaskActionBar>
+        <BlockBar
+          ask={askButton}
+          blockDrill={blockDrill}
+          detail={detail}
+          draft={draft}
+          question={question}
+          run={run}
+        />
       )}
     </SessionFrame>
   );

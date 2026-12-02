@@ -2,7 +2,7 @@ import { getExtracted } from "next-intl/server";
 import { type MarketingQuestion } from "../marketing-page";
 
 export async function getAiLessonsQuestion(): Promise<MarketingQuestion> {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return {
     answer: t(

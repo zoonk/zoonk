@@ -1,6 +1,7 @@
 "use client";
 
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
+import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useCheckNote } from "../_components/check-note";
@@ -99,7 +100,10 @@ function QuestionMenu({ run }: { run: Run }) {
   );
 }
 
-/** A failed save says so on the bar itself, with its Try again, so the note over the bar stays quiet. */
+/**
+ * A failed save says so on the bar itself, with its Try again, so the note over the bar stays quiet.
+ * After a check the bar is the verdict, which the step in view places in its band.
+ */
 function PracticeBar({
   askButton,
   run,
@@ -118,8 +122,8 @@ function PracticeBar({
       {phase.kind === "answerFailed" && (
         <AnswersSaveError failures={run.state.failures} onRetry={run.retry} />
       )}
-      <QuestionActions>
-        <PracticeStepActions ask={askButton} run={run} step={step} />
+      <QuestionActions ask={askButton}>
+        <PracticeStepActions run={run} step={step} />
       </QuestionActions>
     </TaskActionBar>
   );
@@ -214,18 +218,21 @@ function PracticeBody({
 
   return (
     <MainActionSlotProvider>
-      {/* A lesson's step keeps the lesson's room above the actions, so its word bank sits where it does there. */}
-      <TaskBody className={cn(run.step.lesson && "pb-6")}>
-        <PracticeStepView
-          lessonHref={lessonHref}
-          renderLesson={renderLesson}
-          run={run}
-          step={run.step}
-          trueFalseLabels={trueFalseLabels}
-        />
-      </TaskBody>
+      <BottomBarBandSlot>
+        {/* A lesson's step keeps the lesson's room above the actions, so its word bank sits where it does there. */}
+        <TaskBody className={cn(run.step.lesson && "pb-6")}>
+          <PracticeStepView
+            ask={askButton}
+            lessonHref={lessonHref}
+            renderLesson={renderLesson}
+            run={run}
+            step={run.step}
+            trueFalseLabels={trueFalseLabels}
+          />
+        </TaskBody>
 
-      <PracticeBar askButton={askButton} run={run} step={run.step} />
+        <PracticeBar askButton={askButton} run={run} step={run.step} />
+      </BottomBarBandSlot>
     </MainActionSlotProvider>
   );
 }

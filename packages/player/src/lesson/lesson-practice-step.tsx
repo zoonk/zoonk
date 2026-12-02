@@ -1,16 +1,17 @@
 "use client";
 
-import { FeedbackPanel } from "@zoonk/learn/_components/feedback-panel";
 import { QuestionMainAction } from "@zoonk/learn/_components/question-actions";
+import { VerdictExplain, VerdictExplainPanel } from "@zoonk/learn/_components/verdict-explain";
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
+import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useMemo, useState } from "react";
 import { PlayerAudioProvider } from "../player-audio-context";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { BoardMissesContext } from "./feedback/board-misses";
-import { LessonExplain } from "./feedback/lesson-explain";
+import { LessonExplain, useExplains } from "./feedback/lesson-explain";
 import { LessonSpokenWords } from "./feedback/lesson-spoken-words";
-import { LessonVerdict, useShownVerdict } from "./feedback/lesson-verdict";
+import { LessonVerdict, getVerdictTone, useShownVerdict } from "./feedback/lesson-verdict";
 import { runPrimary } from "./lesson-action-bar";
 import {
   type LessonPlayerActions,
@@ -93,45 +94,54 @@ function ChallengePracticeAction() {
   );
 }
 
+type Notebook = Pick<Props, "explainBar" | "notes" | "verdictEnd">;
+
 /**
- * The notebook's task owns its bar, so here the lesson's verdict and what Explain holds sit under
- * the question, in the notebook's own feedback card.
+ * The notebook's task owns its bar, so the lesson's verdict is placed in that bar's band from here,
+ * where the lesson's own state is, and Explain opens with the notebook's row of actions as its foot.
  */
 function PracticeVerdict({
   boardMisses,
+  explainBar,
   notes,
-}: {
-  boardMisses: React.ReactNode;
-  notes: React.ReactNode;
-}) {
+  verdictEnd,
+}: Notebook & { boardMisses: React.ReactNode }) {
   const shown = useShownVerdict();
+  const lessonExplains = useExplains({ boardMisses, shown });
 
   if (!shown) {
-    return notes;
+    return null;
   }
 
+  const explains = lessonExplains || notes !== null;
+
   return (
-    <FeedbackPanel>
-      <div role="status">
-        <LessonVerdict explains={false} shown={shown} whole />
-      </div>
-      <LessonExplain asked boardMisses={boardMisses} shown={shown} />
-      {notes}
-    </FeedbackPanel>
+    <VerdictExplain>
+      <BottomBarBand arrives tone={getVerdictTone(shown)}>
+        <LessonVerdict end={verdictEnd} explains={explains} shown={shown} />
+      </BottomBarBand>
+
+      {explains && (
+        <VerdictExplainPanel bar={explainBar}>
+          <LessonExplain boardMisses={boardMisses} shown={shown} />
+          {notes}
+        </VerdictExplainPanel>
+      )}
+    </VerdictExplain>
   );
 }
 
 function PracticeStepScreen({
   disabled,
   graded,
-  notes,
+  notebook,
   onAnswer,
   selected,
   step,
 }: {
   disabled: boolean;
   graded: LessonStepResult | null;
-  notes: React.ReactNode;
+  notebook: Notebook;
   onAnswer: (answer: LessonPlayerAnswer | null) => void;
   selected: LessonPlayerAnswer | undefined;
   step: PlayableLibraryStep;
@@ -153,7 +163,7 @@ function PracticeStepScreen({
       {graded?.heard && step.kind === "spokenAnswer" && (
         <LessonSpokenWords heard={graded.heard} language={step.content.language} />
       )}
-      {graded && <PracticeVerdict boardMisses={boardMisses} notes={notes} />}
+      {graded && <PracticeVerdict {...notebook} boardMisses={boardMisses} />}
     </>
   );
 }
@@ -163,6 +173,7 @@ export function LessonPracticeStep(props: Props) {
   const {
     answer,
     disabled,
+    explainBar,
     lesson,
     notes,
     onAnswer,
@@ -171,6 +182,7 @@ export function LessonPracticeStep(props: Props) {
     onRecord,
     recordIssue,
     runCode,
+    verdictEnd,
   } = props;
 
   const { step } = lesson;
@@ -284,7 +296,7 @@ export function LessonPracticeStep(props: Props) {
               <PracticeStepScreen
                 disabled={disabled}
                 graded={graded}
-                notes={notes}
+                notebook={{ explainBar, notes, verdictEnd }}
                 onAnswer={select}
                 selected={selected}
                 step={step}

@@ -1,6 +1,7 @@
 "use client";
 
 import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-contract";
+import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { BookOpenIcon } from "lucide-react";
@@ -197,57 +198,59 @@ export function LanguagePatternScreen({
   });
 
   return (
-    <TaskFrame
-      aside={{
-        children: (
+    <BottomBarBandSlot>
+      <TaskFrame
+        aside={{
+          children: (
+            <>
+              <PatternRule pattern={pattern} />
+              <PatternSlip pattern={pattern} />
+            </>
+          ),
+          label: t("The rule"),
+          title: t("The rule"),
+        }}
+        exitHref={exitHref}
+        exitToApp
+        footer={
           <>
-            <PatternRule pattern={pattern} />
-            <PatternSlip pattern={pattern} />
-          </>
-        ),
-        label: t("The rule"),
-        title: t("The rule"),
-      }}
-      exitHref={exitHref}
-      exitToApp
-      footer={
-        <>
-          {drill.failures > 0 && !drill.isSaving && (
-            <AnswersSaveError failures={drill.failures} onRetry={drill.retry} />
-          )}
-          <QuestionActions>
-            {checked ? (
-              <QuestionMainAction
-                action={isLast ? "seeResult" : "continue"}
-                busy={drill.isSaving}
-                onPress={drill.next}
-              />
-            ) : (
-              <QuestionMainAction
-                action="check"
-                disabled={drill.picked === null}
-                onPress={drill.check}
-              />
+            {drill.failures > 0 && !drill.isSaving && (
+              <AnswersSaveError failures={drill.failures} onRetry={drill.retry} />
             )}
-          </QuestionActions>
-        </>
-      }
-      headerEnd={<RuleMenu pattern={pattern} />}
-      headerTitle={<TaskHeaderTitle title={pattern.title} />}
-      progress={{
-        label: position,
-        segments: drill.segments,
-        value: ((drill.index + (checked ? 1 : 0)) / pattern.drill.length) * PERCENT,
-      }}
-    >
-      <PatternDrillQuestion
-        answer={drill.answer}
-        index={drill.index}
-        key={drill.index}
-        onPick={drill.pick}
-        picked={drill.picked}
-        question={drill.question}
-      />
-    </TaskFrame>
+            <QuestionActions>
+              {checked ? (
+                <QuestionMainAction
+                  action={isLast ? "seeResult" : "continue"}
+                  busy={drill.isSaving}
+                  onPress={drill.next}
+                />
+              ) : (
+                <QuestionMainAction
+                  action="check"
+                  disabled={drill.picked === null}
+                  onPress={drill.check}
+                />
+              )}
+            </QuestionActions>
+          </>
+        }
+        headerEnd={<RuleMenu pattern={pattern} />}
+        headerTitle={<TaskHeaderTitle title={pattern.title} />}
+        progress={{
+          label: position,
+          segments: drill.segments,
+          value: ((drill.index + (checked ? 1 : 0)) / pattern.drill.length) * PERCENT,
+        }}
+      >
+        <PatternDrillQuestion
+          answer={drill.answer}
+          index={drill.index}
+          key={drill.index}
+          onPick={drill.pick}
+          picked={drill.picked}
+          question={drill.question}
+        />
+      </TaskFrame>
+    </BottomBarBandSlot>
   );
 }

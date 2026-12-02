@@ -200,7 +200,7 @@ async function keepStandaloneStory({
       return stored;
     }
 
-    const story = await assembleStory(tx, { completionId: id, facts, userId });
+    const story = await assembleStory(tx, { completionId: id, facts, progress: [facts], userId });
     await tx.learningEvent.update({ data: { contentIds: { ...latest, story } }, where: { id } });
     return story;
   });

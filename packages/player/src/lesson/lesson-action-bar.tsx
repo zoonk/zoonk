@@ -19,14 +19,13 @@ import {
   VerdictExplainPanel,
   useVerdictExplain,
 } from "@zoonk/learn/_components/verdict-explain";
-import { useAnswerAboveBar } from "@zoonk/learn/_utils/use-answer-above-bar";
+import { useExtracted } from "next-intl";
 import { PromptAudioButton } from "../components/prompt-audio-button";
 import { usePromptAudio } from "../player-audio-context";
 import { TutorAskButton } from "../questions/tutor-dock";
 import { useIsRequiredPictureDrawing } from "./_components/lesson-pictures";
 import {
   LESSON_BACK_ID,
-  LESSON_CONTENT_ID,
   LESSON_EXPLAIN_PRIMARY_ID,
   LESSON_PRIMARY_ID,
   focusLessonAfterTurn,
@@ -153,7 +152,7 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
   };
 
   return (
-    <QuestionActions>
+    <QuestionActions ask={<TutorAskButton offer={screen.struggleOffer ? "simpler" : undefined} />}>
       <BackWithSecondAction
         back={
           <QuestionBack
@@ -181,9 +180,29 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
           onClick={(event) => pressKeepingFocus(event, press)}
         />
       </MainActionSlot>
-
-      <TutorAskButton suggestion={screen.struggleOffer ? "simpler" : undefined} />
     </QuestionActions>
+  );
+}
+
+/**
+ * A first miss's verdict leaves when the learner presses Try again or changes the answer, which a
+ * screen reader can't see: it hears this once, and Check is back.
+ */
+function AnswerOpenAgain() {
+  const t = useExtracted();
+  const { screen, state } = useLessonPlayer();
+  const { step } = screen;
+
+  const open =
+    step !== null &&
+    state.phase === "playing" &&
+    !state.missedTry &&
+    state.selfCorrected.includes(step.id);
+
+  return (
+    <p className="sr-only" role="status">
+      {open && t("Change your answer, then check it again.")}
+    </p>
   );
 }
 
@@ -205,7 +224,6 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
   const placedNote = usePlacedMainActionNote();
   const shown = useShownVerdict();
   const explains = useExplains({ boardMisses, shown });
-  const bar = useAnswerAboveBar(`#${LESSON_CONTENT_ID}`);
   const name = getScreenName(screen, state.position);
 
   if (!primary) {
@@ -233,11 +251,12 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
         arrives={!state.reviewing}
         band={shown && <LessonVerdict explains={explains} shown={shown} />}
         note={checkNote ?? placedNote}
-        ref={bar}
         tone={shown ? getVerdictTone(shown) : undefined}
       >
         <LessonActions />
       </TaskActionBar>
+
+      <AnswerOpenAgain />
 
       {shown && explains && (
         <VerdictExplainPanel bar={<LessonActions sheet />}>

@@ -7,7 +7,7 @@ import { ScatteredNotes } from "../scenes/sticks-pains";
 import { TutorChat } from "../scenes/tutor-chat-scenes";
 
 export async function getMindMapsPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
     art: <ScatteredNotes />,

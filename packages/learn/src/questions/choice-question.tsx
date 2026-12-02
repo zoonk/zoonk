@@ -2,14 +2,21 @@
 
 import { type ChapterTestOutResult } from "@zoonk/core/learner/test-out/get-chapter-test-out";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
+import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";
-import { FeedbackExplanation, FeedbackPanel, FeedbackVerdict } from "../_components/feedback-panel";
 import { QuestionTitle } from "../_components/question-title";
-import { ItemLine, ItemSupport, ItemText } from "./item-text";
+import {
+  VerdictBar,
+  VerdictBarAnswer,
+  VerdictBarHeader,
+  VerdictBarReason,
+  VerdictBarVerdict,
+} from "../_components/verdict-bar";
+import { ItemLine, ItemSupport } from "./item-text";
 import { PickRule, isCompletePick, isMultiPick, togglePick } from "./pick-rule";
 import { useTrueFalseLabels } from "./use-true-false-labels";
 
@@ -117,22 +124,49 @@ function usePicks({
   ] as const;
 }
 
-function ChoiceGrade({ feedback }: { feedback: ChoiceFeedback }) {
+function isRight(option: Option, index: number, { correctAnswer }: ChoiceFeedback): boolean {
+  if ("selectedIndexes" in correctAnswer) {
+    return correctAnswer.selectedIndexes.includes(index);
+  }
+
+  return isSame(correctAnswer, option.answer);
+}
+
+/**
+ * The check's verdict, placed in the host's bar as a lesson's is: the right option on a miss, then
+ * the explanation whole, since this question has no Explain to hold the rest.
+ */
+function ChoiceGrade({ feedback, options }: { feedback: ChoiceFeedback; options: Option[] }) {
   const t = useExtracted();
+  const tone = feedback.isCorrect ? "right" : "wrong";
+
+  const right = feedback.isCorrect
+    ? ""
+    : options
+        .filter((option, index) => isRight(option, index, feedback))
+        .map((option) => option.label)
+        .join("; ");
 
   return (
-    <FeedbackPanel aria-live="polite" role="status">
-      <FeedbackVerdict tone={feedback.isCorrect ? "right" : "wrong"}>
-        {feedback.isCorrect
-          ? t("Correct!")
-          : t({ description: "Marks the learner's answer as wrong.", message: "Not quite" })}
-      </FeedbackVerdict>
-      {feedback.explanation && (
-        <FeedbackExplanation>
-          <ItemText text={feedback.explanation} />
-        </FeedbackExplanation>
-      )}
-    </FeedbackPanel>
+    <BottomBarBand arrives tone={tone}>
+      <VerdictBar aria-label={t("Answer feedback")} tone={tone}>
+        <VerdictBarHeader>
+          <VerdictBarVerdict verdict={feedback.isCorrect ? "correct" : "incorrect"} />
+        </VerdictBarHeader>
+
+        {right && (
+          <VerdictBarAnswer>
+            <ItemLine text={right} />
+          </VerdictBarAnswer>
+        )}
+
+        {feedback.explanation && (
+          <VerdictBarReason className="line-clamp-none">
+            <ItemLine text={feedback.explanation} />
+          </VerdictBarReason>
+        )}
+      </VerdictBar>
+    </BottomBarBand>
   );
 }
 
@@ -224,7 +258,7 @@ export function ChoiceQuestion({
         })}
       </AnswerOptionGroup>
 
-      {feedback && <ChoiceGrade feedback={feedback} />}
+      {feedback && <ChoiceGrade feedback={feedback} options={options} />}
     </div>
   );
 }

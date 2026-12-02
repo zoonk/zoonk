@@ -60,9 +60,9 @@ export const TASK_ASIDE_TOGGLE_ROOM_CLASS =
 export const TASK_ASIDE_TOGGLE_CLASS =
   "fixed top-0 right-0 z-40 hidden h-(--task-bar) items-center pr-frame lg:group-data-aside/task:flex";
 
-/** The kit's bottom bar on a task's column. */
+/** The kit's bottom bar on a task's column, its band included. */
 export function TaskActionBar(props: Omit<React.ComponentProps<typeof BottomBar>, "className">) {
-  return <BottomBar className={TASK_BAR_ROW_CLASS} {...props} />;
+  return <BottomBar className={TASK_BAR_ROW_CLASS} data-column="task" {...props} />;
 }
 
 export { BottomBarActions as TaskActions } from "@zoonk/ui/components/bottom-bar";

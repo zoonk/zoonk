@@ -10,7 +10,7 @@ import { getAiLessonsQuestion } from "./shared-questions";
 
 export async function getExamPrepPage(): Promise<MarketingPageContent> {
   const [t, goals, { exams }, aiQuestion] = await Promise.all([
-    getExtracted(),
+    getExtracted("marketing"),
     getExampleGoals(),
     getExampleSet(),
     getAiLessonsQuestion(),

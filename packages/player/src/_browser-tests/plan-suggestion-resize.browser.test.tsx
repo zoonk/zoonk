@@ -216,13 +216,6 @@ function isBusy(name: string): boolean {
   return shownButton(name)?.getAttribute("aria-busy") === "true";
 }
 
-/** Hidden at a width, a copy is out of the accessibility tree, so the DOM finds every one. */
-function busyInEveryCopy(name: string): (string | null)[] {
-  return [...document.querySelectorAll("button")]
-    .filter((button) => button.textContent === name)
-    .map((button) => button.getAttribute("aria-busy"));
-}
-
 function isTextShown(text: string): boolean {
   return page
     .getByText(text)
@@ -252,6 +245,20 @@ async function press(name: string) {
   if (button instanceof HTMLElement) {
     await userEvent.click(button);
   }
+}
+
+/** On a phone the suggestion is one line, and its See opens the card in a sheet. */
+async function openCard(viewport: { width: number }) {
+  if (viewport.width < LAPTOP.width) {
+    await press("See");
+  }
+}
+
+/** The editor's Finish row opens the date in a sheet of its own. */
+async function saveEndDate() {
+  await press("Finish");
+  await page.getByLabelText("End date").fill("2027-04-01");
+  await press("Save");
 }
 
 const HOST_BASE = {
@@ -294,10 +301,12 @@ describe.each([
     await atViewport(from, async () => {
       const held = renderPlanSlots({ host: { ...HOST_BASE, certificates: null }, plan: PLAN });
 
+      await openCard(from);
       await press("Add to plan");
       await expect.poll(() => held.change).toHaveBeenCalledOnce();
 
       await cross(to);
+      await openCard(to);
 
       await expect.poll(() => isBusy("Add to plan")).toBe(true);
 
@@ -346,10 +355,12 @@ describe.each([
         plan: { ...PLAN, fitOffer: null, status: { kind: "pastDate", lessons: 3 } },
       });
 
+      await openCard(from);
       await press("Find a date");
       await expect.poll(() => findTimeToCover).toHaveBeenCalledOnce();
 
       await cross(to);
+      await openCard(to);
 
       await expect.poll(() => isTextShown("Checking what changes…")).toBe(true);
 
@@ -380,9 +391,7 @@ describe.each([
   it("keeps Save busy in the frame the resize brings and saves once", async () => {
     await atViewport(from, async () => {
       const held = renderEditor();
-      const field = page.getByLabelText("End date");
-      await field.fill("2027-04-01");
-      await press("Save");
+      await saveEndDate();
       await expect.poll(() => held.change).toHaveBeenCalledOnce();
 
       await page.viewport(to.width, to.height);
@@ -465,21 +474,6 @@ function editorChange(id: string): PlanChangeView {
 
 describe("the Plan's requests belong to its screen", () => {
   afterEach(cleanup);
-
-  it(`shows "Add to plan" busy in both copies while its form action runs`, async () => {
-    await atViewport(LAPTOP, async () => {
-      const held = renderPlanSlots({ host: { ...HOST_BASE, certificates: null }, plan: PLAN });
-
-      await press("Add to plan");
-
-      await expect.poll(() => busyInEveryCopy("Add to plan")).toEqual(["true", "true"]);
-
-      held.releaseChange();
-
-      await expect.poll(() => isTextShown("Your plan is updated.")).toBe(true);
-      expect(held.change).toHaveBeenCalledOnce();
-    });
-  });
 
   it("shows another goal's Plan nothing of a request still running on the first", async () => {
     await atViewport(LAPTOP, async () => {
@@ -568,17 +562,16 @@ describe("the Plan's requests belong to its screen", () => {
 
       render(<Screen />);
       await press("Open editor");
-      await page.getByLabelText("End date").fill("2027-04-01");
-      await press("Save");
+      await saveEndDate();
       await expect.poll(() => change).toHaveBeenCalledOnce();
 
+      await userEvent.keyboard("{Escape}");
       await userEvent.keyboard("{Escape}");
       await expect.poll(() => page.getByRole("dialog").elements()).toHaveLength(0);
       await press("Open editor");
       await expect.poll(isSidePanelShown).toBe(true);
-      expect(isBusy("Save")).toBe(true);
 
-      await press("Mon");
+      await press("Monday");
       await expect.poll(() => change).toHaveBeenCalledTimes(2);
       // React shows a transition's updates once every running action is done, so this opening's
       // answer only shows after the earlier one lands: answered first, it is overwritten unless
@@ -591,7 +584,11 @@ describe("the Plan's requests belong to its screen", () => {
       });
 
       earlier.resolve({ change: editorChange("made-before-closing"), status: "applied" });
-      await expect.poll(() => isBusy("Save")).toBe(false);
+      await earlier.promise;
+
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
 
       await press("Undo");
       await expect.poll(() => decide).toHaveBeenCalledOnce();

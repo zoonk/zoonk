@@ -77,11 +77,35 @@ function walk({
   return parts;
 }
 
+type Edges = { core: string; lead: string; trail: string };
+
+/** A word apart from the punctuation at its ends. A token of punctuation alone stays whole. */
+function splitEdges(text: string): Edges {
+  const lead = /^[\p{P}\p{S}]+/u.exec(text)?.[0] ?? "";
+  const trail = /[\p{P}\p{S}]+$/u.exec(text)?.[0] ?? "";
+
+  return lead.length < text.length
+    ? { core: text.slice(lead.length, text.length - trail.length), lead, trail }
+    : { core: text, lead: "", trail: "" };
+}
+
+function joinWords(parts: AnswerDiffPart[], kind: AnswerDiffPart["kind"]): string {
+  return parts
+    .filter((part) => part.kind === kind)
+    .map((part) => part.text)
+    .join(" ");
+}
+
+type Stretch =
+  | { kind: "same"; text: string }
+  | { kind: "changed"; lead: string; right: string; trail: string; wrong: string };
+
 /**
  * Words of one kind in a row become one stretch, and inside a changed stretch the learner's words
- * come first, then what belongs there, as a correction reads.
+ * come first, then what belongs there, as a correction reads. The punctuation at a changed
+ * stretch's ends is the right sentence's and stays out of what is struck and what is fixed.
  */
-function toStretches(parts: AnswerDiffPart[]): AnswerDiffPart[] {
+function toStretches(parts: AnswerDiffPart[]): Stretch[] {
   const runs: AnswerDiffPart[][] = [];
 
   for (const part of parts) {
@@ -94,29 +118,44 @@ function toStretches(parts: AnswerDiffPart[]): AnswerDiffPart[] {
     }
   }
 
-  return runs.flatMap((run) =>
-    (["same", "wrong", "right"] as const)
-      .map((kind) => ({
-        kind,
-        text: run
-          .filter((part) => part.kind === kind)
-          .map((part) => part.text)
-          .join(" "),
-      }))
-      .filter((part) => part.text),
-  );
-}
-
-/** The unchanged stretches carry the spaces around them, so a struck word never strikes a space. */
-function spaceOut(parts: AnswerDiffPart[]): AnswerDiffPart[] {
-  return parts.map((part, index) => {
-    if (part.kind !== "same") {
-      return part;
+  return runs.map((run): Stretch => {
+    if (run[0]?.kind === "same") {
+      return { kind: "same", text: joinWords(run, "same") };
     }
 
-    const before = index > 0 ? " " : "";
-    const after = index < parts.length - 1 ? " " : "";
-    return { ...part, text: `${before}${part.text}${after}` };
+    const right = splitEdges(joinWords(run, "right"));
+
+    return {
+      kind: "changed",
+      lead: right.lead,
+      right: right.core,
+      trail: right.trail,
+      wrong: splitEdges(joinWords(run, "wrong")).core,
+    };
+  });
+}
+
+/**
+ * The unchanged text carries the spaces and the punctuation around a change, so a struck word never
+ * strikes a space or a period.
+ */
+function spaceOut(stretches: Stretch[]): AnswerDiffPart[] {
+  return stretches.flatMap((stretch, index): AnswerDiffPart[] => {
+    const before = stretches[index - 1];
+    const after = stretches[index + 1];
+
+    if (stretch.kind === "changed") {
+      return [
+        { kind: "same" as const, text: before ? "" : stretch.lead },
+        { kind: "wrong" as const, text: stretch.wrong },
+        { kind: "right" as const, text: stretch.right },
+        { kind: "same" as const, text: after ? "" : stretch.trail },
+      ].filter((part) => part.text);
+    }
+
+    const start = before?.kind === "changed" ? `${before.trail} ` : "";
+    const end = after?.kind === "changed" ? ` ${after.lead}` : "";
+    return [{ kind: "same", text: `${start}${stretch.text}${end}` }];
   });
 }
 
@@ -150,23 +189,24 @@ export function diffAnswer({
   return spaceOut(toStretches(parts));
 }
 
-/**
- * A checker's corrections placed in the learner's own sentence, each wrong part followed by its
- * fix. Null when a part can't be found there in order.
- */
-export function placeCorrections({
+/** One side of a correction's punctuation is the sentence's own unless the fix changes it. */
+function isKept(wrong: string, right: string): boolean {
+  return right === wrong || right === "";
+}
+
+function placeEach({
   answer,
   corrections,
-  from = 0,
+  from,
 }: {
   answer: string;
   corrections: readonly { right: string; wrong: string }[];
-  from?: number;
+  from: number;
 }): AnswerDiffPart[] | null {
   const [correction, ...later] = corrections;
 
   if (!correction) {
-    return [{ kind: "same" as const, text: answer.slice(from) }].filter((part) => part.text);
+    return [{ kind: "same", text: answer.slice(from) }];
   }
 
   const start = correction.wrong ? answer.indexOf(correction.wrong, from) : -1;
@@ -174,16 +214,58 @@ export function placeCorrections({
   const rest =
     start === -1
       ? null
-      : placeCorrections({ answer, corrections: later, from: start + correction.wrong.length });
+      : placeEach({ answer, corrections: later, from: start + correction.wrong.length });
 
   if (!rest) {
     return null;
   }
 
+  const wrong = splitEdges(correction.wrong);
+  const right = splitEdges(correction.right);
+  const lead = isKept(wrong.lead, right.lead) ? wrong.lead : "";
+  const trail = isKept(wrong.trail, right.trail) ? wrong.trail : "";
+
   return [
-    ...[{ kind: "same" as const, text: answer.slice(from, start) }].filter((part) => part.text),
-    { kind: "wrong", text: correction.wrong },
-    { kind: "right", text: correction.right },
+    { kind: "same", text: `${answer.slice(from, start)}${lead}` },
+    {
+      kind: "wrong",
+      text: correction.wrong.slice(lead.length, correction.wrong.length - trail.length),
+    },
+    { kind: "right", text: `${lead ? "" : right.lead}${right.core}${trail ? "" : right.trail}` },
+    { kind: "same", text: trail },
     ...rest,
   ];
+}
+
+/**
+ * A checker's corrections placed in the learner's own sentence, each wrong part followed by its
+ * fix. The punctuation at a wrong part's ends stays the sentence's own, outside what is struck,
+ * unless the fix changes it. Null when a part can't be found there in order.
+ */
+export function placeCorrections({
+  answer,
+  corrections,
+}: {
+  answer: string;
+  corrections: readonly { right: string; wrong: string }[];
+}): AnswerDiffPart[] | null {
+  const placed = placeEach({ answer, corrections, from: 0 });
+
+  if (!placed) {
+    return null;
+  }
+
+  const parts: AnswerDiffPart[] = [];
+
+  for (const part of placed.filter((each) => each.text)) {
+    const last = parts.at(-1);
+
+    if (last?.kind === "same" && part.kind === "same") {
+      parts[parts.length - 1] = { kind: "same", text: `${last.text}${part.text}` };
+    } else {
+      parts.push(part);
+    }
+  }
+
+  return parts;
 }

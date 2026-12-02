@@ -52,7 +52,7 @@ function useActionLabel(action: QuestionAction): string {
 /**
  * The row a question is answered from, for a frame's pinned bar (`TaskFrame`'s `footer`,
  * `TaskActionBar`, onboarding's `bar`): the way back with "I don't know yet"
- * (`BackWithSecondAction`), the main action, then the screen's own extras. Focus lost with a control that left moves to the main action.
+ * (`BackWithSecondAction`), the main action, then the buddy (`ask`). Focus lost with a control that left moves to the main action.
  *
  * On a phone the main action is never the smaller answer: it joins "I don't know yet"'s line only
  * while it's at least as wide (`--question-dont-know`) with the buddy's ask (`question-ask`) still
@@ -76,7 +76,7 @@ export function QuestionActions({ className, ...props }: React.ComponentProps<ty
       className={cn(
         "has-data-[slot=question-back]:*:data-[slot=question-dont-know]:max-lg:basis-full",
         "max-lg:*:data-enter:min-w-[min(var(--question-dont-know),100%-3.25rem)]",
-        "max-lg:*:data-enter:has-[+[data-slot=question-ask]]:me-13 max-lg:*:data-enter:has-[+[data-slot=question-ask]]:max-w-[calc(100%-3.25rem)] max-lg:*:data-[slot=question-ask]:-ms-13",
+        "max-lg:*:data-enter:has-[+[data-slot=bottom-bar-ask]>[data-slot=question-ask]]:me-13 max-lg:*:data-enter:has-[+[data-slot=bottom-bar-ask]>[data-slot=question-ask]]:max-w-[calc(100%-3.25rem)] max-lg:[&>[data-slot=bottom-bar-ask]>[data-slot=question-ask]]:-ms-13",
         className,
       )}
       data-slot="question-actions"

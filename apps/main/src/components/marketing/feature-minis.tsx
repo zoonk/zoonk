@@ -74,7 +74,7 @@ function MindMapMini() {
 }
 
 export async function FeatureMini({ slug }: { slug: FeatureSlug }) {
-  const [t, calendar] = await Promise.all([getExtracted(), getSceneCalendar()]);
+  const [t, calendar] = await Promise.all([getExtracted("marketing"), getSceneCalendar()]);
 
   switch (slug) {
     case "study-plan":

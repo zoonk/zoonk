@@ -83,7 +83,7 @@ export function LessonNotice() {
           {t({
             description:
               "Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.",
-            message: "Second try",
+            message: "Again",
           })}
         </Eyebrow>
       </PlayerContentFrame>
