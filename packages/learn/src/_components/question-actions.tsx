@@ -136,7 +136,8 @@ export function BackWithSecondAction({
 
 /**
  * A step's quiet second choice, in the bar before the main action: an outline button with a word or
- * two ("Review", "View"), so nothing a step offers sits as a text link under the bar.
+ * two ("Review", "View"), so nothing a step offers sits as a text link under the bar. Where the screen
+ * is too narrow for its words on one line, they wrap.
  */
 export function QuestionSecondAction({
   className,
@@ -144,7 +145,11 @@ export function QuestionSecondAction({
 }: Omit<React.ComponentProps<typeof Button>, "size" | "variant">) {
   return (
     <Button
-      className={cn("shrink-0 max-lg:px-4", className)}
+      className={cn(
+        "max-w-full shrink-0 max-lg:px-4",
+        "[@media(width<20em)]:h-auto [@media(width<20em)]:min-h-11 [@media(width<20em)]:shrink [@media(width<20em)]:py-2 [@media(width<20em)]:whitespace-normal",
+        className,
+      )}
       data-slot="question-second-action"
       size="xl"
       variant="outline"

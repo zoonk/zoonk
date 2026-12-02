@@ -133,6 +133,32 @@ export const KIT_PIECES = [
       "Energy as a battery on its side that fills in amber: five cells as a screen's object, one fill as a row's mark, and the charge it gained filling in once.",
     title: "Energy battery",
   },
+  {
+    file: "packages/learn/src/_components/gain-meter.tsx",
+    id: "gain-meter",
+    states: [
+      { id: "live", label: "Try it" },
+      { id: "stage", label: "On a story screen" },
+      { id: "line", label: "In a column" },
+      { id: "edges", label: "Every share" },
+    ],
+    summary:
+      "What there was before plus what was just gained, in one meter: the gain taller with a halo on a story screen, lighter in a column. A task's end and a mock result's plan step draw the same one.",
+    title: "Before-plus-gained meter",
+  },
+  {
+    file: "packages/learn/src/_components/question-actions.tsx",
+    id: "second-choice",
+    states: [
+      { id: "back", label: "After the way back" },
+      { id: "alone", label: "No way back" },
+      { id: "buddy", label: "With the buddy" },
+      { id: "long", label: "Long words" },
+    ],
+    summary:
+      "A step's quiet second choice: an outline button in the bar before the main action, never a text link under the bar.",
+    title: "The bar's second choice",
+  },
 ] as const satisfies readonly KitPiece[];
 
 export type KitPieceId = (typeof KIT_PIECES)[number]["id"];

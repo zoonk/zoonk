@@ -28,6 +28,7 @@
     "./_components/feedback-panel": "./src/_components/feedback-panel.tsx",
     "./_components/finish-readout": "./src/_components/finish-readout.tsx",
     "./_components/finish-ready": "./src/_components/finish-ready.tsx",
+    "./_components/gain-meter": "./src/_components/gain-meter.tsx",
     "./_components/help-limit-notice": "./src/_components/help-limit-notice.tsx",
     "./_components/kind-tile": "./src/_components/kind-tile.tsx",
     "./_components/lesson-not-written-notice": "./src/_components/lesson-not-written-notice.tsx",
