@@ -41,7 +41,8 @@ function countArrangement({
 
 /**
  * How much of a missed answer was right, where it has parts the learner can count: a written
- * answer's key points, an arrangement's tiles, pairs or links. Null when it's all or nothing.
+ * answer's key points, an arrangement's tiles, pairs or links. Null when it's all or nothing, or when
+ * every part was right and the miss is in the form.
  */
 export function getVerdictCount({
   answer,
@@ -63,5 +64,5 @@ export function getVerdictCount({
       result.expected?.kind === "interaction" &&
       countArrangement({ answer: answer.answer, expected: result.expected.answer });
 
-  return count && count.total > 1 ? count : null;
+  return count && count.total > 1 && count.right < count.total ? count : null;
 }

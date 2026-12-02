@@ -74,6 +74,21 @@ describe(getVerdictCount, () => {
     expect(count).toStrictEqual({ right: 1, total: 2 });
   });
 
+  it("has no count when every key point is there and the miss is in the form", () => {
+    const count = getVerdictCount({
+      answer: { kind: "typedAnswer", text: "It show the cloud" },
+      result: {
+        ...MISS,
+        keyPoints: [
+          { met: true, text: "Light excites the electron" },
+          { met: true, text: "The electron falls back" },
+        ],
+      },
+    });
+
+    expect(count).toBeNull();
+  });
+
   it("has no count for a right answer or an answer with one part", () => {
     const answer = { answer: { kind: "numeric", value: 4 }, kind: "activity" } as const;
     const expected = { kind: "numeric", value: 3 } as const;
