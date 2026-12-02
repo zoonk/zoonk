@@ -86,9 +86,10 @@ func dailyTimeText(_ shape: GoalPlan.WeekShape, perDay: Bool = false) -> (
   )
 }
 
-/// Where a phase ends: at the end of its row, in a column of dates, "Dec 12", "~Dec 12", "~Mar" or
-/// "~2030"; under the roadmap's bar, on its own, "Ends Dec 12" or "Ends ~Dec 12". A phase whose work
-/// has no day yet comes "Later".
+/// Where a phase ends: at the end of its row, in a column of dates, "Sat, Dec 12" in the phase the
+/// learner is in, "Jan 2027" or "2031" after it; under the roadmap's bar, on its own, "Ends Jan
+/// 2027". An estimate is read aloud as "Ends around …". A phase whose work has no day yet comes
+/// "Later".
 struct PhaseEnd: Equatable {
   let shown: String
   let line: String
@@ -111,54 +112,52 @@ struct PhaseEnd: Equatable {
     self.isDate = isDate
   }
 
-  init(_ isoDate: String, estimate: Bool, grain: DateGrain, today: String) {
-    let date = PlanDate.text(isoDate, today: today, grain: grain)
-
-    guard estimate else {
-      shown = date
-      spoken = String(
-        localized: "Ends \(date)", table: "Plan",
-        comment:
-          "When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a day like 'Dec 12'"
-      )
-      line = spoken
-      return
-    }
-
-    shown = String(
-      localized: "~\(date)", table: "Plan", comment: "An estimated day or month, like '~Nov 20'")
+  init(_ isoDate: String, estimate: Bool, grain: DateGrain, today: String, weekday: Bool = false) {
+    let date = PlanDate.text(isoDate, today: today, grain: grain, weekday: weekday)
+    shown = date
 
     switch grain {
     case .day:
       line = String(
-        localized: "Ends ~\(date)", table: "Plan",
+        localized: "Ends \(date)", table: "Plan",
         comment:
-          "Under the plan's phase bar: when the current phase ends, about; the argument is a day like 'Dec 12'"
+          "When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a day like 'Dec 12'"
       )
+    case .month:
+      line = String(
+        localized: LocalizedStringResource(
+          "endsMonth", defaultValue: "Ends \(date)", table: "Plan",
+          comment:
+            "When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a month and year like 'Jan 2028'"
+        ))
+    case .year:
+      line = String(
+        localized: LocalizedStringResource(
+          "endsYear", defaultValue: "Ends \(date)", table: "Plan",
+          comment:
+            "When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a year like '2030'"
+        ))
+    }
+
+    guard estimate else {
+      spoken = line
+      return
+    }
+
+    switch grain {
+    case .day:
       spoken = String(
         localized: "Ends around \(date)", table: "Plan",
         comment:
           "When a phase of the plan ends, about, read aloud; the argument is a day like 'Dec 12'")
     case .month:
-      line = String(
-        localized: LocalizedStringResource(
-          "endsAboutMonthShown", defaultValue: "Ends ~\(date)", table: "Plan",
-          comment:
-            "Under the plan's phase bar: when the current phase ends, about; the argument is a month like 'Jan' or 'Jan 2028'"
-        ))
       spoken = String(
         localized: LocalizedStringResource(
           "endsAboutMonth", defaultValue: "Ends around \(date)", table: "Plan",
           comment:
-            "When a phase of the plan ends, about, read aloud; the argument is a month like 'Jan' or 'Jan 2028'"
+            "When a phase of the plan ends, about, read aloud; the argument is a month and year like 'Jan 2028'"
         ))
     case .year:
-      line = String(
-        localized: LocalizedStringResource(
-          "endsAboutYearShown", defaultValue: "Ends ~\(date)", table: "Plan",
-          comment:
-            "Under the plan's phase bar: when the current phase ends, about; the argument is a year like '2030'"
-        ))
       spoken = String(
         localized: LocalizedStringResource(
           "endsAboutYear", defaultValue: "Ends around \(date)", table: "Plan",
@@ -197,7 +196,7 @@ extension GoalPlan {
         return nil
       }
 
-      return PhaseEnd(endDate, estimate: true, grain: finishGrain(endDate), today: today)
+      return PhaseEnd(endDate, estimate: true, grain: finishGrain, today: today)
     }
 
     let learns = phase.kind == .learn || phase.kind == .afterExam
@@ -206,11 +205,12 @@ extension GoalPlan {
       phase.endingChallengeDay != nil || schedule.targetDateEstimated
       || (learns && (ahead || phase.checkpoint?.state == .upcoming))
 
-    let grain = phaseGrain(lastDay, phase: phase, estimate: isEstimate)
+    let byPhase = phaseGrain(lastDay, phase: phase)
+    let grain: DateGrain = monthly && byPhase == .day ? .month : byPhase
 
     return PhaseEnd(
-      lastDay, estimate: isEstimate, grain: monthly && grain == .day ? .month : grain,
-      today: today)
+      lastDay, estimate: isEstimate, grain: grain, today: today,
+      weekday: phase.state == .current && grain == .day && lastDay.prefix(4) == today.prefix(4))
   }
 
   /// When the plan finished, or the goal's date or estimated end while it's under way.
@@ -229,7 +229,7 @@ extension GoalPlan {
       return nil
     }
 
-    return (endDate, true, finishGrain(endDate))
+    return (endDate, true, finishGrain)
   }
 
   /// A plan without a date whose work goes past the years it lays out: its path ends open.
@@ -237,39 +237,23 @@ extension GoalPlan {
     end == nil && schedule.targetDate == nil && estimate.forecast == .beyond
   }
 
-  /// Main's `getPhaseEndPrecision`: an estimated end where a plan without a date finishes is dated
-  /// as the finish is, and any other by how near it is, whether the phase is ahead or under way.
-  func phaseGrain(_ isoDate: String, phase: PlanPhase, estimate isEstimate: Bool = true)
-    -> DateGrain
-  {
-    guard isEstimate else {
-      return .day
-    }
+  /// Main's `getPhaseEndPrecision`: only the phase the learner is in is dated by its day, a later
+  /// one by its month and year; one core dates by its year, or that ends where a plan without a
+  /// date finishes by its year, by that year.
+  func phaseGrain(_ isoDate: String, phase: PlanPhase) -> DateGrain {
+    let finishesByYear =
+      schedule.targetDate == nil && isoDate == estimate.endDate && estimate.precision == .year
 
-    if schedule.targetDate == nil, isoDate == estimate.endDate, estimate.precision != nil {
-      return finishGrain(isoDate)
-    }
-
-    return estimateGrain(isoDate, precision: phase.precision)
-  }
-
-  /// The finish is dated as core forecasts it, by how near it is when an older plan doesn't say.
-  private func finishGrain(_ isoDate: String) -> DateGrain {
-    switch estimate.precision {
-    case .year: .year
-    case .month: .month
-    case nil: estimateGrain(isoDate, precision: nil)
-    }
-  }
-
-  /// An estimate past six weeks from this week's start names only its month, and one core says is
-  /// years away only its year.
-  private func estimateGrain(_ isoDate: String, precision: PlanForecast.Precision?) -> DateGrain {
-    if precision == .year {
+    if finishesByYear || phase.precision == .year {
       return .year
     }
 
-    return PlanDate.isNear(isoDate, to: week.startDate) ? .day : .month
+    return phase.state == .current ? .day : .month
+  }
+
+  /// The finish is dated as core forecasts it: by its year when that's all it knows, else its month.
+  private var finishGrain: DateGrain {
+    estimate.precision == .year ? .year : .month
   }
 }
 

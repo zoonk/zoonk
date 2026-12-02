@@ -671,11 +671,7 @@ extension PlanDate {
             comment: "An estimated year, read aloud; the argument is a year like '2031'"))
       }
 
-    return (
-      String(
-        localized: "~\(date)", table: "Plan", comment: "An estimated day or month, like '~Nov 20'"),
-      spoken
-    )
+    return (date, spoken)
   }
 
   static func estimateText(_ isoDate: String, today: String, month: Bool = false) -> Text {
