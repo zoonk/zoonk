@@ -30,7 +30,7 @@ function useGlassesCopy(glasses: BuddyGlasses | null): Omit<CeremonyCopy, "actio
       return { detail: t("For winning your first challenge."), title: t("Star glasses!") };
     case "aviator":
       return {
-        detail: t("For finishing your first weekly challenge."),
+        detail: t("For finishing your first challenge of the week."),
         title: t("Aviator glasses!"),
       };
     case "catEye":
