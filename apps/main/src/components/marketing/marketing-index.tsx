@@ -35,7 +35,7 @@ import { LastCall } from "./marketing-page";
 const INDEX_TITLE_CLASS = "text-display max-w-[12em]";
 
 export async function getSolutionsIndexMetadata(): Promise<Metadata> {
-  const [t, language] = await Promise.all([getExtracted(), lang()]);
+  const [t, language] = await Promise.all([getExtracted("marketing"), lang()]);
 
   return {
     alternates: getLocalizedAlternates({ href: "/solutions", language }),
@@ -47,7 +47,7 @@ export async function getSolutionsIndexMetadata(): Promise<Metadata> {
 }
 
 export async function getFeaturesIndexMetadata(): Promise<Metadata> {
-  const [t, language] = await Promise.all([getExtracted(), lang()]);
+  const [t, language] = await Promise.all([getExtracted("marketing"), lang()]);
 
   return {
     alternates: getLocalizedAlternates({ href: "/features", language }),
@@ -71,7 +71,7 @@ async function SolutionRow({
   pain: string;
   slug: SolutionSlug;
 }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <li className="border-b">
@@ -111,7 +111,7 @@ async function SolutionRow({
 
 export async function SolutionsIndexPage() {
   const [t, locale, names, pains, goals] = await Promise.all([
-    getExtracted(),
+    getExtracted("marketing"),
     getAppLocale(),
     getSolutionNames(),
     getSolutionPains(),
@@ -193,7 +193,7 @@ function FeatureTile({
 
 export async function FeaturesIndexPage() {
   const [t, locale, names, groups, goals] = await Promise.all([
-    getExtracted(),
+    getExtracted("marketing"),
     getAppLocale(),
     getFeatureNames(),
     getFeatureGroupNames(),

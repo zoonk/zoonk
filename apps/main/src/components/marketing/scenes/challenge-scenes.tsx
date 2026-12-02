@@ -16,7 +16,7 @@ const LOST_WITH = 3;
 type Fight = keyof typeof FIGHTS;
 
 async function FightHead({ fight }: { fight: Fight }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <SceneHead
@@ -34,7 +34,7 @@ async function FightScore({
   fight: Fight;
   note?: string;
 }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
   const { questions, toWin } = FIGHTS[fight];
 
   return (
@@ -67,7 +67,7 @@ export async function ChallengeScene({ fight }: { fight: Fight }) {
 }
 
 export async function ChallengeLost() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <SceneCard>

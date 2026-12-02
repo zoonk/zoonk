@@ -32,7 +32,7 @@ async function TutorChatCard({
   followUp: string;
   remembered: string;
 }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <SceneCard>
@@ -61,7 +61,7 @@ async function TutorChatCard({
 }
 
 export async function TutorChat() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <TutorChatCard
@@ -77,7 +77,7 @@ export async function TutorChat() {
 }
 
 export async function LinearAlgebraChat() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <TutorChatCard
@@ -93,7 +93,7 @@ export async function LinearAlgebraChat() {
 }
 
 export async function BusinessChat() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <TutorChatCard

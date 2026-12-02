@@ -12,7 +12,7 @@ const EXAMPLE_ROWS_CLASS =
 const EXAMPLE_TITLE_CLASS = "text-base leading-snug font-semibold tracking-[-0.015em]";
 
 async function ExampleCardHead({ detail, title }: { detail?: ReactNode; title: string }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
@@ -31,7 +31,7 @@ async function ExampleCardHead({ detail, title }: { detail?: ReactNode; title: s
 }
 
 async function getExampleDailyTime(minutes: number): Promise<string> {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
   const minutesText = await getMinutesFormatter();
 
   return t({
@@ -43,7 +43,7 @@ async function getExampleDailyTime(minutes: number): Promise<string> {
 }
 
 async function ExampleDay({ steps }: { steps: DayListStep[] }) {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
   const minutesText = await getMinutesFormatter();
   const minutes = steps.reduce((sum, step) => sum + step.minutes, 0);
 

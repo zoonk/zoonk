@@ -14,7 +14,7 @@ const CHAPTER = 1;
 const HOUR_HEIGHT_REM = 2.75;
 
 export async function DeadPlan() {
-  const [t, calendar] = await Promise.all([getExtracted(), getSceneCalendar()]);
+  const [t, calendar] = await Promise.all([getExtracted("marketing"), getSceneCalendar()]);
 
   const days = WORKWEEK.map((weekday) => ({
     day: calendar.day(weekday),
@@ -42,7 +42,7 @@ export async function DeadPlan() {
 }
 
 export async function LongVideo() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <Drawing className="max-w-lg">
@@ -64,7 +64,7 @@ export async function LongVideo() {
 }
 
 export async function ChapterOneAgain() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <Drawing className="max-w-lg">
@@ -86,7 +86,7 @@ export async function ChapterOneAgain() {
 }
 
 export async function DayFillsUp() {
-  const [t, calendar] = await Promise.all([getExtracted(), getSceneCalendar()]);
+  const [t, calendar] = await Promise.all([getExtracted("marketing"), getSceneCalendar()]);
 
   const blocks = [
     { span: 3, text: t("Work") },

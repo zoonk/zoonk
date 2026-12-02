@@ -50,7 +50,7 @@ function MindMapCard({
 }
 
 export async function MindMap() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <MindMapCard
@@ -69,7 +69,7 @@ export async function MindMap() {
 }
 
 export async function ChapterMindMap() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <MindMapCard
@@ -85,7 +85,7 @@ export async function ChapterMindMap() {
 }
 
 export async function MatrixMindMap() {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return (
     <MindMapCard

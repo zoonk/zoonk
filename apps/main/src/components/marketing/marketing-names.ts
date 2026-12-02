@@ -8,7 +8,7 @@ import { getExtracted } from "next-intl/server";
 type PageName = { line: string; name: string };
 
 export async function getSolutionNames(): Promise<Record<SolutionSlug, PageName>> {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return {
     "career-change": {
@@ -48,7 +48,7 @@ export async function getSolutionNames(): Promise<Record<SolutionSlug, PageName>
 }
 
 export async function getSolutionPains(): Promise<Record<SolutionSlug, string>> {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return {
     "career-change": t("I want a new career. I don't know what to study first."),
@@ -61,7 +61,7 @@ export async function getSolutionPains(): Promise<Record<SolutionSlug, string>> 
 }
 
 export async function getFeatureNames(): Promise<Record<FeatureSlug, PageName>> {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return {
     certificates: { line: t("One for each course or level you finish"), name: t("Certificates") },
@@ -124,7 +124,7 @@ export async function getFeatureNames(): Promise<Record<FeatureSlug, PageName>> 
 }
 
 export async function getFeatureGroupNames(): Promise<Record<FeatureGroupId, string>> {
-  const t = await getExtracted();
+  const t = await getExtracted("marketing");
 
   return {
     beforeTheRealThing: t({

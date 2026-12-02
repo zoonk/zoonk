@@ -7,7 +7,7 @@ import { DeadPlan } from "../scenes/every-day-pains";
 import { ExamDay, ExamSubjects } from "../scenes/exam-scenes";
 
 export async function getStudyPlanPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted(), getExampleGoals()]);
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
   const limits = getFreePlanLimits();
 
   return {

@@ -8,7 +8,7 @@ import { getAiLessonsQuestion } from "./shared-questions";
 
 export async function getLanguageLearningPage(): Promise<MarketingPageContent> {
   const [t, goals, aiQuestion] = await Promise.all([
-    getExtracted(),
+    getExtracted("marketing"),
     getExampleGoals(),
     getAiLessonsQuestion(),
   ]);
