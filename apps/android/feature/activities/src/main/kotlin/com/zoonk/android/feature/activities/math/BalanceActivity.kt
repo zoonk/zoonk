@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +34,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -70,6 +71,7 @@ import com.zoonk.android.feature.activities.ActivityTile
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
@@ -562,15 +564,7 @@ private fun DrawScope.drawPan(
 /** Main's `CircleDashed`: a step not reached yet, which a plain circle would make look like a choice. */
 @Composable
 private fun DashedCircle(color: Color) {
-    Canvas(Modifier.size(MARKER)) {
-        val stroke = MARKER_STROKE.toPx()
-        val dash = MARKER_DASH.toPx()
-        drawCircle(
-            color,
-            radius = size.minDimension / 2 - stroke,
-            style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))),
-        )
-    }
+    Box(Modifier.size(MARKER).padding(MARKER_INSET).dashedBorder(MARKER_STROKE, color, CircleShape))
 }
 
 private fun viewTop(frame: BalanceState): Float {
@@ -625,4 +619,4 @@ private const val PLATE_ALPHA = 0.7f
 private val MAX_WIDTH = 384.dp
 private val MARKER = 16.dp
 private val MARKER_STROKE = 1.5.dp
-private val MARKER_DASH = 2.5.dp
+private val MARKER_INSET = 0.75.dp
