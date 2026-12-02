@@ -65,7 +65,7 @@ export function MonthYear({ isoDate }: { isoDate: string }) {
   return getMonthYearParts({ isoDate, locale }).map((part, index) =>
     part.small ? (
       // oxlint-disable-next-line react/no-array-index-key -- the parts are fixed for this date
-      <span className="text-muted-foreground text-compact font-medium" key={index}>
+      <span className="text-muted-foreground text-compact font-medium tracking-normal" key={index}>
         {part.text}
       </span>
     ) : (
