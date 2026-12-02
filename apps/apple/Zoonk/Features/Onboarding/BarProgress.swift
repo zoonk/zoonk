@@ -4,7 +4,8 @@ import SwiftUI
 /// sit.
 private let barProgressWidth = 96.0
 
-/// Main's `StepDots`: a dash per setup question, those done faint and the current one in ink.
+/// Main's `StepDots`: a dash per setup question, green as far as the learner has come, the current
+/// one lighter.
 struct StepDashes: View {
   let progress: SetupProgress
 
@@ -13,8 +14,8 @@ struct StepDashes: View {
       parts: (1...max(progress.total, 1)).map { step in
         MeterParts.Part(
           fill: step < progress.step
-            ? .color(Color(.foreground).opacity(0.25))
-            : step == progress.step ? .color(Color(.foreground)) : .track)
+            ? .color(.success)
+            : step == progress.step ? .color(Color.success.opacity(0.4)) : .track)
       },
       height: 4, gap: 3
     )
