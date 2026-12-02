@@ -20,10 +20,8 @@ const OWNERS: Record<string, string> = {
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
     "Audio calibration on the device, not a request.",
   "Features/Buddy/BuddyEditor.swift: saving": "The glasses' own sheet: closing it is leaving.",
-  "Features/Buddy/BuddyScreen.swift: missionTap, saving":
+  "Features/Buddy/BuddyScreen.swift: saving":
     "Zu's page, which holds its PaneBeside: above the day's pane.",
-  "Features/Certificates/CertificateCeremony.swift: nameSave":
-    "The certificate moment, which holds its PaneSplit.",
   "Features/Certificates/CertificateScreen.swift: nameSave, printing":
     "A certificate's page has no split.",
   "Features/Courses/CatalogStartActions.swift: goalSwitch":
@@ -39,7 +37,7 @@ const OWNERS: Record<string, string> = {
   "Features/FocusTest/FocusTestFlow.swift: tasks": "The focus test has no split.",
   "Features/GoalContent/ChapterScreen.swift: practicing":
     "The chapter page, which holds its PaneSplit.",
-  "Features/GoalContent/LanguageUnitScreen.swift: callSetup.start":
+  "Features/GoalContent/LanguageUnitScreen.swift: callSetup.start, practicing":
     "The unit page, which holds its PaneSplit.",
   "Features/GoalContent/SubjectScreen.swift: restoring":
     "The subject page, which holds its PaneSplit; the notice drawn in a pane only borrows it.",
@@ -97,6 +95,8 @@ const OWNERS: Record<string, string> = {
   "Features/Search/SearchScreen.swift: goalSwitch": "Search, which holds its PaneSplit.",
   "Features/Session/SessionScreen.swift: action":
     "The next stop, above the split NextStopWait draws.",
+  "Features/Session/SessionScreen.swift: opening":
+    "The story after a block, which has no split: it leaves as the story closes.",
   "Features/Session/SessionScreen.swift: playback": "The session's screen, which has no split.",
   "Features/Session/SessionSummaryView.swift: action, visit":
     "The session's summary owns the visit and its study actions, above its PaneSplit.",
@@ -132,7 +132,7 @@ const OWNERS: Record<string, string> = {
     "A pronunciation round's recording; the round view has no split.",
   "Features/Voice/Speaking/SpeakingScreen.swift: start":
     "The speaking paper, which holds its PaneSplit.",
-  "Navigation/MakeRoomSheet.swift: start": "A sheet the router presents.",
+  "Navigation/MakeRoomSheet.swift: request": "A sheet the router presents.",
 };
 
 /**
