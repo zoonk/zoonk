@@ -4,7 +4,7 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "story",
     summary:
-      'A lesson, a session\'s block and a notebook practice end on a story: one screen for each thing the work earned, in the order core sends them. Done comes first ("Lesson complete" over Brain Power in violet, the score as marks and the time it took), then a level, Energy, a mission, a new belt, stage or glasses, a certificate and a finished chapter, each as one object with its title and at most one line. A screen plays its beat (motion, sound, haptic) once, when Continue first opens it; Back, a reload and another device show it still and silent. The last screen is Up next: the day as a line of stops, the next one large, with Start beside "Stop for today". A wait, a write that failed and the free limit are that same screen, shown before any tap.',
+      'A lesson, a session\'s block and a notebook practice end on a story: one screen for each thing the work earned, in the order core sends them. Done comes first ("Lesson complete" over Brain Power in violet, the score as marks and the time it took), then a level, Energy, a mission, a new belt, stage or glasses, a certificate and a finished chapter, each as one object with its title and at most one line. A screen plays its beat (motion, sound, haptic) once, when Continue first opens it; Back, a reload and another device show it still and silent. The last screen is Up next: the day as a line of stops, the next one large, its bar holding Start with "Stop for today" as the second choice. A wait, a write that failed and the free limit are that same screen, shown before any tap.',
     title: "A task's story",
     where:
       "`Story` (`BeatScreen`, `StoryFrame`, the kit's `Stage`), then `NextStop`; `PracticeDone` and the lesson's `LessonCompletionMoment` tell it too, and `ResultStory` tells it after a result's own page. Every screen and state: `/kit/show?piece=story`.",
@@ -59,10 +59,10 @@ export const MOMENTS: readonly Moment[] = [
 ];
 
 export const MOMENT_RULES: readonly string[] = [
-  "One family, one order: a celebration sits where a task's result sits (top of the column, under the header) and reads the title, then what was earned as readouts; what the day earned (missions, a level, Energy) comes after it, one screen each. A graded result (a mock's score) leads with its number, the words naming it small above. Its one action is pinned in the bar and Enter presses it.",
-  "Warmer than everyday screens, never busy: the buddy or the Trickster where it's the subject, a big readout for what was earned, and nothing to read twice.",
+  "One layout, the stage: one object in the middle of the room, a title, then at most one label or one row of up to three readouts, and one action in the bar, which Enter presses. A result with a page of its own (a mock's score, a call's stars) comes first, and what the work earned (a level, Energy, missions, a milestone) follows, one screen each, in the order core sends. No screen stacks two things that were earned, and none is a dialog over the page.",
+  "Warmer than everyday screens, never busy: the object is the thing earned, drawn from the learner's real state (the buddy in the belt just earned, the certificate with its title), and a picture never contradicts its title.",
   "Color only by meaning: violet for Brain Power and missions, a belt in its own colors, Energy amber, done blue. Louder means a solid fill or a tint whose color is the reward (the lit chip, the missions panel) and a short motion, never a new color.",
-  "Each fires once, when it's earned: never on load, never as decoration, and never in the way of the next step.",
+  "Each plays once, with its sound and haptic, when Continue first opens it: Back, a reload and another device show it still and silent, and it's never in the way of the next step.",
   "Every motion has a calm reduced-motion version. Each part that may move is its own element with a `data-slot`: `readout-number`, `missions-bonus`, `mission-stamp`, `mission-track`, `level-badge`, `belt-ticks` and `energy-mark`. The buddy and the Trickster react with their parts, once (`reaction`), never as one block: `/design/characters` maps each moment to its act.",
 ];
 
