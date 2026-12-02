@@ -10,6 +10,7 @@ enum CharacterPart: Hashable, Sendable {
   case eyeLeft, eyeRight, pupilLeft, pupilRight, lidLeft, lidRight
   case mouth, mask, snore, sweat
   case crown, tail
+  case folds, tentacleLeft, tentacleMiddle, tentacleRight
   case shield, shieldLeft, shieldRight, shieldFracture, shieldGlint, shieldSparks
 }
 

@@ -90,12 +90,16 @@ export function OttoBody({ face, uid, view }: BuddyBodyProps) {
               <path {...TENTACLE} d="M84 84 C 92 95, 102 99, 104 107 C 105 113, 97 114, 95 109" />
               <circle {...TENTACLE_TIP} cx="101" cy="104" r="1.8" />
             </Part>
-            <Part name="feet" pivot={[60, 112]}>
+            <Part name="tentacle-left" pivot={[48, 88]}>
               <path {...TENTACLE} d="M48 88 C 44 99, 39 105, 42 112" />
-              <path {...TENTACLE} d="M72 88 C 76 99, 81 105, 78 112" />
-              <path {...TENTACLE} d="M60 90 C 60 100, 57 106, 61 112" />
               <circle {...TENTACLE_TIP} cx="43.5" cy="106" r="1.6" />
+            </Part>
+            <Part name="tentacle-right" pivot={[72, 88]}>
+              <path {...TENTACLE} d="M72 88 C 76 99, 81 105, 78 112" />
               <circle {...TENTACLE_TIP} cx="76.5" cy="106" r="1.6" />
+            </Part>
+            <Part name="tentacle-middle" pivot={[60, 90]}>
+              <path {...TENTACLE} d="M60 90 C 60 100, 57 106, 61 112" />
               <circle {...TENTACLE_TIP} cx="59" cy="104" r="1.6" />
             </Part>
           </>

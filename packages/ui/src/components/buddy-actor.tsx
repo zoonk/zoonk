@@ -1,17 +1,20 @@
 "use client";
 
 import { useRef } from "react";
-import { BUDDY_ACTS, BUDDY_OPEN_EYES, type BuddyActName } from "./_buddy/buddy-acts";
+import { BUDDY_ACTS, type BuddyActName } from "./_buddy/buddy-acts";
 import { type BuddyExpression } from "./_buddy/buddy-face";
+import { type Act } from "./_character/acting";
 import { type ActorHandle, type AfterBlink, type Reaction, useActor } from "./_character/use-actor";
 import { BuddyFigure, type BuddyProps, getBuddyEnergyExpression } from "./buddy";
 
 export { BUDDY_ACTS, type BuddyActName } from "./_buddy/buddy-acts";
 export type { ActorHandle, Reaction } from "./_character/use-actor";
 
+const ACTS: Record<BuddyActName, Act<BuddyExpression>> = BUDDY_ACTS;
+
 const AFTER_BLINK: AfterBlink<BuddyExpression, BuddyActName> = {
   act: "blink",
-  faces: BUDDY_OPEN_EYES,
+  faces: new Set<BuddyExpression>(["happy", "kind", "neutral", "think", "wow"]),
 };
 
 /**
@@ -30,7 +33,7 @@ export function BuddyActor({
   const svg = useRef<SVGSVGElement>(null);
 
   const actor = useActor({
-    acts: BUDDY_ACTS,
+    acts: ACTS,
     afterBlink: AFTER_BLINK,
     expression: expression ?? getBuddyEnergyExpression(props),
     handle: ref,
