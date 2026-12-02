@@ -131,7 +131,7 @@ test.describe("Exam goal", () => {
       const taken = mocks.getByRole("link", { name: /^Mock exam 1, .+, \d+%$/u });
 
       await expect(taken).toBeVisible();
-      await expect(mocks.getByRole("link", { name: /^Next mock exam, / })).toBeVisible();
+      await expect(mocks.getByRole("link", { name: /^Next mock exam, /u })).toBeVisible();
 
       await taken.click();
       await expect(page).toHaveURL(/\/mock\/[^/]+$/u);
