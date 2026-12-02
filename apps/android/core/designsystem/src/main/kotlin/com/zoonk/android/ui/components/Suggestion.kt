@@ -235,12 +235,11 @@ fun SuggestionHeader(
     val sheet = LocalPresentation.current == Presentation.Sheet
     val frame = LocalFrame.current
     val style = if (sheet) MaterialTheme.zoonkType.sheetTitle else MaterialTheme.zoonkType.compact.copy(fontWeight = FontWeight.SemiBold)
-    Text(
-        text = text,
-        modifier = Modifier.focusRequester(if (sheet) frame.sheetFocus else frame.focus).focusable().semantics { heading() },
-        style = style.balanced(),
+    WholeWordsText(
+        text,
+        style.balanced(),
+        Modifier.focusRequester(if (sheet) frame.sheetFocus else frame.focus).focusable().semantics { heading() },
         maxLines = maxLines,
-        overflow = TextOverflow.Ellipsis,
     )
 }
 

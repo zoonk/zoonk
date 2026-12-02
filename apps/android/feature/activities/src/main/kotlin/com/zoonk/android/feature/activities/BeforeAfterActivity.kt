@@ -31,14 +31,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -47,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
@@ -133,21 +128,11 @@ private fun ShowAfterButton(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val dashed = MaterialTheme.zoonk.vizAccent.copy(alpha = DASHED)
+    val shape = RoundedCornerShape(ZoonkRadius.option)
     OutlinedButton(
         onClick = onClick,
-        modifier =
-            modifier.drawBehind {
-                val width = 2.dp.toPx()
-                drawRoundRect(
-                    dashed,
-                    topLeft = Offset(width / 2, width / 2),
-                    size = Size(size.width - width, size.height - width),
-                    cornerRadius = CornerRadius(12.dp.toPx()),
-                    style = Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
-                )
-            },
-        shape = RoundedCornerShape(ZoonkRadius.option),
+        modifier = modifier.dashedBorder(2.dp, MaterialTheme.zoonk.vizAccent.copy(alpha = DASHED), shape),
+        shape = shape,
         border = null,
     ) {
         Icon(

@@ -25,8 +25,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -43,6 +41,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.richtext.RichText
@@ -219,11 +218,7 @@ private fun StepMarker(
 
         StepStatus.Later -> {
             Box(
-                modifier.background(colors.surface).drawBehind {
-                    val ring = 2.dp.toPx()
-                    val dashes = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))
-                    drawCircle(colors.outlineVariant, radius = (size.minDimension - ring) / 2, style = Stroke(ring, pathEffect = dashes))
-                },
+                modifier.background(colors.surface).dashedBorder(2.dp, colors.outlineVariant, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 number(colors.onSurfaceVariant)
