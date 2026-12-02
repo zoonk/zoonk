@@ -647,47 +647,14 @@ extension PlanDate {
 }
 
 struct PlanSyllabusSection: View {
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
   /// The rows' width, which decides their columns, so each heading sits over its own.
   @State private var rowWidth: CGFloat = 0
 
   let goalKind: LearnerGoal.Kind
   let syllabus: GoalSyllabus
-  /// The exam's choices the plan follows, each named in a line with Change, as main's
-  /// `PlanChoiceLines`; beside the page the plan's settings name them instead.
-  var choices: [GoalPlan.ExamChoice] = []
-  var change: (_ group: String) -> Void = { _ in }
-  var testRow: PlanTestRow?
-  var redos: PlanPendingRedoSection?
 
   var body: some View {
     let isExam = goalKind == .exam
-
-    // Main's order: the focus test, then the plan's choices, above the subjects and not among them,
-    // since neither is a subject with a preparation. Each is its own group: a row with a mark and a
-    // sentence don't share one label edge.
-    if let testRow {
-      PageSection {
-        testRow
-      } header: {
-        EmptyView()
-      }
-    }
-
-    if choices.contains(where: { $0.followingLine != nil }) {
-      PageSection {
-        ForEach(choices) { choice in
-          if let line = choice.followingLine {
-            PlanChoiceLine(line: line) { change(choice.group) }
-          }
-        }
-      } header: {
-        EmptyView()
-      }
-    }
-
-    redos
 
     PageSection {
       SharedExamsNote(exams: syllabus.sharedExams)
@@ -716,13 +683,8 @@ struct PlanSyllabusSection: View {
           ? Text("Subjects", tableName: "Plan", comment: "Section of an exam's subjects")
           : Text("Modules", tableName: "Plan", comment: "Section of a plan's modules")
       ) {
-        if isExam {
-          barsMeaning
-            // Main's legend for the bars is quiet words, not a mono fact.
-            .typeStyle(.small)
-            // Over the values' column: the rows keep the chevron's room after their values.
-            .chevronSlot()
-        } else {
+        // An exam's bar is one fill, which needs no key.
+        if !isExam {
           CoverageLegend()
         }
       }
@@ -730,37 +692,6 @@ struct PlanSyllabusSection: View {
       SectionFooter {
         SyllabusSources(syllabus: syllabus)
       }
-    }
-  }
-
-  /// Main's `BarsMeaning`: "On the exam" over the question counts where rows show them, and
-  /// "Preparation" ending where the shares end, overhanging toward the bars.
-  @ViewBuilder private var barsMeaning: some View {
-    let preparation = Text(
-      "Preparation", tableName: "Plan", comment: "What the subjects' bars measure")
-
-    if SyllabusSubjectRow.showsQuestions(rowWidth),
-      syllabus.subjects.contains(where: { ($0.questions ?? 0) > 0 })
-    {
-      HStack(spacing: SyllabusSubjectRow.columnGap) {
-        Text(
-          "On the exam", tableName: "Plan",
-          comment:
-            "Heads the column of how many questions each subject has on the exam, like \"45 questions\"."
-        )
-        .frame(width: SyllabusSubjectRow.questionsWidth, alignment: .trailing)
-
-        preparation
-          .fixedSize()
-          .frame(
-            width: SyllabusSubjectRow.barWidth(rowWidth) + 12
-              + SyllabusSubjectRow.shareWidth(
-                dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight),
-            alignment: .trailing)
-      }
-      .lineLimit(1)
-    } else {
-      preparation
     }
   }
 }
@@ -937,22 +868,19 @@ struct SyllabusSubjectRow: View {
   /// The row's own width, which its section's headings follow.
   @Binding var width: CGFloat
 
-  /// Main's container widths: the bar beside the name from 32rem, the question count too from 42rem.
-  private static let barBesideFrom: CGFloat = 512
+  /// Main's container widths: a wider bar from 32rem, the question count too from 42rem.
+  private static let wideFrom: CGFloat = 512
   private static let questionsFrom: CGFloat = 672
-  static let questionsWidth: CGFloat = 104
-  static let columnGap: CGFloat = 14
+  private static let questionsWidth: CGFloat = 104
+  private static let columnGap: CGFloat = 14
 
-  static func showsQuestions(_ width: CGFloat) -> Bool {
-    width >= questionsFrom
-  }
-
-  static func barWidth(_ width: CGFloat) -> CGFloat {
-    min(max(width * 0.3, 112), 224)
+  /// Main's `minmax(5rem, 40%)` beside the name, then up to 14rem.
+  private static func barWidth(_ width: CGFloat) -> CGFloat {
+    width < wideFrom ? max(80, width * 0.4) : 224
   }
 
   /// As wide as the widest share, so every subject's bar ends on one edge.
-  static func shareWidth(dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?)
+  private static func shareWidth(dynamicTypeSize: DynamicTypeSize, legibility: LegibilityWeight?)
     -> CGFloat
   {
     TypeStyle.data.width(
@@ -964,34 +892,27 @@ struct SyllabusSubjectRow: View {
     let share = isExam ? (subject.preparation ?? 0) : subject.lessonShare
     // The exam doesn't test its optional study, so its row counts lessons where others measure.
     let measured = subject.notPlannedReason == nil && !subject.isExtra
-    let isWide = !isStacked && width >= Self.barBesideFrom
 
-    // The bar is part of the row's words, so the share centers on the row with the chevron the
-    // list draws after it, as main's subject row does.
+    // Main's one line a subject: its name, then its bar, so the bars sort the subjects by eye.
     RowLayout {
     } words: {
-      if isWide {
+      if isStacked || dynamicTypeSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: 6) {
+          name
+          meter(measured: measured)
+        }
+      } else {
         HStack(spacing: Self.columnGap) {
           name
             .frame(maxWidth: .infinity, alignment: .leading)
 
-          if Self.showsQuestions(width) {
+          if width >= Self.questionsFrom {
             questions
               .frame(width: Self.questionsWidth, alignment: .trailing)
           }
 
-          if measured {
-            bar
-              .frame(width: Self.barWidth(width))
-          }
-        }
-      } else {
-        VStack(alignment: .leading, spacing: 6) {
-          name
-
-          if measured {
-            bar
-          }
+          meter(measured: measured)
+            .frame(width: Self.barWidth(width))
         }
       }
     } value: {
@@ -1012,6 +933,25 @@ struct SyllabusSubjectRow: View {
       width = $0
     }
     .accessibilityElement(children: .combine)
+  }
+
+  /// How far into the subject. One the plan leaves out is an empty dashed track, as the phases the
+  /// time can't reach are, its reason said aloud; the optional study counts its lessons.
+  @ViewBuilder private func meter(measured: Bool) -> some View {
+    if measured {
+      bar
+    } else if subject.notPlannedReason != nil {
+      MeterParts(parts: [MeterParts.Part(fill: .dashed)])
+        .accessibilityRepresentation {
+          planOutsideReason(subject.notPlannedReason, module: !isExam)
+        }
+    } else {
+      Text("\(subject.lessonsDone) of \(subject.lessonsTotal) lessons", tableName: "Plan")
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .layoutPart(.note)
+    }
   }
 
   /// Main's subject bar: an exam's preparation, else the lessons studied and those already known.
@@ -1038,20 +978,6 @@ struct SyllabusSubjectRow: View {
         .layoutPart(.label, text: Text(subject.shortName))
 
       AlsoInExams(exams: sharedExams)
-
-      if subject.isExtra {
-        Text("\(subject.lessonsDone) of \(subject.lessonsTotal) lessons", tableName: "Plan")
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-          .layoutPart(.note)
-      }
-
-      if subject.notPlannedReason != nil {
-        planOutsideReason(subject.notPlannedReason, module: !isExam)
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-          .layoutPart(.note)
-      }
 
       if !subject.leftOutTopics.isEmpty {
         // The mark beside the words, not inside them, so the line measures as text.

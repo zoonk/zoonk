@@ -357,24 +357,32 @@ func planFinish(_ context: PlanContext) -> PlanWhen? {
       : Text(PlanDate.text(finish.isoDate, today: plan.today, grain: finish.grain)))
 }
 
-/// The places a phone lists nowhere else: the lessons done, the mind maps and the exam's page.
+/// The plan's test of what the learner knows, and the places a phone lists nowhere else: the
+/// lessons done, the mind maps and the exam's page.
 struct PlanMoreSection: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.tabBarPlacement) private var tabBarPlacement
 
   let goal: LearnerGoal
+  var testRow: PlanTestRow?
 
   var body: some View {
     let places = learner.summary.value?.places
     let hasPlaces =
       places?.savedLessons == true || places?.completedLessons == true || places?.mindMaps == true
       || goal.kind == .exam
+    // A sidebar that lists the study places leaves only the test here.
+    let listsPlaces = tabBarPlacement?.listsStudyPlaces != true && hasPlaces
 
-    if tabBarPlacement?.listsStudyPlaces != true, hasPlaces {
+    if listsPlaces || testRow != nil {
       PageSection {
-        PlanStudyPlaceRows()
+        testRow
 
-        if goal.kind == .exam {
+        if listsPlaces {
+          PlanStudyPlaceRows()
+        }
+
+        if listsPlaces, goal.kind == .exam {
           PageLink(route: .exam) {
             Label {
               Text("About the exam", tableName: "Plan", comment: "Opens the exam's page")

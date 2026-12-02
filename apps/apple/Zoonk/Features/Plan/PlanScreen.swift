@@ -214,17 +214,11 @@ private struct PlanContent: View {
                   PlanHeaderActions(context: context)
                 }
                 .rowSeparatorHiddenBelow()
-                if structure != nil, let testRow = PlanTestRow(goalId: goal.id, plan: context.plan)
-                {
-                  testRow
-                }
               } header: {
                 EmptyView()
               }
 
-              structureSections(
-                context: context, structure: structure, namesChoices: false,
-                includesTestRow: structure == nil)
+              structureSections(context: context, structure: structure)
             }
 
             VStack(alignment: .leading, spacing: 32) {
@@ -237,7 +231,7 @@ private struct PlanContent: View {
               }
               testedOutChange
               PlanSuggestionSection(context: context, answer: $slotAnswer, isInline: true)
-              PlanMoreSection(goal: goal)
+              PlanMoreSection(goal: goal, testRow: moreTestRow(structure: structure))
             }
           }
         }
@@ -252,9 +246,8 @@ private struct PlanContent: View {
           Section {
             PlanStandingRow(context: context)
           }
-          structureSections(context: context, structure: structure, namesChoices: true)
-          // The plan's settings are main's wide side column; a phone reaches them from Adjust plan.
-          PlanMoreSection(goal: goal)
+          structureSections(context: context, structure: structure)
+          PlanMoreSection(goal: goal, testRow: moreTestRow(structure: structure))
         }
       }
     }
@@ -398,26 +391,25 @@ private struct PlanContent: View {
     }
   }
 
-  @ViewBuilder
-  private func structureSections(
-    context: PlanContext, structure: GoalSyllabus?, namesChoices: Bool,
-    includesTestRow: Bool = true
-  ) -> some View {
-    let testRow = includesTestRow ? PlanTestRow(goalId: goal.id, plan: context.plan) : nil
+  /// An exam's or a course's test of what the learner knows leads More; a plan drawn as a path
+  /// heads it instead.
+  private func moreTestRow(structure: GoalSyllabus?) -> PlanTestRow? {
+    structure == nil ? nil : PlanTestRow(goalId: goal.id, plan: plan)
+  }
 
+  @ViewBuilder
+  private func structureSections(context: PlanContext, structure: GoalSyllabus?) -> some View {
     let redos = PlanPendingRedoSection(plan: context.plan)
 
     if let structure {
-      // Unpicked choices are the suggestion's; beside the page its settings name the pick.
-      PlanSyllabusSection(
-        goalKind: goal.kind, syllabus: structure,
-        choices: namesChoices ? context.plan.examChoices.filter { !$0.subjects.isEmpty } : [],
-        change: { context.adjust(.choice($0)) }, testRow: testRow, redos: redos)
+      redos
+      PlanSyllabusSection(goalKind: goal.kind, syllabus: structure)
     } else {
       redos
 
       PlanPathSection(
-        context: context, course: context.plan.libraryCourse, testRow: testRow)
+        context: context, course: context.plan.libraryCourse,
+        testRow: PlanTestRow(goalId: goal.id, plan: context.plan))
     }
   }
 }

@@ -6566,65 +6566,6 @@
         }
       }
     },
-    "Find your level and skip what you know" : {
-      "comment" : "The level test's line on a language plan",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finde dein Level und überspringe, was du schon kennst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encontrar tu nivel y saltar lo que ya sabes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trouver ton niveau et sauter ce que tu connais"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trova il tuo livello e salta ciò che sai già"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レベルを診断して、知っている内容をスキップする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "레벨을 확인하고 아는 내용 건너뛰기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprawdź swój poziom i pomiń to, co już znasz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descubra seu nível e pule o que já sabe"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seviyeni öğren ve bildiklerini atla"
-          }
-        }
-      }
-    },
     "Finding lessons in the Library…" : {
       "comment" : "What the wait is doing while a plan is built",
       "localizations" : {
@@ -8683,7 +8624,7 @@
       }
     },
     "In progress" : {
-      "comment" : "The plan's test row while a test is open\nVoiceOver: the step of a wait that's running",
+      "comment" : "VoiceOver: the step of a wait that's running",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15234,65 +15175,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zaten biliyorsan %@ düzeyini atla"
-          }
-        }
-      }
-    },
-    "Skip lessons you already know" : {
-      "comment" : "The test's line on a plan before it's taken",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lektion überspringen, die du schon kennst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saltar las lecciones que ya conoces"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sauter les leçons que tu connais déjà"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salta le lezioni che conosci già"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すでに知っているレッスンをスキップする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이미 아는 레슨 건너뛰기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pomiń lekcje, które już znasz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pule aulas que você já conhece"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaten bildiğin dersleri atla"
           }
         }
       }
@@ -27174,6 +27056,9 @@
           }
         }
       }
+    },
+    "Result" : {
+      "comment" : "A row's end: the test's result opens from it."
     }
   },
   "version" : "1.0"

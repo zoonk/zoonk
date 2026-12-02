@@ -26825,65 +26825,6 @@
         }
       }
     },
-    "On the exam" : {
-      "comment" : "Heads the column of how many questions each subject has on the exam, like \"45 questions\".",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In der Prüfung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En el examen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À l’examen"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All’esame"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "試験の出題数"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시험 문제 수"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na egzaminie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na prova"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sınavda"
-          }
-        }
-      }
-    },
     "One short lesson each" : {
       "comment" : "Prerequisite option: one short lesson",
       "localizations" : {
@@ -28497,7 +28438,7 @@
       }
     },
     "Preparation" : {
-      "comment" : "Label of a subject's preparation\nWhat the subjects' bars measure",
+      "comment" : "Label of a subject's preparation",
       "localizations" : {
         "de" : {
           "stringUnit" : {
