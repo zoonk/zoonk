@@ -1015,12 +1015,13 @@
 
 /*
  * A big title's word can be wider than a phone's column in German, Polish or Turkish
- * ("Prüfungsvorbereitung"). Words of ten letters or more hyphenate by the page's `lang`, and a word
- * the language can't hyphenate breaks at the column rather than running off the screen.
+ * ("Prüfungsvorbereitung"). Only long words hyphenate, by the page's `lang`, so a title that fits
+ * keeps its words whole; a word the language can't hyphenate breaks at the column rather than
+ * running off the screen.
  */
 @utility long-words {
   hyphens: auto;
-  hyphenate-limit-chars: 10 4 4;
+  hyphenate-limit-chars: 14 6 5;
   overflow-wrap: break-word;
 }
 
