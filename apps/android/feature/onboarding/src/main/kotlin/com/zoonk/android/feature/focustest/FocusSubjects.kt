@@ -26,13 +26,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.exam.AreaDot
-import com.zoonk.android.feature.exam.areaSubjects
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -75,7 +73,6 @@ internal fun OtherSubjects(
 ) {
     val others = subjects.filter { it.key !in focusKeys }
     if (others.isEmpty()) return
-    val dots = areaSubjects(subjects.map { it.shownName })
 
     Column {
         SectionHeader(stringResource(if (focusKeys.isEmpty()) R.string.focustest_subjects else R.string.focustest_other_subjects))
@@ -91,7 +88,7 @@ internal fun OtherSubjects(
                         )
                     },
                     leading = {
-                        if (unchecked) MarkIcon(R.drawable.ic_edit) else AreaDot(dots[subject.shownName] ?: Subject.General)
+                        if (unchecked) MarkIcon(R.drawable.ic_edit) else AreaDot(subject.colorKey)
                     },
                     meta = { SubjectResult(subject) },
                 )

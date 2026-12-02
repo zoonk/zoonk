@@ -52,7 +52,6 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.exam.AreaDot
-import com.zoonk.android.feature.exam.areaSubjects
 import com.zoonk.android.feature.mock.DurationBar
 import com.zoonk.android.feature.mock.MockPreparingNote
 import com.zoonk.android.feature.mock.MockSummaryRow
@@ -69,7 +68,6 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
@@ -81,6 +79,7 @@ import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.ExamAreaColorKey
 import com.zoonk.api.models.MockOption
 import com.zoonk.api.models.MockOptionSectionsInner
 import com.zoonk.api.models.MockOptions
@@ -116,7 +115,7 @@ internal fun PracticeChooser(
     val leads = { it: MockOption ->
         if (tests > 1) it.kind != MockOption.Kind.HALF && it.kind != MockOption.Kind.AREA else it.kind != MockOption.Kind.AREA
     }
-    val look = ChoiceLook(longest = options.maxOfOrNull { it.minutes } ?: 0L, subjects = areaSubjects(options.flatMap { it.areas }))
+    val look = ChoiceLook(longest = options.maxOfOrNull { it.minutes } ?: 0L, colors = view.areaColors)
     val examChoices = practiceChoices(options.filter(leads), severalDays, tests, look, refusal = refusal)
     val subjectChoices = practiceChoices(options.filterNot(leads), severalDays, 0, look, refusal = refusal)
     val blocked = option?.hasWrittenTest() == true && refusal is MockStartOutcome.GradesUsed
@@ -361,7 +360,7 @@ internal data class RowChoice(
 /** What every row in the chooser draws against: the longest mock, and each area's dot. */
 private data class ChoiceLook(
     val longest: Long,
-    val subjects: Map<String, Subject>,
+    val colors: Map<String, ExamAreaColorKey>,
 )
 
 @Composable
@@ -381,7 +380,7 @@ private fun practiceChoices(
             description = mockOptionDetail(shown, severalDays),
             questions = mockOptionQuestions(option),
             minutes = option.minutes,
-            marks = { OptionMarks(option, look.subjects) },
+            marks = { OptionMarks(option, look.colors) },
             note = rowLimit(option, refusal),
         )
     }
@@ -390,7 +389,7 @@ private fun practiceChoices(
 @Composable
 private fun OptionMarks(
     option: MockOption,
-    subjects: Map<String, Subject>,
+    colors: Map<String, ExamAreaColorKey>,
 ) {
     val areas = if (option.kind == MockOption.Kind.AREA) listOfNotNull(option.areas.firstOrNull() ?: option.area) else option.areas
     val written = option.kind != MockOption.Kind.AREA && (option.written.isNotEmpty() || option.kind == MockOption.Kind.WRITTEN)
@@ -404,7 +403,7 @@ private fun OptionMarks(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        areas.forEach { AreaDot(subjects[it] ?: Subject.General) }
+        areas.forEach { AreaDot(colors[it]) }
         if (written) {
             Icon(
                 painterResource(R.drawable.ic_edit),

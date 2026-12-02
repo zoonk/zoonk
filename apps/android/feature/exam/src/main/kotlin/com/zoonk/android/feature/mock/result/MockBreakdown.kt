@@ -28,11 +28,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.exam.AreaDot
-import com.zoonk.android.feature.exam.areaSubjects
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
@@ -65,13 +63,11 @@ internal fun Breakdown(
         return
     }
 
-    val subjects = areaSubjects(result.areas.map { it.name })
-
     ResultSection(stringResource(R.string.mock_result_by_area)) {
         Column {
             result.areas.sortedWith(widestFirst).forEachIndexed { index, area ->
                 if (index > 0) HorizontalDivider()
-                AreaRow(area, subjects[area.name] ?: Subject.General, result.topics.filter { it.area == area.name }, opened, onToggle)
+                AreaRow(area, result.topics.filter { it.area == area.name }, opened, onToggle)
             }
         }
     }
@@ -91,7 +87,6 @@ internal fun ResultSection(
 @Composable
 private fun AreaRow(
     area: MockResultAreasInner,
-    subject: Subject,
     topics: List<MockResultTopicsInner>,
     opened: List<String>,
     onToggle: (String) -> Unit,
@@ -107,7 +102,7 @@ private fun AreaRow(
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = if (folds) ({ onToggle(key) }) else null,
             expanded = open.takeIf { folds },
-            leading = { AreaDot(subject) },
+            leading = { AreaDot(area.colorKey) },
             meta = {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     area.score?.let { BandScale(it.low, it.high, it.scale.min, it.scale.max, Modifier.width(AREA_BAND_WIDTH)) }
