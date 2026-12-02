@@ -106,14 +106,16 @@ function onEvent({
  */
 export async function openLiveCall({
   instructions,
+  modelId,
   script,
   targetLanguage,
 }: {
   instructions: string;
+  modelId: string;
   script: LiveCallScript;
   targetLanguage: string;
 }): Promise<LiveCall> {
-  const model = getLiveCallModel();
+  const model = getLiveCallModel(modelId);
   const { headers, url } = await model.getServerWebSocketConfig();
   const parse = model.createServerEventParser();
   const socket = new NodeWebSocket(url, { headers });

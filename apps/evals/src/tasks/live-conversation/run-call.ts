@@ -25,6 +25,8 @@ type RolePlayCall = Omit<
 
 export type LiveConversationInput = { call: RolePlayCall; learner: SimulatedLearner };
 
+type LiveCallRun = LiveConversationInput & { model: string };
+
 type CallProgress = { met: string[]; turns: CallTurn[]; allMet: boolean; saidGoodbye: boolean };
 
 type CallContext = {
@@ -165,7 +167,7 @@ async function playStep({
  * A cheap text model plays the learner from the case's plan, typing each line once the character
  * falls quiet, and answers what the character says.
  */
-export async function runLiveCall({ call, learner }: LiveConversationInput) {
+export async function runLiveCall({ call, learner, model }: LiveCallRun) {
   const instructions = buildLiveConversationInstructions({ ...call, continuesCall: false });
 
   const script = buildLiveCallScript({
@@ -184,7 +186,13 @@ export async function runLiveCall({ call, learner }: LiveConversationInput) {
     targetLanguage: call.targetLanguage,
   });
 
-  const live = await openLiveCall({ instructions, script, targetLanguage: call.targetLanguage });
+  const live = await openLiveCall({
+    instructions,
+    modelId: model,
+    script,
+    targetLanguage: call.targetLanguage,
+  });
+
   const context = { call, cues: script.cues, learner, learnerPrompt, live };
 
   try {

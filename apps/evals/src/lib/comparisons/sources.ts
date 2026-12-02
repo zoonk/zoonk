@@ -12,7 +12,7 @@ import { loadComparison } from "./storage";
 export function resolveModel(modelId: string) {
   const model = getModelById(modelId);
 
-  if (!model || (model.kind !== "generation" && model.kind !== "image")) {
+  if (!model || !["generation", "image", "realtime"].includes(model.kind)) {
     throw new Error(`Unknown generation variant ${modelId}`);
   }
 

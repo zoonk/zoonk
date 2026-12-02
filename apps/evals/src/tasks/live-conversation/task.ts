@@ -25,10 +25,10 @@ export const liveConversationTask: Task<
   criteria: readCriteria(MEMORY_CALL_SCORE_CATEGORIES),
   description:
     "Play a practice call's character on GPT-Live with the production instructions and cues, against a text model playing the learner through the app's typed replies, with objectives marked by the production check: code checks the opening, objectives, reply length, that the character waits while the learner writes and that a learner's note is never quoted, then a judge reads the call for role, level, objectives and how the character used the note",
-  generate: async ({ call, learner }) => {
+  generate: async ({ call, learner, model }) => {
     // The run's cost is GPT-Live's seconds; the learner's lines and objective checks are spent too.
     const { instructions, learnerPrompt, seconds, turns } = await meterAsExtra(() =>
-      runLiveCall({ call, learner }),
+      runLiveCall({ call, learner, model }),
     );
 
     return {
