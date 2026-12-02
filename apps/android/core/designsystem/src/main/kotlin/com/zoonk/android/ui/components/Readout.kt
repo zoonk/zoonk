@@ -18,7 +18,8 @@ import com.zoonk.android.ui.theme.withTabularFigures
 /**
  * A quantity the eye lands on (main's `BigQuantity`): its numbers in [style], semibold with
  * tabular figures, a percent sign included, and its words ("min left", "/ 5 hr") medium in
- * `onSurfaceVariant`, at 0.45 of the number's size and never under the small button's 13sp.
+ * `onSurfaceVariant`, at 0.45 of the number's size and never under the small button's 13sp. With a
+ * [number], only that figure is big ("4 of 10 answered").
  */
 @Composable
 fun Readout(
@@ -26,9 +27,30 @@ fun Readout(
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.headlineSmall,
     textAlign: TextAlign? = null,
+    number: String? = null,
 ) {
-    Text(text = readout(text, unitStyle(style)), modifier = modifier, style = readoutStyle(style), textAlign = textAlign)
+    val unit = unitStyle(style)
+    val shown = number?.let { leadReadout(text, it, unit) } ?: readout(text, unit)
+    Text(text = shown, modifier = modifier, style = readoutStyle(style), textAlign = textAlign)
 }
+
+/** Only [number] is the big part and every other word or figure is small, as main's "4 <rest>of 10 answered</rest>". */
+internal fun leadReadout(
+    text: String,
+    number: String,
+    unit: SpanStyle,
+): AnnotatedString =
+    buildAnnotatedString {
+        append(text)
+        val at = text.indexOf(number)
+        val small = unit.copy(fontWeight = FontWeight.Medium)
+        if (at < 0) {
+            addStyle(small, 0, text.length)
+        } else {
+            if (at > 0) addStyle(small, 0, at)
+            if (at + number.length < text.length) addStyle(small, at + number.length, text.length)
+        }
+    }
 
 /** A month as a readout (main's `MonthYear`): the month big and its [year] small, in the order [text] puts them. */
 @Composable

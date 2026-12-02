@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fitInside
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +28,7 @@ import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,12 +61,18 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ListRowPlus
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.MeterPart
+import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
@@ -73,6 +81,7 @@ import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestions
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
 
 @Composable
 fun AboutYouScreen(
@@ -100,6 +109,7 @@ private fun AboutYouRows(
     view: ProfileQuestions,
     navigator: AppNavigator,
 ) {
+    AnsweredTally(view, Modifier.padding(horizontal = LIST_ITEM_INSET))
     if (!view.memoryEnabled) {
         Box(Modifier.padding(horizontal = LIST_ITEM_INSET)) { MemoryOffNotice(navigator) }
     }
@@ -109,16 +119,103 @@ private fun AboutYouRows(
             SectionHeader(stringResource(title), Modifier.padding(horizontal = LIST_ITEM_INSET))
             questions.forEachIndexed { index, question ->
                 if (index > 0) ListDivider()
-                ListRow(
-                    headline = { Text(profileRowTitle(question.id)) },
-                    supporting = { Text(profileSummary(question), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    enabled = view.memoryEnabled || question.id in HOW_YOU_LEARN,
-                    onClick = { navigator.open(AppRoute.ProfileQuestionEdit(question.id.value)) },
-                )
+                QuestionRow(question, editable = view.memoryEnabled || question.id in HOW_YOU_LEARN) {
+                    navigator.open(AppRoute.ProfileQuestionEdit(question.id.value))
+                }
             }
         }
     }
 }
+
+/** Main's `QuestionRow`: the question's mark and name, and what's saved at its end, or a plus while it's open. */
+@Composable
+private fun QuestionRow(
+    question: ProfileQuestionView,
+    editable: Boolean,
+    onClick: () -> Unit,
+) {
+    val summary = profileSummary(question)
+    val quiet = summary == null || !editable
+    val faint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = FAINT)
+
+    ListRow(
+        headline = {
+            Text(
+                profileRowTitle(question.id),
+                color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            )
+        },
+        enabled = editable,
+        onClick = onClick,
+        stateDescription = if (summary == null) stringResource(R.string.profile_questions_not_answered) else null,
+        leading = {
+            questionMark(question.id)?.let { MarkIcon(it, tint = if (quiet) faint else MaterialTheme.colorScheme.onSurface) }
+        },
+        meta =
+            summary?.let {
+                {
+                    Text(
+                        it,
+                        Modifier.widthIn(max = SUMMARY_WIDTH),
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            },
+        trailing = if (summary == null && editable) ({ ListRowPlus() }) else null,
+    )
+}
+
+/** Main's `AnsweredTally`: how many questions have an answer, as a number over one cell per question. */
+@Composable
+private fun AnsweredTally(
+    view: ProfileQuestions,
+    modifier: Modifier = Modifier,
+) {
+    val (answered, total) = countAboutYouAnswers(view)
+    if (total == 0) return
+    val shown = NumberFormat.getIntegerInstance(currentLocale())
+    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = ANSWERED_ALPHA)
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Readout(
+            pluralStringResource(R.plurals.profile_questions_answered_of, total, shown.format(answered), shown.format(total)),
+            style = MaterialTheme.typography.headlineLarge,
+            number = shown.format(answered),
+        )
+        MeterParts(
+            List(total) { index -> MeterPart(if (index < answered) MeterPart.Fill.Solid(ink) else MeterPart.Fill.Track) },
+            Modifier.clearAndSetSemantics {},
+        )
+    }
+}
+
+/** How many of the listed questions have an answer, out of how many are listed (main's `countAboutYouAnswers`). */
+internal fun countAboutYouAnswers(view: ProfileQuestions): Pair<Int, Int> {
+    val listed = ABOUT_YOU_GROUPS.flatMap { it.second }.mapNotNull { id -> view.questions.find { it.id == id } }
+    return listed.count { it.status == ProfileQuestionView.Status.ANSWERED } to listed.size
+}
+
+private fun questionMark(question: ProfileQuestion): Int? =
+    when (question) {
+        ProfileQuestion.UNKNOWN_DEFAULT_OPEN_API -> null
+        ProfileQuestion.WORK -> R.drawable.ic_business_center
+        ProfileQuestion.STUDIES -> R.drawable.ic_school
+        ProfileQuestion.TOOLS -> R.drawable.ic_build
+        ProfileQuestion.WATCH -> R.drawable.ic_tv
+        ProfileQuestion.LISTEN -> R.drawable.ic_headphones
+        ProfileQuestion.PLAY -> R.drawable.ic_sports_esports
+        ProfileQuestion.READ -> R.drawable.ic_menu_book
+        ProfileQuestion.ACTIVITIES -> R.drawable.ic_celebration
+        ProfileQuestion.ADDRESS_FORM -> R.drawable.ic_chat_bubble
+        ProfileQuestion.CONDITIONS -> R.drawable.ic_cardiology
+        ProfileQuestion.LEARNING_SUPPORT -> R.drawable.ic_lightbulb
+    }
+
+private const val FAINT = 0.6f
+private const val ANSWERED_ALPHA = 0.6f
+private val SUMMARY_WIDTH = 180.dp
 
 private val HOW_YOU_LEARN = listOf(ProfileQuestion.ADDRESS_FORM, ProfileQuestion.CONDITIONS, ProfileQuestion.LEARNING_SUPPORT)
 
@@ -147,45 +244,26 @@ private fun profileRowTitle(question: ProfileQuestion): String =
         ProfileQuestion.ADDRESS_FORM -> R.string.profile_questions_row_address
     }?.let { stringResource(it) }.orEmpty()
 
+/**
+ * What's saved, short (main's `useSavedSummary`): conditions only count and the address form only
+ * says it's saved, so the list is safe on a shared screen. Null while nothing is saved and it wasn't declined.
+ */
 @Composable
-private fun profileSummary(question: ProfileQuestionView): String {
-    if (question.status == ProfileQuestionView.Status.DECLINED) return stringResource(R.string.profile_questions_not_shared)
-    if (question.id == ProfileQuestion.ADDRESS_FORM && question.saved.picks.isNotEmpty()) {
-        return stringResource(R.string.profile_questions_saved)
-    }
-    if (question.id == ProfileQuestion.CONDITIONS &&
-        question.saved.picks.isNotEmpty()
-    ) {
-        return pluralStringResource(R.plurals.profile_questions_conditions_saved, question.saved.picks.size, question.saved.picks.size)
+private fun profileSummary(question: ProfileQuestionView): String? {
+    val saved = question.saved
+    if (saved.picks.isEmpty() && saved.studies.isEmpty() && saved.text.isEmpty()) {
+        return if (question.status == ProfileQuestionView.Status.DECLINED) stringResource(R.string.profile_questions_not_shared) else null
     }
     val labels = question.options.associate { it.id to it.label }
-    val selected =
-        if (question.id ==
-            ProfileQuestion.STUDIES
-        ) {
-            question.saved.studies.map { it.subject ?: labels[it.field].orEmpty() }
-        } else {
-            question.saved.picks.mapNotNull { labels[it] }
-        }
-    val labelsSummary = selected.joinToString(", ")
-    val summary =
-        when (question.id) {
-            ProfileQuestion.WORK -> question.saved.text.ifBlank { labelsSummary }
-            ProfileQuestion.STUDIES -> labelsSummary
-            ProfileQuestion.LEARNING_SUPPORT -> labelsSummary.ifBlank { question.saved.text }
-            ProfileQuestion.TOOLS -> (selected + splitProfileFavorites(question.saved.text)).joinToString(", ")
-            else -> factsLine(labelsSummary, question.saved.text)
-        }
-    return summary.ifEmpty {
-        stringResource(
-            if (question.status ==
-                ProfileQuestionView.Status.ANSWERED
-            ) {
-                R.string.profile_questions_add
-            } else {
-                R.string.profile_questions_not_answered
-            },
-        )
+    val picked = saved.picks.map { labels[it] ?: it }
+    return when (question.id) {
+        ProfileQuestion.CONDITIONS -> pluralStringResource(R.plurals.profile_questions_conditions_saved, saved.picks.size, saved.picks.size)
+        ProfileQuestion.ADDRESS_FORM -> stringResource(R.string.profile_questions_saved)
+        ProfileQuestion.WORK -> saved.text.ifBlank { picked.joinToString(", ") }
+        ProfileQuestion.STUDIES -> saved.studies.joinToString(", ") { it.subject ?: labels[it.field] ?: it.field }
+        ProfileQuestion.LEARNING_SUPPORT -> picked.joinToString(", ").ifBlank { saved.text }
+        ProfileQuestion.TOOLS -> (picked + splitProfileFavorites(saved.text)).joinToString(", ")
+        else -> factsLine(picked.joinToString(", "), saved.text)
     }
 }
 
