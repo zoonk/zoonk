@@ -55,7 +55,7 @@ function PictureOptionContent({
 
   return (
     <div className="@container flex w-full flex-col gap-2">
-      <div className="grid grid-cols-1">
+      <div className="relative grid grid-cols-1">
         {(startedPending || pending) && (
           <LessonPicturePending
             aria-hidden={!pending || undefined}
@@ -94,15 +94,16 @@ function PictureOptionContent({
             kind="option"
           />
         )}
-      </div>
 
-      {isChecked && (
-        <PlayerChoiceSceneOptionText>
-          <span className="block px-1 pb-1 text-center font-medium">
-            <LessonRichText text={option.text} />
-          </span>
-        </PlayerChoiceSceneOptionText>
-      )}
+        {/* The name lands on the picture it names, so a check changes no option's size. */}
+        {isChecked && (
+          <PlayerChoiceSceneOptionText>
+            <span className="bg-background/90 absolute inset-x-1 bottom-1 rounded-sm px-1.5 py-1 text-center text-sm leading-snug font-medium">
+              <LessonRichText text={option.text} />
+            </span>
+          </PlayerChoiceSceneOptionText>
+        )}
+      </div>
     </div>
   );
 }
