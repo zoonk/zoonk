@@ -202,7 +202,7 @@ private fun CompletionLinks(
     lesson: PlayableLesson,
     ending: LessonEnding,
     exits: LessonPlayerExits,
-    main: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val next = ending.nextLessonId
     if (next != null) {
@@ -210,7 +210,7 @@ private fun CompletionLinks(
             Text(stringResource(if (lesson.targetLanguage != null) R.string.player_back_to_unit else R.string.player_back_to_chapter))
         }
     }
-    Button(onClick = { if (next != null) exits.replace(AppRoute.Lesson(next)) else exits.close() }, modifier = main) {
+    Button(onClick = { if (next != null) exits.replace(AppRoute.Lesson(next)) else exits.close() }, modifier = modifier) {
         Text(stringResource(if (next != null) R.string.player_next_lesson else R.string.player_action_continue))
     }
 }
