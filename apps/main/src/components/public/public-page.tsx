@@ -14,6 +14,7 @@ export function PublicPage({
   children,
   className,
   hideStart,
+  menus,
   ownStart,
   pathname,
   rootClassName,
@@ -21,6 +22,7 @@ export function PublicPage({
   children: ReactNode;
   className?: string;
   hideStart?: boolean;
+  menus?: boolean;
   ownStart?: boolean;
   pathname?: string;
   rootClassName?: string;
@@ -33,7 +35,7 @@ export function PublicPage({
       data-slot="public-page"
     >
       <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
-      <PublicHeader hideStart={hideStart} ownStart={ownStart} pathname={pathname} />
+      <PublicHeader hideStart={hideStart} menus={menus} ownStart={ownStart} pathname={pathname} />
       <main className={cn("flex-1", className)}>{children}</main>
       <PublicFooter pathname={pathname} />
 
