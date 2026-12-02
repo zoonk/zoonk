@@ -48,7 +48,7 @@ export function RowOpen({
       <LearnLink
         aria-describedby={describedBy}
         aria-label={label}
-        className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-2.5")}
+        className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-bleed")}
         data-slot="today-row-open"
         href={href}
         lessonWritten
@@ -66,7 +66,7 @@ export function RowOpen({
         aria-describedby={describedBy}
         aria-disabled={pending || undefined}
         aria-label={label}
-        className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-2.5")}
+        className={cn(ROW_OPEN_CLASS, isNext ? "after:inset-x-0" : "after:-inset-x-bleed")}
         data-slot="today-row-open"
         onClick={pending ? undefined : open}
         type="button"
@@ -96,7 +96,7 @@ export function LessonAgainLink({
     <LearnLink
       aria-describedby={describedBy}
       aria-label={label}
-      className={cn(ROW_OPEN_CLASS, "after:-inset-x-2.5")}
+      className={cn(ROW_OPEN_CLASS, "after:-inset-x-bleed")}
       href={actions.lessonAgainHref(lessonId)}
       lessonWritten
       prefetch={false}
