@@ -1,0 +1,101 @@
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { TricksterArt } from "@zoonk/learn/checkpoints/trickster-art";
+import { TricksterShieldPlates } from "@zoonk/learn/checkpoints/trickster-shield";
+import { RotateCcwIcon } from "lucide-react";
+import { getExtracted } from "next-intl/server";
+import { Readout, SceneBody, SceneCard, SceneHead, SceneRow, SceneRows } from "./scene-kit";
+
+/** As core sizes them: a short fight each week, a bigger one when a part of the plan ends. */
+const FIGHTS = {
+  part: { broken: 5, questions: 10, toWin: 7 },
+  week: { broken: 3, questions: 5, toWin: 4 },
+} as const;
+
+const LOST_WITH = 3;
+
+type Fight = keyof typeof FIGHTS;
+
+async function FightHead({ fight }: { fight: Fight }) {
+  const t = await getExtracted();
+
+  return (
+    <SceneHead
+      title={fight === "week" ? t("Challenge · This week") : t("Challenge · End of Chapter 3")}
+    />
+  );
+}
+
+async function FightScore({
+  broken,
+  fight,
+  note,
+}: {
+  broken: number;
+  fight: Fight;
+  note?: string;
+}) {
+  const t = await getExtracted();
+  const { questions, toWin } = FIGHTS[fight];
+
+  return (
+    <div className="min-w-0">
+      <Readout unit={t("of {count} to win", { count: String(toWin) })} value={String(broken)} />
+      <p className="text-muted-foreground mt-1 text-sm">
+        {note ?? t("{count, plural, one {# question} other {# questions}}", { count: questions })}
+      </p>
+    </div>
+  );
+}
+
+export async function ChallengeScene({ fight }: { fight: Fight }) {
+  const { broken, toWin } = FIGHTS[fight];
+
+  return (
+    <SceneCard>
+      <FightHead fight={fight} />
+      <SceneBody>
+        <div className="flex items-center gap-5">
+          <TricksterArt className="size-24 sm:size-28" />
+          <FightScore broken={broken} fight={fight} />
+        </div>
+        <div className="mt-6">
+          <TricksterShieldPlates broken={broken} segments={toWin} />
+        </div>
+      </SceneBody>
+    </SceneCard>
+  );
+}
+
+export async function ChallengeLost() {
+  const t = await getExtracted();
+
+  return (
+    <SceneCard>
+      <FightHead fight="week" />
+      <SceneBody>
+        <div className="flex items-center gap-5">
+          <TricksterArt className="size-24 sm:size-28" outcome="lost" />
+          <FightScore broken={LOST_WITH} fight="week" note={t("The rival won this time")} />
+        </div>
+        <div className="mt-6">
+          <TricksterShieldPlates broken={LOST_WITH} segments={FIGHTS.week.toWin} />
+        </div>
+        <SceneRows className="mt-4 border-t">
+          <SceneRow lead={<DoneMark className="size-3.5" />}>
+            {t("You keep the points you earned")}
+          </SceneRow>
+          <SceneRow
+            lead={<RotateCcwIcon aria-hidden="true" className="text-muted-foreground size-3.5" />}
+            trail={
+              <span className="border-input inline-flex h-8 items-center rounded-lg border px-3 text-sm font-medium">
+                {t("Try again")}
+              </span>
+            }
+          >
+            {t("Try again this week")}
+          </SceneRow>
+        </SceneRows>
+      </SceneBody>
+    </SceneCard>
+  );
+}

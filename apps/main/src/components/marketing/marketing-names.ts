@@ -66,9 +66,10 @@ export async function getFeatureNames(): Promise<Record<FeatureSlug, PageName>> 
   return {
     certificates: { line: t("One for each course or level you finish"), name: t("Certificates") },
     challenges: {
-      line: t("Ten questions and a rival to beat"),
+      line: t("A rival to beat every week"),
       name: t({
-        description: "A page about the challenge at the end of each part of a plan.",
+        description:
+          "A page about the weekly challenge against a rival, and the bigger one at the end of each part of a plan.",
         message: "Challenges",
       }),
     },

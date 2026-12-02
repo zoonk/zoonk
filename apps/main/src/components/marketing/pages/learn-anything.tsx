@@ -2,9 +2,9 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
+import { ChallengeScene } from "../scenes/challenge-scenes";
 import { QuantumLessonStep } from "../scenes/lesson-step-scenes";
 import { ShortAnswer, TopicCourse } from "../scenes/plan-scenes";
-import { ChallengeScene } from "../scenes/proof-scenes";
 import { StalledWeeks } from "../scenes/solution-pains";
 import { getAiLessonsQuestion } from "./shared-questions";
 
@@ -47,11 +47,11 @@ export async function getLearnAnythingPage(): Promise<MarketingPageContent> {
         pain: t("Sometimes I only want to understand one thing."),
       },
       {
-        art: <ChallengeScene />,
+        art: <ChallengeScene fight="week" />,
         body: t(
-          "Each part of your plan ends with a challenge of ten questions against a rival. Win and you know it stuck; lose and you can ask for a rematch.",
+          "Each week brings a short challenge against a rival on what you studied, and each part of your plan ends with a bigger one. Lose, and you can try again the same week.",
         ),
-        fix: t("End each part with a challenge."),
+        fix: t("A rival to beat every week."),
         link: { label: t("How challenges work"), slug: "challenges" },
         pain: t("I finish a chapter and can't tell if I learned it."),
       },
