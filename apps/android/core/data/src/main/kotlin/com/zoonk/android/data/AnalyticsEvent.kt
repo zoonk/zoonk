@@ -146,6 +146,13 @@ sealed class AnalyticsEvent(
             ),
         )
 
+    /** One per screen of the story after a task, the first time it's drawn; [position] starts at 1. */
+    data class StoryScreenShown(
+        val length: Int,
+        val position: Int,
+        val screen: String,
+    ) : AnalyticsEvent("Story Screen Shown", mapOf("length" to length, "position" to position, "screen" to screen))
+
     /** A badge gets no ceremony, so it's never sent. */
     data class CeremonyShown(
         val kind: Milestone.Kind,

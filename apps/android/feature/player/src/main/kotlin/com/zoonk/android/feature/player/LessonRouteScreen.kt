@@ -295,12 +295,7 @@ internal fun PlayingLesson(
             buddy = summary.value?.buddy,
             freeLessons = { freeLessons(app) },
             onReportSaveFailure = saveReport::open,
-            ceremony = { milestone, onClose -> SessionCeremony(app, milestone, onClose) },
             tutor = tutor,
-            certificatesMoment = { awarded, onClose ->
-                CertificateCeremony(app, awarded, onClose, onSeePlus = { navigator.open(AppRoute.Subscription) }, app.timeSource)
-            },
-            finishedChapter = { FinishedChapterMoment(it, app, navigator::open) },
             bookmark = bookmark,
             blockSkip = if (endSlot == null) lessonBlockSkip(route, app, navigator, viewModel.blockSessionId) else StudyBlockSkipAction(),
             stepReport = stepReport.takeIf { endSlot == null },

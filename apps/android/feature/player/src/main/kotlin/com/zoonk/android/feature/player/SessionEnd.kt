@@ -85,14 +85,7 @@ fun SessionEndActions(
     onStop: () -> Unit,
     onContinue: () -> Unit,
 ) {
-    move.failed?.let { failed ->
-        Text(
-            stringResource(if (failed == SessionStep.Stop) R.string.player_stop_failed else R.string.player_next_step_failed),
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
+    move.failed?.let { SessionMoveFailure(it) }
     TaskActions { width ->
         if (canStop && !completed) {
             OutlinedButton(
@@ -113,4 +106,14 @@ fun SessionEndActions(
             Text(stringResource(R.string.player_action_continue))
         }
     }
+}
+
+@Composable
+fun SessionMoveFailure(failed: SessionStep) {
+    Text(
+        stringResource(if (failed == SessionStep.Stop) R.string.player_stop_failed else R.string.player_next_step_failed),
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }

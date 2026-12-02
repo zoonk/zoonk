@@ -93,9 +93,6 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.feature.audio.VoiceRecording
-import com.zoonk.android.feature.ceremonies.CertificatesMoment
-import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
-import com.zoonk.android.feature.ceremonies.MomentCeremony
 import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.feedback.ReportProblemItem
 import com.zoonk.android.feature.player.engine.CompletionStatus
@@ -190,12 +187,9 @@ import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.spreadShows
-import com.zoonk.api.models.FinishedChapter
 import com.zoonk.api.models.LearnerSummaryBuddy
 import kotlinx.coroutines.launch
 import kotlin.math.abs
-
-typealias FinishedChapterSlot = @Composable (FinishedChapter) -> Unit
 
 /** Where the player leads: other features' routes, over the lesson or in its place. */
 interface LessonPlayerExits {
@@ -254,10 +248,7 @@ fun LessonPlayer(
     endSlot: LessonEndSlot? = null,
     buddy: LearnerSummaryBuddy? = null,
     freeLessons: FreeLessons? = null,
-    ceremony: MomentCeremony? = null,
     tutor: LessonTutor? = null,
-    certificatesMoment: CertificatesMoment? = null,
-    finishedChapter: FinishedChapterSlot? = null,
     onReportSaveFailure: () -> Unit = {},
     bookmark: (@Composable () -> Unit)? = null,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
@@ -455,6 +446,17 @@ fun LessonPlayer(
         }
     }
 
+    val told = state?.takeIf { it.phase == LessonPhase.Completed && it.run !is LessonRun.Refused && ownEnd == null }
+    val result = told?.completion?.takeIf { it.status == CompletionStatus.Saved }?.result
+    if (told != null && result != null) {
+        LessonStory(lesson, told, result, ending, viewModel, exits) {
+            if (viewModel.hasUnsent) UnsavedAnswers()
+            bookmark?.invoke()
+            ScreenMenu(told, screen, viewModel, blockSkip, stepReport, soundsEnabled)
+        }
+        return
+    }
+
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
         spreads = state?.run !is LessonRun.Refused,
@@ -474,7 +476,7 @@ fun LessonPlayer(
                         event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0 && state != null && screen != null &&
                             handleKey(event.key, state, screen, viewModel, actions, stepKeys, barKeys, leave) {
                                 if (ownEnd == null) {
-                                    completionMainAction(lesson, state, ending, viewModel, exits)
+                                    completionMainAction(state, viewModel)
                                 } else {
                                     ownEnd.done.takeIf { state.completion?.status == CompletionStatus.Saved }
                                 }
@@ -514,7 +516,7 @@ fun LessonPlayer(
                     }
 
                     state.phase == LessonPhase.Completed -> {
-                        { TaskActionBar { CompletionActions(lesson, state, ending, viewModel, exits) } }
+                        { TaskActionBar { CompletionActions(state, viewModel) } }
                     }
 
                     screen.primary != null -> {
@@ -581,9 +583,6 @@ fun LessonPlayer(
                             language,
                             buddy,
                             freeLessons,
-                            ceremony,
-                            certificatesMoment,
-                            finishedChapter,
                             offer,
                             help,
                             touches,
@@ -738,9 +737,6 @@ private fun Content(
     language: LessonLanguage,
     buddy: LearnerSummaryBuddy?,
     freeLessons: FreeLessons?,
-    ceremony: MomentCeremony?,
-    certificatesMoment: CertificatesMoment?,
-    finishedChapter: FinishedChapterSlot?,
     offer: (@Composable () -> Unit)?,
     help: (@Composable (simplerOnScreen: Boolean) -> Unit)?,
     touches: IntState,
@@ -759,27 +755,7 @@ private fun Content(
         }
 
         state.phase == LessonPhase.Completed -> {
-            val result = state.completion?.result
-            MomentAfterCeremony(result?.ceremonyMilestone(), ceremony, result?.awardedCertificates().orEmpty(), certificatesMoment) {
-                if (ownEnd == null) {
-                    LessonCompletionView(
-                        state,
-                        ending,
-                        buddy,
-                        finishedChapter,
-                        onReportSaveFailure,
-                        LevelCheck(
-                            dismissed = viewModel.offerDismissed,
-                            dismissing = viewModel.dismissingOffer,
-                            failed = viewModel.offerFailed,
-                            onOpen = navigator::open,
-                            onDismiss = viewModel::dismissOffer,
-                        ),
-                    )
-                } else {
-                    ownEnd.body(state)
-                }
-            }
+            if (ownEnd == null) LessonCompletionView(state, onReportSaveFailure) else ownEnd.body(state)
         }
 
         else -> {
