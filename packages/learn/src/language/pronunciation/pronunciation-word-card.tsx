@@ -8,13 +8,12 @@ import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
 import { ItemLine } from "../../questions/item-text";
 import { SpeechFailedNote, SpeechStatusIcon, withoutFailure } from "../../speech/speech-parts";
+import { SLOW_RATE } from "../../speech/speech-player-provider";
 import { useSpokenAudio } from "../../speech/use-spoken-audio";
 
 type ReviewWord = PronunciationReviewsView["words"][number];
 
 type Pace = "normal" | "slow";
-
-const SLOW_RATE = 0.7;
 
 function WordListenButtons({
   disabled,

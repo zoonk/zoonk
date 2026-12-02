@@ -86,6 +86,7 @@ const input: Required<BuildPlanInput> = {
   todayShown: true,
   topicLevels: [{ level: "high", subject: "Math", topic: "Ratios" }],
   weeklyCheckpointMinutes: 6,
+  weeklyConversationMinutes: 6,
   writing: { practice: [], skillIds: new Set(), tests: [] },
 };
 
@@ -119,6 +120,7 @@ describe(getPlanInputsKey, () => {
       extras: _extras,
       mockMisses: _mockMisses,
       weeklyCheckpointMinutes: _weeklyCheckpointMinutes,
+      weeklyConversationMinutes: _weeklyConversationMinutes,
       writing: _writing,
       ...legacy
     } = input;

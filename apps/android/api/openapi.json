@@ -29629,6 +29629,15 @@
                 "type": "string",
                 "maxLength": 100
               },
+              "topic": {
+                "type": "string",
+                "enum": [
+                  "question",
+                  "problem",
+                  "idea"
+                ],
+                "x-zoonk-closed-enum": true
+              },
               "url": {
                 "type": "string",
                 "maxLength": 2000
@@ -35360,7 +35369,7 @@
               "finalBoss",
               "weekly"
             ],
-            "description": "A phase boss, the final boss or the weekly Big Challenge"
+            "description": "The legacy checkpoint kind. See weeklyActivity for scheduled weekly activities."
           },
           "leftOut": {
             "type": "array",
@@ -35397,7 +35406,7 @@
           },
           "passMark": {
             "nullable": true,
-            "description": "Right answers that win a boss, null while its size is unknown; a call's goals got across, null until written. A weekly challenge pays for finishing",
+            "description": "Right answers needed to win a duel, or goals needed to pass a phase call. Null while unknown or inapplicable.",
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
@@ -35570,6 +35579,15 @@
               "lessons",
               "challenge"
             ]
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "conversation",
+              "mockExam"
+            ],
+            "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
           },
           "written": {
             "type": "array",
@@ -36385,7 +36403,7 @@
               "finalBoss",
               "weekly"
             ],
-            "description": "A phase boss, the final boss or the weekly Big Challenge"
+            "description": "The legacy checkpoint kind. See weeklyActivity for scheduled weekly activities."
           },
           "mock": {
             "type": "boolean",
@@ -36404,7 +36422,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Right answers needed to win. A boss's duel is over once it's decided, won when they're reached (his shield breaks) or lost when its misses leave too few questions to reach them: ask no more questions and finish its block, the questions left unasked. A weekly challenge asks every question"
+            "description": "Right answers needed to win. A duel ends as soon as the learner reaches the mark or can no longer reach it. Legacy quizzes ask every question."
           },
           "phase": {
             "nullable": true,
@@ -36743,6 +36761,15 @@
           },
           "trueFalseLabels": {
             "$ref": "#/components/schemas/TrueFalseLabels"
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "conversation",
+              "mockExam"
+            ],
+            "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
           }
         },
         "required": [
@@ -37666,6 +37693,12 @@
           },
           "unitTitle": {
             "type": "string"
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "conversation"
+            ]
           }
         },
         "required": [
@@ -47462,6 +47495,14 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "weeklyActivity": {
+                "type": "string",
+                "enum": [
+                  "trickster",
+                  "conversation",
+                  "mockExam"
+                ]
               }
             },
             "required": [
@@ -51111,6 +51152,14 @@
           "mocks": {
             "type": "object",
             "properties": {
+              "activity": {
+                "type": "string",
+                "enum": [
+                  "fullReview",
+                  "mockExam",
+                  "trickster"
+                ]
+              },
               "kind": {
                 "type": "string",
                 "enum": [
@@ -51139,7 +51188,7 @@
               "value"
             ],
             "additionalProperties": false,
-            "description": "The fourth part: an exam goal's mock exams (or its full reviews when its plan has no mocks), or another goal's weekly challenges (it has no exam to rehearse). Preparation stays under 75% until one is taken, never for a test the learner's plan can't take"
+            "description": "The fourth part: an exam goal's mock exams (or its full reviews when its plan has no mocks), or another goal's Trickster fights (it has no exam to rehearse). Preparation stays under 75% until one is taken, never for a test the learner's plan can't take"
           },
           "retention": {
             "type": "object",
@@ -55400,6 +55449,15 @@
                   "type": "string",
                   "description": "The lesson's title; for a skill whose lessons are still being written, its course's (empty when unknown or for the goal's own course), or in a language plan the topic's own name"
                 },
+                "weeklyActivity": {
+                  "type": "string",
+                  "enum": [
+                    "trickster",
+                    "conversation",
+                    "mockExam"
+                  ],
+                  "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
+                },
                 "writing": {
                   "type": "boolean",
                   "description": "A stand-in for a skill whose lessons are still being written: `title` is its course's, or in a language plan its topic's"
@@ -56786,6 +56844,15 @@
           "title": {
             "type": "string",
             "description": "The lesson's title; for a skill whose lessons are still being written, its course's (empty when unknown or for the goal's own course), or in a language plan the topic's own name"
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "conversation",
+              "mockExam"
+            ],
+            "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
           },
           "writing": {
             "type": "boolean",
@@ -67417,7 +67484,7 @@
               },
               "call": {
                 "type": "boolean",
-                "description": "A live call in the language the learner studies, on their current unit, instead of questions: the weekly challenge of a Plus learner who speaks at A2 or above. It has no pass mark; finishing it completes it"
+                "description": "A live call in the language the learner studies. The weekly conversation is available with Plus at speaking level A2 or above."
               },
               "checklist": {
                 "type": "array",
@@ -67479,6 +67546,15 @@
                 "nullable": true,
                 "description": "Null while the challenge has no title",
                 "type": "string"
+              },
+              "weeklyActivity": {
+                "type": "string",
+                "enum": [
+                  "trickster",
+                  "conversation",
+                  "mockExam"
+                ],
+                "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
               }
             },
             "required": [
@@ -68870,9 +68946,15 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "description": "The authenticated viewer who produced this response. Discard a delayed response if that learner is no longer current."
           },
+          "weeklyActivities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyActivityCard"
+            }
+          },
           "weeklyChallenge": {
             "nullable": true,
-            "description": "The goal's next weekly checkpoint: a mock exam or a mixed challenge",
+            "description": "Legacy card for existing clients. Use weeklyActivities for the weekly schedule.",
             "type": "object",
             "properties": {
               "access": {
@@ -68885,7 +68967,7 @@
               },
               "call": {
                 "type": "boolean",
-                "description": "A live call in the language the learner studies, on their current unit, instead of questions: the weekly challenge of a Plus learner who speaks at A2 or above. It has no pass mark; finishing it completes it"
+                "description": "A live call in the language the learner studies. The weekly conversation is available with Plus at speaking level A2 or above."
               },
               "date": {
                 "nullable": true,
@@ -68925,6 +69007,15 @@
                 "nullable": true,
                 "description": "Null while the challenge has no title",
                 "type": "string"
+              },
+              "weeklyActivity": {
+                "type": "string",
+                "enum": [
+                  "trickster",
+                  "conversation",
+                  "mockExam"
+                ],
+                "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
               }
             },
             "required": [
@@ -69068,6 +69159,67 @@
         },
         "required": [
           "minutes"
+        ],
+        "additionalProperties": false
+      },
+      "WeeklyActivityCard": {
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string",
+            "enum": [
+              "open",
+              "plusRequired",
+              "preparing"
+            ]
+          },
+          "activity": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "conversation",
+              "mockExam"
+            ],
+            "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
+          },
+          "date": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "Learner-local calendar date"
+          },
+          "planItemId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "questions": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "timeLimitMinutes": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "access",
+          "activity",
+          "date",
+          "planItemId",
+          "questions",
+          "timeLimitMinutes",
+          "title"
         ],
         "additionalProperties": false
       },
@@ -96366,7 +96518,7 @@
           },
           "call": {
             "type": "boolean",
-            "description": "A live call in the language the learner studies, with no questions: a language plan's phase challenges, and its weekly challenge when the day was built for a Plus learner who speaks at A2 or above. False for challenges played with questions and for mocks"
+            "description": "A live call in the language the learner studies, with no questions"
           },
           "passMark": {
             "type": "integer",
@@ -96378,6 +96530,14 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "conversation",
+              "mockExam"
+            ]
           }
         },
         "required": [
@@ -96421,7 +96581,7 @@
           },
           "call": {
             "type": "boolean",
-            "description": "A live call in the language the learner studies, with no questions: a language plan's phase challenges, and its weekly challenge when the day was built for a Plus learner who speaks at A2 or above. False for challenges played with questions and for mocks"
+            "description": "A live call in the language the learner studies, with no questions"
           },
           "passMark": {
             "type": "integer",
@@ -96433,6 +96593,14 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "weeklyActivity": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "conversation",
+              "mockExam"
+            ]
           }
         },
         "required": [

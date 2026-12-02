@@ -127,6 +127,22 @@ function trackCheckpointCompleted({
     return;
   }
 
+  if (checkpoint.weeklyActivity === "trickster") {
+    trackSessionEvent({
+      event: {
+        name: "Weekly Trickster Finished",
+        properties: {
+          correct: checkpoint.correct,
+          passed: checkpoint.passed,
+          questions: checkpoint.total,
+        },
+      },
+      session,
+    });
+
+    return;
+  }
+
   trackSessionEvent({
     event:
       checkpoint.kind === "weekly"

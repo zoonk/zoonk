@@ -28,11 +28,14 @@ const DAY_RING_CLASS = cn(
   "focus-visible:**:data-current:inset-ring-ring/50 contrast-more:focus-visible:**:data-current:inset-ring-foreground focus-visible:**:data-current:ring-background focus-visible:**:data-current:ring-3 focus-visible:**:data-current:inset-ring-2 focus-visible:**:data-current:ring-inset",
 );
 
-/** Whole weeks fill the column; `recentOnPhone` keeps a phone to the last 26 weeks. */
+/**
+ * Whole weeks fill the column up to the largest day; `recentOnPhone` keeps a phone to the last 26
+ * weeks. The gap grows with the days, so a short period's larger days don't run together.
+ */
 const CALENDAR_SIZE_CLASS = cn(
-  "@container/calendar [--calendar-gap:round(down,clamp(0.125rem,0.25cqw,0.375rem),1px)]",
+  "@container/calendar [--calendar-gap:round(down,clamp(0.125rem,calc(15cqw/var(--calendar-shown)),0.375rem),1px)]",
   "[--calendar-shown:var(--calendar-weeks,53)] max-sm:data-recent-on-phone:[--calendar-shown:min(var(--calendar-weeks,53),26)]",
-  "[--calendar-cell:clamp(0.5rem,round(down,calc((100cqw-(var(--calendar-shown)-1)*var(--calendar-gap))/var(--calendar-shown)),1px),2.5rem)]",
+  "[--calendar-cell:clamp(0.5rem,round(down,calc((100cqw-(var(--calendar-shown)-1)*var(--calendar-gap))/var(--calendar-shown)),1px),1.5rem)]",
 );
 
 /**
@@ -144,7 +147,10 @@ export function ContributionCalendarContent({
   );
 }
 
-/** Name it with `aria-label`. */
+/**
+ * Name it with `aria-label`. Spreading the weeks only takes up the pixels their rounding leaves, so
+ * a period too short to fill the column keeps its weeks together at the start.
+ */
 export function ContributionCalendarGrid({
   className,
   ...props
@@ -152,7 +158,7 @@ export function ContributionCalendarGrid({
   return (
     <ChartInspectorPoints
       className={cn(
-        "flex w-max min-w-full justify-between gap-(--calendar-gap) focus-visible:ring-0 [&>:last-child_[data-slot=contribution-calendar-period]]:right-0 [&>:last-child_[data-slot=contribution-calendar-period]]:left-auto [&>:nth-child(-n+2)_[data-slot=contribution-calendar-period]]:hidden",
+        "flex w-max min-w-[min(100%,calc(var(--calendar-shown)*(var(--calendar-cell)+1px)+(var(--calendar-shown)-1)*var(--calendar-gap)))] justify-between gap-(--calendar-gap) focus-visible:ring-0 [&>:last-child_[data-slot=contribution-calendar-period]]:right-0 [&>:last-child_[data-slot=contribution-calendar-period]]:left-auto [&>:nth-child(-n+2)_[data-slot=contribution-calendar-period]]:hidden",
         "max-sm:in-data-recent-on-phone:[&>:nth-last-child(n+27)]:hidden",
         DAY_RING_CLASS,
         className,

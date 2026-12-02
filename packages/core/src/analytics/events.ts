@@ -112,6 +112,8 @@ type LearningEvents = {
     wrong_in_a_row: number;
   };
   "Activity Used": { lesson_id: string; template: string };
+  /** The learner opened Explain under a checked answer. `verdict` is the check's, such as `incorrect`. */
+  "Answer Explained": { lesson_id: string; step_kind: string; verdict: string };
   /** Every closed run, replays included; the first finish of a lesson has `first_completion`. */
   "Lesson Completed": LessonEventProperties & { first_completion: boolean; seconds: number };
   /** A new run: resuming one started in the last half hour doesn't send it again. */
@@ -197,6 +199,7 @@ type MechanicsEvents = {
   "Logbook Viewed": NoProperties;
   "Milestone Earned": { key: string; milestone: "badge" | "belt" | "glasses" | "buddy_stage" };
   "Mission Completed": { full_meal: boolean; mission: MissionKind | "new" };
+  "Weekly Trickster Finished": { correct: number; passed: boolean; questions: number };
 };
 
 type SettingsEvents = { "Memory Turned Off": NoProperties; "Plan Edited": { change_kind: string } };

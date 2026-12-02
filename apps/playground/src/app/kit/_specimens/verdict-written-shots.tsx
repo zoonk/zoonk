@@ -49,7 +49,10 @@ export const WRITTEN_SHOTS: Readonly<Record<string, Shot>> = {
           <VerdictBarVerdict verdict="incorrect" />
           <VerdictBarSave save="saved" />
         </VerdictBarHeader>
-        <VerdictBarAnswer lang="pt">Quero dois pães, por favor.</VerdictBarAnswer>
+        <VerdictBarAnswer lang="pt">
+          Quero dois <VerdictBarStruck>pão</VerdictBarStruck> <VerdictBarFix>pães</VerdictBarFix>,
+          por favor.
+        </VerdictBarAnswer>
         <VerdictExplainRow />
       </VerdictBar>
     ),
@@ -66,7 +69,7 @@ export const WRITTEN_SHOTS: Readonly<Record<string, Shot>> = {
           <VerdictBarVerdict verdict="almost" />
           <VerdictBarSave save="saved" />
         </VerdictBarHeader>
-        <VerdictBarAnswer mark="missed">
+        <VerdictBarAnswer missing>
           Squeezing it closer makes it jitter more, and that jitter is energy the electron would
           have to gain from somewhere before it could sit any nearer to the nucleus than it does in
           its lowest state, which nothing in an undisturbed atom can give it

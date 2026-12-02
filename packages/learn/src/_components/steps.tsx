@@ -22,6 +22,8 @@ export type StepsItem = {
   beside?: boolean;
   content: React.ReactNode;
   id: string;
+  /** What the way on is called when it isn't the last step: the next step's name, if it has one. */
+  nextLabel?: string;
   option?: React.ReactNode;
   moment?: (close: () => void) => React.ReactNode;
 };
@@ -88,6 +90,7 @@ export function Steps({
   finalSecondAction,
   headerEnd,
   items,
+  title,
 }: {
   aside?: TaskFrameAside | null;
   exitHref: string;
@@ -97,6 +100,8 @@ export function Steps({
   finalSecondAction?: React.ReactNode;
   headerEnd?: React.ReactNode;
   items: StepsItem[];
+  /** What the steps are about, named in the header over their dots. */
+  title?: string;
 }) {
   const t = useExtracted();
   const asideShown = useTaskAsideShown();
@@ -185,7 +190,7 @@ export function Steps({
                   className={cn(isLastWide && "with-aside:hidden")}
                   onClick={() => move("next")}
                 >
-                  {t("Continue")}
+                  {item.nextLabel ?? t("Continue")}
                 </TaskMainButton>
               )}
               {isLastWide && <WideOnly when={!isLastHere}>{final.main}</WideOnly>}
@@ -197,8 +202,9 @@ export function Steps({
       }
       headerEnd={headerEnd}
       headerTitle={
-        phone.total > 1 ? (
-          <>
+        title || phone.total > 1 ? (
+          <span className="flex flex-col items-center gap-1.5">
+            {title && <span className="max-w-full truncate">{title}</span>}
             {phone.total > 1 && (
               <StepDots
                 className={cn(split && "with-aside:hidden")}
@@ -213,7 +219,7 @@ export function Steps({
                 total={wide.total}
               />
             )}
-          </>
+          </span>
         ) : null
       }
     >

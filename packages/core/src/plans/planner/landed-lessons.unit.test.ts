@@ -573,7 +573,10 @@ describe("a run whose only news is lessons that landed", () => {
       mode: "automatic",
     });
 
-    expect(others(next)).toStrictEqual(others({ items: saved }));
+    expect(others(next)).toStrictEqual(
+      others({ items: saved }).filter(([key]) => key !== "checkpoint:2026-11-09"),
+    );
+
     expect(next.items.filter((entry) => entry.skillId === "landed")).toHaveLength(8);
     expect(busiest(next)).toBeLessThanOrEqual(long.goal.dailyMinutes);
   });

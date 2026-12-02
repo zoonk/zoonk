@@ -2,6 +2,7 @@ import "server-only";
 import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { isPhaseChallengeLocked } from "../../../checkpoints/_utils/phase-challenge-access";
+import { readBlockPayload } from "../../../sessions/block-payload";
 import { getStoredBlockWait } from "../../../sessions/block-wait";
 import { type StartStudyBlockResult, startStudyBlock } from "../../../sessions/start-study-block";
 import { type PreparingCall } from "../call-writing-contract";
@@ -83,13 +84,13 @@ export function findBlockConversation(blockId: string) {
 }
 
 async function createCheckpointConversation({
-  blockId,
+  block,
   checkpoint,
   level,
   scenario,
   userId,
 }: {
-  blockId: string;
+  block: Parameters<typeof readBlockPayload>[0] & { id: string };
   checkpoint: CheckpointBlock;
   level: CefrLevel;
   scenario: ConversationScenario;
@@ -101,13 +102,16 @@ async function createCheckpointConversation({
     const conversation = await createConversation({
       chapterId: unit.chapterId,
       goal,
-      kind: "checkpoint",
+      kind:
+        readBlockPayload(block).checkpoint?.weeklyActivity === "conversation"
+          ? "practice"
+          : "checkpoint",
       language: goal.language,
       level,
       markChanged: true,
       minutes: getCheckpointMinutes(level),
       scenario,
-      studyBlockId: blockId,
+      studyBlockId: block.id,
       targetLanguage,
       userId,
     });
@@ -119,7 +123,7 @@ async function createCheckpointConversation({
     }
 
     const winner = await prisma.languageConversation.findUniqueOrThrow({
-      where: { studyBlockId: blockId },
+      where: { studyBlockId: block.id },
     });
 
     return winner.id;
@@ -210,7 +214,7 @@ export async function startCheckpointCall({
   }
 
   const conversationId = await createCheckpointConversation({
-    blockId,
+    block: found.block,
     checkpoint,
     level,
     scenario,

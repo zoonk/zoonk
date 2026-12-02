@@ -7,11 +7,9 @@ import {
   useUsernameAvailability,
 } from "@zoonk/core/auth/hooks/use-username-availability";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { NameHint } from "@zoonk/learn/_components/name-hint";
 import { useChangeSaveErrorMessage } from "@zoonk/learn/_components/save-error";
-import { SettingRow } from "@zoonk/learn/_components/setting-rows";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import {
   InputGroup,
@@ -26,9 +24,15 @@ import { parseFormField } from "@zoonk/utils/form";
 import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { profileFormAction } from "./actions";
+import { CertificateNamePreview, PROFILE_FORM_CLASS } from "./certificate-name-preview";
 
+/** Nothing while the username is fine as it is; its rules only once it breaks one. */
 function UsernameHint({ status, username }: { status: UsernameStatusType; username: string }) {
   const t = useExtracted();
+
+  if (status === "idle") {
+    return null;
+  }
 
   if (status === "checking") {
     return (
@@ -52,7 +56,7 @@ function UsernameHint({ status, username }: { status: UsernameStatusType; userna
   }
 
   return (
-    <span className={status === "invalid" ? "text-destructive-text" : undefined}>
+    <span className="text-destructive-text">
       {t("3–30 characters. Letters a–z, numbers, and underscores only.")}
     </span>
   );
@@ -156,16 +160,14 @@ export function ProfileForm({
 
   return (
     <>
-      <form action={formAction} className="flex flex-col" id={formId}>
-        <ListGroup>
-          <SettingRow
-            description={<NameHint isTooLong={isNameTooLong} />}
-            descriptionId={nameHintId}
-            label={<label htmlFor="name">{t("Name")}</label>}
-            wide
-          >
+      <form action={formAction} className={PROFILE_FORM_CLASS} id={formId}>
+        <CertificateNamePreview name={name} />
+
+        <FieldGroup className="gap-6">
+          <Field>
+            <FieldLabel htmlFor="name">{t("Name")}</FieldLabel>
             <Input
-              aria-describedby={nameHintId}
+              aria-describedby={isNameTooLong ? nameHintId : undefined}
               aria-invalid={
                 isNameTooLong || state.status === "error" || state.status === "nameTooLong"
               }
@@ -177,22 +179,26 @@ export function ProfileForm({
               type="text"
               value={name}
             />
-          </SettingRow>
+            {isNameTooLong && (
+              <FieldDescription className="text-destructive-text" id={nameHintId}>
+                {t("Use 150 characters or fewer.")}
+              </FieldDescription>
+            )}
+          </Field>
 
-          <SettingRow
-            description={<UsernameHint status={status} username={username} />}
-            descriptionId={usernameHintId}
-            label={<label htmlFor="username">{t("Username")}</label>}
-            wide
-          >
+          <Field>
+            <FieldLabel htmlFor="username">{t("Username")}</FieldLabel>
             <UsernameInput
               describedBy={usernameHintId}
               invalid={status === "invalid" || status === "taken"}
               onChange={setUsername}
               value={username}
             />
-          </SettingRow>
-        </ListGroup>
+            <FieldDescription className="empty:hidden" id={usernameHintId}>
+              <UsernameHint status={status} username={username} />
+            </FieldDescription>
+          </Field>
+        </FieldGroup>
       </form>
 
       {children}

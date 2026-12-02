@@ -348,9 +348,7 @@ test.describe("Saved lessons", () => {
       await page.goBack();
       await expect(page).toHaveURL(/\/saved-lessons$/u);
 
-      await expect(
-        page.getByText("Nothing saved yet. Tap the bookmark on a lesson to keep it here."),
-      ).toBeVisible();
+      await expect(page.getByText("Tap the bookmark in any lesson.")).toBeVisible();
 
       await expect(row(unfinished.title)).toHaveCount(0);
     } finally {
@@ -434,9 +432,7 @@ test.describe("Saved lessons", () => {
 
       await page.getByRole("menuitemradio", { name: other.title }).click();
 
-      await expect(
-        page.getByText("Nothing saved yet. Tap the bookmark on a lesson to keep it here."),
-      ).toBeVisible();
+      await expect(page.getByText("Tap the bookmark in any lesson.")).toBeVisible();
 
       await expect(page.getByRole("link", { name: new RegExp(finished.title, "u") })).toHaveCount(
         0,
@@ -453,9 +449,7 @@ test.describe("Saved lessons", () => {
     try {
       await page.goto("/saved-lessons");
 
-      await expect(
-        page.getByText("Nothing saved yet. Tap the bookmark on a lesson to keep it here."),
-      ).toBeVisible();
+      await expect(page.getByText("Tap the bookmark in any lesson.")).toBeVisible();
     } finally {
       await page.context().close();
     }

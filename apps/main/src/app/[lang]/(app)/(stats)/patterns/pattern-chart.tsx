@@ -1,5 +1,10 @@
 import { MIN_PATTERN_ANSWERS, type ScorePerformance } from "@zoonk/core/progress/score-performance";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import {
+  PageSection,
+  PageSectionDetail,
+  PageSectionHeader,
+  PageSectionTitle,
+} from "@zoonk/learn/_components/page";
 import {
   ChartInspector,
   ChartInspectorPoint,
@@ -26,18 +31,12 @@ const PLOT_CLASS =
 
 const BAR_CLASS = "w-full max-w-8 shrink-0 rounded-t-meter";
 
-const CHIP_CLASS = "flex size-9 items-center justify-center rounded-full";
-
 const NAME_CLASS = "max-w-full truncate px-0.5 text-xs leading-4";
-
-const CAPTION_CLASS = "-mt-1.5 text-2xs leading-4";
 
 const DASH = "–";
 
 export type PatternColumnView = {
   best: boolean;
-  caption?: string;
-  icon?: React.ReactNode;
   id: string;
   name: string;
   pattern: ScorePerformance;
@@ -49,23 +48,12 @@ type PatternState = "best" | "counted" | "empty";
 const PATTERN_STATE = {
   best: {
     bar: "bg-success",
-    chip: "bg-success text-background",
     name: "text-foreground font-medium",
     value: "text-foreground font-semibold",
   },
-  counted: {
-    bar: "bg-success/45",
-    chip: "bg-surface-3 text-foreground",
-    name: "text-muted-foreground",
-    value: "text-foreground",
-  },
-  empty: {
-    bar: "",
-    chip: "bg-surface-3 text-muted-foreground",
-    name: "text-muted-foreground",
-    value: "text-muted-foreground",
-  },
-} as const satisfies Record<PatternState, Record<"bar" | "chip" | "name" | "value", string>>;
+  counted: { bar: "bg-success/45", name: "text-muted-foreground", value: "text-foreground" },
+  empty: { bar: "", name: "text-muted-foreground", value: "text-muted-foreground" },
+} as const satisfies Record<PatternState, Record<"bar" | "name" | "value", string>>;
 
 function getPatternState({ best, pattern }: Pick<PatternColumnView, "best" | "pattern">) {
   if (pattern.totalAnswers < MIN_PATTERN_ANSWERS) {
@@ -133,7 +121,7 @@ function PatternColumn({
   const state = getPatternState(column);
   const tone = PATTERN_STATE[state];
 
-  const spoken = [state === "best" && bestLabel, column.name, column.caption, value, note]
+  const spoken = [state === "best" && bestLabel, column.name, value, note]
     .filter(Boolean)
     .join(", ");
 
@@ -164,24 +152,9 @@ function PatternColumn({
         )}
       </span>
 
-      {column.icon && (
-        <span aria-hidden="true" className={cn("[&>svg]:size-5", CHIP_CLASS, tone.chip)}>
-          {column.icon}
-        </span>
-      )}
-
       <span aria-hidden="true" className={cn("first-letter:uppercase", NAME_CLASS, tone.name)}>
         {column.shortName ?? column.name}
       </span>
-
-      {column.caption && (
-        <span
-          aria-hidden="true"
-          className={cn("text-faint font-mono whitespace-nowrap tabular-nums", CAPTION_CLASS)}
-        >
-          {column.caption}
-        </span>
-      )}
     </ChartInspectorPoint>
   );
 }
@@ -189,11 +162,13 @@ function PatternColumn({
 export async function PatternChart({
   bestLabel,
   columns,
+  detail,
   id,
   title,
 }: {
   bestLabel: string;
   columns: PatternColumnView[];
+  detail?: string;
   id: string;
   title: string;
 }) {
@@ -215,6 +190,7 @@ export async function PatternChart({
     <PageSection aria-labelledby={id}>
       <PageSectionHeader>
         <PageSectionTitle id={id}>{title}</PageSectionTitle>
+        {detail && <PageSectionDetail>{detail}</PageSectionDetail>}
       </PageSectionHeader>
 
       <ChartInspector defaultIndex={Math.max(0, bestIndex)} details={details}>
@@ -245,26 +221,22 @@ export async function PatternChart({
   );
 }
 
-function PatternColumnSkeleton({ icons }: { icons: boolean }) {
+function PatternColumnSkeleton() {
   return (
     <div className={COLUMN_CLASS}>
       <span className={PLOT_CLASS}>
         <Skeleton className={cn("h-[calc(var(--pattern-bar)*0.7)] rounded-b-none", BAR_CLASS)} />
       </span>
-      {icons && <Skeleton className={CHIP_CLASS} />}
-      <Skeleton className={cn("h-4 w-7", icons && "w-12")} />
-      {icons && <Skeleton className={cn("h-4 w-10", CAPTION_CLASS)} />}
+      <Skeleton className="h-4 w-7" />
     </div>
   );
 }
 
 export function PatternChartSkeleton({
   columns,
-  icons = false,
   titleClassName,
 }: {
   columns: number;
-  icons?: boolean;
   titleClassName: string;
 }) {
   return (
@@ -273,7 +245,7 @@ export function PatternChartSkeleton({
 
       <div className={CHART_CLASS} style={getColumnsStyle(columns)}>
         {Array.from({ length: columns }, (_, index) => (
-          <PatternColumnSkeleton icons={icons} key={index} />
+          <PatternColumnSkeleton key={index} />
         ))}
       </div>
     </div>

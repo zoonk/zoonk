@@ -43,12 +43,19 @@ struct BigQuantity: View {
   }
 
   /// Main's `splitQuantity`: a number keeps its sign, its separators and a percent sign, or a
-  /// plus after it ("10+").
+  /// plus after it ("10+"). A range's en dash joins its ends ("450–570").
   nonisolated static func parts(_ text: String) -> [(text: String, isNumber: Bool)] {
     var parts: [(text: String, isNumber: Bool)] = []
     var rest = Substring(text)
 
-    while let match = rest.firstMatch(of: /[~≈+\-−]?\d[\d.,:]*(?:[\u{00A0}\u{202F}]?%|\+)?/) {
+    while let match = rest.firstMatch(
+      of:
+        #/
+        [~≈+\-−]?\d[\d.,:]*
+        (?:–\d[\d.,:]*)?
+        (?:[\u{00A0}\u{202F}]?%|\+)?
+        /#
+    ) {
       if match.range.lowerBound > rest.startIndex {
         parts.append((String(rest[..<match.range.lowerBound]), false))
       }

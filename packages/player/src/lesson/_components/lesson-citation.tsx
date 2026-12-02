@@ -48,6 +48,11 @@ function CitationByKind({ citation }: { citation: LessonStepCitation }) {
   }
 }
 
+/** Where a screen's content comes from, as one line for a panel that has its own padding. */
+export function LessonCitationLine({ citation }: { citation: LessonStepCitation | null }) {
+  return citation ? <CitationByKind citation={citation} /> : null;
+}
+
 export function LessonCitation({ citation }: { citation: LessonStepCitation | null }) {
   if (!citation) {
     return null;

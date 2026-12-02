@@ -23,7 +23,8 @@ export type QuestionAction =
   | "nextStep"
   | "seeAnswer"
   | "seeResult"
-  | "start";
+  | "start"
+  | "tryAgain";
 
 function useActionLabel(action: QuestionAction): string {
   const t = useExtracted();
@@ -38,6 +39,11 @@ function useActionLabel(action: QuestionAction): string {
     seeAnswer: t("See answer"),
     seeResult: t("See result"),
     start: t("Start"),
+    tryAgain: t({
+      description:
+        "Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.",
+      message: "Try again",
+    }),
   };
 
   return labels[action];

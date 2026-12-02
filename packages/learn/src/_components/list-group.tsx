@@ -51,10 +51,6 @@ export const ROW_FOLD_CLASS = "-mx-2.5 px-2.5";
 
 export const CURRENT_ROW_CLASS = "before:bg-muted hover:before:bg-muted";
 
-/** The same chevron after a 12px line, such as a header's "1 of 4". */
-export const SMALL_CHEVRON_CLASS =
-  "edge -me-(--edge-pull) size-3.5 shrink-0 [--icon-size:--spacing(3.5)]";
-
 /**
  * The chevron's slot, empty, at the end of a row that can't be opened: the value before it ends
  * where the other rows' values do.

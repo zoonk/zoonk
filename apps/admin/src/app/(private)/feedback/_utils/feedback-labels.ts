@@ -1,7 +1,7 @@
 import { type parseFeedbackMessageContext } from "@/data/feedback/_utils/feedback-message-context";
 import { toWords } from "@/lib/format";
 import { getLearnerLabel } from "@/lib/learner-label";
-import { type FeedbackReportType } from "@zoonk/core/feedback/contract";
+import { type FeedbackReportType, type FeedbackTopic } from "@zoonk/core/feedback/contract";
 import { type FeedbackContentKind, type FeedbackStatus, type User } from "@zoonk/db";
 
 const feedbackContentKindLabels: Record<FeedbackContentKind, string> = {
@@ -28,9 +28,18 @@ const feedbackReportTypeLabels: Record<FeedbackReportType, string> = {
   saveFailure: "Save problem",
 };
 
+const feedbackTopicLabels: Record<FeedbackTopic, string> = {
+  idea: "Idea",
+  problem: "Problem",
+  question: "Question",
+};
+
 type FeedbackContext = ReturnType<typeof parseFeedbackMessageContext>;
 
-/** What a message is about, in one phrase: the problem reported, else the content, else the page. */
+/**
+ * What a message is about, in one phrase: the problem reported, else the content, else what the
+ * learner said it is on Help, else the page.
+ */
 export function getFeedbackSubject(context: FeedbackContext): string {
   if (context.reportType) {
     return feedbackReportTypeLabels[context.reportType];
@@ -38,6 +47,10 @@ export function getFeedbackSubject(context: FeedbackContext): string {
 
   if (context.contentKind) {
     return feedbackContentKindLabels[context.contentKind];
+  }
+
+  if (context.topic) {
+    return feedbackTopicLabels[context.topic];
   }
 
   const screen = getFeedbackScreen(context);

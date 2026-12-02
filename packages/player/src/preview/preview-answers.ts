@@ -79,3 +79,79 @@ export function rightAnswer(step: PlayableLibraryStep): LessonPlayerAnswer | nul
 
   return null;
 }
+
+function missedInteraction(answer: ActivityAnswer): ActivityAnswer | null {
+  switch (answer.kind) {
+    case "assignment": {
+      const keys = Object.keys(answer.pairs);
+      const values = Object.values(answer.pairs);
+      const turned = [...values.slice(1), ...values.slice(0, 1)];
+
+      return {
+        kind: "assignment",
+        pairs: Object.fromEntries(keys.map((key, index) => [key, turned[index] ?? ""])),
+      };
+    }
+    case "curveShift":
+      return { ...answer, direction: answer.direction === "left" ? "right" : "left" };
+    case "grid":
+      return { cells: answer.cells.slice(1), kind: "grid" };
+    case "links":
+      return { kind: "links", links: answer.links.slice(1) };
+    case "notes":
+      return { kind: "notes", notes: answer.notes.slice(1) };
+    case "numeric":
+      return { kind: "numeric", value: answer.value * 3 + 1 };
+    case "order":
+      return { ids: [...answer.ids.slice(1), ...answer.ids.slice(0, 1)], kind: "order" };
+    case "output":
+      return { kind: "output", output: "0" };
+    case "pattern":
+      return { kind: "pattern", pattern: "1" };
+    case "rhythm":
+      return { kind: "rhythm", tapTimesMs: answer.tapTimesMs.slice(1) };
+    case "rows":
+      return { ...answer, rows: answer.rows.slice(1) };
+    case "selection":
+      return { ids: answer.ids.slice(1), kind: "selection" };
+    case "choice":
+    case "molecule":
+      return null;
+    default:
+      return null;
+  }
+}
+
+function missedActivity(content: ActivityStepContent): ActivityAnswer | null {
+  if (content.check.kind === "choice") {
+    const wrong = content.check.options.find((option) => !option.isCorrect);
+    return wrong ? { kind: "choice", optionId: wrong.id } : null;
+  }
+
+  const right = activityAnswer(content);
+  return right ? missedInteraction(right) : null;
+}
+
+/** An answer the check marks wrong, close to the right one where the kind has parts. */
+export function missedAnswer(step: PlayableLibraryStep): LessonPlayerAnswer | null {
+  if (step.kind === "activity") {
+    const answer = missedActivity(step.content);
+    return answer ? { answer, kind: "activity" } : null;
+  }
+
+  if (step.kind === "typedAnswer") {
+    return { kind: "typedAnswer", text: step.content.sampleAnswer.split(" ").slice(2).join(" ") };
+  }
+
+  if (step.kind === "check") {
+    const wrong = step.content.options.find((option) => !option.isCorrect);
+    return wrong ? { kind: "check", optionId: wrong.id } : null;
+  }
+
+  if (step.kind === "hook" && step.content.variant === "guess") {
+    const wrong = step.content.options.find((option) => !option.isCorrect);
+    return wrong ? { kind: "hook", optionId: wrong.id } : null;
+  }
+
+  return null;
+}

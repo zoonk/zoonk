@@ -271,16 +271,16 @@ test("a focus proposed on a plan already seen applies on the learner's tap, and 
   await expect(page.getByText("Your plan now gives these subjects more time.")).toBeVisible();
   expect(await readProposalStatus(goal.id)).toBe("applied");
 
-  await page.getByRole("button", { name: "See all subjects" }).click();
-  await expect(page.getByText("Not known yet")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listitem").filter({ hasText: "Not known yet" })).not.toHaveCount(0);
 
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByText("Undone. Your plan is back as it was.")).toBeVisible();
   expect(await readProposalStatus(goal.id)).toBe("undone");
 
   await page.reload();
+  await page.getByRole("button", { name: /^Your plan's focus/u }).click();
   await expect(page.getByText("Your plan stays as it is.")).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(update).toBeHidden();
 });
 

@@ -3,7 +3,7 @@
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { VisitorLook } from "@/components/learner/visitor-look";
 import { usePathname } from "@/i18n/navigation";
-import { getActiveTab } from "@/lib/learn/active-tab";
+import { getActiveTab, getPhoneTab } from "@/lib/learn/active-tab";
 import { useTabMissions } from "@/lib/learn/tab-missions-provider";
 import { type LearnerSummaryState } from "@/lib/learner/learner-snapshot";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
@@ -81,7 +81,7 @@ function CurrentSideTabs({ buddy, missions }: TabsProps) {
 
 /** Onboarding has no tab bar: until the plan exists the tabs would only lead to a half-made one. */
 function CurrentBottomTabs({ buddy, missions }: TabsProps) {
-  const activeTab = useActiveTab();
+  const activeTab = getPhoneTab(usePathname());
 
   if (useIsOnboarding()) {
     return null;

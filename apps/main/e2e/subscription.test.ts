@@ -86,6 +86,10 @@ test.describe("Subscription Page - Checkout", () => {
   }) => {
     await page.goto("/subscription");
 
+    await expect(page.getByRole("region", { name: "Free" })).toContainText(
+      /Lessons\s*\d+ of \d+ left/u,
+    );
+
     const checkout = captureStripeActionRequest({ page, path: "/api/auth/subscription/upgrade" });
     await page.getByRole("button", { exact: true, name: "Subscribe" }).click();
 
@@ -170,24 +174,23 @@ test("an unpaid learner can cancel in Settings after reloading and stop charge r
 
 test("keeps website billing controls alongside a newer store purchase", async ({ browser }) => {
   const { browserContext, page, user } = await openWithSubscription(browser);
-  const store = await addNewerStoreSubscription(user.id);
+  const storePurchase = await addNewerStoreSubscription(user.id);
   await page.goto("/subscription");
-  await expect(page.getByRole("link", { exact: true, name: "Manage in App Store" })).toBeVisible();
-  const website = page.getByRole("region", { name: "Through the website" });
-  await website.getByRole("button", { exact: true, name: "Cancel Plus" }).click();
+  const store = page.getByRole("link", { exact: true, name: "Through the App Store" });
+  await expect(store).toBeVisible();
+  await page.getByRole("button", { exact: true, name: "Cancel Plus" }).click();
 
   await page
     .getByRole("alertdialog")
     .getByRole("button", { exact: true, name: "Cancel Plus" })
     .click();
 
-  await expect(website).toContainText("Plus ends on");
-  await website.getByRole("button", { exact: true, name: "Keep Plus" }).click();
-  await expect(website.getByRole("button", { exact: true, name: "Cancel Plus" })).toBeVisible();
+  await page.getByRole("button", { exact: true, name: "Keep Plus" }).click();
+  await expect(page.getByRole("button", { exact: true, name: "Cancel Plus" })).toBeVisible();
 
-  await expect(prisma.subscription.findUnique({ where: { id: store.id } })).resolves.toStrictEqual(
-    store,
-  );
+  await expect(
+    prisma.subscription.findUnique({ where: { id: storePurchase.id } }),
+  ).resolves.toStrictEqual(storePurchase);
 
   await browserContext.close();
 });

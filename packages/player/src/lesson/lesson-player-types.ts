@@ -166,6 +166,8 @@ export type LessonPlayerAdapters = {
   runCode?: RunCode;
   /** Saves the lesson for later, or stops keeping it; without it, the player has no bookmark. */
   saveLesson?: SaveLesson;
+  /** Keeps the learner's Sounds preference; without it, the menu's switch holds for this lesson only. */
+  saveSounds?: (enabled: boolean) => Promise<unknown>;
   startLesson: (input?: { runId: string }) => Promise<LessonStartOutcome>;
   /**
    * Must outlive the page, since a pause goes out as it hides. Resolves `null` when the

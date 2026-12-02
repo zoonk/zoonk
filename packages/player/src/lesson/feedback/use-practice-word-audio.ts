@@ -1,10 +1,9 @@
 "use client";
 
+import { SLOW_RATE } from "@zoonk/learn/speech/speech-player-provider";
 import { useSpokenAudio } from "@zoonk/learn/speech/use-spoken-audio";
 import { useCallback, useRef } from "react";
 import { useWordAudio } from "../../use-word-audio";
-
-const SLOW_RATE = 0.7;
 
 type PracticeSound = { audioUrl: string | null; text: string };
 

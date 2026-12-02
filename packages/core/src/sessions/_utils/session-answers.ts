@@ -97,14 +97,23 @@ export async function loadSessionAnswers({
 export function getBlockAnswers({
   answers,
   block,
+  recordedAttemptId,
 }: {
   answers: readonly SessionAnswer[];
   block: StudySessionBlock;
+  recordedAttemptId?: string;
 }): SessionAnswer[] {
   const payload = readBlockPayload(block);
   const itemIds = new Set(getBlockItemIds(payload));
 
-  return restoreCheckpointAnswers({ answers, payload }).filter(
+  const ids = new Set(payload.checkpointAnswers.map((answer) => answer.attemptId));
+
+  const own =
+    payload.checkpoint?.weeklyActivity === "trickster"
+      ? answers.filter((answer) => answer.id === recordedAttemptId || ids.has(answer.id))
+      : answers;
+
+  return restoreCheckpointAnswers({ answers: own, payload }).filter(
     (answer) => answer.isBlockAnswer && answer.itemId !== null && itemIds.has(answer.itemId),
   );
 }

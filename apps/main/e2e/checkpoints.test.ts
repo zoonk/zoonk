@@ -68,7 +68,7 @@ test.describe("A checkpoint from today's session", () => {
     const page = await openAs(browser, user);
 
     await page.goto("/challenge/0f3a9c1e-5b7d-4e2a-9c61-7d8e4b2a1f30");
-    await expect(page.getByRole("heading", { name: "We couldn't find this page" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
 
     await page.context().close();
   });

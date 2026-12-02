@@ -4,7 +4,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import * as weeklyChallenge from "../checkpoints/get-weekly-challenge";
-import { readTodayWeeklyChallenge } from "../view-models/today/_utils/weekly-challenge-view";
+import { readTodayWeeklyActivities } from "../view-models/today/_utils/weekly-challenge-view";
 import { openTodayView } from "./_test-utils/open-today-view";
 import {
   SESSION_NOW,
@@ -74,10 +74,11 @@ describe("Today's arrived weekly card", () => {
     const reselect = vi.spyOn(weeklyChallenge, "getWeeklyChallenge");
 
     const counts = await countDatabaseStatements(() =>
-      readTodayWeeklyChallenge({ goalId: goal.id, session, timeZone: "UTC" }),
+      readTodayWeeklyActivities({ goalId: goal.id, session, timeZone: "UTC" }),
     );
 
-    expect(counts.result).toStrictEqual(expected);
+    expect(counts.result.legacy).toStrictEqual({ ...expected, weeklyActivity: "mockExam" });
+    expect(counts.result.activities).toMatchObject([{ activity: "mockExam", planItemId: item.id }]);
     expect(counts.writes).toBe(0);
     expect(reselect).not.toHaveBeenCalled();
   });
