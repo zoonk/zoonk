@@ -1,6 +1,6 @@
 export const examGraphEffect = {
   kind: "activeExamPlansMayChange",
-  text: "Active plans for this exam can gain optional strategy skills or fill gaps in subjects and topics during the daily exam check. The check can also update which subjects and topics existing skills count toward or mark skills as part of the written exam. New plans get the full correction, including skill removals and changes to phases, weights, or the primary course.",
+  text: "Rebuilding an active exam plan can update lesson estimates for shared skills and add skills for a chosen exam option the plan doesn't cover yet. Daily checks and newly read notices can offer extra strategy skills, fill gaps in subjects and topics, and update what skills count toward, including the written exam. New plans get the full correction, including skill removals and changes to phases, weights, or the primary course.",
 } as const;
 
 export const languageGraphEffect = {
