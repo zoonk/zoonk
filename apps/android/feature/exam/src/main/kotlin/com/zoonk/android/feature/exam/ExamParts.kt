@@ -1,7 +1,5 @@
 package com.zoonk.android.feature.exam
 
-import android.icu.text.ListFormatter
-import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,9 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -61,7 +57,6 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.formatTimeOfDay
 import com.zoonk.android.ui.format.parseLocalizedNumber
 import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.ExamResult
@@ -70,7 +65,6 @@ import com.zoonk.api.models.ExamViewScoring
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
-import java.time.LocalTime
 import java.util.Locale
 import kotlin.math.floor
 

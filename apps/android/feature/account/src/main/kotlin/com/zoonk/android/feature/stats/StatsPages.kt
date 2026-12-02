@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -86,7 +84,6 @@ import com.zoonk.android.ui.components.WeekGridDay
 import com.zoonk.android.ui.components.WeekGridSize
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.color
-import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -105,7 +102,6 @@ import com.zoonk.api.models.CurrentUserEnergyResponseEnergyDaysInner
 import com.zoonk.api.models.CurrentUserProgressResponse
 import com.zoonk.api.models.CurrentUserProgressResponseLevel
 import com.zoonk.api.models.CurrentUserScorePatternsResponsePatterns
-import com.zoonk.api.models.CurrentUserScoreResponseScore
 import com.zoonk.api.models.ScorePatternVerdict
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
