@@ -2,9 +2,12 @@
 <!-- eloqnt-fingerprints-v1
 {
   "mock_chooser_all_tests": "a2cedf39fb250f033629b9888af1dce8590e23af4a9981538ed6e0def8d1d456",
+  "mock_chooser_an_essay": "1cf47f1c859c9eb18ebbf5ba4e8ab17bb0621cf2864d73a3220111441945a458",
   "mock_chooser_both_tests": "4fd54f5eb8ccc8622aeba2bcf8f7aa717fc122fb7ad1bab322f63af4a16c3c5f",
   "mock_chooser_day": "414d4ed8946eedc770577df6019599df16926538cc8d84b34bbf5339cf1208d1",
   "mock_chooser_day_without": "d91b765600b597743c422db7061830992d28740492c538d507fe5b6168bc8248",
+  "mock_chooser_essay": "837b628f7eeec889bd3fa58d2071e62de8cc1dc4dd60d6b0dff17eb8b8e34c63",
+  "mock_chooser_essays": "8b332af3e90689ccc7109521458c086d5f48efae0ee7ba4829e10da2957b0a4c",
   "mock_chooser_exam_tests": "9e151c341bd429d4196421439ff76caf428297681351d2631c3c0e6da813dd97",
   "mock_chooser_failed": "9b9476f15a9b05dd3e786993e4bb3d40401b85f68636bc5601a82a622b673713",
   "mock_chooser_full_exam": "a9aa2b8cf1cd1af9a394d0e15050c0a782c0e2fe12225f1df56412627fe6330e",
@@ -50,4 +53,12 @@
     <string name="mock_chooser_full_exam_without">試験全体（%1$sを除く）</string>
     <string name="mock_chooser_failed">模試を始められませんでした。もう一度試してください。</string>
     <string name="mock_chooser_last_mock">前回の模試</string>
+    <!-- A mock exam option that is only the exam's written part, an essay. -->
+    <string name="mock_chooser_essay">小論文</string>
+    <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
+    <plurals name="mock_chooser_essays">
+        <item quantity="other">%1$d本の小論文</item>
+    </plurals>
+    <!-- Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
+    <string name="mock_chooser_an_essay">小論文</string>
 </resources>

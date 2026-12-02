@@ -38,8 +38,13 @@
   "activities_geometry_element_phosphorus": "07284ae87e32d4c87ba97254903344a0b45fb5db42649d4384864a229b3af7b9",
   "activities_geometry_element_silicon": "484e8d12fca5325e373ec97ebe52bf894932138ff4a88b459d917755cc33e791",
   "activities_geometry_element_sulfur": "0443997f8900a79201d098b70a18cae32a219ad8d3cda84832354307ef905635",
+  "activities_geometry_line_axis_down": "d4d9c7b69750f30959fd1db9f3ba0bfe096a7cf1d438e0452d461f02ef37b7ea",
+  "activities_geometry_line_axis_same": "66c5a6ca0350bf68bc21262da2b6bb226493bf7d7933a10016dee76c69908be0",
+  "activities_geometry_line_axis_up": "c8371b73aa2d32fcf8f1a2b6306992e47b6033fe7bd5272b73ad0724310e0f73",
   "activities_geometry_line_before": "01b6d1e1670a0a4fcc9522889bd4f137eca253a0e6e9895b94c5d78be6ebac34",
   "activities_geometry_line_description": "ddbe9a72e2e6a38debe6388fb1f17a24a3bcbe305be8a04dcafeed5d7785980d",
+  "activities_geometry_line_hint_sideways": "a646f839ee03927ee1ebed066034e97a7f2acaa4dfe792abf85278ccec5c63c6",
+  "activities_geometry_line_hint_up_down": "96a78c7015f70279d83f44d7bbfa4d7bb8b97295796080620037db766cebe54a",
   "activities_geometry_line_move": "92286275bd3c7036d328ad99d5e823c9c89ffc7392f2ba8d3daf5951866017b7",
   "activities_geometry_line_moved_down": "017d59a023a84f795462ff557a9968bf67a9314a4d6ed89b562bafcbf27813dd",
   "activities_geometry_line_moved_left": "38927e438af64768b87ce7bc4281e10be9889749796acc3b892394cfe2462c36",
@@ -233,6 +238,16 @@
     <string name="activities_geometry_line_moved_up">%1$sは上に動きました。</string>
     <!-- A line on a chart dragged down, like "Cost moved down." -->
     <string name="activities_geometry_line_moved_down">%1$sは下に動きました。</string>
+    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: up". -->
+    <string name="activities_geometry_line_axis_up">%1$s：上がる</string>
+    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: down". -->
+    <string name="activities_geometry_line_axis_down">%1$s：下がる</string>
+    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: no change". -->
+    <string name="activities_geometry_line_axis_same">%1$s：変化なし</string>
+    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves sideways. -->
+    <string name="activities_geometry_line_hint_sideways">つまみをドラッグして、線を左右に動かしてください。</string>
+    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves up and down. -->
+    <string name="activities_geometry_line_hint_up_down">つまみをドラッグして、線を上下に動かしてください。</string>
     <!-- Beside the dashed line showing where a line was before the learner moved it. -->
     <string name="activities_geometry_line_before">移動前</string>
     <!-- Beside the dashed line showing how the line really moved, after checking the answer. -->

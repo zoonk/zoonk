@@ -6,12 +6,13 @@
   "profile_questions_activities_title": "43c3accc8578746ecd5516a4e06ca3bfe4fc0b409ab479ef5c4459a45fa81730",
   "profile_questions_add": "7f3b24371ea3cfb893d2e197d71a4b20f5cfea19669d052ccae333d1cca1dcdf",
   "profile_questions_address_title": "681eda92c42a26e80731eeea53b70b3b39633e8f580accf5368caf0651bb6a1d",
+  "profile_questions_answered_of": "8ade6ad8a31df54c0583ca2b79285dd93020e40a50ce190fbb8d17397f8d0a8f",
   "profile_questions_condition_note": "501c6125d895fab57aa884cad89a346bf60b11bb85487b4c9b491c3938a4150b",
   "profile_questions_conditions_description": "603c0f9ac947293f12933a9a5e6395ae500d0712ab977e32ff5b08a3659694bb",
-  "profile_questions_conditions_description_settings": "e25154d0f0cec5a2d73d437455a426f9e62f9ddc81cd57b09d41e95e40ba824c",
+  "profile_questions_conditions_description_settings": "b854fcce8ce2882e6261cc276a1b6d2508d3f61f8fe6aaf3df038d8cf6a4897e",
   "profile_questions_conditions_saved": "82d6ffa267e60758d035ab23b19a3da241abc942d04aa4d45613e295a5b3388f",
   "profile_questions_conditions_title": "699c506c665fa9ab545d11496be345aeb1786479ad8879bcb2541a9cce1a57f1",
-  "profile_questions_description": "79c3dbfa373a2988476187c57ffc1f408071828a2b8f39ff84d204cf631cb8fd",
+  "profile_questions_description": "15e626cdbd3986622bc5b101e83b525adfee1874d5f3225c547cb9cafcfb9b95",
   "profile_questions_earlier_answer": "d49b1cf755b54bd53204342560383dc0dd42b8c65b7492f980fd037bb014534a",
   "profile_questions_for_fun": "ef909e3db5f0e38b4e291c231ed27e3d67dd1bcddedca291653e3da8e46b2882",
   "profile_questions_how_learn": "98c0aa531886e68a66d93a0b9f5812a93124d446a83873e29479169bebfa4882",
@@ -34,16 +35,16 @@
   "profile_questions_read_placeholder": "0f4cf5ea55efe5506b042bd2b501fa86a02b2b1be6cf0febdae22265fc59876e",
   "profile_questions_read_title": "5884a03f9d7fcdeeaf324d3b8974b335231487a5a28bbef310bcafa8423e8fbf",
   "profile_questions_remove_tool": "b08eebdaff9daca07a43f4fe4930203ad401bc43563a92966149db56510c0eef",
-  "profile_questions_row_activities": "f6071c372d915be921cfce650219e7ef170686619b4342beb830f06a15649b6e",
+  "profile_questions_row_activities": "81ac8c89b92083d68e46c56e618297bf3617aa3bf47c61269f9592d52ed4d66e",
   "profile_questions_row_address": "c93e4bf12e9f6652f1459a33848f5f9d67e50a9bd0c14bd10b7bf880180ce122",
   "profile_questions_row_conditions": "4d4b81df240b73a65542e8899c90abc85db2dc789dca9da45ce44280b74a3fa6",
-  "profile_questions_row_listen": "ff1a483ed0756e6a52ad9e4112be3318576f0811689f27b799c883aab2e8a501",
-  "profile_questions_row_play": "c1a99f0929db9a195f9ce16a936d0179fabd42c72fb94dc433860e8a2f812a6b",
-  "profile_questions_row_read": "65d7ffacc183e2c1e187f4b3f349d00922439f1e632d7292fd38a6ebebd95348",
+  "profile_questions_row_listen": "ba062fc7c8bc0a47508305f63734aa32487b22cedd709d42a8db3a946e5fdf73",
+  "profile_questions_row_play": "47735094d101d9b870883576f4e06b993ad0a48e8b5015b6c604b75024cf127e",
+  "profile_questions_row_read": "16282ff514698797bdbe0d8e284fb7c60cbe91f2f3300f477cfcd7e6b4891b11",
   "profile_questions_row_studies": "77b1a1031025499d44edf4fd4a96460a72b36b8e91aa1f2973fb7d86adb2eb35",
   "profile_questions_row_support": "0d8f701829e5a781603de8580f1c2ead4c1016592df8f1841c0d82e4bfaa7fca",
   "profile_questions_row_tools": "bd01562de639c51bcc493cf8d177d4dcf2df87c08effb6c04bb1f4765a811930",
-  "profile_questions_row_watch": "22b241ab79a3a9ea240bb02ceb7d8367f0ab2ad87a56e01bcd954364608aa0fa",
+  "profile_questions_row_watch": "029e14bc6147d5f5c1e178779ecf1eae4e85cfdf1703f04a5c926e41705911cb",
   "profile_questions_row_work": "20dcf4364cd3f1df5f393aee13016c567a330174c49652b2fa37b94fda908acf",
   "profile_questions_save_start_lesson": "411f4b27ebede921f5929ebc2acec40d2943c9bcdfe6daec29ec8034667e18cf",
   "profile_questions_saved": "654bceab1cfb640acff02676ccf4eee517af1001dde8d4c10b9acb0edcd33f1a",
@@ -78,7 +79,7 @@
 -->
 <resources>
     <string name="profile_questions_title">プロフィール</string>
-    <string name="profile_questions_description">ここで教えてくれたことを、学習で使う例や相棒とのやり取りに反映します。回答はすべて任意です。</string>
+    <string name="profile_questions_description">回答内容に合わせて、例や相棒が変わります。</string>
     <string name="profile_questions_skip_all">すべてスキップする</string>
     <string name="profile_questions_skip_all_label">プロフィールに関する残りの質問をスキップする</string>
     <string name="profile_questions_never_ask">今後これらの質問を表示しない</string>
@@ -114,7 +115,7 @@
     <string name="profile_questions_activities_placeholder">例：パン作り、車、天文学</string>
     <string name="profile_questions_conditions_title">この中にあてはまるものはありますか？</string>
     <string name="profile_questions_conditions_description">任意です。選んだ項目をもとに、学びやすいように内容を調整します。設定でいつでも削除できます。</string>
-    <string name="profile_questions_conditions_description_settings">回答は任意です。選んだ内容に応じて、学習内容を調整します。いつでも削除できます。</string>
+    <string name="profile_questions_conditions_description_settings">任意です。選んだ内容に合わせてレッスンが変わります。</string>
     <string name="profile_questions_condition_note">知っておいてほしいことはありますか？</string>
     <string name="profile_questions_support_title">どんな工夫があると学びやすいですか？</string>
     <string name="profile_questions_support_description">役立つものをいくつでも選べます。特性に名前がついていなくても、診断を受けていなくても大丈夫です。</string>
@@ -135,16 +136,17 @@
     <string name="profile_questions_row_work">現在の仕事や立場</string>
     <string name="profile_questions_row_tools">アプリとツール</string>
     <string name="profile_questions_row_studies">これまでに学んだこと</string>
-    <!-- About you row: what the learner likes to watch. A category heading, not a playback control. -->
+    <!-- What the learner likes to watch. -->
     <string name="profile_questions_row_watch">見るのが好きなもの</string>
-    <!-- About you row: what the learner likes to listen to. A category heading, not a pronunciation playback button. -->
-    <string name="profile_questions_row_listen">聴くもの</string>
-    <!-- About you row: sports and games the learner likes to play, not playing audio or video. -->
-    <string name="profile_questions_row_play">スポーツ・ゲーム</string>
-    <!-- About you row: what the learner likes to read. A category heading. -->
-    <string name="profile_questions_row_read">読むもの</string>
-    <!-- About you row: what the learner likes to do. A category heading for hobbies and activities. -->
+    <!-- What the learner likes to listen to. -->
+    <string name="profile_questions_row_listen">聴くのが好きなもの</string>
+    <!-- What the learner likes to play. -->
+    <string name="profile_questions_row_play">好きな遊び</string>
+    <!-- What the learner likes to read. -->
+    <string name="profile_questions_row_read">読むのが好きなもの</string>
+    <!-- What the learner likes to do for fun. -->
     <string name="profile_questions_row_activities">好きなこと</string>
+    <!-- Health conditions or disabilities the learner chose to save. -->
     <string name="profile_questions_row_conditions">健康状態や特性</string>
     <string name="profile_questions_row_support">学習の助けになること</string>
     <!-- Which grammatical forms (feminine, masculine or neutral wording) the app uses for words about the learner. -->
@@ -161,4 +163,8 @@
     </plurals>
     <string name="profile_questions_memory_off">メモリがオフのため、Zoonkは1日の過ごし方や趣味の情報を使っていません。変更するには、メモリでオンにしてください。</string>
     <string name="profile_questions_you_told_us">教えてもらったこと</string>
+    <!-- About you's readout: how many of its questions the learner answered, such as “4 of 10 answered”; the words after the number show smaller. %1$s is the answered count, %2$s the total. -->
+    <plurals name="profile_questions_answered_of">
+        <item quantity="other">%1$s/%2$s問回答済み</item>
+    </plurals>
 </resources>

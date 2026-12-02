@@ -2,13 +2,16 @@
 <!-- eloqnt-fingerprints-v1
 {
   "pronunciation_continue": "26294479b46ac128c41d6ceb80f362476a076879d2d6af15296c88f033500143",
+  "pronunciation_continue_studying": "22b493094cfa8c6e572c60178e6a36ed08aac02a35708f83619a430ba9a35586",
   "pronunciation_done": "de123c80613e26bcf53ac1243cb17a250bb4d0c74a65fadd5ad5705179fd850a",
+  "pronunciation_hear_again": "e451924162c3cb8ebf467059e7137e0b2388fceba3cae118194078a01a89dbc2",
   "pronunciation_heard": "2c2dc986abb6707039f1af4fbca3b192a677329926b71e49e13758424cf3395a",
   "pronunciation_listen": "66df8a35f691aa67d5d0daa6047d182f0c64c2b41d267b9f0e1e5f130dcd111b",
   "pronunciation_listen_slowly": "af0fa30f0709e23ffbccbe4673b5a183a1f8086c87a3fcef2a7b40cf4e1a1b14",
   "pronunciation_microphone_off": "8de595b04b3d7970d2e1a159932acfde9c1581b815249988d1c39981f1a30495",
   "pronunciation_microphone_unavailable": "6db0725565c2d04b16d982ebc5d4cf7da9062f94d300bf9aa9d518add67c19fd",
-  "pronunciation_no_words": "b0cf118476a94163e9fad062939b1f7409c2ac1415695c5286b527ac3ccda9bc",
+  "pronunciation_no_words": "27960fe20079184c8915d4a1dc7d6e2082f51efe1bc2db34b7f10df513b2cb83",
+  "pronunciation_no_words_detail": "4450a00ef465870de5b7886f8a4af9c6fa918629792a7f8b8690386ebc854048",
   "pronunciation_nothing_said": "6e736d6c78940ee4ad536418cca6d992f5b6b85a069afc126ff2d5e69bdbc9e2",
   "pronunciation_options": "a7e8e9ad0152d4c9cd26c08cc584ff6bcbea188f6807ad81a45bde2ed64d6e4a",
   "pronunciation_position": "67f76e9603db80a9d2cc0640521458c9eb9e617e158bae2daa24297ab260e033",
@@ -28,6 +31,8 @@
     <string name="pronunciation_position">%1$s語目／全%2$s語</string>
     <string name="pronunciation_listen">聞く</string>
     <string name="pronunciation_listen_slowly">ゆっくり聞く</string>
+    <!-- Screen reader name of the speaker button at the bar's start that plays the word to say again. -->
+    <string name="pronunciation_hear_again">もう一度発音を聞く</string>
     <!-- %1$s is the word spelled the way it sounds in the learner's language, shown in a fixed-width font. -->
     <string name="pronunciation_say_it_like">%1$sのように声に出して言ってください</string>
     <string name="pronunciation_options">画面のオプション</string>
@@ -45,7 +50,10 @@
     <string name="pronunciation_save_failed">送信できませんでした。回答はそのまま残っています。</string>
     <!-- Retries saving the round. -->
     <string name="pronunciation_save_retry">もう一度試す</string>
-    <string name="pronunciation_no_words">今日はもう一度声に出して言う単語はありません。</string>
+    <string name="pronunciation_no_words">今日はもう一度声に出して言う単語はありません</string>
+    <string name="pronunciation_no_words_detail">発音しにくかった単語がここに戻ってきます。</string>
+    <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
+    <string name="pronunciation_continue_studying">学習を続ける</string>
     <string name="pronunciation_practice_done">練習完了</string>
     <string name="pronunciation_nothing_said">今回は発音しませんでした</string>
     <!-- Closes the finished round. -->

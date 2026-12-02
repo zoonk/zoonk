@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "country_home_tag": "3cbbd5a3f1951837152a58846e7dd3b1439e5edcaffdc705f623f7a2df459cfb",
+  "settings_about_you_value": "19abbca19af4a722cdf1bef6a506bfcd2111439491d86a4acc27cbd2d1f9099a",
   "settings_account_deleted": "0b70d74b60a0dc12e8574e9f035618c57dd8cbf748b1a1bf696f7f5c61284bce",
   "settings_account_deleted_title": "f3d949ade624f7f9fbcb8a1d3c5b02636ae2c6a7d8dcbfe2f547f24246ce3954",
   "settings_apple_not_revoked": "159ada195c332aa65c497f51e395fad9716453515d72c52518cedc2fb8b14802",
@@ -39,6 +40,7 @@
   "settings_preferences_sounds": "692afa6fa1188e5418851868b0afc8f545493d0f3754d5fbae92cb958b2f031b",
   "settings_privacy": "297bf223f12f59adf52e06c52973f742105caae1af954f6f9c6ba655bb7741c6",
   "settings_profile": "4171c5a7113475bbac170fc53db85122d4b31a7ea4be88a5bd441f71a7fbc7cc",
+  "settings_profile_name_preview": "6e8d0f30aa0707965994423f676b6191069e055837ce1a1a0a5cef85c21d8172",
   "settings_profile_needs_account": "d70968acc3fa587fc5afccc7fbe1ef3f6c6c02d7345d5a001326e12cb1c2c1d4",
   "settings_reminders_off": "716a7543c539485c3ccb5af5623ad4339a55d21db72050cdc018037e3c4f79d9",
   "settings_save": "63c19854d80193c0d23d113c064f4c9c484bc396e241eeb93bf7532302d17722",
@@ -55,6 +57,8 @@
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">オフ</string>
     <string name="settings_profile">プロフィール</string>
+    <!-- Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty. -->
+    <string name="settings_profile_name_preview">氏名</string>
     <string name="settings_profile_needs_account">アカウントを作成すると、プロフィールが使えます。学習計画と進捗も引き継がれます。</string>
     <string name="settings_save">保存する</string>
     <string name="settings_saved">保存しました。</string>
@@ -96,9 +100,10 @@
     <string name="settings_home_country">住んでいる国</string>
     <!-- Tag beside the country the learner said they live in, in a list of countries -->
     <string name="country_home_tag">ここに住んでいる</string>
-    <!-- Under that setting. -->
     <!-- The tutor's offer to save where the learner lives: what it changes. -->
     <string name="settings_home_country_description">学習中の例や新しい目標に反映します。</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
     <string name="settings_home_country_none">未設定</string>
+    <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
+    <string name="settings_about_you_value">%1$s/%2$s</string>
 </resources>
