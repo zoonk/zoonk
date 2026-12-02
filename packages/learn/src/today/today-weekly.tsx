@@ -107,7 +107,7 @@ export function useWeekdayLabel() {
 }
 
 /** The Trickster wears his own face; a mock or a conversation its kind's mark. */
-export function WeeklyMark({ weekly }: { weekly: Pick<Weekly, "activity"> }) {
+function WeeklyMark({ weekly }: { weekly: Pick<Weekly, "activity"> }) {
   const kind = getWeeklyKind(weekly);
 
   return kind === "challenge" ? (
