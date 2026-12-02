@@ -21,7 +21,7 @@
   "recap_what_a_week_name": "d83972ad10ed0fc409ce3f7692ee47e540698ad5309b3773bd1f1f771d771e41"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <plurals name="recap_days_studied">
         <item quantity="one">%d día de estudio</item>
         <item quantity="many">%d días de estudio</item>
@@ -49,7 +49,7 @@
     <string name="recap_reviews_done">Repasos completados</string>
     <string name="recap_mistakes_fixed">Errores corregidos</string>
     <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
-    <plurals name="recap_trap_hunter_badge_count">
+    <plurals name="recap_trap_hunter_badge_count" tools:ignore="ImpliedQuantity">
         <item quantity="one">insignia de cazatrampas</item>
         <item quantity="many">insignias de cazatrampas</item>
         <item quantity="other">insignias de cazatrampas</item>

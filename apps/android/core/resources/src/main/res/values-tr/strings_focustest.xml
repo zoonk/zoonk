@@ -58,7 +58,7 @@
   "focustest_written_not_checked": "c6f25db5621de729ee767daa64ded61fa9f207c7ee56e3e5b87fd78dae24db6e"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="focustest_title">Odak testi</string>
     <string name="focustest_find_focus">En çok çalışman gerekenleri bul</string>
     <string name="focustest_find_start">Bunların bir kısmını zaten biliyor musun?</string>
@@ -121,12 +121,12 @@
     <string name="focustest_not_today">Bugün atla</string>
     <string name="focustest_not_today_failed">Kaydedilemedi. Tekrar dene.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
-    <plurals name="focustest_title_focus">
+    <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="one">Bu branşa odaklan</item>
         <item quantity="other">Bu %d branşa odaklan</item>
     </plurals>
     <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
-    <plurals name="focustest_title_suggests">
+    <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
         <item quantity="one">Test bu branşı öneriyor</item>
         <item quantity="other">Test bu %d branşı öneriyor</item>
     </plurals>
@@ -150,7 +150,7 @@
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">Daha fazla soru</string>
     <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
-    <plurals name="focustest_chip_current">
+    <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="one">Bu branş</item>
         <item quantity="other">Bu %d branş</item>
     </plurals>

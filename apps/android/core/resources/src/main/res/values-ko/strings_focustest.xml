@@ -58,7 +58,7 @@
   "focustest_written_not_checked": "9d0f7ca64a1f8359671ce7c86fae3a5aedcbf405829f2fed6577b485f497f92c"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="focustest_title">집중 진단</string>
     <string name="focustest_find_focus">집중해서 공부할 내용 찾기</string>
     <string name="focustest_find_start">이미 아는 내용이 있나요?</string>
@@ -119,7 +119,7 @@
     <string name="focustest_not_today">오늘은 건너뛰기</string>
     <string name="focustest_not_today_failed">저장하지 못했어요. 다시 시도해 보세요.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
-    <plurals name="focustest_title_focus">
+    <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="other">이 %d개 과목에 집중해 보세요</item>
     </plurals>
     <!-- The Focus test's result headline when it found no subject to focus on but lessons the learner already knows. -->
@@ -137,7 +137,7 @@
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">계획의 집중 과목</string>
     <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
-    <plurals name="focustest_chip_current">
+    <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="other">%d 과목</item>
     </plurals>
     <!-- Beside "Your plan's focus": the focus is one the learner picked. -->
@@ -147,7 +147,7 @@
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">추가 문제</string>
     <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
-    <plurals name="focustest_title_suggests">
+    <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
         <item quantity="other">진단 결과 이 %d개 과목을 추천해요</item>
     </plurals>
 </resources>

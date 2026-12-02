@@ -21,7 +21,7 @@
   "recap_what_a_week_name": "c3e0841c2d657761f7c8331adde325341498d0f3f4a9eadbb84b618a74368e93"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <plurals name="recap_days_studied">
         <item quantity="other">%d일 학습</item>
     </plurals>
@@ -45,7 +45,7 @@
     <string name="recap_reviews_done">완료한 복습</string>
     <string name="recap_mistakes_fixed">고친 문제</string>
     <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
-    <plurals name="recap_trap_hunter_badge_count">
+    <plurals name="recap_trap_hunter_badge_count" tools:ignore="ImpliedQuantity">
         <item quantity="other">함정 사냥꾼 배지</item>
     </plurals>
     <string name="recap_most_improved">실력이 가장 늘어난 주제</string>

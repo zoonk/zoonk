@@ -58,7 +58,7 @@
   "focustest_written_not_checked": "7e2aecf4a85271cbca3ba2cf9b5616d3d9a5bf88733eb5299633f6d2b7e2eed2"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="focustest_title">重点診断</string>
     <string name="focustest_find_focus">重点的に学習する内容を見つける</string>
     <string name="focustest_find_start">すでに知っていることはありますか？</string>
@@ -119,11 +119,11 @@
     <string name="focustest_not_today">今日はスキップする</string>
     <string name="focustest_not_today_failed">保存できませんでした。もう一度お試しください。</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
-    <plurals name="focustest_title_focus">
+    <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="other">この%d科目を重点的に学びます</item>
     </plurals>
     <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
-    <plurals name="focustest_title_suggests">
+    <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
         <item quantity="other">テスト結果ではこの%d科目がおすすめです</item>
     </plurals>
     <!-- The Focus test's result headline when it found no subject to focus on but lessons the learner already knows. -->
@@ -141,7 +141,7 @@
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">学習計画の重点科目</string>
     <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
-    <plurals name="focustest_chip_current">
+    <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="other">この%d科目</item>
     </plurals>
     <!-- Beside "Your plan's focus": the focus is one the learner picked. -->

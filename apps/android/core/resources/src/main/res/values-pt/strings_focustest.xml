@@ -58,7 +58,7 @@
   "focustest_written_not_checked": "9631836404b0008e0f24764a5c431fbf8d30b29283f5559a5841623748e36862"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="focustest_title">Teste de foco</string>
     <string name="focustest_find_focus">Descubra o que precisa estudar mais</string>
     <string name="focustest_find_start">Já sabe um pouco disso?</string>
@@ -123,13 +123,13 @@
     <string name="focustest_not_today">Hoje não</string>
     <string name="focustest_not_today_failed">Não foi possível salvar. Tente de novo.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
-    <plurals name="focustest_title_focus">
+    <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="one">Foque nesta matéria</item>
         <item quantity="many">Foque nestas %d matérias</item>
         <item quantity="other">Foque nestas %d matérias</item>
     </plurals>
     <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
-    <plurals name="focustest_title_suggests">
+    <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
         <item quantity="one">O teste sugere esta matéria</item>
         <item quantity="many">O teste sugere estas %d matérias</item>
         <item quantity="other">O teste sugere estas %d matérias</item>
@@ -151,7 +151,7 @@
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">Foco do seu plano</string>
     <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
-    <plurals name="focustest_chip_current">
+    <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="one">Esta matéria</item>
         <item quantity="many">Estas %d</item>
         <item quantity="other">Estas %d</item>

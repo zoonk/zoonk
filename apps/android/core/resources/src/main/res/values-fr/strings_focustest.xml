@@ -58,7 +58,7 @@
   "focustest_written_not_checked": "829e42a8a20b56df0d3c59fbb74329143948cfea5df6cbd01e4b55e940bbad77"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="focustest_title">Test de priorités</string>
     <string name="focustest_find_focus">Découvre quoi étudier en priorité</string>
     <string name="focustest_find_start">Tu connais déjà certaines notions ?</string>
@@ -123,13 +123,13 @@
     <string name="focustest_not_today">Pas aujourd’hui</string>
     <string name="focustest_not_today_failed">L’enregistrement a échoué. Réessaie.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
-    <plurals name="focustest_title_focus">
+    <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="one">Concentre-toi sur cette matière</item>
         <item quantity="many">Concentre-toi sur ces %d matières</item>
         <item quantity="other">Concentre-toi sur ces %d matières</item>
     </plurals>
     <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
-    <plurals name="focustest_title_suggests">
+    <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
         <item quantity="one">Le test suggère cette matière</item>
         <item quantity="many">Le test suggère ces %d matières</item>
         <item quantity="other">Le test suggère ces %d matières</item>
@@ -151,7 +151,7 @@
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">La priorité de ton plan</string>
     <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
-    <plurals name="focustest_chip_current">
+    <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="one">Cette matière</item>
         <item quantity="many">Ces %d matières</item>
         <item quantity="other">Ces %d matières</item>

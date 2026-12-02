@@ -58,7 +58,7 @@
   "focustest_written_not_checked": "217134648cdb757e77be07983125cdd30f6c3b33a236794c32a6e93bb8f8f173"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="focustest_title">Test priorytetów</string>
     <string name="focustest_find_focus">Sprawdź, na czym skupić naukę</string>
     <string name="focustest_find_start">Znasz już coś z tego?</string>
@@ -125,14 +125,14 @@
     <string name="focustest_not_today">Pomiń na dziś</string>
     <string name="focustest_not_today_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
-    <plurals name="focustest_title_focus">
+    <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="one">Skup się na tym przedmiocie</item>
         <item quantity="few">Skup się na tych %d przedmiotach</item>
         <item quantity="many">Skup się na tych %d przedmiotach</item>
         <item quantity="other">Skup się na tych %d przedmiotach</item>
     </plurals>
     <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
-    <plurals name="focustest_title_suggests">
+    <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
         <item quantity="one">Test proponuje ten przedmiot</item>
         <item quantity="few">Test proponuje %d przedmioty</item>
         <item quantity="many">Test proponuje %d przedmiotów</item>
@@ -156,7 +156,7 @@
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">Zakres planu</string>
     <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
-    <plurals name="focustest_chip_current">
+    <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="one">Ten przedmiot</item>
         <item quantity="few">Te %d przedmioty</item>
         <item quantity="many">Te %d przedmiotów</item>

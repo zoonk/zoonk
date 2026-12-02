@@ -58,7 +58,7 @@
   "focustest_written_not_checked": "589f86c7ce047ef248b54ca9f70a94e1eedf171c7d3138654263c9a049f9683c"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="focustest_title">Test delle priorità</string>
     <string name="focustest_find_focus">Scopri cosa studiare di più</string>
     <string name="focustest_find_start">Ne sai già qualcosa?</string>
@@ -123,13 +123,13 @@
     <string name="focustest_not_today">Salta per oggi</string>
     <string name="focustest_not_today_failed">Il salvataggio non è riuscito. Riprova.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
-    <plurals name="focustest_title_focus">
+    <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="one">Concentrati su questa materia</item>
         <item quantity="many">Concentrati su queste %d materie</item>
         <item quantity="other">Concentrati su queste %d materie</item>
     </plurals>
     <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
-    <plurals name="focustest_title_suggests">
+    <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
         <item quantity="one">Il test suggerisce questa materia</item>
         <item quantity="many">Il test suggerisce queste %d materie</item>
         <item quantity="other">Il test suggerisce queste %d materie</item>
@@ -151,7 +151,7 @@
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">Focus del tuo piano</string>
     <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
-    <plurals name="focustest_chip_current">
+    <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="one">Questa materia</item>
         <item quantity="many">Queste %d</item>
         <item quantity="other">Queste %d</item>
