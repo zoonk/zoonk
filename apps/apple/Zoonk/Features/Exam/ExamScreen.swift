@@ -740,37 +740,6 @@ private struct ExamSubjectsSection: View {
   }
 }
 
-/// Main's `ExamSheetRow`: one fact about the exam as a row; what it holds opens in a sheet under
-/// the same title.
-private struct ExamSheetRow<Content: View>: View {
-  let title: Text
-  let systemImage: String
-  var trailing: Text?
-  @Binding var isOpen: Bool
-  var onDismiss: (() -> Void)?
-  @ViewBuilder let content: Content
-
-  var body: some View {
-    Button {
-      isOpen = true
-    } label: {
-      ListRow(title) {
-        RowSymbol(systemImage)
-      } trailing: {
-        if let trailing {
-          trailing
-        }
-      }
-      .disclosureChevron()
-    }
-    .sheet(isPresented: $isOpen, onDismiss: onDismiss) {
-      DetailsSheet(title: title) {
-        content
-      }
-    }
-  }
-}
-
 /// From the day before on, the mocks wait in one row; a column or the chooser opens once the sheet
 /// is down.
 private struct ExamMocksRow: View {
