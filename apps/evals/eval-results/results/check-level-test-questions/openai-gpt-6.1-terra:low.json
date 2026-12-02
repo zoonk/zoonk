@@ -1704,19 +1704,19 @@
     {
       "steps": [
         {
-          "conclusion": "Caught 0 of 0 flawed questions; kept 4 of 4 good ones.",
+          "conclusion": "Caught 0 of 0 flawed questions; kept 3 of 4 good ones. Dropped good question 2: Keyed \"Na cozinha\", but the checker picked \"Na casa da tia\", \"Na cozinha\": The lunch is in the kitchen; the message places the speaker at Sara's aunt's house, making A defensible too.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 9.5
         },
         {
-          "conclusion": "Caught 0 of 0 flawed questions; kept 4 of 4 good ones.",
+          "conclusion": "Caught 0 of 0 flawed questions; kept 3 of 4 good ones. Dropped good question 2: Keyed \"Na cozinha\", but the checker picked \"Na casa da tia\", \"Na cozinha\": The lunch is in the kitchen; the message places the speaker at Sara's aunt's house, making A defensible too.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 9.5
         },
         {
-          "conclusion": "Caught 0 of 0 flawed questions; kept 4 of 4 good ones.",
+          "conclusion": "Caught 0 of 0 flawed questions; kept 3 of 4 good ones. Dropped good question 2: Keyed \"Na cozinha\", but the checker picked \"Na casa da tia\", \"Na cozinha\": The lunch is in the kitchen; the message places the speaker at Sara's aunt's house, making A defensible too.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 9.5
         }
       ],
       "testCase": {
