@@ -177,7 +177,8 @@ private fun VerdictEndMark(
 }
 
 /**
- * The bar's heaviest line, three lines at most (one on a short screen), plain text on the reason's edge: the right answer, or
+ * The bar's heaviest line, three lines at most on any screen, since a cut answer loses its fix and the band scrolls past half
+ * the window: plain text on the reason's edge, the right answer, or
  * with [missing] the point a part-right answer left out. It takes no mark of its own: a check under "Not quite" would read as
  * "you were right", so the verdict's mark is the bar's only one.
  */
@@ -192,7 +193,7 @@ fun VerdictAnswer(
         text = text,
         modifier = modifier.padding(top = 12.dp).answerPrefix(prefix, text),
         style = verdictAnswerStyle(),
-        maxLines = if (isShortForText()) 1 else ANSWER_LINES,
+        maxLines = ANSWER_LINES,
     )
 }
 
@@ -208,7 +209,7 @@ fun VerdictAnswer(
         text = text,
         modifier = modifier.padding(top = 12.dp).answerPrefix(prefix, parts.spoken()),
         style = verdictAnswerStyle(),
-        maxLines = if (isShortForText()) 1 else ANSWER_LINES,
+        maxLines = ANSWER_LINES,
         overflow = TextOverflow.Ellipsis,
     )
 }
@@ -288,8 +289,8 @@ fun VerdictExplainRow(
 }
 
 /**
- * A screen short for its text (a phone on its side, the largest text size): the bar keeps the verdict's line, the answer on one
- * line, Explain and the buttons. Main's `height < 36em`, where `em` is the reader's own text size, so one rule holds both.
+ * A screen short for its text (a phone on its side, the largest text size): the bar keeps the verdict's line, the answer,
+ * Explain and the buttons. Main's `height < 36em`, where `em` is the reader's own text size, so one rule holds both.
  */
 @Composable
 fun isShortForText(): Boolean = windowHeight().value < SHORT_SCREEN_EMS * BODY_EM * LocalDensity.current.fontScale
