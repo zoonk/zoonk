@@ -4,14 +4,14 @@ enum TricksterExpression: CaseIterable, Hashable, Sendable {
   case sly, smug, defeated
 
   var poses: [CharacterPart: PartPose] {
-    // The shield's fracture shows only once it broke, and its glint only while it passes.
+    // The fracture shows once the shield broke; its glint and sparks only while they pass.
     switch self {
     case .sly:
-      [.shieldFracture: .hidden, .shieldGlint: .hidden]
+      [.shieldFracture: .hidden, .shieldGlint: .hidden, .shieldSparks: .hidden]
     case .smug:
       [
         .crown: PartPose(rotate: -7), .tail: PartPose(rotate: -5), .shieldFracture: .hidden,
-        .shieldGlint: .hidden,
+        .shieldGlint: .hidden, .shieldSparks: .hidden,
       ]
     case .defeated:
       [
@@ -23,6 +23,7 @@ enum TricksterExpression: CaseIterable, Hashable, Sendable {
         .shieldLeft: PartPose(rotate: -70, translate: [5, 21]),
         .shieldRight: PartPose(rotate: 82, translate: [16, 24]),
         .shieldGlint: .hidden,
+        .shieldSparks: .hidden,
       ]
     }
   }
@@ -160,6 +161,29 @@ struct TricksterArt: CharacterArt {
         rim.part(.shieldGlint, pivot: CGPoint(x: 29, y: 117.5)) {
           $0.fill(svg("M22 88 L31 88 L21 148 L12 148 Z"), .color(.white))
         }
+      }
+      sparks(shield)
+    }
+  }
+
+  /// Where `flinch` flares them: the crack a right answer just made, or the shield's middle.
+  private static let sparkCenters: [CGPoint] = [
+    CGPoint(x: 29, y: 110), CGPoint(x: 40.7, y: 102.5), CGPoint(x: 15, y: 116.8),
+  ]
+
+  private static let spark = svg(
+    "M0 -3.2 Q0.6 -0.6 3.2 0 Q0.6 0.6 0 3.2 Q-0.6 0.6 -3.2 0 Q-0.6 -0.6 0 -3.2 Z")
+
+  private func sparks(_ painter: ArtPainter) {
+    let center = Self.sparkCenters[min(max(cracks, 0), Self.sparkCenters.count - 1)]
+
+    painter.part(.shieldSparks, pivot: center) { sparks in
+      for (x, y, scale) in [(-8, -7, 2), (8.5, -4, 1.5), (1, 8.5, 1.2)] {
+        let star = Self.spark.applying(
+          CGAffineTransform(
+            a: scale, b: 0, c: 0, d: scale, tx: center.x + x, ty: center.y + y))
+        sparks.fill(star, .color(Color(art: 0xffd34d)))
+        sparks.stroke(star, .color(Color(art: 0xc7861c)), width: 0.3)
       }
     }
   }

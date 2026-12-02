@@ -1,55 +1,43 @@
-import { type Act } from "../_character/acting";
-import { type ActTrack } from "../_character/keyframes";
-import { type TricksterExpression } from "../trickster";
+/**
+ * The Trickster's acts for all three apps: `pnpm characters` writes the Apple and Android tables
+ * from this file, so it imports nothing and the script reads it as it is. `TricksterActor` checks it
+ * against `Act`.
+ */
 
-export type TricksterActName = "blink" | "defeat" | "sly" | "smug" | "triumph";
-
-function eyes(keys: ActTrack["keys"], settle?: ActTrack["settle"]): ActTrack[] {
-  return [
-    { keys, part: "eye-left", settle },
-    { keys, part: "eye-right", settle },
-  ];
-}
-
-const BLINK_KEYS: ActTrack["keys"] = [
+const BLINK_KEYS = [
   { at: 2, ease: "accelerate", scale: [1, 0.1] },
   { at: 3, scale: [1, 0.1] },
-];
+] as const;
 
-const BLINK: Act<TricksterExpression> = { frames: 6, tracks: eyes(BLINK_KEYS) };
-
-const SLY: Act<TricksterExpression> = {
-  frames: 12,
-  swapAt: 2,
-  to: "sly",
-  tracks: [
-    ...eyes([...BLINK_KEYS, { at: 6, ease: "out", scale: [1, 1] }]),
-    { keys: [], part: "crown", settle: "follow" },
-    { keys: [], part: "tail", settle: "follow" },
-    { keys: [{ at: 2, ease: "out", rotate: -7, scale: 0.92 }], part: "shield", settle: "spring" },
-  ],
-};
-
-const CHUCKLE_LEFT_ARM: ActTrack["keys"] = [
+const CHUCKLE_LEFT_ARM = [
   { at: 6, ease: "swing", rotate: 13 },
   { at: 9, ease: "swing", rotate: -4 },
   { at: 12, ease: "swing", rotate: 10 },
-];
+] as const;
 
 /** A wrong answer bounces off: the shield pushes out and comes back. */
-const SHIELD_BLOCK: ActTrack["keys"] = [
+const SHIELD_BLOCK = [
   { at: 2, ease: "out", scale: 1.1 },
   { at: 6, ease: "spring", scale: 1 },
-];
+] as const;
 
-const SMUG_FACE: readonly ActTrack[] = [
-  ...eyes(
-    [
+const SMUG_FACE = [
+  {
+    keys: [
       { at: 3, ease: "accelerate", scale: [1, 0.7] },
       { at: 4, scale: [1, 0.7] },
     ],
-    "out",
-  ),
+    part: "eye-left",
+    settle: "out",
+  },
+  {
+    keys: [
+      { at: 3, ease: "accelerate", scale: [1, 0.7] },
+      { at: 4, scale: [1, 0.7] },
+    ],
+    part: "eye-right",
+    settle: "out",
+  },
   {
     keys: [{ at: 7, ease: "out", rotate: -9, translate: [0, -4.5] }],
     part: "brow-right",
@@ -64,9 +52,151 @@ const SMUG_FACE: readonly ActTrack[] = [
     part: "mouth",
     settle: "spring",
   },
-];
+] as const;
 
-const SMUG: Act<TricksterExpression> = {
+const BLINK = {
+  frames: 6,
+  tracks: [
+    { keys: BLINK_KEYS, part: "eye-left" },
+    { keys: BLINK_KEYS, part: "eye-right" },
+  ],
+} as const;
+
+const SLY = {
+  frames: 12,
+  swapAt: 2,
+  to: "sly",
+  tracks: [
+    { keys: [...BLINK_KEYS, { at: 6, ease: "out", scale: [1, 1] }], part: "eye-left" },
+    { keys: [...BLINK_KEYS, { at: 6, ease: "out", scale: [1, 1] }], part: "eye-right" },
+    { keys: [], part: "crown", settle: "follow" },
+    { keys: [], part: "tail", settle: "follow" },
+    { keys: [{ at: 2, ease: "out", rotate: -7, scale: 0.92 }], part: "shield", settle: "spring" },
+  ],
+} as const;
+
+/**
+ * A right answer lands with the `crack` sound: the shield recoils as three sparks flare at the new
+ * crack, his eyes find it, he winces as the arm jolts a beat later, his brows jump, the crown hops
+ * and the tail curls last. He lands sly, so the face swaps from smug inside the wince.
+ */
+const FLINCH = {
+  frames: 18,
+  swapAt: 4,
+  to: "sly",
+  tracks: [
+    {
+      keys: [
+        { at: 2, ease: "out", translate: [-1.8, 1.2] },
+        { at: 10, translate: [-1.8, 1.2] },
+      ],
+      part: "pupil-left",
+      settle: "out",
+    },
+    {
+      keys: [
+        { at: 2, ease: "out", translate: [-1.8, 1.2] },
+        { at: 10, translate: [-1.8, 1.2] },
+      ],
+      part: "pupil-right",
+      settle: "out",
+    },
+    {
+      keys: [
+        { at: 3, scale: [1, 1] },
+        { at: 4, ease: "accelerate", scale: [1, 0.4] },
+        { at: 5, scale: [1, 0.4] },
+        { at: 8, ease: "out", scale: [1.08, 1.08] },
+      ],
+      part: "eye-left",
+      settle: "out",
+    },
+    {
+      keys: [
+        { at: 3, scale: [1, 1] },
+        { at: 4, ease: "accelerate", scale: [1, 0.4] },
+        { at: 5, scale: [1, 0.4] },
+        { at: 8, ease: "out", scale: [1.08, 1.08] },
+      ],
+      part: "eye-right",
+      settle: "out",
+    },
+    {
+      keys: [
+        { at: 5, translate: [0, 0] },
+        { at: 7, ease: "out", translate: [0, -4] },
+        { at: 11, ease: "swing", translate: [0, -1] },
+      ],
+      part: "brow-left",
+      settle: "spring",
+    },
+    {
+      keys: [
+        { at: 5, translate: [0, 0] },
+        { at: 7, ease: "out", translate: [0, -4.5] },
+        { at: 11, ease: "swing", translate: [0, -1] },
+      ],
+      part: "brow-right",
+      settle: "spring",
+    },
+    { keys: [{ at: 4, ease: "out", scale: [0.88, 1.12] }], part: "mouth", settle: "spring" },
+    {
+      keys: [
+        { at: 4, ease: "out", rotate: -1.5, scale: [0.97, 1.03] },
+        { at: 9, ease: "swing", rotate: 0, scale: [1.01, 0.99] },
+      ],
+      part: "body",
+      settle: "spring",
+    },
+    {
+      keys: [
+        { at: 1, rotate: 0 },
+        { at: 3, ease: "out", rotate: 14 },
+        { at: 8, ease: "swing", rotate: -4 },
+      ],
+      part: "arm-left",
+      settle: "spring",
+    },
+    {
+      keys: [
+        { at: 2, ease: "out", rotate: -9, translate: [-3, 1.5] },
+        { at: 7, ease: "swing", rotate: 2, translate: [0.5, 0] },
+      ],
+      part: "shield",
+      settle: "spring",
+    },
+    {
+      keys: [
+        { at: 0, opacity: 0, scale: 0.4 },
+        { at: 1, ease: "out", opacity: 1, scale: 1 },
+        { at: 7, ease: "out", opacity: 1, scale: 1.35 },
+        { at: 11, ease: "out", opacity: 0, scale: 1.5 },
+        { at: 18, opacity: 0, scale: 1 },
+      ],
+      part: "shield-sparks",
+      rest: { opacity: 0 },
+    },
+    {
+      keys: [
+        { at: 6, rotate: 0, translate: [0, 0] },
+        { at: 8, ease: "out", rotate: -8, translate: [0, -5] },
+        { at: 11, ease: "accelerate", rotate: 3, translate: [0, 0.5] },
+      ],
+      part: "crown",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 8, ease: "swing", rotate: -10 },
+        { at: 13, ease: "swing", rotate: 8 },
+      ],
+      part: "tail",
+      settle: "follow",
+    },
+  ],
+} as const;
+
+const SMUG = {
   frames: 22,
   swapAt: 4,
   to: "smug",
@@ -103,9 +233,10 @@ const SMUG: Act<TricksterExpression> = {
       settle: "follow",
     },
   ],
-};
+} as const;
 
-const DEFEAT: Act<TricksterExpression> = {
+/** The arms drop a frame apart and the crown slides last, so nothing stops at the same time. */
+const DEFEAT = {
   frames: 42,
   swapAt: 10,
   to: "defeated",
@@ -122,16 +253,28 @@ const DEFEAT: Act<TricksterExpression> = {
       part: "body",
       settle: "swing",
     },
-    ...eyes(
-      [
+    {
+      keys: [
         { at: 4, ease: "out", scale: 1.2 },
         { at: 8, scale: 1.15 },
         { at: 10, ease: "accelerate", scale: [1, 0.12] },
         { at: 13, scale: [1, 0.12] },
         { at: 21, ease: "swing", scale: [1, 1] },
       ],
-      "out",
-    ),
+      part: "eye-left",
+      settle: "out",
+    },
+    {
+      keys: [
+        { at: 4, ease: "out", scale: 1.2 },
+        { at: 8, scale: 1.15 },
+        { at: 10, ease: "accelerate", scale: [1, 0.12] },
+        { at: 13, scale: [1, 0.12] },
+        { at: 21, ease: "swing", scale: [1, 1] },
+      ],
+      part: "eye-right",
+      settle: "out",
+    },
     {
       keys: [
         { at: 4, ease: "out", translate: [0, -4.5] },
@@ -243,10 +386,10 @@ const DEFEAT: Act<TricksterExpression> = {
       settle: "spring",
     },
   ],
-};
+} as const;
 
 /** The duel is his: the shield comes up whole, a glint runs across it, and he chuckles behind it. */
-const TRIUMPH: Act<TricksterExpression> = {
+const TRIUMPH = {
   frames: 30,
   swapAt: 4,
   to: "smug",
@@ -282,6 +425,7 @@ const TRIUMPH: Act<TricksterExpression> = {
         { at: 30, opacity: 0, translate: [34, 0] },
       ],
       part: "shield-glint",
+      rest: { opacity: 0 },
     },
     {
       keys: [
@@ -302,18 +446,15 @@ const TRIUMPH: Act<TricksterExpression> = {
       settle: "follow",
     },
   ],
-};
+} as const;
 
-export const TRICKSTER_ACTS: Record<TricksterActName, Act<TricksterExpression>> = {
+export const TRICKSTER_ACTS = {
   blink: BLINK,
   defeat: DEFEAT,
+  flinch: FLINCH,
   sly: SLY,
   smug: SMUG,
   triumph: TRIUMPH,
-};
+} as const;
 
-export const TRICKSTER_OPEN_EYES: ReadonlySet<TricksterExpression> = new Set([
-  "defeated",
-  "sly",
-  "smug",
-]);
+export type TricksterActName = keyof typeof TRICKSTER_ACTS;

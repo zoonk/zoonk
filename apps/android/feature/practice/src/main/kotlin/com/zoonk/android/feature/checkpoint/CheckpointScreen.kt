@@ -103,6 +103,7 @@ import com.zoonk.android.ui.characters.TricksterAct
 import com.zoonk.android.ui.characters.TricksterActorState
 import com.zoonk.android.ui.characters.TricksterArt
 import com.zoonk.android.ui.characters.rememberTricksterActorState
+import com.zoonk.android.ui.characters.shieldCracks
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
@@ -607,7 +608,7 @@ private fun DuelAside(
         }
     }
     if (read.isBoss) {
-        TricksterArt(Modifier.size(104.dp), state = trickster)
+        TricksterArt(Modifier.size(104.dp), cracks = shieldCracks(score.correct, read.passMark), state = trickster)
         Text(stringResource(R.string.checkpoint_shield), style = MaterialTheme.typography.titleSmall)
         ShieldPlates(score.correct, read.passMark, Modifier.fillMaxWidth(), plate = 8)
         val broken = minOf(score.correct, read.passMark)
@@ -772,7 +773,15 @@ internal fun DuelResult(
                             if (duel.read.isBoss) {
                                 CelebrationScope(
                                     play = duel.state.completion != null,
-                                ) { TricksterArt(Modifier.size(104.dp), beaten = won, reacts = true) }
+                                ) {
+                                    TricksterArt(
+                                        Modifier.size(104.dp),
+                                        beaten = won,
+                                        won = !won,
+                                        reacts = true,
+                                        cracks = shieldCracks(outcome.correct, duel.read.passMark),
+                                    )
+                                }
                             }
                             Text(
                                 text =
