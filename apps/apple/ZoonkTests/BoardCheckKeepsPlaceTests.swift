@@ -30,6 +30,10 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
   /// the right one on one line, so its row grows to hold both.
   private static let growsAtAccessibilitySizes: Set<String> = ["activity-labeledDiagram"]
 
+  /// A cause-effect chain adds the links the learner missed under theirs, as dashed rows, so the
+  /// board grows below what was on the screen and moves none of it.
+  private static let growsBelowAtCheck: Set<String> = ["activity-causeEffectChain"]
+
   func testAMissedCheckKeepsWhatWasOnTheScreenInPlace() async throws {
     try await readsWhatVoiceOverReads()
     let boards = try Self.boards()
@@ -96,7 +100,7 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
         "\(named): “\(place.text.prefix(48))” moved \(Int((now.top - place.top).rounded()))pt from \(Int(place.top.rounded()))"
     }
 
-    if abs(after.height - before.height) >= 1 {
+    if abs(after.height - before.height) >= 1, !Self.growsBelowAtCheck.contains(board.id) {
       moved.append(
         "\(named): the board went from \(Int(before.height.rounded()))pt to \(Int(after.height.rounded()))pt"
       )
