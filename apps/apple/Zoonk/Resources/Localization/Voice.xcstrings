@@ -11185,6 +11185,9 @@
     },
     "No help" : {
       "comment" : "Under the star a call earns when the learner didn't use Help."
+    },
+    "Hear the word again" : {
+      "comment" : "Plays the word under review again, from the bottom bar"
     }
   },
   "version" : "1.0"
