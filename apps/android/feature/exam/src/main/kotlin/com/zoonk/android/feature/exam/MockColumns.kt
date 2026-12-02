@@ -5,16 +5,17 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -25,6 +26,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
@@ -103,28 +107,64 @@ internal fun MockColumnsChart(
     val labeled = taken.size + exam.runningMocks.size + (if (exam.nextMock != null) 1 else 0) <= LABELED_COLUMNS
     val stubsLabel = if (stubs > 0) pluralStringResource(R.plurals.exam_mocks_planned, stubs, stubs) else null
 
-    Row(
-        Modifier.fillMaxWidth().semantics { stubsLabel?.let { stateDescription = it } },
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        taken.forEachIndexed { index, mock ->
-            TakenColumn(mock, labeled = labeled || index == taken.lastIndex) {
-                mock.blockId?.let { navigator.open(AppRoute.Mock(it.toString())) }
-            }
-        }
-        exam.runningMocks.forEach { mock ->
-            RunningColumn(mock) { navigator.open(AppRoute.Mock(mock.id.toString())) }
-        }
-        exam.nextMock?.let { next ->
-            NextColumn(next.date?.toJavaLocalDate(), next.questions.toInt()) {
-                navigator.open(AppRoute.Challenge(next.planItemId.toString()))
-            }
-        }
-        if (stubs > 0) PlannedStubs(stubs)
-        exam.days.firstOrNull()?.let { first -> ExamFlag(first.date.toJavaLocalDate().takeUnless { exam.namedMonth }) }
-    }
+    Layout(
+        contents =
+            listOf(
+                {
+                    taken.forEachIndexed { index, mock ->
+                        TakenColumn(mock, labeled = labeled || index == taken.lastIndex) {
+                            mock.blockId?.let { navigator.open(AppRoute.Mock(it.toString())) }
+                        }
+                    }
+                    exam.runningMocks.forEach { mock ->
+                        RunningColumn(mock) { navigator.open(AppRoute.Mock(mock.id.toString())) }
+                    }
+                    exam.nextMock?.let { next ->
+                        NextColumn(next.date?.toJavaLocalDate(), next.questions.toInt()) {
+                            navigator.open(AppRoute.Challenge(next.planItemId.toString()))
+                        }
+                    }
+                },
+                { if (stubs > 0) PlannedStubs(stubs) },
+                { exam.days.firstOrNull()?.let { first -> ExamFlag(first.date.toJavaLocalDate().takeUnless { exam.namedMonth }) } },
+            ),
+        modifier = Modifier.fillMaxWidth().semantics { stubsLabel?.let { stateDescription = it } },
+        measurePolicy = mockRow(stubs),
+    )
 }
+
+/**
+ * Main's row: each column [COLUMN_WIDTH] wide, all narrowing alike only when they'd crowd the row,
+ * the stubs taking what's left up to the flag, which ends the row; all on one baseline.
+ */
+private fun mockRow(stubs: Int) =
+    MultiContentMeasurePolicy { (columns, stubParts, flags), constraints ->
+        val gap = COLUMN_GAP.roundToPx()
+        val flag = flags.map { it.measure(Constraints(maxWidth = constraints.maxWidth)) }
+        val flagWidth = flag.sumOf { it.width }
+        val gaps = gap * (columns.size + stubParts.size + flag.size - 1).coerceAtLeast(0)
+        val stubsLeast = if (stubParts.isEmpty()) 0 else stubsMinWidth(stubs).roundToPx()
+        val columnWidth =
+            if (columns.isEmpty()) {
+                0
+            } else {
+                ((constraints.maxWidth - flagWidth - gaps - stubsLeast) / columns.size)
+                    .coerceIn(MIN_COLUMN_WIDTH.roundToPx(), COLUMN_WIDTH.roundToPx())
+            }
+        val placedColumns = columns.map { it.measure(Constraints.fixedWidth(columnWidth)) }
+        val stubsWidth = (constraints.maxWidth - columnWidth * columns.size - flagWidth - gaps).coerceAtLeast(0)
+        val placedStubs = stubParts.map { it.measure(Constraints.fixedWidth(stubsWidth)) }
+        val parts = placedColumns + placedStubs + flag
+        val height = parts.maxOfOrNull { it.height } ?: 0
+
+        layout(constraints.maxWidth, height) {
+            var x = 0
+            parts.forEach { part ->
+                part.placeRelative(x, height - part.height)
+                x += part.width + gap
+            }
+        }
+    }
 
 /** The share a column fills: right answers, or the net score where wrong answers cost. */
 private val ExamMockSummary.share: Float
@@ -135,7 +175,7 @@ private val ExamMockSummary.share: Float
     }
 
 @Composable
-private fun RowScope.TakenColumn(
+private fun TakenColumn(
     mock: ExamMockSummary,
     labeled: Boolean,
     onOpen: () -> Unit,
@@ -148,7 +188,7 @@ private fun RowScope.TakenColumn(
     val fill = MaterialTheme.colorScheme.tertiary
 
     Column(
-        Modifier.mockColumn(this, label, if (mock.blockId != null) onOpen else null),
+        Modifier.mockColumn(label, if (mock.blockId != null) onOpen else null),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -174,7 +214,7 @@ private fun RowScope.TakenColumn(
 }
 
 @Composable
-private fun RowScope.RunningColumn(
+private fun RunningColumn(
     mock: ExamViewRunningMocksInner,
     onOpen: () -> Unit,
 ) {
@@ -185,7 +225,7 @@ private fun RowScope.RunningColumn(
         pluralStringResource(R.plurals.exam_mock_continue_label, questions, mockTitle(mock.number), mock.answered.toInt(), questions)
 
     Column(
-        Modifier.mockColumn(this, label, onOpen),
+        Modifier.mockColumn(label, onOpen),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -211,7 +251,7 @@ private fun RowScope.RunningColumn(
 }
 
 @Composable
-private fun RowScope.NextColumn(
+private fun NextColumn(
     date: LocalDate?,
     questions: Int,
     onOpen: () -> Unit,
@@ -223,7 +263,7 @@ private fun RowScope.NextColumn(
     val edge = MaterialTheme.colorScheme.onSurface.copy(alpha = DASH_ALPHA)
 
     Column(
-        Modifier.mockColumn(this, label, onOpen),
+        Modifier.mockColumn(label, onOpen),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -246,31 +286,40 @@ private fun RowScope.NextColumn(
     }
 }
 
+/** The plan's later mocks, spread from the last column to the flag. */
 @Composable
-private fun RowScope.PlannedStubs(count: Int) {
+private fun PlannedStubs(count: Int) {
     val stub = MaterialTheme.colorScheme.surfaceContainerHigh
 
-    Row(
+    BoxWithConstraints(
         Modifier
-            .weight(1f)
             .height(BAR_HEIGHT + LABEL_HEIGHT + 6.dp)
             .padding(bottom = LABEL_HEIGHT + 6.dp)
             .clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(if (count > ROOMY_STUBS) 2.dp else 6.dp),
-        verticalAlignment = Alignment.Bottom,
     ) {
-        repeat(count) {
-            Box(
-                Modifier
-                    .weight(1f)
-                    .widthIn(max = 12.dp)
-                    .height(STUB_HEIGHT)
-                    .clip(CircleShape)
-                    .background(stub),
-            )
+        val width = ((maxWidth - stubGap(count) * (count - 1)) / count).coerceIn(STUB_MIN_WIDTH, STUB_WIDTH)
+        Row(
+            Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            repeat(count) {
+                Box(
+                    Modifier
+                        .width(width)
+                        .height(STUB_HEIGHT)
+                        .clip(CircleShape)
+                        .background(stub),
+                )
+            }
         }
     }
 }
+
+private fun stubGap(count: Int) = if (count > ROOMY_STUBS) 2.dp else 6.dp
+
+/** The least room the stubs need: each at its narrowest, with its gap. */
+private fun stubsMinWidth(count: Int) = STUB_MIN_WIDTH * count + stubGap(count) * (count - 1)
 
 @Composable
 private fun ExamFlag(date: LocalDate?) {
@@ -290,13 +339,10 @@ private fun ExamFlag(date: LocalDate?) {
 }
 
 private fun Modifier.mockColumn(
-    row: RowScope,
     label: String,
     onOpen: (() -> Unit)?,
 ): Modifier =
-    with(row) { this@mockColumn.weight(1f, fill = false) }
-        .widthIn(min = 12.dp, max = COLUMN_WIDTH)
-        .clip(RoundedCornerShape(BAR_CORNER))
+    clip(RoundedCornerShape(BAR_CORNER))
         .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
         .clearAndSetSemantics {
             contentDescription = label
@@ -336,8 +382,12 @@ private const val RUNNING_FILL = 0.15f
 private const val DASH_ALPHA = 0.3f
 private val BAR_HEIGHT = 96.dp
 private val STUB_HEIGHT = 28.dp
+private val STUB_WIDTH = 12.dp
+private val STUB_MIN_WIDTH = 2.dp
 private val LABEL_HEIGHT = 20.dp
 private val LABEL_MIN_SIZE = 5.sp
 private val COLUMN_WIDTH = 48.dp
+private val MIN_COLUMN_WIDTH = 12.dp
+private val COLUMN_GAP = 10.dp
 private val BAR_CORNER = 8.dp
 private val BAR_SHAPE = RoundedCornerShape(BAR_CORNER)
