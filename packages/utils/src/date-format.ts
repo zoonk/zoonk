@@ -151,8 +151,10 @@ export function getMonthYearParts({
 
   const monthAlone = formatIsoDate({ isoDate, locale, role: "rowMonth", today: isoDate });
   const before = text.slice(0, at).trimEnd();
+
   const joinsYear =
     before.startsWith(monthAlone) && /^\s+\p{L}+$/u.test(before.slice(monthAlone.length));
+
   const month = joinsYear ? monthAlone : before;
   const rest = text.slice(at + year.length).trimStart();
 
