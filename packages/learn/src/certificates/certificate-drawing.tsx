@@ -10,10 +10,7 @@ import {
   useCertificateSentence,
 } from "./certificate-labels";
 
-/**
- * An earned certificate is white paper in dark mode too, as its picture is, so it carries its own
- * ink. One still ahead is drawn on the page's gray, with lines where the name and the date will go.
- */
+/** An earned certificate is white paper in dark mode too, as its picture is, so it carries its own ink. */
 const TONE = {
   ahead:
     "bg-muted [--sheet-ink:var(--color-foreground)] [--sheet-line:var(--color-border)] [--sheet-mark:var(--color-faint)] [--sheet-muted:var(--color-muted-foreground)] [--sheet-rule:var(--color-surface-3)]",
@@ -23,11 +20,7 @@ const TONE = {
 
 const RULE_CLASS = "block rounded-full bg-(--sheet-rule)";
 
-/**
- * A certificate as a drawing: the seal, whose it is, what it certifies and the day, inside a frame.
- * Everything scales with the sheet's width, so a row's thumbnail and a full page draw the same
- * sheet. `name` and `date` are null where they aren't known yet, and a line holds their place.
- */
+/** `name` and `date` are null where they aren't known yet, and a line holds their place. */
 export function CertificateDrawing({
   className,
   date,
@@ -38,7 +31,6 @@ export function CertificateDrawing({
 }: {
   className?: string;
   date: string | null;
-  /** What a screen reader says for the whole sheet. */
   label: string;
   name: string | null;
   title: React.ReactNode;
@@ -94,10 +86,7 @@ export function CertificateDrawing({
   );
 }
 
-/**
- * A learner's own certificate, drawn: where its picture can't be shown (its owner needs a
- * subscription to open it) and where a screen celebrates it at a size its picture can't be read.
- */
+/** For where the certificate's picture can't be shown (no subscription) or can't be read (a small stage). */
 export function DrawnCertificate({
   className,
   facts,
