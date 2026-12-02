@@ -13351,65 +13351,6 @@
         }
       }
     },
-    "Quick explanation · %@" : {
-      "comment" : "The kind of an example goal: a short explanation of one question, and its length",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kurze Erklärung · %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explicación rápida · %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explication rapide · %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spiegazione rapida · %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "クイック解説・%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "짧은 설명 · %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szybkie wyjaśnienie · %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Explicação rápida · %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kısa açıklama · %@"
-          }
-        }
-      }
-    },
     "Quiz while you wait" : {
       "comment" : "Eyebrow over a question shown while the learner waits for their course. The quiz is a short side game of questions shown while the learner waits for their course. Use the same word for it in every string about it.",
       "localizations" : {
@@ -16964,65 +16905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bize biraz daha anlat"
-          }
-        }
-      }
-    },
-    "Tell us in your own words. We'll build the plan." : {
-      "comment" : "Under the start flow's first title",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erzähl es uns in deinen eigenen Worten. Wir erstellen den Plan."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuéntanos con tus propias palabras. Crearemos el plan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dis-le-nous avec tes mots. On préparera ton plan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raccontacelo con parole tue. Al piano pensiamo noi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自分の言葉で教えてください。それをもとに学習計画を作ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "자유롭게 적어 주세요. 계획은 저희가 만들게요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opisz swój cel własnymi słowami. Ułożymy plan."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conte com suas palavras. A gente cria o plano."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kendi sözlerinle anlat. Planını biz hazırlayalım."
           }
         }
       }
@@ -26950,6 +26832,9 @@
     },
     "These goals share your daily time." : {
       "comment" : "Under several understood goals"
+    },
+    "Quick explanation, %@" : {
+      "comment" : "Spoken for an example question's length: a short explanation"
     }
   },
   "version" : "1.0"
