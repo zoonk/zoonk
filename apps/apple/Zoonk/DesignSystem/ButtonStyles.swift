@@ -49,7 +49,6 @@ struct ZoonkButtonStyle: ButtonStyle {
 
   var endsRow: ZoonkButtonStyle { onEdge(.trailing) }
 
-  /// Main's `rounded-full` icon button: a disc.
   var round: ZoonkButtonStyle {
     var style = icon
     style.isRound = true

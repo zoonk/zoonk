@@ -5,7 +5,6 @@ struct BuddyFace: View {
 
   let kind: BuddyKind
   var glasses: BuddyGlasses = .round
-  /// An act to play once, as the cue arrives.
   var cue: ActCue<BuddyAct>?
 
   private var look: BuddyLook {

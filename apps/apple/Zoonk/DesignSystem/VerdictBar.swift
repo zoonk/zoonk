@@ -1,13 +1,11 @@
 import SwiftUI
 
-/// Main's `VerdictTone`: what a checked answer was, and the bottom bar's tint while it shows.
 enum VerdictTone: Equatable, Sendable {
   case right
   case neutral
   case almost
   case wrong
 
-  /// The verdict's word, in its tone's text color.
   var words: Color {
     switch self {
     case .right: .successText
@@ -17,7 +15,6 @@ enum VerdictTone: Equatable, Sendable {
     }
   }
 
-  /// The verdict's mark and the band's top line.
   var ink: Color {
     switch self {
     case .right: .success
@@ -27,7 +24,6 @@ enum VerdictTone: Equatable, Sendable {
     }
   }
 
-  /// Main's tint: the tone mixed into the page, so what scrolls under the bar never shows through.
   var tint: Color {
     switch self {
     case .right: Color.success.opacity(0.15)
@@ -41,7 +37,6 @@ enum VerdictTone: Equatable, Sendable {
     self == .neutral ? Color.mutedForeground.opacity(0.6) : ink
   }
 
-  /// The glyph inside the verdict's mark, and before an older panel's verdict.
   var symbol: String {
     switch self {
     case .right: "checkmark"
@@ -52,7 +47,6 @@ enum VerdictTone: Equatable, Sendable {
   }
 }
 
-/// What an answer did to the notebook.
 enum VerdictSave: Equatable, Sendable {
   case fixed
   case saved
@@ -60,10 +54,7 @@ enum VerdictSave: Equatable, Sendable {
 
 extension EnvironmentValues {
   @Entry var verdictTone = VerdictTone.neutral
-  /// Main's `height < 36em`: a screen short for its text (a phone on its side, the largest text
-  /// sizes) leaves the reason to Explain when the bar has its row.
   @Entry var verdictBarIsShort = false
-  /// The verdict has its Explain row (`VerdictExplainRow`).
   @Entry fileprivate var verdictBarHasExplain = false
 }
 
@@ -75,10 +66,6 @@ private struct VerdictExplainKey: PreferenceKey {
   }
 }
 
-/// Main's `VerdictBar`: a check's verdict, for `bottomBar`'s band with the same tone. What the
-/// learner reads to learn is its strongest line, the right answer on a miss, then one reason; the
-/// verdict's word is a small label over them, since the bar's tint and rise already say the check
-/// is done.
 struct VerdictBar<Content: View>: View {
   let tone: VerdictTone
   @ViewBuilder let content: Content
@@ -97,8 +84,6 @@ struct VerdictBar<Content: View>: View {
   }
 }
 
-/// The verdict's line: its mark, the word, and what ends it (a count, a streak, the notebook's
-/// mark).
 struct VerdictBarHeader<End: View>: View {
   let word: Text
   @ViewBuilder var end: End
@@ -129,7 +114,6 @@ struct VerdictBarHeader<End: View>: View {
   }
 }
 
-/// The tone's mark, main's 20pt disc with its glyph in the page's color. The bar's only mark.
 struct VerdictBarMark: View {
   let tone: VerdictTone
 
@@ -148,7 +132,6 @@ struct VerdictBarMark: View {
   }
 }
 
-/// A count at the line's end ("2 of 3"), in the data face.
 struct VerdictBarCount: View {
   let right: Int
   let total: Int
@@ -163,7 +146,6 @@ struct VerdictBarCount: View {
   }
 }
 
-/// Right answers in a row, as a bolt and its number.
 struct VerdictBarStreak: View {
   let count: Int
 
@@ -182,8 +164,6 @@ struct VerdictBarStreak: View {
   }
 }
 
-/// What the miss did to the notebook, as its mark and one word. Beside a long verdict the word gives
-/// way and the glyph stays.
 struct VerdictBarSave: View {
   let save: VerdictSave
 
@@ -225,13 +205,8 @@ struct VerdictBarSave: View {
   }
 }
 
-/// The bar's heaviest line, three lines at most and never shortened on a short screen, in plain
-/// text: the right answer, or with `missing` the point a part-right answer left out. It takes no
-/// mark of its own: the verdict's mark is the bar's only one. A sentence the learner wrote, built or
-/// said shows where it went wrong (`VerdictDiff`), whole.
 struct VerdictBarAnswer: View {
   let text: AttributedString
-  /// What VoiceOver reads for the line, after "Right answer:" or "Missing:".
   let spoken: String
   var missing = false
 
@@ -255,8 +230,6 @@ struct VerdictBarAnswer: View {
   }
 }
 
-/// One short reason in ink at reading size; everything longer is Explain's. A short screen leaves
-/// it to Explain when the bar has its row.
 struct VerdictBarReason<Content: View>: View {
   @ViewBuilder let content: Content
 
@@ -275,7 +248,6 @@ struct VerdictBarReason<Content: View>: View {
   }
 }
 
-/// The verdict's one row, under a hairline, which opens everything the bar leaves out.
 struct VerdictExplainRow: View {
   let action: () -> Void
 
@@ -306,8 +278,6 @@ struct VerdictExplainRow: View {
   }
 }
 
-/// A sentence the learner wrote, built or said, with their slip in it: what they wrote that isn't
-/// right, struck in the miss tone, then what belongs there in the right tone.
 enum VerdictDiff {
   struct Part: Equatable, Sendable {
     enum Kind: Equatable, Sendable {
@@ -339,12 +309,10 @@ enum VerdictDiff {
     }
   }
 
-  /// The right sentence as VoiceOver reads it: the learner's slip said as what replaced it.
   static func spoken(_ parts: [Part]) -> String {
     spaced(parts.filter { $0.kind != .wrong }).map(\.text).joined()
   }
 
-  /// A struck part and its fix side by side read as two words.
   private static func spaced(_ parts: [Part]) -> [Part] {
     parts.indices.flatMap { index -> [Part] in
       let part = parts[index]
@@ -356,10 +324,6 @@ enum VerdictDiff {
   }
 }
 
-/// Main's `VerdictExplainPanel`: everything a verdict leaves out of the bar, opened from its
-/// Explain row. One column has it as a sheet at full height, with the task's own row of buttons as
-/// its foot, so every control keeps its place; a spread has it on the trailing page
-/// (`VerdictExplainPane`), where the bar itself stays in view.
 struct VerdictExplainSheet<Content: View, Bar: View>: View {
   let close: () -> Void
   @ViewBuilder let content: Content
@@ -392,7 +356,6 @@ enum VerdictExplain {
   }
 }
 
-/// Explain on a spread's trailing page, under a way back to the task.
 struct VerdictExplainPane<Content: View>: View {
   let close: () -> Void
   @ViewBuilder let content: Content

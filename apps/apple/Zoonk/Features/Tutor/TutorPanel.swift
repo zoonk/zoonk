@@ -161,8 +161,6 @@ struct TutorAskButton: View {
 struct TutorAskLabel: View {
   @Environment(LearnerSummaryStore.self) private var summary
 
-  /// The buddy has something for this screen: it glances once as the offer arrives, and its name
-  /// says what.
   var offers = false
 
   var body: some View {

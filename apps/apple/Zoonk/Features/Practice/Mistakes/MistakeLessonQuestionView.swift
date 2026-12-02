@@ -80,8 +80,6 @@ struct MistakeLessonQuestionView: View {
       comesBack: false)
   }
 
-  /// What the notebook adds to Explain: a drill's own note (saying "I'm not sure" on a no-guessing
-  /// drill, the trap a trap drill's miss fell for) and what the "Fixed" mark can't say.
   private var hasNotes: Bool {
     guard let grade else { return false }
     return DrillAnswerNotes.has(drill: entry.drill, notSure: grade.notSure, trap: grade.trap)

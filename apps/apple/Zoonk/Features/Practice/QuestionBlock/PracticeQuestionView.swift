@@ -342,7 +342,6 @@ enum PracticeVerdict: Equatable {
   }
 }
 
-/// A checkpoint's verdict on its page, until the duel's own round.
 struct PracticeFeedbackPanel<Notes: View>: View {
   let verdict: PracticeVerdict
   var correctAnswerText: RichInline?

@@ -1,9 +1,6 @@
 import Foundation
 import NaturalLanguage
 
-/// Main's `answer-diff`: the right sentence with the learner's slips in it, for the verdict bar's
-/// answer line. A struck or fixed word never carries its punctuation: the right sentence's stays
-/// around it, unmarked.
 enum AnswerDiff {
   typealias Part = VerdictDiff.Part
 
@@ -12,7 +9,6 @@ enum AnswerDiff {
     let text: String
   }
 
-  /// A word apart from the punctuation at its ends. A token of punctuation alone stays whole.
   private struct Edges {
     let core: String
     let lead: String
@@ -49,12 +45,8 @@ enum AnswerDiff {
     case changed(lead: String, wrong: String, right: String, trail: String)
   }
 
-  /// Past this share of the right sentence changed, the two are different sentences, not one with
-  /// a slip.
   private static let mostOfIt = 0.6
 
-  /// Nil when the two share too little to read as one sentence corrected, or nothing differs but
-  /// case and punctuation.
   static func diff(answer: String, correct: String) -> [Part]? {
     let said = tokens(answer)
     let right = tokens(correct)
@@ -70,9 +62,6 @@ enum AnswerDiff {
     return spaceOut(stretches(parts))
   }
 
-  /// A checker's corrections placed in the learner's own sentence, each wrong part followed by its
-  /// fix. The punctuation at a wrong part's ends stays the sentence's own, outside what is struck,
-  /// unless the fix changes it. Nil when a part can't be found there in order.
   static func place(
     corrections: [LessonStepResult.Correction], in answer: String
   ) -> [Part]? {
@@ -113,7 +102,6 @@ enum AnswerDiff {
     }
   }
 
-  /// One side of a correction's punctuation is the sentence's own unless the fix changes it.
   private static func isKept(_ wrong: String, _ right: String) -> Bool {
     right == wrong || right.isEmpty
   }
@@ -125,7 +113,6 @@ enum AnswerDiff {
     }
   }
 
-  /// The longest run of words the two share, then a walk that keeps it.
   private static func walk(_ said: [Token], _ right: [Token]) -> [Part] {
     var lengths = Array(
       repeating: Array(repeating: 0, count: right.count + 1), count: said.count + 1)
@@ -162,9 +149,6 @@ enum AnswerDiff {
     return parts
   }
 
-  /// Words of one kind in a row become one stretch, and inside a changed stretch the learner's
-  /// words come first, then what belongs there, as a correction reads. The punctuation at a changed
-  /// stretch's ends is the right sentence's and stays out of what is struck and what is fixed.
   private static func stretches(_ parts: [Part]) -> [Stretch] {
     var runs: [[Part]] = []
 
@@ -191,8 +175,6 @@ enum AnswerDiff {
     }
   }
 
-  /// The unchanged text carries the spaces and the punctuation around a change, so a struck word
-  /// never strikes a space or a period.
   private static func spaceOut(_ stretches: [Stretch]) -> [Part] {
     stretches.indices.flatMap { index -> [Part] in
       let before = index > 0 ? stretches[index - 1] : nil
@@ -224,13 +206,9 @@ enum AnswerDiff {
   }
 }
 
-/// Main's `getVerdictReason`: a verdict's one reason.
 enum VerdictReason {
-  /// The longest reason that still reads as one line of thought under a verdict.
   static let length = 160
 
-  /// The feedback when it's one short paragraph, otherwise its first sentence when that stands on
-  /// its own. `more` says the feedback holds more than the reason, which Explain shows whole.
   static func of(_ feedback: String?, language: String?) -> (reason: String?, more: Bool) {
     let text = feedback?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 

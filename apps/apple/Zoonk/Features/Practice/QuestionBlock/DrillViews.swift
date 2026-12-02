@@ -148,7 +148,6 @@ struct DrillAnswerNotes: View {
   let notSure: Bool
   let trap: String?
 
-  /// Whether there's a note to show, which Explain then holds.
   static func has(drill: PracticeDrill?, notSure: Bool, trap: String?) -> Bool {
     (notSure && drill?.kind == .noGuessing) || trap != nil
   }

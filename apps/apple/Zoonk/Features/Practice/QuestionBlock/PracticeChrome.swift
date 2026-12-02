@@ -23,7 +23,6 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
   private let actions: () -> Actions
   /// The bar's note over its buttons, as the bottom bar's, so the buttons never move when it shows.
   private var note: BarNote?
-  /// A check's verdict over the buttons, as the bottom bar's `band`.
   private var band: BarBand?
 
   /// `note` is the bar's one line, right over its buttons, as `bottomBar`'s. `fillsHeight`: one
@@ -232,7 +231,6 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
   let spacing: CGFloat
   var fillsHeight = false
   var note: BarNote?
-  /// A check's verdict over the practice bar's buttons, in its tone.
   var band: BarBand?
   var usesPracticeBar = false
   @ViewBuilder let header: () -> Header

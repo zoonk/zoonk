@@ -68,7 +68,6 @@ struct PracticeItemView: View {
   }
 }
 
-/// Once graded, every option stays, the picks and the right answers marked.
 struct ChoiceItemView: View {
   let options: [String]
   let select: PracticeSelect

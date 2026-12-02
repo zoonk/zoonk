@@ -117,9 +117,7 @@ struct LessonAudioButton: View {
   }
 }
 
-/// Main's `PromptAudioControls`: a question asked by ear, at its top, the sound again, large, and
-/// the same sound slowed down. The bar's own button holds the P key, so these answer a press only.
-/// Both stay after the check.
+/// The bar's own button holds the P key, so these answer a press only.
 struct LessonPromptControls: View {
   @Environment(\.lessonAudio) private var audio
   @Environment(LessonPromptAudio.self) private var prompt
@@ -183,9 +181,7 @@ extension LanguageExercise {
 @Observable
 final class LessonPromptAudio {
   private(set) var playing: URL?
-  /// The prompt plays at `LessonAudio.slowRate`.
   private(set) var isSlow = false
-  /// The prompt the screen in view shows, which Explain's foot replays too.
   private(set) var prompt: URL?
   @ObservationIgnored private var task: Task<Void, Never>?
 
@@ -200,7 +196,6 @@ final class LessonPromptAudio {
     }
   }
 
-  /// `slow` picks a pace; without one, as the bar's button, a press stops either.
   func toggle(_ url: URL, slow: Bool? = nil, audio: LessonAudio) {
     if isPlaying(url, slow: slow) {
       stop(audio: audio)
@@ -499,8 +494,6 @@ private struct FillBlankView: View {
     }
   }
 
-  /// Checked, a blank's line takes its verdict's color. A first miss's blanks keep their marks while
-  /// the answer stays open to change.
   @ViewBuilder
   private func blank(_ index: Int) -> some View {
     let word = blanks[index]
@@ -671,7 +664,6 @@ struct ArrangeWordsView<WayOut: View>: View {
         if let marks, context.isLocked {
           CheckedWord(word: word, isRight: marks[position])
         } else if let marks {
-          // A first miss's words keep their marks, and a tap still takes one back.
           Button {
             remove(at: position)
           } label: {

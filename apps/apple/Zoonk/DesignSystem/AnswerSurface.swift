@@ -11,8 +11,6 @@ enum AnswerTone {
 }
 
 extension EnvironmentValues {
-  /// Main's `arrives`: the check plays on the answer, once, for the verdict a press just earned. An
-  /// answer looked at again holds still.
   @Entry var answerArrives = false
 }
 
@@ -53,8 +51,6 @@ private struct AnswerSurface: ViewModifier {
 }
 
 extension View {
-  /// Main's `dip`: a missed answer gives a press's size under its verdict and comes back, never a
-  /// shake, as the verdict arrives (`answerArrives`).
   func dipsOnMiss(_ isMiss: Bool) -> some View {
     modifier(MissDip(isMiss: isMiss))
   }

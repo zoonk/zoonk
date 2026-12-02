@@ -300,8 +300,6 @@ struct QuestionBlockView: View {
       workedSteps: feedback.isCorrect ? [] : feedback.workedSteps)
   }
 
-  /// After a check the bar is the verdict, as in a lesson: the right answer, one reason and the
-  /// row that opens Explain, which holds the rest.
   private func band(_ phase: QuestionBlockPhase) -> BarBand? {
     guard let checked = checked(phase), let feedback = graded(phase)?.feedback else { return nil }
 
@@ -597,7 +595,6 @@ private struct NetScoreLine: View {
   }
 }
 
-/// Main's `VerdictEnd`: what the answer did to the notebook, or a streak worth showing.
 private struct PracticeVerdictEnd: View {
   let feedback: PracticeFeedback
 

@@ -10,11 +10,6 @@ struct LessonOption: Identifiable {
   var picture: LessonStepImage?
 }
 
-/// Main's `PlayerChoiceSceneOptions`: number keys pick them on a hardware keyboard, and once
-/// checked every option stays where it was, with the learner's pick and the right one marked, so the
-/// verdict plays on the learner's own answer. A picture option keeps its key, its verdict once
-/// checked, and its mark in its picture's top corners, each on the page's color so it reads over any
-/// picture.
 struct LessonOptionList: View {
   @Environment(\.lessonScreenHeight) private var screenHeight
   @Environment(\.hasHardwareKeyboard) private var hasKeyboard

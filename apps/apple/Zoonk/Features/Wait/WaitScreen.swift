@@ -293,7 +293,6 @@ struct WaitBar<Extra: View>: View {
     ready == nil && library == nil && slot == nil && Extra.self == EmptyView.self
   }
 
-  /// A guess's verdict, over the bar's buttons, on the quiz's own page.
   var band: BarBand? {
     guard place == .page, page == .quiz, let dealt, let picked = dealt.picked else { return nil }
     let verdict = WaitQuizVerdict(card: dealt.card, pickedID: picked)

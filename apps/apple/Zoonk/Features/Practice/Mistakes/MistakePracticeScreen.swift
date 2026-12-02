@@ -211,9 +211,6 @@ struct MistakePracticeScreen: View {
       workedSteps: graded.grade.isCorrect ? [] : graded.grade.workedSteps)
   }
 
-  /// A bank question's verdict, placed in the run's bar as a lesson step's is: the right answer,
-  /// one reason and the row that opens Explain. A fixed entry leaves the notebook, which the
-  /// verdict's line says with its mark.
   private func band(_ step: MistakePracticeStep) -> BarBand? {
     guard let checked = checked(step), let graded else { return nil }
 

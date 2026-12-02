@@ -109,7 +109,6 @@ enum AnalyticsEvent: Equatable {
 
   case activityAbandoned(lessonID: String, screen: Int, stepKind: String, wrongInARow: Int)
   case activityUsed(lessonID: String, template: String)
-  /// Explain opened under a checked answer: `verdict` is main's verdict name.
   case answerExplained(lessonID: String, stepKind: String, verdict: String)
   case callEnded(CallEnded)
   case ceremonyShown(Ceremony)

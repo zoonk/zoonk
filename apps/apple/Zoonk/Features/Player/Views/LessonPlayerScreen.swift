@@ -422,7 +422,6 @@ private struct LessonPlayerContent: View {
     }
   }
 
-  /// Explain where the lesson is one column; a spread has it on its trailing page instead.
   private var isShowingExplainSheet: Binding<Bool> {
     Binding {
       store.explaining != nil && !store.isSpread

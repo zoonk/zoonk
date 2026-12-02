@@ -124,8 +124,6 @@ struct WaitQuiz: View {
   }
 }
 
-/// Main's `QuizVerdict`: a guess's verdict, placed in the wait's bar as a lesson's is, with the
-/// answer when the guess missed it, then the card's reveal.
 struct WaitQuizVerdict: View {
   let card: WarmUpCard
   let pickedID: String

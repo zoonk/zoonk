@@ -3,10 +3,7 @@ import SwiftUI
 /// Main's `TaskSegment`: one screen or question of a task.
 enum TaskSegment: Equatable {
   case ahead
-  /// A part-right answer.
   case almost
-  /// The place a missed question takes when it comes back at the task's end: an outline, since
-  /// nothing there is answered yet.
   case returns
   case current
   /// Answered, in a test that never says right or wrong.

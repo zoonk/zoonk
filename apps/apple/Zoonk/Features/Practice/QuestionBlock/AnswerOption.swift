@@ -82,7 +82,6 @@ struct AnswerOption: View {
     .modifier(SpokenResult(text: spokenResult))
   }
 
-  /// Without a key to show it, the verdict's mark takes the pick mark's room once checked.
   private func endMark(hasKey: Bool) -> some View {
     let showsVerdict = !hasKey && result != nil
 
@@ -381,7 +380,6 @@ struct VerdictMark: View {
   var body: some View {
     let capHeight = lineStyle.uiFont(dynamicTypeSize, legibility: legibility).capHeight
 
-    // Main's `draw`: the mark's strokes draw in as the verdict arrives, a right one from its end.
     VerdictGlyph(result: result)
       .trim(from: result == .right ? 1 - drawn : 0, to: result == .right ? 1 : drawn)
       .stroke(style: StrokeStyle(lineWidth: size / 12, lineCap: .round, lineJoin: .round))

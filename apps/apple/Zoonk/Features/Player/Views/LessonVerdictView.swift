@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Main's `ShownVerdict`: a check's verdict on the screen in view. `fixing` is a first miss the
-/// learner fixes themselves: the verdict alone, with the answer still hidden.
 struct ShownVerdict: Equatable {
   let step: LessonStep
   let answer: LessonAnswer?
@@ -33,11 +31,9 @@ struct ShownVerdict: Equatable {
   }
 }
 
-/// What the bar's heaviest line says.
 enum BarAnswer: Equatable {
   case diff([VerdictDiff.Part])
   case text(String)
-  /// The point a part-right written answer left out.
   case missing(String)
 
   var line: (text: AttributedString, spoken: String) {
@@ -55,22 +51,18 @@ extension RichInline {
 }
 
 extension ShownVerdict {
-  /// Past this, a right answer is a passage to read in Explain, not the bar's one line.
   static let answerLength = 120
 
   private static let sentenceKinds: Set<LessonStepKind> = [
     .fillBlank, .listening, .reading, .spokenAnswer, .typedAnswer,
   ]
 
-  /// The right answer the server or the device gave, or a written question's own good answer.
   var correctAnswer: String? {
     if let correct = result?.correctAnswer { return correct }
     if case .typedAnswer(let content) = step.content { return content.sampleAnswer }
     return nil
   }
 
-  /// The sentence as the learner left it: a filled blank's words alone say nothing of where they
-  /// went.
   private var written: String? {
     guard Self.sentenceKinds.contains(step.kind) else { return nil }
 
@@ -86,9 +78,6 @@ extension ShownVerdict {
     return result?.answerText
   }
 
-  /// Main's `getBarAnswer`: on a miss the right answer, with the learner's slip struck in it where
-  /// they wrote the sentence. A match board marks each pair itself, and a canvas that takes the
-  /// number shows the real value beside the guess, so they have none.
   @MainActor
   func barAnswer(answersOnCanvas: Bool) -> BarAnswer? {
     guard let result, !fixing, !step.checksEachPair, !answersOnCanvas else { return nil }
@@ -118,15 +107,12 @@ extension ShownVerdict {
     return result.keyPoints?.first { !$0.met }.map { .missing($0.text) }
   }
 
-  /// How many parts of a missed written answer were right. None when every part was right and the
-  /// miss is in its form.
   var count: (right: Int, total: Int)? {
     guard !fixing, let result, !result.isCorrect, let points = result.keyPoints else { return nil }
     let right = points.filter(\.met).count
     return points.count > 1 && right < points.count ? (right, points.count) : nil
   }
 
-  /// The right option's own reason, which a wrong pick's feedback doesn't give.
   var rightReason: String? {
     guard let result, !result.isCorrect, case .activity(let content) = step.content,
       case .choice(_, let options, _, _) = content.check,
@@ -137,8 +123,6 @@ extension ShownVerdict {
     return reason
   }
 
-  /// Main's `getKeyPoints`: a written answer's points, unless the feedback already says what they
-  /// would.
   var keyPoints: [LessonStepResult.KeyPoint]? {
     guard let result, let points = result.keyPoints, !points.isEmpty else { return nil }
     guard result.feedback != nil, result.corrections.isEmpty else { return points }
@@ -150,13 +134,11 @@ extension ShownVerdict {
     return hints
   }
 
-  /// A written answer that missed can ask why.
   var canAskWhy: Bool {
     guard let result, case .typedAnswer = step.content else { return false }
     return result.checked && !result.isCorrect && !result.isSampleAnswer && result.answerText != nil
   }
 
-  /// A word-bank answer right in another order shows the lesson's own order in Explain.
   var alsoCorrect: String? {
     guard let result, result.isCorrect, result.checked else { return nil }
 
@@ -193,8 +175,6 @@ extension ShownVerdict {
   }
 }
 
-/// The lesson's verdict for the bottom bar's band: the small label, the right answer on a miss as
-/// its heaviest line, one reason, and the row that opens everything else (`explain`).
 struct LessonBarVerdict: View {
   @Environment(\.activityRenderers) private var activityRenderers
 
@@ -241,7 +221,6 @@ struct LessonBarVerdict: View {
     shown.answersOnCanvas(activityRenderers)
   }
 
-  /// What VoiceOver reads as the verdict arrives: the bar whole, once.
   @MainActor
   static func announcement(
     _ shown: ShownVerdict, language: String?, answersOnCanvas: Bool, comesBack: Bool
@@ -274,14 +253,12 @@ extension BarAnswer {
 }
 
 extension ShownVerdict {
-  /// A canvas that takes the number itself shows the real value beside the guess.
   @MainActor
   func answersOnCanvas(_ renderers: ActivityRendererRegistry) -> Bool {
     guard case .activity(let content) = step.content else { return false }
     return renderers.renderer(for: content.template)?.answersOnCanvas == true
   }
 
-  /// Main's `useExplains`: whether Explain has anything the bar doesn't already say.
   @MainActor
   func explains(
     language: String?, answersOnCanvas: Bool, boardMisses: Bool, hasRecap: Bool,
@@ -321,24 +298,16 @@ extension LessonPlayerStore {
   }
 }
 
-/// Main's `LessonExplain`: everything a verdict leaves out of the bar, for Explain's panel: the
-/// question, the answer in full, the whole reason, the points a written answer made and missed, the
-/// pairs first confused, the word's hints, why this answer misses, the lesson's own screen and its
-/// source. The buddy's ask stays the bar's.
 struct LessonExplainView: View {
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.legibilityWeight) private var legibility
   @Environment(ActivityWork.self) private var work: ActivityWork?
 
   let shown: ShownVerdict
-  /// Nil where a written answer can't ask why it misses.
   let store: LessonPlayerStore?
   let recap: LessonRecap?
-  /// The screen's own lines about this answer, such as a drill's.
   var notes: AnyView?
 
-  /// A word or a number is Explain's title, a sentence reads at the bar's own answer size, and a
-  /// passage is text to read: the answer is never larger than a title, and never a wall of bold.
   private static let titleLength = 40
 
   private static func answerStyle(length: Int, titled: Bool) -> TypeStyle {
@@ -466,8 +435,6 @@ struct LessonExplainView: View {
     shown.answersOnCanvas(activityRenderers)
   }
 
-  /// Main's `boardMisses` and `MatchPairsMisses`: a solved match board shows every pair right, so
-  /// Explain names the ones first put together wrong.
   private var boardMisses: MatchMisses? {
     Self.boardMisses(shown, work: work)
   }
@@ -601,7 +568,6 @@ private struct LessonExplainAnswerView: View {
 struct LessonVerdict {
   let title: LocalizedStringResource
   let tone: VerdictTone
-  /// Main's verdict name, which analytics reads.
   let name: String
 }
 

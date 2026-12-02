@@ -2,17 +2,6 @@ import SwiftUI
 import UIKit
 
 extension View {
-  /// Main's `BottomBar`: the one home of a screen's main action, pinned at the bottom in a
-  /// `safeAreaBar` on the page's background under a hairline, so content scrolls out of sight under
-  /// it and never shows through its see-through outline buttons. Its buttons are 44pt,
-  /// 8pt apart, the main action last (or followed only by a task's Ask) and taking the room the
-  /// others leave on its line (`BarLines`). In a wide window (`WideBar`) the lines end at the bar's
-  /// end, each button at its own width instead. Its one line (`note`) floats over the screen just
-  /// above the bar, so the bar and its buttons never move when it shows.
-  ///
-  /// After a check the bar is the verdict (`band`): it grows upward in the verdict's tint, so the
-  /// screen above gets shorter and the buttons stay where they were. `BarBand.arrives` plays that
-  /// rise for the verdict a press just earned; a verdict shown again is still.
   func bottomBar<Actions: View>(
     note: BarNote? = nil, band: BarBand? = nil, @ViewBuilder _ actions: () -> Actions
   ) -> some View {
@@ -20,7 +9,6 @@ extension View {
   }
 }
 
-/// What a bottom bar holds over its buttons after a check: a `VerdictBar` in its tone.
 struct BarBand {
   let tone: VerdictTone
   var arrives = false
@@ -33,13 +21,10 @@ struct BarBand {
   }
 }
 
-/// A band over a bar's buttons, short in a window short for its text. In a bar that would pass half
-/// the window (`barHalfWindowCap`) it scrolls, so a short screen keeps its question and the buttons.
 struct BarBandView: View {
   let band: BarBand
 
   @Environment(\.windowHeight) private var windowHeight
-  /// Main's `em` in its `height < 36em`: the reader's own text size.
   @ScaledMetric(relativeTo: .body) private var em = 16.0
 
   var body: some View {
@@ -59,7 +44,6 @@ struct BarBandView: View {
   }
 }
 
-/// A band past its room: it scrolls, fading where more waits below.
 private struct BandScroll<Content: View>: View {
   @ViewBuilder let content: Content
 
@@ -88,7 +72,6 @@ private struct BandScroll<Content: View>: View {
 }
 
 extension View {
-  /// A bar with a band never takes more than half the window: its band scrolls inside the rest.
   func barHalfWindowCap() -> some View {
     modifier(BarHalfWindowCap())
   }
@@ -127,7 +110,6 @@ private struct HeightCap: Layout {
 }
 
 extension View {
-  /// The bar rises into a verdict a press just earned; one shown again is still.
   func bandArrival(_ band: BarBand?) -> some View {
     modifier(BandArrival(band: band))
   }
@@ -186,8 +168,6 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
           .padding(.top, 16)
       }
 
-      // Main's bar: a second action too long to share the row ("Ich weiß es noch nicht"), or any
-      // beside a way back, sits on its own line above the main action.
       BarLines(spacing: 8, isWide: isWide) {
         actions
       }
@@ -228,9 +208,6 @@ extension View {
 }
 
 extension View {
-  /// Main's bar: the page's background from its hairline to the screen's edge. The system's edge
-  /// effect alone leaves a list's section header sharp under the buttons, drawn above it.
-  /// With a verdict's `tone` it takes the tone's tint and a line in its color instead.
   func barBackdrop(hairline: Bool = true, tone: VerdictTone? = nil) -> some View {
     background {
       Color(.background)
@@ -276,8 +253,6 @@ enum WideBar {
 }
 
 extension View {
-  /// Measures the window for the bars in it (`windowWidth`, `windowHeight`): on the window's root,
-  /// so a sheet's bar follows the window as main's follows the viewport.
   func measuresWindow() -> some View {
     modifier(WindowReader())
   }

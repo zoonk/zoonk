@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Main's `CheckedQuestion`: a checked bank question, as a session's block, a pattern's drill and
-/// the notebook's practice hold it.
 struct CheckedQuestion {
   let answer: PracticeAnswer
   let question: PracticeQuestion
@@ -25,8 +23,6 @@ struct CheckedQuestion {
     isCorrect || question.key != nil ? nil : correctAnswer
   }
 
-  /// An order or a set of pairs is a list, which Explain shows whole while the bar keeps its one
-  /// line for an option, a number or a word.
   private var isListed: Bool {
     switch rightAnswer {
     case .order, .matches: true
@@ -60,8 +56,6 @@ struct CheckedQuestion {
     PracticeAnswerText.misses(for: answer, question: question)
   }
 
-  /// Main's `useQuestionExplains`: whether Explain has anything the bar doesn't already say.
-  /// `notes` is what the screen adds to it, such as a drill's trap.
   @MainActor
   func explains(notes: Bool = false) -> Bool {
     [
@@ -74,7 +68,6 @@ struct CheckedQuestion {
     ].contains(true)
   }
 
-  /// What VoiceOver reads as the verdict arrives: the bar whole, once.
   @MainActor
   var announcement: String {
     let answer = barAnswer.map {
@@ -86,9 +79,6 @@ struct CheckedQuestion {
   }
 }
 
-/// Main's `QuestionVerdict`: a checked bank question's verdict for the bar's band, the small label
-/// with `end` closing its line (a streak, the notebook's mark), the right answer on a miss as its
-/// heaviest line, one reason, and the row that opens everything else (`explain`).
 struct PracticeBarVerdict<End: View>: View {
   let checked: CheckedQuestion
   var explain: (() -> Void)?
@@ -123,7 +113,6 @@ struct PracticeBarVerdict<End: View>: View {
 }
 
 extension BarBand {
-  /// A checked bank question's band, arriving as the answer is checked.
   @MainActor
   init<End: View>(
     _ checked: CheckedQuestion, explain: (() -> Void)?, @ViewBuilder end: () -> End
@@ -135,9 +124,6 @@ extension BarBand {
   }
 }
 
-/// Main's `QuestionExplain`: everything a question's verdict leaves out of the bar, for Explain: a
-/// listed answer, the pairs first confused, the whole explanation, the worked steps, the source,
-/// and what the screen adds (`notes`).
 struct PracticeExplainView<Notes: View>: View {
   let checked: CheckedQuestion
   @ViewBuilder var notes: Notes

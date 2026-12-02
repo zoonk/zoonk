@@ -32,8 +32,6 @@ struct LessonRecapView: View {
   private var title: String? { recap.title }
 }
 
-/// Main's `LessonRecapSection`: the lesson's own screen behind a checked answer, where Explain
-/// shows it.
 struct LessonRecapSection: View {
   let recap: LessonRecap
 

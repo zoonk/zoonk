@@ -385,8 +385,6 @@ private struct RoundMeter: View {
   }
 }
 
-/// A take's verdict, placed in the bar as a lesson's is. On a miss its one line is what we heard,
-/// struck, beside the word.
 private struct GradeVerdict: View {
   let grade: PronunciationRound.Grade
   let word: String
@@ -410,7 +408,6 @@ private struct GradeVerdict: View {
 }
 
 extension PronunciationRound.Grade {
-  /// The bar whole, once, with what we heard, which the bar shows struck.
   fileprivate func verdict(word: String?) -> String {
     let label = String(localized: PracticeVerdict(isCorrect: isCorrect).label)
 

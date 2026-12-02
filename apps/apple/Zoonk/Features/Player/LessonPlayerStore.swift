@@ -125,12 +125,8 @@ final class LessonPlayerStore {
   /// The screen and answer round whose "From the lesson" is open, so a fold keeps it open and the
   /// screen's next round starts it folded.
   var openRecap: String?
-  /// The screen and answer round whose Explain is open, so the next screen starts with it closed.
-  /// A sheet in one column and the trailing page on a spread, so folding or unfolding closes it.
   private(set) var explaining: String?
-  /// The ask Explain's buddy button made, which waits for Explain's sheet to go.
   private var askAfterExplain: String??
-  /// The screen whose buddy offer after two misses was opened, so its dot goes.
   private(set) var struggleSeen: String?
   /// Any touch or scroll on the screen: a learner who touches it isn't stuck.
   var touches = 0
@@ -805,7 +801,6 @@ final class LessonPlayerStore {
     state?.select(answer, for: stepId)
   }
 
-  /// A pick answers its touch with a sound; typing and speaking don't.
   private static func isPick(_ answer: LessonAnswer) -> Bool {
     switch answer {
     case .typedAnswer, .spokenAnswer, .challenge: false
@@ -813,13 +808,11 @@ final class LessonPlayerStore {
     }
   }
 
-  /// Try again on a first miss the learner fixes themselves.
   func tryAgain() {
     act()
     state?.tryAgain()
   }
 
-  /// Explain takes Ask's place beside the lesson.
   func explain(_ visit: String) {
     isAsking = false
     explaining = visit
@@ -829,7 +822,6 @@ final class LessonPlayerStore {
     explaining = nil
   }
 
-  /// The buddy's button at Explain's foot: Explain closes, then Ask opens, as the bar's button does.
   func askFromExplain() {
     let suggestion = showsStruggleOffer ? "simpler" : nil
     explaining = nil
@@ -841,15 +833,12 @@ final class LessonPlayerStore {
     }
   }
 
-  /// Explain's sheet is gone, so an ask it made can open its own.
   func explainSheetClosed() {
     guard let suggestion = askAfterExplain else { return }
     askAfterExplain = nil
     ask(suggestionId: suggestion)
   }
 
-  /// The lesson's own Sounds switch, saved to a signed-in learner's preferences as on main, where a
-  /// failed save leaves the lesson's switch as it is.
   func setSoundsEnabled(_ enabled: Bool) {
     soundsEnabled = enabled
 
@@ -858,7 +847,6 @@ final class LessonPlayerStore {
     Task { _ = await save(enabled) }
   }
 
-  /// The buddy's button shows an offer after two misses on one idea until it's opened.
   var showsStruggleOffer: Bool {
     guard let state, state.struggleOffer != nil else { return false }
     return struggleSeen != state.currentStep?.id

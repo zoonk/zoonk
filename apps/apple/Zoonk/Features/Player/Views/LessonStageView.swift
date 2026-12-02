@@ -52,8 +52,6 @@ struct LessonStageView: View {
     }
   }
 
-  /// Main's verdict is a live status region: VoiceOver says the bar whole as it arrives, wherever
-  /// focus is.
   private func announce(_ shown: ShownVerdict, step: LessonStep) {
     var announcement = AttributedString(
       LessonBarVerdict.announcement(
@@ -100,8 +98,6 @@ struct LessonStageView: View {
       })
   }
 
-  /// The verdict in the bar's band, in its tone. The band rises with a check, and comes back still
-  /// when the learner looks back at an answered screen.
   private func band(_ shown: ShownVerdict?, step: LessonStep, explains: Bool) -> BarBand? {
     guard let shown else { return nil }
 
@@ -146,8 +142,6 @@ struct LessonStageView: View {
       GeometryReader { proxy in
         let space = PaneSpace(proxy)
         let pages = space.panes(primaryShare: 0.5, stacked: isStacked)
-        // While asking or explaining on a spread, the screen shows whole in one column on the
-        // leading page, so the learner sees what it's about, and the panel has the trailing page.
         let isExplainingBeside = pages != nil && isExplaining
         let isAskingBeside = pages != nil && store.isAsking && !isExplainingBeside
         let isPanelBeside = isAskingBeside || isExplainingBeside
@@ -228,8 +222,6 @@ struct LessonStageView: View {
                 }
               }
 
-              // Main's `LessonSpokenWords`: how each word of a spoken answer sounded stays on the
-              // page, under the answer, where there's room to practice one.
               if isChecked, case .spokenAnswer(let content, _) = step.content,
                 let heard = state.currentResult?.heard
               {
@@ -242,13 +234,10 @@ struct LessonStageView: View {
                 LessonPauseOffer(step: step, store: store)
               }
 
-              // After a check, what the question rests on is Explain's.
               if spread == nil, !isChecked, let recap {
                 recapView(recap, on: step)
               }
             }
-            // The bar grows into the verdict over the page's foot, so the answer the learner just
-            // gave comes up over it.
             .onChange(of: shown) { old, shown in
               guard let shown else { return }
 
@@ -361,7 +350,6 @@ struct LessonStageView: View {
           Sounds.shared.play(isCorrect ? .right : .miss, silent: !store.soundsEnabled)
         }
       }
-      // The first miss on a word bank is a verdict too, with its sound.
       .onChange(of: shown?.fixing == true) { _, isFixing in
         if isFixing, !state.reviewing {
           Sounds.shared.play(.miss, silent: !store.soundsEnabled)
@@ -463,8 +451,6 @@ struct LessonActionBar: View {
   let step: LessonStep?
   var promptAudio: URL? = nil
   var showsOwnAsk = false
-  /// The row as Explain's foot on a phone: the way back closes Explain and the buddy opens after
-  /// it, and every control keeps its place.
   var isInExplain = false
 
   @Environment(\.activityRenderers) private var activityRenderers
@@ -559,9 +545,6 @@ struct LessonActionBar: View {
     .buttonStyle(.mainAction)
   }
 
-  /// After two misses on one idea the button says the buddy has another way to explain it: the
-  /// buddy glances once and a dot stays until it's opened, and it opens with "Explain it more
-  /// simply" ready.
   private var askButton: some View {
     let offers = store.showsStruggleOffer
 
