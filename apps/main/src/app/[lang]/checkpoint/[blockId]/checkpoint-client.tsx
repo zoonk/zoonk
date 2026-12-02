@@ -1,6 +1,5 @@
 "use client";
 
-import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { useRouter } from "@/i18n/navigation";
 import { sendStudyAnswer } from "@/lib/session/study-answer-request";
 import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
@@ -63,9 +62,6 @@ export function CheckpointClient({
       checkpoint={checkpoint}
       hrefs={hrefs}
       soundsEnabled={soundsEnabled}
-      renderCeremony={(moments, onClose) => (
-        <SessionCeremony buddy={buddy} moments={moments} onClose={onClose} />
-      )}
       key={`${router.bfcacheId}:${checkpoint.questions.map((question) => question.itemId).join(",")}`}
     />
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import { decidePlanChangeAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
-import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { useRouter } from "@/i18n/navigation";
 import { type QuestionWriting } from "@/lib/questions/question-writing";
 import { TEST_OUT_RESULT_PARAM, TEST_OUT_RUN_PARAM } from "@/lib/test-out/test-out-params";
@@ -60,9 +59,6 @@ export function TestOutClient({
       }}
       onUndo={(changeId) => decidePlanChangeAction(page.goalId, { changeId, status: "undone" })}
       recorded={recorded}
-      renderCeremony={(moments, onClose) => (
-        <SessionCeremony buddy={buddy} moments={moments} onClose={onClose} />
-      )}
       test={test}
     />
   );

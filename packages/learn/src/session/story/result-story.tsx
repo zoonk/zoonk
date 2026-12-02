@@ -1,0 +1,92 @@
+"use client";
+
+import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
+import { useExtracted } from "next-intl";
+import { type ReactNode } from "react";
+import { useStepsShown } from "../../_components/steps";
+import { type LearnBuddy } from "../../buddies/use-buddy-name";
+import { useLearnAnalytics } from "../../learn-context";
+import { TaskMainButton } from "../../shell/task-frame";
+import { type StudyMomentView } from "../session-types";
+import { SessionStory } from "./session-story";
+import { Story, type StoryOpening } from "./story";
+import { type StoryBeat } from "./story-beats";
+
+function EarnedContinue({ next }: { next: (shown: number) => void }) {
+  const t = useExtracted();
+  const shown = useStepsShown();
+
+  return <TaskMainButton onClick={() => next(shown)}>{t("Continue")}</TaskMainButton>;
+}
+
+/** What a result's page passes its `Steps` so the earned screens read as the same flow. */
+export type ResultPage = {
+  after: number;
+  startAtEnd: boolean;
+  /** Continue into what was earned, in place of the result's own way on; null when nothing follows. */
+  next: ReactNode;
+};
+
+/**
+ * A result with a page of its own (a mock's report, a call's stars, a test's score), then what the
+ * task earned one screen each. The way on moves to the last screen there is. One of the day's
+ * tasks that carries the day's queue (`moment`) ends on Up next like any other.
+ */
+export function ResultStory({
+  buddy,
+  children,
+  earned,
+  exitHref,
+  goalId = null,
+  headless = false,
+  moment,
+  wayOn,
+}: {
+  buddy: LearnBuddy | null | undefined;
+  children: (page: ResultPage) => ReactNode;
+  earned: readonly StoryBeat[];
+  exitHref: string;
+  goalId?: string | null;
+  /** Under a header the host keeps, the earned screens draw none of their own. */
+  headless?: boolean;
+  moment?: StudyMomentView;
+  wayOn: ReactNode;
+}) {
+  const { track } = useLearnAnalytics();
+
+  const renderOpening = ({ after, next, returned }: StoryOpening) => (
+    <CelebrationScope play={!returned}>
+      {children({
+        after,
+        next: next ? <EarnedContinue next={next} /> : null,
+        startAtEnd: returned,
+      })}
+    </CelebrationScope>
+  );
+
+  if (moment) {
+    return (
+      <SessionStory
+        beats={earned}
+        buddy={buddy ?? null}
+        exitHref={exitHref}
+        lastActions={wayOn}
+        moment={moment}
+        renderOpening={renderOpening}
+      />
+    );
+  }
+
+  return (
+    <Story
+      beats={earned}
+      exitHref={exitHref}
+      facts={{ buddy: buddy ?? null, goalId, testedOut: false }}
+      headless={headless}
+      lastActions={wayOn}
+      live
+      renderOpening={renderOpening}
+      track={track}
+    />
+  );
+}

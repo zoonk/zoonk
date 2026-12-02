@@ -1,7 +1,6 @@
 "use client";
 
 import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { useRouter } from "@/i18n/navigation";
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockActions, MockScreen } from "@zoonk/learn/mock/mock-screen";
@@ -72,9 +71,6 @@ export function MockClient({
       hrefs={hrefs}
       key={`${bfcacheId}:${mock.status === "expired"}`}
       mock={mock}
-      renderCeremony={(moments, onClose) => (
-        <SessionCeremony buddy={tutor.buddy} moments={moments} onClose={onClose} />
-      )}
     />
   );
 }

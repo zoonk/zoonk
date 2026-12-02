@@ -1,5 +1,6 @@
 import { AuthGateScreen } from "@/components/auth-gate";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
+import { StoryHostView } from "@/components/session/story-host-view";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getSession } from "@zoonk/core/users/get-session";
@@ -48,13 +49,15 @@ async function ExplainContent({ params }: Props) {
 
   return (
     <MainLearnProvider>
-      <ExplainClient
-        explanation={result.explanation}
-        learnerId={session?.user.id ?? null}
-        soundsEnabled={profile?.soundsEnabled ?? true}
-        tutor={tutor}
-        tutorSuggestions={tutorSuggestions}
-      />
+      <StoryHostView>
+        <ExplainClient
+          explanation={result.explanation}
+          learnerId={session?.user.id ?? null}
+          soundsEnabled={profile?.soundsEnabled ?? true}
+          tutor={tutor}
+          tutorSuggestions={tutorSuggestions}
+        />
+      </StoryHostView>
     </MainLearnProvider>
   );
 }

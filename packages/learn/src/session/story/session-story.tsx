@@ -5,7 +5,7 @@ import { type TestOutStart, TestOutStartLink } from "../../_components/test-out-
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../../learn-context";
 import { type StudyBlock, type StudyMomentView } from "../session-types";
-import { Story, type StoryEnd } from "./story";
+import { Story, type StoryEnd, type StoryOpening } from "./story";
 import { type StoryBeat } from "./story-beats";
 import { useStoryHost } from "./story-host";
 import { type StoryScreenFacts } from "./story-screens";
@@ -57,6 +57,7 @@ export function SessionStory({
   onStartTestOut,
   openingSound = true,
   rematch,
+  renderOpening,
   secondAction,
   testedOut = false,
 }: {
@@ -74,6 +75,8 @@ export function SessionStory({
   onStartTestOut?: (chapterId: string) => Promise<TestOutStart>;
   openingSound?: boolean;
   rematch?: StoryScreenFacts["rematch"];
+  /** The task's own result page, before what it earned. */
+  renderOpening?: (opening: StoryOpening) => ReactNode;
   secondAction?: (beat: StoryBeat) => ReactNode;
   testedOut?: boolean;
 }) {
@@ -112,6 +115,7 @@ export function SessionStory({
       onDone={onContinue}
       openingSound={openingSound}
       renderEnd={upNext ? (story) => upNext({ extra, hosted, moment, story }) : undefined}
+      renderOpening={renderOpening}
       secondAction={secondAction}
       track={track}
     />

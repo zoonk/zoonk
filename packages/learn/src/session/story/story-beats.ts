@@ -12,21 +12,26 @@ export type { StoryBeat } from "@zoonk/core/sessions/completion-story-contract";
 
 type DoneBeat = Extract<StoryBeat, { kind: "done" }>;
 
-/** What a result said before it carried a story, which a response from an older server still says. */
-type LegacyResult = {
-  brainPower: number;
-  ceremony: { id: string; key: string; kind: string; shownAt: string | null } | null;
+/** What a result earned, as the fields a result with no story of its own carries. */
+type EarnedResult = {
+  ceremony: { id: string; key: string; kind: string; shownAt?: string | null } | null;
   certificates: readonly OwnedCertificateFacts[];
-  correct: number;
-  finishedChapter: { chapterId: string; title: string } | null;
+  finishedChapter?: { chapterId: string; title: string } | null;
+  /** Keeps its screens apart from another result's. */
   id: string;
   missions: {
     completed: Mission["kind"][];
     fullMeal: { bonus: number; paid: boolean };
     missions: Mission[];
   } | null;
-  netScore: number | null;
   reached: Reached;
+};
+
+/** What a result said before it carried a story, which a response from an older server still says. */
+type LegacyResult = EarnedResult & {
+  brainPower: number;
+  correct: number;
+  netScore: number | null;
   seconds: number | null;
   taskKind: DoneBeat["taskKind"];
   total: number;
@@ -38,7 +43,7 @@ function toMilestoneKind(kind: string): MilestoneBeat["milestoneKind"] | null {
   return kind === "belt" || kind === "buddyStage" || kind === "glasses" ? kind : null;
 }
 
-function getLegacyMilestone(ceremony: LegacyResult["ceremony"]): MilestoneBeat[] {
+function getLegacyMilestone(ceremony: EarnedResult["ceremony"]): MilestoneBeat[] {
   const milestoneKind = ceremony ? toMilestoneKind(ceremony.kind) : null;
 
   if (!ceremony || !milestoneKind) {
@@ -52,12 +57,12 @@ function getLegacyMilestone(ceremony: LegacyResult["ceremony"]): MilestoneBeat[]
       kind: "milestone",
       milestoneId: ceremony.id,
       milestoneKind,
-      shownAt: ceremony.shownAt,
+      shownAt: ceremony.shownAt ?? null,
     },
   ];
 }
 
-function getLegacyMissions({ id, missions }: Pick<LegacyResult, "id" | "missions">): StoryBeat[] {
+function getLegacyMissions({ id, missions }: Pick<EarnedResult, "id" | "missions">): StoryBeat[] {
   if (!missions || (missions.completed.length === 0 && !missions.fullMeal.paid)) {
     return [];
   }
@@ -73,22 +78,11 @@ function getLegacyMissions({ id, missions }: Pick<LegacyResult, "id" | "missions
   ];
 }
 
-/** The story an older response's fields tell, in the story's order. */
-function getLegacyBeats(result: LegacyResult): StoryBeat[] {
+/** What those fields earned, in the story's order: level, Energy, missions, milestone, certificates, chapter. */
+function getAwardBeats(result: EarnedResult): StoryBeat[] {
   const { finishedChapter, id, reached } = result;
-  const [certificate] = result.certificates;
 
   return [
-    {
-      brainPower: result.brainPower,
-      correct: result.correct,
-      id: `done:${id}`,
-      kind: "done",
-      netScore: result.netScore,
-      seconds: result.seconds,
-      taskKind: result.taskKind,
-      total: result.total,
-    },
     ...(reached.level
       ? [{ ...reached.level, brainPower: 0, id: `level:${id}`, kind: "level" as const }]
       : []),
@@ -97,16 +91,12 @@ function getLegacyBeats(result: LegacyResult): StoryBeat[] {
       : [{ id: `energy:${id}`, kind: "energy" as const, reached: reached.energy }]),
     ...getLegacyMissions(result),
     ...getLegacyMilestone(result.ceremony),
-    ...(certificate
-      ? [
-          {
-            certificate,
-            code: certificate.code,
-            id: `certificate:${certificate.code}`,
-            kind: "certificate" as const,
-          },
-        ]
-      : []),
+    ...result.certificates.map((certificate) => ({
+      certificate,
+      code: certificate.code,
+      id: `certificate:${certificate.code}`,
+      kind: "certificate" as const,
+    })),
     ...(finishedChapter
       ? [
           {
@@ -117,6 +107,23 @@ function getLegacyBeats(result: LegacyResult): StoryBeat[] {
           },
         ]
       : []),
+  ];
+}
+
+/** The story an older response's fields tell, in the story's order. */
+function getLegacyBeats(result: LegacyResult): StoryBeat[] {
+  return [
+    {
+      brainPower: result.brainPower,
+      correct: result.correct,
+      id: `done:${result.id}`,
+      kind: "done",
+      netScore: result.netScore,
+      seconds: result.seconds,
+      taskKind: result.taskKind,
+      total: result.total,
+    },
+    ...getAwardBeats(result),
   ];
 }
 
@@ -134,6 +141,14 @@ function isSaidByBelt(beat: StoryBeat, beats: readonly StoryBeat[]): boolean {
 /** A story's beats that get a screen, in the order they show. */
 export function getShownBeats(beats: readonly StoryBeat[]): StoryBeat[] {
   return beats.filter((beat) => !isSaidByBelt(beat, beats));
+}
+
+/**
+ * The screens that follow a result with a page of its own (a mock's report, a call's stars, a
+ * test's score), which says what Done would.
+ */
+export function getEarnedBeats(result: EarnedResult): StoryBeat[] {
+  return getShownBeats(getAwardBeats(result));
 }
 
 /**

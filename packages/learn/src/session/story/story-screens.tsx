@@ -147,7 +147,6 @@ function ChapterScreen({
         {goalId && (
           <div className="w-full text-left">
             <FinishedChapterMoment
-              bare
               chapter={{ chapterId: beat.chapterId, goalId, title: beat.title }}
             />
           </div>

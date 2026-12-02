@@ -1,6 +1,5 @@
 "use client";
 
-import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
 import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-contract";
 import { LanguagePatternScreen } from "@zoonk/learn/language/pattern/language-pattern-screen";
@@ -33,9 +32,6 @@ export function PatternClient({
       continueHref={continueHref}
       exitHref="/today"
       pattern={pattern}
-      renderCeremony={(moments, onClose) => (
-        <SessionCeremony buddy={buddy} moments={moments} onClose={onClose} />
-      )}
     />
   );
 }

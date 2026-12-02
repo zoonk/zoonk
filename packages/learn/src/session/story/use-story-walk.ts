@@ -1,0 +1,161 @@
+"use client";
+
+import { type TrackEvent } from "@zoonk/core/analytics/events";
+import { playSound } from "@zoonk/ui/lib/sounds";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { type StoryBeat, getBeatSound } from "./story-beats";
+import { type StoryHost, useStoryHost } from "./story-host";
+
+/** A result's own page sits before the first beat. */
+export const OPENING = -1;
+
+type Position = { arrives: boolean; index: number };
+
+function markShown(beat: StoryBeat | undefined, host: StoryHost | null) {
+  if (!host || !beat || !("shownAt" in beat) || beat.shownAt) {
+    return;
+  }
+
+  if (beat.kind === "milestone") {
+    host.markMilestoneShown(beat.milestoneId);
+  } else if (beat.kind === "certificate") {
+    host.markCertificateShown(beat.code);
+  }
+}
+
+function useStoryPosition({
+  beats,
+  hasEnd,
+  hasOpening,
+  live,
+  onOpen,
+}: {
+  beats: readonly StoryBeat[];
+  hasEnd: boolean;
+  hasOpening: boolean;
+  live: boolean;
+  onOpen: (index: number) => void;
+}) {
+  const last = beats.length - (hasEnd ? 0 : 1);
+  const first = live ? 0 : last;
+
+  const [position, setPosition] = useState<Position>({
+    arrives: live,
+    index: hasOpening ? OPENING : first,
+  });
+
+  const [furthest, setFurthest] = useState(position.index);
+
+  const open = (index: number) => {
+    const fresh = live && index > furthest;
+
+    if (fresh) {
+      setFurthest(index);
+      onOpen(index);
+    }
+
+    setPosition({ arrives: fresh, index });
+  };
+
+  return { furthest, last, open, position };
+}
+
+/** A live story's first earned screen plays as the story opens, unless a result's page opens it. */
+function useOpeningBeat({
+  first,
+  onOpen,
+  play,
+  sound,
+}: {
+  first: StoryBeat | undefined;
+  onOpen: () => void;
+  play: boolean;
+  sound: boolean;
+}) {
+  const host = useStoryHost();
+  const opened = useRef(false);
+
+  const open = useEffectEvent(() => {
+    if (opened.current || !play || !first) {
+      return;
+    }
+
+    opened.current = true;
+    onOpen();
+
+    if (sound) {
+      playSound(getBeatSound(first), { silent: !host?.soundsEnabled });
+    }
+  });
+
+  useEffect(() => {
+    open();
+  }, []);
+}
+
+/**
+ * Where the learner is in the story and how they move: each screen Continue first opens in a live
+ * story is marked as seen, plays its sound and is reported, once.
+ */
+export function useStoryWalk({
+  beats,
+  hasEnd,
+  hasOpening,
+  lead,
+  live,
+  openingSound,
+  track,
+}: {
+  beats: readonly StoryBeat[];
+  hasEnd: boolean;
+  hasOpening: boolean;
+  /** How many screens the opening page showed before the first beat. */
+  lead: number;
+  live: boolean;
+  openingSound: boolean;
+  track: TrackEvent;
+}) {
+  const host = useStoryHost();
+  const total = lead + beats.length + (hasEnd ? 1 : 0);
+
+  const report = (index: number) => {
+    track({
+      name: "Story Screen Shown",
+      properties: {
+        length: total,
+        position: lead + index + 1,
+        screen: beats[index]?.kind ?? "next",
+      },
+    });
+  };
+
+  const { furthest, last, open, position } = useStoryPosition({
+    beats,
+    hasEnd,
+    hasOpening,
+    live,
+    onOpen: (index) => {
+      const beat = beats[index];
+
+      if (beat) {
+        playSound(getBeatSound(beat), { silent: !host?.soundsEnabled });
+      }
+
+      report(index);
+    },
+  });
+
+  useOpeningBeat({
+    first: beats[0],
+    onOpen: () => report(0),
+    play: live && !hasOpening,
+    sound: openingSound,
+  });
+
+  const go = (next: number) => {
+    markShown(beats[next], host);
+    open(next);
+  };
+
+  return { furthest, go, last, position, total };
+}

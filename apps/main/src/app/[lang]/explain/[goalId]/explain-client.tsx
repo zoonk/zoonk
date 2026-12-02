@@ -11,7 +11,7 @@ import { ExplainEnding } from "@zoonk/learn/explain/explain-ending";
 import { ExplainDeeperLink, ExplainWaiting } from "@zoonk/learn/explain/explain-waiting";
 import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
 import { FailedMoment } from "@zoonk/learn/session/failed-moment";
-import { getLessonCelebration } from "@zoonk/learn/session/lesson-celebration";
+import { getLessonStoryBeats } from "@zoonk/learn/session/story/story-beats";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, startTransition, useEffect, useMemo, useState } from "react";
 import { retryExplanationAction } from "./explain-actions";
@@ -75,10 +75,28 @@ function createExplainEnding({
   const { course } = explanation.goFurther;
 
   return {
-    completion: (slot) =>
-      slot.completion.status === "failed" ? (
-        <FailedMoment failures={slot.completion.failures} onRetry={slot.onRetry} />
-      ) : (
+    completion: (slot) => {
+      if (slot.completion.status === "failed") {
+        return <FailedMoment failures={slot.completion.failures} onRetry={slot.onRetry} />;
+      }
+
+      const answers = {
+        correct: slot.correctCount,
+        total: slot.correctCount + slot.incorrectCount,
+      };
+
+      // The page says what Done would, so the story's Done gives it its Brain Power and the rest follows.
+      const beats = slot.completion.result
+        ? getLessonStoryBeats({
+            answers,
+            lessonId: explanation.goalId,
+            result: slot.completion.result,
+          })
+        : [];
+
+      const done = beats.find((beat) => beat.kind === "done");
+
+      return (
         <>
           {!course && <GoFurtherRefresh />}
           <ExplainEnding
@@ -88,16 +106,16 @@ function createExplainEnding({
             explanation={explanation}
             questionHref={getGoalStartHref}
             result={{
-              answered: slot.correctCount + slot.incorrectCount,
-              celebration: slot.completion.result
-                ? getLessonCelebration(slot.completion.result)
-                : null,
-              correct: slot.correctCount,
+              answered: answers.total,
+              brainPower: done?.brainPower ?? 0,
+              correct: answers.correct,
+              earned: beats.filter((beat) => beat.kind !== "done"),
             }}
             saving={slot.completion.status === "saving"}
           />
         </>
-      ),
+      );
+    },
     completionKeepsHeader: true,
     completionTitled: true,
   };

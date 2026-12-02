@@ -3,20 +3,14 @@
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { MomentReadouts } from "@zoonk/learn/_components/moment-readouts";
 import { StatTile, StatTiles } from "@zoonk/learn/_components/stat-tile";
-import {
-  StepCard,
-  StepDetail,
-  StepHeader,
-  StepTitleNumber,
-} from "@zoonk/learn/_components/step-card";
+import { StepDetail, StepHeader, StepTitleNumber } from "@zoonk/learn/_components/step-card";
+import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
-import { DayMoment, StepWithDayMoment } from "@zoonk/learn/session/day-moment";
+import { MissionMoment } from "@zoonk/learn/missions/mission-moment";
 import { MomentSavingTitle } from "@zoonk/learn/session/moment-header";
 import { CheckIcon, MinusIcon, XIcon } from "lucide-react";
 
-type DayMomentProps = React.ComponentProps<typeof DayMoment>;
-type MissionMomentView = NonNullable<DayMomentProps["missionMoment"]>;
-type LearnBuddy = NonNullable<DayMomentProps["buddy"]>;
+type Missions = React.ComponentProps<typeof MissionMoment>["missions"];
 
 export const BUDDY: LearnBuddy = {
   beltColor: "yellow",
@@ -44,85 +38,38 @@ export const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = 
   routes: { buddy: "#", journey: "#", signUp: "#", today: "#", upgrade: "#" },
 };
 
-const NOTHING_REACHED: DayMomentProps["reached"] = { energy: null, level: null };
-
-const ONE_DONE: MissionMomentView["missions"] = [
+const ONE_DONE: Missions = [
   { done: 1, kind: "review", status: "done", total: 1 },
   { done: 1, kind: "somethingNew", status: "done", total: 1 },
   { done: 0, kind: "practice", minutes: 6, status: "todo", total: 1 },
 ];
 
-const ALL_DONE: MissionMomentView["missions"] = [
+const ALL_DONE: Missions = [
   { done: 1, kind: "review", status: "done", total: 1 },
   { done: 1, kind: "somethingNew", status: "done", total: 1 },
   { done: 1, kind: "practice", status: "done", total: 1 },
 ];
 
-const MOCK_DAY: MissionMomentView["missions"] = [
-  { done: 1, kind: "review", status: "done", total: 1 },
-  { done: 1, kind: "mock", status: "done", total: 1 },
-];
-
-const MOCK_MISSIONS: MissionMomentView = {
-  completed: ["mock"],
-  fullMeal: { bonus: BONUS, paid: true },
-  missions: MOCK_DAY,
-};
-
-const PRACTICE_MISSIONS: MissionMomentView = {
-  completed: ["practice"],
-  fullMeal: { bonus: BONUS, paid: false },
-  missions: [
-    { done: 1, kind: "review", status: "done", total: 1 },
-    { done: 1, kind: "practice", status: "done", total: 1 },
-    { done: 0, kind: "somethingNew", minutes: 8, status: "todo", total: 1 },
-  ],
-};
-
-function BlockEnd({ children, title }: { children?: React.ReactNode; title: string }) {
-  return (
-    <div className="max-w-column flex flex-col items-start gap-6">
-      <p className="text-title">{title}</p>
-      <MomentReadouts
-        brainPower={18}
-        facts={["Review on Oct 28"]}
-        score={{ answered: 4, correct: 3 }}
-      />
-      {children}
-    </div>
-  );
-}
-
 function Variant({ children }: { children: React.ReactNode }) {
   return <p className="text-muted-foreground text-xs">{children}</p>;
-}
-
-function PracticeEnd() {
-  return (
-    <div className="max-w-column flex flex-col items-start gap-6">
-      <StepHeader>
-        <p className="text-title">Practice done</p>
-        <StepDetail>The ones you missed come back another day, when they stick better.</StepDetail>
-      </StepHeader>
-      <MomentReadouts brainPower={24} score={{ answered: 5, correct: 4 }} />
-      <DayMoment
-        buddy={BUDDY}
-        ceremony={null}
-        missionMoment={PRACTICE_MISSIONS}
-        reached={{ energy: 70, level: null }}
-      />
-    </div>
-  );
 }
 
 export function TaskEndSpecimen() {
   return (
     <LearnProvider adapters={ADAPTERS}>
       <div className="flex flex-col gap-10">
-        <BlockEnd title="Lesson complete" />
-        <div className="flex flex-col gap-3">
-          <Variant>With a line under its title</Variant>
-          <PracticeEnd />
+        <div className="max-w-column flex flex-col items-start gap-6">
+          <StepHeader>
+            <p className="text-title">Practice done</p>
+            <StepDetail>
+              The ones you missed come back another day, when they stick better.
+            </StepDetail>
+          </StepHeader>
+          <MomentReadouts
+            brainPower={24}
+            facts={["Review on Oct 28"]}
+            score={{ answered: 5, correct: 4 }}
+          />
         </div>
         <div className="flex flex-col gap-3">
           <Variant>While it saves</Variant>
@@ -138,18 +85,13 @@ export function TaskEndSpecimen() {
 export function MissionDoneSpecimen() {
   return (
     <LearnProvider adapters={ADAPTERS}>
-      <BlockEnd title="Lesson complete">
-        <DayMoment
-          buddy={BUDDY}
-          ceremony={null}
-          missionMoment={{
-            completed: ["somethingNew"],
-            fullMeal: { bonus: BONUS, paid: false },
-            missions: ONE_DONE,
-          }}
-          reached={NOTHING_REACHED}
+      <div className="max-w-column">
+        <MissionMoment
+          completed={["somethingNew"]}
+          fullMeal={{ bonus: BONUS, paid: false }}
+          missions={ONE_DONE}
         />
-      </BlockEnd>
+      </div>
     </LearnProvider>
   );
 }
@@ -157,72 +99,12 @@ export function MissionDoneSpecimen() {
 export function MissionsCompleteSpecimen() {
   return (
     <LearnProvider adapters={ADAPTERS}>
-      <BlockEnd title="Practice done">
-        <DayMoment
-          buddy={BUDDY}
-          ceremony={null}
-          missionMoment={{
-            completed: ["practice"],
-            fullMeal: { bonus: BONUS, paid: true },
-            missions: ALL_DONE,
-          }}
-          reached={NOTHING_REACHED}
+      <div className="max-w-column">
+        <MissionMoment
+          completed={["practice"]}
+          fullMeal={{ bonus: BONUS, paid: true }}
+          missions={ALL_DONE}
         />
-      </BlockEnd>
-    </LearnProvider>
-  );
-}
-
-function TestEnd() {
-  return (
-    <div className="max-w-column">
-      <StepWithDayMoment
-        dayMoment={
-          <DayMoment
-            buddy={BUDDY}
-            ceremony={null}
-            missionMoment={null}
-            reached={{ energy: 60, level: null }}
-          />
-        }
-      >
-        <StepCard>
-          <StepHeader>
-            <p className="text-title">You already know this</p>
-            <StepDetail>3 lessons are off your plan.</StepDetail>
-          </StepHeader>
-          <MomentReadouts brainPower={0} facts={["4 of 5 right"]} />
-        </StepCard>
-      </StepWithDayMoment>
-    </div>
-  );
-}
-
-export function ReachedSpecimen() {
-  return (
-    <LearnProvider adapters={ADAPTERS}>
-      <div className="flex flex-col gap-10">
-        <BlockEnd title="Review done">
-          <DayMoment
-            buddy={BUDDY}
-            ceremony={null}
-            missionMoment={null}
-            reached={{ energy: 80, level: { color: "yellow", level: 3 } }}
-          />
-        </BlockEnd>
-        <div className="flex flex-col gap-3">
-          <Variant>Energy alone, where the work earns only Energy (a test)</Variant>
-          <TestEnd />
-        </div>
-        <div className="max-w-column flex flex-col items-start gap-3">
-          <Variant>At the most Energy goes</Variant>
-          <DayMoment
-            buddy={BUDDY}
-            ceremony={null}
-            missionMoment={null}
-            reached={{ energy: 100, level: null }}
-          />
-        </div>
       </div>
     </LearnProvider>
   );
@@ -244,12 +126,6 @@ export function MockEndSpecimen() {
           <StatTile icon={<XIcon />} label="Wrong" tone="danger" value="13" />
           <StatTile icon={<MinusIcon />} label="Blank" value="2" />
         </StatTiles>
-        <DayMoment
-          buddy={BUDDY}
-          ceremony={null}
-          missionMoment={MOCK_MISSIONS}
-          reached={{ energy: 90, level: { color: "yellow", level: 4 } }}
-        />
       </div>
     </LearnProvider>
   );
