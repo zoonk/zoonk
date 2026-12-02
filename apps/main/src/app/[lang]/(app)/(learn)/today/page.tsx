@@ -112,10 +112,11 @@ async function loadFirstGoalView(draftId: string | null) {
 async function TodayFirstGoal({ draftId }: { draftId: string | null }) {
   const t = await getExtracted();
   const { start, explanation } = await loadFirstGoalView(draftId);
-  const { canAttach, draft, goalLimit, needsAccount } = start;
+  const { allowance, canAttach, draft, goalLimit, needsAccount } = start;
 
   return (
     <LazyStartClient
+      allowance={allowance}
       canAttach={canAttach}
       defaultGoal=""
       embedded

@@ -17,7 +17,7 @@ import {
   OnboardingHeading,
   OnboardingTitle,
 } from "../onboarding-frame";
-import { AttachPanel, SignUpPrompt } from "./attach-panel";
+import { AttachPanel, SignUpPrompt, useShownUploads } from "./attach-panel";
 import { AttachedChips, UnreadableNote } from "./attached-chips";
 import { GoalEntry } from "./goal-entry";
 import { GoalLimitBar } from "./goal-limit-notice";
@@ -54,6 +54,7 @@ function GoalAttachments({
   const t = useExtracted();
   const [added, setAdded] = useState<AttachedSource | null>(null);
   const shownAdded = items.find((item) => item.id === added?.id);
+  const capped = Boolean(useShownUploads()?.limit) && canAttach;
 
   return (
     <div className="flex flex-col gap-3" ref={ref}>
@@ -82,7 +83,7 @@ function GoalAttachments({
 
       {open && !canAttach && <SignUpPrompt signUpHref={signUpHref} />}
 
-      {open && canAttach && (
+      {(open || capped) && canAttach && (
         <AttachPanel
           attach={attach}
           language={language}
@@ -117,6 +118,8 @@ function AttachableGoalEntry({
 }) {
   const locale = useAppLocale();
   const [open, setOpen] = useState(false);
+  // At the upload limit the paperclip leaves the box: the limit shows under it untapped.
+  const capped = Boolean(useShownUploads()?.limit) && canAttach;
   const material = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
@@ -160,7 +163,7 @@ function AttachableGoalEntry({
       error={error}
       fromSharedPlan={fromSharedPlan}
       hasAccount={canAttach}
-      onAttach={() => setOpen((previous) => !previous)}
+      onAttach={capped ? undefined : () => setOpen((previous) => !previous)}
       onSubmit={sending.send}
       sending={sending.waiting}
       signUpHref={routes.signUp}
