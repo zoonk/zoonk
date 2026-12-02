@@ -103,6 +103,21 @@ describe(matchSpokenAnswer, () => {
     { correct: true, expected: "Is it alex at example dot com?", heard: "Is it alex@example.com?" },
     {
       correct: true,
+      expected: "My email is alex@example.com",
+      heard: "My email is alex at example.com",
+    },
+    {
+      correct: true,
+      expected: "My email is alex@example.com",
+      heard: "My email is alex at example. com",
+    },
+    {
+      correct: true,
+      expected: "Email alex.smith@example.com.",
+      heard: "Email alex period smith at example dot com.",
+    },
+    {
+      correct: true,
       expected: "Send it to alex.smith+work@example.co.uk",
       heard: "Send it to Alex dot Smith plus work at example dot co dot uk",
     },
@@ -123,6 +138,20 @@ describe(matchSpokenAnswer, () => {
     },
   ])("grades $heard against $expected as $correct", ({ correct, expected, heard }) => {
     expect(matchSpokenAnswer({ expected, heard, language: "en" }).isCorrect).toBe(correct);
+  });
+
+  it("keeps ordinary words separate when comparing a sentence about a dot", () => {
+    const result = matchSpokenAnswer({
+      expected: "Look at the dot on the map",
+      heard: "Look at a dot on the map",
+      language: "en",
+    });
+
+    expect(result.normalizedHeard).toBe("look at a dot on the map");
+
+    expect(result.words.filter((word) => word.status !== "correct")).toStrictEqual([
+      { heard: "a", status: "different", text: "the" },
+    ]);
   });
 
   it("accepts the sentence regardless of case and punctuation", () => {
