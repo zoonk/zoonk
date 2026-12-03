@@ -41,11 +41,17 @@ if (!parsed.success) {
 try {
   const user = await prisma.user.findUniqueOrThrow({ select: { id: true }, where: { email } });
 
-  const session = await prisma.studySession.findFirstOrThrow({
+  const session = await prisma.studySession.findFirst({
     orderBy: { localDate: "desc" },
-    select: { blocks: { select: { position: true } }, id: true },
-    where: { status: "completed", userId: user.id },
+    select: { blocks: { select: { position: true } }, id: true, status: true },
+    where: { status: { not: "planned" }, userId: user.id },
   });
+
+  if (!session) {
+    throw new Error(
+      "This learner hasn't started a study day. Start one as them first: a day in progress ends the story on Up next, a finished day on the day's end.",
+    );
+  }
 
   const blockId = randomUUID();
 
@@ -138,6 +144,7 @@ try {
     });
   });
 
+  process.stderr.write(`Added to the learner's latest day, which is ${session.status}.\n`);
   process.stdout.write(`/v1/study-sessions/${session.id}/blocks/${blockId}/completions\n`);
 } finally {
   await prisma.$disconnect();
