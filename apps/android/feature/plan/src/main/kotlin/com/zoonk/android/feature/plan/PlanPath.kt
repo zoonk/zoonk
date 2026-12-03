@@ -682,7 +682,7 @@ internal fun ChapterRow(
             Text(
                 text = title,
                 color =
-                    if (chapter.state == PlanPhaseChaptersInner.State.DONE || chapter.writing) {
+                    if (chapter.writing) {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
                         MaterialTheme.colorScheme.onSurface
@@ -706,12 +706,11 @@ internal fun ChapterRow(
 
 /** A chapter on the rail that its mark needn't say anything about: next, part done, skipped, being written or deeper. */
 private fun PlanPhaseChaptersInner.onRailNode(isNext: Boolean): Boolean =
-    !isNext && !writing && !(deeper && state != PlanPhaseChaptersInner.State.DONE) &&
-        !(state != PlanPhaseChaptersInner.State.DONE && lessonsDone > 0) && skills.isEmpty() && !testedOut
+    !isNext && state != PlanPhaseChaptersInner.State.DONE && !writing && !deeper && lessonsDone == 0L && !isSkipped
 
 /**
  * Main's `ChapterRowMark`: what a chapter's row says by its mark, where it once said it in a line: being written (a
- * spinner), more on an earlier topic (the review mark), and on the rail ([node]) a dot, blue once done.
+ * spinner), more on an earlier topic (the review mark), and on the rail ([node]) a dot for a chapter still ahead.
  */
 @Composable
 private fun ChapterRowMark(
@@ -744,9 +743,7 @@ private fun ChapterRowMark(
         }
 
         node -> {
-            val done = chapter.state == PlanPhaseChaptersInner.State.DONE
-            val doneWords = stringResource(R.string.plan_done)
-            Box(Modifier.clearAndSetSemantics { if (done) contentDescription = doneWords }) { ChapterNode(done) }
+            ChapterNode()
         }
 
         else -> {

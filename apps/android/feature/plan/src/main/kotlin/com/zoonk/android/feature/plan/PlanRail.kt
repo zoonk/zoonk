@@ -142,10 +142,9 @@ internal fun PhaseNode(state: PlanPhase.State) {
     }
 }
 
-/** Main's `ChapterNode`: a small dot on the rail, blue once done. */
 @Composable
-internal fun ChapterNode(done: Boolean) {
-    val color = if (done) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceContainerHighest
+internal fun ChapterNode() {
+    val color = MaterialTheme.colorScheme.surfaceContainerHighest
     Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(CHAPTER_NODE * glyphScale())) { drawCircle(color) }
     }
