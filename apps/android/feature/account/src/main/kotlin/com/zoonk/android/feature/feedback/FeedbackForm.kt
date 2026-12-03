@@ -182,6 +182,7 @@ private fun FeedbackTopics(
                 ?.let(onPick)
         },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
+        wrap = true,
     )
 }
 
