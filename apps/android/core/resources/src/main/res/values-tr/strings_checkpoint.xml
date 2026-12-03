@@ -49,7 +49,7 @@
   "checkpoint_right_to_win": "7815f14d073074f2b3ab6324ecf3f028897e58b2fe3149956592ab56b8d21ca6",
   "checkpoint_shield": "5733f4f3474101d0e2442e0e35be543554cb8e5ca9ad32c2cab1d746c1ae00af",
   "checkpoint_shield_broken": "9fe3d9cdb0b0cfce8d4a81edff3ed457eb5c5507cb86575c23b961ef4b3327bb",
-  "checkpoint_shield_held": "5dbcdafa2c403e4d7809eacec7905e558065e2526e764c995b914aa693ed13c7",
+  "checkpoint_shield_held": "2efe08f4f83b0ce7a77cc9082035941f31036e86f18cfa760d0252df858848cb",
   "checkpoint_shield_value": "2bfb4435800f2a64e31f38d622d98fb167d572f59e3b371f480982536debf892",
   "checkpoint_to_win_of": "b23d5590aa58bb1ac550422e9c05c1ebe7e3bdc7fb31a19b38a30ad1ca382959",
   "checkpoint_trickster": "07ada7e0de2e939b2eb65ba0218b40a0dc0aacf50511e6f7acf60fbf62d32c13",
@@ -122,23 +122,23 @@
     <string name="checkpoint_next_phase_open">Sıradaki aşama olan %1$s şimdiden açık.</string>
     <string name="checkpoint_answers">Cevaplar</string>
     <string name="checkpoint_review">Cevapları gör</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit his shield. One short word, as in a game. -->
+    <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game. -->
     <string name="checkpoint_hit">İsabet!</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so his shield blocked it. One short word, as in a game. -->
+    <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game. -->
     <string name="checkpoint_blocked">Engellendi</string>
-    <!-- In a quiz duel against the Trickster: how many more right answers break his shield. Keep the number first. -->
+    <!-- Right answers the learner still needs to beat the Trickster. -->
     <plurals name="checkpoint_more_to_win">
         <item quantity="one">Kazanmak için %d doğru cevap daha</item>
         <item quantity="other">Zafer için %d doğru cevap daha</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first. -->
+    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Use the name the rest of the app gives the Trickster. The number is drawn large wherever your language puts it. -->
     <plurals name="checkpoint_more_and_he_wins">
         <item quantity="one">%d yanlış cevap daha verirsen Hilebaz kazanır</item>
         <item quantity="other">%d yanlış cevap daha verirsen Hilebaz kazanır</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won. -->
+    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
     <string name="checkpoint_shield_broken">Kalkan kırıldı</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking his shield, so he won. -->
+    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="checkpoint_shield_held">Hilebaz’ın kalkanı dayandı</string>
     <!-- Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel. -->
     <string name="checkpoint_misses">Yanlış cevaplar</string>

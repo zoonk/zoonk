@@ -49,7 +49,7 @@
   "checkpoint_right_to_win": "805d0699297a1bb5c721942e0f4f2fab400c1c996fd163c5f95fd65c8c16915c",
   "checkpoint_shield": "c569069ac9fe3776afab03ac3b9d564fe0ae5a7b7218551deb1465e6be087dff",
   "checkpoint_shield_broken": "fc09e21381db9178d51ad7f4c631ba81bdb2756d9e5036af7c43697edda84a9d",
-  "checkpoint_shield_held": "96de5080380119c2e451b49c5b7e3649025b9c336e2ba263902615d7b8cce944",
+  "checkpoint_shield_held": "2e658c9026f58bb0a00fb4c11e22822f9ed8d55263b750d78176dcf959b3cb1d",
   "checkpoint_shield_value": "d6734d8feecd03477ad73d8b134ef57da85b3144d0a4dd0ad68fd3d5006b1c69",
   "checkpoint_to_win_of": "28cc799dfea7575aec3c62af0a1f843fe85bd68492d21972c95cbe487cd8f684",
   "checkpoint_trickster": "98ea9fc0713494602c9d0f1d3181cb1b5da4bfc06e857ca6ce6aef5b6800ecce",
@@ -127,25 +127,25 @@
     <string name="checkpoint_next_phase_open">La prossima fase, %1$s, è già disponibile.</string>
     <string name="checkpoint_answers">Le risposte</string>
     <string name="checkpoint_review">Vedi le risposte</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit his shield. One short word, as in a game. -->
+    <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game. -->
     <string name="checkpoint_hit">Colpito!</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so his shield blocked it. One short word, as in a game. -->
+    <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game. -->
     <string name="checkpoint_blocked">Parato</string>
-    <!-- In a quiz duel against the Trickster: how many more right answers break his shield. Keep the number first. -->
+    <!-- Right answers the learner still needs to beat the Trickster. -->
     <plurals name="checkpoint_more_to_win">
         <item quantity="one">%d ancora per vincere</item>
         <item quantity="many">%d ancora per vincere</item>
         <item quantity="other">%d ancora per vincere</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first. -->
+    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Use the name the rest of the app gives the Trickster. The number is drawn large wherever your language puts it. -->
     <plurals name="checkpoint_more_and_he_wins">
         <item quantity="one">%d in più e vince il Briccone</item>
         <item quantity="many">%d in più e vince il Briccone</item>
         <item quantity="other">%d in più e vince il Briccone</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won. -->
+    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
     <string name="checkpoint_shield_broken">Scudo rotto</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking his shield, so he won. -->
+    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="checkpoint_shield_held">Lo scudo ha retto</string>
     <!-- Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel. -->
     <string name="checkpoint_misses">Errori</string>
