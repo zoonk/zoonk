@@ -1,14 +1,13 @@
 "use client";
 
 import { type PlanBaseView } from "@zoonk/core/plans/plan-view-contract";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { SlidersHorizontalIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useId } from "react";
 import { ChoiceRows } from "../_components/choice-rows";
 import { Disclosure } from "../_components/disclosure";
 import { ListGroup, ListRowIcon } from "../_components/list-group";
-import { SettingRow } from "../_components/setting-rows";
+import { SelectRow } from "../_components/select-row";
 import { FactSegments } from "../_components/task-meta";
 import { useFormatDuration } from "../_utils/time-format";
 
@@ -133,8 +132,6 @@ function SubjectChoice({
   const format = useFormatter();
   const choiceName = useChoiceName();
   const formatDuration = useFormatDuration();
-  const selectId = useId();
-  const descriptionId = useId();
   const value = getSharedChoice(listOpen(items), choiceOf);
   const minutes = minutesOf(items, choiceOf);
   const studied = items.every((item) => item.studied);
@@ -147,46 +144,40 @@ function SubjectChoice({
   const options = listOpenChoices(items);
   const shown = value && !options.includes(value) ? [value, ...options] : options;
 
+  const label = (choice: BaseChoice) =>
+    studied && choice === "essential" ? t("Studied") : choiceName(choice);
+
   return (
-    <SettingRow
+    <SelectRow
       description={
         <FactSegments facts={minutes > 0 ? [names, formatDuration(minutes)] : [names]} />
       }
-      descriptionId={descriptionId}
-      label={<label htmlFor={selectId}>{area}</label>}
-      stacked
+      label={area}
+      onChange={(picked) => {
+        const choice = BASE_CHOICES.find((option) => option === picked);
+
+        if (choice) {
+          onChoose(
+            items.map((item) => item.skillId),
+            choice,
+          );
+        }
+      }}
+      pending={readOnly}
+      shown={value === null ? t("Mixed") : label(value)}
+      value={value ?? MIXED}
     >
-      <NativeSelect
-        aria-describedby={descriptionId}
-        disabled={readOnly}
-        focusableWhenDisabled
-        id={selectId}
-        onChange={(event) => {
-          const choice = BASE_CHOICES.find((option) => option === event.target.value);
-
-          if (choice) {
-            onChoose(
-              items.map((item) => item.skillId),
-              choice,
-            );
-          }
-        }}
-        size="sm"
-        value={value ?? MIXED}
-      >
-        {value === null && (
-          <NativeSelectOption disabled value={MIXED}>
-            {t("Mixed")}
-          </NativeSelectOption>
-        )}
-
-        {shown.map((choice) => (
-          <NativeSelectOption key={choice} value={choice}>
-            {studied && choice === "essential" ? t("Studied") : choiceName(choice)}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </SettingRow>
+      {value === null && (
+        <NativeSelectOption disabled value={MIXED}>
+          {t("Mixed")}
+        </NativeSelectOption>
+      )}
+      {shown.map((choice) => (
+        <NativeSelectOption key={choice} value={choice}>
+          {label(choice)}
+        </NativeSelectOption>
+      ))}
+    </SelectRow>
   );
 }
 

@@ -1,10 +1,9 @@
 "use client";
 
-import { NativeSelectButton } from "@zoonk/ui/components/native-select";
 import { MapPinIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
-import { SettingRow } from "../_components/setting-rows";
+import { useState } from "react";
+import { SelectRowButton } from "../_components/select-row";
 import { useAppLocale } from "../_utils/locale";
 import { type CountryName, type SuggestedCountry } from "../country/country-choice";
 import { CountryPicker } from "../country/country-picker";
@@ -36,24 +35,19 @@ export function HomeCountrySetting({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const labelId = useId();
-  const valueId = useId();
   const [open, setOpen] = useState(false);
   const title = t("Where you live");
 
   return (
-    <SettingRow
-      label={<span id={labelId}>{title}</span>}
-      leading={<MapPinIcon aria-hidden="true" />}
-    >
-      <NativeSelectButton
+    <>
+      <SelectRowButton
+        aria-expanded={open}
         aria-haspopup="dialog"
-        aria-labelledby={`${labelId} ${valueId}`}
-        className="max-w-56"
+        icon={<MapPinIcon />}
+        label={title}
         onClick={() => setOpen(true)}
-      >
-        <span id={valueId}>{value?.name ?? t("Not set")}</span>
-      </NativeSelectButton>
+        shown={value?.name ?? t("Not set")}
+      />
 
       <CountryPicker
         language={locale}
@@ -70,6 +64,6 @@ export function HomeCountrySetting({
         title={title}
         value={value?.code ?? null}
       />
-    </SettingRow>
+    </>
   );
 }
