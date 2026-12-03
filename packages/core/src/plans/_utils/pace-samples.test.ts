@@ -3,7 +3,8 @@ import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { readEveryLearnersPace } from "../_test-utils/keep-pace-own";
 import { loadPaceSamples } from "./pace-samples";
 
 /** Shared samples read the month before `now`, so a far-off day sees this test's lessons alone. */
@@ -12,6 +13,8 @@ function isolatedNow(): Date {
 }
 
 describe(loadPaceSamples, () => {
+  beforeEach(() => readEveryLearnersPace());
+
   it("counts the lessons of learners who deleted their accounts, kept without them", async () => {
     const now = isolatedNow();
     const yesterday = new Date(now.getTime() - MS_PER_DAY);

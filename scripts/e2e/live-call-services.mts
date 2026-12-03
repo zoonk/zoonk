@@ -77,9 +77,7 @@ async function getServiceUrls(): Promise<{ api: string; main: string }> {
 async function build(): Promise<boolean> {
   const prepared =
     (await run({ args: ["--filter", "@zoonk/db", "db:generate"] })) &&
-    (await run({ args: ["--filter", "@zoonk/db", "db:setup:e2e"] })) &&
-    // The builds below run outside turbo, which would otherwise extract the catalogs they read.
-    (await run({ args: ["--recursive", "run", "i18n:extract"] }));
+    (await run({ args: ["--filter", "@zoonk/db", "db:setup:e2e"] }));
 
   if (!prepared) {
     return false;

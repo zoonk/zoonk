@@ -28,7 +28,7 @@ export default function defineEloqntConfig(options: EloqntProjectOptions = {}) {
     messages: {
       format: "po",
       locales: "infer",
-      path: "./messages",
+      path: process.env.ELOQNT_MESSAGES_PATH ?? "./messages",
       sourceLocale: "en",
       ...options.messages,
     },

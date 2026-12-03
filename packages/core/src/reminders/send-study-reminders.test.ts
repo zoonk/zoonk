@@ -14,7 +14,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockAccountSession, mockSession } from "../_test-utils/mock-session";
 import { followGoalTimeZone } from "../learner/follow-goal-time-zone";
-import { keepPaceOwn } from "../plans/_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { openTodayView } from "../sessions/_test-utils/open-today-view";
@@ -480,7 +479,6 @@ describe("a day holding time for lessons not written yet", () => {
     const anHourAgo = new Date(now.getTime() - 60 * MS_PER_MINUTE);
     freezeClock();
     vi.setSystemTime(now);
-    await keepPaceOwn();
 
     const [user, course, library] = await Promise.all([
       userFixture(),

@@ -117,7 +117,7 @@ private actor DeferredStartServer: ClientTransport {
       #"{"answered":0,"chapter":null,"estimatedMinutes":4,"id":"\#(goalID)","length":"quick","part":1,"partComplete":false,"questions":8}"#
     let focusTest =
       opened
-      ? #"{"checkpoint":null,"offer":null,"sessionQuestions":"off","sitting":{"questions":6,"answered":0,"minutes":6,"subject":null,"hint":null},"subjects":[],"suggestsFocus":true}"#
+      ? #"{"checkpoint":null,"offer":null,"sessionQuestions":"off","sitting":{"id":"sitting-1","questions":6,"answered":0,"minutes":6,"subject":null,"hint":null},"subjects":[],"suggestsFocus":true}"#
       : #"{"checkpoint":null,"offer":{"minutes":6,"questions":6},"sessionQuestions":"off","sitting":null,"subjects":[],"suggestsFocus":true}"#
 
     return #"""

@@ -52714,6 +52714,10 @@
               "manyUnknown"
             ]
           },
+          "id": {
+            "type": "string",
+            "description": "Identifies this sitting; a start that finds it open keeps it, and the next sitting gets a new one"
+          },
           "minutes": {
             "type": "integer",
             "minimum": 0,
@@ -52760,6 +52764,7 @@
         "required": [
           "answered",
           "hint",
+          "id",
           "minutes",
           "questions",
           "subject"

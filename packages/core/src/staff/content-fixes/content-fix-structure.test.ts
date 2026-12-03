@@ -13,7 +13,8 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as editionFamily from "../../courses/_utils/course-edition-family";
 import { linkResolvedCourseEdition } from "../../library/curriculum/link-resolved-course-edition";
 import {
   approve,
@@ -36,7 +37,51 @@ async function apply(changes: object[]) {
   return fix;
 }
 
+function checkBatch(changes: object[]) {
+  return proposeContentFix(
+    { fixes: changes.map((change) => ({ changes: [change] })), reason: "Split the editions." },
+    { check: true },
+  );
+}
+
 describe("staff curriculum collections", () => {
+  it("checks two batches that unlink the same editions in opposite order at once", async () => {
+    const unlinks = await Promise.all(
+      [0, 1].map(async () => {
+        const family = await prisma.courseFamily.create({ data: {} });
+
+        const [course, edition] = await Promise.all([
+          courseFixture({ familyId: family.id, isPublished: true }),
+          courseFixture({ familyId: family.id, isPublished: true, language: "es" }),
+        ]);
+
+        return { id: course.id, model: "Course", unlinkEdition: edition.id };
+      }),
+    );
+
+    const read = editionFamily.readCourseEditionPair;
+    const reads = Promise.withResolvers<null>();
+    let waiting = 0;
+
+    // Every check reads its pair before any locks a family, as when they arrive together.
+    vi.spyOn(editionFamily, "readCourseEditionPair").mockImplementation(async (...args) => {
+      waiting += 1;
+
+      if (waiting === unlinks.length * 2) {
+        reads.resolve(null);
+      }
+
+      await reads.promise;
+      return read(...args);
+    });
+
+    await signInProposer();
+
+    await expect(
+      Promise.all([checkBatch(unlinks), checkBatch(unlinks.toReversed())]),
+    ).resolves.toMatchObject([{ status: "checked" }, { status: "checked" }]);
+  });
+
   it("links two published courses as editions and can undo the link", async () => {
     const [source, edition] = await Promise.all([
       courseFixture({ isPublished: true }),

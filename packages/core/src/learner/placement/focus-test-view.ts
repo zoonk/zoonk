@@ -245,6 +245,7 @@ function toSitting({
   return {
     answered: sitting.answered,
     hint: sitting.manyUnknown ? "manyUnknown" : null,
+    id: sitting.id,
     minutes: getSittingMinutes({
       paceMs: sitting.kind === "first" ? START_PACE_MS : paceMs,
       questions: sitting.left,

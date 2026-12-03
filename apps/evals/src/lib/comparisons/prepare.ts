@@ -5,6 +5,7 @@ import z from "zod";
 import { getTestCaseLanguage } from "../case-languages";
 import { getRunCost } from "../cost";
 import { captureEvalImages } from "../image-files";
+import { supportsModel } from "../models";
 import { generateComparisonRun } from "../output-generator";
 import { type RegisteredTask } from "../types";
 import { confirmForecast, forecastReads } from "./forecast";
@@ -201,16 +202,14 @@ async function controlBlobs(controls: z.infer<typeof controlsSchema>, image: boo
 
 function assertOutputType({
   challenger,
-  image,
   incumbent,
+  task,
 }: {
   challenger: Awaited<ReturnType<typeof source>>;
-  image: boolean;
   incumbent: Awaited<ReturnType<typeof source>> | null;
+  task: RegisteredTask;
 }) {
-  if (
-    [challenger, incumbent].some((variant) => variant && (variant.model.kind === "image") !== image)
-  ) {
+  if ([challenger, incumbent].some((variant) => variant && !supportsModel(task, variant.model))) {
     throw new Error("Choose a model that generates the task’s output type.");
   }
 }
@@ -247,7 +246,7 @@ async function freeze(options: PrepareOptions) {
 
   const image = task.output === "image";
 
-  assertOutputType({ challenger, image, incumbent });
+  assertOutputType({ challenger, incumbent, task });
 
   const readers = freezeReaders({
     challenger: challenger.model.id,

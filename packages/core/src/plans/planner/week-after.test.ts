@@ -3,7 +3,6 @@ import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { markPlansChanged } from "../../learner/_utils/mark-learner-changed";
-import { keepPaceOwn } from "../_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "../_test-utils/plan-library";
 import { readSelectedItemFacts } from "../_utils/selected-item-contract";
 import { createGoalPlan } from "../create-goal-plan";
@@ -109,8 +108,6 @@ describe("this week's saved teaching", () => {
     vi.stubGlobal("fetch", async () => {
       throw new Error("No network in the planner regression");
     });
-
-    await keepPaceOwn();
 
     const [user, library] = await Promise.all([
       userFixture(),

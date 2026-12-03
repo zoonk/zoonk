@@ -1,0 +1,15 @@
+{
+  "caseId": "en-es-c1-neighbor",
+  "costUsd": 0,
+  "criteria": [
+    "role"
+  ],
+  "name": "code checks",
+  "passed": 8,
+  "problems": [
+    "The character spoke while the learner was still writing: \"podría ser, sí. Los viernes solemos alargarnos más con la banda. Entre semana podría bajarle y pues parar antes, ¿te serviría si además pongo una alfombra para amortiguar un poco?\""
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 9
+}

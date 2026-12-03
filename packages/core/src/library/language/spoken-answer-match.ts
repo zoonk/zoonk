@@ -6,6 +6,7 @@ import {
   joinContractions,
 } from "./_utils/english-contractions";
 import { toSimplifiedChinese } from "./_utils/simplified-chinese";
+import { getSpokenEmailSpans } from "./_utils/spoken-email";
 import { alignWords } from "./_utils/word-alignment";
 
 type SpokenWordStatus = "correct" | "different" | "missed";
@@ -83,17 +84,34 @@ function getTokenSeparator(language: string): string {
 
 type ExpectedWord = { text: string; tokens: readonly string[] };
 
-function toExpectedWords({
-  expected,
-  language,
-}: {
-  expected: string;
-  language: string;
-}): ExpectedWord[] {
-  return expected
+function toWords({ language, text }: { language: string; text: string }): ExpectedWord[] {
+  return text
     .split(/\s+/u)
-    .map((text) => ({ text, tokens: toTokens({ language, text }) }))
+    .map((word) => ({ text: word, tokens: toTokens({ language, text: word }) }))
     .filter((word) => word.tokens.length > 0);
+}
+
+function toEmailWords({
+  language,
+  reference,
+  text,
+}: {
+  language: string;
+  reference?: string;
+  text: string;
+}): ExpectedWord[] {
+  const addresses = getSpokenEmailSpans({
+    reference,
+    text,
+    toTokens: (part) => toTokens({ language, text: part }),
+  });
+
+  const words = addresses.flatMap(({ address, start, token }, index) => [
+    ...toWords({ language, text: text.slice(addresses[index - 1]?.end ?? 0, start) }),
+    { text: address, tokens: [token] },
+  ]);
+
+  return [...words, ...toWords({ language, text: text.slice(addresses.at(-1)?.end ?? 0) })];
 }
 
 type TokenOutcome = { heardIndex: number | null; matched: boolean };
@@ -170,8 +188,16 @@ function alignTokens({
   heard: string;
   language: string;
 }) {
-  const expectedWords = toExpectedWords({ expected, language });
-  const heardTokens = toTokens({ language, text: heard });
+  const matchEmail =
+    getBaseLanguage(language) === "en" && (expected.includes("@") || heard.includes("@"));
+
+  const expectedWords = matchEmail
+    ? toEmailWords({ language, text: expected })
+    : toWords({ language, text: expected });
+
+  const heardTokens = matchEmail
+    ? toEmailWords({ language, reference: expected, text: heard }).flatMap((word) => word.tokens)
+    : toTokens({ language, text: heard });
 
   const outcomes = getTokenOutcomes({
     expected: expectedWords.flatMap((word) => word.tokens),

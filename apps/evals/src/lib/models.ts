@@ -4,6 +4,7 @@ import {
   isNativeEvaluationModel,
 } from "@zoonk/ai/evaluate/evaluation-models";
 import { type Reasoning } from "@zoonk/ai/provider-options";
+import { type RegisteredTask } from "./types";
 
 type ModelKind = "generation" | "evaluation" | "image" | "realtime" | "speech" | "transcription";
 
@@ -100,6 +101,14 @@ const SPEECH_MODELS: { id: string; name: string }[] = [
   { id: "google/gemini-3.8-flash-tts", name: "gemini-3.8-flash-tts" },
   { id: "google/gemini-3.8-flash-lite-tts", name: "gemini-3.8-flash-lite-tts" },
   { id: "microsoft/mai-voice-2.1-flash", name: "mai-voice-2.1-flash" },
+  // Rejected on 2 Dec 2026 and listed only so their saved results and clips stay readable: they
+  // ignore the IPA hint for look-alike words, and none has an endpoint that rules out training on
+  // learner input, so production refuses to voice with them.
+  { id: "fish-audio/s3-pro", name: "s3-pro" },
+  { id: "assemblyai/tts-1", name: "assemblyai-tts-1" },
+  { id: "elevenlabs/eleven-flash-v2", name: "eleven-flash-v2" },
+  { id: "elevenlabs/eleven-v4-turbo", name: "eleven-v4-turbo" },
+  { id: "elevenlabs/eleven-v4", name: "eleven-v4" },
 ];
 
 const TRANSCRIPTION_MODELS: { id: string; name: string }[] = [
@@ -110,7 +119,9 @@ const TRANSCRIPTION_MODELS: { id: string; name: string }[] = [
 ];
 
 const REALTIME_MODELS: { id: string; name: string }[] = [
+  { id: "openai/gpt-live-1.1", name: "gpt-live-1.1" },
   { id: "openai/gpt-live-1", name: "gpt-live-1" },
+  { id: "google/gemini-4-live", name: "gemini-4-live" },
 ];
 
 export const EVAL_MODELS: ModelConfig[] = [
@@ -143,6 +154,21 @@ export const EVAL_MODELS: ModelConfig[] = [
     kind: "realtime" as const,
   })),
 ];
+
+/** Whether the model produces what the task outputs (text, an image, speech, a live call). */
+export function supportsModel(task: RegisteredTask, model: ModelConfig): boolean {
+  if (
+    task.output ||
+    model.kind === "image" ||
+    model.kind === "realtime" ||
+    model.kind === "speech" ||
+    model.kind === "transcription"
+  ) {
+    return task.output === model.kind;
+  }
+
+  return model.kind === "generation" || Boolean(task.evaluate);
+}
 
 export function getModelFamily(model: Pick<ModelConfig, "gatewayModelId">): string {
   return model.gatewayModelId.split("/")[0] ?? model.gatewayModelId;

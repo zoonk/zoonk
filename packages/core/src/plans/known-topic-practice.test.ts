@@ -20,7 +20,6 @@ import { readBlockPayload } from "../sessions/block-payload";
 import { startStudyBlock } from "../sessions/start-study-block";
 import { getSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { finishChallengesFixture } from "./_test-utils/finish-challenges";
-import { keepPaceOwn } from "./_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { loadPlanChangeView } from "./_utils/owned-plan";
 import { parsePlanChangePayload } from "./_utils/plan-change-payload";
@@ -88,8 +87,6 @@ async function setup(
   shape: Shape,
   { dailyMinutes = 30, testOut = true }: { dailyMinutes?: number; testOut?: boolean } = {},
 ) {
-  await keepPaceOwn();
-
   const user = await userFixture();
 
   const [blueprint, library] = await Promise.all([

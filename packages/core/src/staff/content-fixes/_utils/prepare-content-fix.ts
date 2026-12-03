@@ -334,21 +334,13 @@ export async function resolveContentFix(
 }
 
 /**
- * A resolved fix with what applying it also does, which the approver reads. Approving only
- * resolves it: a word's effects read every lesson of its language, too slow for that transaction.
+ * What applying a resolved fix also does, which the approver reads. Approving only resolves it: a
+ * word's effects read every lesson of its language, too slow for that transaction.
  */
-export async function prepareContentFix(
+export async function withEffects(
   db: TransactionClient,
-  resolvers: readonly ChangeResolver[],
-): Promise<Refusal | { fix: PreparedFix; ok: true }> {
-  const resolved = await resolveContentFix(db, resolvers);
-
-  if (!resolved.ok) {
-    return resolved;
-  }
-
-  const { changeEffects, changes, media, unit } = resolved.fix;
-
+  { changeEffects, changes, media, unit }: ResolvedFix,
+): Promise<PreparedFix> {
   const lessonVersion: ContentFixEffect[] =
     unit.kind === "lesson" && changes.some((change) => changesLearnerLesson(change))
       ? [{ kind: "lessonVersion", lessonId: unit.id }]
@@ -361,5 +353,5 @@ export async function prepareContentFix(
     ...(isVocabularyUnit(unit) ? await vocabularyEffects(db, { changes, unit }) : []),
   ];
 
-  return { fix: { changes, effects: uniqueEffects(effects), media, unit }, ok: true };
+  return { changes, effects: uniqueEffects(effects), media, unit };
 }

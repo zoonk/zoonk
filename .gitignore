@@ -32,6 +32,7 @@ coverage
 # Build Outputs
 .next/
 .next-e2e/
+.e2e-catalogs/
 .swc/
 .workflow-data/
 .workflow-vitest/

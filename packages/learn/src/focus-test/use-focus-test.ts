@@ -42,7 +42,6 @@ export function useFocusTest({
   run: GenerationRun | null;
 }) {
   const [phase, setPhase] = useState<FocusTestPhase>({ kind: "loading" });
-  const [sittingsStarted, setSittingsStarted] = useState(0);
   const waiting = phase.kind === "waiting" ? phase : null;
   const leave = () => onDone().catch(() => false);
   const arrived = waiting?.arrived;
@@ -94,7 +93,6 @@ export function useFocusTest({
 
   const start = async (): Promise<boolean> => {
     analytics.markStarted();
-    setSittingsStarted((count) => count + 1);
     const outcome = await actions.start().catch(() => FAILED);
     return outcome.status !== "failed" && show(outcome);
   };
@@ -190,8 +188,6 @@ export function useFocusTest({
     pressed,
     questionsReady: Boolean(arrived),
     reopen,
-    /** Tells one sitting from the next within a visit; 0 while the open one was resumed. */
-    sittingsStarted,
     stop,
   };
 }

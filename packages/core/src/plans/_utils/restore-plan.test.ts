@@ -3,7 +3,6 @@ import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { markPlansChanged } from "../../learner/_utils/mark-learner-changed";
-import { keepPaceOwn } from "../_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "../_test-utils/plan-library";
 import { createGoalPlan } from "../create-goal-plan";
 import { markPlanWrite } from "./mark-plan-write";
@@ -15,10 +14,9 @@ import { loadPlanSnapshot, restorePlan } from "./restore-plan";
 const NOW = new Date("2026-10-12T12:00:00Z");
 
 describe(restorePlan, () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-    await keepPaceOwn();
   });
 
   afterEach(() => {

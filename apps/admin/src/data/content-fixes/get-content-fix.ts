@@ -4,7 +4,7 @@ import { toWords } from "@/lib/format";
 import {
   type StoredChange,
   contentFixChangesSchema,
-  contentFixEffectsSchema,
+  readContentFixEffects,
 } from "@zoonk/core/staff/content-fixes/contract";
 import { readContentFixMedia } from "@zoonk/core/staff/content-fixes/media-schema";
 import { prisma } from "@zoonk/db";
@@ -205,7 +205,7 @@ async function toDetails(fixes: readonly FixRow[]) {
   return fixes.map((fix, index) => ({
     ...fix,
     changes: changes[index] ?? [],
-    effects: contentFixEffectsSchema.parse(fix.effects),
+    effects: readContentFixEffects(fix),
     location: locate(fix),
     media: readContentFixMedia(fix.media),
     names,

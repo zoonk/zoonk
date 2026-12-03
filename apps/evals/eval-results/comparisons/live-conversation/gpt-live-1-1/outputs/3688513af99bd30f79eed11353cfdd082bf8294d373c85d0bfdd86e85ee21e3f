@@ -1,0 +1,59 @@
+{
+  "seconds": 39,
+  "turns": [
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "¡Hola! Soy Carmen. ¿Cómo estás?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "learner",
+      "text": "¡Hola! Estoy bien, gracias. Soy Sam."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Hola, mucho gusto, Sam. ¿Tienes una hermana, Lucy?"
+    },
+    {
+      "objectivesMet": [
+        "Decir cuándo llegas"
+      ],
+      "speaker": "learner",
+      "text": "Sí, tengo una hermana, Lucy. Llego el domingo a las seis de la tarde."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Ah, muy bien. Domingo a las seis, sí, está bien. ¿Quieres que vayamos por ti al aeropuerto?"
+    },
+    {
+      "objectivesMet": [
+        "Preguntar por la cena"
+      ],
+      "speaker": "learner",
+      "text": "Sí, gracias. ¿A qué hora es la cena?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "De nada. La cena es a las ocho. ¿Te gusta esa hora?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "learner",
+      "text": "Gracias, nos vemos el domingo."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Sí, nos vemos entonces. Adiós."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Gracias, adiós."
+    }
+  ]
+}

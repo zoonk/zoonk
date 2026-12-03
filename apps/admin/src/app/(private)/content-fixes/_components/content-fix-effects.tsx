@@ -3,6 +3,10 @@ import { screenKindLabel } from "@/components/screen-words";
 import { type ContentFixDetail } from "@/data/content-fixes/get-content-fix";
 import { formatMinutes } from "@/lib/format-duration";
 import { type ContentFixEffect } from "@zoonk/core/staff/content-fixes/contract";
+import {
+  examGraphEffect,
+  languageGraphEffect,
+} from "@zoonk/core/staff/content-fixes/graph-effects";
 import { TriangleAlertIcon } from "lucide-react";
 import { readMapIdeas } from "./content-fix-map";
 import { readScreenRows } from "./screen-list";
@@ -62,8 +66,10 @@ function describeEffect({
   switch (effect.kind) {
     case "structureAddressKept":
       return "The lesson keeps its web address after it leaves the chapter. Learners whose plan already has it keep it until their plan is next rebuilt.";
-    case "existingPlanGraphsKept":
-      return "New plans use the corrected skill graph. Plans made before keep the copy they were made with.";
+    case examGraphEffect.kind:
+      return examGraphEffect.text;
+    case languageGraphEffect.kind:
+      return languageGraphEffect.text;
     case "optionPicturesUnlinked":
       return `${countOf({ count: effect.count, many: "pictures come", one: "picture comes" })} off the options. The files are kept, so undoing this fix can put them back.`;
     case "itemSetReplaced":
