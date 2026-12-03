@@ -135,10 +135,26 @@ private fun planLine(state: FocusTestFocus.State): String? =
 @Composable
 private fun planChip(focus: FocusTestFocus): String? =
     when (focus.state) {
-        FocusTestFocus.State.CURRENT -> pluralStringResource(R.plurals.focustest_chip_current, focus.rows.size, focus.rows.size)
-        FocusTestFocus.State.HAND_PICKED -> stringResource(R.string.focustest_chip_hand_picked)
-        FocusTestFocus.State.DECLINED -> stringResource(R.string.focustest_chip_declined)
-        else -> null
+        FocusTestFocus.State.CURRENT -> {
+            val count = focus.rows.size
+            if (count == 1) {
+                stringResource(R.string.focustest_chip_current_single)
+            } else {
+                pluralStringResource(R.plurals.focustest_chip_current, count, count)
+            }
+        }
+
+        FocusTestFocus.State.HAND_PICKED -> {
+            stringResource(R.string.focustest_chip_hand_picked)
+        }
+
+        FocusTestFocus.State.DECLINED -> {
+            stringResource(R.string.focustest_chip_declined)
+        }
+
+        else -> {
+            null
+        }
     }
 
 /** The test asking before it changes a plan the learner already has; the diff says what "Update my plan" does. */

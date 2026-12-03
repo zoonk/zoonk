@@ -5,7 +5,8 @@
   "focustest_answer_more": "aa91eeedcd984c06caa4339176e5114d92aad0d781ab4e7aae04b1e2985dcf1d",
   "focustest_answers_saved_title": "40f34a806d43630fa65ff5e1e0bd70002adfdf41b1c320bd400139ef0b1e10f9",
   "focustest_change_focus": "e51e3c863ce815bffe38b6ec0085f896e8c7dde0f2652f979959d82e7bb1a87e",
-  "focustest_chip_current": "8968a8cac50d69df7c55c44fbe171478e419ffee49ffc10a6281dfc567d98c03",
+  "focustest_chip_current": "08d6744ffbb2100e9daef231ad35d01c6665610d0cb033216ffbb9f08b067025",
+  "focustest_chip_current_single": "406cc8abbdf16f4e83a279e720730322cccf09a6132d1f01815511af9e6aa4b8",
   "focustest_chip_declined": "9318ff96daa6841be89ee6b937d0bf770d93fc67ae6cca3c17f8118edc525fdb",
   "focustest_chip_hand_picked": "27ec62e2739521042caa60d1b986fc5d4239257fadb2cc9ca56a8609b438457c",
   "focustest_continue": "6bc438b4ec7185210692dfad54a4405461f3b4c345d668bd1292c6929337f215",
@@ -140,9 +141,9 @@
     <string name="focustest_right_of">%1$d / %2$d</string>
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">学習計画の重点科目</string>
-    <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
+    <string name="focustest_chip_current_single">この科目</string>
     <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
-        <item quantity="other">この%d科目</item>
+        <item quantity="other">%d科目</item>
     </plurals>
     <!-- Beside "Your plan's focus": the focus is one the learner picked. -->
     <string name="focustest_chip_hand_picked">選んだ科目</string>

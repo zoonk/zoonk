@@ -5,7 +5,8 @@
   "focustest_answer_more": "1a4343a539e09b111c5eb7d92364d059512cf3766e7dec95b250d1c536555fe0",
   "focustest_answers_saved_title": "56bcf6be9f2c3ae946cd467618be39d4a1c7dbb1dd9b0ae715553401c00d4774",
   "focustest_change_focus": "a231425c19d31fe6817733ea5c6ca1e8eae388ae9e3423ad0b330fea2915c701",
-  "focustest_chip_current": "c610f4559a799a94ed65eef8872fd7b6c12621c456a4e01b297c69639b544f8c",
+  "focustest_chip_current": "a2549b8bcf73fd37756f8c11a4e129671b864afbffcde8b7b6213b96967ea202",
+  "focustest_chip_current_single": "6ac16b47ea35efe7bf0c4a64e9a505e213149cbaecba35ebfaaf49d1c827b4fc",
   "focustest_chip_declined": "23d0f9c11579d57db8dbe309af31c57473a9df82390eab7bd29ee7b7a50626de",
   "focustest_chip_hand_picked": "c1184bef4e6a3465aeab0f04b2f93e8eacdac2cfd9ff75349819dd3ceec09807",
   "focustest_continue": "e72a50678daf56478778207bb7646fee4cfe21e14d868b67f065de5fc6e54ea2",
@@ -149,10 +150,10 @@
     <string name="focustest_chip_declined">Yok</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">Daha fazla soru</string>
-    <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
+    <string name="focustest_chip_current_single">Bu branş</string>
     <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="one">Bu branş</item>
-        <item quantity="other">Bu %d branş</item>
+        <item quantity="other">%d branş</item>
     </plurals>
     <!-- Over the subjects outside the focus on the Focus test's result. -->
     <string name="focustest_other_subjects">Diğer konular</string>

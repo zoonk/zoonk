@@ -5,7 +5,8 @@
   "focustest_answer_more": "5245e0382c102ffb2fc96b6b62ea8cd042f5029aca8a96223ea15141a54ee299",
   "focustest_answers_saved_title": "5f5dd4fc0e4791103bbbdec5fcf641154a3383bd08fada87e0916389ed23c347",
   "focustest_change_focus": "18ed0e3a7515be49ec375a13c08ea1bbaae90d0d202f95301c2fb315c12711b4",
-  "focustest_chip_current": "f5e3bd55c129a5df9c86c47a44298afa23a31ae104c593b8d3d8946fdbe6bc84",
+  "focustest_chip_current": "4e15ca29f1d7371c448537d14ca65e509bb449696b877451b5b5435de5b5b7ba",
+  "focustest_chip_current_single": "18f5c475b0cb543be88c2f2098feefb7ddf5bec1daad8e25f4e098d9213d97d6",
   "focustest_chip_declined": "cafab5c0e2324eb3ef64d74bd9dcd44aab1849b14ae242457702d55f5d224d70",
   "focustest_chip_hand_picked": "54ca5956d5cdbfa9d4f12feea792ba75b0c71db1b13cee87b821c37adfb7dbb2",
   "focustest_continue": "f1c510b61ce95099d80789ca27e9d141ac99ac5ed1cd20deda1bf09154c47bdb",
@@ -136,9 +137,9 @@
     <string name="focustest_right_of">%1$d / %2$d</string>
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">계획의 집중 과목</string>
-    <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
+    <string name="focustest_chip_current_single">이 과목</string>
     <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
-        <item quantity="other">%d 과목</item>
+        <item quantity="other">과목 %d개</item>
     </plurals>
     <!-- Beside "Your plan's focus": the focus is one the learner picked. -->
     <string name="focustest_chip_hand_picked">직접 선택</string>

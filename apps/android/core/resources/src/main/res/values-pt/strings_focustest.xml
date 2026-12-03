@@ -5,7 +5,8 @@
   "focustest_answer_more": "b719c04bbe34f0c647342d5aea49edfb9561f264f0ee898d8e7e15587f31c154",
   "focustest_answers_saved_title": "7938427867928839ee216d29cf0d9bc2584ba1414b096ed98f0cf9a5fb31091e",
   "focustest_change_focus": "0fd640f3d250b003c001fb7ec5f393053fc1e648b6ee09d49822f0c803ef8198",
-  "focustest_chip_current": "3ac82c6933fe7276445f355222f9ecee784dcfcd7700f52755c7ddd19f97e792",
+  "focustest_chip_current": "cdbe3fd73c5244cbf4ffa8022ea3d165f92bcc31fe2a10a9d0632763e21e7f6c",
+  "focustest_chip_current_single": "7d0c456a66c60f9e1c57fe47de7077339ef29e28982df9c6ba54f829c97ea3ee",
   "focustest_chip_declined": "070fa683f945ec6fe1963127271861b4a489095defc7455cba8ad7a072a016bd",
   "focustest_chip_hand_picked": "a5fb60ea7c0a2ed00e382a44306bfc25c42b9a891acfb354edc8be7281e336e0",
   "focustest_continue": "ea63ce15562b8e2bb83236d2ea0f4f71ec7eede4edab4c40120a88c7ef0e4590",
@@ -150,9 +151,9 @@
     <string name="focustest_right_of">%1$d de %2$d</string>
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">Foco do seu plano</string>
-    <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
+    <string name="focustest_chip_current_single">Esta matéria</string>
     <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Esta matéria</item>
+        <item quantity="one">%d matéria</item>
         <item quantity="many">Estas %d matérias</item>
         <item quantity="other">Estas %d matérias</item>
     </plurals>

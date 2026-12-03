@@ -5,7 +5,8 @@
   "focustest_answer_more": "b40b18a8196a38d9b70148b277022d0c44f0a19c3fcde7a82005695941a66a68",
   "focustest_answers_saved_title": "b5df38ffddcb2d7bd36e2c60ed26825ff3ffe9fbe6410870006eac0bff34201d",
   "focustest_change_focus": "f7294414fd872c668557b3c0c5eca92f5a1d5f1dfa73897d92afcb383fab1a4d",
-  "focustest_chip_current": "5edecb7a3b6a6cf3d2f0a164221bb4a47078a631fdd6f7c2c87d3c0d9bd10ecc",
+  "focustest_chip_current": "953eda609b34dc7253b5d9b550397268cd1660f853dde8a6761dde1d87efd6eb",
+  "focustest_chip_current_single": "40c0b2fb552a3672ce54fbb879437d46788118a81d0d3cc3a151e860fcf5f614",
   "focustest_chip_declined": "c0c16214e3a213c565bf1284f4fb0be488a7825373a23feab3a4c2335ea22f8f",
   "focustest_chip_hand_picked": "9485bb04e6c7a9e625d97fc35446c1d0226328fe91a605f0768cf4573314fa8b",
   "focustest_continue": "e2527f174106e11a8a532e54480a6dfeb1163d2f37944dc7b603664d3c333748",
@@ -150,7 +151,7 @@
     <string name="focustest_right_of">%1$d su %2$d</string>
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">Focus del tuo piano</string>
-    <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
+    <string name="focustest_chip_current_single">Questa materia</string>
     <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="one">Questa materia</item>
         <item quantity="many">Queste %d materie</item>

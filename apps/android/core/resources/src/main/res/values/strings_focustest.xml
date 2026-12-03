@@ -86,10 +86,10 @@
     <string name="focustest_right_of">%1$d of %2$d</string>
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">Your plan\'s focus</string>
-    <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
+    <string name="focustest_chip_current_single">This subject</string>
     <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="one">This subject</item>
-        <item quantity="other">These %d subjects</item>
+        <item quantity="other">These %d</item>
     </plurals>
     <!-- Beside "Your plan's focus": the focus is one the learner picked. -->
     <string name="focustest_chip_hand_picked">Your choice</string>
