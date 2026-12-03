@@ -9,6 +9,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
+import { getGoalPreparation } from "../preparation/get-goal-preparation";
 import {
   SESSION_NOW,
   SESSION_TODAY,
@@ -133,6 +134,15 @@ describe("the weekly Trickster", () => {
       checkpoint: { result: { passed: false }, retry: "open", weeklyActivity: "trickster" },
     });
 
+    if (!session.goalId) {
+      throw new Error("Expected a goal for the fight");
+    }
+
+    await expect(getGoalPreparation(session.goalId)).resolves.toMatchObject({
+      preparation: { components: { mocks: { activity: "trickster", taken: 1 } } },
+      status: "ready",
+    });
+
     await expect(
       getChallenge({ input: { timeZone: "UTC" }, planItemId: item.id }),
     ).resolves.toMatchObject({
@@ -180,6 +190,11 @@ describe("the weekly Trickster", () => {
     });
 
     expect(duplicate.completion.story).toStrictEqual(won.completion.story);
+
+    await expect(getGoalPreparation(session.goalId)).resolves.toMatchObject({
+      preparation: { components: { mocks: { activity: "trickster", taken: 1, value: 1 } } },
+      status: "ready",
+    });
 
     await expect(
       getChallenge({ input: { timeZone: "UTC" }, planItemId: item.id }),
