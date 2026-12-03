@@ -13,6 +13,7 @@ import { finishMistakeBlock } from "./_utils/finish-mistake-block";
 import { findLessonFinish, markLessonBlockDone, readFinishedLessonId } from "./_utils/lesson-block";
 import { getNetScore, getNetScoredItemIds } from "./_utils/net-score";
 import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
+import { type SessionAnswer } from "./_utils/session-answers";
 import { trackBlockCompleted } from "./_utils/session-events";
 import { gradeSessionAnswer, parseSessionItem, readRecordedAnswer } from "./_utils/session-items";
 import { type ProgressChange } from "./_utils/session-progress";
@@ -57,19 +58,17 @@ async function findMissionSource(
 }
 
 async function toCheckpointResult({
+  blockAnswers,
   blockId,
   checkpoint,
   itemIds,
   keepsStoredOrder,
-  sessionId,
-  userId,
 }: {
+  blockAnswers: readonly SessionAnswer[];
   blockId: string;
   checkpoint: CheckpointOutcome | null;
   keepsStoredOrder?: boolean;
   itemIds: string[];
-  sessionId: string;
-  userId: string;
 }): Promise<CheckpointResultView | null> {
   if (!checkpoint) {
     return null;
@@ -78,15 +77,17 @@ async function toCheckpointResult({
   const [items, attempts] = await Promise.all([
     prisma.item.findMany({ where: { id: { in: itemIds } } }),
     prisma.attempt.findMany({
-      select: { answer: true, isCorrect: true, itemId: true },
-      where: { fromLesson: false, itemId: { in: itemIds }, studySessionId: sessionId, userId },
+      select: { answer: true, id: true },
+      where: { id: { in: blockAnswers.map(({ id }) => id) } },
     }),
   ]);
 
-  const answers = attempts.flatMap((attempt) => {
+  const recorded = new Map(attempts.map(({ answer, id }) => [id, answer]));
+
+  const answers = blockAnswers.flatMap((attempt) => {
     const row = items.find((item) => item.id === attempt.itemId);
     const item = row ? parseSessionItem(row) : null;
-    const answer = readRecordedAnswer(attempt.answer);
+    const answer = readRecordedAnswer(recorded.get(attempt.id));
 
     if (!item || !answer) {
       return [];
@@ -147,12 +148,11 @@ async function finishQuestionBlock(
 
   const [checkpoint, netScore] = await Promise.all([
     toCheckpointResult({
+      blockAnswers: settlement.answers,
       blockId: owned.block.id,
       checkpoint: settlement.checkpoint,
       itemIds: answeredItemIds,
       keepsStoredOrder: !payload.shufflesOptions,
-      sessionId: owned.session.id,
-      userId: owned.userId,
     }),
     netItemIds.size > 0
       ? getNetScore({

@@ -1,5 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -18,7 +20,9 @@ import {
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { toBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
+import { type StudyAnswerResult } from "../sessions/contract";
 import { finishStudyBlock } from "../sessions/finish-study-block";
+import { getStudyBlockStory } from "../sessions/get-study-block-story";
 import { WEEKLY_TRICKSTER_QUESTIONS, getPassMark } from "./checkpoint-rules";
 import { getChallenge } from "./get-challenge";
 import { getCheckpoint } from "./get-checkpoint";
@@ -73,34 +77,34 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
 
   mockSession(user.id);
 
-  async function answer(blockId: string, verdicts: readonly boolean[]) {
-    await verdicts.reduce(async (previous, right, index) => {
-      await previous;
-
+  function answer(blockId: string, verdicts: readonly boolean[]) {
+    return verdicts.reduce(async (previous, right, index) => {
+      const answers = await previous;
       const question = questions[index];
 
       if (!question) {
         throw new Error("Expected a question for the answer");
       }
 
-      await expect(
-        answerStudyQuestion({
-          blockId,
-          input: {
-            answer: pickInBlock({ blockId, item: question, right }),
-            durationMs: 1000,
-            itemId: question.id,
-          },
-          sessionId: session.id,
-        }),
-      ).resolves.toMatchObject({ status: "ready" });
-    }, Promise.resolve());
+      const result = await answerStudyQuestion({
+        blockId,
+        input: {
+          answer: pickInBlock({ blockId, item: question, right }),
+          durationMs: 1000,
+          itemId: question.id,
+        },
+        sessionId: session.id,
+      });
+
+      expect(result).toMatchObject({ status: "ready" });
+      return [...answers, result];
+    }, Promise.resolve<StudyAnswerResult[]>([]));
   }
 
   const finish = (blockId: string) =>
     finishStudyBlock({ blockId, input: { timeZone: "UTC" }, sessionId: session.id });
 
-  return { answer, block, finish, item, session, user };
+  return { answer, block, finish, item, questions, session, user };
 }
 
 describe("the weekly Trickster", () => {
@@ -112,14 +116,14 @@ describe("the weekly Trickster", () => {
   afterEach(() => vi.useRealTimers());
 
   it("keeps earnings on loss and admits one rematch for two simultaneous starts", async () => {
-    const { answer, block, finish, item, session, user } = await setup();
+    const { answer, block, finish, item, questions, session, user } = await setup();
     await answer(block.id, [true, false, false]);
 
     const first = await finish(block.id);
 
     expect(first).toMatchObject({
       completion: {
-        checkpoint: { passed: false, total: 3, weeklyActivity: "trickster" },
+        checkpoint: { correct: 1, passed: false, total: 3, weeklyActivity: "trickster" },
         story: {
           beats: [
             { brainPower: 2, kind: "duelOutcome", outcome: "lost", passMark: 4 },
@@ -131,7 +135,11 @@ describe("the weekly Trickster", () => {
     });
 
     await expect(getCheckpoint(block.id)).resolves.toMatchObject({
-      checkpoint: { result: { passed: false }, retry: "open", weeklyActivity: "trickster" },
+      checkpoint: {
+        result: { correct: 1, passed: false, total: 3 },
+        retry: "open",
+        weeklyActivity: "trickster",
+      },
     });
 
     if (!session.goalId) {
@@ -153,7 +161,7 @@ describe("the weekly Trickster", () => {
     const start = () => startChallenge({ input: { timeZone: "UTC" }, planItemId: item.id });
     const [rematch, replay] = await Promise.all([start(), start()]);
 
-    expect(rematch).toMatchObject({ status: "ready" });
+    expect(rematch).toMatchObject({ destination: { sessionId: session.id }, status: "ready" });
     expect(replay).toStrictEqual(rematch);
 
     if (rematch.status !== "ready") {
@@ -168,13 +176,17 @@ describe("the weekly Trickster", () => {
       prisma.studySessionBlock.count({ where: { kind: "checkpoint", sessionId: session.id } }),
     ).resolves.toBe(2);
 
+    await expect(getCheckpoint(blockId)).resolves.toMatchObject({
+      checkpoint: { answeredQuestions: [], passMark: 4, result: null },
+    });
+
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + 60_000));
     await answer(blockId, [true, true, true, true]);
 
     const [won, duplicate] = await Promise.all([finish(blockId), finish(blockId)]);
 
     expect(won).toMatchObject({
-      completion: { checkpoint: { passed: true, total: 4 } },
+      completion: { checkpoint: { correct: 4, passed: true, total: 4 }, netScore: null },
       status: "ready",
     });
 
@@ -182,14 +194,38 @@ describe("the weekly Trickster", () => {
       throw new Error("Expected the win and its replay");
     }
 
+    const review = won.completion.checkpoint?.answers;
+    const winningAnswers = questions.slice(0, 4).map(({ id }) => ({ isCorrect: true, itemId: id }));
+    expect(review).toHaveLength(winningAnswers.length);
+
+    expect(review?.map(({ isCorrect, itemId }) => ({ isCorrect, itemId }))).toStrictEqual(
+      expect.arrayContaining(winningAnswers),
+    );
+
+    expect(duplicate.completion.checkpoint?.answers).toStrictEqual(review);
+
     expect(won.completion.story?.beats[0]).toMatchObject({
+      answered: 4,
       badgeId: expect.any(String),
+      correct: 4,
       kind: "duelOutcome",
       outcome: "won",
       passMark: 4,
     });
 
     expect(duplicate.completion.story).toStrictEqual(won.completion.story);
+
+    await expect(getStudyBlockStory({ blockId, sessionId: session.id })).resolves.toStrictEqual({
+      status: "ready",
+      story: won.completion.story,
+    });
+
+    await expect(getCheckpoint(blockId)).resolves.toMatchObject({
+      checkpoint: {
+        answeredQuestions: expect.arrayContaining(winningAnswers),
+        result: { correct: 4, passed: true, total: 4 },
+      },
+    });
 
     await expect(getGoalPreparation(session.goalId)).resolves.toMatchObject({
       preparation: { components: { mocks: { activity: "trickster", taken: 1, value: 1 } } },
@@ -212,6 +248,40 @@ describe("the weekly Trickster", () => {
     await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
       status: "done",
     });
+  });
+
+  it("keeps a rematch recording's transcript hidden until its questions are answered again", async () => {
+    const { answer, block, finish, item, questions } = await setup();
+    const audio = await mediaAssetFixture({ durationMs: 40_000, kind: "audio" });
+    const recording = await listeningSetFixture({ mediaAssetId: audio.id });
+    const recordingQuestions = questions.slice(0, 3);
+
+    await Promise.all(
+      recordingQuestions.map(({ id }, setPosition) =>
+        prisma.item.update({ data: { setId: recording.id, setPosition }, where: { id } }),
+      ),
+    );
+
+    await answer(block.id, [true, false, false]);
+
+    await expect(finish(block.id)).resolves.toMatchObject({
+      completion: { checkpoint: { passed: false } },
+      status: "ready",
+    });
+
+    const rematch = await startChallenge({ input: { timeZone: "UTC" }, planItemId: item.id });
+
+    if (rematch.status !== "ready") {
+      throw new Error("Expected the rematch to open");
+    }
+
+    const answers = await answer(rematch.destination.blockId, [true, true, true]);
+
+    expect(answers).toMatchObject([
+      { feedback: { transcript: null } },
+      { feedback: { transcript: null } },
+      { feedback: { transcript: expect.any(Array) } },
+    ]);
   });
 
   it("awards the Aviator glasses for a first weekly win, once", async () => {
