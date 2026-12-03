@@ -91,9 +91,14 @@ struct StageReadout<Value: View>: View {
 
   var body: some View {
     VStack(spacing: 8) {
-      value
-        .frame(minHeight: 44)
-        .accessibilityHidden(true)
+      ZStack {
+        Text(verbatim: "0")
+          .stageReadoutStyle()
+          .hidden()
+        value
+      }
+      .frame(minHeight: 44)
+      .accessibilityHidden(true)
       label
         .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
