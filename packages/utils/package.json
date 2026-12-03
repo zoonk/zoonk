@@ -5,6 +5,7 @@
   "exports": {
     "./after-first-input": "./src/after-first-input.ts",
     "./after-page-load": "./src/after-page-load.ts",
+    "./shared-import": "./src/shared-import.ts",
     "./aggregation": "./src/aggregation.ts",
     "./android-apps": "./src/android-apps.ts",
     "./apportion": "./src/apportion.ts",

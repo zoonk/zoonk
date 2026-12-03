@@ -1,8 +1,8 @@
-import { createSharedImport } from "@/lib/shared-import";
 import { afterPageLoad } from "@zoonk/utils/after-page-load";
+import { createSharedImport } from "@zoonk/utils/shared-import";
 import { type RouterTransitionType } from "next";
 
-const importSentrySdk = () => import("./sentry-sdk");
+const importSentrySdk = () => import("./sentry-browser-sdk");
 
 type SentrySdk = Awaited<ReturnType<typeof importSentrySdk>>;
 type Report = (sdk: SentrySdk) => void;

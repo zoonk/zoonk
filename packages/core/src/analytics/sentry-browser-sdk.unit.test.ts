@@ -1,6 +1,6 @@
 import { type ErrorEvent, type EventHint, init } from "@sentry/nextjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { startSentry } from "./sentry-sdk";
+import { startSentry } from "./sentry-browser-sdk";
 
 /** The SDK sends to Sentry's servers. */
 vi.mock("@sentry/nextjs", () => ({ httpClientIntegration: vi.fn(), init: vi.fn() }));

@@ -1,7 +1,7 @@
 "use client";
 
 import { getPageRetry } from "@/components/errors/page-retry";
-import { reportError } from "@/lib/sentry/report-error";
+import { reportError } from "@zoonk/core/analytics/sentry-browser";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import "./globals.css";
 import { Suspense, lazy, useEffect } from "react";

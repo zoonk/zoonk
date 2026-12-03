@@ -1,5 +1,5 @@
 import { type LessonPlayerClient } from "@/app/[lang]/learn/[lessonId]/lesson-player-client";
-import { createSharedImport } from "@/lib/shared-import";
+import { createSharedImport } from "@zoonk/utils/shared-import";
 
 export const importLessonPlayer = createSharedImport<{
   LessonPlayerClient: typeof LessonPlayerClient;

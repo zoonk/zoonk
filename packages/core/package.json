@@ -14,6 +14,7 @@
     "./analytics/events": "./src/analytics/events.ts",
     "./analytics/onboarding-progress": "./src/analytics/onboarding-progress.ts",
     "./analytics/posthog-browser": "./src/analytics/posthog-browser.ts",
+    "./analytics/sentry-browser": "./src/analytics/sentry-browser.ts",
     "./analytics/register-shared-properties": "./src/analytics/register-shared-properties.tsx",
     "./analytics/request-platform": "./src/analytics/request-platform.ts",
     "./analytics/server": "./src/analytics/server.ts",
