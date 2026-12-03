@@ -1993,6 +1993,12 @@ msgctxt "AaFZIp"
 msgid "What's your goal?"
 msgstr "Qual é o seu objetivo?"
 
+#. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
+#: src/app/[lang]/(home)/page.tsx
+msgctxt "SBEyRG"
+msgid "learn to draw portraits"
+msgstr ""
+
 #: src/app/[lang]/account-deleted-toast.tsx
 msgctxt "H30ctc"
 msgid "Your account was deleted."

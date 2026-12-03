@@ -88,7 +88,11 @@ export default async function HomePage() {
           <div className="mt-7">
             <GoalForm
               action={startPath}
-              example={goals["exam-prep"]}
+              example={t({
+                description:
+                  "Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.",
+                message: "learn to draw portraits",
+              })}
               examples={examples}
               id="goal"
               note={t("Start free, no account needed.")}

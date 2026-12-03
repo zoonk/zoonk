@@ -1,6 +1,7 @@
 "use client";
 
 import { type DuelDecision } from "@zoonk/core/checkpoints/checkpoint-contract";
+import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { CheckIcon, RotateCcwIcon, SearchCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -111,14 +112,28 @@ function Won({
 
       <StageReadouts>
         {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
-        <Shield
-          broken={facts.passMark}
+        <Readout
           label={t(
             "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}",
             { correct: facts.correct, total: String(facts.answered) },
           )}
-          segments={facts.passMark}
-        />
+          size="stage"
+        >
+          <MeterParts
+            as="span"
+            className="h-5 w-36 max-w-full gap-1 max-lg:in-[[data-slot=stage-readouts]:has(>:nth-child(3))]:w-24 [@media(height<36em)]:h-3"
+            data-slot="duel-answer-cells"
+          >
+            {Array.from({ length: facts.answered }, (_, index) => (
+              <MeterPart
+                as="span"
+                className="data-[right=true]:bg-success min-w-0"
+                data-right={index < facts.correct}
+                key={index}
+              />
+            ))}
+          </MeterParts>
+        </Readout>
         {facts.badge && <Badge />}
       </StageReadouts>
     </>

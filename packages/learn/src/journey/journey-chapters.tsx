@@ -96,10 +96,7 @@ function ChapterRow({
       </span>
       <PathRowBody>
         <span
-          className={cn(
-            "line-clamp-2 font-medium",
-            (chapter.state === "done" || chapter.writing) && "text-muted-foreground",
-          )}
+          className={cn("line-clamp-2 font-medium", chapter.writing && "text-muted-foreground")}
         >
           {title(chapter)}
         </span>

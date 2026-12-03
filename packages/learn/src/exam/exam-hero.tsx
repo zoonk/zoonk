@@ -82,6 +82,7 @@ function useDayName() {
 
 function DayLeaves() {
   const locale = useAppLocale();
+  const today = useIsoToday();
   const dayName = useDayName();
   const { exam } = useExamScreen();
 
@@ -89,7 +90,7 @@ function DayLeaves() {
     <ol className="flex shrink-0 gap-2" data-slot="exam-days">
       {exam.days.map((day, index) => (
         <li className="flex flex-col items-center gap-2" key={day.date}>
-          <DateLeaf isoDate={day.date} locale={locale} />
+          <DateLeaf isoDate={day.date} locale={locale} today={today} />
           {dayName(index) && (
             <span className="text-muted-foreground text-xs leading-none">{dayName(index)}</span>
           )}
@@ -134,6 +135,7 @@ function useComingDay(): { day: ExamDay; index: number } | null {
 function ComingDay() {
   const t = useExtracted();
   const locale = useAppLocale();
+  const today = useIsoToday();
   const dayName = useDayName();
   const formatTimeOfDay = useFormatTimeOfDay();
   const { exam } = useExamScreen();
@@ -149,7 +151,7 @@ function ComingDay() {
 
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3" data-slot="exam-coming-day">
-      <DateLeaf isoDate={coming.day.date} locale={locale} size="page" soon />
+      <DateLeaf isoDate={coming.day.date} locale={locale} size="page" soon today={today} />
       <div className="flex max-w-full flex-col gap-2 wrap-break-word">
         <p className="text-readout text-4xl">{when}</p>
         {facts.length > 0 && (

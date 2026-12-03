@@ -561,11 +561,11 @@ msgctxt "HWVgRM"
 msgid ", right group"
 msgstr ", właściwa grupa"
 
-#. Read by screen readers right after a checked card's text, so it starts with the separator.
+#. Read by screen readers right after a checked card's text, so it starts with the separator. {group} is the group this card should be sorted into.
 #: src/activities/categorize/categorize-row.tsx
-msgctxt "NTZ7fO"
-msgid ", wrong group"
-msgstr ", niewłaściwa grupa"
+msgctxt "zi3bBZ"
+msgid ", belongs in {group}"
+msgstr ""
 
 #: src/activities/categorize/categorize-sorted.tsx
 msgctxt "Y4KaZD"

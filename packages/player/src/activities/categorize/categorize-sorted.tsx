@@ -60,13 +60,16 @@ export function CategorizeSorted({
               {cards.map((item) =>
                 checkedPairs ? (
                   <CategorizeResultRow
+                    groups={groups}
                     isRight={checkedPairs[item.id] === group.id}
                     key={item.id}
+                    rightGroupId={checkedPairs[item.id] ?? item.groupId}
                     text={item.text}
                   />
                 ) : (
                   <CategorizeMoveRow
                     groupId={group.id}
+                    groups={groups}
                     id={rowId(item.id)}
                     itemId={item.id}
                     key={item.id}
