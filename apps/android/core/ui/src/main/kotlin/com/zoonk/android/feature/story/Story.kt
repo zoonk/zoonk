@@ -34,12 +34,14 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Stage
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.StepDots
+import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
 import kotlinx.coroutines.launch
 import java.util.UUID
+import kotlin.coroutines.cancellation.CancellationException
 
 /** Where no host is provided, the story still shows, silent, and marks nothing. */
 @Immutable
@@ -51,7 +53,7 @@ class StoryHost(
     val sounds: Sounds? = null,
     val markMilestoneShown: (UUID) -> Unit = {},
     val markCertificateShown: (String) -> Unit = {},
-    val wearGlasses: (suspend (BuddyGlasses) -> Unit)? = null,
+    val wearGlasses: (suspend (BuddyGlasses) -> Boolean)? = null,
 )
 
 val LocalStoryHost = staticCompositionLocalOf { StoryHost() }
@@ -103,9 +105,9 @@ fun Story(
     queue: StoryQueue? = null,
     extra: (@Composable () -> Unit)? = null,
     ending: (@Composable (StoryEnd) -> Unit)? = null,
+    fallbackEnding: (@Composable (StoryEnd) -> Unit)? = null,
     lastActions: (@Composable (main: Modifier) -> Unit)? = null,
     onDone: (() -> Unit)? = null,
-    fallbackEnding: (@Composable (StoryEnd) -> Unit)? = null,
     doneBusy: Boolean = false,
     doneNote: (@Composable () -> Unit)? = null,
     secondAction: (@Composable (StoryBeat) -> Unit)? = null,
@@ -232,17 +234,19 @@ fun Story(
         actions = headerActions,
         note = doneNote.takeIf { isLast },
         bottomBar = {
-            BeatBar(
-                beat = beat,
-                canGoBack = position > 0 || hasOpening,
-                onBack = { go(position - 1) },
-                onNext = { if (position < last) go(position + 1) else onDone?.invoke() },
-                busy = isLast && doneBusy,
-                lastActions = lastActions.takeIf { isLast },
-                second = secondAction,
-                wear = wear,
-                onView = { navigate(AppRoute.Certificate(it)) },
-            )
+            key(beat.id) {
+                BeatBar(
+                    beat = beat,
+                    canGoBack = position > 0 || hasOpening,
+                    onBack = { go(position - 1) },
+                    onNext = { if (position < last) go(position + 1) else onDone?.invoke() },
+                    busy = isLast && doneBusy,
+                    lastActions = lastActions.takeIf { isLast },
+                    second = secondAction,
+                    wear = wear,
+                    onView = { navigate(AppRoute.Certificate(it)) },
+                )
+            }
         },
     ) { padding ->
         CelebrationScope(play = arrives) {
@@ -302,19 +306,21 @@ private fun BeatBar(
     busy: Boolean,
     lastActions: (@Composable (main: Modifier) -> Unit)?,
     second: (@Composable (StoryBeat) -> Unit)?,
-    wear: (suspend () -> Unit)?,
+    wear: (suspend () -> Boolean)?,
     onView: (String) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var chosen by rememberSaveable(beat.id) { mutableStateOf(false) }
     var wearing by remember(beat.id) { mutableStateOf(false) }
+    var wearFailed by rememberSaveable(beat.id) { mutableStateOf(false) }
     val leave = if (lastActions != null) ({ chosen = true }) else onNext
     val choice = wear.takeUnless { chosen }
 
     TaskActionBar {
+        if (wearFailed && choice != null) SuggestionSaveError()
         TaskActions(back = { StepBackButton(onClick = onBack, enabled = canGoBack) }) { main ->
             if (choice != null) {
-                OutlinedButton(onClick = leave) { Text(stringResource(R.string.ceremony_not_now)) }
+                OutlinedButton(onClick = leave, enabled = !wearing) { Text(stringResource(R.string.ceremony_not_now)) }
             }
             second?.invoke(beat)
             if (beat is StoryBeat.Certificate) {
@@ -326,10 +332,19 @@ private fun BeatBar(
                         onClick = {
                             if (wearing) return@Button
                             wearing = true
+                            wearFailed = false
                             scope.launch {
-                                runCatching { choice() }
-                                wearing = false
-                                leave()
+                                val saved =
+                                    try {
+                                        choice()
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (_: Exception) {
+                                        false
+                                    } finally {
+                                        wearing = false
+                                    }
+                                if (saved) leave() else wearFailed = true
                             }
                         },
                         modifier = main,
