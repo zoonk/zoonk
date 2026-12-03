@@ -95,6 +95,7 @@ struct CheckpointScreen: View {
       }
       .navigationTitle(Text(title))
       .navigationBarTitleDisplayMode(.inline)
+      .toolbar(removing: state?.isDuel == true ? .title : nil)
       .taskClose {
         PracticeCloseButton { dismiss() }
       }
