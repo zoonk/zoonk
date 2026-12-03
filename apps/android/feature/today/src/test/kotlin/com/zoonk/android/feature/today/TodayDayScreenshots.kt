@@ -229,6 +229,10 @@ class TodayDayScreenshots {
     @Config(qualifiers = "w411dp-h1100dp-night-xxhdpi")
     fun mockExamPhoneDark() = render("today-mock-exam-phone-dark", mockExam(), schedule = true)
 
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun lessonCapWithAWaitingCheckpoint() = render("today-held-lesson", Day(capDay(held = true), listOf("allowance" to CAPPED_LESSONS)))
+
     private class Day(
         val session: JsonObject,
         val today: List<Pair<String, Any?>> = emptyList(),
