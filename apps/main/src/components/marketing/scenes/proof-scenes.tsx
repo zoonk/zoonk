@@ -1,3 +1,4 @@
+import { ProductWindow } from "@/components/public/product-window";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { VerdictBarFix, VerdictBarStruck } from "@zoonk/learn/_components/verdict-bar";
 import { AwardIcon, LockIcon, ShareIcon } from "lucide-react";
@@ -7,7 +8,6 @@ import {
   Mono,
   SceneBar,
   SceneBody,
-  SceneCard,
   SceneFacts,
   SceneHead,
   SceneRow,
@@ -54,7 +54,7 @@ export async function EssayFeedback() {
   const t = await getExtracted("marketing");
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Your essay · Second version")} />
       <SceneBody>
         <SceneTitle trail={<Mono>{t("Score")}</Mono>}>{t("By criterion")}</SceneTitle>
@@ -80,7 +80,7 @@ export async function EssayFeedback() {
           </SceneRow>
         </SceneRows>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -95,7 +95,7 @@ export async function VersionChange() {
   ];
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Since your last version")} />
       <SceneBody className="py-2">
         <SceneRows>
@@ -126,7 +126,7 @@ export async function VersionChange() {
           })}
         </SceneRows>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -134,7 +134,7 @@ export async function CertificateScene() {
   const t = await getExtracted("marketing");
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneBody className="pb-4">
         <div className="ring-border rounded-lg px-5 py-6 text-center ring-1 ring-inset">
           <AwardIcon aria-hidden="true" className="text-warning mx-auto size-8" />
@@ -160,7 +160,7 @@ export async function CertificateScene() {
         <LockIcon aria-hidden="true" className="size-4" />
         {t("Opens with a subscription")}
       </div>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -201,13 +201,13 @@ export async function EssayErrors() {
   ] as const;
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Language")} trail={<Mono>{t("3 marked")}</Mono>} />
       {errors.map(([key, error]) => (
         <div className="border-b px-5 py-4 last:border-b-0 sm:px-6" key={key}>
           {error}
         </div>
       ))}
-    </SceneCard>
+    </ProductWindow>
   );
 }

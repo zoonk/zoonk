@@ -1,3 +1,4 @@
+import { ProductWindow } from "@/components/public/product-window";
 import { getAppLocale } from "@/i18n/locale";
 import { getExampleExamDate, getExampleSet } from "@/lib/public/examples/get-example-set";
 import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
@@ -12,7 +13,6 @@ import {
   Mono,
   SceneBar,
   SceneBody,
-  SceneCard,
   SceneHead,
   SceneRow,
   SceneRows,
@@ -94,7 +94,7 @@ export async function ExamSubjects() {
   );
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={exam.headline} />
       <SceneBody>
         <ExamCountdown />
@@ -128,7 +128,7 @@ export async function ExamSubjects() {
           )}
         </SceneRows>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -172,7 +172,7 @@ export async function MistakeNotebook({ rows }: { rows?: readonly string[] }) {
   const titles = rows ?? exam.mock.review;
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Mistakes notebook")} />
       <SceneBody>
         <ol className="relative flex items-start">
@@ -230,6 +230,6 @@ export async function MistakeNotebook({ rows }: { rows?: readonly string[] }) {
           ))}
         </SceneRows>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }

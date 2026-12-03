@@ -1,3 +1,4 @@
+import { ProductWindow } from "@/components/public/product-window";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
@@ -13,16 +14,7 @@ import {
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { TextLines } from "./drawing-kit";
-import {
-  Kind,
-  Mono,
-  SceneBody,
-  SceneCard,
-  SceneHead,
-  SceneRow,
-  SceneRows,
-  TodoMark,
-} from "./scene-kit";
+import { Kind, Mono, SceneBody, SceneHead, SceneRow, SceneRows, TodoMark } from "./scene-kit";
 import { getUploadNames } from "./upload-names";
 
 async function LessonCount({ count }: { count: number }) {
@@ -53,7 +45,7 @@ async function PlanList({
   const t = await getExtracted("marketing");
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={title} trail={trail} />
       <SceneBody className="py-2">
         <SceneRows>
@@ -75,7 +67,7 @@ async function PlanList({
           ))}
         </SceneRows>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -122,7 +114,7 @@ export async function TopicCourse() {
   const [t, { topic }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={topic.name} />
       <SceneBody className="py-2">
         <ol className="flex flex-col">
@@ -143,7 +135,7 @@ export async function TopicCourse() {
           </li>
         </ol>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -153,7 +145,7 @@ export async function ShortAnswer() {
   const [t, minutes] = await Promise.all([getExtracted("marketing"), getMinutesFormatter()]);
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Short answer")} trail={<Mono>{minutes(SHORT_ANSWER_MINUTES)}</Mono>} />
       <SceneBody>
         <p className="text-title">{t("Why is the sky blue?")}</p>
@@ -164,7 +156,7 @@ export async function ShortAnswer() {
         </p>
         <TextLines className="mt-4" count={3} />
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -172,7 +164,7 @@ export async function SchoolPlan() {
   const [t, files] = await Promise.all([getExtracted("marketing"), getUploadNames()]);
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Linear algebra exam")} trail={<Mono>{t("14 days left")}</Mono>} />
       <SceneBody>
         <div className="bg-muted/60 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium">
@@ -199,7 +191,7 @@ export async function SchoolPlan() {
           </SceneRow>
         </SceneRows>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -221,7 +213,7 @@ export async function MaterialScene() {
   ] as const;
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Your material")} />
       <SceneBody className="py-2">
         <SceneRows>
@@ -244,7 +236,7 @@ export async function MaterialScene() {
         <CalendarPlusIcon aria-hidden="true" className="size-4" />
         <span className="text-sm font-semibold">{t("A plan of 6 chapters, built from these")}</span>
       </div>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -253,7 +245,7 @@ export async function PlacementResult() {
   const [first, second] = career.topics;
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Short test")} trail={<Mono>{t("8 of 10 right")}</Mono>} />
       <SceneBody className="py-2">
         <SceneRows>
@@ -280,7 +272,7 @@ export async function PlacementResult() {
           {t("Test out of a chapter")}
         </span>
       </div>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -290,7 +282,7 @@ export async function LevelResult() {
   const t = await getExtracted("marketing");
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Level test")} />
       <SceneBody>
         <span className="text-readout text-5xl">
@@ -318,6 +310,6 @@ export async function LevelResult() {
           <SceneRow lead={<StatusMark status="next" />}>{t("Your plan starts at B1")}</SceneRow>
         </SceneRows>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }

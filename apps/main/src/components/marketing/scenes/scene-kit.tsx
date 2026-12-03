@@ -1,21 +1,12 @@
 import { getAppLocale } from "@/i18n/locale";
 import { CHIP_CLASS } from "@zoonk/learn/_components/chip";
 import { KindMark, type LearnKind } from "@zoonk/learn/_components/kind-tile";
-import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatTimeOfDay, formatWeekdayName } from "@zoonk/utils/date-format";
 import { XIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type CSSProperties, type ReactNode } from "react";
-
-export function SceneCard({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn(SURFACE_CLASS, "min-w-0 overflow-hidden", className)} data-slot="scene">
-      {children}
-    </div>
-  );
-}
 
 const FACT_DOT = /\s+·\s+/u;
 

@@ -1,8 +1,9 @@
+import { ProductWindow } from "@/components/public/product-window";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
-import { Mono, SceneBar, SceneBody, SceneCard } from "./scene-kit";
+import { Mono, SceneBar, SceneBody } from "./scene-kit";
 
 const STEP_MINUTES = 4;
 
@@ -22,7 +23,7 @@ async function LessonStepCard({
   const [t, minutes] = await Promise.all([getExtracted("marketing"), getMinutesFormatter()]);
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneBody>
         <div className="flex items-center gap-3">
           <span className="grow">
@@ -53,7 +54,7 @@ async function LessonStepCard({
           {t("Check")}
         </span>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 

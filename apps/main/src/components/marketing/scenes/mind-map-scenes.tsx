@@ -1,5 +1,6 @@
+import { ProductWindow } from "@/components/public/product-window";
 import { getExtracted } from "next-intl/server";
-import { SceneBody, SceneCard, SceneHead } from "./scene-kit";
+import { SceneBody, SceneHead } from "./scene-kit";
 
 type MindMapBranch = { leaves: string[]; title: string };
 
@@ -25,7 +26,7 @@ function MindMapCard({
   title: string;
 }) {
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={title} />
       <SceneBody>
         <div className="flex flex-col items-start">
@@ -45,7 +46,7 @@ function MindMapCard({
           </ul>
         </div>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
