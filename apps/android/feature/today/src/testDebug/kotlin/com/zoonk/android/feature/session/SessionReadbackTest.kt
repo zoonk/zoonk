@@ -3,6 +3,8 @@ package com.zoonk.android.feature.session
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -49,6 +51,13 @@ class SessionReadbackTest {
     fun readBackInDarkAtLargeText() {
         assumeTrue(!System.getProperty("zoonk.shots").isNullOrEmpty())
         readBack("expanded-dark-font200")
+    }
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-night-xxhdpi", fontScale = 2f)
+    fun readBackOnAPhoneAtLargeText() {
+        assumeTrue(!System.getProperty("zoonk.shots").isNullOrEmpty())
+        readBack("phone-dark-font200")
     }
 
     private fun readBack(size: String) {
@@ -116,6 +125,7 @@ class SessionReadbackTest {
         compose.onNodeWithText("Start").assertIsDisplayed()
         compose.onNodeWithText("Stop for today").assertIsDisplayed()
         capture("readback-next-$size")
+        compose.assertUpNextActionsInOneRow()
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithText("Lesson complete").assertIsDisplayed()
         capture("readback-lesson-$size")
@@ -129,4 +139,13 @@ class SessionReadbackTest {
         val picture = compose.onRoot().captureRender().asAndroidBitmap()
         writeRender(File(folder, "$name.png").apply { parentFile?.mkdirs() }, picture)
     }
+}
+
+internal fun ComposeContentTestRule.assertUpNextActionsInOneRow() {
+    val back = onNodeWithContentDescription("Back").getUnclippedBoundsInRoot()
+    val stop = onNodeWithText("Stop for today").getUnclippedBoundsInRoot()
+    val start = onNodeWithText("Start").getUnclippedBoundsInRoot()
+    val centers = listOf(back, stop, start).map { (it.top.value + it.bottom.value) / 2 }
+    assertTrue("Back, Stop for today and Start should share a row: $centers", centers.max() - centers.min() <= 1f)
+    assertTrue("Back, Stop for today and Start should be in that order", back.right <= stop.left && stop.right <= start.left)
 }

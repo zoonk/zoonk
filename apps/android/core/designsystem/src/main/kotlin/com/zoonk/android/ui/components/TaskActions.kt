@@ -53,7 +53,7 @@ fun TaskActionBar(content: @Composable ColumnScope.() -> Unit) {
  * Main's `TaskActions` (`BottomBarActions`, `bar-actions`): [back] at the start and the main action after the others, followed
  * only by the buddy's ask. On a phone or a book's page the buttons share a line while their one-line labels fit, the main
  * action taking what the others leave, and once they don't, each takes a line of its own at the bar's full width, the main
- * one last, so a label never wraps to stay beside another. A button drawn as a glyph alone (the way back, the buddy's ask) is
+ * one last, except for a [wrappingTaskAction]. A button drawn as a glyph alone (the way back, the buddy's ask) is
  * as wide as it is tall and keeps that size, as main's `icon` buttons do. Where the bar has room (a tablet, a tablet's page
  * in a spread, a wide window), each keeps its own width, [back] at the start and the rest at the end, the main action at
  * least [MAIN_ACTION_WIDTH]. The bar's measured width decides, never the window's. The buddy's [ask] is the bar's last item on
@@ -79,7 +79,7 @@ fun TaskActions(
 }
 
 /** How [TaskActions] lays out one of its buttons; a button with none is one of the others. */
-private enum class BarRole { Start, Main, OwnLine, Ask }
+private enum class BarRole { Start, Main, OwnLine, Ask, Wrap }
 
 /** Adds [role] to the ones a button already has, so the main action can also take a line of its own ([taskOption]). */
 private fun Modifier.barItem(role: BarRole): Modifier = this then BarItemElement(role)
@@ -128,15 +128,34 @@ private object BarActionsPolicy : MeasurePolicy {
                     ownLine = BarRole.OwnLine in roles,
                     start = BarRole.Start in roles,
                     ask = BarRole.Ask in roles,
+                    wrapWidth =
+                        if (!roomy &&
+                            BarRole.Wrap in roles
+                        ) {
+                            measurable.minIntrinsicWidth(Constraints.Infinity).coerceAtMost(oneLine)
+                        } else {
+                            null
+                        },
                 )
             }
         val lines = barLines(slots, width, gap, roomy)
         val placed =
             lines.map { line ->
-                val measure = { index: Int, size: Int ->
-                    shown[index].measure(Constraints(minWidth = size, maxWidth = size))
-                }
-                val labeled = line.associate { (index, size) -> index to if (slots[index].glyph) null else measure(index, size) }
+                fun measure(
+                    index: Int,
+                    size: Int,
+                    minHeight: Int = 0,
+                ) = shown[index].measure(Constraints(minWidth = size, maxWidth = size, minHeight = minHeight))
+
+                val wrapped =
+                    line
+                        .filter { (index, size) -> slots[index].wrapWidth != null && size < slots[index].oneLine }
+                        .associate { (index, size) -> index to measure(index, size) }
+                val minHeight = wrapped.values.maxOfOrNull { it.height } ?: 0
+                val labeled =
+                    line.associate { (index, size) ->
+                        index to if (slots[index].glyph) null else wrapped[index] ?: measure(index, size, minHeight)
+                    }
                 // Larger text grows the labeled buttons past a glyph's size, so the glyph takes their height.
                 val tallest = labeled.values.maxOfOrNull { it?.height ?: 0 } ?: 0
                 line.map { (index, size) ->
@@ -180,13 +199,15 @@ internal data class BarSlot(
     val ownLine: Boolean = false,
     val start: Boolean = false,
     val ask: Boolean = false,
+    val wrapWidth: Int? = null,
 )
 
 /**
  * The lines of a [TaskActions] row [width] wide, each its buttons' indexes in [slots] and widths. A button joins the line
- * before it while all their one-line labels fit, [gap] apart. Where the bar has room ([roomy]), each keeps its own width.
+ * before it while their labels fit [gap] apart, with [BarSlot.wrapWidth] allowed to take less than its full width on a phone.
+ * Where the bar has room ([roomy]), each keeps its own width.
  * On a phone, the main action takes what the others on its line leave, and joins their line only while that leaves it
- * at least as wide as each labeled one beside it with the glyphs after it (the buddy's ask) still beside it, so it's
+ * at least as wide as each labeled answer beside it with the glyphs after it (the buddy's ask) still beside it, so it's
  * never the smaller answer; otherwise it starts a line under them. On a line without it the labeled buttons share what's
  * left equally (main's `grow`), so one alone fills its line; a glyph keeps its size.
  */
@@ -199,15 +220,15 @@ internal fun barLines(
     val after = { index: Int -> slots.drop(index + 1).takeWhile { it.glyph }.sumOf { it.oneLine + gap } }
     val needs = { line: List<Int>, index: Int ->
         val slot = slots[index]
-        val beside = line.filter { !slots[it].glyph }.maxOfOrNull { slots[it].oneLine } ?: 0
-        if (slot.main && !roomy) maxOf(slot.oneLine, beside) + after(index) else slot.oneLine
+        val beside = line.map { slots[it] }.filter { !it.glyph && it.wrapWidth == null }.maxOfOrNull { it.oneLine } ?: 0
+        if (slot.main && !roomy) maxOf(slot.oneLine, beside) + after(index) else slot.wrapWidth ?: slot.oneLine
     }
     val lines = mutableListOf<MutableList<Int>>()
     slots.forEachIndexed { index, slot ->
         val line = lines.lastOrNull()
         val alone = !roomy && (slot.ownLine || line?.any { slots[it].ownLine } == true)
         if (line != null && !alone &&
-            line.sumOf { slots[it].oneLine + gap } + needs(line, index) <= width
+            line.sumOf { (slots[it].wrapWidth ?: slots[it].oneLine) + gap } + needs(line, index) <= width
         ) {
             line.add(index)
         } else {
@@ -215,7 +236,9 @@ internal fun barLines(
         }
     }
     return lines.map { line ->
-        val left = width - line.sumOf { slots[it].oneLine } - gap * (line.size - 1)
+        val space = width - line.sumOf { slots[it].oneLine } - gap * (line.size - 1)
+        val left = space.coerceAtLeast(0)
+        var deficit = (-space).coerceAtLeast(0)
         val main = line.firstOrNull { slots[it].main }
         val growing = line.count { !slots[it].glyph }
         var rest = if (growing > 0) left % growing else 0
@@ -227,10 +250,14 @@ internal fun barLines(
                     main != null -> if (index == main) left else 0
                     else -> left / growing + if (rest-- > 0) 1 else 0
                 }
-            index to slot.oneLine + extra
+            val shrink = minOf(deficit, slot.oneLine - (slot.wrapWidth ?: slot.oneLine))
+            deficit -= shrink
+            index to slot.oneLine + extra - shrink
         }
     }
 }
+
+fun Modifier.wrappingTaskAction(): Modifier = barItem(BarRole.Wrap)
 
 /** True inside a [TaskActions], which lays out a [taskOption] itself. */
 internal val LocalInTaskActions = compositionLocalOf { false }

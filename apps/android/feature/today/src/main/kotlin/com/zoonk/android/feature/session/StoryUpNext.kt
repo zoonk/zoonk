@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.components.reached
+import com.zoonk.android.ui.components.wrappingTaskAction
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.StudyBlock
 
@@ -84,12 +85,12 @@ fun StoryUpNext(
             TaskActionBar {
                 TaskActions(back = end.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
                     if (canStop) {
-                        OutlinedButton(
+                        StopForTodayButton(
                             busy = move.pending == SessionStep.Stop,
                             onClick = mover::stop,
                             enabled = !move.busy,
-                            leadingIcon = { ButtonIcon(R.drawable.ic_stop_circle) },
-                        ) { Text(stringResource(R.string.session_next_stop)) }
+                            hasBack = end.back != null,
+                        )
                     }
                     if (limit != null) {
                         HeldSubscribe(navigator, main)
@@ -155,4 +156,20 @@ fun StoryUpNext(
             }
         }
     }
+}
+
+@Composable
+internal fun StopForTodayButton(
+    onClick: () -> Unit,
+    busy: Boolean,
+    enabled: Boolean,
+    hasBack: Boolean,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = if (hasBack) Modifier.wrappingTaskAction() else Modifier,
+        busy = busy,
+        enabled = enabled,
+        leadingIcon = { ButtonIcon(R.drawable.ic_stop_circle) },
+    ) { Text(stringResource(R.string.session_next_stop)) }
 }

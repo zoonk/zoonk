@@ -77,13 +77,11 @@ import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.NextStopState
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.Stage
 import com.zoonk.android.ui.components.StageAlign
@@ -561,12 +559,12 @@ internal fun NextStop(
                             OpeningWaitLine(opening)
                             TaskActions(back = story?.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
                                 onStop?.let {
-                                    OutlinedButton(
+                                    StopForTodayButton(
                                         busy = viewModel.busy == SessionAction.Stop,
                                         onClick = it,
                                         enabled = !busy,
-                                        leadingIcon = { ButtonIcon(R.drawable.ic_stop_circle) },
-                                    ) { Text(stringResource(R.string.session_next_stop)) }
+                                        hasBack = story?.back != null,
+                                    )
                                 }
                                 if (limit != null) HeldSubscribe(navigator, main)
                                 startsFor?.let { goal ->

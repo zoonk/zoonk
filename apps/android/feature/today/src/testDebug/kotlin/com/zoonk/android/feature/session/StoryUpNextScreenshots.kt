@@ -68,10 +68,19 @@ class StoryUpNextScreenshots {
     @Config(qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 2f)
     fun testOutNextChapterLargeText() = capture("test-out-next-chapter-font200", offer = false)
 
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun storyActionsShareARow() = capture("story-next-phone", verifyRow = true)
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-night-xxhdpi", fontScale = 2f)
+    fun storyActionsShareARowAtLargeText() = capture("story-next-phone-dark-font200", verifyRow = true)
+
     private fun capture(
         name: String,
         held: Boolean = false,
         offer: Boolean = false,
+        verifyRow: Boolean = false,
     ) {
         val app = AppContainer.preview(compose.activity)
         val completion = completion(held, offer)
@@ -96,6 +105,7 @@ class StoryUpNextScreenshots {
                 .captureRender()
                 .asAndroidBitmap()
         writeRender(File(folder, "$name.png").apply { parentFile?.mkdirs() }, bitmap)
+        if (verifyRow) compose.assertUpNextActionsInOneRow()
     }
 
     private fun completion(
