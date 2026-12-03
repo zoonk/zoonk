@@ -127,7 +127,7 @@ function createCall({ learner }: { learner: Learner }) {
       kind: "practice",
       language: "pt",
       level: "A2",
-      liveModel: "openai/gpt-live-1",
+      liveModel: "openai/gpt-live-1.1",
       minutes: 1,
       scenario: RENTING_SCENARIO,
       targetLanguage: "en",

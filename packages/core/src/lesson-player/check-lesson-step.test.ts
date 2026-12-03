@@ -1153,6 +1153,27 @@ describe(checkLessonStep, () => {
     expect(outcome).toMatchObject({ result: { isCorrect: true }, status: "checked" });
   });
 
+  it("accepts a written email address when the speaking exercise spells it out", async () => {
+    const [user, { lesson, steps }] = await Promise.all([
+      userFixture(),
+      languageLessonFixture({ sentenceText: "Is it alex at example dot com?" }),
+    ]);
+
+    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    mockSession(user.id);
+
+    const outcome = await check({
+      answer: { kind: "spokenAnswer", text: "Is it alex@example.com?" },
+      runId: run.id,
+      stepId: stepOfKind(steps, "spokenAnswer").id,
+    });
+
+    expect(outcome).toMatchObject({
+      result: { isCorrect: true, savedMistake: false, score: 1 },
+      status: "checked",
+    });
+  });
+
   it("shows a typed fallback that misses a word as the sentence typed, then as it reads", async () => {
     const { run, steps } = await setupRun();
 

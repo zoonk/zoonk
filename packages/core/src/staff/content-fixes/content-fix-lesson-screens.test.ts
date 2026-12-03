@@ -34,6 +34,7 @@ import {
   skilledLanguageLesson,
 } from "./_test-utils/content-fix-steps";
 import { mockVoice } from "./_test-utils/mock-fix-voice";
+import * as vocabulary from "./handlers/lesson-screens/vocabulary";
 import {
   listPendingFixMedia,
   produceFixIdeaIcon,
@@ -100,7 +101,38 @@ describe("publishing one reviewed lesson screen version", () => {
         },
         { check: true },
       ),
-    ).resolves.toMatchObject({ status: "checked" });
+    ).resolves.toStrictEqual({ fixes: expect.any(Array), status: "checked" });
+  });
+
+  it("checks a lesson whose kept word gets its recording while the check reads it", async () => {
+    const { lesson, steps, word } = await skilledLanguageLesson();
+    const read = vocabulary.resolveVocabulary;
+
+    vi.spyOn(vocabulary, "resolveVocabulary").mockImplementation(async (...args) => {
+      await prisma.word.update({
+        data: { audioUrl: "https://blob.test/rent.mp3" },
+        where: { id: word.id },
+      });
+
+      return read(...args);
+    });
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix(
+        {
+          changes: [
+            change(
+              lesson.id,
+              steps.map(({ id }) => ({ id })),
+            ),
+          ],
+          reason,
+        },
+        { check: true },
+      ),
+    ).resolves.toStrictEqual({ fixes: expect.any(Array), status: "checked" });
   });
 
   it("reorders, edits, removes and adds screens, remaps quotes and restores the reviewed snapshot after the retired sweep", async () => {

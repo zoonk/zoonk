@@ -6,6 +6,7 @@
   },
   "type": "module",
   "exports": {
+    "./build-catalogs": "./src/build-catalogs.ts",
     "./define-eloqnt-config": "./src/define-eloqnt-config.ts"
   },
   "scripts": {

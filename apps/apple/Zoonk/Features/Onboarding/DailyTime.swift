@@ -9,6 +9,9 @@ struct DailyTimeMenu: View {
   var stale = false
   let onPick: (Int) -> Void
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibilityWeight
+
   var body: some View {
     Menu {
       Picker(selection: Binding(get: { minutes }, set: { onPick($0) })) {
@@ -20,22 +23,35 @@ struct DailyTimeMenu: View {
         label
       }
     } label: {
-      HStack(alignment: .firstTextBaseline, spacing: 8) {
-        bigQuantity(planDurationText(minutes: Double(minutes)))
-          .typeStyle(.momentReadout)
-          .multilineTextAlignment(.leading)
-        Image(systemName: "chevron.down")
-          .typeStyle(.section)
-          .foregroundStyle(.mutedForeground)
-      }
+      // The chevron is part of the words, so a time that wraps ends with it, as main's does.
+      Text(
+        "\(time)\(Text(verbatim: "\u{00A0}"))\(chevron)"
+      )
+      .typeStyle(.momentReadout)
+      .multilineTextAlignment(.leading)
       .foregroundStyle(stale ? .mutedForeground : .primary)
     }
     .accessibilityLabel(label)
     .accessibilityValue(planDurationText(minutes: Double(minutes)))
   }
 
+  /// Main's `BigQuantity`: the units at 0.45 of the number at every text size.
+  private var time: Text {
+    BigQuantity.text(
+      planDurationText(minutes: Double(minutes)),
+      unitFont: BigQuantity.unitFont(
+        dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight,
+        beside: .momentReadout))
+  }
+
   private var label: Text {
     Text("Time a day", tableName: "Onboarding", comment: "Label of the daily study time picker")
+  }
+
+  private var chevron: Text {
+    Text(Image(systemName: "chevron.down"))
+      .font(TypeStyle.section.attributeFont)
+      .foregroundStyle(.mutedForeground)
   }
 }
 

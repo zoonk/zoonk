@@ -1,6 +1,6 @@
 import { skipAfterTimeout } from "@zoonk/testing/skip-after-timeout";
 import { installTestClock } from "@zoonk/testing/test-clock";
-import { afterAll, beforeAll, beforeEach, vi } from "vitest";
+import { afterAll, beforeEach, vi } from "vitest";
 import { boundaries, resetBoundaries } from "./src/_test-utils/test-boundaries";
 
 // Shared workers keep their pools between files; label connections before the first one opens.
@@ -39,15 +39,17 @@ Object.entries(boundaries).forEach(([path, mocks]) => {
 skipAfterTimeout();
 installTestClock();
 
-// Test files share workers, so reset their boundaries and restore their globals between files.
-beforeAll(async () => {
-  await resetBoundaries();
-});
-
-beforeEach(() => {
+// A test's mocks and spies end with it, so each test starts from the boundaries' defaults.
+beforeEach(async () => {
   vi.clearAllMocks();
+  vi.restoreAllMocks();
+  await resetBoundaries();
+  // Imported here, after a file's own mocks are registered.
+  const { keepPaceOwn } = await import("./src/plans/_test-utils/keep-pace-own");
+  await keepPaceOwn();
 });
 
+// Test files share workers, so restore their globals between files.
 afterAll(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();

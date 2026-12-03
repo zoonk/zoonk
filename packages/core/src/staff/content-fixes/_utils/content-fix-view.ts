@@ -1,7 +1,7 @@
 import { type ContentFix } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { getContentFixReviewUrl } from "../batches";
-import { contentFixChangesSchema, contentFixEffectsSchema } from "../contract";
+import { contentFixChangesSchema, readContentFixEffects } from "../contract";
 import { readContentFixMedia } from "../media-schema";
 import { type PreparedFix } from "./prepare-content-fix";
 
@@ -27,7 +27,7 @@ export function toContentFixView(fix: ContentFix) {
   return {
     batchId: fix.batchId,
     changes: contentFixChangesSchema.parse(fix.changes),
-    effects: contentFixEffectsSchema.parse(fix.effects),
+    effects: readContentFixEffects(fix),
     feedbackId: fix.feedbackId,
     id: fix.id,
     media: readContentFixMedia(fix.media),

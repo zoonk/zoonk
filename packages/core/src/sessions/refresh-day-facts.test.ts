@@ -4,7 +4,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import * as goalSkillGraph from "../learner/_utils/goal-skill-graph";
-import { keepPaceOwn } from "../plans/_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { changeGoalPlan } from "../plans/change-goal-plan";
 import { createGoalPlan } from "../plans/create-goal-plan";
@@ -70,10 +69,9 @@ async function setup(spent: number, open = true, startDate = "2020-09-28") {
 }
 
 describe("a changed day's queue and missions share its post-commit plan facts", () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2020-09-28T12:00:00Z"));
-    await keepPaceOwn();
   });
 
   afterEach(async () => {

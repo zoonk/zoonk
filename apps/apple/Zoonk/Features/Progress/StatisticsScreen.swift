@@ -171,13 +171,18 @@ private struct StatRow<Mark: View, Drawing: View>: View {
   @ViewBuilder let drawing: Drawing
 
   @ScaledMetric(relativeTo: .body) private var valueWidth = 48.0
+  /// Main's `w-6` mark column: the belt, the battery and the symbols share one width, so every
+  /// row's words start on one edge.
+  @ScaledMetric(relativeTo: .body) private var markWidth = 24.0
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.stacksContent) private var isStacked
 
   var body: some View {
     StatsSectionLink(section: section) {
       HStack(spacing: 12) {
         ListRow(title) {
           mark
+            .frame(width: markWidth, alignment: isStacked ? .leading : .center)
         } trailing: {
           HStack(spacing: 12) {
             if !dynamicTypeSize.isAccessibilitySize {
@@ -188,7 +193,9 @@ private struct StatRow<Mark: View, Drawing: View>: View {
             Text(verbatim: value)
               .typeStyle(.rowTitle)
               .foregroundStyle(Color(.foreground))
-              .frame(minWidth: valueWidth, alignment: .trailing)
+              // Beside the words, every value as wide as the widest, so the drawings end on one
+              // edge; stacked under the words, on their edge.
+              .frame(minWidth: isStacked ? nil : valueWidth, alignment: .trailing)
           }
         }
 

@@ -75,9 +75,6 @@ internal class FocusTestViewModel(
     /** Sittings entered in this visit: a proposal's answer belongs to the result before the next one. */
     private var sittings = 0
 
-    /** Which sitting of this visit is open, for its first question's analytics. */
-    val sittingsEntered get() = sittings
-
     var pressed by mutableStateOf<Pressed?>(null)
         private set
 

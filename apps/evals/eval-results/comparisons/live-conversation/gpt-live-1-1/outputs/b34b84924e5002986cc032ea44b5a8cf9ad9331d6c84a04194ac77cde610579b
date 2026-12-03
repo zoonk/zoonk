@@ -1,0 +1,69 @@
+{
+  "seconds": 37,
+  "turns": [
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Hi Marcos! It's Emma. Are you free on Saturday?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "learner",
+      "text": "Yes, I’m free on Saturday. What do you want to do?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Maybe we go to St. Lawrence Market. How is your job interview going?"
+    },
+    {
+      "objectivesMet": [
+        "Choose a plan"
+      ],
+      "speaker": "learner",
+      "text": "My interview is going good, thanks. St. Lawrence Market is a good idea; I like very much markets."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Nice, that's great to hear. We can walk and look at the food."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "learner",
+      "text": "What time and where do we meet?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "We can meet at 10 a.m. at Union Station."
+    },
+    {
+      "objectivesMet": [
+        "Agree on a time"
+      ],
+      "speaker": "learner",
+      "text": "Yes, 10 a.m. at Union Station is good for me."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Okay, see you then."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "learner",
+      "text": "Thanks, see you Saturday!"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "You're welcome. Bye!"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Take care!"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { RUNS_PER_TEST_CASE, getTaskById } from "@/tasks";
 import { getTaskResults } from "./eval-runner";
-import { EVAL_MODELS, type ModelConfig } from "./models";
+import { EVAL_MODELS, type ModelConfig, supportsModel } from "./models";
 import { getAllOutputsForTask, getOutputStatus } from "./output-loader";
 import { getTestCaseRunProgress } from "./test-case-runs";
 import { type RegisteredTask, type TaskEvalResults } from "./types";
@@ -38,20 +38,6 @@ async function getModelStatus(taskId: string, modelId: string): Promise<ModelSta
   }
 
   return "notStarted";
-}
-
-function supportsModel(task: RegisteredTask, model: ModelConfig): boolean {
-  if (
-    task.output ||
-    model.kind === "image" ||
-    model.kind === "realtime" ||
-    model.kind === "speech" ||
-    model.kind === "transcription"
-  ) {
-    return task.output === model.kind;
-  }
-
-  return model.kind === "generation" || Boolean(task.evaluate);
 }
 
 /** The models a task can still run or finish, the ones closest to a score first. */

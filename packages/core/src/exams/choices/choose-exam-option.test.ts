@@ -10,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { endLessonsAsk } from "../../lookahead/lessons-ask";
-import { keepPaceOwn } from "../../plans/_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { decidePlanChange } from "../../plans/decide-plan-change";
@@ -340,8 +339,6 @@ describe(chooseExamOption, () => {
   ])(
     "keeps newly written lessons and fills only from the current plan: $case",
     async ({ pickFirst, picks, started, undo }) => {
-      await keepPaceOwn();
-
       const [user, blueprint, course] = await Promise.all([
         userFixture(),
         choiceBlueprintFixture(),

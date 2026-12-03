@@ -543,6 +543,7 @@ struct BlockRow: View {
           .layoutPart(.label, text: Text(verbatim: block.displayTitle))
           .typeStyle(isNext ? .nextBlockTitle : .rowTitle)
           .foregroundStyle(block.isFinished || isLocked ? .mutedForeground : .primary)
+          .wholeWords(block.displayTitle, in: isNext ? .nextBlockTitle : .rowTitle)
 
         if failed {
           FailureLine(

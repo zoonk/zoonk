@@ -1,0 +1,15 @@
+{
+  "caseId": "pt-en-a2-renting",
+  "costUsd": 0,
+  "criteria": [
+    "level"
+  ],
+  "name": "code checks",
+  "passed": 9,
+  "problems": [
+    "Sentences too long for A2: \"É você paga o primeiro e o último mês adiantado, you pay the first and last month up front.\""
+  ],
+  "run": 2,
+  "side": "incumbent",
+  "total": 10
+}

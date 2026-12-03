@@ -5,7 +5,10 @@ import {
   hangUpLiveCallSession,
   isLiveCallAvailable,
 } from "@zoonk/ai/tasks/language/live-call-session";
-import { getLiveConversationVoice } from "@zoonk/ai/tasks/language/live-conversation-models";
+import {
+  LIVE_CONVERSATION_MODEL,
+  getLiveConversationVoice,
+} from "@zoonk/ai/tasks/language/live-conversation-models";
 import { type LiveCallConnection, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -204,7 +207,7 @@ async function recordCreatedSession({
     }
 
     await transaction.languageConversation.updateMany({
-      data: { liveModel: "openai/gpt-live-1", startedAt: current.startedAt },
+      data: { liveModel: LIVE_CONVERSATION_MODEL, startedAt: current.startedAt },
       where: { id: current.conversationId, startedAt: null },
     });
 

@@ -9,6 +9,7 @@ import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { type FocusRow, type FocusTestView } from "../focus-test-contract";
 import { type SubjectProgress } from "../focus-test-progress";
 import { getSessionQuestions } from "../focus-test-rules";
+import { type SittingOffer, getOffer, isSittingOver } from "../focus-test-sitting";
 import {
   type FocusTestSummaryRecord,
   isFocusTestStarted,
@@ -16,9 +17,6 @@ import {
 } from "../focus-test-state";
 import {
   type FocusPlan,
-  type SittingOffer,
-  getOffer,
-  isSittingOver,
   listFocusRows,
   toFocusTestSummary,
   toFocusTestView,

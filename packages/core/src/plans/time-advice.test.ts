@@ -11,6 +11,7 @@ import { finishGoalPlacement } from "../learner/placement/finish-goal-placement"
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { openStudyDay } from "../sessions/open-study-day";
 import { answerOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
+import { readEveryLearnersPace } from "./_test-utils/keep-pace-own";
 import { noticeWaitFixture } from "./_test-utils/notice-landing";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
@@ -1007,6 +1008,7 @@ describe(getPlanTimeAdvice, () => {
     await createSetUpGoalPlan({ goalId: goal.id, graph: library.graph });
 
     const before = await readAdvice(goal.id, EVERY_DAY);
+    readEveryLearnersPace();
     const other = await userFixture();
 
     // Other learners' slower lessons, removed after so no other test's plan reads them.

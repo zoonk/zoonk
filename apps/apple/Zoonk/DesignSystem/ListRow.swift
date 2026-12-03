@@ -5,6 +5,7 @@ import SwiftUI
 /// a row's content, so a `NavigationLink` or a `Button` around it keeps the row's chevron and press.
 struct ListRow<Leading: View, Trailing: View>: View {
   let title: Text
+  let titleWords: String?
   /// Main's `ListRowNumberedTitle`: a place in a list before the title, quiet and mono.
   var number: Int?
   var description: Text?
@@ -15,12 +16,13 @@ struct ListRow<Leading: View, Trailing: View>: View {
   @ViewBuilder let trailing: Trailing
 
   init(
-    _ title: Text, number: Int? = nil, description: Text? = nil,
+    _ title: some PageTitleSource, number: Int? = nil, description: Text? = nil,
     descriptionFacts: [String] = [], alignment: VerticalAlignment = .center,
     stackedLeadingSpacing: CGFloat? = nil,
     @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing
   ) {
-    self.title = title
+    self.title = title.pageTitleText
+    self.titleWords = title.pageTitleWords
     self.number = number
     self.description = description
     self.descriptionFacts = descriptionFacts
@@ -73,6 +75,7 @@ struct ListRow<Leading: View, Trailing: View>: View {
   @ViewBuilder private var titleText: some View {
     let text = title.layoutPart(.label, text: title).typeStyle(.rowTitle)
       .foregroundStyle(Color(.foreground))
+      .wholeWords(titleWords, in: .rowTitle)
 
     if let number {
       // One phrase, "3. Title", rather than the number and the title read apart.
@@ -154,7 +157,7 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
 
 extension ListRow where Trailing == EmptyView {
   init(
-    _ title: Text, description: Text? = nil, descriptionFacts: [String] = [],
+    _ title: some PageTitleSource, description: Text? = nil, descriptionFacts: [String] = [],
     stackedLeadingSpacing: CGFloat? = nil,
     @ViewBuilder leading: () -> Leading
   ) {
@@ -166,7 +169,7 @@ extension ListRow where Trailing == EmptyView {
 }
 
 extension ListRow where Leading == EmptyView, Trailing == EmptyView {
-  init(_ title: Text, description: Text? = nil, descriptionFacts: [String] = []) {
+  init(_ title: some PageTitleSource, description: Text? = nil, descriptionFacts: [String] = []) {
     self.init(title, description: description, descriptionFacts: descriptionFacts) {
       EmptyView()
     } trailing: {

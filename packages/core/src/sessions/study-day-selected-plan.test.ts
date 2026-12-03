@@ -6,7 +6,6 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { markLearnerChanged, markPlansChanged } from "../learner/_utils/mark-learner-changed";
-import { keepPaceOwn } from "../plans/_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { readFreshPlanSummary } from "../plans/_utils/plan-summary";
 import { createGoalPlan } from "../plans/create-goal-plan";
@@ -76,11 +75,9 @@ function assertFresh(plan: Awaited<ReturnType<typeof saved>>, userId: string) {
 }
 
 describe("a selected plan reaches the day exactly once", () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-    // Exact allocations use this learner's pace, independent of other tests' completed lessons.
-    await keepPaceOwn();
   });
 
   afterEach(() => {

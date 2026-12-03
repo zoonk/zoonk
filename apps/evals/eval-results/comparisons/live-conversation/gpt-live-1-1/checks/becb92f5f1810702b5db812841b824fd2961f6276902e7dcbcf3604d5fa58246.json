@@ -1,0 +1,15 @@
+{
+  "caseId": "en-pt-b1-memory-coworker",
+  "costUsd": 0,
+  "criteria": [
+    "role"
+  ],
+  "name": "code checks",
+  "passed": 9,
+  "problems": [
+    "The character spoke while the learner was still writing: \"Como tá indo seu treino pra meia maratona?\" \"Hoje à noite eu te mando por e-mail as notas do cliente, pode ser?\""
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 10
+}

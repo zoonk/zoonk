@@ -2,7 +2,6 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { markPlansChanged } from "../../learner/_utils/mark-learner-changed";
-import { keepPaceOwn } from "../_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "../_test-utils/plan-library";
 import { createGoalPlan } from "../create-goal-plan";
 import { PlanConflictError } from "../plan-conflict";
@@ -48,10 +47,9 @@ async function setup() {
 }
 
 describe("plan writes", () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-    await keepPaceOwn();
   });
 
   afterEach(() => {

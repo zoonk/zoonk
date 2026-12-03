@@ -107,6 +107,8 @@ type TaskResult<T = unknown> = {
   systemPrompt: string;
   initialPrompt?: { systemPrompt: string; userPrompt: string };
   probabilities?: Record<string, number>;
+  /** A realtime task's wait from each cue to the reply's first words, kept apart from what readers see. */
+  replyLatencyMs?: (number | null)[];
 };
 
 export type ClassificationOutcome = { expected: string; predicted: string | null };
@@ -257,6 +259,7 @@ export type OutputEntry = TokenUsage & {
   systemPrompt: string;
   userPrompt: string;
   probabilities?: Record<string, number>;
+  replyLatencyMs?: (number | null)[];
 };
 
 export type FailureReason = "schema" | "provider" | "other";

@@ -17,6 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
+import { readEveryLearnersPace } from "./_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPlan } from "./create-goal-plan";
 import { getGoalPlan } from "./get-goal-plan";
@@ -809,6 +810,7 @@ describe(getGoalPlan, () => {
     };
 
     const before = await read();
+    readEveryLearnersPace();
     const other = await userFixture();
 
     // Fewer samples than the all-lesson average needs, and removed after, so no other test's plan
