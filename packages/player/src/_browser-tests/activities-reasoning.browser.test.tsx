@@ -178,42 +178,81 @@ describe("reasoning activities", () => {
   });
 
   it("categorize: a misplaced item says where it belongs and why", async () => {
-    openActivity({ template: "categorize" });
-    await sortCard({ group: "Same substance", item: "Melting ice" });
-    await sortCard({ group: "New substance", item: "Rusting iron" });
-    await sortCard({ group: "Same substance", item: "Burning wood" });
+    await atViewport({ height: 844, width: 390 }, async () => {
+      const fixture = activityContentFixtures.categorize;
+      const longGroup = "New substance made through a chemical reaction";
 
-    const cards = page
-      .getByRole("region", { name: /^(?:Same|New) substance/u })
-      .getByRole("listitem");
+      openActivity({
+        content: {
+          ...fixture,
+          fields: {
+            ...fixture.fields,
+            groups: fixture.fields.groups.map((group) =>
+              group.id === "chemical" ? { ...group, label: longGroup } : group,
+            ),
+          },
+        },
+        template: "categorize",
+      });
 
-    const rows = () =>
-      cards
+      await sortCard({ group: "Same substance", item: "Melting ice" });
+      await sortCard({ group: longGroup, item: "Rusting iron" });
+      await sortCard({ group: "Same substance", item: "Burning wood" });
+
+      const board = page.getByRole("figure");
+      const cards = board.getByRole("listitem");
+
+      const rows = () => {
+        const boardTop = board.element().getBoundingClientRect().top;
+
+        return cards
+          .elements()
+          .map((row) => row.getBoundingClientRect())
+          .map(({ height, top }) => ({ height, top: top - boardTop }));
+      };
+
+      const before = rows();
+
+      const reserves = cards
         .elements()
-        .map((row) => row.getBoundingClientRect())
-        .map(({ height, top }) => ({ height, top }));
+        .map((row) =>
+          row.querySelector('[data-slot="categorize-correction"]')?.getBoundingClientRect(),
+        );
 
-    const before = rows();
+      expect(reserves).toHaveLength(3);
+      expect(reserves[0]?.height).toBeGreaterThan(0);
+      expect(new Set(reserves.map((reserve) => reserve?.height)).size).toBe(1);
 
-    await checkActivity();
-    await expectVerdict("Not quite");
+      await checkActivity();
+      await expectVerdict("Not quite");
 
-    const missed = page
-      .getByRole("region", { name: "Same substance" })
-      .getByRole("listitem")
-      .filter({ hasText: "Burning wood" });
+      const missed = page
+        .getByRole("region", { name: "Same substance" })
+        .getByRole("listitem")
+        .filter({ hasText: "Burning wood" });
 
-    await expect.element(missed.getByText("New substance", { exact: true })).toBeVisible();
+      const label = missed.getByText(longGroup, { exact: true });
+      await expect.element(label).toBeVisible();
 
-    await expect
-      .element(missed.getByText(", belongs in New substance", { exact: true }))
-      .toBeInTheDocument();
+      const lines = document.createRange();
+      lines.selectNodeContents(label.element());
+      expect(lines.getClientRects()).toHaveLength(2);
 
-    expect(rows()).toStrictEqual(before);
+      await expect
+        .element(missed.getByText(`, belongs in ${longGroup}`, { exact: true }))
+        .toBeInTheDocument();
 
-    const explain = await openExplain();
-    await expect.element(explain.getByText("Burning wood belongs in New substance.")).toBeVisible();
-    await expect.element(explain.getByText("Ash and gas form.")).toBeVisible();
+      expect(rows()).toStrictEqual(before);
+
+      await openExplain();
+      const explain = page.getByRole("dialog", { name: "Explain" });
+
+      await expect
+        .element(explain.getByText(`Burning wood belongs in ${longGroup}.`, { exact: true }))
+        .toBeVisible();
+
+      await expect.element(explain.getByText("Ash and gas form.")).toBeVisible();
+    });
   });
 
   it("categorize: math cards and groups are heard in words and drawn as math, never LaTeX", async () => {

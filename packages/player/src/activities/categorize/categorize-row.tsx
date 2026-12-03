@@ -22,13 +22,13 @@ type Group = { id: string; label: string };
 const ROW_CLASS = "flex min-h-11 w-full items-start gap-2.5 px-3 py-2.5 text-left text-sm";
 
 function CategorizeCardText({
-  rightGroup,
-  showGroup = false,
+  correction,
+  groups,
   text,
   verdict,
 }: {
-  rightGroup: string;
-  showGroup?: boolean;
+  correction?: Group;
+  groups: readonly Group[];
   text: string;
   verdict?: string;
 }) {
@@ -38,15 +38,19 @@ function CategorizeCardText({
       {verdict && <span className="sr-only">{verdict}</span>}
       <span
         aria-hidden="true"
-        className={cn(
-          "text-success-text mt-1 flex items-start gap-1.5 text-xs",
-          !showGroup && "invisible",
-        )}
+        className="text-success-text mt-1 flex items-start gap-1.5 text-xs"
         data-slot="categorize-correction"
       >
-        <ArrowRightIcon className="mt-0.5 size-3 shrink-0" />
-        <span className="min-w-0">
-          <LessonRichText text={rightGroup} />
+        <ArrowRightIcon className={cn("mt-0.5 size-3 shrink-0", !correction && "invisible")} />
+        <span className="grid min-w-0 flex-1">
+          {groups.map((group) => (
+            <span
+              className={cn("col-start-1 row-start-1 min-w-0", correction !== group && "invisible")}
+              key={group.id}
+            >
+              <LessonRichText text={group.label} />
+            </span>
+          ))}
         </span>
       </span>
     </span>
@@ -88,19 +92,19 @@ function CategorizeMoveMenu({
 
 export function CategorizeMoveRow({
   groupId,
+  groups,
   id,
   itemId,
   onMove,
   otherGroups,
-  rightGroup,
   text,
 }: {
   groupId: string;
+  groups: readonly Group[];
   id: string;
   itemId: string;
   onMove: (groupId: string) => void;
   otherGroups: readonly Group[];
-  rightGroup: string;
   text: string;
 }) {
   const { dragProps, isClickAfterDrag, isDragging } = useActivityDraggable({
@@ -136,7 +140,7 @@ export function CategorizeMoveRow({
           onPointerDown={(event) => event.preventBaseUIHandler()}
         >
           <SpokenMath>
-            <CategorizeCardText rightGroup={rightGroup} text={text} />
+            <CategorizeCardText groups={groups} text={text} />
           </SpokenMath>
 
           <ChevronsUpDown
@@ -152,16 +156,19 @@ export function CategorizeMoveRow({
 }
 
 export function CategorizeResultRow({
+  groups,
   isRight,
-  rightGroup,
+  rightGroupId,
   text,
 }: {
+  groups: readonly Group[];
   isRight: boolean;
-  rightGroup: string;
+  rightGroupId: string | undefined;
   text: string;
 }) {
   const t = useExtracted();
   const spoken = useSpokenText();
+  const correction = isRight ? undefined : groups.find((group) => group.id === rightGroupId);
 
   const verdict = isRight
     ? t({
@@ -173,7 +180,7 @@ export function CategorizeResultRow({
         description:
           "Read by screen readers right after a checked card's text, so it starts with the separator. {group} is the group this card should be sorted into.",
         message: ", belongs in {group}",
-        values: { group: spoken.inline(rightGroup) },
+        values: { group: spoken.inline(correction?.label ?? "") },
       });
 
   return (
@@ -184,12 +191,7 @@ export function CategorizeResultRow({
           isRight ? "bg-success/9" : "bg-destructive/9 in-data-arrives:animate-dip",
         )}
       >
-        <CategorizeCardText
-          rightGroup={rightGroup}
-          showGroup={!isRight}
-          text={text}
-          verdict={verdict}
-        />
+        <CategorizeCardText correction={correction} groups={groups} text={text} verdict={verdict} />
 
         {isRight ? (
           <Check
