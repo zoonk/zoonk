@@ -9,7 +9,7 @@
   "checkpoint_every_answered": "c04e7407a03368d2c56bab9d15b5118139b425faff13be6e7c1ef3c933a3e8d7",
   "checkpoint_final": "d1947843e96559e1c3da8e7a0bb03f2a72be28b4f6d01573289ca68646b60a9b",
   "checkpoint_finishing": "2b742328441edcc3b309603163ab988ef68cb173a331a1f005afcfe3e76edb51",
-  "checkpoint_he_won": "53e710e24adf851b182e2db7a9deed2ffe3c8c21c09855eb2c83e558e472cf32",
+  "checkpoint_he_won": "5e6cfd35033fce6a262b2ce5c383874f31090d52cb836065d145f4247d8a62f9",
   "checkpoint_hit": "dff92405068e689e1d5d85235bcc2d108939d8e387224bc879ed251a0e47cd73",
   "checkpoint_misses": "771b0d6890159da2df3d007afd7311fe4d4558e65f111fa251cfbf8b4344f423",
   "checkpoint_misses_value": "3622100f9e0e44d6c76513ec5347d6deaa4ff4fcdd1c9c3f0c6421d2766018c0",
@@ -149,8 +149,8 @@
     </plurals>
     <!-- Said to a screen reader once a duel against the Trickster is decided. -->
     <string name="checkpoint_you_won">Du hast gewonnen</string>
-    <!-- Said to a screen reader once the Trickster (he) won the duel. -->
-    <string name="checkpoint_he_won">Er hat gewonnen</string>
+    <!-- Said once the Trickster won the duel. Use the name the rest of the app gives the Trickster. Don't give the Trickster a gender where your language can avoid it. -->
+    <string name="checkpoint_he_won">Der Trickser hat gewonnen</string>
     <!-- Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d). -->
     <plurals name="checkpoint_right_of">
         <item quantity="one">%1$d von %2$d richtig</item>

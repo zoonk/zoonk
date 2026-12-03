@@ -9,7 +9,7 @@
   "checkpoint_every_answered": "c7eab8ee130d4d1f81968db4cd2666874371a9354af653cb0d9b791046a65dda",
   "checkpoint_final": "ac63c4e51583637da016a62efc3fe6e566b15ba4f175bf87e670ee1b7f3b39f9",
   "checkpoint_finishing": "82c95546b48eeae2df3d607ed9aa2b89d5537f82b80f1a9481e7002108171fdd",
-  "checkpoint_he_won": "0047b2f6d312dc3f1c2b0f3de5a97edf17f14d3d2f51a6f1e5f1ae65269ad9a6",
+  "checkpoint_he_won": "46104cdd440dde132efdf3e99c90e354a493726c0e7bcce43d96fcd6fa9c9b6a",
   "checkpoint_hit": "993d0936c8ba641052bf8c91cc7fbce6864c878f71420717b81a86c9eb558c22",
   "checkpoint_misses": "48274c5b4459d2ab34bf3b64103747301acde599f705621239f90d03b47058bf",
   "checkpoint_misses_value": "10c6a66dc986d1250d86b5a97fca9a3c01044d4ce651b643d45f70e4f433d586",
@@ -149,8 +149,8 @@
     </plurals>
     <!-- Said to a screen reader once a duel against the Trickster is decided. -->
     <string name="checkpoint_you_won">Sen kazandın</string>
-    <!-- Said to a screen reader once the Trickster (he) won the duel. -->
-    <string name="checkpoint_he_won">O kazandı</string>
+    <!-- Said once the Trickster won the duel. Use the name the rest of the app gives the Trickster. Don't give the Trickster a gender where your language can avoid it. -->
+    <string name="checkpoint_he_won">Hilebaz kazandı</string>
     <!-- Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d). -->
     <plurals name="checkpoint_right_of">
         <item quantity="one">%1$d / %2$d doğru</item>

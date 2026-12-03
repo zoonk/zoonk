@@ -9,7 +9,7 @@
   "checkpoint_every_answered": "ce150d31d58e3e82eed21768f23ae5c4c345ac8f4d3d27de6b784f940b610f13",
   "checkpoint_final": "95e03978ba7f7af7ab72b70ddd252d373d26b49372d603f69d35d704be351359",
   "checkpoint_finishing": "46940bd2663ef633dc78bc97f8eb0b79cea857dfacdb7decd73f401f98c8aed3",
-  "checkpoint_he_won": "1f8bb6708e00dbff8bdd7e33cf11316f58dbefe7c6258866d0034ccbff3aa203",
+  "checkpoint_he_won": "2fd556dbdbddac99d13c94b310223e83c3241b8b2ff38be6f08740d52715b8f0",
   "checkpoint_hit": "b6881a0513422047d617d0ef4fa76a0a2b7c08cbc3a68df64a04827b0a6a7949",
   "checkpoint_misses": "977f4c602b55322e618ed09f436c746b7cfd23cbb8d6c177e1b5b1bf16fcbe08",
   "checkpoint_misses_value": "cc8405952983fe79692b87f243b5965cb663d39263fc123c376634f631aa11df",
@@ -141,7 +141,7 @@
     </plurals>
     <!-- Said to a screen reader once a duel against the Trickster is decided. -->
     <string name="checkpoint_you_won">승리</string>
-    <!-- Said to a screen reader once the Trickster (he) won the duel. -->
+    <!-- Said once the Trickster won the duel. Use the name the rest of the app gives the Trickster. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="checkpoint_he_won">트릭스터 승리</string>
     <!-- Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d). -->
     <plurals name="checkpoint_right_of">

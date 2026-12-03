@@ -44,9 +44,9 @@
   "challenge_start_slow": "d1ac047fb3e2484528e2758f2b846aa1e3782e6367f53f321aef1206dad8f194",
   "challenge_today": "2e0dd987aa5899d17d30cd9d1da455447efa702bedee16b6bdf154506760f2f6",
   "challenge_tomorrow": "c1a747fc22c58848f384fd1ba33094b4109cd97608647e004f3b073c5a841307",
-  "challenge_topics_asked": "51181d4e8141d06d4804671621e584a4dce2828f41adff1a03ca3012aa12bb50",
+  "challenge_topics_asked": "5948a5cd7cc20353c96ac9d465c142ae72ff022daa2693185f46008ebedf31be",
   "challenge_topics_weekly": "5a578eb30c4f6e2a5425b265efb674ae4e4a3ce9e453a081af83079e3f3f9057",
-  "challenge_topics_will_ask": "faac86a6578ab5b1fa60b2b4abe456ec0a2d6420d3f73690c3008d7330eed784",
+  "challenge_topics_will_ask": "ce897652de49af46bb5bec50d1f05575c98d5f26f9605f1e3fa30c4389e42244",
   "challenge_undo": "3feb3fe24bcfa8c1815613a8402fb37b917da3813cbf9ff1a2769b3333ab140c",
   "challenge_weekly_detail": "23e733724cf806d7fb53fc5a83cb4fc575d6e82858892ea2d45c77d439c7e304",
   "challenge_writing": "a2b6e2da3700bb12944f7d5d12a9b3f0f64a7eb11102fafd46a83805be2486ef",
@@ -77,8 +77,10 @@
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Beyin Gücü</string>
     <string name="challenge_topics_weekly">Bu haftanın konuları</string>
-    <string name="challenge_topics_asked">Sordukları</string>
-    <string name="challenge_topics_will_ask">Soracakları</string>
+    <!-- Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
+    <string name="challenge_topics_asked">Sorduğu konular</string>
+    <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
+    <string name="challenge_topics_will_ask">Soracağı konular</string>
     <string name="challenge_today">Bugün</string>
     <string name="challenge_tomorrow">Yarın</string>
     <!-- %1$s is the day; %2$s is the time it starts, like 9:00 AM. -->

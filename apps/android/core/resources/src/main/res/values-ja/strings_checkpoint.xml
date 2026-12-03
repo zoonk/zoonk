@@ -9,7 +9,7 @@
   "checkpoint_every_answered": "ead2e452026fce18a7cc9ce8c791e40665a37aa90e1696821b5c8893a2d86b04",
   "checkpoint_final": "782f1cf0c2208ec39f27f8e3b9d510cb3f3a5a41143161358758f8102354644c",
   "checkpoint_finishing": "a2690c8c1601e0bd59cbde101c82d16ed9abcf11a74de5db29c6ea8673e48ab1",
-  "checkpoint_he_won": "67bec165ca540f7461777cc912830c08c2c15ee46d0e61a59da6dd284486eca4",
+  "checkpoint_he_won": "d6bfee1a99eff163dfe2aefad545e095d356d69b7345286c78632a206ca22c13",
   "checkpoint_hit": "16e217c0361f47a339c03252b030ec793a264f91a8a1ab5fb83179310e409a74",
   "checkpoint_misses": "a1be2023ca174d3da2ea416fea88263bbce9226c01bb47c51e4588729a8192fb",
   "checkpoint_misses_value": "86ca728e632c78125bcf9fcbd8603a553b29f45a7923225afdf78904b027f38f",
@@ -141,7 +141,7 @@
     </plurals>
     <!-- Said to a screen reader once a duel against the Trickster is decided. -->
     <string name="checkpoint_you_won">勝ちました</string>
-    <!-- Said to a screen reader once the Trickster (he) won the duel. -->
+    <!-- Said once the Trickster won the duel. Use the name the rest of the app gives the Trickster. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="checkpoint_he_won">トリックスターが勝ちました</string>
     <!-- Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d). -->
     <plurals name="checkpoint_right_of">

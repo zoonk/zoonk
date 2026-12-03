@@ -88,8 +88,8 @@
     </plurals>
     <!-- Said to a screen reader once a duel against the Trickster is decided. -->
     <string name="checkpoint_you_won">You won</string>
-    <!-- Said to a screen reader once the Trickster (he) won the duel. -->
-    <string name="checkpoint_he_won">He won</string>
+    <!-- Said once the Trickster won the duel. Use the name the rest of the app gives the Trickster. Don't give the Trickster a gender where your language can avoid it. -->
+    <string name="checkpoint_he_won">The Trickster won</string>
     <!-- Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d). -->
     <plurals name="checkpoint_right_of">
         <item quantity="one">%1$d of %2$d right</item>

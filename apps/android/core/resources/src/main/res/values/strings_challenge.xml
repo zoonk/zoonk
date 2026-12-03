@@ -22,8 +22,10 @@
     <string name="challenge_prize">+%1$s Brain Power</string>
 
     <string name="challenge_topics_weekly">This week\'s topics</string>
-    <string name="challenge_topics_asked">What he asked</string>
-    <string name="challenge_topics_will_ask">What he\'ll ask</string>
+    <!-- Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
+    <string name="challenge_topics_asked">What it asked</string>
+    <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
+    <string name="challenge_topics_will_ask">What it\'ll ask</string>
 
     <string name="challenge_today">Today</string>
     <string name="challenge_tomorrow">Tomorrow</string>
