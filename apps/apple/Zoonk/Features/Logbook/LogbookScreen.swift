@@ -274,7 +274,9 @@ private struct WeeklySummary: View {
     }
 
     return recap.phasesFinished.first.map {
-      Text("You finished \($0.name).", tableName: "Session")
+      $0.name.last.map { ".!?…".contains($0) } == true
+        ? Text("You finished \($0.name)", tableName: "Session")
+        : Text("You finished \($0.name).", tableName: "Session")
     }
   }
 

@@ -2,6 +2,7 @@ import { getAppLocale } from "@/i18n/locale";
 import { CHIP_CLASS } from "@zoonk/learn/_components/chip";
 import { KindMark, type LearnKind } from "@zoonk/learn/_components/kind-tile";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatTimeOfDay, formatWeekdayName } from "@zoonk/utils/date-format";
 import { XIcon } from "lucide-react";
@@ -16,12 +17,20 @@ export function SceneCard({ children, className }: { children: ReactNode; classN
   );
 }
 
+const FACT_DOT = /\s+·\s+/u;
+
+export function SceneFacts({ text }: { text: string }) {
+  return <FactSegments facts={text.split(FACT_DOT)} />;
+}
+
 export async function SceneHead({ title, trail }: { title: string; trail?: ReactNode }) {
   const t = await getExtracted("marketing");
 
   return (
     <div className="flex items-center gap-2 border-b px-5 py-3.5 sm:px-6">
-      <span className="line-clamp-2 min-w-0 grow text-sm font-semibold text-pretty">{title}</span>
+      <span className="min-w-0 grow text-sm font-semibold text-balance">
+        <SceneFacts text={title} />
+      </span>
       {trail ?? <span className={CHIP_CLASS}>{t("Example")}</span>}
     </div>
   );

@@ -1,16 +1,17 @@
 "use client";
 
+import { cn } from "@zoonk/ui/lib/utils";
 import { TaskClose } from "../../_components/task-close";
 import { TaskHeader, TaskHeaderBar, TaskHeaderSide } from "../../_components/task-header";
-import { TASK_HEADER_MIDDLE_CLASS } from "../../_components/task-layout";
-import { TaskFrame, type TaskFrameAside } from "../../shell/task-frame";
+import { TASK_HEADER_MIDDLE_CLASS, getTaskAsideRootProps } from "../../_components/task-layout";
+import { TaskFrame, type TaskFrameAside, TaskFrameAsidePanel } from "../../shell/task-frame";
 
 export type StoryLink = NonNullable<React.ComponentProps<typeof TaskClose>["link"]>;
 
 /**
  * A story screen's frame: the ✕, the story's dots in the header's middle, the stage and the bar.
  * `hosted` is the same frame inside a task that keeps the window's height itself (the lesson
- * player), where the story takes the room the task's own header and bar had.
+ * player), where the story takes the room the task's own header, bar and aside had.
  */
 export function StoryFrame({
   aside,
@@ -59,8 +60,14 @@ export function StoryFrame({
     );
   }
 
+  const root = aside ? getTaskAsideRootProps({ width: aside.width }) : undefined;
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col" data-slot="story-frame">
+    <div
+      className={cn("flex min-h-0 flex-1 flex-col", root?.className)}
+      data-aside={root?.["data-aside"]}
+      data-slot="story-frame"
+    >
       <TaskHeader className="bg-background sticky top-0">
         <TaskHeaderBar>
           <TaskHeaderSide align="start">
@@ -72,6 +79,8 @@ export function StoryFrame({
       </TaskHeader>
       {children}
       {bar}
+
+      {aside && <TaskFrameAsidePanel aside={aside} />}
     </div>
   );
 }

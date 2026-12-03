@@ -721,6 +721,7 @@ private struct SubjectTopicsSheet: View {
       .sheetClose { dismiss() }
     }
     .presentationDetents([.medium, .large])
+    .zoonkSheet()
   }
 
   static func title(fromMaterial: Bool) -> Text {

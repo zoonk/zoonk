@@ -14114,6 +14114,11 @@ msgid "Your first weekly summary comes this Sunday"
 msgstr "첫 주간 요약은 이번 일요일에 나와요"
 
 #: src/week/logbook-sections.tsx
+msgctxt "hmIcw1"
+msgid "You finished {name}"
+msgstr "{name}을(를) 마쳤어요."
+
+#: src/week/logbook-sections.tsx
 msgctxt "uJ3xDF"
 msgid "You finished {name}."
 msgstr "{name}을(를) 마쳤어요."

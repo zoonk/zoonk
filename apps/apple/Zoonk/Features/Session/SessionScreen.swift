@@ -504,7 +504,6 @@ private struct NextStopView: View {
   private func daySoFar(isPane: Bool) -> some View {
     Section {
       DayLine(day: day, next: next, state: stopState, arrives: story?.arrives ?? false)
-        .padding(.vertical, 16)
     }
     .listRowBackground(Color.clear)
     .listRowInsets(.init(top: 0, leading: 16, bottom: 0, trailing: 16))
@@ -619,6 +618,7 @@ private struct NextStopView: View {
       }
       .buttonStyle(.outline)
       .disabled(isOpening)
+      .containerValue(\.staysInBarRow, true)
     }
 
     if held?.offersSubscription == true {

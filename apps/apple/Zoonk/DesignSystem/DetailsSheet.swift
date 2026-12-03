@@ -9,25 +9,40 @@ struct DetailsSheet<Content: View, Footer: View>: View {
   @ViewBuilder var footer: Footer
 
   @Environment(\.dismiss) private var dismiss
-  @State private var height: CGFloat?
+  @State private var listHeight: CGFloat?
+  @State private var footerRoom: CGFloat = 0
+  @State private var homeIndicator: CGFloat = 0
 
   var body: some View {
     NavigationStack {
       ZoonkList {
         content
       }
-      // The bar over the list is its top inset; the home indicator's room the sheet adds itself.
+      // The title's bar is the list's top inset; the footer's bar is in its bottom one.
       .onScrollGeometryChange(for: CGFloat.self) { geometry in
         geometry.contentSize.height + geometry.contentInsets.top
       } action: { _, height in
-        self.height = height
+        listHeight = height
+      }
+      .onScrollGeometryChange(for: CGFloat.self) {
+        $0.contentInsets.bottom
+      } action: { _, inset in
+        footerRoom = inset
       }
       .modifier(DetailsFooter(footer: footer))
       .navigationTitle(title)
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
     }
-    .presentationDetents([height.map { .height($0) } ?? .large])
+    .onGeometryChange(for: CGFloat.self) {
+      $0.safeAreaInsets.bottom
+    } action: {
+      homeIndicator = $0
+    }
+    // The home indicator's room the sheet adds itself.
+    .presentationDetents([
+      listHeight.map { .height($0 + max(0, footerRoom - homeIndicator)) } ?? .large
+    ])
     .zoonkSheet()
   }
 }

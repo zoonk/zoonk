@@ -99,6 +99,31 @@ class StudyOpenerTest {
         }
 
     @Test
+    fun aShownMistakesPracticeStartsTheBlockNamedOnUpNext() =
+        runTest {
+            val shown =
+                decodeFixture<StudyBlock>(
+                    "study-block",
+                    "id" to blockId(1).toString(),
+                    "kind" to "practice",
+                    "screen" to "mistakesPractice",
+                    "questions" to 3,
+                )
+            val api =
+                FakeStudyApi().apply {
+                    openings = listOf(opening("mistakesPractice", "blockId" to shown.id.toString(), "sessionId" to SESSION.toString()))
+                }
+
+            val result = opener(api).startShownBlock(SESSION, day(listOf(step(0))).localDate, shown)
+
+            assertEquals(
+                MutationResult.Done(AppRoute.MistakePractice(blockId = shown.id.toString(), sessionId = SESSION.toString())),
+                result,
+            )
+            assertEquals(target("block", "blockId" to shown.id.toString()), sent(api.targets.single()))
+        }
+
+    @Test
     fun aShownBlockThatFinishedElsewhereDoesNotStartTheNewNextBlock() =
         runTest {
             val api = FakeStudyApi().apply { openings = listOf(opening("changed")) }

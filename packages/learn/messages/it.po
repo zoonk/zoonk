@@ -14114,6 +14114,11 @@ msgid "Your first weekly summary comes this Sunday"
 msgstr "Il tuo primo riepilogo settimanale arriva questa domenica"
 
 #: src/week/logbook-sections.tsx
+msgctxt "hmIcw1"
+msgid "You finished {name}"
+msgstr "Hai completato {name}"
+
+#: src/week/logbook-sections.tsx
 msgctxt "uJ3xDF"
 msgid "You finished {name}."
 msgstr "Hai completato {name}."

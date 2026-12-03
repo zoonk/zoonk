@@ -35,6 +35,7 @@ struct BarLinesLayout: Layout {
     var isMain = false
     var isGlyph = false
     var isWayBack = false
+    var staysInRow = false
   }
 
   var spacing: CGFloat
@@ -103,7 +104,8 @@ struct BarLinesLayout: Layout {
           || ideal.width <= ideal.height)
       return Slot(
         oneLine: ideal.width, isMain: isMain, isGlyph: isGlyph,
-        isWayBack: subviews[index].containerValues.isBarWayBack)
+        isWayBack: subviews[index].containerValues.isBarWayBack,
+        staysInRow: subviews[index].containerValues.staysInBarRow)
     }
 
     return Self.lines(
@@ -139,7 +141,9 @@ struct BarLinesLayout: Layout {
       let slot = slots[index]
       guard slot.isMain else { return slot.oneLine }
       if isWide { return slot.oneLine + after(index) }
-      let beside = line.filter { !slots[$0].isGlyph }.map { slots[$0].oneLine }.max() ?? 0
+      let beside =
+        line.filter { !slots[$0].isGlyph && !slots[$0].staysInRow }.map { slots[$0].oneLine }
+        .max() ?? 0
       return max(slot.oneLine, beside) + after(index)
     }
 
@@ -147,7 +151,7 @@ struct BarLinesLayout: Layout {
     let stacksEach = stacks && !slots.contains(where: \.isWayBack)
     let above =
       slots.contains(where: \.isWayBack) && !isWide
-      ? slots.indices.filter { $0 < mainAt && !slots[$0].isGlyph } : []
+      ? slots.indices.filter { $0 < mainAt && !slots[$0].isGlyph && !slots[$0].staysInRow } : []
     var lines = above.map { [$0] }
     var row: [[Int]] = []
 
@@ -214,4 +218,8 @@ extension ContainerValues {
   /// A bar's way back one screen (`StepBackButton`), which sends the bar's labeled answers to the line
   /// above (`BarLines`).
   @Entry var isBarWayBack = false
+
+  /// A labeled button that stays in the way back's row instead of taking the line above, as Up
+  /// next's "Stop for today" does on the web.
+  @Entry var staysInBarRow = false
 }

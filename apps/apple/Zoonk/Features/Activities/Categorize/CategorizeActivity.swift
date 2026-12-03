@@ -348,10 +348,10 @@ private struct CategorizeCanvas: View {
       if let symbol = mark.symbol {
         Image(systemName: symbol)
           .fontWeight(.semibold)
+          .foregroundStyle(isRight ? Color.successText : Color.destructiveText)
       }
     }
-    .foregroundStyle(color)
-    .background(color.opacity(0.15))
+    .background(color.opacity(0.15), in: .rect)
     .accessibilityElement(children: .combine)
     .accessibilityValue(mark.verdict ?? Text(verbatim: ""))
   }

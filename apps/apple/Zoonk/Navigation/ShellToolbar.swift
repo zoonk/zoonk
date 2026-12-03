@@ -12,9 +12,9 @@ struct ShellToolbar: ViewModifier {
   /// What the bar keeps beside the goal's name: its margins (20 each), the menu's padding and
   /// chevron (34), the gap the bar leaves before its next item (12), the level, the spacer (20) and
   /// the account (52). Less, and the bar sends the level and the account to its overflow menu. The
-  /// level is "Level 12" (83) in words and "12" (46) as a number.
-  @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 244
-  @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 207
+  /// level is "Level 12" (95) in words and "12" (58) as a number, each beside its 22-point belt.
+  @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 256
+  @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 219
   /// iPad's tabs in the bar, centered on it (453 with the sidebar's button), and what the name's
   /// side keeps besides: its margin (14), the menu's padding and chevron (34) and a gap (12).
   @ScaledMetric(relativeTo: .body) private var tabsInBar: CGFloat = 470

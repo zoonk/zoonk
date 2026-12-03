@@ -169,12 +169,17 @@ export function TaskFrame({
         </TaskActionBar>
       )}
 
-      {aside && (
-        <TaskAside footer={aside.footer} label={aside.label} meta={aside.meta} title={aside.title}>
-          {aside.children}
-        </TaskAside>
-      )}
+      {aside && <TaskFrameAsidePanel aside={aside} />}
     </div>
+  );
+}
+
+/** A task's aside, drawn from what its screen passes as `aside`. */
+export function TaskFrameAsidePanel({ aside }: { aside: TaskFrameAside }) {
+  return (
+    <TaskAside footer={aside.footer} label={aside.label} meta={aside.meta} title={aside.title}>
+      {aside.children}
+    </TaskAside>
   );
 }
 

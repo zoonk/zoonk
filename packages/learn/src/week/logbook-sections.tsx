@@ -63,6 +63,8 @@ export function WeekRingsSkeleton() {
   );
 }
 
+const ENDS_SENTENCE = /[.!?…]$/u;
+
 export function WeekHeader() {
   const t = useExtracted();
   const { learnerName, recap } = useLogbook();
@@ -84,7 +86,11 @@ export function WeekHeader() {
       )}
 
       {studied && finished && (
-        <StepDetail>{t("You finished {name}.", { name: finished.name })}</StepDetail>
+        <StepDetail>
+          {ENDS_SENTENCE.test(finished.name)
+            ? t("You finished {name}", { name: finished.name })
+            : t("You finished {name}.", { name: finished.name })}
+        </StepDetail>
       )}
       {!studied && recap.ready && <StepDetail>{t("Every week starts fresh.")}</StepDetail>}
     </StepHeader>

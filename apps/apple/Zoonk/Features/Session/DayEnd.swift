@@ -156,7 +156,6 @@ struct DayStopped: View {
       VStack(alignment: .leading, spacing: 24) {
         if let day {
           DayLine(day: day)
-            .frame(minHeight: 120)
         }
 
         VStack(alignment: .leading, spacing: 8) {
@@ -226,7 +225,30 @@ struct DayLine: View {
       label: Text(
         "\(done) of \(shown.count) done today", tableName: "Session",
         comment: "Spoken: the day's line of stops, how many are done of all"),
-      arrives: arrives)
+      arrives: arrives
+    )
+    .stageStartRoom()
+  }
+}
+
+/// Main's `start` stage (Up next, Done for now, Tomorrow): the line stands a set distance under the
+/// header, in a room of its own, so the title under it holds its place; a short window keeps only a
+/// little of it.
+private struct StageStartRoom: ViewModifier {
+  @Environment(\.windowHeight) private var windowHeight
+
+  func body(content: Content) -> some View {
+    content
+      .frame(minHeight: isShort ? 96 : 160)
+      .padding(.top, isShort ? 8 : min(max(32, windowHeight * 0.14), 144))
+  }
+
+  private var isShort: Bool { windowHeight > 0 && windowHeight < 36 * 16 }
+}
+
+extension View {
+  fileprivate func stageStartRoom() -> some View {
+    modifier(StageStartRoom())
   }
 }
 
@@ -424,7 +446,7 @@ private struct Tomorrow: View {
         )
         .frame(height: 2)
       }
-      .frame(minHeight: 120)
+      .stageStartRoom()
 
       VStack(alignment: .leading, spacing: 12) {
         if title != nil {
