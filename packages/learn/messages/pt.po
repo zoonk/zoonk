@@ -14116,7 +14116,7 @@ msgstr "Seu primeiro resumo semanal chega neste domingo"
 #: src/week/logbook-sections.tsx
 msgctxt "hmIcw1"
 msgid "You finished {name}"
-msgstr ""
+msgstr "Você concluiu {name}"
 
 #: src/week/logbook-sections.tsx
 msgctxt "uJ3xDF"

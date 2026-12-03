@@ -14116,7 +14116,7 @@ msgstr "Ton premier bilan de la semaine sera prêt ce dimanche"
 #: src/week/logbook-sections.tsx
 msgctxt "hmIcw1"
 msgid "You finished {name}"
-msgstr ""
+msgstr "Tu as terminé {name}"
 
 #: src/week/logbook-sections.tsx
 msgctxt "uJ3xDF"
