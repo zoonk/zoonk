@@ -52,7 +52,7 @@ function GoalExampleRow({
         <span aria-hidden="true" className="flex shrink-0 [&_svg]:size-4">
           {example.mark}
         </span>
-        <span className="text-reading min-w-0">
+        <span className="text-reading min-w-0 text-balance">
           {sentence} {example.words}
         </span>
       </a>
