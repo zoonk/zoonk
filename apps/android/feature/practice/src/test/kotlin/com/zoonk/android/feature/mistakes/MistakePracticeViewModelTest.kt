@@ -262,7 +262,7 @@ class MistakePracticeViewModelTest {
             advanceUntilIdle()
 
             assertEquals(listOf(sessionId), continued)
-            assertEquals(AppRoute.Today, viewModel.sessionMove.value.leaving)
+            assertEquals(AppRoute.Today, viewModel.sessionMover?.route?.value)
         }
 
     @Test

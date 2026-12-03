@@ -250,10 +250,7 @@ class LessonPlayerViewModel(
     val blockSessionId: String? get() = studySessionId
 
     private val mutableEnding = MutableStateFlow(LessonEnding(inSession = studySessionId != null))
-    private var sessionMover =
-        sessionSteps?.let { steps ->
-            studySessionId?.let { id -> runCatching { UUID.fromString(id) }.getOrNull() }?.let { SessionMover(steps, it, viewModelScope) }
-        }
+    internal val sessionMover = SessionMover(sessionSteps, viewModelScope)
 
     /** Written screens are available while their run is admitted. */
     val state: StateFlow<LessonPlayerState?> = mutableState.asStateFlow()
@@ -263,8 +260,6 @@ class LessonPlayerViewModel(
 
     private val mutableRedirect = MutableStateFlow<AppRoute?>(null)
     val redirect = mutableRedirect.asStateFlow()
-    private val mutableSessionMove = MutableStateFlow(SessionMove())
-    val sessionMove: StateFlow<SessionMove> = mutableSessionMove.asStateFlow()
 
     // A restored study link waits for a learner action before its start can owe preparation.
     private var activated = tapped
@@ -473,25 +468,27 @@ class LessonPlayerViewModel(
                                 .BlockWrapper(next.target),
                         ),
                 )
-            mutableSessionMove.value =
-                SessionMove(
-                    leaving =
-                        AppRoute.Lesson(
-                            next.block.lessonId.toString(),
-                            moment.sessionId.toString(),
-                            opening =
-                                com.zoonk.api.ApiRequestJson
-                                    .encodeToString(LibraryLessonStartInputOpening.serializer(), input),
-                        ),
+            sessionMover.continueWith {
+                MutationResult.Done(
+                    AppRoute.Lesson(
+                        next.block.lessonId.toString(),
+                        moment.sessionId.toString(),
+                        opening =
+                            com.zoonk.api.ApiRequestJson
+                                .encodeToString(LibraryLessonStartInputOpening.serializer(), input),
+                    ),
                 )
+            }
         } else {
-            sessionMover?.continueSession()
+            sessionId()?.let(sessionMover::continueSession)
         }
     }
 
     fun stopSession() {
-        sessionMover?.stop()
+        sessionId()?.let(sessionMover::stop)
     }
+
+    private fun sessionId(): UUID? = studySessionId?.let { id -> runCatching { UUID.fromString(id) }.getOrNull() }
 
     /** After "Try again", or once a slow-down's wait is over. */
     fun retryStart() {
@@ -896,8 +893,6 @@ class LessonPlayerViewModel(
                         val lesson = (read.state.value.value as? LessonLoad.Ready)?.lesson?.takeUnless { hosted } ?: opened
                         this@LessonPlayerViewModel.lesson = lesson
                         studySessionId = outcome.run.sessionId?.toString()
-                        sessionMover = sessionSteps?.let { steps -> outcome.run.sessionId?.let { SessionMover(steps, it, viewModelScope) } }
-                        sessionMover?.let { mover -> work.launch { mover.move.collect { mutableSessionMove.value = it } } }
                         mutableEnding.value = LessonEnding(inSession = studySessionId != null)
                         val state = playFrom(lesson, outcome.run)
                         if (sessions.current != owner) return@launch

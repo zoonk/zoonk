@@ -25,6 +25,7 @@ import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
 import com.zoonk.android.feature.mindmaps.MindMapReviewScreen
 import com.zoonk.android.feature.player.BlockStory
+import com.zoonk.android.feature.player.SessionMoveEffects
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
@@ -129,13 +130,12 @@ internal fun QuestionBlockContent(
 ) {
     val loaded by viewModel.block.collectShown()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
-    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
     val close = viewModel::close
 
     BackHandler(onBack = close)
     VisitOf(viewModel.visit)
     LaunchedEffect(closed) { if (closed) onClose() }
-    LaunchedEffect(move.leaving) { move.leaving?.let(onLeave) }
+    SessionMoveEffects(viewModel.sessionMover, onLeave)
 
     when (val state = loaded) {
         is LoadState.Loaded -> {
@@ -258,7 +258,7 @@ internal fun BlockFinished(
     onClose: () -> Unit,
     navigate: (AppRoute) -> Unit = {},
 ) {
-    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
+    val move = viewModel.sessionMover.move
 
     if (completion == null) {
         RunFinished(

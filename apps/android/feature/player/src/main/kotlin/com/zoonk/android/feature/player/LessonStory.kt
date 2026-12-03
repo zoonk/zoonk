@@ -10,13 +10,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.screen
@@ -70,9 +67,9 @@ internal fun LessonStory(
         }
 
     if (ending.inSession) {
-        val move by viewModel.sessionMove.collectAsStateWithLifecycle()
+        val move = viewModel.sessionMover.move
         val moveNote = move.failed?.let { failed -> @Composable { SessionMoveFailure(failed) } }
-        LaunchedEffect(move.leaving) { move.leaving?.let(exits::replace) }
+        SessionMoveEffects(viewModel.sessionMover, exits::replace)
         Story(
             beats = beats,
             live = true,

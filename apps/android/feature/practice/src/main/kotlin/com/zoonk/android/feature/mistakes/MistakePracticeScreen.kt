@@ -33,6 +33,8 @@ import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.LessonColumnBeforeFold
 import com.zoonk.android.feature.player.LessonTitle
+import com.zoonk.android.feature.player.SessionMove
+import com.zoonk.android.feature.player.SessionMoveEffects
 import com.zoonk.android.feature.player.SessionMoveFailure
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.steps.LessonMessage
@@ -112,10 +114,8 @@ fun MistakePracticeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
 
-    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
-
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
-    LaunchedEffect(move.leaving) { move.leaving?.let(navigator::leaveTaskFor) }
+    SessionMoveEffects(viewModel.sessionMover, navigator::leaveTaskFor)
 
     val skip = key.blockId?.let { id -> studyBlockSkip(app, navigator, route.sessionId?.toUuidOrNull(), select = { it.id == id }) }
     CompositionLocalProvider(LocalStudyBlockSkip provides (skip ?: StudyBlockSkipAction())) {
@@ -277,7 +277,7 @@ private fun PracticeDone(
     viewModel: MistakePracticeViewModel,
     navigator: AppNavigator,
 ) {
-    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
+    val move = viewModel.sessionMover?.move ?: SessionMove()
 
     if (state.unsaved || state.finishing || state.end == null) {
         RunFinished(
@@ -365,7 +365,7 @@ private fun AlreadyFixed(
             if (state.unsaved) {
                 RetryFinish(state, viewModel)
             } else {
-                val move by viewModel.sessionMove.collectAsStateWithLifecycle()
+                val move = viewModel.sessionMover?.move ?: SessionMove()
                 // Done goes on as the block's Continue would: there was nothing to practice, so the day carries on.
                 val onDone = if (viewModel.leadsOn) viewModel::continueSession else viewModel::leave
                 TaskActions { width ->
@@ -387,7 +387,7 @@ private fun NeedsUpdate(
     state: PracticeState,
     viewModel: MistakePracticeViewModel,
 ) {
-    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
+    val move = viewModel.sessionMover?.move ?: SessionMove()
     val onDone = if (viewModel.leadsOn) viewModel::continueSession else viewModel::leave
 
     val one = state.read.leftOut.size == 1

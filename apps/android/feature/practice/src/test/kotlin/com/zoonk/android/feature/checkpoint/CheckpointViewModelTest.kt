@@ -221,7 +221,7 @@ class CheckpointViewModelTest {
             fromSession.continueOn()
             advanceUntilIdle()
             assertEquals(listOf(sessionId), continued)
-            assertEquals(AppRoute.Session(sessionId = sessionId.toString()), fromSession.sessionMove.value.leaving)
+            assertEquals(AppRoute.Session(sessionId = sessionId.toString()), fromSession.sessionMover?.route?.value)
             assertEquals(false, fromSession.closed.value)
 
             val fromPlan = started()
