@@ -6,6 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -29,6 +30,7 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Checkpoint
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
@@ -40,6 +42,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -324,6 +327,8 @@ class CheckpointScreenshots {
         rightToLeft: Boolean = false,
         answers: JsonArray = defaultAnswers,
         openReview: Boolean = false,
+        story: JsonObject? = null,
+        verify: () -> Unit = {},
     ) {
         val missionKind = if (ended["kind"] == JsonPrimitive("weekly")) "weeklyChallenge" else "challenge"
         val missionDone = missionKind == "weeklyChallenge" || ended["passed"] == JsonPrimitive(true)
@@ -331,6 +336,7 @@ class CheckpointScreenshots {
             com.zoonk.android.feature.session.decodeFixture(
                 "study-block-completion",
                 "checkpoint" to JsonObject(ended + ("answers" to answers)),
+                "story" to story,
                 "missions" to missions(missionKind, missionDone),
                 "completedMissions" to JsonArray(if (missionDone) listOf(JsonPrimitive(missionKind)) else emptyList()),
                 // Core pays the day's bonus only once every mission is done, and the review mission never is here.
@@ -339,7 +345,14 @@ class CheckpointScreenshots {
                     JsonObject(
                         mapOf(
                             "energy" to JsonPrimitive(64),
-                            "level" to JsonObject(mapOf("color" to JsonPrimitive("yellow"), "level" to JsonPrimitive(3))),
+                            "level" to
+                                JsonObject(
+                                    mapOf(
+                                        "brainPower" to JsonPrimitive(3501),
+                                        "color" to JsonPrimitive("yellow"),
+                                        "level" to JsonPrimitive(3),
+                                    ),
+                                ),
                         ),
                     ),
             )
@@ -379,6 +392,7 @@ class CheckpointScreenshots {
         if (fold) rule.unfoldBook(folds)
         rule.mainClock.advanceTimeBy(10_000)
         rule.waitForIdle()
+        verify()
         if (openReview) {
             rule.onNodeWithText("See answers").tapForRender()
             rule.mainClock.advanceTimeBy(1_000)
@@ -387,6 +401,89 @@ class CheckpointScreenshots {
         val bitmap = (if (openReview) rule.onNode(isDialog()) else rule.onRoot()).captureRender().asAndroidBitmap()
         writeRender(File(folder, "$name.png"), bitmap)
     }
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun alreadyPaidDuelFreshUsesCoreRecap() =
+        showResult(
+            "already-paid-duel-fresh",
+            trickster(paidNow = false),
+            ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(2))),
+            story =
+                story(
+                    """{"id":"done","kind":"done","brainPower":30,"correct":3,"total":3,"netScore":null,"seconds":185,"taskKind":"checkpoint"}""",
+                ),
+            verify = ::assertRecap,
+        )
+
+    @Test
+    @Config(qualifiers = "w800dp-h920dp-night-xhdpi", fontScale = 2f)
+    fun alreadyPaidDuelReopenedUsesSavedRecap() =
+        show("already-paid-duel-reopened", trickster(paidNow = false, completed = true), play = ::assertRecap)
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun firstPaidDuelKeepsItsShowdownAndGlasses() {
+        showResult(
+            "first-paid-duel",
+            trickster(paidNow = true),
+            ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(2))),
+            story =
+                story(
+                    """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1","brainPower":230,"correct":3,"outcome":"won","passMark":2,"seconds":185},
+                    {"id":"glasses","kind":"milestone","key":"aviator","milestoneId":"$Q2","milestoneKind":"glasses","shownAt":null}""",
+                ),
+            verify = {
+                rule.onNodeWithText("You beat the Trickster!").assertIsDisplayed()
+                rule.onNodeWithText("+230").assertIsDisplayed()
+                rule.onNodeWithText("Trap hunter badge").assertIsDisplayed()
+            },
+        )
+        rule.onNodeWithText("Continue").tapForRender()
+        rule.onNodeWithText("Aviator glasses!").assertIsDisplayed()
+        writeRender(File(folder, "first-paid-duel-glasses.png"), rule.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun firstPaidDuelReopenedKeepsItsShowdown() =
+        show(
+            "first-paid-duel-reopened",
+            trickster(paidNow = true, completed = true),
+            play = {
+                rule.onNodeWithText("You beat the Trickster!").assertIsDisplayed()
+                rule.onNodeWithText("+230").assertIsDisplayed()
+                rule.onNodeWithText("Trap hunter badge").assertIsDisplayed()
+            },
+        )
+
+    private fun assertRecap() {
+        rule.onNodeWithText("Challenge complete").assertIsDisplayed()
+        rule.onNodeWithText("+30").assertIsDisplayed()
+        rule.onNodeWithText("3 of 3 right").assertIsDisplayed()
+        rule.onNodeWithText("You beat the Trickster!").assertDoesNotExist()
+        rule.onNodeWithText("Trap hunter badge").assertDoesNotExist()
+    }
+
+    private fun trickster(
+        paidNow: Boolean,
+        completed: Boolean = false,
+    ) = checkpoint(
+        kind = "weekly",
+        fields =
+            arrayOf(
+                "weeklyActivity" to "trickster",
+                "status" to if (completed) "completed" else "active",
+                "result" to if (completed) JsonObject(weeklyDone - "kind" - "passMark") else null,
+                "reward" to
+                    ApiJson.parseToJsonElement(
+                        """{"badge":$paidNow,"brainPower":${if (paidNow) 230 else 30},"glasses":null,"phaseComplete":false}""",
+                    ),
+            ),
+    )
+
+    private fun story(beats: String): JsonObject =
+        ApiJson.parseToJsonElement("""{"completionId":"$Q3","version":1,"beats":[$beats]}""").jsonObject
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")

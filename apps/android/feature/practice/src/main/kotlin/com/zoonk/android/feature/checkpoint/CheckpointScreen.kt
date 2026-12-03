@@ -599,7 +599,6 @@ private fun Duel.outcome(): Outcome? =
     state.completion?.checkpoint?.let { Outcome(it.correct.toInt(), it.total.toInt(), it.passed) }
         ?: read.checkpoint.result?.let { Outcome(it.correct.toInt(), it.total.toInt(), it.passed) }
 
-/** A duel ends on the Trickster's own screen; a set of questions with no duel, or one whose questions were removed, as any task does. */
 @Composable
 internal fun DuelResult(
     duel: Duel,
@@ -609,7 +608,7 @@ internal fun DuelResult(
 ) {
     val outcome = duel.outcome()
     if (duel.read.isDuel && outcome != null) {
-        ShowdownResult(duel, outcome, viewModel, app, navigator)
+        DuelEndStory(duel, outcome, viewModel, app, navigator)
     } else {
         PlainResult(duel, viewModel, app, navigator)
     }
@@ -617,7 +616,7 @@ internal fun DuelResult(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ShowdownResult(
+private fun DuelEndStory(
     duel: Duel,
     outcome: Outcome,
     viewModel: CheckpointViewModel,
@@ -629,25 +628,7 @@ private fun ShowdownResult(
     val rematch = if (won) null else duelRematch(duel)
     val answers = completion?.checkpoint?.answers.orEmpty()
     var reviewing by rememberSaveable { mutableStateOf(false) }
-    val beats =
-        remember(completion, outcome) {
-            val showdown =
-                StoryBeat.DuelOutcome(
-                    id = "duel:${duel.read.checkpoint.blockId}",
-                    won = won,
-                    correct = outcome.correct,
-                    answered = outcome.total,
-                    passMark = duel.read.passMark,
-                    brainPower = earnedBrainPower(duel, won),
-                    badge = won && duel.read.checkpoint.reward.badge,
-                )
-            val told = completion?.storyBeats(StoryTask.Checkpoint).orEmpty()
-            when {
-                completion == null -> listOf(showdown)
-                told.any { it is StoryBeat.DuelOutcome } -> told
-                else -> listOf(showdown) + told.filterNot { it is StoryBeat.Done }
-            }
-        }
+    val beats = remember(duel.read, completion, outcome) { duel.endBeats(outcome) }
 
     Story(
         beats = beats,
@@ -657,7 +638,7 @@ private fun ShowdownResult(
         queue = completion?.queue,
         onDone = viewModel::close,
         secondAction = { beat ->
-            if (beat is StoryBeat.DuelOutcome && answers.isNotEmpty()) {
+            if ((beat is StoryBeat.DuelOutcome || beat is StoryBeat.Done) && answers.isNotEmpty()) {
                 OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_review)) }
             }
         },
@@ -671,6 +652,38 @@ private fun ShowdownResult(
             }
         }
     }
+}
+
+private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
+    val completion = state.completion
+    val told = completion?.storyBeats(StoryTask.Checkpoint).orEmpty()
+    val opening = told.firstOrNull()
+    if (completion?.story != null && (opening is StoryBeat.Done || opening is StoryBeat.DuelOutcome)) return told
+
+    val checkpoint = read.checkpoint
+    if (completion == null && outcome.passed && !checkpoint.reward.badge) {
+        return listOf(
+            StoryBeat.Done(
+                id = "done:${checkpoint.blockId}",
+                task = StoryTask.Checkpoint,
+                brainPower = checkpoint.reward.brainPower,
+                correct = outcome.correct,
+                total = outcome.total,
+            ),
+        )
+    }
+
+    val showdown =
+        StoryBeat.DuelOutcome(
+            id = "duel:${checkpoint.blockId}",
+            won = outcome.passed,
+            correct = outcome.correct,
+            answered = outcome.total,
+            passMark = read.passMark,
+            brainPower = earnedBrainPower(this, outcome.passed),
+            badge = outcome.passed && checkpoint.reward.badge,
+        )
+    return listOf(showdown) + told.filterNot { it is StoryBeat.Done }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
