@@ -191,6 +191,27 @@ describe(getStudyReminderForAdmin, () => {
 });
 
 describe("study reminder offer", () => {
+  it("keeps the offer available after an already enabled reminder is turned off", async () => {
+    const user = await accountLearner();
+    await updateStudyReminder({ emailOn: true, locale: "en" });
+
+    await expect(claimStudyReminderOffer({ locale: "en" })).resolves.toStrictEqual({
+      claimed: false,
+      status: "ready",
+    });
+
+    await expect(
+      prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+    ).resolves.toMatchObject({ offeredAt: null });
+
+    await updateStudyReminder({ emailOn: false, locale: "en" });
+
+    await expect(claimStudyReminderOffer({ locale: "en" })).resolves.toStrictEqual({
+      claimed: true,
+      status: "ready",
+    });
+  });
+
   it("is claimed once, creating the row", async () => {
     const user = await accountLearner();
 

@@ -91,7 +91,7 @@ function useDayEnd(firstVisit: boolean) {
   const go = (next: number) => {
     const fresh = firstVisit && next > furthest;
 
-    if (screens[next] === "dayTomorrow") {
+    if (asksReminder && screens[next] === "dayTomorrow") {
       claim.claimOnce();
     }
 
