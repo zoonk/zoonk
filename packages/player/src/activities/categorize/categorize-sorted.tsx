@@ -57,11 +57,17 @@ export function CategorizeSorted({
               isEmpty={cards.length === 0}
               key={group.id}
             >
-              {cards.map((item) =>
-                checkedPairs ? (
+              {cards.map((item) => {
+                const rightGroupId = checkedPairs?.[item.id] ?? item.groupId;
+
+                const rightGroup =
+                  groups.find((candidate) => candidate.id === rightGroupId)?.label ?? "";
+
+                return checkedPairs ? (
                   <CategorizeResultRow
                     isRight={checkedPairs[item.id] === group.id}
                     key={item.id}
+                    rightGroup={rightGroup}
                     text={item.text}
                   />
                 ) : (
@@ -72,10 +78,11 @@ export function CategorizeSorted({
                     key={item.id}
                     onMove={(groupId) => onMove(item.id, groupId)}
                     otherGroups={groups.filter((other) => other.id !== group.id)}
+                    rightGroup={rightGroup}
                     text={item.text}
                   />
-                ),
-              )}
+                );
+              })}
             </CategorizeGroupList>
           );
         })}

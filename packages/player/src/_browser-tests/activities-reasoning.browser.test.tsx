@@ -182,8 +182,35 @@ describe("reasoning activities", () => {
     await sortCard({ group: "Same substance", item: "Melting ice" });
     await sortCard({ group: "New substance", item: "Rusting iron" });
     await sortCard({ group: "Same substance", item: "Burning wood" });
+
+    const cards = page
+      .getByRole("region", { name: /^(?:Same|New) substance/u })
+      .getByRole("listitem");
+
+    const rows = () =>
+      cards
+        .elements()
+        .map((row) => row.getBoundingClientRect())
+        .map(({ height, top }) => ({ height, top }));
+
+    const before = rows();
+
     await checkActivity();
     await expectVerdict("Not quite");
+
+    const missed = page
+      .getByRole("region", { name: "Same substance" })
+      .getByRole("listitem")
+      .filter({ hasText: "Burning wood" });
+
+    await expect.element(missed.getByText("New substance", { exact: true })).toBeVisible();
+
+    await expect
+      .element(missed.getByText(", belongs in New substance", { exact: true }))
+      .toBeInTheDocument();
+
+    expect(rows()).toStrictEqual(before);
+
     const explain = await openExplain();
     await expect.element(explain.getByText("Burning wood belongs in New substance.")).toBeVisible();
     await expect.element(explain.getByText("Ash and gas form.")).toBeVisible();

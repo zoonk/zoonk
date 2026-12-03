@@ -2,6 +2,7 @@
 
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { SpokenMath } from "@zoonk/learn/rich-text/spoken-math";
+import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,14 +12,46 @@ import {
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
 import { cn } from "@zoonk/ui/lib/utils";
-import { Check, ChevronsUpDown, X } from "lucide-react";
+import { ArrowRightIcon, Check, ChevronsUpDown, X } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useActivityDraggable } from "../_components/activity-drag-drop";
 import { rowDragId } from "./categorize-drag-ids";
 
 type Group = { id: string; label: string };
 
-const ROW_CLASS = "flex min-h-11 w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm";
+const ROW_CLASS = "flex min-h-11 w-full items-start gap-2.5 px-3 py-2.5 text-left text-sm";
+
+function CategorizeCardText({
+  rightGroup,
+  showGroup = false,
+  text,
+  verdict,
+}: {
+  rightGroup: string;
+  showGroup?: boolean;
+  text: string;
+  verdict?: string;
+}) {
+  return (
+    <span className="min-w-0 flex-1">
+      <LessonRichText text={text} />
+      {verdict && <span className="sr-only">{verdict}</span>}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "text-success-text mt-1 flex items-start gap-1.5 text-xs",
+          !showGroup && "invisible",
+        )}
+        data-slot="categorize-correction"
+      >
+        <ArrowRightIcon className="mt-0.5 size-3 shrink-0" />
+        <span className="min-w-0">
+          <LessonRichText text={rightGroup} />
+        </span>
+      </span>
+    </span>
+  );
+}
 
 function CategorizeMoveMenu({
   onMove,
@@ -59,6 +92,7 @@ export function CategorizeMoveRow({
   itemId,
   onMove,
   otherGroups,
+  rightGroup,
   text,
 }: {
   groupId: string;
@@ -66,6 +100,7 @@ export function CategorizeMoveRow({
   itemId: string;
   onMove: (groupId: string) => void;
   otherGroups: readonly Group[];
+  rightGroup: string;
   text: string;
 }) {
   const { dragProps, isClickAfterDrag, isDragging } = useActivityDraggable({
@@ -100,13 +135,14 @@ export function CategorizeMoveRow({
           onMouseDown={(event) => event.preventBaseUIHandler()}
           onPointerDown={(event) => event.preventBaseUIHandler()}
         >
-          <span className="min-w-0 flex-1">
-            <SpokenMath>
-              <LessonRichText text={text} />
-            </SpokenMath>
-          </span>
+          <SpokenMath>
+            <CategorizeCardText rightGroup={rightGroup} text={text} />
+          </SpokenMath>
 
-          <ChevronsUpDown aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
+          <ChevronsUpDown
+            aria-hidden="true"
+            className="text-muted-foreground mt-0.5 size-4 shrink-0"
+          />
         </DropdownMenuTrigger>
       </li>
 
@@ -115,8 +151,17 @@ export function CategorizeMoveRow({
   );
 }
 
-export function CategorizeResultRow({ isRight, text }: { isRight: boolean; text: string }) {
+export function CategorizeResultRow({
+  isRight,
+  rightGroup,
+  text,
+}: {
+  isRight: boolean;
+  rightGroup: string;
+  text: string;
+}) {
   const t = useExtracted();
+  const spoken = useSpokenText();
 
   const verdict = isRight
     ? t({
@@ -126,12 +171,12 @@ export function CategorizeResultRow({ isRight, text }: { isRight: boolean; text:
       })
     : t({
         description:
-          "Read by screen readers right after a checked card's text, so it starts with the separator.",
-        message: ", wrong group",
+          "Read by screen readers right after a checked card's text, so it starts with the separator. {group} is the group this card should be sorted into.",
+        message: ", belongs in {group}",
+        values: { group: spoken.inline(rightGroup) },
       });
 
   return (
-    // The tinted row sits inside its item, as a card's button does, so a check changes no row's height.
     <li className="first:*:rounded-t-lg last:*:rounded-b-lg">
       <p
         className={cn(
@@ -139,20 +184,22 @@ export function CategorizeResultRow({ isRight, text }: { isRight: boolean; text:
           isRight ? "bg-success/9" : "bg-destructive/9 in-data-arrives:animate-dip",
         )}
       >
-        <span className="min-w-0 flex-1">
-          <LessonRichText text={text} />
-          <span className="sr-only">{verdict}</span>
-        </span>
+        <CategorizeCardText
+          rightGroup={rightGroup}
+          showGroup={!isRight}
+          text={text}
+          verdict={verdict}
+        />
 
         {isRight ? (
           <Check
             aria-hidden="true"
-            className="text-success-text in-data-arrives:animate-draw size-4 shrink-0 [--draw-from:-24]"
+            className="text-success-text in-data-arrives:animate-draw mt-0.5 size-4 shrink-0 [--draw-from:-24]"
           />
         ) : (
           <X
             aria-hidden="true"
-            className="text-destructive-text in-data-arrives:animate-draw size-4 shrink-0"
+            className="text-destructive-text in-data-arrives:animate-draw mt-0.5 size-4 shrink-0"
           />
         )}
       </p>
