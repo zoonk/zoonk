@@ -1,10 +1,11 @@
+import { type HeldStart } from "@zoonk/core/sessions/completion-queue-contract";
 import { type TodayView } from "@zoonk/core/view-models/today/get-today-view";
 import { findShownAllowance } from "../_components/allowance-item";
 import { type DayStep } from "../session/session-types";
 import { isFinished } from "./today-queue";
 
 type CapDay = Pick<TodayView, "allowance"> & {
-  session: { blocks: readonly DayStep[]; nextPosition: number | null };
+  session: { blocks: readonly DayStep[]; held: HeldStart | null; nextPosition: number | null };
 };
 
 /** A new lesson needs an allowance to start; one already started or finished doesn't. */
@@ -22,7 +23,8 @@ export function getLessonAllowance(today: Pick<TodayView, "allowance">) {
 
 /**
  * The positions of the blocks a learner can't start at the cap. Next skips them, so the next block
- * is one the learner can start, unless nothing else is left: then it's capped too.
+ * is one the learner can start, unless core holds it because nothing else can start: then it's
+ * capped too.
  */
 export function getCappedPositions(today: CapDay): ReadonlySet<number> {
   const allowance = getLessonAllowance(today);
@@ -31,13 +33,13 @@ export function getCappedPositions(today: CapDay): ReadonlySet<number> {
     return new Set();
   }
 
-  const { blocks, nextPosition } = today.session;
-  const open = blocks.filter((block) => !isFinished(block));
-  const nextIsOnlyWay = open.every((block) => needsAdmission(block));
+  const { blocks, held, nextPosition } = today.session;
 
   return new Set(
-    open.flatMap((block) =>
-      needsAdmission(block) && (block.position !== nextPosition || nextIsOnlyWay)
+    blocks.flatMap((block) =>
+      !isFinished(block) &&
+      needsAdmission(block) &&
+      (block.position !== nextPosition || held !== null)
         ? [block.position]
         : [],
     ),
