@@ -4,6 +4,7 @@ import { useRouter } from "@/i18n/navigation";
 import { GOAL_PARAM, getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import {
+  GOAL_FIELD_STACKED_CLASS,
   GoalField,
   GoalFieldExample,
   GoalFieldLabel,
@@ -114,7 +115,10 @@ export function GoalForm({
       <GoalField
         action={action}
         aria-busy={sending}
-        className="flex-col items-stretch sm:flex-row sm:flex-wrap sm:items-end sm:justify-end"
+        className={cn(
+          GOAL_FIELD_STACKED_CLASS,
+          "flex-col items-stretch sm:flex-row sm:flex-wrap sm:items-end sm:justify-end sm:gap-2 sm:p-3",
+        )}
         id={id}
         method="get"
         onSubmit={(event) => {
