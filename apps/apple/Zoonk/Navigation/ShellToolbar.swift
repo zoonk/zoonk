@@ -15,8 +15,8 @@ struct ShellToolbar: ViewModifier {
   /// level is "Level 12" (95) in words and "12" (58) as a number, each beside its 22-point belt.
   @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 256
   @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 219
-  private let tabsInBar: CGFloat = 500
-  private let besideNameByTabs: CGFloat = 68
+  private let tabsInBar: CGFloat = 470
+  private let besideNameByTabs: CGFloat = 60
   @ScaledMetric(relativeTo: .body) private var barEndWithLevelInWords: CGFloat = 196
   @ScaledMetric(relativeTo: .body) private var shortestName: CGFloat = 96
 
@@ -101,10 +101,7 @@ struct ShellToolbar: ViewModifier {
 
       if learner.summary.value?.level != nil {
         level
-
-        if tabBarPlacement != .topBar {
-          ToolbarSpacer(.fixed, placement: .topBarTrailing)
-        }
+        ToolbarSpacer(.fixed, placement: .topBarTrailing)
       }
 
       account
