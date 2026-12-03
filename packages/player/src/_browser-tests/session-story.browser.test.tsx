@@ -1,7 +1,7 @@
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { LevelCheckOfferCard } from "@zoonk/learn/session/level-check-offer";
 import { type StoryMoment } from "@zoonk/learn/session/session-types";
-import { SessionStory } from "@zoonk/learn/session/story/session-story";
+import { SessionStory, StoryReadback } from "@zoonk/learn/session/story/session-story";
 import { type StoryBeat } from "@zoonk/learn/session/story/story-beats";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -76,5 +76,39 @@ describe("a session lesson's story", () => {
     expect(dismiss).toHaveBeenCalledOnce();
     await page.getByRole("button", { name: /^Continue/u }).click();
     expect(next).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the belt and its first level on one screen when reread from Up next", async () => {
+    render(
+      <LearnProvider adapters={ADAPTERS}>
+        <StoryReadback
+          beats={[
+            DONE,
+            { brainPower: 7500, color: "orange", id: "level", kind: "level", level: 1 },
+            {
+              id: "belt",
+              key: "orange",
+              kind: "milestone",
+              milestoneId: "orange",
+              milestoneKind: "belt",
+              shownAt: null,
+            },
+          ]}
+          buddy={null}
+          exitHref="/today"
+          goalId="goal"
+          renderEnd={({ back }) => (
+            <button onClick={back ?? undefined} type="button">
+              Back to rewards
+            </button>
+          )}
+        />
+      </LearnProvider>,
+    );
+
+    await page.getByRole("button", { name: "Back to rewards" }).click();
+    await expect.element(page.getByRole("heading", { name: "Orange belt!" })).toBeVisible();
+    await page.getByRole("button", { name: "Previous screen" }).click();
+    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
   });
 });
