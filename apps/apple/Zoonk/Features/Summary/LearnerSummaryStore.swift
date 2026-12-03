@@ -36,7 +36,7 @@ final class LearnerSummaryStore {
     }
   }
 
-  var buddyTabName: String? {
+  var buddyTabName: String {
     if let name = summary.value?.buddyDisplayName {
       return name
     }
@@ -44,7 +44,7 @@ final class LearnerSummaryStore {
     let session = cache.session
     return buddyTabMemory?.name(
       accountID: session.account?.user.id, session: session.authenticatedSession,
-      isRestoring: session.state == .restoring)
+      isRestoring: session.state == .restoring) ?? BuddyKind.zu.name
   }
 
   func rememberBuddyTabName() {

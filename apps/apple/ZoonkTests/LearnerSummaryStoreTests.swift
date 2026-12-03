@@ -10,6 +10,12 @@ final class LearnerSummaryStoreTests: XCTestCase {
     defer { defaults.removePersistentDomain(forName: suite) }
     let learner = AuthenticatedSession(bearerToken: "learners-session")
     let other = AuthenticatedSession(bearerToken: "another-session")
+    let firstLaunch = LearnerSummaryStore(
+      api: LearnerSummaryAPIStub(nextChanges: []),
+      cache: AppCache(session: .preview(account: .summaryTestAccount)),
+      buddyTabMemory: BuddyTabMemory(defaults: defaults, launchSession: nil))
+
+    XCTAssertEqual(firstLaunch.buddyTabName, BuddyKind.zu.name)
 
     BuddyTabMemory(defaults: defaults, launchSession: nil)
       .remember("Milo", accountID: "learner", session: learner)
