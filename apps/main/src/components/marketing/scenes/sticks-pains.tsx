@@ -153,7 +153,7 @@ export async function ScatteredNotes() {
       {notes.map((note) => (
         <span
           className={cn(
-            "bg-card ring-border absolute flex h-20 w-[38%] items-center rounded-lg px-4 text-base font-semibold ring-1 ring-inset sm:h-24 sm:text-lg",
+            "bg-card ring-border long-words absolute flex h-20 w-[38%] items-center rounded-lg px-4 text-base font-semibold ring-1 ring-inset sm:h-24 sm:text-lg",
             note.className,
           )}
           key={note.text}

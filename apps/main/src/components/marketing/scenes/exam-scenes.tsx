@@ -72,7 +72,7 @@ function SubjectRow({ label, share }: { label: string; share: number }) {
       lead={<span className="bg-foreground/60 size-2 rounded-full" />}
       trail={
         <>
-          <span className="w-24 shrink-0 sm:w-32">
+          <span className="w-14 shrink-0 min-[22.5rem]:w-24 sm:w-32">
             <SceneBar share={share} />
           </span>
           <Mono className="w-9 text-end">{`${Math.round(share * PERCENT)}%`}</Mono>

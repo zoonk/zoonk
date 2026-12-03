@@ -41,7 +41,8 @@ async function LessonStepCard({
           {options.map((option) => (
             <li
               className={cn(
-                "flex h-12 items-center justify-center rounded-xl border px-2 text-center text-sm font-medium",
+                // A phrase can break inside a narrow option; it may not run past its border.
+                "flex min-h-12 items-center justify-center rounded-xl border px-2 py-1.5 text-center text-sm font-medium [word-break:normal]",
                 option === picked && "border-foreground ring-foreground ring-1",
               )}
               key={option}
