@@ -277,6 +277,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
         actions()
       }
     }
+    .scrollEdgeEffectHidden(band != nil, for: .bottom)
   }
 }
 

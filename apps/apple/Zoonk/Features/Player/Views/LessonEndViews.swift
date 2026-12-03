@@ -173,7 +173,7 @@ struct LessonCompletionView: View {
       PracticeSecondaryButton(
         title: LocalizedStringResource(
           "Stop for today", table: "Session", comment: "Ends the session for today"),
-        icon: .stop, isBusy: isStopping
+        icon: nil, isBusy: isStopping
       ) {
         stopForToday(sessionID: moment.sessionId)
       }
@@ -437,7 +437,7 @@ struct LessonCompletionView: View {
         case .saving, .saved:
           // Inside a day the learner can end it here; the day's last block only goes on.
           if let moment = completion.summary?.block, !moment.sessionCompleted {
-            BusyButton(isBusy: isStopping, icon: .stop) {
+            BusyButton(isBusy: isStopping) {
               stopForToday(sessionID: moment.sessionId)
             } label: {
               Text("Stop for today", tableName: "Session", comment: "Ends the session for today")
