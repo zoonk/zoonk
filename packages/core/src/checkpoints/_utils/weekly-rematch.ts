@@ -16,6 +16,7 @@ function lostTrickster(block: { status: string }, payload: BlockPayload) {
   return block.status === "completed" &&
     payload.checkpoint?.weeklyActivity === "trickster" &&
     payload.milestoneReward?.bossWon === false &&
+    payload.storyFacts?.opening.kind !== "done" &&
     !payload.settledBySkip &&
     !payload.checkpointAbandoned
     ? payload.checkpoint

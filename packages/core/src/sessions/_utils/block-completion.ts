@@ -2,6 +2,7 @@ import "server-only";
 import { loadUnshownCertificates } from "../../certificates/_utils/unshown-certificates";
 import { awardMilestones } from "../../milestones/award-milestones";
 import { loadCeremony } from "../../milestones/load-ceremony";
+import { type BrainPowerReward } from "../../milestones/milestone-reward";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
 import { type BlockPayload } from "../block-payload";
 import { isTricksterDuel } from "../brain-power";
@@ -32,15 +33,24 @@ type BlockResult = Pick<
 type MilestoneReward = NonNullable<BlockPayload["milestoneReward"]>;
 
 export function getBlockMilestoneAwards({
+  bonusReward,
   payload,
   reward,
 }: {
-  payload: BlockPayload;
-  reward: MilestoneReward;
-}): Pick<Parameters<typeof awardMilestones>[0], "badges" | "brainPower"> {
+  bonusReward: BrainPowerReward | null;
+  payload: BlockPayload | null;
+  reward?: MilestoneReward | null;
+}): Omit<Parameters<typeof awardMilestones>[0], "userId"> {
+  const planItemId = payload?.planItemId;
+  const story = payload?.storyFacts;
+
   return {
-    badges: reward.bossWon && payload.planItemId ? [getTrapHunterBadge(payload.planItemId)] : [],
-    brainPower: reward.brainPower,
+    badges: reward?.bossWon && planItemId ? [getTrapHunterBadge(planItemId)] : [],
+    brainPower: reward?.brainPower ?? story?.brainPower ?? null,
+    brainPowerRewards: [
+      ...(story?.progress ?? []).map(({ brainPower }) => brainPower),
+      ...(bonusReward ? [bonusReward] : []),
+    ],
   };
 }
 
@@ -87,8 +97,7 @@ export async function completeBlockMoment({
   // The completion carries the settled queue, so its next step and aside never depend on an earlier lesson prefetch.
   const [milestones, queue] = await Promise.all([
     awardMilestones({
-      ...getBlockMilestoneAwards({ payload, reward }),
-      brainPowerRewards: settled.fullMealReward ? [settled.fullMealReward] : [],
+      ...getBlockMilestoneAwards({ bonusReward: settled.fullMealReward, payload, reward }),
       userId,
     }),
     loadCompletionQueue({ blockId, sessionId, timeZone, userId }),
