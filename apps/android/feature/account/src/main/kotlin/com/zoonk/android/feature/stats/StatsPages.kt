@@ -78,8 +78,6 @@ import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.StatTile
-import com.zoonk.android.ui.components.StatTiles
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WeekGrid
 import com.zoonk.android.ui.components.WeekGridDay
@@ -825,13 +823,10 @@ internal fun ScorePage(context: StatsContext) {
                 whole(score.totalAnswers, locale),
                 whole(SCORE_WINDOW_DAYS.toLong(), locale),
             )
-        StatTiles(
-            columns = 1,
-            tiles =
-                listOf { modifier ->
-                    StatTile(label = null, value = metricPercent(score.score, locale), modifier = modifier, detail = detail)
-                },
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Readout(metricPercent(score.score, locale), style = MaterialTheme.typography.headlineLarge)
+            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
         ScoreChart(score)
     }
 }
