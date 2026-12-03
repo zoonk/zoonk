@@ -24,7 +24,10 @@ const rewardSchema = z
   .object({
     badge: z
       .boolean()
-      .meta({ description: 'A won boss puts a "Trap hunter" badge in the logbook' }),
+      .meta({
+        description:
+          'Whether the duel offers a "Trap hunter" badge. For a passed duel, false means this block did not claim the fight prize',
+      }),
     brainPower: z
       .number()
       .int()
