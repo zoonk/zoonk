@@ -82,6 +82,9 @@ struct PlanPendingRedoSection: View {
 }
 
 struct PlanPathRows: View {
+  @Environment(\.stacksContent) private var isStacked
+  @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
+
   let context: PlanContext
 
   var body: some View {
@@ -92,12 +95,15 @@ struct PlanPathRows: View {
     let beforeFinish = phases.filter { $0.kind != .afterExam }
     let afterFinish = phases.filter { $0.kind == .afterExam }
     let rail = PathRail(phases: phases)
+    let separatorStart = isStacked ? 0 : markWidth + MarkColumnMetrics.gap
 
     Group {
       rows(beforeFinish: beforeFinish, afterFinish: afterFinish, open: open, rail: rail)
     }
+    .alignmentGuide(.rowSeparatorStart) {
+      $0[explicit: .rowSeparatorStart] ?? separatorStart
+    }
     .modifier(ListRowTrailingScope())
-    .railPath()
   }
 
   @ViewBuilder
@@ -174,7 +180,7 @@ private struct PlanPhaseRow: View {
         // The left-out row under it says what this phase's line would.
         header(next: own.state == .current, foldsLeftOut: true)
       }
-      .currentRow(own.state == .current)
+      .currentRow(own.state == .current, keepsSeparators: true)
 
       // What follows the phase's own row sits on the rail, as its row does.
       let eventRail = edge == .end ? nil : rail == .walked ? RailState.walked : .ahead
@@ -441,7 +447,7 @@ struct PlanChapterRow: View {
       PlanRouteLink(route: route(chapterId)) {
         content(isMuted: false)
       }
-      .currentRow(chapter.state == .current)
+      .currentRow(chapter.state == .current, keepsSeparators: true)
     } else if chapter.far, let skillId = chapter.skillId {
       // Past the weeks the plan writes ahead: its outline is the learner's to ask for.
       Button {

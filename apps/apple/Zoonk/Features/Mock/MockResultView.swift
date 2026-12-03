@@ -1371,7 +1371,6 @@ private struct MockSkipRows: View {
 
 private struct MockReviewSection: View {
   @Environment(\.reviewRows) private var rows
-  /// At accessibility sizes one line holds only a word or two of the question.
   @Environment(\.stacksContent) private var isStacked
 
   let items: [MockReviewItem]
@@ -1418,16 +1417,16 @@ private struct MockReviewSection: View {
         } label: {
           // The mark says how it went at a glance; which question it was shows once it opens, and
           // VoiceOver hears it with the question.
-          RowLayout {
+          HStack(spacing: 12) {
             OutcomeMark(outcome: item.outcome)
-          } words: {
+              .layoutPart(.mark)
             LessonRichText(item.question)
-              .lineLimit(expanded.wrappedValue ? nil : (isStacked ? 3 : 1))
+              .lineLimit(expanded.wrappedValue ? nil : (isStacked ? 3 : 2))
+              .multilineTextAlignment(.leading)
+              .fixedSize(horizontal: false, vertical: true)
               .layoutPart(.label, text: Text(verbatim: LessonRichText.spoken(item.question)))
-              .typeStyle(.rowTitle)
-          } value: {
-            EmptyView()
           }
+          .layoutRow(.listGroup)
           .accessibilityElement(children: .combine)
           .accessibilityValue(
             Text(verbatim: facts(item).map { $0.spoken ?? $0.text }.joined(separator: ", ")))
