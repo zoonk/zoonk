@@ -45,6 +45,7 @@ struct Story: View {
   var openingSound = true
   var opening: ((StoryOpening) -> AnyView)?
   var end: ((StoryEnd) -> AnyView)?
+  var lastDetail: (() -> AnyView)?
   /// The last screen's own actions in place of Continue, where the story ends on them.
   var lastActions: (() -> AnyView)?
   /// A note over `lastActions`, such as one of them failing.
@@ -158,6 +159,9 @@ struct Story: View {
       StoryBeatScreen(beat: beat, facts: facts, arrives: arrives)
         .environment(\.celebrates, celebrates && arrives)
         .id(beat.id)
+      if index == last, !hasEnd, let lastDetail {
+        lastDetail()
+      }
     } actions: {
       bar(beat, index: index, glasses: glasses)
     }

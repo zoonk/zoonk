@@ -296,6 +296,51 @@ final class TodayStoreTests: XCTestCase {
     }
   }
 
+  func testTheLastLessonKeepsItsEarnedTestOutOnTheLastBeat() throws {
+    let earned = try moment(blockID: "b0", nextBlockID: nil, testOutChapterID: "c1")
+    let ending = SessionStoryContinuation(moment: earned, next: nil)
+
+    XCTAssertEqual(ending, .dayEnd)
+    XCTAssertEqual(ending.lastTestOutChapter(for: earned), "c1")
+  }
+
+  func testTheStoryKeepsItsEarnedTestOutBeforeATaskWithItsOwnStart() throws {
+    let earned = try moment(blockID: "b0", nextBlockID: "b1", testOutChapterID: "c1")
+
+    for screen in [StudyBlock.Screen.challenge, .essay, .pattern] {
+      let next = try storyNextBlock(screen)
+      let ending = SessionStoryContinuation(moment: earned, next: next)
+
+      XCTAssertEqual(ending, .ownStart(next))
+      XCTAssertEqual(ending.lastTestOutChapter(for: earned), "c1", screen.rawValue)
+    }
+  }
+
+  func testTheLastBeatAddsNoTestOutWithoutAnOfferOrWhenUpNextHoldsIt() throws {
+    let final = try moment(blockID: "b0", nextBlockID: nil)
+    XCTAssertNil(SessionStoryContinuation(moment: final, next: nil).lastTestOutChapter(for: final))
+
+    let ongoing = try moment(blockID: "b0", nextBlockID: "b1")
+    let challenge = try storyNextBlock(.challenge)
+    let ending = SessionStoryContinuation(moment: ongoing, next: challenge)
+    XCTAssertEqual(ending, .ownStart(challenge))
+    XCTAssertNil(ending.lastTestOutChapter(for: ongoing))
+
+    let earned = try moment(blockID: "b0", nextBlockID: "b1", testOutChapterID: "c1")
+    let upNext = SessionStoryContinuation(moment: earned, next: try storyNextBlock(.lesson))
+    XCTAssertEqual(upNext, .upNext)
+    XCTAssertEqual(earned.testChapterID, "c1")
+    XCTAssertNil(upNext.lastTestOutChapter(for: earned))
+  }
+
+  private func storyNextBlock(_ screen: StudyBlock.Screen) throws -> StudyBlock {
+    try decode(
+      blockJSON(
+        position: 1, kind: "practice", status: "pending", id: "b1", lessonID: nil, planItemID: nil,
+        checkpoint: nil
+      ).replacingOccurrences(of: #""screen":"session""#, with: #""screen":"\#(screen.rawValue)""#))
+  }
+
   func testALessonStoryKeepsItsSoundsPreferenceOnlyForThatLesson() throws {
     let moment = try heldPracticeCompletion()
     let playback = SessionPlayback()
@@ -1328,8 +1373,11 @@ private func today(session: StudyDay, planChange: TodayView.PlanChange? = nil) t
     studiedToday: false, suggestedGoal: nil, uploadRequest: nil, weeklyActivities: nil)
 }
 
-private func moment(blockID: String, nextBlockID: String?) throws -> BlockMoment {
-  try decode(
+private func moment(blockID: String, nextBlockID: String?, testOutChapterID: String? = nil) throws
+  -> BlockMoment
+{
+  let testOut = testOutChapterID.map { #"{"chapterId":"\#($0)"}"# } ?? "null"
+  return try decode(
     """
     {"blockId":"\(blockID)","brainPower":10,"ceremony":null,"certificates":[],
     "blocks":[\(blockJSON(position: 0, kind: "learn", status: "completed", id: blockID, lessonID: "l0", planItemID: nil, checkpoint: nil)),\(blockJSON(position: 1, kind: "practice", status: "pending", id: "b1", lessonID: nil, planItemID: nil, checkpoint: nil))],
@@ -1338,7 +1386,7 @@ private func moment(blockID: String, nextBlockID: String?) throws -> BlockMoment
     "next":{"block":\(blockJSON(position: 1, kind: "practice", status: "pending", id: "b1", lessonID: nil, planItemID: nil, checkpoint: nil)),"opensInPlayer":false,"target":{"kind":"block","blockId":"b1"}},
     "completedMissions":[],"correct":1,"fullMeal":{"bonus":0,"paid":false},"missions":[],
     "nextBlockId":\(json(nextBlockID)),"reached":null,"sessionCompleted":\(nextBlockID == nil),
-    "total":1}
+    "testOutOffer":\(testOut),"total":1}
     """)
 }
 

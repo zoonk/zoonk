@@ -296,23 +296,24 @@ private struct SessionStory: View {
 
   @State private var opening = VisitRequest<Bool>()
 
-  private var opensElsewhere: StudyBlock? {
-    guard let next = session.value.flatMap(router.playback.nextBlock(in:)),
-      next.screen.hasOwnStartScreen
-    else { return nil }
-
-    return next
-  }
-
   var body: some View {
-    let elsewhere = moment.sessionCompleted ? nil : opensElsewhere
+    let continuation = SessionStoryContinuation(
+      moment: moment, next: session.value.flatMap(router.playback.nextBlock(in:)))
 
     Story(
       beats: router.playback.lessonStory?.beats ?? moment.storyBeats,
       goalID: moment.goalId ?? moment.finishedChapter?.goalId,
       live: true, soundsOverride: router.playback.lessonStory?.soundsEnabled,
-      end: moment.sessionCompleted || elsewhere != nil ? nil : { end in AnyView(upNext(end)) },
-      lastActions: elsewhere.map { next in { AnyView(openButton(next)) } },
+      end: continuation == .upNext ? { end in AnyView(upNext(end)) } : nil,
+      lastDetail: continuation.lastTestOutChapter(for: moment).map { chapterID in
+        {
+          AnyView(
+            TestOutLine {
+              router.open(.testOut(chapterId: chapterID))
+            })
+        }
+      },
+      lastActions: continuation.task.map { next in { AnyView(openButton(next)) } },
       lastNote: opening.outcome == true
         ? BarNote(
           LocalizedStringResource(
@@ -366,6 +367,31 @@ private struct SessionStory: View {
       ProgressView()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+  }
+}
+
+enum SessionStoryContinuation: Equatable {
+  case dayEnd
+  case upNext
+  case ownStart(StudyBlock)
+
+  init(moment: BlockMoment, next: StudyBlock?) {
+    if moment.sessionCompleted {
+      self = .dayEnd
+    } else if let next, next.screen.hasOwnStartScreen {
+      self = .ownStart(next)
+    } else {
+      self = .upNext
+    }
+  }
+
+  var task: StudyBlock? {
+    if case .ownStart(let block) = self { return block }
+    return nil
+  }
+
+  func lastTestOutChapter(for moment: BlockMoment) -> String? {
+    self == .upNext ? nil : moment.testOutOffer?.chapterId
   }
 }
 
