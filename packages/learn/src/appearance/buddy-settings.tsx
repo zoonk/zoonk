@@ -246,7 +246,7 @@ function CurrentBuddyCard({
           studiedToday={look.studiedToday}
         />
       </span>
-      <div className="flex min-w-0 flex-1 basis-24 flex-col">
+      <div className="flex min-w-0 flex-1 basis-16 flex-col">
         <span className="text-muted-foreground text-sm">{t("Your buddy")}</span>
         <span className="truncate text-lg font-semibold">{name}</span>
       </div>
