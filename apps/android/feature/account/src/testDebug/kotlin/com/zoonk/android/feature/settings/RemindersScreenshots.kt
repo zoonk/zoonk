@@ -4,8 +4,10 @@ import android.graphics.Bitmap
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.AppContainer
@@ -56,6 +58,16 @@ class RemindersScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phone() = capture("reminders-phone")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun timePickerPhone() {
+        assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
+        show()
+        compose.onNodeWithText("Change").tapForRender()
+        val file = File(folder, "reminder-time-picker.png").apply { parentFile?.mkdirs() }
+        writeRender(file, compose.onNode(isDialog()).captureRender().asAndroidBitmap())
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")

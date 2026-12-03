@@ -126,16 +126,16 @@ internal class TodayDayModel(
     val allowance = today.allowance.shownAllowance(AllowanceItem.Kind.LESSON_START)
 
     /**
-     * Main's `getCappedPositions`: the blocks a learner can't start at the cap. The next one isn't, unless nothing
-     * else is left to start.
+     * Main's `getCappedPositions`: the next lesson stays open unless Core holds it. Other new lessons need an allowance.
      */
     val capped: Set<Long> =
         if (allowance?.limit == null) {
             emptySet()
         } else {
-            val open = day.steps.filter { !it.isFinished }
-            val onlyLessons = open.all { it.needsAdmission }
-            open.filter { it.needsAdmission && (it.position != day.nextPosition || onlyLessons) }.map { it.position }.toSet()
+            day.steps
+                .filter { !it.isFinished && it.needsAdmission && (it.position != day.nextPosition || day.held != null) }
+                .map { it.position }
+                .toSet()
         }
     val upNext = day.upNextLessons(pastDate != null)
     val keepLearning = upNext.isNotEmpty()

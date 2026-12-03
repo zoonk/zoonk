@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -34,10 +35,14 @@ class StoryGlassesTest {
     fun aFailedSaveKeepsTheChoiceAndRetryAdvances() {
         var saves = 0
         showGlasses { ++saves > 1 }
+        val title = compose.onNodeWithText("Star glasses!")
+        val before = title.getUnclippedBoundsInRoot()
+        capture("glasses-choice-before-save-phone")
 
         compose.onNodeWithText("Wear them").performClick()
 
         compose.onNodeWithText("That didn't save. Try again.").assertIsDisplayed()
+        assertEquals(before, title.getUnclippedBoundsInRoot())
         compose.onNodeWithText("Not now").assertIsDisplayed()
         capture("glasses-save-failed-phone")
         compose.onNodeWithText("Wear them").performClick()

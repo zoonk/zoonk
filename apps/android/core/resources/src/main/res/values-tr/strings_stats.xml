@@ -72,6 +72,7 @@
   "stats_score_trend": "4ffb7ff39ff7f105f02b865167f5cd85a75f77c583d5ea52bd6fa3e4d9ba2d10",
   "stats_score_week": "30dac9a378a43fd4e9ce5c6620df54e7b1c7bf0131350c4d44454ca3997dfff2",
   "stats_start_lesson": "06298cff933560a4cd9490a972bbe6b1e99d00225845026273f18a51df5b7cfd",
+  "stats_study_time": "686e0442979d969e795bd9a0ed6d8fb89eafb469a8f71a558427545c473a5e26",
   "stats_today": "2581e7769e9ed086fd6af9a47be99c1b32f11d8cc4e9a561672e969d60efb54c",
   "stats_trend_after_two_weeks": "30bec00b73732182681efac7571f7053ba36842f14e9dfd12fe05c2c50fa0898"
 }
@@ -130,6 +131,8 @@
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">Son 6 ay</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
+    <!-- Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
+    <string name="stats_study_time">Çalışma süresi</string>
     <string name="stats_less">Az</string>
     <string name="stats_more">Çok</string>
     <plurals name="stats_calendar_activity_summary">

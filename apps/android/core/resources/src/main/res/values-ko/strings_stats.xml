@@ -72,6 +72,7 @@
   "stats_score_trend": "26c1aceed3ff333f8999395a35054195f23123f88f501cbae09185075422eb00",
   "stats_score_week": "e80317ca01d8e7c0eeba40577e4834e6340574d4535eb109c5a668d581a1617f",
   "stats_start_lesson": "abf2203662c1abc3946879f6c2f750e45ffdfe6fb97945eaa53d114d5d028dca",
+  "stats_study_time": "40ab2da9e59172bb4895a9bb03dab33d455ee2103d28c68153dee24a88d04672",
   "stats_today": "d64a77387256a92045c126b0e68dc89d1c376270848892f4a35072d38fa5764e",
   "stats_trend_after_two_weeks": "3a647069921371e125562e4633a95f64c2e71cddf487fd7b8b67bf3ad9208f85"
 }
@@ -130,6 +131,8 @@
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">최근 6개월</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
+    <!-- Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
+    <string name="stats_study_time">학습 시간</string>
     <string name="stats_less">적음</string>
     <string name="stats_more">많음</string>
     <plurals name="stats_calendar_activity_summary">

@@ -28,7 +28,10 @@ import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.session.blockId
+import com.zoonk.android.feature.session.fixture
+import com.zoonk.android.feature.session.opening
 import com.zoonk.android.feature.session.studyBlocks
+import com.zoonk.android.feature.story.storyBeats
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
@@ -263,6 +266,28 @@ class LessonEndScreenshots {
     @Config(qualifiers = "w800dp-h920dp-night-xhdpi", fontScale = 2f)
     fun finalSessionLessonKeepsItsOfferAtLargeText() = captureFinalOffer("final-session-level-check-expanded-dark-font200")
 
+    @Test
+    @Config(qualifiers = PHONE)
+    fun earnedTestOutAfterTheLastLesson() =
+        capture(
+            "test-out-last-lesson",
+            inSession(DAY_COMPLETE, completed = 1, total = 1, sessionCompleted = true).withTestOut(),
+            IN_SESSION_END,
+            checkTestOut = true,
+        )
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun earnedTestOutBeforeAChallenge() {
+        val next = fixture("study-block", "id" to blockId(1).toString(), "kind" to "checkpoint", "screen" to "challenge")
+        val queue = opening("block", "blockId" to blockId(1).toString())
+        val json =
+            inSession(DAY_BEFORE_MIDPOINT, completed = 1, total = 2)
+                .withTestOut()
+                .replace(""""topHyperdrive":0""", """"next":{"block":$next,"opensInPlayer":false,"target":$queue},"topHyperdrive":0""")
+        capture("test-out-before-challenge", json, IN_SESSION_END, checkTestOut = true)
+    }
+
     private fun captureFinalOffer(name: String) {
         val sessionId = UUID.fromString("2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5c")
         val summary = AppRoute.Session(sessionId = sessionId.toString(), summaryRequested = true)
@@ -333,6 +358,7 @@ class LessonEndScreenshots {
         ending: LessonEnding,
         fold: Boolean = false,
         moreContrast: Boolean = false,
+        checkTestOut: Boolean = false,
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
@@ -350,11 +376,14 @@ class LessonEndScreenshots {
                 drafts,
                 saved = SavedStateHandle(),
             )
+        val opened = mutableListOf<AppRoute>()
         val exits =
             object : LessonPlayerExits {
                 override fun close() = Unit
 
-                override fun open(route: AppRoute) = Unit
+                override fun open(route: AppRoute) {
+                    opened += route
+                }
 
                 override fun replace(route: AppRoute) = Unit
             }
@@ -378,7 +407,15 @@ class LessonEndScreenshots {
         if (fold) compose.unfoldBook(folds) else compose.waitForIdle()
         compose.mainClock.advanceTimeBy(10_000)
         compose.waitForIdle()
+        if (checkTestOut) {
+            val beats = ApiJson.decodeFromString(LibraryLessonCompletion.serializer(), json).storyBeats(LESSON_ID, 2, 3)
+            repeat(beats.lastIndex) { compose.onNodeWithText("Continue").tapForRender() }
+        }
         write(name, compose.onRoot().captureRender().asAndroidBitmap())
+        if (checkTestOut) {
+            compose.onNodeWithText("Already know this chapter?").assertIsDisplayed().tapForRender()
+            compose.runOnIdle { assertEquals(listOf(AppRoute.TestOut(TEST_OUT_CHAPTER)), opened) }
+        }
     }
 
     private fun write(
@@ -395,6 +432,13 @@ private const val BOOK = "w852dp-h883dp-xhdpi"
 private const val PHONE = "w411dp-h891dp-xxhdpi"
 private const val TABLET = "w1280dp-h800dp-land-xhdpi"
 private const val NEXT_LESSON = "00000000-0000-4000-8000-000000000099"
+private const val TEST_OUT_CHAPTER = "00000000-0000-4000-8000-000000000098"
+
+private fun String.withTestOut(): String =
+    replace(
+        """"testOutOffer":null""",
+        """"testOutOffer":{"chapterId":"$TEST_OUT_CHAPTER","chapterTitle":"Cells","goalId":"00000000-0000-4000-8000-000000000031","lessonsLeft":4}""",
+    )
 
 private val SIGNED_IN =
     COMPLETION

@@ -67,6 +67,8 @@ import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.player.SessionMove
+import com.zoonk.android.feature.player.SessionMoveEffects
 import com.zoonk.android.feature.player.SessionMoveFailure
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.steps.StepPart
@@ -179,10 +181,9 @@ fun CheckpointScreen(
         ) { CheckpointViewModel(blockId, app.checkpoints, sessionId, app.studyOpener) }
     val duel by viewModel.duel.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
-    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
 
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
-    LaunchedEffect(move.leaving) { move.leaving?.let(navigator::leaveTaskFor) }
+    SessionMoveEffects(viewModel.sessionMover, navigator::leaveTaskFor)
     BackHandler(onBack = viewModel::close)
 
     when (val shown = duel) {
@@ -194,11 +195,7 @@ fun CheckpointScreen(
             if (shown.state.showsResult) {
                 DuelResult(shown, viewModel, app, navigator)
             } else {
-                val skip = studyBlockSkip(app, navigator, shown.read.checkpoint.sessionId, select = { it.id == blockId })
-                val canSkip = shown.state.verdicts.isEmpty() && !shown.state.pending
-                CompositionLocalProvider(LocalStudyBlockSkip provides (if (canSkip) skip else skip.copy(skip = null))) {
-                    DuelPlay(shown, viewModel, app)
-                }
+                DuelPlayWithMenu(shown, viewModel, app, navigator)
             }
         }
     }
@@ -294,6 +291,21 @@ internal fun checkpointName(
         phase != null -> stringResource(R.string.checkpoint_phase, (phase.index + 1).toString())
         else -> stringResource(R.string.checkpoint_phase_plain)
     }
+
+@Composable
+internal fun DuelPlayWithMenu(
+    duel: Duel,
+    viewModel: CheckpointViewModel,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    val checkpoint = duel.read.checkpoint
+    val canSkip = duel.state.verdicts.isEmpty() && !duel.state.pending
+    val skip = studyBlockSkip(app, navigator, checkpoint.sessionId, select = { it.id == checkpoint.blockId }, canSkip = canSkip)
+    CompositionLocalProvider(LocalStudyBlockSkip provides skip) {
+        DuelPlay(duel, viewModel, app)
+    }
+}
 
 @Composable
 internal fun DuelPlay(
@@ -633,7 +645,7 @@ private fun DuelEndStory(
     navigator: AppNavigator,
 ) {
     val completion = duel.state.completion
-    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
+    val move = viewModel.sessionMover?.move ?: SessionMove()
     val won = outcome.passed
     val rematch = if (won) null else duelRematch(duel)
     val answers = completion?.checkpoint?.answers.orEmpty()
@@ -707,7 +719,7 @@ private fun PlainResult(
     navigator: AppNavigator,
 ) {
     val completion = duel.state.completion
-    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
+    val move = viewModel.sessionMover?.move ?: SessionMove()
     val earned = remember(completion) { completion?.storyBeats(StoryTask.Checkpoint).orEmpty().filterNot { it is StoryBeat.Done } }
 
     Story(

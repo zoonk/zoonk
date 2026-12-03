@@ -72,6 +72,7 @@
   "stats_score_trend": "644f7d76f44446b299d5f61bbaca233c94cf0161e50f12e16e9677e2a454e2ad",
   "stats_score_week": "4486b54bcb213fee8d428ccfbe839181c9ab06d5c0e17bbcfce60eaefe6a76ff",
   "stats_start_lesson": "fa7be0b2f4c88d0b5ae2c07565c3a6604eff309a6af4115199404db813900586",
+  "stats_study_time": "e41c0fc52b40b2fc852ee387f23fadf62b1e80efbf552143bf0c67638fcb332b",
   "stats_today": "7a2450af7b93fe6d666ad802784690dfd96e4ddd1b4726e6e23ebe01980a28f3",
   "stats_trend_after_two_weeks": "6094fe392009242d991ce510b789e4f108df11ee1687a38d53ae286291bc404f"
 }
@@ -130,6 +131,8 @@
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">Ultimi 6 mesi</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
+    <!-- Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
+    <string name="stats_study_time">Tempo di studio</string>
     <string name="stats_less">Meno</string>
     <string name="stats_more">Più</string>
     <plurals name="stats_calendar_activity_summary">

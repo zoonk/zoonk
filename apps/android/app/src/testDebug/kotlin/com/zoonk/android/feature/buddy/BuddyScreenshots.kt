@@ -5,6 +5,7 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -38,6 +39,10 @@ import com.zoonk.android.feature.tutor.TutorTurn
 import com.zoonk.android.feature.tutor.turn
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.characters.BuddyGlasses
+import com.zoonk.android.ui.characters.BuddyGlassesPicker
+import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
@@ -81,6 +86,21 @@ class BuddyScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phone() = capture("buddy-phone", dark = false)
+
+    @Test
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun lockedGlassesPhone() {
+        compose.setContent {
+            ZoonkTheme {
+                ModalBottomSheet(onDismissRequest = {}) {
+                    BuddyGlassesPicker(BuddyLook(), setOf(BuddyGlasses.Round, BuddyGlasses.Star), BuddyGlasses.Round, onSelect = {})
+                }
+            }
+        }
+        val file = File(folder, "buddy-locked-glasses-phone.png").apply { parentFile?.mkdirs() }
+        writeRender(file, compose.onNode(isDialog()).captureRender().asAndroidBitmap())
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")

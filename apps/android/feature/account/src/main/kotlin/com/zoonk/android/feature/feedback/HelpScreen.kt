@@ -40,6 +40,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonkType
 
 /** Main's help page: a message to the team, then where else to find Zoonk. */
@@ -76,7 +77,8 @@ fun HelpScreen(
                     Modifier
                         .widthIn(max = 640.dp)
                         .fillMaxWidth()
-                        .padding(horizontal = pageMargin(), vertical = 16.dp),
+                        .padding(horizontal = pageMargin())
+                        .padding(top = pagePadding().calculateTopPadding(), bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
                 PageHeader(stringResource(R.string.account_menu_help), stringResource(R.string.feedback_help_by_email))

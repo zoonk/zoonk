@@ -55,6 +55,8 @@ import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.LessonTitle
+import com.zoonk.android.feature.player.SessionMove
+import com.zoonk.android.feature.player.SessionMoveEffects
 import com.zoonk.android.feature.player.SessionMoveFailure
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.RunFinished
@@ -134,10 +136,9 @@ fun PatternScreen(
         }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
-    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
 
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
-    LaunchedEffect(move.leaving) { move.leaving?.let(navigator::leaveTaskFor) }
+    SessionMoveEffects(viewModel.sessionMover, navigator::leaveTaskFor)
     BackHandler(onBack = viewModel::leave)
 
     val skip =
@@ -477,7 +478,7 @@ private fun PatternResult(
     onClose: () -> Unit,
     navigate: (AppRoute) -> Unit,
 ) {
-    val move by viewModel.sessionMove.collectAsStateWithLifecycle()
+    val move = viewModel.sessionMover?.move ?: SessionMove()
     val beats =
         remember(result) {
             earnedBeats(

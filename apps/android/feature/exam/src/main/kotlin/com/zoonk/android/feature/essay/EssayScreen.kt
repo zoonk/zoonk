@@ -56,6 +56,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.player.SessionMoveEffects
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.RunColumn
 import com.zoonk.android.feature.practice.RunLoadFailed
@@ -474,10 +475,10 @@ private fun EssayLoaded(
             )
         }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
-    val move by viewModel.move.collectAsStateWithLifecycle()
+    val move = viewModel.mover.move
 
     LaunchedEffect(essay) { viewModel.arrive(essay) }
-    LaunchedEffect(move.leaving) { move.leaving?.let(navigator::leaveTaskFor) }
+    SessionMoveEffects(viewModel.mover, navigator::leaveTaskFor)
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
 
     // Asked wherever the answer shows, so a draft from another device never waits behind the question.

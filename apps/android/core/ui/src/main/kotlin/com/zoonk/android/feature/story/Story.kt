@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.story
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -18,8 +19,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
@@ -37,6 +41,7 @@ import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
 import kotlinx.coroutines.launch
@@ -70,6 +75,20 @@ class StoryEnd(
 @Composable
 fun StoryDots(end: StoryEnd) {
     StepDots(end.total, end.position)
+}
+
+@Composable
+fun StoryTestOut(
+    chapterId: UUID,
+    navigate: (AppRoute) -> Unit,
+    modifier: Modifier = Modifier,
+    nextChapter: Boolean = false,
+) {
+    TestOutRow(
+        onOpen = { navigate(AppRoute.TestOut(chapterId.toString())) },
+        modifier = modifier,
+        title = stringResource(if (nextChapter) R.string.session_test_out_next_chapter else R.string.session_test_out_this_chapter),
+    )
 }
 
 @Immutable
@@ -291,6 +310,11 @@ fun Story(
                             )
                         }
                     }
+                    if (isLast) {
+                        queue?.testOutChapterId?.let { chapterId ->
+                            StoryTestOut(chapterId, navigate, modifier = Modifier.padding(top = 24.dp))
+                        }
+                    }
                 }
             }
         }
@@ -317,7 +341,11 @@ private fun BeatBar(
     val choice = wear.takeUnless { chosen }
 
     TaskActionBar {
-        if (wearFailed && choice != null) SuggestionSaveError()
+        if (wear != null) {
+            Box(if (wearFailed && choice != null) Modifier else Modifier.clearAndSetSemantics {}.drawWithContent {}) {
+                SuggestionSaveError()
+            }
+        }
         TaskActions(back = { StepBackButton(onClick = onBack, enabled = canGoBack) }) { main ->
             if (choice != null) {
                 OutlinedButton(onClick = leave, enabled = !wearing) { Text(stringResource(R.string.ceremony_not_now)) }

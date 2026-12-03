@@ -57,6 +57,8 @@
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">Past 6 months</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
+    <!-- Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
+    <string name="stats_study_time">Study time</string>
     <string name="stats_less">Less</string>
     <string name="stats_more">More</string>
     <plurals name="stats_calendar_activity_summary">
