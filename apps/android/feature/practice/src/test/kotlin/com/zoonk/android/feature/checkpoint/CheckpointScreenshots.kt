@@ -28,6 +28,8 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
+import com.zoonk.android.feature.player.SessionSteps
+import com.zoonk.android.feature.practice.FailingSessionContinuation
 import com.zoonk.android.feature.practice.studyFeedback
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
@@ -415,6 +417,7 @@ class CheckpointScreenshots {
         answers: JsonArray = defaultAnswers,
         openReview: Boolean = false,
         story: JsonObject? = null,
+        steps: SessionSteps? = null,
         verify: () -> Unit = {},
     ) {
         val missionKind = if (ended["kind"] == JsonPrimitive("weekly")) "weeklyChallenge" else "challenge"
@@ -467,7 +470,8 @@ class CheckpointScreenshots {
                     timeZone: String,
                 ): StudyBlockCompletion = error("Not used")
             }
-        val viewModel = CheckpointViewModel(read.blockId, CheckpointStore(api, cache) { "UTC" })
+        val viewModel =
+            CheckpointViewModel(read.blockId, CheckpointStore(api, cache) { "UTC" }, sessionId = steps?.let { UUID(0, 1) }, steps = steps)
         val duel = Duel(read.read(), DuelState.of(read).finished(completion))
         rule.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = dark) {
@@ -712,6 +716,21 @@ class CheckpointScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneResultWeeklyFresh() = showResult("phone-result-weekly-fresh", weekly, JsonObject(weeklyDone))
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneResultWeeklyContinueFailed() =
+        showResult(
+            "phone-result-weekly-continue-failed",
+            weekly,
+            JsonObject(weeklyDone),
+            story = story("""{"id":"done","kind":"done","brainPower":30,"correct":3,"total":3,"seconds":185,"taskKind":"checkpoint"}"""),
+            steps = FailingSessionContinuation(),
+            verify = {
+                rule.onNodeWithText("Continue").tapForRender()
+                rule.onNodeWithText("We couldn't open the next step. Try again.").assertIsDisplayed()
+            },
+        )
 
     @Test
     @Config(qualifiers = MEDIUM)

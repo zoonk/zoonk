@@ -11,6 +11,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.feature.practice.FailingSessionContinuation
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.MistakePattern
 import kotlinx.coroutines.CompletableDeferred
@@ -45,6 +46,23 @@ class PatternFlowTest {
     private fun answer(option: String) {
         rule.onNodeWithText(option).performClick()
         rule.onNodeWithText("Check").performClick()
+    }
+
+    @Test
+    fun aFailedContinueStaysOnTheResultWithoutEarnedBeats() {
+        val steps = FailingSessionContinuation()
+        show(patternViewModel(steps = steps).also { it.begin(pattern()) })
+
+        rule.onNodeWithText("Practice").performClick()
+        answer("partenza")
+        rule.onNodeWithText("Continue").performClick()
+        answer("salita")
+        rule.onNodeWithText("See result").performClick()
+        rule.onNodeWithText("Continue").performClick()
+
+        assertEquals(1, steps.calls)
+        rule.onNodeWithText("You've got this rule.").assertIsDisplayed()
+        rule.onNodeWithText("We couldn't open the next step. Try again.").assertIsDisplayed()
     }
 
     @Test

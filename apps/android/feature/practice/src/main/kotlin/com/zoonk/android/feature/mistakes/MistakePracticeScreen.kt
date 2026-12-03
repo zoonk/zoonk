@@ -354,6 +354,7 @@ private fun AlreadyFixed(
     state: PracticeState,
     viewModel: MistakePracticeViewModel,
 ) {
+    val move = viewModel.sessionMover?.move ?: SessionMove()
     RunFinished(
         title = stringResource(R.string.mistakes_practice_already_fixed),
         headerTitle = stringResource(R.string.mistakes_practice_title),
@@ -361,11 +362,11 @@ private fun AlreadyFixed(
         saving = state.finishing,
         onClose = viewModel::leave,
         error = unsavedLine(state, first = R.string.mistakes_practice_not_marked),
+        note = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
         actions = {
             if (state.unsaved) {
                 RetryFinish(state, viewModel)
             } else {
-                val move = viewModel.sessionMover?.move ?: SessionMove()
                 // Done goes on as the block's Continue would: there was nothing to practice, so the day carries on.
                 val onDone = if (viewModel.leadsOn) viewModel::continueSession else viewModel::leave
                 TaskActions { width ->
@@ -398,6 +399,7 @@ private fun NeedsUpdate(
     TaskScaffold(
         onClose = viewModel::leave,
         title = { LessonTitle(stringResource(R.string.mistakes_practice_title)) },
+        note = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
         bottomBar = {
             TaskActionBar {
                 if (state.unsaved) {

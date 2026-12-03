@@ -22,6 +22,8 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.player.SessionSteps
+import com.zoonk.android.feature.practice.FailingSessionContinuation
 import com.zoonk.android.feature.practice.IDEAS_LESSON
 import com.zoonk.android.feature.practice.signedInApp
 import com.zoonk.android.feature.session.decodeFixture
@@ -121,6 +123,7 @@ class MistakePracticeScreenshots {
         },
         hasMorePractice: Boolean = false,
         block: Boolean = false,
+        steps: SessionSteps = com.zoonk.android.feature.practice.UnusedSessionSteps,
         finish: suspend (com.zoonk.api.models.MistakePracticeFinishInput) -> com.zoonk.api.models.MistakePracticeCompletion = {
             completion(correct = 1, total = 2, hasMorePractice = hasMorePractice)
         },
@@ -156,7 +159,7 @@ class MistakePracticeScreenshots {
                     api,
                     key = PracticeKey(goalId = null, blockId = java.util.UUID.randomUUID()),
                     sessionId = java.util.UUID.randomUUID(),
-                    steps = com.zoonk.android.feature.practice.UnusedSessionSteps,
+                    steps = steps,
                 )
             } else {
                 practiceViewModel(cache, api)
@@ -186,6 +189,8 @@ class MistakePracticeScreenshots {
         name: String,
         dark: Boolean = false,
         retried: Boolean = false,
+        steps: SessionSteps = com.zoonk.android.feature.practice.UnusedSessionSteps,
+        play: () -> Unit = {},
     ) {
         val api = FakeMistakesApi(practice(), finish = { throw ApiException(ApiError.Network) })
         val cache =
@@ -199,7 +204,7 @@ class MistakePracticeScreenshots {
                 api,
                 key = PracticeKey(goalId = null, blockId = java.util.UUID.randomUUID()),
                 sessionId = java.util.UUID.randomUUID(),
-                steps = com.zoonk.android.feature.practice.UnusedSessionSteps,
+                steps = steps,
             )
         viewModel.beginEmpty()
         if (retried) {
@@ -214,6 +219,7 @@ class MistakePracticeScreenshots {
                 state?.let { PracticeRun(it, viewModel, AppContainer.preview(rule.activity), navigator) }
             }
         }
+        play()
         rule.waitForIdle()
         write(name)
     }
@@ -229,6 +235,11 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneEmptyBlockRetried() = emptyBlock("phone-empty-block-retried", retried = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneEmptyBlockContinueFailed() =
+        emptyBlock("phone-empty-block-continue-failed", retried = true, steps = FailingSessionContinuation(), play = ::failContinue)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -452,6 +463,22 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun needsUpdateBlock() = show("needs-update-block", entry = unplayableLessonEntry(), block = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun needsUpdateBlockContinueFailed() =
+        show(
+            "needs-update-block-continue-failed",
+            entry = unplayableLessonEntry(),
+            block = true,
+            steps = FailingSessionContinuation(),
+            play = ::failContinue,
+        )
+
+    private fun failContinue() {
+        rule.onNodeWithText("Done").tapForRender()
+        rule.onNodeWithText("We couldn't open the next step. Try again.").assertIsDisplayed()
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")

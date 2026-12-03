@@ -505,7 +505,8 @@ private fun PatternResult(
             RunFinished(
                 title = stringResource(R.string.practice_done_title),
                 action = stringResource(if (page.next != null) R.string.player_action_continue else wayOnLabel),
-                saving = page.next == null && move.busy,
+                saving = page.doneBusy,
+                note = page.doneNote,
                 onClose = onClose,
                 headerTitle = title,
                 onAction = { page.next?.invoke(1) ?: wayOn() },

@@ -771,13 +771,18 @@ private fun PlainResultPage(
             TaskScaffold(
                 onClose = viewModel::close,
                 title = { if (page.after > 0) StepDots(page.after + 1, 0) },
+                note = page.doneNote,
                 bottomBar = {
                     TaskActionBar {
                         TaskActions { width ->
                             if (answers.isNotEmpty() && !taskAsideBeside()) {
                                 OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_review)) }
                             }
-                            Button(onClick = { page.next?.invoke(1) ?: viewModel.close() }, modifier = width) {
+                            Button(
+                                onClick = { page.next?.invoke(1) ?: viewModel.continueOn() },
+                                modifier = width,
+                                busy = page.doneBusy,
+                            ) {
                                 Text(stringResource(R.string.practice_continue))
                             }
                         }
