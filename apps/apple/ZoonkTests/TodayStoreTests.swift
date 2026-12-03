@@ -286,6 +286,16 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(SessionStoryEnding(.failed(.network)), .failed)
   }
 
+  func testTheStorySkipsUpNextOnlyForStopsWithTheirOwnStartScreen() {
+    for screen in [StudyBlock.Screen.challenge, .essay, .pattern] {
+      XCTAssertTrue(screen.hasOwnStartScreen, screen.rawValue)
+    }
+
+    for screen in [StudyBlock.Screen.lesson, .mistakesPractice, .session, .unknown] {
+      XCTAssertFalse(screen.hasOwnStartScreen, screen.rawValue)
+    }
+  }
+
   func testALessonStoryKeepsItsSoundsPreferenceOnlyForThatLesson() throws {
     let moment = try heldPracticeCompletion()
     let playback = SessionPlayback()
