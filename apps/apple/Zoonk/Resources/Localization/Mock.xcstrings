@@ -4339,25 +4339,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Egzamin obejmujący %lld testy"
+                  "value" : "Wszystkie %lld testy"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Egzamin obejmujący %lld testów"
+                  "value" : "Wszystkie %lld testów"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Egzamin obejmujący %lld test"
+                  "value" : "Wszystkie %lld testów"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Egzamin obejmujący %lld testu"
+                  "value" : "Wszystkie %lld testów"
                 }
               }
             }
@@ -4387,13 +4387,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld testin tamamı"
+                  "value" : "Tüm %lld test"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld testin tamamı"
+                  "value" : "Tüm %lld test"
                 }
               }
             }
