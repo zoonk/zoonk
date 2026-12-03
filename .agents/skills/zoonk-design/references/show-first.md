@@ -16,7 +16,7 @@ Before you write a string, a component or a brief, write the screen's sketch. It
    | ----- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
    | 1     | What's already there | Where a thing sits, its order, its size, its state, a control's own label: the frame's progress says how far, the bottom bar says what's next. |
    | 2     | A mark               | An icon, a check, a dot, a ring, a kind's icon in its hue (`StatusMark`, `KindMark`, `DoneMark`).                                              |
-   | 3     | A number or a meter  | A readout, segments, a bar, cells, a ring (`BigQuantity`, `MeterParts`, `StatTile`): [progress as data](../SKILL.md#zoonks-visual-language).   |
+   | 3     | A number or a meter  | A readout, segments, a bar, cells, a ring (`BigQuantity`, `MeterParts`, `Readout`): [progress as data](../SKILL.md#zoonks-visual-language).    |
    | 4     | A label              | A word or a few that sit on one of the above: a unit after a number, a name beside a mark, a row's title.                                      |
    | 5     | A sentence           | Only what none of the above can say. A screen has room for one, and the sketch says what the learner would get wrong without it.               |
 

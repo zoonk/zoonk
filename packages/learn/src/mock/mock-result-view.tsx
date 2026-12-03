@@ -69,6 +69,7 @@ function ResultReview() {
 }
 
 function ScoreStep({ result }: { result: MockResult }) {
+  const title = useMockTitle();
   const { runner } = useMockScreen();
   const missed = useMissedMinimum(result.points);
   const verdict = useMockVerdict({ result, verdict: runner.view.verdict });
@@ -76,7 +77,7 @@ function ScoreStep({ result }: { result: MockResult }) {
   return (
     <StepCard className="gap-8">
       <div className="flex w-full flex-col items-start gap-6">
-        <ScoreHeading result={result} />
+        <ScoreHeading result={result} title={title(runner.view)} />
 
         {!missed && verdict && (
           <p className="text-reading font-medium" data-slot="mock-verdict">

@@ -1,14 +1,13 @@
 "use client";
 
-import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { MomentReadouts } from "@zoonk/learn/_components/moment-readouts";
-import { StatTile, StatTiles } from "@zoonk/learn/_components/stat-tile";
-import { StepDetail, StepHeader, StepTitleNumber } from "@zoonk/learn/_components/step-card";
+import { StepDetail, StepHeader } from "@zoonk/learn/_components/step-card";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { MissionMoment } from "@zoonk/learn/missions/mission-moment";
+import { MockResultAnswers } from "@zoonk/learn/mock/mock-result-answers";
+import { ScoreHeading } from "@zoonk/learn/mock/mock-result-score";
 import { MomentSavingTitle } from "@zoonk/learn/session/moment-header";
-import { CheckIcon, MinusIcon, XIcon } from "lucide-react";
 
 type Missions = React.ComponentProps<typeof MissionMoment>["missions"];
 
@@ -110,23 +109,29 @@ export function MissionsCompleteSpecimen() {
   );
 }
 
+const MOCK_RESULT = {
+  areas: [],
+  blank: 2,
+  calibration: null,
+  coherence: null,
+  correct: 30,
+  irt: { high: 690, low: 610, scale: { max: 1000, min: 0 }, score: 650, se: 0.2, theta: 0.7 },
+  minutesUsed: 86,
+  net: null,
+  plannedMinutes: 90,
+  preparation: null,
+  previous: null,
+  scoring: "irt",
+  topics: [],
+  total: 45,
+  unansweredAtTimeout: 0,
+} satisfies React.ComponentProps<typeof ScoreHeading>["result"];
+
 export function MockEndSpecimen() {
   return (
-    <LearnProvider adapters={ADAPTERS}>
-      <div className="max-w-column flex flex-col items-start gap-6">
-        <div className="flex flex-col items-start gap-1.5">
-          <Eyebrow>Mock exam 2 done</Eyebrow>
-          <p className="text-title">
-            <StepTitleNumber>610–690</StepTitleNumber>
-          </p>
-          <StepDetail className="text-sm">Estimated score · ENEM · Natural Sciences</StepDetail>
-        </div>
-        <StatTiles className="flex flex-wrap [&>li]:min-w-max [&>li]:flex-1">
-          <StatTile icon={<CheckIcon />} label="Right" tone="success" value="30" />
-          <StatTile icon={<XIcon />} label="Wrong" tone="danger" value="13" />
-          <StatTile icon={<MinusIcon />} label="Blank" value="2" />
-        </StatTiles>
-      </div>
-    </LearnProvider>
+    <div className="max-w-column flex flex-col gap-6">
+      <ScoreHeading result={MOCK_RESULT} title="Mock exam 2" />
+      <MockResultAnswers result={MOCK_RESULT} />
+    </div>
   );
 }

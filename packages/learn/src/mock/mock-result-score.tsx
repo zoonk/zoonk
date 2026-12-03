@@ -6,8 +6,7 @@ import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { StepDetail, StepHeader, StepTitle, StepTitleNumber } from "../_components/step-card";
 import { BandScale } from "./band-scale";
-import { useMockScreen } from "./mock-context";
-import { useMockNumber, useMockTitle } from "./mock-labels";
+import { useMockNumber } from "./mock-labels";
 import { useMockRange } from "./mock-result-breakdown";
 import { useMissedMinimum } from "./mock-result-points";
 
@@ -67,13 +66,10 @@ function DeltaLine({ result }: { result: MockResult }) {
   );
 }
 
-function ScoreTitle({ children }: { children: React.ReactNode }) {
-  const title = useMockTitle();
-  const { runner } = useMockScreen();
-
+function ScoreTitle({ children, title }: { children: React.ReactNode; title: string }) {
   return (
     <StepTitle>
-      <span className="sr-only">{`${title(runner.view)} `}</span>
+      <span className="sr-only">{`${title} `}</span>
       {children}
     </StepTitle>
   );
@@ -82,16 +78,18 @@ function ScoreTitle({ children }: { children: React.ReactNode }) {
 function RangeHeading({
   irt,
   result,
+  title,
 }: {
   irt: NonNullable<MockResult["irt"]>;
   result: MockResult;
+  title: string;
 }) {
   const t = useExtracted();
   const range = useMockRange();
 
   return (
     <StepHeader className="w-full gap-4">
-      <ScoreTitle>
+      <ScoreTitle title={title}>
         <BigQuantity className="text-5xl sm:text-6xl">
           {t({
             description:
@@ -114,14 +112,14 @@ function RangeHeading({
   );
 }
 
-export function ScoreHeading({ result }: { result: MockResult }) {
+export function ScoreHeading({ result, title }: { result: MockResult; title: string }) {
   const score = useScore(result);
   const missed = useMissedMinimum(result.points);
 
   if (missed) {
     return (
       <StepHeader>
-        <ScoreTitle>
+        <ScoreTitle title={title}>
           <span className="text-destructive-text text-balance">{missed.title}</span>
         </ScoreTitle>
         <StepDetail className="text-sm">{missed.line}</StepDetail>
@@ -130,12 +128,12 @@ export function ScoreHeading({ result }: { result: MockResult }) {
   }
 
   if (result.irt) {
-    return <RangeHeading irt={result.irt} result={result} />;
+    return <RangeHeading irt={result.irt} result={result} title={title} />;
   }
 
   return (
     <StepHeader>
-      <ScoreTitle>
+      <ScoreTitle title={title}>
         <StepTitleNumber>{score.value}</StepTitleNumber>
       </ScoreTitle>
       <StepDetail className="text-sm">{score.caption}</StepDetail>
