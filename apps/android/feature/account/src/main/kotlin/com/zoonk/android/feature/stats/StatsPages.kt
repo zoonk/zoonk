@@ -225,7 +225,7 @@ private fun StatRow(
                     value ?: DASH,
                     modifier = Modifier.widthIn(min = STAT_VALUE),
                     color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+                    style = MaterialTheme.zoonkType.data,
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.End,
                     maxLines = 1,
