@@ -795,58 +795,41 @@ test.describe("Mind maps", () => {
 
     const page = await openAs(browser, user);
     const viewer = page.getByRole("dialog", { name: chapter.title });
+    const fullScreen = page.getByRole("button", { name: "Full screen" });
     const savedCount = () => prisma.savedMindMap.count({ where: { userId: user.id } });
-    const routerCopy = Promise.withResolvers<null>();
     const answered = Promise.withResolvers<null>();
     const release = Promise.withResolvers<null>();
     const delivered = Promise.withResolvers<null>();
 
-    const chapterLink = page
-      .getByRole("list", { name: "Your path" })
-      .getByRole("link", { name: new RegExp(chapter.title, "u") });
-
     try {
-      await page.goto("/plan");
-      await chapterLink.click();
-      await expect(page.getByRole("heading", { level: 1, name: chapter.title })).toBeVisible();
-
-      await page
-        .getByRole("complementary", { name: "Sidebar" })
-        .getByRole("link", { exact: true, name: "Plan" })
-        .click();
-
-      await expect(chapterLink).toBeVisible();
+      await page.goto(`/content/chapters/${chapter.id}`);
+      await expect(fullScreen).toBeVisible();
+      await expectHydrated(fullScreen);
 
       await page.route(
-        (url) => url.pathname.endsWith(`/content/chapters/${chapter.id}`),
+        "**/v1/goals/*/chapters/*/mind-map",
         async (route) => {
-          const headers = route.request().headers();
+          const response = await route.fetch();
+          answered.resolve(null);
+          await release.promise;
 
-          if (headers.rsc && !headers["next-router-prefetch"]) {
-            await routerCopy.promise;
+          try {
+            await route.fulfill({ response });
+          } finally {
+            delivered.resolve(null);
           }
-
-          await route.fallback();
         },
+        { times: 1 },
       );
 
-      // Opening the chapter again brings back the router's kept copy, so the page reads its map
-      // again. That read is answered before the Save and arrives after it.
-      await page.route("**/v1/goals/*/chapters/*/mind-map", async (route) => {
-        const response = await route.fetch();
-        answered.resolve(null);
-        await release.promise;
-
-        try {
-          await route.fulfill({ response });
-        } finally {
-          delivered.resolve(null);
-        }
+      // Returning to a cached chapter can reuse its existing server data, so request a fresh copy explicitly.
+      await page.evaluate(() => {
+        const app = Reflect.get(globalThis, "next") as { router: { refresh: () => void } };
+        app.router.refresh();
       });
 
-      await chapterLink.click();
       await answered.promise;
-      await page.getByRole("button", { name: "Full screen" }).click();
+      await fullScreen.click();
 
       const storing = page.waitForResponse(
         (response) =>
@@ -866,7 +849,6 @@ test.describe("Mind maps", () => {
       await saved.click();
       await expect.poll(savedCount).toBe(0);
     } finally {
-      routerCopy.resolve(null);
       release.resolve(null);
       await page.context().close();
     }
