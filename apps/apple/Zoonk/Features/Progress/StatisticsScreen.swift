@@ -161,9 +161,9 @@ struct DaysStudied: View {
   }
 }
 
-/// Main's `StatRow`: a stat's mark, its name, its fact drawn small and its value, opening its page.
-private struct StatRow<Mark: View, Drawing: View>: View {
-  let section: StatsSection
+/// Main's `StatRow`: a stat's mark, its name, its fact drawn small and its value.
+struct StatRow<Mark: View, Drawing: View>: View {
+  var section: StatsSection?
   let title: Text
   /// "–" while there's nothing to show.
   let value: String
@@ -177,44 +177,51 @@ private struct StatRow<Mark: View, Drawing: View>: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.stacksContent) private var isStacked
 
-  var body: some View {
-    StatsSectionLink(section: section) {
-      HStack(spacing: 12) {
-        ListRow(title) {
-          mark
-            .frame(width: markWidth, alignment: isStacked ? .leading : .center)
-        } trailing: {
-          HStack(spacing: 12) {
-            if !dynamicTypeSize.isAccessibilitySize {
-              drawing
-                .frame(width: 80)
-            }
+  @ViewBuilder var body: some View {
+    if let section {
+      StatsSectionLink(section: section) {
+        row.disclosureChevron()
+          .modifier(
+            StatsSelection(
+              section: section, shape: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+            ))
+      }
+      .buttonStyle(.plain)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(title)
+      .accessibilityValue(Text(verbatim: value))
+      .accessibilityAddTraits(.isButton)
+    } else {
+      row
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(Text(verbatim: value))
+    }
+  }
 
-            Text(verbatim: value)
-              .typeStyle(.rowTitle)
-              .foregroundStyle(Color(.foreground))
-              // Beside the words, every value as wide as the widest, so the drawings end on one
-              // edge; stacked under the words, on their edge.
-              .frame(minWidth: isStacked ? nil : valueWidth, alignment: .trailing)
-          }
+  private var row: some View {
+    ListRow(title) {
+      mark
+        .frame(width: markWidth, alignment: isStacked ? .leading : .center)
+    } trailing: {
+      HStack(spacing: 12) {
+        if !dynamicTypeSize.isAccessibilitySize {
+          drawing
+            .frame(width: 80)
         }
 
-        DisclosureChevron()
+        Text(verbatim: value)
+          .typeStyle(.rowTitle)
+          .foregroundStyle(Color(.foreground))
+          // Beside the words, every value as wide as the widest, so the drawings end on one
+          // edge; stacked under the words, on their edge.
+          .frame(minWidth: isStacked ? nil : valueWidth, alignment: .trailing)
       }
-      .contentShape(.rect)
-      .modifier(
-        StatsSelection(
-          section: section, shape: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)))
     }
-    .buttonStyle(.plain)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(title)
-    .accessibilityValue(Text(verbatim: value))
-    .accessibilityAddTraits(.isButton)
   }
 }
 
-private struct StatRowMeter: View {
+struct StatRowMeter: View {
   let share: Double?
   let color: Color
 

@@ -612,14 +612,12 @@
             label: "Friday", value: "71%", note: "7 answers, needs 10 to count"))
       }
 
-      StatTileGrid(columns: [2, 1], minimumWidth: 140) {
-        StatTile(
-          label: Text(verbatim: "Preparation"), value: Text(verbatim: "16%"),
-          systemImage: "chart.line.uptrend.xyaxis", tone: .success,
-          detail: Text(verbatim: "No change this week"), meter: 0.16)
-        StatTile(
-          label: Text(verbatim: "Brain Power"), value: Text(verbatim: "1,240"),
-          systemImage: "brain", tone: .brain)
+      DividedRows {
+        StatRow(title: Text(verbatim: "Right answers"), value: "71%") {
+          RowSymbol("checkmark.circle").foregroundStyle(.success)
+        } drawing: {
+          StatRowMeter(share: 0.71, color: .success)
+        }
       }
 
       ForEach(
