@@ -35,6 +35,12 @@ class ReadoutTest {
     }
 
     @Test
+    fun anApproximationMarkIsPartOfTheNumber() {
+        assertEquals(listOf(" days left"), smallParts("~24 days left"))
+        assertEquals(listOf(" minutes"), smallParts("≈٥ minutes"))
+    }
+
+    @Test
     fun aMonthsYearIsSmallWithItsOwnUnitTheGapBesideItAndAWordJoiningThem() {
         fun small(
             text: String,

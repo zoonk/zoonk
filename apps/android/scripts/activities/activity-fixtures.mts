@@ -48,7 +48,13 @@ export async function activityFixtures() {
         : null;
 
       const rules = getActivityAnswerRules(content);
-      const missed = missedActivity(content);
+      const sampleMiss = missedActivity(content);
+      const places = rules.roundedAnswer?.places;
+
+      const missed =
+        sampleMiss?.kind === "numeric" && typeof places === "number"
+          ? { ...sampleMiss, value: Number(sampleMiss.value.toFixed(places)) }
+          : sampleMiss;
 
       const missedCheck =
         missed &&

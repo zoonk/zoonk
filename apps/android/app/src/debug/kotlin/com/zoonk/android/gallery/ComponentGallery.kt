@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
@@ -68,8 +69,8 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.AnswerTag
 import com.zoonk.android.ui.components.Belt
-import com.zoonk.android.ui.components.BeltDot
 import com.zoonk.android.ui.components.BeltLevel
+import com.zoonk.android.ui.components.BeltMark
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
@@ -642,7 +643,7 @@ private fun Belts() {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Belt.entries.forEach { belt ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    BeltDot(belt)
+                    BeltMark(belt, Modifier.width(22.dp))
                     Text(stringResource(belt.label), style = MaterialTheme.typography.bodyMedium)
                 }
             }

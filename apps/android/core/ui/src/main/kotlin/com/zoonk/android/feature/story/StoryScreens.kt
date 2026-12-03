@@ -72,6 +72,7 @@ import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.StudyMission
+import kotlin.math.roundToLong
 
 @Composable
 internal fun storyBuddySize(): Dp = if (stageIsShort()) 112.dp else 224.dp
@@ -154,7 +155,7 @@ private fun AnswersReadout(beat: StoryBeat.Done) {
 
 @Composable
 private fun TimeReadout(seconds: Long) {
-    val minutes = (seconds / SECONDS_PER_MINUTE.toFloat()).let { kotlin.math.round(it).toLong() }.coerceAtLeast(1)
+    val minutes = (seconds / SECONDS_PER_MINUTE.toDouble()).roundToLong().coerceAtLeast(1)
     StageReadout(stringResource(R.string.story_time)) {
         Readout(formatDuration(minutes * SECONDS_PER_MINUTE, currentLocale()), style = stageFigure())
     }

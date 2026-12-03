@@ -5,7 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -129,24 +129,9 @@ fun BeltMark(
     }
 }
 
-@Composable
-fun BeltDot(
-    belt: Belt,
-    modifier: Modifier = Modifier,
-) {
-    val color = belt.color
-    val edge = MaterialTheme.colorScheme.onSurface.copy(alpha = EDGE_ALPHA)
-
-    Canvas(modifier.size(markSize() * BELT_DOT_SHARE)) {
-        val hairline = 1.dp.toPx()
-        drawCircle(color)
-        drawCircle(edge, radius = (size.minDimension - hairline) / 2, style = Stroke(hairline))
-    }
-}
-
 /**
  * Read as "Yellow belt, Level 3"; the button around it says where it goes (`onClickLabel`). [inWords] says "Level 3"
- * beside the dot where there's room for it, as main's sidebar does; a phone's bar keeps the number.
+ * beside the belt where there's room for it, as main's sidebar does; a phone's bar keeps the number.
  */
 @Composable
 fun BeltLevel(
@@ -164,7 +149,7 @@ fun BeltLevel(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BeltDot(belt)
+        BeltMark(belt, Modifier.width(22.dp))
         Text(
             text = if (inWords) stringResource(R.string.belt_level_words, number) else number,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -210,11 +195,6 @@ private val OUTLINE = 2.dp
 private const val HALF = 0.5f
 
 const val LEVELS_PER_BELT = 10
-
-private const val BELT_DOT_SHARE = 0.45f
-
-/** Enough edge for white on a light page and black on a dark one. */
-private const val EDGE_ALPHA = 0.25f
 
 private val RANK_BAR = Color(0xFF0A0A0A)
 private val RANK_BAR_ON_BLACK = Color(0xFFC10007)

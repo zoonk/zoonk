@@ -87,12 +87,13 @@ class AccountPagesScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun reminders() = capture("reminders-phone", { reminderWithPlan(on = true) }) { app, navigator -> RemindersScreen(app, navigator) }
+    fun reminders() =
+        capture("account-reminders-phone", { reminderWithPlan(on = true) }) { app, navigator -> RemindersScreen(app, navigator) }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun remindersDark() =
-        capture("reminders-phone-dark", { reminderWithPlan(on = true) }) { app, navigator -> RemindersScreen(app, navigator) }
+        capture("account-reminders-phone-dark", { reminderWithPlan(on = true) }) { app, navigator -> RemindersScreen(app, navigator) }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -107,7 +108,7 @@ class AccountPagesScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun help() = capture("help-phone") { app, navigator -> HelpScreen(app, navigator) }
+    fun help() = capture("account-help-phone") { app, navigator -> HelpScreen(app, navigator) }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")

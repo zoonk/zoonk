@@ -79,11 +79,11 @@ class SettingsScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun aboutYou() = capture("about-you-phone") { app, navigator -> AboutYouScreen(app, navigator, aboutYouStore()) }
+    fun aboutYou() = capture("settings-about-you-phone") { app, navigator -> AboutYouScreen(app, navigator, aboutYouStore()) }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun aboutYouDark() = capture("about-you-phone-dark") { app, navigator -> AboutYouScreen(app, navigator, aboutYouStore()) }
+    fun aboutYouDark() = capture("settings-about-you-phone-dark") { app, navigator -> AboutYouScreen(app, navigator, aboutYouStore()) }
 
     @Test
     @Config(qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 2f)

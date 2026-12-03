@@ -121,7 +121,7 @@ data class ZoonkTypography(
     val data: TextStyle,
     /** `PageEyebrow`, uppercase (the `Eyebrow` composable writes it so), in `faint`. */
     val eyebrow: TextStyle,
-    /** `text-label`: a panel's or a stat's label, uppercase (`StatTile` writes it so), in `faint`. */
+    /** Matches web's `text-label` for catalog metadata and panel labels outside Material controls. */
     val label: TextStyle,
     /** `text-lead`, in `onSurfaceVariant`. */
     val lead: TextStyle,

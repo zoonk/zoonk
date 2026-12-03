@@ -250,13 +250,13 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phone() {
-        show("phone-answering")
+        show("mistakes-phone-answering")
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneChecked() {
-        show("phone-checked", play = ::check)
+        show("mistakes-phone-checked", play = ::check)
     }
 
     @Test
@@ -385,7 +385,7 @@ class MistakePracticeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneBlockDone() = show("phone-block-done", play = ::playToEnd, block = true)
+    fun phoneBlockDone() = show("mistakes-phone-block-done", play = ::playToEnd, block = true)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -761,13 +761,13 @@ class MistakePracticeScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneLargeFontChecked() {
         RuntimeEnvironment.setFontScale(2f)
-        show("phone-font200-checked", play = ::check)
+        show("mistakes-phone-font200-checked", play = ::check)
     }
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun tabletPassageBeside() {
-        show("tablet-passage", questions = arrayOf(planet("set" to passage)))
+        show("mistakes-tablet-passage", questions = arrayOf(planet("set" to passage)))
     }
 
     @Test

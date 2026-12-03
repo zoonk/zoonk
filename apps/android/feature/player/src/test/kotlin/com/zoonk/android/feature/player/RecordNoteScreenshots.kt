@@ -213,7 +213,7 @@ class RecordNoteScreenshots {
 
     @Test
     @Config(qualifiers = PHONE)
-    fun pronunciationNoSpeechPhone() = pronunciation("pronunciation-no-speech-phone", taken = Take.NoSpeech)
+    fun pronunciationNoSpeechPhone() = pronunciation("record-note-pronunciation-no-speech-phone", taken = Take.NoSpeech)
 
     @Test
     @Config(qualifiers = PHONE)
