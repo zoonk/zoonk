@@ -158,6 +158,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       }
       // A soft edge would fade the page above the bar's hairline, over the backing it ends at.
       .scrollEdgeEffectStyle(.hard, for: .bottom)
+      .scrollEdgeEffectHidden(band != nil, for: .bottom)
   }
 
   private var bar: some View {
