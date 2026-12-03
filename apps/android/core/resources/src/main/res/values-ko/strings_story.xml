@@ -14,7 +14,7 @@
   "story_kind_writing": "97b823ebcd1e1fb74aff593b3e1fb17170bb40baee7f819282f910c1c0da5c47",
   "story_missions_all_done": "9baeda16dc5b03550b89b11ce57fa1da9bbf3f77f5697e389b9052b2ccfe099f",
   "story_missions_done": "f0e33de61d913d4c80d64b6dc81e58d59b29ed453ed626ecc12b1ae4fe7a87f5",
-  "story_mistakes_fixed": "a714dcbff0e01d5796d21e42e250e86eb71f47e943dcadb6b0daddca9bbc19b9",
+  "story_mistakes_fixed": "953e269fdb4b918575e7a78b52331cad3d0dd1dfc01133503782fd2697308064",
   "story_practice_complete": "a086f9632f81eff5683574898e9b81068a7b1c4d8ee5910ecfbced31c25b4eab",
   "story_review_complete": "2715edf7158bacbacfe6fd959219d277f687c8c2d97b384da346cd2f55095ff5",
   "story_score": "6fc141c66cb0cb4ce09c13003f0d88ca0f69b61a2ef15564ac1cadb373850c07",
@@ -40,7 +40,7 @@
     <string name="story_time">시간</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
-        <item quantity="other">고친 실수 %d개</item>
+        <item quantity="other">실수 %d개 수정 완료</item>
     </plurals>
     <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">오늘의 미션 완료</string>
