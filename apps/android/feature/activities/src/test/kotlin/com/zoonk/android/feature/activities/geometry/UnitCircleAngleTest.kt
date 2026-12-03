@@ -9,6 +9,13 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentUnitCircleFields.S
 /** Expected values are what main's `unit-circle-angle.ts` and core's unit circle value return for the same input. */
 class UnitCircleAngleTest {
     @Test
+    fun restoresTheTargetAngleWhenTheSavedValueMatches() {
+        assertEquals(30.0, UnitCircleAngle.answeredAngle(0.5, 30.0, Trig.SIN))
+        assertEquals(null, UnitCircleAngle.answeredAngle(0.0, 30.0, Trig.SIN))
+        assertEquals(null, UnitCircleAngle.answeredAngle(null, 30.0, Trig.SIN))
+    }
+
+    @Test
     fun stepsLandOnEveryAngleTheLessonNames() {
         assertEquals(
             listOf(5.0, 1.0, 0.5, 0.5),
