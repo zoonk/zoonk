@@ -49,7 +49,10 @@ internal data class SetupWaitContext(
     val warmUpId: String? = null,
     val course: com.zoonk.api.models.OnboardingLibraryCourse? = null,
     val onOpenCourse: (() -> Unit)? = null,
-)
+) {
+    val startFirstLesson: (() -> Unit)?
+        get() = onStartLesson?.takeIf { firstLesson?.ready == true && !planReady }
+}
 
 @Composable
 internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
@@ -112,7 +115,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
             }
         }
     TrackVisibleWait(waitSurface, "curriculum", context.goalId)
-    val firstReady = first?.ready == true && !context.planReady && context.onStartLesson != null
+    val startFirstLesson = context.startFirstLesson
     SetupContent(aside = aside, reversed = canShowAside) {
         val beside = LocalWaitBeside.current && canShowAside
         WaitContent(
@@ -135,7 +138,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
         val failed = run.status == GenerationRun.Status.Failed && run.failure != GenerationFailure.Connection
         val retry = onRetry?.takeIf { retryInBar && failed }
         val actionsVisible =
-            hold.holding || firstReady || course != null || skip != null || retry != null ||
+            hold.holding || startFirstLesson != null || course != null || skip != null || retry != null ||
                 (!failed && quiz.canShowQuiz && ((quiz.showingProgress && !beside) || quiz.hasNext))
         PageActions(hold, visible = actionsVisible) {
             when {
@@ -150,14 +153,14 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
                     Button(onClick = hold::moveOn, modifier = Modifier.fillMaxWidth()) { Text(readyAction) }
                 }
 
-                firstReady -> {
+                startFirstLesson != null -> {
                     Text(
                         stringResource(R.string.warm_up_plan_waiting),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Button(
-                        onClick = context.onStartLesson,
+                        onClick = startFirstLesson,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(stringResource(R.string.warm_up_start_first_lesson))

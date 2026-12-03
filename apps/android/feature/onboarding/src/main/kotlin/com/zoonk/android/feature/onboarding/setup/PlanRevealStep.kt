@@ -192,6 +192,7 @@ internal fun ColumnScope.PlanBuilding(
 ) {
     val held = hold ?: rememberReadyHold(false)
     val shown = if (held.holding) run.copy(status = GenerationRun.Status.Ready, failure = null) else run
+    val retryInBar = LocalSetupWait.current.startFirstLesson == null
     SetupWait(
         shown,
         GenerationKind.Curriculum,
@@ -201,9 +202,9 @@ internal fun ColumnScope.PlanBuilding(
         stringResource(if (next == PlanNext.Plan) R.string.onboarding_see_plan else R.string.onboarding_continue),
         onRetry,
         next,
-        retryInBar = true,
+        retryInBar = retryInBar,
     ) { share ->
-        GenerationWait(GenerationKind.Curriculum, shown, onRetry, share = share, retryInBar = true) {
+        GenerationWait(GenerationKind.Curriculum, shown, onRetry, share = share, retryInBar = retryInBar) {
             when {
                 held.holding -> {
                     PlanReadyHeading(next)
