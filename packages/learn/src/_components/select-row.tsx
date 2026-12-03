@@ -43,7 +43,7 @@ function SelectRowLabel({
           <ListRowTitle id={labelId}>{label}</ListRowTitle>
           {description && <ListRowDescription id={descriptionId}>{description}</ListRowDescription>}
         </ListRowContent>
-        <ListRowTrailing className="justify-between">
+        <ListRowTrailing className="stacked:w-full justify-between">
           <span className="min-w-0">{shown}</span>
           <ChevronsUpDownIcon aria-hidden="true" className="size-4 shrink-0" />
         </ListRowTrailing>
