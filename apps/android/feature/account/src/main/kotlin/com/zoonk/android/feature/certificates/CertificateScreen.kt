@@ -91,12 +91,14 @@ fun CertificateScreen(
     code: String,
     app: AppContainer,
     navigator: AppNavigator,
+    claim: AppRoute.ClaimedCertificates? = null,
 ) {
     val resource = app.certificates.certificates
     val state by resource.collectShown()
     val scope = rememberCoroutineScope()
     val wanted = normalizeCertificateCode(code)
     val certificate = state.value?.find { it.code == wanted }
+    CertificateClaimArrival(claim, listOfNotNull(certificate), app, navigator)
     val actions = rememberCertificateActions(app)
 
     PageScaffold(

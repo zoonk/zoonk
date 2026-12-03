@@ -233,7 +233,7 @@ internal fun PlanPage(
             speakingMockStart(language.progress.goal.id, language.startCall),
         ) { navigator.open(AppRoute.Conversation(it.toString())) }
     }
-    ActOn(claim.opened, openCertificates)
+    ActOn(claim.opened, navigator::open)
     val focusTest = page.plan.focusTest
     var editing by rememberSaveable { mutableStateOf(focus == ADJUST || focus == ADJUST_TIME || focus == ADJUST_CHOICES) }
     var editingAt by rememberSaveable {
