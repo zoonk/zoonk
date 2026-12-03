@@ -10,12 +10,13 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import basePrompt from "./check-sentence-orders.prompt.md";
 
 /**
- * In the `check-sentence-orders` eval (15 lessons, 292 labeled orders, three runs each,
- * 2 Dec 2026), Sonnet 5.5 kept 3.9% of the wrong orders, mostly one lesson's clause swap in two
- * runs, and dropped 11.1% of the right ones at $9.66 per 1k lessons, 12 s p95. Gemini 4 Carbon and
- * Neon kept none but dropped 45% and 43%, Carbon at $23.71 and 65 s p95, Neon at $68.47 and 87 s.
- * Ergo 1.0 kept 6.8% and dropped 14.4% at $26.63. Earlier (20 Nov), Opus 5.5 kept 0.2% but dropped
- * 20.1% at $18.06, and every GPT model kept over 12%.
+ * In the `check-sentence-orders` eval (340 orders labeled by three model families), Sonnet 5.5 kept
+ * 0.8% of the wrong orders and dropped 8.1% of the right ones over eight runs a case, at $9.47 per
+ * 1k lessons (3 Dec 2026); high reasoning didn't help. Without the prompt's rule for words that move
+ * into or out of a "when" clause, it kept 4.4%. On three runs a case (20 Nov 2026), Opus 5.5 kept
+ * 0.2% but dropped 20.1%, German verb-second orders among them, at $18.06. Gemini 4 Argon kept 0.7%
+ * and dropped 20.1% at $3.20; Gemini 3.8 Flash kept 2% and dropped 15.3%. GPT-6.2 Sol kept 12.7%,
+ * and every smaller model kept more.
  */
 const defaultModel = "anthropic/claude-sonnet-5.5";
 const fallbackModels = ["google/gemini-4-carbon"] as const;

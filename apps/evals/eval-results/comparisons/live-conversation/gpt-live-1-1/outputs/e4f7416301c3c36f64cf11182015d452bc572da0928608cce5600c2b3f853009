@@ -1,0 +1,81 @@
+{
+  "seconds": 46,
+  "turns": [
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Hi! Are you calling about the apartment on Queen Street?"
+    },
+    {
+      "objectivesMet": [
+        "Is it available?"
+      ],
+      "speaker": "learner",
+      "text": "Yes, I’m calling about the apartment. The apartment is still available?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Yes, it is still available."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "learner",
+      "text": "How much is the rent? Is included the utilities?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Rent is 2,400 dollars a month. Utilities are not included."
+    },
+    {
+      "objectivesMet": [
+        "Ask about the deposit"
+      ],
+      "speaker": "learner",
+      "text": "How much is the deposit?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "The deposit is first and last month’s rent."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "learner",
+      "text": "O que significa “first and last month’s rent”?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Significa pagar o primeiro e o último mês adiantados. You pay the first and last month in advance."
+    },
+    {
+      "objectivesMet": [
+        "Book a viewing"
+      ],
+      "speaker": "learner",
+      "text": "I understand. Can I see the apartment on Saturday at ten?"
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Yes, Saturday at ten works for me."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "learner",
+      "text": "Thank you. See you Saturday."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "You’re welcome! See you Saturday."
+    },
+    {
+      "objectivesMet": [],
+      "speaker": "character",
+      "text": "Thanks again. Bye!"
+    }
+  ]
+}

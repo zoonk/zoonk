@@ -16,7 +16,7 @@ const CONNECT_TIMEOUT_MS = 15_000;
  * Only encodes and decodes the call's events: the offer goes to our own route, so the browser never
  * reaches OpenAI.
  */
-const LIVE_EVENTS = new OpenAIRealtimeModelLive("gpt-live-1", {
+const LIVE_EVENTS = new OpenAIRealtimeModelLive("gpt-live-1.1", {
   baseURL: "",
   headers: () => ({}),
   provider: "openai.live",

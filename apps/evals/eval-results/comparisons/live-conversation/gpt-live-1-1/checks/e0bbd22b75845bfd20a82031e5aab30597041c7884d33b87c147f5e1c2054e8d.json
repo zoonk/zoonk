@@ -1,0 +1,15 @@
+{
+  "caseId": "en-pt-b1-memory-barista",
+  "costUsd": 0,
+  "criteria": [
+    "role"
+  ],
+  "name": "code checks",
+  "passed": 9,
+  "problems": [
+    "The character spoke while the learner was still writing: \"Pronto, deu certo.\""
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 10
+}

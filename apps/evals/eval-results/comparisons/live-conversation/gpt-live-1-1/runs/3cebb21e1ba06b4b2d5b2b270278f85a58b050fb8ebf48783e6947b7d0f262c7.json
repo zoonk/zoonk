@@ -1,0 +1,19 @@
+{
+  "caseId": "pt-en-a2-memory-landlord",
+  "challenger": {
+    "costUsd": 0.0408366,
+    "durationMs": 48238.248374999996,
+    "hash": "b1c2a47f1d749512c5bc728a40cff02c85e857251b0bf1f53eec3ca624ea5118",
+    "systemPromptHash": "43db319ccc8d5ace77455a30c474ec339b60c26a2775716b3bf8446ca553f28a",
+    "userPromptHash": "6d05db33b7a2244f2e329418f37fdbeb8d7d4d92298c8feecfe57876ea2ace78"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.037503,
+    "durationMs": 43468.45929100001,
+    "hash": "2a2c7d9779ab2252d9c3daa19ab339c6ee363feae80944d0a72837db83fbd459",
+    "systemPromptHash": "43db319ccc8d5ace77455a30c474ec339b60c26a2775716b3bf8446ca553f28a",
+    "userPromptHash": "6d05db33b7a2244f2e329418f37fdbeb8d7d4d92298c8feecfe57876ea2ace78"
+  },
+  "run": 2
+}

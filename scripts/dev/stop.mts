@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { realpathSync } from "node:fs";
+import { readdirSync, realpathSync } from "node:fs";
 import { userInfo } from "node:os";
+import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const LAUNCHER_EXIT_MS = 60_000;
@@ -17,9 +18,11 @@ function processRows({ args, command }: { args: string[]; command: string }): st
   }
 
   const output = result.stdout.trim();
-  const noMatches = result.status === 1 && !output && !result.stderr.trim();
 
-  if (result.status !== 0 && !noMatches) {
+  // Both exit 1, silently, when one of the processes or paths they were given matched nothing.
+  const someUnmatched = result.status === 1 && !result.stderr.trim();
+
+  if (result.status !== 0 && !someUnmatched) {
     throw new Error(`${command} failed: ${result.stderr.trim() || result.signal || result.status}`);
   }
 
@@ -53,54 +56,94 @@ function readParents(): Map<number, number> {
   );
 }
 
+const STACK_LAUNCHER = /^(?:\S*\/)?node\s+scripts\/dev\/start\.mts(?:\s|$)/u;
+const SERVICE_LAUNCHER = /^(?:\S*\/)?node\s+(?:\.\.\/\.\.\/)?scripts\/dev\/run-service\.mts\s/u;
+const SERVICE = /\bnext(?:-server)?\b|\bvite\b|\brun-service\.mts\b/u;
+
+/**
+ * This checkout's launchers: each `pnpm dev` or `pnpm start` (`start.mts`, run from the root) and
+ * each service run on its own (`run-service.mts`, run from its app, as `pnpm --filter <app> dev`
+ * does). A stack's own services stop with it, so they aren't launchers.
+ */
 export function findStack({
+  appPids = listAppPids,
   checkout,
   commands = readCommands,
   parents = readParents,
   rootPids = listRootPids,
 }: {
+  appPids?: (checkout: string) => number[];
   checkout: string;
   commands?: (pids: number[]) => ProcessCommands;
   parents?: () => ReadonlyMap<number, number>;
   rootPids?: (checkout: string) => number[];
 }) {
-  const launchers = new Set(
+  const stacks = new Set(
     [...commands(rootPids(checkout))].flatMap(([pid, command]) =>
-      /^(?:\S*\/)?node\s+scripts\/dev\/start\.mts(?:\s|$)/u.test(command) ? [pid] : [],
+      STACK_LAUNCHER.test(command) ? [pid] : [],
     ),
   );
 
-  if (launchers.size === 0) {
+  const serviceRuns = [...commands(appPids(checkout))].flatMap(([pid, command]) =>
+    SERVICE_LAUNCHER.test(command) ? [pid] : [],
+  );
+
+  if (stacks.size === 0 && serviceRuns.length === 0) {
     return { launchers: [], services: [] };
   }
 
   const table = parents();
 
-  const descends = (pid: number, seen = new Set<number>()): boolean => {
+  const descends = (
+    pid: number,
+    ancestors: ReadonlySet<number>,
+    seen = new Set<number>(),
+  ): boolean => {
     const parent = table.get(pid);
 
     return (
       parent !== undefined &&
       parent > 0 &&
       !seen.has(pid) &&
-      (launchers.has(parent) || descends(parent, seen.add(pid)))
+      (ancestors.has(parent) || descends(parent, ancestors, seen.add(pid)))
     );
   };
 
-  const descendants = [...table.keys()].filter((pid) => !launchers.has(pid) && descends(pid));
+  const launchers = new Set([...stacks, ...serviceRuns.filter((pid) => !descends(pid, stacks))]);
+
+  const descendants = [...table.keys()].filter(
+    (pid) => !launchers.has(pid) && descends(pid, launchers),
+  );
 
   const services = [...commands(descendants)].flatMap(([pid, command]) =>
-    /\bnext(?:-server)?\b|\bvite\b|\brun-service\.mts\b/u.test(command) ? [pid] : [],
+    SERVICE.test(command) ? [pid] : [],
   );
 
   return { launchers: [...launchers], services };
 }
 
-function listRootPids(checkout: string): number[] {
+function listWorkingIn(directories: string[]): number[] {
+  if (directories.length === 0) {
+    return [];
+  }
+
   return processRows({
-    args: ["-t", "-a", "-d", "cwd", "-u", userInfo().username, "--", checkout],
+    args: ["-t", "-a", "-d", "cwd", "-u", userInfo().username, "--", ...directories],
     command: "lsof",
   }).map(Number);
+}
+
+function listRootPids(checkout: string): number[] {
+  return listWorkingIn([checkout]);
+}
+
+/** Only the apps' own folders: another checkout can sit inside this one (`.claude/worktrees`, even `apps/<folder>`). */
+function listAppPids(checkout: string): number[] {
+  return listWorkingIn(
+    readdirSync(join(checkout, "apps"), { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory() ? [join(checkout, "apps", entry.name)] : [],
+    ),
+  );
 }
 
 function isRunning(pid: number): boolean {
@@ -127,7 +170,7 @@ async function stop(checkout: string): Promise<void> {
   const { launchers, services } = findStack({ checkout });
 
   if (launchers.length === 0) {
-    process.stdout.write(`No pnpm dev or pnpm start runs in ${checkout}.\n`);
+    process.stdout.write(`No dev server runs in ${checkout}.\n`);
     return;
   }
 
@@ -158,7 +201,7 @@ async function stop(checkout: string): Promise<void> {
   }
 
   process.stdout.write(
-    `Stopped the stack in ${checkout} (${launchers.length} launcher, ${services.length} app processes).\n`,
+    `Stopped the dev servers in ${checkout} (${launchers.length} launchers, ${services.length} app processes).\n`,
   );
 }
 

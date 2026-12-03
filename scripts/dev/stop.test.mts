@@ -1,15 +1,33 @@
 import { execFile } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { expect, test } from "vitest";
 import { findStack } from "./stop.mts";
 
 const checkout = "/work/zoonk";
 
+type Process = { command: string; directory: string; parent: number; pid: number };
+
+function find(processes: Process[]) {
+  const working = (matches: (directory: string) => boolean) =>
+    processes.filter(({ directory }) => matches(directory)).map(({ pid }) => pid);
+
+  return findStack({
+    appPids: (root) => working((directory) => dirname(directory) === `${root}/apps`),
+    checkout,
+    commands: (pids) =>
+      new Map(
+        processes.filter(({ pid }) => pids.includes(pid)).map(({ command, pid }) => [pid, command]),
+      ),
+    parents: () => new Map(processes.map(({ parent, pid }) => [pid, parent])),
+    rootPids: (root) => working((directory) => directory === root),
+  });
+}
+
 test("the stack is this checkout's launcher and the app servers it started", () => {
-  const processes = [
+  const processes: Process[] = [
     {
       command: "/usr/local/bin/node scripts/dev/start.mts --production",
       directory: checkout,
@@ -37,21 +55,56 @@ test("the stack is this checkout's launcher and the app servers it started", () 
     { command: "next build", directory: `${checkout}/apps/main`, parent: 20, pid: 21 },
   ];
 
-  const commands = (pids: number[]) =>
-    new Map(
-      processes.filter(({ pid }) => pids.includes(pid)).map(({ command, pid }) => [pid, command]),
-    );
-
-  const { launchers, services } = findStack({
-    checkout,
-    commands,
-    parents: () => new Map(processes.map(({ parent, pid }) => [pid, parent])),
-    rootPids: (root) =>
-      processes.filter(({ directory }) => directory === root).map(({ pid }) => pid),
-  });
+  const { launchers, services } = find(processes);
 
   expect(launchers).toStrictEqual([1]);
   expect(services).toStrictEqual([4, 5]);
+});
+
+test("a service run on its own is a launcher, and other checkouts' servers are left alone", () => {
+  const processes: Process[] = [
+    {
+      command: "node /pnpm.cjs --filter playground dev",
+      directory: checkout,
+      parent: 100,
+      pid: 30,
+    },
+    {
+      command: "node ../../scripts/dev/run-service.mts playground",
+      directory: `${checkout}/apps/playground`,
+      parent: 30,
+      pid: 31,
+    },
+    {
+      command: "node /portless.js run --name playground pnpm run dev:app",
+      directory: `${checkout}/apps/playground`,
+      parent: 31,
+      pid: 32,
+    },
+    {
+      command: "next-server (v16.2.0)",
+      directory: `${checkout}/apps/playground`,
+      parent: 32,
+      pid: 33,
+    },
+    {
+      command: "node ../../scripts/dev/run-service.mts main",
+      directory: "/work/zoonk-other/apps/main",
+      parent: 101,
+      pid: 40,
+    },
+    {
+      command: "next-server (v16.2.0)",
+      directory: "/work/zoonk-other/apps/main",
+      parent: 40,
+      pid: 41,
+    },
+  ];
+
+  const { launchers, services } = find(processes);
+
+  expect(launchers).toStrictEqual([31]);
+  expect(services).toStrictEqual([33]);
 });
 
 test("unrelated process arguments cannot prevent stopping", async () => {
@@ -71,7 +124,7 @@ test("unrelated process arguments cannot prevent stopping", async () => {
       env: { ...process.env, PATH: `${directory}:${process.env.PATH}` },
     });
 
-    expect(stdout).toContain("No pnpm dev or pnpm start runs");
+    expect(stdout).toContain("No dev server runs");
   } finally {
     await rm(directory, { force: true, recursive: true });
   }

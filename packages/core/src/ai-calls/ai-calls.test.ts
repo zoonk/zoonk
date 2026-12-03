@@ -149,7 +149,7 @@ describe(writeAiCalls, () => {
       provenance: {
         ...generation().provenance,
         costUsd: 0.05,
-        model: "openai/gpt-live-1",
+        model: "openai/gpt-live-1.1",
         usage: { audioSeconds: 60 },
       },
       task: "live-conversation",

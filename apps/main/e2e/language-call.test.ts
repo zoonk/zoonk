@@ -44,7 +44,7 @@ function createCall({
       kind: "practice",
       language: "pt",
       level: "A2",
-      liveModel: "openai/gpt-live-1",
+      liveModel: "openai/gpt-live-1.1",
       minutes,
       scenario: RENTING_SCENARIO,
       targetLanguage: "en",
