@@ -138,7 +138,7 @@ class LessonEndScreenshots {
 
     @Test
     @Config(qualifiers = PHONE)
-    fun phonePlanReveal() = capture("lessonend-plan-reveal-phone", PLAN_REVEAL, LessonEnding(inSession = true))
+    fun phonePlanReveal() = capture("lessonend-plan-reveal-phone", PLAN_REVEAL, LessonEnding())
 
     @Test
     @Config(qualifiers = PHONE)
@@ -237,7 +237,7 @@ class LessonEndScreenshots {
 
     @Test
     @Config(qualifiers = TABLET)
-    fun tabletPlanReveal() = capture("lessonend-plan-reveal-tablet", PLAN_REVEAL, LessonEnding(inSession = true))
+    fun tabletPlanReveal() = capture("lessonend-plan-reveal-tablet", PLAN_REVEAL, LessonEnding())
 
     @Test
     @Config(qualifiers = "w390dp-h850dp-xxhdpi")
@@ -336,6 +336,36 @@ class LessonEndScreenshots {
 
     private val steps = listOf(checkStep("quiz"), summaryStep("end"))
 
+    @Test
+    @Config(qualifiers = PHONE)
+    fun levelAndEnergy() = captureCoreStory("level-and-energy", "level", "energy")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun mission() = captureCoreStory("all-missions", "mission")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun milestone() = captureCoreStory("belt-milestone", "milestone")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun certificate() = captureCoreStory("certificate", "certificate")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun chapterFinished() = captureCoreStory("chapter-end", "chapter-finished")
+
+    private fun captureCoreStory(
+        fixture: String,
+        vararg screens: String,
+    ) {
+        val fixtures = ApiJson.parseToJsonElement(File("../../../../packages/core/fixtures/completion-stories.json").readText()).jsonObject
+        val result = ApiJson.parseToJsonElement(IN_SESSION).jsonObject
+        val completion = JsonObject(result + ("studyBlock" to fixtures.getValue(fixture)))
+        capture("story-$fixture", completion.toString(), IN_SESSION_END, following = screens.toList())
+    }
+
     private fun completed(json: String): LessonPlayerState {
         val started =
             reduce(
@@ -359,6 +389,7 @@ class LessonEndScreenshots {
         fold: Boolean = false,
         moreContrast: Boolean = false,
         checkTestOut: Boolean = false,
+        following: List<String> = emptyList(),
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
@@ -407,13 +438,18 @@ class LessonEndScreenshots {
         if (fold) compose.unfoldBook(folds) else compose.waitForIdle()
         compose.mainClock.advanceTimeBy(10_000)
         compose.waitForIdle()
-        if (checkTestOut) {
+        if (checkTestOut || json == LEVEL_CHECK || json == PLAN_REVEAL) {
             val beats = ApiJson.decodeFromString(LibraryLessonCompletion.serializer(), json).storyBeats(LESSON_ID, 2, 3)
-            repeat(beats.lastIndex) { compose.onNodeWithText("Continue").tapForRender() }
+            repeat(if (checkTestOut) beats.lastIndex else beats.size) { compose.onNodeWithText("Continue").tapForRender() }
         }
         write(name, compose.onRoot().captureRender().asAndroidBitmap())
+        for (screen in following) {
+            compose.onNodeWithText("Continue").tapForRender()
+            write("story-beat-$screen-phone", compose.onRoot().captureRender().asAndroidBitmap())
+        }
         if (checkTestOut) {
-            compose.onNodeWithText("Already know this chapter?").assertIsDisplayed().tapForRender()
+            compose.onNodeWithText("Already know this chapter?").assertIsDisplayed()
+            compose.onNodeWithText("Take the test").tapForRender()
             compose.runOnIdle { assertEquals(listOf(AppRoute.TestOut(TEST_OUT_CHAPTER)), opened) }
         }
     }

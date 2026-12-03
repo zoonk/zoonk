@@ -81,6 +81,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
@@ -278,16 +279,6 @@ private fun BuddyCard(
 }
 
 @Composable
-private fun valueSlots(value: String): Pair<(@Composable () -> Unit)?, (@Composable () -> Unit)?> =
-    if (isLargeText()) {
-        val under: @Composable () -> Unit = { Text(value) }
-        under to null
-    } else {
-        val end: @Composable () -> Unit = { SettingValue(value) }
-        null to end
-    }
-
-@Composable
 internal fun SwitchRow(
     title: String,
     description: String?,
@@ -302,12 +293,6 @@ internal fun SwitchRow(
         trailing = { Switch(checked = checked, onCheckedChange = null) },
         modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
     )
-}
-
-/** What a row is set to, at its end in quiet words (main's select). */
-@Composable
-private fun SettingValue(text: String) {
-    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
 /**
@@ -334,18 +319,13 @@ internal fun PreferenceRows(
             )
         }
         if (perAppLanguage) {
-            val (under, end) = valueSlots(appLanguageName(currentLocale()))
-            ListRow(
-                headline = { Text(stringResource(R.string.settings_preferences_app_language)) },
-                leading = { MarkIcon(R.drawable.ic_translate, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                supporting = under,
-                trailing = end,
-                onClick = {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri()),
-                    )
+            SelectRow(
+                icon = R.drawable.ic_translate,
+                label = stringResource(R.string.settings_preferences_app_language),
+                shown = appLanguageName(currentLocale()),
+                onOpen = {
+                    context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri()))
                 },
-                chevron = true,
             )
         }
         profile?.let { HomeCountryRow(it, preferences) }
@@ -361,14 +341,11 @@ private fun HomeCountryRow(
     var choosing by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.settings_home_country)
 
-    val (under, end) = valueSlots(profile.homeCountryName ?: stringResource(R.string.settings_home_country_none))
-    ListRow(
-        headline = { Text(title) },
-        leading = { MarkIcon(R.drawable.ic_location_on, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-        supporting = under,
-        trailing = end,
-        onClick = { choosing = true },
-        chevron = true,
+    SelectRow(
+        icon = R.drawable.ic_location_on,
+        label = title,
+        shown = profile.homeCountryName ?: stringResource(R.string.settings_home_country_none),
+        onOpen = { choosing = true },
     )
     if (choosing) {
         CountrySheet(

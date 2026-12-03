@@ -252,7 +252,7 @@ fun ShownVerdict.explains(
     if (fixing) return false
     val answer = barAnswer()
     val more = verdictReason(result.feedback, language).more
-    val longAnswer = result.correctAnswer != null && result.checked && answer !is BarAnswer.Text
+    val longAnswer = result.correctAnswer != null && answer !is BarAnswer.Text
 
     return more ||
         (longAnswer && !result.isCorrect && answer !is BarAnswer.Diff) ||

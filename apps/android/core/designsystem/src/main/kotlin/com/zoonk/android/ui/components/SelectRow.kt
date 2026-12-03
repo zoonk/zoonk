@@ -36,19 +36,7 @@ fun <T> SelectRow(
     var open by rememberSaveable { mutableStateOf(false) }
 
     Box(modifier) {
-        ListRow(
-            headline = { Text(label) },
-            onClick = { open = true },
-            enabled = !pending,
-            focusableWhenDisabled = true,
-            busy = pending,
-            leading = { MarkIcon(icon) },
-            meta = {
-                Text(shown, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Icon(painterResource(R.drawable.ic_unfold_more), contentDescription = null, modifier = Modifier.size(UNFOLD * glyphScale()))
-            },
-            chevron = false,
-        )
+        SelectRow(icon, label, shown, onOpen = { open = true }, pending = pending)
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { option ->
                 DropdownMenuItem(
@@ -61,6 +49,29 @@ fun <T> SelectRow(
             }
         }
     }
+}
+
+@Composable
+fun SelectRow(
+    @DrawableRes icon: Int,
+    label: String,
+    shown: String,
+    onOpen: () -> Unit,
+    pending: Boolean = false,
+) {
+    ListRow(
+        headline = { Text(label) },
+        onClick = onOpen,
+        enabled = !pending,
+        focusableWhenDisabled = true,
+        busy = pending,
+        leading = { MarkIcon(icon) },
+        meta = {
+            Text(shown, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(painterResource(R.drawable.ic_unfold_more), contentDescription = null, modifier = Modifier.size(UNFOLD * glyphScale()))
+        },
+        chevron = false,
+    )
 }
 
 private val UNFOLD = 16.dp

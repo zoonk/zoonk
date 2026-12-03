@@ -169,7 +169,7 @@ class GateScreenshots {
     @Test
     @Config(qualifiers = PHONE_TALL, fontScale = 2f)
     fun lessonFreeOnADayFont200() =
-        capture("gate-lesson-free-on-day-phone-font200") { Access(free(Instant.now().plus(9, ChronoUnit.DAYS))) }
+        capture("gate-lesson-free-on-day-phone-config-font200") { Access(free(Instant.now().plus(9, ChronoUnit.DAYS))) }
 
     @Test
     @Config(qualifiers = TABLET)

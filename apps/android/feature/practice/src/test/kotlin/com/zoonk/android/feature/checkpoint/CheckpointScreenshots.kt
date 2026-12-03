@@ -152,8 +152,8 @@ class CheckpointScreenshots {
         writeRender(File(folder, "$name.png"), bitmap)
     }
 
-    private fun confirm() {
-        rule.onNodeWithText("Mars", substring = true).tapForRender()
+    private fun confirm(choice: String = "Mars") {
+        rule.onNodeWithText(choice, substring = true).tapForRender()
         rule.onNodeWithText("Check").tapForRender()
     }
 
@@ -171,13 +171,13 @@ class CheckpointScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneWrong() = show("phone-wrong", feedback = { studyFeedback(isCorrect = false) }, play = ::confirm)
+    fun phoneWrong() = show("phone-wrong", feedback = { studyFeedback(isCorrect = false) }) { confirm("Moon") }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneStopAfterVerdict() =
         show("duel-stop-after-verdict", offersStop = true, feedback = { studyFeedback(isCorrect = false) }) {
-            confirm()
+            confirm("Moon")
             writeRender(File(folder, "duel-verdict-with-menu.png"), rule.onRoot().captureRender().asAndroidBitmap())
             rule.onNodeWithContentDescription("More options").tapForRender()
             rule.onNodeWithText("Stop for today").assertIsDisplayed()
@@ -188,11 +188,11 @@ class CheckpointScreenshots {
     fun phoneLost() =
         show("phone-lost", checkpoint(duelQuestion(Q1, answered = false), duelQuestion(Q2), duelQuestion(Q3)), feedback = {
             studyFeedback(isCorrect = false)
-        }, play = ::confirm)
+        }, play = { confirm("Moon") })
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun tabletRight() = show("tablet-right", play = ::confirm)
+    fun tabletRight() = show("tablet-right", play = { confirm() })
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -265,7 +265,7 @@ class CheckpointScreenshots {
         show("phone-not-saved", feedback = {
             throw com.zoonk.android.data
                 .ApiException(com.zoonk.android.data.ApiError.Network)
-        }, play = ::confirm)
+        }, play = { confirm() })
 
     private val defaultAnswers =
         JsonArray(
@@ -358,7 +358,7 @@ class CheckpointScreenshots {
 
     @Test
     @Config(qualifiers = "w1280dp-h1600dp-night-xhdpi")
-    fun tabletResultMathDark() = showResult("checkpoint-math-tablet-dark", mathRead, dark = true, answers = mathAnswers)
+    fun tabletResultMathDark() = showResult("checkpoint-math-tablet-dark", mathRead, dark = true, answers = mathAnswers, openReview = true)
 
     private fun showResult(
         name: String,
@@ -466,11 +466,11 @@ class CheckpointScreenshots {
     ) = showResult(
         name,
         trickster(paidNow = true),
-        ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(2))),
+        ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(3))),
         story =
             story(
                 """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1",
-                "brainPower":230,"correct":3,"outcome":"won","passMark":2,"seconds":185}""",
+                "brainPower":230,"correct":3,"outcome":"won","passMark":3,"seconds":185}""",
             ),
         verify = {
             val backLabel = rule.activity.getString(R.string.navigation_back)
@@ -490,7 +490,7 @@ class CheckpointScreenshots {
         showResult(
             "already-paid-duel-fresh",
             trickster(paidNow = false),
-            ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(2))),
+            ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(3))),
             story =
                 story(
                     """{"id":"done","kind":"done","brainPower":30,"correct":3,"total":3,"netScore":null,"seconds":185,"taskKind":"checkpoint"}""",
@@ -509,10 +509,10 @@ class CheckpointScreenshots {
         showResult(
             "first-paid-duel",
             trickster(paidNow = true),
-            ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(2))),
+            ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(3))),
             story =
                 story(
-                    """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1","brainPower":230,"correct":3,"outcome":"won","passMark":2,"seconds":185},
+                    """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1","brainPower":230,"correct":3,"outcome":"won","passMark":3,"seconds":185},
                     {"id":"glasses","kind":"milestone","key":"aviator","milestoneId":"$Q2","milestoneKind":"glasses","shownAt":null}""",
                 ),
             verify = {
@@ -552,6 +552,7 @@ class CheckpointScreenshots {
         completed: Boolean = false,
     ) = checkpoint(
         kind = "weekly",
+        passMark = 3,
         fields =
             arrayOf(
                 "weeklyActivity" to "trickster",
@@ -573,7 +574,16 @@ class CheckpointScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneResultLostFresh() = showResult("phone-result-lost-fresh")
+    fun phoneResultLostFresh() =
+        showResult(
+            "phone-result-lost-fresh",
+            story =
+                story(
+                    """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":null,"brainPower":24,"correct":1,
+                   "outcome":"lost","passMark":2,"seconds":185}""",
+                ),
+            verify = { rule.onNodeWithText("+24").assertIsDisplayed() },
+        )
 
     private val lostBoss =
         mapOf(

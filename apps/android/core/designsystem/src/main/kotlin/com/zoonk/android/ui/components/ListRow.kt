@@ -397,13 +397,15 @@ private fun RowContent(
         // Whichever reaches higher above the middle sets the top.
         val markTop = ((middle - markHeight) / 2f).coerceAtLeast(0f).roundToInt()
         val wordsTop = ((markHeight - middle) / 2f).coerceAtLeast(0f).roundToInt()
-        val drawn = maxOf(markTop + markHeight, wordsTop + wordsHeight, if (beside) valuePlaceable?.height ?: 0 else 0)
+        val wordsAndMarkHeight = maxOf(markTop + markHeight, wordsTop + wordsHeight)
+        val drawn = maxOf(wordsAndMarkHeight, if (beside) valuePlaceable?.height ?: 0 else 0)
         // Taller than what it draws (the row's touch height): the mark and words stay together in the middle.
         val height = maxOf(drawn, constraints.minHeight)
         val inset = (height - drawn) / 2
         layout(constraints.maxWidth, height) {
-            markPlaceable?.placeRelative(0, inset + markTop)
-            var y = inset + wordsTop
+            val wordsInset = inset + (drawn - wordsAndMarkHeight) / 2
+            markPlaceable?.placeRelative(0, wordsInset + markTop)
+            var y = wordsInset + wordsTop
             titlePlaceable.placeRelative(wordsStart, y)
             y += titlePlaceable.height
             under?.let {
