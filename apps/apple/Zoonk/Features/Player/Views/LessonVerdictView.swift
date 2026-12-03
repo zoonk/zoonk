@@ -63,6 +63,11 @@ extension ShownVerdict {
     return nil
   }
 
+  var explainSampleAnswer: String? {
+    guard let result, !result.checked || result.isSampleAnswer else { return nil }
+    return result.correctAnswer
+  }
+
   private var written: String? {
     guard Self.sentenceKinds.contains(step.kind) else { return nil }
 
@@ -268,8 +273,8 @@ extension ShownVerdict {
 
     let answer = barAnswer(answersOnCanvas: answersOnCanvas)
     let isLong =
-      correctAnswer != nil && result.checked && !result.isCorrect && answer == nil
-      && !answersOnCanvas && !step.checksEachPair
+      result.correctAnswer != nil && !result.isCorrect
+      && (answer == nil || answer?.isMissing == true)
 
     return [
       reason(language: language).more,
@@ -417,9 +422,7 @@ struct LessonExplainView: View {
         text: alsoCorrect)
     }
 
-    if let result = shown.result, !result.checked || result.isSampleAnswer,
-      let correct = result.correctAnswer
-    {
+    if let correct = shown.explainSampleAnswer {
       LessonTextBlocks(correct)
         .typeStyle(.reading)
     }
