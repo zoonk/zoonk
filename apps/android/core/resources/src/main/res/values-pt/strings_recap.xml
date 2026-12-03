@@ -9,6 +9,7 @@
   "recap_most_improved_value": "dd588a8c348b8deace49006e749f14b35341a0f56eeca4a14aec8646347ab0a5",
   "recap_new_topics": "7158d5e0fe7a8d3c22ddca37e96f0b14ae39af8c6f8fc5121402a30a9eade68c",
   "recap_phase_finished": "858356e895f497267d74fb3e49b0f6c4a2b946500f9d29306d01eafeeb8d3a15",
+  "recap_phase_finished_punctuated": "0606f0ab4b2d05ef347bd5b01d2e6f6478fe6c0fa9770d892ba79e7014d78bcc",
   "recap_questions_count": "e934ca398123d3438321b24b81c96e1a29b81fd64a7fb4212bcb87bdcd6ec85f",
   "recap_questions_more": "a51d3cb028677fb601f43a7d60bd8d29ad2c7fd9b8eb116cffc39d61a0654f3e",
   "recap_quiet_week": "e572f6a278de369f8d667240bc371488f8f00d2928818300b8681a53dfa5fbdf",
@@ -39,6 +40,7 @@
     </plurals>
     <!-- %1$s is the name of a part of the learner's plan they finished this week, such as "Foundations". -->
     <string name="recap_phase_finished">Você concluiu %1$s.</string>
+    <string name="recap_phase_finished_punctuated">Você concluiu %1$s</string>
     <!-- %1$s is the learner's first name. -->
     <string name="recap_what_a_week_name">Que semana, %1$s!</string>
     <string name="recap_what_a_week">Que semana!</string>

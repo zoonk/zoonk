@@ -205,7 +205,7 @@ private fun WeekSummary(
         )
         val line =
             when {
-                studied -> recap.phasesFinished.firstOrNull()?.let { stringResource(R.string.recap_phase_finished, it.name) }
+                studied -> recap.phasesFinished.firstOrNull()?.let { phaseFinishedLine(it.name) }
                 recap.ready -> stringResource(R.string.recap_fresh_week)
                 else -> null
             }
@@ -213,6 +213,16 @@ private fun WeekSummary(
     }
     if (studied) WeekReadouts(recap)
 }
+
+@Composable
+private fun phaseFinishedLine(name: String): String =
+    if (name.lastOrNull() in sentenceEnds) {
+        stringResource(R.string.recap_phase_finished_punctuated, name)
+    } else {
+        stringResource(R.string.recap_phase_finished, name)
+    }
+
+private val sentenceEnds = setOf('.', '!', '?', '…')
 
 /** Main's `WeekReadouts`: the week's time and questions large, a gain over the week before under one of them. */
 @OptIn(ExperimentalLayoutApi::class)
