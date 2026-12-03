@@ -1,0 +1,9 @@
+{
+  "model": "google/gemini-4-neon:low",
+  "pipeline": [
+    "google/gemini-4-neon"
+  ],
+  "reasoning": "low",
+  "settingsHash": "f5d120fd7bd4333aa0cb5aa13130a879f6ba5ba5b8d95a7ca22ad000e719b365",
+  "systemPromptHash": "7af788e42e07b0a8b99eb39a8b408104140f5722fc061afb9cdbf452a60418da"
+}

@@ -1,0 +1,12 @@
+{
+  "caseId": "pt-demanda-ovos-deslocamento",
+  "costUsd": 0.06604,
+  "name": "answer keys",
+  "passed": 2,
+  "problems": [
+    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"A demanda vai para a direita, e o preço e a quantidade vendida sobem.\",\"kind\":\"factualError\",\"workedAnswer\":\"The selected option is correct: the diet increases demand, so both price and quantity rise along the unchanged supply curve. The cited basis describes a supply decrease instead, with fewer dozens sold. It gives the opposite quantity prediction.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 3
+}
