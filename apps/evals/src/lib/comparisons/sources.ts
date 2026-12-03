@@ -67,7 +67,7 @@ function variantSettings({
 
 type Artifact = { runId: string; inputHash: string } & (
   | { slot: NonNullable<z.infer<typeof runSchema>["challenger"]>; output: string | Buffer }
-  | { costUsd: number; reason: string }
+  | { costUsd: number; message?: string; reason: string }
 );
 
 type Source = {
@@ -108,7 +108,7 @@ async function sealedSource(taskId: string, spec: string): Promise<Source> {
 
     const failures = run.failures
       .filter((failure) => failure.side === subject)
-      .map(({ costUsd, reason }) => ({ ...identity, costUsd, reason }));
+      .map(({ costUsd, message, reason }) => ({ ...identity, costUsd, message, reason }));
 
     return slot && output !== null && output !== undefined
       ? [{ ...identity, output, slot }, ...failures]

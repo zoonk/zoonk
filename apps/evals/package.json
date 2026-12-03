@@ -27,6 +27,7 @@
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "ai": "catalog:",
+    "esbuild": "0.28.2",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "react": "catalog:",

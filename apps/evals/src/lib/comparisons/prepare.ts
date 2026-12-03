@@ -3,12 +3,13 @@ import { isDeepStrictEqual } from "node:util";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import z from "zod";
 import { getTestCaseLanguage } from "../case-languages";
+import { settleWithConcurrency } from "../concurrency";
 import { getRunCost } from "../cost";
 import { captureEvalImages } from "../image-files";
-import { supportsModel } from "../models";
-import { generateComparisonRun } from "../output-generator";
+import { assertTakesNewRuns, supportsModel } from "../models";
+import { GENERATION_CONCURRENCY, generateComparisonRun } from "../output-generator";
 import { type RegisteredTask } from "../types";
-import { confirmForecast, forecastReads } from "./forecast";
+import { confirmForecast, forecastKeySolves, forecastReads } from "./forecast";
 import { generationSourceHash } from "./generation-source";
 import { hash, hashJson } from "./identity";
 import { buildPackets } from "./packets";
@@ -73,7 +74,8 @@ export async function prepare(options: PrepareOptions) {
   }
 
   const file = path.join(dir, "selection.json");
-  const frozen = (await readOptional(file, frozenSchema)) ?? (await freeze(options));
+  const saved = await readOptional(file, frozenSchema);
+  const frozen = saved ?? (await freeze(options));
 
   if (!frozen.provenanceVersion) {
     throw new Error(
@@ -97,31 +99,30 @@ export async function prepare(options: PrepareOptions) {
     );
   }
 
-  const currentGenerationSource = frozen.generationSource && generationSourceHash();
+  if (frozen.generate) {
+    await checkPendingGeneration({ dir, frozen, options, resumed: Boolean(saved) });
+  }
 
-  const runsCompared = await frozen.slots.reduce(async (previous, planned) => {
-    const sealed = await previous;
+  const currentGenerationSource =
+    frozen.generationSource && (await generationSourceHash(options.task.id));
 
-    const run = await sealRun({
-      currentGenerationSource,
-      dir,
-      frozen,
-      planned,
-      previous: sealed,
-      task: options.task,
-    });
+  const sealedCases = await settleWithConcurrency({
+    concurrency: GENERATION_CONCURRENCY,
+    items: [...Map.groupBy(frozen.slots, (slot) => slot.caseId).values()],
+    run: (slots) => sealCase({ currentGenerationSource, dir, frozen, slots, task: options.task }),
+  });
 
-    return [...sealed, run];
-  }, Promise.resolve<Run[]>([]));
+  const runsCompared = sealedCases.flatMap((sealed) => {
+    if (sealed.status === "rejected") {
+      throw sealed.reason;
+    }
+
+    return sealed.value;
+  });
 
   const outputs = await readOutputs(dir, { controls: frozen.controls, runsCompared });
 
-  const produced = frozen.generate
-    ? await readOptional(path.join(dir, "challenger.json"), variantSchema)
-    : null;
-
   const variant =
-    produced ??
     frozen.variants.challenger ??
     (frozen.generationSource
       ? requestedVariant({
@@ -144,10 +145,13 @@ export async function prepare(options: PrepareOptions) {
 
   const variants = {
     ...frozen.variants,
-    challenger:
-      frozen.generationSource && systemPrompts.length > 1
-        ? { ...variant, systemPromptHash: hashJson(systemPrompts) }
-        : variant,
+    challenger: frozen.generationSource
+      ? {
+          ...variant,
+          systemPromptHash:
+            systemPrompts.length > 1 ? hashJson(systemPrompts) : (systemPrompts[0] ?? null),
+        }
+      : variant,
   };
 
   const packets = buildPackets({ ...frozen, runsCompared, variants }, outputs);
@@ -160,18 +164,20 @@ export async function prepare(options: PrepareOptions) {
   });
 }
 
-function freezeChallenger({
+async function freezeChallenger({
   challenger,
   generate,
+  taskId,
 }: {
   challenger: Awaited<ReturnType<typeof source>>;
   generate: boolean;
+  taskId: string;
 }) {
   if (!generate) {
     return { generationSource: undefined, variant: challenger.variant };
   }
 
-  const generationSource = generationSourceHash();
+  const generationSource = await generationSourceHash(taskId);
 
   return {
     generationSource,
@@ -322,7 +328,12 @@ async function freeze(options: PrepareOptions) {
             run[side] = artifact.slot;
             blobs.set(artifact.slot.hash, artifact.output);
           } else {
-            run.failures.push({ costUsd: artifact.costUsd, reason: artifact.reason, side });
+            run.failures.push({
+              costUsd: artifact.costUsd,
+              message: artifact.message,
+              reason: artifact.reason,
+              side,
+            });
           }
         }
       });
@@ -332,16 +343,35 @@ async function freeze(options: PrepareOptions) {
   );
 
   const generate = options.generate && !challenger.variant;
+
+  if (generate) {
+    assertTakesNewRuns(challenger.model);
+  }
+
   const generation = generationForecast({ generate, history: challenger.forecastCosts, slots });
 
-  const byReader = options.sealOnly
-    ? []
-    : await forecastReads(selection, slots, blobs, Boolean(incumbent), generate);
+  const [byReader, answerKeys] = options.sealOnly
+    ? [[], 0]
+    : await Promise.all([
+        forecastReads(selection, slots, blobs, Boolean(incumbent), generate),
+        forecastKeySolves({ generate, manifest: selection, outputs: blobs, slots, task }),
+      ]);
 
-  confirmForecast(byReader, generation, options.limit, options.confirm);
+  confirmForecast({
+    answerKeys,
+    byReader,
+    confirm: options.confirm,
+    generation,
+    limit: options.limit,
+  });
 
   const dir = directory(task.id, options.id);
-  const { generationSource, variant } = freezeChallenger({ challenger, generate });
+
+  const { generationSource, variant } = await freezeChallenger({
+    challenger,
+    generate,
+    taskId: task.id,
+  });
 
   await Promise.all(
     [...blobs].map(([key, data]) => writeBytes(path.join(dir, "outputs", key), data)),
@@ -360,6 +390,84 @@ async function freeze(options: PrepareOptions) {
 type Frozen = z.infer<typeof frozenSchema>;
 type Run = z.infer<typeof runSchema>;
 
+const runFile = (dir: string, { caseId, run }: Pick<Run, "caseId" | "run">) =>
+  path.join(dir, "runs", `${hash(JSON.stringify([caseId, run]))}.json`);
+
+// A resume can reach runs never generated. They take the same retirement check and, unless this
+// invocation confirms, the same forecast against its own limit that a first freeze takes.
+async function checkPendingGeneration({
+  dir,
+  frozen,
+  options,
+  resumed,
+}: {
+  dir: string;
+  frozen: Frozen;
+  options: PrepareOptions;
+  resumed: boolean;
+}) {
+  const sealed = await Promise.all(
+    frozen.slots.map((slot) => readOptional(runFile(dir, slot), runSchema)),
+  );
+
+  const runs = frozen.slots.map((slot, index) => sealed[index] ?? slot);
+
+  if (runs.every((run) => run.challenger || sealed.includes(run))) {
+    return;
+  }
+
+  assertTakesNewRuns(resolveModel(frozen.challengerModel));
+
+  if (!resumed || options.confirm) {
+    return;
+  }
+
+  const pending = runs.filter((run) => !sealed.includes(run));
+
+  const history = sealed.flatMap((run, index) =>
+    run?.challenger && !frozen.slots[index]?.challenger ? [run.challenger.costUsd] : [],
+  );
+
+  const blobs = new Map(
+    Object.entries(await readOutputs(dir, { controls: frozen.controls, runsCompared: runs })),
+  );
+
+  const [byReader, answerKeys] = await Promise.all([
+    forecastReads(frozen, runs, blobs, Boolean(frozen.variants.incumbent), true),
+    forecastKeySolves({
+      generate: true,
+      manifest: frozen,
+      outputs: blobs,
+      slots: runs,
+      task: options.task,
+    }),
+  ]);
+
+  confirmForecast({
+    answerKeys,
+    byReader,
+    confirm: false,
+    generation: generationForecast({ generate: true, history, slots: pending }),
+    limit: options.limit,
+  });
+}
+
+type SealInput = {
+  currentGenerationSource?: string;
+  dir: string;
+  frozen: Frozen;
+  task: RegisteredTask;
+};
+
+// A case's runs go in order so each later run can be checked against the system prompt its first
+// run rendered.
+function sealCase({ slots, ...input }: SealInput & { slots: Run[] }) {
+  return slots.reduce(async (previous, planned) => {
+    const sealed = await previous;
+    return [...sealed, await sealRun({ ...input, planned, previous: sealed })];
+  }, Promise.resolve<Run[]>([]));
+}
+
 async function sealRun({
   currentGenerationSource,
   planned,
@@ -367,20 +475,8 @@ async function sealRun({
   frozen,
   previous,
   task,
-}: {
-  currentGenerationSource?: string;
-  planned: Run;
-  dir: string;
-  frozen: Frozen;
-  previous: Run[];
-  task: RegisteredTask;
-}) {
-  const saved = path.join(
-    dir,
-    "runs",
-    `${hash(JSON.stringify([planned.caseId, planned.run]))}.json`,
-  );
-
+}: SealInput & { planned: Run; previous: Run[] }) {
+  const saved = runFile(dir, planned);
   const existing = await readOptional(saved, runSchema);
 
   if (existing) {
@@ -392,12 +488,11 @@ async function sealRun({
   if (!run.challenger && frozen.generate) {
     if (!currentGenerationSource || currentGenerationSource !== frozen.generationSource) {
       throw new Error(
-        "Generation source changed since selection was frozen. Restore it or use a new comparison ID.",
+        `The code ${task.id} generates with changed since this comparison was frozen. Restore it or use a new comparison ID.`,
       );
     }
 
-    const casePrompt = previous.find((prior) => prior.caseId === run.caseId && prior.challenger)
-      ?.challenger?.systemPromptHash;
+    const casePrompt = previous.find((prior) => prior.challenger)?.challenger?.systemPromptHash;
 
     await captureEvalImages(() =>
       generateSlot({ casePrompt, dir, frozen, run, sourceHash: currentGenerationSource, task }),
@@ -464,19 +559,10 @@ async function generateSlot({
       modelId: frozen.challengerModel,
     });
 
-    const expected = await readOptional(path.join(dir, "challenger.json"), variantSchema);
-
     if (
-      !expected ||
-      isDeepStrictEqual(produced, {
-        ...expected,
-        systemPromptHash: casePrompt ?? produced.systemPromptHash,
-      })
+      (!casePrompt || casePrompt === produced.systemPromptHash) &&
+      isDeepStrictEqual({ ...produced, systemPromptHash: null }, frozen.variants.challenger)
     ) {
-      if (!expected) {
-        await writeRecord(path.join(dir, "challenger.json"), variantSchema, produced);
-      }
-
       const output = await readRunOutput(entry.output, task.output === "image");
 
       run.challenger = {
@@ -497,7 +583,12 @@ async function generateSlot({
       });
     }
   } else {
-    run.failures.push({ costUsd: result.costUsd, reason: result.reason, side: "challenger" });
+    run.failures.push({
+      costUsd: result.costUsd,
+      message: result.message,
+      reason: result.reason,
+      side: "challenger",
+    });
   }
 }
 

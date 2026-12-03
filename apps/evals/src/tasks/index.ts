@@ -51,7 +51,7 @@ import { gradeEssayTask } from "./grade-essay/task";
 import { gradeTypedAnswerTask } from "./grade-typed-answer/task";
 import { iconMatchTask } from "./icon-match/task";
 import { imageCheckTask } from "./image-check/task";
-import { imageInputSafetyRewriteTask } from "./image-prompt-safety-rewrite/task";
+import { imageInputSafetyRewriteTask } from "./image-input-safety-rewrite/task";
 import { imageSceneTask } from "./image-scene/task";
 import { languageAudioTask } from "./language-audio/task";
 import { languageLessonActivitiesTask } from "./language-lesson-activities/task";
