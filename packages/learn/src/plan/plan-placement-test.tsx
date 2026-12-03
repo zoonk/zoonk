@@ -4,6 +4,7 @@ import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
 import { FastForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
+  ListRowBody,
   ListRowContent,
   ListRowIcon,
   ListRowLeading,
@@ -55,6 +56,8 @@ export function PlanPlacementTest({
     return null;
   }
 
+  const end = rowEnd(test);
+
   return (
     <ListRowLink href={test.kind === "language" ? levelTestHref : placementTestHref}>
       <ListRowLeading>
@@ -62,12 +65,14 @@ export function PlanPlacementTest({
           <FastForwardIcon />
         </ListRowIcon>
       </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>
-          {test.kind === "language" ? t("Level test") : t("Test what you know")}
-        </ListRowTitle>
-      </ListRowContent>
-      <ListRowTrailing className="font-sans">{rowEnd(test)}</ListRowTrailing>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle>
+            {test.kind === "language" ? t("Level test") : t("Test what you know")}
+          </ListRowTitle>
+        </ListRowContent>
+        {end && <ListRowTrailing className="font-sans">{end}</ListRowTrailing>}
+      </ListRowBody>
     </ListRowLink>
   );
 }
