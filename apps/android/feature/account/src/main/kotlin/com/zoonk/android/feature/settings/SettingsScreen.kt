@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -45,6 +46,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.zoonkType
@@ -277,7 +279,7 @@ private fun PageRow(
     onClick: () -> Unit,
 ) {
     ListRow(
-        headline = { Text(page.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        headline = { WholeWordsText(page.title, LocalTextStyle.current) },
         modifier = Modifier.semantics { this.selected = page.selected },
         onClick = onClick,
         highlighted = page.selected,
