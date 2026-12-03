@@ -3,6 +3,7 @@ import {
   activityContentFixtures,
   engineModeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
+import { useState } from "react";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
@@ -17,6 +18,8 @@ import {
 } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { useLessonPlayer } from "../lesson/lesson-player-context";
+import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { CANT_LISTEN_TODAY } from "../lesson/use-today-choice";
 import { previewEntries } from "../preview/preview-catalog";
 import { buildLesson } from "../preview/preview-lesson";
@@ -53,6 +56,7 @@ const QUICK_RHYTHM = {
 };
 
 const RHYTHM_TAPS_MS = rhythmTapTimes(QUICK_RHYTHM.fields);
+const SAVED_DELAY_MS = 400;
 
 const REAL_TIME_TEST_TIMEOUT_MS = 30_000;
 
@@ -67,6 +71,35 @@ const KEY_CORNER_PX = 12;
 const SUBPIXEL_PX = 1;
 
 const { byEar, byEarChoice, guitar: guitarChord } = engineModeFixtures.keyboardFretboard;
+
+function OpenSavedRhythm({ stepId }: { stepId: string }) {
+  const { actions } = useLessonPlayer();
+  const [opened, setOpened] = useState(false);
+
+  if (opened) {
+    return <LessonPlayerShell />;
+  }
+
+  return (
+    <button
+      onClick={() => {
+        actions.selectAnswer(stepId, {
+          answer: {
+            deviceDelayMs: SAVED_DELAY_MS,
+            kind: "rhythm",
+            tapTimesMs: RHYTHM_TAPS_MS.map((tap) => tap + SAVED_DELAY_MS),
+          },
+          kind: "activity",
+        });
+
+        setOpened(true);
+      }}
+      type="button"
+    >
+      Open saved rhythm
+    </button>
+  );
+}
 
 function keysTop() {
   const board = document.querySelector('[data-slot="piano-keyboard"]');
@@ -397,6 +430,26 @@ describe("music activities", () => {
     await expect.element(page.getByText("2 of 2 taps on time."), { timeout: 15_000 }).toBeVisible();
 
     await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
+
+    await checkActivity();
+    await expectVerdict("Correct!");
+  });
+
+  it("rhythm: a saved answer can be checked before this device's sound has been set up", async () => {
+    const step = activityStep({ content: QUICK_RHYTHM });
+
+    renderLessonPlayer({
+      children: <OpenSavedRhythm stepId={step.id} />,
+      lesson: buildLesson([step]),
+    });
+
+    await page.getByRole("button", { name: "Open saved rhythm" }).click();
+
+    await expect.element(page.getByText("2 of 2 taps on time.")).toBeVisible();
+
+    await expect
+      .element(page.getByRole("button", { name: "Start the beat" }))
+      .not.toBeInTheDocument();
 
     await checkActivity();
     await expectVerdict("Correct!");
