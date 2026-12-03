@@ -3,12 +3,12 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getExtracted } from "next-intl/server";
-import { Drawing, Heap, WORKDAYS, WORKWEEK } from "./drawing-kit";
+import { Drawing, Heap, WORKWEEK } from "./drawing-kit";
 import { getLanguageWords } from "./language-scenes";
 import { Mono, WrongMark, getSceneCalendar } from "./scene-kit";
 import { getUploadNames } from "./upload-names";
 
-const LAST_DAY = WORKDAYS - 1;
+const READABLE_DAYS = 3;
 const FADE_PER_DAY = 0.22;
 
 const PAPERS = [
@@ -104,7 +104,10 @@ export async function FadingWords() {
               lang={language}
               style={{ opacity: 1 - index * FADE_PER_DAY }}
             >
-              {index < LAST_DAY ? word?.word : "…"}
+              {index < READABLE_DAYS && word?.word}
+              {index === READABLE_DAYS && (
+                <span aria-hidden="true" className="bg-foreground h-2.5 w-24 rounded-full" />
+              )}
             </span>
           </div>
         ))}
@@ -124,7 +127,7 @@ export async function UnansweredQuestion() {
         </span>
         <Mono className="self-end">{calendar.time("23:42")}</Mono>
       </div>
-      <div className="bg-muted flex max-w-[88%] flex-col gap-1 self-end rounded-3xl rounded-br-md px-5 py-4 opacity-70">
+      <div className="bg-muted flex max-w-[88%] flex-col gap-1 self-end rounded-3xl rounded-br-md px-5 py-4">
         <span className="text-lg leading-6 font-semibold tracking-[-0.02em]">{t("Anyone?")}</span>
         <Mono className="self-end">{calendar.time("00:10")}</Mono>
       </div>
