@@ -1,18 +1,44 @@
 /* oxlint-disable no-console -- This CLI prints its result for CI. */
-import { readFile, readdir, stat } from "node:fs/promises";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { readFile, readdir, realpath, stat } from "node:fs/promises";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 
 const MIB = 1024 * 1024;
 const LISTED_FILES = 10;
 
-/** Folders only one function reads, too big for the shared budget. */
-const ALLOWANCES = [
-  {
-    folder: "apps/main/src/lib/certificates/fonts/",
-    function: "app/[lang]/c/[code]/image/[variant]/route.js",
-  },
+const MAIN_CERTIFICATE_IMAGE = "app/[lang]/c/[code]/image/[variant]/route.js";
+const MAIN_CERTIFICATE_FONTS = "apps/main/src/lib/certificates/fonts/";
+
+const MAIN_SHARE_CARDS = [
+  "app/[lang]/share-card/route.js",
+  "app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/share-card/route.js",
 ];
+
+/** sharp, its libvips build and `next/og`, wherever pnpm puts them. */
+const IMAGE_RENDERER = [
+  "node_modules/sharp/",
+  "node_modules/@img/sharp-",
+  "next/dist/compiled/@vercel/og/",
+];
+
+type Restriction = { files: string[]; functions: string[] };
+
+/**
+ * Per app, the files only the functions named beside them may ship. What renders images is too big
+ * for every other function to carry, so one anywhere else fails the check, however small.
+ */
+const RESTRICTED: Record<string, Restriction[]> = {
+  main: [
+    { files: [MAIN_CERTIFICATE_FONTS], functions: [MAIN_CERTIFICATE_IMAGE] },
+    {
+      files: ["Geist-400.ttf", "Geist-640.ttf", "NotoSans-400.ttf"].map(
+        (font) => `${MAIN_CERTIFICATE_FONTS}${font}`,
+      ),
+      functions: MAIN_SHARE_CARDS,
+    },
+    { files: IMAGE_RENDERER, functions: [MAIN_CERTIFICATE_IMAGE, ...MAIN_SHARE_CARDS] },
+  ],
+};
 
 type Rule = {
   budget: number;
@@ -20,36 +46,7 @@ type Rule = {
   label: string;
 };
 
-type TracedFile = { bytes: number; functions: string[] };
-
-function isPackageFile(file: string): boolean {
-  return file.split(sep).includes("node_modules");
-}
-
-function isAllowed(functionName: string, file: string): boolean {
-  return ALLOWANCES.some(
-    (allowance) => allowance.function === functionName && file.startsWith(allowance.folder),
-  );
-}
-
-/**
- * A function ships every file its trace lists besides its own build output. A path the tracer can't
- * work out at build time takes in the whole folder it starts from.
- */
-const RULES: Rule[] = [
-  {
-    budget: 3 * MIB,
-    // Vercel can bundle any of an app's functions together, so these share one budget.
-    counts: (functionName, file) => !isPackageFile(file) && !isAllowed(functionName, file),
-    label: "files from the repository's own folders, across every function",
-  },
-  {
-    budget: 12 * MIB,
-    // Vercel deploys every page in one function, so what one page traces, all of them carry.
-    counts: (functionName) => functionName.endsWith("/page.js"),
-    label: "files every page traces together",
-  },
-];
+type TracedFile = { bytes: number; functions: Set<string> };
 
 const { values } = parseArgs({
   options: {
@@ -59,8 +56,43 @@ const { values } = parseArgs({
 });
 
 const dist = resolve(values.dist);
-const root = resolve(values.root);
+const root = await realpath(resolve(values.root));
 const server = join(dist, "server");
+const restrictions = RESTRICTED[basename(dirname(dist))] ?? [];
+
+function isPackageFile(file: string): boolean {
+  return file.split(sep).includes("node_modules");
+}
+
+function restrictionsOf(file: string): Restriction[] {
+  return restrictions.filter(({ files }) => files.some((fragment) => file.includes(fragment)));
+}
+
+function isMisplaced(functionName: string, file: string): boolean {
+  const matching = restrictionsOf(file);
+
+  return matching.length > 0 && !matching.some(({ functions }) => functions.includes(functionName));
+}
+
+/**
+ * A function ships every file its trace lists besides its own build output. A path the tracer can't
+ * work out at build time takes in the whole folder it starts from.
+ */
+const RULES: Rule[] = [
+  { budget: 0, counts: isMisplaced, label: "restricted files outside the functions allowed them" },
+  {
+    budget: 3 * MIB,
+    // Vercel can bundle any of an app's functions together, so these share one budget.
+    counts: (_functionName, file) => !isPackageFile(file) && restrictionsOf(file).length === 0,
+    label: "files from the repository's own folders, across every function",
+  },
+  {
+    budget: 12 * MIB,
+    // Vercel deploys every page in one function, so what one page traces, all of them carry.
+    counts: (functionName) => functionName.endsWith("/page.js"),
+    label: "files every page traces together",
+  },
+];
 
 async function listTraces(): Promise<string[]> {
   const entries = await readdir(server, { recursive: true, withFileTypes: true });
@@ -79,25 +111,49 @@ async function readTrace(trace: string): Promise<string[]> {
     .filter((path) => !path.startsWith(`${dist}${sep}`));
 }
 
-async function sizeOf(path: string): Promise<number | null> {
-  const stats = await stat(path).catch(() => null);
-  return stats?.isFile() ? stats.size : null;
+/** The file an entry ships, by its real path so a link and its target count once; null for a folder. */
+async function resolveEntry(path: string) {
+  const real = await realpath(path).catch(() => null);
+
+  if (!real) {
+    return "missing";
+  }
+
+  const stats = await stat(real);
+  return stats.isFile() ? { bytes: stats.size, file: relative(root, real) } : null;
 }
 
 async function readTraces() {
   const traces = await listTraces();
 
-  const functions = await Promise.all(
-    traces.map(async (trace) => {
-      const files = await readTrace(trace);
-      return { files, name: relative(server, trace).replace(/\.nft\.json$/u, "") };
-    }),
+  const listed = await Promise.all(
+    traces.map(async (trace) => ({
+      name: relative(server, trace).replace(/\.nft\.json$/u, ""),
+      paths: await readTrace(trace),
+    })),
   );
 
-  const paths = [...new Set(functions.flatMap(({ files }) => files))];
-  const sizes = await Promise.all(paths.map(async (path) => [path, await sizeOf(path)] as const));
+  const paths = [...new Set(listed.flatMap((trace) => trace.paths))];
 
-  return { functions, sizes: new Map(sizes) };
+  const entries = new Map(
+    await Promise.all(paths.map(async (path) => [path, await resolveEntry(path)] as const)),
+  );
+
+  const functions = listed.map(({ name, paths: tracePaths }) => ({
+    files: tracePaths.flatMap((path) => {
+      const entry = entries.get(path);
+      return entry && entry !== "missing" ? [entry] : [];
+    }),
+    name,
+  }));
+
+  const missing = listed.flatMap(({ name, paths: tracePaths }) =>
+    tracePaths
+      .filter((path) => entries.get(path) === "missing")
+      .map((path) => `  ${relative(root, path)}  (${name})`),
+  );
+
+  return { functions, missing };
 }
 
 function mib(bytes: number): string {
@@ -105,23 +161,20 @@ function mib(bytes: number): string {
 }
 
 function describeFile(file: string, { bytes, functions }: TracedFile): string {
-  const [first] = functions.toSorted((a, b) => a.length - b.length);
-  const others = functions.length > 1 ? ` and ${functions.length - 1} more` : "";
+  const [first] = [...functions].toSorted((a, b) => a.length - b.length);
+  const others = functions.size > 1 ? ` and ${functions.size - 1} more` : "";
   return `  ${mib(bytes)}  ${file}  (${first}${others})`;
 }
 
-function checkRule(rule: Rule, { functions, sizes }: Awaited<ReturnType<typeof readTraces>>) {
+function checkRule(rule: Rule, functions: Awaited<ReturnType<typeof readTraces>>["functions"]) {
   const files = new Map<string, TracedFile>();
 
-  for (const { files: paths, name } of functions) {
-    for (const path of paths) {
-      const file = relative(root, path);
-      const bytes = sizes.get(path);
-
-      if (bytes !== null && bytes !== undefined && rule.counts(name, file)) {
-        const traced = files.get(file) ?? { bytes, functions: [] };
-        traced.functions.push(name);
-        files.set(file, traced);
+  for (const { files: traced, name } of functions) {
+    for (const { bytes, file } of traced) {
+      if (rule.counts(name, file)) {
+        const entry = files.get(file) ?? { bytes, functions: new Set<string>() };
+        entry.functions.add(name);
+        files.set(file, entry);
       }
     }
   }
@@ -142,20 +195,29 @@ function checkRule(rule: Rule, { functions, sizes }: Awaited<ReturnType<typeof r
 }
 
 try {
-  const traces = await readTraces();
+  const { functions, missing } = await readTraces();
 
-  if (traces.functions.length === 0) {
+  if (functions.length === 0) {
     throw new Error(`No .nft.json traces under ${server}: build the app first.`);
   }
 
-  const results = RULES.map((rule) => checkRule(rule, traces));
+  if (missing.length > 0) {
+    throw new Error(
+      [
+        `FAIL: the traces list ${missing.length} files that can't be read, so what the functions ship can't be measured. Install dependencies and build again.`,
+        ...missing.slice(0, LISTED_FILES),
+      ].join("\n"),
+    );
+  }
+
+  const results = RULES.map((rule) => checkRule(rule, functions));
   const failures = results.flatMap(({ failure }) => (failure ? [failure] : []));
 
   if (failures.length > 0) {
     throw new Error(
       [
         ...failures,
-        "Read a file through a literal path, such as join(process.cwd(), 'src/fonts/Inter.ttf'), so the tracer takes only that file. Keep what renders images (next/og, sharp, fonts) out of pages' imports: a page imports every opengraph-image file above it, so link a share card from metadata instead. A route that needs a big folder gets an allowance in scripts/perf/check-traced-files.mts.",
+        "Read a file through a literal path, such as join(process.cwd(), 'src/fonts/Inter.ttf'), so the tracer takes only that file. Keep what renders images (next/og, sharp, fonts) out of pages' imports: a page imports every opengraph-image file above it, so link a share card from metadata instead. A function that needs a restricted file gets it in RESTRICTED in scripts/perf/check-traced-files.mts.",
       ].join("\n"),
     );
   }

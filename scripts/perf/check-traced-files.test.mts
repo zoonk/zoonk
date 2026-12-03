@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, rm, truncate, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink, truncate, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -8,10 +8,15 @@ import { describe, it } from "vitest";
 
 const run = promisify(execFile);
 const script = resolve(import.meta.dirname, "check-traced-files.mts");
-const LARGE = 64 * 1024 * 1024;
+const MIB = 1024 * 1024;
+const LARGE = 64 * MIB;
 const CERTIFICATE_IMAGE = "app/[lang]/c/[code]/image/[variant]/route.js";
 const SHARE_CARD = "app/[lang]/share-card/route.js";
-const CERTIFICATE_FONT = "apps/main/src/lib/certificates/fonts/shaping/NotoSansCJK-650.otf";
+const HEALTH = "app/api/health/route.js";
+const FONTS = "apps/main/src/lib/certificates/fonts";
+
+const LIBVIPS =
+  "node_modules/.pnpm/@img+sharp-libvips@1/node_modules/@img/sharp-libvips/lib/libvips.so";
 
 async function repository(files: Record<string, number>) {
   const root = await mkdtemp(join(tmpdir(), "zoonk-traced-files-"));
@@ -41,6 +46,7 @@ async function repository(files: Record<string, number>) {
 
   return {
     check: () => run(process.execPath, [script, "--dist", dist, "--root", root]),
+    link: (file: string, target: string) => symlink(target, join(root, file)),
     root,
     trace,
   };
@@ -51,13 +57,13 @@ describe("traced files gate", () => {
     const repo = await repository({
       "apps/main/src/fonts/Big.ttf": LARGE,
       "apps/main/src/icon.svg": 2000,
-      "node_modules/sharp/vendor/libvips.so": LARGE,
+      "node_modules/.pnpm/prisma@7/node_modules/prisma/engine.wasm": LARGE,
     });
 
     try {
-      await repo.trace(SHARE_CARD, [
+      await repo.trace(HEALTH, [
         "apps/main/src/icon.svg",
-        "node_modules/sharp/vendor/libvips.so",
+        "node_modules/.pnpm/prisma@7/node_modules/prisma/engine.wasm",
       ]);
 
       const { stdout } = await repo.check();
@@ -79,19 +85,36 @@ describe("traced files gate", () => {
     }
   });
 
-  it("lets only the certificate image trace the certificate fonts", async () => {
-    const repo = await repository({ [CERTIFICATE_FONT]: LARGE });
+  it("lets only the functions that draw images ship what draws them, however small", async () => {
+    const repo = await repository({
+      [`${FONTS}/Geist-400.ttf`]: 2000,
+      [`${FONTS}/shaping/NotoSansCJK-650.otf`]: LARGE,
+      [LIBVIPS]: LARGE,
+      "node_modules/.pnpm/next@16/node_modules/next/dist/compiled/@vercel/og/index.node.js": 2000,
+    });
 
     try {
-      await repo.trace(CERTIFICATE_IMAGE, [CERTIFICATE_FONT]);
+      await repo.trace(CERTIFICATE_IMAGE, [`${FONTS}/shaping/NotoSansCJK-650.otf`, LIBVIPS]);
+      await repo.trace(SHARE_CARD, [`${FONTS}/Geist-400.ttf`, LIBVIPS]);
       const { stdout } = await repo.check();
-      assert.match(stdout, /PASS/u);
+      assert.match(stdout, /PASS: restricted files outside the functions allowed them: 0 files/u);
 
-      await repo.trace(SHARE_CARD, [CERTIFICATE_FONT]);
+      await repo.trace(SHARE_CARD, [`${FONTS}/shaping/NotoSansCJK-650.otf`]);
 
       await assert.rejects(repo.check(), {
         code: 1,
         stderr: /NotoSansCJK-650\.otf {2}\(app\/\[lang\]\/share-card\/route\.js\)/u,
+      });
+
+      await repo.trace(SHARE_CARD, []);
+
+      await repo.trace(HEALTH, [
+        "node_modules/.pnpm/next@16/node_modules/next/dist/compiled/@vercel/og/index.node.js",
+      ]);
+
+      await assert.rejects(repo.check(), {
+        code: 1,
+        stderr: /@vercel\/og\/index\.node\.js {2}\(app\/api\/health\/route\.js\)/u,
       });
     } finally {
       await rm(repo.root, { recursive: true });
@@ -99,18 +122,39 @@ describe("traced files gate", () => {
   });
 
   it("keeps what the pages trace together within budget, while a route may trace more", async () => {
-    const repo = await repository({ "node_modules/sharp/vendor/libvips.so": LARGE });
+    const engine = "node_modules/.pnpm/prisma@7/node_modules/prisma/engine.wasm";
+    const repo = await repository({ [engine]: LARGE });
 
     try {
-      await repo.trace(SHARE_CARD, ["node_modules/sharp/vendor/libvips.so"]);
+      await repo.trace(HEALTH, [engine]);
       const { stdout } = await repo.check();
       assert.match(stdout, /PASS: files every page traces together: 0 files/u);
 
-      await repo.trace("app/[lang]/today/page.js", ["node_modules/sharp/vendor/libvips.so"]);
+      await repo.trace("app/[lang]/today/page.js", [engine]);
 
       await assert.rejects(repo.check(), {
         code: 1,
-        stderr: /libvips\.so {2}\(app\/\[lang\]\/today\/page\.js\)/u,
+        stderr: /engine\.wasm {2}\(app\/\[lang\]\/today\/page\.js\)/u,
+      });
+    } finally {
+      await rm(repo.root, { recursive: true });
+    }
+  });
+
+  it("counts a file once however many links lead to it, and fails on one it can't read", async () => {
+    const repo = await repository({ "apps/main/src/fonts/Big.ttf": 2 * MIB });
+
+    try {
+      await repo.link("apps/main/src/fonts/Link.ttf", "Big.ttf");
+      await repo.trace(HEALTH, ["apps/main/src/fonts/Big.ttf", "apps/main/src/fonts/Link.ttf"]);
+      const { stdout } = await repo.check();
+      assert.match(stdout, /own folders, across every function: 1 files, 2\.00 MiB/u);
+
+      await repo.trace(HEALTH, ["apps/main/src/gone.svg"]);
+
+      await assert.rejects(repo.check(), {
+        code: 1,
+        stderr: /apps\/main\/src\/gone\.svg {2}\(app\/api\/health\/route\.js\)/u,
       });
     } finally {
       await rm(repo.root, { recursive: true });
