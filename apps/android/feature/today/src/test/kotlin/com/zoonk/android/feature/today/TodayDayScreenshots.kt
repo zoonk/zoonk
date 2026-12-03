@@ -459,9 +459,9 @@ class TodayDayScreenshots {
                     lesson(7, "Mendel's laws", "subject" to "Genetics"),
                 ),
                 next = 1,
-                left = 32,
+                left = 41,
                 done = 6,
-                dailyGoal = 38,
+                dailyGoal = 47,
             ),
         )
 
