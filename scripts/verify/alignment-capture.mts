@@ -122,6 +122,8 @@ export type CaptureElement = {
   lineTexts?: string[];
   /** A wrapped text's: whether its last line could take the word before it; false means no wrap avoids a lone word. */
   loneWordRoom?: boolean;
+  /** A wrapped text's: its last line's width as a share of its widest line's, so a balanced wrap isn't a lone word. */
+  lastLineShare?: number;
   /** A text's: a title, facts line, label or button, which never leaves one word alone. */
   textRole?: "button" | "facts" | "label" | "title";
   /** A cut's (what a box clips): how far its content passes the box, across and down. */

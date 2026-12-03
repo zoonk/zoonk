@@ -74,6 +74,19 @@ describe("a wrapped title, facts line or button label never leaves one word alon
     assert.equal(findings("lone-word", [{ ...wide, loneWordRoom: true }]).length, 1);
   });
 
+  it("passes a balanced wrap whose one-word last line is at least half the widest line", () => {
+    const balanced = text(["“My files are", "everywhere.”"], "title");
+
+    assert.deepEqual(findings("lone-word", [{ ...balanced, lastLineShare: 0.8 }]), []);
+    assert.deepEqual(findings("lone-word", [{ ...balanced, lastLineShare: 0.5 }]), []);
+  });
+
+  it("fails a one-word last line shorter than half the widest line", () => {
+    const short = text(["Advanced quantum physics for", "beginners"], "title");
+
+    assert.equal(findings("lone-word", [{ ...short, lastLineShare: 0.49 }]).length, 1);
+  });
+
   it("still fails a lone last word after a multiword line", () => {
     assert.equal(
       findings("lone-word", [text(["Advanced quantum", "physics"], "button")]).length,

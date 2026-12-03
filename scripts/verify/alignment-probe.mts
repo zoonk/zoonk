@@ -1467,8 +1467,13 @@ export function readAlignment({
    * Character ranges preserve the browser's actual line breaks, including breaks inside a text node.
    * `loneWordRoom` is false when a last line of one word is too wide to share a line with the word
    * before it, so no wrap could avoid it (a long German or Turkish word on a phone).
+   * `lastLineShare` is the last line's width over the widest line's.
    */
-  function readLines(element: Element): { lineTexts: string[]; loneWordRoom?: boolean } {
+  function readLines(element: Element): {
+    lastLineShare?: number;
+    lineTexts: string[];
+    loneWordRoom?: boolean;
+  } {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
 
     const lines: {
@@ -1553,10 +1558,13 @@ export function readAlignment({
       globalThis.zoonkPage.pixels(style.paddingLeft) -
       globalThis.zoonkPage.pixels(style.paddingRight);
 
+    const widest = Math.max(...sorted.map((line) => line.right - line.left));
+
     return {
       lineTexts: sorted.map((line) => line.text.trim()),
       ...(before && last
         ? {
+            lastLineShare: widest > 0 ? (last.right - last.left) / widest : 1,
             loneWordRoom:
               before.right - before.wordLeft + spaceWidth + (last.right - last.left) <= width + 1,
           }

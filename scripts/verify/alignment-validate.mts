@@ -40,6 +40,7 @@ const OPTIONAL = z
     gapBefore: MEASURE,
     hangEdges: z.array(z.enum(["end", "start"])),
     kind: z.enum(["box", "hairline", "highlight", "picture", "tab"]),
+    lastLineShare: z.number().nonnegative(),
     layoutScale: z.number().positive(),
     lineTexts: z.array(z.string()),
     lines: z.union([z.int().positive(), NOT_MEASURED]),
