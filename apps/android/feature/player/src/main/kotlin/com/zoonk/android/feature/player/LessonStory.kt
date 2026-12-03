@@ -22,6 +22,7 @@ import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryBeat
 import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
+import com.zoonk.android.feature.story.StoryTestOut
 import com.zoonk.android.feature.story.queue
 import com.zoonk.android.feature.story.storyBeats
 import com.zoonk.android.navigation.AppRoute
@@ -67,6 +68,7 @@ internal fun LessonStory(
         }
 
     if (ending.inSession) {
+        val queue = result.studyBlock?.queue
         val move = viewModel.sessionMover.move
         val moveNote = move.failed?.let { failed -> @Composable { SessionMoveFailure(failed) } }
         SessionMoveEffects(viewModel.sessionMover, exits::replace)
@@ -79,12 +81,15 @@ internal fun LessonStory(
             testedOut = testedOut,
             openingSound = false,
             headerActions = menu,
-            queue = result.studyBlock?.queue,
+            queue = queue,
             extra = offer,
             fallbackEnding =
                 offer?.let { draw ->
                     @Composable { story ->
-                        LessonEnd(story, lesson, ending, null, draw, exits, menu, note = moveNote) { main ->
+                        LessonEnd(story, lesson, ending, null, {
+                            draw()
+                            queue?.testOutChapterId?.let { StoryTestOut(it, exits::open) }
+                        }, exits, menu, note = moveNote) { main ->
                             Button(onClick = viewModel::continueSession, modifier = main, busy = move.busy) {
                                 Text(stringResource(R.string.steps_continue))
                             }

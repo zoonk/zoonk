@@ -20,6 +20,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
@@ -37,6 +38,7 @@ import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
 import kotlinx.coroutines.launch
@@ -70,6 +72,20 @@ class StoryEnd(
 @Composable
 fun StoryDots(end: StoryEnd) {
     StepDots(end.total, end.position)
+}
+
+@Composable
+fun StoryTestOut(
+    chapterId: UUID,
+    navigate: (AppRoute) -> Unit,
+    modifier: Modifier = Modifier,
+    nextChapter: Boolean = false,
+) {
+    TestOutRow(
+        onOpen = { navigate(AppRoute.TestOut(chapterId.toString())) },
+        modifier = modifier,
+        title = stringResource(if (nextChapter) R.string.session_test_out_next_chapter else R.string.session_test_out_this_chapter),
+    )
 }
 
 @Immutable
@@ -289,6 +305,11 @@ fun Story(
                                     host.chapterMap?.let { { it(goal, beat) } }
                                 },
                             )
+                        }
+                    }
+                    if (isLast) {
+                        queue?.testOutChapterId?.let { chapterId ->
+                            StoryTestOut(chapterId, navigate, modifier = Modifier.padding(top = 24.dp))
                         }
                     }
                 }

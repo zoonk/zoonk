@@ -20,6 +20,7 @@ import com.zoonk.android.feature.player.SessionMover
 import com.zoonk.android.feature.player.SessionStep
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.story.StoryDots
+import com.zoonk.android.feature.story.StoryTestOut
 import com.zoonk.android.feature.story.UpNextStory
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -34,7 +35,6 @@ import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.components.reached
 import com.zoonk.android.ui.components.wrappingTaskAction
 import com.zoonk.android.ui.scaffold.TaskScaffold
@@ -145,19 +145,7 @@ internal fun StoryUpNext(
                         Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             input.extra?.invoke()
                             testChapter?.let {
-                                TestOutRow(
-                                    onOpen = { navigator.open(AppRoute.TestOut(it.toString())) },
-                                    title =
-                                        stringResource(
-                                            if (queue.testOutChapterId !=
-                                                null
-                                            ) {
-                                                R.string.session_test_out_this_chapter
-                                            } else {
-                                                R.string.session_test_out_next_chapter
-                                            },
-                                        ),
-                                )
+                                StoryTestOut(it, navigator::open, nextChapter = queue.testOutChapterId == null)
                             }
                         }
                     }
