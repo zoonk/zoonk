@@ -47,6 +47,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -91,7 +92,7 @@ internal fun PatternChart(
 
     val chart = remember { Any() }
     val active = inspector.indexIn(chart)?.takeIf { it in columns.indices }
-    val perRow = if (drawing == PatternDrawing.Rings && LocalDensity.current.fontScale >= LARGE_TEXT) RINGS_PER_ROW else columns.size
+    val perRow = if (drawing == PatternDrawing.Rings && isLargeText()) RINGS_PER_ROW else columns.size
     val rows = columns.chunked(perRow)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -258,7 +259,6 @@ private fun TimeRing(column: PatternColumn) {
 }
 
 internal const val PATTERN_DASH = "–"
-private const val LARGE_TEXT = 1.5f
 private const val RINGS_PER_ROW = 2
 private const val COUNTED_ALPHA = 0.45f
 private val CROWN = 24.dp

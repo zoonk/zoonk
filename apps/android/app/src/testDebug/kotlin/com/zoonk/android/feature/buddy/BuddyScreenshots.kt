@@ -105,6 +105,14 @@ class BuddyScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun blankOnANewDay() = capture("buddy-blank-new-day", dark = false, current = null)
 
+    /** The greeting and its suggestions at the largest text, where the suggestions take the most room. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun blankOnANewDayAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("buddy-blank-new-day-font200", dark = false, current = null)
+    }
+
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun listSheet() = capture("buddy-list-sheet", dark = false, sheet = true)
