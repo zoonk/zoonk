@@ -202,16 +202,19 @@ export async function refreshGatewayPrices(file: URL): Promise<GatewayPrices> {
 
   const { data } = gatewayModelsSchema.parse(await response.json());
 
-  const models = Object.fromEntries(
+  const listed = Object.fromEntries(
     data.flatMap((model) => {
       const pricing = toModelPricing(model);
       return pricing ? [[model.id, pricing]] : [];
     }),
   );
 
+  // A model the gateway stops listing keeps its last price: saved eval results still cost its calls.
+  const saved = gatewayPricesSchema.parse(JSON.parse(await fs.readFile(file, "utf8")));
+
   const prices: GatewayPrices = {
     fetchedAt: new Date().toISOString(),
-    models,
+    models: { ...saved.models, ...listed },
     source: GATEWAY_MODELS_URL,
   };
 

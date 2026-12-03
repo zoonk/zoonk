@@ -1,11 +1,31 @@
 {
-  "fetchedAt": "2026-12-02T19:58:05.857Z",
+  "fetchedAt": "2026-12-03T13:27:16.387Z",
   "models": {
     "alibaba/qwen-3-14b": { "input": 1.2e-7, "output": 2.4e-7 },
     "alibaba/qwen-3-30b": { "input": 1.2e-7, "output": 5e-7 },
     "alibaba/qwen-3-32b": { "input": 1.5e-7, "output": 6e-7 },
     "alibaba/qwen3-coder-30b-a3b": { "input": 1.5e-7, "output": 6e-7 },
     "alibaba/qwen3-coder-next": { "input": 5e-7, "output": 0.0000012 },
+    "alibaba/qwen3-max-thinking": {
+      "input": 0.0000012,
+      "inputCacheRead": 2.4e-7,
+      "inputCacheReadTiers": [
+        { "cost": 2.4e-7, "max": 32001, "min": 0 },
+        { "cost": 4.8e-7, "max": 128001, "min": 32001 },
+        { "cost": 6e-7, "min": 128001 }
+      ],
+      "inputTiers": [
+        { "cost": 0.0000012, "max": 32001, "min": 0 },
+        { "cost": 0.0000024, "max": 128001, "min": 32001 },
+        { "cost": 0.000003, "min": 128001 }
+      ],
+      "output": 0.000006,
+      "outputTiers": [
+        { "cost": 0.000006, "max": 32001, "min": 0 },
+        { "cost": 0.000012, "max": 128001, "min": 32001 },
+        { "cost": 0.000015, "min": 128001 }
+      ]
+    },
     "alibaba/qwen3-next-80b-a3b-instruct": { "input": 9e-8, "output": 0.0000011 },
     "alibaba/qwen3-vl-instruct": { "input": 2e-7, "inputCacheRead": 1.1e-7, "output": 8.8e-7 },
     "alibaba/qwen3.5-flash": {
@@ -150,12 +170,6 @@
       "inputCacheRead": 7.5e-8,
       "inputCacheWrite": 0.000001875,
       "output": 0.0000045
-    },
-    "amazon/ergo-1.0": {
-      "input": 0.000001,
-      "inputCacheRead": 3e-8,
-      "inputCacheWrite": 0.00000125,
-      "output": 0.000003
     },
     "amazon/nova-2-lite": { "input": 3.3e-7, "inputCacheRead": 8.25e-8, "output": 0.00000275 },
     "amazon/nova-lite": { "input": 6e-8, "inputCacheRead": 1.5e-8, "output": 2.4e-7 },
@@ -371,6 +385,28 @@
         { "cost": 0.0000225, "min": 200001 }
       ]
     },
+    "anthropic/claude-sonnet-4.5-batch": {
+      "input": 0.0000015,
+      "inputCacheRead": 1.5e-7,
+      "inputCacheReadTiers": [
+        { "cost": 1.5e-7, "max": 200001, "min": 0 },
+        { "cost": 3e-7, "min": 200001 }
+      ],
+      "inputCacheWrite": 0.000001875,
+      "inputCacheWriteTiers": [
+        { "cost": 0.000001875, "max": 200001, "min": 0 },
+        { "cost": 0.00000375, "min": 200001 }
+      ],
+      "inputTiers": [
+        { "cost": 0.0000015, "max": 200001, "min": 0 },
+        { "cost": 0.000003, "min": 200001 }
+      ],
+      "output": 0.0000075,
+      "outputTiers": [
+        { "cost": 0.0000075, "max": 200001, "min": 0 },
+        { "cost": 0.00001125, "min": 200001 }
+      ]
+    },
     "anthropic/claude-sonnet-4.6": {
       "input": 0.000003,
       "inputCacheRead": 3e-7,
@@ -407,11 +443,7 @@
       "inputCacheWrite": 0.00000125,
       "output": 0.000005
     },
-    "assemblyai/stt-3.7": { "input": 0, "output": 0, "perSecond": 0.00005834 },
-    "assemblyai/universal-2": { "input": 0, "output": 0, "perSecond": 0.00004167 },
-    "baseten/bison-1": { "input": 1e-7, "output": 0 },
     "baseten/elephant-1": { "input": 3.5e-8, "output": 0 },
-    "baseten/groundhog-1": { "input": 3.5e-8, "output": 0 },
     "baseten/joey-1": { "input": 1e-8, "output": 0 },
     "baseten/mammoth-1": { "input": 1e-7, "output": 0 },
     "bfl/flux-3-image": {
@@ -514,7 +546,6 @@
     "elorian/glimpse": { "input": 6e-7, "inputCacheRead": 6e-8, "output": 0.000003 },
     "fireworks/ember-1": { "input": 0.000003, "inputCacheRead": 3e-7, "output": 0.000015 },
     "fish-audio/transcribe-1": { "input": 1e-10, "output": 0, "perSecond": 0.0001 },
-    "fish-audio/transcribe-2-pro": { "input": 0, "output": 0, "perSecond": 0 },
     "google/gemini-2.5-flash": {
       "input": 3e-7,
       "inputCacheRead": 3e-8,
@@ -523,6 +554,11 @@
         "flex": { "input": 1.5e-7, "output": 0.00000125 },
         "priority": { "input": 5.4e-7, "inputCacheRead": 5.4e-8, "output": 0.0000045 }
       }
+    },
+    "google/gemini-2.5-flash-batch": {
+      "input": 1.5e-7,
+      "inputCacheRead": 3e-8,
+      "output": 0.00000125
     },
     "google/gemini-2.5-flash-image": {
       "input": 3e-7,
@@ -561,6 +597,23 @@
         "flex": { "input": 6.25e-7, "output": 0.000005 },
         "priority": { "input": 0.00000225, "inputCacheRead": 2.25e-7, "output": 0.000018 }
       }
+    },
+    "google/gemini-2.5-pro-batch": {
+      "input": 6.25e-7,
+      "inputCacheRead": 1.25e-7,
+      "inputCacheReadTiers": [
+        { "cost": 1.25e-7, "max": 200001, "min": 0 },
+        { "cost": 2.5e-7, "min": 200001 }
+      ],
+      "inputTiers": [
+        { "cost": 6.25e-7, "max": 200001, "min": 0 },
+        { "cost": 0.00000125, "min": 200001 }
+      ],
+      "output": 0.000005,
+      "outputTiers": [
+        { "cost": 0.000005, "max": 200001, "min": 0 },
+        { "cost": 0.0000075, "min": 200001 }
+      ]
     },
     "google/gemini-3-flash": {
       "input": 5e-7,
@@ -758,19 +811,6 @@
         "priority": { "input": 0.0000027, "inputCacheRead": 1.35e-7, "output": 0.0000135 }
       }
     },
-    "google/gemini-4-neon": {
-      "input": 0.000003,
-      "inputCacheRead": 1.5e-7,
-      "output": 0.000015,
-      "serviceTiers": {
-        "priority": { "input": 0.0000054, "inputCacheRead": 2.7e-7, "output": 0.000027 }
-      }
-    },
-    "google/gemini-4-neon-fast": {
-      "input": 0.0000054,
-      "inputCacheRead": 2.7e-7,
-      "output": 0.000027
-    },
     "google/gemini-decision-1": { "input": 1e-7, "output": 0 },
     "google/gemini-nano-banana-2.1": {
       "input": 0.0000015,
@@ -816,9 +856,10 @@
       "output": 1.5e-7
     },
     "interfaze/interfaze-beta": { "input": 0.0000015, "output": 0.0000035 },
+    "liquid/d1": { "input": 2e-8, "output": 0 },
+    "liquid/d1-ultra": { "input": 4.2e-8, "output": 0 },
     "liquid/d1.2": { "input": 2e-8, "output": 0 },
     "liquid/d1.2-ultra": { "input": 4.2e-8, "output": 0 },
-    "liquid/d1.3-ultra": { "input": 4.2e-8, "output": 0 },
     "liquid/lfm2.5-24b-a2b": { "input": 5e-8, "inputCacheRead": 2.5e-8, "output": 7e-7 },
     "meituan/longcat-2.5": { "input": 3e-7, "inputCacheRead": 6e-9, "output": 0.0000012 },
     "meta/llama-3.1-70b": { "input": 7.2e-7, "output": 7.2e-7 },
@@ -882,7 +923,6 @@
     "mistral/voxtral-mini-transcribe-3": { "input": 0, "output": 0, "perSecond": 0.00005834 },
     "mistral/voxtral-small-transcribe-3": { "input": 0, "output": 0, "perSecond": 0.00006667 },
     "mixedbread/toast-1": { "input": 3e-7, "inputCacheRead": 3.6e-8, "output": 7.2e-7 },
-    "modaic/mo": { "input": 4e-8, "output": 0 },
     "moonshotai/kimi-k2": { "input": 5.7e-7, "output": 0.0000023 },
     "moonshotai/kimi-k2.5": { "input": 6e-7, "output": 0.000003 },
     "moonshotai/kimi-k2.6": { "input": 9.5e-7, "inputCacheRead": 1.6e-7, "output": 0.000004 },
@@ -903,7 +943,9 @@
     },
     "morph/morph-v3-fast": { "input": 8e-7, "output": 0.0000012 },
     "morph/morph-v3-large": { "input": 9e-7, "output": 0.0000019 },
-    "nace-ai/drex-max-v1.2": { "input": 4e-8, "output": 0 },
+    "nace-ai/drex-max-finance": { "input": 3e-8, "output": 0 },
+    "nace-ai/drex-max-v1.1": { "input": 3e-8, "output": 0 },
+    "nace-ai/drex-v2.0": { "input": 3e-8, "output": 0 },
     "nvidia/nemotron-3-super-120b-a12b": { "input": 1.5e-7, "output": 6.5e-7 },
     "nvidia/nemotron-3-ultra-550b-a55b": {
       "input": 6e-7,
@@ -1833,6 +1875,8 @@
         { "cost": 0.00003, "min": 272001 }
       ]
     },
+    "openai/gpt-image-1-mini": { "input": 0.000002, "inputCacheRead": 2e-7, "output": 0.000008 },
+    "openai/gpt-image-1.5": { "input": 0.000005, "inputCacheRead": 0.00000125, "output": 0.000032 },
     "openai/gpt-image-2": { "input": 0.000005, "inputCacheRead": 0.00000125, "output": 0.00003 },
     "openai/gpt-image-2.5-flare": {
       "input": 0.000005,
@@ -1855,7 +1899,6 @@
       "output": 0.00003
     },
     "openai/gpt-live-1": { "input": 0, "output": 0, "perSecond": 0.0008334 },
-    "openai/gpt-live-1.1": { "input": 0, "output": 0, "perSecond": 0.0008334 },
     "openai/gpt-live-transcribe": { "input": 2e-10, "output": 0, "perSecond": 0.00028334 },
     "openai/gpt-oss-120b": { "input": 1e-7, "inputCacheRead": 1e-7, "output": 5e-7 },
     "openai/gpt-oss-20b": { "input": 3e-8, "output": 1.4e-7 },
@@ -1911,13 +1954,12 @@
     "recraft/recraft-v4-pro": { "input": 0, "output": 0, "perImage": 0.25 },
     "recraft/recraft-v4.1": { "input": 0, "output": 0, "perImage": 0.035 },
     "recraft/recraft-v4.1-flash": { "input": 0, "output": 0, "perImage": 0.007 },
-    "recraft/recraft-v4.1-flash-v2": { "input": 0, "output": 0, "perImage": 0.007 },
     "recraft/recraft-v4.1-pro": { "input": 0, "output": 0, "perImage": 0.21 },
     "recraft/recraft-v4.1-utility": { "input": 0, "output": 0, "perImage": 0.035 },
     "recraft/recraft-v4.1-utility-pro": { "input": 0, "output": 0, "perImage": 0.21 },
     "recursive/flint-v1.0": { "input": 0, "output": 0 },
     "reflection/beam": { "input": 1.25e-7, "inputCacheRead": 1.5e-8, "output": 4e-7 },
-    "reflection/beam-contributor": { "input": 0, "output": 0 },
+    "reflection/beam-free": { "input": 0, "output": 0 },
     "sakana/fugu-max": { "input": 0.000002, "inputCacheRead": 2.5e-7, "output": 0.000006 },
     "sakana/fugu-ultra": {
       "input": 0.000005,
@@ -1954,17 +1996,12 @@
       ]
     },
     "sakana/namazu": { "input": 0.0000019, "inputCacheRead": 3e-7, "output": 0.000006 },
-    "scaledown/extract-1": { "input": 5e-8, "output": 0 },
     "scaledown/scaledown-classify-1": { "input": 5e-8, "output": 0 },
     "scaledown/scaledown-extract-1": { "input": 5e-8, "output": 0 },
     "scaledown/scaledown-summarize-1": { "input": 5e-8, "output": 0 },
-    "scaledown/toolcall": { "input": 0, "output": 0 },
     "stealth/glyph-cluster": { "input": 0, "output": 0 },
     "stepfun/step-3.7-flash": { "input": 2e-7, "inputCacheRead": 4e-8, "output": 0.00000115 },
-    "stepfun/step-5": { "input": 0.000001, "inputCacheRead": 1e-7, "output": 0.0000027 },
     "stepfun/step-5-preview": { "input": 0.000001, "inputCacheRead": 1e-7, "output": 0.0000027 },
-    "subquadratic/subq-savant-1.4": { "input": 1e-7, "inputCacheRead": 1e-8, "output": 5e-7 },
-    "subquadratic/subq-snap-1.2": { "input": 4e-8, "output": 0 },
     "tencent/hy-mt2-lite": { "input": 4.4e-8, "output": 1.77e-7 },
     "tencent/hy-mt2-plus": { "input": 7.4e-8, "output": 2.95e-7 },
     "tencent/hy-mt2-pro": { "input": 7.4e-8, "output": 2.95e-7 },
@@ -1976,11 +2013,6 @@
       "input": 0.000001,
       "inputCacheRead": 1.7e-7,
       "output": 0.00000405
-    },
-    "thinkingmachines/inkling-2-mini": {
-      "input": 7.5e-8,
-      "inputCacheRead": 1.5e-8,
-      "output": 3e-7
     },
     "thinkingmachines/inkling-2-small": {
       "input": 3e-7,
@@ -2251,6 +2283,26 @@
         "priority": { "input": 0.000004, "inputCacheRead": 0.000001, "output": 0.000012 }
       }
     },
+    "spacexai/grok-build-0.1": {
+      "input": 0.000001,
+      "inputCacheRead": 2e-7,
+      "inputCacheReadTiers": [
+        { "cost": 2e-7, "max": 200001, "min": 0 },
+        { "cost": 4e-7, "min": 200001 }
+      ],
+      "inputTiers": [
+        { "cost": 0.000001, "max": 200001, "min": 0 },
+        { "cost": 0.000002, "min": 200001 }
+      ],
+      "output": 0.000002,
+      "outputTiers": [
+        { "cost": 0.000002, "max": 200001, "min": 0 },
+        { "cost": 0.000004, "min": 200001 }
+      ],
+      "serviceTiers": {
+        "priority": { "input": 0.000002, "inputCacheRead": 4e-7, "output": 0.000004 }
+      }
+    },
     "spacexai/grok-imagine-image": { "input": 0, "output": 0, "perImage": 0.02 },
     "spacexai/grok-imagine-image-2.0": { "input": 0, "output": 0, "perImage": 0.06 },
     "spacexai/grok-stt": { "input": 0, "output": 0, "perSecond": 0.000028 },
@@ -2279,8 +2331,49 @@
     "zai/glm-5.3-flash": { "input": 1.5e-7, "inputCacheRead": 3e-8, "output": 5e-7 },
     "zai/glm-5.3-flashx": { "input": 3.7e-7, "inputCacheRead": 7.5e-8, "output": 0.00000125 },
     "zai/glm-5.3-flashx-legal": { "input": 3.7e-7, "inputCacheRead": 7.5e-8, "output": 0.00000125 },
-    "zai/glm-5.4": { "input": 0.0000014, "inputCacheRead": 1.4e-7, "output": 0.0000044 },
-    "zai/glm-5v-turbo": { "input": 0.0000012, "inputCacheRead": 2.4e-7, "output": 0.000004 }
+    "zai/glm-5v-turbo": { "input": 0.0000012, "inputCacheRead": 2.4e-7, "output": 0.000004 },
+    "amazon/ergo-1.0": {
+      "input": 0.000001,
+      "inputCacheRead": 3e-8,
+      "inputCacheWrite": 0.00000125,
+      "output": 0.000003
+    },
+    "assemblyai/stt-3.7": { "input": 0, "output": 0, "perSecond": 0.00005834 },
+    "assemblyai/universal-2": { "input": 0, "output": 0, "perSecond": 0.00004167 },
+    "baseten/bison-1": { "input": 1e-7, "output": 0 },
+    "baseten/groundhog-1": { "input": 3.5e-8, "output": 0 },
+    "fish-audio/transcribe-2-pro": { "input": 0, "output": 0, "perSecond": 0 },
+    "google/gemini-4-neon": {
+      "input": 0.000003,
+      "inputCacheRead": 1.5e-7,
+      "output": 0.000015,
+      "serviceTiers": {
+        "priority": { "input": 0.0000054, "inputCacheRead": 2.7e-7, "output": 0.000027 }
+      }
+    },
+    "google/gemini-4-neon-fast": {
+      "input": 0.0000054,
+      "inputCacheRead": 2.7e-7,
+      "output": 0.000027
+    },
+    "liquid/d1.3-ultra": { "input": 4.2e-8, "output": 0 },
+    "modaic/mo": { "input": 4e-8, "output": 0 },
+    "nace-ai/drex-max-v1.2": { "input": 4e-8, "output": 0 },
+    "openai/gpt-live-1.1": { "input": 0, "output": 0, "perSecond": 0.0008334 },
+    "recraft/recraft-v4.1-flash-v2": { "input": 0, "output": 0, "perImage": 0.007 },
+    "recursive/flint-v1.1": { "input": 0, "output": 0 },
+    "reflection/beam-contributor": { "input": 0, "output": 0 },
+    "scaledown/extract-1": { "input": 5e-8, "output": 0 },
+    "scaledown/toolcall": { "input": 0, "output": 0 },
+    "stepfun/step-5": { "input": 0.000001, "inputCacheRead": 1e-7, "output": 0.0000027 },
+    "subquadratic/subq-savant-1.4": { "input": 1e-7, "inputCacheRead": 1e-8, "output": 5e-7 },
+    "subquadratic/subq-snap-1.2": { "input": 4e-8, "output": 0 },
+    "thinkingmachines/inkling-2-mini": {
+      "input": 7.5e-8,
+      "inputCacheRead": 1.5e-8,
+      "output": 3e-7
+    },
+    "zai/glm-5.4": { "input": 0.0000014, "inputCacheRead": 1.4e-7, "output": 0.0000044 }
   },
   "source": "https://ai-gateway.vercel.sh/v1/models"
 }
