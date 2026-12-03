@@ -130,10 +130,11 @@ export async function settleOwedSessionDay(owed: OwedDay & { userId: string }): 
   }
 
   // The request awards these only after the day settles; recovery uses the evidence the block kept.
-  if (reward || fullMealReward) {
+  const facts = payload?.storyFacts;
+
+  if (reward || fullMealReward || facts?.progress?.length || facts?.brainPower.after) {
     await awardMilestones({
-      ...(payload && reward ? getBlockMilestoneAwards({ payload, reward }) : { brainPower: null }),
-      brainPowerRewards: fullMealReward ? [fullMealReward] : [],
+      ...getBlockMilestoneAwards({ bonusReward: fullMealReward, payload, reward }),
       userId: owed.userId,
     });
   }

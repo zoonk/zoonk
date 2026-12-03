@@ -14,6 +14,8 @@ import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { recordLearnerAnswer } from "../../learner/record-learner-answer";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
+import { getStudyBlockStory } from "../../sessions/get-study-block-story";
+import { settleOwedSessionDay } from "../../sessions/settle-owed-session-day";
 import { writeLanguageStepEvidence } from "../levels/record-language-evidence";
 import { dismissMistakePattern } from "./dismiss-mistake-pattern";
 import { findFreshMistakePatternWithDrill } from "./find-fresh-pattern";
@@ -352,11 +354,39 @@ describe("mistake patterns", () => {
       patternId: pattern.id,
     });
 
-    expect(result).toMatchObject({ result: { correct: 1, total: 2 }, status: "ready" });
-    expect(result.status === "ready" && result.result.brainPower).toBeGreaterThan(0);
+    if (result.status !== "ready") {
+      throw new Error(`Expected the drill's result, got ${result.status}`);
+    }
+
+    expect(result.result).toMatchObject({ correct: 1, total: 2 });
+    expect(result.result.brainPower).toBeGreaterThan(0);
 
     const completed = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
     expect(completed).toMatchObject({ completedAt: expect.any(Date), status: "completed" });
+
+    await settleOwedSessionDay({
+      blockId: block.id,
+      sessionId: session.id,
+      timeZone: "America/Sao_Paulo",
+      userId: user.id,
+    });
+
+    await expect(
+      getStudyBlockStory({ blockId: block.id, sessionId: session.id }),
+    ).resolves.toMatchObject({
+      status: "ready",
+      story: {
+        beats: [
+          {
+            brainPower: result.result.brainPower,
+            correct: result.result.correct,
+            kind: "done",
+            total: result.result.total,
+          },
+        ],
+        completionId: block.id,
+      },
+    });
 
     await practiceMistakePattern({
       input: { answers: ["since", "since"], requestId, timeZone: "America/Sao_Paulo" },

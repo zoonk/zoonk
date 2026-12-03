@@ -102,9 +102,20 @@ function getResult({
 
   return {
     correct,
-    passed: settled?.bossWon ?? hasPassedCheckpoint({ correct, passMark: getPassMark(total) }),
+    passed:
+      (settled && payload.storyFacts?.opening.kind === "done") ||
+      (settled?.bossWon ?? hasPassedCheckpoint({ correct, passMark: getPassMark(total) })),
     total,
   };
+}
+
+function getWonReward(
+  reward: CheckpointView["reward"],
+  { brainPower, payload }: { brainPower: number; payload: BlockPayload },
+): CheckpointView["reward"] {
+  return payload.storyFacts?.opening.kind === "done"
+    ? { badge: false, brainPower, glasses: null, phaseComplete: false }
+    : { ...reward, brainPower };
 }
 
 /** Requires ownership of the block; returns questions without their answers. */
@@ -192,7 +203,7 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
             weekly,
           })
         : null,
-      reward: won ? { ...reward, brainPower: detail.block.brainPower } : reward,
+      reward: won ? getWonReward(reward, { brainPower: detail.block.brainPower, payload }) : reward,
       ...(checkpoint.weeklyActivity && { weeklyActivity: checkpoint.weeklyActivity }),
       sessionId: block.sessionId,
       status: detail.block.status,

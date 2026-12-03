@@ -12,6 +12,7 @@ export const storyFactsSchema = storyProgressSchema.extend({
   chapter: storyBeatSchema.options[7].optional(),
   glasses: z.array(z.string()).optional(),
   opening: z.union([storyBeatSchema.options[0], storyBeatSchema.options[1]]),
+  progress: z.array(storyProgressSchema).optional(),
 });
 
 export type StoryFacts = z.infer<typeof storyFactsSchema>;

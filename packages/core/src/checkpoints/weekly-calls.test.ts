@@ -286,6 +286,39 @@ describe("the weekly challenge as a call", () => {
     expect(event).toMatchObject({ brainPower: 0, lessonKind: null });
   });
 
+  it("shows that a saved, unstarted conversation requires Plus after it lapses", async () => {
+    const { goal, user, weekly } = await weeklyLanguageFixture({ plus: true, speaking: 1 });
+
+    await prisma.planItem.update({
+      data: {
+        facts: {
+          minutes: 6,
+          parts: { checkpoint: 0, practice: 0, unwritten: 0, written: 6 },
+          schemaVersion: 1,
+          skillIds: [],
+          weeklyActivity: "conversation",
+        },
+      },
+      where: { id: weekly.id },
+    });
+
+    await openWeeklyBlock(goal.id);
+    await cancelPlus(user.id);
+
+    await expect(getTodayView({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
+      status: "ready",
+      today: {
+        weeklyActivities: [
+          { access: "plusRequired", activity: "conversation", planItemId: weekly.id },
+        ],
+      },
+    });
+
+    await expect(startChallenge({ input: {}, planItemId: weekly.id })).resolves.toStrictEqual({
+      status: "plusRequired",
+    });
+  });
+
   it.each([
     { learner: "a Plus learner at A1", plus: true, speaking: 0 },
     { learner: "a free learner at A2", plus: false, speaking: 1 },

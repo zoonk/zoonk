@@ -314,14 +314,13 @@ export async function settleSessionDay({
         })),
   ]);
 
-  const { missions, fullMealPaid } = settled;
-  const paidReward = settled.fullMealPaid ? settled.fullMealReward : null;
+  const { missions, fullMealPaid, fullMealReward } = settled;
   const day = { session, timeZone, userId };
   const sessionCompleted = await completeIfFinished({ ...day, answers, owe, trackAnalytics });
 
   return {
     fullMealPaid,
-    fullMealReward: paidReward ?? readFullMealReward(session.startSnapshot),
+    fullMealReward: fullMealReward ?? readFullMealReward(session.startSnapshot),
     missionResult: settled.blockResult ?? { completed: [], fullMealPaid: false },
     missions,
     session,
