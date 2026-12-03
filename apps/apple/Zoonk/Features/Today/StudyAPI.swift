@@ -24,6 +24,7 @@ protocol StudyAPIClient: Sendable {
   func catchUp(token: String, sessionID: String, timeZone: String) async throws
   func stop(token: String, sessionID: String, timeZone: String) async throws
   func getSession(token: String, sessionID: String) async throws -> StudyDay
+  func getBlockStory(token: String, block: CompletedStudyBlock) async throws -> CompletionStory?
   func getSummary(token: String, sessionID: String) async throws -> SessionSummary
   func claimSummaryVisit(
     token: String, sessionID: String, visitID: UUID, kind: SummaryVisitKind
@@ -271,6 +272,23 @@ struct StudyAPI: StudyAPIClient {
         throw APIError.unauthorized
       case .notFound:
         throw APIError.notFound
+      default:
+        throw APIError.unavailable
+      }
+    }
+  }
+
+  func getBlockStory(token: String, block: CompletedStudyBlock) async throws -> CompletionStory? {
+    try await clients.perform(token: token) { client in
+      switch try await client.getStudyBlockStory(
+        path: .init(sessionId: block.sessionID, blockId: block.blockID))
+      {
+      case .ok(let response):
+        return try StudyJSON.recode(try response.body.json)
+      case .notFound:
+        return nil
+      case .unauthorized:
+        throw APIError.unauthorized
       default:
         throw APIError.unavailable
       }

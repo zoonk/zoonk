@@ -4,6 +4,12 @@ import XCTest
 @testable import Zoonk
 
 final class StoryEarnedTests: XCTestCase {
+  func testDismissingTheLastOfferReturnsToTheLastEarnedScreenSilently() {
+    let ending = Story.Position(index: 1, arrives: true)
+
+    XCTAssertEqual(ending.limited(to: 0), Story.Position(index: 0, arrives: false))
+  }
+
   /// A result with a page of its own (a mock, a call, a test-out) shows the Brain Power total
   /// under its level, as a lesson's story does, from the total the result carries.
   func testALevelReachedOnAResultsOwnPageCarriesItsBrainPower() throws {

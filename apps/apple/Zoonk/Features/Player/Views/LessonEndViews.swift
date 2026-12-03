@@ -17,6 +17,7 @@ struct LessonCompletionView: View {
   let completion: LessonPlayerState.Completion
   let correct: Int
   let answered: Int
+  let soundsEnabled: Bool
   var guestEnding: LessonGuestEnding?
   /// A spread shows the lesson's map under what was done; one column keeps it in the menu.
   var lesson: PlayableLesson?
@@ -57,7 +58,7 @@ struct LessonCompletionView: View {
           from: completion.summary?.day,
           chapter: completion.summary?.finishedChapter.map { ($0.chapterId, $0.title) },
           id: "lesson:\(lesson?.id ?? "")"),
-        goalID: completion.summary?.finishedChapter?.goalId
+        goalID: completion.summary?.finishedChapter?.goalId, soundsOverride: soundsEnabled
       ) { next in
         ending.content(completion, correct, answered)
           .bottomBar {
@@ -95,7 +96,8 @@ struct LessonCompletionView: View {
   /// A day's lesson over the session, with nothing of its own to lead to, leaves its story to the
   /// session, which ends it on Up next.
   private func handsStory(_ summary: LessonCompletionSummary) -> BlockMoment? {
-    guard let moment = summary.block, !hasOwnLeads, router.tasks.dropLast().last == .session
+    guard let moment = summary.block, summary.placementOffer == nil, planReveal == nil,
+      guestEnding == nil, router.tasks.dropLast().last == .session
     else { return nil }
 
     return moment
@@ -106,7 +108,7 @@ struct LessonCompletionView: View {
     instant.disablesAnimations = true
 
     withTransaction(instant) {
-      router.playback.finish(lesson: moment, beats: beats)
+      router.playback.finish(lesson: moment, beats: beats, soundsEnabled: soundsEnabled)
       router.dismissTask()
     }
   }
@@ -116,7 +118,7 @@ struct LessonCompletionView: View {
   private func story(_ summary: LessonCompletionSummary) -> some View {
     Story(
       beats: beats(summary), goalID: summary.finishedChapter?.goalId ?? summary.block?.goalId,
-      testedOut: completion.testedOut, live: true,
+      testedOut: completion.testedOut, live: true, soundsOverride: soundsEnabled,
       end: hasLeads ? { end in AnyView(leads(end)) } : nil,
       lastActions: hasLeads ? nil : { AnyView(storyActions) },
       lastNote: stopFailure)
@@ -139,12 +141,8 @@ struct LessonCompletionView: View {
   }
 
   private var hasLeads: Bool {
-    block?.testChapterID != nil || hasOwnLeads
-  }
-
-  /// What only the lesson's end offers; Up next offers the chapter's test itself.
-  private var hasOwnLeads: Bool {
-    (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
+    block?.testChapterID != nil
+      || (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
       || planReveal != nil || guestEnding != nil
   }
 

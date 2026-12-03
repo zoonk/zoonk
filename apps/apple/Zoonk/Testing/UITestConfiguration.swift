@@ -151,6 +151,8 @@
 
     func save(_ buddy: BuddyChoice, token: String) async throws {}
 
+    func wear(_ glasses: BuddyGlasses, token: String) async throws {}
+
     func answer(insightId: String, accepted: Bool, quote: PlanChangeQuote?, token: String)
       async throws -> MemoryInsight?
     {

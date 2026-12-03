@@ -1,18 +1,29 @@
 import Observation
 
+struct CompletedStudyBlock: Hashable, Sendable {
+  let sessionID: String
+  let blockID: String
+}
+
 /// What one window's session shows: the question block playing, the moment the last one ended with,
 /// or the summary after "Stop for today". Each window's router keeps its own, so another window's
 /// block never replaces the answer in progress here.
 @MainActor
 @Observable
 final class SessionPlayback {
+  struct LessonStory {
+    let beats: [StoryBeat]
+    let soundsEnabled: Bool
+  }
+
   private(set) var playingBlockID: String?
   /// The step a tap on another screen opened the session on, which waits there for the learner's
   /// Start; nil for the day's next step.
   private(set) var shownBlockID: String?
   private(set) var moment: BlockMoment?
+  private(set) var readback: CompletedStudyBlock?
   /// The story a lesson told about `moment` as it saved, which the session tells in its place.
-  private(set) var lessonBeats: [StoryBeat]?
+  private(set) var lessonStory: LessonStory?
   private(set) var stoppedSessionID: String?
 
   func nextBlock(in day: StudyDay) -> StudyBlock? {
@@ -21,48 +32,44 @@ final class SessionPlayback {
   }
 
   func play(blockID: String) {
+    leave()
     playingBlockID = blockID
-    shownBlockID = nil
-    moment = nil
-    lessonBeats = nil
-    stoppedSessionID = nil
   }
 
   func show(blockID: String?) {
-    playingBlockID = nil
+    leave()
     shownBlockID = blockID
-    moment = nil
-    lessonBeats = nil
-    stoppedSessionID = nil
+  }
+
+  func show(readback: CompletedStudyBlock) {
+    leave()
+    self.readback = readback
   }
 
   func finish(_ completion: BlockMoment?) {
     playingBlockID = nil
+    readback = nil
     moment = completion
-    lessonBeats = nil
+    lessonStory = nil
   }
 
   /// A day's lesson just saved: the session tells its story and ends it on Up next.
-  func finish(lesson completion: BlockMoment, beats: [StoryBeat]) {
-    playingBlockID = nil
-    shownBlockID = nil
-    stoppedSessionID = nil
+  func finish(lesson completion: BlockMoment, beats: [StoryBeat], soundsEnabled: Bool) {
+    leave()
     moment = completion
-    lessonBeats = beats
+    lessonStory = LessonStory(beats: beats, soundsEnabled: soundsEnabled)
   }
 
   /// The story's last Continue: the session shows the day as it now stands.
   func closeStory() {
     moment = nil
-    lessonBeats = nil
+    readback = nil
+    lessonStory = nil
   }
 
   /// Stopping from Up next ends its story too, so going on shows the day, not the story again.
   func stop(sessionID: String) {
-    playingBlockID = nil
-    shownBlockID = nil
-    moment = nil
-    lessonBeats = nil
+    leave()
     stoppedSessionID = sessionID
   }
 
@@ -76,8 +83,7 @@ final class SessionPlayback {
   func leave() {
     playingBlockID = nil
     shownBlockID = nil
-    moment = nil
-    lessonBeats = nil
+    closeStory()
     stoppedSessionID = nil
   }
 }

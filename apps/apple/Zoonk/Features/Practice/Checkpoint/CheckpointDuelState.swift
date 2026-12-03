@@ -119,6 +119,49 @@ struct CheckpointDuelState: Equatable {
 
   var correct: Int { verdicts.values.filter(\.self).count }
 
+  func passed(_ checkpoint: Components.Schemas.Checkpoint) -> Bool {
+    !isDuel || (completion?.checkpoint?.passed ?? checkpoint.result?.passed ?? false)
+  }
+
+  func resultBeats(
+    for checkpoint: Components.Schemas.Checkpoint, moment: BlockMoment?
+  ) -> [StoryBeat] {
+    if let beats = moment?.story?.shownBeats, !beats.isEmpty {
+      return beats
+    }
+
+    if let moment, !isDuel, moment.story == nil {
+      return moment.storyBeats
+    }
+
+    let result = completion?.checkpoint
+    let correct = result?.correct ?? checkpoint.result?.correct ?? self.correct
+    let total = result?.total ?? checkpoint.result?.total ?? questionCount
+    let won = passed(checkpoint)
+    let brainPower =
+      moment?.ownBrainPower ?? completion?.brainPower
+      ?? (won ? checkpoint.reward.brainPower : 0)
+    let id = "checkpoint:\(checkpoint.sessionId)"
+
+    let reopensWithoutPrize = completion == nil && won && !checkpoint.reward.badge
+    if !isDuel || reopensWithoutPrize {
+      return [
+        .done(
+          StoryBeat.Done(
+            id: "done:\(id)", brainPower: brainPower, correct: correct, total: total,
+            netScore: nil, seconds: nil, taskKind: .checkpoint))
+      ]
+    }
+
+    let duel = StoryBeat.duelOutcome(
+      StoryBeat.DuelOutcome(
+        id: "duel:\(id)", answered: total,
+        badgeId: won && checkpoint.reward.badge ? "badge" : nil, brainPower: brainPower,
+        correct: correct, outcome: won ? "won" : "lost", passMark: passMark))
+
+    return [duel] + (won ? StoryBeat.earned(from: moment?.day, id: id) : [])
+  }
+
   var decision: DuelDecision? {
     DuelDecision.decide(
       answered: verdicts.count, correct: correct, isDuel: isDuel, passMark: passMark,

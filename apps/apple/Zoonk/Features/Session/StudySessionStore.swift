@@ -8,6 +8,8 @@ final class StudySessionStore {
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let today: TodayStore
   @ObservationIgnored private var sessions: [String: Resource<StudyDay>] = [:]
+  @ObservationIgnored private var blockStories: [CompletedStudyBlock: Resource<CompletionStory>] =
+    [:]
   @ObservationIgnored private var summaries: [String: Resource<SessionSummary>] = [:]
   @ObservationIgnored private var recaps: [String: Resource<WeeklyRecap>] = [:]
   /// Ceremonies already shown here, so a milestone a block and the summary both carry shows once.
@@ -56,6 +58,20 @@ final class StudySessionStore {
     }
 
     summaries[id] = resource
+    return resource
+  }
+
+  func blockStory(_ block: CompletedStudyBlock) -> Resource<CompletionStory> {
+    if let resource = blockStories[block] {
+      return resource
+    }
+
+    let resource: Resource<CompletionStory> = cache.resource(audience: .signedIn) { [api] session in
+      guard let session else { return nil }
+      return try await api.getBlockStory(token: session.bearerToken, block: block)
+    }
+
+    blockStories[block] = resource
     return resource
   }
 

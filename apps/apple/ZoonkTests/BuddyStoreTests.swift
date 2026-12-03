@@ -13,6 +13,17 @@ final class BuddyStoreTests: XCTestCase {
     XCTAssertEqual(BuddyChoice(kind: .otto, name: "Octo", glasses: .round).input?.kind, .otto)
   }
 
+  func testWearingEarnedGlassesSendsOnlyTheGlasses() async throws {
+    let transport = ProfileUpdateTransport()
+    let api = BuddyAPI(
+      clients: APIClientFactory(
+        baseURL: URL(string: "https://api.zoonk.test")!, transport: transport))
+
+    try await api.wear(.aviator, token: "preview-session")
+
+    XCTAssertEqual(transport.sentBodies.value, [["buddyGlasses": "aviator"]])
+  }
+
   func testPickedBuddyShowsAtOnceAndStaysWhenSaved() async {
     let api = BuddyAPIStub()
     let store = BuddyStore(api: api, cache: AppCache(session: .preview(account: .buddyTestAccount)))
@@ -152,6 +163,12 @@ private final class BuddyAPIStub: BuddyAPIClient, @unchecked Sendable {
   }
 
   func save(_ buddy: BuddyChoice, token: String) async throws {
+    if let saveFailure {
+      throw saveFailure
+    }
+  }
+
+  func wear(_ glasses: BuddyGlasses, token: String) async throws {
     if let saveFailure {
       throw saveFailure
     }

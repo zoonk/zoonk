@@ -40,6 +40,7 @@ struct Story: View {
   var testedOut = false
   var rematch: DuelRematch?
   let live: Bool
+  var soundsOverride: Bool?
   /// False where the task already played Done's sound as it finished.
   var openingSound = true
   var opening: ((StoryOpening) -> AnyView)?
@@ -58,14 +59,18 @@ struct Story: View {
   /// Screens the learner has opened in this story, marked shown and reported once.
   @State private var opened: Set<Int> = []
   @State private var certificateShown: CertificateCode?
-  @State private var isWearing = false
+  @State private var wearing = VisitRequest<MutationResult<Void>>()
   @State private var glassesChosen = false
 
   private static let opening = -1
 
-  private struct Position: Equatable {
+  struct Position: Equatable {
     var index: Int
     var arrives: Bool
+
+    func limited(to last: Int) -> Self {
+      index <= last ? self : Self(index: last, arrives: false)
+    }
   }
 
   private var hasEnd: Bool { end != nil }
@@ -73,7 +78,9 @@ struct Story: View {
   private var last: Int { beats.count - (hasEnd ? 0 : 1) }
   private var total: Int { (hasOpening ? 1 : 0) + beats.count + (hasEnd ? 1 : 0) }
   private var lead: Int { hasOpening ? 1 : 0 }
-  private var soundsEnabled: Bool { settings.preferences.value?.soundsEnabled ?? true }
+  private var soundsEnabled: Bool {
+    soundsOverride ?? settings.preferences.value?.soundsEnabled ?? true
+  }
 
   private var start: Position {
     Position(index: hasOpening ? Self.opening : live ? 0 : max(last, 0), arrives: live)
@@ -86,7 +93,7 @@ struct Story: View {
   }
 
   var body: some View {
-    let position = position ?? start
+    let position = (position ?? start).limited(to: last)
 
     content(position)
       .task {
@@ -101,6 +108,10 @@ struct Story: View {
       .onChange(of: position.index) {
         AccessibilityNotification.ScreenChanged().post()
       }
+      .onChange(of: last) { _, last in
+        self.position = self.position?.limited(to: last)
+      }
+      .onDisappear { wearing.leave() }
       .sheet(item: $certificateShown) { certificate in
         CertificateSheet(code: certificate.id)
           .zoonkSheet()
@@ -133,14 +144,22 @@ struct Story: View {
   }
 
   private func beatScreen(_ beat: StoryBeat, index: Int, arrives: Bool) -> some View {
-    PracticeTaskLayout(
-      isResult: true, note: index == last && !hasEnd ? lastNote : nil, centersContent: true
-    ) {
+    let glasses = glassesChoice(beat)
+    let note: BarNote?
+    if glasses != nil, case .failed = wearing.outcome {
+      note = BarNote(
+        LocalizedStringResource(
+          "That didn't save. Try again.", table: "Today", comment: "A change couldn't be saved"))
+    } else {
+      note = index == last && !hasEnd ? lastNote : nil
+    }
+
+    return PracticeTaskLayout(isResult: true, note: note, centersContent: true) {
       StoryBeatScreen(beat: beat, facts: facts, arrives: arrives)
         .environment(\.celebrates, celebrates && arrives)
         .id(beat.id)
     } actions: {
-      bar(beat, index: index)
+      bar(beat, index: index, glasses: glasses)
     }
     .taskProgressBar(dots(at: lead + index))
   }
@@ -149,9 +168,8 @@ struct Story: View {
 
   /// Back, the screen's own second action, then Continue or the story's last actions.
   @ViewBuilder
-  private func bar(_ beat: StoryBeat, index: Int) -> some View {
+  private func bar(_ beat: StoryBeat, index: Int, glasses: BuddyGlasses?) -> some View {
     let isLast = index == last && !hasEnd
-    let glasses = glassesChoice(beat)
     let next = { index < last ? go(to: index + 1) : onDone() }
     // A story that ends on its own actions has no Continue to run after the choice: they take
     // its place.
@@ -163,14 +181,16 @@ struct Story: View {
       ) {
         go(to: index - 1)
       }
-      .disabled(index == 0 && !hasOpening)
+      .disabled(wearing.isRunning || (index == 0 && !hasOpening))
 
       if glasses != nil {
         PracticeSecondaryButton(
           title: LocalizedStringResource(
             "Not now", table: "Session",
             comment: "Moves on from new glasses without putting them on the buddy"),
-          icon: nil, action: leave)
+          icon: nil, action: leave
+        )
+        .disabled(wearing.isRunning)
       }
 
       if let second = secondAction?(beat) {
@@ -195,13 +215,14 @@ struct Story: View {
             "Wear them", table: "Session",
             comment:
               "Puts the new glasses on the learner's buddy. The buddy wears them, not the learner."),
-          isBusy: isWearing
+          isBusy: wearing.isRunning
         ) {
-          Task {
-            isWearing = true
-            _ = await buddyStore.save(glasses)
-            isWearing = false
-            leave()
+          wearing.run {
+            await buddyStore.wear(glasses)
+          } then: { result in
+            if case .done = result {
+              leave()
+            }
           }
         }
       } else {
@@ -215,19 +236,19 @@ struct Story: View {
   }
 
   /// New glasses the learner can put on the buddy here, until they choose.
-  private func glassesChoice(_ beat: StoryBeat) -> BuddyChoice? {
+  private func glassesChoice(_ beat: StoryBeat) -> BuddyGlasses? {
     guard !glassesChosen, case .milestone(let milestone) = beat,
       milestone.milestoneKind == "glasses",
-      let glasses = BuddyGlasses(rawValue: milestone.key),
-      let summary = learner.summary.value, summary.buddy.kind != .unrecognized
+      let glasses = BuddyGlasses(rawValue: milestone.key), glasses != .unrecognized
     else { return nil }
 
-    return BuddyChoice(kind: summary.buddy.kind, name: summary.buddyName, glasses: glasses)
+    return glasses
   }
 
   // MARK: - Walk
 
   private func go(to index: Int) {
+    wearing.leave()
     let fresh = live && index > furthest
     furthest = max(furthest, index)
     position = Position(index: index, arrives: fresh)
@@ -289,6 +310,7 @@ struct ResultStory<Page: View, WayOn: View>: View {
   var goalID: String?
   /// False for a result read back later, which opens still and silent.
   var live = true
+  var soundsOverride: Bool?
   /// A note over the way on, such as one of its actions failing.
   var lastNote: BarNote?
   @ViewBuilder let page: (_ next: (() -> Void)?) -> Page
@@ -296,7 +318,7 @@ struct ResultStory<Page: View, WayOn: View>: View {
 
   var body: some View {
     Story(
-      beats: earned, goalID: goalID, live: live,
+      beats: earned, goalID: goalID, live: live, soundsOverride: soundsOverride,
       opening: { opening in
         AnyView(
           page(opening.next)

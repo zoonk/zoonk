@@ -98,6 +98,8 @@ const OWNERS: Record<string, string> = {
   "Features/Session/SessionScreen.swift: opening":
     "The story after a block, which has no split: it leaves as the story closes.",
   "Features/Session/SessionScreen.swift: playback": "The session's screen, which has no split.",
+  "Features/Session/Story/Story.swift: wearing":
+    "The story owns the glasses choice above the beat's layout.",
   "Features/Session/SessionSummaryView.swift: action, visit":
     "The session's summary owns the visit and its study actions, above its PaneSplit.",
   "Features/Settings/MemoryView.swift: changes":

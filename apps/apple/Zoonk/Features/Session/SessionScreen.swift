@@ -22,7 +22,7 @@ struct SessionScreen: View {
 
   private var skipSource: StudySkipSource? {
     let playback = router.playback
-    let sessionID = today.sessionID
+    let sessionID = playback.readback?.sessionID ?? today.sessionID
     let isStopped = sessionID.map { playback.stoppedSessionID == $0 } ?? false
     guard summarySessionID == nil, !isStopped, !showsStoryBeat,
       playback.moment?.sessionCompleted != true
@@ -88,7 +88,9 @@ struct SessionScreen: View {
             if let summarySessionID {
               SessionSummaryView(sessionID: summarySessionID, stopped: false, isExplicit: true)
                 .loads(store.session(id: summarySessionID), refreshable: false)
-            } else if let sessionID = playback.moment?.sessionId ?? today.sessionID {
+            } else if let sessionID = playback.moment?.sessionId
+              ?? playback.readback?.sessionID ?? today.sessionID
+            {
               SessionContent(sessionID: sessionID)
             } else if let view = today.day, view.session.nextBlock != nil {
               // A day not opened yet shows its next step as Today read it; Start opens the day.
@@ -154,28 +156,23 @@ private struct SessionContent: View {
     Group {
       if !stopped, let moment = playback.moment, moment.sessionId == sessionID {
         // The block just finished: what it earned, one screen each, then Up next or the day's end.
-        SessionStory(moment: moment, day: shownDay(session, moment: moment), sessionID: sessionID)
+        SessionStory(moment: moment, session: session, sessionID: sessionID)
           .id(moment.blockId)
-      } else if let day = shownDay(session, moment: nil) {
+      } else if let day = shownDay(session) {
         // One branch for Today's day and the session's own, so the read landing keeps this screen
         // and a Start already tapped on it.
         if stopped || day.nextBlock == nil {
           SessionSummaryView(sessionID: sessionID, stopped: stopped)
             .id(sessionID)
+        } else if let readback = playback.readback {
+          SessionStoryReadback(day: day, block: readback)
+            .id(readback)
         } else {
           NextStopView(
             day: day, sessionID: sessionID, goalID: day.goalId ?? today.day?.goal.id, story: nil)
         }
-      } else if case .failed(let error) = session.state, error != .unauthorized {
-        PageLoadFailure {
-          Label {
-            Text("The session didn't load", tableName: "Session", comment: "Load failed")
-          } icon: {
-            Image(systemName: "wifi.exclamationmark")
-          }
-        } retry: {
-          await session.refresh()
-        }
+      } else if SessionStoryEnding(session.state) == .failed {
+        SessionLoadFailure(session: session)
       } else {
         ProgressView()
           .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -190,20 +187,101 @@ private struct SessionContent: View {
     }
   }
 
-  /// Until the session's first read lands, the day as Today holds it, where the tap came from. A
-  /// block just finished waits for the read, since Today's day may not show it done.
-  private func shownDay(_ session: Resource<StudyDay>, moment: BlockMoment?) -> StudyDay? {
+  /// Until the session's first read lands, the day as Today holds it, where the tap came from.
+  private func shownDay(_ session: Resource<StudyDay>) -> StudyDay? {
     switch session.state {
     case .loaded(let day):
       return day
     case .idle, .loading:
-      guard moment == nil, let held = today.day?.session, held.id == sessionID else {
+      guard let held = today.day?.session, held.id == sessionID else {
         return nil
       }
 
       return held
     case .empty, .failed:
       return nil
+    }
+  }
+}
+
+private struct SessionStoryReadback: View {
+  @Environment(StudySessionStore.self) private var store
+  @Environment(TodayStore.self) private var today
+
+  let day: StudyDay
+  let block: CompletedStudyBlock
+
+  var body: some View {
+    let resource = store.blockStory(block)
+
+    Group {
+      switch resource.state {
+      case .loaded(let story) where !story.shownBeats.isEmpty:
+        Story(
+          beats: story.shownBeats, goalID: day.goalId, live: false,
+          end: { end in AnyView(upNext(end)) })
+      case .idle, .loading:
+        ProgressView()
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+      case .loaded, .failed, .empty:
+        upNext(nil)
+      }
+    }
+    .loads(resource, refreshable: false)
+  }
+
+  private func upNext(_ story: StoryEnd?) -> some View {
+    NextStopView(
+      day: day, sessionID: block.sessionID, goalID: day.goalId ?? today.day?.goal.id, story: story)
+  }
+}
+
+enum SessionStoryEnding: Equatable {
+  case waiting
+  case failed
+  case dayEnd
+  case upNext(StudyDay)
+
+  init(_ state: LoadState<StudyDay>) {
+    switch state {
+    case .idle, .loading:
+      self = .waiting
+    case .empty, .failed:
+      self = .failed
+    case .loaded(let day):
+      self = day.nextBlock == nil ? .dayEnd : .upNext(day)
+    }
+  }
+}
+
+private struct SessionLoadFailure: View {
+  let session: Resource<StudyDay>
+  var story: StoryEnd?
+
+  var body: some View {
+    if let back = story?.back {
+      message(inBar: false)
+        .taskProgressBar(story?.dots)
+        .bottomBar {
+          StepBackButton(
+            label: Text(
+              "Back", tableName: "Session", comment: "Goes to the story's previous screen"),
+            action: back)
+        }
+    } else {
+      message(inBar: true)
+    }
+  }
+
+  private func message(inBar: Bool) -> some View {
+    PageLoadFailure(inBar: inBar) {
+      Label {
+        Text("The session didn't load", tableName: "Session", comment: "Load failed")
+      } icon: {
+        Image(systemName: "wifi.exclamationmark")
+      }
+    } retry: {
+      await session.refresh()
     }
   }
 }
@@ -216,8 +294,7 @@ private struct SessionStory: View {
   @Environment(TodayStore.self) private var today
 
   let moment: BlockMoment
-  /// Nil while the session's read after the block is on its way.
-  let day: StudyDay?
+  let session: Resource<StudyDay>
   let sessionID: String
 
   @State private var opening = VisitRequest<Bool>()
@@ -227,7 +304,7 @@ private struct SessionStory: View {
   ]
 
   private var opensElsewhere: StudyBlock? {
-    guard let next = day.flatMap(router.playback.nextBlock(in:)),
+    guard let next = session.value.flatMap(router.playback.nextBlock(in:)),
       Self.ownStartScreens.contains(next.screen)
     else { return nil }
 
@@ -238,9 +315,9 @@ private struct SessionStory: View {
     let elsewhere = moment.sessionCompleted ? nil : opensElsewhere
 
     Story(
-      beats: router.playback.lessonBeats ?? moment.storyBeats,
+      beats: router.playback.lessonStory?.beats ?? moment.storyBeats,
       goalID: moment.goalId ?? moment.finishedChapter?.goalId,
-      live: true,
+      live: true, soundsOverride: router.playback.lessonStory?.soundsEnabled,
       end: moment.sessionCompleted || elsewhere != nil ? nil : { end in AnyView(upNext(end)) },
       lastActions: elsewhere.map { next in { AnyView(openButton(next)) } },
       lastNote: opening.outcome == true
@@ -282,11 +359,17 @@ private struct SessionStory: View {
 
   @ViewBuilder
   private func upNext(_ end: StoryEnd) -> some View {
-    if let day, day.nextBlock != nil {
+    switch SessionStoryEnding(session.state) {
+    case .upNext(let day):
       NextStopView(
         day: day, sessionID: sessionID, goalID: day.goalId ?? today.day?.goal.id, story: end,
         testOut: moment.testChapterID.map { ($0, moment.testOutOffer == nil) })
-    } else {
+    case .dayEnd:
+      SessionSummaryView(sessionID: sessionID, stopped: false)
+        .id(sessionID)
+    case .failed:
+      SessionLoadFailure(session: session, story: end)
+    case .waiting:
       ProgressView()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

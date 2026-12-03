@@ -348,6 +348,7 @@ private struct LessonPlayerContent: View {
         } else if state.phase == .completed, let completion = state.completion {
           LessonCompletionView(
             completion: completion, correct: state.correctCount, answered: state.answeredCount,
+            soundsEnabled: store.soundsEnabled,
             guestEnding: guestEnding, lesson: store.lesson,
             ending: ending, dismissPlacementOffer: store.dismissPlacementOffer
           ) {
