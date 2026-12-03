@@ -237,7 +237,7 @@ async function seatRead<T>({ model, packet, protocol, schema }: SeatInput<T>) {
       .object({
         is_error: z.boolean(),
         modelUsage: z.record(z.string(), z.unknown()),
-        structured_output: z.unknown(),
+        structured_output: z.unknown().optional(),
         subtype: z.string(),
       })
       .parse(events.find((event) => event.type === "result"));

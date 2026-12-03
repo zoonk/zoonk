@@ -503,6 +503,11 @@ function checkReaderConfiguration(manifest: Manifest) {
 async function run() {
   const sealed = await readOptional(path.join(dir, "manifest.json"), manifestSchema);
 
+  const frozenEarlier = await fs.access(path.join(dir, "selection.json")).then(
+    () => true,
+    () => false,
+  );
+
   if (!sealed && (options.export || options.import)) {
     throw new Error("Seal the comparison before exchanging packets.");
   }
@@ -520,7 +525,7 @@ async function run() {
     return;
   }
 
-  await forecastResume(manifest, sealed !== null);
+  await forecastResume(manifest, frozenEarlier);
 
   if (
     manifest.requiresAnswerKeyCheck ||

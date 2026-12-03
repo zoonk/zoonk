@@ -1,11 +1,12 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
 import { hash, hashJson } from "./identity";
 
-const root = path.resolve(import.meta.dirname, "../../../../..");
-const evalsDir = path.join(root, "apps", "evals");
+const evalsDir = process.cwd();
+const root = path.resolve(evalsDir, "../..");
 const tasksDir = path.join(evalsDir, "src", "tasks");
+const fixtureDirs = ["data", "datasets"].map((dir) => path.join(evalsDir, dir));
 
 function packageName(specifier: string) {
   return specifier
@@ -25,10 +26,10 @@ function installedVersion(name: string, from: string): string | null {
   return parent === from ? null : installedVersion(name, parent);
 }
 
-// A resumed comparison can reach a case it has never rendered. Pin the code its task generates
-// with (the task's own module graph and the installed versions of the packages it imports) before
-// the first call, so that case cannot silently introduce a new prompt version, while edits
-// elsewhere in the repository leave the comparison resumable.
+// A resumed comparison can reach a case it has never rendered. Pin what its task generates with (the
+// task's own module graph, the installed versions of the packages it imports, and the image and
+// audio fixtures tasks read at run time) before the first call, so that case cannot silently
+// introduce a new prompt version, while edits elsewhere in the repository leave it resumable.
 export async function generationSourceHash(taskId: string) {
   const packages = new Map<string, string | null>();
 
@@ -46,10 +47,11 @@ export async function generationSourceHash(taskId: string) {
       {
         name: "generation-source",
         setup(source) {
-          // Cases are frozen with the comparison and scorers run after generation.
-          // oxlint-disable-next-line require-unicode-regexp -- esbuild filters are Go regular expressions, which take no flags.
-          source.onResolve({ filter: /(?:cases|scorer)$/ }, ({ importer }) =>
-            importer.startsWith(tasksDir) ? { external: true } : null,
+          // Cases and reader criteria are frozen with the comparison, and scorers run after generation.
+          source.onResolve(
+            // oxlint-disable-next-line require-unicode-regexp -- esbuild filters are Go regular expressions, which take no flags.
+            { filter: /(?:cases|scorer|score-categories|criterion)$/ },
+            ({ importer }) => (importer.startsWith(tasksDir) ? { external: true } : null),
           );
 
           // oxlint-disable-next-line require-unicode-regexp -- esbuild filters are Go regular expressions, which take no flags.
@@ -72,10 +74,18 @@ export async function generationSourceHash(taskId: string) {
     write: false,
   });
 
-  const files = Object.keys(metafile.inputs).map((file) => {
-    const absolute = path.join(evalsDir, file);
-    return [path.relative(root, absolute), hash(readFileSync(absolute))] as const;
-  });
+  const fixtures = fixtureDirs.flatMap((dir) =>
+    existsSync(dir)
+      ? readdirSync(dir, { recursive: true, withFileTypes: true })
+          .filter((entry) => entry.isFile())
+          .map((entry) => path.join(entry.parentPath, entry.name))
+      : [],
+  );
+
+  const files = [
+    ...Object.keys(metafile.inputs).map((file) => path.join(evalsDir, file)),
+    ...fixtures,
+  ].map((file) => [path.relative(root, file), hash(readFileSync(file))] as const);
 
   return hashJson({ files: Object.fromEntries(files), packages: Object.fromEntries(packages) });
 }

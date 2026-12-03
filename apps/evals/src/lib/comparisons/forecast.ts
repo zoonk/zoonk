@@ -206,7 +206,7 @@ export function confirmForecast({
         answerKeys,
         byReader,
         conditional:
-          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Seat reads cost $0 on the gateway when they succeed. The estimate includes gateway fallback for every seat read. Answer keys are priced at the task's measured cost per solve, and a solve an earlier comparison already paid for is free. Verification is additional.",
+          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Seat reads cost $0 on the gateway when they succeed. The estimate includes gateway fallback for every seat read. Answer keys are priced at the task's measured cost per solve, and a saved solve of the same output and case is counted as free. Verification is additional.",
         generation,
         initialGatewayUsd: usd,
       },
