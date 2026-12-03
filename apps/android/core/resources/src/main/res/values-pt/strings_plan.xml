@@ -177,6 +177,7 @@
   "plan_couldnt_check_changes": "d56af3f79d727f88957daeee4520d2d2803438d3f0a3b63d6fb43b3cb5bf23b2",
   "plan_course_complete": "fffd132ed6f54acf6812655e67a89c87997a7bffad845c5b0c00c6d2b8e2a371",
   "plan_daily_study_time": "18c09d6cc59b3669983aa3f2c41f6eacb91c890d2ab2494a68949c8df1afb83b",
+  "plan_date_estimate": "8eaf41432b16e21b71b15f276193ca5f8ffa4ffab1fede409a668713baa7e29b",
   "plan_date_estimate_spoken": "81ccecbd5674b37c24dd3f1c7f78fb1b0a8bf63328941ad489a029a8f50d1d56",
   "plan_date_range": "52faf7ad8d20547863140c6f9361f44218147e12c28a0bf96ec10f0299ac611f",
   "plan_date_to_be_confirmed": "2106ac53d9255bbfb9a517e61e6d778d271e5291f101a444bb664f081e8564ae",
@@ -533,6 +534,7 @@
         <item quantity="many">Faltam cerca de %d dias</item>
         <item quantity="other">Faltam cerca de %d dias</item>
     </plurals>
+    <string name="plan_date_estimate">~%1$s</string>
     <string name="plan_date_estimate_spoken">Por volta de %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Termina em %1$s</string>

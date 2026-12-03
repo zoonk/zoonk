@@ -177,6 +177,7 @@
   "plan_couldnt_check_changes": "9fb2f337186da6212c8bdcbef4cd556f51c368b196e53d255929af25aa59a286",
   "plan_course_complete": "17a82e5f4c466d30e57cc744b5212199aa390ba6c2d93e736f1882754422b8fb",
   "plan_daily_study_time": "b6ac80f55319ceae52ca7d1ba5a5b00eb52b493943744539d6f8a3b2fe6e7bbf",
+  "plan_date_estimate": "42c6d3ec7e30da343ca0cace64c05aeb6bebcd3eadac76710f561b497e375c0e",
   "plan_date_estimate_spoken": "45abc80ecaed7a11656423a8cdba330d6894ff47eab4f4f477001f3a6aed09de",
   "plan_date_range": "ace9e2135fea08b9eaf5db43dfd1bd3dbfde573d29171c2c09dbbfff2664e9b9",
   "plan_date_to_be_confirmed": "5896d84bdbb78f4e1553562aca0540ddaec8fd9a8899f98f8c58502ff52cdcd6",
@@ -533,6 +534,7 @@
         <item quantity="many">Il reste environ %d jours</item>
         <item quantity="other">Il reste environ %d jours</item>
     </plurals>
+    <string name="plan_date_estimate">~%1$s</string>
     <string name="plan_date_estimate_spoken">Environ %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Fin le %1$s</string>

@@ -177,6 +177,7 @@
   "plan_couldnt_check_changes": "d96815ffc8553938fdc7155b20ac798752d4e81833d41c8f68b7afd99ef4bd28",
   "plan_course_complete": "6921b9a6397afcee27149bfc2e00d92dd14a68a950ad4ac10234ac161b8c0076",
   "plan_daily_study_time": "1826c840138a49addada365817716de26076f0dd18ead9a62d9bbcea41975a25",
+  "plan_date_estimate": "0f06363f21a4b7a2359c339eb8578801ecdb9d846f92568e6d6f8772352296c0",
   "plan_date_estimate_spoken": "9621489acbf968ae628f7017bad383a68f3402ba872ab8c63b62b6dd9978ab40",
   "plan_date_range": "ab8c072ae34173ace1b04298aadf1658b8ec8bed2842e06c83436f07c4d8a5b7",
   "plan_date_to_be_confirmed": "ad3e07f6fd8759f6107d2843cbe22a3b202984ad6ae157ac48d3a26c7a3fcc82",
@@ -536,6 +537,7 @@
         <item quantity="many">Zostało mniej więcej %d dni</item>
         <item quantity="other">Zostało mniej więcej %d dnia</item>
     </plurals>
+    <string name="plan_date_estimate">~%1$s</string>
     <string name="plan_date_estimate_spoken">Około %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Koniec: %1$s</string>

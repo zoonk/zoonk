@@ -177,6 +177,7 @@
   "plan_couldnt_check_changes": "22b78ac9b2b6a9e75ceae29f3718dae35245940c901db509c6bf3c963127cbf8",
   "plan_course_complete": "37b09c86d5aeb82d2ca3564a77870b96e84b6c70f940fe7c1babf0baaf72dd22",
   "plan_daily_study_time": "0cb8f19183f0794b0be3cc57b37c7b2425a702ce73abb852bf99d154d425a7a4",
+  "plan_date_estimate": "461a95866e0833f79cfe17676c81c516c94c32362fe681793491062027a53d04",
   "plan_date_estimate_spoken": "8252c831fba8ca789fdde2b4bfbfa29879b3ebf7f61d2079c70cab5b4fa2a4bd",
   "plan_date_range": "99a667755dd19b16dd930d9547ad636dc413d52fc1c9fac0d0bcae5cdd300ead",
   "plan_date_to_be_confirmed": "e624bd4835b6f0581a2c29f28e535a2ef19ba5071ede45c4c01c25a6e46aaae9",
@@ -527,6 +528,7 @@
     <plurals name="plan_days_left_estimate_spoken">
         <item quantity="other">약 %d일 남음</item>
     </plurals>
+    <string name="plan_date_estimate">%1$s쯤</string>
     <string name="plan_date_estimate_spoken">%1$s쯤</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">%1$s에 끝나요</string>

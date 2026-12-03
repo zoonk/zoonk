@@ -177,6 +177,7 @@
   "plan_couldnt_check_changes": "b80c51d21c7108cd3575fdf2efd4f3191fdf9580a5e861fee34ddf45a9089a54",
   "plan_course_complete": "d294c11d5f831abd524fd34ba246294c6e9cbd19ac08263b7a1a2c1d2b393007",
   "plan_daily_study_time": "2ed8edec6b84931ba7f7a2def0ce2ef8b1ad86669aa5127977b43e2010b98808",
+  "plan_date_estimate": "e6cd4ccd47abb578af5f7bf6a73f8a9942c489e923508e2d737094e2e2311770",
   "plan_date_estimate_spoken": "9f2deee4e9147dd0949531cdb5e74aa9e628ec41a1979ccbba59f8e13901e913",
   "plan_date_range": "06346c9ab74b77b842e68ca39e79449da88d8400c792a1177349b89fa68e299f",
   "plan_date_to_be_confirmed": "045ff01cf6e043d813d161fa7e8c6901fef0b4f36b48c3462161fddbb6ed93ef",
@@ -530,6 +531,7 @@
         <item quantity="one">Yaklaşık %d gün kaldı</item>
         <item quantity="other">Yaklaşık %d gün kaldı</item>
     </plurals>
+    <string name="plan_date_estimate">~%1$s</string>
     <string name="plan_date_estimate_spoken">Yaklaşık %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">%1$s tarihinde biter</string>
