@@ -97,7 +97,6 @@ struct PlanPathRows: View {
       rows(beforeFinish: beforeFinish, afterFinish: afterFinish, open: open, rail: rail)
     }
     .modifier(ListRowTrailingScope())
-    .railPath()
   }
 
   @ViewBuilder

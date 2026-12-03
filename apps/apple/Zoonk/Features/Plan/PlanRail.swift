@@ -116,6 +116,7 @@ private struct RailNode: ViewModifier {
   let edge: RailEdge?
   let hasNode: Bool
 
+  @Environment(\.hidesRowSeparators) private var hidesRowSeparators
   @Environment(\.stacksContent) private var isStacked
   @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
   /// The node's room: the halves stop at its edge, since a sheet's glass has no fill to hide them
@@ -134,7 +135,7 @@ private struct RailNode: ViewModifier {
           .padding(.vertical, -railRowInset)
         }
       }
-      .listRowSeparator(state == nil ? .automatic : .hidden)
+      .listRowSeparator(hidesRowSeparators && state != nil ? .hidden : .automatic)
   }
 
   private func half(_ color: Color?) -> some View {
@@ -148,6 +149,7 @@ private struct RailNode: ViewModifier {
 private struct RailBeside: ViewModifier {
   let state: RailState?
 
+  @Environment(\.hidesRowSeparators) private var hidesRowSeparators
   @Environment(\.stacksContent) private var isStacked
   @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
 
@@ -163,6 +165,6 @@ private struct RailBeside: ViewModifier {
             .offset(x: -(markWidth + MarkColumnMetrics.gap))
         }
       }
-      .listRowSeparator(state == nil ? .automatic : .hidden)
+      .listRowSeparator(hidesRowSeparators && state != nil ? .hidden : .automatic)
   }
 }
