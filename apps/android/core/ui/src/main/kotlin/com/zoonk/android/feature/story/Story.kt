@@ -20,6 +20,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
@@ -132,9 +133,17 @@ fun Story(
     // Made again after a rotation, the screen shows as it finished.
     var drawn by rememberSaveable { mutableIntStateOf(NONE) }
     var lead by rememberSaveable { mutableIntStateOf(if (hasOpening) 1 else 0) }
+    var cancelHaptics by remember(view) { mutableStateOf<(() -> Unit)?>(null) }
     val total = lead + beats.size + (if (hasEnd) 1 else 0)
 
     LaunchedEffect(sounds) { sounds?.preload(beats.map { it.sound }.toSet() + SoundCue.Done) }
+
+    LifecycleResumeEffect(view) {
+        onPauseOrDispose {
+            cancelHaptics?.invoke()
+            cancelHaptics = null
+        }
+    }
 
     fun report(at: Int) {
         tracker.track(AnalyticsEvent.StoryScreenShown(total, lead + at + 1, beats.getOrNull(at)?.screen ?: "next"))
@@ -151,11 +160,13 @@ fun Story(
     }
 
     fun go(next: Int) {
+        cancelHaptics?.invoke()
+        cancelHaptics = null
         val isNew = live && next > furthest
         if (isNew) {
             furthest = next
             opened(next)
-            beats.getOrNull(next)?.let { sounds?.play(it.sound, view, silent = !soundsOn) }
+            cancelHaptics = beats.getOrNull(next)?.let { sounds?.play(it.sound, view, silent = !soundsOn) }
             report(next)
         }
         fresh = isNew
@@ -167,7 +178,7 @@ fun Story(
         if (!live || hasOpening || restored) return@LaunchedEffect
         val beat = beats.firstOrNull() ?: return@LaunchedEffect
         opened(0)
-        if (openingSound) sounds?.play(beat.sound, view, silent = !soundsOn)
+        if (openingSound) cancelHaptics = sounds?.play(beat.sound, view, silent = !soundsOn)
         report(0)
     }
 

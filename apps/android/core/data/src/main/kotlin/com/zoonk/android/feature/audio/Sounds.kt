@@ -59,16 +59,17 @@ class Sounds(
         cue: SoundCue,
         view: View,
         silent: Boolean = false,
-    ) {
-        feel(cue.haptics, view)
+    ): (() -> Unit)? {
+        val cancelHaptics = feel(cue.haptics, view)
 
         val now = SystemClock.uptimeMillis()
         val id = id(cue)
 
-        if (silent || appAudioPlaying() || (playingUntil[cue] ?: 0) > now || id !in loaded) return
-
-        pool.play(id, 1f, 1f, 1, 0, 1f + Random.nextFloat() * 2 * cue.variation - cue.variation)
-        playingUntil[cue] = now + cue.lengthMillis
+        if (!silent && !appAudioPlaying() && (playingUntil[cue] ?: 0) <= now && id in loaded) {
+            pool.play(id, 1f, 1f, 1, 0, 1f + Random.nextFloat() * 2 * cue.variation - cue.variation)
+            playingUntil[cue] = now + cue.lengthMillis
+        }
+        return cancelHaptics
     }
 
     private fun id(cue: SoundCue): Int = ids.getOrPut(cue) { pool.load(context, cue.resource, 1) }
@@ -81,16 +82,18 @@ class Sounds(
     private fun feel(
         steps: List<SoundHapticStep>,
         view: View,
-    ) {
-        steps.forEach { step ->
-            val constant = step.kind.constant()
-
-            if (step.atMillis == 0) {
-                view.performHapticFeedback(constant)
-            } else {
-                view.postDelayed({ view.performHapticFeedback(constant) }, step.atMillis.toLong())
+    ): (() -> Unit)? {
+        val pending =
+            steps.mapNotNull { step ->
+                val constant = step.kind.constant()
+                if (step.atMillis == 0) {
+                    view.performHapticFeedback(constant)
+                    null
+                } else {
+                    Runnable { view.performHapticFeedback(constant) }.also { view.postDelayed(it, step.atMillis.toLong()) }
+                }
             }
-        }
+        return if (pending.isEmpty()) null else ({ pending.forEach { view.removeCallbacks(it) } })
     }
 
     private fun SoundHaptic.constant(): Int =
