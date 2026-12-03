@@ -11,7 +11,7 @@ import { previewEntries } from "@zoonk/player/preview/preview-catalog";
 
 const FILE = new URL("../ZoonkTests/Fixtures/activity-boards.json", import.meta.url);
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
 /** The preview draws a new id for each picture; a board's own count keeps the file the same. */
 function stableIds(board: unknown, boardId: string): unknown {
