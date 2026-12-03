@@ -39,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
@@ -168,6 +169,7 @@ interface RunControls {
  * a question's passage shows beside it, or else [aside]. Across an unfolded book's fold the run is a
  * spread: the question with its passage ([StepPart.Screen]), then [aside], on the page before the
  * fold, the learner's turn ([StepPart.Turn]) on the page after it. A new [place] starts at its top.
+ * A [spokenTitle] is only for TalkBack, for a run whose screen already shows who it's against (main's spoken `TaskHeaderTitle`).
  */
 @Composable
 internal fun RunFrame(
@@ -186,6 +188,7 @@ internal fun RunFrame(
     note: (@Composable () -> Unit)? = null,
     onNumberKey: ((Int) -> Boolean)? = null,
     verdict: RunVerdict? = null,
+    spokenTitle: Boolean = false,
     content: @Composable ColumnScope.(part: StepPart, inlineSet: Boolean, asideShown: Boolean) -> Unit,
 ) {
     val focus = remember { FocusRequester() }
@@ -245,7 +248,7 @@ internal fun RunFrame(
                             }
                         }
                     },
-                title = { LessonTitle(title) },
+                title = { LessonTitle(title, if (spokenTitle) Modifier.drawWithContent {} else Modifier) },
                 actions = { TaskBlockMenu(skip, other = feedback?.let { sheet -> { close -> ReportProblemItem(sheet, close) } }) },
                 closeLabel = closeLabel,
                 bottomBar =

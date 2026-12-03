@@ -322,6 +322,7 @@ internal fun DuelPlay(
     // A duel shows a recording's set with its question and never a passage beside it.
     RunFrame(
         title = stringResource(if (read.isDuel) R.string.checkpoint_trickster else R.string.checkpoint_weekly),
+        spokenTitle = read.isDuel,
         question = null,
         place = read.questions.indexOf(question),
         app = app,
