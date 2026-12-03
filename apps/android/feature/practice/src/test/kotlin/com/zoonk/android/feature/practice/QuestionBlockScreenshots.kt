@@ -280,7 +280,14 @@ class QuestionBlockScreenshots {
                     JsonObject(
                         mapOf(
                             "energy" to JsonPrimitive(64),
-                            "level" to JsonObject(mapOf("color" to JsonPrimitive("yellow"), "level" to JsonPrimitive(3))),
+                            "level" to
+                                JsonObject(
+                                    mapOf(
+                                        "brainPower" to JsonPrimitive(3501),
+                                        "color" to JsonPrimitive("yellow"),
+                                        "level" to JsonPrimitive(3),
+                                    ),
+                                ),
                         ),
                     ),
                 "blocks" to studyBlocks(PRACTICE to COMPLETED, LEARN to PENDING, REVIEW to PENDING),
