@@ -14,7 +14,6 @@ const MAIN_SHARE_CARDS = [
   "app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/share-card/route.js",
 ];
 
-/** sharp, its libvips build and `next/og`, wherever pnpm puts them. */
 const IMAGE_RENDERER = [
   "node_modules/sharp/",
   "node_modules/@img/sharp-",
