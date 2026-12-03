@@ -6,7 +6,7 @@ enum RowValuePart {
   case glyphs
   case declared
 
-  @ViewBuilder func report(_ content: some View) -> some View {
+  @MainActor @ViewBuilder func report(_ content: some View) -> some View {
     switch self {
     case .inferred: content.layoutPart(.value)
     case .text(let text): content.layoutPart(.value, text: text)
