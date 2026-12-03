@@ -222,7 +222,7 @@ function MockRowEnd({
 }) {
   if (movable) {
     return (
-      <span className="relative z-10 -my-2 flex">
+      <span className="relative z-10 -my-2 flex w-4 shrink-0 justify-end">
         <MockSchedule menuLabel={label} planItemId={movable} />
       </span>
     );
