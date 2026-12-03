@@ -167,8 +167,9 @@
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
       if let first = layout.first {
+        let typeRuns = first.filter { $0[LayoutDecoration.self] == nil }
         LayoutRuns.shared.record(
-          DrawnLine(ascents: first.map(\.typographicBounds.ascent), lines: layout.count),
+          DrawnLine(ascents: typeRuns.map(\.typographicBounds.ascent), lines: layout.count),
           key: "\(first.typographicBounds.rect)", part: part, setting: setting)
       }
 
@@ -825,7 +826,7 @@
     }
 
     /// What differs from the region's most common color, in points; nil when nothing does.
-    func ink(in rect: CGRect) -> CGRect? {
+    func ink(in rect: CGRect, threshold: Int = 24) -> CGRect? {
       let left = max(0, Int((rect.minX * scale).rounded(.down)))
       let right = min(width, Int((rect.maxX * scale).rounded(.up)))
       let top = max(0, Int((rect.minY * scale).rounded(.down)))
@@ -846,7 +847,7 @@
       var box: (minX: Int, minY: Int, maxX: Int, maxY: Int)?
 
       for y in top..<bottom {
-        for x in left..<right where differs(color(x, y), background) {
+        for x in left..<right where differs(color(x, y), background, threshold: threshold) {
           box = (
             min(box?.minX ?? x, x), min(box?.minY ?? y, y), max(box?.maxX ?? x, x),
             max(box?.maxY ?? y, y)
@@ -868,10 +869,9 @@
         | UInt32(pixels[index + 2])
     }
 
-    /// Antialiased edges included: a channel more than 24 of 255 off the background.
-    private func differs(_ one: UInt32, _ other: UInt32) -> Bool {
+    private func differs(_ one: UInt32, _ other: UInt32, threshold: Int) -> Bool {
       [16, 8, 0].contains { shift in
-        abs(Int((one >> UInt32(shift)) & 0xFF) - Int((other >> UInt32(shift)) & 0xFF)) > 24
+        abs(Int((one >> UInt32(shift)) & 0xFF) - Int((other >> UInt32(shift)) & 0xFF)) > threshold
       }
     }
   }
@@ -1577,7 +1577,11 @@
 
       if part == .mark || !record.words {
         guard picture.shows(record.frame, host: record.host) else { return clipped(element) }
-        element["ink"] = picture.ink(in: record.frame).map(Self.bounds) ?? NSNull()
+        // A value can include the faint tracks that complete a week's rings.
+        let threshold = part == .value ? 12 : 24
+        element["ink"] =
+          picture.ink(in: record.frame, threshold: threshold).map(Self.bounds)
+          ?? NSNull()
         return element
       }
 

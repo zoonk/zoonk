@@ -184,12 +184,11 @@ private struct TodayMissionsRow: View {
       title: won
         ? Text("Missions done", tableName: "Today", comment: "Today's missions are done")
         : Text("Missions", tableName: "Today", comment: "Today's row of the day's missions"),
-      isOpen: $isOpen, onDismiss: onDismiss,
-      valuePart: .text(Text(view.session.fullMeal.bonus, format: .number.sign(strategy: .always())))
+      isOpen: $isOpen, onDismiss: onDismiss, valuePart: .declared
     ) {
       MissionsFace(missions: missions, size: 20)
     } trailing: {
-      BrainPowerAmount(points: view.session.fullMeal.bonus, earned: won)
+      BrainPowerAmount(points: view.session.fullMeal.bonus, earned: won, measuresRowValue: true)
         .accessibilityHidden(true)
     } content: {
       Section {

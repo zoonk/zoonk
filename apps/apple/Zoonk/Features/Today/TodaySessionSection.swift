@@ -590,6 +590,7 @@ struct BlockRow: View {
   /// Main's title marks: quiet, the size of a row's icon whatever the title's size.
   private static func titleMark(_ symbol: String) -> Text {
     Text(Image(systemName: symbol))
+      .layoutDecoration()
       .font(.footnote.weight(.regular))
       .foregroundStyle(.mutedForeground)
   }
@@ -646,6 +647,7 @@ struct BlockRow: View {
           Image(systemName: "lock")
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
+            .offset(x: 1.5)
             .accessibilityHidden(true)
         } else if !block.isAlreadyFixed {
           Text(studyDuration(minutes: block.estimatedMinutes))
@@ -1135,6 +1137,7 @@ struct TodayDayStatus: View {
       Image(systemName: systemImage)
         .foregroundStyle(.mutedForeground)
     }
+    .layoutBlock(.readout, text: Text(verbatim: announcement))
     .typeStyle(.body)
   }
 

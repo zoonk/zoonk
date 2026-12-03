@@ -41,6 +41,20 @@ enum LayoutRole: String {
   case words
 }
 
+#if DEBUG
+  struct LayoutDecoration: TextAttribute {}
+#endif
+
+extension Text {
+  func layoutDecoration() -> Text {
+    #if DEBUG
+      customAttribute(LayoutDecoration())
+    #else
+      self
+    #endif
+  }
+}
+
 /// Debug builds measure what the shared pieces laid out, for a capture of the screen
 /// (`Testing/LayoutCapture.swift`); a release build reports nothing and changes nothing.
 extension View {

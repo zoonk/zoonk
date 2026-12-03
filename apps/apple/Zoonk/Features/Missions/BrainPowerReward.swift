@@ -6,6 +6,7 @@ import SwiftUI
 struct BrainPowerAmount: View {
   let points: Int
   let earned: Bool
+  var measuresRowValue = false
 
   var body: some View {
     HStack(spacing: 6) {
@@ -26,13 +27,15 @@ struct BrainPowerAmount: View {
         }
       }
 
-      Text(
+      let unit = Text(
         "BP", tableName: "Today",
         comment:
           "Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives."
       )
-      .typeStyle(.small)
-      .foregroundStyle(.mutedForeground)
+      let part: RowValuePart = measuresRowValue ? .text(unit) : .declared
+      part.report(unit)
+        .typeStyle(.small)
+        .foregroundStyle(.mutedForeground)
     }
   }
 }
