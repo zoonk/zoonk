@@ -72,7 +72,7 @@ struct MockRunnerView: View {
       } label: {
         Text("Keep answering", tableName: "Mock", comment: "Cancels handing in")
       }
-      Button {
+      Button(role: .destructive) {
         Task { await run.submitSection() }
       } label: {
         Text("Hand in", tableName: "Mock", comment: "Confirms handing in")
