@@ -577,7 +577,9 @@ struct BlockRow: View {
   /// The title, then why it's back (main's `BackAgainMark`) or the draft waiting in it, as small
   /// marks in its last line.
   private var title: Text {
-    let gap = Text(verbatim: "\u{00A0}\u{2060}").font(.system(size: Self.titleMarkSize))
+    let gap = Text(verbatim: "\u{00A0}\u{2060}")
+      .layoutDecoration()
+      .font(.system(size: Self.titleMarkSize))
     return titleMarks.reduce(Text(verbatim: block.displayTitle)) { line, symbol in
       Text("\(line)\(gap)\(Self.titleMark(symbol))")
     }
