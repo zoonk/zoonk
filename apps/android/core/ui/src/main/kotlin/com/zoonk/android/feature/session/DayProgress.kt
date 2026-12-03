@@ -29,6 +29,7 @@ import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.celebrates
 import com.zoonk.android.ui.format.FACT_SEPARATOR
+import com.zoonk.android.ui.format.WORDS_MARK
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
@@ -237,18 +238,18 @@ private fun leadLine(
 
             StudyDayProgress.Lead.LEFT -> {
                 val left = total - completed
-                left to pluralStringResource(R.plurals.session_day_left, left, MARK)
+                left to pluralStringResource(R.plurals.session_day_left, left, WORDS_MARK)
             }
 
             StudyDayProgress.Lead.OPEN -> {
-                completed to pluralStringResource(R.plurals.session_day_open, completed, MARK)
+                completed to pluralStringResource(R.plurals.session_day_open, completed, WORDS_MARK)
             }
 
             StudyDayProgress.Lead.DONE, StudyDayProgress.Lead.COMPLETE -> {
-                completed to pluralStringResource(R.plurals.session_day_done, completed, MARK, formatNumber(total.toDouble(), locale))
+                completed to pluralStringResource(R.plurals.session_day_done, completed, WORDS_MARK, formatNumber(total.toDouble(), locale))
             }
         }
-    val (before, after) = sentence.split(MARK, limit = 2).let { it.first() to it.getOrElse(1) { "" } }
+    val (before, after) = sentence.split(WORDS_MARK, limit = 2).let { it.first() to it.getOrElse(1) { "" } }
     val emphasis = MaterialTheme.typography.bodyLarge.withTabularFigures()
 
     return buildAnnotatedString {
@@ -266,5 +267,4 @@ private fun leadLine(
     }
 }
 
-private const val MARK = "⁣"
 private const val PERCENT = 100.0

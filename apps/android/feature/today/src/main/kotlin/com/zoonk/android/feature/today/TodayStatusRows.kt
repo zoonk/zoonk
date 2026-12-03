@@ -178,7 +178,8 @@ private fun MissionsRow(
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             MissionsFace(model, aside, big = true)
             val name = stringResource(R.string.missions_brain_power)
-            Column(Modifier.clearAndSetSemantics { contentDescription = "+$points $name" }) {
+            val spoken = stringResource(R.string.moment_brain_power, points)
+            Column(Modifier.clearAndSetSemantics { contentDescription = spoken }) {
                 Text(
                     "+$points",
                     color = MaterialTheme.zoonk.brainText,
