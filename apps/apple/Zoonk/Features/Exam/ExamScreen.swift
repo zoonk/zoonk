@@ -468,8 +468,8 @@ private struct ExamDays: View {
 
 extension TypeStyle {
   fileprivate static let examCountdown = TypeStyle(
-    size: 60, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04,
-    lineHeight: 1, isTabular: true)
+    size: 60, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true,
+    lineHeight: 1)
 }
 
 /// Main's `DateTag`: a small tag after the facts that opens one sentence on where the dates come
