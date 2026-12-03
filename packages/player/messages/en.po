@@ -1404,6 +1404,11 @@ msgid "{count, plural, one {# name doesn't belong on the diagram.} other {# name
 msgstr "{count, plural, one {# name doesn't belong on the diagram.} other {# names don't belong on the diagram.}}"
 
 #: src/activities/labeled-diagram/name-bank.tsx
+msgctxt "bBwSdi"
+msgid "Names left over"
+msgstr "Names left over"
+
+#: src/activities/labeled-diagram/name-bank.tsx
 msgctxt "vhw8-j"
 msgid "Names"
 msgstr "Names"

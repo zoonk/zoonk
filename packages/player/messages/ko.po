@@ -1404,6 +1404,11 @@ msgid "{count, plural, one {# name doesn't belong on the diagram.} other {# name
 msgstr "{count, plural, other {도표에 들어갈 곳이 없는 이름이 #개 있어요.}}"
 
 #: src/activities/labeled-diagram/name-bank.tsx
+msgctxt "bBwSdi"
+msgid "Names left over"
+msgstr "남은 이름"
+
+#: src/activities/labeled-diagram/name-bank.tsx
 msgctxt "vhw8-j"
 msgid "Names"
 msgstr "이름"
