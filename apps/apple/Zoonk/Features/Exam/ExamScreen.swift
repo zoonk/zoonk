@@ -379,6 +379,7 @@ private struct ExamDays: View {
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .bottom, spacing: 16) {
           countdown
+            .fixedSize()
           Spacer(minLength: 0)
           leaves(days)
         }
@@ -396,8 +397,7 @@ private struct ExamDays: View {
     if let days = exam.daysLeft, days > 0 {
       let text = daysLeftText(days, estimated: exam.daysEstimated)
 
-      BigQuantity(text.shown, style: .momentReadout)
-        .fixedSize()
+      BigQuantity(text.shown, style: .examCountdown)
         .accessibilityLabel(Text(verbatim: text.spoken))
     }
   }
@@ -464,6 +464,12 @@ private struct ExamDays: View {
     let text = PlanDate.format(isoDate, .sentenceMonth, today: PlanDate.today(), year: .always)
     return text.prefix(1).uppercased() + text.dropFirst()
   }
+}
+
+extension TypeStyle {
+  fileprivate static let examCountdown = TypeStyle(
+    size: 60, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04,
+    lineHeight: 1, isTabular: true)
 }
 
 /// Main's `DateTag`: a small tag after the facts that opens one sentence on where the dates come
