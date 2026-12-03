@@ -108,7 +108,7 @@ class OnboardingSpreadScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phone() = capture("phone", open = false)
+    fun phone() = capture("spread-phone", open = false)
 
     private fun capture(
         name: String,

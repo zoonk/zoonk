@@ -196,7 +196,7 @@ class CheckpointScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneWeekly() = show("phone-weekly", checkpoint(kind = "weekly"))
+    fun phoneWeekly() = show("phone-checkpoint-weekly", checkpoint(kind = "weekly"))
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
