@@ -5,6 +5,12 @@ type AlternativeBlock = Pick<
   "kind" | "position" | "preparing" | "status" | "waitReason" | "writingAvailability"
 >;
 
+export function canStartStudyBlockOutOfOrder({
+  waitReason,
+}: Pick<AlternativeBlock, "waitReason">): boolean {
+  return waitReason === null;
+}
+
 /** Only a lesson waits, so one step serves whichever lesson the learner is waiting on. */
 export function getAlternativeStudyBlockPosition(
   blocks: readonly AlternativeBlock[],
@@ -14,7 +20,7 @@ export function getAlternativeStudyBlockPosition(
       (block) =>
         block.status === "pending" &&
         block.kind !== "learn" &&
-        block.waitReason === null &&
+        canStartStudyBlockOutOfOrder(block) &&
         !block.preparing &&
         block.writingAvailability?.status !== "tomorrow",
     )?.position ?? null

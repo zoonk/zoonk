@@ -2,10 +2,12 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { type Allowance, getReachedCap } from "../../entitlements/contract";
 import { ownExplanationItems } from "../../lesson-player/_utils/lesson-rows";
+import { canStartStudyBlockOutOfOrder } from "../alternative-study-block";
 import { type NextStartAvailability } from "../completion-queue-contract";
 import { type QueueBlock, getPlayableBlocks } from "../day-blocks";
 
-type Candidate = QueueBlock & { kind: string; lessonId: string | null };
+type Candidate = QueueBlock &
+  Parameters<typeof canStartStudyBlockOutOfOrder>[0] & { kind: string; lessonId: string | null };
 
 export async function selectNextStudyBlock<Block extends Candidate>({
   allowance,
@@ -62,7 +64,9 @@ export async function selectNextStudyBlock<Block extends Candidate>({
   ]);
 
   const block = queue.find(
-    (entry) => !needsAdmission(entry) || (entry.lessonId !== null && admitted.has(entry.lessonId)),
+    (entry) =>
+      canStartStudyBlockOutOfOrder(entry) &&
+      (!needsAdmission(entry) || (entry.lessonId !== null && admitted.has(entry.lessonId))),
   );
 
   if (block) {
