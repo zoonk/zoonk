@@ -637,7 +637,12 @@ private fun ActivityWeeks(
             inspector = inspector,
             size = if (shaded.size / DAYS_PER_WEEK < PAGE_SIZE_WEEKS) WeekGridSize.Page else WeekGridSize.Row,
         )
-        CalendarLegend(stringResource(R.string.stats_less), stringResource(R.string.stats_more), (0..ACTIVITY_SHADES.size).map(::fill))
+        CalendarLegend(
+            stringResource(R.string.stats_study_time),
+            stringResource(R.string.stats_less),
+            stringResource(R.string.stats_more),
+            (0..ACTIVITY_SHADES.size).map(::fill),
+        )
     }
 }
 

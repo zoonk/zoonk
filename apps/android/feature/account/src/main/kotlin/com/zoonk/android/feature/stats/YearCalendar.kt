@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
 import com.zoonk.android.ui.components.ChartInspector
 import com.zoonk.android.ui.components.ChartTooltip
 import com.zoonk.android.ui.components.ChartTooltipArea
@@ -121,7 +123,7 @@ internal fun YearCalendar(
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 if (titled) SectionHeader(if (size.recent) recentTitle else yearTitle)
-                CalendarLegend(low, high, (0..shades.size).map(::fill))
+                CalendarLegend(stringResource(R.string.stats_study_time), low, high, (0..shades.size).map(::fill))
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(WEEKDAYS_GAP)) {
@@ -321,18 +323,25 @@ private fun MonthLabels(
 /** The shades from [low] to [high], as main's `StatsLegend` reads a calendar's. */
 @Composable
 internal fun CalendarLegend(
+    title: String,
     low: String,
     high: String,
     fills: List<Color>,
 ) {
-    Row(
+    FlowRow(
         modifier = Modifier.clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(low, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-        fills.forEach { Box(Modifier.size(10.dp).background(it, RoundedCornerShape(CELL_CORNER))) }
-        Text(high, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+        val tint = MaterialTheme.colorScheme.onSurfaceVariant
+        val style = MaterialTheme.typography.labelSmall
+        Text(title, color = tint, style = style)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(low, color = tint, style = style)
+            fills.forEach { Box(Modifier.size(10.dp).background(it, RoundedCornerShape(CELL_CORNER))) }
+            Text(high, color = tint, style = style)
+        }
     }
 }
 

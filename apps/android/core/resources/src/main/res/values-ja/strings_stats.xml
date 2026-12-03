@@ -72,6 +72,7 @@
   "stats_score_trend": "14fde2dc912d0acd51a0601ed36dc14a11254168c884ba6a98eff591eace626b",
   "stats_score_week": "34466462158919388fb84af46106db99e5c9757cf514e1b79de2bc2b88e62830",
   "stats_start_lesson": "b936b31df278dc0e5a409deb557c9934906d774e2c02be7555c6c5cee4962532",
+  "stats_study_time": "7b15fd6da992458eabc8595cd52b486b49184939923e9c5382f76a0e0a2808e4",
   "stats_today": "b4a177ce4466ed3233d567bbdc360c80046f25e6de5fd37783e476ff43604f17",
   "stats_trend_after_two_weeks": "7cc673aceb71bcba2e30f3ed3e4c64bc736591c1edaa595eee4e896edc06ff55"
 }
@@ -130,6 +131,8 @@
     <!-- Title over a calendar of days on a phone, which shows only its last 26 weeks. -->
     <string name="stats_past_6_months">過去6か月</string>
     <!-- Under a chart of bars: what a hollow dashed bar means. -->
+    <!-- Names the legend of a calendar of study days: a darker square means more minutes studied that day. -->
+    <string name="stats_study_time">学習時間</string>
     <string name="stats_less">少ない</string>
     <string name="stats_more">多い</string>
     <plurals name="stats_calendar_activity_summary">
