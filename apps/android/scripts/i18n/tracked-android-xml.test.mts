@@ -275,3 +275,34 @@ test("translators get each resource's comment as its description", () => {
     ],
   );
 });
+
+test("a translation Android can't write is left out and named, and the rest is written", () => {
+  const reports: string[] = [];
+
+  const codec = createTrackedAndroidXmlCodec({
+    readSources: () => [SOURCE],
+    reportUnwritable: (report) => reports.push(report),
+  });
+
+  const messages = createAndroidXmlCodec()
+    .decode(TARGET)
+    .map((message) =>
+      message.id === "lessons"
+        ? { ...message, message: "{lessons, plural, =1 {Una lección} other {{arg1} lecciones}}" }
+        : message,
+    );
+
+  const target = codec.encode(messages, {
+    locale: "es",
+    sourceMessagesById: sourceMessages(SOURCE),
+  });
+
+  const written = readTranslations({ target });
+
+  assert.ok(!written.some((message) => message.id === "lessons"));
+  assert.equal(written.find((message) => message.id === "title")?.message, "Inicio");
+
+  assert.deepEqual(reports, [
+    'Left "lessons" untranslated in es: The translation of "lessons" holds an exact plural match ("=1"), which can\'t be written to an Android resource',
+  ]);
+});

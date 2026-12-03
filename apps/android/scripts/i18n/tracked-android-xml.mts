@@ -33,15 +33,21 @@ function withTranslatorComments(xml: string, messages: ReturnType<typeof decodeX
   });
 }
 
+function reportToStderr(report: string) {
+  process.stderr.write(`${report}\n`);
+}
+
 /**
  * Decodes stale translations as missing, so Eloqnt's lint and translate commands handle them.
  * `readSources` returns every catalog's source XML because Eloqnt doesn't tell a codec which file it reads.
  */
 export function createTrackedAndroidXmlCodec({
   readSources,
+  reportUnwritable = reportToStderr,
   sourceLocale = "en",
 }: {
   readSources: () => string[];
+  reportUnwritable?: (report: string) => void;
   sourceLocale?: string;
 }) {
   return defineCodec(() => ({
@@ -83,13 +89,40 @@ export function createTrackedAndroidXmlCodec({
 
       codec.decode(locale === sourceLocale ? sourceXml : translationTemplate(sourceXml));
       const complete = completeMessages({ messages, sources: sourceMessagesById });
-      const encoded = codec.encode(complete, { sourceMessagesById });
 
       if (locale === sourceLocale) {
-        return encoded;
+        return codec.encode(complete, { sourceMessagesById });
       }
 
-      const xml = completePluralCategories({ locale, xml: encoded });
+      /**
+       * A translation Android can't write, such as a plural with an exact match (`=1`), stays
+       * missing, so it doesn't stop the catalog's other translations and the next run retries it.
+       */
+      function isWritable(message: (typeof messages)[number]) {
+        try {
+          codec.encode([message], { sourceMessagesById });
+          return true;
+        } catch (error) {
+          reportUnwritable(
+            `Left "${message.id}" untranslated in ${locale}: ${error instanceof Error ? error.message : String(error)}`,
+          );
+
+          return false;
+        }
+      }
+
+      function encodeWritable() {
+        try {
+          return codec.encode(complete, { sourceMessagesById });
+        } catch {
+          return codec.encode(
+            complete.filter((message) => isWritable(message)),
+            { sourceMessagesById },
+          );
+        }
+      }
+
+      const xml = completePluralCategories({ locale, xml: encodeWritable() });
 
       function fingerprintEntry(target: (typeof messages)[number]): [string, string][] {
         const source = sourceMessagesById.get(target.id);
