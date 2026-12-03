@@ -9,7 +9,7 @@ import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { LessonMoment } from "@zoonk/learn/session/lesson-moment";
 import { LevelCheckOfferCard } from "@zoonk/learn/session/level-check-offer";
 import { type LessonPlayerProviderProps } from "@zoonk/player/lesson/lesson-player-provider";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MainStoryHost } from "./main-story-host";
 
 type LessonPlayerSlots = NonNullable<LessonPlayerProviderProps["slots"]>;
@@ -69,7 +69,11 @@ function SessionLessonMoment({
   lessonId: string;
 }) {
   const { completion } = end;
-  const offer = completion.status === "saved" ? completion.result?.placementOffer : null;
+  const [dismissed, setDismissed] = useState(false);
+
+  const offer =
+    !dismissed && completion.status === "saved" ? completion.result?.placementOffer : null;
+
   const moment = completion.result?.studyBlock;
   const navigation = useStudyNavigation(moment?.sessionId ?? "");
   const startTestOut = useStartTestOut();
@@ -87,7 +91,15 @@ function SessionLessonMoment({
           <LevelCheckOfferCard
             href={getLevelCheckHref(offer)}
             offer={offer}
-            onDismiss={end.onDismissOffer}
+            onDismiss={async () => {
+              const saved = await end.onDismissOffer();
+
+              if (saved) {
+                setDismissed(true);
+              }
+
+              return saved;
+            }}
           />
         )
       }

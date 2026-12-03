@@ -95,7 +95,9 @@ export function SessionStory({
   const { track } = useLearnAnalytics();
   const next = getNext(moment);
   const upNext = next && !opensElsewhere(next) ? host?.renderUpNext : undefined;
-  const testChapterId = onStartTestOut ? getTestChapterId(moment) : null;
+
+  const testChapterId =
+    onStartTestOut && (upNext || moment.testOutOffer) ? getTestChapterId(moment) : null;
 
   const extra = (offer || testChapterId) && (
     <>
@@ -122,6 +124,7 @@ export function SessionStory({
       headerEnd={headerEnd}
       hosted={hosted}
       lastActions={lastActions}
+      lastDetail={upNext ? null : extra}
       live
       onDone={onContinue}
       openingSound={openingSound}
