@@ -86,7 +86,12 @@ private fun FinishReadout(
 
                 else -> {
                     val year = formatPlanDate(forecast.date, forecast.date, locale, year = true)
-                    MonthReadout(monthYear(forecast.date), year, textAlign = align)
+                    MonthReadout(
+                        monthYear(forecast.date),
+                        year,
+                        formatDate(forecast.date, locale, DateStyle.MonthShortAlone),
+                        textAlign = align,
+                    )
                     stringResource(R.string.onboarding_reveal_estimated_finish)
                 }
             }

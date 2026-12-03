@@ -232,7 +232,7 @@ private fun PlanEndReadout(
             modifier = Modifier.size(14.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        MonthReadout(month, year, style = style)
+        MonthReadout(month, year, formatDate(finish.date, locale, DateStyle.MonthShortAlone), style = style)
     }
 }
 

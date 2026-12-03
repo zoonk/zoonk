@@ -35,15 +35,16 @@ class ReadoutTest {
     }
 
     @Test
-    fun aMonthsYearIsSmallWithItsOwnUnitAndTheGapBesideIt() {
+    fun aMonthsYearIsSmallWithItsOwnUnitTheGapBesideItAndAWordJoiningThem() {
         fun small(
             text: String,
             year: String,
-        ) = monthReadout(text, year, unit).spanStyles.map { text.substring(it.start, it.end) }
+            month: String,
+        ) = monthReadout(text, year, month, unit).spanStyles.map { text.substring(it.start, it.end) }
 
-        assertEquals(listOf(" 2026"), small("Dec 2026", "2026"))
-        assertEquals(listOf(" 2026"), small("dez. de 2026", "2026"))
-        assertEquals(listOf("2026년 "), small("2026년 12월", "2026년"))
-        assertEquals(listOf("2026年"), small("2026年12月", "2026年"))
+        assertEquals(listOf(" 2026"), small("Dec 2026", "2026", "Dec"))
+        assertEquals(listOf(" de 2026"), small("dez. de 2026", "2026", "dez."))
+        assertEquals(listOf("2026년 "), small("2026년 12월", "2026년", "12월"))
+        assertEquals(listOf("2026年"), small("2026年12月", "2026年", "12月"))
     }
 }

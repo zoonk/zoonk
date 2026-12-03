@@ -58,25 +58,33 @@ fun Readout(
 fun MonthReadout(
     text: String,
     year: String,
+    month: String,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.headlineSmall,
     textAlign: TextAlign? = null,
 ) {
     val unit = unitStyle(style).copy(fontWeight = FontWeight.Medium)
-    Text(text = monthReadout(text, year, unit), modifier = modifier, style = readoutStyle(style), textAlign = textAlign)
+    Text(text = monthReadout(text, year, month, unit), modifier = modifier, style = readoutStyle(style), textAlign = textAlign)
 }
 
-/** The [year] as the language writes it alone ("2026년") and the gap beside it are the small part, as a number's unit is. */
+/**
+ * The [year] as the language writes it alone ("2026년") and the gap beside it are the small part, as a number's unit is,
+ * with a word joining the [month] to it ("dez. de 2026").
+ */
 internal fun monthReadout(
     text: String,
     year: String,
+    month: String,
     unit: SpanStyle,
 ): AnnotatedString =
     buildAnnotatedString {
         append(text)
         val at = text.indexOf(year)
         if (at >= 0) {
-            val start = text.substring(0, at).trimEnd().length
+            val before = text.substring(0, at).trimEnd()
+            val joining = before.removePrefix(month)
+            val joinsYear = before.startsWith(month) && joining.firstOrNull()?.isWhitespace() == true && joining.trim().all(Char::isLetter)
+            val start = if (joinsYear) month.length else before.length
             val end = text.length - text.substring(at + year.length).trimStart().length
             addStyle(unit, start, end)
         }
