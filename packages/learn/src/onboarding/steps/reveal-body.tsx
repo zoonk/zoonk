@@ -182,17 +182,18 @@ function RevealColumn({
       }
     >
       <OnboardingHeading>
-        {buddy !== undefined && (
-          <BuddyArt
-            buddy={buddy}
-            className="[--buddy-height:--spacing(24)]"
-            expression="happy"
-            fit="ink"
-            reaction={{ act: "cheer", delayMs: BEAT_MS }}
-            studiedToday
-            view="body"
-          />
-        )}
+        <div className="flex h-(--buddy-height) items-end [--buddy-height:--spacing(24)]">
+          {buddy !== undefined && (
+            <BuddyArt
+              buddy={buddy}
+              expression="happy"
+              fit="ink"
+              reaction={{ act: "cheer", delayMs: BEAT_MS }}
+              studiedToday
+              view="body"
+            />
+          )}
+        </div>
         <OnboardingTitle className="text-balance">{t("Your plan is ready")}</OnboardingTitle>
         <OnboardingDescription>{goal.displayName}</OnboardingDescription>
       </OnboardingHeading>
