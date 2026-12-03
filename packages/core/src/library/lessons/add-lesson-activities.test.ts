@@ -344,9 +344,12 @@ describe(advanceLessonActivitiesDraft, () => {
 
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
-    expect(checkLessonQuality).toHaveBeenCalledOnce();
     expect(planLessonActivities).not.toHaveBeenCalled();
     expect(writeLessonActivities).not.toHaveBeenCalled();
+
+    expect(checkLessonQuality).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ writerModel: "anthropic/claude-opus-5.5" }),
+    );
 
     expect(
       vi.mocked(checkLessonQuality).mock.calls[0]?.[0].lesson.screens.map(({ kind }) => kind),

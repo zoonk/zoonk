@@ -27,7 +27,15 @@ export async function findLesson(lessonId: string) {
       ownerId: true,
       steps: {
         orderBy: { position: "asc" },
-        select: { content: true, id: true, kind: true, marks: true, skillId: true, version: true },
+        select: {
+          content: true,
+          id: true,
+          kind: true,
+          marks: true,
+          model: true,
+          skillId: true,
+          version: true,
+        },
         where: CURRENT_STEPS,
       },
       summary: true,
@@ -116,7 +124,7 @@ export async function reviewPublishedStage(
     steps: lesson.steps,
     summary: lesson.summary,
     valid: new Map(),
-    writerModel: "",
+    writerModel: lesson.steps[0]?.model ?? "",
   });
 
   return done({

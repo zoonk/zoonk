@@ -109,7 +109,7 @@ async function publishedLesson(draft: Draft) {
 function mockActivities(data: LanguageLessonActivities) {
   vi.mocked(generateLanguageLessonActivities).mockResolvedValueOnce({
     data,
-    provenance: { ...PROVENANCE, runId: "activities-run" },
+    provenance: { ...PROVENANCE, model: "test/activity-writer", runId: "activities-run" },
     systemPrompt: "",
     usage: {} as never,
     userPrompt: "",
@@ -275,7 +275,9 @@ describe(checkLanguageDraft, () => {
       status: "skipped",
     });
 
-    expect(checkLanguageLesson).toHaveBeenCalledOnce();
+    expect(checkLanguageLesson).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ writerModel: PROVENANCE.model }),
+    );
 
     expect(
       vi.mocked(checkLanguageLesson).mock.calls[0]?.[0].screens.map(({ kind }) => kind),
@@ -312,7 +314,10 @@ describe(checkLanguageDraft, () => {
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
     expect(generateLanguageLessonActivities).not.toHaveBeenCalled();
-    expect(checkLanguageLesson).toHaveBeenCalledOnce();
+
+    expect(checkLanguageLesson).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ writerModel: PROVENANCE.model }),
+    );
 
     await signInProposer();
     const started = await startLessonActivitiesJob({ lessonIds: [lesson.id] });

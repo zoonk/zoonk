@@ -4,7 +4,10 @@ import { generateLanguageLessonActivities } from "@zoonk/ai/tasks/language/langu
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
 import { prisma } from "@zoonk/db";
 import { type ActivityFinding } from "../lessons/_utils/review-activities";
-import { type LessonActivitiesDraft } from "../lessons/add-lesson-activities";
+import {
+  type FinishedLessonActivitiesDraft,
+  type LessonActivitiesDraft,
+} from "../lessons/add-lesson-activities";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { toReviewProblems } from "../quality/lesson-review-problems";
 import { safeParseStepContent } from "../steps/contract/step-contract";
@@ -47,6 +50,7 @@ async function findLesson(lessonId: string) {
           content: true,
           id: true,
           kind: true,
+          model: true,
           sentenceId: true,
           version: true,
           wordId: true,
@@ -147,14 +151,6 @@ export type LanguageDraftState = { costUsd: number; key: string; lessonId: strin
       | { written: null; skipReason: string }
     ))
 );
-
-type Finished = {
-  costUsd: number;
-  key: string;
-  lessonId: string;
-  outcome: LessonActivitiesDraft;
-  stage: "done";
-};
 
 /** The key a draft of the lesson is saved under: its screens' fingerprint and its rows. */
 export async function readLanguageDraftKey({
@@ -258,11 +254,11 @@ export async function checkLanguageDraft({
 }: {
   analytics?: Analytics;
   state: Extract<LanguageDraftState, { stage: "languageCheck" }>;
-}): Promise<Finished> {
+}): Promise<FinishedLessonActivitiesDraft> {
   const { inputs, lesson, skillId } = await readDraftable(state.lessonId);
   const { costUsd, key, lessonId } = state;
 
-  const finish = (outcome: LessonActivitiesDraft, cost = costUsd): Finished => ({
+  const finish = (outcome: LessonActivitiesDraft, cost: number): FinishedLessonActivitiesDraft => ({
     costUsd: cost,
     key,
     lessonId,
@@ -292,7 +288,10 @@ export async function checkLanguageDraft({
     ...inputs.writerInput,
     analytics,
     screens: toReviewScreens({ lesson, placed }),
-    writerModel: state.written ? state.writerModel : "",
+    writerModel:
+      state.written && (activities.dialogue || activities.patternTable)
+        ? state.writerModel
+        : (lesson.steps[0]?.model ?? ""),
   });
 
   const checkedCost = costUsd + (provenance.costUsd ?? 0);
