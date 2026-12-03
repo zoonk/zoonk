@@ -60,15 +60,10 @@ function useDayTitle() {
     const startTime = exam.days.find((examDay) => examDay.date === day.date)?.startTime;
     const dated = day.date && dayDate(day.date, { estimated: exam.daysEstimated });
 
-    const date = dated ? (
-      <span className="whitespace-nowrap">
-        {startTime
-          ? t("{date} at {time}", { date: dated, time: formatTimeOfDay(startTime) })
-          : dated}
-      </span>
-    ) : (
-      t("Date to be confirmed")
-    );
+    const date =
+      dated && startTime
+        ? t("{date} at {time}", { date: dated, time: formatTimeOfDay(startTime) })
+        : dated || t("Date to be confirmed");
 
     return numbered ? (
       <FactSegments facts={[{ content: date, key: day.day.toString() }]} lead={number} />
