@@ -45,9 +45,8 @@ fun WholeWordsText(
 private fun TextStyle.lineHeightInEm(): TextStyle =
     if (lineHeight.isSp && fontSize.isSp) copy(lineHeight = (lineHeight.value / fontSize.value).em) else this
 
-internal data class WholeWords(
+private data class WholeWords(
     val size: TextUnit,
-    val avoidLoneWord: Boolean = false,
 ) : TextAutoSize {
     override fun TextAutoSizeLayoutScope.getFontSize(
         constraints: Constraints,
@@ -60,21 +59,11 @@ internal data class WholeWords(
         var candidate = shown
         while (candidate > floor) {
             val fontSize = candidate.toSp()
-            val layout = performLayout(constraints, text, fontSize)
-            if (!layout.breaksAWord(text) && (!avoidLoneWord || !layout.hasLoneLastWord(text))) return fontSize
+            if (!performLayout(constraints, text, fontSize).breaksAWord(text)) return fontSize
             candidate *= STEP
         }
         return floor.toSp()
     }
-}
-
-private fun TextLayoutResult.hasLoneLastWord(text: AnnotatedString): Boolean {
-    if (lineCount < 2) return false
-    val last = lineCount - 1
-    val start = getLineStart(last)
-    if (start == 0 || text[start - 1] == '\n') return false
-    val line = text.substring(start, getLineEnd(last, visibleEnd = true))
-    return line.any(Char::isWordLetter) && line.none(Char::isWhitespace)
 }
 
 private fun TextLayoutResult.breaksAWord(text: AnnotatedString): Boolean =

@@ -1571,6 +1571,46 @@
     "piece": "page",
     "reason": "The same Android render leaves this word on its own line on main",
     "relation": "lone-word",
+    "scenario": "sqlPlayground-answering",
+    "words": "Which countries in Asia have more than 200 million people?: \"people?\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "sqlPlayground-checked",
+    "words": "Which countries in Asia have more than 200 million people?: \"people?\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The missed state has the same Android title layout as its answering or checked sibling on main, which does not render the missed state",
+    "relation": "lone-word",
+    "scenario": "sqlPlayground-missed-answering",
+    "words": "Which countries in Asia have more than 200 million people?: \"people?\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The missed state has the same Android title layout as its answering or checked sibling on main, which does not render the missed state",
+    "relation": "lone-word",
+    "scenario": "sqlPlayground-missed-checked",
+    "words": "Which countries in Asia have more than 200 million people?: \"people?\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
     "scenario": "stepSolver-answering",
     "words": "Take 25% off: \"off\" alone on its last line"
   },
