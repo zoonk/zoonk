@@ -11,34 +11,29 @@ import {
  * A row that opens a sheet titled as the row, with how much the sheet holds at the row's end
  * (`trailing`).
  */
-export function SheetRow({
-  children,
-  footer,
-  icon,
-  title,
-  trailing,
-}: {
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-  icon: React.ReactNode;
-  title: string;
-  trailing?: React.ReactNode;
-}) {
+type SheetRowProps = { children: React.ReactNode; footer?: React.ReactNode; title: string } & (
+  | { icon: React.ReactNode; label?: never; trailing?: React.ReactNode }
+  | { icon?: never; label: React.ReactNode; trailing?: never }
+);
+
+export function SheetRow({ children, footer, icon, label, title, trailing }: SheetRowProps) {
   return (
     <DetailsDrawer
       footer={footer}
       label={
-        <>
-          <ListRowLeading>{icon}</ListRowLeading>
-          <ListRowBody>
-            <ListRowContent>
-              <ListRowTitle>{title}</ListRowTitle>
-            </ListRowContent>
-            {trailing !== undefined && (
-              <ListRowTrailing className="tabular-nums">{trailing}</ListRowTrailing>
-            )}
-          </ListRowBody>
-        </>
+        label ?? (
+          <>
+            <ListRowLeading>{icon}</ListRowLeading>
+            <ListRowBody>
+              <ListRowContent>
+                <ListRowTitle>{title}</ListRowTitle>
+              </ListRowContent>
+              {trailing !== undefined && trailing !== null && (
+                <ListRowTrailing>{trailing}</ListRowTrailing>
+              )}
+            </ListRowBody>
+          </>
+        )
       }
       title={title}
       trigger="row"

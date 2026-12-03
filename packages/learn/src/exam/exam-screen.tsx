@@ -7,7 +7,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CalendarDaysIcon, ScaleIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DetailContent, DetailLayout } from "../_components/detail-page";
-import { ListGroup } from "../_components/list-group";
+import { ListGroup, ListRowIcon } from "../_components/list-group";
+import { SheetRow } from "../_components/sheet-row";
 import { ReportProblemMenu } from "../feedback/content-feedback-menu";
 import { SpeakingPaperSection } from "../language/exam-speaking/speaking-paper-section";
 import { SpeakingMockCard } from "../language/progress/speaking-mock-card";
@@ -27,7 +28,6 @@ import { ExamMapSection } from "./exam-map-section";
 import { ExamMomentCard } from "./exam-moment-card";
 import { ExamResultSection } from "./exam-result-section";
 import { ExamScoringList, useExamScoringRow } from "./exam-scoring-section";
-import { ExamSheetRow } from "./exam-sheet-row";
 import { ExamSubjects } from "./exam-subjects";
 import { MockColumns, MockColumnsChart, hasMockColumns } from "./mock-columns";
 
@@ -104,8 +104,12 @@ function MocksRow({ entry }: { entry: boolean }) {
   }
 
   return (
-    <ExamSheetRow
-      icon={<TimerIcon />}
+    <SheetRow
+      icon={
+        <ListRowIcon>
+          <TimerIcon />
+        </ListRowIcon>
+      }
       title={t("Mock exams")}
       trailing={
         exam.mocks.length > 0
@@ -117,19 +121,21 @@ function MocksRow({ entry }: { entry: boolean }) {
           : null
       }
     >
-      {hasMockColumns(exam) && <MockColumnsChart exam={exam} />}
-      {entry && (
-        <LearnLink
-          className={cn(buttonVariants({ size: "sm", variant: "outline" }), "self-start")}
-          href="/mock/new"
-        >
-          {t({
-            description: "Opens the mock exam chooser, from the exam page.",
-            message: "New mock exam",
-          })}
-        </LearnLink>
-      )}
-    </ExamSheetRow>
+      <div className="flex flex-col gap-6">
+        {hasMockColumns(exam) && <MockColumnsChart exam={exam} />}
+        {entry && (
+          <LearnLink
+            className={cn(buttonVariants({ size: "sm", variant: "outline" }), "self-start")}
+            href="/mock/new"
+          >
+            {t({
+              description: "Opens the mock exam chooser, from the exam page.",
+              message: "New mock exam",
+            })}
+          </LearnLink>
+        )}
+      </div>
+    </SheetRow>
   );
 }
 
@@ -141,14 +147,29 @@ function ExamAbout({ entry, lastDays }: { entry: boolean; lastDays: boolean }) {
     <ListGroup data-slot="exam-about">
       {lastDays && <MocksRow entry={entry} />}
       {format && !lastDays && (
-        <ExamSheetRow icon={<CalendarDaysIcon />} title={format.title} trailing={format.trailing}>
+        <SheetRow
+          icon={
+            <ListRowIcon>
+              <CalendarDaysIcon />
+            </ListRowIcon>
+          }
+          title={format.title}
+          trailing={format.trailing}
+        >
           <ExamFormatList />
-        </ExamSheetRow>
+        </SheetRow>
       )}
       {scoring && (
-        <ExamSheetRow icon={<ScaleIcon />} title={scoring.title}>
+        <SheetRow
+          icon={
+            <ListRowIcon>
+              <ScaleIcon />
+            </ListRowIcon>
+          }
+          title={scoring.title}
+        >
           <ExamScoringList />
-        </ExamSheetRow>
+        </SheetRow>
       )}
     </ListGroup>
   );
