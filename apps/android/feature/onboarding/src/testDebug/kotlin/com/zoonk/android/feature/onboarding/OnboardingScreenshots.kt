@@ -732,6 +732,11 @@ class OnboardingScreenshots {
     @Config(qualifiers = "pt-rBR-w411dp-h891dp-xxhdpi")
     fun timeQuestionPicksInPortuguese() = captureTimePicks("pt-phone-screen", Locale.forLanguageTag("pt-BR"))
 
+    /** German's longer units ("2 Std. 30 Min.") at the largest text, where they must stay small beside the number. */
+    @Test
+    @Config(qualifiers = "de-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun timeQuestionPicksInGermanAtTwiceTheFontSize() = captureTimePicks("de-phone-screen-font200", Locale.GERMANY)
+
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun timeQuestionPicksTablet() = captureTimePicks("tablet", Locale.US)

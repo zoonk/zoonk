@@ -169,7 +169,8 @@ private fun TimeReadout(
             if (perDay) {
                 Readout(stringResource(R.string.plan_time_per_day, shown), style = MaterialTheme.typography.displaySmall)
             } else {
-                Text(shown, style = MaterialTheme.typography.displaySmall.withTabularFigures())
+                // Main's `BigQuantity`: the units at 0.45 of the number, so a long time stays on one line.
+                Readout(shown, style = MaterialTheme.typography.displaySmall)
                 Icon(
                     painterResource(R.drawable.ic_expand_more),
                     contentDescription = null,
