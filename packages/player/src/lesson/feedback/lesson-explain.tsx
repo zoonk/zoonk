@@ -129,7 +129,7 @@ export function useExplains({
   const answer = getBarAnswer(shown);
   const board = checkedBoard(shown);
   const { more } = getVerdictReason({ feedback: result.feedback, language: lesson.language });
-  const longAnswer = Boolean(result.correctAnswer) && result.checked && answer?.kind !== "text";
+  const longAnswer = Boolean(result.correctAnswer) && answer?.kind !== "text";
 
   return [
     more,

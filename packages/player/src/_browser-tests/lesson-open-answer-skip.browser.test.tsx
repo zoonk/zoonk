@@ -17,12 +17,16 @@ import { contentStep, teachingStep } from "../preview/preview-steps";
 const SAMPLE_ANSWER =
   "Because we can't pin down where the electron is. The cloud maps where it's most likely to be.";
 
-function explanationStep() {
+const LONG_SAMPLE_ANSWER =
+  "Because we can't pin down where the electron is at any moment. The cloud maps every place it could be, darker where it's most likely to be found.";
+
+function explanationStep(sampleAnswer = SAMPLE_ANSWER) {
   return contentStep("typedAnswer", {
     content: {
       ...playableStepContent.typedAnswer,
       acceptedAnswers: [],
       question: "In one or two sentences, say why the electron is drawn as a cloud.",
+      sampleAnswer,
     },
   });
 }
@@ -132,6 +136,18 @@ describe("open answer skip", () => {
       runId: expect.any(String),
       skippedWritingStepIds: [first.id, last.id],
     });
+  });
+
+  it("opens a good answer too long for the bar in Explain", async () => {
+    renderLessonPlayer({ lesson: buildLesson([explanationStep(LONG_SAMPLE_ANSWER)]) });
+
+    await page.getByRole("button", { name: "I don't know yet" }).click();
+    await expect.element(verdict("Here's a good answer")).toBeVisible();
+    await verdict("Here's a good answer").getByRole("button", { name: "Explain" }).click();
+
+    await expect
+      .element(page.getByRole("region", { name: "Explain" }).getByText(LONG_SAMPLE_ANSWER))
+      .toBeVisible();
   });
 
   it.each([
