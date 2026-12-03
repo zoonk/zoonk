@@ -17,7 +17,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -28,13 +27,19 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
+import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
@@ -260,8 +265,11 @@ fun Story(
     }
 
     val isLast = position == last && !hasEnd
-    val glasses = (beat as? StoryBeat.Milestone)?.glasses?.takeIf { learnerBuddy != null }
-    val wear = host.wearGlasses?.let { put -> glasses?.let { earned -> suspend { put(earned) } } }
+    val glasses = (beat as? StoryBeat.Milestone)?.glasses
+    val wearingGlasses =
+        host.wearGlasses?.takeIf { glasses != null }?.let { save ->
+            viewModel(key = "story-glasses") { StoryGlassesViewModel(save) }
+        }
 
     TaskScaffold(
         onClose = onClose,
@@ -279,7 +287,8 @@ fun Story(
                     busy = isLast && doneBusy,
                     lastActions = lastActions.takeIf { isLast },
                     second = secondAction,
-                    wear = wear,
+                    glasses = glasses.takeIf { learnerBuddy != null },
+                    wearingGlasses = wearingGlasses,
                     onView = { navigate(AppRoute.Certificate(it)) },
                 )
             }
@@ -347,15 +356,20 @@ private fun BeatBar(
     busy: Boolean,
     lastActions: (@Composable (main: Modifier) -> Unit)?,
     second: (@Composable (StoryBeat) -> Unit)?,
-    wear: (suspend () -> Boolean)?,
+    glasses: BuddyGlasses?,
+    wearingGlasses: StoryGlassesViewModel?,
     onView: (String) -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
     var chosen by rememberSaveable(beat.id) { mutableStateOf(false) }
-    var wearing by remember(beat.id) { mutableStateOf(false) }
-    var wearFailed by rememberSaveable(beat.id) { mutableStateOf(false) }
     val leave = if (lastActions != null) ({ chosen = true }) else onNext
+    val wear = if (glasses != null && wearingGlasses != null) ({ wearingGlasses.wear(glasses) }) else null
     val choice = wear.takeUnless { chosen }
+    val wearing = wearingGlasses?.busy == true
+    val wearFailed = wearingGlasses?.failure?.value != null
+    if (wearingGlasses != null) {
+        VisitOf(wearingGlasses.visit)
+        ActOn(wearingGlasses.saved) { leave() }
+    }
 
     TaskActionBar {
         if (wear != null) {
@@ -374,24 +388,7 @@ private fun BeatBar(
             when {
                 choice != null -> {
                     Button(
-                        onClick = {
-                            if (wearing) return@Button
-                            wearing = true
-                            wearFailed = false
-                            scope.launch {
-                                val saved =
-                                    try {
-                                        choice()
-                                    } catch (cancelled: CancellationException) {
-                                        throw cancelled
-                                    } catch (_: Exception) {
-                                        false
-                                    } finally {
-                                        wearing = false
-                                    }
-                                if (saved) leave() else wearFailed = true
-                            }
-                        },
+                        onClick = choice,
                         modifier = main,
                         busy = wearing,
                     ) { Text(stringResource(R.string.ceremony_wear)) }
@@ -405,6 +402,36 @@ private fun BeatBar(
                     Button(onClick = onNext, modifier = main, busy = busy) { Text(stringResource(R.string.steps_continue)) }
                 }
             }
+        }
+    }
+}
+
+private class StoryGlassesViewModel(
+    private val save: suspend (BuddyGlasses) -> Boolean,
+) : ViewModel() {
+    private var pending by mutableStateOf(false)
+    val visit = Visit { pending = false }
+    val saved = visit.outcome<Unit>()
+    val failure = visit.outcome<Unit>()
+    val busy: Boolean get() = pending || saved.value != null
+
+    fun wear(glasses: BuddyGlasses) {
+        if (busy) return
+        val started = visit.number
+        pending = true
+        failure.clear()
+        viewModelScope.launch {
+            val succeeded =
+                try {
+                    save(glasses)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    false
+                } finally {
+                    if (started == visit.number) pending = false
+                }
+            if (succeeded) saved.send(started, Unit) else failure.send(started, Unit)
         }
     }
 }
