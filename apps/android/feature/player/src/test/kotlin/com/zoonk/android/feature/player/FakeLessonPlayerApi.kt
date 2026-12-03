@@ -119,6 +119,7 @@ class FakeLessonPlayerApi(
     var checkFailures = 0
     var completeFailures = 0
     var completeGate: CompletableDeferred<Unit>? = null
+    var completion = COMPLETION
     var grade: (String, LessonStepCheckInput) -> LessonStepCheckResult = { _, _ -> checkResult(isCorrect = true) }
     var gate: CompletableDeferred<Unit>? = null
     var lessonGate: CompletableDeferred<Unit>? = null
@@ -233,7 +234,7 @@ class FakeLessonPlayerApi(
         }
         completions += runId
         unplayableSent += unplayableStepIds
-        return ApiJson.decodeFromString(COMPLETION)
+        return ApiJson.decodeFromString(completion)
     }
 
     val dismissedOffers = mutableListOf<String>()
