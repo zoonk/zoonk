@@ -254,9 +254,15 @@ struct ChallengeScreen: View {
 
     return challenge.status == .done
       ? LocalizedStringResource(
-        "What he asked", table: "Practice", comment: "Opens a finished Trickster duel's topics.")
+        "What it asked", table: "Practice",
+        comment:
+          "Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it."
+      )
       : LocalizedStringResource(
-        "What he'll ask", table: "Practice", comment: "Opens a Trickster duel's topics.")
+        "What it'll ask", table: "Practice",
+        comment:
+          "Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it."
+      )
   }
 
   private func movedTo(_ day: String, today: String) -> String {

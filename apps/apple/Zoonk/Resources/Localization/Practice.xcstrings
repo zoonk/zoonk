@@ -4198,7 +4198,7 @@
       }
     },
     "Blocked" : {
-      "comment" : "In a quiz duel against a character called the Trickster: the learner's answer was wrong, so his shield blocked it. One short word, as in a game.",
+      "comment" : "In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6263,13 +6263,13 @@
         }
       }
     },
-    "His shield held" : {
-      "comment" : "In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking his shield, so he won.",
+    "Its shield held" : {
+      "comment" : "In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sein Schild hat gehalten"
+            "value" : "Der Schild hat gehalten"
           }
         },
         "es" : {
@@ -6305,7 +6305,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jego tarcza wytrzymała"
+            "value" : "Tarcza wytrzymała"
           }
         },
         "pt" : {
@@ -6323,7 +6323,7 @@
       }
     },
     "Hit!" : {
-      "comment" : "In a quiz duel against a character called the Trickster: the learner's right answer hit his shield. One short word, as in a game.",
+      "comment" : "In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12301,7 +12301,7 @@
       }
     },
     "Shield broken" : {
-      "comment" : "In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won.",
+      "comment" : "In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15491,13 +15491,13 @@
         }
       }
     },
-    "What he asked" : {
-      "comment" : "Opens a finished Trickster duel's topics.",
+    "What it asked" : {
+      "comment" : "Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was er gefragt hat"
+            "value" : "Was gefragt wurde"
           }
         },
         "es" : {
@@ -15533,13 +15533,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O co pytał"
+            "value" : "Zadane pytania"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que ele perguntou"
+            "value" : "O que caiu"
           }
         },
         "tr" : {
@@ -15550,13 +15550,13 @@
         }
       }
     },
-    "What he'll ask" : {
-      "comment" : "Opens a Trickster duel's topics.",
+    "What it'll ask" : {
+      "comment" : "Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was er fragen wird"
+            "value" : "Was gefragt wird"
           }
         },
         "es" : {
@@ -15598,7 +15598,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que ele vai perguntar"
+            "value" : "O que vai cair"
           }
         },
         "tr" : {
