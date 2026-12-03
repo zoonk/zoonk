@@ -143,7 +143,7 @@ function ShapeRowBody() {
           <TimerIcon />
         </ListRowIcon>
       </ListRowLeading>
-      <ListRowBody className="flex-nowrap *:first:max-w-none">
+      <ListRowBody className="*:first:max-w-none">
         <ListRowContent className="gap-2.5">
           <ListRowTitle className="flex items-center gap-2.5 font-normal">
             <span className="min-w-0">{name}</span>
@@ -157,7 +157,7 @@ function ShapeRowBody() {
             />
           )}
         </ListRowContent>
-        <ListRowTrailing className="flex-col items-end gap-1.5">
+        <ListRowTrailing className="flex-col items-end gap-1.5 stacked:flex-row stacked:flex-wrap stacked:gap-x-3">
           {challenge.questions !== null && challenge.questions > 0 && (
             <span>{questions(challenge.questions)}</span>
           )}
@@ -254,9 +254,9 @@ function MockWhen() {
   const time = challenge.startTime ? clockTime(challenge.startTime) : null;
 
   return (
-    <div className="flex items-center gap-6" data-slot="mock-when">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3" data-slot="mock-when">
       <DateLeaf isoDate={challenge.date} locale={locale} size="page" soon={days <= 1} />
-      <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex max-w-full flex-col gap-2 wrap-break-word">
         <DaysReadout days={days} />
         {time && (
           <p className="text-muted-foreground font-mono text-sm tabular-nums">
