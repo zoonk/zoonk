@@ -69,7 +69,7 @@ export async function PainQuote({
   return (
     <p
       className={cn(
-        "bg-destructive/10 text-foreground w-fit max-w-full rounded-2xl rounded-es-sm font-medium tracking-[-0.01em] text-balance",
+        "bg-destructive/10 text-foreground w-fit max-w-full rounded-2xl rounded-es-sm font-medium tracking-[-0.01em] text-pretty",
         "contrast-more:inset-ring-destructive contrast-more:bg-transparent contrast-more:inset-ring",
         size === "lg"
           ? "px-4 py-2.5 text-lg leading-7 sm:px-5 sm:py-3 sm:text-xl sm:leading-8"
