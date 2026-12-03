@@ -98,7 +98,7 @@ private struct StoryDoneScreen: View {
   }
 
   var body: some View {
-    DuelStage(title: Text(title)) {
+    DuelStage(title: title) {
       StoryBuddy(
         look: facts.buddy, expression: face,
         reaction: arrives && face == .happy ? ActReaction(act: .cheer) : nil)
@@ -256,8 +256,8 @@ private struct StoryLevelScreen: View {
 
   var body: some View {
     DuelStage(
-      title: Text(
-        "Level \(level.level)", tableName: "Session",
+      title: LocalizedStringResource(
+        "Level \(level.level)", table: "Session",
         comment: "A story screen's title: the level the learner just reached.")
     ) {
       ZStack {
@@ -300,7 +300,8 @@ private struct StoryEnergyScreen: View {
 
   var body: some View {
     DuelStage(
-      title: Text("Energy", tableName: "Session", comment: "A story screen's title: Energy rose.")
+      title: LocalizedStringResource(
+        "Energy", table: "Session", comment: "A story screen's title: Energy rose.")
     ) {
       VStack(spacing: 16) {
         EnergyBattery(
@@ -360,18 +361,18 @@ private struct StoryMissionsScreen: View {
 
   private var discSize: CGFloat { missions.offered.count > 3 ? 44 : 64 }
 
-  private var title: Text {
+  private var title: LocalizedStringResource {
     missions.completed.count == 1
-      ? Text(
-        "Mission done", tableName: "Session",
+      ? LocalizedStringResource(
+        "Mission done", table: "Session",
         comment: "A story screen's title: the task just finished one mission.")
-      : Text("\(missions.completed.count) missions done", tableName: "Session")
+      : LocalizedStringResource("\(missions.completed.count) missions done", table: "Session")
   }
 
   private var everyMissionDone: some View {
     DuelStage(
-      title: Text(
-        "Today's missions done", tableName: "Session",
+      title: LocalizedStringResource(
+        "Today's missions done", table: "Session",
         comment: "A story screen's title: the task finished the day's last mission.")
     ) {
       VStack(spacing: 16) {
@@ -464,7 +465,7 @@ private struct StoryMilestoneScreen: View {
   var body: some View {
     let copy = MilestoneCopy(milestone: beat.milestone, buddy: facts.buddyName)
 
-    DuelStage(title: Text(copy.title)) {
+    DuelStage(title: copy.title) {
       ZStack {
         StoryBuddy(
           look: look,
@@ -510,7 +511,7 @@ private struct StoryCertificateScreen: View {
   let facts: CertificateFacts
 
   var body: some View {
-    DuelStage(title: Text(title)) {
+    DuelStage(title: title) {
       CertificateDrawing(facts: facts)
         .frame(width: height == .compact ? 160 : width == .regular ? 384 : 300)
         .shadow(color: .black.opacity(0.12), radius: 20, y: 18)
@@ -554,8 +555,8 @@ private struct StoryChapterScreen: View {
 
   var body: some View {
     DuelStage(
-      title: Text(
-        "Chapter finished", tableName: "Session",
+      title: LocalizedStringResource(
+        "Chapter finished", table: "Session",
         comment: "A story screen's title: the task finished a chapter.")
     ) {
       ChapterLine(lessons: chapter.lessons)

@@ -215,14 +215,17 @@ extension View {
   /// Steps a text's size down, to no less than the default, until the widest of `words` fits its
   /// line, so a large text size never breaks a word in two. Without words, as for a `Text` built
   /// elsewhere, it wraps as text does.
-  func wholeWords(_ words: String?, in style: TypeStyle) -> some View {
-    modifier(WholeWords(words: words, style: style))
+  func wholeWords(
+    _ words: String?, in style: TypeStyle, alignment: Alignment = .leading
+  ) -> some View {
+    modifier(WholeWords(words: words, style: style, alignment: alignment))
   }
 }
 
 private struct WholeWords: ViewModifier {
   let words: String?
   let style: TypeStyle
+  let alignment: Alignment
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
@@ -232,7 +235,7 @@ private struct WholeWords: ViewModifier {
     if let words {
       content
         .dynamicTypeSize(size(words))
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: alignment)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
     } else {
       content

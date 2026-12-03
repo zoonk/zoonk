@@ -251,7 +251,9 @@ private struct DoneForToday: View {
   let arrives: Bool
 
   var body: some View {
-    DuelStage(title: Text("Done for today", tableName: "Session", comment: "The day's end")) {
+    DuelStage(
+      title: LocalizedStringResource("Done for today", table: "Session", comment: "The day's end")
+    ) {
       DayWeek(days: summary.week.days, isExam: isExam, arrives: arrives)
     } readouts: {
       StageReadouts {
@@ -356,8 +358,9 @@ private struct GoalNumber: View {
   var body: some View {
     DuelStage(
       title: rise.isExam
-        ? Text("Preparation", tableName: "Session", comment: "An exam's preparation")
-        : Text("Progress", tableName: "Session", comment: "The goal's progress")
+        ? LocalizedStringResource(
+          "Preparation", table: "Session", comment: "An exam's preparation")
+        : LocalizedStringResource("Progress", table: "Session", comment: "The goal's progress")
     ) {
       VStack(spacing: 32) {
         GoalPercent(share: rise.before + rise.gained)
