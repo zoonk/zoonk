@@ -31,6 +31,7 @@ async function createLearnGoal(userId: string, { onboarding = false } = {}) {
       data: {
         details: { answered: [...ANSWERED, "placement"], subject: "algebra" },
         planRevealedAt: new Date(),
+        timezone: "UTC",
       },
       where: { id: goal.id },
     });
