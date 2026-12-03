@@ -14,12 +14,13 @@ import basePrompt from "./check-sentence-orders.prompt.md";
  * 0.8% of the wrong orders and dropped 8.1% of the right ones over eight runs a case, at $9.47 per
  * 1k lessons (3 Dec 2026); high reasoning didn't help. Without the prompt's rule for words that move
  * into or out of a "when" clause, it kept 4.4%. On three runs a case (20 Nov 2026), Opus 5.5 kept
- * 0.2% but dropped 20.1%, German verb-second orders among them, at $18.06. Gemini 4 Argon kept 0.7%
- * and dropped 20.1% at $3.20; Gemini 3.8 Flash kept 2% and dropped 15.3%. GPT-6.2 Sol kept 12.7%,
- * and every smaller model kept more.
+ * 0.2% but dropped 20.1%, German verb-second orders among them, at $18.06. GPT-6.2 Sol kept 12.7%,
+ * and every smaller model kept more. With the clause rule, on eight runs a case (3 Dec 2026), Gemini
+ * 3.8 Flash kept 0.9% and dropped 15.7% at $6.67 (59 s p95), and Gemini 4 Carbon kept none but
+ * dropped 46.1% at $23.78.
  */
 const defaultModel = "anthropic/claude-sonnet-5.5";
-const fallbackModels = ["google/gemini-4-carbon"] as const;
+const fallbackModels = ["google/gemini-3.8-flash"] as const;
 
 const verdicts = z.array(z.boolean());
 
