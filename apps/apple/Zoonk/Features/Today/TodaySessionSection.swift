@@ -527,6 +527,8 @@ extension HorizontalAlignment {
 struct BlockRow: View {
   @Environment(TodayStore.self) private var today
 
+  private static let titleMarkSize: CGFloat = 13
+
   let block: StudyBlock
   let view: TodayView?
   let isNext: Bool
@@ -547,7 +549,9 @@ struct BlockRow: View {
           .layoutPart(.label, text: Text(verbatim: block.displayTitle))
           .typeStyle(isNext ? .nextBlockTitle : .rowTitle)
           .foregroundStyle(block.isFinished || isLocked ? .mutedForeground : .primary)
-          .wholeWords(block.displayTitle, in: isNext ? .nextBlockTitle : .rowTitle)
+          .wholeWords(
+            block.displayTitle, in: isNext ? .nextBlockTitle : .rowTitle,
+            trailingWidth: CGFloat(titleMarks.count) * 20)
 
         if failed {
           FailureLine(
@@ -573,25 +577,22 @@ struct BlockRow: View {
   /// The title, then why it's back (main's `BackAgainMark`) or the draft waiting in it, as small
   /// marks in its last line.
   private var title: Text {
-    let gap = Text(verbatim: "\u{00A0}\u{2060}")
-    var line = Text(verbatim: block.displayTitle)
-
-    if block.remedialLine != nil {
-      line = Text("\(line)\(gap)\(Self.titleMark("repeat"))")
+    let gap = Text(verbatim: "\u{00A0}\u{2060}").font(.system(size: Self.titleMarkSize))
+    return titleMarks.reduce(Text(verbatim: block.displayTitle)) { line, symbol in
+      Text("\(line)\(gap)\(Self.titleMark(symbol))")
     }
+  }
 
-    if block.hasWritingDraft == true {
-      line = Text("\(line)\(gap)\(Self.titleMark("doc.text"))")
-    }
-
-    return line
+  private var titleMarks: [String] {
+    [block.remedialLine == nil ? nil : "repeat", block.hasWritingDraft == true ? "doc.text" : nil]
+      .compactMap { $0 }
   }
 
   /// Main's title marks: quiet, the size of a row's icon whatever the title's size.
   private static func titleMark(_ symbol: String) -> Text {
     Text(Image(systemName: symbol))
       .layoutDecoration()
-      .font(.footnote.weight(.regular))
+      .font(.system(size: titleMarkSize))
       .foregroundStyle(.mutedForeground)
   }
 

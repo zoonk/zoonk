@@ -192,22 +192,29 @@ extension TypeStyle {
   /// The largest text size, from `size` down to the default one, at which the widest of `words`
   /// fits `width`; below the default size a title shrinks no further and the word wraps.
   func wholeWordsSize(
-    _ words: String, width: CGFloat, upTo size: DynamicTypeSize, legibility: LegibilityWeight?
+    _ words: String, width: CGFloat, upTo size: DynamicTypeSize, legibility: LegibilityWeight?,
+    trailingWidth: CGFloat = 0
   ) -> DynamicTypeSize {
     DynamicTypeSize.allCases.filter { $0 >= .large && $0 <= size }.reversed()
-      .first { widestWordWidth(words, at: $0, legibility: legibility) <= width }
+      .first {
+        widestWordWidth(words, at: $0, legibility: legibility, trailingWidth: trailingWidth)
+          <= width
+      }
       ?? min(size, .large)
   }
 
   func widestWordWidth(
-    _ words: String, at size: DynamicTypeSize, legibility: LegibilityWeight?
+    _ words: String, at size: DynamicTypeSize, legibility: LegibilityWeight?,
+    trailingWidth: CGFloat = 0
   ) -> CGFloat {
     let font = uiFont(size, legibility: legibility)
     let attributes: [NSAttributedString.Key: Any] = [.font: font, .kern: tracking * font.pointSize]
+    let pieces = words.split(whereSeparator: \.isWhitespace)
 
-    return words.split(whereSeparator: \.isWhitespace)
-      .map { ceil((String($0) as NSString).size(withAttributes: attributes).width) }
-      .max() ?? 0
+    return pieces.indices.map { index in
+      let width = ceil((String(pieces[index]) as NSString).size(withAttributes: attributes).width)
+      return index == pieces.indices.last ? width + trailingWidth : width
+    }.max() ?? 0
   }
 }
 
@@ -216,9 +223,11 @@ extension View {
   /// line, so a large text size never breaks a word in two. Without words, as for a `Text` built
   /// elsewhere, it wraps as text does.
   func wholeWords(
-    _ words: String?, in style: TypeStyle, alignment: Alignment = .leading
+    _ words: String?, in style: TypeStyle, alignment: Alignment = .leading,
+    trailingWidth: CGFloat = 0
   ) -> some View {
-    modifier(WholeWords(words: words, style: style, alignment: alignment))
+    modifier(
+      WholeWords(words: words, style: style, alignment: alignment, trailingWidth: trailingWidth))
   }
 }
 
@@ -226,6 +235,7 @@ private struct WholeWords: ViewModifier {
   let words: String?
   let style: TypeStyle
   let alignment: Alignment
+  let trailingWidth: CGFloat
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
@@ -246,7 +256,8 @@ private struct WholeWords: ViewModifier {
     guard let width else { return dynamicTypeSize }
 
     return style.wholeWordsSize(
-      words, width: width, upTo: dynamicTypeSize, legibility: legibility)
+      words, width: width, upTo: dynamicTypeSize, legibility: legibility,
+      trailingWidth: trailingWidth)
   }
 }
 
