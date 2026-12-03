@@ -263,7 +263,7 @@
   "plan_find_no_date": "fec68c0a38e3e023986b312bbd4eeb56cb971ffc1b5ce29ef7e73ed2ad11b3cd",
   "plan_finish_around": "3b66f8c61abce383877caf282b59f8511639131276af56d24c24fcb2bc6e84d8",
   "plan_finish_by": "743b8f63bf788bca436be1ad8a5344380ec0fc1e92ff7daa016b8aa238d43ea4",
-  "plan_finish_row": "998c056c7ed78b7a965a7a753b72c8c4e2c5ab3fa74e9b53be675e643a850c61",
+  "plan_finish_row": "865f1f15dca16a8ef3cc68eae195461c825adcf06ffc1529923a8918d664ce8f",
   "plan_finish_to_finish": "22bcc0e4da9da5d8862d4464d6f09a58f5c640e3b57fde940113b757299b5fa9",
   "plan_finish_working": "6bc7e1f77b7def511f9546fe8961127a1ed790a6711d3a3eafdd277475c52ca5",
   "plan_finish_years_plus": "e024c847cd8114d7b30f635e1d30dd8e56ca3f902fa6d6386bdf9efc283f5bf1",
@@ -679,8 +679,8 @@
     <string name="plan_mind_maps">Zihin haritaları</string>
     <string name="plan_your_plan">Planın</string>
     <string name="plan_exam_date">Sınav tarihi</string>
-    <!-- A row's label in Adjust plan beside when the plan ends, like "Finish  Jul 2027". -->
-    <string name="plan_finish_row">Bitir</string>
+    <!-- A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
+    <string name="plan_finish_row">Bitiş</string>
     <!-- The title of the sheet where the learner picks the day their plan should end by. -->
     <string name="plan_finish_by">Şu tarihe kadar</string>
     <string name="plan_daily_study_time">Günlük çalışma süresi</string>

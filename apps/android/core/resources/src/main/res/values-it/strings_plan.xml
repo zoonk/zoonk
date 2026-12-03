@@ -263,7 +263,7 @@
   "plan_find_no_date": "6efc18354b713085d382c2bea78c93ab49633c6ae902b1bd2640ede1a2435aa9",
   "plan_finish_around": "34ea5a09a4859e0abf89b13d25789390ba457675f786c25d3a1998606895764d",
   "plan_finish_by": "270bb1e657953392f2eb2fb88addf0b4533cac939793e614e84ac75a2f54d027",
-  "plan_finish_row": "f16caf0efdd4d5d7ba80a84b5abc3e9469030f8b517ee5216cdc0d683608ccf5",
+  "plan_finish_row": "649d458fcaaec2cacb468083669a042224cce45bea05d7810c3f733cd06eaf21",
   "plan_finish_to_finish": "aa7b518ed2b9bead48b5af688cd5a889e7170b075292a222da100474f60a7202",
   "plan_finish_working": "95060edd8a09356ea535846a2e150d0c2262a4b82f4c222ca24dbd412544f5d0",
   "plan_finish_years_plus": "cdb5543b1cd9dbdaff86bf16aceb6a57f16f2a8ff789e5822c764e5f957797d8",
@@ -691,8 +691,8 @@
     <string name="plan_mind_maps">Mappe mentali</string>
     <string name="plan_your_plan">Il tuo piano</string>
     <string name="plan_exam_date">Data dell’esame</string>
-    <!-- A row's label in Adjust plan beside when the plan ends, like "Finish  Jul 2027". -->
-    <string name="plan_finish_row">Termina</string>
+    <!-- A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
+    <string name="plan_finish_row">Fine</string>
     <!-- The title of the sheet where the learner picks the day their plan should end by. -->
     <string name="plan_finish_by">Completa entro</string>
     <string name="plan_daily_study_time">Tempo di studio giornaliero</string>
