@@ -65,6 +65,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMomentDay
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.pageListMargin
+import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.api.models.Memory
 import com.zoonk.api.models.MemoryCategory
 import com.zoonk.api.models.MemoryFact
@@ -109,7 +110,8 @@ fun MemoryScreen(
                     Modifier
                         .widthIn(max = COLUMN_WIDTH)
                         .fillMaxWidth()
-                        .padding(horizontal = pageListMargin(), vertical = 16.dp),
+                        .padding(horizontal = pageListMargin())
+                        .padding(top = pagePadding().calculateTopPadding(), bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
                 PageHeader(
