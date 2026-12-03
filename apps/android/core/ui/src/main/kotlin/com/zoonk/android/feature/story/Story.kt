@@ -172,12 +172,16 @@ fun Story(
         report(0)
     }
 
-    val arrives = remember(index, fresh) { fresh && drawn != index }
-    SideEffect { drawn = index }
+    val position = index.coerceAtMost(last)
+    val arrives = remember(index, position, fresh) { fresh && position == index && drawn != position }
+    SideEffect {
+        index = position
+        drawn = position
+    }
 
-    BackHandler(enabled = index > 0 || (hasOpening && index == 0)) { go(index - 1) }
+    BackHandler(enabled = position > 0 || (hasOpening && position == 0)) { go(position - 1) }
 
-    if (index == OPENING) {
+    if (position == OPENING) {
         opening?.invoke(
             StoryOpening(
                 after = beats.size + (if (hasEnd) 1 else 0),
@@ -192,21 +196,21 @@ fun Story(
         return
     }
 
-    val beat = beats.getOrNull(index)
+    val beat = beats.getOrNull(position)
     if (beat == null) {
         val story =
             StoryEnd(
                 arrives = arrives,
                 back = { go(beats.size - 1) }.takeIf { beats.isNotEmpty() || hasOpening },
                 total = total,
-                position = lead + index,
+                position = lead + position,
                 onClose = onClose,
             )
         end?.invoke(story)
         return
     }
 
-    val isLast = index == last && !hasEnd
+    val isLast = position == last && !hasEnd
     val wear =
         learnerBuddy?.let { owner ->
             host.wearGlasses?.let { put -> beat.glassesToWear(owner)?.let { glasses -> suspend { put(owner, glasses) } } }
@@ -215,15 +219,15 @@ fun Story(
     TaskScaffold(
         onClose = onClose,
         modifier = modifier,
-        title = { StepDots(total, lead + index) },
+        title = { StepDots(total, lead + position) },
         actions = headerActions,
         note = doneNote.takeIf { isLast },
         bottomBar = {
             BeatBar(
                 beat = beat,
-                canGoBack = index > 0 || hasOpening,
-                onBack = { go(index - 1) },
-                onNext = { if (index < last) go(index + 1) else onDone?.invoke() },
+                canGoBack = position > 0 || hasOpening,
+                onBack = { go(position - 1) },
+                onNext = { if (position < last) go(position + 1) else onDone?.invoke() },
                 busy = isLast && doneBusy,
                 lastActions = lastActions.takeIf { isLast },
                 second = secondAction,
