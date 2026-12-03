@@ -100,7 +100,6 @@ private fun unitStyle(style: TextStyle): SpanStyle =
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
-/** Digits in any script, and the separators between them ("1,292", "3.5", a range's "450–570"), are the number, with a "+" after them ("10+"). */
 internal fun readout(
     text: String,
     unit: SpanStyle,
@@ -124,7 +123,7 @@ private fun numberEnd(
     text: String,
     start: Int,
 ): Int {
-    val signed = text[start] in "+−-" && text.getOrNull(start + 1)?.isDigit() == true
+    val signed = text[start] in "~≈+−-" && text.getOrNull(start + 1)?.isDigit() == true
     if (!text[start].isDigit() && !signed) return start
     var end = if (signed) start + 1 else start
     while (end < text.length &&
