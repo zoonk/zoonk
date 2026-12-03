@@ -12,6 +12,7 @@ import com.zoonk.api.models.StudyBlockOpening
 import com.zoonk.api.models.StudyBlockOpeningTarget
 import com.zoonk.api.models.StudyBlockSkipInput
 import com.zoonk.api.models.StudyBlockSkipResult
+import com.zoonk.api.models.StudyCompletionStory
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
 import com.zoonk.api.models.StudySessionSummaryVisitInput
@@ -35,6 +36,8 @@ class FakeStudyApi : StudyApi {
     val summaryVisits = mutableListOf<UUID>()
     val summaryVisitKinds = mutableListOf<StudySessionSummaryVisitInput.Kind>()
     var sessionReads = 0
+    val storyReads = mutableListOf<CompletedStudyBlock>()
+    var story: StudyCompletionStory? = null
     var summaryReads = 0
     var firstSummaryVisit = true
     var summaryVisitGate: CompletableDeferred<Unit>? = null
@@ -71,6 +74,16 @@ class FakeStudyApi : StudyApi {
     ): AppRoute.Essay {
         writingStarts += blockId
         return AppRoute.Essay(blockId.toString(), writingStart)
+    }
+
+    override suspend fun blockStory(
+        session: AuthenticatedSession,
+        sessionId: UUID,
+        blockId: UUID,
+    ): StudyCompletionStory {
+        storyReads += CompletedStudyBlock(sessionId, blockId)
+        failures.removeFirstOrNull()?.let { throw it }
+        return requireNotNull(story)
     }
 
     override suspend fun openDay(

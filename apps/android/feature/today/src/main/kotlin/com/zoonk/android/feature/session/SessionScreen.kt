@@ -39,6 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AnalyticsEvent
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
@@ -52,6 +53,11 @@ import com.zoonk.android.feature.player.LessonNotWrittenNotice
 import com.zoonk.android.feature.player.LessonWriting
 import com.zoonk.android.feature.player.LessonWritingProgress
 import com.zoonk.android.feature.player.lessonWaitWords
+import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.StoryDots
+import com.zoonk.android.feature.story.StoryEnd
+import com.zoonk.android.feature.story.beats
+import com.zoonk.android.feature.story.shownBeats
 import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.feature.today.heldMinutes
 import com.zoonk.android.feature.today.stepsDone
@@ -83,6 +89,7 @@ import com.zoonk.android.ui.components.Stage
 import com.zoonk.android.ui.components.StageAlign
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
+import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusMoveTarget
@@ -243,19 +250,27 @@ private fun SavedDay(
                             ?.kind,
                 )
             } else {
-                NextStop(
-                    viewModel = viewModel,
-                    day = session.toDayView(),
-                    step = step.toDayStep(),
-                    goalId = session.goalId,
-                    notWritten = opened?.let { app.studyOpener.notWritten(it.id) },
-                    alternative = session.blocks.firstOrNull { it.position == session.alternativePosition }?.toDayStep(),
-                    refresh = { app.studySessions.day[sessionId].refresh() },
-                    onStop = if (session.sessionBar.completed > 0) ({ viewModel.stop(sessionId) }) else null,
+                SessionReadback(
+                    session = session,
+                    blockId = route.blockId,
+                    store = app.studySessions,
                     navigator = navigator,
-                    warmUps = app.warmUps,
-                    skips = skips,
-                )
+                ) { story ->
+                    NextStop(
+                        viewModel = viewModel,
+                        day = session.toDayView(),
+                        step = step.toDayStep(),
+                        goalId = session.goalId,
+                        notWritten = opened?.let { app.studyOpener.notWritten(it.id) },
+                        alternative = session.blocks.firstOrNull { it.position == session.alternativePosition }?.toDayStep(),
+                        refresh = { resource.refresh() },
+                        onStop = if (session.sessionBar.completed > 0) ({ viewModel.stop(sessionId) }) else null,
+                        navigator = navigator,
+                        warmUps = app.warmUps,
+                        skips = skips,
+                        story = story,
+                    )
+                }
             }
         }
 
@@ -282,6 +297,55 @@ private fun StudyDay.saved(): StudySession? =
     }
 
 private fun StudySession.opened(blockId: String?): StudyBlock? = blocks.firstOrNull { it.id.toString() == blockId && it.status in OPEN }
+
+@Composable
+internal fun SessionReadback(
+    session: StudySession,
+    blockId: String?,
+    store: StudySessionStore,
+    navigator: AppNavigator,
+    next: @Composable (StoryEnd?) -> Unit,
+) {
+    val finished = session.blocks.firstOrNull { it.id.toString() == blockId && it.status == StudyBlock.Status.COMPLETED }
+    if (finished == null) {
+        next(null)
+        return
+    }
+
+    val resource = store.blockStories[CompletedStudyBlock(session.id, finished.id)]
+    val read by resource.collectShown()
+    when (val story = read) {
+        is LoadState.Loaded -> {
+            val beats = remember(story.value) { shownBeats(story.value.beats()) }
+            Story(
+                beats = beats,
+                live = false,
+                onClose = navigator::closeTask,
+                navigate = navigator::open,
+                goalId = session.goalId,
+                ending = next,
+            )
+        }
+
+        is LoadState.Failed -> {
+            if (story.error == ApiError.NotFound) {
+                next(null)
+            } else {
+                TaskScaffold(onClose = navigator::closeTask) { padding ->
+                    LoadFailedMessage(onRetry = resource::invalidate, modifier = Modifier.padding(padding))
+                }
+            }
+        }
+
+        LoadState.Empty -> {
+            next(null)
+        }
+
+        else -> {
+            SessionLoading(navigator::closeTask)
+        }
+    }
+}
 
 @Composable
 private fun SessionSummaryContent(
@@ -402,6 +466,7 @@ internal fun NextStop(
     navigator: AppNavigator,
     warmUps: WarmUpStore,
     skips: StudyBlockSkipViewModel? = null,
+    story: StoryEnd? = null,
 ) {
     ResultScreen {
         val limit = day.held?.takeIf { step.position == day.nextPosition }?.reached()
@@ -469,6 +534,7 @@ internal fun NextStop(
         TaskScaffold(
             onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else navigator.closeTask() },
             modifier = Modifier.onFocusChanged { screenFocused = it.hasFocus }.then(guessing),
+            title = { story?.let { StoryDots(it) } },
             actions = {
                 if (skips != null && goalId != null && step.skip == StudyBlock.Skip.OFFER) {
                     TaskBlockMenu(
@@ -482,7 +548,8 @@ internal fun NextStop(
                     instead != null ||
                     limit != null ||
                     onStop != null ||
-                    viewModel.failed != null
+                    viewModel.failed != null ||
+                    story?.back != null
                 ) {
                     {
                         TaskActionBar {
@@ -492,7 +559,7 @@ internal fun NextStop(
                                 else -> Unit
                             }
                             OpeningWaitLine(opening)
-                            TaskActions { main ->
+                            TaskActions(back = story?.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
                                 onStop?.let {
                                     OutlinedButton(
                                         busy = viewModel.busy == SessionAction.Stop,

@@ -45,7 +45,9 @@ class SessionMover(
     private val mutableMove = MutableStateFlow(SessionMove())
     val move: StateFlow<SessionMove> = mutableMove.asStateFlow()
 
-    fun continueSession() = move(SessionStep.Continue) { steps.continueSession(sessionId) }
+    fun continueSession() = continueWith { steps.continueSession(sessionId) }
+
+    fun continueWith(start: suspend () -> MutationResult<AppRoute>) = move(SessionStep.Continue, start)
 
     fun stop() = move(SessionStep.Stop) { steps.stop(sessionId) }
 
