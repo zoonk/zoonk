@@ -76,7 +76,7 @@ class StoryUpNextScreenshots {
 
     @Test
     @Config(qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 2f)
-    fun testOutNextChapterLargeText() = capture("test-out-next-chapter-font200", offer = false)
+    fun testOutNextChapterLargeText() = capture("test-out-next-chapter-font200", verifyRow = true)
 
     @Test
     @Config(qualifiers = "w390dp-h850dp-xxhdpi")

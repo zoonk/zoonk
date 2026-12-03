@@ -24,7 +24,6 @@ import com.zoonk.android.feature.story.UpNextStory
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.NextStopState
 import com.zoonk.android.ui.components.OutlinedButton
@@ -170,6 +169,5 @@ internal fun StopForTodayButton(
         modifier = if (hasBack) Modifier.wrappingTaskAction() else Modifier,
         busy = busy,
         enabled = enabled,
-        leadingIcon = { ButtonIcon(R.drawable.ic_stop_circle) },
     ) { Text(stringResource(R.string.session_next_stop)) }
 }
