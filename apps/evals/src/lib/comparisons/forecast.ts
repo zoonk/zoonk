@@ -1,6 +1,11 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import { getCallCost } from "../cost";
+import { keySolveFile } from "../key-check";
+import { checkFile, keySolvePrompt } from "./checks";
 import { pricesFor } from "./reader-prices";
-import { type Manifest, type Reader } from "./schemas";
+import { type Manifest, type Reader, checkSchema } from "./schemas";
+import { directory, readOptional } from "./storage";
 
 export const DEFAULT_RESERVE_READ_CAP = 2;
 
@@ -105,29 +110,112 @@ export async function forecastReads(
   return selection.readers.map(estimate);
 }
 
-export function confirmForecast(
-  byReader: Awaited<ReturnType<typeof forecastReads>>,
-  generation: number | null,
-  limit: number,
-  confirm: boolean,
-) {
+async function paidKeySolves(taskId: string) {
+  const comparisons = path.dirname(directory(taskId, "index"));
+
+  const files = await Array.fromAsync(
+    fs.glob(path.join(comparisons, "*", "checks", "*-keys.json")),
+  );
+
+  const records = await Promise.all(files.map((file) => readOptional(file, checkSchema)));
+  return records.flatMap((record) => (record && record.costUsd > 0 ? [record.costUsd] : []));
+}
+
+async function exists(file: string) {
+  try {
+    await fs.access(file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function forecastKeySolves({
+  generate,
+  manifest,
+  slots,
+}: {
+  generate: boolean;
+  manifest: Pick<Manifest, "cases" | "id" | "requiresAnswerKeyCheck" | "taskId">;
+  slots: Manifest["runsCompared"];
+}) {
+  if (!manifest.requiresAnswerKeyCheck) {
+    return 0;
+  }
+
+  const needed = await Promise.all(
+    slots.flatMap((slot) =>
+      (["incumbent", "challenger"] as const).map(async (side) => {
+        const output = slot[side];
+        const frozen = manifest.cases.find((item) => item.id === slot.caseId);
+
+        if (!output || !frozen) {
+          return side === "challenger" && generate;
+        }
+
+        const solved = await Promise.all([
+          exists(`${checkFile(manifest, { ...slot, side })}-keys.json`),
+          exists(
+            keySolveFile({
+              outputHash: output.hash,
+              prompt: keySolvePrompt(frozen),
+              taskId: manifest.taskId,
+            }),
+          ),
+        ]);
+
+        return !solved.some(Boolean);
+      }),
+    ),
+  );
+
+  const pending = needed.filter(Boolean).length;
+
+  if (pending === 0) {
+    return 0;
+  }
+
+  const history = await paidKeySolves(manifest.taskId);
+
+  return history.length === 0
+    ? null
+    : (pending * history.reduce((sum, cost) => sum + cost, 0)) / history.length;
+}
+
+export function confirmForecast({
+  answerKeys,
+  byReader,
+  confirm,
+  generation,
+  limit,
+}: {
+  answerKeys: number | null;
+  byReader: Awaited<ReturnType<typeof forecastReads>>;
+  confirm: boolean;
+  generation: number | null;
+  limit: number;
+}) {
   const usd =
     (generation ?? 0) +
+    (answerKeys ?? 0) +
     byReader.reduce((accumulator, record) => accumulator + record.estimatedUsd, 0);
 
   process.stdout.write(
     `${JSON.stringify({
       forecast: {
+        answerKeys,
         byReader,
         conditional:
-          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Seat reads cost $0 on the gateway when they succeed. The estimate includes gateway fallback for every seat read. Answer-key solves and verification are additional.",
+          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Seat reads cost $0 on the gateway when they succeed. The estimate includes gateway fallback for every seat read. Answer keys are priced at the task's measured cost per solve, and a solve an earlier comparison already paid for is free. Verification is additional.",
         generation,
         initialGatewayUsd: usd,
       },
     })}\n`,
   );
 
-  if ((generation === null || usd > limit) && !confirm) {
-    throw new Error("Forecast exceeds --limit-usd. Confirm with --confirm.");
+  if ((generation === null || answerKeys === null || usd > limit) && !confirm) {
+    throw new Error(
+      "Forecast exceeds --limit-usd or has no measured cost to go on. Confirm with --confirm.",
+    );
   }
 }

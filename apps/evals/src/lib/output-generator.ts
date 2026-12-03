@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from "node:util";
 import { RUNS_PER_TEST_CASE } from "@/tasks";
 import { GatewayError } from "@ai-sdk/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
@@ -27,7 +28,7 @@ import {
  * Few enough calls in flight that one run doesn't queue behind itself at the
  * provider, so p50 and p95 measure the model instead of our own burst.
  */
-const GENERATION_CONCURRENCY = 4;
+export const GENERATION_CONCURRENCY = 4;
 
 function getTaskRunner({ model, task }: { model: ModelConfig; task: RegisteredTask }) {
   if (model.kind !== "evaluation") {
@@ -104,8 +105,9 @@ async function generateOutputForTestCase({
     (error: unknown) => {
       failed.push({
         billed,
-        message: (error instanceof Error ? error.message : String(error))
+        message: stripVTControlCharacters(error instanceof Error ? error.message : String(error))
           .replaceAll(/\s+/gu, " ")
+          .trim()
           .slice(0, 300),
         reason: getFailureReason(error),
         testCaseId,
@@ -281,7 +283,7 @@ async function generateModelOutputs({
   }
 
   const failed: FailedAttempt[] = [];
-  const sourceHash = generationSourceHash();
+  const sourceHash = await generationSourceHash(task.id);
 
   const results = await settleWithConcurrency({
     concurrency: GENERATION_CONCURRENCY,
@@ -333,11 +335,14 @@ export async function generateComparisonRun(args: {
       throw error;
     }
 
+    logError(`Generation failed for ${attempt.testCaseId}: ${attempt.message}`);
+
     return {
       costUsd: getFailedRunsCost({
         failedRuns: [{ testCaseId: attempt.testCaseId, ...toRunCalls(attempt.billed) }],
         prices: GATEWAY_PRICES,
       }),
+      message: attempt.message,
       output: null,
       reason: attempt.reason,
     } as const;

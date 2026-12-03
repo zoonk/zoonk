@@ -4,12 +4,12 @@ import { isNearSolidImage } from "@zoonk/core/images/image-quality";
 import z from "zod";
 import { runInOrder } from "../concurrency";
 import { checkImageEdges } from "../image-edges";
-import { solveAnswerKeys } from "../key-check";
+import { keySolveFile, solveAnswerKeys } from "../key-check";
 import { type CodeCheckResult, type RegisteredTask } from "../types";
 import { uncheckedAnswerKeys } from "./decision";
 import { hash } from "./identity";
 import { lessonBlockingProblems } from "./lesson-save-check";
-import { type Comparison, checkSchema } from "./schemas";
+import { type Comparison, type Manifest, checkSchema } from "./schemas";
 import { directory, readOptional, writeRecord } from "./storage";
 
 function possibleZeroKeyRuns(comparison: Comparison) {
@@ -26,18 +26,47 @@ function possibleZeroKeyRuns(comparison: Comparison) {
   );
 }
 
+export function checkFile(
+  manifest: Pick<Manifest, "id" | "taskId">,
+  base: { caseId: string; run: number; side: "incumbent" | "challenger" },
+) {
+  return path.join(
+    directory(manifest.taskId, manifest.id),
+    "checks",
+    hash(JSON.stringify({ caseId: base.caseId, run: base.run, side: base.side })),
+  );
+}
+
+export function keySolvePrompt(frozen: Manifest["cases"][number]) {
+  return JSON.stringify({
+    expectations: frozen.expectations,
+    id: frozen.id,
+    language: frozen.language,
+    userInput: frozen.input,
+  });
+}
+
 async function solveKeys({
   checks,
   locators,
+  outputHash,
   prompt,
+  taskId,
 }: {
   checks: CodeCheckResult;
   locators: string[];
+  outputHash: string;
   prompt: string;
+  taskId: string;
 }) {
   return locators.length === 0
     ? { costUsd: 0, keyFlaws: [] }
-    : solveAnswerKeys({ locators, output: checks.keySolveOutput ?? checks.judgedOutput, prompt });
+    : solveAnswerKeys({
+        file: keySolveFile({ outputHash, prompt, taskId }),
+        locators,
+        output: checks.keySolveOutput ?? checks.judgedOutput,
+        prompt,
+      });
 }
 
 export async function checkRuns(task: RegisteredTask | null, comparison: Comparison) {
@@ -94,12 +123,7 @@ export async function checkRuns(task: RegisteredTask | null, comparison: Compari
       }
 
       const base = { caseId: run.caseId, run: run.run, side };
-
-      const prefix = path.join(
-        directory(task.id, manifest.id),
-        "checks",
-        hash(JSON.stringify(base)),
-      );
+      const prefix = checkFile(manifest, base);
 
       const output = comparison.outputs[slot.hash];
 
@@ -182,7 +206,9 @@ export async function checkRuns(task: RegisteredTask | null, comparison: Compari
       const { keyFlaws, costUsd } = await solveKeys({
         checks,
         locators,
-        prompt: JSON.stringify(testCase),
+        outputHash: slot.hash,
+        prompt: keySolvePrompt(frozen),
+        taskId: task.id,
       });
 
       await writeRecord(`${prefix}-keys.json`, checkSchema, {
