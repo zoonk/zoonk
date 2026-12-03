@@ -18,7 +18,7 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { SheetRow } from "../_components/sheet-row";
-import { StandingMark, StandingRings } from "../_components/standing-row";
+import { StandingRowContent } from "../_components/standing-row";
 import { useLearnRoutes } from "../learn-context";
 import { MissionsSheet } from "../missions/missions-sheet";
 import { getLessonAllowance } from "./today-cap";
@@ -134,15 +134,17 @@ function TodayStandingRow() {
 
   return (
     <SheetRow
-      icon={<StandingMark standing={standing.kind} />}
-      title={standing.title}
-      trailing={
-        <StandingRings
+      label={
+        <StandingRowContent
           days={days}
           localDate={localDate}
           markedDate={today.weeklyActivities?.[0]?.date}
-        />
+          standing={standing.kind}
+        >
+          {standing.title}
+        </StandingRowContent>
       }
+      title={standing.title}
     >
       <div className="flex flex-col gap-6">
         <TodayWeekSheet />

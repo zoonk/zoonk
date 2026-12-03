@@ -1,12 +1,11 @@
 "use client";
 
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CalendarCheckIcon, CalendarClockIcon, FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type StudySession } from "../session/session-types";
 import {
-  ListRowButton,
+  ListRowBody,
   ListRowContent,
   ListRowIcon,
   ListRowLeading,
@@ -37,12 +36,10 @@ function isSameDay(left: Date, right: Date | null | undefined): boolean {
  * something of its own, such as the week's Trickster: a dot in its ring.
  */
 function WeekRings({
-  className,
   days,
   localDate,
   markedDate,
 }: {
-  className?: string;
   days: readonly WeekDay[];
   localDate: Date;
   markedDate?: Date | null;
@@ -50,7 +47,7 @@ function WeekRings({
   return (
     <span
       aria-hidden="true"
-      className={cn("flex shrink-0 items-center gap-1.5 pb-1.5", className)}
+      className="flex shrink-0 items-center gap-1.5 pb-1.5"
       data-slot="week-rings"
     >
       {days.map((day) => (
@@ -73,7 +70,7 @@ function WeekRings({
 }
 
 /** Where the learner stands, as the row's mark: amber when behind. */
-export function StandingMark({ standing = "onTrack" }: { standing?: Standing }) {
+function StandingMark({ standing = "onTrack" }: { standing?: Standing }) {
   const Mark = MARK[standing];
 
   return (
@@ -84,13 +81,11 @@ export function StandingMark({ standing = "onTrack" }: { standing?: Standing }) 
 }
 
 /** The week at the row's end; a screen reader gets it as a count of the days studied. */
-export function StandingRings({
-  className,
+function StandingRings({
   days,
   localDate,
   markedDate,
 }: {
-  className?: string;
   days: readonly WeekDay[];
   localDate: Date;
   markedDate?: Date | null;
@@ -99,7 +94,7 @@ export function StandingRings({
 
   return (
     <>
-      <WeekRings className={className} days={days} localDate={localDate} markedDate={markedDate} />
+      <WeekRings days={days} localDate={localDate} markedDate={markedDate} />
       <span className="sr-only">
         {t("{count, plural, one {# day studied this week} other {# days studied this week}}", {
           count: days.filter((day) => day.studied).length,
@@ -109,46 +104,33 @@ export function StandingRings({
   );
 }
 
-/**
- * Where the learner stands, as one row that opens the week: its mark, the standing as the row's
- * words (`children`: "Up to date", "Behind", "Day 1"), and the week's rings at its end.
- */
-export function StandingRow({
+/** The standing and its week, laid out the same in both rows that open it. */
+export function StandingRowContent({
   children,
-  className,
   days,
   localDate,
   markedDate,
   standing,
-  ...props
-}: Omit<React.ComponentProps<typeof ListRowButton>, "chevron"> & {
+}: {
+  children: React.ReactNode;
   days: readonly WeekDay[];
   localDate: Date;
   markedDate?: Date | null;
-  standing?: Standing;
+  standing: Standing;
 }) {
   return (
-    <ListRowButton
-      chevron={false}
-      className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] gap-y-0 pb-2", className)}
-      data-standing={standing}
-      {...props}
-    >
+    <>
       <ListRowLeading>
         <StandingMark standing={standing} />
       </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{children}</ListRowTitle>
-      </ListRowContent>
-      <RowChevron />
-      <ListRowTrailing className="col-span-full">
-        <StandingRings
-          className="w-full justify-between"
-          days={days}
-          localDate={localDate}
-          markedDate={markedDate}
-        />
-      </ListRowTrailing>
-    </ListRowButton>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle>{children}</ListRowTitle>
+        </ListRowContent>
+        <ListRowTrailing>
+          <StandingRings days={days} localDate={localDate} markedDate={markedDate} />
+        </ListRowTrailing>
+      </ListRowBody>
+    </>
   );
 }
