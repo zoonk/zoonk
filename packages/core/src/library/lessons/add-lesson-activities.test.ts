@@ -281,8 +281,8 @@ describe(advanceLessonActivitiesDraft, () => {
     });
   });
 
-  it("leaves out an activity the check flags", async () => {
-    const { lesson } = await publishLesson();
+  it("keeps published-screen findings when the check rejects the only new activity", async () => {
+    const { lesson, steps } = await publishLesson();
     mockPlan();
     mockWrite(runner());
 
@@ -292,6 +292,7 @@ describe(advanceLessonActivitiesDraft, () => {
     ]);
 
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual({
+      findings: [{ problem: "The hook's start is −2. Fix: Say −3.", stepId: steps[0]?.id }],
       lessonId: lesson.id,
       reason: expect.stringContaining(`The check flagged screen ${PRACTICE + 1}`),
       status: "skipped",

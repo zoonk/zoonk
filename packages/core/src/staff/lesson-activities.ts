@@ -231,9 +231,9 @@ export async function resumeLessonActivitiesJob(
     : { message: "No drafting job with that id.", status: "notFound" };
 }
 
-/** A job's progress; once it ended, why each lesson was skipped or failed. */
 type LessonIssue = { lessonId: string; reason: string | null };
 
+/** A job's progress; once it ended, why each lesson was skipped or failed. */
 type JobRead = {
   job: LessonActivitiesJob;
   skipped: (LessonIssue & { findings?: unknown[] })[];

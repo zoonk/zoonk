@@ -255,7 +255,11 @@ export async function reviewStage(
   const dropped = [...codeDropped, ...reviewed.dropped];
 
   if (reviewed.kept.size === 0) {
-    return done({ ...state, costUsd, outcome: skipped(lessonId, dropped.join(" ")) });
+    return done({
+      ...state,
+      costUsd,
+      outcome: { ...skipped(lessonId, dropped.join(" ")), findings: reviewed.findings },
+    });
   }
 
   const added = state.plan.changes
