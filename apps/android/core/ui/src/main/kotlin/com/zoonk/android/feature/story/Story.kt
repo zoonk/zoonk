@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.story
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -18,8 +19,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.zoonk.android.R
@@ -338,7 +341,11 @@ private fun BeatBar(
     val choice = wear.takeUnless { chosen }
 
     TaskActionBar {
-        if (wearFailed && choice != null) SuggestionSaveError()
+        if (wear != null) {
+            Box(if (wearFailed && choice != null) Modifier else Modifier.clearAndSetSemantics {}.drawWithContent {}) {
+                SuggestionSaveError()
+            }
+        }
         TaskActions(back = { StepBackButton(onClick = onBack, enabled = canGoBack) }) { main ->
             if (choice != null) {
                 OutlinedButton(onClick = leave, enabled = !wearing) { Text(stringResource(R.string.ceremony_not_now)) }
