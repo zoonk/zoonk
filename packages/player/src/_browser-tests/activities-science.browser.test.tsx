@@ -238,10 +238,14 @@ describe("science activities", () => {
     await expectVerdict("Correct!");
   });
 
-  it("labeled diagram: a checked board shows every spot above the bar on a phone", async () => {
+  it("labeled diagram: a checked board shows every spot above the bar and keeps its left-over names still", async () => {
     await atViewport({ height: 844, width: 390 }, async () => {
       openActivity({ template: "labeledDiagram" });
       await labelSpots(HEART_SPOTS.toReversed());
+
+      const leftOverItem = page.getByText("Pulmonary valve").element().closest("li");
+      const before = { left: leftOverItem?.offsetLeft, top: leftOverItem?.offsetTop };
+
       await checkActivity();
       await expectVerdict("Not quite");
 
@@ -256,7 +260,12 @@ describe("science activities", () => {
         .toBe(true);
 
       const leftOver = page.getByRole("list", { name: "Names left over" });
+      await expect.element(leftOver.getByText("Pulmonary valve")).toBeVisible();
       await expect.element(leftOver.getByRole("button")).not.toBeInTheDocument();
+      expect(leftOver.element().closest("[inert]")).not.toBeNull();
+
+      const after = page.getByText("Pulmonary valve").element().closest("li");
+      expect({ left: after?.offsetLeft, top: after?.offsetTop }).toStrictEqual(before);
     });
   });
 
