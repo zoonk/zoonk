@@ -527,8 +527,6 @@ extension HorizontalAlignment {
 struct BlockRow: View {
   @Environment(TodayStore.self) private var today
 
-  private static let titleMarkSize: CGFloat = 13
-
   let block: StudyBlock
   let view: TodayView?
   let isNext: Bool
@@ -538,6 +536,9 @@ struct BlockRow: View {
   var failed = false
 
   var body: some View {
+    let title = BlockRowTitle(words: block.displayTitle, marks: titleMarks)
+    let titleStyle: TypeStyle = isNext ? .nextBlockTitle : .rowTitle
+
     RowLayout(
       alignment: failed ? .firstTextBaseline : .center,
       valuePart: isLocked ? .glyphs : .text(Text(studyDuration(minutes: block.estimatedMinutes)))
@@ -546,12 +547,9 @@ struct BlockRow: View {
     } words: {
       VStack(alignment: .leading, spacing: 2) {
         title
-          .layoutPart(.label, text: Text(verbatim: block.displayTitle))
-          .typeStyle(isNext ? .nextBlockTitle : .rowTitle)
+          .typeStyle(titleStyle)
+          .wholeWords(block.displayTitle, in: titleStyle, trailingWidth: title.trailingWidth)
           .foregroundStyle(block.isFinished || isLocked ? .mutedForeground : .primary)
-          .wholeWords(
-            block.displayTitle, in: isNext ? .nextBlockTitle : .rowTitle,
-            trailingWidth: CGFloat(titleMarks.count) * 20)
 
         if failed {
           FailureLine(
@@ -574,28 +572,9 @@ struct BlockRow: View {
         ? Text("Next", tableName: "Today", comment: "The day's next block") : Text(verbatim: ""))
   }
 
-  /// The title, then why it's back (main's `BackAgainMark`) or the draft waiting in it, as small
-  /// marks in its last line.
-  private var title: Text {
-    let gap = Text(verbatim: "\u{00A0}\u{2060}")
-      .layoutDecoration()
-      .font(.system(size: Self.titleMarkSize))
-    return titleMarks.reduce(Text(verbatim: block.displayTitle)) { line, symbol in
-      Text("\(line)\(gap)\(Self.titleMark(symbol))")
-    }
-  }
-
   private var titleMarks: [String] {
     [block.remedialLine == nil ? nil : "repeat", block.hasWritingDraft == true ? "doc.text" : nil]
       .compactMap { $0 }
-  }
-
-  /// Main's title marks: quiet, the size of a row's icon whatever the title's size.
-  private static func titleMark(_ symbol: String) -> Text {
-    Text(Image(systemName: symbol))
-      .layoutDecoration()
-      .font(.system(size: titleMarkSize))
-      .foregroundStyle(.mutedForeground)
   }
 
   private var isLocked: Bool {
@@ -690,6 +669,44 @@ struct BlockRow: View {
           .frame(minWidth: 20)
       }
     }
+  }
+}
+
+private struct BlockRowTitle: View {
+  @Environment(\.typeStyle) private var style
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
+
+  let words: String
+  let marks: [String]
+
+  private static let gap = "\u{00A0}\u{2060}"
+
+  var body: some View {
+    let label = Text(verbatim: words)
+    let font = style.uiFont(dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+    let gap = Text(verbatim: Self.gap).layoutDecoration()
+    let title = symbols(for: font).reduce(label) { title, image in
+      let insets = image.alignmentRectInsets
+      let centerFromBottom = (image.size.height - insets.top + insets.bottom) / 2
+      let centered = image.withBaselineOffset(fromBottom: centerFromBottom - font.xHeight / 2)
+      let mark = Text(Image(uiImage: centered).renderingMode(.template))
+        .layoutDecoration()
+        .foregroundStyle(.mutedForeground)
+      return Text("\(title)\(gap)\(mark)")
+    }
+
+    title.layoutPart(.label, text: label)
+  }
+
+  func trailingWidth(_ font: UIFont) -> CGFloat {
+    let gap = (Self.gap as NSString).size(withAttributes: [.font: font]).width
+    return symbols(for: font).reduce(0) { $0 + gap + $1.size.width }
+  }
+
+  private func symbols(for font: UIFont) -> [UIImage] {
+    let configuration = UIImage.SymbolConfiguration(pointSize: font.pointSize, weight: .regular)
+    return marks.compactMap { UIImage(systemName: $0, withConfiguration: configuration) }
   }
 }
 

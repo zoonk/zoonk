@@ -193,7 +193,7 @@ extension TypeStyle {
   /// fits `width`; below the default size a title shrinks no further and the word wraps.
   func wholeWordsSize(
     _ words: String, width: CGFloat, upTo size: DynamicTypeSize, legibility: LegibilityWeight?,
-    trailingWidth: CGFloat = 0
+    trailingWidth: (UIFont) -> CGFloat = { _ in 0 }
   ) -> DynamicTypeSize {
     DynamicTypeSize.allCases.filter { $0 >= .large && $0 <= size }.reversed()
       .first {
@@ -205,7 +205,7 @@ extension TypeStyle {
 
   func widestWordWidth(
     _ words: String, at size: DynamicTypeSize, legibility: LegibilityWeight?,
-    trailingWidth: CGFloat = 0
+    trailingWidth: (UIFont) -> CGFloat = { _ in 0 }
   ) -> CGFloat {
     let font = uiFont(size, legibility: legibility)
     let attributes: [NSAttributedString.Key: Any] = [.font: font, .kern: tracking * font.pointSize]
@@ -213,7 +213,7 @@ extension TypeStyle {
 
     return pieces.indices.map { index in
       let width = ceil((String(pieces[index]) as NSString).size(withAttributes: attributes).width)
-      return index == pieces.indices.last ? width + trailingWidth : width
+      return index == pieces.indices.last ? width + trailingWidth(font) : width
     }.max() ?? 0
   }
 }
@@ -224,7 +224,7 @@ extension View {
   /// elsewhere, it wraps as text does.
   func wholeWords(
     _ words: String?, in style: TypeStyle, alignment: Alignment = .leading,
-    trailingWidth: CGFloat = 0
+    trailingWidth: @escaping (UIFont) -> CGFloat = { _ in 0 }
   ) -> some View {
     modifier(
       WholeWords(words: words, style: style, alignment: alignment, trailingWidth: trailingWidth))
@@ -235,7 +235,7 @@ private struct WholeWords: ViewModifier {
   let words: String?
   let style: TypeStyle
   let alignment: Alignment
-  let trailingWidth: CGFloat
+  let trailingWidth: (UIFont) -> CGFloat
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
