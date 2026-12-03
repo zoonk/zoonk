@@ -48,11 +48,11 @@ const movedPageRedirects = localePrefixes.flatMap((prefix) => [
 /** Link previews made before share cards moved still hold their old addresses. */
 const oldShareCardRedirects = localePrefixes.flatMap((prefix) => [
   { destination: `${prefix}/share-card`, permanent: true, source: `${prefix}/opengraph-image` },
-  {
+  ...["", "/ch/:chapter", "/ch/:chapter/l/:lesson"].map((page) => ({
     destination: `${prefix}/b/:brand/c/:course/share-card`,
     permanent: true,
-    source: `${prefix}/b/:brand/c/:course/:rest*/opengraph-image-:id`,
-  },
+    source: `${prefix}/b/:brand/c/:course${page}/opengraph-image-:id`,
+  })),
 ]);
 
 /** Its URL carries a token that turns a learner's email reminders off. */
