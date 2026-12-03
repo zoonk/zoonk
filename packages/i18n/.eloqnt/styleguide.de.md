@@ -68,6 +68,7 @@
 - “Overview” (course level): “Überblick”
 - “Focus test”: “Fokustest”
 - “Weekly summary”: “Wochenrückblick”
+- “Memory” (what Zoonk remembers about the learner): “Gedächtnis” (“Gedächtnis einschalten”, “Gedächtnis aktualisiert:”); one remembered fact: “Eintrag”. Never “Erinnerungen”, which is “Reminders”
 - “Full review”: “Vollständige Wiederholung”
 - “Purple belt”: “Lila Gürtel”, not “Violett”
 

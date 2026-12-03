@@ -83,7 +83,11 @@ export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
     ],
     siblings: {
       slugs: ["school-and-college", "exam-prep", "career-change", "mind-maps", "study-plan"],
-      title: t("What your own material works with"),
+      title: t({
+        description:
+          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
+        message: "What your own material works with",
+      }),
     },
     title: t("Your own material: a study plan from your PDFs and notes | Zoonk"),
   };

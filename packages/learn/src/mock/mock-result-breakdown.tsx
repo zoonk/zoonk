@@ -31,12 +31,13 @@ function useRightOf() {
   const number = useMockNumber();
 
   return ({ correct, total }: { correct: number; total: number }) =>
-    t("{correct} of {total}", { correct: number(correct), total: String(total) });
+    t("{correct} of {total}", { correct: number(correct), total: number(total) });
 }
 
 export function useMockRange() {
   const formatRange = useFormatRange();
-  return ({ high, low }: { high: number; low: number }) => formatRange(String(low), String(high));
+  const number = useMockNumber();
+  return ({ high, low }: { high: number; low: number }) => formatRange(number(low), number(high));
 }
 
 const TOPICS_SHOWN = 5;

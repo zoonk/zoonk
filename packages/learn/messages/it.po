@@ -819,9 +819,7 @@ msgctxt "N2IrpM"
 msgid "Confirm"
 msgstr "Conferma"
 
-#. A row's label beside when the plan ends, like "Finish  Jul 2027".
 #: src/_components/question-actions.tsx
-#: src/plan/plan-date.tsx
 #: src/session/question-block/block-finish-ready.tsx
 #: src/session/summary/day-end.tsx
 #: src/session/summary/day-stopped.tsx
@@ -2747,11 +2745,11 @@ msgctxt "87sCkU"
 msgid "His shield held"
 msgstr "Lo scudo ha retto"
 
-#. In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first.
+#. In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Call him by the name the rest of the app gives him. The number is drawn large wherever your language puts it.
 #: src/checkpoints/duel-band.tsx
-msgctxt "3KbNEP"
-msgid "{count, plural, one {# more and he wins} other {# more and he wins}}"
-msgstr "{count, plural, one {# errore in più e vince} other {# errori in più e vince}}"
+msgctxt "0AJeBG"
+msgid "{count, plural, one {# more and the Trickster wins} other {# more and the Trickster wins}}"
+msgstr "{count, plural, one {Ancora # errore e vince il Briccone} other {Ancora # errori e vince il Briccone}}"
 
 #. In a quiz duel against a character called the Trickster: the learner's right answer hit his shield. One short word, as in a game.
 #: src/checkpoints/duel-band.tsx
@@ -3453,12 +3451,6 @@ msgstr "Date stimate"
 msgctxt "TEnkdT"
 msgid "From past editions. We'll tell you when the official dates are out."
 msgstr "In base alle edizioni precedenti. Ti avviseremo quando usciranno le date ufficiali."
-
-#. After the number of days until the exam, which is drawn large before it, as in “14 days left”. The number isn't part of this text.
-#: src/exam/exam-hero.tsx
-msgctxt "dU77kL"
-msgid "{days, plural, one {day left} other {days left}}"
-msgstr "{days, plural, one {giorno rimanente} other {giorni rimanenti}}"
 
 #: src/exam/exam-hero.tsx
 #: src/mock/mock-intro.tsx
@@ -10547,6 +10539,13 @@ msgctxt "3VeTk-"
 msgid "{month} for now. Pick the day when you know it."
 msgstr "Per ora {month}. Indica il giorno quando lo saprai."
 
+#. A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”).
+#: src/plan/plan-date.tsx
+msgctxt "planFinishRow"
+msgid "Finish"
+msgstr "Fine"
+
+#. The title of the sheet where the learner picks the date their plan should end by: name that date, never a button (German “Enddatum”, Portuguese “Data de término”).
 #: src/plan/plan-date.tsx
 msgctxt "HoIkXu"
 msgid "Finish by"
@@ -12624,6 +12623,7 @@ msgctxt "Qv3p-N"
 msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}}"
 msgstr "{completed, plural, =0 {# completate su {total}} one {# su {total} completata} other {# su {total} completate}}"
 
+#. The study time left today, such as “25 min left”: {time} is always a duration, drawn large wherever your language puts it.
 #: src/session/session-queue.tsx
 #: src/session/summary/day-stopped.tsx
 #: src/today/today-day-progress.tsx
@@ -14163,10 +14163,11 @@ msgctxt "HZneUP"
 msgid "{topic} · {from} to {to}"
 msgstr "{topic} · da {from} a {to}"
 
+#. A score estimate on its scale, such as “54–61 of 100”: <big> is drawn large and the rest small beside it. Put the scale where your language says it, before or after the score.
 #: src/writing/points-readout.tsx
-msgctxt "j8q20J"
-msgid "of {max}"
-msgstr "su {max}"
+msgctxt "1OFkqD"
+msgid "<big>{score}</big> of {max}"
+msgstr "<big>{score}</big> su {max}"
 
 #. Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.
 #: src/writing/writing-choice.tsx

@@ -89,7 +89,11 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
         "spaced-review",
         "mistake-review",
       ],
-      title: t("What your study plan works with"),
+      title: t({
+        description:
+          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
+        message: "What your study plan works with",
+      }),
     },
     title: t("Study plan: a plan for each day that fits your time | Zoonk"),
   };

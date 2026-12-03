@@ -91,7 +91,11 @@ export async function getFeatureNames(): Promise<Record<FeatureSlug, PageName>> 
       }),
     },
     "personal-tutor": {
-      line: t("Ask about the question you're on"),
+      line: t({
+        description:
+          "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
+        message: "Ask about the question you're on",
+      }),
       name: t({
         description:
           "The page's name, as people search for it: help you can ask for while studying.",

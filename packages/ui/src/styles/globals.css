@@ -1013,12 +1013,31 @@
   @apply bg-primary text-primary-foreground;
 }
 
+/*
+ * A big title's word can be wider than a phone's column in German, Polish or Turkish
+ * ("Prüfungsvorbereitung"). Only long words hyphenate, by the page's `lang`, so a title that fits
+ * keeps its words whole. A browser without the language's hyphenation (Turkish in some) still fits
+ * the word because big titles step down a size on the narrowest phones; a word longer than that
+ * breaks at the column rather than running off the screen.
+ */
+@utility long-words {
+  hyphens: auto;
+  hyphenate-limit-chars: 14 6 5;
+  overflow-wrap: break-word;
+}
+
 @utility text-display {
+  @apply long-words;
   font-size: 2.5rem;
   line-height: 2.75rem;
   font-weight: 600;
   letter-spacing: -0.04em;
   text-wrap: balance;
+
+  @media (width < 22.5rem) {
+    font-size: 2.125rem;
+    line-height: 2.375rem;
+  }
 
   @media (width >= 40rem) {
     font-size: 4rem;
@@ -1032,11 +1051,17 @@
 }
 
 @utility text-headline {
+  @apply long-words;
   font-size: 2.125rem;
   line-height: 2.375rem;
   font-weight: 600;
   letter-spacing: -0.035em;
   text-wrap: balance;
+
+  @media (width < 22.5rem) {
+    font-size: 1.875rem;
+    line-height: 2.125rem;
+  }
 
   @media (width >= 40rem) {
     font-size: 3rem;

@@ -18,6 +18,7 @@ import { useExamScreen } from "./exam-context";
 import { TargetCutoffRow } from "./target-cutoff";
 
 function Calibration() {
+  const format = useFormatter();
   const t = useExtracted();
   const { exam } = useExamScreen();
   const { calibration } = exam;
@@ -32,9 +33,9 @@ function Calibration() {
         {t(
           "In your mock exams: {sureRight, plural, =0 {# of {sureAnswered} right} one {# of {sureAnswered} right} other {# of {sureAnswered} right}} when sure, {unsureRight, plural, =0 {# of {unsureAnswered} right} one {# of {unsureAnswered} right} other {# of {unsureAnswered} right}} when not sure.",
           {
-            sureAnswered: String(calibration.sure.answered),
+            sureAnswered: format.number(calibration.sure.answered),
             sureRight: calibration.sure.right,
-            unsureAnswered: String(calibration.unsure.answered),
+            unsureAnswered: format.number(calibration.unsure.answered),
             unsureRight: calibration.unsure.right,
           },
         )}

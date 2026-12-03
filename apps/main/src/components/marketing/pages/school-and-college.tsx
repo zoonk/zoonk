@@ -41,9 +41,12 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
       },
       {
         art: <LinearAlgebraChat />,
-        body: t(
-          "Ask about the question you're on, your answer or the lesson, in your own words. The answer starts from where you are.",
-        ),
+        body: t({
+          description:
+            "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
+          message:
+            "Ask about the question you're on, your answer or the lesson, in your own words. The answer starts from where you are.",
+        }),
         fix: t("Ask the question you didn't ask in class."),
         link: { label: t("How asking works"), slug: "personal-tutor" },
         pain: t("I'm too embarrassed to ask in class."),

@@ -1418,6 +1418,7 @@ msgctxt "Xup5P8"
 msgid "What happened"
 msgstr "Ce qui s’est passé"
 
+#. How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move.
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "IHxN7y"
 msgid "{axis}: down"
@@ -1428,6 +1429,7 @@ msgctxt "wEr5qf"
 msgid "{axis}: no change"
 msgstr "{axis} : aucun changement"
 
+#. How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move.
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "cwnIuM"
 msgid "{axis}: up"

@@ -1,11 +1,12 @@
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { Drawing, Heap, TextLines, UNKNOWN } from "./drawing-kit";
 import { ExamCountdown } from "./exam-scenes";
 import { SpokenQuestion, getLanguageWords } from "./language-scenes";
-import { Mono, Readout } from "./scene-kit";
+import { Mono } from "./scene-kit";
 
 const SLIDE_COUNT = 5;
 const SLIDES = Array.from({ length: SLIDE_COUNT }, (_, index) => index);
@@ -99,17 +100,17 @@ export async function GuessworkChart() {
 
   const notes = [
     { className: "left-[0%] top-0", text: t("Post every day?"), turn: -5 },
-    { className: "left-[36%] top-4", text: t("Run ads?"), turn: 4 },
-    { className: "left-[64%] top-0", text: t("Lower my prices?"), turn: -3 },
+    { className: "left-[33%] top-4", text: t("Run ads?"), turn: 4 },
+    { className: "left-[66%] top-0", text: t("Lower my prices?"), turn: -3 },
   ];
 
   return (
     <Drawing>
-      <div className="relative h-20 sm:h-24">
+      <div className="relative h-24">
         {notes.map((note) => (
           <span
             className={cn(
-              "bg-card ring-border absolute flex h-14 items-center rounded-lg px-3.5 text-sm font-semibold whitespace-nowrap ring-1 ring-inset sm:h-16 sm:text-base",
+              "bg-card ring-border absolute flex min-h-14 w-[34%] items-center rounded-lg px-3 py-2 text-sm leading-tight font-semibold ring-1 ring-inset sm:min-h-16 sm:px-3.5 sm:text-base",
               note.className,
             )}
             key={note.text}
@@ -120,7 +121,15 @@ export async function GuessworkChart() {
         ))}
       </div>
       <div className="mt-8 border-t pt-5">
-        <Readout className="text-5xl" unit={t("new customers this month")} value="0" />
+        <BigQuantity className="text-5xl">
+          {t({
+            description:
+              "A small business's count of new customers this month: the number drawn large.",
+            message:
+              "{count, plural, =0 {# new customers this month} one {# new customer this month} other {# new customers this month}}",
+            values: { count: 0 },
+          })}
+        </BigQuantity>
         <div className="mt-6 flex h-28 items-end gap-2">
           {[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3].map((height, index) => (
             // oxlint-disable-next-line react/no-array-index-key -- A fixed row of weeks.
@@ -157,7 +166,13 @@ export async function SlideStack() {
         ))}
       </div>
       <div className="mt-6 flex items-end justify-between border-t pt-5">
-        <Readout className="text-5xl" unit={t("days to the exam")} value="14" />
+        <BigQuantity className="text-5xl">
+          {t({
+            description: "The days until a student's exam: the number drawn large.",
+            message: "{days, plural, one {# day to the exam} other {# days to the exam}}",
+            values: { days: 14 },
+          })}
+        </BigQuantity>
         <Mono>{t("12 lectures")}</Mono>
       </div>
     </Drawing>

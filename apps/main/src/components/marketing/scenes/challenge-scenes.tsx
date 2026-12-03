@@ -1,9 +1,10 @@
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { TricksterArt } from "@zoonk/learn/checkpoints/trickster-art";
 import { TricksterShieldPlates } from "@zoonk/learn/checkpoints/trickster-shield";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { RotateCcwIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { Readout, SceneBody, SceneCard, SceneHead, SceneRow, SceneRows } from "./scene-kit";
+import { SceneBody, SceneCard, SceneHead, SceneRow, SceneRows } from "./scene-kit";
 
 /** As core sizes them: a short fight each week, a bigger one when a part of the plan ends. */
 const FIGHTS = {
@@ -39,7 +40,15 @@ async function FightScore({
 
   return (
     <div className="min-w-0">
-      <Readout unit={t("of {count} to win", { count: String(toWin) })} value={String(broken)} />
+      <BigQuantity className="text-4xl">
+        {t({
+          description:
+            "A quiz duel's score: the right answers so far, of the number needed to win, such as “3 of 5 to win”. The numbers are drawn large.",
+          message:
+            "{broken, plural, =0 {# of {count} to win} one {# of {count} to win} other {# of {count} to win}}",
+          values: { broken, count: String(toWin) },
+        })}
+      </BigQuantity>
       <p className="text-muted-foreground mt-1 text-sm">
         {note ?? t("{count, plural, one {# question} other {# questions}}", { count: questions })}
       </p>

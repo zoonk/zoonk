@@ -54,8 +54,9 @@ function DuelCount({ isCorrect }: { isCorrect: boolean }) {
             })
           : t({
               description:
-                "In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first.",
-              message: "{count, plural, one {# more and he wins} other {# more and he wins}}",
+                "In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Call him by the name the rest of the app gives him. The number is drawn large wherever your language puts it.",
+              message:
+                "{count, plural, one {# more and the Trickster wins} other {# more and the Trickster wins}}",
               values: { count: chances - misses },
             })}
       </BigQuantity>

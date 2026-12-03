@@ -72,7 +72,11 @@ export async function getSkipWhatYouKnowPage(): Promise<MarketingPageContent> {
     ],
     siblings: {
       slugs: ["career-change", "language-learning", "study-plan", "mock-exams", "short-lessons"],
-      title: t("What skipping works with"),
+      title: t({
+        description:
+          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
+        message: "What skipping works with",
+      }),
     },
     title: t("Skip what you know: a short test finds your level | Zoonk"),
   };

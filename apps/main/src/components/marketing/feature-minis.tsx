@@ -3,12 +3,13 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { VerdictBarFix, VerdictBarStruck } from "@zoonk/learn/_components/verdict-bar";
 import { TricksterArt } from "@zoonk/learn/checkpoints/trickster-art";
 import { TricksterShieldPlates } from "@zoonk/learn/checkpoints/trickster-shield";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowRightIcon, AwardIcon, BellIcon, FastForwardIcon, RotateCcwIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { TextLines, UNKNOWN, Wave } from "./scenes/drawing-kit";
-import { Readout, WrongMark, getSceneCalendar } from "./scenes/scene-kit";
+import { WrongMark, getSceneCalendar } from "./scenes/scene-kit";
 
 const REVIEW_DOTS = [{ left: 0 }, { left: 14 }, { left: 36 }, { left: 76 }];
 const WEEKLY_TO_WIN = 4;
@@ -80,14 +81,28 @@ export async function FeatureMini({ slug }: { slug: FeatureSlug }) {
     case "study-plan":
       return (
         <span className="flex flex-col gap-3">
-          <Readout className="text-3xl" unit={t("min today")} value="25" />
+          <BigQuantity className="text-3xl">
+            {t({
+              description:
+                "A study plan's time for today, such as “25 min today”: the number drawn large.",
+              message: "{minutes, plural, one {# min today} other {# min today}}",
+              values: { minutes: 25 },
+            })}
+          </BigQuantity>
           <Parts done={1} total={6} />
         </span>
       );
     case "short-lessons":
       return (
         <span className="flex flex-col gap-3">
-          <Readout className="text-3xl" unit={t("min")} value="3" />
+          <BigQuantity className="text-3xl">
+            {t({
+              description:
+                "How long a short lesson takes, such as “3 min”: the number drawn large.",
+              message: "{minutes, plural, one {# min} other {# min}}",
+              values: { minutes: 3 },
+            })}
+          </BigQuantity>
           <Parts done={3} total={8} />
         </span>
       );

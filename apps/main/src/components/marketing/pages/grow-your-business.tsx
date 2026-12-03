@@ -44,7 +44,11 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
         body: t(
           "Stuck on a lesson? Ask about it in your own words. The answer starts from the question you're on, the lesson and your plan.",
         ),
-        fix: t("Ask about the question you're on."),
+        fix: t({
+          description:
+            "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
+          message: "Ask about the question you're on.",
+        }),
         link: { label: t("How asking works"), slug: "personal-tutor" },
         pain: t("Courses never talk about a business like mine."),
       },

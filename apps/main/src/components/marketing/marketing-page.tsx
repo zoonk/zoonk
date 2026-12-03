@@ -49,7 +49,7 @@ export type MarketingPageContent = {
 };
 
 const COUPLET_TITLE_CLASS =
-  "text-[2.5rem] leading-[2.75rem] font-semibold tracking-[-0.04em] text-balance sm:text-[3.5rem] sm:leading-[3.75rem] xl:text-[4rem] xl:leading-[4.25rem]";
+  "long-words text-[2.5rem] leading-[2.75rem] max-[22.5rem]:text-[2.125rem] max-[22.5rem]:leading-[2.375rem] font-semibold tracking-[-0.04em] text-balance sm:text-[3.5rem] sm:leading-[3.75rem] xl:text-[4rem] xl:leading-[4.25rem]";
 
 async function Couplet({ fix, pain }: { fix: string; pain: string }) {
   const t = await getExtracted("marketing");
