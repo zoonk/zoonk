@@ -277,9 +277,7 @@ struct LessonStageView: View {
             note: checkNote ?? recordInBar.note,
             band: band(shown, step: step, explains: explains)
           ) {
-            LessonActionBar(
-              store: store, state: state, step: step, promptAudio: prompt.url,
-              showsOwnAsk: offersHelp || offersDidntGetIt)
+            LessonActionBar(store: store, state: state, step: step, promptAudio: prompt.url)
           }
           .environment(recordInBar)
           // The hinge is the trailing page's safe area, so its content and the action bar stay
@@ -452,7 +450,6 @@ struct LessonActionBar: View {
   /// Nil on the lesson map, which is read like a screen.
   let step: LessonStep?
   var promptAudio: URL? = nil
-  var showsOwnAsk = false
   var isInExplain = false
 
   @Environment(\.activityRenderers) private var activityRenderers
@@ -516,11 +513,7 @@ struct LessonActionBar: View {
       .barMainAction()
 
       // The buddy can't see a screen this build can't show, so there's nothing to ask about.
-      if step?.kind != .unsupported,
-        showsLessonAsk(
-          isExplanation: step?.kind == .explanation, hasPanel: tutor.panel != nil,
-          hasOwnAsk: showsOwnAsk)
-      {
+      if step?.kind != .unsupported, tutor.panel != nil {
         askButton
       }
     }
@@ -848,8 +841,4 @@ extension View {
   fileprivate func waitsForAnswer(_ isWaiting: Bool) -> some View {
     opacity(isWaiting ? 1 : 0).accessibilityHidden(!isWaiting)
   }
-}
-
-func showsLessonAsk(isExplanation: Bool, hasPanel: Bool, hasOwnAsk: Bool) -> Bool {
-  hasPanel && !(isExplanation && hasOwnAsk)
 }
