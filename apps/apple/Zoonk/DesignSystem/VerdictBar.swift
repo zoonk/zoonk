@@ -254,6 +254,10 @@ struct VerdictExplainRow: View {
   let action: () -> Void
 
   var body: some View {
+    let title = Text(
+      "Explain", tableName: "DesignSystem",
+      comment: "A row under a checked answer that opens the full explanation of that answer.")
+
     VStack(spacing: 0) {
       Rectangle()
         .fill(Color(.foreground).opacity(0.1))
@@ -261,16 +265,15 @@ struct VerdictExplainRow: View {
 
       Button(action: action) {
         HStack {
-          Text(
-            "Explain", tableName: "DesignSystem",
-            comment: "A row under a checked answer that opens the full explanation of that answer."
-          )
-          .typeStyle(.rowTitle)
-          .foregroundStyle(Color(.foreground))
-          .frame(maxWidth: .infinity, alignment: .leading)
+          title
+            .layoutPart(.label, text: title)
+            .typeStyle(.rowTitle)
+            .foregroundStyle(Color(.foreground))
+            .frame(maxWidth: .infinity, alignment: .leading)
           DisclosureChevron()
         }
         .frame(minHeight: 44)
+        .layoutRow(.listGroup)
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
