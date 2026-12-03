@@ -18,8 +18,8 @@ class BeltLevelTest {
     @Test fun theWideChipNamesTheBeltAndLevel() = readsLevel(true)
 
     private fun readsLevel(inWords: Boolean) {
-        compose.setContent { ZoonkTheme { BeltLevel(Belt.Yellow, 2, inWords = inWords) } }
-        compose.onNodeWithContentDescription("Yellow belt, Level 2").assertExists()
-        compose.onNodeWithContentDescription("Yellow belt 2").assertDoesNotExist()
+        compose.setContent { ZoonkTheme { BeltLevel(Belt.Yellow, 10, inWords = inWords) } }
+        compose.onNodeWithContentDescription("Yellow belt, Level 10").assertExists()
+        compose.onNodeWithContentDescription("Yellow belt 10").assertDoesNotExist()
     }
 }
