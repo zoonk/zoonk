@@ -24,6 +24,9 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.feature.player.COMPLETION
+import com.zoonk.android.feature.player.LessonEndSlot
+import com.zoonk.android.feature.player.LessonPlayerExits
+import com.zoonk.android.feature.player.OwnEndStory
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.engine.HyperdriveStart
@@ -31,11 +34,12 @@ import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.toPlayableLesson
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.story.MomentBuddy
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
-import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
@@ -205,9 +209,21 @@ class ExplainScreenshots {
                 "written" to { ExplainWaiting(written, viewModel, rememberAppNavigator(), readAgain = {}, onStart = {}) },
                 "ending" to
                     {
-                        SpreadScreen(result = true) {
-                            ExplainEnding(written, completed(), rememberAppNavigator(), readAgain = {})
-                        }
+                        val navigator = rememberAppNavigator()
+                        val state = completed()
+                        OwnEndStory(
+                            requireNotNull(written.lesson).toPlayableLesson(),
+                            state,
+                            requireNotNull(state.completion?.result),
+                            LessonEndSlot(body = { ExplainEnding(written, it, navigator, readAgain = {}) }, done = navigator::closeTask),
+                            object : LessonPlayerExits {
+                                override fun close() = navigator.closeTask()
+
+                                override fun open(route: AppRoute) = navigator.open(route)
+
+                                override fun replace(route: AppRoute) = Unit
+                            },
+                        )
                     },
             )
         var index by mutableIntStateOf(0)
