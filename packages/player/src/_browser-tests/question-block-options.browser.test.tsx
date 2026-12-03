@@ -2,8 +2,8 @@ import {
   type StudyAnswerOutcome,
   type StudyQuestionAnswer,
 } from "@zoonk/learn/session/session-types";
-import { describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { expectCount } from "../_test-utils/activity-player";
 import {
   choiceQuestion,
@@ -11,7 +11,10 @@ import {
   statementQuestion,
 } from "../_test-utils/question-block";
 
-function missed(correctAnswer: StudyQuestionAnswer): StudyAnswerOutcome {
+function missed(
+  correctAnswer: StudyQuestionAnswer,
+  workedSteps: string[] = [],
+): StudyAnswerOutcome {
   return {
     feedback: {
       blank: false,
@@ -25,7 +28,7 @@ function missed(correctAnswer: StudyQuestionAnswer): StudyAnswerOutcome {
       savedToNotebook: true,
       transcript: null,
       trap: null,
-      workedSteps: [],
+      workedSteps,
     },
     status: "answered",
   };
@@ -40,6 +43,44 @@ function result(name: string) {
 }
 
 describe("a session question after its check", () => {
+  it("closes Explain beside the question with Escape and stays on the question", async () => {
+    openQuestionBlock({
+      onAnswer: () =>
+        Promise.resolve(
+          missed({ selectedIndex: 0 }, [
+            "The government sits in Paris.",
+            "Lyon is the third city.",
+          ]),
+        ),
+      question: choiceQuestion({
+        options: ["Paris", "Lyon", "Berlin", "Marseille"],
+        question: "Which city is the capital of France?",
+      }),
+    });
+
+    const left = vi.fn((event: Event) => event.preventDefault());
+
+    page
+      .getByRole("link", { name: /^Leave/u })
+      .element()
+      .addEventListener("click", left);
+
+    await page.getByRole("radio", { name: "Lyon" }).click();
+    await page.getByRole("button", { name: /^Check/u }).click();
+
+    const row = verdict().getByRole("button", { name: "Explain" });
+    await row.click();
+
+    const panel = page.getByRole("region", { name: "Explain" });
+    await expect.element(panel.getByText("The government sits in Paris.")).toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(panel).not.toBeInTheDocument();
+    await expect.element(row).toHaveFocus();
+    expect(left).not.toHaveBeenCalled();
+  });
+
   it("keeps every option of a choice question, as a lesson does", async () => {
     openQuestionBlock({
       onAnswer: () => Promise.resolve(missed({ selectedIndex: 0 })),

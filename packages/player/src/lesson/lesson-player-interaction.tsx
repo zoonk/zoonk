@@ -6,7 +6,7 @@ import { useTutorBuddy } from "../questions/tutor-buddy";
 import { useLessonPlayer } from "./lesson-player-context";
 
 type LessonInteraction = {
-  /** Explain is open on this screen's checked answer, so Esc closes Explain and not the lesson. */
+  /** Explain is open on this screen's checked answer. */
   explaining: boolean;
   isPaused: boolean;
   setExplaining: (explaining: boolean) => void;

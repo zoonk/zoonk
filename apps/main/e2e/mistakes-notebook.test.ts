@@ -211,6 +211,11 @@ test.describe("Mistakes notebook", () => {
       explain.getByText("This question comes back another day to make sure."),
     ).toBeVisible();
 
+    await page.keyboard.press("Escape");
+    await expect(explain).toBeHidden();
+    await expect(question).toBeVisible();
+
+    await feedback.getByRole("button", { name: "Explain" }).click();
     await explain.getByRole("button", { name: "Back" }).click();
     await expect(explain).toBeHidden();
 

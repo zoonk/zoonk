@@ -3,7 +3,7 @@
 import { BOTTOM_BAR_ROOM_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
+import { useEscapeCancel } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -129,7 +129,7 @@ function DockedExplain({ children }: { children: React.ReactNode }) {
     rowRef.current?.focus({ preventScroll: true });
   };
 
-  useShortcut("leave", close);
+  useEscapeCancel(close, { enabled: true });
 
   useEffect(() => {
     section.current?.focus({ preventScroll: true });
