@@ -194,7 +194,7 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 0, "value": 3870 },
-    "missed": { "kind": "numeric", "value": 11610.039999999999 },
+    "missed": { "kind": "numeric", "value": 11610 },
     "missedCheck": {
       "correctAnswer": "$3,870",
       "feedback": "At 7% a year, $1,000 grows to $3,869.68 in 20 years."
@@ -235,7 +235,7 @@
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
     "roundedAnswer": { "places": 1, "value": 11.6 },
-    "missed": { "kind": "numeric", "value": 35.71 },
+    "missed": { "kind": "numeric", "value": 35.7 },
     "missedCheck": {
       "correctAnswer": "11.6",
       "feedback": "A day has 86,400 seconds, and 1,000,000 ÷ 86,400 is about 11.6."
@@ -490,7 +490,7 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 0, "value": 95 },
-    "missed": { "kind": "numeric", "value": 287.35 },
+    "missed": { "kind": "numeric", "value": 287 },
     "missedCheck": {
       "correctAnswer": "95%",
       "feedback": "Two standard deviations on each side of 100 is 70 to 130, and 95.45% of scores fall there."
@@ -2139,7 +2139,7 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 2, "value": 0.12 },
-    "missed": { "kind": "numeric", "value": 1.3599999999999999 },
+    "missed": { "kind": "numeric", "value": 1.36 },
     "missedCheck": { "correctAnswer": "0.12", "feedback": "1.5 hours ÷ 12.5 hours = 0.12." },
     "value": 0.12
   },
@@ -2318,7 +2318,7 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 2, "value": 0.17 },
-    "missed": { "kind": "numeric", "value": 1.5001 },
+    "missed": { "kind": "numeric", "value": 1.5 },
     "missedCheck": {
       "correctAnswer": "0.17",
       "feedback": "6 of the 36 squares add up to 7, and 6 ÷ 36 is about 0.167."
@@ -2435,7 +2435,7 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 0, "value": 252 },
-    "missed": { "kind": "numeric", "value": 755.62 },
+    "missed": { "kind": "numeric", "value": 756 },
     "missedCheck": {
       "correctAnswer": "252",
       "feedback": "With $200 extra a month the loan is paid off in 251.54 months, about 9 years sooner than with no extra."
@@ -2630,7 +2630,7 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": { "places": 0, "value": 41 },
-    "missed": { "kind": "numeric", "value": 123.31 },
+    "missed": { "kind": "numeric", "value": 123 },
     "missedCheck": {
       "correctAnswer": "41 m",
       "feedback": "At 45° and 20 m/s the ball lands 40.77 m away, farther than at any other angle."
