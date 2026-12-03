@@ -33,6 +33,7 @@ import com.zoonk.api.models.StudyBlockSkipResult
 import com.zoonk.api.models.StudyBlockSkipTargetRefRefFlags
 import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudyCheckpointRef
+import com.zoonk.api.models.StudyCompletionStory
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
 import com.zoonk.api.models.StudySessionSummaryVisitInput
@@ -68,6 +69,12 @@ interface StudyApi {
         sessionId: UUID,
         timeZone: String,
     ): StudySession
+
+    suspend fun blockStory(
+        session: AuthenticatedSession,
+        sessionId: UUID,
+        blockId: UUID,
+    ): StudyCompletionStory
 
     suspend fun summary(
         session: AuthenticatedSession,

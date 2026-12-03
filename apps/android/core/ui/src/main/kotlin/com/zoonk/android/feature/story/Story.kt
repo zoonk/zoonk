@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.story
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -108,7 +107,7 @@ fun Story(
     doneBusy: Boolean = false,
     doneNote: (@Composable () -> Unit)? = null,
     secondAction: (@Composable (StoryBeat) -> Unit)? = null,
-    duelScreen: (@Composable ColumnScope.(StoryBeat.DuelOutcome, MomentBuddy, arrives: Boolean) -> Unit)? = null,
+    duelRematch: DuelRematch? = null,
 ) {
     val host = LocalStoryHost.current
     val learnerBuddy = host.learnerBuddy()
@@ -245,7 +244,7 @@ fun Story(
                         }
 
                         is StoryBeat.DuelOutcome -> {
-                            duelScreen?.invoke(this, beat, buddy, arrives)
+                            DuelShowdown(beat, buddy, arrives, duelRematch.takeUnless { beat.won })
                         }
 
                         is StoryBeat.Level -> {

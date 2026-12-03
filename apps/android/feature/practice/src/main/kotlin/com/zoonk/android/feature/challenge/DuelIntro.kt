@@ -28,8 +28,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.checkpoint.MeterSize
-import com.zoonk.android.feature.checkpoint.ShieldPlates
+import com.zoonk.android.feature.story.MeterSize
+import com.zoonk.android.feature.story.ShieldPlates
 import com.zoonk.android.ui.characters.TricksterAct
 import com.zoonk.android.ui.characters.TricksterArt
 import com.zoonk.android.ui.characters.shieldCracks
