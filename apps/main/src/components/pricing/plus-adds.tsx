@@ -34,7 +34,7 @@ function MonthRow({ daysCovered, name }: { daysCovered: number; name: string }) 
           <MeterParts className="h-2.5" key={week}>
             {WEEKDAYS.map((day) => (
               <MeterPart
-                className={cn(week * WEEKDAYS.length + day < daysCovered && "bg-foreground")}
+                className={cn(week * WEEKDAYS.length + day < daysCovered && "bg-success")}
                 key={day}
               />
             ))}

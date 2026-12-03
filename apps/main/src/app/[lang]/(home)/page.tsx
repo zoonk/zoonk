@@ -57,7 +57,7 @@ export default async function HomePage() {
 
   const examples = SOLUTION_SLUGS.map((slug) => ({
     id: slug,
-    mark: <SolutionMark className="text-current" slug={slug} />,
+    mark: <SolutionMark slug={slug} />,
     words: goals[slug],
   }));
 

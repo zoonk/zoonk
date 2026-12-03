@@ -78,17 +78,17 @@ function anchorSpot(spot: HeapSpot): { left?: number; right?: number } {
 
 type HeapSpot = { left?: number; right?: number; top: number; turn: number };
 
-export function Heap({
+function HeapChips({
   className,
-  spots = HEAP_SPOTS,
+  spots,
   words,
 }: {
   className?: string;
-  spots?: readonly HeapSpot[];
+  spots: readonly HeapSpot[];
   words: readonly string[];
 }) {
   return (
-    <div className={cn("relative h-84 sm:h-108", className)} data-overlap="pile">
+    <div className={cn("relative h-full", className)}>
       {words.slice(0, spots.length).map((word, index) => {
         const spot = spots[spreadIndex({ count: words.length, index, spots: spots.length })] ?? {
           left: 0,
@@ -111,6 +111,30 @@ export function Heap({
           </TiltedChip>
         );
       })}
+    </div>
+  );
+}
+
+/** A phone's narrower heap takes fewer names, spread over the same height, so most stay readable. */
+const PHONE_HEAP_MAX = 9;
+
+export function Heap({
+  className,
+  spots = HEAP_SPOTS,
+  words,
+}: {
+  className?: string;
+  spots?: readonly HeapSpot[];
+  words: readonly string[];
+}) {
+  const fewer = words.length > PHONE_HEAP_MAX;
+
+  return (
+    <div className={cn("relative h-84 sm:h-108", className)} data-overlap="pile">
+      {fewer && (
+        <HeapChips className="sm:hidden" spots={spots} words={words.slice(0, PHONE_HEAP_MAX)} />
+      )}
+      <HeapChips className={cn(fewer && "max-sm:hidden")} spots={spots} words={words} />
     </div>
   );
 }

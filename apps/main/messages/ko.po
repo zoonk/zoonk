@@ -2908,13 +2908,6 @@ msgctxt "marketing.CYVYoI"
 msgid "Features: everything your study plan does for you | Zoonk"
 msgstr "기능: 학습 계획이 도와주는 모든 것 | Zoonk"
 
-#. Wraps a sentence a visitor might say in your language's quotation marks, such as “…” or « … ».
-#: src/components/marketing/marketing-index.tsx
-#: src/components/marketing/marketing-page.tsx
-msgctxt "marketing.TqQBjR"
-msgid "“{quote}”"
-msgstr "“{quote}”"
-
 #. An example goal; {goal} follows “I want to”.
 #: src/components/marketing/marketing-index.tsx
 msgctxt "marketing.24vLGy"
@@ -3244,6 +3237,12 @@ msgstr "매일"
 msgctxt "marketing.4CyG-X"
 msgid "So it sticks"
 msgstr "배운 내용 오래 기억하기"
+
+#. Wraps a sentence a visitor might say in your language's quotation marks, such as “…” or « … ».
+#: src/components/marketing/marketing-page.tsx
+msgctxt "marketing.TqQBjR"
+msgid "“{quote}”"
+msgstr "“{quote}”"
 
 #: src/components/marketing/marketing-page.tsx
 msgctxt "marketing.g6SgtC"

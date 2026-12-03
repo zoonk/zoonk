@@ -19,7 +19,7 @@ import { getSentenceSpace } from "@zoonk/utils/locale";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
-import { FeatureMark, SolutionMark } from "./marketing-marks";
+import { FeatureTile, SolutionTile } from "./marketing-marks";
 import { getFeatureNames, getSolutionNames } from "./marketing-names";
 
 type MarketingBeat = {
@@ -48,24 +48,42 @@ export type MarketingPageContent = {
   title: string;
 };
 
-const COUPLET_TITLE_CLASS =
+const PROMISE_TITLE_CLASS =
   "long-words text-[2.5rem] leading-[2.75rem] max-[22.5rem]:text-[2.125rem] max-[22.5rem]:leading-[2.375rem] font-semibold tracking-[-0.04em] text-balance sm:text-[3.5rem] sm:leading-[3.75rem] xl:text-[4rem] xl:leading-[4.25rem]";
 
-async function Couplet({ fix, pain }: { fix: string; pain: string }) {
+/**
+ * What a visitor might say, drawn as their message: soft pink says it's the problem, and the
+ * heading under it in ink is how the plan fixes it.
+ */
+export async function PainQuote({
+  className,
+  pain,
+  size = "md",
+}: {
+  className?: string;
+  pain: string;
+  size?: "lg" | "md";
+}) {
   const t = await getExtracted("marketing");
 
   return (
-    <>
-      <span className="text-muted-foreground block">
-        {t({
-          description:
-            "Wraps a sentence a visitor might say in your language's quotation marks, such as “…” or « … ».",
-          message: "“{quote}”",
-          values: { quote: pain },
-        })}
-      </span>{" "}
-      <span className="mt-1 block sm:mt-2">{fix}</span>
-    </>
+    <p
+      className={cn(
+        "bg-destructive/10 text-foreground w-fit max-w-full rounded-2xl rounded-es-sm font-medium tracking-[-0.01em] text-balance",
+        "contrast-more:inset-ring-destructive contrast-more:bg-transparent contrast-more:inset-ring",
+        size === "lg"
+          ? "px-4 py-2.5 text-lg leading-7 sm:px-5 sm:py-3 sm:text-xl sm:leading-8"
+          : "px-3.5 py-2 text-base leading-6 sm:text-lg sm:leading-7",
+        className,
+      )}
+    >
+      {t({
+        description:
+          "Wraps a sentence a visitor might say in your language's quotation marks, such as “…” or « … ».",
+        message: "“{quote}”",
+        values: { quote: pain },
+      })}
+    </p>
   );
 }
 
@@ -135,9 +153,8 @@ function Beat({ band, beat }: { band: boolean; beat: MarketingBeat }) {
         )}
       >
         <div className="min-w-0">
-          <h2 className="text-headline">
-            <Couplet fix={beat.fix} pain={beat.pain} />
-          </h2>
+          <PainQuote pain={beat.pain} />
+          <h2 className="text-headline mt-4 lg:mt-5">{beat.fix}</h2>
           <p className="text-lead mt-4 max-w-[30em] lg:mt-5">{beat.body}</p>
           {beat.link && (
             <Link
@@ -181,9 +198,7 @@ async function SiblingRows({ slugs }: { slugs: readonly MarketingSlug[] }) {
               className="group/row hover:bg-muted/60 focus-visible:ring-ring/50 -mx-2 flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 outline-none focus-visible:ring-[3px]"
               href={getMarketingHref(slug)}
             >
-              <span className="flex h-5 items-center self-start pt-0.5">
-                {solution ? <SolutionMark slug={slug} /> : <FeatureMark slug={slug} />}
-              </span>
+              {solution ? <SolutionTile slug={slug} /> : <FeatureTile slug={slug} />}
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-sm leading-5 font-medium">{name}</span>
                 <span className="text-muted-foreground text-compact">{line}</span>
@@ -210,7 +225,7 @@ export async function LastCall({ example }: { example: string }) {
       data-slot="ink-band"
     >
       <div className={cn(PUBLIC_CONTAINER_CLASS, "flex flex-col items-center py-24 lg:py-32")}>
-        <h2 className="text-display text-center" id="last-call-title">
+        <h2 className="text-headline text-center" id="last-call-title">
           {t("What's your goal?")}
         </h2>
         <div className="max-w-column mt-9 w-full">
@@ -262,12 +277,11 @@ export async function MarketingPage({
       >
         <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
           <Breadcrumb name={page.name} slug={slug} />
-          <h1 className={cn(COUPLET_TITLE_CLASS, "mt-5 lg:mt-7")}>
-            <Couplet fix={content.promise} pain={content.pain} />
-          </h1>
+          <PainQuote className="mt-6 lg:mt-8" pain={content.pain} size="lg" />
+          <h1 className={cn(PROMISE_TITLE_CLASS, "mt-4 lg:mt-5")}>{content.promise}</h1>
         </div>
 
-        <Art className="mt-9 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+        <Art className="order-last mt-14 lg:order-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
           {content.art}
         </Art>
 

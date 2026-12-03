@@ -13,7 +13,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronDownIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
-import { FeatureMark, SolutionMark } from "./marketing-marks";
+import { FeatureTile, SolutionTile } from "./marketing-marks";
 import { getFeatureGroupNames, getFeatureNames, getSolutionNames } from "./marketing-names";
 
 export type MarketingSection = "features" | "pricing" | "solutions";
@@ -44,7 +44,7 @@ const MENU_CLASS = cn(
 );
 
 const ROW_CLASS =
-  "hover:bg-muted aria-[current=page]:bg-muted focus-visible:ring-ring/50 flex items-start gap-3 rounded-lg px-3 py-2.5 outline-none focus-visible:ring-[3px]";
+  "hover:bg-muted aria-[current=page]:bg-muted focus-visible:ring-ring/50 flex items-center gap-3 rounded-lg px-3 py-2.5 outline-none focus-visible:ring-[3px]";
 
 function MenuTrigger({
   children,
@@ -118,14 +118,14 @@ function MenuRow({
 }) {
   return (
     <Link aria-current={current ? "page" : undefined} className={ROW_CLASS} href={href}>
-      <span className="flex h-6 items-center sm:h-5">{mark}</span>
+      {mark}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-base leading-6 font-medium sm:text-sm sm:leading-5">{name}</span>
         <span className="text-muted-foreground text-reading sm:text-compact">{line}</span>
       </span>
       <ChevronRightIcon
         aria-hidden="true"
-        className="text-muted-foreground mt-3 size-4 shrink-0 sm:hidden"
+        className="text-muted-foreground size-4 shrink-0 sm:hidden"
       />
     </Link>
   );
@@ -169,7 +169,7 @@ async function SolutionRows({ current }: { current?: MarketingSlug }) {
           href={getSolutionHref(slug)}
           key={slug}
           line={names[slug].line}
-          mark={<SolutionMark slug={slug} />}
+          mark={<SolutionTile slug={slug} />}
           name={names[slug].name}
         />
       ))}
@@ -192,7 +192,7 @@ async function FeatureColumns({ current }: { current?: MarketingSlug }) {
                 href={getFeatureHref(slug)}
                 key={slug}
                 line={names[slug].line}
-                mark={<FeatureMark slug={slug} />}
+                mark={<FeatureTile slug={slug} />}
                 name={names[slug].name}
               />
             ))}

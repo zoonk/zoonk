@@ -16,21 +16,20 @@ import {
   getSolutionHref,
 } from "@/lib/public/marketing-pages";
 import { itemListJsonLd } from "@/lib/public/structured-data";
-import { CHIP_CLASS } from "@zoonk/learn/_components/chip";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronRightIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { FeatureMini } from "./feature-minis";
-import { SolutionMark } from "./marketing-marks";
+import { FeatureTile as FeatureMarkTile, SolutionTile } from "./marketing-marks";
 import {
   getFeatureGroupNames,
   getFeatureNames,
   getSolutionNames,
   getSolutionPains,
 } from "./marketing-names";
-import { LastCall } from "./marketing-page";
+import { LastCall, PainQuote } from "./marketing-page";
 
 const INDEX_TITLE_CLASS = "text-display max-w-[12em]";
 
@@ -58,7 +57,10 @@ export async function getFeaturesIndexMetadata(): Promise<Metadata> {
   };
 }
 
-async function SolutionRow({
+const CARD_CLASS =
+  "bg-card hover:bg-muted/50 focus-visible:ring-ring/50 flex h-full flex-col rounded-2xl border outline-none focus-visible:ring-[3px]";
+
+async function SolutionCard({
   goal,
   line,
   name,
@@ -74,35 +76,26 @@ async function SolutionRow({
   const t = await getExtracted("marketing");
 
   return (
-    <li className="border-b">
-      <Link
-        className="group/row focus-visible:ring-ring/50 grid gap-x-12 gap-y-4 rounded-lg py-8 outline-none focus-visible:ring-[3px] lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:py-10"
-        href={getSolutionHref(slug)}
-      >
-        <span className="flex min-w-0 flex-col gap-3">
-          <span className="text-headline text-muted-foreground">
-            {t({
-              description:
-                "Wraps a sentence a visitor might say in your language's quotation marks, such as “…” or « … ».",
-              message: "“{quote}”",
-              values: { quote: pain },
-            })}
-          </span>
-          <span className="flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] group-hover/row:underline sm:text-2xl">
-            <SolutionMark className="size-5 text-current" slug={slug} />
+    <li className="min-w-0">
+      <Link className={cn(CARD_CLASS, "group/card gap-5 p-5 sm:p-6")} href={getSolutionHref(slug)}>
+        <span className="flex items-center gap-3">
+          <SolutionTile slug={slug} />
+          <span className="min-w-0 flex-1 text-xl font-semibold tracking-[-0.02em] group-hover/card:underline">
             {name}
-            <ChevronRightIcon aria-hidden="true" className="text-muted-foreground size-5" />
           </span>
+          <ChevronRightIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
         </span>
-        <span className="flex min-w-0 flex-col items-start gap-2.5 lg:pb-1">
-          <span className="text-muted-foreground text-reading">{line}</span>
-          <span className={cn(CHIP_CLASS, "h-auto min-h-5.5 py-1 leading-4 whitespace-normal")}>
-            {t({
-              description: "An example goal; {goal} follows “I want to”.",
-              message: "I want to {goal}",
-              values: { goal },
-            })}
-          </span>
+
+        <PainQuote className="w-full" pain={pain} />
+
+        <span className="text-foreground text-reading font-medium">{line}</span>
+
+        <span className="text-muted-foreground text-compact mt-auto border-t pt-4">
+          {t({
+            description: "An example goal; {goal} follows “I want to”.",
+            message: "I want to {goal}",
+            values: { goal },
+          })}
         </span>
       </Link>
     </li>
@@ -141,9 +134,9 @@ export async function SolutionsIndexPage() {
       <section className={cn(PUBLIC_CONTAINER_CLASS, "pt-8 pb-20 sm:pt-14 lg:pb-28")}>
         <h1 className={INDEX_TITLE_CLASS}>{title}</h1>
 
-        <ul className="mt-12 flex flex-col border-t lg:mt-16">
+        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-4">
           {SOLUTION_SLUGS.map((slug) => (
-            <SolutionRow
+            <SolutionCard
               goal={goals[slug]}
               key={slug}
               line={names[slug].line}
@@ -160,10 +153,7 @@ export async function SolutionsIndexPage() {
   );
 }
 
-const TILE_CLASS =
-  "group/tile bg-muted/60 hover:bg-muted focus-visible:ring-ring/50 flex min-h-36 flex-col justify-between gap-6 rounded-xl p-5 sm:min-h-48 sm:gap-8 outline-none focus-visible:ring-[3px] sm:p-6";
-
-function FeatureTile({
+function FeatureCard({
   className,
   line,
   name,
@@ -175,20 +165,31 @@ function FeatureTile({
   slug: FeatureSlug;
 }) {
   return (
-    <li className={className}>
-      <Link className={TILE_CLASS} href={getFeatureHref(slug)}>
-        <span aria-hidden="true" className="flex min-h-12 items-center">
-          <FeatureMini slug={slug} />
-        </span>
-        <span className="flex items-end gap-3">
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-base font-semibold">{name}</span>
-            <span className="text-muted-foreground text-compact">{line}</span>
+    <li className={cn("min-w-0", className)}>
+      <Link
+        className={cn(CARD_CLASS, "group/card gap-5 p-2 pb-5 sm:pb-6")}
+        href={getFeatureHref(slug)}
+      >
+        <span
+          aria-hidden="true"
+          className="bg-ground flex h-28 items-center justify-center overflow-hidden rounded-xl sm:h-36"
+        >
+          <span className="flex w-full max-w-[min(16rem,66%)] scale-110 justify-center sm:scale-150">
+            <FeatureMini slug={slug} />
           </span>
-          <ChevronRightIcon
-            aria-hidden="true"
-            className="text-muted-foreground mb-0.5 size-4 shrink-0"
-          />
+        </span>
+        <span className="flex flex-col gap-2 px-3 sm:px-4">
+          <span className="flex items-center gap-3">
+            <FeatureMarkTile slug={slug} />
+            <span className="min-w-0 flex-1 text-lg font-semibold tracking-[-0.02em] group-hover/card:underline">
+              {name}
+            </span>
+            <ChevronRightIcon
+              aria-hidden="true"
+              className="text-muted-foreground size-5 shrink-0"
+            />
+          </span>
+          <span className="text-foreground text-reading">{line}</span>
         </span>
       </Link>
     </li>
@@ -231,14 +232,14 @@ export async function FeaturesIndexPage() {
             </h2>
             <ul
               className={cn(
-                "mt-4 grid gap-2",
+                "mt-4 grid gap-3 lg:gap-4",
                 groupIndex === 0
                   ? "sm:grid-cols-2 lg:grid-cols-4"
                   : "sm:grid-cols-2 lg:grid-cols-6",
               )}
             >
               {group.slugs.map((slug, index) => (
-                <FeatureTile
+                <FeatureCard
                   className={cn(groupIndex > 0 && (index < 2 ? "lg:col-span-3" : "lg:col-span-2"))}
                   key={slug}
                   line={names[slug].line}
