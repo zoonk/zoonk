@@ -175,6 +175,8 @@ async function seatRead<T>({ model, packet, protocol, schema }: SeatInput<T>) {
     const configDirectory = await qualifySubscription(cwd);
     const policyBefore = await managedSettingsKeys(configDirectory);
     const cliModel = model.replace(/^anthropic\//u, "").replaceAll(".", "-");
+    // The client's validator rejects the draft 2020-12 meta-schema URL that Zod adds.
+    const jsonSchema = { ...z.toJSONSchema(schema), $schema: undefined };
 
     const { code, stdout } = await claude(
       [
@@ -182,8 +184,9 @@ async function seatRead<T>({ model, packet, protocol, schema }: SeatInput<T>) {
         ...subscriptionFlags,
         "--disable-slash-commands",
         "--include-hook-events",
+        // The client checks the answer against --json-schema and asks again when it misses.
         "--max-turns",
-        "1",
+        "4",
         "--no-chrome",
         "--no-session-persistence",
         "--strict-mcp-config",
@@ -193,12 +196,14 @@ async function seatRead<T>({ model, packet, protocol, schema }: SeatInput<T>) {
         cliModel,
         "--system-prompt",
         protocol,
+        "--json-schema",
+        JSON.stringify(jsonSchema),
         "--output-format",
         "stream-json",
         "--verbose",
       ],
       cwd,
-      `${packet}\nReturn only JSON matching ${JSON.stringify(z.toJSONSchema(schema))}`,
+      packet,
     );
 
     const policyAfter = await managedSettingsKeys(configDirectory);
@@ -218,7 +223,7 @@ async function seatRead<T>({ model, packet, protocol, schema }: SeatInput<T>) {
         model: z.literal(cliModel),
         plugins: z.array(z.object({ path: z.literal("builtin") })),
         skills: z.tuple([]),
-        tools: z.tuple([]),
+        tools: z.tuple([z.literal("StructuredOutput")]),
       })
       .safeParse(events.find((event) => event.type === "system" && event.subtype === "init"));
 
@@ -232,7 +237,7 @@ async function seatRead<T>({ model, packet, protocol, schema }: SeatInput<T>) {
       .object({
         is_error: z.boolean(),
         modelUsage: z.record(z.string(), z.unknown()),
-        result: z.string().optional(),
+        structured_output: z.unknown(),
         subtype: z.string(),
       })
       .parse(events.find((event) => event.type === "result"));
@@ -253,7 +258,7 @@ async function seatRead<T>({ model, packet, protocol, schema }: SeatInput<T>) {
       throw new SeatLimitError(limited.data.resetsAt && limited.data.resetsAt * 1000);
     }
 
-    if (result.is_error || code !== 0 || !result.result) {
+    if (result.is_error || code !== 0) {
       throw new Error(`Claude read failed (${result.subtype}, exit ${code}).`);
     }
 
@@ -261,7 +266,7 @@ async function seatRead<T>({ model, packet, protocol, schema }: SeatInput<T>) {
       throw new Error("Seat response used a different model.");
     }
 
-    const response = schema.safeParse(JSON.parse(result.result));
+    const response = schema.safeParse(result.structured_output);
 
     if (!response.success) {
       throw new Error("Claude returned JSON outside the response schema.");
