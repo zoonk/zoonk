@@ -43,7 +43,7 @@
   "checkpoint_removed_title": "28b75b4b0ccdd1674ce230c96a5082cad6b50131c4ebcf2aff64bd4242a8c66c",
   "checkpoint_retry_after_lessons": "7210ed2233a304fb381696a1da634816356cc9f445e250dac3ad1032f8c27112",
   "checkpoint_retry_tomorrow": "292ed46903cf0233b70fcbda842306ddd5fc8e6a9fa53c37b33feba54543f0b7",
-  "checkpoint_review": "430917fed3712aa4d1f4de2b3072c98105f1b5b0fecb2c2c682d18dd741b9b54",
+  "checkpoint_review": "068f97e7139b692a567c605e0c2f33449ac049cdcedbadf9fe85301391192862",
   "checkpoint_rewards": "960bf0019ad89bb81ebb1a69d5ba4c393b209053c68d3c907e4ad4bb88b4931b",
   "checkpoint_right_of": "c25cb568bf64199f8827839916baa1ab65fd7e6c414fa6629a35f288d25acc71",
   "checkpoint_right_to_win": "5b4fee749a5b7862d6b2bd0e7547a4df5ca74a22a7923bfd0debd1a35cd33db4",
@@ -116,7 +116,8 @@
     <!-- %1$s is the next phase's name. -->
     <string name="checkpoint_next_phase_open">次のフェーズ「%1$s」はもう始められます。</string>
     <string name="checkpoint_answers">答え</string>
-    <string name="checkpoint_review">解答を見る</string>
+    <!-- Button on a finished challenge: opens its questions with the right answers and why. -->
+    <string name="checkpoint_review">復習</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game. -->
     <string name="checkpoint_hit">命中！</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game. -->

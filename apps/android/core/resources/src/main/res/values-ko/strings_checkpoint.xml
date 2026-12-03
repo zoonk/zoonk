@@ -43,7 +43,7 @@
   "checkpoint_removed_title": "f59eafc84cf0af35b5c1b171ec053b3acb24e48f77d5760774073387025fdcb2",
   "checkpoint_retry_after_lessons": "b15e946019259ef1c4b1882668851c98b9176780cea6edeb73d5174465b965e4",
   "checkpoint_retry_tomorrow": "4961797c7d19b70fb6d675d95df745c0b3bd150004512669f6937c8e4c9f0a71",
-  "checkpoint_review": "e6177437f29dc8af3bf4006e690f5db0e4cbe90f90249969445339a55c41b488",
+  "checkpoint_review": "09ce3143bd1126fd6fe35846d012b073ccfd59b62b69769bd5f57b7c41366e98",
   "checkpoint_rewards": "98cb8dc69e3c5b003344abf539ffe374242f0b299b227a16be5f351f77ffdebe",
   "checkpoint_right_of": "4ced48c4921c1bb9d827e4401ebcc5733e04e50655003c6de37a9709f9e2197f",
   "checkpoint_right_to_win": "75b559cb7c2c3e24a205b8631f9561a4a89e28d5983d1ce254096d54090d62a8",
@@ -116,7 +116,8 @@
     <!-- %1$s is the next phase's name. -->
     <string name="checkpoint_next_phase_open">다음 단계인 %1$s도 이미 열려 있어요.</string>
     <string name="checkpoint_answers">정답</string>
-    <string name="checkpoint_review">정답 보기</string>
+    <!-- Button on a finished challenge: opens its questions with the right answers and why. -->
+    <string name="checkpoint_review">복습</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game. -->
     <string name="checkpoint_hit">명중!</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game. -->
