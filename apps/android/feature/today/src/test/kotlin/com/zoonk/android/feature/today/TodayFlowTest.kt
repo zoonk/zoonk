@@ -702,6 +702,12 @@ class TodayFlowTest {
         /** Holds the block "Keep learning" adds, so its wait stays on screen. */
         val extraBlockGate = CompletableDeferred<Unit>()
 
+        override suspend fun blockStory(
+            session: AuthenticatedSession,
+            sessionId: UUID,
+            blockId: UUID,
+        ) = error("Not used")
+
         override suspend fun setBlockSkipped(
             session: AuthenticatedSession,
             goalId: UUID,

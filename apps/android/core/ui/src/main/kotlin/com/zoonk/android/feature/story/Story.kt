@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.story
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -21,6 +20,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
@@ -108,7 +108,7 @@ fun Story(
     doneBusy: Boolean = false,
     doneNote: (@Composable () -> Unit)? = null,
     secondAction: (@Composable (StoryBeat) -> Unit)? = null,
-    duelScreen: (@Composable ColumnScope.(StoryBeat.DuelOutcome, MomentBuddy, arrives: Boolean) -> Unit)? = null,
+    duelRematch: DuelRematch? = null,
 ) {
     val host = LocalStoryHost.current
     val learnerBuddy = host.learnerBuddy()
@@ -133,9 +133,17 @@ fun Story(
     // Made again after a rotation, the screen shows as it finished.
     var drawn by rememberSaveable { mutableIntStateOf(NONE) }
     var lead by rememberSaveable { mutableIntStateOf(if (hasOpening) 1 else 0) }
+    var cancelHaptics by remember(view) { mutableStateOf<(() -> Unit)?>(null) }
     val total = lead + beats.size + (if (hasEnd) 1 else 0)
 
     LaunchedEffect(sounds) { sounds?.preload(beats.map { it.sound }.toSet() + SoundCue.Done) }
+
+    LifecycleResumeEffect(view) {
+        onPauseOrDispose {
+            cancelHaptics?.invoke()
+            cancelHaptics = null
+        }
+    }
 
     fun report(at: Int) {
         tracker.track(AnalyticsEvent.StoryScreenShown(total, lead + at + 1, beats.getOrNull(at)?.screen ?: "next"))
@@ -152,11 +160,13 @@ fun Story(
     }
 
     fun go(next: Int) {
+        cancelHaptics?.invoke()
+        cancelHaptics = null
         val isNew = live && next > furthest
         if (isNew) {
             furthest = next
             opened(next)
-            beats.getOrNull(next)?.let { sounds?.play(it.sound, view, silent = !soundsOn) }
+            cancelHaptics = beats.getOrNull(next)?.let { sounds?.play(it.sound, view, silent = !soundsOn) }
             report(next)
         }
         fresh = isNew
@@ -168,16 +178,20 @@ fun Story(
         if (!live || hasOpening || restored) return@LaunchedEffect
         val beat = beats.firstOrNull() ?: return@LaunchedEffect
         opened(0)
-        if (openingSound) sounds?.play(beat.sound, view, silent = !soundsOn)
+        if (openingSound) cancelHaptics = sounds?.play(beat.sound, view, silent = !soundsOn)
         report(0)
     }
 
-    val arrives = remember(index, fresh) { fresh && drawn != index }
-    SideEffect { drawn = index }
+    val position = index.coerceAtMost(last)
+    val arrives = remember(index, position, fresh) { fresh && position == index && drawn != position }
+    SideEffect {
+        index = position
+        drawn = position
+    }
 
-    BackHandler(enabled = index > 0 || (hasOpening && index == 0)) { go(index - 1) }
+    BackHandler(enabled = position > 0 || (hasOpening && position == 0)) { go(position - 1) }
 
-    if (index == OPENING) {
+    if (position == OPENING) {
         opening?.invoke(
             StoryOpening(
                 after = beats.size + (if (hasEnd) 1 else 0),
@@ -192,21 +206,21 @@ fun Story(
         return
     }
 
-    val beat = beats.getOrNull(index)
+    val beat = beats.getOrNull(position)
     if (beat == null) {
         val story =
             StoryEnd(
                 arrives = arrives,
                 back = { go(beats.size - 1) }.takeIf { beats.isNotEmpty() || hasOpening },
                 total = total,
-                position = lead + index,
+                position = lead + position,
                 onClose = onClose,
             )
         end?.invoke(story)
         return
     }
 
-    val isLast = index == last && !hasEnd
+    val isLast = position == last && !hasEnd
     val wear =
         learnerBuddy?.let { owner ->
             host.wearGlasses?.let { put -> beat.glassesToWear(owner)?.let { glasses -> suspend { put(owner, glasses) } } }
@@ -215,15 +229,15 @@ fun Story(
     TaskScaffold(
         onClose = onClose,
         modifier = modifier,
-        title = { StepDots(total, lead + index) },
+        title = { StepDots(total, lead + position) },
         actions = headerActions,
         note = doneNote.takeIf { isLast },
         bottomBar = {
             BeatBar(
                 beat = beat,
-                canGoBack = index > 0 || hasOpening,
-                onBack = { go(index - 1) },
-                onNext = { if (index < last) go(index + 1) else onDone?.invoke() },
+                canGoBack = position > 0 || hasOpening,
+                onBack = { go(position - 1) },
+                onNext = { if (position < last) go(position + 1) else onDone?.invoke() },
                 busy = isLast && doneBusy,
                 lastActions = lastActions.takeIf { isLast },
                 second = secondAction,
@@ -241,7 +255,7 @@ fun Story(
                         }
 
                         is StoryBeat.DuelOutcome -> {
-                            duelScreen?.invoke(this, beat, buddy, arrives)
+                            DuelShowdown(beat, buddy, arrives, duelRematch.takeUnless { beat.won })
                         }
 
                         is StoryBeat.Level -> {

@@ -9,7 +9,7 @@ import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { LessonMoment } from "@zoonk/learn/session/lesson-moment";
 import { LevelCheckOfferCard } from "@zoonk/learn/session/level-check-offer";
 import { type LessonPlayerProviderProps } from "@zoonk/player/lesson/lesson-player-provider";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MainStoryHost } from "./main-story-host";
 
 type LessonPlayerSlots = NonNullable<LessonPlayerProviderProps["slots"]>;
@@ -24,12 +24,10 @@ export function useLessonStorySlots({
   buddy,
   inSession,
   lessonId,
-  soundsEnabled,
 }: {
   buddy: LearnBuddy | null;
   inSession: boolean;
   lessonId: string;
-  soundsEnabled: boolean;
 }): Pick<LessonPlayerSlots, "completion" | "completionProviders"> {
   const router = useRouter();
 
@@ -40,7 +38,7 @@ export function useLessonStorySlots({
   }, [inSession, router]);
 
   return useMemo(() => {
-    const providers = (story: React.ReactNode) => (
+    const providers = (story: React.ReactNode, soundsEnabled: boolean) => (
       <MainFinishedChapterMaps>
         <MainStoryHost buddy={buddy} soundsEnabled={soundsEnabled}>
           {story}
@@ -54,9 +52,12 @@ export function useLessonStorySlots({
 
     return {
       completion: (end) =>
-        providers(<SessionLessonMoment buddy={buddy} end={end} lessonId={lessonId} />),
+        providers(
+          <SessionLessonMoment buddy={buddy} end={end} lessonId={lessonId} />,
+          end.soundsEnabled,
+        ),
     };
-  }, [buddy, inSession, lessonId, soundsEnabled]);
+  }, [buddy, inSession, lessonId]);
 }
 
 function SessionLessonMoment({
@@ -69,7 +70,11 @@ function SessionLessonMoment({
   lessonId: string;
 }) {
   const { completion } = end;
-  const offer = completion.status === "saved" ? completion.result?.placementOffer : null;
+  const [dismissed, setDismissed] = useState(false);
+
+  const offer =
+    !dismissed && completion.status === "saved" ? completion.result?.placementOffer : null;
+
   const moment = completion.result?.studyBlock;
   const navigation = useStudyNavigation(moment?.sessionId ?? "");
   const startTestOut = useStartTestOut();
@@ -87,7 +92,15 @@ function SessionLessonMoment({
           <LevelCheckOfferCard
             href={getLevelCheckHref(offer)}
             offer={offer}
-            onDismiss={end.onDismissOffer}
+            onDismiss={async () => {
+              const saved = await end.onDismissOffer();
+
+              if (saved) {
+                setDismissed(true);
+              }
+
+              return saved;
+            }}
           />
         )
       }

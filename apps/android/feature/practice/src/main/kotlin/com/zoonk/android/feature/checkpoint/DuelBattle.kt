@@ -1,26 +1,11 @@
 package com.zoonk.android.feature.checkpoint
 
-import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,62 +13,43 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.practice.LocalRunAsideShown
-import com.zoonk.android.feature.story.MomentBuddy
-import com.zoonk.android.feature.story.StageBrainPower
-import com.zoonk.android.ui.characters.ActReaction
-import com.zoonk.android.ui.characters.BuddyAct
-import com.zoonk.android.ui.characters.BuddyActor
-import com.zoonk.android.ui.characters.BuddyExpression
+import com.zoonk.android.feature.story.DuelBeat
+import com.zoonk.android.feature.story.DuelRematch
+import com.zoonk.android.feature.story.MeterSize
+import com.zoonk.android.feature.story.ShieldPlates
+import com.zoonk.android.feature.story.ShieldRings
 import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.characters.TricksterAct
 import com.zoonk.android.ui.characters.TricksterArt
 import com.zoonk.android.ui.characters.shieldCracks
-import com.zoonk.android.ui.components.BrainPowerCount
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.StageObject
-import com.zoonk.android.ui.components.StageReadout
-import com.zoonk.android.ui.components.StageReadouts
-import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictStreak
 import com.zoonk.android.ui.components.VerdictWord
 import com.zoonk.android.ui.components.isShortForText
-import com.zoonk.android.ui.components.markColor
-import com.zoonk.android.ui.components.stageIsShort
-import com.zoonk.android.ui.theme.ZoonkMotion
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Checkpoint
-
-/** What the answer just checked did to the duel: its one beat plays where it landed. */
-internal enum class DuelBeat { Hit, Block }
 
 /**
  * Main's `useDuelCount`: his shield's [plates] (the pass mark), the misses that lose the duel ([chances]), and how many of
@@ -118,128 +84,6 @@ internal fun duelCount(
     )
 }
 
-/** Where a meter is drawn: large in the verdict's band, small in the header. */
-internal enum class MeterSize { Band, Header }
-
-@Composable
-private fun MeterSize.plate(): Dp =
-    when (this) {
-        MeterSize.Band -> if (isShortForText()) 12.dp else 20.dp
-        MeterSize.Header -> 8.dp
-    }
-
-/**
- * His shield as plates (main's `TricksterShieldPlates`): one breaks for each right answer, and a [beat] that hit slams the
- * newest one in. A second drawing of the same count says nothing ([spoken]).
- */
-@Composable
-internal fun ShieldPlates(
-    broken: Int,
-    segments: Int,
-    modifier: Modifier = Modifier,
-    size: MeterSize = MeterSize.Header,
-    beat: DuelBeat? = null,
-    spoken: Boolean = true,
-) {
-    val cracked = minOf(broken, segments)
-    val shield = stringResource(R.string.checkpoint_shield)
-    val value = pluralStringResource(R.plurals.checkpoint_shield_value, segments, cracked, segments)
-    val said =
-        if (spoken) {
-            Modifier.semantics {
-                contentDescription = "$shield, $value"
-                progressBarRangeInfo = ProgressBarRangeInfo(cracked.toFloat(), 0f..segments.toFloat())
-            }
-        } else {
-            Modifier.clearAndSetSemantics {}
-        }
-    val shape = RoundedCornerShape(if (size == MeterSize.Band) 4.dp else 2.dp)
-    val gap = if (size == MeterSize.Band) 4.dp else 3.dp
-
-    Row(modifier.height(size.plate()).then(said), horizontalArrangement = Arrangement.spacedBy(gap)) {
-        repeat(segments) { index ->
-            Box(
-                Modifier
-                    .weight(1f)
-                    .fillMaxSize()
-                    .clip(shape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            ) {
-                if (index < cracked) {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .lands(beat == DuelBeat.Hit && index == cracked - 1, from = SLAM_FROM)
-                            .background(FeedbackTone.Right.markColor(), shape),
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * The misses that lose the duel, as rings (main's `TricksterShieldRings`): one fills for each miss, a [beat] that was blocked
- * lands the newest, and the duel is his when the last one fills.
- */
-@Composable
-internal fun ShieldRings(
-    chances: Int,
-    misses: Int,
-    modifier: Modifier = Modifier,
-    size: MeterSize = MeterSize.Header,
-    beat: DuelBeat? = null,
-    spoken: Boolean = true,
-) {
-    val spent = minOf(misses, chances)
-    val name = stringResource(R.string.checkpoint_misses)
-    val value = pluralStringResource(R.plurals.checkpoint_misses_value, spent, spent, chances)
-    val said =
-        if (spoken) {
-            Modifier.semantics {
-                contentDescription = "$name, $value"
-                progressBarRangeInfo = ProgressBarRangeInfo(spent.toFloat(), 0f..chances.toFloat())
-            }
-        } else {
-            Modifier.clearAndSetSemantics {}
-        }
-    val ring = size.plate()
-    val line = if (size == MeterSize.Band) 2.dp else 1.5.dp
-
-    Row(modifier.then(said), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        repeat(chances) { index ->
-            Box(Modifier.size(ring).border(line, MaterialTheme.colorScheme.onSurface.copy(alpha = RING_ALPHA), CircleShape)) {
-                if (index < spent) {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .lands(beat == DuelBeat.Block && index == spent - 1, from = 0f)
-                            .background(FeedbackTone.Wrong.markColor(), CircleShape),
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** A plate that slams in from above its size, a ring that lands from nothing; anything else is drawn still. */
-@Composable
-private fun Modifier.lands(
-    plays: Boolean,
-    from: Float,
-): Modifier {
-    val scale = remember { Animatable(if (plays) from else 1f) }
-    LaunchedEffect(Unit) { if (plays) scale.animateTo(1f, tween(LAND_MILLIS, easing = ZoonkMotion.EaseOut)) }
-    return graphicsLayer {
-        scaleX = scale.value
-        scaleY = scale.value
-    }
-}
-
-/**
- * A duel's header (main's `TricksterShield`): his face, his shield as plates, and the misses the learner can afford as rings.
- * A screen reader hears where the learner is ([progress]), the two meters, and who won in words.
- */
 @Composable
 internal fun DuelHeader(
     count: DuelCount,
@@ -392,13 +236,6 @@ internal fun DuelAnswerSound(
     }
 }
 
-/** When a lost duel can be fought again (main's `useRematch`). */
-@Immutable
-internal data class DuelRematch(
-    val passed: Boolean,
-    val title: String,
-)
-
 @Composable
 internal fun duelRematch(duel: Duel): DuelRematch? {
     val checkpoint = duel.read.checkpoint
@@ -443,107 +280,4 @@ internal fun duelRematch(duel: Duel): DuelRematch? {
     }
 }
 
-/** What a duel's ending shows (main's `DuelShowdownFacts`). */
-@Immutable
-internal data class DuelShowdownFacts(
-    val won: Boolean,
-    val correct: Int,
-    val answered: Int,
-    val passMark: Int,
-    val brainPower: Long,
-    val badge: Boolean,
-    val rematch: DuelRematch?,
-)
-
-/**
- * A duel ends on the Trickster's own screen (main's `DuelShowdown`): on a win the learner's buddy cheers beside him as his
- * shield breaks; on a loss he gloats behind it. It plays once, for the press that opened it ([arrives]).
- */
-@Composable
-internal fun ColumnScope.DuelShowdown(
-    facts: DuelShowdownFacts,
-    buddy: MomentBuddy,
-    arrives: Boolean,
-) {
-    val short = stageIsShort()
-    StageObject {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (facts.won) {
-                BuddyActor(
-                    buddy.look,
-                    Modifier.size(if (short) 56.dp else 96.dp),
-                    expression = BuddyExpression.Happy,
-                    reaction = ActReaction(BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS * 2).takeIf { arrives },
-                )
-            }
-            TricksterArt(
-                Modifier.size(if (short) 104.dp else 160.dp).clearAndSetSemantics {},
-                beaten = facts.won,
-                won = !facts.won,
-                reacts = arrives,
-                cracks = if (facts.won) 2 else shieldCracks(facts.correct, facts.passMark),
-            )
-        }
-    }
-
-    StageTitle(stringResource(if (facts.won) R.string.checkpoint_beat else R.string.checkpoint_not_this_time))
-
-    StageReadouts {
-        if (facts.brainPower > 0) StageBrainPower(facts.brainPower)
-        StageReadout(
-            if (facts.won) {
-                pluralStringResource(R.plurals.checkpoint_right_of, facts.correct, facts.correct, facts.answered)
-            } else {
-                pluralStringResource(R.plurals.checkpoint_to_win_of, facts.correct, facts.correct, facts.passMark)
-            },
-        ) {
-            ShieldPlates(
-                if (facts.won) facts.passMark else facts.correct,
-                facts.passMark,
-                Modifier.width(if (facts.brainPower > 0 && facts.badge) 96.dp else 144.dp),
-                MeterSize.Band,
-                spoken = false,
-            )
-        }
-        if (facts.badge) {
-            StageReadout(stringResource(R.string.checkpoint_badge)) {
-                Box(
-                    Modifier.size(44.dp).background(MaterialTheme.zoonk.warning.copy(alpha = BADGE_ALPHA), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    StageIcon(R.drawable.ic_search_check, MaterialTheme.zoonk.warningText)
-                }
-            }
-        }
-        facts.rematch?.let { rematch ->
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                StageIcon(
-                    if (rematch.passed) R.drawable.ic_check else R.drawable.ic_replay,
-                    MaterialTheme.colorScheme.onSurfaceVariant,
-                    16.dp,
-                )
-                Text(rematch.title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
-}
-
-private const val BADGE_ALPHA = 0.25f
-
-@Composable
-private fun StageIcon(
-    @DrawableRes icon: Int,
-    tint: androidx.compose.ui.graphics.Color,
-    size: Dp = 20.dp,
-) {
-    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(size), tint = tint)
-}
-
 private const val STREAK_FROM = 2
-private const val SLAM_FROM = 2.4f
-private const val LAND_MILLIS = 320
-private const val RING_ALPHA = 0.2f

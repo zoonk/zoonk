@@ -72,7 +72,6 @@ function UpNext({
 }
 
 const HOST: StoryHost = {
-  certificateLinks: null,
   certificatePath: () => "/kit",
   markCertificateShown: ignore,
   markMilestoneShown: ignore,
