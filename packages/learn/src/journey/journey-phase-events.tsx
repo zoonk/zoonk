@@ -22,7 +22,7 @@ import { getChallengeDate } from "./phase-dates";
 import { RAIL_ROW_CLASS, type RailState, railProps } from "./rail";
 
 export const PATH_ROW_CLASS = cn(
-  "row-bleed data-highlighted:bg-muted data-highlighted:hover:bg-muted held-pressed:bg-muted focus-visible:ring-ring/50 flex min-h-11 items-center gap-3 rounded-lg py-1.5 text-left text-sm transition-colors outline-none [--spacing-bleed:0px] focus-visible:ring-[3px]",
+  "row-bleed data-highlighted:bg-muted data-highlighted:hover:bg-muted held-pressed:bg-muted focus-visible:ring-ring/50 flex min-h-11 items-center gap-3 rounded-lg py-1.5 text-left text-sm transition-colors outline-none not-data-bleed:[--spacing-bleed:0px] focus-visible:ring-[3px] data-bleed:rounded-xl",
   RAIL_ROW_CLASS,
 );
 

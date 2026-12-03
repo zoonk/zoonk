@@ -157,6 +157,7 @@ function ChapterRow({
   return (
     <LearnLink
       className={cn(PATH_ROW_CLASS, "hover:bg-muted/70")}
+      data-bleed={isNext || undefined}
       data-highlighted={isNext || undefined}
       data-slot="path-row"
       href={links.chapter(chapter.chapterId)}
