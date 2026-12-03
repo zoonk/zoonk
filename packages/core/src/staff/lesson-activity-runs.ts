@@ -46,7 +46,7 @@ export async function finishLessonActivity({
     data: {
       costUsd: state.costUsd,
       reason: outcome.status === "skipped" ? outcome.reason : null,
-      source: outcome.status === "drafted" ? state.key : null,
+      source: outcome.findings === undefined ? null : state.key,
       status: outcome.status,
     },
     where: { jobId_targetId: { jobId, targetId: state.lessonId } },

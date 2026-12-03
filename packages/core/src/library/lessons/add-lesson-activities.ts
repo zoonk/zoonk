@@ -41,7 +41,7 @@ type ScreenEntry =
     };
 
 export type LessonActivitiesDraft =
-  | { lessonId: string; status: "skipped"; reason: string }
+  | { lessonId: string; status: "skipped"; reason: string; findings?: ActivityFinding[] }
   | {
       lessonId: string;
       status: "drafted";
@@ -181,8 +181,21 @@ async function start(lessonId: string): Promise<LessonActivitiesDraftState> {
     where: { source: { base: path.key, lessonId } },
   });
 
-  if (isSavedDraft(saved?.draft)) {
-    return done({ costUsd: 0, key: path.key, lessonId, outcome: saved.draft });
+  const draft = saved?.draft;
+
+  if (isSavedDraft(draft)) {
+    if (path.path === "language" && draft.status === "skipped" && draft.findings === undefined) {
+      return {
+        costUsd: 0,
+        key: path.key,
+        lessonId,
+        skipReason: draft.reason,
+        stage: "languageCheck",
+        written: null,
+      };
+    }
+
+    return done({ costUsd: 0, key: path.key, lessonId, outcome: draft });
   }
 
   const stage = path.path === "language" ? "languageWrite" : "plan";

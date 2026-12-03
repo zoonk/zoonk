@@ -4,6 +4,7 @@ import { STAFF_PROPOSE_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
+import { isJsonObject } from "@zoonk/utils/json";
 import { logInfo } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -231,11 +232,34 @@ export async function resumeLessonActivitiesJob(
 }
 
 /** A job's progress; once it ended, why each lesson was skipped or failed. */
+type LessonIssue = { lessonId: string; reason: string | null };
+
 type JobRead = {
   job: LessonActivitiesJob;
-  skipped: { lessonId: string; reason: string | null }[];
-  failed: { lessonId: string; reason: string | null }[];
+  skipped: (LessonIssue & { findings?: unknown[] })[];
+  failed: LessonIssue[];
 };
+
+async function readSkippedFindings(items: { source: string | null; targetId: string }[]) {
+  const sources = items.flatMap(({ source, targetId }) =>
+    source ? [{ base: source, lessonId: targetId }] : [],
+  );
+
+  if (sources.length === 0) {
+    return new Map<string, unknown[]>();
+  }
+
+  const drafts = await prisma.lessonActivityDraft.findMany({
+    select: { draft: true, lessonId: true },
+    where: { OR: sources },
+  });
+
+  return new Map(
+    drafts.flatMap(({ draft, lessonId }) =>
+      isJsonObject(draft) && Array.isArray(draft.findings) ? [[lessonId, draft.findings]] : [],
+    ),
+  );
+}
 
 export function readLessonActivitiesJob(input: unknown) {
   return staffRead<JobRead, z.infer<typeof jobSchema>>({
@@ -251,27 +275,29 @@ export function readLessonActivitiesJob(input: unknown) {
       const unfinished = job.endedAt
         ? await prisma.staffJobItem.findMany({
             orderBy: { position: "asc" },
-            select: { reason: true, status: true, targetId: true },
+            select: { reason: true, source: true, status: true, targetId: true },
             where: { jobId, status: { in: ["skipped", "failed"] } },
           })
         : [];
 
+      const skipped = unfinished.filter(({ status }) => status === "skipped");
+      const findings = await readSkippedFindings(skipped);
+
       return {
         data: {
-          failed: unfinished.flatMap((item) => withStatus(item, "failed")),
+          failed: unfinished
+            .filter(({ status }) => status === "failed")
+            .map(({ reason, targetId }) => ({ lessonId: targetId, reason })),
           job,
-          skipped: unfinished.flatMap((item) => withStatus(item, "skipped")),
+          skipped: skipped.map(({ reason, targetId }) => ({
+            findings: findings.get(targetId),
+            lessonId: targetId,
+            reason,
+          })),
         },
         rows: job.lessons,
       };
     },
     schema: jobSchema,
   });
-}
-
-function withStatus(
-  { reason, status, targetId }: { reason: string | null; status: string; targetId: string },
-  wanted: string,
-) {
-  return status === wanted ? [{ lessonId: targetId, reason }] : [];
 }
