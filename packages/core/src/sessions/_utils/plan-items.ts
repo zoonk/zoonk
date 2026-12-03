@@ -69,7 +69,8 @@ export async function completePlanItem(
   });
 
   await reduceCompletedPlans(tx, { checked, userId });
-  return awardPlanCertificates(tx, checked);
+  const certificateCodes = await awardPlanCertificates(tx, checked);
+  return { certificateCodes, completed: checked.length > 0 };
 }
 
 /** A review day's practice comes in several blocks: its plan item is done once none is left to do. */

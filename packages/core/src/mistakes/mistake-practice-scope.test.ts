@@ -205,7 +205,17 @@ describe("Scoped mistake practice", () => {
     await expect(answer(first!)).resolves.toMatchObject({ status: "ready" });
     const finished = await blockRow();
     expect(finished).toMatchObject({ completedAt: expect.any(Date), status: "completed" });
-    await expect(finishMistakePractice(finish)).resolves.toMatchObject({ status: "ready" });
+
+    await expect(finishMistakePractice(finish)).resolves.toMatchObject({
+      result: {
+        story: {
+          beats: [{ brainPower: 6, correct: 2, kind: "done", mistakesFixed: 0, total: 2 }],
+          completionId: block.id,
+        },
+      },
+      status: "ready",
+    });
+
     await expect(blockRow()).resolves.toStrictEqual(finished);
 
     await expect(
