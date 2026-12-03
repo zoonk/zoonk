@@ -30,12 +30,20 @@ struct DuelShowdown: View {
   let soundsEnabled: Bool
 
   @Environment(\.celebrates) private var celebrates
+  @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.scenePhase) private var scenePhase
   @State private var played = false
+  @ScaledMetric(relativeTo: .body) private var wideShield = 144.0
+  @ScaledMetric(relativeTo: .body) private var narrowShield = 96.0
 
   private let size = DuelArtSize.object
 
   private var plays: Bool { arrives && celebrates }
+
+  private var lossShieldWidth: CGFloat {
+    let crowded = facts.brainPower > 0 && facts.rematch != nil && sizeClass == .compact
+    return min(crowded ? narrowShield : wideShield, 320)
+  }
 
   var body: some View {
     let won = facts.outcome == .won
@@ -77,11 +85,16 @@ struct DuelShowdown: View {
         }
 
         StageReadout(label: Text(shieldLabel)) {
-          AnswerMarks(
-            marks: (0..<facts.answered).map { $0 < facts.correct ? .right : .wrong },
-            leavesMissesEmpty: true
-          )
-          .accessibilityHidden(true)
+          if won {
+            AnswerMarks(
+              marks: (0..<facts.answered).map { $0 < facts.correct ? .right : .wrong },
+              leavesMissesEmpty: true
+            )
+            .accessibilityHidden(true)
+          } else {
+            TricksterShieldPlates(broken: facts.correct, segments: facts.passMark, size: .band)
+              .frame(width: lossShieldWidth)
+          }
         }
 
         if won, facts.badge {
