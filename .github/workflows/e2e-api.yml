@@ -46,11 +46,16 @@ jobs:
     steps:
       # Postgres pulls and starts while the code checks out and installs (see `vitest.yml`).
       - name: Start Postgres
-        run: >-
-          docker run --detach --name db --publish 5432:5432 --tmpfs /var/lib/postgresql
-          --env POSTGRES_PASSWORD=postgres --env POSTGRES_DB=zoonk_e2e
-          --env POSTGRES_INITDB_ARGS=--no-sync
-          postgres:18-alpine -c max_connections=200 > "$RUNNER_TEMP/db.log" 2>&1 &
+        run: |
+          {
+            status=0
+            docker run --detach --name db --publish 5432:5432 --tmpfs /var/lib/postgresql \
+              --env POSTGRES_PASSWORD=postgres --env POSTGRES_DB=zoonk_e2e \
+              --env POSTGRES_INITDB_ARGS=--no-sync \
+              postgres:18-alpine -c max_connections=200 \
+              || status=$?
+            echo "$status" > "$RUNNER_TEMP/db.exit"
+          } > "$RUNNER_TEMP/db.log" 2>&1 &
 
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -84,17 +89,8 @@ jobs:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
 
-      # Over TCP: while the image sets up its database, Postgres only listens on its socket.
       - name: Wait for Postgres
-        run: |
-          for _ in $(seq 120); do
-            docker exec db pg_isready --host 127.0.0.1 --quiet 2> /dev/null && exit 0
-            sleep 0.5
-          done
-
-          cat "$RUNNER_TEMP/db.log"
-          docker logs db
-          exit 1
+        uses: ./.github/actions/wait-for-postgres
 
       # Through turbo's cache: unchanged inputs replay the last passing run. Streamed, since turbo's
       # CI default holds a task's output until it ends, and a hung task's never does.

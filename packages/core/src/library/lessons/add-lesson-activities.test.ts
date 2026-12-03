@@ -30,6 +30,7 @@ import { draftLessonActivities } from "./_test-utils/draft-lesson-activities";
 import {
   type LessonActivitiesDraftState,
   advanceLessonActivitiesDraft,
+  readLessonActivitiesSource,
   saveLessonActivitiesDraft,
 } from "./add-lesson-activities";
 
@@ -180,10 +181,12 @@ describe(advanceLessonActivitiesDraft, () => {
     const { lesson } = await publishLesson();
     mockPlan([]);
 
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
-      status: "skipped",
-    });
+    const draft = await draftLessonActivities({ lessonId: lesson.id });
+    expect(draft).toMatchObject({ status: "skipped" });
 
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(draft);
+    expect(planLessonActivities).toHaveBeenCalledOnce();
+    expect(checkLessonQuality).not.toHaveBeenCalled();
     expect(writeLessonActivities).not.toHaveBeenCalled();
   });
 
@@ -281,8 +284,8 @@ describe(advanceLessonActivitiesDraft, () => {
     });
   });
 
-  it("leaves out an activity the check flags", async () => {
-    const { lesson } = await publishLesson();
+  it("keeps published-screen findings when the check rejects the only new activity", async () => {
+    const { lesson, steps } = await publishLesson();
     mockPlan();
     mockWrite(runner());
 
@@ -292,6 +295,7 @@ describe(advanceLessonActivitiesDraft, () => {
     ]);
 
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual({
+      findings: [{ problem: "The hook's start is −2. Fix: Say −3.", stepId: steps[0]?.id }],
       lessonId: lesson.id,
       reason: expect.stringContaining(`The check flagged screen ${PRACTICE + 1}`),
       status: "skipped",
@@ -308,6 +312,48 @@ describe(advanceLessonActivitiesDraft, () => {
       findings: [{ problem: expect.stringContaining("The hook's start"), stepId: steps[0]?.id }],
       status: "drafted",
     });
+  });
+
+  it("recovers findings from a legacy reviewed skip without redrafting", async () => {
+    const { lesson, steps } = await publishLesson();
+    const base = await readLessonActivitiesSource(lesson.id);
+
+    const reason =
+      "Screen 2 was left out: Invalid example. The check flagged screen 4: The prompt asks for a difference.";
+
+    if (!base) {
+      throw new Error("Expected the published lesson to have a source");
+    }
+
+    await prisma.lessonActivityDraft.create({
+      data: {
+        base,
+        draft: { lessonId: lesson.id, reason, status: "skipped" },
+        lessonId: lesson.id,
+      },
+    });
+
+    mockReview([{ fix: "Say −3.", problem: "The hook's start is −2.", screen: 0 }]);
+
+    const outcome = {
+      findings: [{ problem: "The hook's start is −2. Fix: Say −3.", stepId: steps[0]?.id }],
+      lessonId: lesson.id,
+      reason,
+      status: "skipped",
+    };
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
+    expect(planLessonActivities).not.toHaveBeenCalled();
+    expect(writeLessonActivities).not.toHaveBeenCalled();
+
+    expect(checkLessonQuality).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ writerModel: "anthropic/claude-opus-5.5" }),
+    );
+
+    expect(
+      vi.mocked(checkLessonQuality).mock.calls[0]?.[0].lesson.screens.map(({ kind }) => kind),
+    ).toStrictEqual(steps.map(({ kind }) => kind));
   });
 
   it("drafts a lesson once and replays the draft until the lesson changes", async () => {

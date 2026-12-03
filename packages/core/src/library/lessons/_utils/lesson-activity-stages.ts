@@ -27,7 +27,15 @@ export async function findLesson(lessonId: string) {
       ownerId: true,
       steps: {
         orderBy: { position: "asc" },
-        select: { content: true, id: true, kind: true, marks: true, skillId: true, version: true },
+        select: {
+          content: true,
+          id: true,
+          kind: true,
+          marks: true,
+          model: true,
+          skillId: true,
+          version: true,
+        },
         where: CURRENT_STEPS,
       },
       summary: true,
@@ -102,6 +110,28 @@ function toScreens(steps: readonly StoredStep[]) {
 
 function addCost(costUsd: number, cost: number | undefined) {
   return costUsd + (cost ?? 0);
+}
+
+export async function reviewPublishedStage(
+  state: Extract<LessonActivitiesDraftState, { stage: "reviewPublished" }>,
+  analytics?: Analytics,
+): Promise<FinishedLessonActivitiesDraft> {
+  const { inputs, lesson } = await readLessonInputs(state.lessonId);
+
+  const { costUsd, findings } = await reviewActivities({
+    analytics,
+    context: toWritingContext(inputs),
+    steps: lesson.steps,
+    summary: lesson.summary,
+    valid: new Map(),
+    writerModel: lesson.steps[0]?.model ?? "",
+  });
+
+  return done({
+    ...state,
+    costUsd: addCost(state.costUsd, costUsd),
+    outcome: { ...skipped(state.lessonId, state.skipReason), findings },
+  });
 }
 
 /**
@@ -255,7 +285,11 @@ export async function reviewStage(
   const dropped = [...codeDropped, ...reviewed.dropped];
 
   if (reviewed.kept.size === 0) {
-    return done({ ...state, costUsd, outcome: skipped(lessonId, dropped.join(" ")) });
+    return done({
+      ...state,
+      costUsd,
+      outcome: { ...skipped(lessonId, dropped.join(" ")), findings: reviewed.findings },
+    });
   }
 
   const added = state.plan.changes
