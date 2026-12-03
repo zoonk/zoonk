@@ -157,7 +157,7 @@ function ShapeRowBody() {
             />
           )}
         </ListRowContent>
-        <ListRowTrailing className="flex-col items-end gap-1.5 stacked:flex-row stacked:flex-wrap stacked:gap-x-3">
+        <ListRowTrailing className="stacked:flex-row stacked:flex-wrap stacked:gap-x-3 flex-col items-end gap-1.5">
           {challenge.questions !== null && challenge.questions > 0 && (
             <span>{questions(challenge.questions)}</span>
           )}
