@@ -138,12 +138,12 @@ function ShapeRowBody() {
 
   return (
     <>
-      <ListRowLeading>
+      <ListRowLeading className="mt-(--row-pad) h-5 self-start">
         <ListRowIcon className="text-warning">
           <TimerIcon />
         </ListRowIcon>
       </ListRowLeading>
-      <ListRowBody className="*:first:max-w-none">
+      <ListRowBody className="items-start *:first:max-w-none">
         <ListRowContent className="gap-2.5">
           <ListRowTitle className="flex items-center gap-2.5 font-normal">
             <span className="min-w-0">{name}</span>
@@ -157,7 +157,7 @@ function ShapeRowBody() {
             />
           )}
         </ListRowContent>
-        <ListRowTrailing className="stacked:flex-row stacked:flex-wrap stacked:gap-x-3 flex-col items-end gap-1.5">
+        <ListRowTrailing className="stacked:flex-row stacked:flex-wrap stacked:gap-x-3 flex-col items-end gap-0.5 leading-5">
           {challenge.questions !== null && challenge.questions > 0 && (
             <span>{questions(challenge.questions)}</span>
           )}

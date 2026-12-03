@@ -30,7 +30,7 @@ function Switch({
     >
       <SwitchPrimitive.Thumb
         className={cn(
-          "bg-background dark:data-unchecked:bg-muted-foreground pointer-events-none relative block rounded-full shadow-xs ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:shadow-none forced-colors:bg-[ButtonText]!",
+          "bg-background dark:data-unchecked:bg-muted-foreground pointer-events-none relative block rounded-full shadow-xs ring-0 transition-transform group-data-[size=default]/switch:size-[16px] group-data-[size=sm]/switch:size-[12px] group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:shadow-none forced-colors:bg-[ButtonText]!",
           "dark:group-data-[held=checked]/switch:bg-background! dark:group-data-[held=unchecked]/switch:bg-muted-foreground! group-data-[held=checked]/switch:translate-x-[calc(100%-2px)]! group-data-[held=unchecked]/switch:translate-x-0!",
         )}
         data-slot="switch-thumb"
@@ -47,7 +47,7 @@ function SwitchMark({ checked, className }: { checked: boolean; className?: stri
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex h-[18.4px] w-8 shrink-0 items-center rounded-full",
+        "inline-flex h-[18.4px] w-[32px] shrink-0 items-center rounded-full",
         checked ? "bg-primary" : "bg-foreground/15 contrast-more:bg-foreground/50",
         className,
       )}
@@ -55,7 +55,7 @@ function SwitchMark({ checked, className }: { checked: boolean; className?: stri
     >
       <span
         className={cn(
-          "block size-4 rounded-full shadow-xs dark:shadow-none",
+          "block size-[16px] rounded-full shadow-xs dark:shadow-none",
           checked
             ? "bg-background translate-x-[calc(100%-1px)]"
             : "bg-background dark:bg-muted-foreground translate-x-px",

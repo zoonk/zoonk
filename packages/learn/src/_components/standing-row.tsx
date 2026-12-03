@@ -1,11 +1,11 @@
 "use client";
 
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CalendarCheckIcon, CalendarClockIcon, FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type StudySession } from "../session/session-types";
 import {
-  ListRowBody,
   ListRowButton,
   ListRowContent,
   ListRowIcon,
@@ -50,7 +50,7 @@ function WeekRings({
   return (
     <span
       aria-hidden="true"
-      className={cn("flex shrink-0 items-center gap-1.5", className)}
+      className={cn("flex shrink-0 items-center gap-1.5 pb-1.5", className)}
       data-slot="week-rings"
     >
       {days.map((day) => (
@@ -85,10 +85,12 @@ export function StandingMark({ standing = "onTrack" }: { standing?: Standing }) 
 
 /** The week at the row's end; a screen reader gets it as a count of the days studied. */
 export function StandingRings({
+  className,
   days,
   localDate,
   markedDate,
 }: {
+  className?: string;
   days: readonly WeekDay[];
   localDate: Date;
   markedDate?: Date | null;
@@ -97,7 +99,7 @@ export function StandingRings({
 
   return (
     <>
-      <WeekRings days={days} localDate={localDate} markedDate={markedDate} />
+      <WeekRings className={className} days={days} localDate={localDate} markedDate={markedDate} />
       <span className="sr-only">
         {t("{count, plural, one {# day studied this week} other {# days studied this week}}", {
           count: days.filter((day) => day.studied).length,
@@ -113,6 +115,7 @@ export function StandingRings({
  */
 export function StandingRow({
   children,
+  className,
   days,
   localDate,
   markedDate,
@@ -125,18 +128,27 @@ export function StandingRow({
   standing?: Standing;
 }) {
   return (
-    <ListRowButton data-standing={standing} {...props}>
+    <ListRowButton
+      chevron={false}
+      className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] gap-y-0 pb-2", className)}
+      data-standing={standing}
+      {...props}
+    >
       <ListRowLeading>
         <StandingMark standing={standing} />
       </ListRowLeading>
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle>{children}</ListRowTitle>
-        </ListRowContent>
-        <ListRowTrailing>
-          <StandingRings days={days} localDate={localDate} markedDate={markedDate} />
-        </ListRowTrailing>
-      </ListRowBody>
+      <ListRowContent>
+        <ListRowTitle>{children}</ListRowTitle>
+      </ListRowContent>
+      <RowChevron />
+      <ListRowTrailing className="col-span-full">
+        <StandingRings
+          className="w-full justify-between"
+          days={days}
+          localDate={localDate}
+          markedDate={markedDate}
+        />
+      </ListRowTrailing>
     </ListRowButton>
   );
 }

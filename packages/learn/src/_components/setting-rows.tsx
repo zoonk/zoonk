@@ -7,6 +7,7 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
+  ListRowIcon,
   ListRowLeading,
   ListRowTitle,
 } from "./list-group";
@@ -38,7 +39,7 @@ export function SettingRow({
     <ListRow
       className={cn(
         // Its control has an outline or a fill of its own, so no hairline is drawn over it too.
-        "items-center gap-x-4 border-t-0!",
+        "items-center border-t-0!",
         stacks && "flex-col items-stretch gap-y-0 pb-3 sm:flex-row sm:items-center sm:pb-0",
         className,
       )}
@@ -82,7 +83,7 @@ export function SwitchSettingRow({
       description={description}
       descriptionId={descriptionId}
       label={<span id={labelId}>{label}</span>}
-      leading={leading}
+      leading={leading && <ListRowIcon>{leading}</ListRowIcon>}
     >
       <Switch
         aria-describedby={description ? descriptionId : undefined}

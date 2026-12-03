@@ -131,7 +131,7 @@ const PIECES: Piece[] = [
     web: {
       group: "[data-slot=journey-path-list], [data-slot=path-nested]",
       parts: {
-        end: "svg.lucide-chevron-right, svg.lucide-bookmark, [data-slot=fold-chevron]",
+        end: "svg.lucide-chevron-right, svg.lucide-bookmark, svg.lucide-ellipsis, [data-slot=fold-chevron]",
         label: "[data-slot=path-row-words] > :first-child",
         mark: "[data-slot=path-row-mark], [data-slot=status-mark]",
         note: "[data-slot=path-row-words] > :not(:first-child)",

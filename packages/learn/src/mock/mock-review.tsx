@@ -179,7 +179,7 @@ function ReviewEntry({
         <CollapsibleTrigger className={cn(LIST_ROW_INTERACTIVE_CLASS, "items-center")}>
           <OutcomeMark outcome={entry.outcome} />
           <ListRowContent>
-            <ListRowTitle className="line-clamp-1 font-normal">
+            <ListRowTitle className="font-normal">
               <ItemLine text={entry.question} />
             </ListRowTitle>
             <span className="sr-only">

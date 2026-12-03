@@ -5,6 +5,7 @@ import { Switch } from "@zoonk/ui/components/switch";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
+import { ListRowTitle } from "./list-group";
 
 type MissingDays = "weekdays" | "weekend";
 
@@ -64,10 +65,12 @@ export function WeekendTime({
               {icon}
             </span>
           )}
-          {t({
-            description: "A switch to study a different amount of time a day on weekends.",
-            message: "Different time on weekends",
-          })}
+          <ListRowTitle>
+            {t({
+              description: "A switch to study a different amount of time a day on weekends.",
+              message: "Different time on weekends",
+            })}
+          </ListRowTitle>
         </label>
         <Switch
           aria-controls={checked ? fieldId : undefined}

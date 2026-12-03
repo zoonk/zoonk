@@ -102,7 +102,7 @@ function QuestionRow({
         aria-hidden="true"
         className={cn("[&_svg]:size-4", open || !editable ? "text-faint" : "text-foreground")}
       >
-        <Icon />
+        <Icon className={question.id === "work" ? "translate-y-[0.05em]" : undefined} />
       </ListRowLeading>
       <ListRowBody>
         <ListRowContent>
