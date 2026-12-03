@@ -40,6 +40,7 @@ async function openedDuels(kind: CheckpointKind) {
     throw new Error("Expected a learned skill");
   }
 
+  const skillId = skill.id;
   const weekly = kind === "weekly";
 
   const [item, questions] = await Promise.all([
@@ -48,7 +49,7 @@ async function openedDuels(kind: CheckpointKind) {
         minutes: 8,
         parts: { checkpoint: 8, practice: 0, unwritten: 0, written: 0 },
         schemaVersion: 1,
-        skillIds: [skill.id],
+        skillIds: [skillId],
         ...(weekly && { weeklyActivity: "trickster" }),
       },
       kind: weekly ? "checkpoint" : "boss",
@@ -57,7 +58,7 @@ async function openedDuels(kind: CheckpointKind) {
     }),
     Promise.all(
       Array.from({ length: WEEKLY_TRICKSTER_QUESTIONS }, () =>
-        itemFixture({ content: choiceItemContent(), skillId: skill.id }),
+        itemFixture({ content: choiceItemContent(), skillId }),
       ),
     ),
   ]);
@@ -86,7 +87,7 @@ async function openedDuels(kind: CheckpointKind) {
         },
         itemIds: questions.map(({ id }) => id),
         planItemId: item.id,
-        skillIds: [skill.id],
+        skillIds: [skillId],
       }),
       sessionId: session.id,
       startedAt,
@@ -102,6 +103,7 @@ async function openedDuels(kind: CheckpointKind) {
   await expect(answerBlockInOrder({ ...older, count: 1 })).resolves.toMatchObject([
     { status: "ready" },
   ]);
+
   vi.setSystemTime(TOMORROW_NOW);
 
   if (!weekly) {

@@ -74,7 +74,7 @@ describe("Today's arrived weekly card", () => {
     const reselect = vi.spyOn(weeklyChallenge, "getWeeklyChallenge");
 
     const counts = await countDatabaseStatements(() =>
-      readTodayWeeklyActivities({ goalId: goal.id, session, timeZone: "UTC" }),
+      readTodayWeeklyActivities({ goal, session, timeZone: "UTC" }),
     );
 
     expect(counts.result.legacy).toStrictEqual({ ...expected, weeklyActivity: "mockExam" });
