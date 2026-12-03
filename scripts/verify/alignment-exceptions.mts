@@ -1,4 +1,5 @@
 import { type PAGE_RULES } from "./alignment-capture.mts";
+import androidBaseline from "./alignment-exceptions-android.json" with { type: "json" };
 import { type Relation } from "./alignment-table.mts";
 
 /**
@@ -20,6 +21,20 @@ export type AlignmentException = {
   /** Words of the failure's detail, so a categorical entry covers only that text on its screen. */
   words?: string;
 } & ({ grantedBy: "user" } | { issue: number });
+
+function androidExceptions(): AlignmentException[] {
+  return androidBaseline.map(({ relation, ...entry }) => {
+    switch (relation) {
+      case "cut":
+      case "end-edge":
+      case "lone-word":
+      case "one-height":
+        return { ...entry, relation };
+      default:
+        throw new Error(`Invalid Android alignment exception rule: ${relation}`);
+    }
+  });
+}
 
 export const EXCEPTIONS: AlignmentException[] = [
   {
@@ -203,4 +218,5 @@ export const EXCEPTIONS: AlignmentException[] = [
     relation: "line",
     scenario: "exam.detail",
   },
+  ...androidExceptions(),
 ];
