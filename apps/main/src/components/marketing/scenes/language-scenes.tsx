@@ -1,3 +1,4 @@
+import { ProductWindow } from "@/components/public/product-window";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { VerdictBarFix, VerdictBarStruck } from "@zoonk/learn/_components/verdict-bar";
@@ -8,7 +9,7 @@ import { type ReactNode } from "react";
 import { ExampleDayCard } from "../example-card";
 import { getLanguageDay } from "../language-day";
 import { EmptyReply, Wave } from "./drawing-kit";
-import { Mono, SceneBody, SceneCard, SceneRow, SceneRows, TodoMark } from "./scene-kit";
+import { Mono, SceneBody, SceneRow, SceneRows, TodoMark } from "./scene-kit";
 
 /**
  * The words a learner meets, in the language they learn: Spanish for a page whose example moves to
@@ -111,7 +112,7 @@ export async function CallScene() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SceneCard>
+      <ProductWindow>
         <SceneBody>
           <div className="flex items-center gap-3">
             <span className="bg-kind-conversation/15 text-kind-conversation flex size-11 shrink-0 items-center justify-center rounded-full text-base font-semibold">
@@ -144,9 +145,9 @@ export async function CallScene() {
             </span>
           </div>
         </SceneBody>
-      </SceneCard>
+      </ProductWindow>
 
-      <SceneCard>
+      <ProductWindow>
         <SceneBody className="pb-3">
           <div className="flex items-center justify-between gap-3">
             <Stars count={2} />
@@ -165,7 +166,7 @@ export async function CallScene() {
             </SceneRow>
           </SceneRows>
         </SceneBody>
-      </SceneCard>
+      </ProductWindow>
     </div>
   );
 }
@@ -174,7 +175,7 @@ export async function SlipAndRule() {
   const [t, { heard, slip }] = await Promise.all([getExtracted("marketing"), getLanguageWords()]);
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneBody className="pb-5">
         <p className="text-muted-foreground text-sm">{t("Ask for two of them.")}</p>
         <p className="mt-2 text-lg leading-7 font-semibold">
@@ -221,6 +222,6 @@ export async function SlipAndRule() {
           })}
         </SceneRow>
       </SceneRows>
-    </SceneCard>
+    </ProductWindow>
   );
 }

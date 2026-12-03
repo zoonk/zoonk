@@ -10,10 +10,10 @@ import { Switch } from "@zoonk/ui/components/switch";
 import { ListPlusIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
-import { ListGroup } from "../_components/list-group";
+import { ListGroup, ListRowIcon } from "../_components/list-group";
 import { ChangeSaveError } from "../_components/save-error";
 import { SettingRow } from "../_components/setting-rows";
-import { ExamSheetRow } from "../exam/exam-sheet-row";
+import { SheetRow } from "../_components/sheet-row";
 import { LearnLink } from "../learn-link";
 import { type TestPressed } from "../placement-test/test-offer";
 import { type FocusTestPlanActions } from "./focus-test-proposal";
@@ -61,8 +61,12 @@ export function PlanFocusRow({
   const line = words.line(focus.state);
 
   return (
-    <ExamSheetRow
-      icon={<TargetIcon />}
+    <SheetRow
+      icon={
+        <ListRowIcon>
+          <TargetIcon />
+        </ListRowIcon>
+      }
       title={t("Your plan's focus")}
       trailing={
         chip && (
@@ -72,14 +76,16 @@ export function PlanFocusRow({
         )
       }
     >
-      {line && <p className="text-muted-foreground">{line}</p>}
-      <LearnLink
-        className={buttonVariants({ className: "w-full", size: "xl", variant: "outline" })}
-        href={plan.changeFocusHref}
-      >
-        {t("Change focus")}
-      </LearnLink>
-    </ExamSheetRow>
+      <div className="flex flex-col gap-6">
+        {line && <p className="text-muted-foreground">{line}</p>}
+        <LearnLink
+          className={buttonVariants({ className: "w-full", size: "xl", variant: "outline" })}
+          href={plan.changeFocusHref}
+        >
+          {t("Change focus")}
+        </LearnLink>
+      </div>
+    </SheetRow>
   );
 }
 
@@ -162,28 +168,34 @@ export function MoreQuestionsRow({
   }
 
   return (
-    <ExamSheetRow
-      icon={<ListPlusIcon />}
+    <SheetRow
+      icon={
+        <ListRowIcon>
+          <ListPlusIcon />
+        </ListRowIcon>
+      }
       title={t("More questions")}
       trailing={sitsNow && questions > 0 ? String(questions) : null}
     >
-      {asks && <SessionQuestionsSwitch focusTest={focusTest} plan={plan} />}
-      {sitsNow && (
-        <Button
-          busy={pressed === "other"}
-          className="w-full"
-          disabled={pressed === "main"}
-          onClick={onContinueTest}
-          size="xl"
-          variant="outline"
-        >
-          {t({
-            description:
-              "Button on the Focus test's result: continues the test with more questions.",
-            message: "Answer more questions",
-          })}
-        </Button>
-      )}
-    </ExamSheetRow>
+      <div className="flex flex-col gap-6">
+        {asks && <SessionQuestionsSwitch focusTest={focusTest} plan={plan} />}
+        {sitsNow && (
+          <Button
+            busy={pressed === "other"}
+            className="w-full"
+            disabled={pressed === "main"}
+            onClick={onContinueTest}
+            size="xl"
+            variant="outline"
+          >
+            {t({
+              description:
+                "Button on the Focus test's result: continues the test with more questions.",
+              message: "Answer more questions",
+            })}
+          </Button>
+        )}
+      </div>
+    </SheetRow>
   );
 }

@@ -77,10 +77,11 @@ function RhythmTapperRun({
 
   const isRunning = run.phase === "countIn" || run.phase === "tapping";
   const isBusy = isRunning || run.phase === "listening";
-  const answeredTaps = answer?.kind === "rhythm" ? answer.tapTimesMs : null;
-  const taps = run.phase === "idle" || run.phase === "done" ? answeredTaps : null;
+  const saved = (run.phase === "idle" || run.phase === "done") && answer?.kind === "rhythm";
 
-  const results = taps ? tapResults({ deviceDelayMs, expected, fields, taps }) : null;
+  const results = saved
+    ? tapResults({ deviceDelayMs: answer.deviceDelayMs, expected, fields, taps: answer.tapTimesMs })
+    : null;
 
   useSpaceToTap({ enabled: isRunning && !isChecked, onTap: run.tap });
 
@@ -123,7 +124,7 @@ function RhythmTapperRun({
 
         <div className={cn(isBusy && "invisible")} inert={isBusy}>
           <RhythmControls
-            hasTried={taps !== null}
+            hasTried={saved}
             onCalibrate={onCalibrate}
             onListen={() => void run.start("listen")}
             onStart={() => void startTapping()}
@@ -155,8 +156,9 @@ export function RhythmTapperActivity(props: RhythmTapperProps) {
   const device = useDeviceDelay();
   const [isCalibrating, setIsCalibrating] = useState(false);
   const isChecked = props.phase === "checked";
+  const needsFirstCalibration = device.delay.status === "unset" && props.answer?.kind !== "rhythm";
 
-  if (!isChecked && (device.delay.status === "unset" || isCalibrating)) {
+  if (!isChecked && (isCalibrating || needsFirstCalibration)) {
     return (
       <ActivityCanvas className="gap-4" labelId={props.labelId}>
         <RhythmDelayCalibration

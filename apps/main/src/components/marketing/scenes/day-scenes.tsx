@@ -1,3 +1,4 @@
+import { ProductWindow } from "@/components/public/product-window";
 import { BRAND_NAME } from "@/lib/brand";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
@@ -11,7 +12,6 @@ import {
   Kind,
   Mono,
   SceneBody,
-  SceneCard,
   SceneHead,
   SceneRow,
   SceneRows,
@@ -46,7 +46,7 @@ export async function MissedDay({ plan }: { plan: "career" | "exam" }) {
   ]);
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Today")} trail={<Mono>{minutes(MISSED_DAY_MINUTES)}</Mono>} />
       <SceneBody className="py-2">
         <SceneRows>
@@ -74,7 +74,7 @@ export async function MissedDay({ plan }: { plan: "career" | "exam" }) {
           ))}
         </div>
       </div>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -83,7 +83,7 @@ export async function ReminderScene() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SceneCard>
+      <ProductWindow>
         <SceneBody>
           <div className="flex items-center gap-3">
             <span className="bg-muted flex size-10 items-center justify-center rounded-full">
@@ -98,8 +98,8 @@ export async function ReminderScene() {
             <Mono>{calendar.time("19:30")}</Mono>
           </div>
         </SceneBody>
-      </SceneCard>
-      <SceneCard>
+      </ProductWindow>
+      <ProductWindow>
         <SceneHead
           title={t("Study reminders")}
           trail={<BellIcon aria-hidden="true" className="size-4" />}
@@ -114,7 +114,7 @@ export async function ReminderScene() {
             </SceneRow>
           </SceneRows>
         </SceneBody>
-      </SceneCard>
+      </ProductWindow>
     </div>
   );
 }
@@ -131,7 +131,7 @@ export async function ReviewToday({ rows }: { rows?: readonly string[] }) {
   const lastSeen = [t("Last seen 2 weeks ago"), t("Last seen 4 days ago"), t("Missed yesterday")];
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Review")} trail={<Mono>{minutes(REVIEW_MINUTES)}</Mono>} />
       <SceneBody className="py-2">
         <SceneRows>
@@ -146,7 +146,7 @@ export async function ReviewToday({ rows }: { rows?: readonly string[] }) {
           ))}
         </SceneRows>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -207,7 +207,7 @@ export async function ReviewTimeline({
   const today = t("Today");
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Review")} />
       <SceneBody>
         <div className="flex flex-col gap-6">
@@ -238,6 +238,6 @@ export async function ReviewTimeline({
           )}
         </div>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }

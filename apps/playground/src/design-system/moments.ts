@@ -63,7 +63,7 @@ export const MOMENT_RULES: readonly string[] = [
   "Warmer than everyday screens, never busy: the object is the thing earned, drawn from the learner's real state (the buddy in the belt just earned, the certificate with its title), and a picture never contradicts its title.",
   "Color only by meaning: violet for Brain Power and missions, a belt in its own colors, Energy amber, done blue. Louder means a solid fill or a tint whose color is the reward (the lit chip, the missions panel) and a short motion, never a new color.",
   "Each plays once, with its sound and haptic, when Continue first opens it: Back, a reload and another device show it still and silent, and it's never in the way of the next step.",
-  "Every motion has a calm reduced-motion version. Each part that may move is its own element with a `data-slot`: `readout-number`, `missions-bonus`, `mission-stamp`, `mission-track`, `level-badge`, `belt-ticks` and `energy-mark`. The buddy and the Trickster react with their parts, once (`reaction`), never as one block: `/design/characters` maps each moment to its act.",
+  "Every motion has a calm reduced-motion version. Each part that may move is its own element with a `data-slot`: `readout-number`, `missions-bonus`, `mission-stamp`, `mission-track`, `level-badge`, `level-belt-newest` and `energy-mark`. The buddy and the Trickster react with their parts, once (`reaction`), never as one block: `/design/characters` maps each moment to its act.",
 ];
 
 export const PRINCIPLES: readonly string[] = [

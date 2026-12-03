@@ -1,3 +1,4 @@
+import { ProductWindow } from "@/components/public/product-window";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import {
   VerdictBar,
@@ -15,7 +16,7 @@ import {
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
-import { Mono, SceneBody, SceneCard, SceneHead, SceneRow, SceneRows, WrongMark } from "./scene-kit";
+import { Mono, SceneBody, SceneHead, SceneRow, SceneRows, WrongMark } from "./scene-kit";
 
 type OptionState = "right" | "wrong" | null;
 
@@ -52,7 +53,7 @@ export async function SavedMiss() {
   const t = await getExtracted("marketing");
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneBody className="pb-6">
         <p className="text-lg leading-6 font-semibold tracking-[-0.02em]">
           {t("A jacket's price goes up 20%, then drops 20%. The final price is:")}
@@ -82,7 +83,7 @@ export async function SavedMiss() {
           {t("The drop is 20% of the higher price, so it takes off more than the raise added.")}
         </VerdictBarReason>
       </VerdictBar>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -120,7 +121,7 @@ export async function MistakeCauses() {
   const t = await getExtracted("marketing");
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Practice mistakes")} trail={<Mono>{t("1 of 3")}</Mono>} />
       <CauseCard
         cause={t("Fell for a trap")}
@@ -140,7 +141,7 @@ export async function MistakeCauses() {
         prompt={t("Only answer when you're sure. Saying you're not sure is fine.")}
         title={t("Read a value off a graph")}
       />
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -154,7 +155,7 @@ export async function TutorMemory() {
   ];
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("What it remembers")} />
       <SceneBody className="py-2">
         <SceneRows>
@@ -176,6 +177,6 @@ export async function TutorMemory() {
           ))}
         </SceneRows>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }

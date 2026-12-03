@@ -1,8 +1,9 @@
+import { ProductWindow } from "@/components/public/product-window";
 import { cn } from "@zoonk/ui/lib/utils";
 import { NotebookPenIcon, Undo2Icon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
-import { Kind, SceneBody, SceneCard, SceneHead } from "./scene-kit";
+import { Kind, SceneBody, SceneHead } from "./scene-kit";
 
 function Bubble({ children, mine = false }: { children: ReactNode; mine?: boolean }) {
   return (
@@ -35,7 +36,7 @@ async function TutorChatCard({
   const t = await getExtracted("marketing");
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("Ask")} />
       <SceneBody>
         <div className="bg-muted/60 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium">
@@ -56,7 +57,7 @@ async function TutorChatCard({
           </span>
         </div>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 

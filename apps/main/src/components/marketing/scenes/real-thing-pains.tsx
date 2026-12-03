@@ -1,10 +1,11 @@
+import { ProductWindow } from "@/components/public/product-window";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { FlagIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Drawing, TextLines, UNKNOWN } from "./drawing-kit";
 import { SpokenQuestion } from "./language-scenes";
-import { Mono, SceneBody, SceneCard, SceneRow, SceneRows } from "./scene-kit";
+import { Mono, SceneBody, SceneRow, SceneRows } from "./scene-kit";
 
 const WEEKS = Array.from({ length: 8 }, (_, index) => index + 1);
 
@@ -68,7 +69,7 @@ export async function DoneButUnsure() {
 
   return (
     <Drawing className="max-w-lg">
-      <SceneCard>
+      <ProductWindow>
         <SceneBody className="py-2">
           <SceneRows>
             {topic.chapters.slice(0, DONE_CHAPTERS).map((chapter) => (
@@ -83,7 +84,7 @@ export async function DoneButUnsure() {
             ))}
           </SceneRows>
         </SceneBody>
-      </SceneCard>
+      </ProductWindow>
       <p className="text-readout mt-8 text-center text-[6rem] sm:text-[8rem]">{UNKNOWN}</p>
     </Drawing>
   );

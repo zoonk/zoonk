@@ -19,6 +19,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
+import { SheetRow } from "../_components/sheet-row";
 import { StepCard, StepTitle } from "../_components/step-card";
 import { daysBetween } from "../_utils/iso-date";
 import { useAppLocale } from "../_utils/locale";
@@ -27,7 +28,6 @@ import { useFormatDuration, useFormatTimeOfDay } from "../_utils/time-format";
 import { useChallengeScreen } from "../challenge/challenge-context";
 import { useQuestionsFact } from "../challenge/challenge-intro-parts";
 import { AreaDot } from "../exam/exam-areas";
-import { ExamSheetRow } from "../exam/exam-sheet-row";
 import { DurationBar } from "./duration-bar";
 import { MockSchedule } from "./mock-schedule";
 
@@ -182,9 +182,9 @@ function ShapeRow() {
   }
 
   return (
-    <ExamSheetRow row={<ShapeRowBody />} title={name}>
+    <SheetRow label={<ShapeRowBody />} title={name}>
       <MockSections />
-    </ExamSheetRow>
+    </SheetRow>
   );
 }
 

@@ -1,3 +1,4 @@
+import { ProductWindow } from "@/components/public/product-window";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter, getTotalDurationLabel } from "@/lib/public/public-labels";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
@@ -12,16 +13,7 @@ import {
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Fragment } from "react";
-import {
-  Kind,
-  Mono,
-  SceneBody,
-  SceneCard,
-  SceneHead,
-  SceneRow,
-  SceneRows,
-  SceneTitle,
-} from "./scene-kit";
+import { Kind, Mono, SceneBody, SceneHead, SceneRow, SceneRows, SceneTitle } from "./scene-kit";
 
 export async function MockResult() {
   const [t, { exam }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
@@ -30,7 +22,7 @@ export async function MockResult() {
   const sections = mock.total ? mock.scores : mock.scores.slice(1);
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead
         title={t({
           description: "An example practice exam's title; {exam} is the exam's name.",
@@ -82,7 +74,7 @@ export async function MockResult() {
           </SceneRow>
         </SceneRows>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -101,7 +93,7 @@ export async function MockStart() {
   const formatPart = partMinutes ? await getTotalDurationLabel(partMinutes) : null;
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead
         title={t({
           description: "An example practice exam's title; {exam} is the exam's name.",
@@ -143,7 +135,7 @@ export async function MockStart() {
           {t("Start")}
         </span>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -151,7 +143,7 @@ export async function PlanAfterMock() {
   const [t, { exam }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={t("What changed after mock exam 2")} />
       <SceneBody className="py-2">
         <SceneRows>
@@ -195,7 +187,7 @@ export async function PlanAfterMock() {
           </SceneRow>
         </SceneRows>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -222,7 +214,7 @@ export async function MockTrend() {
   const [t, { exam }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <SceneHead title={exam.headline} />
       <SceneBody>
         <SceneTitle trail={<Mono>{t("Right answers")}</Mono>}>{t("Mock exams")}</SceneTitle>
@@ -256,6 +248,6 @@ export async function MockTrend() {
           </span>
         </div>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }

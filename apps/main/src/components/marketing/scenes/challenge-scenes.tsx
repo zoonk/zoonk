@@ -1,10 +1,11 @@
+import { ProductWindow } from "@/components/public/product-window";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { TricksterArt } from "@zoonk/learn/checkpoints/trickster-art";
 import { TricksterShieldPlates } from "@zoonk/learn/checkpoints/trickster-shield";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { RotateCcwIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { SceneBody, SceneCard, SceneHead, SceneRow, SceneRows } from "./scene-kit";
+import { SceneBody, SceneHead, SceneRow, SceneRows } from "./scene-kit";
 
 /** As core sizes them: a short fight each week, a bigger one when a part of the plan ends. */
 const FIGHTS = {
@@ -60,7 +61,7 @@ export async function ChallengeScene({ fight }: { fight: Fight }) {
   const { broken, toWin } = FIGHTS[fight];
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <FightHead fight={fight} />
       <SceneBody>
         <div className="flex items-center gap-5">
@@ -71,7 +72,7 @@ export async function ChallengeScene({ fight }: { fight: Fight }) {
           <TricksterShieldPlates broken={broken} segments={toWin} />
         </div>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }
 
@@ -79,7 +80,7 @@ export async function ChallengeLost() {
   const t = await getExtracted("marketing");
 
   return (
-    <SceneCard>
+    <ProductWindow>
       <FightHead fight="week" />
       <SceneBody>
         <div className="flex items-center gap-5">
@@ -105,6 +106,6 @@ export async function ChallengeLost() {
           </SceneRow>
         </SceneRows>
       </SceneBody>
-    </SceneCard>
+    </ProductWindow>
   );
 }

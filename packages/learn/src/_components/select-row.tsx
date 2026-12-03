@@ -1,57 +1,96 @@
 "use client";
 
+import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { useId } from "react";
-import { LIST_ROW_INTERACTIVE_CLASS } from "./list-group";
+import {
+  LIST_ROW_INTERACTIVE_CLASS,
+  ListRowBody,
+  ListRowButton,
+  ListRowContent,
+  ListRowDescription,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowTitle,
+  ListRowTrailing,
+} from "./list-group";
 
-/**
- * A setting as one of a list's rows: its mark and name, the pick at its end, and the whole list of
- * picks a tap away (the platform's own). While the pick saves, the row waits.
- */
+type SelectRowLabelProps = {
+  description?: React.ReactNode;
+  icon?: React.ReactNode;
+  label: string;
+  shown: React.ReactNode;
+};
+
+function SelectRowLabel({
+  description,
+  descriptionId,
+  icon,
+  label,
+  labelId,
+  shown,
+}: SelectRowLabelProps & { descriptionId?: string; labelId?: string }) {
+  return (
+    <>
+      {icon && (
+        <ListRowLeading>
+          <ListRowIcon>{icon}</ListRowIcon>
+        </ListRowLeading>
+      )}
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle id={labelId}>{label}</ListRowTitle>
+          {description && <ListRowDescription id={descriptionId}>{description}</ListRowDescription>}
+        </ListRowContent>
+        <ListRowTrailing className="stacked:w-full justify-between">
+          <span className="min-w-0">{shown}</span>
+          <ChevronsUpDownIcon aria-hidden="true" className="size-4 shrink-0" />
+        </ListRowTrailing>
+      </ListRowBody>
+    </>
+  );
+}
+
 export function SelectRow({
   children,
+  description,
   icon,
   label,
   onChange,
   pending = false,
   shown,
   value,
-}: {
+}: SelectRowLabelProps & {
   children: React.ReactNode;
-  icon: React.ReactNode;
-  label: string;
   onChange: (value: string) => void;
   pending?: boolean;
-  shown: React.ReactNode;
   value: string;
 }) {
   const labelId = useId();
+  const descriptionId = useId();
+  const kept = useKeptTyping({ value });
 
   return (
     <div
       aria-busy={pending || undefined}
       className={cn(
         LIST_ROW_INTERACTIVE_CLASS,
-        "min-h-11 items-center has-[select:focus-visible]:before:ring-[3px]",
+        "has-[select:focus-visible]:before:ring-ring/50 has-[select:focus-visible]:before:ring-[3px] has-[select:focus-visible]:before:ring-inset",
         pending && "opacity-60",
       )}
       data-slot="select-row"
     >
-      <span
-        aria-hidden="true"
-        className="text-muted-foreground flex w-4 shrink-0 justify-center [&_svg]:size-4"
-      >
-        {icon}
-      </span>
-      <span className="min-w-0 grow text-sm font-medium" id={labelId}>
-        {label}
-      </span>
-      <span className="flex min-w-0 shrink items-center gap-2 text-end font-mono text-xs tabular-nums">
-        <span className="truncate">{shown}</span>
-        <ChevronsUpDownIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
-      </span>
+      <SelectRowLabel
+        description={description}
+        descriptionId={descriptionId}
+        icon={icon}
+        label={label}
+        labelId={labelId}
+        shown={shown}
+      />
       <select
+        aria-describedby={description ? descriptionId : undefined}
         aria-disabled={pending || undefined}
         aria-labelledby={labelId}
         className="absolute inset-0 size-full cursor-pointer appearance-none text-base opacity-0 aria-disabled:pointer-events-none"
@@ -61,9 +100,23 @@ export function SelectRow({
           }
         }}
         value={value}
+        {...kept}
       >
         {children}
       </select>
     </div>
+  );
+}
+
+export function SelectRowButton({
+  icon,
+  label,
+  shown,
+  ...props
+}: Omit<React.ComponentProps<"button">, "children"> & Omit<SelectRowLabelProps, "description">) {
+  return (
+    <ListRowButton chevron={false} {...props}>
+      <SelectRowLabel icon={icon} label={label} shown={shown} />
+    </ListRowButton>
   );
 }
