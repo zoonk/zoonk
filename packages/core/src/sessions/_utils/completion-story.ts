@@ -195,7 +195,7 @@ export async function keepBlockStory({
       },
       missions: missionResult?.story,
       planItemId,
-      progress: [storyFacts],
+      progress: storyFacts.progress ?? [storyFacts],
       userId,
     });
 
