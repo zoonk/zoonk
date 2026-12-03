@@ -45,7 +45,7 @@ export function getLocalDatabaseUrl(
   checkout = currentCheckout(),
 ): string {
   const name = isLinkedWorktree(checkout)
-    ? worktreeDatabaseName({ mode, worktree: realpathSync(checkout) })
+    ? worktreeDatabaseName({ mode, worktree: realpathSync(/* turbopackIgnore: true */ checkout) })
     : LOCAL_DATABASE_NAMES[mode];
 
   return `postgres://postgres:postgres@localhost:5432/${name}`;
