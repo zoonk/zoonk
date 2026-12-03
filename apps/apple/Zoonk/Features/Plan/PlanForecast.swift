@@ -150,6 +150,7 @@ struct MonthYear: View {
       shown[range].font = BigQuantity.unitFont(
         dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight)
       shown[range].foregroundColor = Color(.mutedForeground)
+      shown[range].tracking = 0
     }
 
     return shown
