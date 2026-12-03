@@ -1,5 +1,6 @@
 "use client";
 
+import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { useId } from "react";
@@ -68,13 +69,14 @@ export function SelectRow({
 }) {
   const labelId = useId();
   const descriptionId = useId();
+  const kept = useKeptTyping({ value });
 
   return (
     <div
       aria-busy={pending || undefined}
       className={cn(
         LIST_ROW_INTERACTIVE_CLASS,
-        "has-[select:focus-visible]:before:ring-[3px]",
+        "has-[select:focus-visible]:before:ring-ring/50 has-[select:focus-visible]:before:ring-[3px] has-[select:focus-visible]:before:ring-inset",
         pending && "opacity-60",
       )}
       data-slot="select-row"
@@ -98,6 +100,7 @@ export function SelectRow({
           }
         }}
         value={value}
+        {...kept}
       >
         {children}
       </select>
