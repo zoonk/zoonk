@@ -5,7 +5,7 @@ import { Burst } from "@zoonk/ui/components/burst";
 import { CountUp } from "@zoonk/ui/components/count-up";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, StarIcon } from "lucide-react";
-import { BeltTicks, LevelBadge, MissionsTrack, plus } from "./demo-parts";
+import { LevelBadge, MissionsTrack, plus } from "./demo-parts";
 
 const EARNED = 27;
 const TILE_EARNED = 12;
@@ -44,7 +44,6 @@ export function SettleDemo() {
 export function FillDemo() {
   return (
     <div className="flex max-w-xs flex-col gap-5">
-      <BeltTicks />
       <MissionsTrack />
     </div>
   );

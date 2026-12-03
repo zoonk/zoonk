@@ -44,4 +44,4 @@ function BeltIndicator({
   );
 }
 
-export { BeltIndicator, beltColorClasses };
+export { BeltIndicator };
