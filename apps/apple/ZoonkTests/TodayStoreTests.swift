@@ -296,6 +296,42 @@ final class TodayStoreTests: XCTestCase {
     }
   }
 
+  func testTodayCapsTheHeldNextLessonEvenWhenAWaitingCheckpointFollows() throws {
+    let lesson = try block(position: 0, kind: "learn", id: "b0", lessonID: "l0")
+    let checkpoint: StudyBlock = try decode(
+      blockJSON(
+        position: 1, kind: "checkpoint", status: "pending", id: "b1", lessonID: nil,
+        planItemID: nil, checkpoint: nil
+      ).replacingOccurrences(of: #""waitReason":null"#, with: #""waitReason":"lessons""#))
+    var session = try day(blocks: [lesson], nextPosition: 0, id: "s1")
+    session.blocks.append(checkpoint)
+    session.held = StudyNextHold(
+      limit: .init(availableAt: nil, period: "rolling30Days", tier: .free))
+
+    XCTAssertEqual(try today(session: session, allowance: cappedLessons).cappedPositions, [0])
+  }
+
+  func testTodayKeepsAnAlreadyClaimedNextLessonOpenWithoutAHold() throws {
+    let session = try day(
+      blocks: [
+        block(position: 0, kind: "learn", id: "b0", lessonID: "l0"),
+        block(position: 1, kind: "learn", id: "b1", lessonID: "l1"),
+      ],
+      nextPosition: 0, id: "s1")
+
+    XCTAssertEqual(try today(session: session, allowance: cappedLessons).cappedPositions, [1])
+  }
+
+  private var cappedLessons: LearnerAllowance {
+    LearnerAllowance(
+      tier: "free",
+      items: [
+        .init(
+          kind: "lessonStart", remaining: 0, dailyLimit: nil, rollingLimit: 20, totalLimit: nil,
+          usedToday: 0, usedLast30Days: 20, usedTotal: 20, availableAt: nil)
+      ])
+  }
+
   func testTheLastLessonKeepsItsEarnedTestOutOnTheLastBeat() throws {
     let earned = try moment(blockID: "b0", nextBlockID: nil, testOutChapterID: "c1")
     let ending = SessionStoryContinuation(moment: earned, next: nil)
@@ -1361,11 +1397,13 @@ private func planChange(
     """)
 }
 
-private func today(session: StudyDay, planChange: TodayView.PlanChange? = nil) throws
+private func today(
+  session: StudyDay, planChange: TodayView.PlanChange? = nil, allowance: LearnerAllowance? = nil
+) throws
   -> TodayView
 {
   TodayView(
-    allowance: nil, earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
+    allowance: allowance, earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
     goal: try decode(
       #"{"dateEstimated":false,"daysLeft":null,"id":"g1","kind":"learn","title":"Goal"}"#),
     insight: nil, mockFunding: nil, notice: nil,

@@ -829,16 +829,10 @@ extension TodayView {
       return []
     }
 
-    func needsAdmission(_ block: StudyBlock) -> Bool {
-      block.kind == .learn && block.status == .pending
-    }
-
-    let open = session.blocks.filter { !$0.isFinished }
-    let nextIsOnlyWay = open.allSatisfy(needsAdmission)
-
     return Set(
-      open.filter {
-        needsAdmission($0) && ($0.position != session.nextPosition || nextIsOnlyWay)
+      session.blocks.filter {
+        $0.kind == .learn && $0.status == .pending
+          && ($0.position != session.nextPosition || session.held != nil)
       }.map(\.position))
   }
 }
