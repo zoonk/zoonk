@@ -15,7 +15,7 @@ function isSkipped(chapter: PlanChapterView): boolean {
 /**
  * What a chapter's row says by its mark, where it once said it in a line: being written (a
  * spinner), skipped because the learner knows it, more on an earlier topic (the review mark), and on
- * the rail a dot, blue once done.
+ * the rail a dot before it starts and the shared done check once finished.
  */
 export function ChapterRowMark({
   chapter,
@@ -54,14 +54,15 @@ export function ChapterRowMark({
     );
   }
 
-  if (onRail && !isNext && !inProgress && !isSkipped(chapter)) {
-    return (
-      <>
-        <ChapterNode done={chapter.state === "done"} />
-        {chapter.state === "done" && <span className="sr-only">{t("Done")}</span>}
-      </>
-    );
+  if (onRail && chapter.state !== "done" && !isNext && !inProgress && !isSkipped(chapter)) {
+    return <ChapterNode />;
   }
 
-  return <ChapterMark chapter={chapter} isNext={isNext} skipped={isSkipped(chapter)} />;
+  const mark = <ChapterMark chapter={chapter} isNext={isNext} skipped={isSkipped(chapter)} />;
+
+  return onRail && chapter.state === "done" ? (
+    <span className="bg-background rounded-full">{mark}</span>
+  ) : (
+    mark
+  );
 }

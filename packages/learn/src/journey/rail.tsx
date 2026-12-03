@@ -84,15 +84,12 @@ export function PhaseNode({ state }: { state: PlanPhaseView["state"] }) {
   );
 }
 
-/** A chapter's node: a small dot, blue once done. */
-export function ChapterNode({ done }: { done: boolean }) {
+/** The mark on the rail for a chapter still to come. */
+export function ChapterNode() {
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "ring-background size-1.5 rounded-full ring-2",
-        done ? "bg-success" : "bg-surface-3",
-      )}
+      className="ring-background bg-surface-3 size-1.5 rounded-full ring-2"
       data-slot="chapter-node"
     />
   );
