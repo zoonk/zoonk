@@ -238,7 +238,7 @@ describe("science activities", () => {
     await expectVerdict("Correct!");
   });
 
-  it("labeled diagram: a checked board shows every spot above the bar and no name left over", async () => {
+  it("labeled diagram: a checked board shows every spot above the bar on a phone", async () => {
     await atViewport({ height: 844, width: 390 }, async () => {
       openActivity({ template: "labeledDiagram" });
       await labelSpots(HEART_SPOTS.toReversed());
@@ -255,7 +255,8 @@ describe("science activities", () => {
         })
         .toBe(true);
 
-      await expect.element(page.getByText("Pulmonary valve")).not.toBeVisible();
+      const leftOver = page.getByRole("list", { name: "Names left over" });
+      await expect.element(leftOver.getByRole("button")).not.toBeInTheDocument();
     });
   });
 
