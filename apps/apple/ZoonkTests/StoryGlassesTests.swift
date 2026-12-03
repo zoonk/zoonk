@@ -18,10 +18,11 @@ final class StoryGlassesTests: XCTestCase {
       shownAt: "2026-12-03")
     let window = try show(
       NavigationStack {
-        Story(beats: [.milestone(milestone)], live: true, soundsOverride: false) {
-          completed += 1
-        }
+        Story(
+          beats: [.milestone(milestone)], live: true, soundsOverride: false,
+          onDone: { completed += 1 })
       }
+      .environment(AppRouter())
       .environment(learner)
       .appDependencies(dependencies)
       .zoonkStyles())
