@@ -89,10 +89,9 @@ export function PromptAudioInline({ audio }: { audio: PromptAudio }) {
   );
 }
 
-/**
- * A question asked by ear, at its top: the sound again, large, and the same sound slowed down. The
- * bar's own button (`PromptAudioButton`) holds the audio key, so these answer a press only.
- */
+const PLAYBACK_BUTTON_CLASS = "size-14 rounded-full [&_svg]:size-6";
+
+/** The bar's own button holds the audio key, so these answer a press only. */
 export function PromptAudioControls({ audio }: { audio: PromptAudio }) {
   const t = useExtracted();
   const PlayIcon = audio.playing === "normal" ? PauseIcon : Volume2Icon;
@@ -102,17 +101,18 @@ export function PromptAudioControls({ audio }: { audio: PromptAudio }) {
     <div className="flex items-center gap-3" data-slot="prompt-audio-controls">
       <Button
         aria-label={audio.playing === "normal" ? t("Pause") : t("Play again")}
-        className="size-14 rounded-full [&_svg]:size-6"
+        className={PLAYBACK_BUTTON_CLASS}
         onClick={audio.toggle}
         size="icon"
         type="button"
+        variant="outline"
       >
         <PlayIcon aria-hidden="true" />
       </Button>
 
       <Button
         aria-label={audio.playing === "slow" ? t("Pause") : t("Play slowly")}
-        className="size-11 rounded-full"
+        className={PLAYBACK_BUTTON_CLASS}
         onClick={audio.toggleSlow}
         size="icon"
         type="button"
