@@ -10,7 +10,12 @@ import { hash, hashJson } from "./comparisons/identity";
 import { settleWithConcurrency } from "./concurrency";
 import { getFailedRunsCost } from "./cost";
 import { getImageRunsToReplace } from "./eval-runner";
-import { type ModelConfig, generationModelSettings, getModelById } from "./models";
+import {
+  type ModelConfig,
+  assertTakesNewRuns,
+  generationModelSettings,
+  getModelById,
+} from "./models";
 import { loadModelOutputs, saveModelOutputs, withImageGeneration } from "./output-loader";
 import { getTestCaseRunId } from "./test-case-runs";
 import {
@@ -229,6 +234,8 @@ export async function generateOutputs(
     throw new Error(`Model ${safeModelId} not found`);
   }
 
+  assertTakesNewRuns(model);
+
   const generate = () => generateModelOutputs({ model, runsPerTestCase, safeModelId, task });
 
   return task.output === "image" ? withImageGeneration(task.id, modelId, generate) : generate();
@@ -257,7 +264,7 @@ async function generateModelOutputs({
 
   const replaceRuns =
     task.output === "image" && existingOutputs
-      ? await getImageRunsToReplace(existingOutputs)
+      ? await getImageRunsToReplace(task, existingOutputs)
       : new Set<string>();
 
   logInfo(`Found ${existingEntries.length} existing outputs`);
@@ -342,7 +349,7 @@ export async function generateComparisonRun(args: {
         failedRuns: [{ testCaseId: attempt.testCaseId, ...toRunCalls(attempt.billed) }],
         prices: GATEWAY_PRICES,
       }),
-      message: attempt.message,
+      message: attempt.message || undefined,
       output: null,
       reason: attempt.reason,
     } as const;

@@ -6,7 +6,7 @@ import { getTestCaseLanguage } from "../case-languages";
 import { settleWithConcurrency } from "../concurrency";
 import { getRunCost } from "../cost";
 import { captureEvalImages } from "../image-files";
-import { supportsModel } from "../models";
+import { assertTakesNewRuns, supportsModel } from "../models";
 import { GENERATION_CONCURRENCY, generateComparisonRun } from "../output-generator";
 import { type RegisteredTask } from "../types";
 import { confirmForecast, forecastKeySolves, forecastReads } from "./forecast";
@@ -338,6 +338,11 @@ async function freeze(options: PrepareOptions) {
   );
 
   const generate = options.generate && !challenger.variant;
+
+  if (generate) {
+    assertTakesNewRuns(challenger.model);
+  }
+
   const generation = generationForecast({ generate, history: challenger.forecastCosts, slots });
 
   const [byReader, answerKeys] = options.sealOnly

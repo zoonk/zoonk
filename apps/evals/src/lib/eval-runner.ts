@@ -110,13 +110,30 @@ async function scoreOutput({
     judge: scoreResult.judge,
     keyFlaws: scoreResult.keyFlaws,
     listeningReview: scoreResult.listeningReview,
-    outputHash: task.output === "image" ? hashJson(output) : undefined,
+    outputHash: hashJson(output),
     steps: scoreResult.steps,
     testCase: testCaseWithRun,
   };
 }
 
-function matchesOutput(result: ScoredResult, output: OutputEntry): boolean {
+const gradedAgainst = ({ expectations, expected }: TestCase) =>
+  hashJson({ expectations, expected });
+
+function isCurrentScore({
+  output,
+  result,
+  task,
+}: {
+  output: OutputEntry;
+  result: ScoredResult;
+  task: RegisteredTask;
+}): boolean {
+  const testCase = findTestCaseForOutput({ task, testCaseId: result.testCase.id });
+
+  if (!testCase || gradedAgainst(testCase) !== gradedAgainst(result.testCase)) {
+    return false;
+  }
+
   if (result.outputHash) {
     return result.outputHash === hashJson(output);
   }
@@ -125,18 +142,23 @@ function matchesOutput(result: ScoredResult, output: OutputEntry): boolean {
   return !result.imageReview || !output.generation?.sourceHash;
 }
 
-function matchingResults(outputs: OutputEntry[], results: ScoredResult[]) {
+function matchingResults(task: RegisteredTask, outputs: OutputEntry[], results: ScoredResult[]) {
   const byId = new Map(outputs.map((output) => [output.testCaseId, output]));
 
   return results.filter((result) => {
     const output = byId.get(result.testCase.id);
-    return output && matchesOutput(result, output);
+    return output && isCurrentScore({ output, result, task });
   });
 }
 
-export async function getImageRunsToReplace(modelOutputs: ModelOutputs) {
-  const { modelId, outputs, taskId } = modelOutputs;
-  const applicable = matchingResults(outputs, await loadExistingScoredResults(taskId, modelId));
+export async function getImageRunsToReplace(task: RegisteredTask, modelOutputs: ModelOutputs) {
+  const { modelId, outputs } = modelOutputs;
+
+  const applicable = matchingResults(
+    task,
+    outputs,
+    await loadExistingScoredResults(task.id, modelId),
+  );
 
   const valid = new Set(
     applicable.filter((result) => !result.imageReview).map((result) => result.testCase.id),
@@ -164,7 +186,7 @@ export async function runEval(
 
   if (modelOutputs?.outputs.length === 0 && modelOutputs.failedRuns) {
     logInfo("No outputs to score: every run failed.");
-    return combineOutputsAndResults(task.id, modelId, modelOutputs, []);
+    return combineOutputsAndResults(task, modelId, modelOutputs, []);
   }
 
   if (!modelOutputs || modelOutputs.outputs.length === 0) {
@@ -176,7 +198,9 @@ export async function runEval(
   const existingResults = await loadExistingScoredResults(task.id, modelId);
 
   const savedRuns = new Set(
-    matchingResults(modelOutputs.outputs, existingResults).map((result) => result.testCase.id),
+    matchingResults(task, modelOutputs.outputs, existingResults).map(
+      (result) => result.testCase.id,
+    ),
   );
 
   logInfo(`Found ${existingResults.length} saved evaluation records`);
@@ -189,7 +213,7 @@ export async function runEval(
 
   if (outputsToScore.length === 0) {
     logInfo("Reusing saved evaluation records");
-    return combineOutputsAndResults(task.id, modelId, modelOutputs, existingResults);
+    return combineOutputsAndResults(task, modelId, modelOutputs, existingResults);
   }
 
   const results = await Promise.allSettled(
@@ -226,11 +250,11 @@ export async function runEval(
   await saveScoredResults(task.id, modelId, allScoredResults);
   logInfo(`Saved ${allScoredResults.length} evaluation records`);
 
-  return combineOutputsAndResults(task.id, modelId, modelOutputs, allScoredResults);
+  return combineOutputsAndResults(task, modelId, modelOutputs, allScoredResults);
 }
 
 function combineOutputsAndResults(
-  taskId: string,
+  task: RegisteredTask,
   modelId: string,
   { failedRuns, outputs }: Pick<ModelOutputs, "failedRuns" | "outputs">,
   scoredResults: ScoredResult[],
@@ -238,7 +262,7 @@ function combineOutputsAndResults(
   const results = scoredResults.flatMap((scored) => {
     const output = outputs.find((entry) => entry.testCaseId === scored.testCase.id);
 
-    if (!output || !matchesOutput(scored, output)) {
+    if (!output || !isCurrentScore({ output, result: scored, task })) {
       return [];
     }
 
@@ -266,7 +290,7 @@ function combineOutputsAndResults(
     };
   });
 
-  return { failedRuns, modelId, outputs, results, taskId };
+  return { failedRuns, modelId, outputs, results, taskId: task.id };
 }
 
 export const getTaskResults = cache(
@@ -296,7 +320,7 @@ export const getTaskResults = cache(
     const scoredResults = await loadExistingScoredResults(taskId, modelId);
 
     return combineOutputsAndResults(
-      taskId,
+      task,
       modelId,
       {
         failedRuns: modelOutputs.failedRuns?.filter((run) => currentRunIds.has(run.testCaseId)),
