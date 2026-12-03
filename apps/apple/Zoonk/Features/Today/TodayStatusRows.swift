@@ -12,7 +12,7 @@ struct TodayStatusSection: View {
   let openMission: (StudyBlock) -> Void
 
   var body: some View {
-    Section {
+    PageSection {
       if view.session.state == .done, let sessionID = view.session.id {
         Button {
           router.open(.sessionSummary(sessionId: sessionID))
@@ -56,6 +56,8 @@ struct TodayStatusSection: View {
           }
         }
       }
+    } header: {
+      EmptyView()
     }
   }
 
