@@ -30,24 +30,12 @@ struct DuelShowdown: View {
   let soundsEnabled: Bool
 
   @Environment(\.celebrates) private var celebrates
-  @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.scenePhase) private var scenePhase
   @State private var played = false
-  @ScaledMetric(relativeTo: .body) private var wideShield = 144.0
-  @ScaledMetric(relativeTo: .body) private var narrowShield = 96.0
 
   private let size = DuelArtSize.object
 
   private var plays: Bool { arrives && celebrates }
-
-  /// Beside two other readouts on a phone the plates are narrower, so the row holds.
-  private var shieldWidth: CGFloat {
-    let won = facts.outcome == .won
-    let third = won ? facts.badge : facts.rematch != nil
-    let crowded = facts.brainPower > 0 && third && sizeClass == .compact
-
-    return min(crowded ? narrowShield : wideShield, 320)
-  }
 
   var body: some View {
     let won = facts.outcome == .won
@@ -89,10 +77,11 @@ struct DuelShowdown: View {
         }
 
         StageReadout(label: Text(shieldLabel)) {
-          TricksterShieldPlates(
-            broken: won ? facts.passMark : facts.correct, segments: facts.passMark, size: .band
+          AnswerMarks(
+            marks: (0..<facts.answered).map { $0 < facts.correct ? .right : .wrong },
+            leavesMissesEmpty: true
           )
-          .frame(width: shieldWidth)
+          .accessibilityHidden(true)
         }
 
         if won, facts.badge {
