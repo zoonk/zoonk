@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "subscription_active": "f750d62e45387f33c4e91d5bbb3b27cc8c24923165ff485e0e7aec45040f862e",
+  "subscription_added_by_zoonk": "e3f8f236e43b54de42080475325a2ffc56a20ad6988dbaf25b67d70410db3f10",
   "subscription_allowance_goals": "0e4ce7a417b8434d78d5d9e23bbf2101f33441b12ee96622ec7f4013331bb340",
   "subscription_allowance_left": "7f6a975470aa61625b42c562ad46271785fcd9be5e2d9d69322b22c73abf49db",
   "subscription_allowance_lessons": "97ca7c6387fe109501d34867f0129caf95c13018c75b7ff5720517014ac8241c",
@@ -50,7 +51,6 @@
   "subscription_manage_apple": "cf0dca11711dc58130bb406abd47e93b3f092ff2c4851442ddc505d8807b2a81",
   "subscription_manage_google": "ef40137d6b2dba5b32e47efffd7cff90e754d2498f63ee7fe7c91fc460776f98",
   "subscription_manage_website": "06b11551d90ba0da43cd62c3dedab727c4ae09920a0f7c75633b75324779b9b1",
-  "subscription_managed_zoonk": "e88c89d39e12e78e7883d3c4d975b4b7c3a231fcbd147e92fcaf9b4bec2f4cf1",
   "subscription_monthly": "f1e53edbf4cb4cab6bdf361ea17a2e36dc8f9d4979bd46cafe3fa3d76465dc58",
   "subscription_no_card_needed": "63f85ab3a6eeceed470b2f2a1a5d367abd0e8b08b11e8847631f2c94c4d64f6b",
   "subscription_payment_failed": "149bafe63efb7a693adea16c2e672b0ca9843e24c76e01331401de3beb504c9f",
@@ -81,6 +81,7 @@
   "subscription_through_website": "656f2077d0f3e62a293fa2b29422b52c50c704fd7dcf941a71375c0325571289",
   "subscription_unavailable": "529977c454a684698a40c90c2438a19094f07c41788d53f18f12235a2e3a7a5b",
   "subscription_whats_included": "f71e8c2b1c00111ee9733bf949fae8abfde234efdd8b345ae682172b696b6bdd",
+  "subscription_write_to_us": "2988c1516b85c3ee64ba250f84c63ec72327158c732d99af2305a9104ea751a0",
   "subscription_yearly": "523bbf7f6ad76293fdf793e597819f81d75df6fb3496537b8100a74a2f7fa37d",
   "subscription_yearly_per_month": "2e484194db11b31ad587bf0cee813f6e01d0c1d2693c5d82b90a81828c726be6"
 }
@@ -95,7 +96,6 @@
     <string name="subscription_renews_on">Verlängert sich am %1$s.</string>
     <!-- %1$s is a date. -->
     <string name="subscription_period_ends_on">Bezahlt bis %1$s.</string>
-    <string name="subscription_managed_zoonk">Schreib uns, um Plus zu ändern oder zu kündigen.</string>
     <string name="subscription_manage_google">In Google Play verwalten</string>
     <string name="subscription_contact_support">Hilfe erhalten</string>
     <!-- Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
@@ -226,4 +226,7 @@
     <string name="subscription_payment_failed">Zahlung fehlgeschlagen</string>
     <!-- A row on the subscription page that opens what Plus includes. -->
     <string name="subscription_whats_included">Das ist enthalten</string>
+    <!-- On the subscription page, labels Plus that Zoonk added to the learner's account for free. -->
+    <string name="subscription_added_by_zoonk">Von Zoonk hinzugefügt</string>
+    <string name="subscription_write_to_us">Uns schreiben</string>
 </resources>

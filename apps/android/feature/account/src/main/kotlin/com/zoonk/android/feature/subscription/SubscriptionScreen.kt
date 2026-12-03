@@ -350,18 +350,19 @@ internal fun CurrentPlan(
     val context = LocalContext.current
     val isEnding = subscription.cancelAt != null || subscription.cancelAtPeriodEnd == true
     val provider = subscription.provider
+    val isStore = provider == GOOGLE || provider == APPLE
     val endingAt = subscription.cancelAt ?: subscription.periodEnd.takeIf { subscription.cancelAtPeriodEnd == true }
     val date =
         when {
             endingAt != null -> PlanDate(PlanDateKind.Ends, endingAt)
             subscription.periodEnd == null -> null
-            provider == GOOGLE || provider == APPLE -> PlanDate(PlanDateKind.Renews, subscription.periodEnd!!)
+            isStore -> PlanDate(PlanDateKind.Renews, subscription.periodEnd!!)
             else -> PlanDate(PlanDateKind.Until, subscription.periodEnd!!)
         }
 
     PlusCard(if (isEnding) PlusState.Ending else PlusState.Active, date)
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
-        if (provider == GOOGLE || provider == APPLE) {
+        if (isStore) {
             ListRow(
                 headline = {
                     Text(
@@ -378,19 +379,23 @@ internal fun CurrentPlan(
                 },
                 leading = { MarkIcon(R.drawable.ic_credit_card) },
             )
-            ListDivider()
+        } else {
+            ListRow(
+                headline = { Text(stringResource(R.string.subscription_added_by_zoonk)) },
+                leading = { MarkIcon(R.drawable.ic_redeem) },
+                meta = {
+                    OutlinedButton(
+                        onClick = { navigator.open(AppRoute.Help) },
+                        leadingIcon = { ButtonIcon(R.drawable.ic_mail) },
+                    ) { Text(stringResource(R.string.subscription_write_to_us)) }
+                },
+            )
         }
+        ListDivider()
         PlusIncludedRow()
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (provider != GOOGLE && provider != APPLE) {
-            Text(
-                stringResource(R.string.subscription_managed_zoonk),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+    if (isStore) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (provider == GOOGLE) {
                 Button(
@@ -401,7 +406,7 @@ internal fun CurrentPlan(
                         )
                     },
                 ) { Text(stringResource(R.string.subscription_manage_google)) }
-            } else if (provider == APPLE) {
+            } else {
                 OutlinedButton(onClick = { openWebPage(context, "https://apps.apple.com/account/subscriptions") }) {
                     Text(stringResource(R.string.subscription_manage_apple))
                 }

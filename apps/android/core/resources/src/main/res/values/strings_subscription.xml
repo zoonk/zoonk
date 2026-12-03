@@ -9,7 +9,6 @@
     <string name="subscription_renews_on">Renews on %1$s.</string>
     <!-- %1$s is a date. -->
     <string name="subscription_period_ends_on">Paid until %1$s.</string>
-    <string name="subscription_managed_zoonk">To change or cancel Plus, write to us.</string>
     <string name="subscription_manage_google">Manage in Google Play</string>
     <string name="subscription_contact_support">Get help</string>
     <!-- Polish button: use the imperative "Zrezygnuj z pakietu Plus" to match the other apps. -->
@@ -140,4 +139,7 @@
     <string name="subscription_payment_failed">Payment failed</string>
     <!-- A row on the subscription page that opens what Plus includes. -->
     <string name="subscription_whats_included">What\'s included</string>
+    <!-- On the subscription page, labels Plus that Zoonk added to the learner's account for free. -->
+    <string name="subscription_added_by_zoonk">Added by Zoonk</string>
+    <string name="subscription_write_to_us">Write to us</string>
 </resources>
