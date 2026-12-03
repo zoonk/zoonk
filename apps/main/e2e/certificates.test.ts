@@ -1,5 +1,5 @@
-import { type Request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -12,6 +12,7 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type Page, expect, test } from "./fixtures";
+import { holdActionAnswer } from "./held-action";
 import { pressThrough } from "./study-day";
 
 const COURSE_TITLE = "Atoms up close";
@@ -236,37 +237,24 @@ test.describe("Course certificates", () => {
     await page.setViewportSize({ height: 844, width: 390 });
     await page.goto("/plan");
 
-    const held = Promise.withResolvers<null>();
-    const sent = Promise.withResolvers<null>();
+    const today = page
+      .getByRole("navigation", { name: "Learning tabs" })
+      .getByRole("link", { name: /^Today\b/u });
 
-    const isClaim = (request: Request) =>
-      Boolean(request.headers()["next-action"] && request.postData()?.includes(goal.id));
+    await expectHydrated(today);
 
-    await page.route(
-      (url) => url.pathname.endsWith("/plan"),
-      async (route) => {
-        if (isClaim(route.request())) {
-          sent.resolve(null);
-          await held.promise;
-        }
-
-        await route.continue();
+    const followed = await holdActionAnswer(page, "/plan", {
+      away: /\/(?:c\/[^/?]+|certificates)(?:\?|$)/u,
+      start: () => page.getByRole("button", { name: "Get your certificate" }).click(),
+      whileHeld: async () => {
+        await expect(readCertificate(goal.id)).resolves.toMatchObject({ shownAt: null });
+        await today.click();
+        await expect(page).toHaveURL(/\/today$/u);
       },
-    );
+    });
 
-    await page.getByRole("button", { name: "Get your certificate" }).click();
-    await sent.promise;
-    const completed = page.waitForResponse((response) => isClaim(response.request()));
-
-    try {
-      await page.getByRole("link", { exact: true, name: "Today" }).click();
-      await expect(page).toHaveURL(/\/today$/u);
-    } finally {
-      held.resolve(null);
-    }
-
-    await completed;
-    await expect.poll(() => readCertificate(goal.id)).toMatchObject({ shownAt: null });
+    expect(followed).toBe(false);
+    await expect(readCertificate(goal.id)).resolves.toMatchObject({ shownAt: null });
     await expect(page).toHaveURL(/\/today$/u);
   });
 });
