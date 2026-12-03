@@ -232,10 +232,10 @@ function CurrentBuddyCard({
     <div
       className={cn(
         SURFACE_CLASS,
-        "flex flex-wrap items-center gap-4 p-4 xl:in-data-signed-in:hidden",
+        "@container flex flex-wrap items-center gap-4 p-4 xl:in-data-signed-in:hidden",
       )}
     >
-      <span className="flex size-16 shrink-0 items-center justify-center">
+      <span className="stacked:size-auto flex size-16 shrink-0 items-center justify-center">
         <Buddy
           beltColor={look.beltColor}
           className="[--buddy-height:4rem]"
@@ -246,7 +246,7 @@ function CurrentBuddyCard({
           studiedToday={look.studiedToday}
         />
       </span>
-      <div className="flex min-w-0 flex-1 basis-16 flex-col">
+      <div className="stacked:basis-full flex min-w-0 flex-1 basis-16 flex-col">
         <span className="text-muted-foreground text-sm">{t("Your buddy")}</span>
         <span className="truncate text-lg font-semibold">{name}</span>
       </div>
