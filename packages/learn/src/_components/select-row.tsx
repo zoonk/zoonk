@@ -45,7 +45,10 @@ function SelectRowLabel({
         </ListRowContent>
         <ListRowTrailing className="stacked:w-full justify-between">
           <span className="min-w-0">{shown}</span>
-          <ChevronsUpDownIcon aria-hidden="true" className="size-4 shrink-0" />
+          <ChevronsUpDownIcon
+            aria-hidden="true"
+            className="edge ms-(--edge-pull) -me-(--edge-pull) size-4 shrink-0 [--glyph-blank-end:6] [--glyph-blank:6]"
+          />
         </ListRowTrailing>
       </ListRowBody>
     </>
