@@ -17,6 +17,7 @@ struct LessonCompletionView: View {
   let completion: LessonPlayerState.Completion
   let correct: Int
   let answered: Int
+  let soundsEnabled: Bool
   var guestEnding: LessonGuestEnding?
   /// A spread shows the lesson's map under what was done; one column keeps it in the menu.
   var lesson: PlayableLesson?
@@ -57,7 +58,7 @@ struct LessonCompletionView: View {
           from: completion.summary?.day,
           chapter: completion.summary?.finishedChapter.map { ($0.chapterId, $0.title) },
           id: "lesson:\(lesson?.id ?? "")"),
-        goalID: completion.summary?.finishedChapter?.goalId
+        goalID: completion.summary?.finishedChapter?.goalId, soundsOverride: soundsEnabled
       ) { next in
         ending.content(completion, correct, answered)
           .bottomBar {
@@ -107,7 +108,7 @@ struct LessonCompletionView: View {
     instant.disablesAnimations = true
 
     withTransaction(instant) {
-      router.playback.finish(lesson: moment, beats: beats)
+      router.playback.finish(lesson: moment, beats: beats, soundsEnabled: soundsEnabled)
       router.dismissTask()
     }
   }
@@ -117,7 +118,7 @@ struct LessonCompletionView: View {
   private func story(_ summary: LessonCompletionSummary) -> some View {
     Story(
       beats: beats(summary), goalID: summary.finishedChapter?.goalId ?? summary.block?.goalId,
-      testedOut: completion.testedOut, live: true,
+      testedOut: completion.testedOut, live: true, soundsOverride: soundsEnabled,
       end: hasLeads ? { end in AnyView(leads(end)) } : nil,
       lastActions: hasLeads ? nil : { AnyView(storyActions) },
       lastNote: stopFailure)

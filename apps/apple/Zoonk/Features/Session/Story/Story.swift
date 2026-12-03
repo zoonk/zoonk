@@ -40,6 +40,7 @@ struct Story: View {
   var testedOut = false
   var rematch: DuelRematch?
   let live: Bool
+  var soundsOverride: Bool?
   /// False where the task already played Done's sound as it finished.
   var openingSound = true
   var opening: ((StoryOpening) -> AnyView)?
@@ -77,7 +78,9 @@ struct Story: View {
   private var last: Int { beats.count - (hasEnd ? 0 : 1) }
   private var total: Int { (hasOpening ? 1 : 0) + beats.count + (hasEnd ? 1 : 0) }
   private var lead: Int { hasOpening ? 1 : 0 }
-  private var soundsEnabled: Bool { settings.preferences.value?.soundsEnabled ?? true }
+  private var soundsEnabled: Bool {
+    soundsOverride ?? settings.preferences.value?.soundsEnabled ?? true
+  }
 
   private var start: Position {
     Position(index: hasOpening ? Self.opening : live ? 0 : max(last, 0), arrives: live)
@@ -296,6 +299,7 @@ struct ResultStory<Page: View, WayOn: View>: View {
   var goalID: String?
   /// False for a result read back later, which opens still and silent.
   var live = true
+  var soundsOverride: Bool?
   /// A note over the way on, such as one of its actions failing.
   var lastNote: BarNote?
   @ViewBuilder let page: (_ next: (() -> Void)?) -> Page
@@ -303,7 +307,7 @@ struct ResultStory<Page: View, WayOn: View>: View {
 
   var body: some View {
     Story(
-      beats: earned, goalID: goalID, live: live,
+      beats: earned, goalID: goalID, live: live, soundsOverride: soundsOverride,
       opening: { opening in
         AnyView(
           page(opening.next)

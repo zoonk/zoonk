@@ -286,6 +286,16 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(SessionStoryEnding(.failed(.network)), .failed)
   }
 
+  func testALessonStoryKeepsItsSoundsPreferenceOnlyForThatLesson() throws {
+    let moment = try heldPracticeCompletion()
+    let playback = SessionPlayback()
+    playback.finish(lesson: moment, beats: moment.storyBeats, soundsEnabled: false)
+
+    XCTAssertEqual(playback.lessonStory?.soundsEnabled, false)
+    playback.finish(moment)
+    XCTAssertNil(playback.lessonStory)
+  }
+
   func testAWeekDayFillsByItsListNeverByMinutes() throws {
     func day(completed: Int, total: Int, hitGoal: Bool, minutes: Int) throws -> StudyWeek.Day {
       try decode(

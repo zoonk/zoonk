@@ -315,9 +315,9 @@ private struct SessionStory: View {
     let elsewhere = moment.sessionCompleted ? nil : opensElsewhere
 
     Story(
-      beats: router.playback.lessonBeats ?? moment.storyBeats,
+      beats: router.playback.lessonStory?.beats ?? moment.storyBeats,
       goalID: moment.goalId ?? moment.finishedChapter?.goalId,
-      live: true,
+      live: true, soundsOverride: router.playback.lessonStory?.soundsEnabled,
       end: moment.sessionCompleted || elsewhere != nil ? nil : { end in AnyView(upNext(end)) },
       lastActions: elsewhere.map { next in { AnyView(openButton(next)) } },
       lastNote: opening.outcome == true
