@@ -1,9 +1,10 @@
+import { StoryHostProvider } from "@zoonk/learn/session/story/story-host";
 import { type SoundName, vibrationPattern } from "@zoonk/ui/lib/sounds";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { wavClip } from "../_test-utils/speech-clips";
-import { buildLesson } from "../preview/preview-lesson";
+import { buildLesson, localAdapters } from "../preview/preview-lesson";
 import { explanationStep, teachingStep } from "../preview/preview-steps";
 
 const RIGHT_OPTION = "Where the electron is most likely to be found";
@@ -119,5 +120,72 @@ describe("lesson sounds", () => {
 
     expect(moments.felt()).toContainEqual(vibrationPattern("miss"));
     expect(moments.heard()).toStrictEqual([]);
+  });
+
+  it("passes the live Sounds choice to the award story while the preference is saving", async () => {
+    const steps = buildLesson([teachingStep("check")]);
+    const local = localAdapters(steps);
+    const save = Promise.withResolvers<null>();
+
+    const completionProviders = vi.fn((story: React.ReactNode, soundsEnabled: boolean) => (
+      <StoryHostProvider
+        host={{
+          certificatePath: () => "/certificate",
+          markCertificateShown: vi.fn(),
+          markMilestoneShown: vi.fn(),
+          soundsEnabled,
+        }}
+      >
+        {story}
+      </StoryHostProvider>
+    ));
+
+    renderLessonPlayer({
+      adapters: buildAdapters(steps, {
+        completeLesson: async (input) => {
+          const result = await local.completeLesson(input);
+
+          return result.status === "completed"
+            ? {
+                ...result,
+                completion: {
+                  ...result.completion,
+                  ceremony: {
+                    beltStartBrainPower: null,
+                    earnedAt: new Date().toISOString(),
+                    id: "belt",
+                    key: "orange",
+                    kind: "belt",
+                    shownAt: null,
+                  },
+                },
+              }
+            : result;
+        },
+        saveSounds: async () => {
+          await save.promise;
+        },
+      }),
+      lesson: steps,
+      slots: { completionProviders },
+      soundsEnabled: true,
+    });
+
+    try {
+      await page.getByRole("button", { name: "Screen options" }).click();
+      await page.getByRole("menuitemcheckbox", { name: "Sounds" }).click();
+      await userEvent.keyboard("{Escape}");
+      await page.getByRole("radio", { name: RIGHT_OPTION }).click();
+      await page.getByRole("button", { name: /^Check/u }).click();
+      await page.getByRole("button", { name: /^Continue/u }).click();
+      await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
+      await page.getByRole("button", { name: /^Continue/u }).click();
+      await expect.element(page.getByRole("heading", { name: "Orange belt!" })).toBeVisible();
+
+      expect(completionProviders).toHaveBeenLastCalledWith(expect.anything(), false);
+      expect(moments.heard()).toStrictEqual([]);
+    } finally {
+      save.resolve(null);
+    }
   });
 });

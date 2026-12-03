@@ -1,7 +1,6 @@
 "use client";
 
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { ArrowUpIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { Readout } from "../../_components/finish-readout";
@@ -16,7 +15,6 @@ import { StageGoal, StageWeek } from "../../_components/stage-objects";
 import { BrainPowerCount } from "../../_components/stage-readouts";
 import { StopsLine } from "../../_components/stops-line";
 import { useFormatDuration } from "../../_utils/time-format";
-import { ReminderRow, type useReminderClaim } from "../../reminders/reminder-offer";
 import { useSessionSummary } from "./summary-context";
 
 export type DayScreen = "dayDone" | "dayGoal" | "dayTomorrow";
@@ -136,11 +134,9 @@ export function GoalNumber({
   );
 }
 
-export function Tomorrow({ claim }: { claim: ReturnType<typeof useReminderClaim>["status"] }) {
+export function Tomorrow({ reminderRow }: { reminderRow: React.ReactNode }) {
   const t = useExtracted();
-  const { reminder, reminderActions, summary } = useSessionSummary();
-  // Showing the offer claims it, so a summary read again comes back without one; it stays for this visit.
-  const offer = useFirstValue(summary.reminderOffer);
+  const { summary } = useSessionSummary();
   const title = summary.tomorrow?.title;
 
   return (
@@ -161,16 +157,7 @@ export function Tomorrow({ claim }: { claim: ReturnType<typeof useReminderClaim>
       {title && <StageKicker>{t("Tomorrow")}</StageKicker>}
       <StageTitle>{title ?? t("Tomorrow")}</StageTitle>
 
-      {reminder && reminderActions && offer && (
-        <div className="row-start-5 mt-8 w-full">
-          <ReminderRow
-            actions={reminderActions}
-            claim={claim}
-            reminder={reminder}
-            time={offer.time}
-          />
-        </div>
-      )}
+      {reminderRow && <div className="row-start-5 mt-8 w-full">{reminderRow}</div>}
     </>
   );
 }

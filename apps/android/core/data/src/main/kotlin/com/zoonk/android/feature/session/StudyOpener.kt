@@ -33,6 +33,7 @@ import com.zoonk.api.models.StudyBlockSkipResult
 import com.zoonk.api.models.StudyBlockSkipTargetRefRefFlags
 import com.zoonk.api.models.StudyCheckpoint
 import com.zoonk.api.models.StudyCheckpointRef
+import com.zoonk.api.models.StudyCompletionStory
 import com.zoonk.api.models.StudySession
 import com.zoonk.api.models.StudySessionSummary
 import com.zoonk.api.models.StudySessionSummaryVisitInput
@@ -68,6 +69,12 @@ interface StudyApi {
         sessionId: UUID,
         timeZone: String,
     ): StudySession
+
+    suspend fun blockStory(
+        session: AuthenticatedSession,
+        sessionId: UUID,
+        blockId: UUID,
+    ): StudyCompletionStory
 
     suspend fun summary(
         session: AuthenticatedSession,
@@ -143,16 +150,7 @@ class StudyOpener(
                         DayOpeningInput(day.goalId ?: goalId, body.shownDate, target = body.target, timeZone = timeZone()),
                     )
                 }
-            val encoded = ApiRequestJson.encodeToString(LibraryLessonStartInputOpening.serializer(), opening)
-            val route =
-                AppRoute.Lesson(
-                    step.lessonId.toString(),
-                    day.sessionId?.toString(),
-                    opening = encoded,
-                    blockId = step.id?.toString(),
-                    shownDate = day.localDate.toString(),
-                )
-            return MutationResult.Done(route)
+            return MutationResult.Done(lessonRoute(step.lessonId, day.sessionId, step.id, day.localDate, opening))
         }
         return cache.mutate(invalidating = OPENING) { session ->
             val sessionId = day.sessionId
@@ -187,6 +185,21 @@ class StudyOpener(
             val target = StudyBlockOpeningTarget.NextWrapper(StudyBlockOpeningNext(StudyBlockOpeningNext.Kind.NEXT, sessionId))
             follow(session, openBlock(session, target)) ?: AppRoute.Today
         }
+
+    suspend fun startShownBlock(
+        sessionId: UUID,
+        localDate: LocalDate,
+        block: StudyBlock,
+    ): MutationResult<AppRoute> {
+        val lessonId = block.lessonId
+        if (block.opensInPlayer && lessonId != null) {
+            val opening = BlockOpening(StudyBlockOpeningInput(blockTarget(block.id), timeZone()))
+            return MutationResult.Done(lessonRoute(lessonId, sessionId, block.id, localDate, opening))
+        }
+        return cache.mutate(invalidating = OPENING) { session ->
+            follow(session, openBlock(session, blockTarget(block.id))) ?: AppRoute.Today
+        }
+    }
 
     /** Stop for today and open the session's end-of-study flow. */
     override suspend fun stop(sessionId: UUID): MutationResult<AppRoute> =
@@ -277,6 +290,20 @@ class StudyOpener(
         val STOPPING = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSession)
     }
 }
+
+private fun lessonRoute(
+    lessonId: UUID,
+    sessionId: UUID?,
+    blockId: UUID?,
+    localDate: LocalDate,
+    opening: LibraryLessonStartInputOpening,
+) = AppRoute.Lesson(
+    lessonId.toString(),
+    sessionId?.toString(),
+    opening = ApiRequestJson.encodeToString(LibraryLessonStartInputOpening.serializer(), opening),
+    blockId = blockId?.toString(),
+    shownDate = localDate.toString(),
+)
 
 /** The contract asks for a request that lost a race with a plan change to be sent once more, on its own. */
 private suspend fun <T> retryingOnce(request: suspend () -> T): T =

@@ -1,8 +1,6 @@
 "use client";
 
-import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
-import { type CertificateLinks } from "@zoonk/utils/certificate-links";
 import { type ReactNode, createContext, use } from "react";
 import { type StoryMoment } from "../session-types";
 import { type StoryEnd } from "./story";
@@ -12,8 +10,6 @@ import { type StoryEnd } from "./story";
  * a screen never drawn stays unseen for the next result.
  */
 export type StoryHost = {
-  /** Null until the browser's origin is known. */
-  certificateLinks: ((facts: CertificateFacts) => CertificateLinks) | null;
   /** Where a certificate opens, for its screen's "View". */
   certificatePath: (code: string) => string;
   markCertificateShown: (code: string) => void;

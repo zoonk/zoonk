@@ -64,7 +64,6 @@ function ignoreMark() {
 
 /** The showdown is the first screen of the fight's story, which plays its sound through a host. */
 const HOST: StoryHost = {
-  certificateLinks: null,
   certificatePath: () => "/kit",
   markCertificateShown: ignoreMark,
   markMilestoneShown: ignoreMark,
