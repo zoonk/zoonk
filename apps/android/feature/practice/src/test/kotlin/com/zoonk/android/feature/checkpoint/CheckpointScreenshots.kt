@@ -574,7 +574,16 @@ class CheckpointScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneResultLostFresh() = showResult("phone-result-lost-fresh")
+    fun phoneResultLostFresh() =
+        showResult(
+            "phone-result-lost-fresh",
+            story =
+                story(
+                    """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":null,"brainPower":24,"correct":1,
+                   "outcome":"lost","passMark":2,"seconds":185}""",
+                ),
+            verify = { rule.onNodeWithText("+24").assertIsDisplayed() },
+        )
 
     private val lostBoss =
         mapOf(
