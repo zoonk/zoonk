@@ -6,7 +6,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { isoDateToUtc } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { ListRowButton } from "../_components/list-group";
+import { ListGroup, ListRowButton } from "../_components/list-group";
 import { type Standing, StandingRowContent } from "../_components/standing-row";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
 import { useLevelRangeFacts } from "../language/level-test/level-test-parts";
@@ -170,9 +170,9 @@ export function PlanSummary({
       {suggestion && <div className="mt-4 empty:hidden">{suggestion}</div>}
 
       {status && (
-        <div className="mt-4">
+        <ListGroup className="mt-4">
           <PlanStanding onOpen={() => setOpen("schedule")} status={status} />
-        </div>
+        </ListGroup>
       )}
 
       {standing && title && (
