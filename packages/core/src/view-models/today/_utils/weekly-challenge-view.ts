@@ -1,7 +1,8 @@
-import { prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { findNextWeeklyItem } from "../../../checkpoints/_utils/load-weekly-challenge";
 import { loadMockCard } from "../../../checkpoints/_utils/mock-card";
 import "server-only";
+import { isWeeklyCall } from "../../../checkpoints/_utils/weekly-call";
 import { type SavedWeeklyFormat } from "../../../checkpoints/_utils/weekly-conversation";
 import { getChallengeAccess } from "../../../checkpoints/challenge-contract";
 import { MIN_CHECKPOINT_QUESTIONS } from "../../../checkpoints/checkpoint-rules";
@@ -12,6 +13,7 @@ import {
   readTodayWeeklyFormat,
 } from "../../../checkpoints/get-weekly-challenge";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
+import { readActiveSubscription } from "../../../learner/facts/subscription";
 import { readExamBlueprint } from "../../../library/exams/read-exam-blueprint";
 import { getWeeklyActivity } from "../../../plans/_utils/selected-item-contract";
 import { getStartOfWeek } from "../../../plans/planner/plan-calendar";
@@ -171,11 +173,13 @@ function toActivityCard({ call, kind, weeklyActivity, ...card }: TodayWeeklyChal
 }
 
 export async function readTodayWeeklyActivities({
-  goalId,
+  goal,
   selection,
   timeZone,
   session,
-}: Omit<Parameters<typeof readTodayWeeklyChallenge>[0], "item">) {
+}: Omit<Parameters<typeof readTodayWeeklyChallenge>[0], "goalId" | "item"> & { goal: Goal }) {
+  const { id: goalId, userId } = goal;
+
   const items: readonly SessionPlanItem[] = selection
     ? selection.items
     : await prisma.planItem.findMany({
@@ -217,8 +221,18 @@ export async function readTodayWeeklyActivities({
     : [];
 
   if (conversation && !legacy?.call) {
+    const started = session.blocks.some(
+      (block) =>
+        block.planItemId === conversation.id &&
+        block.checkpoint?.call &&
+        (block.status === "active" || block.status === "completed"),
+    );
+
+    const open =
+      started || (await isWeeklyCall({ goal, readSubscription: readActiveSubscription, userId }));
+
     activities.push({
-      access: "open",
+      access: open ? "open" : "plusRequired",
       activity: "conversation",
       date: conversation.scheduledFor,
       planItemId: conversation.id,
