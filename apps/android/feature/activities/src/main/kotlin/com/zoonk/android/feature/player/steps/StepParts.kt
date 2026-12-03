@@ -149,6 +149,7 @@ fun QuestionText(text: String) {
         RichText(
             text = question,
             modifier = Modifier.keptWhole().semantics { heading() },
+            avoidLoneWord = true,
             style =
                 MaterialTheme.typography.titleLarge
                     .copy(

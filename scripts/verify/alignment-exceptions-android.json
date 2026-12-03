@@ -170,16 +170,6 @@
     "piece": "page",
     "reason": "The same Android render leaves this word on its own line on main",
     "relation": "lone-word",
-    "scenario": "causeEffectChain-answering",
-    "words": "Prairie plowed for wheat: \"wheat\" alone on its last line"
-  },
-  {
-    "configuration": "phone touch en-US text ×2",
-    "issue": 3761,
-    "maxMeasured": null,
-    "piece": "page",
-    "reason": "The same Android render leaves this word on its own line on main",
-    "relation": "lone-word",
     "scenario": "causeEffectChain-checked",
     "words": "Years of drought: \"drought\" alone on its last line"
   },
@@ -190,28 +180,8 @@
     "piece": "page",
     "reason": "The same Android render leaves this word on its own line on main",
     "relation": "lone-word",
-    "scenario": "causeEffectChain-checked",
-    "words": "Prairie plowed for wheat: \"wheat\" alone on its last line"
-  },
-  {
-    "configuration": "phone touch en-US text ×2",
-    "issue": 3761,
-    "maxMeasured": null,
-    "piece": "page",
-    "reason": "The same Android render leaves this word on its own line on main",
-    "relation": "lone-word",
     "scenario": "causeEffectChain-explore",
     "words": "Years of drought: \"drought\" alone on its last line"
-  },
-  {
-    "configuration": "phone touch en-US text ×2",
-    "issue": 3761,
-    "maxMeasured": null,
-    "piece": "page",
-    "reason": "The same Android render leaves this word on its own line on main",
-    "relation": "lone-word",
-    "scenario": "causeEffectChain-explore",
-    "words": "Prairie plowed for wheat: \"wheat\" alone on its last line"
   },
   {
     "configuration": "phone touch en-US",
@@ -1593,26 +1563,6 @@
     "reason": "The same Android render overflows on main",
     "relation": "cut",
     "scenario": "RichTextScreenshots.tablet"
-  },
-  {
-    "configuration": "phone touch en-US text ×2",
-    "issue": 3761,
-    "maxMeasured": null,
-    "piece": "page",
-    "reason": "The same Android render leaves this word on its own line on main",
-    "relation": "lone-word",
-    "scenario": "sqlPlayground-answering",
-    "words": "Which countries in Asia have more than 200 million people?: \"people?\" alone on its last line"
-  },
-  {
-    "configuration": "phone touch en-US text ×2",
-    "issue": 3761,
-    "maxMeasured": null,
-    "piece": "page",
-    "reason": "The same Android render leaves this word on its own line on main",
-    "relation": "lone-word",
-    "scenario": "sqlPlayground-checked",
-    "words": "Which countries in Asia have more than 200 million people?: \"people?\" alone on its last line"
   },
   {
     "configuration": "phone touch en-US text ×2",

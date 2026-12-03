@@ -71,12 +71,14 @@ import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.links
 import com.zoonk.android.feature.activities.linksAnswer
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentCauseEffectChainFieldsNodesInner
@@ -293,7 +295,13 @@ private fun NodeCard(
                 }
             }
         }
-        Text(node.label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+        WholeWordsText(
+            node.label,
+            style =
+                MaterialTheme.typography.bodyMedium
+                    .copy(fontWeight = FontWeight.Medium)
+                    .balanced(),
+        )
     }
 }
 

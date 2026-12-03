@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.em
 import com.zoonk.android.ui.code.CodeBlock
 import com.zoonk.android.ui.code.CodeSnippet
 import com.zoonk.android.ui.code.withBreakPoints
+import com.zoonk.android.ui.components.WholeWords
 import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
@@ -69,6 +70,7 @@ fun RichText(
     literalNumbers: Boolean = false,
     underline: String? = null,
     marksTerms: Boolean = false,
+    avoidLoneWord: Boolean = false,
 ) {
     val locale = currentLocale()
     val blocks =
@@ -83,7 +85,7 @@ fun RichText(
         blocks.forEach { block ->
             when (block) {
                 is RichBlock.Paragraph -> {
-                    RichLines(block.lines, style, marksTerms)
+                    RichLines(block.lines, style, marksTerms, avoidLoneWord)
                 }
 
                 is RichBlock.ListBlock -> {
@@ -326,11 +328,12 @@ private fun RichLines(
     lines: List<List<RichSegment>>,
     style: TextStyle,
     marksTerms: Boolean,
+    avoidLoneWord: Boolean,
 ) {
     val segments = lines.flatMapIndexed { index, line -> if (index == 0) line else listOf(LINE_BREAK) + line }
 
     if (segments.none { it.kind == SegmentKind.DisplayMath }) {
-        RichTextLine(richText(segments, marksTerms), Modifier, style)
+        RichTextLine(richText(segments, marksTerms), Modifier, style, avoidLoneWord = avoidLoneWord)
         return
     }
 
@@ -343,7 +346,7 @@ private fun RichLines(
                 val math = remember(part, words) { typesetMath(part[0].text, words) }
                 DisplayMath(math, Modifier, style)
             } else {
-                RichTextLine(richText(part, marksTerms), Modifier, style)
+                RichTextLine(richText(part, marksTerms), Modifier, style, avoidLoneWord = avoidLoneWord)
             }
         }
     }
@@ -393,6 +396,7 @@ fun RichTextLine(
     modifier: Modifier,
     style: TextStyle,
     maxLines: Int = Int.MAX_VALUE,
+    avoidLoneWord: Boolean = false,
 ) {
     val spoken = text.spoken
     val shown = remember(text.text) { withCodeRoom(text.text) }
@@ -424,6 +428,7 @@ fun RichTextLine(
                     },
                 ),
         style = style,
+        autoSize = if (avoidLoneWord) WholeWords(style.fontSize, avoidLoneWord = true) else null,
         overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
         maxLines = maxLines,
         onTextLayout = { if (marks.isNotEmpty()) layout = it },
