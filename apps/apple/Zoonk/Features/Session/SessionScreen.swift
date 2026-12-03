@@ -557,7 +557,6 @@ private struct NextStopView: View {
       DayLine(day: day, next: next, state: stopState, arrives: story?.arrives ?? false)
     }
     .listRowBackground(Color.clear)
-    .listRowInsets(.init(top: 0, leading: 16, bottom: 0, trailing: 16))
   }
 
   private var stopState: StopsLine.NextState {

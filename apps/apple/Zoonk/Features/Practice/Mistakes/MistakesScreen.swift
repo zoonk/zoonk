@@ -103,7 +103,6 @@ struct MistakesScreen: View {
       .pickerStyle(.segmented)
     }
     .listRowBackground(Color.clear)
-    .listRowInsets(.vertical, 0)
   }
 
   private func listTitle(fixed: Bool, counts: Components.Schemas.MistakeList.CountsPayload?)

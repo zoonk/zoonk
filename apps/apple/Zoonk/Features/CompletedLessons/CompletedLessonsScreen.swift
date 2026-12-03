@@ -102,7 +102,6 @@ private struct CompletedLessonsList: View {
           Section {
             CompletedLessonGroupChips(filter: chips, selection: $group)
           }
-          .listRowInsets(.vertical, 0)
           .listRowBackground(Color.clear)
         }
 
