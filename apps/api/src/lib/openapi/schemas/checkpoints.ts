@@ -24,7 +24,10 @@ const rewardSchema = z
   .object({
     badge: z
       .boolean()
-      .meta({ description: 'A won boss puts a "Trap hunter" badge in the logbook' }),
+      .meta({
+        description:
+          'Whether the duel offers a "Trap hunter" badge. For a passed duel, false means this block did not claim the fight prize',
+      }),
     brainPower: z
       .number()
       .int()
@@ -42,11 +45,15 @@ const rewardSchema = z
       .enum(BuddyGlasses)
       .exclude(["round"])
       .nullable()
-      .meta({ description: "Glasses it earns the first time" }),
+      .meta({
+        description:
+          "Glasses advertised for a first milestone. Aviator glasses are earned for finishing the first weekly Trickster fight, win or loss. A finished legacy weekly quiz also qualifies. Star glasses and the monocle require a win",
+      }),
     phaseComplete: z.boolean(),
   })
   .meta({
-    description: "The prize for winning a duel or finishing a legacy weekly challenge or mock",
+    description:
+      "Checkpoint rewards. A duel's Brain Power bonus and badge are awarded on the first win. Legacy weekly quizzes and mocks award Brain Power on completion",
     id: "CheckpointReward",
   });
 

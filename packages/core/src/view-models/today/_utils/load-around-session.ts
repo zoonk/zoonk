@@ -58,7 +58,7 @@ export async function loadAroundSession({
       : getGoalPreparation(goalId),
     loadLessons({ goalId, kind }),
     getCurrentMemoryInsight({ goalId }),
-    readTodayWeeklyActivities({ goalId, selection, session, timeZone }),
+    readTodayWeeklyActivities({ goal: owned.goal, selection, session, timeZone }),
   ]);
 
   return { insight, lessons, preparation, weekly };

@@ -1,8 +1,9 @@
 import "server-only";
-import { type LearningEvent, type TransactionClient } from "@zoonk/db";
+import { type LearningEvent, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { getLearnerLocalTime } from "../../learner/_utils/local-time";
+import { completeDrillBlock } from "../../sessions/_utils/complete-drill-block";
 import {
   type ProgressChange,
   type ProgressLock,
@@ -10,7 +11,7 @@ import {
 } from "../../sessions/_utils/session-progress";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
 import { getReached } from "../../sessions/reached";
-import { storyProgressSchema } from "../../sessions/story-facts";
+import { doneBeat, storyProgressSchema } from "../../sessions/story-facts";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { recordLearningEvent } from "../../stats/record-learning-event";
 import {
@@ -18,7 +19,9 @@ import {
   type PracticeAnswer,
   getPracticeTime,
   loadCountedRuns,
+  loadRecordedBlockPractice,
   matchRun,
+  readFixedMistakeIds,
   toRunContentIds,
 } from "./practice-runs";
 
@@ -183,4 +186,67 @@ export async function settleLockedPracticeRun(
 
   const recorded = await writeRun(tx, { ...input, fresh, lock, run, runAnswers });
   return { counted: true, runAnswers, ...recorded };
+}
+
+type SettledPracticeRun = Awaited<ReturnType<typeof settleLockedPracticeRun>>;
+
+export function getPracticeStoryOpening({
+  answers,
+  completionId,
+  settled,
+}: {
+  answers: readonly PracticeAnswer[];
+  completionId: string;
+  settled: SettledPracticeRun;
+}) {
+  const { result, runAnswers, runId } = settled;
+
+  const practiced = [
+    ...new Map([...runAnswers, ...answers].map((answer) => [answer.id, answer])).values(),
+  ];
+
+  return {
+    ...doneBeat({
+      brainPower: result.brainPower,
+      completionId,
+      correct: practiced.filter(({ isCorrect }) => isCorrect).length,
+      seconds: runId ? result.seconds : null,
+      taskKind: "practice",
+      total: practiced.length,
+    }),
+    mistakesFixed: new Set(practiced.flatMap(({ answer }) => readFixedMistakeIds(answer))).size,
+  };
+}
+
+export async function settleMistakePracticeBlock(
+  tx: TransactionClient,
+  {
+    block,
+    goalId,
+    settledBySkip,
+    timeZone,
+    userId,
+  }: Omit<SettleInput, "answers"> & { block: StudySessionBlock; settledBySkip?: true },
+) {
+  const answers = await loadRecordedBlockPractice(tx, block, userId);
+
+  if (settledBySkip && answers.length === 0) {
+    return null;
+  }
+
+  const settled = await settleLockedPracticeRun(tx, { answers, goalId, timeZone, userId });
+
+  return completeDrillBlock(tx, {
+    block,
+    now: new Date(),
+    settledBySkip,
+    storyFacts: {
+      brainPower: { after: 0, before: 0 },
+      energy: { after: 0, before: 0 },
+      opening: getPracticeStoryOpening({ answers, completionId: block.id, settled }),
+      progress: settled.storyProgress,
+    },
+    timeZone,
+    userId,
+  });
 }

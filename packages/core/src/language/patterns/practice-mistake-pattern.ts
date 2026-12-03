@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
@@ -8,14 +8,16 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
+import { readFocusedBlockSeconds } from "../../sessions/_utils/block-timing";
 import { completeDrillBlock } from "../../sessions/_utils/complete-drill-block";
 import { isCurrentSession } from "../../sessions/_utils/current-session";
-import { applySessionProgress } from "../../sessions/_utils/session-progress";
+import { type ProgressChange, applySessionProgress } from "../../sessions/_utils/session-progress";
 import { STUDY_SESSION_INCLUDE } from "../../sessions/_utils/study-session-access";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
 import { findActivityGoal, saveDayBeforeActivity } from "../../sessions/ensure-study-session";
 import { withActivityMissionMoment } from "../../sessions/missions/activity-mission-result";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
+import { doneBeat } from "../../sessions/story-facts";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { recordLearningEvent } from "../../stats/record-learning-event";
 import { getSession } from "../../users/get-session";
@@ -61,12 +63,20 @@ async function findDrillGoalId({
 async function completePatternBlock(
   tx: TransactionClient,
   {
-    goalId,
+    event,
     now,
     patternId,
+    progress,
     timeZone,
     userId,
-  }: { goalId: string | null; now: Date; patternId: string; timeZone: string; userId: string },
+  }: {
+    event: Pick<LearningEvent, "brainPower" | "correctAnswers" | "goalId" | "incorrectAnswers">;
+    now: Date;
+    patternId: string;
+    progress: { brainPower: ProgressChange; energy: ProgressChange };
+    timeZone: string;
+    userId: string;
+  },
 ) {
   const today = getDateInTimeZone({ date: now, timeZone });
   const yesterday = new Date(today.getTime() - MS_PER_DAY);
@@ -77,7 +87,7 @@ async function completePatternBlock(
     where: {
       kind: "practice",
       payload: { equals: patternId, path: ["patternId"] },
-      session: { goalId, localDate: { in: [today, yesterday] }, userId },
+      session: { goalId: event.goalId, localDate: { in: [today, yesterday] }, userId },
       status: { in: ["active", "pending"] },
     },
   });
@@ -88,7 +98,24 @@ async function completePatternBlock(
     return;
   }
 
-  await completeDrillBlock(tx, { block, now, startedAt: block.startedAt ?? now, timeZone, userId });
+  await completeDrillBlock(tx, {
+    block,
+    now,
+    startedAt: block.startedAt ?? now,
+    storyFacts: {
+      ...progress,
+      opening: doneBeat({
+        brainPower: event.brainPower,
+        completionId: block.id,
+        correct: event.correctAnswers,
+        seconds: readFocusedBlockSeconds(block, now),
+        taskKind: block.kind,
+        total: event.correctAnswers + event.incorrectAnswers,
+      }),
+    },
+    timeZone,
+    userId,
+  });
 }
 
 /** Reusing a `requestId` replays the already-counted drill. */
@@ -196,9 +223,10 @@ export async function practiceMistakePattern({
     });
 
     await completePatternBlock(tx, {
-      goalId,
+      event: recorded,
       now: lock.completedAt,
       patternId: row.id,
+      progress,
       timeZone,
       userId,
     });

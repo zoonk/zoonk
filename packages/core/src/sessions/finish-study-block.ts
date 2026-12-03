@@ -135,7 +135,7 @@ async function finishQuestionBlock(
   }
 
   const { settlement } = settled;
-  const payload = readBlockPayload(owned.block);
+  const { payload } = settlement;
 
   const answeredItemIds = settlement.answers.flatMap((answer) =>
     answer.itemId ? [answer.itemId] : [],
