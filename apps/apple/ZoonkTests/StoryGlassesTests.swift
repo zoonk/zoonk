@@ -1,0 +1,43 @@
+import SwiftUI
+import XCTest
+
+@testable import Zoonk
+
+@MainActor
+final class StoryGlassesTests: XCTestCase {
+  func testAFailedGlassesSaveStaysOnTheBeatAndCanBeRetried() async throws {
+    try await readsWhatVoiceOverReads()
+    let transport = ProfileUpdateTransport(failsFirstWrite: true)
+    let dependencies = AppDependencies.hosted(transport: transport)
+    let learner = LearnerSummaryStore(
+      api: OneGoalSummary(kind: .learn), cache: dependencies.cache)
+    await learner.summary.load()
+    var completed = 0
+    let milestone = StoryBeat.MilestoneBeat(
+      id: "reward", key: "star", milestoneId: "glasses", milestoneKind: "glasses",
+      shownAt: "2026-12-03")
+    let window = try show(
+      NavigationStack {
+        Story(beats: [.milestone(milestone)], live: true, soundsOverride: false) {
+          completed += 1
+        }
+      }
+      .environment(learner)
+      .appDependencies(dependencies)
+      .zoonkStyles())
+
+    try await activate("Wear them", in: window)
+    try await waitForTestCondition {
+      completed != 0 || self.spoken(in: window).contains("That didn't save. Try again.")
+    }
+    guard completed == 0 else {
+      return XCTFail("A failed save advanced the story")
+    }
+    XCTAssertTrue(spoken(in: window).contains("Not now"))
+
+    try await activate("Wear them", in: window)
+    try await waitForTestCondition { completed > 0 }
+    XCTAssertEqual(completed, 1)
+    XCTAssertEqual(transport.sentBodies.value.count, 2)
+  }
+}

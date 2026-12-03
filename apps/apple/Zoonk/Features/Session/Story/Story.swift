@@ -59,7 +59,7 @@ struct Story: View {
   /// Screens the learner has opened in this story, marked shown and reported once.
   @State private var opened: Set<Int> = []
   @State private var certificateShown: CertificateCode?
-  @State private var isWearing = false
+  @State private var wearing = VisitRequest<MutationResult<Void>>()
   @State private var glassesChosen = false
 
   private static let opening = -1
@@ -111,6 +111,7 @@ struct Story: View {
       .onChange(of: last) { _, last in
         self.position = self.position?.limited(to: last)
       }
+      .onDisappear { wearing.leave() }
       .sheet(item: $certificateShown) { certificate in
         CertificateSheet(code: certificate.id)
           .zoonkSheet()
@@ -143,14 +144,22 @@ struct Story: View {
   }
 
   private func beatScreen(_ beat: StoryBeat, index: Int, arrives: Bool) -> some View {
-    PracticeTaskLayout(
-      isResult: true, note: index == last && !hasEnd ? lastNote : nil, centersContent: true
-    ) {
+    let glasses = glassesChoice(beat)
+    let note: BarNote?
+    if glasses != nil, case .failed = wearing.outcome {
+      note = BarNote(
+        LocalizedStringResource(
+          "That didn't save. Try again.", table: "Today", comment: "A change couldn't be saved"))
+    } else {
+      note = index == last && !hasEnd ? lastNote : nil
+    }
+
+    return PracticeTaskLayout(isResult: true, note: note, centersContent: true) {
       StoryBeatScreen(beat: beat, facts: facts, arrives: arrives)
         .environment(\.celebrates, celebrates && arrives)
         .id(beat.id)
     } actions: {
-      bar(beat, index: index)
+      bar(beat, index: index, glasses: glasses)
     }
     .taskProgressBar(dots(at: lead + index))
   }
@@ -159,9 +168,8 @@ struct Story: View {
 
   /// Back, the screen's own second action, then Continue or the story's last actions.
   @ViewBuilder
-  private func bar(_ beat: StoryBeat, index: Int) -> some View {
+  private func bar(_ beat: StoryBeat, index: Int, glasses: BuddyGlasses?) -> some View {
     let isLast = index == last && !hasEnd
-    let glasses = glassesChoice(beat)
     let next = { index < last ? go(to: index + 1) : onDone() }
     // A story that ends on its own actions has no Continue to run after the choice: they take
     // its place.
@@ -173,14 +181,16 @@ struct Story: View {
       ) {
         go(to: index - 1)
       }
-      .disabled(index == 0 && !hasOpening)
+      .disabled(wearing.isRunning || (index == 0 && !hasOpening))
 
       if glasses != nil {
         PracticeSecondaryButton(
           title: LocalizedStringResource(
             "Not now", table: "Session",
             comment: "Moves on from new glasses without putting them on the buddy"),
-          icon: nil, action: leave)
+          icon: nil, action: leave
+        )
+        .disabled(wearing.isRunning)
       }
 
       if let second = secondAction?(beat) {
@@ -205,13 +215,14 @@ struct Story: View {
             "Wear them", table: "Session",
             comment:
               "Puts the new glasses on the learner's buddy. The buddy wears them, not the learner."),
-          isBusy: isWearing
+          isBusy: wearing.isRunning
         ) {
-          Task {
-            isWearing = true
-            _ = await buddyStore.wear(glasses)
-            isWearing = false
-            leave()
+          wearing.run {
+            await buddyStore.wear(glasses)
+          } then: { result in
+            if case .done = result {
+              leave()
+            }
           }
         }
       } else {
@@ -237,6 +248,7 @@ struct Story: View {
   // MARK: - Walk
 
   private func go(to index: Int) {
+    wearing.leave()
     let fresh = live && index > furthest
     furthest = max(furthest, index)
     position = Position(index: index, arrives: fresh)
