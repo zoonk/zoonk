@@ -109,6 +109,7 @@ class FakeLessonPlayerApi(
     val unplayableSent = mutableListOf<List<String>>()
     var optionalStepIds = "[]"
     var runAnswers = "[]"
+    var runSessionId: UUID? = null
     var clockId: UUID? = null
     val clockUpdates = mutableListOf<Pair<AuthenticatedSession, LessonClockInput>>()
     var clockResponse: suspend (LessonClockInput) -> LessonClockResult = { LessonClockResult(LessonClockResult.Status.UPDATED) }
@@ -174,7 +175,9 @@ class FakeLessonPlayerApi(
                 """
                 {"clockId":${clockId?.let {
                     "\"$it\""
-                } ?: "null"},"sessionId":null,"answers":$runAnswers,"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":$optionalStepIds,"runId":"$RUN_ID",
+                } ?: "null"},"sessionId":${runSessionId?.let {
+                    "\"$it\""
+                }},"answers":$runAnswers,"hyperdrive":{"knownStepIds":[],"streak":0},"optionalStepIds":$optionalStepIds,"runId":"$RUN_ID",
                  "replay":false,"saved":false,"startedAt":"2026-10-28T10:00:00Z","support":$support}
                 """.trimIndent(),
             ),

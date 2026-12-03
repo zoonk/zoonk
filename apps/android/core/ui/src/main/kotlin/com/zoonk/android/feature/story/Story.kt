@@ -105,6 +105,7 @@ fun Story(
     ending: (@Composable (StoryEnd) -> Unit)? = null,
     lastActions: (@Composable (main: Modifier) -> Unit)? = null,
     onDone: (() -> Unit)? = null,
+    fallbackEnding: (@Composable (StoryEnd) -> Unit)? = null,
     doneBusy: Boolean = false,
     doneNote: (@Composable () -> Unit)? = null,
     secondAction: (@Composable (StoryBeat) -> Unit)? = null,
@@ -122,7 +123,7 @@ fun Story(
         queue?.takeIf { it.upNextInPlace }?.let { shown ->
             host.upNext?.let { draw -> @Composable { story: StoryEnd -> draw(UpNextStory(shown, story, extra)) } }
         }
-    val end = ending ?: upNext
+    val end = ending ?: upNext ?: fallbackEnding
     val hasEnd = end != null
     val last = beats.size - (if (hasEnd) 0 else 1)
     val first = if (live) 0 else last

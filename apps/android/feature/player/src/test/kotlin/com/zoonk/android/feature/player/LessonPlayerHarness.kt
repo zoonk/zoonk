@@ -57,6 +57,7 @@ internal class LessonPlayerHarness(
     private val ana = AuthenticatedSession(ANA, "token-a", "local-a")
     val session = FakeSession(ana)
     var closed = 0
+    val replaced = mutableListOf<AppRoute>()
     var tutorOpen = false
         private set
     lateinit var api: FakeLessonPlayerApi
@@ -83,7 +84,9 @@ internal class LessonPlayerHarness(
 
             override fun open(route: AppRoute) = Unit
 
-            override fun replace(route: AppRoute) = Unit
+            override fun replace(route: AppRoute) {
+                replaced += route
+            }
         }
 
     fun play(
@@ -96,6 +99,7 @@ internal class LessonPlayerHarness(
         withSpeech: Boolean = false,
         targetLanguage: String? = null,
         heldAnswer: LessonAnswer? = null,
+        sessionSteps: SessionSteps? = null,
         configure: FakeLessonPlayerApi.() -> Unit = {},
     ) {
         val lesson = playable(steps).copy(targetLanguage = targetLanguage)
@@ -119,6 +123,7 @@ internal class LessonPlayerHarness(
                 sessions = session,
                 choices = TodayChoices(drafts),
                 drafts = drafts,
+                sessionSteps = sessionSteps,
                 activeGoalId = { GOAL_ID },
                 lessonStarted = catalog.lessonStarted[LESSON_ID],
                 chapters = chapters,
