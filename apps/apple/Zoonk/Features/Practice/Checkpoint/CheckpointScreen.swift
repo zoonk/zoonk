@@ -9,6 +9,8 @@ struct CheckpointScreen: View {
   @Environment(\.practiceHooks) private var hooks
   @Environment(SettingsStore.self) private var settings
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(StudySessionStore.self) private var sessions
+  @Environment(AppRouter.self) private var router
   @Environment(\.dismiss) private var dismiss
   @State private var load: PracticeLoad<CheckpointLoad> = .loading
   @State private var call = CallRead.none
@@ -17,6 +19,7 @@ struct CheckpointScreen: View {
   @State private var shownAt = Date.now
   @State private var showsReview = false
   @State private var showsSaveReport = false
+  @State private var stopping = VisitRequest<MutationResult<Void>>()
 
   private enum CallRead {
     case none
@@ -46,6 +49,7 @@ struct CheckpointScreen: View {
     }
     .task(id: session.authenticatedSession) { await read() }
     .task { await settings.preferences.load() }
+    .onDisappear { stopping.leave() }
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "checkpoint", reportType: .saveFailure), isReport: true)
@@ -85,9 +89,13 @@ struct CheckpointScreen: View {
                 .celebratesOnce(id: "checkpoint:\(blockId)")
               } else {
                 duel(loaded, state: state)
-                  .studySkipOptions(
-                    state.verdicts.isEmpty && !state.isPending
-                      ? .task(.block(blockId), sessionID: sessionId) : nil)
+                  .questionOptions(
+                    nil,
+                    skip: state.verdicts.isEmpty && !state.isPending
+                      ? .task(.block(blockId), sessionID: sessionId) : nil,
+                    stop: state.isDuel ? stopAction : nil
+                  )
+                  .disabled(stopping.isRunning)
               }
             }
           }
@@ -127,6 +135,30 @@ struct CheckpointScreen: View {
 
   private var soundsEnabled: Bool { settings.preferences.value?.soundsEnabled ?? true }
 
+  private var stopAction: (() -> Void)? {
+    guard let sessionId else { return nil }
+
+    return {
+      guard state?.isPending == false, !stopping.isRunning else { return }
+
+      stopping.run {
+        await sessions.stop(sessionID: sessionId, in: router.playback)
+      } then: { result in
+        guard case .done = result else { return }
+        if !router.tasks.contains(.session) { router.dismissTask() }
+        router.open(.session)
+      }
+    }
+  }
+
+  private var stopFailure: BarNote? {
+    guard case .failed = stopping.outcome else { return nil }
+    return BarNote(
+      LocalizedStringResource(
+        "We couldn't stop for today. Try again.", table: "Session",
+        comment: "Stopping for today failed"))
+  }
+
   @ViewBuilder
   private func duel(_ loaded: CheckpointLoad, state: CheckpointDuelState) -> some View {
     if state.isDuel {
@@ -154,6 +186,7 @@ struct CheckpointScreen: View {
 
     return PracticeTaskLayout(
       segments: state.isDuel ? nil : state.segments, index: state.verdicts.count,
+      note: stopFailure,
       band: feedback.map { band($0, state: state) }
     ) {
       if let asked {

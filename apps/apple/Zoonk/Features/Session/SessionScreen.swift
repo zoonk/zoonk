@@ -89,7 +89,7 @@ struct SessionScreen: View {
               SessionSummaryView(sessionID: summarySessionID, stopped: false, isExplicit: true)
                 .loads(store.session(id: summarySessionID), refreshable: false)
             } else if let sessionID = playback.moment?.sessionId
-              ?? playback.readback?.sessionID ?? today.sessionID
+              ?? playback.readback?.sessionID ?? playback.stoppedSessionID ?? today.sessionID
             {
               SessionContent(sessionID: sessionID)
             } else if let view = today.day, view.session.nextBlock != nil {
