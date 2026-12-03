@@ -87,6 +87,7 @@ private struct MindMapsPage: View {
                 Text("Maps", tableName: "MindMaps", comment: "Picks which maps the page lists")
               }
               .pickerStyle(.segmented)
+              .layoutCellControl("segmented")
               .listRowSeparator(.hidden)
             }
 
@@ -525,18 +526,9 @@ private struct LessonGroupRow: View {
           goalId: goalId, tab: .lessons, start: MindMapPosition(chapterId: item.group.chapterId)))
     } label: {
       // Main's row has no square: a lesson map has no picture to show in one.
-      VStack(alignment: .leading, spacing: 2) {
-        Text(item.chapter.title)
-          .typeStyle(.rowTitle)
-          .foregroundStyle(Color(.foreground))
-
-        FactSegments(facts)
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .accessibilityElement(children: .combine)
-      .disclosureChevron()
+      ListRow(Text(item.chapter.title), descriptionFacts: facts)
+        .accessibilityElement(children: .combine)
+        .disclosureChevron()
     }
   }
 
@@ -651,13 +643,16 @@ private struct SavedRow: View {
             Image(systemName: save.kind == .lesson ? LessonMapView.symbol : "map")
               .foregroundStyle(.mutedForeground)
           }
+          .layoutPart(.mark, words: false)
         } content: {
           VStack(alignment: .leading, spacing: 2) {
             Text(save.title)
+              .layoutPart(.label, text: Text(save.title))
               .typeStyle(.rowTitle)
               .foregroundStyle(Color(.foreground))
 
             SavedKind(kind: save.kind)
+              .layoutPart(.note)
           }
           .accessibilityElement(children: .combine)
         } end: {
@@ -677,6 +672,7 @@ private struct SavedRow: View {
         toggle(isSaved)
       }
     }
+    .layoutRow(.listGroup)
     .savesFromRow(
       isSaved: isSaved, save: MindMapSaveWords.save,
       remove: Text(
@@ -735,6 +731,7 @@ private struct EmptyTab<Title: View, Description: View>: View {
           .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
       }
+      .layoutBlock(.heading, text: title as? Text)
       .listRowSeparator(.hidden)
     }
   }

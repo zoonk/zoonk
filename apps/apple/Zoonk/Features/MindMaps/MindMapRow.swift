@@ -98,6 +98,7 @@ struct MindMapRow: View {
           action
         }
       }
+      .layoutRow(.listGroup)
     } else {
       markedRow(now)
     }
@@ -106,6 +107,7 @@ struct MindMapRow: View {
   private func markedRow(_ now: Date) -> some View {
     MarkedRow(alignment: place.isMindMapsPage ? .center : .firstTextBaseline) {
       slot
+        .layoutPart(.mark, words: false)
     } content: {
       words
     } end: {
@@ -122,6 +124,7 @@ struct MindMapRow: View {
         }
       }
     }
+    .layoutRow(.listGroup)
   }
 
   private var shown: Shown {
@@ -171,6 +174,7 @@ struct MindMapRow: View {
   private var words: some View {
     VStack(alignment: .leading, spacing: 2) {
       title
+        .layoutPart(.label, text: title)
         .typeStyle(.rowTitle)
         .foregroundStyle(Color(.foreground))
 
@@ -181,6 +185,7 @@ struct MindMapRow: View {
           ForEach(lines, id: \.self) { Text($0) }
         }
       }
+      .layoutPart(.note)
       .typeStyle(.meta)
       .foregroundStyle(.mutedForeground)
     }
