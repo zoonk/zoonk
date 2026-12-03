@@ -1431,7 +1431,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erinnerung bearbeiten"
+            "value" : "Eintrag bearbeiten"
           }
         },
         "es" : {
@@ -2315,7 +2315,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hier ist nichts. Zoonk speichert keine Notizen über dich, solange Erinnerungen ausgeschaltet sind."
+            "value" : "Hier ist nichts. Zoonk speichert keine Notizen über dich, solange das Gedächtnis ausgeschaltet ist."
           }
         },
         "es" : {
