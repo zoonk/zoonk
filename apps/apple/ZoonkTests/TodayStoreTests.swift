@@ -272,6 +272,20 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertNil(playback.stoppedSessionID)
   }
 
+  func testTheStoryEndsOnTheLatestReadAfterAnotherDeviceFinishesTheDay() throws {
+    let playback = SessionPlayback()
+    playback.finish(try heldPracticeCompletion())
+    XCTAssertEqual(playback.moment?.sessionCompleted, false)
+
+    let finished = try day(blocks: [], nextPosition: nil, id: "s1")
+    XCTAssertEqual(SessionStoryEnding(.loaded(finished)), .dayEnd)
+  }
+
+  func testAStoryCanRetryAFailedSessionRead() {
+    XCTAssertEqual(SessionStoryEnding(.loading), .waiting)
+    XCTAssertEqual(SessionStoryEnding(.failed(.network)), .failed)
+  }
+
   func testAWeekDayFillsByItsListNeverByMinutes() throws {
     func day(completed: Int, total: Int, hitGoal: Bool, minutes: Int) throws -> StudyWeek.Day {
       try decode(
