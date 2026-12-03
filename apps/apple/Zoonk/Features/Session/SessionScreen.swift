@@ -286,9 +286,6 @@ private struct SessionLoadFailure: View {
   }
 }
 
-/// The story after one of the day's blocks: what it earned, then Up next. After the day's last
-/// block the last Continue goes to the day's end, and before a stop with a start screen of its own
-/// (a challenge, a writing task, a pattern drill, a mistakes practice) it opens that screen.
 private struct SessionStory: View {
   @Environment(AppRouter.self) private var router
   @Environment(TodayStore.self) private var today
@@ -299,13 +296,9 @@ private struct SessionStory: View {
 
   @State private var opening = VisitRequest<Bool>()
 
-  private static let ownStartScreens: Set<StudyBlock.Screen> = [
-    .challenge, .essay, .mistakesPractice, .pattern,
-  ]
-
   private var opensElsewhere: StudyBlock? {
     guard let next = session.value.flatMap(router.playback.nextBlock(in:)),
-      Self.ownStartScreens.contains(next.screen)
+      next.screen.hasOwnStartScreen
     else { return nil }
 
     return next
@@ -372,6 +365,15 @@ private struct SessionStory: View {
     case .waiting:
       ProgressView()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+  }
+}
+
+extension StudyBlock.Screen {
+  var hasOwnStartScreen: Bool {
+    switch self {
+    case .challenge, .essay, .pattern: true
+    case .lesson, .mistakesPractice, .session, .unknown: false
     }
   }
 }
@@ -611,7 +613,7 @@ private struct NextStopView: View {
 
     // Main's `canStop`: a day with nothing done has nothing to stop.
     if let sessionID, day.sessionBar.completed > 0 {
-      BusyButton(isBusy: isStopping, icon: .stop) {
+      BusyButton(isBusy: isStopping) {
         stop(sessionID: sessionID)
       } label: {
         Text("Stop for today", tableName: "Session", comment: "Ends the session for today")
