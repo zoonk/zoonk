@@ -43,6 +43,7 @@ const OPTIONAL = z
     layoutScale: z.number().positive(),
     lineTexts: z.array(z.string()),
     lines: z.union([z.int().positive(), NOT_MEASURED]),
+    loneWordRoom: z.boolean(),
     margins: z.tuple([z.number(), z.number()]),
     middle: MEASURE,
     name: z.string(),

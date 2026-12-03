@@ -1,6 +1,7 @@
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
+import { QUANTITY_UNIT_CLASS } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   CalendarPlusIcon,
@@ -15,7 +16,6 @@ import { TextLines } from "./drawing-kit";
 import {
   Kind,
   Mono,
-  Readout,
   SceneBody,
   SceneCard,
   SceneHead,
@@ -23,6 +23,7 @@ import {
   SceneRows,
   TodoMark,
 } from "./scene-kit";
+import { getUploadNames } from "./upload-names";
 
 async function LessonCount({ count }: { count: number }) {
   const t = await getExtracted("marketing");
@@ -168,7 +169,7 @@ export async function ShortAnswer() {
 }
 
 export async function SchoolPlan() {
-  const t = await getExtracted("marketing");
+  const [t, files] = await Promise.all([getExtracted("marketing"), getUploadNames()]);
 
   return (
     <SceneCard>
@@ -176,7 +177,12 @@ export async function SchoolPlan() {
       <SceneBody>
         <div className="bg-muted/60 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium">
           <PresentationIcon aria-hidden="true" className="size-3.5" />
-          {t("From: lecture-slides.pdf, syllabus.pdf")}
+          {t({
+            description:
+              "Where a study plan came from: the files the learner uploaded, as in “From: lecture-slides.pdf, syllabus.pdf”.",
+            message: "From: {files}",
+            values: { files: `${files.slides}, ${files.syllabus}` },
+          })}
         </div>
         <SceneRows className="mt-3">
           <SceneRow lead={<StatusMark status="next" />} trail={<Mono>{t("Today")}</Mono>}>
@@ -205,11 +211,11 @@ const FILE_ICONS = {
 };
 
 export async function MaterialScene() {
-  const t = await getExtracted("marketing");
+  const [t, uploads] = await Promise.all([getExtracted("marketing"), getUploadNames()]);
 
   const files = [
-    { icon: "doc", name: "syllabus.pdf" },
-    { icon: "slides", name: "lecture-07.pptx" },
+    { icon: "doc", name: uploads.syllabus },
+    { icon: "slides", name: uploads.lecture("07") },
     { icon: "image", name: t("Photo of my notes") },
     { icon: "link", name: t("Link to the course page") },
   ] as const;
@@ -287,7 +293,9 @@ export async function LevelResult() {
     <SceneCard>
       <SceneHead title={t("Level test")} />
       <SceneBody>
-        <Readout className="text-5xl" unit={t("your level")} value="B1" />
+        <span className="text-readout text-5xl">
+          {LEVELS[2]} <span className={QUANTITY_UNIT_CLASS}>{t("your level")}</span>
+        </span>
         <div className="mt-5 grid grid-cols-6 gap-1">
           {LEVELS.map((level, index) => (
             <span className="flex flex-col items-center gap-1.5" key={level}>

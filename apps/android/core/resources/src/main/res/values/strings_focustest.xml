@@ -89,7 +89,7 @@
     <!-- Beside "Your plan's focus": the plan gives the subjects above more time. -->
     <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
         <item quantity="one">This subject</item>
-        <item quantity="other">These %d</item>
+        <item quantity="other">These %d subjects</item>
     </plurals>
     <!-- Beside "Your plan's focus": the focus is one the learner picked. -->
     <string name="focustest_chip_hand_picked">Your choice</string>

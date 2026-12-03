@@ -91,6 +91,8 @@
   "mock_step_slow": "900ace26a3cad048d43188a3d91398ff15e61b7089c19218c10c01297774070b",
   "mock_take": "30928f615cde2694384e1defce2099fe2c6d984567068283e2c4c1ce369802fd",
   "mock_take_another": "9d561cbc5bcc5263d4741d3416619f07796be695d52b0d663a3c506a8657d012",
+  "mock_take_exam": "8cb59836ef7110eeb80d6c40d2f976a61d954500d00642ec27b1463d34e6dd7d",
+  "mock_take_extra": "f0a1d83d1d3f0507ca17e2e92397688589675aa7ff7999977c6c828fbd10dccc",
   "mock_time_left_caption": "b493eaabd85dc13d9fe1dd01320a7c9d147ef9825650cb926d89428dc6762811",
   "mock_time_left_label": "ec3512e5be433a79317e639b1b62cac9d7a80b3afe68228c6a54d26a226e6656",
   "mock_time_left_question": "95303d9bda308ddc2f36c055ffc08b9e217eee2e924442c3f1e1a882c7ffa6ba",
@@ -134,6 +136,9 @@
     <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">새 모의고사</string>
+    <string name="mock_take_exam">모의고사 보기</string>
+    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
+    <string name="mock_take_extra">추가 모의고사 보기</string>
     <string name="mock_continue">계속하기</string>
     <string name="mock_label">모의고사</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->

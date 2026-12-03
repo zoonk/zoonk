@@ -13,7 +13,7 @@
   "checkpoint_hit": "993d0936c8ba641052bf8c91cc7fbce6864c878f71420717b81a86c9eb558c22",
   "checkpoint_misses": "48274c5b4459d2ab34bf3b64103747301acde599f705621239f90d03b47058bf",
   "checkpoint_misses_value": "10c6a66dc986d1250d86b5a97fca9a3c01044d4ce651b643d45f70e4f433d586",
-  "checkpoint_more_and_he_wins": "c04e1e3a50c45a99c2807e95396fe81322e03fc3ba37e688c94f327ecf465bdd",
+  "checkpoint_more_and_he_wins": "a2e46dab7c3348eebeaddcb68c0ad7f930f74f7305a63f802c6111b679daec95",
   "checkpoint_more_to_win": "023dc62316f146b0a55ad08b0474cfb1b3b1828f87f5f6d6ab8a569d80f70e01",
   "checkpoint_new_try_next": "6ff8638cf45e0d0e9b1c722ca37c546b36c022d1a03997eb5bbe9588086fc514",
   "checkpoint_new_try_tomorrow": "118c696330d7a291d465d5c4693c28c3a0354a2386cc97cdd364a73fda95f995",
@@ -131,10 +131,10 @@
         <item quantity="one">Kazanmak için %d doğru cevap daha</item>
         <item quantity="other">Zafer için %d doğru cevap daha</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first. -->
+    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first. -->
     <plurals name="checkpoint_more_and_he_wins">
-        <item quantity="one">O kazanmak için %d yanlış cevap daha</item>
-        <item quantity="other">Hilebaz’ın kazanması için %d yanlış cevap daha</item>
+        <item quantity="one">%d yanlış cevap daha verirsen Hilebaz kazanır</item>
+        <item quantity="other">%d yanlış cevap daha verirsen Hilebaz kazanır</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won. -->
     <string name="checkpoint_shield_broken">Kalkan kırıldı</string>

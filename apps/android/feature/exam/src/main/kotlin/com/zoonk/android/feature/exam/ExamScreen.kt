@@ -107,7 +107,13 @@ internal fun GoalExam(
     val refresh: () -> Unit = { listOf(exam, mocks).forEach { scope.launch { it.refresh() } } }
     val loaded = state.value
 
-    val main = loaded?.let { exam -> options.value?.takeUnless { exam.isLastDays }?.takeIf { mockEntryRoute(it) != null } }
+    val runningId =
+        loaded
+            ?.runningMocks
+            ?.firstOrNull()
+            ?.id
+            ?.toString()
+    val main = loaded?.let { exam -> options.value?.takeUnless { exam.isLastDays }?.takeIf { mockEntryRoute(it, runningId) != null } }
     loaded?.let { exam ->
         val openCall = { id: UUID -> navigator.open(AppRoute.Conversation(id.toString(), from = FROM_EXAM)) }
         when {
@@ -128,7 +134,14 @@ internal fun GoalExam(
         navigator = navigator,
         title = loaded?.examName,
         actions = { if (loaded != null) ReportProblemMenu(app, FeedbackTarget("exam")) },
-        bottomBar = main?.let { entry -> { TaskActions { main -> MockEntryButton(entry, onOpen = navigator::open, modifier = main) } } },
+        bottomBar =
+            main?.let { entry ->
+                {
+                    TaskActions { main ->
+                        MockEntryButton(entry, navigator::open, main, extra = loaded.nextMock != null, runningId = runningId)
+                    }
+                }
+            },
     ) {
         PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = refresh, modifier = Modifier.fillMaxSize()) {
             val current = state

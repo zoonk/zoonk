@@ -2772,15 +2772,17 @@ msgctxt "marketing.zWgbGg"
 msgid "Today"
 msgstr "Hoje"
 
+#. A study plan's time for today, such as “25 min today”: the number drawn large.
 #: src/components/marketing/feature-minis.tsx
-msgctxt "marketing.mcD2Nb"
-msgid "min today"
-msgstr "min hoje"
+msgctxt "marketing._49F6V"
+msgid "{minutes, plural, one {# min today} other {# min today}}"
+msgstr "{minutes, plural, one {# min hoje} other {# min hoje}}"
 
+#. How long a short lesson takes, such as “3 min”: the number drawn large.
 #: src/components/marketing/feature-minis.tsx
-msgctxt "marketing.TZr4xU"
-msgid "min"
-msgstr "min"
+msgctxt "marketing.a-oHjQ"
+msgid "{minutes, plural, one {# min} other {# min}}"
+msgstr "{minutes, plural, one {# min} other {# min}}"
 
 #: src/components/marketing/feature-minis.tsx
 msgctxt "marketing.-z_cSw"
@@ -2793,13 +2795,11 @@ msgid "Why not 4% higher?"
 msgstr "Por que não 4% a mais?"
 
 #: src/components/marketing/feature-minis.tsx
-#: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.lUv_f7"
 msgid "affect"
 msgstr "affect"
 
 #: src/components/marketing/feature-minis.tsx
-#: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.DV3YtL"
 msgid "effect"
 msgstr "effect"
@@ -3138,10 +3138,11 @@ msgctxt "marketing.zP4GPk"
 msgid "Mock exams"
 msgstr "Simulados"
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.V0kk6W"
 msgid "Ask about the question you're on"
-msgstr "Pergunte sobre a questão que você está respondendo"
+msgstr "Pergunte sobre o exercício que você está fazendo"
 
 #. The page's name, as people search for it: help you can ask for while studying.
 #: src/components/marketing/marketing-names.ts
@@ -3844,10 +3845,11 @@ msgctxt "marketing.cNW_xu"
 msgid "Can I type instead of speaking?"
 msgstr "Posso digitar em vez de falar?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.1t2yMb"
 msgid "What conversation practice works with"
-msgstr "Com o que a prática de conversação funciona"
+msgstr "Recursos para usar com a prática de conversa"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.dDDp0-"
@@ -4033,12 +4035,13 @@ msgstr "Tocar o negócio toma o meu dia inteiro."
 #: src/components/marketing/pages/grow-your-business.tsx
 msgctxt "marketing.Vbgq2z"
 msgid "Stuck on a lesson? Ask about it in your own words. The answer starts from the question you're on, the lesson and your plan."
-msgstr "Travou em uma aula? Pergunte com suas próprias palavras. A resposta parte da pergunta que você está vendo, da aula e do seu plano."
+msgstr "Travou em uma aula? Pergunte sobre ela com suas próprias palavras. A resposta parte do exercício que você está fazendo, da aula e do seu plano."
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/grow-your-business.tsx
 msgctxt "marketing.Qpv9E_"
 msgid "Ask about the question you're on."
-msgstr "Pergunte sobre a questão em que você está."
+msgstr "Pergunte sobre o exercício que você está fazendo."
 
 #: src/components/marketing/pages/grow-your-business.tsx
 #: src/components/marketing/pages/mind-maps.tsx
@@ -4740,10 +4743,11 @@ msgctxt "marketing.31mzWl"
 msgid "Does the written part count?"
 msgstr "A prova discursiva conta?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.UMu81q"
 msgid "What a mock exam works with"
-msgstr "Com o que o simulado funciona"
+msgstr "Recursos para usar com o simulado"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.NddFuf"
@@ -4755,10 +4759,11 @@ msgctxt "marketing.VEvlsp"
 msgid "The question, your answer and the lesson are already there when you ask, so you don't have to explain."
 msgstr "A pergunta, sua resposta e a aula já estão ali quando você pergunta, então não precisa explicar."
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.hOIncQ"
 msgid "Ask about the exact question you're on."
-msgstr "Pergunte sobre a questão exata em que você está."
+msgstr "Pergunte sobre o exercício que você está fazendo agora."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.AKmeAX"
@@ -4810,25 +4815,28 @@ msgctxt "marketing.FXyG4t"
 msgid "I have to explain myself every time."
 msgstr "Tenho que me explicar toda vez."
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.Pl88tA"
 msgid "Ask about the question you're on, your answer, the lesson or your plan. Zoonk's personal tutor answers from where you are and remembers what you tell it. Start free."
-msgstr "Pergunte sobre a questão em que você está, sua resposta, a aula ou seu plano. O tutor pessoal do Zoonk responde com base no que você está estudando e lembra do que você conta. Comece de graça."
+msgstr "Pergunte sobre o exercício que você está fazendo, sua resposta, a aula ou seu plano. O tutor pessoal do Zoonk responde a partir de onde você está e se lembra do que você conta. Comece grátis."
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.jYy_6V"
 msgid "Ask about the question you're on, your answer, the lesson or your plan. The answer starts from where you are, and it remembers what you tell it."
-msgstr "Pergunte sobre a questão em que você está, sua resposta, a aula ou seu plano. A resposta parte do que você está estudando, e ele lembra do que você conta."
+msgstr "Pergunte sobre o exercício que você está fazendo, sua resposta, a aula ou seu plano. A resposta parte de onde você está e se lembra do que você conta."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.Jhkblz"
 msgid "I'm stuck, and there's nobody to ask."
 msgstr "Estou com dificuldade e não tenho ninguém para perguntar."
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.N7w7bS"
 msgid "A personal tutor for the question you're on."
-msgstr "Um tutor pessoal para a questão em que você está."
+msgstr "Um tutor pessoal para ajudar com o exercício que você está fazendo."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.ccbhNU"
@@ -4860,15 +4868,17 @@ msgctxt "marketing.XNDwp1"
 msgid "Can I take back what it remembers?"
 msgstr "Posso apagar o que ele lembra?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.2IJ7R4"
 msgid "What asking works with"
-msgstr "Sobre o que você pode perguntar"
+msgstr "Recursos para usar ao fazer perguntas"
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.Qrit1U"
 msgid "Personal tutor: ask about the question you're on | Zoonk"
-msgstr "Tutor particular: pergunte sobre a questão em que você está | Zoonk"
+msgstr "Tutor pessoal: pergunte sobre o exercício que você está fazendo | Zoonk"
 
 #: src/components/marketing/pages/school-and-college.tsx
 msgctxt "marketing.fh8nt7"
@@ -4907,10 +4917,11 @@ msgctxt "marketing.HeErbK"
 msgid "How mind maps work"
 msgstr "Como funcionam os mapas mentais"
 
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/pages/school-and-college.tsx
 msgctxt "marketing.P60FYQ"
 msgid "Ask about the question you're on, your answer or the lesson, in your own words. The answer starts from where you are."
-msgstr "Pergunte, com suas próprias palavras, sobre a pergunta que está tentando responder, sua resposta ou a aula. A resposta começa de onde você está."
+msgstr "Pergunte sobre o exercício que você está fazendo, sua resposta ou a aula, com suas próprias palavras. A resposta parte de onde você está."
 
 #: src/components/marketing/pages/school-and-college.tsx
 msgctxt "marketing.3wx6AV"
@@ -5225,10 +5236,11 @@ msgctxt "marketing.KAUvDu"
 msgid "Does it work for languages?"
 msgstr "Posso usar para estudar idiomas?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.iN8AVt"
 msgid "What skipping works with"
-msgstr "O que combina com pular o que você já sabe"
+msgstr "Recursos para usar ao pular o que você já sabe"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.WIwbaO"
@@ -5330,10 +5342,11 @@ msgctxt "marketing.q0dyqp"
 msgid "Is spaced review free?"
 msgstr "A revisão espaçada é grátis?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.FV_xcJ"
 msgid "What spaced review works with"
-msgstr "Com o que a revisão espaçada funciona"
+msgstr "Recursos para usar com a revisão espaçada"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.j0vKdM"
@@ -5435,10 +5448,11 @@ msgctxt "marketing.OWfbws"
 msgid "Can I have more than one plan for free?"
 msgstr "Posso ter mais de um plano grátis?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.y42rpc"
 msgid "What your study plan works with"
-msgstr "Com o que seu plano de estudos funciona"
+msgstr "Recursos para usar com seu plano de estudos"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.5aBPzo"
@@ -5670,10 +5684,11 @@ msgctxt "marketing.FEYb06"
 msgid "Is writing feedback free?"
 msgstr "O feedback sobre a escrita é grátis?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.QkhEGd"
 msgid "What writing feedback works with"
-msgstr "Com o que o feedback sobre a escrita funciona"
+msgstr "Recursos para usar com o feedback de escrita"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.fui3JK"
@@ -5785,10 +5800,11 @@ msgctxt "marketing.6PcsMr"
 msgid "Is uploading free?"
 msgstr "É grátis enviar arquivos?"
 
+#. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.Sz3MdU"
 msgid "What your own material works with"
-msgstr "Com o que seu próprio material funciona"
+msgstr "Recursos para usar com seu próprio material"
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.tyem9A"
@@ -5805,10 +5821,11 @@ msgctxt "marketing.3E1Hix"
 msgid "Challenge · End of Chapter 3"
 msgstr "Desafio · Fim do capítulo 3"
 
+#. A quiz duel's score: the right answers so far, of the number needed to win, such as “3 of 5 to win”. The numbers are drawn large.
 #: src/components/marketing/scenes/challenge-scenes.tsx
-msgctxt "marketing.UqU5RO"
-msgid "of {count} to win"
-msgstr "de {count} para vencer"
+msgctxt "marketing.sGdfOh"
+msgid "{broken, plural, =0 {# of {count} to win} one {# of {count} to win} other {# of {count} to win}}"
+msgstr "{broken, plural, =0 {# de {count} para vencer} one {# de {count} para vencer} other {# de {count} para vencer}}"
 
 #: src/components/marketing/scenes/challenge-scenes.tsx
 msgctxt "marketing.UIUcbm"
@@ -5982,17 +5999,17 @@ msgctxt "marketing.UTFsoN"
 msgid "Study"
 msgstr "Estudo"
 
-#. Follows a number of an exam's topics.
+#. How many topics an exam covers: the number drawn large.
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "marketing.K7IhVU"
-msgid "topics"
-msgstr "tópicos"
+msgctxt "marketing.eNbJHf"
+msgid "{count, plural, one {# topic} other {# topics}}"
+msgstr "{count, plural, one {# tópico} other {# tópicos}}"
 
-#. Follows a number of days until an exam.
+#. The days until an exam: the number drawn large.
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "marketing.YA1Ydf"
-msgid "days left"
-msgstr "dias restantes"
+msgctxt "marketing.m4QgXr"
+msgid "{days, plural, one {# day left} other {# days left}}"
+msgstr "{days, plural, one {Falta # dia} other {Faltam # dias}}"
 
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.cMaydB"
@@ -6039,11 +6056,11 @@ msgctxt "marketing.jzcSPW"
 msgid "Fixed"
 msgstr "Corrigido"
 
-#. Follows a number of mistakes.
+#. How many mistakes are still to fix: the number drawn large.
 #: src/components/marketing/scenes/exam-scenes.tsx
-msgctxt "marketing.6Jrjil"
-msgid "to fix"
-msgstr "para corrigir"
+msgctxt "marketing.TvgQVZ"
+msgid "{count, plural, one {# to fix} other {# to fix}}"
+msgstr "{count, plural, one {# para corrigir} other {# para corrigir}}"
 
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.1qzP4X"
@@ -6330,11 +6347,11 @@ msgctxt "marketing.nZv2h7"
 msgid "Mock exam 2 · {exam}"
 msgstr "Simulado 2 · {exam}"
 
-#. Follows an estimated score range.
+#. A practice exam's estimated score range, such as “450–570 estimated”: the range drawn large, the word small beside it.
 #: src/components/marketing/scenes/mock-scenes.tsx
-msgctxt "marketing.iHytXv"
-msgid "estimated"
-msgstr "estimada"
+msgctxt "marketing.ReJFaN"
+msgid "{range} estimated"
+msgstr "{range} estimados"
 
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.zS88-Y"
@@ -6425,7 +6442,7 @@ msgctxt "marketing.yQlMuI"
 msgid "Right answers"
 msgstr "Respostas certas"
 
-#. Labels the bar of the practice exam still to come, as in “the next one” (German: “Nächster”), not a button that moves on.
+#. Labels the bar of the practice exam still to come, as in “the next one”, not a button that moves on. It agrees with the word for a practice exam: German “Nächste”, since “Probeprüfung” is feminine.
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.mockTrendNext"
 msgid "Next"
@@ -6499,10 +6516,11 @@ msgctxt "marketing.kxXAOm"
 msgid "14 days left"
 msgstr "Faltam 14 dias"
 
+#. Where a study plan came from: the files the learner uploaded, as in “From: lecture-slides.pdf, syllabus.pdf”.
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "marketing.B8gq5g"
-msgid "From: lecture-slides.pdf, syllabus.pdf"
-msgstr "De: lecture-slides.pdf, syllabus.pdf"
+msgctxt "marketing.ucENe8"
+msgid "From: {files}"
+msgstr "De: {files}"
 
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.Gtw-2W"
@@ -6741,20 +6759,11 @@ msgctxt "marketing.y1Z3or"
 msgid "Language"
 msgstr "Idioma"
 
+#. A sentence from a learner's essay written in your language, then the rule it breaks. <struck> is the learner's wrong word and <fix> the correction right after it. Write a mistake learners writing in your language really make, with a rule that explains it; it needn't match the English mistake.
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.CC39eY"
-msgid "Their"
-msgstr "Their"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.k-cx0-"
-msgid "on prices was small."
-msgstr "on prices was small."
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.w7UOV1"
-msgid "“Effect” is the noun; “affect” is the verb."
-msgstr "“Effect” é o substantivo; “affect” é o verbo."
+msgctxt "marketing.zVGZ-D"
+msgid "<sentence>Their <struck>affect</struck> <fix>effect</fix> on prices was small.</sentence><rule>“Effect” is the noun; “affect” is the verb.</rule>"
+msgstr "<sentence>Não sei <struck>porque</struck> <fix>por que</fix> os preços subiram.</sentence><rule>Em perguntas indiretas, “por que” é escrito separado.</rule>"
 
 #: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.iXLaVW"
@@ -6802,50 +6811,17 @@ msgctxt "marketing.WN8c1h"
 msgid "Opens with a subscription"
 msgstr "Disponível com uma assinatura"
 
+#. A sentence from a learner's essay written in your language, then the rule it breaks. <struck> is the learner's wrong word and <fix> the correction right after it. Write a mistake learners writing in your language really make, with a rule that explains it; it needn't match the English mistake.
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.fo6nxA"
-msgid "was"
-msgstr "was"
+msgctxt "marketing.lK1Rhy"
+msgid "<sentence>Each of the studies <struck>were</struck> <fix>was</fix> published in 2020.</sentence><rule>“Each” takes a singular verb.</rule>"
+msgstr "<sentence><struck>Fazem</struck> <fix>Faz</fix> dois anos que os estudos foram publicados.</sentence><rule>“Fazer” indicando tempo decorrido é impessoal e fica no singular.</rule>"
 
+#. A sentence from a learner's essay written in your language, then the rule it breaks. <struck> is the learner's wrong word and <fix> the correction right after it. Write a mistake learners writing in your language really make, with a rule that explains it; it needn't match the English mistake.
 #: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.yvUaSc"
-msgid "were"
-msgstr "were"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.4FD07G"
-msgid "published in 2020."
-msgstr "published in 2020."
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.7CWjal"
-msgid "“Each” takes a singular verb."
-msgstr "“Each” pede o verbo no singular."
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.wZQR9i"
-msgid "Each of the studies"
-msgstr "Each of the studies"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.8zADMN"
-msgid "Its"
-msgstr "Its"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.g__PIP"
-msgid "It's"
-msgstr "It's"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.Yn0jYx"
-msgid "impact grew every year."
-msgstr "impact grew every year."
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.ENR5_C"
-msgid "“Its” shows whose; “it's” means “it is”."
-msgstr "“Its” indica posse; “it's” significa “it is”."
+msgctxt "marketing.ecre3M"
+msgid "<sentence><struck>It's</struck> <fix>Its</fix> impact grew every year.</sentence><rule>“Its” shows whose; “it's” means “it is”.</rule>"
+msgstr "<sentence>A gente <struck>vamos</struck> <fix>vai</fix> estudar mais.</sentence><rule>“A gente” pede verbo na terceira pessoa do singular.</rule>"
 
 #: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.9fXIEL"
@@ -6902,20 +6878,22 @@ msgctxt "marketing.ITVOZe"
 msgid "Lower my prices?"
 msgstr "Baixar meus preços?"
 
+#. A small business's count of new customers this month: the number drawn large.
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.Yo4Jip"
-msgid "new customers this month"
-msgstr "novos clientes neste mês"
+msgctxt "marketing.t7SKAZ"
+msgid "{count, plural, =0 {# new customers this month} one {# new customer this month} other {# new customers this month}}"
+msgstr "{count, plural, =0 {# clientes novos neste mês} one {# cliente novo neste mês} other {# clientes novos neste mês}}"
 
 #: src/components/marketing/scenes/solution-pains.tsx
 msgctxt "marketing.wN7tMP"
 msgid "Lecture 12: Eigenvalues"
 msgstr "Aula 12: Autovalores"
 
+#. The days until a student's exam: the number drawn large.
 #: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.45Q8QR"
-msgid "days to the exam"
-msgstr "dias até a prova"
+msgctxt "marketing.YgAdok"
+msgid "{days, plural, one {# day to the exam} other {# days to the exam}}"
+msgstr "{days, plural, one {# dia até a prova} other {# dias até a prova}}"
 
 #: src/components/marketing/scenes/solution-pains.tsx
 msgctxt "marketing.mP3DlB"
@@ -6987,16 +6965,6 @@ msgstr "Descontos"
 msgctxt "marketing.IJXOe2"
 msgid "Why lower??"
 msgstr "Por que diminuiu??"
-
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.hbmrza"
-msgid "notes-final-FINAL.docx"
-msgstr "anotações-final-FINAL.docx"
-
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.fqddz9"
-msgid "past-exam.pdf"
-msgstr "prova-anterior.pdf"
 
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
 msgctxt "marketing.ZT0z9z"
@@ -7077,6 +7045,36 @@ msgstr "Então começo pelas pessoas em quem elas já confiam?"
 msgctxt "marketing.gVN1Kk"
 msgid "Remembered: you sell to small bakeries"
 msgstr "Lembrete: você vende para pequenas padarias"
+
+#. A file name a student uploads, in your language as people name files (words joined by hyphens), keeping the extension. {number} is the lecture's number, such as 07.
+#: src/components/marketing/scenes/upload-names.ts
+msgctxt "marketing.UbyDk1"
+msgid "lecture-{number}.pptx"
+msgstr "aula-{number}.pptx"
+
+#. A file name a student uploads, in your language as people name files, keeping the extension: a notes document saved as final more than once.
+#: src/components/marketing/scenes/upload-names.ts
+msgctxt "marketing.hbmrza"
+msgid "notes-final-FINAL.docx"
+msgstr "anotações-final-FINAL.docx"
+
+#. A file name a student uploads, in your language as people name files (words joined by hyphens), keeping the extension: last year's exam.
+#: src/components/marketing/scenes/upload-names.ts
+msgctxt "marketing.fqddz9"
+msgid "past-exam.pdf"
+msgstr "prova-anterior.pdf"
+
+#. A file name a student uploads, in your language as people name files (words joined by hyphens), keeping the extension: a teacher's lecture slides.
+#: src/components/marketing/scenes/upload-names.ts
+msgctxt "marketing.GtCNtX"
+msgid "lecture-slides.pdf"
+msgstr "slides-da-aula.pdf"
+
+#. A file name a student uploads, in your language as people name files (words joined by hyphens), keeping the extension: a course's syllabus.
+#: src/components/marketing/scenes/upload-names.ts
+msgctxt "marketing.MqJezG"
+msgid "syllabus.pdf"
+msgstr "plano-de-ensino.pdf"
 
 #. On the Free card, in the button's place, for a learner who has Plus: everything listed on this card is part of what they already have.
 #: src/components/pricing/free-plan.tsx

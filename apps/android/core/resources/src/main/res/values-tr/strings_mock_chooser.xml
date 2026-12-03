@@ -3,6 +3,7 @@
 {
   "mock_chooser_all_tests": "2d65b7865b2fd54ad90d6b00a2e136806483c82586598ab10f67f746609998e1",
   "mock_chooser_an_essay": "401bbf7465c125e39490fc55549ab2262b020a88d83e2b5795b1fcc9a5a3252e",
+  "mock_chooser_bar_title": "3bddf787f370a329a928d32e3587d380eb43e4ba5921a4ff4ca4a06d0fc1931d",
   "mock_chooser_both_tests": "50ccf96c58111328efdabcff5c118519da40417fbc245c582492a51a5ed738e6",
   "mock_chooser_day": "362d4b4b34578ac3ecc7d633518be97d873cbb1be4c2961330b566a376e79d35",
   "mock_chooser_day_without": "e966729c55f8dbe03b257ef9a74a413a582fe137219f3acda51e2e5240b662c4",
@@ -24,6 +25,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="mock_chooser_bar_title">Ek bir deneme sınavı</string>
     <string name="mock_chooser_title">Deneme sınavına gir</string>
     <string name="mock_chooser_line">Gerçek sınavdaki gibi süre tutulur. Sonucunu sınavın sonunda görürsün.</string>
     <string name="mock_chooser_start">Başla</string>

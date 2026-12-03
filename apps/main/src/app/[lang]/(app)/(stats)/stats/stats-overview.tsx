@@ -35,7 +35,7 @@ const PERCENT = 100;
 const DASH = "–";
 
 async function LevelRow({ level }: { level: BeltLevelDetails | null }) {
-  const t = await getExtracted();
+  const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
   const belt = level ? await getBeltLabel({ color: level.color }) : null;
 
   return (
@@ -49,7 +49,7 @@ async function LevelRow({ level }: { level: BeltLevelDetails | null }) {
         )
       }
       title={t("Level")}
-      value={level ? String(level.level) : DASH}
+      value={level ? format.number(level.level) : DASH}
     >
       <StatRowMeter
         className="bg-brain"

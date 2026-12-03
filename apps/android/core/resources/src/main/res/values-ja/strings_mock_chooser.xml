@@ -3,6 +3,7 @@
 {
   "mock_chooser_all_tests": "a2cedf39fb250f033629b9888af1dce8590e23af4a9981538ed6e0def8d1d456",
   "mock_chooser_an_essay": "1cf47f1c859c9eb18ebbf5ba4e8ab17bb0621cf2864d73a3220111441945a458",
+  "mock_chooser_bar_title": "ca2e83f9a89ccf2d63252acceb5b99dda281c3bc77aa0af7e704bfa5735b135d",
   "mock_chooser_both_tests": "4fd54f5eb8ccc8622aeba2bcf8f7aa717fc122fb7ad1bab322f63af4a16c3c5f",
   "mock_chooser_day": "414d4ed8946eedc770577df6019599df16926538cc8d84b34bbf5339cf1208d1",
   "mock_chooser_day_without": "d91b765600b597743c422db7061830992d28740492c538d507fe5b6168bc8248",
@@ -24,6 +25,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="mock_chooser_bar_title">追加の模試</string>
     <string name="mock_chooser_title">模試を受ける</string>
     <string name="mock_chooser_line">本番と同じ制限時間です。結果は最後に表示されます。</string>
     <string name="mock_chooser_start">始める</string>

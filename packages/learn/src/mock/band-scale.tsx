@@ -1,4 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { useMockNumber } from "./mock-labels";
 
 const LEAST_WIDTH = 0.02;
 
@@ -22,6 +23,7 @@ export function BandScale({
   min: number;
   size?: "page" | "row";
 }) {
+  const number = useMockNumber();
   const span = max - min;
   const start = span > 0 ? Math.min(1, Math.max(0, (low - min) / span)) : 0;
   const width = span > 0 ? Math.max(LEAST_WIDTH, (high - low) / span) : 1;
@@ -45,8 +47,8 @@ export function BandScale({
       </span>
       {size === "page" && (
         <span className="text-muted-foreground flex justify-between font-mono text-xs tabular-nums">
-          <span>{min}</span>
-          <span>{max}</span>
+          <span>{number(min)}</span>
+          <span>{number(max)}</span>
         </span>
       )}
     </span>

@@ -31,9 +31,11 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -88,11 +90,20 @@ fun WeekGrid(
     val faint = MaterialTheme.zoonk.faint
     val labelStyle = MaterialTheme.zoonkType.data.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize)
     val cells = remember(days.size) { arrayOfNulls<LayoutCoordinates>(days.size) }
+    val labels = weeks.map { weekLabel(it.first().date) }
+    // As the year calendar's weekday names: the column is as wide as its widest date, so large text never cuts one.
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelWidth =
+        remember(labels, labelStyle, density) {
+            val widest = labels.maxOfOrNull { measurer.measure(it, labelStyle, maxLines = 1, softWrap = false).size.width } ?: 0
+            maxOf(LABEL_WIDTH, with(density) { widest.toDp() })
+        }
     var area by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     Column(modifier.widthIn(max = MAX_WIDTH).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
         Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(gap)) {
-            WeekLabel("", labelStyle, faint, Modifier.width(LABEL_WIDTH))
+            WeekLabel("", labelStyle, faint, Modifier.width(labelWidth))
             weeks.first().forEach { day ->
                 Text(
                     letters[day.date.dayOfWeek].orEmpty(),
@@ -131,7 +142,7 @@ fun WeekGrid(
                         horizontalArrangement = Arrangement.spacedBy(gap),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        WeekLabel(weekLabel(week.first().date), labelStyle, faint, Modifier.width(LABEL_WIDTH))
+                        WeekLabel(labels[weekIndex], labelStyle, faint, Modifier.width(labelWidth))
                         week.forEachIndexed { dayIndex, day ->
                             val index = weekIndex * DAYS_PER_WEEK + dayIndex
                             WeekDay(

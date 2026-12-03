@@ -3,6 +3,7 @@
 {
   "mock_chooser_all_tests": "0fde76baf65221db71ec20903b1adba27854249bd528eabf5a18e8e8ee39b3b4",
   "mock_chooser_an_essay": "59a61d01210c8da150d34d22dc380f89ba8068d5dd5fee98ecf8e30b86e80bad",
+  "mock_chooser_bar_title": "1eba042293c9a3790dbf6d3b084549d1cd5c586274fd56348b98ae686def904f",
   "mock_chooser_both_tests": "92def86ee968aea3aa583c298763fc1b06df402fc3ac49c9bd92be20701b56ff",
   "mock_chooser_day": "f76b625c1790396203e4e7d936438e278fb604b791bf9ce357fbe916cec755ff",
   "mock_chooser_day_without": "495b0e2d99c704b73c21a5cf70900002d181a4dac1c86c092a6d7fa8d01aa94c",
@@ -24,6 +25,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="mock_chooser_bar_title">Zusätzliche Probeprüfung</string>
     <string name="mock_chooser_title">Probeprüfung machen</string>
     <string name="mock_chooser_line">Mit Zeitlimit wie in der echten Prüfung. Dein Ergebnis siehst du am Ende.</string>
     <string name="mock_chooser_start">Starten</string>

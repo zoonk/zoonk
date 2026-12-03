@@ -3,6 +3,7 @@
 {
   "mock_chooser_all_tests": "446f5e7529c2a2800b13a844d08e5a920ffa3866e6f89351fcd709520bba437e",
   "mock_chooser_an_essay": "b0908ddd4c534fa37282da19596a7acce9b00f2814e9b72a30b1ff4f3518c721",
+  "mock_chooser_bar_title": "4b92f040f5d73b84a88d8b75603b456e07197458f8aa59afbb83c73890e8f6c9",
   "mock_chooser_both_tests": "97e4928f6b72953b85b8d74bd09923e0d295a07d256fd43bc35beca3caf47f70",
   "mock_chooser_day": "b9992d4c90acd9e43bcfdd06258b5bd8742e6748510727923ce6d989b36bd094",
   "mock_chooser_day_without": "588b35bf9ea0138ba23407e2e71a627ec5cfdf2490037a3d7978963cbe217f2e",
@@ -24,6 +25,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="mock_chooser_bar_title">Un simulacro de examen extra</string>
     <string name="mock_chooser_title">Hacer un simulacro</string>
     <string name="mock_chooser_line">Con límite de tiempo, como en el examen real. Verás tu resultado al final.</string>
     <string name="mock_chooser_start">Empezar</string>

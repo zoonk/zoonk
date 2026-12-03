@@ -91,6 +91,8 @@
   "mock_step_slow": "04d2178f33926cdfe638db475670f062f9816fc099eba6738de5c3ffda38e44a",
   "mock_take": "39543e3cf84dcfd82c7bddb01d1390348d81fadd0145b6ba4e2db8974457ae0f",
   "mock_take_another": "d689582841fb0593b60b0d9e2b01b941a50cd01cb6a4c13a27ad8037521abea9",
+  "mock_take_exam": "b5d4e24ea9348891c9baf1b211c2064bea72cc6636068c9664940dd52402a974",
+  "mock_take_extra": "1097223c34c51caa78037200bf64242dfaec830caee94bd863b767d0f6bc36dd",
   "mock_time_left_caption": "97030723846c3124f0bc7e0e52a40089f319bde35bc6c93d12285a6023f651a5",
   "mock_time_left_label": "9ef2cdc869b54706d3ae928ba63a311a1179ec8ae719c386011ee35d89a788eb",
   "mock_time_left_question": "3c1da89e4f06b00227b38d8ca15335569629f4a43256677031a2f29945865efa",
@@ -136,6 +138,9 @@
     <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Neue Probeprüfung</string>
+    <string name="mock_take_exam">Probeprüfung ablegen</string>
+    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
+    <string name="mock_take_extra">Zusätzliche Probeprüfung machen</string>
     <string name="mock_continue">Weiter</string>
     <string name="mock_label">Probeprüfung</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->

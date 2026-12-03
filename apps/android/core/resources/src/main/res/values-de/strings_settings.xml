@@ -28,7 +28,7 @@
   "settings_licenses_read": "05b805a7c999c8caa32345d0b590b2d7d06f9e8d8fd1c8f780a36893218105a8",
   "settings_licenses_website": "c52688637b890e701c6d750072b8f001b40e8d0ad84535bb5a235b973b5f82c5",
   "settings_manage_apple": "42c3517c90ca4b0be69d9c0d8dac99e83f07bcf08b05e13969a2c02b93b83fe9",
-  "settings_memory": "87614bec22d87ee5b1c5c999602a653be92c0a52cfa7350d8b3939db1bd74531",
+  "settings_memory": "b4bd4298a4abe3dac40c56bd0c773a89a4acfe83d1d120138d02bf93c8ab23f4",
   "settings_preferences": "b72807f260eae87cf6ac7faf9220b4ad1483fe6aea1708129e95073b56ed2708",
   "settings_preferences_app_language": "34651fdb09eb3cdee6dc7925727d960cff8e283d08ce08de61a007cf257eeb03",
   "settings_preferences_buddy": "6161967ae92b7b514b9d469fdfd40a4b37852c64eaca6f43c0e932da0fd3ce57",
@@ -51,7 +51,7 @@
 -->
 <resources>
     <string name="settings_preferences">Vorlieben</string>
-    <string name="settings_memory">Erinnerungen</string>
+    <string name="settings_memory">Gedächtnis</string>
     <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Datenschutz</string>
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->

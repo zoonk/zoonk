@@ -67,6 +67,13 @@ describe("a wrapped title, facts line or button label never leaves one word alon
     );
   });
 
+  it("passes a lone last word too wide to share a line with the word before it", () => {
+    const wide = { ...text(["“Kompozisyon yazıyorum ama kimse", "değerlendirmiyor.”"], "title") };
+
+    assert.deepEqual(findings("lone-word", [{ ...wide, loneWordRoom: false }]), []);
+    assert.equal(findings("lone-word", [{ ...wide, loneWordRoom: true }]).length, 1);
+  });
+
   it("still fails a lone last word after a multiword line", () => {
     assert.equal(
       findings("lone-word", [text(["Advanced quantum", "physics"], "button")]).length,

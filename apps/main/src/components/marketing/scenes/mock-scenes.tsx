@@ -1,6 +1,7 @@
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter, getTotalDurationLabel } from "@/lib/public/public-labels";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import {
   ArrowUpIcon,
   CalendarIcon,
@@ -14,7 +15,6 @@ import { Fragment } from "react";
 import {
   Kind,
   Mono,
-  Readout,
   SceneBody,
   SceneCard,
   SceneHead,
@@ -39,11 +39,14 @@ export async function MockResult() {
         })}
       />
       <SceneBody>
-        <Readout
-          className="text-[2.75rem] sm:text-6xl"
-          unit={t({ description: "Follows an estimated score range.", message: "estimated" })}
-          value={mock.total ?? first.range}
-        />
+        <BigQuantity className="text-[2.75rem] sm:text-6xl">
+          {t({
+            description:
+              "A practice exam's estimated score range, such as “450–570 estimated”: the range drawn large, the word small beside it.",
+            message: "{range} estimated",
+            values: { range: mock.total ?? first.range },
+          })}
+        </BigQuantity>
         {!mock.total && <p className="text-muted-foreground mt-1 text-sm">{first.label}</p>}
         {sections.length > 0 && (
           <div className="mt-6">
@@ -235,7 +238,7 @@ export async function MockTrend() {
             <Mono>
               {t({
                 description:
-                  "Labels the bar of the practice exam still to come, as in “the next one” (German: “Nächster”), not a button that moves on.",
+                  "Labels the bar of the practice exam still to come, as in “the next one”, not a button that moves on. It agrees with the word for a practice exam: German “Nächste”, since “Probeprüfung” is feminine.",
                 id: "mockTrendNext",
                 message: "Next",
               })}

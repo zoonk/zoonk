@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -26,9 +29,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -41,6 +47,9 @@ import com.zoonk.android.ui.components.ChartTooltipArea
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMonthName
+import com.zoonk.android.ui.format.weekdayNames
+import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import java.time.LocalDate
 import kotlin.math.floor
 
@@ -54,9 +63,11 @@ internal data class CalendarDay(
 
 /**
  * Main's year calendar (Statistics, Activity's year): a week per column from the first day the API sends,
- * which starts its week. Where the year's days would be too small to pick, it shows the last 26 weeks
- * and its title says so ([recentTitle]). A tapped day shows its date and value in a tooltip among the
- * days, never over the months. TalkBack reads [summary], then each day.
+ * a Sunday, so Monday, Wednesday and Friday are named beside their rows while a name fits within two rows;
+ * at the largest text sizes it would crowd them, so the days go without. Where the year's days would be
+ * too small to pick, it shows the last 26 weeks and its title says so ([recentTitle]). A tapped day shows
+ * its date and value in a tooltip among the days, never over
+ * the months. TalkBack reads [summary], then each day.
  */
 @Composable
 internal fun YearCalendar(
@@ -81,10 +92,23 @@ internal fun YearCalendar(
     val chart = remember { Any() }
     val active = inspector.indexIn(chart)?.takeIf { it in days.indices }
 
+    val labelStyle = calendarLabelStyle()
+    val measurer = rememberTextMeasurer()
+    val firstWeek = weeks.first()
+    val names =
+        remember(firstWeek, locale) {
+            NAMED_ROWS.associateWith { row -> firstWeek.getOrNull(row)?.let { weekdayNames(locale).short[it.date.dayOfWeek] }.orEmpty() }
+        }
+
     fun fill(band: Int) = if (band == 0) track else lerp(track, color, shades[(band - 1).coerceIn(shades.indices)])
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val size = calendarSize(maxWidth, weeks.size, wholeYear)
+        val measured = names.values.map { measurer.measure(it, labelStyle, maxLines = 1, softWrap = false).size }
+        val density = LocalDensity.current
+        val nameWidth = maxOf(WEEKDAYS_WIDTH, with(density) { measured.maxOf { it.width }.toDp() })
+        val beside = calendarSize(maxWidth - nameWidth - WEEKDAYS_GAP, weeks.size, wholeYear)
+        val named = with(density) { measured.maxOf { it.height }.toDp() } <= beside.cell * 2 + GAP
+        val size = if (named) beside else calendarSize(maxWidth, weeks.size, wholeYear)
         val shown = weeks.takeLast(size.weeks)
         val first = (weeks.size - shown.size) * DAYS_PER_WEEK
         val list = rememberLazyListState(initialFirstVisibleItemIndex = shown.lastIndex)
@@ -100,40 +124,66 @@ internal fun YearCalendar(
                 CalendarLegend(low, high, (0..shades.size).map(::fill))
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
-                MonthLabels(
-                    months =
-                        remember(shown, locale) {
-                            monthLabelWeeks(shown.map { week -> week.map { it.date } }).map { (index, date) ->
-                                index to
-                                    formatMonthName(date, locale)
-                            }
-                        },
-                    list = list,
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(WEEKDAYS_GAP)) {
+                if (named) WeekdayNames(names, labelStyle, size.cell, Modifier.width(nameWidth))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GAP)) {
+                    MonthLabels(
+                        months =
+                            remember(shown, locale) {
+                                monthLabelWeeks(shown.map { week -> week.map { it.date } }).map { (index, date) ->
+                                    index to
+                                        formatMonthName(date, locale)
+                                }
+                            },
+                        list = list,
+                        style = labelStyle,
+                    )
 
-                ChartTooltipArea(
-                    tooltip = active?.let { { ChartTooltip(days[it].label, days[it].value) } },
-                    anchor = { area -> active?.let { dayBounds(it - first, list, size.cell, area) } },
-                    inspector = inspector,
-                ) {
-                    LazyRow(
-                        state = list,
-                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = summary },
-                        horizontalArrangement = if (size.scrolls) Arrangement.spacedBy(GAP) else Arrangement.SpaceBetween,
+                    ChartTooltipArea(
+                        tooltip = active?.let { { ChartTooltip(days[it].label, days[it].value) } },
+                        anchor = { area -> active?.let { dayBounds(it - first, list, size.cell, area) } },
+                        inspector = inspector,
                     ) {
-                        itemsIndexed(shown, key = { _, week -> week.first().date.toEpochDay() }) { weekIndex, week ->
-                            Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
-                                week.forEachIndexed { dayIndex, day ->
-                                    val index = first + weekIndex * DAYS_PER_WEEK + dayIndex
-                                    CalendarCell(day, fill(day.band), size.cell, active = index == active) {
-                                        inspector.inspect(chart, index)
+                        LazyRow(
+                            state = list,
+                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = summary },
+                            horizontalArrangement = if (size.scrolls) Arrangement.spacedBy(GAP) else Arrangement.SpaceBetween,
+                        ) {
+                            itemsIndexed(shown, key = { _, week -> week.first().date.toEpochDay() }) { weekIndex, week ->
+                                Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
+                                    week.forEachIndexed { dayIndex, day ->
+                                        val index = first + weekIndex * DAYS_PER_WEEK + dayIndex
+                                        CalendarCell(day, fill(day.band), size.cell, active = index == active) {
+                                            inspector.inspect(chart, index)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Main's `text-2xs font-mono` for the calendar's months and weekdays. */
+@Composable
+private fun calendarLabelStyle(): TextStyle = MaterialTheme.zoonkType.data.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize)
+
+/** The rows' weekday names, each centered on its row, under a line as tall as the months'. */
+@Composable
+private fun WeekdayNames(
+    names: Map<Int, String>,
+    style: TextStyle,
+    cell: Dp,
+    modifier: Modifier,
+) {
+    Column(modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(GAP)) {
+        Text("", style = style, maxLines = 1)
+        repeat(DAYS_PER_WEEK) { row ->
+            Box(Modifier.fillMaxWidth().height(cell).wrapContentHeight(unbounded = true), contentAlignment = Alignment.CenterStart) {
+                names[row]?.let { Text(it, color = MaterialTheme.zoonk.faint, style = style, maxLines = 1, softWrap = false) }
             }
         }
     }
@@ -233,14 +283,15 @@ internal fun monthLabelWeeks(weeks: List<List<LocalDate>>): List<Pair<Int, Local
 private fun MonthLabels(
     months: List<Pair<Int, String>>,
     list: LazyListState,
+    style: TextStyle,
 ) {
     Layout(
         content = {
             months.forEach { (_, name) ->
                 Text(
                     name,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.zoonk.faint,
+                    style = style,
                     maxLines = 1,
                     softWrap = false,
                 )
@@ -313,6 +364,13 @@ private val RING = 2.dp
 private val RING_INNER_LINE = 1.dp
 private val LABEL_GAP = 4.dp
 private const val DAYS_PER_WEEK = 7
+
+/** Monday, Wednesday and Friday in a week that starts on Sunday. */
+private val NAMED_ROWS = listOf(1, 3, 5)
+
+/** Main's `w-7` weekday column and the `gap-2` beside it. */
+private val WEEKDAYS_WIDTH = 28.dp
+private val WEEKDAYS_GAP = 8.dp
 
 /** Main's phone calendar: the last 26 weeks, titled "Past 6 months". */
 private const val RECENT_WEEKS = 26

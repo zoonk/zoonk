@@ -628,7 +628,7 @@ private fun AppTab.title(summary: LearnerSummary?): String {
 }
 
 /**
- * Exam, Speaking, Mind maps, Saved and Completed lessons are listed only for a goal that has them; Certificates once
+ * Mock exam, Exam, Speaking, Mind maps, Saved and Completed lessons are listed only for a goal that has them; Certificates once
  * there's one. Saved lessons stays while it's [shown]: removing the last save there takes it away once the learner leaves.
  */
 private fun StudyPlace.isListed(
@@ -639,7 +639,7 @@ private fun StudyPlace.isListed(
         StudyPlace.SavedLessons -> places?.savedLessons == true || shown == this
         StudyPlace.CompletedLessons -> places?.completedLessons == true
         StudyPlace.Certificates -> places?.certificates == true
-        StudyPlace.Exam -> places?.exam == true
+        StudyPlace.MockExam, StudyPlace.Exam -> places?.exam == true
         StudyPlace.Speaking -> places?.speaking == true
         StudyPlace.MindMaps -> places?.mindMaps == true
         StudyPlace.Mistakes, StudyPlace.Statistics -> true

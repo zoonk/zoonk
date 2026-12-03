@@ -13,7 +13,7 @@
   "checkpoint_hit": "dff92405068e689e1d5d85235bcc2d108939d8e387224bc879ed251a0e47cd73",
   "checkpoint_misses": "771b0d6890159da2df3d007afd7311fe4d4558e65f111fa251cfbf8b4344f423",
   "checkpoint_misses_value": "3622100f9e0e44d6c76513ec5347d6deaa4ff4fcdd1c9c3f0c6421d2766018c0",
-  "checkpoint_more_and_he_wins": "1b55595993e5b275e62ea5b8ef3ace458b4c61246aab108a3e57a8f192364298",
+  "checkpoint_more_and_he_wins": "3d7c924444d9070d2582ac04a7cd9faa4c3f13b7654927bc6767a5809ac973f2",
   "checkpoint_more_to_win": "c6b1d0983e71aeeecfa5c085dfbc7c336e37387d1723dfb3e45b511e3c2a9c0b",
   "checkpoint_new_try_next": "000f590c6b0d298aca39609e7c7e72af39639c0e7840ae096a73a92724251bdc",
   "checkpoint_new_try_tomorrow": "8484dc9c0590a2c5fd0d21a47252234376c3136e8c69c55a131e17f7d192f603",
@@ -131,10 +131,10 @@
         <item quantity="one">%d noch bis zum Sieg</item>
         <item quantity="other">%d noch bis zum Sieg</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first. -->
+    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first. -->
     <plurals name="checkpoint_more_and_he_wins">
-        <item quantity="one">%d noch, dann gewinnt er</item>
-        <item quantity="other">%d noch, dann gewinnt er</item>
+        <item quantity="one">%d mehr und der Trickser gewinnt</item>
+        <item quantity="other">%d mehr und der Trickser gewinnt</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won. -->
     <string name="checkpoint_shield_broken">Schild zerbrochen</string>

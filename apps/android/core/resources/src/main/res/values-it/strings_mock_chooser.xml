@@ -3,6 +3,7 @@
 {
   "mock_chooser_all_tests": "eda1f1b97cd9196f1d8e086d2deaab6b687c1e5a5c20c1b0f16ae495227b5afc",
   "mock_chooser_an_essay": "b0dcc518b5861dd71e8b1429f0b65c6056bf9ca5eef30202f7859f46ce17bd56",
+  "mock_chooser_bar_title": "dd436fc8db9c817d01f0f6cc28f283df66daeacc95ca80cde41747a89dac5f79",
   "mock_chooser_both_tests": "2c9b74ab0d09e55f1912b47a9dbed2c1c9cbb2b5ec3234514cbadd00b8a966ef",
   "mock_chooser_day": "24f99dc153976e5cc2c2639897117a0dd3b548fe92d39f0a08fbadddaa2f4358",
   "mock_chooser_day_without": "11bd3a411120f75819f903d6e9dab16c6b5165bd3c0e21f5d204b895cb181c87",
@@ -24,6 +25,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="mock_chooser_bar_title">Simulazione d’esame aggiuntiva</string>
     <string name="mock_chooser_title">Fai una simulazione</string>
     <string name="mock_chooser_line">Con gli stessi tempi dell’esame vero. Vedrai il risultato alla fine.</string>
     <string name="mock_chooser_start">Inizia</string>

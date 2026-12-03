@@ -70,6 +70,21 @@ class ExamScreenshots {
         capture("exam-phone-font200")
     }
 
+    /** The narrowest phone at the largest text, where a row's words and the day cards have least room. */
+    @Test
+    @Config(qualifiers = "w320dp-h5600dp-xhdpi")
+    fun smallPhoneAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("exam-small-phone-font200")
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w320dp-h5600dp-xhdpi")
+    fun smallPhoneInPortugueseAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("exam-small-phone-pt-font200")
+    }
+
     @Test
     @Config(qualifiers = "de-w411dp-h2800dp-xxhdpi")
     fun phoneInGerman() = capture("exam-phone-de")
@@ -194,7 +209,7 @@ class ExamScreenshots {
             "stage":"finalStretch","daysEstimated":true,"daysLeft":24,
             "days":[{"date":"2026-11-08","label":null,"startTime":"13:30"},{"date":"2026-11-15","label":null,"startTime":"13:30"}],
             "noticeDay":{"date":"2026-11-15","estimated":true},
-            "nextMock":{"date":"2026-11-01","fullLength":true,"planItemId":"$PLAN_ITEM","questions":90},
+            "nextMock":{"date":"2026-11-01","fullLength":true,"planItemId":"$PLAN_ITEM","questions":90},"remainingPlannedMocks":11,
             "runningMocks":[{"answered":12,"deadline":"${Clock.System.now() + 80.minutes}","id":"$BLOCK","number":3,"purpose":"practice","questions":45,
              "shape":{"area":"Mathematics","day":null,"kind":"area"}}],
             "mocks":[{"blockId":"$BLOCK","correct":52,"examQuestions":180,"finishedAt":"2026-10-20T15:00:00Z","measure":52,"number":2,

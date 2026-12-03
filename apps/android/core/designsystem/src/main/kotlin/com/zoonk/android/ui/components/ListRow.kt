@@ -342,7 +342,7 @@ fun MarkedLine(
  * A row's mark, title, value and descriptions, placed as E5 and E6 say. The value sits at the end, past
  * [VALUE_GAP], so a list's values keep one column however its titles wrap, and moves under the title only
  * when the title would get less than [headlineBasis] (or what it needs) or the words are narrower than
- * [STACKED_WIDTH], as main's title row wraps. Beside one or two lines (the title however it wraps, a value moved under it, each description)
+ * [STACKED_REMS], as main's title row wraps. Beside one or two lines (the title however it wraps, a value moved under it, each description)
  * the mark is centered on the words; beside three or more, or as a text lead ([leadingOnFirstLine]), it is
  * centered on the first line, a line as tall as [firstLine]'s at this text size. A value beside the words
  * sits on the row's center.
@@ -374,11 +374,12 @@ private fun RowContent(
         val titleMeasurable = titles.first()
         val room = width - (valuePlaceable?.let { it.width + VALUE_GAP.roundToPx() } ?: 0)
         val notesMeasurable = notes.firstOrNull()
-        val basis = headlineBasis?.roundToPx() ?: TITLE_BASIS.roundToPx()
+        val rem = REM.toPx()
+        val basis = headlineBasis?.roundToPx() ?: (TITLE_BASIS_REMS * rem).roundToInt()
         val beside =
             valuePlaceable == null ||
                 (
-                    width >= STACKED_WIDTH.roundToPx() &&
+                    width >= STACKED_REMS * rem &&
                         room >= titleMeasurable.minIntrinsicWidth(Constraints.Infinity) &&
                         room >= (notesMeasurable?.minIntrinsicWidth(Constraints.Infinity) ?: 0) &&
                         room >= minOf(titleMeasurable.maxIntrinsicWidth(Constraints.Infinity), basis)
@@ -510,9 +511,13 @@ private val END_SLOT = 16.dp
 /** Main's `gap-3` between a row's title and the value at its end. */
 private val VALUE_GAP = 12.dp
 
-/** Main's title row: the title keeps 6rem beside a value, and words narrower than 11rem stack. */
-private val TITLE_BASIS = 96.sp
-private val STACKED_WIDTH = 176.sp
+/**
+ * Main's title row: the title keeps 6rem beside a value, and words narrower than 11rem stack. Counted in the body's
+ * text size, as a rem is, since Android grows a large sp, such as 96sp, far less than the 16sp words it holds.
+ */
+private val REM = 16.sp
+private const val TITLE_BASIS_REMS = 6
+private const val STACKED_REMS = 11
 
 /** E5: beside three lines or more, a row's mark goes with the first. */
 private const val THREE_LINES = 3

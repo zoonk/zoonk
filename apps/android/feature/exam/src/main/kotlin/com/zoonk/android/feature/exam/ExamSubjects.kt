@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -39,12 +40,13 @@ internal fun ExamSubjects(exam: ExamView) {
                 ListRow(
                     headline = { Text(trend.name) },
                     leading = { AreaDot(trend.colorKey) },
-                    trailing = {
+                    meta = {
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Meter(latest, Modifier.width(METER_WIDTH))
                             Text(
                                 formatPercent(latest.toDouble(), locale),
                                 Modifier.widthIn(min = 40.dp),
+                                color = MaterialTheme.colorScheme.onSurface,
                                 textAlign = TextAlign.End,
                                 maxLines = 1,
                                 softWrap = false,

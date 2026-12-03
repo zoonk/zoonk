@@ -13,7 +13,7 @@
   "checkpoint_hit": "16e217c0361f47a339c03252b030ec793a264f91a8a1ab5fb83179310e409a74",
   "checkpoint_misses": "a1be2023ca174d3da2ea416fea88263bbce9226c01bb47c51e4588729a8192fb",
   "checkpoint_misses_value": "86ca728e632c78125bcf9fcbd8603a553b29f45a7923225afdf78904b027f38f",
-  "checkpoint_more_and_he_wins": "39b6c748e37fa47651f3c02f8270fd5b53161ec672e3ec03c7c145eb6047bcbc",
+  "checkpoint_more_and_he_wins": "3212d982bc65f0c3e133c1a1a922c7c8a84b11b052ce1b9903633939487ca7e2",
   "checkpoint_more_to_win": "ba03fbf966e095098a683ba5285b66524e90366583dc606e545f29058306c9c0",
   "checkpoint_new_try_next": "36c7326beadc8215d676973c06798f816dbe44d6157a624144f3400ab58fdcd8",
   "checkpoint_new_try_tomorrow": "259608f4800405782d7fc4e020aaca14efe7bd3af755977aeaf52e4d38da96ba",
@@ -125,9 +125,9 @@
     <plurals name="checkpoint_more_to_win">
         <item quantity="other">勝利まであと%d</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster (he): how many more wrong answers from the learner make him win. Keep the number first. -->
+    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first. -->
     <plurals name="checkpoint_more_and_he_wins">
-        <item quantity="other">%d回間違えると相手の勝ち</item>
+        <item quantity="other">あと%d問間違えるとトリックスターの勝ち</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won. -->
     <string name="checkpoint_shield_broken">シールドを破壊！</string>

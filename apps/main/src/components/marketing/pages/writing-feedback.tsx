@@ -80,7 +80,11 @@ export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
         "mistake-review",
         "school-and-college",
       ],
-      title: t("What writing feedback works with"),
+      title: t({
+        description:
+          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
+        message: "What writing feedback works with",
+      }),
     },
     title: t("Writing feedback by your exam's own criteria | Zoonk"),
   };

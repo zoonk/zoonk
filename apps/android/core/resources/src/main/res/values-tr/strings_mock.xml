@@ -91,6 +91,8 @@
   "mock_step_slow": "0a48b08c6647383f33cc84b46e5ce4bc26cffa7267983236e03885dab2a45b06",
   "mock_take": "e9e08233bfa23cc522b02fcd36bd0efb85a6c49680e9d82ba978ad33c2af07f2",
   "mock_take_another": "aa33d88a60829c2f662beb16e48a31679936bc3fc4b6447bf6c95371a73d3cfc",
+  "mock_take_exam": "f25b6acf2bf45a8af71e90c9b08dcf9b2f7c1ebf50d03c15cdb83353b0326f94",
+  "mock_take_extra": "5bb57d13dc62affe2a684126a0cf97d8cc9aab40543804c718100f7facdfc289",
   "mock_time_left_caption": "1f4ea93bc8c8d1634e04a8c184c884c2b09e99cc42a2765382d6b7592a1ed6be",
   "mock_time_left_label": "d6f4caa11e4282d386c936b138374c6bd45ef06ea6da94311894a2f3ae0693b1",
   "mock_time_left_question": "b6c75d50104161286a09753db49c2afcfceca808cae1c680da7feec87792cd1a",
@@ -136,6 +138,9 @@
     <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Yeni deneme sınavı</string>
+    <string name="mock_take_exam">Deneme sınavına gir</string>
+    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
+    <string name="mock_take_extra">Ek bir deneme sınavına gir</string>
     <string name="mock_continue">Devam et</string>
     <string name="mock_label">Deneme sınavı</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->

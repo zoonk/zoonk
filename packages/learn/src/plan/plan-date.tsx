@@ -186,7 +186,9 @@ export function PlanDate() {
     goal.kind === "exam"
       ? t("Exam date")
       : t({
-          description: 'A row\'s label beside when the plan ends, like "Finish  Jul 2027".',
+          description:
+            "A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”).",
+          id: "planFinishRow",
           message: "Finish",
         });
 
@@ -211,7 +213,15 @@ export function PlanDate() {
       <Drawer onOpenChange={setOpen} open={open}>
         <DrawerPopup>
           <SheetHeader>
-            <DrawerTitle>{goal.kind === "exam" ? t("Exam date") : t("Finish by")}</DrawerTitle>
+            <DrawerTitle>
+              {goal.kind === "exam"
+                ? t("Exam date")
+                : t({
+                    description:
+                      "The title of the sheet where the learner picks the date their plan should end by: name that date, never a button (German “Enddatum”, Portuguese “Data de término”).",
+                    message: "Finish by",
+                  })}
+            </DrawerTitle>
           </SheetHeader>
           <DrawerContent className="pt-2">
             <DateForm onSaved={() => setOpen(false)} />

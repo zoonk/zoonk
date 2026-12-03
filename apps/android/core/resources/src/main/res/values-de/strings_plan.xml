@@ -378,6 +378,7 @@
   "plan_score_percent": "549d7473d84de9bb35618f31d0c0cce36b2b2905603076d05699dc180aa86d2d",
   "plan_score_percent_range": "0af58cd17b0a9b65a2de7c49ce2ebd60550a9e8e35a59fc32283ded511cfa4ec",
   "plan_score_range": "ff14ce8f5b0765ea90618776915ac37d3a163ffaefef6eadec5d9e7d2e1908ba",
+  "plan_see": "952cf89670c3c01d0707d1c934392241060b7ca15382839265302fce6bdac4d8",
   "plan_see_changes": "e98f74a74bc67c74b93a51f7420ae8afe0a31706cbb5c1f052df2c07049fdb11",
   "plan_setup_left_description": "37b12f0c1630fedb2aacafd2b5ca86948510c28631f3e4ace65d109a64ee4ac5",
   "plan_setup_left_title": "3b757559824a13febcc2fdb6bab1404def0402fcaa486b0b99ea35b98584b9d5",
@@ -1127,6 +1128,8 @@
     <string name="plan_adjust">Anpassen</string>
     <string name="plan_go_to_today">Heute</string>
     <string name="plan_suggestion">Planvorschlag</string>
+    <!-- Opens what a suggested change to the plan would change. -->
+    <string name="plan_see">Ansehen</string>
     <string name="plan_updated">Plan aktualisiert</string>
     <string name="plan_updated_sentence">Dein Plan wurde aktualisiert.</string>
     <string name="plan_see_changes">Änderungen ansehen</string>

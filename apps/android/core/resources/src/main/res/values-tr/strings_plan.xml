@@ -378,6 +378,7 @@
   "plan_score_percent": "cf60f9f5dc7d4617db3b5fbe154ad3b73315f3422c24fa0b020ff3384cb8dd5f",
   "plan_score_percent_range": "b4daa67e3c015ae14f165c5f855cf3b4b4c0948f45a4c211e6ffb830b35b62f5",
   "plan_score_range": "d41bddc4777fc540a5e202d2843f8da41ab9c431dbc441a7bea6cdb7fbe4ca03",
+  "plan_see": "2e5d60dc9d3dfe174857ea8aead11247b69560ace93f312031d84cc5e9d40661",
   "plan_see_changes": "c320f0da8b87917d1eece497e2c3e570e6e5acce482014556c6b96369ea839d0",
   "plan_setup_left_description": "2898417395a33b42d8137f032079d5ff9326a1372edf131745d8223160d5f413",
   "plan_setup_left_title": "180052c9d324ee4606411670bd38f1383c5b379a587aaa7a6485bc96ed80f512",
@@ -1127,6 +1128,8 @@
     <string name="plan_adjust">Ayarla</string>
     <string name="plan_go_to_today">Bugün</string>
     <string name="plan_suggestion">Plan önerisi</string>
+    <!-- Opens what a suggested change to the plan would change. -->
+    <string name="plan_see">Gör</string>
     <string name="plan_updated">Plan güncellendi</string>
     <string name="plan_updated_sentence">Planın güncellendi.</string>
     <string name="plan_see_changes">Nelerin değişeceğini gör</string>
