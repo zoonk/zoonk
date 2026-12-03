@@ -74,6 +74,10 @@ class SettingsScreenshots {
     fun hubValuesLargeText() = capture("settings-values-large-text") { _, _ -> HubRows(remindersOn = true) }
 
     @Test
+    @Config(qualifiers = "de-w320dp-h1600dp-xhdpi", fontScale = 2f)
+    fun hubInGermanAtTwiceTheFontSize() = capture("settings-phone-de-font200") { app, navigator -> SettingsScreen(app, navigator) }
+
+    @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun aboutYou() = capture("about-you-phone") { app, navigator -> AboutYouScreen(app, navigator, aboutYouStore()) }
 

@@ -12,8 +12,9 @@
   "story_kind_practice": "efe8c49a157f58a67453cdd614ce594f647e582d03b9f17ee105dc2e2b82eb7e",
   "story_kind_review": "4a46079a7b3b5439498a618d2e0ee6c66c41c4d3e0a03def219de726142ef293",
   "story_kind_writing": "0fb7309e1ec949622a55dcc0dceaeae00ad86e41673c93ed785b9fbc998c34b0",
+  "story_mission_done": "9d228d7cfe56ba825e3d8b500ebbe1c5f271c09ad88954dc6286099ff230e35d",
   "story_missions_all_done": "ab871f9ecea78f4a42edf1df73f46a923778b1a26811100ab23dd77675bc8f45",
-  "story_missions_done": "d8c7cbba6ebeffc591916ac75d0fa14ac8b4238979e1c0524de899585a72043b",
+  "story_missions_done": "35b3087436360700c1f85ea205a5a5ccfbacebb7d45a02dfdc3c0b8afc9f0226",
   "story_mistakes_fixed": "46fc6a15d5f1c7171157a9c8f9216a03a359b9602d4f4e07cf32b9b4f7f64f06",
   "story_practice_complete": "a4ae1a07f1e765080e1c4dd82e8635ab63df0f77a94c6e6b741848a5545e63e1",
   "story_review_complete": "d6b78b1d8aa3be099f4668a9266c2c523b7f495a64b2b7281ee8621f4c1993cd",
@@ -62,7 +63,9 @@
     <string name="story_kind_writing">Escrita</string>
     <string name="story_kind_call">Conversa</string>
     <string name="story_kind_mind_maps">Mapas mentais</string>
-    <!-- A screen's title when a task finished one or more of today's missions. -->
+    <!-- A story screen's title: the task just finished one mission. -->
+    <string name="story_mission_done">Missão concluída</string>
+    <!-- A screen's title when a task finished more than one of today's missions. -->
     <plurals name="story_missions_done">
         <item quantity="one">%d missão concluída</item>
         <item quantity="many">%d missões concluídas</item>

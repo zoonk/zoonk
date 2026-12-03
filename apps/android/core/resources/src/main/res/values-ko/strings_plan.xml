@@ -263,7 +263,7 @@
   "plan_find_no_date": "c05ed34fed97b4fc9149d840995afa91b36149b3e541e32249c037d64f6c622e",
   "plan_finish_around": "a293fe04f60a0c472ba671f599d113d35dd3a97e38976e1e5d22f803b8956fda",
   "plan_finish_by": "2126ab51c5e1fc4e5c6ced4682bd20a2832d4f3c586b42c7f63a476487e5243e",
-  "plan_finish_row": "56ab83000f26f218cadf6f337f3bcb2ca72f4896fe58b677206ae7860ee57454",
+  "plan_finish_row": "2e7230c273309c88663c777e11f0aa619ba2f5fd3e54585a3d6c8e5fbf278f5a",
   "plan_finish_to_finish": "9eff68d485e02b17e0a6118f3f5a3ff8ee93a6e56fa3ca60dbd30e0c28796c5a",
   "plan_finish_working": "6bfa9ae39619644242ffa2a0d4096db95e0d007da24d578aec8bce9145a4f3d0",
   "plan_finish_years_plus": "ae458a66a928a7f8c0b9ab2f6400fc2cc7bd9f40184e8c2eba4ab5c704e1bf29",
@@ -667,8 +667,8 @@
     <string name="plan_mind_maps">마인드맵</string>
     <string name="plan_your_plan">내 계획</string>
     <string name="plan_exam_date">시험일</string>
-    <!-- A row's label in Adjust plan beside when the plan ends, like "Finish  Jul 2027". -->
-    <string name="plan_finish_row">마치기</string>
+    <!-- A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”). -->
+    <string name="plan_finish_row">종료일</string>
     <!-- The title of the sheet where the learner picks the day their plan should end by. -->
     <string name="plan_finish_by">완료 기한</string>
     <string name="plan_daily_study_time">하루 학습 시간</string>

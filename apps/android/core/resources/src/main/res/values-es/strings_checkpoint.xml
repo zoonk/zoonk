@@ -9,7 +9,7 @@
   "checkpoint_every_answered": "08b90f93272bdb911e4ce9560acc3a15b96cec63cbc574945eb83e17c53aab77",
   "checkpoint_final": "3d454cd2af8366e159426f3b78ed83ef621a5ae7f541358669e34e8a4f1009bb",
   "checkpoint_finishing": "d458633fa7da065e9d5638a8908ebb1ff3cccae59941a17673d8be168519f63a",
-  "checkpoint_he_won": "9805eddc85d84477200f7df84de63cf835dd056e041961774e1c7a40e909db33",
+  "checkpoint_he_won": "92eaa7934f26dd991d4de312dbbca987a1d67a000ccf83d2f8ddfc1c2d1405db",
   "checkpoint_hit": "a4e63cfd91b78a2f71e4fed9242fdb44ae97cdf954049defca8ec420b30204c2",
   "checkpoint_misses": "5349e80d695f76741aac8c13349d7b58f2693b6e73325cacc9ab46118b628eea",
   "checkpoint_misses_value": "bd3f0d9a70810029ec2ff2a6506225d3fa24c00c659b387c6eaf03dec0edb337",
@@ -49,7 +49,7 @@
   "checkpoint_right_to_win": "a9defa2ce0053b9a00f82771019cb150c969086684b14320f272d14226803a97",
   "checkpoint_shield": "3a56e50164fb8b973dafd1b88082c4bf2bd5354204ebafb7b1c44cb7a1bf72ee",
   "checkpoint_shield_broken": "36e19db7c0c892db75cc88cf687f3b466e359d868f1954e3912a056da1428a93",
-  "checkpoint_shield_held": "0e2061657993aa265c74896c9f52d3c07814eea88ceb119d3124e45b2ab593e4",
+  "checkpoint_shield_held": "98f199351283dfb04eda0fbfc2559f95888a861bc3f3dc1d0ba3706e84fdf9e1",
   "checkpoint_shield_value": "8db880d9c2d564482d9d9c46af44290d7969c612543e818e6e6cd6efc9371091",
   "checkpoint_to_win_of": "c425d45714beeb82b55f1f8b73cd84a800bfbe82f78172b50468e51389b83875",
   "checkpoint_trickster": "182ebd2ba38bcb64330c4cba99ab872d60b957e3a1c75b0c2a08f46bdd0fa0df",
@@ -127,25 +127,25 @@
     <string name="checkpoint_next_phase_open">La siguiente fase, %1$s, ya está abierta.</string>
     <string name="checkpoint_answers">Las respuestas</string>
     <string name="checkpoint_review">Ver respuestas</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit his shield. One short word, as in a game. -->
+    <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game. -->
     <string name="checkpoint_hit">¡Impacto!</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so his shield blocked it. One short word, as in a game. -->
+    <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game. -->
     <string name="checkpoint_blocked">Bloqueado</string>
-    <!-- In a quiz duel against the Trickster: how many more right answers break his shield. Keep the number first. -->
+    <!-- Right answers the learner still needs to beat the Trickster. -->
     <plurals name="checkpoint_more_to_win">
         <item quantity="one">%d más para ganar</item>
         <item quantity="many">%d más para ganar</item>
         <item quantity="other">%d más para ganar</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Keep the number first. -->
+    <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Use the name the rest of the app gives the Trickster. The number is drawn large wherever your language puts it. -->
     <plurals name="checkpoint_more_and_he_wins">
         <item quantity="one">%d más y gana el Tramposo</item>
         <item quantity="many">%d más y gana el Tramposo</item>
         <item quantity="other">%d más y gana el Tramposo</item>
     </plurals>
-    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won. -->
+    <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
     <string name="checkpoint_shield_broken">Escudo roto</string>
-    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking his shield, so he won. -->
+    <!-- In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="checkpoint_shield_held">Su escudo resistió</string>
     <!-- Name of a small meter in a duel against the Trickster: the wrong answers the learner has given, out of the number that loses the duel. -->
     <string name="checkpoint_misses">Errores</string>
@@ -157,8 +157,8 @@
     </plurals>
     <!-- Said to a screen reader once a duel against the Trickster is decided. -->
     <string name="checkpoint_you_won">Ganaste</string>
-    <!-- Said to a screen reader once the Trickster (he) won the duel. -->
-    <string name="checkpoint_he_won">Él ganó</string>
+    <!-- Said once the Trickster won the duel. Use the name the rest of the app gives the Trickster. Don't give the Trickster a gender where your language can avoid it. -->
+    <string name="checkpoint_he_won">Ganó el Tramposo</string>
     <!-- Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d). -->
     <plurals name="checkpoint_right_of">
         <item quantity="one">%1$d de %2$d correctas</item>

@@ -12,9 +12,10 @@
   "story_kind_practice": "1683266bcba3f20c30fea6c9c7e53ed5c7c3a42229446f6d2ea0b313b27d5c14",
   "story_kind_review": "96df1d4f8b1e62bbbd56010d88cca613f46dbc236d54fd8d78fbc3bad120358e",
   "story_kind_writing": "97b823ebcd1e1fb74aff593b3e1fb17170bb40baee7f819282f910c1c0da5c47",
+  "story_mission_done": "176d1d30491ef048fd2e3c7fe36f7dfe2def6546b3b28210c4e48f158817dceb",
   "story_missions_all_done": "9baeda16dc5b03550b89b11ce57fa1da9bbf3f77f5697e389b9052b2ccfe099f",
-  "story_missions_done": "f0e33de61d913d4c80d64b6dc81e58d59b29ed453ed626ecc12b1ae4fe7a87f5",
-  "story_mistakes_fixed": "a714dcbff0e01d5796d21e42e250e86eb71f47e943dcadb6b0daddca9bbc19b9",
+  "story_missions_done": "fbdbede9f8a569d5e279cd79fc830f9d2d7afe41803832dab45163cbe043069e",
+  "story_mistakes_fixed": "953e269fdb4b918575e7a78b52331cad3d0dd1dfc01133503782fd2697308064",
   "story_practice_complete": "a086f9632f81eff5683574898e9b81068a7b1c4d8ee5910ecfbced31c25b4eab",
   "story_review_complete": "2715edf7158bacbacfe6fd959219d277f687c8c2d97b384da346cd2f55095ff5",
   "story_score": "6fc141c66cb0cb4ce09c13003f0d88ca0f69b61a2ef15564ac1cadb373850c07",
@@ -40,7 +41,7 @@
     <string name="story_time">시간</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
-        <item quantity="other">고친 실수 %d개</item>
+        <item quantity="other">실수 %d개 수정 완료</item>
     </plurals>
     <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">오늘의 미션 완료</string>
@@ -58,7 +59,9 @@
     <string name="story_kind_writing">쓰기</string>
     <string name="story_kind_call">대화</string>
     <string name="story_kind_mind_maps">마인드맵</string>
-    <!-- A screen's title when a task finished one or more of today's missions. -->
+    <!-- A story screen's title: the task just finished one mission. -->
+    <string name="story_mission_done">미션 완료</string>
+    <!-- A screen's title when a task finished more than one of today's missions. -->
     <plurals name="story_missions_done">
         <item quantity="other">미션 %d개 완료</item>
     </plurals>

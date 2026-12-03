@@ -257,7 +257,13 @@ internal fun ColumnScope.MissionsScreen(
             }
         }
     }
-    StageTitle(pluralStringResource(R.plurals.story_missions_done, beat.completed.size, beat.completed.size))
+    val done = beat.completed.size
+    val title =
+        when (done) {
+            1 -> stringResource(R.string.story_mission_done)
+            else -> pluralStringResource(R.plurals.story_missions_done, done, done)
+        }
+    StageTitle(title)
     if (names.isNotEmpty()) StageText(formatList(names, locale))
 }
 

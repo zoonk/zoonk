@@ -201,7 +201,7 @@ fun BrainPowerReward(
 ) {
     val amount = stringResource(R.string.missions_points, points)
     val name = stringResource(R.string.missions_brain_power)
-    val spoken = "$amount $name"
+    val spoken = stringResource(R.string.moment_brain_power, points)
 
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),

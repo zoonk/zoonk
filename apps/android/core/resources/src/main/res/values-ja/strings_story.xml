@@ -12,9 +12,10 @@
   "story_kind_practice": "88c5e44b4053c6bc06d3ab0d62f066ce114e647bf920c752aebed28141ff3423",
   "story_kind_review": "915e5a22a08582f87288e3bd4a65d492cffb8c161f6d53c46e3b87890a9945c6",
   "story_kind_writing": "ec15451f6b1e692d3d9c6a38d7610c032e8ecb2ea5c90fee8506fac6ac83a2bc",
+  "story_mission_done": "597feb773a3d03546cd82e7f7defce4a24efcf1422f1ce507a21e6cdb1126322",
   "story_missions_all_done": "ba0ef92a4457abc82a558a3aff15b70209a1ddaebaa27e317e4e1fa8f8a73246",
-  "story_missions_done": "ad3b3414a7555f87574cd8408abedb3a91a14c45fc4dd52a39d2c8b546d3e22b",
-  "story_mistakes_fixed": "307c8327cec219238e821f6c26f6faa7cf822658bc0bea83e3b7e8a17555e2ba",
+  "story_missions_done": "f4c1baeaaf1f1e143d9568faa33d5e3f5b3e4f15f8e592a806b341d51b6aa68a",
+  "story_mistakes_fixed": "6d490ad1a9f205db1bf3e31e8d976abdfdb6c53becb44c0ae0e4d76e47de619f",
   "story_practice_complete": "9c9deba783b021c9620ffafe075b51f729315fa6251538e08b1afbbe9b0baaf2",
   "story_review_complete": "c86ef54479c666caa21524cb62218b76cee3c4f7e26fd28ec93899d721c1b49a",
   "story_score": "76df015aa6f17211f09e45a17385bb54c8e4e69d2a219e4db45db6c518201503",
@@ -40,13 +41,15 @@
     <string name="story_time">時間</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
-        <item quantity="other">%d個のミスを修正</item>
+        <item quantity="other">%d件のミスを修正</item>
     </plurals>
     <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">今日のミッション完了</string>
-    <!-- A screen's title when a task finished one or more of today's missions. -->
+    <!-- A story screen's title: the task just finished one mission. -->
+    <string name="story_mission_done">ミッション完了</string>
+    <!-- A screen's title when a task finished more than one of today's missions. -->
     <plurals name="story_missions_done">
-        <item quantity="other">%d個のミッション完了</item>
+        <item quantity="other">%d件のミッション完了</item>
     </plurals>
     <!-- Opens the certificate the learner just earned. -->
     <string name="story_view">見る</string>

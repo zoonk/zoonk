@@ -169,7 +169,7 @@ private fun TimeReadout(
             if (perDay) {
                 Readout(stringResource(R.string.plan_time_per_day, shown), style = MaterialTheme.typography.displaySmall)
             } else {
-                Text(shown, style = MaterialTheme.typography.displaySmall.withTabularFigures())
+                Readout(shown, style = MaterialTheme.typography.displaySmall)
                 Icon(
                     painterResource(R.drawable.ic_expand_more),
                     contentDescription = null,

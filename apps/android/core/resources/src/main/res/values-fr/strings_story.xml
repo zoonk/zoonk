@@ -12,8 +12,9 @@
   "story_kind_practice": "ad9a2c556c81e8a90374034b107666cea23816c269e9ba47dc2a5552682e6541",
   "story_kind_review": "9ac978b14c3d3eb825e70022e361b216cb098a8c0aca40cd5a1936a0034490c1",
   "story_kind_writing": "530bf3c6c4402c35c2b972fd2efb281af8471f83b160c30df815a7493ddcc25f",
+  "story_mission_done": "3479747d44a50e818dd8937915018bbec748eb1ba969990e4993aee91fc04f85",
   "story_missions_all_done": "8d46882cc1328efdc9b5630fa62a4bca2fbb075fa684dd584ee11d806a8218b2",
-  "story_missions_done": "2565293bdd2485ca06999c1d331f1f7afbe0901eb88bd90aed16eaf7bc14178e",
+  "story_missions_done": "1d0771a7115d3df1f85e65c1c09860876676b619f53ebeb1e7cf9d9243c82a51",
   "story_mistakes_fixed": "616a3b5217681a8eaeef4c68af498acfb49ce117bf32fb72a15962a49ce5bbac",
   "story_practice_complete": "43dfb7e7826eeccb78747db4705f883fa6a9e319795a7a1c91832c87173ee48a",
   "story_review_complete": "8f5a6d2e7b80df920dc5fbdea61ab79dbdda40c00b7b477c86fd8654f4e3c4eb",
@@ -62,7 +63,9 @@
     <string name="story_kind_writing">Expression écrite</string>
     <string name="story_kind_call">Appel</string>
     <string name="story_kind_mind_maps">Cartes mentales</string>
-    <!-- A screen's title when a task finished one or more of today's missions. -->
+    <!-- A story screen's title: the task just finished one mission. -->
+    <string name="story_mission_done">Mission terminée</string>
+    <!-- A screen's title when a task finished more than one of today's missions. -->
     <plurals name="story_missions_done">
         <item quantity="one">%d mission terminée</item>
         <item quantity="many">%d missions terminées</item>

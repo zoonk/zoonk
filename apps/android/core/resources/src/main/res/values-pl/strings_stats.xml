@@ -41,7 +41,7 @@
   "stats_even_week_same": "257c06b99d77018a9077b56a00cf924ec3de506253c26a970137e3a2c485dc38",
   "stats_evening": "ecd669b7efc50db88f620f8eb20fbdadfbc69211906b751d58f7ad07c2d42595",
   "stats_every_belt": "bf9405fdafcfb7f2702ea6c3840297f995a581f0263d7ddddd33df4ca2917a02",
-  "stats_full_on_days": "c973167c8d0259c6dccb36e778d9a6afb997a6d8ae83fc05fdbb9cfb8e75b9d3",
+  "stats_full_on_days": "6334833678f14034c78ab566065933b77122ad808f93c59b124a025d325a7d35",
   "stats_go_to_today": "9030857434ff5f30683d8e45f003d289c0d67851db818dd3516dcb3944e034e3",
   "stats_less": "3edd6deeb383769fd3873b7fcf348610c2b360aeafb35fa5259663dad33331a2",
   "stats_lesson_count": "ca7fcd6cbcacc2ff31ec10e9092c5bb73ec01b6b2bdd1b036ed334968c0d117b",
@@ -224,7 +224,7 @@
     <plurals name="stats_full_on_days">
         <item quantity="one">Pełna przez %1$s dzień</item>
         <item quantity="few">Pełna przez %1$s dni</item>
-        <item quantity="many">Pełna w ciągu %1$s dni</item>
+        <item quantity="many">Pełna przez %1$s dni</item>
         <item quantity="other">Pełna przez %1$s dnia</item>
     </plurals>
     <!-- What a screen reader says for the Energy page's bars of the last 30 days. -->

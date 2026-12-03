@@ -106,6 +106,7 @@ internal fun TutorThreadView(
     routes: TutorRoutes,
     modifier: Modifier = Modifier,
     page: TutorPage? = null,
+    suggestionsInScroll: Boolean = false,
 ) {
     val coroutines = rememberCoroutineScope()
     ActOn(vm.blockRoute, routes.open)
@@ -120,6 +121,10 @@ internal fun TutorThreadView(
                         item(key = "failed", contentType = "failed") { LoadFailure(thread, vm, routes) }
                     } else if (loaded == null) {
                         item(key = "loading", contentType = "loading") { ConversationLoading(Modifier.height(LOADING_HEIGHT)) }
+                    } else if (suggestionsInScroll && state.isEmpty(loaded) && state.offersSuggestions) {
+                        item(key = "suggestions", contentType = "suggestions") {
+                            Suggestions(suggestions, enabled = state.canAsk(loaded.turns), onSend = vm::send)
+                        }
                     }
                 }
             }

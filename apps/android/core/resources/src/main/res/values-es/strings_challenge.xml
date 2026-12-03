@@ -44,9 +44,9 @@
   "challenge_start_slow": "75f8d53cd8529f11aa195365062f9f8a912e17118ee5b7270647e4bd3f976184",
   "challenge_today": "67aebb1c96a885b0b5e28be20cc386a2841a885ba59fbfd64e25cb841070711f",
   "challenge_tomorrow": "2de100ab433ba3f1a919cda74963ce4c221fa485b9ce222e73922de920ede5c2",
-  "challenge_topics_asked": "789a270e313aee3a08a8cbce1bbbd1cd86aa6cb59a63cce0149bd2b04962ccd5",
+  "challenge_topics_asked": "8173139eb8f158decabaa4b56ed6b256ea3593c11783a4b6f235f0ac63bc4c80",
   "challenge_topics_weekly": "15b388cde7f8e9c4c7c6519141da94d8c2c7c13920b0f2324786941b4ddef728",
-  "challenge_topics_will_ask": "9f2daf9343d06a0bf03a11188451e4f69ec15d3b2181e14c70a63c51589f6641",
+  "challenge_topics_will_ask": "a931d24662d998732992269e1e083955d0d38d81cfc7efaebf3fc970574e1550",
   "challenge_undo": "b6431e30a3dbe22216573eab92ea72f9438dbad96266e5a42b6dd2def1b32119",
   "challenge_weekly_detail": "52d2292fdd36a6baae55db9e39635758ee699ed862550277d753918fc7ad4efd",
   "challenge_writing": "bf74f5044f26274995d6e265636f4897426ad44bf558074a43fd875794a9bf21",
@@ -79,7 +79,9 @@
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s de Poder Mental</string>
     <string name="challenge_topics_weekly">Temas de esta semana</string>
+    <!-- Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_asked">Lo que preguntó</string>
+    <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_will_ask">Lo que preguntará</string>
     <string name="challenge_today">Hoy</string>
     <string name="challenge_tomorrow">Mañana</string>

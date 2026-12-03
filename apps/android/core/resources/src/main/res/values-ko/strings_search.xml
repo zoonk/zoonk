@@ -33,7 +33,7 @@
   "search_open": "c6a32ce535c9b936222777fc91045975b6c80917f266063566c285179e58c6ac",
   "search_placeholder": "359d7fdc0f395a2d85da820c518285b39ffab6c2be0034a178a3e3298460c28a",
   "search_practice_mistakes": "787b54dd85a638a5dd51ddfc2c28241ed29e51e96b6be33a5bd9de426ec355fa",
-  "search_preferences": "76359cc13852ad482a5a78fee3f6c448a54301f304e2e29d365c70db3fca45b1",
+  "search_preferences": "1ff2dd6914006c673ad4892e25dc4475e3f303059b3c52cd7ac593f8c25ebdbd",
   "search_pricing": "fc8e396ee2df39663d8a39d63e4e030eab7a511909ff84c65394cb8062ba25b3",
   "search_profile": "14be49ecaeafeb47173980c76fb49b2c043ded9fe6d7e33edef6815b0f6830d1",
   "search_send_feedback_keywords": "7b487c643c87c8202ce81b3f7331ce1b51257bf971907b402fd72382f50900a5",
@@ -89,7 +89,8 @@
     <string name="search_profile">프로필</string>
     <string name="search_memory">메모리</string>
     <string name="search_subscription">구독</string>
-    <string name="search_preferences">환경 설정</string>
+    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <string name="search_preferences">사용 환경</string>
     <string name="search_appearance">화면 설정</string>
     <string name="search_language">언어</string>
     <string name="search_ask_question">%1$s에게 물어보기: “%2$s”</string>

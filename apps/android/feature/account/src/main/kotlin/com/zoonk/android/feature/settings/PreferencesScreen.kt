@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -87,6 +86,7 @@ import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearningProfile
 import kotlinx.coroutines.launch
@@ -253,7 +253,7 @@ private fun BuddyCard(
     modifier: Modifier = Modifier,
     action: @Composable () -> Unit,
 ) {
-    val stacked = LocalDensity.current.fontScale >= LARGE_TEXT
+    val stacked = isLargeText()
     Column(
         modifier
             .fillMaxWidth()
@@ -277,12 +277,9 @@ private fun BuddyCard(
     }
 }
 
-/** From this font scale a row's value goes under its title, and the buddy card's button under the buddy, so no word breaks. */
-private const val LARGE_TEXT = 1.5f
-
 @Composable
 private fun valueSlots(value: String): Pair<(@Composable () -> Unit)?, (@Composable () -> Unit)?> =
-    if (LocalDensity.current.fontScale >= LARGE_TEXT) {
+    if (isLargeText()) {
         val under: @Composable () -> Unit = { Text(value) }
         under to null
     } else {

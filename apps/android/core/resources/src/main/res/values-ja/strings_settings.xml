@@ -50,6 +50,7 @@
 }
 -->
 <resources>
+    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">環境設定</string>
     <string name="settings_memory">メモリ</string>
     <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->

@@ -10,7 +10,7 @@
   "settings_delete_account": "626c2663f651d2575dbf2ae0f5b24a02c5d743d065039ef98d870e57f9e0002d",
   "settings_delete_code_description": "25a788224e22eba0fd6f68c64b40dc396c8d467d1515e60ad17787707942e3bc",
   "settings_delete_code_title": "30b7f21a5b181db0efc194f9ee3a6ed7d2fb075851277bdff15ed65103f40c95",
-  "settings_delete_confirm_description": "dffbb0b7eaaaecb67d536b7bce7176f29415858e7e72cfbd3a4b35ead01f7e1a",
+  "settings_delete_confirm_description": "30dc6a068937c1e163d68a283f7e3e3a02bfe347be03cb528d00d354bbe07102",
   "settings_delete_confirm_title": "c6c5d778946bbdc8864d984e8c08585a16e6d094ba13084c450f8a91e421ce6c",
   "settings_delete_ellipsis": "4709a4680b8b9fb3cc92e76f63a3e6185db677822766e6cc9cbe4e36cfcb1bbc",
   "settings_delete_failed": "54bcf385490a31b8932440153e9b245c93bcf68dd50b6cbfa2533ed75957b319",
@@ -29,7 +29,7 @@
   "settings_licenses_website": "c52688637b890e701c6d750072b8f001b40e8d0ad84535bb5a235b973b5f82c5",
   "settings_manage_apple": "42c3517c90ca4b0be69d9c0d8dac99e83f07bcf08b05e13969a2c02b93b83fe9",
   "settings_memory": "b4bd4298a4abe3dac40c56bd0c773a89a4acfe83d1d120138d02bf93c8ab23f4",
-  "settings_preferences": "b72807f260eae87cf6ac7faf9220b4ad1483fe6aea1708129e95073b56ed2708",
+  "settings_preferences": "ebc61916ad59a2d1d61fa6a147b146e59888bbf2c0bb83716562004cf88a00a1",
   "settings_preferences_app_language": "34651fdb09eb3cdee6dc7925727d960cff8e283d08ce08de61a007cf257eeb03",
   "settings_preferences_buddy": "6161967ae92b7b514b9d469fdfd40a4b37852c64eaca6f43c0e932da0fd3ce57",
   "settings_preferences_change": "43bcbc53a761ef69add36d11196e002787ef7c2d7909be82befda3e6838f1cb4",
@@ -50,7 +50,8 @@
 }
 -->
 <resources>
-    <string name="settings_preferences">Vorlieben</string>
+    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <string name="settings_preferences">Personalisierung</string>
     <string name="settings_memory">Gedächtnis</string>
     <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Datenschutz</string>
@@ -72,7 +73,7 @@
     <string name="settings_delete_my_account">Mein Konto löschen</string>
     <string name="settings_delete_ellipsis">Löschen…</string>
     <string name="settings_delete_confirm_title">Dein Konto löschen?</string>
-    <string name="settings_delete_confirm_description">Deine Ziele, Pläne, dein Fortschritt, deine Erinnerungen und Uploads werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="settings_delete_confirm_description">Deine Ziele, Pläne, dein Fortschritt, dein Gedächtnis und deine Uploads werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.</string>
     <string name="settings_cancel">Abbrechen</string>
     <string name="settings_delete_code_title">Bestätige deine Identität</string>
     <!-- %1$s is the account's email address. -->

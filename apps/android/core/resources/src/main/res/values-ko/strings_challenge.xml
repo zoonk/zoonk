@@ -44,9 +44,9 @@
   "challenge_start_slow": "a549d3f1f569259be481bb393f0b5ce374670f2002e58c232025a675dae47e3e",
   "challenge_today": "f3ac16a35863b7ae309558be8e27e0957b820d4f5c1bf47fe01ec440ed9b0131",
   "challenge_tomorrow": "069f78c85148769e18888e5fdfb290176268fe2066cce7c4a2713a0f9e687425",
-  "challenge_topics_asked": "afcfa60203bce18e002dcaa7c82527890bca1d456a1c5b1fcf22e4ec5755141d",
+  "challenge_topics_asked": "21411311bab2d5a01a8236133bec79e7bdd25cab47f877559f8fd97690a26669",
   "challenge_topics_weekly": "e3d27d990e145d333e414938a34ab23bbd63821433652bf6c8b7ee5723ba3a8e",
-  "challenge_topics_will_ask": "78e1d44cd84545b2f3376a633506c09f3a8dd85ac26b0328721ec995e7d5b378",
+  "challenge_topics_will_ask": "2b2ce60de406700615c51bbeb40cdc33799e362be654cd2c6aac0579ba1220f2",
   "challenge_undo": "17f4a348cc6de7111f94f6cdfbd5625a483a14a112144677ce25719d7fc91b93",
   "challenge_weekly_detail": "8790f234993ef25b2aadb431ecfe583b0be60e5b5bcffd9233309242358251cd",
   "challenge_writing": "8fdd9c2f8d24a32033323abd62800091e79c6fa3de9fe80080bc283b5d21d997",
@@ -75,8 +75,10 @@
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">두뇌력 +%1$s</string>
     <string name="challenge_topics_weekly">이번 주 주제</string>
-    <string name="challenge_topics_asked">물어본 내용</string>
-    <string name="challenge_topics_will_ask">물어볼 내용</string>
+    <!-- Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
+    <string name="challenge_topics_asked">나왔던 주제</string>
+    <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
+    <string name="challenge_topics_will_ask">나올 주제</string>
     <string name="challenge_today">오늘</string>
     <string name="challenge_tomorrow">내일</string>
     <!-- %1$s is the day; %2$s is the time it starts, like 9:00 AM. -->

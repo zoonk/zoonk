@@ -12,8 +12,9 @@
   "story_kind_practice": "5758aaf962849c9de079c1b9671c2df370d595315c58d3ea4c28b81e27793e64",
   "story_kind_review": "34e65496c542ee1955f393b688000e47040adb6e5c894243e252a4bef2d44009",
   "story_kind_writing": "aa76c8e60669534c4f4f8a4f051a4ed2fb06f0578217b0b17120ca2fb591b54c",
+  "story_mission_done": "4081759079d380e2310ec55426da7b70c897be911df7765e4af219b51fcc7628",
   "story_missions_all_done": "ed8de85e955964ad99abe8b1b23f735dfcc1b6a182ec2fb7acab1b3ea3d567d6",
-  "story_missions_done": "49be7cbec3ad4535dfcf7fb0d24bb2afa16a146bc655545e0e42db7f29f016e1",
+  "story_missions_done": "3f43608714b3153de44bdfdfec7f4d0ae52787a530ebd15737760ad10135194e",
   "story_mistakes_fixed": "305d0664a4e793c8feaa0df3a3d0d3a01e39a7c90f9a544f2030aa423fd40830",
   "story_practice_complete": "886fdaadc3d9de1e613786aef3be33bd509ca1fe87af3072c8cc6d79914ccee4",
   "story_review_complete": "0d6286c7a4450d75d3051d78f51eb240a866e9d63742e564ae3eb6b226cfd61e",
@@ -46,9 +47,11 @@
     </plurals>
     <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">Bugünkü görevler tamamlandı</string>
-    <!-- A screen's title when a task finished one or more of today's missions. -->
+    <!-- A story screen's title: the task just finished one mission. -->
+    <string name="story_mission_done">Görev tamamlandı</string>
+    <!-- A screen's title when a task finished more than one of today's missions. -->
     <plurals name="story_missions_done">
-        <item quantity="one">Görev tamamlandı</item>
+        <item quantity="one">%d görev tamamlandı</item>
         <item quantity="other">%d görev tamamlandı</item>
     </plurals>
     <!-- Opens the certificate the learner just earned. -->

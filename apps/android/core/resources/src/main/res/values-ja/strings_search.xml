@@ -33,7 +33,7 @@
   "search_open": "8cc8f938889d1a65bf9256710bb96388413b1aac03471fe8e115b05903f3b903",
   "search_placeholder": "417de576b5606407e96493b7f6f33621d2eeb3aa159602350ac5c88f3941d4f4",
   "search_practice_mistakes": "fcf8631bc9e21dfb727607c501dc1329a6c816364c3a7a086fba45c544ffd472",
-  "search_preferences": "9d3ba292ea0a48cd90d198bcad835e5f2e6c555acdebfd88d547500f521b2c79",
+  "search_preferences": "9d74b4e7487ee05755e104385cfa78e26fab1142f82f5efc675630e4d88d7860",
   "search_pricing": "965282ecb31a489e9d370369df4536ac6335c527839263cf7e91a909494b1a70",
   "search_profile": "9411a37d74973716667aeadb5d8bd3d6ca919efe5102ab05d7d2fa63e3d06fdd",
   "search_send_feedback_keywords": "e7578c1022e8a360e048f501dfb9d2af21ef87f01d38f322006ae43f1cf5b9f3",
@@ -89,7 +89,8 @@
     <string name="search_profile">プロフィール</string>
     <string name="search_memory">メモリ</string>
     <string name="search_subscription">サブスクリプション</string>
-    <string name="search_preferences">設定</string>
+    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <string name="search_preferences">環境設定</string>
     <string name="search_appearance">外観</string>
     <string name="search_language">言語</string>
     <string name="search_ask_question">%1$sに「%2$s」と聞く</string>
