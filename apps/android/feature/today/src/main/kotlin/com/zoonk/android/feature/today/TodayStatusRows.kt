@@ -6,13 +6,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,6 +33,7 @@ import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.comesBackDay
@@ -81,17 +80,12 @@ internal fun TodayStatusRows(
 }
 
 @Composable
-private fun RowIcon(icon: Int) {
-    Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-@Composable
 private fun SummaryRow(onOpen: () -> Unit) {
     ListRow(
         headline = { Text(stringResource(R.string.today_summary_row)) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
         onClick = onOpen,
-        leading = { RowIcon(R.drawable.ic_bar_chart) },
+        leading = { PlaceMark(R.drawable.ic_bar_chart) },
     )
 }
 
@@ -114,7 +108,7 @@ private fun LimitRow(
                 headline = { Text(label) },
                 modifier = Modifier.bleed(LIST_ITEM_INSET),
                 onClick = open,
-                leading = { RowIcon(R.drawable.ic_lock) },
+                leading = { PlaceMark(R.drawable.ic_lock) },
                 meta = {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         AllowanceCells(shown.left, shown.total)

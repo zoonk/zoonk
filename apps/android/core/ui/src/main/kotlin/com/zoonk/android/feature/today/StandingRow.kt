@@ -7,14 +7,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -23,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.color
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.StudyWeekDay
@@ -55,15 +54,12 @@ fun StandingRow(
         modifier = modifier.semantics { contentDescription = "$title, $said" },
         onClick = onClick,
         leading = {
-            Icon(
-                painterResource(
-                    when (standing) {
-                        Standing.Behind -> R.drawable.ic_calendar_clock
-                        Standing.First -> R.drawable.ic_flag
-                        Standing.Ahead, Standing.OnTrack -> R.drawable.ic_event_available
-                    },
-                ),
-                contentDescription = null,
+            PlaceMark(
+                when (standing) {
+                    Standing.Behind -> R.drawable.ic_calendar_clock
+                    Standing.First -> R.drawable.ic_flag
+                    Standing.Ahead, Standing.OnTrack -> R.drawable.ic_event_available
+                },
                 tint = if (standing == Standing.Behind) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },

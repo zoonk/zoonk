@@ -73,11 +73,21 @@ fun KindMark(
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int = kind.icon,
 ) {
+    PlaceMark(icon, modifier, tint = kind.color)
+}
+
+/** A row's place [icon] at a kind mark's size, so a list mixing kinds and places draws one size of mark. */
+@Composable
+fun PlaceMark(
+    @DrawableRes icon: Int,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
     Icon(
         painter = painterResource(icon),
         contentDescription = null,
         modifier = modifier.centerGlyphInk(icon).size(markSize() * ICON_SHARE),
-        tint = kind.color,
+        tint = tint,
     )
 }
 
