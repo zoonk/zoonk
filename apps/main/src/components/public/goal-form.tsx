@@ -38,7 +38,7 @@ function GoalExampleRow({
     <li>
       <a
         data-picked={picked || undefined}
-        className="text-muted-foreground hover:text-foreground hover:bg-muted/60 data-picked:bg-muted data-picked:text-foreground focus-visible:ring-ring/50 flex min-h-11 items-center gap-3.5 rounded-lg px-3 py-2.5 outline-none focus-visible:ring-[3px]"
+        className="text-foreground hover:bg-muted/60 data-picked:bg-muted focus-visible:ring-ring/50 flex min-h-11 items-center gap-3.5 rounded-lg px-3 py-2.5 outline-none focus-visible:ring-[3px]"
         href={getGoalStartHref(example.words)}
         // oxlint-disable-next-line zoonk/held-press-control -- A plain press fills the form in place; a modified press or a page without scripts keeps the link's own navigation to the start.
         onClick={(event) => {
