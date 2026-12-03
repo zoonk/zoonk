@@ -82,6 +82,9 @@ struct PlanPendingRedoSection: View {
 }
 
 struct PlanPathRows: View {
+  @Environment(\.stacksContent) private var isStacked
+  @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
+
   let context: PlanContext
 
   var body: some View {
@@ -92,9 +95,13 @@ struct PlanPathRows: View {
     let beforeFinish = phases.filter { $0.kind != .afterExam }
     let afterFinish = phases.filter { $0.kind == .afterExam }
     let rail = PathRail(phases: phases)
+    let separatorStart = isStacked ? 0 : markWidth + MarkColumnMetrics.gap
 
     Group {
       rows(beforeFinish: beforeFinish, afterFinish: afterFinish, open: open, rail: rail)
+    }
+    .alignmentGuide(.rowSeparatorStart) {
+      $0[explicit: .rowSeparatorStart] ?? separatorStart
     }
     .modifier(ListRowTrailingScope())
   }
