@@ -8,7 +8,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { type Standing, StandingRow } from "@zoonk/learn/_components/standing-row";
+import { type Standing, StandingRowContent } from "@zoonk/learn/_components/standing-row";
 import {
   WEEK_DAY_CLASS,
   WEEK_ROW_CLASS,
@@ -109,14 +109,16 @@ function Row({ shot }: { shot: Shot }) {
         <ListRowTrailing>+50</ListRowTrailing>
       </ListRowButton>
 
-      <StandingRow
-        days={days}
-        localDate={new Date(MONDAY + shot.today * DAY_MS)}
-        markedDate={shot.marked ? new Date(MONDAY + SUNDAY * DAY_MS) : null}
-        standing={shot.standing}
-      >
-        {shot.words}
-      </StandingRow>
+      <ListRowButton>
+        <StandingRowContent
+          days={days}
+          localDate={new Date(MONDAY + shot.today * DAY_MS)}
+          markedDate={shot.marked ? new Date(MONDAY + SUNDAY * DAY_MS) : null}
+          standing={shot.standing}
+        >
+          {shot.words}
+        </StandingRowContent>
+      </ListRowButton>
     </ListGroup>
   );
 }
