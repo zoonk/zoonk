@@ -64,6 +64,7 @@ const GENERATION_MODELS: { id: string; name: string }[] = [
   { id: "openai/gpt-5.4-mini", name: "gpt-5.4-mini" },
   { id: "meta/muse-ember", name: "muse-ember" },
   { id: "xiaomi/mimo-v2.6-pro", name: "mimo-v2.6-pro" },
+  { id: "xiaomi/mimo-v2.6-flash", name: "mimo-v2.6-flash" },
   { id: "moonshotai/kimi-k3.1-pro", name: "kimi-k3.1-pro" },
   { id: "spacexai/grok-4.7", name: "grok-4.7" },
   { id: "amazon/ergo-1.0", name: "ergo-1.0" },
