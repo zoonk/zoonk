@@ -1,6 +1,6 @@
 "use client";
 
-import { saveBuddyAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
+import { wearBuddyGlassesAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
 import { markCertificateShownAction } from "@/components/learn/certificate-actions";
 import { markMilestoneShownAction } from "@/components/learn/milestone-actions";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
@@ -24,9 +24,7 @@ export function MainStoryHost({
     markMilestoneShown: (milestoneId) => void markMilestoneShownAction(milestoneId),
     renderUpNext: (input) => <StoryUpNext {...input} />,
     soundsEnabled,
-    wearGlasses: buddy
-      ? (glasses) => saveBuddyAction({ glasses, kind: buddy.kind, name: buddy.name })
-      : undefined,
+    wearGlasses: buddy ? wearBuddyGlassesAction : undefined,
   };
 
   return <StoryHostProvider host={host}>{children}</StoryHostProvider>;
