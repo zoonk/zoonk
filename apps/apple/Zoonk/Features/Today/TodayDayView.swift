@@ -666,6 +666,8 @@ extension AppRouter {
   /// nothing: the screen the learner tapped on reads again.
   func openStudy(_ destination: StudyDestination) {
     switch destination {
+    case .blockStory(let block):
+      playback.show(readback: block)
     case .questionBlock(let blockID):
       playback.play(blockID: blockID)
     case .mindMapReview:
@@ -712,7 +714,7 @@ extension StudyDestination {
       .mistakePractice(.block(blockID))
     case .pattern(let patternID, let sessionID, let blockID):
       .pattern(patternId: patternID, inDay: true, sessionId: sessionID, blockId: blockID)
-    case .questionBlock, .session, .lessonWait, .today, .changed:
+    case .blockStory, .questionBlock, .session, .lessonWait, .today, .changed:
       nil
     }
   }

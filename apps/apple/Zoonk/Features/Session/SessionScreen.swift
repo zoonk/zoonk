@@ -22,7 +22,7 @@ struct SessionScreen: View {
 
   private var skipSource: StudySkipSource? {
     let playback = router.playback
-    let sessionID = today.sessionID
+    let sessionID = playback.readback?.sessionID ?? today.sessionID
     let isStopped = sessionID.map { playback.stoppedSessionID == $0 } ?? false
     guard summarySessionID == nil, !isStopped, !showsStoryBeat,
       playback.moment?.sessionCompleted != true
@@ -88,7 +88,9 @@ struct SessionScreen: View {
             if let summarySessionID {
               SessionSummaryView(sessionID: summarySessionID, stopped: false, isExplicit: true)
                 .loads(store.session(id: summarySessionID), refreshable: false)
-            } else if let sessionID = playback.moment?.sessionId ?? today.sessionID {
+            } else if let sessionID = playback.moment?.sessionId
+              ?? playback.readback?.sessionID ?? today.sessionID
+            {
               SessionContent(sessionID: sessionID)
             } else if let view = today.day, view.session.nextBlock != nil {
               // A day not opened yet shows its next step as Today read it; Start opens the day.
@@ -162,6 +164,9 @@ private struct SessionContent: View {
         if stopped || day.nextBlock == nil {
           SessionSummaryView(sessionID: sessionID, stopped: stopped)
             .id(sessionID)
+        } else if let readback = playback.readback {
+          SessionStoryReadback(day: day, block: readback)
+            .id(readback)
         } else {
           NextStopView(
             day: day, sessionID: sessionID, goalID: day.goalId ?? today.day?.goal.id, story: nil)
@@ -196,6 +201,38 @@ private struct SessionContent: View {
     case .empty, .failed:
       return nil
     }
+  }
+}
+
+private struct SessionStoryReadback: View {
+  @Environment(StudySessionStore.self) private var store
+  @Environment(TodayStore.self) private var today
+
+  let day: StudyDay
+  let block: CompletedStudyBlock
+
+  var body: some View {
+    let resource = store.blockStory(block)
+
+    Group {
+      switch resource.state {
+      case .loaded(let story) where !story.shownBeats.isEmpty:
+        Story(
+          beats: story.shownBeats, goalID: day.goalId, live: false,
+          end: { end in AnyView(upNext(end)) })
+      case .idle, .loading:
+        ProgressView()
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+      case .loaded, .failed, .empty:
+        upNext(nil)
+      }
+    }
+    .loads(resource, refreshable: false)
+  }
+
+  private func upNext(_ story: StoryEnd?) -> some View {
+    NextStopView(
+      day: day, sessionID: block.sessionID, goalID: day.goalId ?? today.day?.goal.id, story: story)
   }
 }
 
