@@ -123,7 +123,11 @@ async function settledPlaces() {
     () => {
       const next = signature(readPlaces());
       const isStill = next !== "" && next === last;
-      const isLoading = document.querySelector("[data-slot=activity-canvas-skeleton]") !== null;
+
+      const isLoading =
+        document.querySelector(
+          "[data-slot=activity-canvas-skeleton], [data-slot=activity-canvas] [data-slot=skeleton]",
+        ) !== null;
 
       last = next;
 
