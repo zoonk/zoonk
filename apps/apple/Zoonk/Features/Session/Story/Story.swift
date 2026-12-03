@@ -209,7 +209,7 @@ struct Story: View {
         ) {
           Task {
             isWearing = true
-            _ = await buddyStore.save(glasses)
+            _ = await buddyStore.wear(glasses)
             isWearing = false
             leave()
           }
@@ -225,14 +225,13 @@ struct Story: View {
   }
 
   /// New glasses the learner can put on the buddy here, until they choose.
-  private func glassesChoice(_ beat: StoryBeat) -> BuddyChoice? {
+  private func glassesChoice(_ beat: StoryBeat) -> BuddyGlasses? {
     guard !glassesChosen, case .milestone(let milestone) = beat,
       milestone.milestoneKind == "glasses",
-      let glasses = BuddyGlasses(rawValue: milestone.key),
-      let summary = learner.summary.value, summary.buddy.kind != .unrecognized
+      let glasses = BuddyGlasses(rawValue: milestone.key), glasses != .unrecognized
     else { return nil }
 
-    return BuddyChoice(kind: summary.buddy.kind, name: summary.buddyName, glasses: glasses)
+    return glasses
   }
 
   // MARK: - Walk

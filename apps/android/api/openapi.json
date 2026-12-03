@@ -29128,6 +29128,19 @@
               }
             ]
           },
+          "buddyGlasses": {
+            "description": "The glasses to wear, overriding the glasses in the buddy choice",
+            "type": "string",
+            "enum": [
+              "round",
+              "star",
+              "aviator",
+              "catEye",
+              "retro",
+              "monocle"
+            ],
+            "x-zoonk-closed-enum": true
+          },
           "homeCountry": {
             "description": "Where the learner lives. It starts as the country they signed in from and they can change it; null clears it, and the next sign-in fills it again. Used for new goals and personal examples, never for prices; existing plans keep their content country.",
             "nullable": true,
