@@ -98,7 +98,7 @@ fun StoryUpNext(
                             busy = move.pending == SessionStep.Continue,
                             onClick = {
                                 queue.goalId?.let { reviewStarts.note(step, it) }
-                                mover.continueSession()
+                                mover.continueWith { app.studyOpener.startShownBlock(queue.sessionId, queue.localDate, next.block) }
                             },
                             modifier = main,
                             enabled = !move.busy,

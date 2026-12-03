@@ -3,6 +3,7 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getStudyReminderCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getSession } from "../users/get-session";
+import { canOfferReminder } from "./_utils/reminder-offer";
 import { findDefaultReminderTime } from "./_utils/study-reminder-view";
 import { type StudyReminderOfferClaimInput } from "./study-reminder-contract";
 
@@ -20,15 +21,15 @@ export async function claimStudyReminderOffer(
 
   const claimed = await writeLearnerChange({ userId }, async (tx) => {
     const current = await tx.studyReminder.findUnique({
-      select: { offeredAt: true },
+      include: { pushSession: { select: { expiresAt: true } } },
       where: { userId },
     });
 
-    if (current?.offeredAt) {
+    const offeredAt = new Date();
+
+    if (!canOfferReminder({ now: offeredAt, reminder: current })) {
       return unchanged(false);
     }
-
-    const offeredAt = new Date();
 
     await tx.studyReminder.upsert({
       create: {

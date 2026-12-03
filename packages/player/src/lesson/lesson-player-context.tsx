@@ -56,7 +56,10 @@ export type LessonCompletionSlotProps = {
 };
 
 /** A saved lesson's end tells its story, which draws the header: `menu` goes at that header's end. */
-export type LessonEndSlotProps = LessonCompletionSlotProps & { menu: ReactNode };
+export type LessonEndSlotProps = LessonCompletionSlotProps & {
+  menu: ReactNode;
+  soundsEnabled: boolean;
+};
 
 type LessonReportTarget = { contentId: string; contentKind: "step" };
 
@@ -65,7 +68,7 @@ export type LessonPlayerSlots = {
   /** The host's own end keeps the lesson's header instead of telling the lesson's story. */
   completionKeepsHeader?: boolean;
   /** The host's providers around the lesson's story: where it marks, links and plays from. */
-  completionProviders?: (story: ReactNode) => ReactNode;
+  completionProviders?: (story: ReactNode, soundsEnabled: boolean) => ReactNode;
   /**
    * The host's end titles the screen with the lesson's own name, so the header keeps that name for
    * screen readers only while the end shows.

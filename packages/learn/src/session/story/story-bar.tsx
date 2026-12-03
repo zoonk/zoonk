@@ -10,10 +10,13 @@ import {
   QuestionMainAction,
   QuestionSecondAction,
 } from "../../_components/question-actions";
+import { ChangeSaveError } from "../../_components/save-error";
 import { TaskActionBar } from "../../_components/task-layout";
+import { useStillMounted } from "../../_utils/use-still-mounted";
 import { toBuddyGlasses } from "../../ceremonies/use-ceremony-copy";
 import { LearnLink } from "../../learn-link";
 import { NextStepFailed } from "../action-failed";
+import { useSessionAction } from "../use-session-action";
 import { type StoryBeat } from "./story-beats";
 import { type StoryLink } from "./story-frame";
 import { useStoryHost } from "./story-host";
@@ -25,7 +28,7 @@ const SECOND_LINK_CLASS = cn(
 
 function useGlassesChoice({ beat, onNext }: { beat: StoryBeat | undefined; onNext: () => void }) {
   const host = useStoryHost();
-  const [pending, setPending] = useState(false);
+  const stillMounted = useStillMounted();
 
   const glasses =
     beat?.kind === "milestone" && beat.milestoneKind === "glasses"
@@ -34,19 +37,35 @@ function useGlassesChoice({ beat, onNext }: { beat: StoryBeat | undefined; onNex
 
   const wear = glasses && host?.wearGlasses ? host.wearGlasses : null;
 
-  if (!glasses || !wear) {
-    return null;
+  const save = useSessionAction({
+    action: async () => {
+      const saved = Boolean(wear && glasses && (await wear(glasses).catch(() => false)));
+
+      if (saved && stillMounted()) {
+        onNext();
+      }
+
+      return saved;
+    },
+  });
+
+  return wear ? save : null;
+}
+
+function barNote({
+  glassesFailed,
+  failed,
+  lastNote,
+}: {
+  glassesFailed: boolean | undefined;
+  failed: boolean;
+  lastNote: React.ReactNode;
+}) {
+  if (glassesFailed) {
+    return <ChangeSaveError />;
   }
 
-  return {
-    pending,
-    wear: async () => {
-      setPending(true);
-      await wear(glasses).catch(() => false);
-      setPending(false);
-      onNext();
-    },
-  };
+  return failed ? <NextStepFailed /> : lastNote;
 }
 
 /** An earned screen's bar: Back, the screen's own second action, then Continue or the story's last links. */
@@ -82,11 +101,15 @@ export function BeatBar({
   const glasses = chosen ? null : choice;
 
   return (
-    <TaskActionBar note={failed ? <NextStepFailed /> : lastNote}>
+    <TaskActionBar note={barNote({ failed, glassesFailed: glasses?.failed, lastNote })}>
       <QuestionActions>
-        <QuestionBack disabled={!canGoBack} onClick={onBack} />
+        <QuestionBack disabled={!canGoBack || glasses?.isPending} onClick={onBack} />
 
-        {glasses && <QuestionSecondAction onClick={leave}>{t("Not now")}</QuestionSecondAction>}
+        {glasses && (
+          <QuestionSecondAction disabled={glasses.isPending} onClick={leave}>
+            {t("Not now")}
+          </QuestionSecondAction>
+        )}
 
         {secondAction}
 
@@ -101,8 +124,8 @@ export function BeatBar({
         ) : (
           <QuestionMainAction
             action="continue"
-            busy={busy || Boolean(glasses?.pending)}
-            onPress={glasses ? () => void glasses.wear() : onNext}
+            busy={busy || Boolean(glasses?.isPending)}
+            onPress={glasses ? glasses.run : onNext}
           >
             {glasses
               ? t({

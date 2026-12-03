@@ -6,6 +6,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -31,6 +32,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -229,6 +231,25 @@ class LessonEndScreenshots {
     @Test
     @Config(qualifiers = TABLET)
     fun tabletPlanReveal() = capture("lessonend-plan-reveal-tablet", PLAN_REVEAL, LessonEnding(inSession = true))
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun dismissLevelOfferPhone() = captureDismissedOffer("level-check-dismissed-phone")
+
+    @Test
+    @Config(qualifiers = "w800dp-h920dp-night-xhdpi", fontScale = 2f)
+    fun dismissLevelOfferExpanded() = captureDismissedOffer("level-check-dismissed-expanded-dark-font200")
+
+    private fun captureDismissedOffer(name: String) {
+        val player = LessonPlayerHarness(compose) { temporary.newFolder() }
+        player.play(steps) { completion = LEVEL_CHECK }
+        listOf("Right", "Check", "Continue", "Continue", "Continue", "Continue", "Continue").forEach {
+            compose.onNodeWithText(it).tapForRender()
+        }
+        write("$name-before", compose.onRoot().captureRender().asAndroidBitmap())
+        compose.onNodeWithText("Not now").tapForRender()
+        write(name, compose.onRoot().captureRender().asAndroidBitmap())
+    }
 
     @Test
     @Config(qualifiers = PHONE)

@@ -430,6 +430,31 @@ class LessonPlayerFlowTest {
     }
 
     @Test
+    fun dismissingTheOnlyFollowUpReturnsToTheLessonEndWithAnExit() {
+        val goalId = harness.chapterKey.goalId
+        play(listOf(checkStep("quiz"), summaryStep("end"))) {
+            completion =
+                COMPLETION.replace(
+                    """"studyBlock":null""",
+                    """"studyBlock":null,"placementOffer":{"kind":"quick","goalId":"$goalId"}""",
+                )
+        }
+
+        tap("Right")
+        tap("Check")
+        tap("Continue")
+        tap("Continue")
+        tap("Continue")
+        tap("Not now")
+
+        rule.onNodeWithText("Lesson complete").assertIsDisplayed()
+        assertEquals(listOf(RUN_ID), api.dismissedOffers)
+        rule.onNodeWithText("Next lesson").assertIsEnabled()
+        tap("Back to chapter")
+        assertEquals(1, closed)
+    }
+
+    @Test
     fun aFinishThatFailedTriesAgainWhenTheLessonComesBack() {
         play(listOf(checkStep("quiz"), summaryStep("end"))) { completeFailures = 1 }
 

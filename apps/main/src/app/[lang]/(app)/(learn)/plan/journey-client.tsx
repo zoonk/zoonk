@@ -5,10 +5,8 @@ import {
   setGoalStatusAction,
 } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
-import {
-  claimCourseCertificateAction,
-  markCertificateShownAction,
-} from "@/components/learn/certificate-actions";
+import { claimCourseCertificateAction } from "@/components/learn/certificate-actions";
+import { recordCertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { getGoalBasesAdvice } from "@/lib/goals/goal-bases-advice";
@@ -250,26 +248,34 @@ export function JourneyClient({
   const arrival = useArrivalChoice();
   const outlineActions = useTopicOutlineActions(goalId);
 
-  /**
-   * The claim opens what it wrote: the new certificate's page, or Certificates for several. They
-   * count as seen from here, so the next task's story doesn't award them again.
-   */
   const claimCertificates = async () => {
-    const held = await claimCourseCertificateAction(goalId);
-    const unshown = (held ?? []).filter((facts) => facts.shownAt === null);
-    const [first] = unshown;
+    const here = openingHere();
+    const result = await answerHere(claimCourseCertificateAction(goalId), here);
 
-    if (!held) {
+    if (result === "left") {
+      return true;
+    }
+
+    if (result === "failed" || !result.answer) {
       return false;
     }
+
+    const unshown = result.answer.filter((facts) => facts.shownAt === null);
+    const [first] = unshown;
 
     if (!first) {
       router.refresh();
       return true;
     }
 
-    await Promise.all(unshown.map((facts) => markCertificateShownAction(facts.code)));
-    router.push(unshown.length > 1 ? "/certificates" : getCertificatePath(first.code));
+    const destination = unshown.length > 1 ? "/certificates" : getCertificatePath(first.code);
+    router.push(destination);
+
+    recordCertificateClaimArrival(
+      destination,
+      unshown.map((facts) => facts.code),
+    );
+
     return true;
   };
 

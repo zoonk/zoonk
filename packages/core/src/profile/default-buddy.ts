@@ -20,7 +20,7 @@ export function resolveProfileBuddy(
   profile: Pick<UserLearningProfile, "buddyGlasses" | "buddyKind" | "buddyName"> | null,
 ): ResolvedBuddy {
   if (!profile?.buddyKind) {
-    return DEFAULT_BUDDY;
+    return { ...DEFAULT_BUDDY, glasses: profile?.buddyGlasses ?? DEFAULT_BUDDY.glasses };
   }
 
   return {

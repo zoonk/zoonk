@@ -33,6 +33,12 @@ export type StoryOpening = {
   returned: boolean;
 };
 
+function LastDetail({ children }: { children: React.ReactNode }) {
+  return (
+    children && <div className="row-start-6 mt-4 w-full self-start text-start">{children}</div>
+  );
+}
+
 /**
  * What a finished task earned, one screen per beat in the order core sent them, then `renderEnd`'s
  * screen (Up next, or a lesson's own end) or `onDone` where the app goes somewhere else. A result
@@ -49,6 +55,7 @@ export function Story({
   headless = false,
   hosted = false,
   lastActions,
+  lastDetail,
   lastNote,
   link,
   live,
@@ -70,6 +77,7 @@ export function Story({
   hosted?: boolean;
   /** The last screen's own actions in place of Continue, where the story ends on links. */
   lastActions?: React.ReactNode;
+  lastDetail?: React.ReactNode;
   /** A note over `lastActions`, such as one of them failing. */
   lastNote?: React.ReactNode;
   /** The host's own link where the story runs outside the app's frame (a lesson). */
@@ -106,7 +114,11 @@ export function Story({
   const { index } = position;
   const beat = beats[index];
   const stage = useTitleFocus(index);
-  const isLast = index === last && !renderEnd;
+
+  const ending =
+    index === last && !renderEnd
+      ? { actions: lastActions, detail: lastDetail, note: lastNote }
+      : {};
 
   const dots = total > 1 ? <StepDots current={lead + index} total={total} /> : null;
 
@@ -141,8 +153,8 @@ export function Story({
           canGoBack={index > 0 || hasOpening}
           failed={done.failed}
           key={beat.id}
-          lastActions={isLast ? lastActions : null}
-          lastNote={isLast && lastNote}
+          lastActions={ending.actions}
+          lastNote={ending.note}
           link={link}
           onBack={() => go(index - 1)}
           onNext={() => (index < last ? go(index + 1) : done.run())}
@@ -159,6 +171,7 @@ export function Story({
       <CelebrationScope play={position.arrives}>
         <Stage data-beat={beat.kind} key={beat.id} ref={stage}>
           <BeatScreen arrives={position.arrives} beat={beat} facts={facts} />
+          <LastDetail>{ending.detail}</LastDetail>
         </Stage>
       </CelebrationScope>
     </StoryFrame>

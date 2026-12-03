@@ -1,3 +1,4 @@
+import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PublicPage } from "@/components/public/public-page";
@@ -14,7 +15,11 @@ import { CertificateGate, CertificateVerified } from "@zoonk/learn/certificates/
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { PageTop } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { getCertificateLinks, getCertificateName } from "@zoonk/utils/certificate-links";
+import {
+  getCertificateLinks,
+  getCertificateName,
+  getCertificatePath,
+} from "@zoonk/utils/certificate-links";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -108,6 +113,7 @@ async function CertificateBody({ params }: Props) {
   if (read.locked) {
     return (
       <section className="bg-ground flex flex-1 flex-col">
+        <CertificateClaimArrival destination={getCertificatePath(facts.code)} />
         <div className={CERTIFICATE_TOP_CLASS}>
           <CertificateGate facts={facts} href="/certificates" />
         </div>
@@ -119,12 +125,15 @@ async function CertificateBody({ params }: Props) {
   }
 
   return (
-    <CertificateView
-      facts={facts}
-      links={getLinks(facts)}
-      owner={read.owner}
-      startHref={facts.courseId ? getCourseStartHref({ courseId: facts.courseId }) : null}
-    />
+    <>
+      {read.owner && <CertificateClaimArrival destination={getCertificatePath(facts.code)} />}
+      <CertificateView
+        facts={facts}
+        links={getLinks(facts)}
+        owner={read.owner}
+        startHref={facts.courseId ? getCourseStartHref({ courseId: facts.courseId }) : null}
+      />
+    </>
   );
 }
 

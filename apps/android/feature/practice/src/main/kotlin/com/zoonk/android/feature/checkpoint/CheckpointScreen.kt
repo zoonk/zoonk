@@ -95,7 +95,10 @@ import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.story.MeterSize
 import com.zoonk.android.feature.story.MomentBuddy
+import com.zoonk.android.feature.story.ShieldPlates
+import com.zoonk.android.feature.story.ShieldRings
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryBeat
 import com.zoonk.android.feature.story.StoryOpening
@@ -658,21 +661,7 @@ private fun ShowdownResult(
                 OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_review)) }
             }
         },
-        duelScreen = { beat, buddy, arrives ->
-            DuelShowdown(
-                DuelShowdownFacts(
-                    won = beat.won,
-                    correct = beat.correct,
-                    answered = beat.answered,
-                    passMark = beat.passMark,
-                    brainPower = beat.brainPower,
-                    badge = beat.badge,
-                    rematch = rematch.takeUnless { beat.won },
-                ),
-                buddy,
-                arrives,
-            )
-        },
+        duelRematch = rematch,
     )
 
     if (reviewing) {
