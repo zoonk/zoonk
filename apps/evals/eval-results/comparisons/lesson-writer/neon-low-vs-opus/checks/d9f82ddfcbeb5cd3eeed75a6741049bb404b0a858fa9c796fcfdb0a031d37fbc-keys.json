@@ -1,0 +1,12 @@
+{
+  "caseId": "pt-glicolise-from-slides",
+  "costUsd": 0.031104,
+  "name": "answer keys",
+  "passed": 1,
+  "problems": [
+    "{\"itemLocator\":\"screens[4]\",\"keyedAnswer\":\"No citoplasma\",\"kind\":\"factualError\",\"workedAnswer\":\"“No citoplasma” is correct, but the explanation calls the cytoplasm the liquid part of the cell. Glycolysis occurs in the cytosol, the fluid component of the cytoplasm; the cytoplasm also includes organelles.\"}"
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 2
+}

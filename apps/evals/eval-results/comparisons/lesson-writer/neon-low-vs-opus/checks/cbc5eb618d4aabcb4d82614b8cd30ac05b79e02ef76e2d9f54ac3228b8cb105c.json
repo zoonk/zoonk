@@ -1,0 +1,15 @@
+{
+  "blockingProblems": [
+    "Screen 2: Its words point at a chart, but it shows none: give it a `visual` of kind chart or plot with the data, or an `image` of it when the app can't draw it (a pie chart)."
+  ],
+  "caseId": "pt-demanda-ovos-deslocamento",
+  "costUsd": 0,
+  "name": "code checks",
+  "passed": 5,
+  "problems": [
+    "Screen 2: Its words point at a chart, but it shows none: give it a `visual` of kind chart or plot with the data, or an `image` of it when the app can't draw it (a pie chart)."
+  ],
+  "run": 1,
+  "side": "incumbent",
+  "total": 6
+}

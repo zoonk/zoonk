@@ -63,7 +63,9 @@ const [defaultModel, sharedLessonModel] = WRITER_MODELS;
  * Haiku 5.5 at high reasoning ($14/1k) about the same, but Terra led accuracy 9.20 to 8.27. On 10
  * lessons, 2 runs each (2 Dec 2026), Ergo 1.0 cost $56/1k to Terra's $24/1k and 4 of its runs had
  * a wrong fact in a check (one with no correct option) to Terra's 1, so it can't win a personal
- * lesson.
+ * lesson. On those lessons (`neon-low-vs-opus`), Gemini 4 Neon at low reasoning cost $117/1k to
+ * Opus's $229/1k with 31 weighted problems to 35, but readers found Opus more engaging 40 to 10
+ * and 8 of 10 cases stayed unresolved, so Opus keeps writing until the owner reads them blind.
  * On 18 shared lessons (18 Nov 2026), a blind Gemini judge tied GPT-6.2 Sol with Opus (+0.05 for
  * Opus, ±0.33; Opus more engaging, Sol better checks) at $41/1k against $201/1k and half the wait,
  * but a Sol-written lesson is reviewed by Opus, which caught 2 of the 6 errors Astra caught, so

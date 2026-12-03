@@ -1,0 +1,13 @@
+{
+  "caseId": "pt-precisao-sensores",
+  "costUsd": 0.0654,
+  "name": "answer keys",
+  "passed": 4,
+  "problems": [
+    "{\"itemLocator\":\"screens[4]\",\"keyedAnswer\":\"P é mais preciso, e Q tem o resultado central mais exato.\",\"kind\":\"factualError\",\"workedAnswer\":\"The selection is correct, but one explanation gives P’s center as 5.30 V without noting any rounding. The midpoint of its extremes is (5.30 + 5.31)/2 = 5.305 V. Q’s midpoint is exactly 5.00 V.\"}",
+    "{\"itemLocator\":\"screens[5]\",\"keyedAnswer\":\"O sensor D, porque suas leituras ficam bem agrupadas, mas afastadas de 100,0 g.\",\"kind\":\"factualError\",\"workedAnswer\":\"D is correct: its readings span only 0.2 g, and their midpoint is 3.1 g above the reference. The explanation overstates this as a constant deviation. The observed deviations are +3.0, +3.1 and +3.2 g; they suggest a bias worth investigating but do not establish a constant bias.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 6
+}

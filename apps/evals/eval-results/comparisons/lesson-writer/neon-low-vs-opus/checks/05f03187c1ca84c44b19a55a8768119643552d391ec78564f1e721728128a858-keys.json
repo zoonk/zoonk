@@ -1,0 +1,12 @@
+{
+  "caseId": "pt-patrimonio-liquido-dense-brief",
+  "costUsd": 0.07256,
+  "name": "answer keys",
+  "passed": 2,
+  "problems": [
+    "{\"itemLocator\":\"screens[5]\",\"keyedAnswer\":\"R$ 3.000, porque a dívida maior é descontada\",\"kind\":\"factualError\",\"workedAnswer\":\"The key is correct: R$ 8.000 − R$ 5.000 = R$ 3.000. Option B’s feedback incorrectly says that adding the debt gives R$ 10.000. Adding it would give R$ 8.000 + R$ 5.000 = R$ 13.000.\"}"
+  ],
+  "run": 1,
+  "side": "incumbent",
+  "total": 3
+}
