@@ -16,7 +16,7 @@ struct ExamSheetRow<Content: View>: View {
     Button {
       isOpen = true
     } label: {
-      ListRow(title) {
+      ListRow(title, valuePart: (trailing ?? tag).map(RowValuePart.text) ?? .inferred) {
         RowSymbol(systemImage)
       } trailing: {
         if let trailing {

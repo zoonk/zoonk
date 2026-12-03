@@ -86,7 +86,7 @@ struct StandingRow<Content: View>: View {
   var body: some View {
     if let action {
       Button(action: action) {
-        ListRow(Text(title)) {
+        ListRow(Text(title), valuePart: .glyphs) {
           StandingMark(standing: standing)
         } trailing: {
           rings
@@ -95,7 +95,7 @@ struct StandingRow<Content: View>: View {
       }
       .tint(.primary)
     } else {
-      SheetRow(title: Text(title), isOpen: $isOpen, onDismiss: onDismiss) {
+      SheetRow(title: Text(title), isOpen: $isOpen, onDismiss: onDismiss, valuePart: .glyphs) {
         StandingMark(standing: standing)
       } trailing: {
         rings

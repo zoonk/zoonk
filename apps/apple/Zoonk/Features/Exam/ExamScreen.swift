@@ -1198,31 +1198,12 @@ private struct ExamAreaRow: View {
   let color: ExamAreaColor
   let share: Double
 
-  @ScaledMetric(relativeTo: .caption) private var meterWidth = 80.0
-
   var body: some View {
-    AccessibilityStack(spacing: 12, stackedSpacing: 6) {
-      HStack(spacing: 12) {
-        AreaDot(color: color)
-
-        Text(name)
-          .typeStyle(.rowTitle)
-          .foregroundStyle(Color(.foreground))
-          .frame(maxWidth: .infinity, alignment: .leading)
-      }
-
-      HStack(spacing: 16) {
-        Meter(value: min(max(share, 0), 1), fill: .success)
-          .frame(width: meterWidth)
-          .accessibilityHidden(true)
-
-        Text(share.formatted(.percent.locale(.appLanguage)))
-          .typeStyle(.data)
-          .foregroundStyle(Color(.foreground))
-          .frame(minWidth: 36, alignment: .trailing)
-      }
+    StatRow(title: Text(name), value: share.formatted(.percent.locale(.appLanguage))) {
+      AreaDot(color: color)
+    } drawing: {
+      StatRowMeter(share: min(max(share, 0), 1), color: .success)
     }
-    .accessibilityElement(children: .combine)
   }
 }
 

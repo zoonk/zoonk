@@ -200,7 +200,9 @@ struct StatRow<Mark: View, Drawing: View>: View {
   }
 
   private var row: some View {
-    ListRow(title) {
+    let amount = Text(verbatim: value)
+
+    return ListRow(title, valuePart: .declared) {
       mark
         .frame(width: markWidth, alignment: isStacked ? .leading : .center)
     } trailing: {
@@ -210,7 +212,8 @@ struct StatRow<Mark: View, Drawing: View>: View {
             .frame(width: 80)
         }
 
-        Text(verbatim: value)
+        amount
+          .layoutPart(.value, text: amount)
           .typeStyle(.rowTitle)
           .foregroundStyle(Color(.foreground))
           // Beside the words, every value as wide as the widest, so the drawings end on one

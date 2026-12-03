@@ -20,13 +20,16 @@ struct LimitRow<Action: View>: View {
       HStack(spacing: 12) {
         lead
         Spacer(minLength: 0)
-        trailing.fixedSize()
+        trailing(stacked: false).fixedSize()
       }
+      .layoutRow(.listGroup)
 
       VStack(alignment: .leading, spacing: 8) {
         lead
-        trailing.padding(.leading, 28)
+        trailing(stacked: true).padding(.leading, 28)
       }
+      .layoutStacks(true)
+      .layoutRow(.listGroup)
     }
     .frame(minHeight: 44)
     .accessibilityElement(children: .contain)
@@ -38,6 +41,7 @@ struct LimitRow<Action: View>: View {
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
         .frame(width: 16)
+        .layoutPart(.mark, words: false)
         .accessibilityHidden(true)
 
       words
@@ -51,13 +55,13 @@ struct LimitRow<Action: View>: View {
   @ViewBuilder
   private var words: some View {
     if let label {
-      label.accessibilityLabel(said ?? label)
+      label.layoutPart(.label, text: label).accessibilityLabel(said ?? label)
     } else if let said {
-      said
+      said.layoutPart(.label, text: said)
     }
   }
 
-  private var trailing: some View {
+  private func trailing(stacked: Bool) -> some View {
     HStack(spacing: 12) {
       if let allowance {
         AllowanceCells(allowance: allowance)
@@ -65,12 +69,17 @@ struct LimitRow<Action: View>: View {
 
       if let when {
         when
+          .layoutPart(.value, text: when)
           .typeStyle(.data)
           .foregroundStyle(Color(.foreground))
           .accessibilityHidden(said != nil)
       }
 
-      action
+      if stacked {
+        action
+      } else {
+        action.layoutPart(.end, words: false)
+      }
     }
   }
 }

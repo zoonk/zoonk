@@ -227,6 +227,7 @@ struct TodaySessionSection: View {
     Menu(content: actions) {
       Image(systemName: "ellipsis")
         .foregroundStyle(.mutedForeground)
+        .layoutPart(.end, words: false)
         .frame(width: 44, height: 44, alignment: .trailing)
         .contentShape(.rect)
         .padding(.vertical, -12)
@@ -535,7 +536,10 @@ struct BlockRow: View {
   var failed = false
 
   var body: some View {
-    RowLayout(alignment: failed ? .firstTextBaseline : .center) {
+    RowLayout(
+      alignment: failed ? .firstTextBaseline : .center,
+      valuePart: isLocked ? .glyphs : .text(Text(studyDuration(minutes: block.estimatedMinutes)))
+    ) {
       mark
     } words: {
       VStack(alignment: .leading, spacing: 2) {

@@ -749,18 +749,20 @@ private struct MockAreaSection: View {
   /// the row.
   @ViewBuilder
   private func row(_ area: MockResult.Area) -> some View {
-    let name = Text(area.name).fontWeight(.medium)
+    let name = Text(area.name)
 
     Group {
       if isStacked {
         VStack(alignment: .leading, spacing: 8) {
           HStack(spacing: 12) {
             AreaDot(color: area.colorKey)
+              .layoutPart(.mark, words: false)
             Spacer(minLength: 8)
             figure(area)
           }
 
           name
+            .layoutPart(.label, text: name)
 
           if let score = area.score {
             BandScale(
@@ -770,8 +772,10 @@ private struct MockAreaSection: View {
       } else {
         HStack(spacing: 12) {
           AreaDot(color: area.colorKey)
+            .layoutPart(.mark, words: false)
 
           name
+            .layoutPart(.label, text: name)
             .frame(maxWidth: .infinity, alignment: .leading)
 
           if let score = area.score {
@@ -786,22 +790,29 @@ private struct MockAreaSection: View {
         }
       }
     }
+    .typeStyle(.rowTitle)
+    .layoutStacks(isStacked)
+    .layoutRow(.listGroup)
     .accessibilityElement(children: .combine)
   }
 
   private func figure(_ area: MockResult.Area) -> some View {
-    Group {
+    let amount: Text = {
       if let score = area.score {
-        Text(MockLabels.range(low: score.low, high: score.high))
-      } else {
-        Text(
-          "\(MockLabels.number(area.correct)) of \(area.total)", tableName: "Mock",
-          comment: "An area's right answers")
+        return Text(MockLabels.range(low: score.low, high: score.high))
       }
-    }
-    .typeStyle(.data)
-    .foregroundStyle(Color(.foreground))
-    .fixedSize()
+
+      return Text(
+        "\(MockLabels.number(area.correct)) of \(area.total)", tableName: "Mock",
+        comment: "An area's right answers")
+    }()
+
+    return
+      amount
+      .layoutPart(.value, text: amount)
+      .typeStyle(.data)
+      .foregroundStyle(Color(.foreground))
+      .fixedSize()
   }
 }
 

@@ -9,17 +9,23 @@ struct SettingToggle: View {
   var systemImage: String?
 
   var body: some View {
-    Toggle(isOn: isOn) {
+    ListRow(title, description: description, valuePart: .declared, hasMark: systemImage != nil) {
       if let systemImage {
-        ListRow(title, description: description) {
-          RowSymbol(systemImage)
-        } trailing: {
-          EmptyView()
+        RowSymbol(systemImage)
+      }
+    } trailing: {
+      Toggle(isOn: isOn) { title }
+        .labelsHidden()
+        .tint(.success)
+        .layoutPart(.end, words: false)
+    }
+    .accessibilityRepresentation {
+      Toggle(isOn: isOn) {
+        VStack(alignment: .leading) {
+          title
+          if let description { description }
         }
-      } else {
-        ListRow(title, description: description)
       }
     }
-    .tint(.success)
   }
 }

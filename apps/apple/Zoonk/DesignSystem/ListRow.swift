@@ -1,5 +1,21 @@
 import SwiftUI
 
+enum RowValuePart {
+  case inferred
+  case text(Text)
+  case glyphs
+  case declared
+
+  @ViewBuilder func report(_ content: some View) -> some View {
+    switch self {
+    case .inferred: content.layoutPart(.value)
+    case .text(let text): content.layoutPart(.value, text: text)
+    case .glyphs: content.layoutPart(.value, words: false)
+    case .declared: content
+    }
+  }
+}
+
 /// Main's `ListRow`: a leading mark, a title over an optional description, and quiet data at its
 /// end, which goes under the words once content stacks, as main's and Android's rows wrap it. It's
 /// a row's content, so a `NavigationLink` or a `Button` around it keeps the row's chevron and press.
@@ -12,13 +28,16 @@ struct ListRow<Leading: View, Trailing: View>: View {
   var descriptionFacts: [String]
   var alignment = VerticalAlignment.center
   var stackedLeadingSpacing: CGFloat?
+  var valuePart: RowValuePart
+  var hasMark: Bool
   @ViewBuilder let leading: Leading
   @ViewBuilder let trailing: Trailing
 
   init(
     _ title: some PageTitleSource, number: Int? = nil, description: Text? = nil,
     descriptionFacts: [String] = [], alignment: VerticalAlignment = .center,
-    stackedLeadingSpacing: CGFloat? = nil,
+    stackedLeadingSpacing: CGFloat? = nil, valuePart: RowValuePart = .inferred,
+    hasMark: Bool? = nil,
     @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing
   ) {
     self.title = title.pageTitleText
@@ -28,14 +47,16 @@ struct ListRow<Leading: View, Trailing: View>: View {
     self.descriptionFacts = descriptionFacts
     self.alignment = alignment
     self.stackedLeadingSpacing = stackedLeadingSpacing
+    self.valuePart = valuePart
+    self.hasMark = hasMark ?? (Leading.self != EmptyView.self)
     self.leading = leading()
     self.trailing = trailing()
   }
 
   var body: some View {
     RowLayout(
-      alignment: alignment, hasMark: Leading.self != EmptyView.self,
-      stackedMarkSpacing: stackedLeadingSpacing
+      alignment: alignment, hasMark: hasMark,
+      stackedMarkSpacing: stackedLeadingSpacing, valuePart: valuePart
     ) {
       leading
         .foregroundStyle(.mutedForeground)
@@ -101,6 +122,7 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
   var hasMark = Mark.self != EmptyView.self
   var stackedMarkSpacing: CGFloat?
   var piece = LayoutPiece.listGroup
+  var valuePart = RowValuePart.inferred
   @ViewBuilder let mark: Mark
   @ViewBuilder let words: Words
   @ViewBuilder let value: Value
@@ -150,8 +172,7 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
   }
 
   private var shownValue: some View {
-    value
-      .layoutPart(.value)
+    valuePart.report(value)
   }
 }
 

@@ -73,6 +73,7 @@ struct SheetRow<Leading: View, Trailing: View, Content: View, Footer: View>: Vie
   let title: Text
   @Binding var isOpen: Bool
   var onDismiss: (() -> Void)?
+  var valuePart = RowValuePart.inferred
   @ViewBuilder let leading: Leading
   @ViewBuilder let trailing: Trailing
   @ViewBuilder let content: Content
@@ -82,7 +83,7 @@ struct SheetRow<Leading: View, Trailing: View, Content: View, Footer: View>: Vie
     Button {
       isOpen = true
     } label: {
-      ListRow(title) {
+      ListRow(title, valuePart: valuePart) {
         leading
       } trailing: {
         trailing
@@ -103,12 +104,13 @@ struct SheetRow<Leading: View, Trailing: View, Content: View, Footer: View>: Vie
 extension SheetRow where Footer == EmptyView {
   init(
     title: Text, isOpen: Binding<Bool>, onDismiss: (() -> Void)? = nil,
+    valuePart: RowValuePart = .inferred,
     @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing,
     @ViewBuilder content: () -> Content
   ) {
     self.init(
-      title: title, isOpen: isOpen, onDismiss: onDismiss, leading: leading, trailing: trailing,
-      content: content
+      title: title, isOpen: isOpen, onDismiss: onDismiss, valuePart: valuePart,
+      leading: leading, trailing: trailing, content: content
     ) {
       EmptyView()
     }
