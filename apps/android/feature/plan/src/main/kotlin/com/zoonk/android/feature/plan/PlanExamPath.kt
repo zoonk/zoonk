@@ -89,7 +89,7 @@ private fun ExamPathPhase(
             edge = edge,
         )
         if (expanded) {
-            LessonsRow(phase, onOpen)
+            if (phase.lessonsTotal > 0) LessonsRow(phase, onOpen)
             phase.mocks.nextDate?.let { MockRow(page, it.toJavaLocalDate(), links, phase.mocks.nextPlanItemId, rail = RailState.Ahead) }
             phase.checkpoint?.let { CheckpointRow(page, phase, it, links, rail = RailState.Ahead) }
         }
