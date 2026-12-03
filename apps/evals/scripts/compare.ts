@@ -525,7 +525,7 @@ async function run() {
     return;
   }
 
-  await forecastResume(manifest, frozenEarlier);
+  await forecastResume(manifest, frozenEarlier || sealed !== null);
 
   if (
     manifest.requiresAnswerKeyCheck ||

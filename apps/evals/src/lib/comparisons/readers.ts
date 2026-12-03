@@ -7,6 +7,7 @@ import { describeStep } from "@zoonk/ai/provenance/task-provenance";
 import { Output, type UserContent, generateText } from "ai";
 import z from "zod";
 import { getCallCost } from "../cost";
+import { assertTakesNewRuns, getModelById } from "../models";
 import { toModelCall } from "../types";
 import { pricesFor } from "./reader-prices";
 import { type Comparison, type PacketOutput, type Reader, blindOutputs } from "./schemas";
@@ -375,6 +376,12 @@ export async function readPacket<T>({
 }) {
   if (reader.channel === "owner") {
     throw new Error("Import the owner’s blind read.");
+  }
+
+  const model = getModelById(reader.model);
+
+  if (model) {
+    assertTakesNewRuns(model);
   }
 
   if (reader.channel === "seat") {

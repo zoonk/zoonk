@@ -74,7 +74,8 @@ export async function prepare(options: PrepareOptions) {
   }
 
   const file = path.join(dir, "selection.json");
-  const frozen = (await readOptional(file, frozenSchema)) ?? (await freeze(options));
+  const saved = await readOptional(file, frozenSchema);
+  const frozen = saved ?? (await freeze(options));
 
   if (!frozen.provenanceVersion) {
     throw new Error(
@@ -96,6 +97,10 @@ export async function prepare(options: PrepareOptions) {
     throw new Error(
       "This selection requires generation. Use a new comparison ID to seal only saved outputs.",
     );
+  }
+
+  if (frozen.generate) {
+    await checkPendingGeneration({ dir, frozen, options, resumed: Boolean(saved) });
   }
 
   const currentGenerationSource =
@@ -385,6 +390,62 @@ async function freeze(options: PrepareOptions) {
 type Frozen = z.infer<typeof frozenSchema>;
 type Run = z.infer<typeof runSchema>;
 
+const runFile = (dir: string, { caseId, run }: Pick<Run, "caseId" | "run">) =>
+  path.join(dir, "runs", `${hash(JSON.stringify([caseId, run]))}.json`);
+
+// A resume can reach runs never generated. They take the same retirement check and, unless this
+// invocation confirms, the same forecast against its own limit that a first freeze takes.
+async function checkPendingGeneration({
+  dir,
+  frozen,
+  options,
+  resumed,
+}: {
+  dir: string;
+  frozen: Frozen;
+  options: PrepareOptions;
+  resumed: boolean;
+}) {
+  const sealed = await Promise.all(
+    frozen.slots.map((slot) => readOptional(runFile(dir, slot), runSchema)),
+  );
+
+  const runs = frozen.slots.map((slot, index) => sealed[index] ?? slot);
+
+  if (runs.every((run) => run.challenger || sealed.includes(run))) {
+    return;
+  }
+
+  assertTakesNewRuns(resolveModel(frozen.challengerModel));
+
+  if (!resumed || options.confirm) {
+    return;
+  }
+
+  const pending = runs.filter((run) => !sealed.includes(run));
+
+  const history = sealed.flatMap((run, index) =>
+    run?.challenger && !frozen.slots[index]?.challenger ? [run.challenger.costUsd] : [],
+  );
+
+  const blobs = new Map(
+    Object.entries(await readOutputs(dir, { controls: frozen.controls, runsCompared: runs })),
+  );
+
+  const [byReader, answerKeys] = await Promise.all([
+    forecastReads(frozen, runs, blobs, Boolean(frozen.variants.incumbent), true),
+    forecastKeySolves({ generate: true, manifest: frozen, slots: runs }),
+  ]);
+
+  confirmForecast({
+    answerKeys,
+    byReader,
+    confirm: false,
+    generation: generationForecast({ generate: true, history, slots: pending }),
+    limit: options.limit,
+  });
+}
+
 type SealInput = {
   currentGenerationSource?: string;
   dir: string;
@@ -409,12 +470,7 @@ async function sealRun({
   previous,
   task,
 }: SealInput & { planned: Run; previous: Run[] }) {
-  const saved = path.join(
-    dir,
-    "runs",
-    `${hash(JSON.stringify([planned.caseId, planned.run]))}.json`,
-  );
-
+  const saved = runFile(dir, planned);
   const existing = await readOptional(saved, runSchema);
 
   if (existing) {

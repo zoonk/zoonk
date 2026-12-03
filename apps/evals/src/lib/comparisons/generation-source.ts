@@ -6,7 +6,32 @@ import { hash, hashJson } from "./identity";
 const evalsDir = process.cwd();
 const root = path.resolve(evalsDir, "../..");
 const tasksDir = path.join(evalsDir, "src", "tasks");
-const fixtureDirs = ["data", "datasets"].map((dir) => path.join(evalsDir, dir));
+const dataDir = path.join(evalsDir, "data");
+
+function filesIn(dir: string) {
+  return existsSync(dir)
+    ? readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => path.join(entry.parentPath, entry.name))
+    : [];
+}
+
+// A task reads its images from datasets/images/<task> and its clips from the data/ folder its own
+// files name.
+function fixturesFor(taskId: string) {
+  const sources = filesIn(path.join(tasksDir, taskId))
+    .map((file) => readFileSync(file, "utf8"))
+    .join("\n");
+
+  const clipDirs = existsSync(dataDir)
+    ? readdirSync(dataDir).filter((name) => sources.includes(`"${name}"`))
+    : [];
+
+  return [
+    path.join(evalsDir, "datasets", "images", taskId),
+    ...clipDirs.map((name) => path.join(dataDir, name)),
+  ].flatMap((dir) => filesIn(dir));
+}
 
 function packageName(specifier: string) {
   return specifier
@@ -28,7 +53,7 @@ function installedVersion(name: string, from: string): string | null {
 
 // A resumed comparison can reach a case it has never rendered. Pin what its task generates with (the
 // task's own module graph, the installed versions of the packages it imports, and the image and
-// audio fixtures tasks read at run time) before the first call, so that case cannot silently
+// audio fixtures it reads at run time) before the first call, so that case cannot silently
 // introduce a new prompt version, while edits elsewhere in the repository leave it resumable.
 export async function generationSourceHash(taskId: string) {
   const packages = new Map<string, string | null>();
@@ -74,17 +99,9 @@ export async function generationSourceHash(taskId: string) {
     write: false,
   });
 
-  const fixtures = fixtureDirs.flatMap((dir) =>
-    existsSync(dir)
-      ? readdirSync(dir, { recursive: true, withFileTypes: true })
-          .filter((entry) => entry.isFile())
-          .map((entry) => path.join(entry.parentPath, entry.name))
-      : [],
-  );
-
   const files = [
     ...Object.keys(metafile.inputs).map((file) => path.join(evalsDir, file)),
-    ...fixtures,
+    ...fixturesFor(taskId),
   ].map((file) => [path.relative(root, file), hash(readFileSync(file))] as const);
 
   return hashJson({ files: Object.fromEntries(files), packages: Object.fromEntries(packages) });

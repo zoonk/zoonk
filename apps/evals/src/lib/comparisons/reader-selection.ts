@@ -1,3 +1,4 @@
+import { assertTakesNewRuns, getModelById } from "../models";
 import { type Reader, readerSchema } from "./schemas";
 
 const DEFAULT_THIRD_READER = "google/gemini-4-neon";
@@ -9,6 +10,11 @@ export function modelReader(channel: string | undefined, model: string | undefin
   }
 
   const reader = readerSchema.parse({ channel, family: model.split("/")[0], model });
+  const configured = getModelById(model);
+
+  if (configured) {
+    assertTakesNewRuns(configured);
+  }
 
   if (reader.channel === "seat" && reader.family !== "anthropic") {
     throw new Error("Seat reads require a Claude model. Use gateway for other families.");

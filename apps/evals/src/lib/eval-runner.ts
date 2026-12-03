@@ -119,21 +119,7 @@ async function scoreOutput({
 const gradedAgainst = ({ expectations, expected }: TestCase) =>
   hashJson({ expectations, expected });
 
-function isCurrentScore({
-  output,
-  result,
-  task,
-}: {
-  output: OutputEntry;
-  result: ScoredResult;
-  task: RegisteredTask;
-}): boolean {
-  const testCase = findTestCaseForOutput({ task, testCaseId: result.testCase.id });
-
-  if (!testCase || gradedAgainst(testCase) !== gradedAgainst(result.testCase)) {
-    return false;
-  }
-
+function scoresOutput(output: OutputEntry, result: ScoredResult): boolean {
   if (result.outputHash) {
     return result.outputHash === hashJson(output);
   }
@@ -142,30 +128,36 @@ function isCurrentScore({
   return !result.imageReview || !output.generation?.sourceHash;
 }
 
-function matchingResults(task: RegisteredTask, outputs: OutputEntry[], results: ScoredResult[]) {
+function savedResultsFor(outputs: OutputEntry[], results: ScoredResult[]) {
   const byId = new Map(outputs.map((output) => [output.testCaseId, output]));
 
-  return results.filter((result) => {
+  return results.flatMap((result) => {
     const output = byId.get(result.testCase.id);
-    return output && isCurrentScore({ output, result, task });
+    return output && scoresOutput(output, result) ? [{ output, result }] : [];
   });
 }
 
+function matchingResults(task: RegisteredTask, outputs: OutputEntry[], results: ScoredResult[]) {
+  return savedResultsFor(outputs, results).filter(({ result }) => {
+    const testCase = findTestCaseForOutput({ task, testCaseId: result.testCase.id });
+    return testCase && gradedAgainst(testCase) === gradedAgainst(result.testCase);
+  });
+}
+
+/** Which saved images to generate again depends only on the image, so a changed case keeps it. */
 export async function getImageRunsToReplace(task: RegisteredTask, modelOutputs: ModelOutputs) {
   const { modelId, outputs } = modelOutputs;
 
-  const applicable = matchingResults(
-    task,
-    outputs,
-    await loadExistingScoredResults(task.id, modelId),
+  const saved = savedResultsFor(outputs, await loadExistingScoredResults(task.id, modelId)).map(
+    ({ result }) => result,
   );
 
   const valid = new Set(
-    applicable.filter((result) => !result.imageReview).map((result) => result.testCase.id),
+    saved.filter((result) => !result.imageReview).map((result) => result.testCase.id),
   );
 
   return new Set(
-    applicable
+    saved
       .filter((result) => result.imageReview && !valid.has(result.testCase.id))
       .map((result) => result.testCase.id),
   );
@@ -199,7 +191,7 @@ export async function runEval(
 
   const savedRuns = new Set(
     matchingResults(task, modelOutputs.outputs, existingResults).map(
-      (result) => result.testCase.id,
+      ({ result }) => result.testCase.id,
     ),
   );
 
@@ -259,14 +251,8 @@ function combineOutputsAndResults(
   { failedRuns, outputs }: Pick<ModelOutputs, "failedRuns" | "outputs">,
   scoredResults: ScoredResult[],
 ): TaskEvalResults {
-  const results = scoredResults.flatMap((scored) => {
-    const output = outputs.find((entry) => entry.testCaseId === scored.testCase.id);
-
-    if (!output || !isCurrentScore({ output, result: scored, task })) {
-      return [];
-    }
-
-    return {
+  const results = matchingResults(task, outputs, scoredResults).map(
+    ({ output, result: scored }) => ({
       audioSeconds: output.audioSeconds,
       cacheReadTokens: output.cacheReadTokens,
       cacheWriteTokens: output.cacheWriteTokens,
@@ -287,8 +273,8 @@ function combineOutputsAndResults(
       reasoningTokens: output.reasoningTokens,
       steps: scored.steps,
       testCase: scored.testCase,
-    };
-  });
+    }),
+  );
 
   return { failedRuns, modelId, outputs, results, taskId: task.id };
 }
