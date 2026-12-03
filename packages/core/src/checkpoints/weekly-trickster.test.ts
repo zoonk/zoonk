@@ -1,5 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -18,6 +20,7 @@ import {
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { toBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
+import { type StudyAnswerResult } from "../sessions/contract";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { getStudyBlockStory } from "../sessions/get-study-block-story";
 import { WEEKLY_TRICKSTER_QUESTIONS, getPassMark } from "./checkpoint-rules";
@@ -74,28 +77,28 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
 
   mockSession(user.id);
 
-  async function answer(blockId: string, verdicts: readonly boolean[]) {
-    await verdicts.reduce(async (previous, right, index) => {
-      await previous;
-
+  function answer(blockId: string, verdicts: readonly boolean[]) {
+    return verdicts.reduce(async (previous, right, index) => {
+      const answers = await previous;
       const question = questions[index];
 
       if (!question) {
         throw new Error("Expected a question for the answer");
       }
 
-      await expect(
-        answerStudyQuestion({
-          blockId,
-          input: {
-            answer: pickInBlock({ blockId, item: question, right }),
-            durationMs: 1000,
-            itemId: question.id,
-          },
-          sessionId: session.id,
-        }),
-      ).resolves.toMatchObject({ status: "ready" });
-    }, Promise.resolve());
+      const result = await answerStudyQuestion({
+        blockId,
+        input: {
+          answer: pickInBlock({ blockId, item: question, right }),
+          durationMs: 1000,
+          itemId: question.id,
+        },
+        sessionId: session.id,
+      });
+
+      expect(result).toMatchObject({ status: "ready" });
+      return [...answers, result];
+    }, Promise.resolve<StudyAnswerResult[]>([]));
   }
 
   const finish = (blockId: string) =>
@@ -245,6 +248,40 @@ describe("the weekly Trickster", () => {
     await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
       status: "done",
     });
+  });
+
+  it("keeps a rematch recording's transcript hidden until its questions are answered again", async () => {
+    const { answer, block, finish, item, questions } = await setup();
+    const audio = await mediaAssetFixture({ durationMs: 40_000, kind: "audio" });
+    const recording = await listeningSetFixture({ mediaAssetId: audio.id });
+    const recordingQuestions = questions.slice(0, 3);
+
+    await Promise.all(
+      recordingQuestions.map(({ id }, setPosition) =>
+        prisma.item.update({ data: { setId: recording.id, setPosition }, where: { id } }),
+      ),
+    );
+
+    await answer(block.id, [true, false, false]);
+
+    await expect(finish(block.id)).resolves.toMatchObject({
+      completion: { checkpoint: { passed: false } },
+      status: "ready",
+    });
+
+    const rematch = await startChallenge({ input: { timeZone: "UTC" }, planItemId: item.id });
+
+    if (rematch.status !== "ready") {
+      throw new Error("Expected the rematch to open");
+    }
+
+    const answers = await answer(rematch.destination.blockId, [true, true, true]);
+
+    expect(answers).toMatchObject([
+      { feedback: { transcript: null } },
+      { feedback: { transcript: null } },
+      { feedback: { transcript: expect.any(Array) } },
+    ]);
   });
 
   it("awards the Aviator glasses for a first weekly win, once", async () => {

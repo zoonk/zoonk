@@ -235,11 +235,10 @@ export async function answerStudyQuestion({
     misconception: graded.snapshot.misconception ?? null,
   });
 
-  const blank = isLeftBlank({ answer: input.answer, itemId: item.id, payload });
   const placement = payload.placementItemIds.includes(item.id);
 
   const result = await recordStudyAnswer({
-    blank,
+    blank: isLeftBlank({ answer: input.answer, itemId: item.id, payload }),
     block,
     drilled,
     graded,
@@ -276,18 +275,15 @@ export async function answerStudyQuestion({
   });
 
   const isCheckpoint = block.kind === "checkpoint";
+  const blockAnswers = getBlockAnswers({ answers, block, recordedAttemptId: recorded.attempt.id });
 
   const [transcript, reinforcementLessons] = await Promise.all([
     loadAnsweredTranscript({
+      answeredItemIds: blockAnswers.flatMap(({ itemId }) => itemId ?? []),
       blockItemIds: getBlockItemIds(payload),
-      duelOver: isBlockDuelDecided({
-        answers: getBlockAnswers({ answers, block, recordedAttemptId: recorded.attempt.id }),
-        payload,
-      }),
+      duelOver: isBlockDuelDecided({ answers: blockAnswers, payload }),
       itemId: item.id,
-      sessionId,
       setId: row.setId,
-      userId,
     }),
     loadAnswerReinforcement({ block, userId }),
   ]);
