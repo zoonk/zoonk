@@ -144,6 +144,7 @@ struct MistakePracticeScreen: View {
           .environment(\.practiceFocus, focuses)
         } else {
           PracticeTaskLayout(
+            isSpread: state.phase != .idea || step.entry.drill.lesson == nil,
             segments: state.segments, index: state.index, band: band(step)
           ) {
             stepStimulus(step)

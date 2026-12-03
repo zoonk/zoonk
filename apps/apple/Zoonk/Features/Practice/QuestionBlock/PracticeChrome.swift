@@ -29,14 +29,15 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
   /// `note` is the bar's one line, right over its buttons, as `bottomBar`'s. `fillsHeight`: one
   /// column is at least the screen's height, so a word bank waits at its bottom, as in a lesson.
   init(
-    isResult: Bool = false, segments: [TaskSegment]? = nil, index: Int = 0, note: BarNote? = nil,
-    band: BarBand? = nil, fillsHeight: Bool = false,
+    isResult: Bool = false, isSpread: Bool = true, segments: [TaskSegment]? = nil, index: Int = 0,
+    note: BarNote? = nil, band: BarBand? = nil, fillsHeight: Bool = false,
     @ViewBuilder stimulus: @escaping () -> Stimulus,
     @ViewBuilder response: @escaping () -> Response,
     @ViewBuilder actions: @escaping () -> Actions
   ) {
     self.init(
-      kind: isResult ? .result : .spread, segments: segments, index: index, note: note,
+      kind: isResult ? .result : isSpread ? .spread : .oneDecision,
+      segments: segments, index: index, note: note,
       band: band, fillsHeight: fillsHeight, stimulus: stimulus, response: response,
       actions: actions)
   }

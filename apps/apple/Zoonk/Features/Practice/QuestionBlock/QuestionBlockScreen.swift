@@ -171,6 +171,7 @@ struct QuestionBlockView: View {
         }
       } else {
         PracticeTaskLayout(
+          isSpread: run.drillStage != .idea || run.drill?.lesson == nil,
           segments: run.state.segments, index: run.state.index,
           note: stopFailed
             ? BarNote(
