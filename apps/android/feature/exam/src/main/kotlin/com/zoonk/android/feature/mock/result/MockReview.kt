@@ -276,7 +276,7 @@ private fun ReviewEntry(
     // The mark says how it went at a glance; which question it is shows once it opens, and TalkBack hears it with the question.
     Column(modifier) {
         ListRow(
-            headline = { ItemLine(entry.question, maxLines = 1) },
+            headline = { ItemLine(entry.question, maxLines = if (open) Int.MAX_VALUE else 1) },
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = onToggle,
             expanded = open,

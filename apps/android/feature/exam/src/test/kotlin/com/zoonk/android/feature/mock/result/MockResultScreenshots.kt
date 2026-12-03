@@ -187,6 +187,10 @@ class MockResultScreenshots {
     fun phoneReviewUnsure() = reviewUnsure("result-review-unsure-phone")
 
     @Test
+    @Config(qualifiers = "w1280dp-h2400dp-land-night-xhdpi")
+    fun wideReviewUnsureDark() = reviewUnsure("result-review-unsure-wide-dark", dark = true)
+
+    @Test
     @Config(qualifiers = "w360dp-h2400dp-night-xxhdpi")
     fun smallPhoneReviewUnsureDark() = reviewUnsure("result-review-unsure-small-dark", dark = true)
 
@@ -640,7 +644,7 @@ class MockResultScreenshots {
         const val UNSURE_REVIEW =
             """[{"area":"Chemistry","citation":null,"context":null,"correctAnswer":"Covalent","explanation":"They share electrons.",
             "format":"multipleChoice","itemId":"00000000-0000-4000-8000-0000000000f3","learnerAnswer":"Ionic","number":3,"outcome":"wrong",
-            "question":"Which bond holds the atoms of a water molecule together?","set":null,"unsure":false},
+            "question":"Which type of chemical bond holds each hydrogen atom to the oxygen atom in a single water molecule?","set":null,"unsure":false},
             {"area":"Chemistry","citation":null,"context":null,"correctAnswer":"7","explanation":"Pure water is neutral.",
             "format":"multipleChoice","itemId":"00000000-0000-4000-8000-0000000000f7","learnerAnswer":"5","number":7,"outcome":"wrong",
             "question":"What is the pH of pure water at 25 °C?","set":null,"unsure":true},
