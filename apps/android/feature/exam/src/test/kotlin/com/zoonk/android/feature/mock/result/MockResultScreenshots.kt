@@ -520,7 +520,7 @@ class MockResultScreenshots {
             ),
         extra =
             """"mockId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a09","practiceAvailable":$practiceAvailable,""" +
-                """"review":[$MISSED,$STATEMENT],"adapt":{"skip":{"lessons":3,"topics":["Addition","Fractions"]}},
+                """"review":[$MISSED,$STATEMENT],"adapt":{"skip":{"lessons":2,"topics":["Addition","Fractions"]}},
                 "scoreNotes":{"noticeScoring":null,"relative":false,"scale":{"max":1000,"min":0,"name":"ENEM","passScore":null,"score":null}}""",
     )
 
