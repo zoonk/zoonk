@@ -3,12 +3,8 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { TaskClose } from "../../_components/task-close";
 import { TaskHeader, TaskHeaderBar, TaskHeaderSide } from "../../_components/task-header";
-import {
-  TASK_HEADER_MIDDLE_CLASS,
-  TaskAside,
-  getTaskAsideRootProps,
-} from "../../_components/task-layout";
-import { TaskFrame, type TaskFrameAside } from "../../shell/task-frame";
+import { TASK_HEADER_MIDDLE_CLASS, getTaskAsideRootProps } from "../../_components/task-layout";
+import { TaskFrame, type TaskFrameAside, TaskFrameAsidePanel } from "../../shell/task-frame";
 
 export type StoryLink = NonNullable<React.ComponentProps<typeof TaskClose>["link"]>;
 
@@ -84,11 +80,7 @@ export function StoryFrame({
       {children}
       {bar}
 
-      {aside && (
-        <TaskAside footer={aside.footer} label={aside.label} meta={aside.meta} title={aside.title}>
-          {aside.children}
-        </TaskAside>
-      )}
+      {aside && <TaskFrameAsidePanel aside={aside} />}
     </div>
   );
 }
