@@ -70,11 +70,16 @@ export const STATE_SCENARIOS: Scenario[] = [
   // about them, and sees that their plan is ready.
   {
     anchors: [],
+    evidence: ["[data-slot=reveal-plan]"],
     from: "/today",
     id: "onboarding.reveal",
     prerequisites: { persona: { name: "maya" }, state: "reveal" },
     proof: "Your plan is ready",
-    reach: [{ click: "See plan" }, { click: "Skip all" }, { wait: "Your plan is ready" }],
+    reach: [
+      { click: "See plan" },
+      { click: "More" },
+      { click: "Skip the rest of the questions about you" },
+    ],
     screen: "/start/[goal]",
     sizes: PHONE_AND_LAPTOP,
     writes: true,

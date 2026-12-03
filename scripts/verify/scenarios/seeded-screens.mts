@@ -42,21 +42,21 @@ function seeded({
 
 export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
   seeded({
+    evidence: ["form:has(input[data-slot=input])"],
     fixture: "understood",
     id: "onboarding.understood.edit",
     proof: "Save",
-    proofWithin: "li form:has(input[data-slot=input])",
+    proofWithin: "[data-slot=bottom-bar]",
     reach: [{ click: "Edit Goal" }],
     screen: "/start",
   }),
   seeded({
-    evidence: ['[role=alert] a:has-text("See plan")'],
+    evidence: ['[data-slot=shared-plan-slots] button:has-text("Make room")'],
     fixture: "goal-limit",
     free: true,
     id: "plan-link.goal-limit",
     proof: "Subscribe",
-    proofWithin: "[role=alert]",
-    reach: [{ click: "Start my own plan" }],
+    proofWithin: "[data-slot=shared-plan-slots]",
     screen: "/plan-link/[plan]",
   }),
   {
@@ -86,11 +86,10 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
   seeded({ fixture: "paused", id: "today.paused", proof: "Paused", screen: "/today" }),
   {
     ...seeded({
+      evidence: ['[data-slot=bottom-bar] button:has-text("Try again")'],
       fixture: "failed-plan",
       id: "plan.build-failed",
-      proof: "Try again",
-      proofWithin:
-        '[role=alert]:has-text("Something went wrong on our side"), [role=alert]:has-text("Building your plan stopped"), [role=alert]:has-text("Your plan didn\'t start")',
+      proof: "Building your plan stopped",
       screen: "/start/[goal]",
     }),
     failure: "plan-build",
@@ -105,11 +104,11 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     sizes: PHONE_AND_LAPTOP,
   },
   seeded({
-    evidence: ['[data-slot=today-row-lines] :text-is("Practice 1")'],
+    evidence: ['[data-slot=today-list] :text-is("Practice 1")'],
     fixture: "numbered-practice",
     id: "today.two-practice",
     proof: "Practice 2",
-    proofWithin: "[data-slot=today-session-list]",
+    proofWithin: "[data-slot=today-list]",
     screen: "/today",
   }),
   seeded({
@@ -127,17 +126,13 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     screen: "/challenge/[challenge]",
   }),
   seeded({
+    evidence: ['a:has-text("Subscribe")'],
     fixture: "uploads",
     free: true,
     id: "materials.upload-limit",
-    proof: "You've used your uploads",
-    reach: [
-      { click: "Study your own material" },
-      { click: "Paste text" },
-      { fill: { field: "Your text", value: "Scenario notes about ratios and proportions." } },
-      { click: "Add text" },
-      { wait: "You've used your uploads" },
-    ],
+    proof: "Uploads",
+    proofWithin: "[data-slot=limit-row]",
+    reach: [{ click: "Study your own material" }],
     screen: "/start",
   }),
   {
