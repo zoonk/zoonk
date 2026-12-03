@@ -3,13 +3,10 @@ import SwiftUI
 /// How ready the learner is lives on the Plan, so it isn't repeated here.
 struct ExamScreen: View {
   @Environment(ExamStore.self) private var store
-  @Environment(LearnerSummaryStore.self) private var learner
 
   var body: some View {
-    Group {
-      if let goalId = learner.summary.value?.activeGoalID {
-        ExamContent(exam: store.exam(goalId: goalId), options: store.mockOptions(goalId: goalId))
-      }
+    ShownGoalPage { goal in
+      ExamContent(exam: store.exam(goalId: goal.id), options: store.mockOptions(goalId: goal.id))
     }
   }
 }

@@ -1,18 +1,12 @@
 import SwiftUI
 
 struct PlanScreen: View {
-  @Environment(LearnerSummaryStore.self) private var learner
-
   var body: some View {
-    // The shell gates learners without a goal, so a missing goal is only the summary loading.
-    if let goal = learner.summary.value?.shownGoal {
+    ShownGoalPage { goal in
       GoalPlanView(goal: goal)
-        .id(goal.id)
-    } else {
-      Color.clear
-        .barTitleAfterHero(
-          String(localized: "Plan", table: "Plan", comment: "Title of the Plan tab"))
     }
+    .barTitleAfterHero(
+      String(localized: "Plan", table: "Plan", comment: "Title of the Plan tab"))
   }
 }
 
@@ -41,7 +35,6 @@ private struct GoalPlanView: View {
           .loads(plan, syllabus, standing)
       }
     }
-    .barTitleAfterHero(String(localized: "Plan", table: "Plan", comment: "Title of the Plan tab"))
     .task(id: goal.contentCountry?.rebuild) {
       await learner.followRebuild(goalID: goal.id)
     }

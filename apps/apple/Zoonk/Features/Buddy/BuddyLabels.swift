@@ -4,11 +4,14 @@ import SwiftUI
 let buddyKinds: [BuddyKind] = [.zu, .noodle, .beep, .otto]
 
 extension BuddyKind {
+  static let zuName = LocalizedStringResource(
+    "Zu", table: "Settings", comment: "Name of the alien study buddy")
+
   var name: String {
     switch self {
     case .unrecognized: ""
     case .zu:
-      String(localized: "Zu", table: "Settings", comment: "Name of the alien study buddy")
+      String(localized: Self.zuName)
     case .noodle:
       String(
         localized: "Noodle", table: "Settings",

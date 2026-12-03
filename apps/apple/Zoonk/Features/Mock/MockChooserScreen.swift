@@ -2,13 +2,10 @@ import SwiftUI
 
 struct MockChooserScreen: View {
   @Environment(ExamStore.self) private var exam
-  @Environment(LearnerSummaryStore.self) private var learner
 
   var body: some View {
-    Group {
-      if let goalId = learner.summary.value?.activeGoalID {
-        MockChooserContent(goalId: goalId, options: exam.mockOptions(goalId: goalId))
-      }
+    ShownGoalPage { goal in
+      MockChooserContent(goalId: goal.id, options: exam.mockOptions(goalId: goal.id))
     }
     .barTitleAfterHero(String(localized: "An extra mock exam", table: "Mock"))
   }

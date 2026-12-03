@@ -118,6 +118,36 @@ struct ShellGate<Content: View>: View {
   }
 }
 
+struct ShownGoalPage<Content: View>: View {
+  @Environment(LearnerSummaryStore.self) private var learner
+
+  @ViewBuilder let content: (LearnerGoal) -> Content
+
+  var body: some View {
+    if let goal = learner.summary.value?.shownGoal {
+      content(goal)
+        .id(goal.id)
+    } else if case .failed = learner.summary.state {
+      PageLoadFailure {
+        Label {
+          Text(
+            "Your goals didn't load. Try again", tableName: "Navigation",
+            comment: "Spoken label of the toolbar button shown when the learner's goals didn't load"
+          )
+        } icon: {
+          Image(systemName: "wifi.exclamationmark")
+        }
+      } retry: {
+        await learner.summary.refresh()
+      }
+    } else {
+      ProgressView()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .lonePage()
+    }
+  }
+}
+
 /// Main's `AuthGate`.
 struct SignInGate: View {
   @Environment(AppRouter.self) private var router

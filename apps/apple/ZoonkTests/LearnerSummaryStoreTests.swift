@@ -4,6 +4,31 @@ import XCTest
 
 @MainActor
 final class LearnerSummaryStoreTests: XCTestCase {
+  func testBuddyNameIsPresentOnColdLaunchAndScopedToTheRestoredCredential() throws {
+    let suite = UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let learner = AuthenticatedSession(bearerToken: "learners-session")
+    let other = AuthenticatedSession(bearerToken: "another-session")
+    let firstLaunch = LearnerSummaryStore(
+      api: LearnerSummaryAPIStub(nextChanges: []),
+      cache: AppCache(session: .preview(account: .summaryTestAccount)),
+      buddyTabMemory: BuddyTabMemory(defaults: defaults, launchSession: nil))
+
+    XCTAssertEqual(firstLaunch.buddyTabName, BuddyKind.zu.name)
+
+    BuddyTabMemory(defaults: defaults, launchSession: nil)
+      .remember("Milo", accountID: "learner", session: learner)
+
+    let restored = BuddyTabMemory(defaults: defaults, launchSession: learner)
+    XCTAssertEqual(restored.name(accountID: nil, session: nil, isRestoring: true), "Milo")
+    XCTAssertEqual(restored.name(accountID: nil, session: learner, isRestoring: true), "Milo")
+    XCTAssertNil(restored.name(accountID: nil, session: other, isRestoring: true))
+    XCTAssertNil(restored.name(accountID: nil, session: nil, isRestoring: false))
+    XCTAssertNil(restored.name(accountID: "new-learner", session: other, isRestoring: false))
+    XCTAssertEqual(restored.name(accountID: "learner", session: other, isRestoring: false), "Milo")
+  }
+
   func testSummaryIsReadAgainWhenItSaysItChanges() async {
     let api = LearnerSummaryAPIStub(nextChanges: [.now.addingTimeInterval(-1), .distantFuture])
     let store = LearnerSummaryStore(
