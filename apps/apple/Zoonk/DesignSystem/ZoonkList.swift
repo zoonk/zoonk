@@ -50,25 +50,27 @@ struct ZoonkList<Content: View>: View {
       // its words are short.
       ForEach(sections: content) { section in
         Section {
-          section.content
-            .modifier(ListRowTrailingScope())
-            .background {
-              #if DEBUG
-                if LayoutCapture.isOn {
-                  LayoutListCellProbe(margin: margin)
-                }
-              #endif
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .listRowInsets(.vertical, 12)
-            .listRowInsets(.horizontal, margin)
-            // The list's surface is the row's, so no row bands cross a sheet.
-            .listRowBackground(Color.clear)
-            .alignmentGuide(.listRowSeparatorLeading) { $0[explicit: .rowSeparatorStart] ?? 0 }
-            .alignmentGuide(.listRowSeparatorTrailing) {
-              margin == nil ? $0[.listRowSeparatorTrailing] : $0.width
-            }
-            .rowLabelColumn()
+          ForEach(subviews: section.content) { row in
+            row
+              .background {
+                #if DEBUG
+                  if LayoutCapture.isOn {
+                    LayoutListCellProbe(margin: margin)
+                  }
+                #endif
+              }
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .listRowInsets(.vertical, 12)
+              .listRowInsets(.horizontal, margin)
+              // The list's surface is the row's, so no row bands cross a sheet.
+              .listRowBackground(Color.clear)
+              .alignmentGuide(.listRowSeparatorLeading) { $0[explicit: .rowSeparatorStart] ?? 0 }
+              .alignmentGuide(.listRowSeparatorTrailing) {
+                margin == nil ? $0[.listRowSeparatorTrailing] : $0.width
+              }
+              .rowLabelColumn()
+          }
+          .modifier(ListRowTrailingScope())
         } header: {
           section.header
         } footer: {

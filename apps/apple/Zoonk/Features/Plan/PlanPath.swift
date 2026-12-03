@@ -931,6 +931,8 @@ struct SyllabusSubjectRow: View {
     let share = isExam ? (subject.preparation ?? 0) : subject.lessonShare
     // The exam doesn't test its optional study, so its row counts lessons where others measure.
     let measured = subject.notPlannedReason == nil && !subject.isExtra
+    let shownShare = subject.isExtra ? nil : (measured ? share : subject.preparation)
+    let shareWidth = Self.shareWidth(dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight)
 
     // Main's one line a subject: its name, then its bar, so the bars sort the subjects by eye.
     RowLayout {
@@ -952,20 +954,18 @@ struct SyllabusSubjectRow: View {
 
           meter(measured: measured)
             .frame(width: Self.barWidth(width))
+            .padding(.trailing, shownShare == nil ? shareWidth : 0)
         }
       }
     } value: {
-      // A row without a bar shows only an exam's preparation, as main's does.
-      if !subject.isExtra, let shown = measured ? share : subject.preparation {
-        Text(shown, format: .percent.precision(.fractionLength(0)))
+      if let shownShare {
+        Text(shownShare, format: .percent.precision(.fractionLength(0)))
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
           // Side by side, every share as wide as the widest, so the bars end on one edge; stacked
           // under the words, on their edge.
           .frame(
-            minWidth: isStacked
-              ? nil
-              : Self.shareWidth(dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight),
+            minWidth: isStacked ? nil : shareWidth,
             alignment: .trailing)
       }
     }
@@ -984,6 +984,7 @@ struct SyllabusSubjectRow: View {
       bar
     } else if subject.notPlannedReason != nil {
       MeterParts(parts: [MeterParts.Part(fill: .dashed)])
+        .layoutPart(.note, words: false)
         .accessibilityRepresentation {
           planOutsideReason(subject.notPlannedReason, module: !isExam)
         }
