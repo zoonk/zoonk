@@ -5,11 +5,14 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -43,6 +46,7 @@ import com.zoonk.android.feature.player.language.reading
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.ui.components.ReservedRoomKey
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.api.ApiJson
@@ -1024,6 +1028,26 @@ class LessonPlayerFlowTest {
 
         rule.onNodeWithText("2 of 3 sorted").assertExists()
         rule.onNodeWithText("Burning wood").assertExists()
+    }
+
+    @Test
+    fun aCheckedSortingMissNamesTheGroupTheCardBelongsIn() {
+        play(listOf(ActivityFixtures.step("categorize"))) {
+            grade = { _, _ -> checkResult(isCorrect = false, expected = ActivityFixtures.expected("categorize")) }
+        }
+        rule.onRoot().performKeyInput { repeat(3) { pressKey(Key.One) } }
+        tap("Check")
+
+        rule.onNodeWithText("2 of 3 in the right group").assertExists()
+        rule.onNodeWithContentDescription("Melting ice, belongs in Same substance").assertExists()
+        rule
+            .onNode(
+                hasText("Same substance") and
+                    hasAnyAncestor(hasContentDescription("Melting ice, belongs in Same substance")) and
+                    !hasAnyAncestor(SemanticsMatcher.keyIsDefined(ReservedRoomKey)),
+                useUnmergedTree = true,
+            ).performScrollTo()
+            .assertIsDisplayed()
     }
 }
 

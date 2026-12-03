@@ -204,6 +204,7 @@ private fun CategorizeActivity(props: ActivityProps) {
             )
             if (card == null || props.isChecked) {
                 groups.forEach { group ->
+                    val others = groups.filter { it.id != group.id }
                     SortedGroup(
                         group,
                         items.filter { placements[it.id] == group.id },
@@ -213,7 +214,7 @@ private fun CategorizeActivity(props: ActivityProps) {
                         if (expected == null) {
                             MovableRow(
                                 item = item,
-                                others = groups.filter { it.id != group.id },
+                                others = others,
                                 enabled = editable,
                                 dragDrop = dragDrop,
                                 onMove = { move(item, it) },
@@ -221,7 +222,8 @@ private fun CategorizeActivity(props: ActivityProps) {
                             )
                         } else {
                             val result = if (expected[item.id] == group.id) AnswerResult.Right else AnswerResult.Wrong
-                            CheckedRow(item, cardNames.getValue(item.id), result)
+                            val correction = expected[item.id]?.takeIf { result == AnswerResult.Wrong }
+                            CheckedRow(item, cardNames.getValue(item.id), result, others, correction, groupNames[correction])
                         }
                     }
                 }
@@ -489,6 +491,7 @@ private fun MovableRow(
                 .activityDraggable(dragDrop, item.id, enabled, shape)
                 .then(lifted)
                 .clickable(enabled = enabled, role = Role.DropdownList) { open = true },
+            others = others,
         ) {
             RowMark(R.drawable.ic_unfold_more, MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -517,16 +520,25 @@ private fun CheckedRow(
     item: Item,
     spokenName: String,
     result: AnswerResult,
+    others: List<Group>,
+    correctGroup: String?,
+    spokenGroup: String?,
 ) {
     val right = result == AnswerResult.Right
     val description =
-        stringResource(if (right) R.string.activities_sorting_right_group else R.string.activities_sorting_wrong_group, spokenName)
+        when {
+            right -> stringResource(R.string.activities_sorting_right_group, spokenName)
+            spokenGroup != null -> stringResource(R.string.activities_sorting_checked_group, spokenName, spokenGroup)
+            else -> stringResource(R.string.activities_sorting_wrong_group, spokenName)
+        }
 
     CardRow(
         item,
         Modifier
             .background(answerTone(picked = false, result = result).container)
             .clearAndSetSemantics { contentDescription = description },
+        others = others,
+        correction = correctGroup,
     ) {
         RowMark(
             if (right) R.drawable.ic_check else R.drawable.ic_close,
@@ -539,6 +551,8 @@ private fun CheckedRow(
 private fun CardRow(
     item: Item,
     modifier: Modifier,
+    others: List<Group>,
+    correction: String? = null,
     trailing: @Composable () -> Unit,
 ) {
     Row(
@@ -546,7 +560,25 @@ private fun CardRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RichInlineText(item.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            RichInlineText(item.text, style = MaterialTheme.typography.bodyMedium)
+            if (others.isNotEmpty()) {
+                // The tallest possible correction holds the room before Check, including when a label wraps.
+                Box {
+                    val tint = MaterialTheme.colorScheme.tertiary
+                    others.forEach { group ->
+                        Row(
+                            if (group.id == correction) Modifier else Modifier.reservesRoom(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RowMark(R.drawable.ic_arrow_forward, tint)
+                            RichInlineText(group.label, style = MaterialTheme.typography.labelMedium.copy(color = tint))
+                        }
+                    }
+                }
+            }
+        }
         trailing()
     }
 }
