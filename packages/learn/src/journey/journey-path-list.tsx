@@ -180,7 +180,7 @@ function ChaptersPhase({
           <FoldChevron />
         </CollapsibleTrigger>
 
-        <CollapsibleContent>
+        <CollapsibleContent className="-mx-bleed px-bleed">
           <div className={NESTED_CLASS} data-slot="path-nested">
             <JourneyChapters
               chapters={phase.chapters}
