@@ -118,6 +118,8 @@ class StoryOpening(
     val after: Int,
     val next: ((shown: Int) -> Unit)?,
     val returned: Boolean,
+    val doneBusy: Boolean = false,
+    val doneNote: (@Composable () -> Unit)? = null,
 )
 
 @Immutable
@@ -236,6 +238,7 @@ fun Story(
     BackHandler(enabled = position > 0 || (hasOpening && position == 0)) { go(position - 1) }
 
     if (position == OPENING) {
+        val goesOn = beats.isNotEmpty() || hasEnd
         opening?.invoke(
             StoryOpening(
                 after = beats.size + (if (hasEnd) 1 else 0),
@@ -243,8 +246,10 @@ fun Story(
                     { shown: Int ->
                         lead = shown
                         go(0)
-                    }.takeIf { beats.isNotEmpty() || hasEnd },
+                    }.takeIf { goesOn },
                 returned = furthest > OPENING,
+                doneBusy = !goesOn && doneBusy,
+                doneNote = doneNote.takeUnless { goesOn },
             ),
         )
         return
