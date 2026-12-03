@@ -381,8 +381,8 @@ private struct SettingsHubView: View {
       Section {
         AccountSectionLink(destination: .certificates, sectionOpen: sectionOpen) {
           ListRow(
-            Text(
-              "Certificates", tableName: "Account",
+            LocalizedStringResource(
+              "Certificates", table: "Account",
               comment: "Settings row for the learner's certificates")
           ) {
             RowSymbol("rosette")
@@ -395,8 +395,8 @@ private struct SettingsHubView: View {
       Section {
         AccountSectionLink(destination: .preferences, sectionOpen: sectionOpen) {
           ListRow(
-            Text(
-              "Preferences", tableName: "Account",
+            LocalizedStringResource(
+              "Preferences", table: "Account",
               comment:
                 "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”."
             )
@@ -412,7 +412,8 @@ private struct SettingsHubView: View {
 
         AccountSectionLink(destination: .reminders, sectionOpen: sectionOpen) {
           ListRow(
-            Text("Reminders", tableName: "Account", comment: "Settings row for study reminders")
+            LocalizedStringResource(
+              "Reminders", table: "Account", comment: "Settings row for study reminders")
           ) {
             RowSymbol("bell")
           } trailing: {
@@ -424,8 +425,8 @@ private struct SettingsHubView: View {
 
         AccountSectionLink(destination: .aboutYou, sectionOpen: sectionOpen) {
           ListRow(
-            Text(
-              "About you", tableName: "Account",
+            LocalizedStringResource(
+              "About you", table: "Account",
               comment: "Settings row for what the learner told Zoonk about themselves")
           ) {
             RowSymbol("person")
@@ -438,7 +439,8 @@ private struct SettingsHubView: View {
 
         AccountSectionLink(destination: .memory, sectionOpen: sectionOpen) {
           ListRow(
-            Text("Memory", tableName: "Account", comment: "Settings row for what Zoonk remembers")
+            LocalizedStringResource(
+              "Memory", table: "Account", comment: "Settings row for what Zoonk remembers")
           ) {
             RowSymbol("brain")
           } trailing: {
@@ -451,7 +453,8 @@ private struct SettingsHubView: View {
 
         AccountSectionLink(destination: .privacy, sectionOpen: sectionOpen) {
           ListRow(
-            Text("Privacy", tableName: "Settings", comment: "Settings row for the Privacy page")
+            LocalizedStringResource(
+              "Privacy", table: "Settings", comment: "Settings row for the Privacy page")
           ) {
             RowSymbol("shield")
           } trailing: {
@@ -468,8 +471,8 @@ private struct SettingsHubView: View {
 
         Button(action: sendFeedback) {
           ListRow(
-            Text(
-              "Help", tableName: "Account",
+            LocalizedStringResource(
+              "Help", table: "Account",
               comment: "Settings row that opens the form to write to Zoonk")
           ) {
             RowSymbol("lifepreserver")
@@ -485,8 +488,8 @@ private struct SettingsHubView: View {
         if isGuest {
           AccountSectionLink(destination: .createAccount, sectionOpen: sectionOpen) {
             ListRow(
-              Text(
-                "Create a free account", tableName: "Account"))
+              LocalizedStringResource(
+                "Create a free account", table: "Account"))
           }
         } else {
           BusyButton(isBusy: session.isWorking, isRow: true) {
@@ -494,7 +497,10 @@ private struct SettingsHubView: View {
               await session.signOut()
             }
           } label: {
-            ListRow(Text("Log out", tableName: "Account", comment: "Account log-out action")) {
+            ListRow(
+              LocalizedStringResource(
+                "Log out", table: "Account", comment: "Account log-out action")
+            ) {
               RowSymbol("rectangle.portrait.and.arrow.right")
             } trailing: {
               EmptyView()
@@ -622,7 +628,8 @@ private struct AccountSubscriptionRow: View {
   var body: some View {
     AccountSectionLink(destination: destination, sectionOpen: sectionOpen) {
       ListRow(
-        Text("Subscription", tableName: "Account", comment: "Account option for subscription")
+        LocalizedStringResource(
+          "Subscription", table: "Account", comment: "Account option for subscription")
       ) {
         RowSymbol("sparkles")
       } trailing: {

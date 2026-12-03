@@ -4796,7 +4796,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erinnerungen"
+            "value" : "Gedächtnis"
           }
         },
         "es" : {
@@ -4855,7 +4855,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erinnerung aktualisiert: %@"
+            "value" : "Gedächtnis aktualisiert: %@"
           }
         },
         "es" : {
@@ -9095,10 +9095,64 @@
     "Ask %@. %@ can explain this another way." : {
       "comment" : "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ fragen. %2$@ kann es dir auch anders erklären."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Ask %1$@. %2$@ can explain this another way."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntarle a %1$@. %2$@ puede explicarte esto de otra manera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à %1$@. %2$@ peut te l’expliquer autrement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi a %1$@. %2$@ può spiegartelo in un altro modo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@に聞く。%2$@が別の方法で説明してくれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@에게 물어보기. %2$@에게 다른 방식의 설명을 들을 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapytaj %1$@. %2$@ może wyjaśnić to w inny sposób."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pergunte para %1$@. %2$@ pode explicar isso de outro jeito."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ile konuş. %2$@ bunu sana başka bir şekilde açıklayabilir."
           }
         }
       }

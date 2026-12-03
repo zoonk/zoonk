@@ -39,10 +39,22 @@ struct DuelStage<Object: View, Readouts: View>: View {
   @Environment(\.verticalSizeClass) private var height
 
   let title: Text
+  let titleWords: String?
   /// A word over the title, such as "Rematch".
-  var kicker: Text?
-  @ViewBuilder let object: Object
-  @ViewBuilder let readouts: Readouts
+  let kicker: Text?
+  let object: Object
+  let readouts: Readouts
+
+  init(
+    title: some PageTitleSource, kicker: Text? = nil, @ViewBuilder object: () -> Object,
+    @ViewBuilder readouts: () -> Readouts
+  ) {
+    self.title = title.pageTitleText
+    self.titleWords = title.pageTitleWords
+    self.kicker = kicker
+    self.object = object()
+    self.readouts = readouts()
+  }
 
   var body: some View {
     VStack(spacing: isWide ? 40 : 24) {
@@ -56,8 +68,9 @@ struct DuelStage<Object: View, Readouts: View>: View {
         }
 
         title
-          .typeStyle(isWide ? .wideStageTitle : .heroTitle)
+          .typeStyle(titleStyle)
           .multilineTextAlignment(.center)
+          .wholeWords(titleWords, in: titleStyle, alignment: .center)
           .accessibilityAddTraits(.isHeader)
       }
 
@@ -67,6 +80,8 @@ struct DuelStage<Object: View, Readouts: View>: View {
   }
 
   private var isWide: Bool { width == .regular && height == .regular }
+
+  private var titleStyle: TypeStyle { isWide ? .wideStageTitle : .heroTitle }
 }
 
 /// Main's stage `Readout`: a drawn value over its words.
@@ -198,12 +213,11 @@ struct DuelShowdown: View {
     let won = facts.outcome == .won
 
     DuelStage(
-      title: Text(
-        won
-          ? LocalizedStringResource(
-            "You beat the Trickster!", table: "Practice", comment: "A won Trickster duel.")
-          : LocalizedStringResource(
-            "Not this time", table: "Practice", comment: "A lost Trickster duel."))
+      title: won
+        ? LocalizedStringResource(
+          "You beat the Trickster!", table: "Practice", comment: "A won Trickster duel.")
+        : LocalizedStringResource(
+          "Not this time", table: "Practice", comment: "A lost Trickster duel.")
     ) {
       HStack(alignment: .bottom, spacing: 4) {
         if won {

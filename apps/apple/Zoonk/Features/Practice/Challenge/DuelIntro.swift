@@ -19,13 +19,11 @@ struct DuelIntroStage: View {
 
   var body: some View {
     DuelStage(
-      title: Text(
-        won
-          ? LocalizedStringResource(
-            "You beat the Trickster!", table: "Practice", comment: "A won Trickster duel.")
-          : LocalizedStringResource(
-            "Beat the Trickster", table: "Practice", comment: "Title of a Trickster duel's intro.")
-      ),
+      title: won
+        ? LocalizedStringResource(
+          "You beat the Trickster!", table: "Practice", comment: "A won Trickster duel.")
+        : LocalizedStringResource(
+          "Beat the Trickster", table: "Practice", comment: "Title of a Trickster duel's intro."),
       kicker: challenge.rematch && !won
         ? Text("Rematch", tableName: "Practice", comment: "Over a challenge's second go") : nil
     ) {
