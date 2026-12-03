@@ -6,12 +6,12 @@ enum DuelCopy {
       ? LocalizedStringResource(
         "Shield broken", table: "Practice",
         comment:
-          "In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won."
+          "In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won."
       )
       : LocalizedStringResource(
-        "His shield held", table: "Practice",
+        "Its shield held", table: "Practice",
         comment:
-          "In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking his shield, so he won."
+          "In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it."
       )
   }
 
@@ -20,12 +20,12 @@ enum DuelCopy {
       ? LocalizedStringResource(
         "Hit!", table: "Practice",
         comment:
-          "In a quiz duel against a character called the Trickster: the learner's right answer hit his shield. One short word, as in a game."
+          "In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game."
       )
       : LocalizedStringResource(
         "Blocked", table: "Practice",
         comment:
-          "In a quiz duel against a character called the Trickster: the learner's answer was wrong, so his shield blocked it. One short word, as in a game."
+          "In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game."
       )
   }
 
