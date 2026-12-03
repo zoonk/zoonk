@@ -87,17 +87,18 @@ struct ChoiceItemView: View {
       }
 
       ForEach(Array(options.enumerated()), id: \.offset) { index, option in
-        AnswerOption(
-          marker: isReview ? nil : index + 1,
-          picks: select.isMulti ? .several : .one,
-          isPicked: shownPicks.contains(index),
-          result: optionResult(index, correct: correct, picked: shownPicks),
-          isLocked: isLocked,
-          text: LessonRichText.typeset(option),
-          action: isReview ? nil : { pick(index) }
-        )
-        .accessibilityAddTraits(isReview && shownPicks.contains(index) ? .isSelected : [])
-        .practiceFocus(index == 0 ? .answer : nil)
+        let mark = optionResult(index, correct: correct, picked: shownPicks)
+
+        if !isReview || mark != nil {
+          AnswerOption(
+            marker: isReview ? nil : index + 1,
+            picks: select.isMulti ? .several : .one,
+            isPicked: shownPicks.contains(index), result: mark, isLocked: isLocked,
+            text: LessonRichText.typeset(option), action: isReview ? nil : { pick(index) }
+          )
+          .accessibilityAddTraits(isReview && shownPicks.contains(index) ? .isSelected : [])
+          .practiceFocus(index == 0 ? .answer : nil)
+        }
       }
     }
   }
@@ -164,10 +165,6 @@ struct TrueFalseItemView: View {
 
   var body: some View {
     let shownPick = result?.answer ?? draft
-    let answers: [PracticeAnswer] =
-      allowsBlank
-      ? [.trueFalse(false), .dontKnow, .trueFalse(true)] : [.trueFalse(false), .trueFalse(true)]
-
     VStack(alignment: .leading, spacing: 16) {
       if showsStatement {
         TrueFalseStatementCard(
@@ -176,19 +173,27 @@ struct TrueFalseItemView: View {
 
       VStack(spacing: 10) {
         ForEach(Array(answers.enumerated()), id: \.offset) { index, answer in
-          AnswerOption(
-            marker: isReview ? nil : index + 1,
-            isPicked: shownPick == answer,
-            result: optionResult(answer),
-            isLocked: isLocked,
-            text: RichInline(text: AttributedString(localizedLabel(for: answer))),
-            action: isReview ? nil : { draft = draft == answer ? nil : answer }
-          )
-          .accessibilityAddTraits(isReview && shownPick == answer ? .isSelected : [])
-          .practiceFocus(index == 0 ? .answer : nil)
+          let mark = optionResult(answer)
+
+          if !isReview || mark != nil {
+            AnswerOption(
+              marker: isReview ? nil : index + 1,
+              isPicked: shownPick == answer, result: mark, isLocked: isLocked,
+              text: RichInline(text: AttributedString(localizedLabel(for: answer))),
+              action: isReview ? nil : { draft = draft == answer ? nil : answer }
+            )
+            .accessibilityAddTraits(isReview && shownPick == answer ? .isSelected : [])
+            .practiceFocus(index == 0 ? .answer : nil)
+          }
         }
       }
     }
+  }
+
+  private var answers: [PracticeAnswer] {
+    if isReview { return [.trueFalse(true), .trueFalse(false)] }
+    return allowsBlank
+      ? [.trueFalse(false), .dontKnow, .trueFalse(true)] : [.trueFalse(false), .trueFalse(true)]
   }
 
   private func localizedLabel(for answer: PracticeAnswer) -> String {

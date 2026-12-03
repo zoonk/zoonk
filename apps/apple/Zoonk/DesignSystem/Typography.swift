@@ -99,8 +99,7 @@ extension TypeStyle {
   /// Uppercase, inside a panel or over a search group only.
   static let label = TypeStyle(
     size: 11.5, relativeTo: .caption2, weight: .medium, tracking: 0.04, isUppercase: true)
-  /// A checked answer's verdict, main's `FeedbackVerdict` (550), in its tone's word color.
-  static let verdict = TypeStyle(size: 15, relativeTo: .subheadline, weight: .medium)
+  /// The word that names a checked answer's verdict, in its tone's word color.
   static let verdictWord = TypeStyle(size: 14, relativeTo: .subheadline, weight: .medium)
   static let verdictAnswer = TypeStyle(
     size: 20, relativeTo: .title3, weight: .semibold, tracking: -0.02, lineHeight: 1.4)

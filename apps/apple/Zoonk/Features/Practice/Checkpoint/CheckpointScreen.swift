@@ -544,18 +544,14 @@ private struct CheckpointReviewSheet: View {
 
   var body: some View {
     NavigationStack {
-      ScrollView {
-        CheckpointReview(load: load, answers: answers, given: given)
-          .taskColumn(alignment: .leading)
-          .padding(.vertical, 8)
-      }
-      .navigationTitle(
-        Text(
-          "Review", tableName: "Practice",
-          comment: "Title of the sheet with a finished challenge's answers and why.")
-      )
-      .toolbarTitleDisplayMode(.inline)
-      .sheetClose(close)
+      CheckpointReview(load: load, answers: answers, given: given)
+        .navigationTitle(
+          Text(
+            "Review", tableName: "Practice",
+            comment: "Title of the sheet with a finished challenge's answers and why.")
+        )
+        .toolbarTitleDisplayMode(.inline)
+        .sheetClose(close)
     }
     .presentationDetents([.large])
     .zoonkSheet()
@@ -569,37 +565,95 @@ private struct CheckpointReview: View {
   let given: [String: PracticeAnswer]
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 20) {
+    ZoonkList {
       ForEach(load.questions) { question in
         if let answer = answers.first(where: { $0.itemId == question.itemId }) {
-          let correctAnswer: PracticeAnswer? = try? PracticeJSON.recode(answer.correctAnswer)
-
-          VStack(alignment: .leading, spacing: 10) {
-            QuestionTitle(text: question.question, isMuted: true)
-
-            if let correctAnswer {
-              PracticeItemView(
-                question: question, labels: load.trueFalseLabels,
-                result: PracticeItemResult(
-                  answer: given[question.itemId] ?? (answer.isCorrect ? correctAnswer : .dontKnow),
-                  correctAnswer: correctAnswer, isCorrect: answer.isCorrect),
-                isLocked: true, showsStatement: false, isReview: true, draft: .constant(nil))
-            }
-
-            PracticeFeedbackPanel(
-              verdict: PracticeVerdict(isCorrect: answer.isCorrect),
-              correctAnswerText: correctAnswer.flatMap {
-                PracticeAnswerText.correctLine(
-                  feedbackIsCorrect: answer.isCorrect, correctAnswer: $0, question: question,
-                  labels: load.trueFalseLabels)
-              },
-              explanation: answer.explanation,
-              workedSteps: answer.isCorrect ? [] : answer.workedSteps)
-          }
+          CheckpointReviewRow(
+            question: question, answer: answer, given: given[question.itemId],
+            labels: load.trueFalseLabels)
         }
       }
     }
-    .padding(.top, 8)
+  }
+}
+
+private struct CheckpointReviewRow: View {
+  let question: PracticeQuestion
+  let answer: Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload
+  let given: PracticeAnswer?
+  let labels: PracticeTrueFalseLabels
+
+  @Environment(\.legibilityWeight) private var legibility
+  @State private var reportsQuestion = false
+
+  var body: some View {
+    let verdict = PracticeVerdict(isCorrect: answer.isCorrect)
+    let correct: PracticeAnswer? = try? PracticeJSON.recode(answer.correctAnswer)
+
+    RowLayout(alignment: .top) {
+      RowSymbol(verdict.tone.symbol)
+        .foregroundStyle(verdict.tone.words)
+    } words: {
+      VStack(alignment: .leading, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          LessonRichText(question.question)
+            .typeStyle(.rowTitle)
+            .accessibilityValue(Text(verdict.label))
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+          Menu {
+            Button {
+              reportsQuestion = true
+            } label: {
+              Label {
+                Text("Report a problem", tableName: "Feedback")
+              } icon: {
+                Image(systemName: "flag")
+              }
+            }
+          } label: {
+            Image(systemName: "ellipsis")
+              .typeStyle(.rowTitle)
+              .foregroundStyle(.mutedForeground)
+          }
+          .buttonStyle(.borderless)
+          .accessibilityLabel(Text("Question options", tableName: "Practice"))
+        }
+
+        if let correct {
+          if question.format == .multipleChoice || question.format == .trueFalse {
+            PracticeItemView(
+              question: question, labels: labels,
+              result: PracticeItemResult(
+                answer: given ?? (answer.isCorrect ? correct : .dontKnow),
+                correctAnswer: correct, isCorrect: answer.isCorrect),
+              isLocked: true, showsStatement: false, isReview: true, draft: .constant(nil))
+          } else if let words = PracticeAnswerText.text(
+            for: correct, question: question, labels: labels)
+          {
+            Text(PracticeAnswerText.rightAnswerLine(words), legibility: legibility)
+              .typeStyle(.body)
+          }
+        }
+
+        if let explanation = answer.explanation {
+          LessonTextBlocks(explanation)
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+        }
+
+        if !answer.isCorrect, !answer.workedSteps.isEmpty {
+          WorkedStepsView(steps: answer.workedSteps)
+        }
+      }
+    } value: {
+      EmptyView()
+    }
+    .feedbackSheet(
+      isPresented: $reportsQuestion,
+      context: FeedbackContext(
+        contentID: question.itemId, contentKind: .item, screen: "checkpoint-review"),
+      isReport: true)
   }
 }
 
