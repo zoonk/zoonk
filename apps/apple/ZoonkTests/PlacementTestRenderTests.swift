@@ -132,6 +132,8 @@ final class PlacementTestRenderTests: XCTestCase {
     }
   }
 
+  /// Two words that take a line each with or without the icon, so only an icon on a line of its
+  /// own makes the button taller: the icon's room grows with the text and may move a third word.
   func testAButtonsIconStaysBesideItsWordsWhenTheyWrap() async throws {
     try await readsWhatVoiceOverReads()
     var heights: [CGFloat] = []
@@ -140,7 +142,7 @@ final class PlacementTestRenderTests: XCTestCase {
       let window = try show(
         BusyButton(isBusy: false, icon: icon) {
         } label: {
-          Text(verbatim: "Responder mais perguntas")
+          Text(verbatim: "Responder perguntas")
         }
         .buttonStyle(.outline)
         .controlSize(.large)
@@ -148,11 +150,11 @@ final class PlacementTestRenderTests: XCTestCase {
         .dynamicTypeSize(.accessibility3)
         .zoonkStyles())
       try await waitForTestCondition("The button didn't show: \(spoken(in: window))") {
-        spoken(in: window).contains("Responder mais perguntas")
+        spoken(in: window).contains("Responder perguntas")
       }
       heights.append(
         accessibilityElements(in: window).first {
-          $0.accessibilityLabel == "Responder mais perguntas"
+          $0.accessibilityLabel == "Responder perguntas"
         }?.accessibilityFrame.height ?? -1)
       window.isHidden = true
     }
