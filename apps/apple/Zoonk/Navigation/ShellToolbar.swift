@@ -19,18 +19,20 @@ struct ShellToolbar: ViewModifier {
   /// side keeps besides: its margin (14), the menu's padding and chevron (34) and a gap (12).
   @ScaledMetric(relativeTo: .body) private var tabsInBar: CGFloat = 470
   @ScaledMetric(relativeTo: .body) private var besideNameByTabs: CGFloat = 60
+  @ScaledMetric(relativeTo: .body) private var barEndWithLevelInWords: CGFloat = 196
   @ScaledMetric(relativeTo: .body) private var shortestName: CGFloat = 96
 
   let isShown: Bool
 
-  /// When a screen's own items crowd the bar, iOS 27 moves the level into the overflow menu before
-  /// the account.
   func body(content: Content) -> some View {
     if !isShown {
       content
     } else if #available(iOS 27, *) {
       measured(content).toolbar {
-        items(account: account.visibilityPriority(.high), level: level.visibilityPriority(.low))
+        let hasTabs = tabBarPlacement == .topBar
+        items(
+          account: account.visibilityPriority(hasTabs ? .low : .high),
+          level: level.visibilityPriority(hasTabs ? .high : .low))
       }
     } else {
       measured(content).toolbar { items(account: account, level: level) }
@@ -57,10 +59,14 @@ struct ShellToolbar: ViewModifier {
     return max(shortestName, barWidth - (isLevelInWords ? besideName : besideNameByNumber))
   }
 
-  /// A compact bar shows the level's number alone, as main's does below its wide layout. The
-  /// overflow menu lists an item by its text, so where the level may move there (beside a screen's
-  /// own options, or once the name is down to its shortest) it keeps its words.
+  /// The centered tabs can leave a narrow end even on a regular-width screen. Like main, the
+  /// visible level can show only its number when there isn't room for the words.
   private var isLevelInWords: Bool {
+    if tabBarPlacement == .topBar {
+      guard let barWidth else { return false }
+      return (barWidth - tabsInBar) / 2 >= barEndWithLevelInWords
+    }
+
     guard horizontalSizeClass == .compact, !hasScreenOptions else {
       return true
     }
