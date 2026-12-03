@@ -19,6 +19,7 @@ import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { toBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
 import { finishStudyBlock } from "../sessions/finish-study-block";
+import { getStudyBlockStory } from "../sessions/get-study-block-story";
 import { WEEKLY_TRICKSTER_QUESTIONS, getPassMark } from "./checkpoint-rules";
 import { getChallenge } from "./get-challenge";
 import { getCheckpoint } from "./get-checkpoint";
@@ -100,7 +101,7 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
   const finish = (blockId: string) =>
     finishStudyBlock({ blockId, input: { timeZone: "UTC" }, sessionId: session.id });
 
-  return { answer, block, finish, item, session, user };
+  return { answer, block, finish, item, questions, session, user };
 }
 
 describe("the weekly Trickster", () => {
@@ -112,14 +113,14 @@ describe("the weekly Trickster", () => {
   afterEach(() => vi.useRealTimers());
 
   it("keeps earnings on loss and admits one rematch for two simultaneous starts", async () => {
-    const { answer, block, finish, item, session, user } = await setup();
+    const { answer, block, finish, item, questions, session, user } = await setup();
     await answer(block.id, [true, false, false]);
 
     const first = await finish(block.id);
 
     expect(first).toMatchObject({
       completion: {
-        checkpoint: { passed: false, total: 3, weeklyActivity: "trickster" },
+        checkpoint: { correct: 1, passed: false, total: 3, weeklyActivity: "trickster" },
         story: {
           beats: [
             { brainPower: 2, kind: "duelOutcome", outcome: "lost", passMark: 4 },
@@ -131,7 +132,11 @@ describe("the weekly Trickster", () => {
     });
 
     await expect(getCheckpoint(block.id)).resolves.toMatchObject({
-      checkpoint: { result: { passed: false }, retry: "open", weeklyActivity: "trickster" },
+      checkpoint: {
+        result: { correct: 1, passed: false, total: 3 },
+        retry: "open",
+        weeklyActivity: "trickster",
+      },
     });
 
     if (!session.goalId) {
@@ -153,7 +158,7 @@ describe("the weekly Trickster", () => {
     const start = () => startChallenge({ input: { timeZone: "UTC" }, planItemId: item.id });
     const [rematch, replay] = await Promise.all([start(), start()]);
 
-    expect(rematch).toMatchObject({ status: "ready" });
+    expect(rematch).toMatchObject({ destination: { sessionId: session.id }, status: "ready" });
     expect(replay).toStrictEqual(rematch);
 
     if (rematch.status !== "ready") {
@@ -168,13 +173,17 @@ describe("the weekly Trickster", () => {
       prisma.studySessionBlock.count({ where: { kind: "checkpoint", sessionId: session.id } }),
     ).resolves.toBe(2);
 
+    await expect(getCheckpoint(blockId)).resolves.toMatchObject({
+      checkpoint: { answeredQuestions: [], passMark: 4, result: null },
+    });
+
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + 60_000));
     await answer(blockId, [true, true, true, true]);
 
     const [won, duplicate] = await Promise.all([finish(blockId), finish(blockId)]);
 
     expect(won).toMatchObject({
-      completion: { checkpoint: { passed: true, total: 4 } },
+      completion: { checkpoint: { correct: 4, passed: true, total: 4 }, netScore: null },
       status: "ready",
     });
 
@@ -182,14 +191,38 @@ describe("the weekly Trickster", () => {
       throw new Error("Expected the win and its replay");
     }
 
+    const review = won.completion.checkpoint?.answers;
+    const winningAnswers = questions.slice(0, 4).map(({ id }) => ({ isCorrect: true, itemId: id }));
+    expect(review).toHaveLength(winningAnswers.length);
+
+    expect(review?.map(({ isCorrect, itemId }) => ({ isCorrect, itemId }))).toStrictEqual(
+      expect.arrayContaining(winningAnswers),
+    );
+
+    expect(duplicate.completion.checkpoint?.answers).toStrictEqual(review);
+
     expect(won.completion.story?.beats[0]).toMatchObject({
+      answered: 4,
       badgeId: expect.any(String),
+      correct: 4,
       kind: "duelOutcome",
       outcome: "won",
       passMark: 4,
     });
 
     expect(duplicate.completion.story).toStrictEqual(won.completion.story);
+
+    await expect(getStudyBlockStory({ blockId, sessionId: session.id })).resolves.toStrictEqual({
+      status: "ready",
+      story: won.completion.story,
+    });
+
+    await expect(getCheckpoint(blockId)).resolves.toMatchObject({
+      checkpoint: {
+        answeredQuestions: expect.arrayContaining(winningAnswers),
+        result: { correct: 4, passed: true, total: 4 },
+      },
+    });
 
     await expect(getGoalPreparation(session.goalId)).resolves.toMatchObject({
       preparation: { components: { mocks: { activity: "trickster", taken: 1, value: 1 } } },
