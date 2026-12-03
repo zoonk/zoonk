@@ -233,6 +233,11 @@ class TodayDayScreenshots {
     @Config(qualifiers = "w390dp-h850dp-xxhdpi")
     fun lessonCapWithAWaitingCheckpoint() = render("today-held-lesson", Day(capDay(held = true), listOf("allowance" to CAPPED_LESSONS)))
 
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun lessonCapWithAnAvailablePractice() =
+        render("today-practice-at-lesson-cap", Day(capDay(held = false, practiceAvailable = true), listOf("allowance" to CAPPED_LESSONS)))
+
     private class Day(
         val session: JsonObject,
         val today: List<Pair<String, Any?>> = emptyList(),

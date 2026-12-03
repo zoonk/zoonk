@@ -28,8 +28,11 @@ class TodayCapTest {
     }
 }
 
-internal fun capDay(held: Boolean): JsonObject {
-    val next =
+internal fun capDay(
+    held: Boolean,
+    practiceAvailable: Boolean = false,
+): JsonObject {
+    val lesson =
         fixture(
             "study-block",
             "kind" to "learn",
@@ -38,12 +41,28 @@ internal fun capDay(held: Boolean): JsonObject {
             "estimatedMinutes" to 6,
         )
     val later =
-        if (held) {
+        if (practiceAvailable) {
+            fixture(
+                "study-block",
+                "kind" to "practice",
+                "position" to 1,
+                "estimatedMinutes" to 5,
+                "questions" to 3,
+                "id" to "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d01",
+            )
+        } else if (held) {
             fixture(
                 "study-block",
                 "kind" to "checkpoint",
                 "screen" to "challenge",
+                "checkpoint" to
+                    ApiJson
+                        .parseToJsonElement(
+                            """{"kind":"boss","phase":1,"mock":false,"rematch":false,"call":false,"passMark":3,"timeLimitMinutes":null}""",
+                        ).jsonObject,
                 "waitReason" to "lessons",
+                "estimatedMinutes" to 5,
+                "questions" to 5,
                 "position" to 1,
                 "id" to "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d01",
             )
@@ -68,10 +87,10 @@ internal fun capDay(held: Boolean): JsonObject {
         }
     return fixture(
         "study-session",
-        "blocks" to JsonArray(listOf(next, later)),
+        "blocks" to JsonArray(listOf(lesson, later)),
         "state" to "underway",
-        "nextPosition" to 0,
-        "nextBlockId" to next["id"],
+        "nextPosition" to if (practiceAvailable) 1 else 0,
+        "nextBlockId" to (if (practiceAvailable) later else lesson)["id"],
         "held" to hold,
     )
 }
