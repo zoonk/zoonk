@@ -56,6 +56,7 @@ struct PlanSummary: View {
         meter
       }
     }
+    .layoutBlock(.readout)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
       Text("Your plan at a glance", tableName: "Plan", comment: "Spoken name of the Plan's top"))
@@ -150,18 +151,23 @@ struct PlanSummary: View {
                 current.map(phaseName)
 
                 HStack(spacing: 12) {
-                  finishDayText
+                  finishDayText(part: .label)
                   Spacer(minLength: 0)
                   DisclosureChevron()
                 }
+                .layoutRow(.listGroup)
               }
             } else {
               HStack(spacing: 12) {
-                current.map(phaseName)?.lineLimit(1)
+                if let current {
+                  let name = phaseName(current)
+                  name.layoutPart(.label, text: name).lineLimit(1)
+                }
                 Spacer(minLength: 0)
-                finishDayText
+                finishDayText(part: current == nil ? .label : .value)
                 DisclosureChevron()
               }
+              .layoutRow(.listGroup)
             }
           }
           .typeStyle(.meta)
@@ -186,9 +192,11 @@ struct PlanSummary: View {
       .foregroundStyle(Color(.foreground))
   }
 
-  @ViewBuilder private var finishDayText: some View {
+  @ViewBuilder private func finishDayText(part: LayoutPart) -> some View {
     if let day = finishDay {
-      Text(verbatim: day)
+      let text = Text(verbatim: day)
+      text
+        .layoutPart(part, text: text)
         .typeStyle(.data)
         .foregroundStyle(.mutedForeground)
     }

@@ -10,7 +10,9 @@ enum LayoutPiece: String {
 
 enum LayoutBlock: Equatable {
   case card
+  case graphic
   case heading
+  case readout
   case rows(LayoutPiece)
 }
 

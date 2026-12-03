@@ -99,6 +99,7 @@ struct StageReadout<Value: View>: View {
         .foregroundStyle(.mutedForeground)
         .multilineTextAlignment(.center)
     }
+    .layoutBlock(.readout, text: label)
     .accessibilityElement(children: .combine)
   }
 }

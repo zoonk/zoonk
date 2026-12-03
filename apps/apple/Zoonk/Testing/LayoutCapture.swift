@@ -1510,10 +1510,10 @@
         "id": "block\(index)", "piece": "page", "group": NSNull(), "row": NSNull(),
         "bounds": frame, "ink": frame,
       ]
-      if block == .card {
+      if block == .card || block == .graphic {
         element["part"] = "fill"
         element["kind"] = "box"
-        element["name"] = "card"
+        element["name"] = block == .graphic ? "graphic" : "card"
         if let cell,
           record.frame.minX < cell.contentStart - 1 || record.frame.maxX > cell.contentEnd + 1
         {
@@ -1521,7 +1521,7 @@
         }
       } else {
         element["part"] = "text"
-        element["textRole"] = "title"
+        element["textRole"] = block == .readout ? "facts" : "title"
         element["text"] = record.text.flatMap(Self.words)
       }
       return element

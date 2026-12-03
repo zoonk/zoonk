@@ -1104,6 +1104,8 @@ private struct UpNextTitle: View {
           .foregroundStyle(.mutedForeground)
       }
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .layoutBlock(.card)
   }
 }
 
