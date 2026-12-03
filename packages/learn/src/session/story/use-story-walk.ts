@@ -57,7 +57,10 @@ function useStoryPosition({
     setPosition({ arrives: fresh, index });
   };
 
-  return { furthest, last, open, position };
+  // An end page that goes (its only offer turned down) leaves the story on its last beat.
+  const shown = position.index > last ? { arrives: false, index: last } : position;
+
+  return { furthest, last, open, position: shown };
 }
 
 /** A live story's first earned screen plays as the story opens, unless a result's page opens it. */

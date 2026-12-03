@@ -17,7 +17,7 @@ import { StoryFrame } from "@zoonk/learn/session/story/story-frame";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import {
   type LessonCompletionSlotProps,
   type LessonEndSlotProps,
@@ -143,6 +143,7 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
   } = useLessonPlayerConfig();
 
   const next = useNextLabel();
+  const [offerDismissed, setOfferDismissed] = useState(false);
   const { result } = completion;
 
   if (completion.status === "failed") {
@@ -158,12 +159,19 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
   const planReveal = result.planReveal ?? null;
   const details = slots.completionDetails?.(props);
 
-  const offer = result.placementOffer && routes.checkLevel && (
+  const dismissOffer = async () => {
+    const saved = await props.onDismissOffer();
+    setOfferDismissed(saved);
+    return saved;
+  };
+
+  // Once the offer is turned down, a page left with nothing on it goes, so the story ends on its result.
+  const offer = !offerDismissed && result.placementOffer && routes.checkLevel && (
     <LevelCheckOfferCard
       href={routes.checkLevel(result.placementOffer)}
       link={LinkComponent}
       offer={result.placementOffer}
-      onDismiss={props.onDismissOffer}
+      onDismiss={dismissOffer}
     />
   );
 
