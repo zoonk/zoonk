@@ -37,14 +37,10 @@ fun rememberStoryHost(
             markMilestoneShown = { id -> app.scope.launch { app.milestoneViews.markShown(id) } },
             markCertificateShown = { code -> app.scope.launch { app.certificates.markShown(code) } },
             // The app's scope, so the write outlives the screen that asked for it.
-            wearGlasses = { buddy, glasses ->
+            wearGlasses = { glasses ->
                 app.scope
                     .async {
-                        app.learningProfile.setBuddy(
-                            kind = Buddy.Kind.entries.first { it.value == buddy.kind.value },
-                            glasses = Buddy.Glasses.entries.first { it.value == glasses.key },
-                            name = buddy.name,
-                        )
+                        app.learningProfile.setBuddyGlasses(Buddy.Glasses.entries.first { it.value == glasses.key })
                     }.await()
             },
         )

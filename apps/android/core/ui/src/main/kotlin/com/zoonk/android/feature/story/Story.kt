@@ -51,7 +51,7 @@ class StoryHost(
     val sounds: Sounds? = null,
     val markMilestoneShown: (UUID) -> Unit = {},
     val markCertificateShown: (String) -> Unit = {},
-    val wearGlasses: (suspend (LearnerSummaryBuddy, BuddyGlasses) -> Unit)? = null,
+    val wearGlasses: (suspend (BuddyGlasses) -> Unit)? = null,
 )
 
 val LocalStoryHost = staticCompositionLocalOf { StoryHost() }
@@ -222,10 +222,8 @@ fun Story(
     }
 
     val isLast = position == last && !hasEnd
-    val wear =
-        learnerBuddy?.let { owner ->
-            host.wearGlasses?.let { put -> beat.glassesToWear(owner)?.let { glasses -> suspend { put(owner, glasses) } } }
-        }
+    val glasses = (beat as? StoryBeat.Milestone)?.glasses?.takeIf { learnerBuddy != null }
+    val wear = host.wearGlasses?.let { put -> glasses?.let { earned -> suspend { put(earned) } } }
 
     TaskScaffold(
         onClose = onClose,
@@ -294,9 +292,6 @@ fun Story(
         }
     }
 }
-
-private fun StoryBeat.glassesToWear(buddy: LearnerSummaryBuddy): BuddyGlasses? =
-    (this as? StoryBeat.Milestone)?.glasses?.takeIf { buddy.kind != LearnerSummaryBuddy.Kind.UNKNOWN_DEFAULT_OPEN_API }
 
 @Composable
 private fun BeatBar(
