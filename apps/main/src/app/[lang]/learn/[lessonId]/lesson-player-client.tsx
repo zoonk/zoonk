@@ -197,7 +197,6 @@ function LessonPlayerVisit({
     buddy,
     inSession: opening !== null || studySessionId !== null,
     lessonId: lesson.id,
-    soundsEnabled,
   });
 
   const slots = useMemo(

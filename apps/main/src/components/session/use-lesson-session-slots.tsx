@@ -24,12 +24,10 @@ export function useLessonStorySlots({
   buddy,
   inSession,
   lessonId,
-  soundsEnabled,
 }: {
   buddy: LearnBuddy | null;
   inSession: boolean;
   lessonId: string;
-  soundsEnabled: boolean;
 }): Pick<LessonPlayerSlots, "completion" | "completionProviders"> {
   const router = useRouter();
 
@@ -40,7 +38,7 @@ export function useLessonStorySlots({
   }, [inSession, router]);
 
   return useMemo(() => {
-    const providers = (story: React.ReactNode) => (
+    const providers = (story: React.ReactNode, soundsEnabled: boolean) => (
       <MainFinishedChapterMaps>
         <MainStoryHost buddy={buddy} soundsEnabled={soundsEnabled}>
           {story}
@@ -54,9 +52,12 @@ export function useLessonStorySlots({
 
     return {
       completion: (end) =>
-        providers(<SessionLessonMoment buddy={buddy} end={end} lessonId={lessonId} />),
+        providers(
+          <SessionLessonMoment buddy={buddy} end={end} lessonId={lessonId} />,
+          end.soundsEnabled,
+        ),
     };
-  }, [buddy, inSession, lessonId, soundsEnabled]);
+  }, [buddy, inSession, lessonId]);
 }
 
 function SessionLessonMoment({
