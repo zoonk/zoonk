@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,6 +30,7 @@ import androidx.compose.ui.layout.HorizontalAlignmentLine
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -380,7 +380,12 @@ private fun ColumnLabel(
     val measurer = rememberTextMeasurer()
     // A column is as narrow as a few letters: at a large font its words shrink to fit it, and a label that
     // can't fit whole even then is left off, as a crowded row's are; the column still names it for TalkBack.
-    BoxWithConstraints(Modifier.heightIn(min = LABEL_HEIGHT)) {
+    val line =
+        with(LocalDensity.current) {
+            MaterialTheme.typography.labelMedium.lineHeight
+                .toDp()
+        }
+    BoxWithConstraints(Modifier.height(maxOf(LABEL_HEIGHT, line)), contentAlignment = Alignment.Center) {
         val fits =
             measurer.measure(text, style.copy(fontSize = LABEL_MIN_SIZE), maxLines = 1, softWrap = false).size.width <=
                 constraints.maxWidth
