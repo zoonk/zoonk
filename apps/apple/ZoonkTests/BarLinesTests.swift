@@ -61,6 +61,16 @@ final class BarLinesTests: XCTestCase {
     XCTAssertEqual(widths(slots, width: 358), [[358], [44, 254, 44]])
   }
 
+  func testAButtonThatStaysInTheRowKeepsItsPlaceBesideAWayBack() {
+    let slots = [
+      Slot(oneLine: 44, isGlyph: true, isWayBack: true), Slot(oneLine: 156, staysInRow: true),
+      Slot(oneLine: 80, isMain: true),
+    ]
+
+    XCTAssertEqual(lines(slots, width: 370), [[0, 1, 2]])
+    XCTAssertEqual(widths(slots, width: 370), [[44, 156, 154]])
+  }
+
   func testAWayBackWithOnlyTheMainActionSharesItsLine() {
     let slots = [
       Slot(oneLine: 44, isGlyph: true, isWayBack: true), Slot(oneLine: 90, isMain: true),

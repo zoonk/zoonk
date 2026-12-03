@@ -535,6 +535,7 @@ private struct NextStopView: View {
       }
       .buttonStyle(.outline)
       .disabled(isOpening)
+      .containerValue(\.staysInBarRow, true)
     }
 
     if held?.offersSubscription == true {
