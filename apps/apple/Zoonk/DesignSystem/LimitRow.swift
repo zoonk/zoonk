@@ -15,6 +15,8 @@ struct LimitRow<Action: View>: View {
   var when: Text?
   @ViewBuilder var action: Action
 
+  @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
+
   var body: some View {
     ViewThatFits(in: .horizontal) {
       HStack(spacing: 12) {
@@ -26,7 +28,7 @@ struct LimitRow<Action: View>: View {
 
       VStack(alignment: .leading, spacing: 8) {
         lead
-        trailing(stacked: true).padding(.leading, 28)
+        trailing(stacked: true).padding(.leading, markWidth + MarkColumnMetrics.gap)
       }
       .layoutStacks(true)
       .layoutRow(.listGroup)
@@ -36,11 +38,10 @@ struct LimitRow<Action: View>: View {
   }
 
   private var lead: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
-      Image(systemName: mark)
-        .typeStyle(.note)
+    HStack(spacing: MarkColumnMetrics.gap) {
+      RowSymbol(mark)
         .foregroundStyle(.mutedForeground)
-        .frame(width: 16)
+        .frame(width: markWidth)
         .layoutPart(.mark, words: false)
         .accessibilityHidden(true)
 
