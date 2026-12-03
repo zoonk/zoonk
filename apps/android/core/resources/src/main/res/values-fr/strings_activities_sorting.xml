@@ -13,6 +13,7 @@
   "activities_sorting_cause": "7be45bbce4ed8d380f00edd4a12e61b3700fde419aed234f25ab9ec5e0887a5b",
   "activities_sorting_cause_picked": "03543341fa699b3fc0902279aac95d9cd8280e96f7cff295d5111a6d5a149379",
   "activities_sorting_causes_and_effects": "ecf6825f480538f2c72d9a7e976468bb40f6beed760f8503e52b9125f7c00291",
+  "activities_sorting_checked_group": "2e28cc0dae344e778e49eec99bf98c023843b02a030fc4cefd3d82d7bd754bb5",
   "activities_sorting_correct_answer": "0b5a5d1d5d0729347ed929c239c892e68843b91406b8c9bab69fdad3b6c05c63",
   "activities_sorting_drag_onto_timeline": "cd7a4478d8b9b117d7662a6f16193c21b90e4c495e3c221c0971d6abbf68bef3",
   "activities_sorting_drag_steps": "d6f45bda97f9de1b5abcbc8fc46b06ac8628e5180612771b7c10838169e37be0",
@@ -102,6 +103,8 @@
     <string name="activities_sorting_right_group">%1$s, bon groupe</string>
     <!-- An item once checked, for TalkBack, like "Melting ice, wrong group". -->
     <string name="activities_sorting_wrong_group">%1$s, mauvais groupe</string>
+    <!-- An item in the wrong group once checked, for TalkBack, like "Melting ice, belongs in Same substance". -->
+    <string name="activities_sorting_checked_group">%1$s, à classer dans %2$s</string>
     <!-- After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number. -->
     <plurals name="activities_sorting_right_count">
         <item quantity="one">%1$d sur %2$d dans le bon groupe</item>

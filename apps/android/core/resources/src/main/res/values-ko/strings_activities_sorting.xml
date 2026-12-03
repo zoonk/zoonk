@@ -13,6 +13,7 @@
   "activities_sorting_cause": "ce7f3221f97593ccb15a736638552a1bc54dfcae5c1f3a665baa4acb2fd72c77",
   "activities_sorting_cause_picked": "6400b6f47df9ee307a8d6f4bfa5e507747e7a0bcec8aaa2fe90dda7321b52674",
   "activities_sorting_causes_and_effects": "3d87bdee568f257fd015c4ed6d0a2fd656d9bcbe6fe2f36da8a4cc00a9444324",
+  "activities_sorting_checked_group": "9b6a67b41f6974bdeb526a408af8cccf44032b5e2f4e4a762b47a095bd9a030a",
   "activities_sorting_correct_answer": "1ded5f140673a2b8ecdc789e5efa37a26e619616731b7ad0facf5f2ea8ac2c28",
   "activities_sorting_drag_onto_timeline": "53597caa82f7007d2aa747cee182c48a79afe0ea123881fb76c45ddcb382355f",
   "activities_sorting_drag_steps": "40517eebe0abc5dfcc9b5d14dd04b4ff4f40c9155be49d09893ea56b07fdecfa",
@@ -100,6 +101,8 @@
     <string name="activities_sorting_right_group">%1$s, 올바른 그룹</string>
     <!-- An item once checked, for TalkBack, like "Melting ice, wrong group". -->
     <string name="activities_sorting_wrong_group">%1$s, 잘못된 그룹</string>
+    <!-- An item in the wrong group once checked, for TalkBack, like "Melting ice, belongs in Same substance". -->
+    <string name="activities_sorting_checked_group">%1$s, %2$s에 들어가요</string>
     <!-- After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number. -->
     <plurals name="activities_sorting_right_count">
         <item quantity="other">올바르게 분류한 항목 %1$d/%2$d개</item>

@@ -13,6 +13,7 @@
   "activities_sorting_cause": "21aa005724dbcf20369a9c66738bebe38d601d1ab180b7b4aa13b74a4e923b8e",
   "activities_sorting_cause_picked": "4519f895d6a94e18ea04e88b756b7469d76e7fb13d6ace24591ca63a3e36ab7b",
   "activities_sorting_causes_and_effects": "08559f8efee0eee61365530cd6299880433026446cfa52c72b6cf8923db096cc",
+  "activities_sorting_checked_group": "d2e5277dc8bef37cb9c6c833773b065f75a818d9f4d45464c753826210bdbc5b",
   "activities_sorting_correct_answer": "8e05ca0f82db4611358d1dbc47eee5bc866ddf7e19cddac9434fbe28428c84f3",
   "activities_sorting_drag_onto_timeline": "df283dd09a6f7c0dd3a0d0896151ccc210bcbe656d9f6a91d1fa0349d599439b",
   "activities_sorting_drag_steps": "24f45b9e75c4ce83c5b940ab3d77ccd6db5c5409118b37c4160bdd64100fe8d1",
@@ -100,6 +101,8 @@
     <string name="activities_sorting_right_group">%1$s、正しいグループです</string>
     <!-- An item once checked, for TalkBack, like "Melting ice, wrong group". -->
     <string name="activities_sorting_wrong_group">%1$s、グループが違います</string>
+    <!-- An item in the wrong group once checked, for TalkBack, like "Melting ice, belongs in Same substance". -->
+    <string name="activities_sorting_checked_group">%1$s、%2$sに分類されます</string>
     <!-- After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number. -->
     <plurals name="activities_sorting_right_count">
         <item quantity="other">正しく分類できた数：%1$d / %2$d</item>

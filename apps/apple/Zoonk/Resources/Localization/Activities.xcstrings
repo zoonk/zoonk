@@ -3556,6 +3556,65 @@
         }
       }
     },
+    "belongs in %@" : {
+      "comment" : "VoiceOver suffix after a sorting card's text when it is in the wrong group. The placeholder is the correct group's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gehört in die Gruppe %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "va en %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "à classer dans %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "appartiene al gruppo %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@に分類されます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 들어가요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "należy do grupy %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pertence ao grupo %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ grubuna ait"
+          }
+        }
+      }
+    },
     "Best reply:" : {
       "comment" : "Before why the best reply of a conversation fits",
       "localizations" : {
@@ -3614,9 +3673,6 @@
           }
         }
       }
-    },
-    "belongs in %@" : {
-      "comment" : "VoiceOver suffix after a sorting card's text when it is in the wrong group. The placeholder is the correct group's name."
     },
     "Borders are simplified." : {
       "comment" : "Under a historical map",

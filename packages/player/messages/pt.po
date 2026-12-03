@@ -565,7 +565,7 @@ msgstr ", grupo certo"
 #: src/activities/categorize/categorize-row.tsx
 msgctxt "zi3bBZ"
 msgid ", belongs in {group}"
-msgstr ""
+msgstr ", pertence ao grupo {group}"
 
 #: src/activities/categorize/categorize-sorted.tsx
 msgctxt "Y4KaZD"

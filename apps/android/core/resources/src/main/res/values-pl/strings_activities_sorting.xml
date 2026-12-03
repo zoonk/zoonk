@@ -13,6 +13,7 @@
   "activities_sorting_cause": "4604de2c60a5987bc14228c53d3f05e414e0989988e48e80c55b26c795ce530f",
   "activities_sorting_cause_picked": "18037ca0a79e584e5cb13cc8f093405300d1be806ea719ff2af19e340db03139",
   "activities_sorting_causes_and_effects": "81dbe59ddef274930befdb75413d4a53107824d38eb4ca893e1ecc39699f214b",
+  "activities_sorting_checked_group": "fdef4dda1983a2e343b4ed46c4ccc4e5bfc2f2da5bdae1fed1b2dc0b8f8de1ca",
   "activities_sorting_correct_answer": "3f83e3a96c440ae4e4fc4e26f27b290ac11cfac3e4b0737729a188f1fff753e4",
   "activities_sorting_drag_onto_timeline": "f7055706598e1b682f07986032e027f740f482d44b2f7e5c619160e22961bba8",
   "activities_sorting_drag_steps": "8dde466326d4e7b2c8c48e1eb34bd89895d1f23adeb5802633577d4c63b0b9e3",
@@ -103,6 +104,8 @@
     <string name="activities_sorting_right_group">%1$s, właściwa grupa</string>
     <!-- An item once checked, for TalkBack, like "Melting ice, wrong group". -->
     <string name="activities_sorting_wrong_group">%1$s, niewłaściwa grupa</string>
+    <!-- An item in the wrong group once checked, for TalkBack, like "Melting ice, belongs in Same substance". -->
+    <string name="activities_sorting_checked_group">%1$s, należy do grupy %2$s</string>
     <!-- After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number. -->
     <plurals name="activities_sorting_right_count">
         <item quantity="one">%1$d z %2$d we właściwej grupie</item>

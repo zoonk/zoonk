@@ -1997,7 +1997,7 @@ msgstr "어떤 목표를 이루고 싶나요?"
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "SBEyRG"
 msgid "learn to draw portraits"
-msgstr ""
+msgstr "인물화를 그리는 법 배우기"
 
 #: src/app/[lang]/account-deleted-toast.tsx
 msgctxt "H30ctc"

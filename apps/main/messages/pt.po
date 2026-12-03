@@ -1997,7 +1997,7 @@ msgstr "Qual é o seu objetivo?"
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "SBEyRG"
 msgid "learn to draw portraits"
-msgstr ""
+msgstr "aprender a desenhar retratos"
 
 #: src/app/[lang]/account-deleted-toast.tsx
 msgctxt "H30ctc"
