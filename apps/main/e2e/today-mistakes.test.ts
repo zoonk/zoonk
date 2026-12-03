@@ -190,9 +190,11 @@ test.describe("Today's mistakes", () => {
     const started = waitForLessonStart(page, lesson.id);
     await page.getByRole("link", { exact: true, name: lesson.title }).click();
     await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
+
     const right = page.getByRole("radio", {
       name: "Where the electron is most likely to be found",
     });
+
     await pressAnswerKey(page, right);
     await page.keyboard.press("Enter");
     await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
