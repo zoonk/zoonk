@@ -29,7 +29,7 @@
   "settings_licenses_website": "caffcd2f6c173e824189cc690cd1652b0fd3fb26437270f43b8aab9e6636e8b2",
   "settings_manage_apple": "824f7e146631fdb3bb90ea5690c81f9d7f1cd39b24d88ac03d777c52db4705fd",
   "settings_memory": "aed9eac6a95852bc755bce5702dcd22201721269ca3660fa2f0d9ece1286c549",
-  "settings_preferences": "3a21ea057e08f89dcab75021fb621eac396fc9678318391f8fd44bd3c89ebf17",
+  "settings_preferences": "e994631c93ad485fa553105814c876f51600a328f79a8968e7e030bec324101a",
   "settings_preferences_app_language": "128e49033f5c91a5fb563ee6c2f737f3666b4571872714bfe195e0ab3a696389",
   "settings_preferences_buddy": "bca00093a0a04ebc9c5251b62f18fafe9b1ab324ab97669db3cfc76465a71bc3",
   "settings_preferences_change": "109c361b90abf6432fd2ac5ee1c80a50e71045e58ecf2f17e1298b44fac4c539",
@@ -50,7 +50,8 @@
 }
 -->
 <resources>
-    <string name="settings_preferences">환경 설정</string>
+    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <string name="settings_preferences">사용 환경</string>
     <string name="settings_memory">메모리</string>
     <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">개인정보 보호</string>
