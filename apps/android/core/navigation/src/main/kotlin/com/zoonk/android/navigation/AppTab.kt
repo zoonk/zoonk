@@ -35,7 +35,7 @@ enum class StudyPlace(
             Statistics -> route.section == AppSection.Statistics
             Speaking -> route is AppRoute.Speaking
             MindMaps -> route is AppRoute.MindMaps
-            Certificates -> route == AppRoute.Certificates || route is AppRoute.Certificate
+            Certificates -> route == AppRoute.Certificates || route is AppRoute.Certificate || route is AppRoute.ClaimedCertificates
             else -> route == this.route
         }
 }

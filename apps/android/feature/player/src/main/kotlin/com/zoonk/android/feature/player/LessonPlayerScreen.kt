@@ -411,19 +411,10 @@ fun LessonPlayer(
     }
     val askButton: @Composable () -> Unit = {
         val spread = spreadShows()
-        // A screen that already offers help keeps the ask quiet; the buddy can't see one the app can't show.
         if (state != null && screen != null) {
             tutor
-                ?.takeUnless {
-                    screen.step?.isUnsupported == true ||
-                        (
-                            screen.step?.content is StepContent.Explanation &&
-                                (
-                                    (spread && help != null) ||
-                                        (!language.languages.isLanguageLesson && askSimpler != null)
-                                )
-                        )
-                }?.askButton
+                ?.takeUnless { screen.step?.isUnsupported == true }
+                ?.askButton
                 ?.invoke(
                     state.tutorScope(screen),
                     asking && (spread || !askedOnSpread),

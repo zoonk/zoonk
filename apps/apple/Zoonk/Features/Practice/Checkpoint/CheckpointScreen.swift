@@ -392,22 +392,9 @@ private struct CheckpointResultView: View {
     state.completion?.checkpoint
   }
 
-  private var correct: Int { fresh?.correct ?? checkpoint.result?.correct ?? state.correct }
-  private var total: Int { fresh?.total ?? checkpoint.result?.total ?? state.questionCount }
-  /// A set of questions with no fight is finished, never lost.
-  private var won: Bool {
-    !state.isDuel || (fresh?.passed ?? checkpoint.result?.passed ?? false)
-  }
-
-  private var brainPower: Int {
-    state.completion?.ownBrainPower ?? (won ? checkpoint.reward.brainPower : 0)
-  }
-
-  private var moment: BlockMoment? {
-    state.completion.flatMap { try? StudyJSON.recode($0, as: BlockMoment.self) }
-  }
-
   var body: some View {
+    let moment = state.completion.flatMap { try? StudyJSON.recode($0, as: BlockMoment.self) }
+
     Group {
       if checkpoint.endedWithoutQuestions == true {
         PracticeTaskLayout(isResult: true) {
@@ -425,7 +412,8 @@ private struct CheckpointResultView: View {
       } else {
         // A result read back later is still and silent, and opens on its last screen.
         Story(
-          beats: beats, goalID: moment?.goalId, rematch: won ? nil : rematch,
+          beats: state.resultBeats(for: checkpoint, moment: moment),
+          goalID: moment?.goalId, rematch: state.passed(checkpoint) ? nil : rematch,
           live: state.completion != nil,
           secondAction: { beat in review(beat) },
           onDone: close)
@@ -438,36 +426,6 @@ private struct CheckpointResultView: View {
         }
       }
     }
-  }
-
-  /// Core's story when the fight just ended; else the fight's own screen alone.
-  private var beats: [StoryBeat] {
-    if let moment, let story = moment.story {
-      return story.shownBeats
-    }
-
-    if let moment, !state.isDuel {
-      return moment.storyBeats
-    }
-
-    let id = "checkpoint:\(checkpoint.sessionId)"
-
-    guard state.isDuel else {
-      return [
-        .done(
-          StoryBeat.Done(
-            id: "done:\(id)", brainPower: brainPower, correct: correct, total: total,
-            netScore: nil, seconds: nil, taskKind: .checkpoint))
-      ]
-    }
-
-    let duel = StoryBeat.duelOutcome(
-      StoryBeat.DuelOutcome(
-        id: "duel:\(id)", answered: total,
-        badgeId: won && checkpoint.reward.badge ? "badge" : nil, brainPower: brainPower,
-        correct: correct, outcome: won ? "won" : "lost", passMark: state.passMark))
-
-    return [duel] + (won ? StoryBeat.earned(from: moment?.day, id: id) : [])
   }
 
   /// "Review" beside the fight's own screen, once there are answers to read.

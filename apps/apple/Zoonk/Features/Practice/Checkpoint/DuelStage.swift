@@ -198,6 +198,8 @@ struct DuelShowdown: View {
 
   @Environment(\.celebrates) private var celebrates
   @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var played = false
   @ScaledMetric(relativeTo: .body) private var wideShield = 144.0
   @ScaledMetric(relativeTo: .body) private var narrowShield = 96.0
 
@@ -285,9 +287,18 @@ struct DuelShowdown: View {
         .foregroundStyle(.mutedForeground)
       }
     }
-    .task {
-      guard plays else { return }
-      Sounds.shared.play(won ? .shatter : .encore, silent: !soundsEnabled)
+    .task(id: scenePhase == .active) {
+      guard plays, scenePhase == .active, !played, !Task.isCancelled else { return }
+      played = true
+
+      guard let impacts = Sounds.shared.play(won ? .shatter : .encore, silent: !soundsEnabled)
+      else { return }
+
+      await withTaskCancellationHandler {
+        await impacts.value
+      } onCancel: {
+        impacts.cancel()
+      }
     }
   }
 

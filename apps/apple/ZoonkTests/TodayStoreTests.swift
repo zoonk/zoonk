@@ -272,6 +272,30 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertNil(playback.stoppedSessionID)
   }
 
+  func testTheStoryEndsOnTheLatestReadAfterAnotherDeviceFinishesTheDay() throws {
+    let playback = SessionPlayback()
+    playback.finish(try heldPracticeCompletion())
+    XCTAssertEqual(playback.moment?.sessionCompleted, false)
+
+    let finished = try day(blocks: [], nextPosition: nil, id: "s1")
+    XCTAssertEqual(SessionStoryEnding(.loaded(finished)), .dayEnd)
+  }
+
+  func testAStoryCanRetryAFailedSessionRead() {
+    XCTAssertEqual(SessionStoryEnding(.loading), .waiting)
+    XCTAssertEqual(SessionStoryEnding(.failed(.network)), .failed)
+  }
+
+  func testALessonStoryKeepsItsSoundsPreferenceOnlyForThatLesson() throws {
+    let moment = try heldPracticeCompletion()
+    let playback = SessionPlayback()
+    playback.finish(lesson: moment, beats: moment.storyBeats, soundsEnabled: false)
+
+    XCTAssertEqual(playback.lessonStory?.soundsEnabled, false)
+    playback.finish(moment)
+    XCTAssertNil(playback.lessonStory)
+  }
+
   func testAWeekDayFillsByItsListNeverByMinutes() throws {
     func day(completed: Int, total: Int, hitGoal: Bool, minutes: Int) throws -> StudyWeek.Day {
       try decode(
@@ -453,6 +477,33 @@ final class TodayStoreTests: XCTestCase {
 
     XCTAssertEqual(destination, .questionBlock(blockID: "b1"))
     XCTAssertEqual(store.sessionID, "s9", "the session screen shows the session it opened in")
+  }
+
+  func testACompletedBlockLinkReadsItsStoryWithoutOpeningTheBlockAgain() async throws {
+    let finished = try block(position: 0, kind: "learn", id: "b1", status: "completed")
+    let next = try block(position: 1, kind: "review", id: "b2")
+    let session = try day(blocks: [finished, next], nextPosition: 1, id: "s1")
+    let view = try today(session: session)
+    let saved = CompletionStory(beats: try heldPracticeCompletion().storyBeats)
+    let api = StudyAPIStub(today: .day(view), session: session, blockStory: saved)
+    let cache = signedInCache()
+    let todayStore = TodayStore(api: api, cache: cache)
+    let study = StudySessionStore(api: api, cache: cache, today: todayStore)
+    let router = AppRouter(openBlock: AppRouter.openingTodayBlocks(today: todayStore))
+
+    let destination = await router.open(blockID: "b1").destination
+    let requested = CompletedStudyBlock(sessionID: "s1", blockID: "b1")
+    XCTAssertEqual(destination, .blockStory(requested))
+    XCTAssertEqual(router.playback.readback, requested)
+    XCTAssertEqual(router.tasks.last, .session)
+
+    let story = study.blockStory(requested)
+    await story.load()
+    XCTAssertEqual(story.value, saved)
+    let openings = await api.openedBlocks
+    let reads = await api.blockStoryReads
+    XCTAssertEqual(openings, [])
+    XCTAssertEqual(reads, [requested])
   }
 
   func testABlockLinkThatFailsSaysSoOnlyWhileTheLearnerStaysWhereTheyTapped() async throws {
@@ -1343,6 +1394,8 @@ actor StudyAPIStub: StudyAPIClient {
   private let extraBlock: StudyBlock?
   private var today: TodayContent
   private let session: StudyDay?
+  private let blockStory: CompletionStory?
+  private(set) var blockStoryReads: [CompletedStudyBlock] = []
   private var decided: TodayView.PlanChange?
   private var skipReply: (StudySkipResult.Status, TodayContent)?
   private(set) var skipRequests: [StudySkipRequest] = []
@@ -1378,6 +1431,7 @@ actor StudyAPIStub: StudyAPIClient {
     openError: APIError? = nil, writeOutcome: LessonWritingOutcome = .writing(run: "run-1"),
     extraBlock: StudyBlock? = nil, today: TodayContent = .goalNotActive, session: StudyDay? = nil,
     decided: TodayView.PlanChange? = nil, holdsOpening: Bool = false,
+    blockStory: CompletionStory? = nil,
     unwrittenLessons: Set<String> = [], unreachableLessons: Set<String> = [],
     readiness: Components.Schemas.LessonReadiness = .init(
       alternative: nil, generationId: nil, kind: .lesson, setAside: false, status: .ready),
@@ -1388,6 +1442,7 @@ actor StudyAPIStub: StudyAPIClient {
     self.readiness = readiness
     self.holdsReadiness = holdsReadiness
     self.session = session
+    self.blockStory = blockStory
     self.decided = decided
     self.opened = opened
     self.openings = openings
@@ -1590,6 +1645,11 @@ actor StudyAPIStub: StudyAPIClient {
 
   func getSummary(token: String, sessionID: String) async throws -> SessionSummary {
     throw APIError.unavailable
+  }
+
+  func getBlockStory(token: String, block: CompletedStudyBlock) async throws -> CompletionStory? {
+    blockStoryReads.append(block)
+    return blockStory
   }
 
   func claimSummaryVisit(

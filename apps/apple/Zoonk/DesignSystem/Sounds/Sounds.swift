@@ -39,10 +39,17 @@ final class Sounds {
 
   /// `silent` is the learner's Sounds setting turned off: the haptic, which follows the device's own
   /// setting, still plays.
-  func play(_ cue: SoundCue, silent: Bool = false) {
-    feel(cue.haptics)
+  @discardableResult
+  func play(_ cue: SoundCue, silent: Bool = false) -> Task<Void, Never>? {
+    let impacts = Self.scheduleHaptics(cue.haptics, impact: Self.feel)
+    if !silent {
+      playAudio(cue)
+    }
+    return impacts
+  }
 
-    guard !silent, !SharedAudioSession.isInUse, !playing.contains(cue),
+  private func playAudio(_ cue: SoundCue) {
+    guard !SharedAudioSession.isInUse, !playing.contains(cue),
       let buffer = buffer(for: cue), let player = players[cue]
     else {
       return
@@ -86,14 +93,26 @@ final class Sounds {
     return buffer
   }
 
-  private func feel(_ steps: [SoundHapticStep]) {
-    for step in steps {
-      if step.at == 0 {
-        Self.feel(step.kind)
-      } else {
-        Task {
-          try? await Task.sleep(for: .seconds(step.at))
-          Self.feel(step.kind)
+  static func scheduleHaptics(
+    _ steps: [SoundHapticStep], impact: @escaping @MainActor (SoundHaptic) -> Void
+  ) -> Task<Void, Never>? {
+    for step in steps where step.at == 0 {
+      impact(step.kind)
+    }
+
+    let delayed = steps.filter { $0.at > 0 }
+    guard !delayed.isEmpty else { return nil }
+
+    let clock = ContinuousClock()
+    let start = clock.now
+    return Task {
+      for step in delayed {
+        do {
+          try await clock.sleep(until: start.advanced(by: .seconds(step.at)))
+          try Task.checkCancellation()
+          impact(step.kind)
+        } catch {
+          return
         }
       }
     }

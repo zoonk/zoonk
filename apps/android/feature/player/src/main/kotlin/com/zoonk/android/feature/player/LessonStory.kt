@@ -71,6 +71,7 @@ internal fun LessonStory(
 
     if (ending.inSession) {
         val move by viewModel.sessionMove.collectAsStateWithLifecycle()
+        val moveNote = move.failed?.let { failed -> @Composable { SessionMoveFailure(failed) } }
         LaunchedEffect(move.leaving) { move.leaving?.let(exits::replace) }
         Story(
             beats = beats,
@@ -83,9 +84,19 @@ internal fun LessonStory(
             headerActions = menu,
             queue = result.studyBlock?.queue,
             extra = offer,
+            fallbackEnding =
+                offer?.let { draw ->
+                    @Composable { story ->
+                        LessonEnd(story, lesson, ending, null, draw, exits, menu, note = moveNote) { main ->
+                            Button(onClick = viewModel::continueSession, modifier = main, busy = move.busy) {
+                                Text(stringResource(R.string.steps_continue))
+                            }
+                        }
+                    }
+                },
             onDone = viewModel::continueSession,
             doneBusy = move.busy,
-            doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
+            doneNote = moveNote,
         )
         return
     }
@@ -120,15 +131,22 @@ private fun LessonEnd(
     offer: (@Composable () -> Unit)?,
     exits: LessonPlayerExits,
     menu: @Composable RowScope.() -> Unit,
+    note: (@Composable () -> Unit)? = null,
+    mainAction: (@Composable (Modifier) -> Unit)? = null,
 ) {
     TaskScaffold(
         onClose = story.onClose,
         title = { StoryDots(story) },
         actions = menu,
+        note = note,
         bottomBar = {
             TaskActionBar {
                 TaskActions(back = { StepBackButton(onClick = { story.back?.invoke() }, enabled = story.back != null) }) { main ->
                     when {
+                        mainAction != null -> {
+                            mainAction(main)
+                        }
+
                         reveal != null -> {
                             Button(onClick = { exits.replace(AppRoute.GoalSetup(reveal.goalId.toString())) }, modifier = main) {
                                 Text(stringResource(R.string.onboarding_see_plan))

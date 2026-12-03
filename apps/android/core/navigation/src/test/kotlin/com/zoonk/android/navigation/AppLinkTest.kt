@@ -115,6 +115,7 @@ class AppLinkTest {
             AppRoute.FairUse::class.java,
             // Main credits its dependencies on the web; the app lists its own.
             AppRoute.Licenses::class.java,
+            AppRoute.ClaimedCertificates::class.java,
         )
 
     @Test

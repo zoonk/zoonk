@@ -91,12 +91,15 @@ import kotlinx.datetime.toJavaLocalDate
 fun CertificatesScreen(
     app: AppContainer,
     navigator: AppNavigator,
+    claim: AppRoute.ClaimedCertificates? = null,
 ) {
     val resource = app.certificates.certificates
     val state by resource.collectShown()
     val scope = rememberCoroutineScope()
 
-    val empty = state.hasContent && state.value.orEmpty().isEmpty()
+    val listed = state.value.orEmpty()
+    CertificateClaimArrival(claim, listed, app, navigator)
+    val empty = state.hasContent && listed.isEmpty()
 
     PageScaffold(
         onBack = { navigator.back() },
@@ -120,7 +123,7 @@ fun CertificatesScreen(
                 is LoadState.Loaded, LoadState.Empty -> {
                     BeforeFold { beforeFold ->
                         LazyColumn(beforeFold.centeredColumn(DETAIL_PAGE_WIDTH), contentPadding = pagePadding()) {
-                            certificates(app, navigator, state.value.orEmpty())
+                            certificates(app, navigator, listed)
                         }
                     }
                 }

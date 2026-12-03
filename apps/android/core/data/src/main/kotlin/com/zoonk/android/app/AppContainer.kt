@@ -56,6 +56,7 @@ import com.zoonk.android.feature.catalog.LiveCatalogApi
 import com.zoonk.android.feature.ceremonies.MilestoneViews
 import com.zoonk.android.feature.certificates.CertificateFiles
 import com.zoonk.android.feature.certificates.CertificateStore
+import com.zoonk.android.feature.certificates.CertificatesApi
 import com.zoonk.android.feature.certificates.LiveCertificatesApi
 import com.zoonk.android.feature.challenge.ChallengeStore
 import com.zoonk.android.feature.challenge.LiveChallengeApi
@@ -323,7 +324,7 @@ class AppContainer private constructor(
     suspend fun switchGoal(goalId: UUID): Boolean? = goalSwitch.select(goalId, listOf(learnerSummary.summary, today.today), today::shows)
 
     val milestoneViews = MilestoneViews(api, cache)
-    val certificates = CertificateStore(LiveCertificatesApi(api), cache)
+    val certificates = CertificateStore(preview?.certificatesApi ?: LiveCertificatesApi(api), cache)
     val certificateFiles = CertificateFiles(File(context.cacheDir, "certificates"), api.http)
 
     // Pronunciation reviews (L8).
@@ -398,6 +399,7 @@ class AppContainer private constructor(
     private data class Preview(
         val access: LearnerAccess?,
         val sessionApi: SessionApi?,
+        val certificatesApi: CertificatesApi?,
     )
 
     companion object {
@@ -411,10 +413,11 @@ class AppContainer private constructor(
             timeSource: TimeSource = TimeSource.Monotonic,
             account: MeResponse? = null,
             sessionApi: SessionApi? = null,
+            certificatesApi: CertificatesApi? = null,
         ) = AppContainer(
             context,
             account?.let(::PreviewCredentials) ?: NoStoredSession,
-            preview = Preview(access, sessionApi ?: account?.let(::PreviewSessionApi)),
+            preview = Preview(access, sessionApi ?: account?.let(::PreviewSessionApi), certificatesApi),
             analyticsSdk = null,
             timeSource,
         )

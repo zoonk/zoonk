@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -17,6 +18,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.player.engine.HyperdriveStart
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
@@ -50,6 +52,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -59,6 +62,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.util.UUID
 import kotlin.time.Instant
 
 /**
@@ -249,6 +253,44 @@ class LessonEndScreenshots {
         write("$name-before", compose.onRoot().captureRender().asAndroidBitmap())
         compose.onNodeWithText("Not now").tapForRender()
         write(name, compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun finalSessionLessonKeepsItsOffer() = captureFinalOffer("final-session-level-check-phone")
+
+    @Test
+    @Config(qualifiers = "w800dp-h920dp-night-xhdpi", fontScale = 2f)
+    fun finalSessionLessonKeepsItsOfferAtLargeText() = captureFinalOffer("final-session-level-check-expanded-dark-font200")
+
+    private fun captureFinalOffer(name: String) {
+        val sessionId = UUID.fromString("2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5c")
+        val summary = AppRoute.Session(sessionId = sessionId.toString(), summaryRequested = true)
+        val sessionSteps =
+            object : SessionSteps {
+                override suspend fun continueSession(sessionId: UUID) = MutationResult.Done(summary)
+
+                override suspend fun stop(sessionId: UUID) = error("The day finished")
+            }
+        val player = LessonPlayerHarness(compose) { temporary.newFolder() }
+        player.play(steps, sessionSteps = sessionSteps) {
+            runSessionId = sessionId
+            completion =
+                inSession(DAY_COMPLETE, completed = 1, total = 1, sessionCompleted = true).replaceFirst(
+                    """"studyBlock":""",
+                    """"placementOffer":{"kind":"quick","goalId":"${player.chapterKey.goalId}"},"studyBlock":""",
+                )
+        }
+        (listOf("Right", "Check") + List(6) { "Continue" }).forEach { compose.onNodeWithText(it).tapForRender() }
+
+        compose.onNodeWithText("Take the test").assertIsDisplayed()
+        write(name, compose.onRoot().captureRender().asAndroidBitmap())
+        compose.onNodeWithText("Not now").tapForRender()
+        assertEquals(listOf(RUN_ID), player.api.dismissedOffers)
+        compose.onNodeWithText("Take the test").assertDoesNotExist()
+        write("$name-dismissed", compose.onRoot().captureRender().asAndroidBitmap())
+        compose.onNodeWithText("Continue").tapForRender()
+        compose.runOnIdle { assertEquals(listOf(summary), player.replaced) }
     }
 
     @Test
