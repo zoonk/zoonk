@@ -172,7 +172,7 @@ private struct HookStepView: View {
           comment:
             "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored."
         ),
-        systemImage: "sparkles")
+        systemImage: "dice")
       StepMedia(step: step, visual: content.visual, asks: true, opens: true)
       LessonQuestionText(text: question)
     } else {
