@@ -642,6 +642,7 @@ private fun ActivityWeeks(
             stringResource(R.string.stats_less),
             stringResource(R.string.stats_more),
             (0..ACTIVITY_SHADES.size).map(::fill),
+            Modifier.align(Alignment.End),
         )
     }
 }

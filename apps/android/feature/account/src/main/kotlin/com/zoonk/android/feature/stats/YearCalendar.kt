@@ -327,9 +327,10 @@ internal fun CalendarLegend(
     low: String,
     high: String,
     fills: List<Color>,
+    modifier: Modifier = Modifier,
 ) {
     FlowRow(
-        modifier = Modifier.clearAndSetSemantics {},
+        modifier = modifier.clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
