@@ -50,7 +50,7 @@ function WeekRings({
   return (
     <span
       aria-hidden="true"
-      className={cn("flex shrink-0 items-center gap-1.5", className)}
+      className={cn("flex shrink-0 items-center gap-1.5 pb-1.5", className)}
       data-slot="week-rings"
     >
       {days.map((day) => (
