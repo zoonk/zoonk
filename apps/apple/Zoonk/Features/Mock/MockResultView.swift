@@ -1382,7 +1382,9 @@ private struct MockReviewSection: View {
   var body: some View {
     Section {
       ForEach(items) { item in
-        DisclosureGroup(isExpanded: $opened.contains("review:\(item.id)")) {
+        let expanded = $opened.contains("review:\(item.id)")
+
+        DisclosureGroup(isExpanded: expanded) {
           VStack(alignment: .leading, spacing: 8) {
             FactSegments(facts: facts(item))
               .typeStyle(.note)
@@ -1420,7 +1422,7 @@ private struct MockReviewSection: View {
             OutcomeMark(outcome: item.outcome)
           } words: {
             LessonRichText(item.question)
-              .lineLimit(isStacked ? 3 : 1)
+              .lineLimit(expanded.wrappedValue ? nil : (isStacked ? 3 : 1))
               .layoutPart(.label, text: Text(verbatim: LessonRichText.spoken(item.question)))
               .typeStyle(.rowTitle)
           } value: {
