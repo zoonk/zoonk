@@ -1,6 +1,10 @@
 package com.zoonk.android.feature.mindmaps
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.SemanticsActions
@@ -30,9 +33,15 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import coil3.ImageLoader
+import coil3.asImage
+import coil3.decode.DataSource
+import coil3.intercept.Interceptor
+import coil3.request.ErrorResult
+import coil3.request.SuccessResult
 import com.zoonk.android.R
-import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
@@ -46,6 +55,7 @@ import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -60,7 +70,6 @@ import java.util.UUID
 /**
  * Review screenshots of the Mind maps page's tabs and offers, a map's row in every state where it shows, the study reader and the viewer, written only
  * on demand: `./gradlew :feature:plan:testDebugUnitTest --tests '*MindMapScreenshots*' --rerun -Pzoonk.shots=<folder>`.
- * Pictures don't load on the JVM, so they show as their muted surface.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -169,8 +178,7 @@ class MindMapScreenshots {
         var index by mutableIntStateOf(0)
         compose.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
-                val context = LocalContext.current
-                val pictures = remember { PrivatePictures(AppContainer.preview(context).images, SESSION) }
+                val pictures = remember { mapPictures() }
                 CompositionLocalProvider(
                     LocalPrivatePictures provides pictures,
                     LocalLayoutDirection provides (layoutDirection ?: LocalLayoutDirection.current),
@@ -186,6 +194,49 @@ class MindMapScreenshots {
             compose.waitForIdle()
             write("${SCREENS[screen].first}-$name", compose.onRoot().captureRender().asAndroidBitmap())
         }
+    }
+
+    private fun mapPictures(): PrivatePictures {
+        val image = Bitmap.createBitmap(1024, 1024, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(image)
+        val ink = Paint(Paint.ANTI_ALIAS_FLAG)
+        canvas.drawColor(Color.rgb(248, 250, 252))
+        ink.color = Color.rgb(71, 85, 105)
+        ink.strokeWidth = 8f
+        val branches = listOf("Amplitude" to 250f, "Wavelength" to 512f, "Frequency" to 774f)
+        branches.forEach { (_, y) -> canvas.drawLine(340f, 512f, 610f, y, ink) }
+        ink.textAlign = Paint.Align.CENTER
+        ink.typeface = Typeface.DEFAULT_BOLD
+        ink.textSize = 42f
+        ink.color = Color.rgb(224, 231, 255)
+        canvas.drawRoundRect(55f, 454f, 420f, 570f, 32f, 32f, ink)
+        ink.color = Color.rgb(30, 41, 59)
+        canvas.drawText("Waves and sound", 237f, 528f, ink)
+        branches.forEach { (label, y) ->
+            ink.color = Color.rgb(204, 251, 241)
+            canvas.drawRoundRect(570f, y - 58f, 969f, y + 58f, 32f, 32f, ink)
+            ink.color = Color.rgb(30, 41, 59)
+            canvas.drawText(label, 770f, y + 16f, ink)
+        }
+        val loader =
+            ImageLoader
+                .Builder(compose.activity)
+                .components {
+                    add(
+                        Interceptor { chain ->
+                            val file =
+                                chain.request.data
+                                    .toString()
+                                    .substringAfterLast('/')
+                            if (file == "map-3.webp" || file == "map-3-thumb.webp") {
+                                SuccessResult(image.asImage(), chain.request, DataSource.MEMORY)
+                            } else {
+                                ErrorResult(null, chain.request, IllegalArgumentException("No picture for $file in this fixture"))
+                            }
+                        },
+                    )
+                }.build()
+        return PrivatePictures(PrivateImages("https://api.zoonk.test/v1/".toHttpUrl(), loader), SESSION)
     }
 
     private fun write(

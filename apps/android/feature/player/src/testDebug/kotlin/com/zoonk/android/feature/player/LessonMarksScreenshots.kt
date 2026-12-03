@@ -219,7 +219,7 @@ class LessonMarksScreenshots {
                 drafts,
                 saved = SavedStateHandle(),
             )
-        var index by mutableIntStateOf(0)
+        var index by mutableIntStateOf(-1)
         val simpler = TutorSuggestion("Explique de um jeito mais simples", "simpler")
         val tutor = LessonTutor(TutorIdentity("Sam", BuddyLook()), listOf(simpler)) { _, _, _, _, _, _ -> }
         val exits =
@@ -239,8 +239,10 @@ class LessonMarksScreenshots {
                     LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
                 ) {
                     key(index) {
-                        val (lesson, state) = states[index].second()
-                        LessonPlayer(lesson, state, LessonEnding(), viewModel, exits, rememberAppNavigator(), tutor = tutor)
+                        states.getOrNull(index)?.let { (_, scene) ->
+                            val (lesson, state) = scene()
+                            LessonPlayer(lesson, state, LessonEnding(), viewModel, exits, rememberAppNavigator(), tutor = tutor)
+                        }
                     }
                 }
             }

@@ -15,10 +15,8 @@ struct ShellToolbar: ViewModifier {
   /// level is "Level 12" (95) in words and "12" (58) as a number, each beside its 22-point belt.
   @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 256
   @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 219
-  /// iPad's tabs in the bar, centered on it (453 with the sidebar's button), and what the name's
-  /// side keeps besides: its margin (14), the menu's padding and chevron (34) and a gap (12).
-  @ScaledMetric(relativeTo: .body) private var tabsInBar: CGFloat = 470
-  @ScaledMetric(relativeTo: .body) private var besideNameByTabs: CGFloat = 60
+  private let tabsInBar: CGFloat = 500
+  private let besideNameByTabs: CGFloat = 68
   @ScaledMetric(relativeTo: .body) private var barEndWithLevelInWords: CGFloat = 196
   @ScaledMetric(relativeTo: .body) private var shortestName: CGFloat = 96
 
@@ -29,13 +27,13 @@ struct ShellToolbar: ViewModifier {
       content
     } else if #available(iOS 27, *) {
       measured(content).toolbar {
-        let hasTabs = tabBarPlacement == .topBar
         items(
-          account: account.visibilityPriority(hasTabs ? .low : .high),
-          level: level.visibilityPriority(hasTabs ? .high : .low))
+          goal: goal.visibilityPriority(.high),
+          account: account.visibilityPriority(.high),
+          level: level.visibilityPriority(.low))
       }
     } else {
-      measured(content).toolbar { items(account: account, level: level) }
+      measured(content).toolbar { items(goal: goal, account: account, level: level) }
     }
   }
 
@@ -53,7 +51,7 @@ struct ShellToolbar: ViewModifier {
     }
 
     if tabBarPlacement == .topBar {
-      return max(shortestName, (barWidth - tabsInBar) / 2 - besideNameByTabs)
+      return max(1, (barWidth - tabsInBar) / 2 - besideNameByTabs)
     }
 
     return max(shortestName, barWidth - (isLevelInWords ? besideName : besideNameByNumber))
@@ -77,13 +75,14 @@ struct ShellToolbar: ViewModifier {
   /// iPhone Duo's folded vertical bar can't fit the tab's title and the goal's name, and the system
   /// would drop the title; the menu still names every goal.
   private var isSwitcherCompact: Bool {
-    isToolbarVertical && horizontalSizeClass == .compact
+    (isToolbarVertical && horizontalSizeClass == .compact)
+      || (tabBarPlacement == .topBar && nameWidth < 44)
   }
 
   @ToolbarContentBuilder
-  private func items(account: some ToolbarContent, level: some ToolbarContent)
-    -> some ToolbarContent
-  {
+  private func items(
+    goal: some ToolbarContent, account: some ToolbarContent, level: some ToolbarContent
+  ) -> some ToolbarContent {
     switch session.state {
     case .restoring where session.authenticatedSession == nil:
       ToolbarItem(placement: .topBarTrailing) {
@@ -98,29 +97,27 @@ struct ShellToolbar: ViewModifier {
         }
       }
     case .restoring, .signedIn, .unavailable:
-      if let summary = learner.summary.value {
-        ToolbarItem(placement: .topBarLeading) {
-          GoalSwitcher(summary: summary, isCompact: isSwitcherCompact, maxTitleWidth: nameWidth)
-        }
+      goal
 
-        if summary.level != nil {
-          level
+      if learner.summary.value?.level != nil {
+        level
 
+        if tabBarPlacement != .topBar {
           ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
-      } else {
-        ToolbarItem(placement: .topBarLeading) {
-          GoalSwitcherPlaceholder(isCompact: isSwitcherCompact)
-        }
-
-        ToolbarItem(placement: .topBarTrailing) {
-          LevelPlaceholder(inWords: isLevelInWords)
-        }
-
-        ToolbarSpacer(.fixed, placement: .topBarTrailing)
       }
 
       account
+    }
+  }
+
+  private var goal: some ToolbarContent {
+    ToolbarItem(placement: .topBarLeading) {
+      if let summary = learner.summary.value {
+        GoalSwitcher(summary: summary, isCompact: isSwitcherCompact, maxTitleWidth: nameWidth)
+      } else if case .failed = learner.summary.state {
+        GoalSwitcherRetry(isCompact: isSwitcherCompact)
+      }
     }
   }
 
@@ -165,56 +162,30 @@ private struct LevelButton: View {
   }
 }
 
-/// Holds the goal switcher's place while the learner's summary is read, so the bar keeps its shape
-/// when it arrives; a failed read says so instead of leaving the place empty.
-private struct GoalSwitcherPlaceholder: View {
+private struct GoalSwitcherRetry: View {
   @Environment(LearnerSummaryStore.self) private var learner
 
   let isCompact: Bool
 
   var body: some View {
-    if case .failed = learner.summary.state {
-      Button {
-        Task { await learner.summary.refresh() }
-      } label: {
-        HStack(spacing: 4) {
-          Image(systemName: "arrow.clockwise")
-
-          if !isCompact {
-            Text("Try again", tableName: "Navigation", comment: "Reads the learner's goals again")
-              .lineLimit(1)
-          }
-        }
-        .typeWeight(.semibold)
-      }
-      .accessibilityLabel(
-        Text(
-          "Your goals didn't load. Try again", tableName: "Navigation",
-          comment: "Spoken label of the toolbar button shown when the learner's goals didn't load"
-        ))
-    } else {
+    Button {
+      Task { await learner.summary.refresh() }
+    } label: {
       HStack(spacing: 4) {
-        if isCompact {
-          Image(systemName: "target")
-        } else {
-          startGoalTitle
+        Image(systemName: "arrow.clockwise")
 
-          Image(systemName: "chevron.down")
-            .imageScale(.small)
+        if !isCompact {
+          Text("Try again", tableName: "Navigation", comment: "Reads the learner's goals again")
+            .lineLimit(1)
         }
       }
       .typeWeight(.semibold)
-      .placeholderShape()
     }
-  }
-}
-
-private struct LevelPlaceholder: View {
-  let inWords: Bool
-
-  var body: some View {
-    LevelLabel(belt: .white, level: 1, inWords: inWords)
-      .placeholderShape()
+    .accessibilityLabel(
+      Text(
+        "Your goals didn't load. Try again", tableName: "Navigation",
+        comment: "Spoken label of the toolbar button shown when the learner's goals didn't load"
+      ))
   }
 }
 
@@ -239,21 +210,14 @@ private struct LevelLabel: View {
   }
 }
 
-extension View {
-  /// The bar turns a toolbar item's text and images into its own, which reach accessibility even
-  /// when the item hides them, so a placeholder keeps only their size and draws a shape.
-  fileprivate func placeholderShape() -> some View {
-    fixedSize()
-      .hidden()
-      .background(.quaternary, in: .capsule)
-  }
-}
-
 /// Acting on one goal (pause, archive) lives on the Plan.
 struct GoalSwitcher: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
+  @Environment(\.tabBarPlacement) private var tabBarPlacement
   @State private var pendingGoalId: String?
   @State private var isStartingWaitingGoal = false
   @State private var failure = Failure.switchGoal
@@ -425,7 +389,7 @@ struct GoalSwitcher: View {
           Image(systemName: "target")
         } else {
           HStack(spacing: 4) {
-            triggerTitle
+            visibleTitle
               .lineLimit(1)
               .frame(maxWidth: maxTitleWidth)
 
@@ -446,6 +410,26 @@ struct GoalSwitcher: View {
             "Current goal. Switch goal", tableName: "Navigation",
             comment: "Spoken hint of the goal switcher, after the current goal's title"))
     }
+  }
+
+  private var visibleTitle: Text {
+    guard tabBarPlacement == .topBar, let name = shownGoal?.displayName else { return triggerTitle }
+
+    // The toolbar can move a Menu to overflow using its label's ideal width, before SwiftUI
+    // offers it the constrained width.
+    let font = TypeStyle.body.weight(.semibold).uiFont(
+      dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+    let attributes: [NSAttributedString.Key: Any] = [.font: font]
+    var title = name[...]
+    var fitting = name
+    while !title.isEmpty,
+      (fitting as NSString).size(withAttributes: attributes).width > maxTitleWidth
+    {
+      title = title.dropLast()
+      fitting = String(title).trimmingCharacters(in: .whitespaces) + "…"
+    }
+
+    return Text(verbatim: fitting)
   }
 
   private var triggerTitle: Text {
