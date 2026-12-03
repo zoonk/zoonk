@@ -9,7 +9,6 @@ const DEAD_FROM = 3;
 const VIDEO_WATCHED = 192_000;
 const VIDEO_LENGTH = 4_360_000;
 const COURSES = [0, 1, 2] as const;
-const FADE_PER_COURSE = 0.2;
 const CHAPTER = 1;
 const HOUR_HEIGHT_REM = 2.75;
 
@@ -73,7 +72,6 @@ export async function ChapterOneAgain() {
           <div
             className="ring-border bg-card flex items-center gap-4 rounded-xl px-5 py-4 ring-1 ring-inset"
             key={course}
-            style={{ opacity: 1 - course * FADE_PER_COURSE }}
           >
             <Mono className="text-foreground text-sm">{CHAPTER}</Mono>
             <span className="grow text-lg font-semibold">{t("Chapter 1: The basics")}</span>
@@ -107,7 +105,7 @@ export async function DayFillsUp() {
             {block.text}
           </span>
         ))}
-        <span className="border-input text-muted-foreground flex h-11 translate-x-6 rotate-[4deg] items-center rounded-lg border border-dashed px-4 text-base font-semibold">
+        <span className="border-input text-muted-foreground ms-6 flex h-11 rotate-[4deg] items-center rounded-lg border border-dashed px-4 text-base font-semibold">
           {t("Study")}
         </span>
       </div>
