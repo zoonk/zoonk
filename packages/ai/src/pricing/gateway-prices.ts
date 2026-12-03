@@ -193,7 +193,7 @@ function toModelPricing({
 }
 
 /** The gateway lists the providers' own prices, which our provider keys (BYOK) are billed at. */
-export async function refreshGatewayPrices(file: URL): Promise<GatewayPrices> {
+export async function fetchGatewayPrices(): Promise<GatewayPrices> {
   const response = await fetch(GATEWAY_MODELS_URL);
 
   if (!response.ok) {
@@ -202,21 +202,21 @@ export async function refreshGatewayPrices(file: URL): Promise<GatewayPrices> {
 
   const { data } = gatewayModelsSchema.parse(await response.json());
 
-  const listed = Object.fromEntries(
+  const models = Object.fromEntries(
     data.flatMap((model) => {
       const pricing = toModelPricing(model);
       return pricing ? [[model.id, pricing]] : [];
     }),
   );
 
-  // A model the gateway stops listing keeps its last price: saved eval results still cost its calls.
-  const saved = gatewayPricesSchema.parse(JSON.parse(await fs.readFile(file, "utf8")));
+  return { fetchedAt: new Date().toISOString(), models, source: GATEWAY_MODELS_URL };
+}
 
-  const prices: GatewayPrices = {
-    fetchedAt: new Date().toISOString(),
-    models: { ...saved.models, ...listed },
-    source: GATEWAY_MODELS_URL,
-  };
+/** A model the gateway stops listing keeps its last price: saved eval results still cost its calls. */
+export async function refreshGatewayPrices(file: URL): Promise<GatewayPrices> {
+  const saved = gatewayPricesSchema.parse(JSON.parse(await fs.readFile(file, "utf8")));
+  const listed = await fetchGatewayPrices();
+  const prices: GatewayPrices = { ...listed, models: { ...saved.models, ...listed.models } };
 
   await fs.writeFile(file, `${JSON.stringify(prices, null, 2)}\n`);
 
