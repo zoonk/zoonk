@@ -59,6 +59,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -233,6 +234,34 @@ class CheckpointScreenshots {
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun tabletResultWon() = showWon("tablet-result-won")
 
+    @Test
+    @Config(qualifiers = "w1280dp-h1300dp-land-night-xhdpi")
+    fun wideResultLostDark() =
+        showResult(
+            "duel-answers-lost-wide-dark",
+            checkpoint(fields = arrayOf("answeredQuestions" to lossAnswers)),
+            dark = true,
+            answers = lossAnswers,
+        )
+
+    @Test
+    @Config(qualifiers = "w360dp-h1200dp-xxhdpi")
+    fun tenAnswersAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        showResult(
+            "duel-answers-ten-font200",
+            ended =
+                JsonObject(lostBoss + mapOf("correct" to JsonPrimitive(7), "passed" to JsonPrimitive(true), "total" to JsonPrimitive(10))),
+            answers = JsonArray(emptyList()),
+            story =
+                story(
+                    """{"id":"duel","kind":"duelOutcome","answered":10,"badgeId":"$Q1","brainPower":230,"correct":7,
+                       "outcome":"won","passMark":7,"seconds":185}""",
+                ),
+            verify = { rule.onNodeWithText("7 of 10 right").assertIsDisplayed() },
+        )
+    }
+
     private fun showWon(
         name: String,
         play: () -> Unit = {},
@@ -244,6 +273,8 @@ class CheckpointScreenshots {
                     "status" to "completed",
                     "result" to
                         JsonObject(mapOf("correct" to JsonPrimitive(2), "passed" to JsonPrimitive(true), "total" to JsonPrimitive(3))),
+                    "answeredQuestions" to
+                        JsonArray(listOf(verdict(Q1, true), verdict(Q2, false), verdict(Q3, true))),
                     "nextPhase" to JsonObject(mapOf("index" to JsonPrimitive(1), "name" to JsonPrimitive("Energy"))),
                     "reward" to
                         JsonObject(
@@ -281,6 +312,20 @@ class CheckpointScreenshots {
                 )
             },
         )
+
+    private val lossAnswers =
+        JsonArray(
+            listOf(
+                defaultAnswers[1],
+                defaultAnswers[0],
+                JsonObject(defaultAnswers[1].jsonObject + ("itemId" to JsonPrimitive(Q3))),
+            ),
+        )
+
+    private fun verdict(
+        id: String,
+        right: Boolean,
+    ) = JsonObject(mapOf("itemId" to JsonPrimitive(id), "isCorrect" to JsonPrimitive(right)))
 
     private fun mathQuestion(
         id: String,
@@ -577,6 +622,8 @@ class CheckpointScreenshots {
     fun phoneResultLostFresh() =
         showResult(
             "phone-result-lost-fresh",
+            checkpoint(fields = arrayOf("answeredQuestions" to lossAnswers)),
+            answers = lossAnswers,
             story =
                 story(
                     """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":null,"brainPower":24,"correct":1,

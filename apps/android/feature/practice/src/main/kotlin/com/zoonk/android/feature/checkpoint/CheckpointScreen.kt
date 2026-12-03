@@ -650,7 +650,7 @@ private fun DuelEndStory(
     val rematch = if (won) null else duelRematch(duel)
     val answers = completion?.checkpoint?.answers.orEmpty()
     var reviewing by rememberSaveable { mutableStateOf(false) }
-    val beats = remember(duel.read, completion, outcome) { duel.endBeats(outcome) }
+    val beats = remember(duel.read, duel.state.verdicts, completion, outcome) { duel.endBeats(outcome) }
 
     Story(
         beats = beats,
@@ -682,7 +682,14 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
     val completion = state.completion
     val told = completion?.storyBeats(StoryTask.Checkpoint).orEmpty()
     val opening = told.firstOrNull()
-    if (completion?.story != null && (opening is StoryBeat.Done || opening is StoryBeat.DuelOutcome)) return told
+    val answers = state.verdicts.values.toList()
+    if (completion?.story != null) {
+        when (opening) {
+            is StoryBeat.Done -> return told
+            is StoryBeat.DuelOutcome -> return listOf(opening.copy(answers = answers)) + told.drop(1)
+            else -> Unit
+        }
+    }
 
     val checkpoint = read.checkpoint
     if (completion == null && outcome.passed && !checkpoint.reward.badge) {
@@ -706,6 +713,7 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
             passMark = read.passMark,
             brainPower = earnedBrainPower(this, outcome.passed),
             badge = outcome.passed && checkpoint.reward.badge,
+            answers = answers,
         )
     return listOf(showdown) + told.filterNot { it is StoryBeat.Done }
 }
