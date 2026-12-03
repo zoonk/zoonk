@@ -101,21 +101,12 @@ struct ShellToolbar: ViewModifier {
     case .restoring, .signedIn, .unavailable:
       goal
 
-      if let summary = learner.summary.value {
+      if learner.summary.value?.level != nil {
+        level
 
-        if summary.level != nil {
-          level
-
-          if tabBarPlacement != .topBar {
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
-          }
+        if tabBarPlacement != .topBar {
+          ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
-      } else {
-        ToolbarItem(placement: .topBarTrailing) {
-          LevelPlaceholder(inWords: isLevelInWords)
-        }
-
-        ToolbarSpacer(.fixed, placement: .topBarTrailing)
       }
 
       account
@@ -126,8 +117,8 @@ struct ShellToolbar: ViewModifier {
     ToolbarItem(placement: .topBarLeading) {
       if let summary = learner.summary.value {
         GoalSwitcher(summary: summary, isCompact: isSwitcherCompact, maxTitleWidth: nameWidth)
-      } else {
-        GoalSwitcherPlaceholder(isCompact: isSwitcherCompact)
+      } else if case .failed = learner.summary.state {
+        GoalSwitcherRetry(isCompact: isSwitcherCompact)
       }
     }
   }
@@ -173,56 +164,30 @@ private struct LevelButton: View {
   }
 }
 
-/// Holds the goal switcher's place while the learner's summary is read, so the bar keeps its shape
-/// when it arrives; a failed read says so instead of leaving the place empty.
-private struct GoalSwitcherPlaceholder: View {
+private struct GoalSwitcherRetry: View {
   @Environment(LearnerSummaryStore.self) private var learner
 
   let isCompact: Bool
 
   var body: some View {
-    if case .failed = learner.summary.state {
-      Button {
-        Task { await learner.summary.refresh() }
-      } label: {
-        HStack(spacing: 4) {
-          Image(systemName: "arrow.clockwise")
-
-          if !isCompact {
-            Text("Try again", tableName: "Navigation", comment: "Reads the learner's goals again")
-              .lineLimit(1)
-          }
-        }
-        .typeWeight(.semibold)
-      }
-      .accessibilityLabel(
-        Text(
-          "Your goals didn't load. Try again", tableName: "Navigation",
-          comment: "Spoken label of the toolbar button shown when the learner's goals didn't load"
-        ))
-    } else {
+    Button {
+      Task { await learner.summary.refresh() }
+    } label: {
       HStack(spacing: 4) {
-        if isCompact {
-          Image(systemName: "target")
-        } else {
-          startGoalTitle
+        Image(systemName: "arrow.clockwise")
 
-          Image(systemName: "chevron.down")
-            .imageScale(.small)
+        if !isCompact {
+          Text("Try again", tableName: "Navigation", comment: "Reads the learner's goals again")
+            .lineLimit(1)
         }
       }
       .typeWeight(.semibold)
-      .placeholderShape()
     }
-  }
-}
-
-private struct LevelPlaceholder: View {
-  let inWords: Bool
-
-  var body: some View {
-    LevelLabel(belt: .white, level: 1, inWords: inWords)
-      .placeholderShape()
+    .accessibilityLabel(
+      Text(
+        "Your goals didn't load. Try again", tableName: "Navigation",
+        comment: "Spoken label of the toolbar button shown when the learner's goals didn't load"
+      ))
   }
 }
 
@@ -244,16 +209,6 @@ private struct LevelLabel: View {
         Text(verbatim: level.formatted(.number.locale(.appLanguage)))
       }
     }
-  }
-}
-
-extension View {
-  /// The bar turns a toolbar item's text and images into its own, which reach accessibility even
-  /// when the item hides them, so a placeholder keeps only their size and draws a shape.
-  fileprivate func placeholderShape() -> some View {
-    fixedSize()
-      .hidden()
-      .background(.quaternary, in: .capsule)
   }
 }
 
