@@ -13,6 +13,7 @@ import {
   answerDontKnow,
   answerSeededQuestion,
   createMappedGoal,
+  loadSeededPlacementKeys,
   questionOnScreen,
   solvePlacementEquation,
   sortSteps,
@@ -30,6 +31,7 @@ async function createLearnGoal(userId: string, { onboarding = false } = {}) {
       data: {
         details: { answered: [...ANSWERED, "placement"], subject: "algebra" },
         planRevealedAt: new Date(),
+        timezone: "UTC",
       },
       where: { id: goal.id },
     });
@@ -645,7 +647,10 @@ test("the seeded course's test goes from onboarding's offer to where the learner
     await expect(page.getByRole("radio", { name: /^Test/u })).toBeChecked();
     await expect(page.getByText(/^Up to \d+ questions$/u)).toBeVisible();
 
-    await finishTest(page, answerSeededQuestion);
+    const keys = await test.step("Load the plan's answer keys", () =>
+      loadSeededPlacementKeys(user.goalId));
+
+    await finishTest(page, (question) => answerSeededQuestion({ keys, page: question }));
 
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).not.toBeEmpty();
     await expect(page.getByText(/^\d+ lessons? skipped$/u)).toBeVisible();
