@@ -154,9 +154,9 @@ private func pageColumnWidth(_ sizeClass: UserInterfaceSizeClass?, fillsRoom: Bo
 
 extension View {
   /// The learner's row, as main's `aria-current`: `muted` behind it, 10pt past the column's edges
-  /// at every margin, a row a fold indents included, without the hairlines that would cross it.
-  func currentRow(_ isCurrent: Bool = true) -> some View {
-    modifier(CurrentRow(isCurrent: isCurrent))
+  /// at every margin, a row a fold indents included.
+  func currentRow(_ isCurrent: Bool = true, keepsSeparators: Bool = false) -> some View {
+    modifier(CurrentRow(isCurrent: isCurrent, keepsSeparators: keepsSeparators))
   }
 
   /// The learner's pick among a few choices, as main's `ChoiceRows`: the pick's fill where the current
@@ -178,11 +178,14 @@ extension View {
 
 private struct CurrentRow: ViewModifier {
   let isCurrent: Bool
+  let keepsSeparators: Bool
 
   @Environment(\.rowIndent) private var rowIndent
   @Environment(\.hidesRowSeparators) private var hidesRowSeparators
 
   func body(content: Content) -> some View {
+    let hidesCurrentSeparators = isCurrent && !keepsSeparators
+
     content
       .layoutCurrentRow(isCurrent)
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -194,8 +197,8 @@ private struct CurrentRow: ViewModifier {
             .padding(.leading, -rowIndent)
         }
       }
-      .listRowSeparator(isCurrent || hidesRowSeparators ? .hidden : .automatic)
-      .containerValue(\.hidesSeparatorsAround, isCurrent)
+      .listRowSeparator(hidesCurrentSeparators || hidesRowSeparators ? .hidden : .automatic)
+      .containerValue(\.hidesSeparatorsAround, hidesCurrentSeparators)
   }
 }
 

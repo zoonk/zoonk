@@ -180,7 +180,7 @@ private struct PlanPhaseRow: View {
         // The left-out row under it says what this phase's line would.
         header(next: own.state == .current, foldsLeftOut: true)
       }
-      .currentRow(own.state == .current)
+      .currentRow(own.state == .current, keepsSeparators: true)
 
       // What follows the phase's own row sits on the rail, as its row does.
       let eventRail = edge == .end ? nil : rail == .walked ? RailState.walked : .ahead
@@ -447,7 +447,7 @@ struct PlanChapterRow: View {
       PlanRouteLink(route: route(chapterId)) {
         content(isMuted: false)
       }
-      .currentRow(chapter.state == .current)
+      .currentRow(chapter.state == .current, keepsSeparators: true)
     } else if chapter.far, let skillId = chapter.skillId {
       // Past the weeks the plan writes ahead: its outline is the learner's to ask for.
       Button {
