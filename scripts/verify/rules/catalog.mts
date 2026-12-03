@@ -43,7 +43,7 @@ export const CATALOG_RULES = [
     id: "weeklyChallenge",
     name: "The week's challenge is the Trickster",
     question:
-      'A week has one challenge, the Trickster\'s: name him or the task itself ("Conversation"), never "weekly challenge".',
+      'A week has one challenge, the Trickster\'s: name the Trickster or the task itself ("Conversation"), never "weekly challenge".',
     role: "design",
     text: /\bweekly challenges?\b/iu,
   },
