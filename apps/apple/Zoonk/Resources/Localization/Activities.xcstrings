@@ -3615,6 +3615,9 @@
         }
       }
     },
+    "belongs in %@" : {
+      "comment" : "VoiceOver suffix after a sorting card's text when it is in the wrong group. The placeholder is the correct group's name."
+    },
     "Borders are simplified." : {
       "comment" : "Under a historical map",
       "localizations" : {

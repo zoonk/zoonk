@@ -82,7 +82,9 @@ private struct CategorizeCanvas: View {
         ForEach(fields.groups) { group in
           sortedGroup(group) { item in
             if let expectedPairs {
-              checkedRow(item, isRight: expectedPairs[item.id] == group.id)
+              checkedRow(
+                item, isRight: expectedPairs[item.id] == group.id,
+                correction: fields.correction(for: item, placedIn: group.id))
             } else {
               movableRow(item, from: group)
             }
@@ -340,11 +342,13 @@ private struct CategorizeCanvas: View {
     .accessibilityFocused($voiceOverFocus, equals: .card(item.id))
   }
 
-  private func checkedRow(_ item: CategorizeFields.Item, isRight: Bool) -> some View {
+  private func checkedRow(
+    _ item: CategorizeFields.Item, isRight: Bool, correction: String?
+  ) -> some View {
     let mark: ActivityTileMark = isRight ? .right : .wrong
     let color: Color = isRight ? .success : .destructive
 
-    return row(item) {
+    return row(item, correction: correction) {
       if let symbol = mark.symbol {
         Image(systemName: symbol)
           .fontWeight(.semibold)
@@ -353,15 +357,36 @@ private struct CategorizeCanvas: View {
     }
     .background(color.opacity(0.15), in: .rect)
     .accessibilityElement(children: .combine)
-    .accessibilityValue(mark.verdict ?? Text(verbatim: ""))
+    .accessibilityValue(
+      correction.map {
+        Text(
+          "belongs in \(LessonRichText.spoken($0))", tableName: "Activities",
+          comment:
+            "VoiceOver suffix after a sorting card's text when it is in the wrong group. The placeholder is the correct group's name."
+        )
+      } ?? mark.verdict ?? Text(verbatim: ""))
   }
 
   private func row<Trailing: View>(
-    _ item: CategorizeFields.Item, @ViewBuilder trailing: () -> Trailing
+    _ item: CategorizeFields.Item, correction: String? = nil,
+    @ViewBuilder trailing: () -> Trailing
   ) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: 8) {
-      LessonRichText(item.text)
-        .frame(maxWidth: .infinity, alignment: .leading)
+      VStack(alignment: .leading, spacing: 4) {
+        LessonRichText(item.text)
+
+        ZStack(alignment: .topLeading) {
+          // Sizing every card for the longest label keeps the board still without giving away a match.
+          ForEach(fields.groups) { group in
+            correctionLine(group.label).hidden()
+          }
+          if let correction {
+            correctionLine(correction)
+          }
+        }
+        .accessibilityHidden(true)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
       // One box for the menu's mark and the check's, so a check rewraps nothing.
       trailing()
         .typeStyle(.note)
@@ -374,6 +399,15 @@ private struct CategorizeCanvas: View {
     .padding(.vertical, 10)
     .frame(minHeight: 44)
     .contentShape(.rect)
+  }
+
+  private func correctionLine(_ label: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 4) {
+      Image(systemName: "arrow.right")
+      LessonRichText(label)
+    }
+    .typeStyle(.note)
+    .foregroundStyle(.successText)
   }
 
   private func sort(_ card: CategorizeFields.Item, into group: CategorizeFields.Group) {

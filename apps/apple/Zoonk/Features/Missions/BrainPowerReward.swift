@@ -8,35 +8,40 @@ struct BrainPowerAmount: View {
   let earned: Bool
   var measuresRowValue = false
 
-  var body: some View {
-    HStack(spacing: 6) {
-      Label {
-        Text(points, format: .number.sign(strategy: .always()))
-      } icon: {
-        Image(systemName: earned ? "checkmark" : "brain")
-      }
-      .labelStyle(.titleAndIcon)
-      .typeStyle(.small.weight(.semibold).monospaced())
-      .foregroundStyle(earned ? Color(.background) : .brainText)
-      .padding(.horizontal, earned ? 6 : 0)
-      .padding(.vertical, 2)
-      .background {
-        // `brainText`, since the page's color on `brain` is under AA in light.
-        if earned {
-          Capsule().fill(.brainText)
-        }
-      }
+  @Environment(\.stacksContent) private var isStacked
 
-      let unit = Text(
-        "BP", tableName: "Today",
-        comment:
-          "Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives."
-      )
-      let part: RowValuePart = measuresRowValue ? .text(unit) : .declared
-      part.report(unit)
-        .typeStyle(.small)
-        .foregroundStyle(.mutedForeground)
-    }
+  var body: some View {
+    let valuePart: RowValuePart = measuresRowValue && isStacked ? .glyphs : .declared
+
+    valuePart.report(
+      HStack(spacing: 6) {
+        Label {
+          Text(points, format: .number.sign(strategy: .always()))
+        } icon: {
+          Image(systemName: earned ? "checkmark" : "brain")
+        }
+        .labelStyle(.titleAndIcon)
+        .typeStyle(.small.weight(.semibold).monospaced())
+        .foregroundStyle(earned ? Color(.background) : .brainText)
+        .padding(.horizontal, earned ? 6 : 0)
+        .padding(.vertical, 2)
+        .background {
+          // `brainText`, since the page's color on `brain` is under AA in light.
+          if earned {
+            Capsule().fill(.brainText)
+          }
+        }
+
+        let unit = Text(
+          "BP", tableName: "Today",
+          comment:
+            "Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives."
+        )
+        let part: RowValuePart = measuresRowValue && !isStacked ? .text(unit) : .declared
+        part.report(unit)
+          .typeStyle(.small)
+          .foregroundStyle(.mutedForeground)
+      })
   }
 }
 

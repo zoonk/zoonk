@@ -406,7 +406,7 @@ private struct ExamDays: View {
     HStack(alignment: .top, spacing: 8) {
       ForEach(Array(days.enumerated()), id: \.element.date) { index, day in
         VStack(spacing: 8) {
-          DateLeaf(isoDate: day.date)
+          DateLeaf(isoDate: day.date, today: PlanDate.today())
 
           if let name = dayName(index, count: days.count) {
             Text(name)
@@ -431,7 +431,7 @@ private struct ExamDays: View {
       .compactMap(\.self)
 
     return HStack(spacing: 24) {
-      DateLeaf(isoDate: day.date, size: .page, soon: true)
+      DateLeaf(isoDate: day.date, size: .page, soon: true, today: PlanDate.today())
 
       VStack(alignment: .leading, spacing: 8) {
         Group {

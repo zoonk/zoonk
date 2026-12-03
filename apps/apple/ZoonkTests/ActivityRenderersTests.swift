@@ -180,7 +180,8 @@ final class ActivityRenderersTests: XCTestCase {
 
   func testCategorizeAMisplacedItemIsWrongAndSaysWhereItBelongs() throws {
     let content = try content(categorizeJSON)
-    let items = try content.fields(as: CategorizeFields.self).items
+    let fields = try content.fields(as: CategorizeFields.self)
+    let items = fields.items
     let placements = ["i1": "physical", "i2": "physical", "i3": "chemical"]
 
     XCTAssertFalse(
@@ -190,6 +191,8 @@ final class ActivityRenderersTests: XCTestCase {
         items, expected: ["i1": "chemical", "i2": "physical", "i3": "chemical"],
         placements: placements
       ).map(\.id), ["i1"])
+    XCTAssertEqual(fields.correction(for: items[0], placedIn: "physical"), "New substance")
+    XCTAssertNil(fields.correction(for: items[1], placedIn: "physical"))
   }
 
   func testCategorizeHasNoAnswerUntilEveryItemIsSorted() throws {

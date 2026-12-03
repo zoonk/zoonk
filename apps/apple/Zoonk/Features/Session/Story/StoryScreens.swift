@@ -185,15 +185,16 @@ private struct StoryDoneScreen: View {
 
 /// Main's `AnswerMarks`: a task's answers as marks in the order they were given, blue right,
 /// pink-red wrong, amber part-right. On the press that finished the task they fill in as a meter.
-private struct AnswerMarks: View {
+struct AnswerMarks: View {
   @Environment(\.celebrates) private var celebrates
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var filled = false
 
   let marks: [StoryBeat.Mark]
+  var leavesMissesEmpty = false
 
   /// As many marks as a phone's readout holds at full width; more share the same room, thinner.
-  private var isRoomy: Bool { marks.count <= 12 }
+  private var isRoomy: Bool { marks.count <= (leavesMissesEmpty ? 8 : 12) }
 
   private var fills: Bool { celebrates && !reduceMotion }
 
@@ -220,7 +221,7 @@ private struct AnswerMarks: View {
   private func color(_ mark: StoryBeat.Mark) -> Color {
     switch mark {
     case .right: .success
-    case .wrong: Color.destructive.opacity(0.7)
+    case .wrong: leavesMissesEmpty ? .surface3 : Color.destructive.opacity(0.7)
     case .partial: .warning
     }
   }
