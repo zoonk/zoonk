@@ -15,7 +15,7 @@ import { StepDots } from "../../_components/step-dots";
 import { TaskActionBar } from "../../_components/task-layout";
 import { useLearnAnalytics } from "../../learn-context";
 import { SavePlanNote } from "../../onboarding/save-plan-note";
-import { useReminderClaim } from "../../reminders/reminder-offer";
+import { ReminderRow, useReminderAnswer, useReminderClaim } from "../../reminders/reminder-offer";
 import { TaskMainLink } from "../../shell/task-frame";
 import { StoryFrame } from "../story/story-frame";
 import { useStoryHost } from "../story/story-host";
@@ -47,9 +47,16 @@ function useDayEnd(firstVisit: boolean) {
   const host = useStoryHost();
   const { track } = useLearnAnalytics();
   const rise = useGoalRise();
-  const offer = useFirstValue(summary.reminderOffer);
+
+  const offered = useFirstValue(
+    reminder && reminderActions && summary.reminderOffer
+      ? { reminder, time: summary.reminderOffer.time }
+      : null,
+  );
+
   const claim = useReminderClaim(reminderActions?.claim);
-  const asksReminder = Boolean(reminder && reminderActions && offer);
+  const asksReminder = Boolean(offered && reminderActions);
+  const answer = useReminderAnswer({ actions: reminderActions, time: offered?.time ?? "" });
 
   const screens = getDayScreens({
     hasGoal: rise !== null,
@@ -106,11 +113,13 @@ function useDayEnd(firstVisit: boolean) {
   return {
     arrives: position.arrives,
     // A guest's reminder row already asks for the account, so the bar doesn't ask again.
-    asksInRow: screen === "dayTomorrow" && asksReminder,
-    claim: claim.status,
+    asksInRow: screen === "dayTomorrow" && asksReminder && claim.status !== "failed",
     go,
     index,
     last: index >= screens.length - 1,
+    reminderRow: offered && reminderActions && claim.status === "claimed" && (
+      <ReminderRow actions={reminderActions} answer={answer} reminder={offered.reminder} />
+    ),
     rise,
     screen,
     total: screens.length,
@@ -185,7 +194,7 @@ export function DayEnd({ firstVisit }: { firstVisit: boolean }) {
           {day.screen === "dayGoal" && day.rise && (
             <GoalNumber arrives={day.arrives} rise={day.rise} />
           )}
-          {day.screen === "dayTomorrow" && <Tomorrow claim={day.claim} />}
+          {day.screen === "dayTomorrow" && <Tomorrow reminderRow={day.reminderRow} />}
         </Stage>
       </CelebrationScope>
     </StoryFrame>
