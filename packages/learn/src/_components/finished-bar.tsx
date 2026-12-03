@@ -28,7 +28,12 @@ export function FinishedBar({
 
   return (
     <BottomBar
-      note={<PracticeOutcomeMessage nothingToPractice={nothingToPractice} outcome={outcome} />}
+      note={
+        outcome &&
+        outcome !== "started" && (
+          <PracticeOutcomeMessage nothingToPractice={nothingToPractice} outcome={outcome} />
+        )
+      }
     >
       <BottomBarActions ask={ask}>
         {next ? (
