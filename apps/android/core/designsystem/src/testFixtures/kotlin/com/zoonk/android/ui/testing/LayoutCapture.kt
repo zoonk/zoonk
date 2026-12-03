@@ -1053,6 +1053,10 @@ fun writeRender(
     bitmap: Bitmap,
 ) {
     file.parentFile?.mkdirs()
+    if (LayoutCapture.enabled) {
+        val written = "zoonk.render.written.${file.canonicalPath}"
+        check(System.getProperties().putIfAbsent(written, "true") == null) { "Render already written in this test run: $file" }
+    }
     file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     if (!LayoutCapture.enabled) return
     val sha = MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(Locale.ROOT, it) }

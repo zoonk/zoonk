@@ -89,7 +89,7 @@ private const val UNSAFE_PATTERN = "(a+)+"
 /** Every fixture of a template with a renderer, checked right and missed, and wrong guesses to show their misses. */
 private val shots =
     listOf(
-        Shot("guessReveal", numericAnswer(40.0), isCorrect = false),
+        Shot("guessReveal", numericAnswer(40.0), false, "guess-forty"),
         Shot("guessReveal", numericAnswer(1.0), false, "guess-one"),
         Shot("guessReveal", numericAnswer(10.0), false, "guess-off"),
         Shot("guessReveal.money", numericAnswer(900.0), false, "guess-money"),

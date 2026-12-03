@@ -119,7 +119,7 @@ class GoalContentScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun partlyPlannedModulePhone() = capture("phone", screens = SCREENS.filter { it.first == "subject-module-partly-left-out" })
+    fun partlyPlannedModulePhone() = capture("focused-phone", screens = SCREENS.filter { it.first == "subject-module-partly-left-out" })
 
     private fun capture(
         name: String,
