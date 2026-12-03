@@ -33,7 +33,6 @@ struct ZoonkList<Content: View>: View {
     // large text sizes; the hard edge keeps them out.
     .scrollEdgeEffectStyle(isInSheet ? .hard : .automatic, for: .top)
     .modifier(ListRowTrailingHost())
-    .modifier(ListRowTrailingScope())
     .listStyle(.plain)
     .listSectionSpacing(listSectionGap)
     .environment(\.defaultMinListRowHeight, 44)
@@ -49,27 +48,34 @@ struct ZoonkList<Content: View>: View {
       // Main's 11pt sits outside a 20pt line, which centers Geist's own 18pt line at 14pt.
       // A row as wide as the list's column, so its hairline ends where the column does even when
       // its words are short.
-      content
-        .background {
-          #if DEBUG
-            if LayoutCapture.isOn {
-              LayoutListCellProbe(margin: margin)
+      ForEach(sections: content) { section in
+        Section {
+          section.content
+            .modifier(ListRowTrailingScope())
+            .background {
+              #if DEBUG
+                if LayoutCapture.isOn {
+                  LayoutListCellProbe(margin: margin)
+                }
+              #endif
             }
-          #endif
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .listRowInsets(.vertical, 12)
+            .listRowInsets(.horizontal, margin)
+            // The list's surface is the row's, so no row bands cross a sheet.
+            .listRowBackground(Color.clear)
+            .alignmentGuide(.listRowSeparatorLeading) { $0[explicit: .rowSeparatorStart] ?? 0 }
+            .alignmentGuide(.listRowSeparatorTrailing) {
+              margin == nil ? $0[.listRowSeparatorTrailing] : $0.width
+            }
+            .rowLabelColumn()
+        } header: {
+          section.header
+        } footer: {
+          section.footer
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .listRowInsets(.vertical, 12)
-        .listRowInsets(.horizontal, margin)
-        // No fill of a row's own: the list's surface is the row's, so no row bands across a sheet.
-        .listRowBackground(Color.clear)
         .listSectionSeparator(.hidden)
-        .alignmentGuide(.listRowSeparatorLeading) { $0[explicit: .rowSeparatorStart] ?? 0 }
-        // With a margin of its own, a row's hairline ends where its content does, not at the
-        // system's.
-        .alignmentGuide(.listRowSeparatorTrailing) {
-          margin == nil ? $0[.listRowSeparatorTrailing] : $0.width
-        }
-        .rowLabelColumn()
+      }
     }
   }
 }

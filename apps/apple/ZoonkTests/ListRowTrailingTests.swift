@@ -74,6 +74,43 @@ final class ListRowTrailingTests: XCTestCase {
       abs(sizes.chevronValueEnd - sizes.plainValueEnd) < 0.5
     }
   }
+
+  func testASectionWithoutChevronsUsesItsFullWidth() async throws {
+    let sizes = RowSizes()
+
+    try show(
+      ZoonkList {
+        Section {
+          ListRow(Text(verbatim: "Plan")) {
+            EmptyView()
+          } trailing: {
+            Text(verbatim: "2")
+              .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxX }) {
+                sizes.chevronValueEnd = $0
+              }
+          }
+          .disclosureChevron()
+        }
+
+        Section {
+          ListRow(Text(verbatim: "Mistakes notebook")) {
+            EmptyView()
+          } trailing: {
+            Text(verbatim: "3")
+              .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxX }) {
+                sizes.plainValueEnd = $0
+              }
+          }
+        }
+      })
+
+    try await waitForTestCondition("The rows never drew") {
+      sizes.chevronValueEnd > 0 && sizes.plainValueEnd > 0
+    }
+
+    try await Task.sleep(for: .milliseconds(300))
+    XCTAssertGreaterThan(sizes.plainValueEnd - sizes.chevronValueEnd, 12)
+  }
 }
 
 @MainActor
