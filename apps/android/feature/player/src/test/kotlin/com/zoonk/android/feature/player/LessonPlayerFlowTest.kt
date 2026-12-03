@@ -3,6 +3,7 @@ package com.zoonk.android.feature.player
 import android.Manifest
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -41,6 +43,8 @@ import com.zoonk.android.feature.player.language.reading
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.coroutines.CompletableDeferred
@@ -52,6 +56,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class LessonPlayerFlowTest {
@@ -135,6 +141,32 @@ class LessonPlayerFlowTest {
                 ?.get("write")
                 ?.correctAnswer,
         )
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aLongSampleAnswerOpensInExplain() {
+        val sample =
+            "A cloud forms when moist air rises and cools. Water vapor then condenses on tiny particles in the air, " +
+                "creating droplets that scatter light and become visible."
+        play(listOf(typedAnswerStep("write", sample)))
+        tap("I don't know yet")
+        rule.waitUntil {
+            viewModel.state.value
+                ?.results
+                ?.get("write")
+                ?.correctAnswer == sample
+        }
+        rule.onNodeWithText("Here's a good answer").assertIsDisplayed()
+        val shots = System.getProperty("zoonk.shots").orEmpty()
+        if (shots.isNotEmpty()) {
+            writeRender(File(shots, "long-lesson-sample-bar.png"), rule.onRoot().captureRender().asAndroidBitmap())
+        }
+        tap("Explain")
+        rule.onNodeWithText(sample).assertIsDisplayed()
+        if (shots.isNotEmpty()) {
+            writeRender(File(shots, "long-lesson-sample-explain.png"), rule.onNode(isDialog()).captureRender().asAndroidBitmap())
+        }
     }
 
     /** Android closing the app in the background keeps a typed answer the learner hasn't checked. */
