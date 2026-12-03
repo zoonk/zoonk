@@ -122,6 +122,9 @@ async function TaskModelHeader({ params }: TaskModelRouteProps) {
         {outputStatus.completedOutputs} of {outputStatus.totalOutputs} outputs written ·{" "}
         {summary.scored} scored
       </p>
+      {model.retired && (
+        <p className="text-muted-foreground text-sm">No new runs. {model.retired}</p>
+      )}
     </EvalPageTop>
   );
 }

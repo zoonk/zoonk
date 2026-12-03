@@ -11,6 +11,7 @@ import {
 import {
   DEFAULT_RESERVE_READ_CAP,
   confirmForecast,
+  forecastKeySolves,
   forecastReader,
   forecastReads,
 } from "@/lib/comparisons/forecast";
@@ -429,7 +430,7 @@ async function getManifest() {
   });
 }
 
-async function forecastFirstRead(manifest: Manifest, needsForecast: boolean) {
+async function forecastResume(manifest: Manifest, needsForecast: boolean) {
   const comparison = needsForecast && !options.confirm ? await current() : null;
 
   const selected = manifest.readers.filter(
@@ -450,15 +451,26 @@ async function forecastFirstRead(manifest: Manifest, needsForecast: boolean) {
     return;
   }
 
-  const byReader = await forecastReads(
-    { ...manifest, readers: selected, reserveCap: activeReserveCap(manifest) },
-    manifest.runsCompared,
-    new Map(Object.entries(comparison.outputs)),
-    Boolean(manifest.variants.incumbent),
-    false,
-  );
+  const [byReader, answerKeys] = await Promise.all([
+    stopAfter === "checks"
+      ? []
+      : forecastReads(
+          { ...manifest, readers: selected, reserveCap: activeReserveCap(manifest) },
+          manifest.runsCompared,
+          new Map(Object.entries(comparison.outputs)),
+          Boolean(manifest.variants.incumbent),
+          false,
+        ),
+    forecastKeySolves({
+      generate: false,
+      manifest,
+      outputs: new Map(Object.entries(comparison.outputs)),
+      slots: manifest.runsCompared,
+      task: getTaskById(taskId),
+    }),
+  ]);
 
-  confirmForecast(byReader, 0, limit, false);
+  confirmForecast({ answerKeys, byReader, confirm: false, generation: 0, limit });
 }
 
 function checkReaderConfiguration(manifest: Manifest) {
@@ -497,6 +509,11 @@ function checkReaderConfiguration(manifest: Manifest) {
 async function run() {
   const sealed = await readOptional(path.join(dir, "manifest.json"), manifestSchema);
 
+  const frozenEarlier = await fs.access(path.join(dir, "selection.json")).then(
+    () => true,
+    () => false,
+  );
+
   if (!sealed && (options.export || options.import)) {
     throw new Error("Seal the comparison before exchanging packets.");
   }
@@ -514,9 +531,7 @@ async function run() {
     return;
   }
 
-  if (stopAfter !== "checks") {
-    await forecastFirstRead(manifest, sealed !== null);
-  }
+  await forecastResume(manifest, frozenEarlier || sealed !== null);
 
   if (
     manifest.requiresAnswerKeyCheck ||

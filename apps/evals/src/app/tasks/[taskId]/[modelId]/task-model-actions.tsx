@@ -128,7 +128,7 @@ export function TaskModelFileActions({
 
 /** The reasoning the next generation uses; it belongs to the bottom bar's form. */
 export function TaskModelReasoning({ model }: { model: ModelConfig }) {
-  return model.kind === "generation" ? (
+  return model.kind === "generation" && !model.retired ? (
     <ReasoningSelect form={RUN_FORM_ID} reasoning={model.reasoning} />
   ) : null;
 }
@@ -185,6 +185,8 @@ export function TaskModelRunBar({
     </SubmitButton>
   );
 
+  const actions = generateIsMain ? [score, generate] : [generate, score];
+
   return (
     <form className="contents" id={RUN_FORM_ID}>
       <input name="taskId" type="hidden" value={taskId} />
@@ -194,9 +196,7 @@ export function TaskModelRunBar({
       )}
 
       <BottomBar>
-        <BottomBarActions>
-          {generateIsMain ? [score, generate] : [generate, score]}
-        </BottomBarActions>
+        <BottomBarActions>{model.retired ? score : actions}</BottomBarActions>
       </BottomBar>
     </form>
   );

@@ -24,7 +24,12 @@ import {
   formatSeconds,
 } from "@/lib/format";
 import { meetsLatencyBudget } from "@/lib/latency";
-import { type ModelConfig, getModelById, getModelDisplayName } from "@/lib/models";
+import {
+  type ModelConfig,
+  assertTakesNewRuns,
+  getModelById,
+  getModelDisplayName,
+} from "@/lib/models";
 import { generateOutputs } from "@/lib/output-generator";
 import { removeModelOutputRuns } from "@/lib/output-loader";
 import {
@@ -85,6 +90,12 @@ function parseCliArgs() {
 
   if (values.saved && values.fresh) {
     fail("Pass --saved or --fresh, not both: --saved reads results without calling any model.");
+  }
+
+  if (!values.saved) {
+    modelIds
+      .map((modelId) => getModelById(modelId))
+      .forEach((model) => model && assertTakesNewRuns(model));
   }
 
   const runs = values.runs === undefined ? RUNS_PER_TEST_CASE : Number(values.runs);

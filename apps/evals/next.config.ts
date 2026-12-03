@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx"],
   partialPrefetching: true,
   reactCompiler: true,
+  serverExternalPackages: ["esbuild"],
   turbopack: { rules: { ...tailwindRules, "*.md": { as: "*.js", loaders: ["raw-loader"] } } },
   typedRoutes: true,
   typescript: { ignoreBuildErrors: true },

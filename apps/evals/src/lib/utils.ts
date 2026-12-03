@@ -45,10 +45,9 @@ export async function getModelsToRun(
   task: RegisteredTask,
 ): Promise<{ model: ModelConfig; status: ModelStatus }[]> {
   const modelWithStatus = await Promise.all(
-    EVAL_MODELS.filter((model) => supportsModel(task, model)).map(async (model) => ({
-      model,
-      status: await getModelStatus(task.id, model.id),
-    })),
+    EVAL_MODELS.filter((model) => !model.retired && supportsModel(task, model)).map(
+      async (model) => ({ model, status: await getModelStatus(task.id, model.id) }),
+    ),
   );
 
   const order: Record<ModelStatus, number> = {
