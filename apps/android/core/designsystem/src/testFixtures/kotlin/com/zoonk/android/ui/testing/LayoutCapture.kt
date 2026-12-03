@@ -245,6 +245,11 @@ internal object LayoutCapture {
                                 .substring(layout.getLineStart(line), layout.getLineEnd(line, visibleEnd = true))
                         },
                     )
+                    if (layout.lineCount > 1) {
+                        fun width(line: Int) = layout.getLineRight(line) - layout.getLineLeft(line)
+                        val widest = (0 until layout.lineCount).maxOf(::width)
+                        if (widest > 0f) put("lastLineShare", width(layout.lineCount - 1) / widest)
+                    }
                     val role =
                         when {
                             ancestors.any {
