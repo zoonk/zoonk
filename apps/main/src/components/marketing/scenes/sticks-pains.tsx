@@ -9,7 +9,7 @@ import { Mono, WrongMark, getSceneCalendar } from "./scene-kit";
 import { getUploadNames } from "./upload-names";
 
 const READABLE_DAYS = 3;
-const FADE_PER_DAY = 0.22;
+const FADE_PER_DAY = 0.2;
 
 const PAPERS = [
   { date: "2026-03-03", marks: [true, true, true, false, true, true], turn: -1.2 },
