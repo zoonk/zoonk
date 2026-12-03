@@ -8,7 +8,6 @@ import { findStack } from "./stop.mts";
 
 const checkout = "/work/zoonk";
 
-/** What `lsof` finds: processes working in the checkout's root or directly in one of its apps. */
 function rootPids({
   processes,
   root,

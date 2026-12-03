@@ -120,7 +120,7 @@ export function findStack({
   return { launchers: [...launchers], services };
 }
 
-/** Processes whose working directory is this checkout's root or one of its apps. */
+/** The root and its apps, not every folder under it: another checkout can sit inside this one (`.claude/worktrees`). */
 function listRootPids(checkout: string): number[] {
   const apps = readdirSync(join(checkout, "apps"), { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? [join(checkout, "apps", entry.name)] : [],
