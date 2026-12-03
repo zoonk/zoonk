@@ -12,8 +12,9 @@
   "story_kind_practice": "8b26615d684dd1beb2aeda91640e222a04b78c55ac178c69e6d82ed5b37f0e9f",
   "story_kind_review": "94ff96356ecdcd08dd843dbd7c8c252f62bc604c2ec0cb399ab720c83923b7be",
   "story_kind_writing": "a1a7b8ecc2c724dce361f9eb3c19ebc2e1e00559d6bbdb6cf994b0951b9a2dee",
+  "story_mission_done": "9f23d355b070f490d6ae3728c1af42d4bb39a32e1571d737e800b7ce2f33cec0",
   "story_missions_all_done": "7861e39726a1a750835cfa8c1e1be7b53fb506bd9f1cb67ddc21ba5dd9f5690f",
-  "story_missions_done": "ef4041fe511dacbb509706b1ae9c90a43de9632e8315cb158cb8217e6000522c",
+  "story_missions_done": "e1bb6169e8ff5e034bd71c75ed36664e2d3a83f2d1cc2bc7f4faea16bb1d24d8",
   "story_mistakes_fixed": "35f59b78627a0b5a1bef7cf3104af3b85781055577d4dc658b5407200fc865be",
   "story_practice_complete": "0a468d63eadba5aff2ebb5b26819aa6b9cb1fd411dd9e4922ab8f44cf2efe3e3",
   "story_review_complete": "76ca6947651ae285f90e6df12d021ae4041b1f29080c85d9c2d456ef65c7412c",
@@ -50,9 +51,11 @@
     </plurals>
     <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">Dzisiejsze misje ukończone</string>
-    <!-- A screen's title when a task finished one or more of today's missions. -->
+    <!-- A story screen's title: the task just finished one mission. -->
+    <string name="story_mission_done">Misja ukończona</string>
+    <!-- A screen's title when a task finished more than one of today's missions. -->
     <plurals name="story_missions_done">
-        <item quantity="one">Misja ukończona</item>
+        <item quantity="one">%d ukończona misja</item>
         <item quantity="few">%d ukończone misje</item>
         <item quantity="many">%d ukończonych misji</item>
         <item quantity="other">%d ukończonych misji</item>

@@ -22,9 +22,11 @@
     </plurals>
     <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">Today\'s missions done</string>
-    <!-- A screen's title when a task finished one or more of today's missions. -->
+    <!-- A story screen's title: the task just finished one mission. -->
+    <string name="story_mission_done">Mission done</string>
+    <!-- A screen's title when a task finished more than one of today's missions. -->
     <plurals name="story_missions_done">
-        <item quantity="one">Mission done</item>
+        <item quantity="one">%d mission done</item>
         <item quantity="other">%d missions done</item>
     </plurals>
     <!-- Opens the certificate the learner just earned. -->
