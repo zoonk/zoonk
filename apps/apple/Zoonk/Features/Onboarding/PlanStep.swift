@@ -214,7 +214,8 @@ struct PlanBuilding: View {
       let wait = holding == nil ? run.wait : run.wait.finished
       let failure = holding == nil ? run.failure : nil
       let stopped = holding == nil && run.isStopped
-      let ready = stopped ? tryAgain(run) : ready(firstLesson)
+      let action = PlanBuildBarAction(stopped: stopped, firstLesson: firstLesson)
+      let ready = barReady(action, run: run)
 
       WaitScreen(
         deck: deck(run),
@@ -254,7 +255,7 @@ struct PlanBuilding: View {
         Section {
           GenerationTimeline(
             wait: wait, failure: failure, isActing: run.isRestarting, act: run.retry,
-            retryInBar: stopped)
+            retryInBar: action == .retry)
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
@@ -292,7 +293,6 @@ struct PlanBuilding: View {
       comment: "Title when a goal's plan stopped building, over the steps and Try again")
   }
 
-  /// Main's `retryInBar`: a plan that stopped building starts again from the bar.
   private func tryAgain(_ run: FollowedRun) -> WaitReady? {
     run.retry.map { retry in
       WaitReady(
@@ -320,12 +320,16 @@ struct PlanBuilding: View {
     return deck
   }
 
-  private func ready(_ firstLesson: GenerationWait.FirstLesson?) -> WaitReady? {
+  private func barReady(_ action: PlanBuildBarAction, run: FollowedRun) -> WaitReady? {
     if let holding {
       return next.ready(holding)
     }
 
-    guard let firstLesson, firstLesson.isReady, !firstLesson.isDone else {
+    if action == .retry {
+      return tryAgain(run)
+    }
+
+    guard case .start(let lessonID) = action else {
       return nil
     }
 
@@ -337,7 +341,21 @@ struct PlanBuilding: View {
         "Start", tableName: "Onboarding",
         comment: "Opens the goal's first lesson, written before its plan")
     ) {
-      router.open(.lesson(lessonId: firstLesson.id))
+      router.open(.lesson(lessonId: lessonID))
+    }
+  }
+}
+
+enum PlanBuildBarAction: Equatable, Sendable {
+  case start(String)
+  case retry
+  case none
+
+  init(stopped: Bool, firstLesson: GenerationWait.FirstLesson?) {
+    if let firstLesson, firstLesson.isReady, !firstLesson.isDone {
+      self = .start(firstLesson.id)
+    } else {
+      self = stopped ? .retry : .none
     }
   }
 }
