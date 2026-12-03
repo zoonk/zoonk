@@ -2,8 +2,10 @@ import { getAppLocale } from "@/i18n/locale";
 import { CHIP_CLASS } from "@zoonk/learn/_components/chip";
 import { KindMark, type LearnKind } from "@zoonk/learn/_components/kind-tile";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatTimeOfDay, formatWeekdayName } from "@zoonk/utils/date-format";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { XIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type CSSProperties, type ReactNode } from "react";
@@ -21,7 +23,9 @@ export async function SceneHead({ title, trail }: { title: string; trail?: React
 
   return (
     <div className="flex items-center gap-2 border-b px-5 py-3.5 sm:px-6">
-      <span className="line-clamp-2 min-w-0 grow text-sm font-semibold text-pretty">{title}</span>
+      <span className="min-w-0 grow text-sm font-semibold text-balance">
+        <FactSegments facts={title.split(FACT_SEPARATOR)} />
+      </span>
       {trail ?? <span className={CHIP_CLASS}>{t("Example")}</span>}
     </div>
   );
