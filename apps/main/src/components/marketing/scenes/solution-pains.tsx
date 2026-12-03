@@ -3,7 +3,7 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
-import { Drawing, Heap, TextLines, UNKNOWN } from "./drawing-kit";
+import { ChipRows, Drawing, Heap, TextLines, UNKNOWN } from "./drawing-kit";
 import { ExamCountdown } from "./exam-scenes";
 import { SpokenQuestion, getLanguageWords } from "./language-scenes";
 import { Mono } from "./scene-kit";
@@ -71,22 +71,13 @@ export async function FlashcardsAndQuestion() {
   );
 }
 
-const COURSE_SPOTS = [
-  { left: 0, top: 0, turn: -4 },
-  { right: 0, top: 14, turn: 5 },
-  { left: 4, top: 31, turn: 3 },
-  { right: 2, top: 46, turn: -6 },
-  { left: 0, top: 63, turn: -2 },
-  { right: 4, top: 80, turn: 4 },
-];
-
 export async function CareerHeap() {
   const [t, { career }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
   const words = [career.skipped, ...career.topics.map((topic) => topic.title)];
 
   return (
     <Drawing>
-      <Heap className="h-76 sm:h-88" spots={COURSE_SPOTS} words={words} />
+      <ChipRows words={words} />
       <p className="text-readout mt-6 border-t pt-5 text-4xl">
         {UNKNOWN}
         <span className="text-muted-foreground text-base font-medium tracking-[-0.01em]">{` ${t("Which one first?")}`}</span>

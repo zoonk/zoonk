@@ -3,13 +3,13 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getExtracted } from "next-intl/server";
-import { Drawing, Heap, WORKDAYS, WORKWEEK } from "./drawing-kit";
+import { ChipRows, Drawing, WORKWEEK } from "./drawing-kit";
 import { getLanguageWords } from "./language-scenes";
 import { Mono, WrongMark, getSceneCalendar } from "./scene-kit";
 import { getUploadNames } from "./upload-names";
 
-const LAST_DAY = WORKDAYS - 1;
-const FADE_PER_DAY = 0.22;
+const READABLE_DAYS = 3;
+const FADE_PER_DAY = 0.2;
 
 const PAPERS = [
   { date: "2026-03-03", marks: [true, true, true, false, true, true], turn: -1.2 },
@@ -104,7 +104,10 @@ export async function FadingWords() {
               lang={language}
               style={{ opacity: 1 - index * FADE_PER_DAY }}
             >
-              {index < LAST_DAY ? word?.word : "…"}
+              {index < READABLE_DAYS && word?.word}
+              {index === READABLE_DAYS && (
+                <span aria-hidden="true" className="bg-foreground h-2.5 w-24 rounded-full" />
+              )}
             </span>
           </div>
         ))}
@@ -124,7 +127,7 @@ export async function UnansweredQuestion() {
         </span>
         <Mono className="self-end">{calendar.time("23:42")}</Mono>
       </div>
-      <div className="bg-muted flex max-w-[88%] flex-col gap-1 self-end rounded-3xl rounded-br-md px-5 py-4 opacity-70">
+      <div className="bg-muted flex max-w-[88%] flex-col gap-1 self-end rounded-3xl rounded-br-md px-5 py-4">
         <span className="text-lg leading-6 font-semibold tracking-[-0.02em]">{t("Anyone?")}</span>
         <Mono className="self-end">{calendar.time("00:10")}</Mono>
       </div>
@@ -163,36 +166,19 @@ export async function ScatteredNotes() {
   );
 }
 
-const FILE_SPOTS = [
-  { left: 0, top: 2, turn: -6 },
-  { right: 0, top: 0, turn: 4 },
-  { left: 28, top: 17, turn: 3 },
-  { left: 2, top: 37, turn: 5 },
-  { right: 2, top: 33, turn: -5 },
-  { left: 22, top: 56, turn: -3 },
-  { right: 0, top: 60, turn: 6 },
-  { left: 0, top: 80, turn: -4 },
-  { right: 12, top: 84, turn: 3 },
-];
-
 export async function FileHeap() {
   const files = await getUploadNames();
 
   return (
     <Drawing>
-      <Heap
-        className="h-72 sm:h-88"
-        spots={FILE_SPOTS}
+      <ChipRows
         words={[
           files.syllabus,
           files.lecture("07"),
           "IMG_2041.jpg",
           files.notes,
-          files.lecture("08"),
-          "IMG_2042.jpg",
           files.pastExam,
-          files.lecture("09"),
-          "IMG_2043.jpg",
+          "IMG_2042.jpg",
         ]}
       />
     </Drawing>

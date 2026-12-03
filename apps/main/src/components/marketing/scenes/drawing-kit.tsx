@@ -115,6 +115,19 @@ export function Heap({
   );
 }
 
+const ROW_SPOTS = [
+  { left: 0, top: 0, turn: -4 },
+  { right: 0, top: 14, turn: 5 },
+  { left: 4, top: 31, turn: 3 },
+  { right: 2, top: 46, turn: -6 },
+  { left: 0, top: 63, turn: -2 },
+  { right: 4, top: 80, turn: 4 },
+];
+
+export function ChipRows({ words }: { words: readonly string[] }) {
+  return <Heap className="h-76 sm:h-88" spots={ROW_SPOTS} words={words} />;
+}
+
 export function Drawing({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("relative mx-auto w-full max-w-xl", className)}>{children}</div>;
 }
@@ -183,7 +196,7 @@ export function TextLines({ className, count }: { className?: string; count: num
 
 export const UNKNOWN = "?";
 
-export const WORKDAYS = 5;
+const WORKDAYS = 5;
 
 /** Monday to Friday, counted from Sunday as 0. */
 export const WORKWEEK = Array.from({ length: WORKDAYS }, (_, index) => index + 1);

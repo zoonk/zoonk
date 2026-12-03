@@ -38,8 +38,7 @@ data class StoryQueue(
         }
 }
 
-private val OWN_START_SCREENS =
-    setOf(StudyBlock.Screen.CHALLENGE, StudyBlock.Screen.ESSAY, StudyBlock.Screen.MISTAKES_PRACTICE, StudyBlock.Screen.PATTERN)
+private val OWN_START_SCREENS = setOf(StudyBlock.Screen.CHALLENGE, StudyBlock.Screen.ESSAY, StudyBlock.Screen.PATTERN)
 
 /** Main's `getQueuedLesson(block) === "ready"`: a lesson nobody asked for yet reads as ready, since its Start is what asks for it. */
 private fun StudyBlock.lessonReady(): Boolean = kind != StudyBlock.Kind.LEARN || lesson?.status?.value !in setOf("generating", "failed")

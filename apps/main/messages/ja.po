@@ -3067,7 +3067,7 @@ msgstr "単語は知っているのに、話しかけられると困ってしま
 #: src/components/marketing/pages/learn-anything.tsx
 msgctxt "marketing.Yewtr7"
 msgid "I've always wanted to learn this. I never get past week one."
-msgstr "これをずっと学びたいと思っていました。いつも1週目で止まってしまいます。"
+msgstr "これをずっと学びたいと思っていました。いつも1週目で挫折します。"
 
 #: src/components/marketing/marketing-names.ts
 #: src/components/marketing/pages/school-and-college.tsx
@@ -4308,7 +4308,7 @@ msgstr "質問を1つするだけでも大丈夫。5分で読める答えが届�
 #: src/components/marketing/pages/learn-anything.tsx
 msgctxt "marketing.v_JBL8"
 msgid "Sometimes I only want to understand one thing."
-msgstr "ときには、1つのことだけ知りたいこともあります。"
+msgstr "1つのことだけ知りたいときもあります。"
 
 #: src/components/marketing/pages/learn-anything.tsx
 msgctxt "marketing.PwTLqa"
@@ -4540,7 +4540,7 @@ msgstr "語学では、ミスの傾向を見つけます。"
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.FxicCO"
 msgid "My mistakes are always the same grammar."
-msgstr "文法の間違いが、いつも同じものばかり。"
+msgstr "いつも同じ文法で間違える。"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.7mBtU2"
@@ -4836,7 +4836,7 @@ msgstr "行き詰まっても、質問できる人がいません。"
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.N7w7bS"
 msgid "A personal tutor for the question you're on."
-msgstr "今解いている問題に寄り添うパーソナルチューター。"
+msgstr "今解いている問題に寄り添う専属チューター。"
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.ccbhNU"
@@ -5320,7 +5320,7 @@ msgstr "学んだことは数日後、数週間後、数か月後に再び出て
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.RbqTgC"
 msgid "Spaced review, right before you'd forget."
-msgstr "忘れる前に復習できる、間隔を空けた復習。"
+msgstr "忘れる前に、ちょうどいい間隔で復習。"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.Ub9iDA"

@@ -6929,7 +6929,7 @@ msgstr "Var. en %"
 #: src/components/marketing/scenes/sticks-pains.tsx
 msgctxt "marketing.RSJTqH"
 msgid "Why is the answer 4% lower and not the same?"
-msgstr "Pourquoi la réponse est-elle inférieure de 4 % au lieu d’être identique ?"
+msgstr "Pourquoi la réponse est-elle inférieure de 4 % au lieu d’être identique ?"
 
 #: src/components/marketing/scenes/sticks-pains.tsx
 msgctxt "marketing.5TkF8m"
@@ -6949,7 +6949,7 @@ msgstr "Coefficients multiplicateurs ?"
 #: src/components/marketing/scenes/sticks-pains.tsx
 msgctxt "marketing.cpe3zq"
 msgid "Up 20%, down 20%"
-msgstr "Hausse de 20 %, baisse de 20 %"
+msgstr "Hausse de 20 %, baisse de 20 %"
 
 #: src/components/marketing/scenes/sticks-pains.tsx
 msgctxt "marketing.mg-aO7"
@@ -6974,17 +6974,17 @@ msgstr "Poser une question"
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
 msgctxt "marketing.Y3kDTK"
 msgid "About: A jacket's price goes up 20%, then drops 20%…"
-msgstr "À propos : le prix d’une veste augmente de 20 %, puis baisse de 20 %…"
+msgstr "À propos : le prix d’une veste augmente de 20 %, puis baisse de 20 %…"
 
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
 msgctxt "marketing.LwHgR-"
 msgid "The 20% off is taken from the higher price. Try it with $100: up to $120, then 20% of $120 is $24, so it ends at $96."
-msgstr "La réduction de 20 % s’applique au prix le plus élevé. Prenons 100 $ : le prix passe à 120 $, puis 20 % de 120 $ font 24 $, donc il revient à 96 $."
+msgstr "La réduction de 20 % s’applique au prix le plus élevé. Prenons 100 $ : le prix passe à 120 $, puis 20 % de 120 $ font 24 $, donc il revient à 96 $."
 
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
 msgctxt "marketing.nidgob"
 msgid "Why isn't it the same price? It went up 20 and down 20."
-msgstr "Pourquoi le prix n’est-il pas le même ? Il a augmenté de 20 %, puis baissé de 20 %."
+msgstr "Pourquoi le prix n’est-il pas le même ? Il a augmenté de 20 %, puis baissé de 20 %."
 
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
 msgctxt "marketing.BsArbE"

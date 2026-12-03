@@ -2,6 +2,7 @@ import { DayList, type DayListStep, DaySegments } from "@/components/public/day-
 import { NUMERIC_CLASS } from "@/components/public/landing-styles";
 import { ProductWindow } from "@/components/public/product-window";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
+import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
@@ -17,14 +18,8 @@ async function ExampleCardHead({ detail, title }: { detail?: ReactNode; title: s
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <p className={EXAMPLE_TITLE_CLASS}>{title}</p>
-      <p className="text-muted-foreground text-compact">
-        {t("Example")}
-        {detail && (
-          <>
-            {` · `}
-            {detail}
-          </>
-        )}
+      <p className="text-muted-foreground text-compact text-balance">
+        <FactSegments facts={[t("Example"), detail ? { content: detail, key: "detail" } : null]} />
       </p>
     </div>
   );
