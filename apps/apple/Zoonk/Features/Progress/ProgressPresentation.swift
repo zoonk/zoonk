@@ -237,8 +237,3 @@ extension ProgressWeekday {
     }
   }
 }
-
-/// `BigQuantity`'s split for a larger readout that sets its own role (onboarding's time a day).
-func bigQuantity(_ text: String) -> Text {
-  BigQuantity.text(text, unitFont: TypeStyle.button.attributeFont)
-}
