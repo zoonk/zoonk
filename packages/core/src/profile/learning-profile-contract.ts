@@ -48,6 +48,10 @@ export const learningProfileUpdateSchema = z
       .nullable()
       .optional()
       .meta({ description: "The learner's buddy choice, or null to return to the default buddy" }),
+    buddyGlasses: z
+      .enum(BuddyGlasses)
+      .optional()
+      .meta({ description: "The glasses to wear, overriding the glasses in the buddy choice" }),
     homeCountry: countryCodeSchema
       .nullable()
       .optional()

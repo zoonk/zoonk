@@ -94,6 +94,7 @@ function getAwardBeats(result: EarnedResult): StoryBeat[] {
       code: certificate.code,
       id: `certificate:${certificate.code}`,
       kind: "certificate" as const,
+      shownAt: certificate.shownAt,
     })),
     ...(finishedChapter
       ? [

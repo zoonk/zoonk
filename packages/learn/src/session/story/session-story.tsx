@@ -7,7 +7,7 @@ import { useLearnAnalytics } from "../../learn-context";
 import { getQueuedLesson } from "../queued-lesson";
 import { type StoryMoment, type StudyBlock } from "../session-types";
 import { Story, type StoryEnd, type StoryOpening } from "./story";
-import { type StoryBeat } from "./story-beats";
+import { type StoryBeat, getShownBeats } from "./story-beats";
 import { useStoryHost } from "./story-host";
 import { type StoryScreenFacts } from "./story-screens";
 
@@ -95,7 +95,9 @@ export function SessionStory({
   const { track } = useLearnAnalytics();
   const next = getNext(moment);
   const upNext = next && !opensElsewhere(next) ? host?.renderUpNext : undefined;
-  const testChapterId = onStartTestOut ? getTestChapterId(moment) : null;
+
+  const testChapterId =
+    onStartTestOut && (upNext || moment.testOutOffer) ? getTestChapterId(moment) : null;
 
   const extra = (offer || testChapterId) && (
     <>
@@ -122,6 +124,7 @@ export function SessionStory({
       headerEnd={headerEnd}
       hosted={hosted}
       lastActions={lastActions}
+      lastDetail={upNext ? null : extra}
       live
       onDone={onContinue}
       openingSound={openingSound}
@@ -154,7 +157,7 @@ export function StoryReadback({
 
   return (
     <Story
-      beats={beats}
+      beats={getShownBeats(beats)}
       renderEnd={renderEnd}
       exitHref={exitHref}
       facts={{ buddy, goalId, testedOut: false }}

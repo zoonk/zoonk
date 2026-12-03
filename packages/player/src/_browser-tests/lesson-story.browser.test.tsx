@@ -1,3 +1,4 @@
+import { StoryHostProvider } from "@zoonk/learn/session/story/story-host";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
@@ -7,7 +8,10 @@ import { teachingStep } from "../preview/preview-steps";
 
 const RIGHT_OPTION = "Where the electron is most likely to be found";
 
-function completeWithBelt(lesson: ReturnType<typeof buildLesson>) {
+function completeWithMilestone(
+  lesson: ReturnType<typeof buildLesson>,
+  milestone: { key: string; kind: "belt" | "glasses" },
+) {
   const local = localAdapters(lesson);
 
   return vi.fn<LessonPlayerAdapters["completeLesson"]>(async (input) => {
@@ -21,10 +25,9 @@ function completeWithBelt(lesson: ReturnType<typeof buildLesson>) {
             ceremony: {
               beltStartBrainPower: null,
               earnedAt: new Date().toISOString(),
-              id: "belt-orange",
-              key: "orange",
-              kind: "belt" as const,
+              id: "story-milestone",
               shownAt: null,
+              ...milestone,
             },
           },
         }
@@ -54,7 +57,9 @@ describe("a lesson's end", () => {
     const lesson = buildLesson([teachingStep("check")]);
 
     renderLessonPlayer({
-      adapters: buildAdapters(lesson, { completeLesson: completeWithBelt(lesson) }),
+      adapters: buildAdapters(lesson, {
+        completeLesson: completeWithMilestone(lesson, { key: "orange", kind: "belt" }),
+      }),
       lesson,
     });
 
@@ -72,4 +77,53 @@ describe("a lesson's end", () => {
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toHaveFocus();
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
   });
+
+  it.each([false, true])(
+    "keeps the glasses choice after a failed save (rejects: %s)",
+    async (rejects) => {
+      const lesson = buildLesson([teachingStep("check")]);
+
+      const wearGlasses = vi.fn(() =>
+        rejects ? Promise.reject(new Error("Offline")) : Promise.resolve(false),
+      );
+
+      renderLessonPlayer({
+        adapters: buildAdapters(lesson, {
+          completeLesson: completeWithMilestone(lesson, { key: "star", kind: "glasses" }),
+        }),
+        lesson,
+        slots: {
+          completionProviders: (story) => (
+            <StoryHostProvider
+              host={{
+                certificatePath: () => "/certificate",
+                markCertificateShown: vi.fn(),
+                markMilestoneShown: vi.fn(),
+                soundsEnabled: false,
+                wearGlasses,
+              }}
+            >
+              {story}
+            </StoryHostProvider>
+          ),
+        },
+      });
+
+      await finishLesson();
+      await page.getByRole("button", { name: /^Continue/u }).click();
+      const wear = page.getByRole("button", { name: /^Wear them/u });
+      await wear.click();
+
+      await expect
+        .element(page.getByRole("alert"))
+        .toHaveTextContent("That didn't save. Try again.");
+
+      await expect.element(wear).toBeEnabled();
+      expect(wearGlasses).toHaveBeenCalledExactlyOnceWith("star");
+
+      wearGlasses.mockResolvedValueOnce(true);
+      await wear.click();
+      await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
+    },
+  );
 });
