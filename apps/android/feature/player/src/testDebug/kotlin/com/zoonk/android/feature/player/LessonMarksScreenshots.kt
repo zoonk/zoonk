@@ -156,7 +156,7 @@ class LessonMarksScreenshots {
 
     private val states: List<Pair<String, () -> Pair<PlayableLesson, LessonPlayerState>>> =
         listOf(
-            "opening" to { at(BIOLOGY) },
+            "opening" to { at(ENGLISH_OPENING) },
             "explanation-example" to { at(BIOLOGY, LessonAction.Continue) },
             "guess" to { at(BIOLOGY.copy(steps = listOf(GUESS))) },
             "explanation-icon" to { at(BIOLOGY.copy(steps = listOf(CELL))) },
@@ -220,8 +220,9 @@ class LessonMarksScreenshots {
                 saved = SavedStateHandle(),
             )
         var index by mutableIntStateOf(-1)
-        val simpler = TutorSuggestion("Explique de um jeito mais simples", "simpler")
-        val tutor = LessonTutor(TutorIdentity("Sam", BuddyLook()), listOf(simpler)) { _, _, _, _, _, _ -> }
+        val identity = TutorIdentity("Sam", BuddyLook())
+        val tutor = LessonTutor(identity, listOf(TutorSuggestion("Explique de um jeito mais simples", "simpler"))) { _, _, _, _, _, _ -> }
+        val englishTutor = LessonTutor(identity, listOf(TutorSuggestion("Explain it more simply", "simpler"))) { _, _, _, _, _, _ -> }
         val exits =
             object : LessonPlayerExits {
                 override fun close() = Unit
@@ -241,7 +242,15 @@ class LessonMarksScreenshots {
                     key(index) {
                         states.getOrNull(index)?.let { (_, scene) ->
                             val (lesson, state) = scene()
-                            LessonPlayer(lesson, state, LessonEnding(), viewModel, exits, rememberAppNavigator(), tutor = tutor)
+                            LessonPlayer(
+                                lesson,
+                                state,
+                                LessonEnding(),
+                                viewModel,
+                                exits,
+                                rememberAppNavigator(),
+                                tutor = if (lesson === ENGLISH_OPENING) englishTutor else tutor,
+                            )
                         }
                     }
                 }
@@ -493,6 +502,93 @@ private val BIOLOGY =
         steps = listOf(SCENE, CAT, GUESS, CELL, CELL_CHECK),
         map = BIOLOGY_MAP,
         tutorSuggestions = emptyList(),
+    )
+
+private val ENGLISH_OPENING =
+    BIOLOGY.copy(
+        title = "Characteristics of living things",
+        description = "What makes something alive.",
+        language = "en",
+        steps =
+            listOf(
+                SCENE.copy(
+                    content =
+                        StepContent.Fact(
+                            TextHook(
+                                text =
+                                    "A rosebush spends years in the same pot, without moving from its spot.\n\n" +
+                                        "It still grows and opens new flowers each season.\n\n" +
+                                        "What happens inside it to keep it alive?",
+                                variant = PlayableLibraryStepHookContentText.Variant.TEXT,
+                            ),
+                        ),
+                ),
+                CAT.copy(
+                    content =
+                        StepContent.Explanation(
+                            ExplanationStepContent(
+                                title = "The body transforms food",
+                                text = "A cat turns the substances in its food into energy. This is part of **metabolism**.",
+                            ),
+                        ),
+                    marks = marks(0, icon = "cat"),
+                ),
+                GUESS.copy(
+                    content =
+                        StepContent.Guess(
+                            GuessHook(
+                                options =
+                                    listOf(
+                                        GuessOption("a", false, "Only after dark"),
+                                        GuessOption("b", false, "It stops until morning"),
+                                        GuessOption("c", true, "It continues through the night"),
+                                    ),
+                                question = "What happens to a rosebush's use of energy after sunset?",
+                                reveal = "The rosebush uses energy day and night.",
+                                variant = PlayableLibraryStepHookContentGuess.Variant.GUESS,
+                            ),
+                        ),
+                ),
+                CELL.copy(
+                    content =
+                        StepContent.Explanation(
+                            ExplanationStepContent(
+                                title = "Living things have cells",
+                                text = "Onion skin shows tiny compartments under a microscope. Each living unit is called a **cell**.",
+                            ),
+                        ),
+                    marks = marks(1, icon = "microscope"),
+                ),
+                CELL_CHECK.copy(
+                    content =
+                        StepContent.Check(
+                            CheckStepContent(
+                                basis = null,
+                                options =
+                                    listOf(
+                                        CheckOption("right", true, "Every plant is made of cells.", "Yes, like every living thing."),
+                                        CheckOption("wrong", false, "Only the roots have cells.", "Leaves are made of cells too."),
+                                    ),
+                                question = "Is a leaf of lettuce made of cells?",
+                            ),
+                        ),
+                ),
+            ),
+        map =
+            BIOLOGY_MAP.copy(
+                ideas =
+                    listOf(
+                        idea("Metabolism", "Living things use energy and materials.", "What happens inside living things", "leaf"),
+                        idea("Cells", "Every living thing has at least one cell.", "What living things are made of", "microscope"),
+                        idea("Reproduction", "Living things can make offspring.", "How life continues", "rabbit"),
+                        idea(
+                            "Movement is not enough",
+                            "A single sign cannot tell us if something is alive.",
+                            "Why a car is not alive",
+                            "car",
+                        ),
+                    ),
+            ),
     )
 
 private const val CINTIA_CASE =
