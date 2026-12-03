@@ -12,7 +12,7 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "task-end",
     summary:
-      'A result with a page of its own (a drill, a round, a quick explanation, a call, a mock, a test) opens the story with that page: its title says what happened ("Practice done"), with a quiet line under it where it has one, then what it earned as readouts (the score in the text color, "3 of 5 right" or, for a pronunciation round judged by how each try sounded, "2 of 3 sounded right"; Brain Power in violet) and its other facts on one mono line ("Review on Oct 28"). Continue then opens what the work earned, one screen each, and the result\'s own way on waits on the last screen there is; with nothing earned the page keeps it. While it saves, a quiet shimmering "Saving your progress…" holds the title\'s place, since the server can still say it isn\'t done, and the main action waits in the bar; an end whose last button sends the work (a drill, a round) keeps that button busy until it opens. A result told in steps (a call, a mock, a test) leads with its own anchor and puts its facts on tiles, Brain Power\'s number violet there too.',
+      'A result with a page of its own (a drill, a round, a quick explanation, a call, a mock, a test) opens the story with that page: its title says what happened ("Practice done"), with a quiet line under it where it has one, then what it earned as readouts (the score in the text color, "3 of 5 right" or, for a pronunciation round judged by how each try sounded, "2 of 3 sounded right"; Brain Power in violet) and its other facts on one mono line ("Review on Oct 28"). Continue then opens what the work earned, one screen each, and the result\'s own way on waits on the last screen there is; with nothing earned the page keeps it. While it saves, a quiet shimmering "Saving your progress…" holds the title\'s place, since the server can still say it isn\'t done, and the main action waits in the bar; an end whose last button sends the work (a drill, a round) keeps that button busy until it opens. A result told in steps (a call, a mock, a test) leads with its own anchor and draws its facts with readouts, rows, or a meter. Brain Power\'s number is violet.',
     title: "A task's end",
     where:
       "`MomentHeader` with `MomentReadouts` (`BrainPowerReadout`) inside `ResultStory`; `PendingMoment` (`MomentSavingTitle`, `PendingMainAction`) while it saves. `PatternDrillResult`, the round's result and `ExplainEnding` all use them.",
@@ -44,7 +44,7 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "mock",
     summary:
-      "A mock done: a graded result, so its score leads, the chip naming it above the number, with the answers it comes from as tiles, then how each area went. What it earned (missions, a level, Energy, a belt, a certificate) follows one screen each, and its way on waits on the last of them.",
+      "A mock's score leads, with its band on the exam's scale when estimated. The answer meter shows the counts behind the score, followed by how each area went. What it earned (missions, a level, Energy, a belt, a certificate) follows one screen each, and its way on waits on the last of them.",
     title: "A mock's end",
     where:
       "`MockResultView`'s score step (`ScoreHeading`, `BandScale`, `MockResultAnswers`) as `ResultStory`'s page.",
