@@ -39,7 +39,7 @@ function SubjectTrendRow({
           <ListRowTitle className="font-normal">{name}</ListRowTitle>
         </ListRowContent>
         <ListRowTrailing className="gap-4">
-          <Meter className="w-20 sm:w-28">
+          <Meter className="w-20">
             <MeterFill className="bg-success" share={latest / PERCENT} />
           </Meter>
           <span className="text-foreground w-9 text-right">{`${latest}%`}</span>

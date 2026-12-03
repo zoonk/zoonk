@@ -13,7 +13,7 @@ import { SpeakingPaperSection } from "../language/exam-speaking/speaking-paper-s
 import { SpeakingMockCard } from "../language/progress/speaking-mock-card";
 import { LearnLink } from "../learn-link";
 import { NoticeDatesCard } from "../plan/notice-day";
-import { LearnPageBar } from "../shell/learn-bar";
+import { LearnPageBar, LearnTitleEnd } from "../shell/learn-bar";
 import { ExamChecklist } from "./exam-checklist";
 import {
   type ExamActions,
@@ -220,7 +220,13 @@ export function ExamScreen({
         }
         data-slot="exam-screen"
       >
-        <ExamHero />
+        <ExamHero
+          titleEnd={
+            <LearnTitleEnd listed="learner">
+              <ExamOptionsMenu />
+            </LearnTitleEnd>
+          }
+        />
 
         <DetailContent>
           <ExamNoticeDay />
