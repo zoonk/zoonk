@@ -13,7 +13,7 @@
   "memory_edit": "82d875b2d6949e82fc4c83167d6b44713100a8cb5540c3d18c4f52e38c02edf5",
   "memory_edit_description": "d7c9353e8570ed1bcb22943c668a6bbd30aa217a20a0a63a5f64c73442d92437",
   "memory_edit_label": "6d3f0a5de48580ad99905a3e0a288632464dfdc81ef85a395c6e04df24609e0e",
-  "memory_edit_title": "e6e857b2dc815a8a80836f685fb683818ffbbc7dd2d1d81dc1c7ec978a503d0e",
+  "memory_edit_title": "a61bd1aa1ae54ed390bd7eebd3c673cabc6c1a3ba76a7355b3280ad9d1211264",
   "memory_empty": "24ce7ac34b32d14ab2e12a3186c9d009f8aad52845bb509fdee229353338cecc",
   "memory_fact_options": "77fffd63eb5bfc6451aede5794bdff4f052d6a994d274796f07e376672609a2c",
   "memory_fact_source": "6ca531d23fc8d44843ef92de75c01145d51209c102d03dc1412f5dd0ca720110",
@@ -58,7 +58,7 @@
     <string name="memory_edit">Bearbeiten</string>
     <string name="memory_delete">Löschen</string>
     <!-- Title of the dialog that edits one fact Zoonk remembers about the learner. -->
-    <string name="memory_edit_title">Erinnerung bearbeiten</string>
+    <string name="memory_edit_title">Eintrag bearbeiten</string>
     <string name="memory_edit_description">Schreib, wie es bei dir wirklich ist.</string>
     <string name="memory_edit_label">Was Zoonk sich merkt</string>
     <string name="memory_sensitive_note">Zoonk speichert keine Angaben zu Gesundheit, Religion oder andere sensible Daten, es sei denn, du bittest darum.</string>
