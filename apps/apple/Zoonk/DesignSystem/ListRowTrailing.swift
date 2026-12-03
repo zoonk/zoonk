@@ -42,12 +42,10 @@ struct ListRowTrailingHost: ViewModifier {
 struct ListRowTrailing: ViewModifier {
   @Environment(\.rowTrailingGroup) private var group
   @Environment(\.rowTrailingChevronGroups) private var chevronGroups
-  @Environment(\.rowHasChevron) private var customChevron
-  @Environment(\.navigationLinkIndicatorVisibility) private var nativeChevron
+  @Environment(\.rowHasChevron) private var hasChevron
   @Environment(\.stacksContent) private var isStacked
 
   func body(content: Content) -> some View {
-    let hasChevron = customChevron || nativeChevron == .visible
     let keepsColumn = !isStacked && !hasChevron && group.map(chevronGroups.contains) == true
 
     HStack(spacing: 12) {
