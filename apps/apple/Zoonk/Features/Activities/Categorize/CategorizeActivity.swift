@@ -375,15 +375,16 @@ private struct CategorizeCanvas: View {
       VStack(alignment: .leading, spacing: 4) {
         LessonRichText(item.text)
 
-        if let correction {
-          HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Image(systemName: "arrow.right")
-            LessonRichText(correction)
+        ZStack(alignment: .topLeading) {
+          // Sizing every card for the longest label keeps the board still without giving away a match.
+          ForEach(fields.groups) { group in
+            correctionLine(group.label).hidden()
           }
-          .typeStyle(.note)
-          .foregroundStyle(.successText)
-          .accessibilityHidden(true)
+          if let correction {
+            correctionLine(correction)
+          }
         }
+        .accessibilityHidden(true)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       // One box for the menu's mark and the check's, so a check rewraps nothing.
@@ -398,6 +399,15 @@ private struct CategorizeCanvas: View {
     .padding(.vertical, 10)
     .frame(minHeight: 44)
     .contentShape(.rect)
+  }
+
+  private func correctionLine(_ label: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 4) {
+      Image(systemName: "arrow.right")
+      LessonRichText(label)
+    }
+    .typeStyle(.note)
+    .foregroundStyle(.successText)
   }
 
   private func sort(_ card: CategorizeFields.Item, into group: CategorizeFields.Group) {
