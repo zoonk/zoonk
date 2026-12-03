@@ -4,7 +4,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -13,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.ui.theme.withTabularFigures
 
 /**
@@ -84,17 +84,13 @@ internal fun monthReadout(
 
 private fun readoutStyle(style: TextStyle) = style.withTabularFigures().copy(fontWeight = FontWeight.SemiBold)
 
-// A share of the number as drawn, so it holds at every text size: Android grows a large sp, such as the number's, far
-// less than a small one.
 @Composable
-private fun unitStyle(style: TextStyle): SpanStyle {
-    val share = maxOf(UNIT_SHARE, MaterialTheme.typography.labelMedium.fontSize.value / style.fontSize.value)
-    return SpanStyle(
-        fontSize = with(LocalDensity.current) { (style.fontSize.toPx() * share).toSp() },
+private fun unitStyle(style: TextStyle): SpanStyle =
+    SpanStyle(
+        fontSize = maxOf(style.fontSize.value * UNIT_SHARE, MaterialTheme.typography.labelMedium.fontSize.value).sp,
         letterSpacing = UNIT_TRACKING.em,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-}
 
 /** Digits in any script, and the separators between them ("1,292", "3.5", a range's "450–570"), are the number, with a "+" after them ("10+"). */
 internal fun readout(
