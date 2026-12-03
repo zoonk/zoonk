@@ -1,5 +1,10 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -22,9 +27,8 @@ import { finishStudyBlock } from "./finish-study-block";
 
 async function readyToFinish(userId: string, kind: "boss" | "weekly" = "weekly") {
   const [skill, goal] = await Promise.all([skillFixture(), goalFixture({ userId })]);
-  const planItemId = crypto.randomUUID();
 
-  const [session, item] = await Promise.all([
+  const [session, item, plan] = await Promise.all([
     studySessionFixture({
       goalId: goal.id,
       missions: {
@@ -40,6 +44,13 @@ async function readyToFinish(userId: string, kind: "boss" | "weekly" = "weekly")
     itemFixture({ content: choiceItemContent(), skillId: skill.id }),
     planFixture({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } }),
   ]);
+
+  const planItem = await planItemFixture({
+    kind: kind === "boss" ? "boss" : "checkpoint",
+    planId: plan.id,
+  });
+
+  const planItemId = planItem.id;
 
   const [block, ledger] = await Promise.all([
     studySessionBlockFixture({
