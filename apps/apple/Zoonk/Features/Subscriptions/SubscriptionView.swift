@@ -498,6 +498,7 @@ struct PlusStatusView: View {
           }
         }
         .padding(.vertical, 8)
+        .layoutBlock(.readout)
       }
 
       Section {
@@ -809,10 +810,11 @@ private struct SourceRow<Trailing: View>: View {
   @ViewBuilder let trailing: Trailing
 
   var body: some View {
-    ListRow(title) {
+    ListRow(title, valuePart: .declared) {
       RowSymbol(systemImage)
     } trailing: {
       trailing
+        .layoutPart(.end, words: false)
     }
   }
 }

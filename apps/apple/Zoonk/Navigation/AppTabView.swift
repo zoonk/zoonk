@@ -67,11 +67,7 @@ struct AppTabView: View {
         TabRoot(tab: .buddy, tabBarPlacement: $tabBarPlacement)
       } label: {
         Label {
-          if let name = learner.summary.value?.buddyDisplayName {
-            Text(name)
-          } else {
-            Text(AppTab.buddy.title)
-          }
+          Text(AppTab.buddy.title)
         } icon: {
           BuddyTabIcon()
             .frame(width: 20)

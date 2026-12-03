@@ -449,6 +449,7 @@ private struct MockAnswersSection: View {
             }
           }
           .padding(.vertical, 4)
+          .layoutBlock(.graphic)
         }
       } header: {
         SectionTitle(Text("Answers", tableName: "Mock"))
@@ -534,6 +535,7 @@ private struct MockScoreSections: View {
         }
       }
       .padding(.vertical, 4)
+      .layoutBlock(.readout)
       .accessibilityElement(children: .combine)
     }
   }
@@ -1211,6 +1213,7 @@ private struct MockPreparationRow: View {
         gained: max(0, preparation.after - preparation.before))
     }
     .padding(.vertical, 4)
+    .layoutBlock(.readout)
     .accessibilityElement(children: .combine)
     .accessibilityValue(
       preparation.after < preparation.before
@@ -1308,12 +1311,15 @@ private struct MockSkipRows: View {
   var body: some View {
     Group {
       if answers.isAsking(adapt) {
-        Text(
+        let title = Text(
           "Skip \(adapt.skip.lessons) lessons you already know?", tableName: "Mock",
           comment: "Offer to take lessons the mock exam showed the learner knows off the plan"
         )
-        .typeStyle(.rowTitle.weight(.semibold))
-        .accessibilityAddTraits(.isHeader)
+
+        title
+          .typeStyle(.rowTitle.weight(.semibold))
+          .accessibilityAddTraits(.isHeader)
+          .layoutBlock(.heading, text: title)
 
         ForEach(adapt.skip.topics, id: \.self) { topic in
           ListRow(Text(topic)) {
@@ -1410,10 +1416,15 @@ private struct MockReviewSection: View {
         } label: {
           // The mark says how it went at a glance; which question it was shows once it opens, and
           // VoiceOver hears it with the question.
-          HStack(spacing: 12) {
+          RowLayout {
             OutcomeMark(outcome: item.outcome)
+          } words: {
             LessonRichText(item.question)
               .lineLimit(isStacked ? 3 : 1)
+              .layoutPart(.label, text: Text(verbatim: LessonRichText.spoken(item.question)))
+              .typeStyle(.rowTitle)
+          } value: {
+            EmptyView()
           }
           .accessibilityElement(children: .combine)
           .accessibilityValue(
