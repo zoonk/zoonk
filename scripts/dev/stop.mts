@@ -66,23 +66,25 @@ const SERVICE = /\bnext(?:-server)?\b|\bvite\b|\brun-service\.mts\b/u;
  * does). A stack's own services stop with it, so they aren't launchers.
  */
 export function findStack({
+  appPids = listAppPids,
   checkout,
   commands = readCommands,
   parents = readParents,
   rootPids = listRootPids,
 }: {
+  appPids?: (checkout: string) => number[];
   checkout: string;
   commands?: (pids: number[]) => ProcessCommands;
   parents?: () => ReadonlyMap<number, number>;
   rootPids?: (checkout: string) => number[];
 }) {
-  const roots = [...commands(rootPids(checkout))];
-
   const stacks = new Set(
-    roots.flatMap(([pid, command]) => (STACK_LAUNCHER.test(command) ? [pid] : [])),
+    [...commands(rootPids(checkout))].flatMap(([pid, command]) =>
+      STACK_LAUNCHER.test(command) ? [pid] : [],
+    ),
   );
 
-  const serviceRuns = roots.flatMap(([pid, command]) =>
+  const serviceRuns = [...commands(appPids(checkout))].flatMap(([pid, command]) =>
     SERVICE_LAUNCHER.test(command) ? [pid] : [],
   );
 
@@ -120,16 +122,28 @@ export function findStack({
   return { launchers: [...launchers], services };
 }
 
-/** The root and its apps, not every folder under it: another checkout can sit inside this one (`.claude/worktrees`). */
-function listRootPids(checkout: string): number[] {
-  const apps = readdirSync(join(checkout, "apps"), { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory() ? [join(checkout, "apps", entry.name)] : [],
-  );
+function listWorkingIn(directories: string[]): number[] {
+  if (directories.length === 0) {
+    return [];
+  }
 
   return processRows({
-    args: ["-t", "-a", "-d", "cwd", "-u", userInfo().username, "--", checkout, ...apps],
+    args: ["-t", "-a", "-d", "cwd", "-u", userInfo().username, "--", ...directories],
     command: "lsof",
   }).map(Number);
+}
+
+function listRootPids(checkout: string): number[] {
+  return listWorkingIn([checkout]);
+}
+
+/** Only the apps' own folders: another checkout can sit inside this one (`.claude/worktrees`, even `apps/<folder>`). */
+function listAppPids(checkout: string): number[] {
+  return listWorkingIn(
+    readdirSync(join(checkout, "apps"), { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory() ? [join(checkout, "apps", entry.name)] : [],
+    ),
+  );
 }
 
 function isRunning(pid: number): boolean {

@@ -8,20 +8,26 @@ import { findStack } from "./stop.mts";
 
 const checkout = "/work/zoonk";
 
-function rootPids({
-  processes,
-  root,
-}: {
-  processes: { directory: string; pid: number }[];
-  root: string;
-}) {
-  return processes
-    .filter(({ directory }) => directory === root || dirname(directory) === `${root}/apps`)
-    .map(({ pid }) => pid);
+type Process = { command: string; directory: string; parent: number; pid: number };
+
+function find(processes: Process[]) {
+  const working = (matches: (directory: string) => boolean) =>
+    processes.filter(({ directory }) => matches(directory)).map(({ pid }) => pid);
+
+  return findStack({
+    appPids: (root) => working((directory) => dirname(directory) === `${root}/apps`),
+    checkout,
+    commands: (pids) =>
+      new Map(
+        processes.filter(({ pid }) => pids.includes(pid)).map(({ command, pid }) => [pid, command]),
+      ),
+    parents: () => new Map(processes.map(({ parent, pid }) => [pid, parent])),
+    rootPids: (root) => working((directory) => directory === root),
+  });
 }
 
 test("the stack is this checkout's launcher and the app servers it started", () => {
-  const processes = [
+  const processes: Process[] = [
     {
       command: "/usr/local/bin/node scripts/dev/start.mts --production",
       directory: checkout,
@@ -49,24 +55,14 @@ test("the stack is this checkout's launcher and the app servers it started", () 
     { command: "next build", directory: `${checkout}/apps/main`, parent: 20, pid: 21 },
   ];
 
-  const commands = (pids: number[]) =>
-    new Map(
-      processes.filter(({ pid }) => pids.includes(pid)).map(({ command, pid }) => [pid, command]),
-    );
-
-  const { launchers, services } = findStack({
-    checkout,
-    commands,
-    parents: () => new Map(processes.map(({ parent, pid }) => [pid, parent])),
-    rootPids: (root) => rootPids({ processes, root }),
-  });
+  const { launchers, services } = find(processes);
 
   expect(launchers).toStrictEqual([1]);
   expect(services).toStrictEqual([4, 5]);
 });
 
-test("a service run on its own is a launcher, and another checkout's is left alone", () => {
-  const processes = [
+test("a service run on its own is a launcher, and other checkouts' servers are left alone", () => {
+  const processes: Process[] = [
     {
       command: "node /pnpm.cjs --filter playground dev",
       directory: checkout,
@@ -105,15 +101,7 @@ test("a service run on its own is a launcher, and another checkout's is left alo
     },
   ];
 
-  const { launchers, services } = findStack({
-    checkout,
-    commands: (pids) =>
-      new Map(
-        processes.filter(({ pid }) => pids.includes(pid)).map(({ command, pid }) => [pid, command]),
-      ),
-    parents: () => new Map(processes.map(({ parent, pid }) => [pid, parent])),
-    rootPids: (root) => rootPids({ processes, root }),
-  });
+  const { launchers, services } = find(processes);
 
   expect(launchers).toStrictEqual([31]);
   expect(services).toStrictEqual([33]);
