@@ -186,6 +186,50 @@ describe("picture options", () => {
     },
   );
 
+  it.each([
+    { columns: 2, fontSize: "100%" },
+    { columns: 1, fontSize: "200%" },
+  ])(
+    "keeps $columns column(s) at $fontSize text from the start through the check",
+    async ({ columns, fontSize }) => {
+      document.documentElement.style.fontSize = fontSize;
+
+      onTestFinished(() => {
+        document.documentElement.style.removeProperty("font-size");
+      });
+
+      await atViewport({ height: 1200, width: 320 }, async () => {
+        renderLessonPlayer({ lesson: buildLesson([pictureCheckStep()]) });
+
+        const romanesque = option(ROMANESQUE?.picture.alt ?? "");
+        const gothic = option(GOTHIC?.picture.alt ?? "");
+
+        const box = (radio: typeof gothic) => {
+          const { offsetHeight, offsetLeft, offsetTop, offsetWidth } =
+            radio.element() as HTMLElement;
+
+          return { offsetHeight, offsetLeft, offsetTop, offsetWidth };
+        };
+
+        const sameRow = () => box(romanesque).offsetTop === box(gothic).offsetTop;
+
+        await expect.element(romanesque).toBeVisible();
+        await expect.poll(sameRow).toBe(columns === 2);
+        const before = box(romanesque);
+
+        await romanesque.click();
+        await checkAnswer("Not quite");
+
+        expect(sameRow()).toBe(columns === 2);
+        expect(box(romanesque)).toStrictEqual(before);
+
+        const words = document.createRange();
+        words.selectNodeContents(page.getByText("Romanesque", { exact: true }).element());
+        expect(words.getClientRects()).toHaveLength(1);
+      });
+    },
+  );
+
   it("is accessible on a phone in light and dark", async () => {
     await atViewport(PHONE, async () => {
       renderLessonPlayer({ lesson: buildLesson([pictureCheckStep()]) });

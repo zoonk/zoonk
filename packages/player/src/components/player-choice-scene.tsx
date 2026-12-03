@@ -77,6 +77,7 @@ export function PlayerChoiceSceneOptionText({ children }: { children: React.Reac
 
 export function PlayerChoiceSceneOptions({
   ariaLabel,
+  columns = 2,
   isChecked = false,
   isGuess = false,
   isLocked = false,
@@ -86,6 +87,8 @@ export function PlayerChoiceSceneOptions({
   selectedKey,
 }: {
   ariaLabel?: string;
+  /** A grid's columns, decided before the check so a verdict never moves an option. */
+  columns?: 1 | 2;
   isChecked?: boolean;
   isGuess?: boolean;
   isLocked?: boolean;
@@ -122,7 +125,10 @@ export function PlayerChoiceSceneOptions({
     <AnswerOptionGroup
       aria-label={ariaLabel ?? t("Answer options")}
       arrives={arrives}
-      className={cn(layout === "grid" && "grid grid-cols-2 gap-3")}
+      className={cn(
+        layout === "grid" && "grid gap-3",
+        layout === "grid" && (columns === 2 ? "grid-cols-2" : "grid-cols-1"),
+      )}
       data-slot="player-choice-scene-options"
     >
       {options.map((option, index) => {
