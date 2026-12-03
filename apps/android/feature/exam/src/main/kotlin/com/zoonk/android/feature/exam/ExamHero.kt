@@ -103,10 +103,11 @@ private fun Countdown(
 
 @Composable
 private fun DayLeaves(exam: ExamView) {
+    val today = LocalDate.now()
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         exam.days.forEachIndexed { index, day ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DateLeaf(day.date.toJavaLocalDate())
+                DateLeaf(day.date.toJavaLocalDate(), today = today)
                 dayName(exam, index)?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                 }
@@ -127,7 +128,7 @@ private fun ComingDay(exam: ExamView) {
     val tomorrow = exam.stage == ExamView.Stage.DAY_BEFORE
 
     Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
-        DateLeaf(day.date.toJavaLocalDate(), size = DateLeafSize.Page, soon = true)
+        DateLeaf(day.date.toJavaLocalDate(), size = DateLeafSize.Page, soon = true, today = today)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 stringResource(if (tomorrow) R.string.exam_coming_tomorrow else R.string.exam_coming_today),

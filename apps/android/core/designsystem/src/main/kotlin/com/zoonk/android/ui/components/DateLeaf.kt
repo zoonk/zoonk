@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.zoonk.android.feature.plan.isInAnotherYear
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -59,6 +60,7 @@ fun DateLeaf(
     modifier: Modifier = Modifier,
     size: DateLeafSize = DateLeafSize.Row,
     soon: Boolean = false,
+    today: LocalDate? = null,
 ) {
     val locale = currentLocale()
     val shape = RoundedCornerShape(size.corner)
@@ -82,17 +84,20 @@ fun DateLeaf(
             .clearAndSetSemantics { contentDescription = spoken },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            month,
+        val bandInk = if (soon) MaterialTheme.zoonk.warningText else muted
+        val bandStyle = MaterialTheme.zoonkType.data.copy(fontSize = size.label, letterSpacing = MONTH_TRACKING, lineHeight = size.label)
+        Column(
             Modifier
                 .fillMaxWidth()
                 .background(if (soon) warning.copy(alpha = BAND_SOON) else MaterialTheme.colorScheme.surfaceContainerHigh)
                 .padding(vertical = size.band),
-            color = if (soon) MaterialTheme.zoonk.warningText else muted,
-            style = MaterialTheme.zoonkType.data.copy(fontSize = size.label, letterSpacing = MONTH_TRACKING, lineHeight = size.label),
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-        )
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(month, color = bandInk, style = bandStyle, textAlign = TextAlign.Center, maxLines = 1)
+            if (today != null && isInAnotherYear(date, today)) {
+                Text(formatNumber(date.year.toDouble(), locale, grouping = false), color = bandInk, style = bandStyle, maxLines = 1)
+            }
+        }
         Text(
             formatNumber(date.dayOfMonth.toDouble(), locale),
             Modifier.padding(vertical = size.dayPad),

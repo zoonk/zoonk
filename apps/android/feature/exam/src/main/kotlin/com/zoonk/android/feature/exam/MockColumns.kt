@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -51,6 +52,7 @@ import com.zoonk.android.feature.mock.mockDate
 import com.zoonk.android.feature.mock.mockSubject
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.plan.formatPlanDate
+import com.zoonk.android.feature.plan.isInAnotherYear
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.SectionHeader
@@ -145,7 +147,7 @@ internal fun MockColumnsChart(
 private fun mockRow(stubs: Int) =
     MultiContentMeasurePolicy { (columns, stubParts, flags), constraints ->
         val gap = COLUMN_GAP.roundToPx()
-        val flag = flags.map { it.measure(Constraints(maxWidth = minOf(constraints.maxWidth, FLAG_MAX_WIDTH.roundToPx()))) }
+        val flag = flags.map { it.measure(Constraints(maxWidth = constraints.maxWidth)) }
         val flagWidth = flag.sumOf { it.width }
         val gaps = gap * (columns.size + stubParts.size + flag.size - 1).coerceAtLeast(0)
         val stubsLeast = if (stubParts.isEmpty()) 0 else stubsMinWidth(stubs).roundToPx()
@@ -342,9 +344,12 @@ private fun stubsMinWidth(count: Int) = STUB_MIN_WIDTH * count + stubGap(count) 
 @Composable
 private fun ExamFlag(date: LocalDate?) {
     val locale = currentLocale()
+    val today = LocalDate.now()
+    val day = date?.let { formatDate(it, locale, DateStyle.Day, today) }
+    val maxWidth = if (date != null && isInAnotherYear(date, today)) 96.dp else 64.dp
 
     Column(
-        Modifier.clearAndSetSemantics {},
+        Modifier.widthIn(max = maxWidth).clearAndSetSemantics { if (day != null) contentDescription = day },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -352,7 +357,7 @@ private fun ExamFlag(date: LocalDate?) {
         Box(Modifier.barBottom().height(BAR_HEIGHT).padding(bottom = 20.dp), contentAlignment = Alignment.BottomCenter) {
             Icon(painterResource(R.drawable.ic_flag), contentDescription = null, modifier = Modifier.size(20.dp))
         }
-        ColumnLabel(date?.let { formatDate(it, locale, DateStyle.DayNoYear) }.orEmpty())
+        ColumnLabel(day.orEmpty())
     }
 }
 
@@ -420,7 +425,5 @@ private val COLUMN_WIDTH = 48.dp
 private val MIN_COLUMN_WIDTH = 12.dp
 private val COLUMN_GAP = 10.dp
 
-/** The exam's date under its flag shrinks past this, as the columns' dates do, rather than grow over the row. */
-private val FLAG_MAX_WIDTH = 64.dp
 private val BAR_CORNER = 8.dp
 private val BAR_SHAPE = RoundedCornerShape(BAR_CORNER)

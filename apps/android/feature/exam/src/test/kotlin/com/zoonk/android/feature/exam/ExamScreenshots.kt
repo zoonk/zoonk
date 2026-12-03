@@ -64,6 +64,21 @@ class ExamScreenshots {
     fun phoneDarkMoreContrast() = capture("exam-phone-dark-more-contrast", dark = true, moreContrast = true)
 
     @Test
+    @Config(qualifiers = "w411dp-h2600dp-xxhdpi")
+    fun nextYearPhone() = capture("exam-next-year-phone", exam = nextYear())
+
+    @Test
+    @Config(qualifiers = "w1280dp-h1800dp-land-night-xhdpi")
+    fun nextYearWideDark() = capture("exam-next-year-wide-dark", dark = true, exam = nextYear())
+
+    @Test
+    @Config(qualifiers = "w320dp-h5600dp-xhdpi")
+    fun nextYearSmallAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("exam-next-year-small-font200", exam = nextYear())
+    }
+
+    @Test
     @Config(qualifiers = "w411dp-h5200dp-xhdpi")
     fun phoneAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
@@ -204,6 +219,17 @@ class ExamScreenshots {
     }
 
     private companion object {
+        fun nextYear(): String {
+            val today = LocalDate.now()
+            val first = LocalDate.of(today.year + 1, 11, 14)
+            return PREPARING
+                .replace("2026-11-08", first.toString())
+                .replace("2026-11-15", first.plusWeeks(1).toString())
+                .replace("2026-11-22", first.plusWeeks(2).toString())
+                .replace("2026-11-01", today.plusDays(5).toString())
+                .replace(""""daysLeft":24""", """"daysLeft":${first.toEpochDay() - today.toEpochDay()}""")
+        }
+
         val PREPARING =
             """
             "stage":"finalStretch","daysEstimated":true,"daysLeft":24,
