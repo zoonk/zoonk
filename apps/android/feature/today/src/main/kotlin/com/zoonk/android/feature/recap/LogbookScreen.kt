@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,11 +49,10 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
-import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActionBar
@@ -314,7 +314,7 @@ private fun WeekRows(recap: WeeklyRecap) {
             countRow({ KindMark(LearnKind.Review) }, stringResource(R.string.recap_reviews_done), ate.reviews),
             countRow({ KindMark(LearnKind.Mistakes) }, stringResource(R.string.recap_mistakes_fixed), ate.fixes),
             countRow(
-                { RowIcon(R.drawable.ic_search_check) },
+                { PlaceMark(R.drawable.ic_search_check) },
                 pluralStringResource(R.plurals.recap_trap_hunter_badge_count, badges.toInt()),
                 badges,
             ),
@@ -327,13 +327,13 @@ private fun WeekRows(recap: WeeklyRecap) {
                         formatPercent(turnaround.to, locale),
                     )
                 val label = stringResource(R.string.recap_most_improved)
-                ({ NameRow({ RowIcon(R.drawable.ic_trending_up) }, label, value) })
+                ({ NameRow({ PlaceMark(R.drawable.ic_trending_up) }, label, value) })
             },
         )
 
     Column {
         rows.forEachIndexed { index, row ->
-            if (index > 0) ListDivider()
+            if (index > 0) HorizontalDivider()
             row()
         }
     }
@@ -344,11 +344,6 @@ private fun countRow(
     label: String,
     value: Long,
 ): (@Composable () -> Unit)? = if (value == 0L) null else ({ CountRow(icon, label, value) })
-
-@Composable
-private fun RowIcon(id: Int) {
-    MarkIcon(id, size = 16.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-}
 
 @Composable
 private fun WeekRow(
