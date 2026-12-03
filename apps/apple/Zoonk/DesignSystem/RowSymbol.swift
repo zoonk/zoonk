@@ -8,7 +8,7 @@ struct RowSymbol: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
   @ScaledMetric(relativeTo: .body) private var column = MarkColumnMetrics.width
-  @ScaledMetric(relativeTo: .body) private var opticalLift = 0.75
+  @ScaledMetric(relativeTo: .body) private var opticalLift = 0.5
 
   init(_ name: String) {
     self.name = name
