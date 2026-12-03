@@ -380,7 +380,7 @@ private struct ExamDays: View {
         HStack(alignment: .bottom, spacing: 16) {
           countdown
             .fixedSize()
-          Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
           leaves(days)
         }
 
