@@ -19,7 +19,6 @@ export function SceneCard({ children, className }: { children: ReactNode; classN
 
 const FACT_DOT = /\s+·\s+/u;
 
-/** A translated line of facts ("Mind map · Percent change"), however its language spaces the dot. */
 export function SceneFacts({ text }: { text: string }) {
   return <FactSegments facts={text.split(FACT_DOT)} />;
 }

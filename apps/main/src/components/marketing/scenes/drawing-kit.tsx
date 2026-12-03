@@ -115,7 +115,6 @@ export function Heap({
   );
 }
 
-/** One chip per row, alternating sides, so names of any length never cover each other. */
 const ROW_SPOTS = [
   { left: 0, top: 0, turn: -4 },
   { right: 0, top: 14, turn: 5 },
@@ -125,7 +124,6 @@ const ROW_SPOTS = [
   { right: 4, top: 80, turn: 4 },
 ];
 
-/** A loose pile whose every name stays readable, such as a course's topics or a student's files. */
 export function ChipRows({ words }: { words: readonly string[] }) {
   return <Heap className="h-76 sm:h-88" spots={ROW_SPOTS} words={words} />;
 }
