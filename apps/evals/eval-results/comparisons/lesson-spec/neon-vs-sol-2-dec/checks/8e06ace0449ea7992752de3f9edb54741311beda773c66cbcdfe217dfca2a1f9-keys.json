@@ -1,0 +1,12 @@
+{
+  "caseId": "visual-en-water-cycle",
+  "costUsd": 0.078744,
+  "name": "answer keys",
+  "passed": 6,
+  "problems": [
+    "{\"itemLocator\":\"lessons[0].screens[8]\",\"keyedAnswer\":\"Precipitation — cloud drops grow too heavy to float and gravity pulls them down as rain or snow.\",\"kind\":\"factualError\",\"workedAnswer\":\"The order is valid for this route, but the explanation describes rain, not snow. Liquid cloud droplets can merge into raindrops; snow forms when ice crystals grow, sometimes joining into flakes, and reach the ground without fully melting.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 7
+}

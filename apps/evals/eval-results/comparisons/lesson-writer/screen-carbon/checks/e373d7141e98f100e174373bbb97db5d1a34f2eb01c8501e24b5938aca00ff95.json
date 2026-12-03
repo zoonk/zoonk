@@ -1,0 +1,11 @@
+{
+  "blockingProblems": [],
+  "caseId": "pt-patrimonio-liquido-dense-brief",
+  "costUsd": 0,
+  "name": "code checks",
+  "passed": 8,
+  "problems": [],
+  "run": 2,
+  "side": "challenger",
+  "total": 8
+}

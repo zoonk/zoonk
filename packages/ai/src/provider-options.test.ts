@@ -111,7 +111,7 @@ describe(buildProviderOptions, () => {
 
     expect(
       buildProviderOptions({
-        fallbackModels: ["google/gemini-4-argon"],
+        fallbackModels: ["google/gemini-4-neon"],
         model: "anthropic/claude-sonnet-5.5",
         serviceTier: "flex",
         useFallback: true,

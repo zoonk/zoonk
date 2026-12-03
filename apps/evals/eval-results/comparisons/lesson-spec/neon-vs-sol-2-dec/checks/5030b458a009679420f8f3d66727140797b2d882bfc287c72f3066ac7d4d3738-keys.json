@@ -1,0 +1,12 @@
+{
+  "caseId": "visual-en-syntax-tree",
+  "costUsd": 0.081496,
+  "name": "answer keys",
+  "passed": 5,
+  "problems": [
+    "{\"itemLocator\":\"lessons[0].screens[15]\",\"keyedAnswer\":\"Tree 2; “him” replaces all five words of “the hiker with a broken compass.”\",\"kind\":\"factualError\",\"workedAnswer\":\"Tree 2 is correct: the PP modifies “hiker” inside the object NP. In “Rangers rescued him,” the pronoun replaces the entire six-word NP: the (1) hiker (2) with (3) a (4) broken (5) compass (6).\"}"
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 6
+}

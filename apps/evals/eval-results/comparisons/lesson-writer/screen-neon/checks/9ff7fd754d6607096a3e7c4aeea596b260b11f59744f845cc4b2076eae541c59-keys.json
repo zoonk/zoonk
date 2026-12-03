@@ -1,0 +1,12 @@
+{
+  "caseId": "en-python-range-beginner",
+  "costUsd": 0.055768,
+  "name": "answer keys",
+  "passed": 2,
+  "problems": [
+    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"1\\n2\\n3\\n4\\n5\",\"kind\":\"wrongKey\",\"workedAnswer\":\"The loop prints the right numbers, but each print(n) adds a newline, including after 5. For an exact match, expectedOutput must be \\\"1\\\\n2\\\\n3\\\\n4\\\\n5\\\\n\\\".\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 3
+}

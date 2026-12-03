@@ -1,0 +1,13 @@
+{
+  "caseId": "pt-demanda-ovos-deslocamento",
+  "challenger": {
+    "costUsd": 0.382788,
+    "durationMs": 186220.12283300003,
+    "hash": "f4e6b71f63ef3ce65bef600c6ae6e31c414b499cacc2ec0638116d6a3950e796",
+    "systemPromptHash": "14eea4eace6baa4b4d86fed8e3b67493612d2d27cc3274c4e39741757838c535",
+    "userPromptHash": "b02219c1825486a612a032f667ff06f51e41280a1b622cde9561f18dd9bdd140"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 1
+}

@@ -1,0 +1,12 @@
+{
+  "caseId": "visual-en-water-cycle",
+  "costUsd": 0.070184,
+  "name": "answer keys",
+  "passed": 6,
+  "problems": [
+    "{\"itemLocator\":\"lessons[0].screens[9]\",\"keyedAnswer\":\"Evaporation → Condensation → Precipitation (“heavy droplets fall as rain or snow”) → Collection\",\"kind\":\"factualError\",\"workedAnswer\":\"The stage order is correct, but liquid droplets fall as rain, not snow. Snow falls as ice crystals or clusters of ice crystals.\"}"
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 7
+}

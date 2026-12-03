@@ -155,7 +155,7 @@ describe(fixLessonDraft, () => {
 
     expect(vi.mocked(generateText).mock.calls[0]?.[0]).toMatchObject({
       model: "anthropic/claude-opus-5.5",
-      providerOptions: { gateway: { models: ["openai/gpt-6.1-terra", "google/gemini-4-argon"] } },
+      providerOptions: { gateway: { models: ["openai/gpt-6.1-terra", "google/gemini-4-neon"] } },
     });
   });
 

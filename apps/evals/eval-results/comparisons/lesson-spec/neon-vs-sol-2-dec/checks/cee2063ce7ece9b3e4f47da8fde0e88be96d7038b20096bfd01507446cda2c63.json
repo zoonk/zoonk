@@ -1,0 +1,12 @@
+{
+  "blockingProblems": [],
+  "caseId": "visual-pt-partes-da-flor",
+  "costUsd": 0,
+  "criteria": [],
+  "name": "code checks",
+  "passed": 3,
+  "problems": [],
+  "run": 1,
+  "side": "incumbent",
+  "total": 3
+}

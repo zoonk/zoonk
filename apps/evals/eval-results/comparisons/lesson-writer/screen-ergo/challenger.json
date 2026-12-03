@@ -1,0 +1,9 @@
+{
+  "model": "amazon/ergo-1.0",
+  "pipeline": [
+    "amazon/ergo-1.0"
+  ],
+  "reasoning": "provider-default",
+  "settingsHash": "290670664abbf52bc832c9a09bf5bf7ac82632e9c41f5543f1e27983c93e38fd",
+  "systemPromptHash": "7af788e42e07b0a8b99eb39a8b408104140f5722fc061afb9cdbf452a60418da"
+}

@@ -1,0 +1,19 @@
+{
+  "caseId": "pt-estabilidade-sourced",
+  "challenger": {
+    "costUsd": 0.43212,
+    "durationMs": 225888.568584,
+    "hash": "44bf34d062046065fb2f3fd2ea9a981677a8358e337fa4b0cfd7b52b1b6ab68e",
+    "systemPromptHash": "5bea72d42567fbb36913603b151661da90f96b621b92ac5637f6f95367acebef",
+    "userPromptHash": "e11903d921b2d0599ad6db3020207dd7d3de11bce110a87a0b0c05c433c9a160"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.052525100000000005,
+    "durationMs": 83874.38779199996,
+    "hash": "65d7808b82d4b92eab89bb46ae001050fa43abd9b77e186cdb802dd1c9d403b0",
+    "systemPromptHash": "5bea72d42567fbb36913603b151661da90f96b621b92ac5637f6f95367acebef",
+    "userPromptHash": "e11903d921b2d0599ad6db3020207dd7d3de11bce110a87a0b0c05c433c9a160"
+  },
+  "run": 2
+}

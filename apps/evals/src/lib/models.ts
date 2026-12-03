@@ -47,6 +47,7 @@ const GENERATION_MODELS: ListedModel[] = [
   { id: "deepseek/deepseek-v4-pro", name: "deepseek-v4-pro" },
   { id: "deepseek/deepseek-v4-flash", name: "deepseek-v4-flash" },
   { id: "google/gemini-4-carbon", name: "gemini-4-carbon" },
+  { id: "google/gemini-4-neon", name: "gemini-4-neon" },
   { id: "google/gemini-4-hydrogen", name: "gemini-4-hydrogen" },
   {
     id: "google/gemini-4-argon",
@@ -73,8 +74,10 @@ const GENERATION_MODELS: ListedModel[] = [
   { id: "openai/gpt-5.4-mini", name: "gpt-5.4-mini" },
   { id: "meta/muse-ember", name: "muse-ember" },
   { id: "xiaomi/mimo-v2.6-pro", name: "mimo-v2.6-pro" },
+  { id: "xiaomi/mimo-v2.6-flash", name: "mimo-v2.6-flash" },
   { id: "moonshotai/kimi-k3.1-pro", name: "kimi-k3.1-pro" },
   { id: "spacexai/grok-4.7", name: "grok-4.7" },
+  { id: "amazon/ergo-1.0", name: "ergo-1.0" },
 ];
 
 const EVALUATION_MODELS: { gatewayModelId: string; name: string; retired?: string }[] = [

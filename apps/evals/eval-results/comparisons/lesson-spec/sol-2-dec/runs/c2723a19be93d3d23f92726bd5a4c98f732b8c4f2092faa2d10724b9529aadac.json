@@ -1,0 +1,13 @@
+{
+  "caseId": "en-tax-deadlines-sourced",
+  "challenger": {
+    "costUsd": 0.0393071,
+    "durationMs": 60385.4375,
+    "hash": "cc6fbe5201078968335ddef79364757b0e623dae7927cc0ff243230a108a3482",
+    "systemPromptHash": "5bea72d42567fbb36913603b151661da90f96b621b92ac5637f6f95367acebef",
+    "userPromptHash": "c569ae2e7a323aa38dc0c9834844c59d360df4960ecaf456e58c6ffd0adacde7"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 2
+}

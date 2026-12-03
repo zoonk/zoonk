@@ -1,0 +1,18 @@
+{
+  "blockingProblems": [
+    "Screen 6: fields.variables.0: Slider \"bens\" has nothing to move",
+    "Screen 6: fields.variables.1: Slider \"direitos\" has nothing to move"
+  ],
+  "caseId": "pt-patrimonio-liquido-dense-brief",
+  "costUsd": 0,
+  "name": "code checks",
+  "passed": 6,
+  "problems": [
+    "Screen 6: fields.variables.0: Slider \"bens\" has nothing to move",
+    "Screen 6: fields.variables.1: Slider \"direitos\" has nothing to move",
+    "Screen 7: Asks the question of screen 4 again with other numbers or names. Keep this screen's idea but ask something new about it: the reverse question, a harder case, a mistake to spot or a decision in a real situation."
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 8
+}

@@ -1,0 +1,12 @@
+{
+  "caseId": "pt-precisao-sensores",
+  "costUsd": 0.075896,
+  "name": "answer keys",
+  "passed": 5,
+  "problems": [
+    "{\"itemLocator\":\"screens[5]\",\"keyedAnswer\":\"O sensor D, porque suas leituras variam pouco, mas ficam cerca de 3,1 g acima da referência.\",\"kind\":\"factualError\",\"workedAnswer\":\"D is correct: its range is 0.2 g and its midpoint is 3.1 g above the reference. The explanation goes too far in calling the deviation constant. The observed deviations are +3.0, +3.1 and +3.2 g; they suggest a bias worth investigating but do not establish a fixed instrument bias.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 6
+}

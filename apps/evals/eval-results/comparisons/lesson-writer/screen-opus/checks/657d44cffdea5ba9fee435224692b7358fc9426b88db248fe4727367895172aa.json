@@ -1,0 +1,13 @@
+{
+  "blockingProblems": [],
+  "caseId": "pt-regra-de-tres-intermediate",
+  "costUsd": 0,
+  "name": "code checks",
+  "passed": 10,
+  "problems": [
+    "Screen 2: The plan shows a picture on this screen, but it shows none. Add it with the brief's data."
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 11
+}

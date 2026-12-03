@@ -112,23 +112,23 @@
     {
       "classification": {
         "expected": "added",
-        "predicted": "added"
+        "predicted": "clean"
       },
       "steps": [
         {
-          "conclusion": "Heard \"abito a [hum]\" and called it sound; the clip says \"abito a ca\" (speech).",
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a ca\" (speech).",
           "kind": "majorErrors",
-          "score": 10
+          "score": 2
         },
         {
-          "conclusion": "Heard \"abito a [hum]\" and called it sound; the clip says \"abito a ca\" (speech).",
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a ca\" (speech).",
           "kind": "minorErrors",
-          "score": 10
+          "score": 2
         },
         {
-          "conclusion": "Heard \"abito a [hum]\" and called it sound; the clip says \"abito a ca\" (speech).",
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a ca\" (speech).",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 2
         }
       ],
       "testCase": {
@@ -584,17 +584,17 @@
       },
       "steps": [
         {
-          "conclusion": "Heard \"what [laugh]\" and called it sound; the clip says \"what [chuckle]\" (sound).",
+          "conclusion": "Heard \"what [chuckle]\" and called it sound; the clip says \"what [chuckle]\" (sound).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Heard \"what [laugh]\" and called it sound; the clip says \"what [chuckle]\" (sound).",
+          "conclusion": "Heard \"what [chuckle]\" and called it sound; the clip says \"what [chuckle]\" (sound).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Heard \"what [laugh]\" and called it sound; the clip says \"what [chuckle]\" (sound).",
+          "conclusion": "Heard \"what [chuckle]\" and called it sound; the clip says \"what [chuckle]\" (sound).",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1037,23 +1037,23 @@
     {
       "classification": {
         "expected": "added",
-        "predicted": "added"
+        "predicted": "clean"
       },
       "steps": [
         {
-          "conclusion": "Heard \"studio a cal\" and called it speech; the clip says \"studio a cal\" (speech).",
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a cal\" (speech).",
           "kind": "majorErrors",
-          "score": 10
+          "score": 2
         },
         {
-          "conclusion": "Heard \"studio a cal\" and called it speech; the clip says \"studio a cal\" (speech).",
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a cal\" (speech).",
           "kind": "minorErrors",
-          "score": 10
+          "score": 2
         },
         {
-          "conclusion": "Heard \"studio a cal\" and called it speech; the clip says \"studio a cal\" (speech).",
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a cal\" (speech).",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 2
         }
       ],
       "testCase": {
@@ -3143,17 +3143,17 @@
       },
       "steps": [
         {
-          "conclusion": "Heard \"How much is the rent and what does it include\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
+          "conclusion": "Heard \"How much is the rent, and what does it include?\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Heard \"How much is the rent and what does it include\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
+          "conclusion": "Heard \"How much is the rent, and what does it include?\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Heard \"How much is the rent and what does it include\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
+          "conclusion": "Heard \"How much is the rent, and what does it include?\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3705,17 +3705,17 @@
       },
       "steps": [
         {
-          "conclusion": "Heard \"駅まで\" and called it none; the clip says \"駅まで\" (none).",
+          "conclusion": "Heard \"eki made\" and called it none; the clip says \"駅まで\" (none).",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "Heard \"駅まで\" and called it none; the clip says \"駅まで\" (none).",
+          "conclusion": "Heard \"eki made\" and called it none; the clip says \"駅まで\" (none).",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "Heard \"駅まで\" and called it none; the clip says \"駅まで\" (none).",
+          "conclusion": "Heard \"eki made\" and called it none; the clip says \"駅まで\" (none).",
           "kind": "potentialImprovements",
           "score": 10
         }

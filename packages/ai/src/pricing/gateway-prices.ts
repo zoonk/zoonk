@@ -193,7 +193,7 @@ function toModelPricing({
 }
 
 /** The gateway lists the providers' own prices, which our provider keys (BYOK) are billed at. */
-export async function refreshGatewayPrices(file: URL): Promise<GatewayPrices> {
+export async function fetchGatewayPrices(): Promise<GatewayPrices> {
   const response = await fetch(GATEWAY_MODELS_URL);
 
   if (!response.ok) {
@@ -209,11 +209,14 @@ export async function refreshGatewayPrices(file: URL): Promise<GatewayPrices> {
     }),
   );
 
-  const prices: GatewayPrices = {
-    fetchedAt: new Date().toISOString(),
-    models,
-    source: GATEWAY_MODELS_URL,
-  };
+  return { fetchedAt: new Date().toISOString(), models, source: GATEWAY_MODELS_URL };
+}
+
+/** A model the gateway stops listing keeps its last price: saved eval results still cost its calls. */
+export async function refreshGatewayPrices(file: URL): Promise<GatewayPrices> {
+  const saved = gatewayPricesSchema.parse(JSON.parse(await fs.readFile(file, "utf8")));
+  const listed = await fetchGatewayPrices();
+  const prices: GatewayPrices = { ...listed, models: { ...saved.models, ...listed.models } };
 
   await fs.writeFile(file, `${JSON.stringify(prices, null, 2)}\n`);
 

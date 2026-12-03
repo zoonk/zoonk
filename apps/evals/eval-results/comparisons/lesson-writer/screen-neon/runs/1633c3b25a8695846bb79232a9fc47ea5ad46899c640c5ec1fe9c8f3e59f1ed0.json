@@ -1,0 +1,13 @@
+{
+  "caseId": "en-percent-change-beginner",
+  "challenger": {
+    "costUsd": 0.432861,
+    "durationMs": 200592.65345899994,
+    "hash": "453c2611c6c0aacd70e906018e04c1cb7eca77981852a83d4a7d2e4dec01afce",
+    "systemPromptHash": "c4423f8aaaad6ae221b959e16cc64d5c39658d6734fd33e64c5ccb5f797de594",
+    "userPromptHash": "1b0724cdbdf4ac8949ed207b35cfc9ea8b037ef7ee54bcc8ccd8c6e0784e06b2"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 1
+}

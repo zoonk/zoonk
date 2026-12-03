@@ -1,0 +1,12 @@
+{
+  "caseId": "en-particle-in-a-box-advanced",
+  "costUsd": 0.101728,
+  "name": "answer keys",
+  "passed": 4,
+  "problems": [
+    "{\"itemLocator\":\"screens[10]\",\"keyedAnswer\":\"It grows by a factor of 4, so wider energy gaps emit higher-energy, shorter-wavelength blue photons.\",\"kind\":\"factualError\",\"workedAnswer\":\"The confinement contribution grows by (6/3)² = 4. This raises the emission energy and shifts the light toward shorter wavelengths, but it does not establish that the photons are blue. The diagram also treats the entire photon energy as quadrupled: that would shift a 650 nm red photon to about 163 nm, in the ultraviolet.\"}"
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 5
+}

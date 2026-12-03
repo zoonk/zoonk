@@ -1,0 +1,12 @@
+{
+  "caseId": "visual-en-brain-lobes",
+  "costUsd": 0.07216,
+  "name": "answer keys",
+  "passed": 6,
+  "problems": [
+    "{\"itemLocator\":\"lessons[0].screens[11]\",\"keyedAnswer\":\"Right, because the eyes only gather light while the occipital lobe turns nerve signals into images.\",\"kind\":\"factualError\",\"workedAnswer\":\"The verdict is right, but the eyes do more than gather light. The retina converts light into nerve signals and processes them before they reach the brain. Damage to the occipital visual cortex can cause vision loss even when the eyes work normally.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 7
+}

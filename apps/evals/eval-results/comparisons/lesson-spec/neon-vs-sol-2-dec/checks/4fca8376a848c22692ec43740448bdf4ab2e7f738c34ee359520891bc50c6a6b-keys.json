@@ -1,0 +1,12 @@
+{
+  "caseId": "visual-en-soccer-formation",
+  "costUsd": 0.066024,
+  "name": "answer keys",
+  "passed": 3,
+  "problems": [
+    "{\"itemLocator\":\"lessons[0].screens[10]\",\"keyedAnswer\":\"4-3-3, read from the team's own goal, with the goalkeeper counted separately.\",\"kind\":\"factualError\",\"workedAnswer\":\"The key is correct, but the stem misstates the direction of the friend's reading. With the team's own goal at the top, skipping the goalkeeper and counting top to bottom gives 4 defenders, 3 midfielders, and 3 forwards. The friend would get 3-3-4 by reading bottom to top.\"}"
+  ],
+  "run": 2,
+  "side": "incumbent",
+  "total": 4
+}

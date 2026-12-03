@@ -1,0 +1,13 @@
+{
+  "caseId": "pt-glicolise-from-slides",
+  "challenger": {
+    "costUsd": 0.01424165,
+    "durationMs": 60449.978417000035,
+    "hash": "c7b2dc6e4b78516c343841eda5469d3bcdbe808d92cc06677585f80bedc93cd6",
+    "systemPromptHash": "ba78e83e968fa55764c95eef0504b3308558a4d5536459c1d68aca5ce4084ada",
+    "userPromptHash": "de925b41218baf17de9cf92a95fdec596ac6f34debcfedbff9282167a5e2193e"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 2
+}

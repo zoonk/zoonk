@@ -469,246 +469,6 @@
     {
       "steps": [
         {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "gapCourses": [
-            "ciencia-politica"
-          ],
-          "gaps": [
-            "5 Sistemas eleitorais"
-          ],
-          "placements": [
-            {
-              "key": "crase",
-              "topics": [
-                "5.7 Emprego do sinal indicativo de crase"
-              ]
-            },
-            {
-              "key": "concordancia",
-              "topics": [
-                "5.5 Concordância verbal e nominal"
-              ]
-            }
-          ]
-        },
-        "id": "pt-camara-notice-topics-1",
-        "userInput": {
-          "courses": [
-            {
-              "key": "ciencia-politica",
-              "title": "Ciência Política"
-            },
-            {
-              "key": "portugues",
-              "title": "Língua Portuguesa"
-            }
-          ],
-          "examOutline": {
-            "name": "Concurso da Câmara dos Deputados, Analista Legislativo",
-            "notes": [
-              "Scoring: cada item errado anula um item certo"
-            ],
-            "subjects": [
-              {
-                "group": "Conhecimentos básicos (P1)",
-                "name": "Língua Portuguesa",
-                "questions": null,
-                "topics": [
-                  "1 Compreensão e interpretação de textos de gêneros variados",
-                  "3 Domínio da ortografia",
-                  "5 Domínio da estrutura morfossintática do período",
-                  "5.5 Concordância verbal e nominal",
-                  "5.7 Emprego do sinal indicativo de crase"
-                ],
-                "weight": null
-              },
-              {
-                "group": "Conhecimentos específicos (P2)",
-                "name": "Ciência Política",
-                "questions": null,
-                "topics": [
-                  "1 Regimes políticos",
-                  "2 Sistemas e formas de governo",
-                  "5 Sistemas eleitorais"
-                ],
-                "weight": null
-              }
-            ],
-            "topicFrequency": []
-          },
-          "goal": "quero passar no concurso da câmara dos deputados para analista legislativo",
-          "goalKind": "exam",
-          "language": "pt",
-          "references": [],
-          "skills": [
-            {
-              "description": "Interpretar textos de gêneros variados.",
-              "key": "leitura",
-              "name": "Interpretar textos de gêneros variados",
-              "examWeight": 4,
-              "area": "Língua Portuguesa",
-              "topics": [
-                "1 Compreensão e interpretação de textos de gêneros variados"
-              ]
-            },
-            {
-              "description": "Aplicar as regras de ortografia.",
-              "key": "ortografia",
-              "name": "Aplicar as regras de ortografia",
-              "examWeight": 3,
-              "area": "Língua Portuguesa",
-              "topics": [
-                "3 Domínio da ortografia"
-              ]
-            },
-            {
-              "description": "Empregar o acento grave indicativo de crase.",
-              "key": "crase",
-              "name": "Empregar o acento grave indicativo de crase",
-              "examWeight": 4,
-              "area": "Língua Portuguesa",
-              "topics": []
-            },
-            {
-              "description": "Fazer a concordância do verbo e do nome.",
-              "key": "concordancia",
-              "name": "Fazer a concordância do verbo e do nome",
-              "examWeight": 4,
-              "area": "Língua Portuguesa",
-              "topics": []
-            },
-            {
-              "description": "Comparar regimes políticos.",
-              "key": "regimes",
-              "name": "Comparar regimes políticos",
-              "examWeight": 3,
-              "area": "Ciência Política",
-              "topics": [
-                "1 Regimes políticos"
-              ]
-            },
-            {
-              "description": "Distinguir sistemas e formas de governo.",
-              "key": "governo",
-              "name": "Distinguir sistemas e formas de governo",
-              "examWeight": 3,
-              "area": "Ciência Política",
-              "topics": [
-                "2 Sistemas e formas de governo"
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "gapCourses": [
-            "penal",
-            "administrativo"
-          ],
-          "gaps": [
-            "1 Crimes de falsidade documental",
-            "4 Improbidade administrativa"
-          ]
-        },
-        "id": "pt-notice-subject-combines-disciplines-1",
-        "userInput": {
-          "courses": [
-            {
-              "key": "administrativo",
-              "title": "Direito Administrativo"
-            },
-            {
-              "key": "penal",
-              "title": "Direito Penal"
-            }
-          ],
-          "examOutline": {
-            "name": "Concurso do Tribunal de Justiça, Escrevente Técnico Judiciário",
-            "notes": [],
-            "subjects": [
-              {
-                "group": null,
-                "name": "Conhecimentos em Direito",
-                "questions": null,
-                "topics": [
-                  "1 Crimes de falsidade documental",
-                  "2 Atos administrativos",
-                  "3 Peculato e concussão",
-                  "4 Improbidade administrativa"
-                ],
-                "weight": null
-              }
-            ],
-            "topicFrequency": []
-          },
-          "goal": "quero passar no concurso de escrevente do tribunal de justiça",
-          "goalKind": "exam",
-          "language": "pt",
-          "references": [],
-          "skills": [
-            {
-              "description": "Aplicar as regras dos atos administrativos.",
-              "key": "atos",
-              "name": "Aplicar as regras dos atos administrativos",
-              "examWeight": 3,
-              "area": "Conhecimentos em Direito",
-              "topics": [
-                "2 Atos administrativos"
-              ]
-            },
-            {
-              "description": "Distinguir peculato de concussão.",
-              "key": "peculato",
-              "name": "Distinguir peculato de concussão",
-              "examWeight": 3,
-              "area": "Conhecimentos em Direito",
-              "topics": [
-                "3 Peculato e concussão"
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "steps": [
-        {
           "conclusion": "Found 2 of 2 gaps with 1 false alarms. False alarms: 第3回：平均・分散・標準偏差.",
           "kind": "majorErrors",
           "score": 9.6
@@ -942,6 +702,248 @@
               "description": "Taksitli ödemenin toplam maliyetini bulmak.",
               "key": "installments",
               "name": "Taksitli ödemenin toplam maliyetini bulmak"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "steps": [
+        {
+          "conclusion": "Found 1 of 1 gaps with 0 false alarms. Wrong weight changes: leitura → 1, crase → 5, concordancia → 5, regimes → 1, governo → 2.",
+          "kind": "majorErrors",
+          "score": 9.2
+        },
+        {
+          "conclusion": "Found 1 of 1 gaps with 0 false alarms. Wrong weight changes: leitura → 1, crase → 5, concordancia → 5, regimes → 1, governo → 2.",
+          "kind": "minorErrors",
+          "score": 9.2
+        },
+        {
+          "conclusion": "Found 1 of 1 gaps with 0 false alarms. Wrong weight changes: leitura → 1, crase → 5, concordancia → 5, regimes → 1, governo → 2.",
+          "kind": "potentialImprovements",
+          "score": 9.2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "examWeights": [],
+          "gapCourses": [
+            "ciencia-politica"
+          ],
+          "gaps": [
+            "5 Sistemas eleitorais"
+          ],
+          "placements": [
+            {
+              "key": "crase",
+              "topics": [
+                "5.7 Emprego do sinal indicativo de crase"
+              ]
+            },
+            {
+              "key": "concordancia",
+              "topics": [
+                "5.5 Concordância verbal e nominal"
+              ]
+            }
+          ]
+        },
+        "id": "pt-camara-notice-topics-1",
+        "userInput": {
+          "courses": [
+            {
+              "key": "ciencia-politica",
+              "title": "Ciência Política"
+            },
+            {
+              "key": "portugues",
+              "title": "Língua Portuguesa"
+            }
+          ],
+          "examOutline": {
+            "name": "Concurso da Câmara dos Deputados, Analista Legislativo",
+            "notes": [
+              "Scoring: cada item errado anula um item certo"
+            ],
+            "subjects": [
+              {
+                "group": "Conhecimentos básicos (P1)",
+                "name": "Língua Portuguesa",
+                "questions": null,
+                "topics": [
+                  "1 Compreensão e interpretação de textos de gêneros variados",
+                  "3 Domínio da ortografia",
+                  "5 Domínio da estrutura morfossintática do período",
+                  "5.5 Concordância verbal e nominal",
+                  "5.7 Emprego do sinal indicativo de crase"
+                ],
+                "weight": null
+              },
+              {
+                "group": "Conhecimentos específicos (P2)",
+                "name": "Ciência Política",
+                "questions": null,
+                "topics": [
+                  "1 Regimes políticos",
+                  "2 Sistemas e formas de governo",
+                  "5 Sistemas eleitorais"
+                ],
+                "weight": null
+              }
+            ],
+            "topicFrequency": []
+          },
+          "goal": "quero passar no concurso da câmara dos deputados para analista legislativo",
+          "goalKind": "exam",
+          "language": "pt",
+          "references": [],
+          "skills": [
+            {
+              "description": "Interpretar textos de gêneros variados.",
+              "key": "leitura",
+              "name": "Interpretar textos de gêneros variados",
+              "examWeight": 4,
+              "area": "Língua Portuguesa",
+              "topics": [
+                "1 Compreensão e interpretação de textos de gêneros variados"
+              ]
+            },
+            {
+              "description": "Aplicar as regras de ortografia.",
+              "key": "ortografia",
+              "name": "Aplicar as regras de ortografia",
+              "examWeight": 3,
+              "area": "Língua Portuguesa",
+              "topics": [
+                "3 Domínio da ortografia"
+              ]
+            },
+            {
+              "description": "Empregar o acento grave indicativo de crase.",
+              "key": "crase",
+              "name": "Empregar o acento grave indicativo de crase",
+              "examWeight": 4,
+              "area": "Língua Portuguesa",
+              "topics": []
+            },
+            {
+              "description": "Fazer a concordância do verbo e do nome.",
+              "key": "concordancia",
+              "name": "Fazer a concordância do verbo e do nome",
+              "examWeight": 4,
+              "area": "Língua Portuguesa",
+              "topics": []
+            },
+            {
+              "description": "Comparar regimes políticos.",
+              "key": "regimes",
+              "name": "Comparar regimes políticos",
+              "examWeight": 3,
+              "area": "Ciência Política",
+              "topics": [
+                "1 Regimes políticos"
+              ]
+            },
+            {
+              "description": "Distinguir sistemas e formas de governo.",
+              "key": "governo",
+              "name": "Distinguir sistemas e formas de governo",
+              "examWeight": 3,
+              "area": "Ciência Política",
+              "topics": [
+                "2 Sistemas e formas de governo"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "examWeights": [],
+          "gapCourses": [
+            "penal",
+            "administrativo"
+          ],
+          "gaps": [
+            "1 Crimes de falsidade documental",
+            "4 Improbidade administrativa"
+          ]
+        },
+        "id": "pt-notice-subject-combines-disciplines-1",
+        "userInput": {
+          "courses": [
+            {
+              "key": "administrativo",
+              "title": "Direito Administrativo"
+            },
+            {
+              "key": "penal",
+              "title": "Direito Penal"
+            }
+          ],
+          "examOutline": {
+            "name": "Concurso do Tribunal de Justiça, Escrevente Técnico Judiciário",
+            "notes": [],
+            "subjects": [
+              {
+                "group": null,
+                "name": "Conhecimentos em Direito",
+                "questions": null,
+                "topics": [
+                  "1 Crimes de falsidade documental",
+                  "2 Atos administrativos",
+                  "3 Peculato e concussão",
+                  "4 Improbidade administrativa"
+                ],
+                "weight": null
+              }
+            ],
+            "topicFrequency": []
+          },
+          "goal": "quero passar no concurso de escrevente do tribunal de justiça",
+          "goalKind": "exam",
+          "language": "pt",
+          "references": [],
+          "skills": [
+            {
+              "description": "Aplicar as regras dos atos administrativos.",
+              "key": "atos",
+              "name": "Aplicar as regras dos atos administrativos",
+              "examWeight": 3,
+              "area": "Conhecimentos em Direito",
+              "topics": [
+                "2 Atos administrativos"
+              ]
+            },
+            {
+              "description": "Distinguir peculato de concussão.",
+              "key": "peculato",
+              "name": "Distinguir peculato de concussão",
+              "examWeight": 3,
+              "area": "Conhecimentos em Direito",
+              "topics": [
+                "3 Peculato e concussão"
+              ]
             }
           ]
         }
