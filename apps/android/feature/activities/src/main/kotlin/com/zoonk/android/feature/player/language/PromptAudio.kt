@@ -40,7 +40,6 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.steps.StepActions
-import com.zoonk.android.ui.components.FilledIconButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.TakeTaskBarKey
 import com.zoonk.android.ui.components.TaskBarKey
@@ -208,7 +207,7 @@ internal fun PromptAudioControls(
         }
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        FilledIconButton(
+        OutlinedIconButton(
             onClick = { prompt.toggle(url) },
             modifier = Modifier.size(PLAY_SIZE).semantics { contentDescription = normalLabel },
             shape = CircleShape,
@@ -221,7 +220,7 @@ internal fun PromptAudioControls(
         }
         OutlinedIconButton(
             onClick = { prompt.toggleSlow(url) },
-            modifier = Modifier.size(SLOW_SIZE).semantics { contentDescription = slowLabel },
+            modifier = Modifier.size(PLAY_SIZE).semantics { contentDescription = slowLabel },
             shape = CircleShape,
         ) {
             Icon(
@@ -234,7 +233,6 @@ internal fun PromptAudioControls(
 }
 
 private val PLAY_SIZE = 56.dp
-private val SLOW_SIZE = 44.dp
 
 /**
  * A word or a letter read aloud (main's `PromptAudioInline`): a quieter copy of the action bar's button at the word, where

@@ -1,9 +1,12 @@
 package com.zoonk.android.feature.story
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -18,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalView
@@ -33,6 +37,8 @@ import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Stage
@@ -41,7 +47,7 @@ import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TestOutRow
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
 import kotlinx.coroutines.launch
@@ -84,11 +90,22 @@ fun StoryTestOut(
     modifier: Modifier = Modifier,
     nextChapter: Boolean = false,
 ) {
-    TestOutRow(
-        onOpen = { navigate(AppRoute.TestOut(chapterId.toString())) },
-        modifier = modifier,
-        title = stringResource(if (nextChapter) R.string.session_test_out_next_chapter else R.string.session_test_out_this_chapter),
-    )
+    FlowRow(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(if (nextChapter) R.string.session_test_out_next_chapter else R.string.session_test_out_this_chapter),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(
+            onClick = { navigate(AppRoute.TestOut(chapterId.toString())) },
+            size = ButtonSize.Small,
+            edge = ButtonEdge.Start,
+        ) { Text(stringResource(R.string.test_out_take)) }
+    }
 }
 
 @Immutable

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -41,6 +42,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -492,6 +494,37 @@ class MistakePracticeScreenshots {
                     ),
                 ),
         )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun longSampleAnswerInExplain() {
+        val sample =
+            "A cloud forms when moist air rises and cools. Water vapor then condenses on tiny particles in the air, " +
+                "creating droplets that scatter light and become visible."
+        val feedback = readingFeedback(isCorrect = false)
+        show(
+            "long-mistake-sample-explain",
+            entry =
+                replay(
+                    "typedAnswer",
+                    buildJsonObject {
+                        put("basis", JsonNull)
+                        put("keyPoints", JsonArray(emptyList()))
+                        put("question", JsonPrimitive("Why does a cloud form?"))
+                        put("sampleAnswer", JsonPrimitive(sample))
+                    },
+                ),
+            feedback = { feedback.copy(lessonResult = feedback.lessonResult?.copy(correctAnswer = sample, feedback = null)) },
+            sheet = true,
+            play = {
+                rule.onNodeWithText("I don't know yet").tapForRender()
+                rule.onNodeWithText("Here's a good answer").assertIsDisplayed()
+                write("long-mistake-sample-bar")
+                rule.onNodeWithText("Explain").tapForRender()
+                rule.onNodeWithText(sample).assertIsDisplayed()
+            },
+        )
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")

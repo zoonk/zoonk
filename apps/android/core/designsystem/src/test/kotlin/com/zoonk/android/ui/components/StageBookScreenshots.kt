@@ -63,15 +63,19 @@ class StageBookScreenshots {
         compose.setContent {
             CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
                 ZoonkTheme {
-                    TaskScaffold(onClose = {}, title = { StepDots(3, 0) }, bottomBar = { Text("Continue") }) { padding ->
+                    TaskScaffold(
+                        onClose = {},
+                        title = { StepDots(3, 0) },
+                        bottomBar = { TaskActions { main -> Button(onClick = {}, modifier = main) { Text("Continue") } } },
+                    ) { padding ->
                         Stage(Modifier.padding(padding)) {
                             StageObject { Box(Modifier.size(180.dp).background(MaterialTheme.colorScheme.tertiary, CircleShape)) }
                             StageTitle("Practice complete")
-                            StageText("Three mistakes fixed for good.")
                             StageReadouts {
                                 StageReadout("right") { Text("0 of 5", style = stageFigure()) }
                                 StageReadout("time") { Text("1 min", style = stageFigure()) }
                             }
+                            StageText("Three mistakes fixed for good.")
                         }
                     }
                 }

@@ -95,19 +95,21 @@ fun hookGuessStep(id: String) =
         ),
     )
 
-fun typedAnswerStep(id: String) =
-    LessonStep(
-        id,
-        null,
-        StepContent.TypedAnswer(
-            TypedAnswerStepContent(
-                basis = null,
-                keyPoints = listOf("Names the cloud"),
-                question = "Why a cloud?",
-                sampleAnswer = "Because it maps chances.",
-            ),
+fun typedAnswerStep(
+    id: String,
+    sampleAnswer: String = "Because it maps chances.",
+) = LessonStep(
+    id,
+    null,
+    StepContent.TypedAnswer(
+        TypedAnswerStepContent(
+            basis = null,
+            keyPoints = listOf("Names the cloud"),
+            question = "Why a cloud?",
+            sampleAnswer = sampleAnswer,
         ),
-    )
+    ),
+)
 
 fun numberAnswerStep(id: String) =
     LessonStep(

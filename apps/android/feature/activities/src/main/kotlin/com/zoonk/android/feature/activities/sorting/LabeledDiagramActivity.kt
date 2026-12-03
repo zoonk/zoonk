@@ -65,6 +65,7 @@ import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.rememberActivityDragDrop
 import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -390,19 +391,24 @@ private fun CheckedSlot(
                     tint = colors.tertiary,
                 )
             } else {
-                name?.let {
-                    Text(
-                        it,
-                        color = colors.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.LineThrough),
+                FlowRow(
+                    Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    name?.let {
+                        WholeWordsText(
+                            it,
+                            MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.LineThrough),
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                    WholeWordsText(
+                        slot.label,
+                        MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        color = colors.onTertiaryContainer,
                     )
                 }
-                Text(
-                    slot.label,
-                    Modifier.weight(1f),
-                    color = colors.onTertiaryContainer,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                )
             }
         }
     }

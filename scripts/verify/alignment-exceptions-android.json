@@ -1,0 +1,1637 @@
+[
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 529,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "04-writing"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 490,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "04-writing-book"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 333,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "04-writing-expanded"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 1489,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "04-writing-may-not-fit"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 2977,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "04-writing-over-limit"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 1165,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "04-writing-small"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "argumentBuilder-answering",
+    "words": "“It is too rash, too unadvised, too sudden.”: \"sudden.”\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "argumentBuilder-answering",
+    "words": "Build the argument.: \"argument.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "argumentBuilder-answering",
+    "words": "“O brawling love!”: \"love!”\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "argumentBuilder-answering",
+    "words": "“It is too rash, too unadvised, too sudden.”: \"sudden.”\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "argumentBuilder-checked",
+    "words": "Build the argument.: \"argument.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "BuddyScreenshots.phoneAtTwiceTheFontSize",
+    "words": "Why am I studying this today?: \"today?\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "BuddyScreenshots.phoneAtTwiceTheFontSize",
+    "words": "I want to study less this week: \"week\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "CallLimitScreenshots.phoneAtTwiceTheFontSize",
+    "words": "Practice a conversation: \"conversation\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "categorize-answering",
+    "words": "Something new forms.: \"forms.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "categorize-answering",
+    "words": "Only the form changes.: \"changes.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "causeEffectChain-answering",
+    "words": "Years of drought: \"drought\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "causeEffectChain-answering",
+    "words": "Prairie plowed for wheat: \"wheat\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "causeEffectChain-checked",
+    "words": "Years of drought: \"drought\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "causeEffectChain-checked",
+    "words": "Prairie plowed for wheat: \"wheat\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "causeEffectChain-explore",
+    "words": "Years of drought: \"drought\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "causeEffectChain-explore",
+    "words": "Prairie plowed for wheat: \"wheat\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 33.33,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "CompletedLessonsScreenshots.phone"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 33.33,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "CompletedLessonsScreenshots.phoneDark"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 33.33,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "CompletedLessonsScreenshots.phoneLargeFont"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 33.33,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "CompletedLessonsScreenshots.phoneOneSubject"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 697,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "ConversationScreenshots.book"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 697,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "ConversationScreenshots.bookDark"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 648.5,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "ConversationScreenshots.bookLargeFont"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 705,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "ConversationScreenshots.calledAgain"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 716,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "ConversationScreenshots.foldOpen"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 637,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "ConversationScreenshots.galaxyFold"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 834,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "ConversationScreenshots.medium"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 705,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "ConversationScreenshots.phone"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 705,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "ConversationScreenshots.phoneDark"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 619.67,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "ConversationScreenshots.phoneLargeFont"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 634,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "ConversationScreenshots.tablet"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "distributionExplorer-answering",
+    "words": "Drag the handles to cover 2 standard deviations.: \"deviations.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "distributionExplorer-checked",
+    "words": "Drag the handles to cover 2 standard deviations.: \"deviations.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "formulaModel.calculator-answering",
+    "words": "Add an extra payment to the example mortgage.: \"mortgage.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "formulaModel.calculator-checked",
+    "words": "Add an extra payment to the example mortgage.: \"mortgage.\" alone on its last line"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 839,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "GalleryScreenshots.everySectionAtTwiceTheFontSize"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 16,
+    "piece": "page",
+    "reason": "The same Android render has unequal control heights on main",
+    "relation": "one-height",
+    "scenario": "GalleryScreenshots.everySectionAtTwiceTheFontSize"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 220,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "GalleryScreenshots.everySectionInEveryScheme"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 14,
+    "piece": "page",
+    "reason": "The same Android render has unequal control heights on main",
+    "relation": "one-height",
+    "scenario": "GalleryScreenshots.everySectionInEveryScheme"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 220,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "GalleryScreenshots.everySectionRightToLeft"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 14,
+    "piece": "page",
+    "reason": "The same Android render has unequal control heights on main",
+    "relation": "one-height",
+    "scenario": "GalleryScreenshots.everySectionRightToLeft"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 14,
+    "piece": "page",
+    "reason": "The same Android render has unequal control heights on main",
+    "relation": "one-height",
+    "scenario": "GalleryScreenshots.tablet"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 14,
+    "piece": "page",
+    "reason": "The same Android render has unequal control heights on main",
+    "relation": "one-height",
+    "scenario": "GalleryScreenshots.tabletDark"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "GoalContentScreenshots.phoneAtTwiceTheFontSize",
+    "words": "Transparency and access to information: \"information\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "held-all-paired",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "held-all-paired",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "held-all-paired",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "held-all-paired-dark",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "held-all-paired-dark",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "held-all-paired-dark",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "held-selected",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "held-selected",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "held-selected",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "held-selected-dark",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "held-selected-dark",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "held-selected-dark",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "keyboardFretboard.byEar-answering",
+    "words": "Hear your notes: \"notes\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "LessonMarksScreenshots.phoneAtTwiceTheFontSize",
+    "words": "O corpo transforma o alimento: \"alimento\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "LessonMarksScreenshots.phoneAtTwiceTheFontSize",
+    "words": "Seres vivos têm células: \"células\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "LessonMarksScreenshots.phoneAtTwiceTheFontSize",
+    "words": "Como achar a renda líquida: \"líquida\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "LessonMarksScreenshots.phoneDarkAtTwiceTheFontSize",
+    "words": "O corpo transforma o alimento: \"alimento\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "LessonMarksScreenshots.phoneDarkAtTwiceTheFontSize",
+    "words": "Seres vivos têm células: \"células\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "LessonMarksScreenshots.phoneDarkAtTwiceTheFontSize",
+    "words": "Como achar a renda líquida: \"líquida\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch de text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MakeRoomScreenshots.phoneInGermanAtTwiceTheFontSize",
+    "words": "Platz für Statistics schaffen: \"schaffen\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phone",
+    "words": "A: Ti va un caffè dopo la lezione? B: Volentieri, ma devo uscire alle cinque.: \"cinque.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phone",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phone",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phone",
+    "words": "Peccato, facciamo domenica a pranzo?: \"pranzo?\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phone",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phone",
+    "words": "contrato de aluguel: \"aluguel\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phoneAtTwiceTheFontSize",
+    "words": "A: Ti va un caffè dopo la lezione? B: Volentieri, ma devo uscire alle cinque.: \"cinque.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phoneDark",
+    "words": "A: Ti va un caffè dopo la lezione? B: Volentieri, ma devo uscire alle cinque.: \"cinque.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phoneDark",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phoneDark",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phoneDark",
+    "words": "Peccato, facciamo domenica a pranzo?: \"pranzo?\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phoneDark",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phoneDark",
+    "words": "contrato de aluguel: \"aluguel\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.phoneWithAKeyboard",
+    "words": "contrato de aluguel: \"aluguel\" alone on its last line"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.tablet",
+    "words": "A: Ti va un caffè dopo la lezione? B: Volentieri, ma devo uscire alle cinque.: \"cinque.\" alone on its last line"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.tablet",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MatchStepScreenshots.tablet",
+    "words": "Va bene, allora andiamo al bar qui di fronte.: \"fronte.\" alone on its last line"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MindMapScreenshots.bookAtTwiceTheFontSize",
+    "words": "Frequency and pitch: \"pitch\" alone on its last line"
+  },
+  {
+    "configuration": "tablet touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MindMapScreenshots.bookAtTwiceTheFontSize",
+    "words": "Grundlagen der Quantenverschränkung und ihre Anwendungen heute: \"Quantenverschränku\" alone on its last line"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MindMapScreenshots.galaxyFoldBesideTheRail",
+    "words": "Grundlagen der Quantenverschränkung und ihre Anwendungen heute: \"Quantenverschränkung\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MindMapScreenshots.phoneAtTwiceTheFontSize",
+    "words": "Grundlagen der Quantenverschränkung und ihre Anwendungen heute: \"Quantenverschrän\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch de",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "MindMapScreenshots.smallPhoneGerman",
+    "words": "Grundlagen der Quantenverschränkung und ihre Anwendungen heute: \"Quantenverschränkun\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "numberLine-answering",
+    "words": "At 7 am it's −3 °C. By noon it's 8 degrees warmer.: \"warmer.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "numberLine-checked",
+    "words": "At 7 am it's −3 °C. By noon it's 8 degrees warmer.: \"warmer.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "OnboardingScreenshots.finishPhoneAtTwiceTheFontSize",
+    "words": "B1 · Everyday conversations: \"conversations\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 5.66,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "OnboardingScreenshots.largePhoneScreen"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 5.66,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "OnboardingScreenshots.phone"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 5.66,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "OnboardingScreenshots.phoneAtTwiceTheFontSize"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "OnboardingScreenshots.phoneAtTwiceTheFontSize",
+    "words": "B1 · Everyday conversations: \"conversations\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 5.66,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "OnboardingScreenshots.phoneDarkMoreContrast"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 5.66,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "OnboardingScreenshots.phoneScreen"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 5.5,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "OnboardingScreenshots.tablet"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "PlacementTestScreenshots.questionAtTwiceTheFontSize",
+    "words": "What's the main difference?: \"difference?\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "PlacementTestScreenshots.questionMatch",
+    "words": "Profit paid out to owners: \"owners\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "PlacementTestScreenshots.questionMatch",
+    "words": "The company buying its own shares: \"shares\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "PlacementTestScreenshots.questionMatch",
+    "words": "A slice of the company: \"company\" alone on its last line"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "PlacementTestScreenshots.questionMatch",
+    "words": "Your stake shrinking as shares are added: \"added\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "PlanCountryScreenshots.phoneAtTwiceTheFontSize",
+    "words": "Manage personal finances: \"finances\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 5.66,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "PlanScreenshots.coverage"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 5.5,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "PlanScreenshots.coverageAtTwiceTheFontSize"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 5.66,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "PlanScreenshots.coverageDark"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 5.66,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "PlanScreenshots.coverageDarkMoreContrast"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 5.66,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "PlanScreenshots.editor"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 5.5,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "PlanScreenshots.editorAtTwiceTheFontSize"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 5.66,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "PlanScreenshots.editorDarkMoreContrast"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": 5.66,
+    "piece": "choice-list",
+    "reason": "The same Android render misses the shared end edge on main",
+    "relation": "end-edge",
+    "scenario": "PlanScreenshots.editorPanel"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-midway",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-midway",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-midway-dark",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-midway-dark",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-midway-keys",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-midway-keys",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-midway-tablet",
+    "words": "A: Ti va un caffè dopo la lezione? B: Volentieri, ma devo uscire alle cinque.: \"cinque.\" alone on its last line"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-midway-tablet",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-miss",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-miss",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-miss",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-miss-dark",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-miss-dark",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-miss-dark",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-miss-settled",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-miss-settled",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-miss-settled",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-miss-settled-dark",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-miss-settled-dark",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-miss-settled-dark",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-pair-locking",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-pair-locking",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-pair-locking-dark",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-pair-locking-dark",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-selected",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-selected",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-selected",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-selected-dark",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-selected-dark",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-selected-dark",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-selected-keys",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-selected-keys",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-selected-keys",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-two-wrong-pairs",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-two-wrong-pairs-checked",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-two-wrong-pairs-checked-dark",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-two-wrong-pairs-dark",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-untouched",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-untouched",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-untouched",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-untouched-dark",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-untouched-dark",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-untouched-dark",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-untouched-keys",
+    "words": "Perfetto, allora ci vediamo giovedì pomeriggio.: \"pomeriggio.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-untouched-keys",
+    "words": "Non importa, chiamo io domani mattina.: \"mattina.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "review-untouched-keys",
+    "words": "A: Hai già prenotato il ristorante? B: No, me ne sono dimenticato.: \"dimenticato.\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": 2.07,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "RichTextScreenshots.phoneAtTwiceTheFontSize"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 1608,
+    "piece": "page",
+    "reason": "The same Android render overflows on main",
+    "relation": "cut",
+    "scenario": "RichTextScreenshots.tablet"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "sqlPlayground-answering",
+    "words": "Which countries in Asia have more than 200 million people?: \"people?\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "sqlPlayground-checked",
+    "words": "Which countries in Asia have more than 200 million people?: \"people?\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "stepSolver-answering",
+    "words": "Take 25% off: \"off\" alone on its last line"
+  },
+  {
+    "configuration": "phone touch en-US text ×2",
+    "issue": 3761,
+    "maxMeasured": null,
+    "piece": "page",
+    "reason": "The same Android render leaves this word on its own line on main",
+    "relation": "lone-word",
+    "scenario": "stepSolver-answering",
+    "words": "Add the tax: \"tax\" alone on its last line"
+  }
+]
