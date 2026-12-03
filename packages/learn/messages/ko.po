@@ -2519,15 +2519,17 @@ msgctxt "uhq6kw"
 msgid "This week's topics"
 msgstr "이번 주 주제"
 
+#. Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.
 #: src/challenge/challenge-topics.tsx
-msgctxt "XLVypO"
-msgid "What he asked"
-msgstr "물어본 내용"
+msgctxt "C-CFsP"
+msgid "What it asked"
+msgstr "나왔던 주제"
 
+#. Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.
 #: src/challenge/challenge-topics.tsx
-msgctxt "i2YWkq"
-msgid "What he'll ask"
-msgstr "물어볼 내용"
+msgctxt "XCBG54"
+msgid "What it'll ask"
+msgstr "나올 주제"
 
 #: src/challenge/duel-intro.tsx
 msgctxt "_zgyFp"
@@ -2715,11 +2717,12 @@ msgctxt "N6ZXzw"
 msgid "You won"
 msgstr "승리"
 
+#. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
 #: src/checkpoints/duel-aside.tsx
 #: src/checkpoints/trickster-shield.tsx
-msgctxt "Cu4K5p"
-msgid "He won"
-msgstr "트릭스터 승리"
+msgctxt "Uq2vNC"
+msgid "The Trickster won"
+msgstr "트릭스터가 이겼어요"
 
 #. Right answers the learner still needs to beat the Trickster.
 #: src/checkpoints/duel-aside.tsx
@@ -2733,31 +2736,31 @@ msgctxt "SFplX2"
 msgid "{count, plural, =0 {No questions left} one {# question left} other {# questions left}}"
 msgstr "{count, plural, =0 {남은 문제 없음} other {남은 문제 #개}}"
 
-#. In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won.
+#. In a quiz duel against a character called the Trickster: the learner's last right answer just broke its shield, so the learner won.
 #: src/checkpoints/duel-band.tsx
 msgctxt "Ai-Jfj"
 msgid "Shield broken"
 msgstr "방패가 깨졌어요"
 
-#. In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking his shield, so he won.
+#. In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it.
 #: src/checkpoints/duel-band.tsx
-msgctxt "87sCkU"
-msgid "His shield held"
+msgctxt "OETw0W"
+msgid "Its shield held"
 msgstr "방패가 버텼어요"
 
-#. In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Call him by the name the rest of the app gives him. The number is drawn large wherever your language puts it.
+#. In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Call it by the name the rest of the app gives it. The number is drawn large wherever your language puts it.
 #: src/checkpoints/duel-band.tsx
 msgctxt "0AJeBG"
 msgid "{count, plural, one {# more and the Trickster wins} other {# more and the Trickster wins}}"
 msgstr "{count, plural, other {#번 더 틀리면 트릭스터가 이겨요}}"
 
-#. In a quiz duel against a character called the Trickster: the learner's right answer hit his shield. One short word, as in a game.
+#. In a quiz duel against a character called the Trickster: the learner's right answer hit its shield. One short word, as in a game.
 #: src/checkpoints/duel-band.tsx
 msgctxt "laY4Rg"
 msgid "Hit!"
 msgstr "명중!"
 
-#. In a quiz duel against a character called the Trickster: the learner's answer was wrong, so his shield blocked it. One short word, as in a game.
+#. In a quiz duel against a character called the Trickster: the learner's answer was wrong, so its shield blocked it. One short word, as in a game.
 #: src/checkpoints/duel-band.tsx
 msgctxt "qUJTsT"
 msgid "Blocked"
@@ -3730,9 +3733,10 @@ msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "모의고사"
 
+#. How many mock exams the learner has taken, beside the Mock exams row.
 #: src/exam/exam-screen.tsx
-msgctxt "iC9OYQ"
-msgid "{count, plural, other {# taken}}"
+msgctxt "9_WhRd"
+msgid "{count, plural, one {# taken} other {# taken}}"
 msgstr "{count, plural, other {#회 응시}}"
 
 #. Opens the mock exam chooser, from the exam page.

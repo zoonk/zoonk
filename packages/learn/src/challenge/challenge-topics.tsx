@@ -40,7 +40,17 @@ export function useTopicsTitle(): string | null {
     return t("This week's topics");
   }
 
-  return challenge.status === "done" ? t("What he asked") : t("What he'll ask");
+  return challenge.status === "done"
+    ? t({
+        description:
+          "Opens a finished Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.",
+        message: "What it asked",
+      })
+    : t({
+        description:
+          "Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it.",
+        message: "What it'll ask",
+      });
 }
 
 export function TopicRows() {

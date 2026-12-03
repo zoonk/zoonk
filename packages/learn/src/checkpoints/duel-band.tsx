@@ -23,13 +23,13 @@ export function DuelDecisionLine({ decision }: { decision: DuelDecision }) {
   return decision === "won"
     ? t({
         description:
-          "In a quiz duel against a character called the Trickster: the learner's last right answer just broke his shield, so the learner won.",
+          "In a quiz duel against a character called the Trickster: the learner's last right answer just broke its shield, so the learner won.",
         message: "Shield broken",
       })
     : t({
         description:
-          "In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking his shield, so he won.",
-        message: "His shield held",
+          "In a quiz duel against a character called the Trickster: the learner ran out of misses before breaking the Trickster's shield, so the Trickster won. Don't give the Trickster a gender where your language can avoid it.",
+        message: "Its shield held",
       });
 }
 
@@ -54,7 +54,7 @@ function DuelCount({ isCorrect }: { isCorrect: boolean }) {
             })
           : t({
               description:
-                "In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Call him by the name the rest of the app gives him. The number is drawn large wherever your language puts it.",
+                "In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Call it by the name the rest of the app gives it. The number is drawn large wherever your language puts it.",
               message:
                 "{count, plural, one {# more and the Trickster wins} other {# more and the Trickster wins}}",
               values: { count: chances - misses },
@@ -93,12 +93,12 @@ function BattleBand({ isCorrect }: { isCorrect: boolean }) {
               {isCorrect
                 ? t({
                     description:
-                      "In a quiz duel against a character called the Trickster: the learner's right answer hit his shield. One short word, as in a game.",
+                      "In a quiz duel against a character called the Trickster: the learner's right answer hit its shield. One short word, as in a game.",
                     message: "Hit!",
                   })
                 : t({
                     description:
-                      "In a quiz duel against a character called the Trickster: the learner's answer was wrong, so his shield blocked it. One short word, as in a game.",
+                      "In a quiz duel against a character called the Trickster: the learner's answer was wrong, so its shield blocked it. One short word, as in a game.",
                     message: "Blocked",
                   })}
             </VerdictBarWord>

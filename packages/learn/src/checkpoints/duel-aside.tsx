@@ -85,7 +85,12 @@ function TricksterPanel() {
           <TaskMeta
             facts={[
               decision === "won" && t("You won"),
-              decision === "lost" && t("He won"),
+              decision === "lost" &&
+                t({
+                  description:
+                    "Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.",
+                  message: "The Trickster won",
+                }),
               !decision &&
                 t({
                   description: "Right answers the learner still needs to beat the Trickster.",

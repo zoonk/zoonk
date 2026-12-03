@@ -187,7 +187,17 @@ export function TricksterShield({
       <TricksterShieldPlates beat={beat} broken={broken} className="flex-1" segments={segments} />
       <TricksterShieldRings beat={beat} chances={chances} misses={misses} />
 
-      {(won || lost) && <span className="sr-only">{won ? t("You won") : t("He won")}</span>}
+      {(won || lost) && (
+        <span className="sr-only">
+          {won
+            ? t("You won")
+            : t({
+                description:
+                  "Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.",
+                message: "The Trickster won",
+              })}
+        </span>
+      )}
     </div>
   );
 }
