@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { assertBrowserLaunchAllowed } from "@zoonk/testing/browser-preflight";
 import { getStopWithLauncherEnvironment } from "../../../scripts/dev/process.mts";
-import { getTestEnvironment } from "../../db/src/test-environment";
+import { DATABASE_TEST_WORKERS, getTestEnvironment } from "../../db/src/test-environment";
 
 const CHROMIUM_PROJECT = {
   name: "chromium",
@@ -53,5 +53,6 @@ export function createBaseConfig(options: {
       timeout: 120_000,
       wait: { stdout: /-\s+Local:\s+(?<E2E_BASE_URL>http:\/\/localhost:(?<E2E_PORT>\d+))/u },
     },
+    workers: process.env.CI ? undefined : DATABASE_TEST_WORKERS,
   });
 }
