@@ -1,22 +1,16 @@
-import { BeltIndicator } from "@zoonk/ui/components/belt-indicator";
+import { Belt } from "@zoonk/ui/components/belt";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BeltColor, LEVELS_PER_COLOR } from "@zoonk/utils/belt-level";
 import { useExtracted } from "next-intl";
 import { type ComponentType, type ReactNode } from "react";
 
+const BELT_MARK_CLASS = "w-[22px]";
+
 /** Hidden from screen readers: the level link and the account row say it in words. */
-export function BeltLevel({
-  belt,
-  color,
-  level,
-}: {
-  belt: string;
-  color: BeltColor;
-  level: string;
-}) {
+export function BeltLevel({ color, level }: { color: BeltColor; level: string }) {
   return (
     <>
-      <BeltIndicator aria-hidden="true" className="size-2.5" color={color} label={belt} />
+      <Belt className={BELT_MARK_CLASS} color={color} />
       <span aria-hidden="true">{level}</span>
     </>
   );
@@ -34,7 +28,7 @@ function LevelRoom({ children }: { children?: ReactNode }) {
   return (
     <span className="grid tabular-nums *:col-start-1 *:row-start-1 *:flex *:items-center *:gap-1.5">
       <span aria-hidden="true" className="invisible">
-        <span className="size-2.5" />
+        <span className={cn(BELT_MARK_CLASS, "shrink-0")} />
         {LEVELS_PER_COLOR}
       </span>
 
@@ -74,7 +68,7 @@ export function LearnLevelLink({
       title={t("Level")}
     >
       <LevelRoom>
-        <BeltLevel belt={belt} color={level.color} level={levelNumber} />
+        <BeltLevel color={level.color} level={levelNumber} />
       </LevelRoom>
       <span className="sr-only">
         {t({
