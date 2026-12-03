@@ -2361,7 +2361,6 @@
     "liquid/d1.3-ultra": { "input": 4.2e-8, "output": 0 },
     "modaic/mo": { "input": 4e-8, "output": 0 },
     "nace-ai/drex-max-v1.2": { "input": 4e-8, "output": 0 },
-    "openai/gpt-live-1.1": { "input": 0, "output": 0, "perSecond": 0.0008334 },
     "recraft/recraft-v4.1-flash-v2": { "input": 0, "output": 0, "perImage": 0.007 },
     "recursive/flint-v1.1": { "input": 0, "output": 0 },
     "reflection/beam-contributor": { "input": 0, "output": 0 },
