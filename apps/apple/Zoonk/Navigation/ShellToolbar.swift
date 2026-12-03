@@ -29,13 +29,13 @@ struct ShellToolbar: ViewModifier {
       content
     } else if #available(iOS 27, *) {
       measured(content).toolbar {
-        let hasTabs = tabBarPlacement == .topBar
         items(
-          account: account.visibilityPriority(hasTabs ? .low : .high),
-          level: level.visibilityPriority(hasTabs ? .high : .low))
+          goal: goal.visibilityPriority(.high),
+          account: account.visibilityPriority(.high),
+          level: level.visibilityPriority(.low))
       }
     } else {
-      measured(content).toolbar { items(account: account, level: level) }
+      measured(content).toolbar { items(goal: goal, account: account, level: level) }
     }
   }
 
@@ -53,7 +53,7 @@ struct ShellToolbar: ViewModifier {
     }
 
     if tabBarPlacement == .topBar {
-      return max(shortestName, (barWidth - tabsInBar) / 2 - besideNameByTabs)
+      return max(1, (barWidth - tabsInBar) / 2 - besideNameByTabs)
     }
 
     return max(shortestName, barWidth - (isLevelInWords ? besideName : besideNameByNumber))
@@ -77,13 +77,14 @@ struct ShellToolbar: ViewModifier {
   /// iPhone Duo's folded vertical bar can't fit the tab's title and the goal's name, and the system
   /// would drop the title; the menu still names every goal.
   private var isSwitcherCompact: Bool {
-    isToolbarVertical && horizontalSizeClass == .compact
+    (isToolbarVertical && horizontalSizeClass == .compact)
+      || (tabBarPlacement == .topBar && nameWidth < 44)
   }
 
   @ToolbarContentBuilder
-  private func items(account: some ToolbarContent, level: some ToolbarContent)
-    -> some ToolbarContent
-  {
+  private func items(
+    goal: some ToolbarContent, account: some ToolbarContent, level: some ToolbarContent
+  ) -> some ToolbarContent {
     switch session.state {
     case .restoring where session.authenticatedSession == nil:
       ToolbarItem(placement: .topBarTrailing) {
@@ -98,21 +99,18 @@ struct ShellToolbar: ViewModifier {
         }
       }
     case .restoring, .signedIn, .unavailable:
+      goal
+
       if let summary = learner.summary.value {
-        ToolbarItem(placement: .topBarLeading) {
-          GoalSwitcher(summary: summary, isCompact: isSwitcherCompact, maxTitleWidth: nameWidth)
-        }
 
         if summary.level != nil {
           level
 
-          ToolbarSpacer(.fixed, placement: .topBarTrailing)
+          if tabBarPlacement != .topBar {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+          }
         }
       } else {
-        ToolbarItem(placement: .topBarLeading) {
-          GoalSwitcherPlaceholder(isCompact: isSwitcherCompact)
-        }
-
         ToolbarItem(placement: .topBarTrailing) {
           LevelPlaceholder(inWords: isLevelInWords)
         }
@@ -121,6 +119,16 @@ struct ShellToolbar: ViewModifier {
       }
 
       account
+    }
+  }
+
+  private var goal: some ToolbarContent {
+    ToolbarItem(placement: .topBarLeading) {
+      if let summary = learner.summary.value {
+        GoalSwitcher(summary: summary, isCompact: isSwitcherCompact, maxTitleWidth: nameWidth)
+      } else {
+        GoalSwitcherPlaceholder(isCompact: isSwitcherCompact)
+      }
     }
   }
 
