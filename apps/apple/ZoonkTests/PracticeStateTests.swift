@@ -226,6 +226,76 @@ final class CheckpointDuelTests: XCTestCase {
     XCTAssertTrue(state.isResult)
   }
 
+  func testAPassedFightWhosePrizeWasPaidReopensOnItsSavedAnswerRecap() throws {
+    var load = try makeCheckpoint(passMark: 2, answered: [:], status: "completed")
+    load.checkpoint.result = .init(correct: 2, passed: true, total: 3)
+    load.checkpoint.reward.badge = false
+    load.checkpoint.reward.brainPower = 13
+    load.checkpoint.reward.phaseComplete = false
+    let state = CheckpointDuelState(load: load)
+
+    XCTAssertEqual(
+      state.resultBeats(for: load.checkpoint, moment: nil),
+      [
+        .done(
+          .init(
+            id: "done:checkpoint:s", brainPower: 13, correct: 2, total: 3,
+            netScore: nil, seconds: nil, taskKind: .checkpoint))
+      ])
+    XCTAssertTrue(state.passed(load.checkpoint))
+    XCTAssertNil(state.completion)
+  }
+
+  func testAFirstWinAndALossStillReopenOnTheirShowdowns() throws {
+    for won in [true, false] {
+      var load = try makeCheckpoint(passMark: 2, answered: [:], status: "completed")
+      let correct = won ? 2 : 1
+      load.checkpoint.result = .init(correct: correct, passed: won, total: 3)
+      load.checkpoint.reward.badge = won
+      let state = CheckpointDuelState(load: load)
+      XCTAssertEqual(
+        state.resultBeats(for: load.checkpoint, moment: nil),
+        [
+          .duelOutcome(
+            .init(
+              id: "duel:checkpoint:s", answered: 3,
+              badgeId: won ? "badge" : nil, brainPower: won ? 500 : 0,
+              correct: correct, outcome: won ? "won" : "lost", passMark: 2))
+        ])
+    }
+  }
+
+  func testCoreSuppliedDoneAndEarnedBeatsKeepTheirOrder() throws {
+    let load = try makeCheckpoint(passMark: 2, answered: ["a": true, "b": true])
+    var state = CheckpointDuelState(load: load)
+    var payload = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: Data(studyBlockCompletionJSON.utf8)) as? [String: Any])
+    payload["story"] = [
+      "beats": [
+        [
+          "kind": "done", "id": "recap", "taskKind": "checkpoint", "brainPower": 13, "correct": 2,
+          "total": 3, "seconds": 60,
+        ],
+        ["kind": "level", "id": "level", "brainPower": 400, "color": "yellow", "level": 2],
+      ]
+    ]
+    let completion = try JSONDecoder().decode(
+      Components.Schemas.StudyBlockCompletion.self,
+      from: JSONSerialization.data(withJSONObject: payload))
+    state.finished(completion)
+    let moment: BlockMoment = try StudyJSON.recode(completion)
+
+    XCTAssertEqual(
+      state.resultBeats(for: load.checkpoint, moment: moment),
+      [
+        .done(
+          .init(
+            id: "recap", brainPower: 13, correct: 2, total: 3,
+            netScore: nil, seconds: 60, taskKind: .checkpoint)),
+        .level(.init(id: "level", brainPower: 400, color: "yellow", level: 2)),
+      ])
+  }
+
   private func makeCheckpoint(
     passMark: Int, answered: [String: Bool], status: String = "active", kind: String = "boss",
     weekly: String? = nil

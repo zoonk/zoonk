@@ -403,11 +403,11 @@ private actor FakeQuestionBlockClient: QuestionBlockClient {
     finishes += 1
     if finishFails { throw APIError.network }
     return try JSONDecoder().decode(
-      Components.Schemas.StudyBlockCompletion.self, from: Data(completionJSON.utf8))
+      Components.Schemas.StudyBlockCompletion.self, from: Data(studyBlockCompletionJSON.utf8))
   }
 }
 
-private let completionJSON = #"""
+let studyBlockCompletionJSON = #"""
   {"blockId":"block","brainPower":10,"capsulesOpened":0,"ceremony":null,"certificates":[],"checkpoint":null,
    "blocks":[],"dayProgress":{"catchUp":null,"lead":"done","lessonsComing":false,"percent":33},"sessionId":"s1","localDate":"2026-09-30","goalId":null,"finishedChapterId":null,"alternativePosition":null,"held":null,"deferredLessonsCount":0,"minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},"next":null,"completedMissions":[],"correct":1,"fullMeal":{"bonus":0,"paid":false},"milestones":[],"missions":[],
    "netScore":null,"nextBlockId":null,"reached":{"energy":null,"level":null},"sessionBar":{"completed":1,"total":3},
