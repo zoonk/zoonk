@@ -2,6 +2,7 @@ package com.zoonk.android.feature.session
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -143,7 +144,7 @@ class SessionReadbackTest {
 
 internal fun ComposeContentTestRule.assertUpNextActionsInOneRow() {
     val back = onNodeWithContentDescription("Back").getUnclippedBoundsInRoot()
-    val stop = onNodeWithText("Stop for today").getUnclippedBoundsInRoot()
+    val stop = onNodeWithText("Stop for today").assertHasClickAction().getUnclippedBoundsInRoot()
     val start = onNodeWithText("Start").getUnclippedBoundsInRoot()
     val centers = listOf(back, stop, start).map { (it.top.value + it.bottom.value) / 2 }
     assertTrue("Back, Stop for today and Start should share a row: $centers", centers.max() - centers.min() <= 1f)
