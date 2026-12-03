@@ -6,13 +6,6 @@ struct BuddyTabMemory {
 
   init(defaults: UserDefaults) {
     self.defaults = defaults
-    if let owner = defaults.dictionary(forKey: key), owner["name"] == nil {
-      clear()
-      for oldKey in defaults.dictionaryRepresentation().keys
-      where oldKey.hasPrefix("buddyTab.name.") {
-        defaults.removeObject(forKey: oldKey)
-      }
-    }
   }
 
   private var owner: [String: String]? {
