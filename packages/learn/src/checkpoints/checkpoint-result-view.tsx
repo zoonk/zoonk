@@ -14,6 +14,7 @@ import { type StoryBeat, getBlockStoryBeats } from "../session/story/story-beats
 import { TaskMainLink } from "../shell/task-frame";
 import { useCheckpointScreen } from "./checkpoint-context";
 import { NoVerdictStep } from "./checkpoint-empty";
+import { getDuelResultBeats } from "./checkpoint-result";
 import {
   CheckpointReviewDrawer,
   CheckpointReviewSection,
@@ -131,44 +132,25 @@ function useShowdownFacts(): DuelShowdownFacts | null {
   );
 }
 
-/** The showdown as a story's one screen, from what the checkpoint itself says of its outcome. */
-function toDuelBeat(facts: DuelShowdownFacts, blockId: string): StoryBeat {
-  return {
-    answered: facts.answered,
-    badgeId: facts.badge ? blockId : null,
-    brainPower: facts.brainPower,
-    correct: facts.correct,
-    id: `duel:${blockId}`,
-    kind: "duelOutcome",
-    outcome: facts.outcome,
-    passMark: facts.passMark,
-    seconds: null,
-  };
-}
-
-function ShowdownReview() {
+function DuelReview() {
   return useReviewedAnswers().length > 0 ? <CheckpointReviewDrawer /> : null;
 }
 
 function renderReview(beat: StoryBeat) {
-  return beat.kind === "duelOutcome" ? <ShowdownReview /> : null;
+  return beat.kind === "duelOutcome" || beat.kind === "done" ? <DuelReview /> : null;
 }
 
-/**
- * A duel ends on the Trickster's own screen, the first of its story: what the fight earned follows
- * one screen at a time, then the day's next stop. It plays once, for the learner who just finished
- * it; a result opened again is that one screen, still and silent.
- */
 function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
   const { buddy, checkpoint, duel, hrefs } = useCheckpointScreen();
   const { track } = useLearnAnalytics();
   const { completion } = duel.state;
   const rematch = facts.rematch;
+  const beats = getDuelResultBeats({ blockId: checkpoint.blockId, completion, facts });
 
   if (!completion) {
     return (
       <Story
-        beats={[toDuelBeat(facts, checkpoint.blockId)]}
+        beats={beats}
         exitHref={hrefs.exit}
         facts={{ buddy: buddy ?? null, goalId: null, rematch, testedOut: false }}
         lastActions={<ContinueLink />}
@@ -178,16 +160,9 @@ function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
     );
   }
 
-  const told = getBlockStoryBeats({ result: completion, taskKind: "checkpoint" });
-  const showdown = told.some((beat) => beat.kind === "duelOutcome");
-
   return (
     <SessionStory
-      beats={
-        showdown
-          ? told
-          : [toDuelBeat(facts, checkpoint.blockId), ...told.filter((beat) => beat.kind !== "done")]
-      }
+      beats={beats}
       buddy={buddy ?? null}
       exitHref={hrefs.exit}
       lastActions={<ContinueLink />}

@@ -76,7 +76,7 @@ export function useEarnedBrainPower(): number {
 
   return getEarnedBrainPower({
     completion: duel.state.completion,
-    prize: checkpoint.reward.brainPower,
+    savedBrainPower: checkpoint.reward.brainPower,
     won,
   });
 }
