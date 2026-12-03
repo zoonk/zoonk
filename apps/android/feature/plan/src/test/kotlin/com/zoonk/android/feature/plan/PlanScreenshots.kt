@@ -684,6 +684,31 @@ class PlanScreenshots {
         captureSlot("phone-font200")
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-xxhdpi")
+    fun atSuggestion() = captureAtSuggestion("phone")
+
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-night-xxhdpi")
+    fun atSuggestionDark() = captureAtSuggestion("phone-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-night-xxhdpi")
+    fun atSuggestionDarkMoreContrast() = captureAtSuggestion("phone-dark-more-contrast", dark = true, moreContrast = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun atSuggestionAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureAtSuggestion("phone-font200")
+    }
+
+    private fun captureAtSuggestion(
+        suffix: String,
+        dark: Boolean = false,
+        moreContrast: Boolean = false,
+    ) = capture("plan-card-at-suggestion-$suffix", dark, moreContrast, exam = examPage(dated = true))
+
     /** Each item as a line, then as the panel it is beside the page, which is also what its sheet shows. */
     private fun captureSlot(
         suffix: String,
@@ -795,7 +820,6 @@ class PlanScreenshots {
                 "plan-card-goal-move-date-no-date" to Shot(goalCard, edits = PlanEdits(timeToCover = noDate), state = askedDate),
                 "plan-card-goal-move-date-failed" to
                     Shot(goalCard, edits = PlanEdits(timeToCover = TimeToCoverState.Failed(goalRevision)), state = askedDate),
-                "plan-card-at-suggestion" to Shot(coveragePlan(kind = "exam"), summary = exam),
                 "plan-card-applied" to
                     Shot(goalPlan, edits = PlanEdits(changes = mapOf(change.id to EditorChange(change))), state = {
                         SlotState().apply { result = SlotResult(SlotItem.Coverage, change) }
