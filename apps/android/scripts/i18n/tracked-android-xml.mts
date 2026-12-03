@@ -115,10 +115,12 @@ export function createTrackedAndroidXmlCodec({
         try {
           return codec.encode(complete, { sourceMessagesById });
         } catch {
-          return codec.encode(
-            complete.filter((message) => isWritable(message)),
-            { sourceMessagesById },
-          );
+          const writable = completeMessages({
+            messages: complete.filter((message) => isWritable(message)),
+            sources: sourceMessagesById,
+          });
+
+          return codec.encode(writable, { sourceMessagesById });
         }
       }
 

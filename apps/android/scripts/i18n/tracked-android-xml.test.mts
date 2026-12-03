@@ -306,3 +306,28 @@ test("a translation Android can't write is left out and named, and the rest is w
     'Left "lessons" untranslated in es: The translation of "lessons" holds an exact plural match ("=1"), which can\'t be written to an Android resource',
   ]);
 });
+
+test("an array item Android can't write leaves its whole array out, so no item moves", () => {
+  const codec = createTrackedAndroidXmlCodec({
+    readSources: () => [SOURCE],
+    reportUnwritable: () => {},
+  });
+
+  const messages = createAndroidXmlCodec()
+    .decode(TARGET)
+    .map((message) =>
+      message.id === "levels.0"
+        ? { ...message, message: "{n, plural, one {Uno} other {Varios}}" }
+        : message,
+    );
+
+  const target = codec.encode(messages, {
+    locale: "es",
+    sourceMessagesById: sourceMessages(SOURCE),
+  });
+
+  const written = readTranslations({ target });
+
+  assert.ok(!written.some((message) => message.id.startsWith("levels.")));
+  assert.equal(written.find((message) => message.id === "title")?.message, "Inicio");
+});
