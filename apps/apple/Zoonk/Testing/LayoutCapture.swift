@@ -63,6 +63,7 @@
       var scale: CGFloat = 1
       /// A row whose layout put its value under its title (`layoutStacks(_:)`).
       var stacked = false
+      var current = false
       /// The fold whose open rows hold this one (`layoutNest()`), a group of their own.
       var nest: UUID?
       /// An action drawn disabled: it still counts toward one filled action, and says it's disabled.
@@ -92,6 +93,7 @@
     @Entry var layoutCardID: UUID?
     @Entry var layoutFlowRowID: UUID?
     @Entry var layoutRowID: UUID?
+    @Entry var layoutRowIsCurrent = false
     @Entry var layoutNestID: UUID?
     @Entry var layoutSurfaceID: UUID?
     @Entry var layoutAnchor: String?
@@ -371,6 +373,7 @@
     @Environment(\.layoutFlowRowID) private var flowRow
     @Environment(\.layoutSurfaceID) private var surface
     @Environment(\.layoutNestID) private var nest
+    @Environment(\.layoutRowIsCurrent) private var current
     @State private var id = UUID()
 
     func body(content: Content) -> some View {
@@ -389,6 +392,9 @@
             update { $0.frame = frame }
           } host: { host in
             update { $0.host = host }
+          }
+          .onChange(of: current, initial: true) { _, current in
+            update { $0.current = current }
           }
       } else {
         content
@@ -1235,7 +1241,7 @@
 
       func addRow(
         _ row: Row, piece: String, bounds: CGRect, endEdge: CGFloat, flow: String, stacked: Bool,
-        cell: ListCells.Cell?
+        current: Bool = false, cell: ListCells.Cell?
       ) {
         var element: [String: Any] = [
           "id": row.id, "piece": piece, "part": "row", "group": row.group, "row": NSNull(),
@@ -1244,6 +1250,9 @@
         ]
         if stacked {
           element["stacked"] = true
+        }
+        if current {
+          element["current"] = true
         }
         out.append(element)
         if let cell {
@@ -1271,7 +1280,8 @@
         let rowBounds = cardOfCell[cellKey(cell)] == nil ? held(cell) : cell.frame
         addRow(
           row, piece: piece.rawValue, bounds: alone ? rowBounds : record.frame,
-          endEdge: contentEnd(cell), flow: cell.section, stacked: record.stacked, cell: cell)
+          endEdge: contentEnd(cell), flow: cell.section, stacked: record.stacked,
+          current: record.current, cell: cell)
       }
 
       for (id, record, block) in blocks {
@@ -1307,7 +1317,7 @@
           }
           addRow(
             row, piece: piece.rawValue, bounds: bounds, endEdge: bounds.maxX,
-            flow: key, stacked: record.stacked, cell: nil)
+            flow: key, stacked: record.stacked, current: record.current, cell: nil)
         }
       }
 
@@ -1326,7 +1336,7 @@
           declaredRows[id] = row
           addRow(
             row, piece: piece.rawValue, bounds: record.frame, endEdge: record.frame.maxX,
-            flow: key, stacked: record.stacked, cell: nil)
+            flow: key, stacked: record.stacked, current: record.current, cell: nil)
         }
       }
 
@@ -1873,7 +1883,8 @@
         (heroTitle, "heroTitle"), (pageTitle, "pageTitle"), (section, "section"),
         (question, "question"), (screenTitle, "screenTitle"), (lessonText, "lessonText"),
         (lead, "lead"), (reading, "reading"), (message, "message"), (writing, "writing"),
-        (button, "button"), (body, "body"), (rowTitle, "rowTitle"), (sectionTitle, "sectionTitle"),
+        (button, "button"), (body, "body"), (rowTitle, "rowTitle"),
+        (nextBlockTitle, "nextBlockTitle"), (sectionTitle, "sectionTitle"),
         (smallButton, "smallButton"), (note, "note"), (meta, "meta"), (data, "data"),
         (label, "label"), (verdictWord, "verdictWord"), (tag, "tag"),
         (chip, "chip"), (small, "small"), (readout, "readout"), (momentReadout, "momentReadout"),

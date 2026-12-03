@@ -176,6 +176,7 @@ private struct CurrentRow: ViewModifier {
 
   func body(content: Content) -> some View {
     content
+      .layoutCurrentRow(isCurrent)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background {
         if isCurrent {

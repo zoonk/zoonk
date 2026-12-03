@@ -84,6 +84,14 @@ extension View {
     #endif
   }
 
+  func layoutCurrentRow(_ isCurrent: Bool) -> some View {
+    #if DEBUG
+      environment(\.layoutRowIsCurrent, isCurrent)
+    #else
+      self
+    #endif
+  }
+
   /// The rows inside are a group of their own in their list's section, as main's `path-nested`
   /// is: the rows a fold opens, under the row that opens them.
   func layoutNest() -> some View {
