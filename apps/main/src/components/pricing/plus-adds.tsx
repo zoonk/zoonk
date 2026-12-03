@@ -19,7 +19,8 @@ const WEEKDAYS_IN_WEEK = 5;
 const WEEKS = Array.from({ length: WEEKS_IN_PICTURE }, (_, week) => week);
 const WEEKDAYS = Array.from({ length: WEEKDAYS_IN_WEEK }, (_, day) => day);
 
-const MONTH_ROW_CLASS = "grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-4";
+/** Each row spans the month's grid, so every label shares the widest one's column. */
+const MONTH_ROW_CLASS = "col-span-2 grid grid-cols-subgrid items-center";
 
 const WEEKS_CLASS = "grid grid-cols-4 gap-2";
 
@@ -106,10 +107,11 @@ export async function PlusAdds() {
             </p>
           </div>
 
-          <WeekLabels />
-
-          <MonthRow daysCovered={freeDays} name={t("Free")} />
-          <MonthRow daysCovered={WEEKS.length * WEEKDAYS.length} name={t("Plus")} />
+          <div className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-5">
+            <WeekLabels />
+            <MonthRow daysCovered={freeDays} name={t("Free")} />
+            <MonthRow daysCovered={WEEKS.length * WEEKDAYS.length} name={t("Plus")} />
+          </div>
         </ProductWindow>
       </StopBody>
     </Stop>
