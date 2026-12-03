@@ -17,6 +17,7 @@ import {
   ContributionCalendarWeek,
 } from "@zoonk/ui/components/contribution-calendar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
 import {
   CONTRIBUTION_CALENDAR_DAYS_PER_WEEK,
   getContributionCalendarKeyboardStartDate,
@@ -53,15 +54,18 @@ export function StatsLegend({
   legend: StatsCalendarLegend;
 }) {
   return (
-    <ContributionCalendarLegend aria-label={legend.label} className={className}>
-      <ContributionCalendarLegendLabel className="me-1">
-        {legend.title}
-      </ContributionCalendarLegendLabel>
-      <ContributionCalendarLegendLabel>{legend.low}</ContributionCalendarLegendLabel>
-      {legend.classes.map((swatch) => (
-        <ContributionCalendarLegendSwatch className={swatch} key={swatch} />
-      ))}
-      <ContributionCalendarLegendLabel>{legend.high}</ContributionCalendarLegendLabel>
+    <ContributionCalendarLegend
+      aria-label={legend.label}
+      className={cn("flex-wrap gap-x-2 gap-y-1", className)}
+    >
+      <ContributionCalendarLegendLabel>{legend.title}</ContributionCalendarLegendLabel>
+      <span className="flex items-center gap-1">
+        <ContributionCalendarLegendLabel>{legend.low}</ContributionCalendarLegendLabel>
+        {legend.classes.map((swatch) => (
+          <ContributionCalendarLegendSwatch className={swatch} key={swatch} />
+        ))}
+        <ContributionCalendarLegendLabel>{legend.high}</ContributionCalendarLegendLabel>
+      </span>
     </ContributionCalendarLegend>
   );
 }
