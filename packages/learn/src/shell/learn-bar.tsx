@@ -132,6 +132,11 @@ export function LearnPageBar({
   title,
 }: {
   back: { href: string; label?: string };
+  /**
+   * The page's own actions. They sit in the bar only where it keeps its way back, so a bar never
+   * stays over the title for them alone; where the way back isn't drawn the page draws them at its
+   * title's end (`LearnTitleEnd`).
+   */
   children?: React.ReactNode;
   listed?: ListedBy;
   root?: boolean;
@@ -149,8 +154,9 @@ export function LearnPageBar({
       actions={
         children && (
           <div
-            className="group/page-bar contents"
+            className={cn("group/page-bar contents", hidden.back)}
             data-title-away={(title && titleAway) || undefined}
+            data-with-back=""
           >
             {children}
           </div>
@@ -177,6 +183,34 @@ export function LearnPageBar({
       }
       ref={ref}
     />
+  );
+}
+
+/** Where a listed page's bar draws no way back: the widths its actions move to the title's end. */
+const TITLE_END_CLASS: Record<ListedBy, string> = {
+  beside: "xl:in-data-signed-in:flex",
+  learner: "lg:[[data-signed-in]_&]:flex",
+  visitor: "lg:[:root:not([data-signed-in])_&]:flex",
+};
+
+/**
+ * A listed page's actions at its title's end, where its bar has no row for them. It takes no
+ * height, so the title's row is the same with it and without it.
+ */
+export function LearnTitleEnd({
+  children,
+  listed,
+}: {
+  children: React.ReactNode;
+  listed: ListedBy;
+}) {
+  return (
+    <div
+      className={cn("hidden h-0 shrink-0 items-center gap-2", TITLE_END_CLASS[listed])}
+      data-slot="learn-title-end"
+    >
+      {children}
+    </div>
   );
 }
 
