@@ -5,7 +5,6 @@
   "exports": {
     "./after-first-input": "./src/after-first-input.ts",
     "./after-page-load": "./src/after-page-load.ts",
-    "./shared-import": "./src/shared-import.ts",
     "./aggregation": "./src/aggregation.ts",
     "./android-apps": "./src/android-apps.ts",
     "./apportion": "./src/apportion.ts",
@@ -74,6 +73,7 @@
     "./search": "./src/search.ts",
     "./seeded-random": "./src/seeded-random.ts",
     "./sentry": "./src/sentry.ts",
+    "./shared-import": "./src/shared-import.ts",
     "./shared-secret": "./src/shared-secret.ts",
     "./split-evenly": "./src/split-evenly.ts",
     "./string": "./src/string.ts",
