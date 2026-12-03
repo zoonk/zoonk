@@ -1,8 +1,10 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.liveRegion
@@ -233,10 +236,16 @@ internal val LocalSetupBuddy = staticCompositionLocalOf<BuddyLook?> { null }
 private fun BuddyHeading(
     expression: BuddyExpression,
     reaction: ActReaction<BuddyAct>? = null,
+    reserveBuddySpace: Boolean = false,
     heading: @Composable () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        LocalSetupBuddy.current?.let { StandingBuddy(it, HEADING_BUDDY_HEIGHT, expression = expression, reaction = reaction) }
+        val buddy = LocalSetupBuddy.current
+        if (buddy != null || reserveBuddySpace) {
+            Box(if (reserveBuddySpace) Modifier.height(HEADING_BUDDY_HEIGHT) else Modifier, contentAlignment = Alignment.BottomStart) {
+                buddy?.let { StandingBuddy(it, HEADING_BUDDY_HEIGHT, expression = expression, reaction = reaction) }
+            }
+        }
         heading()
     }
 }
@@ -368,7 +377,7 @@ private fun ColumnScope.RevealBody(
 
     SetupContent(aside = { RevealPlanPane(choices) }) {
         // A finished moment says so in its title; the goal's name is the line under it.
-        BuddyHeading(BuddyExpression.Happy, ActReaction(BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS)) {
+        BuddyHeading(BuddyExpression.Happy, ActReaction(BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS), reserveBuddySpace = true) {
             StepHeading(stringResource(R.string.warm_up_plan_ready), goal.displayName)
         }
         if (!LocalWaitBeside.current) choices()

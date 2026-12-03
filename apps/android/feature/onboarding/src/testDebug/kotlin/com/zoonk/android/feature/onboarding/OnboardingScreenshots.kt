@@ -183,6 +183,37 @@ class OnboardingScreenshots {
     fun tablet() = capture("tablet")
 
     @Test
+    @Config(qualifiers = "w411dp-h1200dp-xxhdpi")
+    fun revealBuddyPhone() = revealBuddy("phone")
+
+    @Test
+    @Config(qualifiers = "w1280dp-h1000dp-land-night-xhdpi")
+    fun revealBuddyWideDark() = revealBuddy("wide-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h2100dp-xxhdpi")
+    fun revealBuddyAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        revealBuddy("phone-font200")
+    }
+
+    private fun revealBuddy(
+        name: String,
+        dark: Boolean = false,
+    ) {
+        val api = setupPlanApi()
+        var buddy by mutableStateOf<BuddyLook?>(null)
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) { Surface { Reveal(api, buddy = buddy) } }
+        }
+        compose.waitForIdle()
+        write("reveal-buddy-loading-$name", compose.onRoot().captureRender().asAndroidBitmap())
+        compose.runOnIdle { buddy = BuddyLook() }
+        compose.waitForIdle()
+        write("reveal-buddy-ready-$name", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun revealWritingChapters() {
         val end = LocalDate.now().plusDays(30)
@@ -1523,6 +1554,7 @@ class OnboardingScreenshots {
             isGuest: Boolean = false,
             run: GenerationRun = GenerationRun(status = GenerationRun.Status.Following),
             goal: com.zoonk.api.models.Goal = examGoal(),
+            buddy: BuddyLook? = BuddyLook(),
         ) {
             val preview =
                 remember {
@@ -1530,7 +1562,7 @@ class OnboardingScreenshots {
                     AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
                         .resource<com.zoonk.api.models.PlanRevealToday>(com.zoonk.android.data.Audience.SignedIn) { revealTodayOf() }
                 }
-            CompositionLocalProvider(LocalSetupBuddy provides BuddyLook()) {
+            CompositionLocalProvider(LocalSetupBuddy provides buddy) {
                 SetupColumn {
                     PlanRevealStep(
                         goal,
