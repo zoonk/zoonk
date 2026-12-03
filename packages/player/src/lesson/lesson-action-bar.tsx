@@ -40,32 +40,30 @@ import {
   getVerdictTone,
   useShownVerdict,
 } from "./feedback/lesson-verdict";
-import {
-  type LessonPlayerActions,
-  useLessonPlayer,
-  useLessonPlayerConfig,
-} from "./lesson-player-context";
+import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { type LessonScreen } from "./lesson-player-screen";
 
-export function runPrimary({
-  actions,
-  screen,
-}: {
-  actions: LessonPlayerActions;
-  screen: LessonScreen;
-}): void {
-  const { primary, step } = screen;
+/** The bar's main action, from its button or the Enter key: it leaves Explain behind. */
+export function useRunPrimary(): () => void {
+  const { actions, screen } = useLessonPlayer();
+  const { setExplaining } = useLessonInteraction();
 
-  if (primary?.action === "check") {
-    actions.check();
-  } else if (primary?.action === "tryAgain") {
-    actions.tryAgain();
-  } else if (primary?.action === "reveal" && step) {
-    actions.dontKnow(step.id);
-  } else {
-    actions.continue();
-  }
+  return () => {
+    const { primary, step } = screen;
+
+    setExplaining(false);
+
+    if (primary?.action === "check") {
+      actions.check();
+    } else if (primary?.action === "tryAgain") {
+      actions.tryAgain();
+    } else if (primary?.action === "reveal" && step) {
+      actions.dontKnow(step.id);
+    } else {
+      actions.continue();
+    }
+  };
 }
 
 /** A question's answer stays hidden while the numbered picture it asks about is drawing, as its options are locked. */
@@ -138,18 +136,13 @@ function useLessonCheckNote(): React.ReactNode {
  */
 function LessonActions({ sheet = false }: { sheet?: boolean }) {
   const { actions, screen } = useLessonPlayer();
-  const { setExplaining } = useLessonInteraction();
   const explain = useVerdictExplain();
   const primary = useLessonPrimary();
+  const press = useRunPrimary();
 
   if (!primary) {
     return null;
   }
-
-  const press = () => {
-    setExplaining(null);
-    runPrimary({ actions, screen });
-  };
 
   return (
     <QuestionActions ask={<TutorAskButton offer={screen.struggleOffer ? "simpler" : undefined} />}>
@@ -206,17 +199,13 @@ function AnswerOpenAgain() {
   );
 }
 
-function getScreenName(screen: LessonScreen, position: number): string {
-  return `${position}:${screen.step?.id ?? ""}`;
-}
-
 /**
  * After a check the bar is the verdict: it grows upward in the verdict's tone, with the right
  * answer, one reason and the row that opens Explain. `boardMisses` are the pairs a match board's
  * learner first confused, which Explain lists.
  */
 export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode }) {
-  const { screen, state } = useLessonPlayer();
+  const { state } = useLessonPlayer();
   const { lesson, track } = useLessonPlayerConfig();
   const { explaining, setExplaining } = useLessonInteraction();
   const primary = useLessonPrimary();
@@ -224,14 +213,13 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
   const placedNote = usePlacedMainActionNote();
   const shown = useShownVerdict();
   const explains = useExplains({ boardMisses, shown });
-  const name = getScreenName(screen, state.position);
 
   if (!primary) {
     return null;
   }
 
   const openExplain = (open: boolean) => {
-    setExplaining(open ? name : null);
+    setExplaining(open);
 
     if (open && shown) {
       track({
@@ -246,7 +234,7 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
   };
 
   return (
-    <VerdictExplain onOpenChange={openExplain} open={explains && explaining === name}>
+    <VerdictExplain onOpenChange={openExplain} open={explains && explaining}>
       <TaskActionBar
         arrives={!state.reviewing}
         band={shown && <LessonVerdict explains={explains} shown={shown} />}

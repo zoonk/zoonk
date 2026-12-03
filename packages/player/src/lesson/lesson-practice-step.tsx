@@ -12,7 +12,7 @@ import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonExplain, useExplains } from "./feedback/lesson-explain";
 import { LessonSpokenWords } from "./feedback/lesson-spoken-words";
 import { LessonVerdict, getVerdictTone, useShownVerdict } from "./feedback/lesson-verdict";
-import { runPrimary } from "./lesson-action-bar";
+import { useRunPrimary } from "./lesson-action-bar";
 import {
   type LessonPlayerActions,
   LessonPlayerConfigContext,
@@ -75,7 +75,8 @@ function getPhase({
 }
 
 function ChallengePracticeAction() {
-  const { actions, screen } = useLessonPlayer();
+  const { screen } = useLessonPlayer();
+  const runPrimary = useRunPrimary();
   const { primary } = screen;
 
   if (!primary) {
@@ -89,7 +90,7 @@ function ChallengePracticeAction() {
       disabled={primary.disabled}
       enter="host"
       id="challenge-practice-action"
-      onPress={() => runPrimary({ actions, screen })}
+      onPress={runPrimary}
     />
   );
 }

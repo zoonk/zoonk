@@ -199,6 +199,20 @@ describe("a check's verdict in the bottom bar", () => {
     expect(onExit).not.toHaveBeenCalled();
   });
 
+  it("lets Escape leave the lesson once Enter has moved on from an open Explain", async () => {
+    const { onExit } = await missWritten();
+
+    await verdict().getByRole("button", { name: "Explain" }).click();
+    await expect.element(page.getByRole("region", { name: "Explain" })).toBeVisible();
+
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
+    await expect.element(page.getByRole("region", { name: "Explain" })).not.toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => onExit).toHaveBeenCalledOnce();
+  });
+
   it("keeps keyboard focus on the main action through a check, with Explain the next stop", async () => {
     const lesson = buildLesson([teachingStep("typedAnswer"), teachingStep("summary")]);
 

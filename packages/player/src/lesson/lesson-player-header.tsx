@@ -47,7 +47,7 @@ function LessonClose() {
   return (
     <TaskClose
       confirm={confirm}
-      escHeld={isPaused || Boolean(buddy?.docked) || explaining !== null}
+      escHeld={isPaused || Boolean(buddy?.docked) || explaining}
       href={routes.exit}
       link={linkComponent}
     />
