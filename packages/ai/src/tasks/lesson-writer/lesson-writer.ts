@@ -41,8 +41,10 @@ const lessonOutput = schemaInPrompt(writtenLessonSchema, { repair: fitWrittenBou
  * families, so an outage at one provider doesn't stop lessons. These models also fix drafts and
  * write activities. On 10 lessons, 2 runs each (2 Dec 2026, `screen-*` comparisons), Gemini 4
  * Neon wrote all 20 at $394/1k (200 s p50, 253 s p95) with 10 first drafts passing the code
- * checks, to Opus's 12 at $229/1k and Terra's 15 at $24/1k, and fixed all 12 lesson-fix runs.
- * Gemini 4 Carbon failed 5 of 20 calls at $426/1k (658 s p95). Ergo 1.0 passed 14 at $56/1k but
+ * checks, to Opus's 12 at $229/1k and Terra's 15 at $24/1k, and fixed all 12 lesson-fix runs. On
+ * lesson activities (4 cases x 2 runs, 3 Dec 2026), Neon scored 8.58 to Opus's 8.29 at $172/1k
+ * against $82/1k (130 s p95). Gemini 4
+ * Carbon failed 5 of 20 calls at $426/1k (658 s p95). Ergo 1.0 passed 14 at $56/1k but
  * changed correct content or kept a false claim on both real fixes. At low reasoning, Neon passed
  * 14 at $117/1k (75 s p95), but the gateway can't run it apart from the chain's level without
  * fixing Terra's and Opus's. On 4 lessons (11 Nov 2026), Fable scored 8.53 to Opus's 8.63 at
