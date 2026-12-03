@@ -22,7 +22,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { FeatureMini } from "./feature-minis";
-import { FeatureTile as FeatureMarkTile, SolutionTile } from "./marketing-marks";
+import { SolutionTile } from "./marketing-marks";
 import {
   getFeatureGroupNames,
   getFeatureNames,
@@ -80,7 +80,7 @@ async function SolutionCard({
       <Link className={cn(CARD_CLASS, "group/card gap-5 p-5 sm:p-6")} href={getSolutionHref(slug)}>
         <span className="flex items-center gap-3">
           <SolutionTile slug={slug} />
-          <span className="min-w-0 flex-1 text-xl font-semibold tracking-[-0.02em] group-hover/card:underline">
+          <span className="long-words min-w-0 flex-1 text-xl font-semibold tracking-[-0.02em] group-hover/card:underline">
             {name}
           </span>
           <ChevronRightIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
@@ -153,7 +153,10 @@ export async function SolutionsIndexPage() {
   );
 }
 
-function FeatureCard({
+const TILE_CLASS =
+  "group/tile bg-muted/60 hover:bg-muted focus-visible:ring-ring/50 flex min-h-36 flex-col justify-between gap-6 rounded-xl p-5 sm:min-h-48 sm:gap-8 outline-none focus-visible:ring-[3px] sm:p-6";
+
+function FeatureTile({
   className,
   line,
   name,
@@ -165,31 +168,20 @@ function FeatureCard({
   slug: FeatureSlug;
 }) {
   return (
-    <li className={cn("min-w-0", className)}>
-      <Link
-        className={cn(CARD_CLASS, "group/card gap-5 p-2 pb-5 sm:pb-6")}
-        href={getFeatureHref(slug)}
-      >
-        <span
-          aria-hidden="true"
-          className="bg-ground flex h-28 items-center justify-center overflow-hidden rounded-xl sm:h-36"
-        >
-          <span className="flex w-full max-w-[min(16rem,66%)] scale-110 justify-center sm:scale-150">
-            <FeatureMini slug={slug} />
-          </span>
+    <li className={className}>
+      <Link className={TILE_CLASS} href={getFeatureHref(slug)}>
+        <span aria-hidden="true" className="flex min-h-12 items-center">
+          <FeatureMini slug={slug} />
         </span>
-        <span className="flex flex-col gap-2 px-3 sm:px-4">
-          <span className="flex items-center gap-3">
-            <FeatureMarkTile slug={slug} />
-            <span className="min-w-0 flex-1 text-lg font-semibold tracking-[-0.02em] group-hover/card:underline">
-              {name}
-            </span>
-            <ChevronRightIcon
-              aria-hidden="true"
-              className="text-muted-foreground size-5 shrink-0"
-            />
+        <span className="flex items-end gap-3">
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="long-words text-base font-semibold">{name}</span>
+            <span className="text-muted-foreground text-compact">{line}</span>
           </span>
-          <span className="text-foreground text-reading">{line}</span>
+          <ChevronRightIcon
+            aria-hidden="true"
+            className="text-muted-foreground mb-0.5 size-4 shrink-0"
+          />
         </span>
       </Link>
     </li>
@@ -232,14 +224,14 @@ export async function FeaturesIndexPage() {
             </h2>
             <ul
               className={cn(
-                "mt-4 grid gap-3 lg:gap-4",
+                "mt-4 grid gap-2",
                 groupIndex === 0
                   ? "sm:grid-cols-2 lg:grid-cols-4"
                   : "sm:grid-cols-2 lg:grid-cols-6",
               )}
             >
               {group.slugs.map((slug, index) => (
-                <FeatureCard
+                <FeatureTile
                   className={cn(groupIndex > 0 && (index < 2 ? "lg:col-span-3" : "lg:col-span-2"))}
                   key={slug}
                   line={names[slug].line}
