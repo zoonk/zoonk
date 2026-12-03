@@ -33,14 +33,11 @@ struct AppDependencies {
 
   static func live(configuration: AppConfiguration = .current) -> AppDependencies {
     let clients = APIClientFactory.live(baseURL: configuration.apiBaseURL)
-    let credentialStore = SessionCredentialStore()
     let sessionStore = SessionStore(
       api: AccountAPI(clients: clients),
-      credentialStore: credentialStore,
-      googleAuthentication: GoogleAuthenticationClient())
-    let buddyTabMemory = BuddyTabMemory(
-      defaults: .standard,
-      launchSession: (try? credentialStore.read()).map(AuthenticatedSession.init(bearerToken:)))
+      credentialStore: SessionCredentialStore(),
+      googleAuthentication: GoogleAuthenticationClient(),
+      buddyTabMemory: BuddyTabMemory(defaults: .standard))
     let codeLanguageAPI = CodeLanguageAPI(clients: clients)
     CodeLanguages.shared.connect { await codeLanguageAPI.fetch() }
 
@@ -48,8 +45,7 @@ struct AppDependencies {
       clients: clients,
       session: sessionStore,
       imageLoader: .live(configuration: configuration),
-      subscriptionStore: .live(),
-      buddyTabMemory: buddyTabMemory)
+      subscriptionStore: .live())
   }
 
   init(
@@ -61,8 +57,7 @@ struct AppDependencies {
     certificatesAPI: (any CertificatesAPIClient)? = nil,
     learnerSummaryAPI: (any LearnerSummaryAPIClient)? = nil,
     progressAPI: (any ProgressAPIClient)? = nil,
-    tutorAPI: (any TutorAPIClient)? = nil,
-    buddyTabMemory: BuddyTabMemory? = nil
+    tutorAPI: (any TutorAPIClient)? = nil
   ) {
     let cache = AppCache(session: session)
     self.cache = cache
@@ -82,7 +77,7 @@ struct AppDependencies {
     explainStore = ExplainStore(clients: clients, cache: cache)
     learnerSummaryStore = LearnerSummaryStore(
       api: learnerSummaryAPI ?? LearnerSummaryAPI(clients: clients),
-      cache: cache, buddyTabMemory: buddyTabMemory)
+      cache: cache)
     let settingsStore = SettingsStore(api: SettingsAPI(clients: clients), cache: cache)
     self.settingsStore = settingsStore
     let studyAPI = StudyAPI(clients: clients)

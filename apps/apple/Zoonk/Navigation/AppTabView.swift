@@ -23,6 +23,7 @@ struct AppTabView: View {
         if previous != nil, previous != current, previous != guestID {
           router.popToRoots()
         }
+        learner.rememberBuddyTabName()
       }
       .onChange(of: learner.summary.value, initial: true) { _, summary in
         if let identity = summary?.identity {
