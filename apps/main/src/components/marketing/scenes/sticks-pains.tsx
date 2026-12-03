@@ -3,7 +3,7 @@ import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getExtracted } from "next-intl/server";
-import { Drawing, Heap, WORKWEEK } from "./drawing-kit";
+import { ChipRows, Drawing, WORKWEEK } from "./drawing-kit";
 import { getLanguageWords } from "./language-scenes";
 import { Mono, WrongMark, getSceneCalendar } from "./scene-kit";
 import { getUploadNames } from "./upload-names";
@@ -166,36 +166,19 @@ export async function ScatteredNotes() {
   );
 }
 
-const FILE_SPOTS = [
-  { left: 0, top: 2, turn: -6 },
-  { right: 0, top: 0, turn: 4 },
-  { left: 28, top: 17, turn: 3 },
-  { left: 2, top: 37, turn: 5 },
-  { right: 2, top: 33, turn: -5 },
-  { left: 22, top: 56, turn: -3 },
-  { right: 0, top: 60, turn: 6 },
-  { left: 0, top: 80, turn: -4 },
-  { right: 12, top: 84, turn: 3 },
-];
-
 export async function FileHeap() {
   const files = await getUploadNames();
 
   return (
     <Drawing>
-      <Heap
-        className="h-72 sm:h-88"
-        spots={FILE_SPOTS}
+      <ChipRows
         words={[
           files.syllabus,
           files.lecture("07"),
           "IMG_2041.jpg",
           files.notes,
-          files.lecture("08"),
-          "IMG_2042.jpg",
           files.pastExam,
-          files.lecture("09"),
-          "IMG_2043.jpg",
+          "IMG_2042.jpg",
         ]}
       />
     </Drawing>
