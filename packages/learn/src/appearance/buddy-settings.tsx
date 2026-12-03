@@ -229,7 +229,12 @@ function CurrentBuddyCard({
   const name = useBuddyName(buddy);
 
   return (
-    <div className={cn(SURFACE_CLASS, "flex items-center gap-4 p-4 xl:in-data-signed-in:hidden")}>
+    <div
+      className={cn(
+        SURFACE_CLASS,
+        "flex flex-wrap items-center gap-4 p-4 xl:in-data-signed-in:hidden",
+      )}
+    >
       <span className="flex size-16 shrink-0 items-center justify-center">
         <Buddy
           beltColor={look.beltColor}
@@ -241,7 +246,7 @@ function CurrentBuddyCard({
           studiedToday={look.studiedToday}
         />
       </span>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 basis-24 flex-col">
         <span className="text-muted-foreground text-sm">{t("Your buddy")}</span>
         <span className="truncate text-lg font-semibold">{name}</span>
       </div>
@@ -295,7 +300,7 @@ export function BuddySettings({
         action={
           <Button
             aria-haspopup="dialog"
-            className="shrink-0"
+            className="min-h-control h-auto max-w-full py-2 text-balance whitespace-normal"
             onClick={() => setIsEditing(true)}
             ref={trigger}
             variant="outline"
