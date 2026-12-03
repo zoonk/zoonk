@@ -358,7 +358,7 @@ class CheckpointScreenshots {
 
     @Test
     @Config(qualifiers = "w1280dp-h1600dp-night-xhdpi")
-    fun tabletResultMathDark() = showResult("checkpoint-math-tablet-dark", mathRead, dark = true, answers = mathAnswers)
+    fun tabletResultMathDark() = showResult("checkpoint-math-tablet-dark", mathRead, dark = true, answers = mathAnswers, openReview = true)
 
     private fun showResult(
         name: String,
