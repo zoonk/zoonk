@@ -151,18 +151,16 @@ export async function PlanAfterMock() {
             <SceneRow
               key={topic}
               lead={<ArrowUpIcon aria-hidden="true" className="text-muted-foreground size-3.5" />}
-              trail={
-                <span className="shrink-0 font-mono text-xs">
-                  <s className="text-muted-foreground">
-                    {index === 0
-                      ? t({ description: "A week of a study plan.", message: "Week 6" })
-                      : t({ description: "A week of a study plan.", message: "Week 5" })}
-                  </s>{" "}
-                  <span className="ms-1">{t("This week")}</span>
-                </span>
-              }
             >
               {topic}
+              <span className="mt-0.5 block font-mono text-xs font-normal">
+                <s className="text-muted-foreground">
+                  {index === 0
+                    ? t({ description: "A week of a study plan.", message: "Week 6" })
+                    : t({ description: "A week of a study plan.", message: "Week 5" })}
+                </s>{" "}
+                <span className="ms-1">{t("This week")}</span>
+              </span>
             </SceneRow>
           ))}
           <SceneRow

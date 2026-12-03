@@ -136,12 +136,9 @@ export async function ReviewToday({ rows }: { rows?: readonly string[] }) {
       <SceneBody className="py-2">
         <SceneRows>
           {titles.map((title, index) => (
-            <SceneRow
-              key={title}
-              lead={<Kind kind="review" />}
-              trail={<Mono>{lastSeen[index]}</Mono>}
-            >
+            <SceneRow key={title} lead={<Kind kind="review" />}>
               {title}
+              <Mono className="mt-0.5 block font-normal">{lastSeen[index]}</Mono>
             </SceneRow>
           ))}
         </SceneRows>
