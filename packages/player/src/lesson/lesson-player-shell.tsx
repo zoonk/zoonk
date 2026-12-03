@@ -188,7 +188,7 @@ function useDotPaper(): boolean {
 
 function LessonPlayerFrame() {
   const t = useExtracted();
-  const { adapters } = useLessonPlayerConfig();
+  const { adapters, slots } = useLessonPlayerConfig();
   const { actions, state } = useLessonPlayer();
   const dotPaper = useDotPaper();
   // The lesson's saves last as long as the lesson, past its end's own header, so a save that fails
@@ -197,7 +197,10 @@ function LessonPlayerFrame() {
   const saves = adapters.saveLesson ? lessonSaves : null;
   const storyHeader = useStoryHeader();
   const mainRef = useRef<HTMLElement>(null);
-  const asideRoot = state.run.status === "refused" ? undefined : getTaskAsideRootProps();
+  const hostDrawsEnd = state.phase === "completed" && Boolean(slots.completion);
+
+  const asideRoot =
+    state.run.status === "refused" || hostDrawsEnd ? undefined : getTaskAsideRootProps();
 
   const turns = useScreenTurns();
 
