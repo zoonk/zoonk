@@ -613,7 +613,7 @@ private struct NextStopView: View {
 
     // Main's `canStop`: a day with nothing done has nothing to stop.
     if let sessionID, day.sessionBar.completed > 0 {
-      BusyButton(isBusy: isStopping, icon: .stop) {
+      BusyButton(isBusy: isStopping) {
         stop(sessionID: sessionID)
       } label: {
         Text("Stop for today", tableName: "Session", comment: "Ends the session for today")
