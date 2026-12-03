@@ -39,7 +39,7 @@ export async function FooterLine({
 
   return (
     <div className={cn("flex flex-wrap items-center gap-x-6", centered && "justify-center")}>
-      <nav aria-label={t("Footer")} className={FOOTER_LINKS_CLASS}>
+      <nav aria-label={t("Footer")} className={cn(FOOTER_LINKS_CLASS, centered && "text-center")}>
         <Link className={FOOTER_LINK_CLASS} href="/courses">
           {t("Courses")}
         </Link>
