@@ -77,20 +77,23 @@ struct MockColumns: View {
   }
 
   private func flag(_ day: ExamView.Day) -> some View {
-    VStack(spacing: 6) {
+    let today = PlanDate.today()
+    let date =
+      exam.namedMonth
+      ? PlanDate.monthText(day.date, today: today) : PlanDate.text(day.date, today: today)
+
+    return VStack(spacing: 6) {
       Color.clear.frame(height: labelHeight)
       Image(systemName: "flag")
         .typeStyle(.rowTitle)
         .foregroundStyle(Color(.foreground))
         .padding(.bottom, 20)
         .frame(height: barHeight, alignment: .bottom)
-      ColumnLabel(
-        text: exam.namedMonth
-          ? nil : PlanDate.format(day.date, today: PlanDate.today(), year: .never),
-        height: labelHeight)
+      ColumnLabel(text: exam.namedMonth ? nil : date, height: labelHeight)
     }
     .fixedSize(horizontal: true, vertical: false)
-    .accessibilityHidden(true)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(verbatim: date))
   }
 }
 

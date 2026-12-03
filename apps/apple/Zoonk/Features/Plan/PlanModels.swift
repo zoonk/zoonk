@@ -1278,17 +1278,19 @@ enum PlanDate {
       .formatted(Date.FormatStyle(locale: .appLanguage, timeZone: .gmt).weekday(.abbreviated)) ?? ""
   }
 
-  /// A date leaf's three lines: "NOV", "14", "Sun".
-  static func leaf(_ isoDate: String) -> (month: String, day: String, weekday: String) {
+  static func leaf(
+    _ isoDate: String, today: String? = nil
+  ) -> (month: String, day: String, weekday: String, year: String?) {
     guard let date = date(isoDate) else {
-      return ("", "", "")
+      return ("", "", "", nil)
     }
 
     let style = Date.FormatStyle(locale: .appLanguage, timeZone: .gmt)
     return (
       date.formatted(style.month(.abbreviated)).uppercased(),
       date.formatted(style.day()),
-      date.formatted(style.weekday(.abbreviated))
+      date.formatted(style.weekday(.abbreviated)),
+      today.flatMap { inAnotherYear(isoDate, today: $0) ? date.formatted(style.year()) : nil }
     )
   }
 

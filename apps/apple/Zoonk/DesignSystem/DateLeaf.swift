@@ -13,27 +13,33 @@ struct DateLeaf: View {
   let isoDate: String
   var size = Size.row
   var soon = false
+  var today: String?
 
   @ScaledMetric(relativeTo: .title) private var pageWidth = 96.0
   @ScaledMetric(relativeTo: .body) private var rowWidth = 56.0
 
-  private var parts: (month: String, day: String, weekday: String) { PlanDate.leaf(isoDate) }
-
   var body: some View {
     let isPage = size == .page
     let shape = RoundedRectangle(cornerRadius: isPage ? 16 : 12, style: .continuous)
+    let parts = PlanDate.leaf(isoDate, today: today)
 
     VStack(spacing: 0) {
-      Text(parts.month)
-        .typeStyle(
-          TypeStyle(
-            size: isPage ? 12 : 10, relativeTo: .caption2, weight: .regular, tracking: 0.06,
-            face: .mono)
-        )
-        .foregroundStyle(soon ? Color.warningText : .mutedForeground)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, isPage ? 6 : 4)
-        .background(soon ? Color.warning.opacity(0.15) : Color.surface3.opacity(0.6))
+      VStack(spacing: 2) {
+        Text(parts.month)
+
+        if let year = parts.year {
+          Text(year)
+        }
+      }
+      .typeStyle(
+        TypeStyle(
+          size: isPage ? 12 : 10, relativeTo: .caption2, weight: .regular, tracking: 0.06,
+          face: .mono)
+      )
+      .foregroundStyle(soon ? Color.warningText : .mutedForeground)
+      .frame(maxWidth: .infinity)
+      .padding(.vertical, isPage ? 6 : 4)
+      .background(soon ? Color.warning.opacity(0.15) : Color.surface3.opacity(0.6))
 
       Text(parts.day)
         .typeStyle(
@@ -63,6 +69,7 @@ struct DateLeaf: View {
       }
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(PlanDate.longText(isoDate)))
+    .accessibilityLabel(
+      Text(today.map { PlanDate.longDay(isoDate, today: $0) } ?? PlanDate.longText(isoDate)))
   }
 }

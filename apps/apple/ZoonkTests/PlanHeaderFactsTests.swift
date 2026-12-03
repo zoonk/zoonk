@@ -69,6 +69,16 @@ final class PlanHeaderFactsTests: XCTestCase {
     XCTAssertEqual(PlanDate.finishText("2027-04-20", grain: .month), "April 2027")
   }
 
+  func testTheExamAxisAndDateLeafNameOnlyYearsOtherThanToday() {
+    let today = "2026-12-03"
+
+    XCTAssertEqual(PlanDate.text("2026-12-27", today: today), "Dec 27")
+    XCTAssertNil(PlanDate.leaf("2026-12-27", today: today).year)
+    XCTAssertEqual(PlanDate.text("2027-11-14", today: today), "Nov 14, 2027")
+    XCTAssertEqual(PlanDate.leaf("2027-11-14", today: today).year, "2027")
+    XCTAssertEqual(PlanDate.longDay("2027-11-14", today: today), "November 14, 2027")
+  }
+
   func testASetEndDateWinsOverTheEstimatedFinish() {
     let value = PlanEndDateValue(
       target: ("2027-03-05", false, .day), finish: ("2027-01-22", .day), isExam: false,
