@@ -8,12 +8,16 @@ final class LearnerSummaryStore {
 
   private let api: any LearnerSummaryAPIClient
   private let cache: AppCache
+  private let buddyTabMemory: BuddyTabMemory?
   /// The learner's changes save, and change the summary, even when the screen that asked goes away.
   private let saves: LearnerSaves
 
-  init(api: any LearnerSummaryAPIClient, cache: AppCache) {
+  init(
+    api: any LearnerSummaryAPIClient, cache: AppCache, buddyTabMemory: BuddyTabMemory? = nil
+  ) {
     self.api = api
     self.cache = cache
+    self.buddyTabMemory = buddyTabMemory
     saves = LearnerSaves(cache: cache)
     summary = cache.resource(
       audience: .signedIn,
@@ -30,6 +34,26 @@ final class LearnerSummaryStore {
 
       return try await api.getSummary(token: session.bearerToken)
     }
+  }
+
+  var buddyTabName: String? {
+    if let name = summary.value?.buddyDisplayName {
+      return name
+    }
+
+    let session = cache.session
+    return buddyTabMemory?.name(
+      accountID: session.account?.user.id, session: session.authenticatedSession,
+      isRestoring: session.state == .restoring)
+  }
+
+  func rememberBuddyTabName() {
+    guard let summary = summary.value, let session = cache.session.authenticatedSession else {
+      return
+    }
+
+    buddyTabMemory?.remember(
+      summary.buddyDisplayName, accountID: summary.identity.userID, session: session)
   }
 
   /// Run in a task keyed by `nextChangeAt`, so a newer summary reschedules it.
