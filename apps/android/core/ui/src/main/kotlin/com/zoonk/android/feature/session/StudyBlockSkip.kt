@@ -183,6 +183,7 @@ fun studyBlockSkip(
     select: (DayStep) -> Boolean,
     prepare: suspend () -> Boolean = { true },
     stops: Boolean = true,
+    canSkip: Boolean = true,
     surface: BlockSkipSurface = BlockSkipSurface.Task,
 ): StudyBlockSkipAction {
     val model = viewModel(key = modelKey) { StudyBlockSkipViewModel(app, prepare) }
@@ -205,12 +206,12 @@ fun studyBlockSkip(
         }
     val day = read?.first?.takeIf { shownDate == null || it.localDate.toString() == shownDate }
     val goal = read?.second
-    val step = day?.steps?.singleOrNull { it.skip == StudyBlock.Skip.OFFER && select(it) }
+    val step = day?.steps?.singleOrNull { select(it) && (!canSkip || it.skip == StudyBlock.Skip.OFFER) }
     return StudyBlockSkipAction(
         busy = model.busy,
         noun = step?.skipNoun,
         skip =
-            if (day != null && goal != null && step != null) {
+            if (canSkip && day != null && goal != null && step != null) {
                 { model.change(goal, day, step, surface) }
             } else {
                 null

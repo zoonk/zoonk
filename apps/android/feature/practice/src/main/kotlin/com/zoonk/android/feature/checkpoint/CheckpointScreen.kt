@@ -195,11 +195,7 @@ fun CheckpointScreen(
             if (shown.state.showsResult) {
                 DuelResult(shown, viewModel, app, navigator)
             } else {
-                val skip = studyBlockSkip(app, navigator, shown.read.checkpoint.sessionId, select = { it.id == blockId })
-                val canSkip = shown.state.verdicts.isEmpty() && !shown.state.pending
-                CompositionLocalProvider(LocalStudyBlockSkip provides (if (canSkip) skip else skip.copy(skip = null))) {
-                    DuelPlay(shown, viewModel, app)
-                }
+                DuelPlayWithMenu(shown, viewModel, app, navigator)
             }
         }
     }
@@ -295,6 +291,21 @@ internal fun checkpointName(
         phase != null -> stringResource(R.string.checkpoint_phase, (phase.index + 1).toString())
         else -> stringResource(R.string.checkpoint_phase_plain)
     }
+
+@Composable
+internal fun DuelPlayWithMenu(
+    duel: Duel,
+    viewModel: CheckpointViewModel,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    val checkpoint = duel.read.checkpoint
+    val canSkip = duel.state.verdicts.isEmpty() && !duel.state.pending
+    val skip = studyBlockSkip(app, navigator, checkpoint.sessionId, select = { it.id == checkpoint.blockId }, canSkip = canSkip)
+    CompositionLocalProvider(LocalStudyBlockSkip provides skip) {
+        DuelPlay(duel, viewModel, app)
+    }
+}
 
 @Composable
 internal fun DuelPlay(

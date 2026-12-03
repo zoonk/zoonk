@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.checkpoint
 
 import android.graphics.Bitmap
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -9,6 +10,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -24,7 +26,10 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.SessionState
+import com.zoonk.android.data.account
 import com.zoonk.android.feature.practice.studyFeedback
+import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
@@ -38,9 +43,11 @@ import com.zoonk.api.models.Checkpoint
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
+import com.zoonk.api.models.StudySession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -52,6 +59,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -79,6 +87,7 @@ class CheckpointScreenshots {
         name: String,
         checkpoint: Checkpoint = checkpoint(),
         feedback: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) },
+        offersStop: Boolean = false,
         play: () -> Unit = {},
     ) {
         val api =
@@ -109,18 +118,37 @@ class CheckpointScreenshots {
         runBlocking { viewModel.checkpoint.load() }
         viewModel.begin((viewModel.checkpoint.state.value as LoadState.Loaded).value)
 
+        val app =
+            AppContainer.preview(rule.activity, account = if (offersStop) account(ANA) else null)
+        if (offersStop) {
+            app.scope.launch { app.sessions.restore() }
+            rule.waitUntil {
+                shadowOf(Looper.getMainLooper()).idle()
+                app.sessions.state.value is SessionState.SignedIn
+            }
+            val block = fixture("study-block", "id" to checkpoint.blockId.toString(), "kind" to "checkpoint", "screen" to "challenge")
+            app.studySessions.day[requireNotNull(checkpoint.sessionId)].replace(
+                decodeFixture<StudySession>("study-session", "blocks" to JsonArray(listOf(block))),
+            )
+        }
         rule.setContent {
             ZoonkTheme {
                 val duel by viewModel.duel.collectAsStateWithLifecycle()
+                val navigator = rememberAppNavigator()
                 duel?.let {
-                    val app = AppContainer.preview(rule.activity)
-                    if (it.state.showsResult) DuelResult(it, viewModel, app, rememberAppNavigator()) else DuelPlay(it, viewModel, app)
+                    if (it.state.showsResult) {
+                        DuelResult(it, viewModel, app, navigator)
+                    } else if (offersStop) {
+                        DuelPlayWithMenu(it, viewModel, app, navigator)
+                    } else {
+                        DuelPlay(it, viewModel, app)
+                    }
                 }
             }
         }
         play()
         rule.waitForIdle()
-        val bitmap = rule.onRoot().captureRender().asAndroidBitmap()
+        val bitmap = (if (offersStop) rule.onNode(isPopup()) else rule.onRoot()).captureRender().asAndroidBitmap()
         writeRender(File(folder, "$name.png"), bitmap)
     }
 
@@ -144,6 +172,16 @@ class CheckpointScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneWrong() = show("phone-wrong", feedback = { studyFeedback(isCorrect = false) }, play = ::confirm)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneStopAfterVerdict() =
+        show("duel-stop-after-verdict", offersStop = true, feedback = { studyFeedback(isCorrect = false) }) {
+            confirm()
+            writeRender(File(folder, "duel-verdict-with-menu.png"), rule.onRoot().captureRender().asAndroidBitmap())
+            rule.onNodeWithContentDescription("More options").tapForRender()
+            rule.onNodeWithText("Stop for today").assertIsDisplayed()
+        }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
