@@ -130,7 +130,11 @@ export async function SolutionsIndexPage() {
   });
 
   return (
-    <PublicPage className="[&:lang(ja)]:[word-break:auto-phrase]" ownStart pathname="/solutions">
+    <PublicPage
+      rootClassName="[&:lang(ja)]:[word-break:auto-phrase]"
+      ownStart
+      pathname="/solutions"
+    >
       <JsonLd items={[jsonLd]} />
       <PublicViewTracker contentId="all" page="solution" />
 
@@ -210,7 +214,7 @@ export async function FeaturesIndexPage() {
   });
 
   return (
-    <PublicPage className="[&:lang(ja)]:[word-break:auto-phrase]" ownStart pathname="/features">
+    <PublicPage rootClassName="[&:lang(ja)]:[word-break:auto-phrase]" ownStart pathname="/features">
       <JsonLd items={[jsonLd]} />
       <PublicViewTracker contentId="all" page="feature" />
 

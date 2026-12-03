@@ -250,7 +250,7 @@ export async function MarketingPage({
   ];
 
   return (
-    <PublicPage className="[&:lang(ja)]:[word-break:auto-phrase]" ownStart pathname={pathname}>
+    <PublicPage rootClassName="[&:lang(ja)]:[word-break:auto-phrase]" ownStart pathname={pathname}>
       <JsonLd items={jsonLd} />
       <PublicViewTracker contentId={slug} page={solution ? "solution" : "feature"} />
 
