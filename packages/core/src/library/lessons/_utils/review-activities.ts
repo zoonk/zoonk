@@ -18,6 +18,8 @@ type ReviewedStep = { content: unknown; id: string; kind: string };
 /** `stepId` is the published screen a problem names, or null for the whole lesson. */
 export type ActivityFinding = { problem: string; stepId: string | null };
 
+export const ACTIVITY_REJECTION_PREFIX = "The check flagged screen ";
+
 function toReviewScreens({
   activities,
   steps,
@@ -98,7 +100,7 @@ export async function reviewActivities({
     costUsd: provenance.costUsd,
     dropped: problems.flatMap(({ problem, screen }) =>
       onActivity(screen) && screen !== null
-        ? [`The check flagged screen ${screen + 1}: ${problem}`]
+        ? [`${ACTIVITY_REJECTION_PREFIX}${screen + 1}: ${problem}`]
         : [],
     ),
     findings: problems.flatMap(({ problem, screen }): ActivityFinding[] =>

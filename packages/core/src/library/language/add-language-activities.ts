@@ -4,7 +4,10 @@ import { generateLanguageLessonActivities } from "@zoonk/ai/tasks/language/langu
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
 import { prisma } from "@zoonk/db";
 import { type ActivityFinding } from "../lessons/_utils/review-activities";
-import { type LessonActivitiesDraft } from "../lessons/add-lesson-activities";
+import {
+  type FinishedLessonActivitiesDraft,
+  type LessonActivitiesDraft,
+} from "../lessons/add-lesson-activities";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { toReviewProblems } from "../quality/lesson-review-problems";
 import { safeParseStepContent } from "../steps/contract/step-contract";
@@ -47,6 +50,7 @@ async function findLesson(lessonId: string) {
           content: true,
           id: true,
           kind: true,
+          model: true,
           sentenceId: true,
           version: true,
           wordId: true,
@@ -139,20 +143,14 @@ function draftKey({ base, lesson }: { base: string; lesson: StoredLesson }): str
 
 export type LanguageDraftState = { costUsd: number; key: string; lessonId: string } & (
   | { stage: "languageWrite" }
-  | {
-      stage: "languageCheck";
-      written: Awaited<ReturnType<typeof generateLanguageLessonActivities>>["data"];
-      writerModel: string;
-    }
+  | ({ stage: "languageCheck" } & (
+      | {
+          written: Awaited<ReturnType<typeof generateLanguageLessonActivities>>["data"];
+          writerModel: string;
+        }
+      | { written: null; skipReason: string }
+    ))
 );
-
-type Finished = {
-  costUsd: number;
-  key: string;
-  lessonId: string;
-  outcome: LessonActivitiesDraft;
-  stage: "done";
-};
 
 /** The key a draft of the lesson is saved under: its screens' fingerprint and its rows. */
 export async function readLanguageDraftKey({
@@ -247,8 +245,8 @@ export async function writeLanguageDraft({
 
 /**
  * Places the written screens where new lessons have them, checks them with the language lesson
- * check, and returns the `setScreens` fix that adds the ones it doesn't flag. One model call, none
- * when neither screen fits.
+ * check, and returns the `setScreens` fix that adds the ones it doesn't flag. The check also reads
+ * the published lesson when neither activity fits.
  */
 export async function checkLanguageDraft({
   analytics,
@@ -256,11 +254,11 @@ export async function checkLanguageDraft({
 }: {
   analytics?: Analytics;
   state: Extract<LanguageDraftState, { stage: "languageCheck" }>;
-}): Promise<Finished> {
+}): Promise<FinishedLessonActivitiesDraft> {
   const { inputs, lesson, skillId } = await readDraftable(state.lessonId);
   const { costUsd, key, lessonId } = state;
 
-  const finish = (outcome: LessonActivitiesDraft, cost = costUsd): Finished => ({
+  const finish = (outcome: LessonActivitiesDraft, cost: number): FinishedLessonActivitiesDraft => ({
     costUsd: cost,
     key,
     lessonId,
@@ -268,27 +266,21 @@ export async function checkLanguageDraft({
     stage: "done",
   });
 
-  const built = buildLanguageActivities({
-    content: cleanLanguageActivities(state.written),
-    targetLanguage: inputs.targetLanguage,
-  });
+  const built = state.written
+    ? buildLanguageActivities({
+        content: cleanLanguageActivities(state.written),
+        targetLanguage: inputs.targetLanguage,
+      })
+    : null;
 
-  const dropped = Object.entries(built).flatMap(([template, { issues }]) =>
+  const dropped = Object.entries(built ?? {}).flatMap(([template, { issues }]) =>
     issues.length > 0 ? [`The ${template} was left out: ${issues.join("; ")}`] : [],
   );
 
   const activities = {
-    ...(built.dialogue.content ? { dialogue: built.dialogue.content } : {}),
-    ...(built.patternTable.content ? { patternTable: built.patternTable.content } : {}),
+    ...(built?.dialogue.content ? { dialogue: built.dialogue.content } : {}),
+    ...(built?.patternTable.content ? { patternTable: built.patternTable.content } : {}),
   };
-
-  if (Object.keys(activities).length === 0) {
-    return finish({
-      lessonId,
-      reason: dropped.length > 0 ? dropped.join(" ") : "Neither a dialogue nor a table fits.",
-      status: "skipped",
-    });
-  }
 
   const placed = placeActivities({ activities, steps: lesson.steps });
 
@@ -296,7 +288,10 @@ export async function checkLanguageDraft({
     ...inputs.writerInput,
     analytics,
     screens: toReviewScreens({ lesson, placed }),
-    writerModel: state.writerModel,
+    writerModel:
+      state.written && (activities.dialogue || activities.patternTable)
+        ? state.writerModel
+        : (lesson.steps[0]?.model ?? ""),
   });
 
   const checkedCost = costUsd + (provenance.costUsd ?? 0);
@@ -329,7 +324,18 @@ export async function checkLanguageDraft({
   );
 
   if (added.length === 0) {
-    return finish({ lessonId, reason: checkDropped.join(" "), status: "skipped" }, checkedCost);
+    const reason =
+      "skipReason" in state ? state.skipReason : [...dropped, ...checkDropped].join(" ");
+
+    return finish(
+      {
+        findings,
+        lessonId,
+        reason: reason || "Neither a dialogue nor a table fits.",
+        status: "skipped",
+      },
+      checkedCost,
+    );
   }
 
   return finish(

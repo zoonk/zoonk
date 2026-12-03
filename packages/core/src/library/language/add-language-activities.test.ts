@@ -13,6 +13,12 @@ import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { signInProposer } from "../../staff/content-fixes/_test-utils/content-fix-steps";
 import { proposeContentFix } from "../../staff/content-fixes/propose-content-fix";
+import { readLessonActivitiesJob, startLessonActivitiesJob } from "../../staff/lesson-activities";
+import {
+  claimNextLessonActivity,
+  endLessonActivitiesJob,
+  finishLessonActivity,
+} from "../../staff/lesson-activity-runs";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { draftLessonActivities } from "../lessons/_test-utils/draft-lesson-activities";
 import { readLessonActivitiesSource } from "../lessons/add-lesson-activities";
@@ -103,7 +109,7 @@ async function publishedLesson(draft: Draft) {
 function mockActivities(data: LanguageLessonActivities) {
   vi.mocked(generateLanguageLessonActivities).mockResolvedValueOnce({
     data,
-    provenance: { ...PROVENANCE, runId: "activities-run" },
+    provenance: { ...PROVENANCE, model: "test/activity-writer", runId: "activities-run" },
     systemPrompt: "",
     usage: {} as never,
     userPrompt: "",
@@ -230,6 +236,7 @@ describe(checkLanguageDraft, () => {
   it("drafts again once a word fix changes what the writer reads", async () => {
     const lesson = await publishedLesson(uniqueDraft());
     mockActivities({ dialogue: null, patternTable: null });
+    mockCheck([]);
     await draftLessonActivities({ lessonId: lesson.id });
 
     await prisma.lessonWord.updateMany({
@@ -238,6 +245,7 @@ describe(checkLanguageDraft, () => {
     });
 
     mockActivities({ dialogue: null, patternTable: null });
+    mockCheck([]);
     await draftLessonActivities({ lessonId: lesson.id });
 
     expect(generateLanguageLessonActivities).toHaveBeenCalledTimes(2);
@@ -253,25 +261,126 @@ describe(checkLanguageDraft, () => {
     );
   });
 
-  it("skips a lesson where neither fits, and one that already has an activity, without a check", async () => {
+  it("checks published screens even when neither activity fits", async () => {
     const lesson = await publishedLesson(uniqueDraft());
+    const published = await stepsOf(lesson.id);
+
     mockActivities({ dialogue: null, patternTable: null });
+    mockCheck([]);
 
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual({
+      findings: [],
       lessonId: lesson.id,
       reason: "Neither a dialogue nor a table fits.",
       status: "skipped",
     });
 
-    const withDialogue = await publishedLesson({ ...uniqueDraft(), dialogue: languageDialogue() });
+    expect(checkLanguageLesson).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ writerModel: PROVENANCE.model }),
+    );
 
-    await expect(draftLessonActivities({ lessonId: withDialogue.id })).resolves.toStrictEqual({
-      lessonId: withDialogue.id,
+    expect(
+      vi.mocked(checkLanguageLesson).mock.calls[0]?.[0].screens.map(({ kind }) => kind),
+    ).toStrictEqual(published.map(({ kind }) => kind));
+  });
+
+  it("checks an old skip without redrafting, and includes the saved findings in the job result", async () => {
+    const lesson = await publishedLesson(uniqueDraft());
+    const [first] = await stepsOf(lesson.id);
+    const base = await readLessonActivitiesSource(lesson.id);
+    const reason = "Neither a dialogue nor a table fits.";
+
+    if (!base || !first) {
+      throw new Error("Expected the published lesson to have a source");
+    }
+
+    await prisma.lessonActivityDraft.create({
+      data: {
+        base,
+        draft: { lessonId: lesson.id, reason, status: "skipped" },
+        lessonId: lesson.id,
+      },
+    });
+
+    mockCheck([{ fix: "Translate it.", problem: "The tip's example is wrong.", screen: 0 }]);
+
+    const outcome = {
+      findings: [{ problem: "The tip's example is wrong. Fix: Translate it.", stepId: first.id }],
+      lessonId: lesson.id,
+      reason,
+      status: "skipped" as const,
+    };
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
+    expect(generateLanguageLessonActivities).not.toHaveBeenCalled();
+
+    expect(checkLanguageLesson).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ writerModel: PROVENANCE.model }),
+    );
+
+    await signInProposer();
+    const started = await startLessonActivitiesJob({ lessonIds: [lesson.id] });
+
+    if (started.status !== "started") {
+      throw new Error(`Expected a new job, got ${started.status}`);
+    }
+
+    const jobId = started.job.id;
+
+    try {
+      await claimNextLessonActivity({ jobId, lane: 0 });
+
+      await finishLessonActivity({
+        jobId,
+        state: { costUsd: 0, key: base, lessonId: lesson.id, outcome, stage: "done" },
+      });
+    } finally {
+      await endLessonActivitiesJob(jobId);
+    }
+
+    await expect(readLessonActivitiesJob({ jobId })).resolves.toMatchObject({
+      job: { counts: { skipped: 1 }, proposals: 0 },
+      skipped: [{ findings: outcome.findings, lessonId: lesson.id, reason }],
+      status: "ready",
+    });
+  });
+
+  it("keeps published-screen findings when the check rejects the only new activity", async () => {
+    const lesson = await publishedLesson(uniqueDraft());
+    const published = await stepsOf(lesson.id);
+    const afterTip = published.findIndex(({ kind }) => kind === "explanation") + 1;
+
+    mockActivities({ dialogue: null, patternTable: languagePatternTable() });
+
+    mockCheck([
+      { fix: "Translate it.", problem: "The tip's example is wrong.", screen: afterTip - 1 },
+      { fix: "Use another word.", problem: "An example is wrong.", screen: afterTip },
+    ]);
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual({
+      findings: [
+        {
+          problem: "The tip's example is wrong. Fix: Translate it.",
+          stepId: published[afterTip - 1]?.id,
+        },
+      ],
+      lessonId: lesson.id,
+      reason: "The check flagged the patternTable: An example is wrong. Fix: Use another word.",
+      status: "skipped",
+    });
+  });
+
+  it("skips a lesson that already has an activity without a check", async () => {
+    const lesson = await publishedLesson({ ...uniqueDraft(), dialogue: languageDialogue() });
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual({
+      lessonId: lesson.id,
       reason: "Already has an activity screen.",
       status: "skipped",
     });
 
-    expect(generateLanguageLessonActivities).toHaveBeenCalledOnce();
+    expect(generateLanguageLessonActivities).not.toHaveBeenCalled();
     expect(checkLanguageLesson).not.toHaveBeenCalled();
   });
 });
