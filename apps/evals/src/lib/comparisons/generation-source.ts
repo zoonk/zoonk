@@ -72,13 +72,6 @@ export async function generationSourceHash(taskId: string) {
       {
         name: "generation-source",
         setup(source) {
-          // Cases and reader criteria are frozen with the comparison, and scorers run after generation.
-          source.onResolve(
-            // oxlint-disable-next-line require-unicode-regexp -- esbuild filters are Go regular expressions, which take no flags.
-            { filter: /(?:cases|scorer|score-categories|criterion)$/ },
-            ({ importer }) => (importer.startsWith(tasksDir) ? { external: true } : null),
-          );
-
           // oxlint-disable-next-line require-unicode-regexp -- esbuild filters are Go regular expressions, which take no flags.
           source.onResolve({ filter: /^[^./#]/ }, ({ path: specifier, resolveDir }) => {
             if (specifier.startsWith("@zoonk/") || specifier.startsWith("@/")) {
