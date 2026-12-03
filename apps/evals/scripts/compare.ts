@@ -461,7 +461,13 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
           Boolean(manifest.variants.incumbent),
           false,
         ),
-    forecastKeySolves({ generate: false, manifest, slots: manifest.runsCompared }),
+    forecastKeySolves({
+      generate: false,
+      manifest,
+      outputs: new Map(Object.entries(comparison.outputs)),
+      slots: manifest.runsCompared,
+      task: getTaskById(taskId),
+    }),
   ]);
 
   confirmForecast({ answerKeys, byReader, confirm: false, generation: 0, limit });

@@ -2,7 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { getCallCost } from "../cost";
 import { keySolveFile } from "../key-check";
-import { checkFile, keySolvePrompt } from "./checks";
+import { type RegisteredTask } from "../types";
+import { checkFile, keySolveFor } from "./checks";
 import { pricesFor } from "./reader-prices";
 import { type Manifest, type Reader, checkSchema } from "./schemas";
 import { directory, readOptional } from "./storage";
@@ -133,11 +134,15 @@ async function exists(file: string) {
 export async function forecastKeySolves({
   generate,
   manifest,
+  outputs,
   slots,
+  task,
 }: {
   generate: boolean;
   manifest: Pick<Manifest, "cases" | "id" | "requiresAnswerKeyCheck" | "taskId">;
+  outputs: Map<string, string | Buffer>;
   slots: Manifest["runsCompared"];
+  task: RegisteredTask | null;
 }) {
   if (!manifest.requiresAnswerKeyCheck) {
     return 0;
@@ -153,18 +158,18 @@ export async function forecastKeySolves({
           return side === "challenger" && generate;
         }
 
-        const solved = await Promise.all([
-          exists(`${checkFile(manifest, { ...slot, side })}-keys.json`),
-          exists(
-            keySolveFile({
-              outputHash: output.hash,
-              prompt: keySolvePrompt(frozen),
-              taskId: manifest.taskId,
-            }),
-          ),
-        ]);
+        const text = outputs.get(output.hash);
 
-        return !solved.some(Boolean);
+        if (
+          typeof text !== "string" ||
+          (await exists(`${checkFile(manifest, { ...slot, side })}-keys.json`))
+        ) {
+          return false;
+        }
+
+        // The code checks are local and free, and they decide exactly what a solve would read.
+        const solve = await keySolveFor({ check: task?.codeChecks, frozen, output: text });
+        return solve !== null && !(await exists(keySolveFile(manifest.taskId, solve)));
       }),
     ),
   );

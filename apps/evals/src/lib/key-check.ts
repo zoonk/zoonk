@@ -13,9 +13,10 @@ const solver = hashJson({ instructions: keyFlawsPrompt, model: SOLVER_MODEL });
 
 const solvedSchema = z.object({
   costUsd: z.number().nonnegative(),
-  input: z.string(),
   keyFlaws: z.array(keyFlawSchema),
 });
+
+export type KeySolve = { locators: string[]; output: string; prompt: string };
 
 export function keyFlawsFor(locators: string[] | undefined) {
   return locators?.length
@@ -23,39 +24,23 @@ export function keyFlawsFor(locators: string[] | undefined) {
     : z.array(keyFlawSchema).length(0);
 }
 
-export function keySolveFile({
-  outputHash,
-  prompt,
-  taskId,
-}: {
-  outputHash: string;
-  prompt: string;
-  taskId: string;
-}) {
+/** A solve is stored by everything it reads, so a stored one is always the answer to this solve. */
+export function keySolveFile(taskId: string, { locators, output, prompt }: KeySolve) {
   return path.join(
     process.cwd(),
     "eval-results",
     "key-solves",
     taskId,
-    `${hashJson({ outputHash, prompt, solver })}.json`,
+    `${hashJson({ locators, output, prompt, solver })}.json`,
   );
 }
 
-export async function solveAnswerKeys({
-  file,
-  locators,
-  output,
-  prompt,
-}: {
-  file: string;
-  locators: string[];
-  output: string;
-  prompt: string;
-}) {
-  const input = hashJson({ locators, output, prompt });
+export async function solveAnswerKeys({ taskId, ...solve }: KeySolve & { taskId: string }) {
+  const { locators, output, prompt } = solve;
+  const file = keySolveFile(taskId, solve);
   const saved = await readOptional(file, solvedSchema);
 
-  if (saved?.input === input) {
+  if (saved) {
     return { costUsd: 0, keyFlaws: saved.keyFlaws };
   }
 
@@ -78,6 +63,6 @@ export async function solveAnswerKeys({
     usage: toTokenUsage(result.usage),
   });
 
-  await writeRecord(file, solvedSchema, { costUsd, input, keyFlaws }, true);
+  await writeRecord(file, solvedSchema, { costUsd, keyFlaws }, true);
   return { costUsd, keyFlaws };
 }

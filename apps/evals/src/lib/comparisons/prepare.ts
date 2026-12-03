@@ -354,7 +354,7 @@ async function freeze(options: PrepareOptions) {
     ? [[], 0]
     : await Promise.all([
         forecastReads(selection, slots, blobs, Boolean(incumbent), generate),
-        forecastKeySolves({ generate, manifest: selection, slots }),
+        forecastKeySolves({ generate, manifest: selection, outputs: blobs, slots, task }),
       ]);
 
   confirmForecast({
@@ -434,7 +434,13 @@ async function checkPendingGeneration({
 
   const [byReader, answerKeys] = await Promise.all([
     forecastReads(frozen, runs, blobs, Boolean(frozen.variants.incumbent), true),
-    forecastKeySolves({ generate: true, manifest: frozen, slots: runs }),
+    forecastKeySolves({
+      generate: true,
+      manifest: frozen,
+      outputs: blobs,
+      slots: runs,
+      task: options.task,
+    }),
   ]);
 
   confirmForecast({

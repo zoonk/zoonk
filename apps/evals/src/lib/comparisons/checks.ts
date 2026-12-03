@@ -4,7 +4,7 @@ import { isNearSolidImage } from "@zoonk/core/images/image-quality";
 import z from "zod";
 import { runInOrder } from "../concurrency";
 import { checkImageEdges } from "../image-edges";
-import { keySolveFile, solveAnswerKeys } from "../key-check";
+import { type KeySolve, solveAnswerKeys } from "../key-check";
 import { type CodeCheckResult, type RegisteredTask } from "../types";
 import { uncheckedAnswerKeys } from "./decision";
 import { hash } from "./identity";
@@ -37,7 +37,7 @@ export function checkFile(
   );
 }
 
-export function keySolvePrompt(frozen: Manifest["cases"][number]) {
+function keySolvePrompt(frozen: Manifest["cases"][number]) {
   return JSON.stringify({
     expectations: frozen.expectations,
     id: frozen.id,
@@ -46,27 +46,52 @@ export function keySolvePrompt(frozen: Manifest["cases"][number]) {
   });
 }
 
-async function solveKeys({
-  checks,
-  locators,
-  outputHash,
-  prompt,
-  taskId,
+/** What an answer-key solve reads, from the output's local code checks; null when it has no keys. */
+export async function keySolveFor({
+  check,
+  frozen,
+  output,
 }: {
-  checks: CodeCheckResult;
-  locators: string[];
-  outputHash: string;
-  prompt: string;
-  taskId: string;
+  check: RegisteredTask["codeChecks"];
+  frozen: Manifest["cases"][number];
+  output: string;
+}): Promise<KeySolve | null> {
+  if (!check) {
+    return null;
+  }
+
+  return keySolveFrom(await runCodeChecks({ check, frozen, output }), frozen);
+}
+
+function runCodeChecks({
+  check,
+  frozen,
+  output,
+}: {
+  check: NonNullable<RegisteredTask["codeChecks"]>;
+  frozen: Manifest["cases"][number];
+  output: string;
 }) {
-  return locators.length === 0
-    ? { costUsd: 0, keyFlaws: [] }
-    : solveAnswerKeys({
-        file: keySolveFile({ outputHash, prompt, taskId }),
-        locators,
+  return check({
+    output,
+    testCase: {
+      expectations: frozen.expectations,
+      expected: frozen.expected,
+      id: frozen.id,
+      language: frozen.language,
+      userInput: frozen.input,
+    },
+  } as never);
+}
+
+function keySolveFrom(checks: CodeCheckResult, frozen: Manifest["cases"][number]) {
+  return checks.keyFlawLocators?.length
+    ? {
+        locators: checks.keyFlawLocators,
         output: checks.keySolveOutput ?? checks.judgedOutput,
-        prompt,
-      });
+        prompt: keySolvePrompt(frozen),
+      }
+    : null;
 }
 
 export async function checkRuns(task: RegisteredTask | null, comparison: Comparison) {
@@ -100,13 +125,6 @@ export async function checkRuns(task: RegisteredTask | null, comparison: Compari
     if (!frozen) {
       throw new Error("Missing frozen case.");
     }
-
-    const testCase = {
-      expectations: frozen.expectations,
-      id: frozen.id,
-      language: frozen.language,
-      userInput: frozen.input,
-    };
 
     await runInOrder(["incumbent", "challenger"] as const, async (side) => {
       const slot = run[side];
@@ -158,10 +176,7 @@ export async function checkRuns(task: RegisteredTask | null, comparison: Compari
         return;
       }
 
-      const checks = await check({
-        output,
-        testCase: { ...testCase, expected: frozen.expected },
-      } as never);
+      const checks = await runCodeChecks({ check, frozen, output });
 
       if (!complete) {
         const blockingProblems =
@@ -203,13 +218,11 @@ export async function checkRuns(task: RegisteredTask | null, comparison: Compari
         return;
       }
 
-      const { keyFlaws, costUsd } = await solveKeys({
-        checks,
-        locators,
-        outputHash: slot.hash,
-        prompt: keySolvePrompt(frozen),
-        taskId: task.id,
-      });
+      const solve = keySolveFrom(checks, frozen);
+
+      const { keyFlaws, costUsd } = solve
+        ? await solveAnswerKeys({ ...solve, taskId: task.id })
+        : { costUsd: 0, keyFlaws: [] };
 
       await writeRecord(`${prefix}-keys.json`, checkSchema, {
         ...base,
