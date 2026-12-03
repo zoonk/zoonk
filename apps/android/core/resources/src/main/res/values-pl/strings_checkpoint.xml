@@ -43,7 +43,7 @@
   "checkpoint_removed_title": "bf86265b5987155b564d1d395a0bee3e2862f2e32a3a6c8c808648997002595a",
   "checkpoint_retry_after_lessons": "894e7b136cc2bef212e0fa477a62e841e9208559e9087ce0fbfbe3acc81dd1b3",
   "checkpoint_retry_tomorrow": "79c52b04e15e65ec1ee170e2e1d61d729b7d8e1aa08a95e9965b4db8e1b4bdec",
-  "checkpoint_review": "1f56a0aa0ca5270860ab4324a6b9443bc12239bc0f2f529982527e0140038a71",
+  "checkpoint_review": "6515396a8a696f316ea32202bb1a91241cc539bc3120fd435dfc11940216c6fb",
   "checkpoint_rewards": "179b94bb09d317eed2a848ef43cf678b8cff7d855e7171542a075cfa5d69f586",
   "checkpoint_right_of": "60b4a1da0782e9d0ec1a65a5f1299c6199e9b3ec8fe8851d31e7bcc398702598",
   "checkpoint_right_to_win": "b2a662e62272da839bd69b5c78570db7c884d6d09698507860b8bb1f41b8a2bd",
@@ -131,7 +131,8 @@
     <!-- %1$s is the next phase's name. -->
     <string name="checkpoint_next_phase_open">Kolejny etap jest już dostępny: %1$s.</string>
     <string name="checkpoint_answers">Odpowiedzi</string>
-    <string name="checkpoint_review">Zobacz odpowiedzi</string>
+    <!-- Button on a finished challenge: opens its questions with the right answers and why. -->
+    <string name="checkpoint_review">Powtórz materiał</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game. -->
     <string name="checkpoint_hit">Trafienie!</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game. -->

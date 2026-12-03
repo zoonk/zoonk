@@ -190,13 +190,16 @@ function Days() {
   );
 }
 
-export function ExamHero() {
+export function ExamHero({ titleEnd }: { titleEnd: React.ReactNode }) {
   const { exam } = useExamScreen();
 
   return (
     <DetailHero>
       <DetailHeroText className="gap-6">
-        <DetailTitle>{exam.examName}</DetailTitle>
+        <div className="flex items-center justify-between gap-3">
+          <DetailTitle>{exam.examName}</DetailTitle>
+          {titleEnd}
+        </div>
         <Days />
         <DateTag />
       </DetailHeroText>

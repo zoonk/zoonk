@@ -290,13 +290,8 @@ function BuddyAside() {
 
 export function LessonAside() {
   const t = useExtracted();
-  const { lesson, slots } = useLessonPlayerConfig();
+  const { lesson } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
-
-  // The host's moment draws its own panel over this rail, such as the day's lessons.
-  if (state.phase === "completed" && slots.completion) {
-    return <TaskAside label={t("Help with this screen")} />;
-  }
 
   if (state.phase === "completed" && lesson.summary) {
     return (

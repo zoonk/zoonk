@@ -56,12 +56,12 @@ function ColumnLabel({ children, className }: { children?: React.ReactNode; clas
   );
 }
 
-const COLUMN_CLASS = "flex min-w-3 shrink basis-12";
+const COLUMN_CLASS = "flex shrink basis-12";
 
 const COLUMN_BODY_CLASS = "group/column flex w-full flex-col items-center gap-1.5 outline-none";
 
 const BAR_CLASS =
-  "relative flex h-24 w-full items-end overflow-hidden rounded-lg transition-[outline] group-focus-visible/column:outline-ring/60 group-focus-visible/column:outline-3 group-hover/column:brightness-95";
+  "relative flex h-24 w-full min-w-3 items-end overflow-hidden rounded-lg transition-[outline] group-focus-visible/column:outline-ring/60 group-focus-visible/column:outline-3 group-hover/column:brightness-95";
 
 function TakenColumn({ labeled, mock }: { labeled: boolean; mock: ExamMockSummary }) {
   const t = useExtracted();
