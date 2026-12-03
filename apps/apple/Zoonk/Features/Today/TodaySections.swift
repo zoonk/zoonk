@@ -11,16 +11,14 @@ struct TodayUpNextSection: View {
   var body: some View {
     Section {
       ForEach(Array(view.upNextLessons.enumerated()), id: \.offset) { index, lesson in
-        let row = HStack(alignment: .firstTextBaseline, spacing: 12) {
+        let amount = Text(studyDuration(minutes: lesson.minutes))
+        let loading = index == 0 && busy == .upNextLesson
+        let row = ListRow(
+          Text(lesson.title), valuePart: loading ? .glyphs : .text(amount)
+        ) {
           KindMark(kind: .lesson)
-            .frame(minWidth: 20)
-          Text(lesson.title)
-            .typeStyle(.rowTitle)
-          Spacer(minLength: 8)
-          Text(studyDuration(minutes: lesson.minutes))
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
-            .coveredBySpinner(index == 0 && busy == .upNextLesson, alignment: .trailing)
+        } trailing: {
+          amount.coveredBySpinner(loading, alignment: .trailing)
         }
 
         if index == 0 {

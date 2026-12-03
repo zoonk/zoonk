@@ -709,6 +709,7 @@ private struct ExamMocksSection: View {
       Section {
         MockColumns(exam: exam) { router.open($0) }
           .padding(.vertical, 4)
+          .layoutBlock(.graphic)
       } header: {
         SectionTitle(Text("Mock exams", tableName: "Exam", comment: "The exam's mocks")) {
           if !exam.mocks.isEmpty {

@@ -531,6 +531,7 @@ private struct SubjectReadouts: View {
 
         CoverageBar(studied: coverage.studied, known: coverage.known)
       }
+      .layoutBlock(.readout)
       .padding(.bottom, 8)
       .accessibilityElement(children: .combine)
       .listRowSeparator(.hidden)

@@ -28,6 +28,7 @@ struct PreferencesView: View {
           BuddyCard(preferences: preferences) {
             isEditingBuddy = true
           }
+          .layoutBlock(.card)
         }
       }
 
