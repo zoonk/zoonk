@@ -20,7 +20,7 @@ Write `translationKeep` the same way for `translationCandidates`.
 
 Keep a candidate that a native teacher of its language would accept as a correct answer: grammatical, something a native speaker says in everyday speech, and with the same meaning as the lesson's own order. Drop an order that is ungrammatical, that native speakers don't say, or that changes the meaning.
 
-- **The same meaning:** the same doer and object, each word in the same clause, and the same thing covered by a negation or "only".
+- **The same meaning:** the same doer and object, each word in the same clause, and the same thing covered by a negation or "only". A word that moves into or out of a clause opened by a word like "when", "if" or "because" changes the meaning: it swaps which part is the time, condition or reason and which is the main statement.
 - **Two readings:** when the lesson's sentence can be read two ways, as when "only" could limit different words, drop an order that keeps just one of the readings: it no longer says what the lesson's sentence says.
 - **Questions:** a question stays a question in the form its language uses. When the lesson's sentence uses that form, drop a candidate built as a statement that only the question mark or a rising voice makes a question.
 - **Everyday speech:** a phrase moved to the front is fine when native speakers really say it that way in conversation. Drop an order that sounds literary, poetic, or only fits when contrasting with something the sentence doesn't mention.
