@@ -110,7 +110,7 @@ struct PracticeBarVerdict<End: View>: View {
       }
 
       if let reason {
-        VerdictBarReason(lineLimit: wholeReason ? nil : 4) { LessonRichText(reason) }
+        VerdictBarReason { LessonRichText(reason) }
       }
 
       if let explain {
