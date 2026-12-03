@@ -18,7 +18,7 @@ struct DuelIntroStage: View {
   private var won: Bool { challenge.status == .done }
 
   var body: some View {
-    DuelStage(
+    Stage(
       title: won
         ? LocalizedStringResource(
           "You beat the Trickster!", table: "Practice", comment: "A won Trickster duel.")
@@ -28,7 +28,7 @@ struct DuelIntroStage: View {
         ? Text("Rematch", tableName: "Practice", comment: "Over a challenge's second go") : nil
     ) {
       him
-        .frame(width: DuelStageSize.object, height: DuelStageSize.object)
+        .frame(width: DuelArtSize.object, height: DuelArtSize.object)
     } readouts: {
       VStack(spacing: 24) {
         shield
