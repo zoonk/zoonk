@@ -141,7 +141,7 @@ private fun RhythmTapperActivity(props: ActivityProps) {
     }
 
     ActivityCanvas(gap = 16.dp) {
-        if (!props.isChecked && (device.delay == DeviceDelay.Unset || isCheckingSound)) {
+        if (!props.isChecked && (isCheckingSound || (device.delay == DeviceDelay.Unset && props.answer.rhythm == null))) {
             SoundCheckPanel(
                 check = check,
                 onDone = {
