@@ -269,7 +269,7 @@ internal fun GuessHookView(
             if (part.showsScreen) {
                 Column(verticalArrangement = Arrangement.spacedBy(QUESTION_SPACING)) {
                     if (marking != null) IdeaStrip(marking.map, step.marks)
-                    Eyebrow(stringResource(R.string.player_guess_chip), icon = R.drawable.ic_auto_awesome)
+                    Eyebrow(stringResource(R.string.player_guess_chip), icon = R.drawable.ic_casino)
                 }
             }
         },
