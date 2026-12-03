@@ -63,9 +63,13 @@ struct Story: View {
 
   private static let opening = -1
 
-  private struct Position: Equatable {
+  struct Position: Equatable {
     var index: Int
     var arrives: Bool
+
+    func limited(to last: Int) -> Self {
+      index <= last ? self : Self(index: last, arrives: false)
+    }
   }
 
   private var hasEnd: Bool { end != nil }
@@ -86,7 +90,7 @@ struct Story: View {
   }
 
   var body: some View {
-    let position = position ?? start
+    let position = (position ?? start).limited(to: last)
 
     content(position)
       .task {
@@ -100,6 +104,9 @@ struct Story: View {
       }
       .onChange(of: position.index) {
         AccessibilityNotification.ScreenChanged().post()
+      }
+      .onChange(of: last) { _, last in
+        self.position = self.position?.limited(to: last)
       }
       .sheet(item: $certificateShown) { certificate in
         CertificateSheet(code: certificate.id)

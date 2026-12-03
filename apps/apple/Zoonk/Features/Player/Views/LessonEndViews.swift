@@ -95,7 +95,8 @@ struct LessonCompletionView: View {
   /// A day's lesson over the session, with nothing of its own to lead to, leaves its story to the
   /// session, which ends it on Up next.
   private func handsStory(_ summary: LessonCompletionSummary) -> BlockMoment? {
-    guard let moment = summary.block, !hasOwnLeads, router.tasks.dropLast().last == .session
+    guard let moment = summary.block, summary.placementOffer == nil, planReveal == nil,
+      guestEnding == nil, router.tasks.dropLast().last == .session
     else { return nil }
 
     return moment
@@ -139,12 +140,8 @@ struct LessonCompletionView: View {
   }
 
   private var hasLeads: Bool {
-    block?.testChapterID != nil || hasOwnLeads
-  }
-
-  /// What only the lesson's end offers; Up next offers the chapter's test itself.
-  private var hasOwnLeads: Bool {
-    (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
+    block?.testChapterID != nil
+      || (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
       || planReveal != nil || guestEnding != nil
   }
 
