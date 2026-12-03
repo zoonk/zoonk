@@ -271,13 +271,15 @@ final class CheckpointDuelTests: XCTestCase {
     var payload = try XCTUnwrap(
       JSONSerialization.jsonObject(with: Data(studyBlockCompletionJSON.utf8)) as? [String: Any])
     payload["story"] = [
+      "completionId": "00000000-0000-4000-8000-000000000001",
+      "version": 1,
       "beats": [
         [
           "kind": "done", "id": "recap", "taskKind": "checkpoint", "brainPower": 13, "correct": 2,
-          "total": 3, "seconds": 60,
+          "total": 3, "seconds": 60, "netScore": NSNull(),
         ],
         ["kind": "level", "id": "level", "brainPower": 400, "color": "yellow", "level": 2],
-      ]
+      ],
     ]
     let completion = try JSONDecoder().decode(
       Components.Schemas.StudyBlockCompletion.self,
