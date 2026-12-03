@@ -2722,7 +2722,7 @@ msgstr "Tu as gagné"
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "Uq2vNC"
 msgid "The Trickster won"
-msgstr "Victoire du Farceur"
+msgstr "Le Farceur a gagné"
 
 #. Right answers the learner still needs to beat the Trickster.
 #: src/checkpoints/duel-aside.tsx

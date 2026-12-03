@@ -2722,7 +2722,7 @@ msgstr "승리"
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "Uq2vNC"
 msgid "The Trickster won"
-msgstr "트릭스터가 이겼어요"
+msgstr "트릭스터 승리"
 
 #. Right answers the learner still needs to beat the Trickster.
 #: src/checkpoints/duel-aside.tsx
