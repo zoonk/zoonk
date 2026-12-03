@@ -91,6 +91,7 @@ export default async function HomePage() {
               example={goals["exam-prep"]}
               examples={examples}
               id="goal"
+              note={t("Start free, no account needed.")}
             />
           </div>
         </div>
@@ -99,8 +100,7 @@ export default async function HomePage() {
       <footer className={cn(PUBLIC_CONTAINER_CLASS, "text-muted-foreground text-sm")}>
         {/* A phone's start bar would cover the footer's line. */}
         <PageStartMark />
-        <div className="flex flex-col items-center gap-x-6 pb-4 text-center sm:flex-row sm:flex-wrap sm:justify-center">
-          <p className="flex min-h-11 items-center">{t("Start free, no account needed.")}</p>
+        <div className="pb-4">
           <FooterLine centered pathname="/" />
         </div>
       </footer>
