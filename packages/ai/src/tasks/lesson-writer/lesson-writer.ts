@@ -67,7 +67,7 @@ const [defaultModel, sharedLessonModel] = WRITER_MODELS;
  * a wrong fact in a check (one with no correct option) to Terra's 1, so it can't win a personal
  * lesson. On those lessons (`neon-low-vs-opus`), Gemini 4 Neon at low reasoning cost $117/1k to
  * Opus's $229/1k with 31 weighted problems to 35 and about even accuracy, but both reader families
- * found Opus more engaging (41 to 10), and the owner's blind read of the 8 unresolved cases picked
+ * found Opus more engaging (40 to 10), and the owner's blind read of the 8 unresolved cases picked
  * Opus in 5, Neon in none and tied 3, mostly for clearer language, so Opus keeps writing.
  * On 18 shared lessons (18 Nov 2026), a blind Gemini judge tied GPT-6.2 Sol with Opus (+0.05 for
  * Opus, ±0.33; Opus more engaging, Sol better checks) at $41/1k against $201/1k and half the wait,
