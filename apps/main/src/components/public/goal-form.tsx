@@ -167,8 +167,21 @@ export function GoalForm({
         </GoalFieldSubmit>
       </GoalField>
 
+      {note && (
+        <p
+          className={cn(
+            "text-muted-foreground text-compact",
+            examples?.length ? "-mt-2" : "-mt-1",
+            noteClassName,
+          )}
+          id={lineId}
+        >
+          {note}
+        </p>
+      )}
+
       {examples && examples.length > 0 && (
-        <ul aria-label={t("Examples")} className="-mt-2 flex flex-col">
+        <ul aria-label={t("Examples")} className={cn("flex flex-col", note ? "-mt-1" : "-mt-2")}>
           {examples.map((item) => (
             <GoalExampleRow
               example={item}
@@ -179,12 +192,6 @@ export function GoalForm({
             />
           ))}
         </ul>
-      )}
-
-      {note && (
-        <p className={cn("text-muted-foreground text-compact -mt-1", noteClassName)} id={lineId}>
-          {note}
-        </p>
       )}
     </div>
   );

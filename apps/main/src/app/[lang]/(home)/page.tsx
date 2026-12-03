@@ -96,6 +96,7 @@ export default async function HomePage() {
               examples={examples}
               id="goal"
               note={t("Start free, no account needed.")}
+              noteClassName="text-center sm:text-end"
             />
           </div>
         </div>
