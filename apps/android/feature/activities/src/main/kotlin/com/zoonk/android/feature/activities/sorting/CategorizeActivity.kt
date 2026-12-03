@@ -555,13 +555,15 @@ private fun CardRow(
     correction: String? = null,
     trailing: @Composable () -> Unit,
 ) {
+    val nameStyle = MaterialTheme.typography.bodyMedium
+    val firstLine = with(LocalDensity.current) { nameStyle.lineHeight.toDp() }
     Row(
         modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            RichInlineText(item.text, style = MaterialTheme.typography.bodyMedium)
+            RichInlineText(item.text, style = nameStyle)
             if (others.isNotEmpty()) {
                 // The tallest possible correction holds the room before Check, including when a label wraps.
                 Box {
@@ -579,7 +581,7 @@ private fun CardRow(
                 }
             }
         }
-        trailing()
+        Box(Modifier.heightIn(min = firstLine), contentAlignment = Alignment.Center) { trailing() }
     }
 }
 

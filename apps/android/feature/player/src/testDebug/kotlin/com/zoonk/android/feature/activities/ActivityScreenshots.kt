@@ -171,6 +171,13 @@ class ActivityScreenshots {
     fun tablet() = capture("tablet")
 
     @Test
+    @Config(qualifiers = "w1280dp-h1600dp-land-xhdpi")
+    fun categorizeTabletAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("tablet-font200", filter = "^categorize")
+    }
+
+    @Test
     @Config(qualifiers = "w320dp-h2400dp-xxhdpi")
     fun narrowPhoneAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
