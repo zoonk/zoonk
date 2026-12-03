@@ -241,10 +241,6 @@ struct LessonStageView: View {
             .onChange(of: shown) { old, shown in
               guard let shown else { return }
 
-              withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
-                scroll.scrollTo(Self.turnId, anchor: .bottom)
-              }
-
               if old?.verdict.name != shown.verdict.name || old?.step.id != shown.step.id {
                 announce(shown, step: step)
               }
