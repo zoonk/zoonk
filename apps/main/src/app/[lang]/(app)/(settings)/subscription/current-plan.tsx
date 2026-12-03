@@ -150,7 +150,7 @@ export async function CurrentPlan({
     <Page>
       <SectionPageHeader title={t("Subscription")} />
 
-      <div className="flex w-full max-w-xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <section
           aria-labelledby={PLUS_TITLE_ID}
           className={cn(SURFACE_CLASS, PLAN_CARD_CLASS, "gap-5")}
@@ -171,11 +171,12 @@ export async function CurrentPlan({
           )}
         </section>
 
+        {subscription.provider !== "stripe" && (
+          <ManagedSourceRow provider={subscription.provider} />
+        )}
+        {web && <WebsiteRow action={<WebAction planEnding={state === "ending"} web={web} />} />}
+
         <ListGroup>
-          {subscription.provider !== "stripe" && (
-            <ManagedSourceRow provider={subscription.provider} />
-          )}
-          {web && <WebsiteRow action={<WebAction planEnding={state === "ending"} web={web} />} />}
           <SheetRow
             icon={<ListChecksIcon aria-hidden="true" />}
             title={t("What's included")}
