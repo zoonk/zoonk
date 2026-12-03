@@ -63,6 +63,7 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.components.markSize
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
@@ -844,7 +845,7 @@ internal fun CheckpointRow(
             )
         },
         onClick = planItemId?.let { { links.challenge(it) } },
-        leading = { PhaseCheckpointMark(page, Modifier.size(markSize())) },
+        leading = { PhaseCheckpointMark(page, Modifier.size(rowMarkSize())) },
         meta =
             trailing?.let { { TrailingText(it) } },
     )
