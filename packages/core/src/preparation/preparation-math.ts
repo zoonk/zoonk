@@ -30,7 +30,7 @@ export function getSkillImportance({
 
 export type UnseenAnswer = { answeredAt: Date; isCorrect: boolean; skillId: string };
 
-export type MockResult = { correct: number; endedAt: Date; total: number };
+export type MockResult = { correct: number; endedAt: Date; planItemId?: string; total: number };
 
 export type PreparationTestKind = "fullReviews" | "mockExams" | "weeklyChallenges";
 
@@ -195,9 +195,22 @@ function getMocks({
   kind: PreparationTestKind;
   mocks: readonly MockResult[];
 }) {
+  const seen = new Set<string>();
+
   const taken = mocks
     .filter((mock) => mock.total > 0 && mock.endedAt.getTime() <= asOf.getTime())
-    .toSorted((a, b) => b.endedAt.getTime() - a.endedAt.getTime());
+    .toSorted((a, b) => b.endedAt.getTime() - a.endedAt.getTime())
+    .filter(({ planItemId }) => {
+      if (planItemId && seen.has(planItemId)) {
+        return false;
+      }
+
+      if (planItemId) {
+        seen.add(planItemId);
+      }
+
+      return true;
+    });
 
   const scores = taken.slice(0, RECENT_MOCKS).map((mock) => mock.correct / mock.total);
 

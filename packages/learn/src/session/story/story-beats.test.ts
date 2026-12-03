@@ -6,6 +6,7 @@ import {
   type StoryBeat,
   getBeatSound,
   getBlockStoryBeats,
+  getEarnedBeats,
   getLessonStoryBeats,
 } from "./story-beats";
 
@@ -105,6 +106,18 @@ describe(getBlockStoryBeats, () => {
     expect(kinds(tell())).toStrictEqual(["done"]);
   });
 
+  it("preserves the certificate acknowledgement on a stored lesson story", () => {
+    const certificate: StoryBeat = {
+      certificate: CERTIFICATE,
+      code: CERTIFICATE.code,
+      id: `certificate:${CERTIFICATE.code}`,
+      kind: "certificate",
+      shownAt: null,
+    };
+
+    expect(tell({ story: story([DONE, certificate]) })).toStrictEqual([DONE, certificate]);
+  });
+
   it("reads an older response's fields as the same story, in the story's order", () => {
     const beats = tell({
       ceremony: { id: MILESTONE_ID, key: "pixel", kind: "glasses", shownAt: null },
@@ -130,6 +143,7 @@ describe(getBlockStoryBeats, () => {
     expect(beats.find((beat) => beat.kind === "certificate")).toMatchObject({
       certificate: CERTIFICATE,
       code: CERTIFICATE.code,
+      shownAt: null,
     });
   });
 
@@ -194,6 +208,33 @@ describe(getBlockStoryBeats, () => {
 
     expect(done).toMatchObject({ netScore: 3, seconds: null, taskKind: "practice", total: 6 });
   });
+});
+
+describe(getEarnedBeats, () => {
+  it.each([null, "2026-12-02T09:00:00.000Z"])(
+    "carries the certificate acknowledgement from award fields (%s)",
+    (shownAt) => {
+      const certificate = { ...CERTIFICATE, shownAt };
+
+      expect(
+        getEarnedBeats({
+          ceremony: null,
+          certificates: [certificate],
+          id: "mock",
+          missions: null,
+          reached: NOTHING_REACHED,
+        }),
+      ).toStrictEqual([
+        {
+          certificate,
+          code: certificate.code,
+          id: `certificate:${certificate.code}`,
+          kind: "certificate",
+          shownAt,
+        },
+      ]);
+    },
+  );
 });
 
 describe(getLessonStoryBeats, () => {

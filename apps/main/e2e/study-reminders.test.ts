@@ -100,6 +100,12 @@ test.describe("Study reminders", () => {
       .poll(() => readReminder(user.id))
       .toMatchObject({ emailOn: true, offeredAt: expect.any(Date), time: "20:30" });
 
+    await page.getByRole("button", { name: "Previous screen" }).click();
+    await expect(remind).toHaveCount(0);
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await expect(remind).toBeChecked();
+    await expect(page.getByLabel("Reminder time")).toHaveValue("20:30");
+
     await page.context().close();
   });
 

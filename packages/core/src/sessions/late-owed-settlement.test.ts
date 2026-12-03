@@ -8,6 +8,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { getBeltStartBrainPower } from "@zoonk/utils/belt-level";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   cleanupTestCalls,
@@ -24,12 +25,13 @@ import { settleSessionDay } from "./_utils/settle-session-day";
 import { toBlockPayload } from "./block-payload";
 import { BRAIN_POWER_BONUS } from "./brain-power";
 import { finishStudyBlock } from "./finish-study-block";
-import { type MissionCompletionSource } from "./missions/settle-missions";
+import { type MissionCompletionSource, settleMissions } from "./missions/settle-missions";
 import { settleOwedSessionDay } from "./settle-owed-session-day";
 import { startStudyBlock } from "./start-study-block";
 
 // The follow-up's timing can't be produced on demand, so it runs inside the request's settlement.
 vi.mock("./_utils/settle-session-day", { spy: true });
+vi.mock("./missions/settle-missions", { spy: true });
 
 async function learner() {
   freezeClock();
@@ -122,6 +124,50 @@ describe("an earlier block's owed settlement that runs late", () => {
 
     await expect(finishStudyBlock(finishLast)).resolves.toMatchObject({
       completion: { completedMissions: ["practice"], fullMeal: FULL_MEAL, sessionCompleted: true },
+      status: "ready",
+    });
+  });
+
+  it("keeps the belt in the block's story when the day settlement races the full meal payment", async () => {
+    const { goal, user } = await learner();
+
+    const session = await today({
+      goalId: goal.id,
+      picks: [{ anchor: { blockKind: "practice" }, kind: "practice", total: 1 }],
+      userId: user.id,
+    });
+
+    const block = await practiceBlock(session.id);
+    const request = await play({ blockId: block.id, sessionId: session.id });
+    const before = getBeltStartBrainPower("yellow") - BRAIN_POWER_BONUS.fullMeal / 2;
+
+    await prisma.userProgress.upsert({
+      create: { totalBrainPower: before, userId: user.id },
+      update: { totalBrainPower: before },
+      where: { userId: user.id },
+    });
+
+    const { settleMissions: settle } = await vi.importActual<{
+      settleMissions: typeof settleMissions;
+    }>("./missions/settle-missions");
+
+    vi.mocked(settleMissions).mockImplementationOnce(async (input) => {
+      // The finishing request has paid the full meal, but has not awarded its milestones yet.
+      await expect(settle(input)).resolves.toMatchObject({ fullMealPaid: true });
+      return settle(input);
+    });
+
+    await runOwedFirst({ blockId: block.id, sessionId: session.id, userId: user.id });
+
+    await expect(finishStudyBlock(request)).resolves.toMatchObject({
+      completion: {
+        fullMeal: FULL_MEAL,
+        story: {
+          beats: expect.arrayContaining([
+            expect.objectContaining({ key: "yellow", kind: "milestone", milestoneKind: "belt" }),
+          ]),
+        },
+      },
       status: "ready",
     });
   });

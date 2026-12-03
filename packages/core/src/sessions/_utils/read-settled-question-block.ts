@@ -17,7 +17,8 @@ type SettledQuestionBlock =
 /** Read-only replay of stored rewards; must not write or pay them again. */
 export async function readSettledQuestionBlock(owned: SettleInput): Promise<SettledQuestionBlock> {
   const prepared = await prepareQuestionBlock(owned);
-  const reward = readBlockPayload(owned.block).milestoneReward;
+  const payload = readBlockPayload(owned.block);
+  const reward = payload.milestoneReward;
 
   if (typeof prepared === "string" || !reward) {
     return { status: "blockFinished" };
@@ -32,6 +33,7 @@ export async function readSettledQuestionBlock(owned: SettleInput): Promise<Sett
       checkpoint: prepared.checkpoint,
       correct: prepared.correct,
       energy: null,
+      payload,
       topHyperdrive: prepared.scored.topLevel,
       total: prepared.own.length,
     },

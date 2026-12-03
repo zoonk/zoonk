@@ -17,14 +17,13 @@ import { finishStudyBlock } from "../sessions/finish-study-block";
 import { loadMissionMomentFacts } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
 import { type ProgressCelebration } from "../sessions/progress-celebration";
-import { doneBeat } from "../sessions/story-facts";
 import { getSession } from "../users/get-session";
 import { findPracticeMock, mockMistakeWhere } from "./_utils/mock-practice";
 import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice-block";
 import { readPracticeMistakeId } from "./_utils/practice-claim";
 import { hasPracticeRemaining } from "./_utils/practice-entries";
-import { loadPracticeAnswers, readFixedMistakeIds } from "./_utils/practice-runs";
-import { settleLockedPracticeRun } from "./_utils/settle-practice-run";
+import { loadPracticeAnswers, loadRecordedBlockPractice } from "./_utils/practice-runs";
+import { getPracticeStoryOpening, settleLockedPracticeRun } from "./_utils/settle-practice-run";
 import { type MistakePracticeFinishInput } from "./contract";
 import { getPracticeTimeZone } from "./mistake-availability";
 
@@ -55,9 +54,18 @@ async function resolveGoal(goalId: string | undefined): Promise<Goal | "notFound
   return owned.status === "ready" ? owned.goal : "notFound";
 }
 
-function settlePracticeRun(input: Parameters<typeof settleLockedPracticeRun>[1]) {
+function settlePracticeRun({
+  block,
+  ...input
+}: Parameters<typeof settleLockedPracticeRun>[1] & {
+  block: Awaited<ReturnType<typeof findPracticeBlock>>;
+}) {
   return writeLearnerChange({ userId: input.userId }, async (tx) => {
-    const result = await settleLockedPracticeRun(tx, input);
+    const answers = block
+      ? await loadRecordedBlockPractice(tx, block.block, input.userId)
+      : input.answers;
+
+    const result = await settleLockedPracticeRun(tx, { ...input, answers });
     return result.counted ? result : unchanged(result);
   });
 }
@@ -139,26 +147,11 @@ async function buildPracticeStory({
   settled: Awaited<ReturnType<typeof settlePracticeRun>>;
   userId: string;
 }): Promise<CompletionStory> {
-  const { answers, block } = scope;
-  const { completedAt, result, runAnswers, runId, storyProgress } = settled;
+  const { answers } = scope;
+  const { completedAt, runId, storyProgress } = settled;
   const missionMoment = missionFacts?.moment ?? null;
-  const completionId = block ? scope.practiceId : (runId ?? scope.practiceId);
-
-  const practiced = [
-    ...new Map([...runAnswers, ...answers].map((answer) => [answer.id, answer])).values(),
-  ];
-
-  const opening = {
-    ...doneBeat({
-      brainPower: result.brainPower,
-      completionId,
-      correct: practiced.filter(({ isCorrect }) => isCorrect).length,
-      seconds: runId ? result.seconds : null,
-      taskKind: "practice",
-      total: practiced.length,
-    }),
-    mistakesFixed: new Set(practiced.flatMap(({ answer }) => readFixedMistakeIds(answer))).size,
-  };
+  const completionId = runId ?? scope.practiceId;
+  const opening = getPracticeStoryOpening({ answers, completionId, settled });
 
   const earnedStory = await assembleStory(prisma, {
     bonusReward: missionFacts?.fullMealReward,
@@ -192,7 +185,7 @@ async function finishPracticeBlock({
   timeZone: string;
   unplayableMistakeIds?: string[];
   userId: string;
-}): Promise<StudyCompletionQueue | null> {
+}) {
   await markUncheckedBlockMistakes({
     blockId: block.block.id,
     mistakeIds: unplayableMistakeIds,
@@ -205,7 +198,7 @@ async function finishPracticeBlock({
     sessionId: block.session.id,
   });
 
-  return finished.status === "ready" ? studyCompletionQueueSchema.parse(finished.completion) : null;
+  return finished.status === "ready" ? finished.completion : null;
 }
 
 /** Send every answer so far after each answer and once more with ended=true on stop; retries count only fresh answers. */
@@ -228,11 +221,17 @@ export async function finishMistakePractice(
   const { answers, block, goal } = scope;
   const timeZone = await getPracticeTimeZone({ goal, timeZone: input.timeZone, userId });
 
-  const settled = await settlePracticeRun({ answers, goalId: goal?.id ?? null, timeZone, userId });
+  const settled = await settlePracticeRun({
+    answers,
+    block,
+    goalId: goal?.id ?? null,
+    timeZone,
+    userId,
+  });
 
   const { counted, progress, result, runId, storyProgress } = settled;
 
-  const queue = block
+  const completion = block
     ? await finishPracticeBlock({
         block,
         timeZone,
@@ -274,7 +273,10 @@ export async function finishMistakePractice(
     source ? loadMissionMomentFacts({ source, timeZone, userId }) : null,
   ]);
 
-  const story = await buildPracticeStory({ missionFacts, scope, settled, userId });
+  const story =
+    completion?.story ?? (await buildPracticeStory({ missionFacts, scope, settled, userId }));
+
+  const queue = completion ? studyCompletionQueueSchema.parse(completion) : null;
 
   const missionMoment = missionFacts?.moment ?? null;
 

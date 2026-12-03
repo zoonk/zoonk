@@ -44,7 +44,7 @@ function usePromptAudioUrl(step: PlayableLibraryStep): string | null {
 }
 
 function LessonCompletion({ saves }: { saves: LessonSaves | null }) {
-  const { slots } = useLessonPlayerConfig();
+  const { slots, soundsEnabled } = useLessonPlayerConfig();
   const { actions, state } = useLessonPlayer();
   const props = useCompletionProps();
 
@@ -56,14 +56,14 @@ function LessonCompletion({ saves }: { saves: LessonSaves | null }) {
     return null;
   }
 
-  const end = { ...props, menu: <LessonHeaderEnd saves={saves} /> };
+  const end = { ...props, menu: <LessonHeaderEnd saves={saves} />, soundsEnabled };
 
   if (slots.completion) {
     return slots.completion(end);
   }
 
   const story = <LessonCompletionMoment {...end} />;
-  return slots.completionProviders ? slots.completionProviders(story) : story;
+  return slots.completionProviders ? slots.completionProviders(story, soundsEnabled) : story;
 }
 
 const cannotSave: SaveLesson = async () => null;

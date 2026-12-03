@@ -64,14 +64,14 @@ async function recordMapReview(tx: TransactionClient, input: MapFinish, lock: Pr
 
   const { planItemId } = payload;
 
-  const certificateCodes =
+  const planItem =
     planItemId && (await isPlanItemFinished(tx, { block, planItemId }))
       ? await completePlanItem(tx, { now: lock.completedAt, planItemId, userId })
-      : [];
+      : null;
 
   const storyFacts = {
     brainPower: { after: 0, before: 0 },
-    certificateCodes,
+    certificateCodes: planItem?.certificateCodes ?? [],
     energy: { after: 0, before: 0 },
     opening: doneBeat({
       brainPower: 0,

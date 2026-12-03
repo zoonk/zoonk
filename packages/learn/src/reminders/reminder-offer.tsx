@@ -19,7 +19,7 @@ export type ReminderOfferActions = {
   signUpHref: string;
 };
 
-export type ReminderClaim = "claimed" | "failed" | "unclaimed";
+type ReminderClaim = "claimed" | "failed" | "unclaimed";
 
 /**
  * Once per learner, and its answer only after the claim lands: an answer the server never heard
@@ -72,25 +72,23 @@ function RowFrame({
   );
 }
 
-function EmailRow({
-  setEmailReminder,
-  suggestedTime,
-  timeZone,
+export function useReminderAnswer({
+  actions,
+  time,
 }: {
-  setEmailReminder: ReminderOfferActions["setEmailReminder"];
-  suggestedTime: string;
-  timeZone: string;
+  actions: ReminderOfferActions | undefined;
+  time: string;
 }) {
-  const t = useExtracted();
-  const zone = useOtherZoneName(timeZone);
-  const labelId = useId();
-  const selectId = useId();
   const saveError = useChangeSaveErrorMessage();
-  const [saved, setSaved] = useState({ on: false, time: suggestedTime });
+  const [saved, setSaved] = useState({ on: false, time });
   const [asked, setAsked] = useState(saved);
   const [isSaving, startSaving] = useTransition();
 
   const save = (next: { on: boolean; time: string }) => {
+    if (!actions || isSaving) {
+      return;
+    }
+
     setAsked(next);
 
     // A time picked while the switch is off is only what turning it on would save.
@@ -100,7 +98,7 @@ function EmailRow({
     }
 
     startSaving(async () => {
-      const { data } = await safeAsync(() => setEmailReminder(next));
+      const { data } = await safeAsync(() => actions.setEmailReminder(next));
 
       if (data) {
         setSaved(next);
@@ -110,6 +108,22 @@ function EmailRow({
       }
     });
   };
+
+  return { asked, isSaving, save };
+}
+
+function EmailRow({
+  answer,
+  timeZone,
+}: {
+  answer: ReturnType<typeof useReminderAnswer>;
+  timeZone: string;
+}) {
+  const t = useExtracted();
+  const zone = useOtherZoneName(timeZone);
+  const labelId = useId();
+  const selectId = useId();
+  const { asked, isSaving, save } = answer;
 
   return (
     <RowFrame
@@ -149,30 +163,18 @@ function EmailRow({
  */
 export function ReminderRow({
   actions,
-  claim,
+  answer,
   reminder,
-  time,
 }: {
   actions: ReminderOfferActions;
-  claim: ReminderClaim;
+  answer: ReturnType<typeof useReminderAnswer>;
   reminder: StudyReminderView;
-  time: string;
 }) {
   const t = useExtracted();
   const labelId = useId();
 
-  if (claim !== "claimed") {
-    return null;
-  }
-
   if (reminder.email.address) {
-    return (
-      <EmailRow
-        setEmailReminder={actions.setEmailReminder}
-        suggestedTime={time}
-        timeZone={reminder.timeZone}
-      />
-    );
+    return <EmailRow answer={answer} timeZone={reminder.timeZone} />;
   }
 
   return (
