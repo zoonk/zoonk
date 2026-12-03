@@ -530,7 +530,6 @@ enum MockPreparing {
 
 struct MockSummaryRow: View {
   @Environment(AppRouter.self) private var router
-  @Environment(\.stacksContent) private var isStacked
   let mock: ExamMockSummary
   let blockId: String
 
@@ -538,22 +537,18 @@ struct MockSummaryRow: View {
     Button {
       router.open(.mock(blockId: blockId))
     } label: {
-      ListRow(
-        Text(MockLabels.title(number: mock.number)),
-        description: mock.shape?.kind == .area ? (mock.shape?.area).map { Text($0) } : nil
-      ) {
+      ListRow(Text(MockLabels.title(number: mock.number)), description: Text(verbatim: detail)) {
         StatusMark(status: .done)
-      } trailing: {
-        VStack(alignment: isStacked ? .leading : .trailing, spacing: 2) {
-          // A written test has no objective questions to score.
-          if mock.total > 0 {
-            Text(score)
-          }
-          Text(PlanDate.moment(mock.finishedAt, .row, weekday: true))
-        }
       }
       .disclosureChevron()
     }
+  }
+
+  private var detail: String {
+    let day = PlanDate.moment(mock.finishedAt)
+    let subject = mock.shape?.kind == .area ? mock.shape?.area : nil
+    let dateAndSubject = [day, subject].compactMap { $0 }.joinedFacts()
+    return mock.total > 0 ? "\(dateAndSubject)\n\(score)" : dateAndSubject
   }
 
   private var score: String {

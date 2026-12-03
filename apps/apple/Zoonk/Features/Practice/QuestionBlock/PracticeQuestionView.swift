@@ -342,53 +342,6 @@ enum PracticeVerdict: Equatable {
   }
 }
 
-struct PracticeFeedbackPanel<Notes: View>: View {
-  let verdict: PracticeVerdict
-  var correctAnswerText: RichInline?
-  var explanation: String?
-  var workedSteps: [String] = []
-  @ViewBuilder var notes: () -> Notes
-
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      FeedbackVerdict(Text(verdict.label), tone: verdict.tone)
-
-      if let correctAnswerText {
-        Text(PracticeAnswerText.rightAnswerLine(correctAnswerText), legibility: legibilityWeight)
-      }
-
-      if let explanation {
-        LessonTextBlocks(explanation)
-      }
-
-      if !workedSteps.isEmpty {
-        WorkedStepsView(steps: workedSteps)
-      }
-
-      notes()
-    }
-    .typeStyle(.body)
-    .feedbackPanel()
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(
-      Text(
-        "Answer feedback", tableName: "Practice", comment: "VoiceOver name of the feedback panel."))
-  }
-}
-
-extension PracticeFeedbackPanel where Notes == EmptyView {
-  init(
-    verdict: PracticeVerdict, correctAnswerText: RichInline? = nil, explanation: String? = nil,
-    workedSteps: [String] = []
-  ) {
-    self.init(
-      verdict: verdict, correctAnswerText: correctAnswerText, explanation: explanation,
-      workedSteps: workedSteps, notes: { EmptyView() })
-  }
-}
-
 struct WorkedStepsView: View {
   let steps: [String]
 
@@ -435,17 +388,6 @@ enum PracticeAnswerText {
       let cards = card.side == .left ? question.left : question.right
       return cards.indices.contains(card.index) ? LessonRichText.typeset(cards[card.index]) : nil
     }
-  }
-
-  static func correctLine(
-    feedbackIsCorrect: Bool, correctAnswer: PracticeAnswer?, question: PracticeQuestion,
-    labels: PracticeTrueFalseLabels
-  ) -> RichInline? {
-    guard !feedbackIsCorrect, question.format != .multipleChoice, question.format != .trueFalse,
-      !question.checksEachPair, let correctAnswer
-    else { return nil }
-
-    return text(for: correctAnswer, question: question, labels: labels)
   }
 
   static func text(

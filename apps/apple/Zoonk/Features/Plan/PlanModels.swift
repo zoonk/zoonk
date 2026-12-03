@@ -1153,8 +1153,8 @@ enum PlanDate {
   }
 
   /// A month and its year, for a screen that sets the year apart (main's `getMonthYearParts`): "Jul
-  /// 2027", with the year as the language writes it alone ("2027", "2027년", "2027年") and the gap
-  /// beside it as `year`.
+  /// 2027", with the year as the language writes it alone ("2027", "2027년", "2027年"), its gap,
+  /// and any word that joins the month to it ("dez. de 2027") as `year`.
   static func monthAndYear(_ isoDate: String, locale: Locale = .appLanguage) -> (
     text: String, year: Range<String.Index>?
   ) {
@@ -1162,7 +1162,8 @@ enum PlanDate {
       return (isoDate, nil)
     }
 
-    let text = date.formatted(DateRole.rowMonth.style(weekday: false, locale: locale).year())
+    let monthStyle = DateRole.rowMonth.style(weekday: false, locale: locale)
+    let text = date.formatted(monthStyle.year())
     let year = date.formatted(DateRole.year.style(weekday: false, locale: locale))
 
     guard let found = text.range(of: year) else {
@@ -1178,6 +1179,18 @@ enum PlanDate {
 
     while end < text.endIndex, text[end].isWhitespace {
       end = text.index(after: end)
+    }
+
+    let month = date.formatted(monthStyle)
+    let beforeYear = text[..<start]
+
+    if beforeYear.hasPrefix(month) {
+      let joining = beforeYear.dropFirst(month.count)
+      let word = joining.drop(while: \.isWhitespace)
+
+      if joining.first?.isWhitespace == true, !word.isEmpty, word.allSatisfy(\.isLetter) {
+        start = joining.startIndex
+      }
     }
 
     return (text, start..<end)

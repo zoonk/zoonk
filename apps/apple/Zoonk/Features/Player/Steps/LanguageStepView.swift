@@ -152,8 +152,6 @@ struct LessonPromptControls: View {
         Image(systemName: normal ? "pause.fill" : "speaker.wave.2")
           .imageScale(.large)
       }
-      .buttonStyle(.mainAction.round)
-      .controlSize(.extraLarge)
       .accessibilityLabel(normal ? Self.pause : Text("Play again", tableName: "Player"))
 
       Button {
@@ -161,10 +159,10 @@ struct LessonPromptControls: View {
       } label: {
         Image(systemName: slow ? "pause.fill" : "tortoise")
       }
-      .buttonStyle(.outline.round)
-      .controlSize(.large)
       .accessibilityLabel(slow ? Self.pause : Text("Play slowly", tableName: "Player"))
     }
+    .buttonStyle(.outline.round)
+    .controlSize(.extraLarge)
   }
 
   private static var pause: Text {

@@ -273,7 +273,7 @@ private struct DoneForToday: View {
   let arrives: Bool
 
   var body: some View {
-    DuelStage(
+    Stage(
       title: LocalizedStringResource("Done for today", table: "Session", comment: "The day's end")
     ) {
       DayWeek(days: summary.week.days, isExam: isExam, arrives: arrives)
@@ -378,7 +378,7 @@ private struct GoalNumber: View {
   let rise: GoalRise
 
   var body: some View {
-    DuelStage(
+    Stage(
       title: rise.isExam
         ? LocalizedStringResource(
           "Preparation", table: "Session", comment: "An exam's preparation")

@@ -20,6 +20,7 @@ private enum RhythmDeviceDelay {
 private struct RhythmTapperCanvas: View {
   @AppStorage(RhythmDeviceDelay.key) private var storedDelay: String?
   @State private var audio = MusicAudio()
+  @State private var run = RhythmRun()
   @ActivityState("isCalibrating") private var isCalibrating = false
 
   let fields: RhythmTapperFields
@@ -31,7 +32,9 @@ private struct RhythmTapperCanvas: View {
 
   var body: some View {
     MusicCanvas(audio: audio) {
-      if !isChecked, storedDelay == nil || isCalibrating {
+      if !isChecked,
+        isCalibrating || (storedDelay == nil && context.answer?.tapTimesMs == nil && !run.isRunning)
+      {
         RhythmCalibrationView(audio: audio) { delayMs in
           storedDelay = String(Int(delayMs))
           isCalibrating = false
@@ -41,7 +44,7 @@ private struct RhythmTapperCanvas: View {
         }
       } else {
         RhythmRunView(
-          fields: fields, context: context, audio: audio,
+          fields: fields, context: context, audio: audio, run: run,
           deviceDelayMs: storedDelay.flatMap(Double.init)
         ) {
           context.setAnswer(nil)
@@ -54,11 +57,10 @@ private struct RhythmTapperCanvas: View {
 }
 
 private struct RhythmRunView: View {
-  @State private var run = RhythmRun()
-
   let fields: RhythmTapperFields
   let context: ActivityCanvasContext
   let audio: MusicAudio
+  let run: RhythmRun
   let deviceDelayMs: Double?
   let onCalibrate: () -> Void
 
@@ -74,8 +76,8 @@ private struct RhythmRunView: View {
       let taps = phase == .idle || phase == .done ? answeredTaps : nil
       let results = taps.map {
         Rhythm.results(
-          beatMs: fields.beatMs, deviceDelayMs: deviceDelayMs, expectedMs: fields.tapTimesMs,
-          tapsMs: $0, toleranceMs: Double(fields.toleranceMs))
+          beatMs: fields.beatMs, deviceDelayMs: context.answer?.deviceDelayMs,
+          expectedMs: fields.tapTimesMs, tapsMs: $0, toleranceMs: Double(fields.toleranceMs))
       }
 
       VStack(alignment: .leading, spacing: 16) {
@@ -111,10 +113,13 @@ private struct RhythmRunView: View {
           RhythmControls(hasTried: taps != nil, onCalibrate: onCalibrate) {
             run.start(.listen, fields: fields, audio: audio) { _ in }
           } onStart: {
-            context.setAnswer(nil)
             run.start(.tap, fields: fields, audio: audio) { taps in
               context.setAnswer(
                 taps.isEmpty ? nil : .rhythm(tapTimesMs: taps, deviceDelayMs: deviceDelayMs))
+            }
+
+            if run.isRunning {
+              context.setAnswer(nil)
             }
           }
           .opacity(run.isRunning ? 0 : 1)

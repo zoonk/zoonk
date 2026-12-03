@@ -16,15 +16,17 @@ final class PlanHeaderFactsTests: XCTestCase {
     XCTAssertEqual(plan.daysLeft(isExam: true, isPaused: true), 60)
   }
 
-  func testAMonthsYearIsSmallWithItsOwnUnitAndTheGapBesideIt() {
+  func testAMonthsYearIsSmallWithItsOwnUnitAndJoiningWord() {
     let cases = [
-      ("en_US", "Dec", " 2026"), ("pt_BR", "dez. de", " 2026"), ("ko_KR", "12월", "2026년 "),
-      ("ja_JP", "12月", "2026年"),
+      ("en", "Dec", " 2026"), ("es", "dic", " 2026"), ("pt", "dez.", " de 2026"),
+      ("fr", "déc.", " 2026"), ("de", "Dez.", " 2026"), ("it", "dic", " 2026"),
+      ("ja", "12月", "2026年"), ("ko", "12월", "2026년 "), ("tr", "Ara", " 2026"),
+      ("pl", "gru", " 2026"),
     ]
 
     for (identifier, month, year) in cases {
       let (text, range) = PlanDate.monthAndYear(
-        "2026-12-14", locale: Locale(identifier: identifier))
+        "2026-12-14", locale: formattingLocale(identifier))
       let small = range.map { String(text[$0]) }
 
       XCTAssertEqual(small, year, identifier)
