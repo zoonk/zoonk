@@ -351,7 +351,7 @@ private struct CategorizeCanvas: View {
           .foregroundStyle(isRight ? Color.successText : Color.destructiveText)
       }
     }
-    .background(color.opacity(0.15))
+    .background(color.opacity(0.15), in: .rect)
     .accessibilityElement(children: .combine)
     .accessibilityValue(mark.verdict ?? Text(verbatim: ""))
   }
