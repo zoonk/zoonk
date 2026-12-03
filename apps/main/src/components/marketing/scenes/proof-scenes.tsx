@@ -1,7 +1,5 @@
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { VerdictBarFix, VerdictBarStruck } from "@zoonk/learn/_components/verdict-bar";
-import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { AwardIcon, LockIcon, ShareIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
@@ -10,6 +8,7 @@ import {
   SceneBar,
   SceneBody,
   SceneCard,
+  SceneFacts,
   SceneHead,
   SceneRow,
   SceneRows,
@@ -144,7 +143,7 @@ export async function CertificateScene() {
           </p>
           <p className="mt-2 text-2xl font-semibold tracking-[-0.03em]">{t("Spanish, level B1")}</p>
           <p className="text-muted-foreground mt-1 text-sm text-balance">
-            <FactSegments facts={t("Your name · 96 lessons").split(FACT_SEPARATOR)} />
+            <SceneFacts text={t("Your name · 96 lessons")} />
           </p>
         </div>
         <div className="mt-4 flex gap-2">
