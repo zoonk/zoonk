@@ -41,7 +41,7 @@ const METADATA_SOURCES = [
   "/sitemaps/courses/sitemap/[__metadata_id__]",
   "/sitemaps/library-chapters/sitemap/[__metadata_id__]",
   "/sitemaps/library-lessons/sitemap/[__metadata_id__]",
-  "/[lang]/opengraph-image",
+  "/[lang]/share-card",
 ];
 
 const { values } = parseArgs({

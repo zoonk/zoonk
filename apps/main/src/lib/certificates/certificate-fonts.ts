@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type ImageResponse } from "next/og";
 
-type SatoriFont = NonNullable<
+export type SatoriFont = NonNullable<
   NonNullable<ConstructorParameters<typeof ImageResponse>[1]>["fonts"]
 >[number];
 
@@ -35,9 +35,6 @@ const LOCALE_FONTS: Record<string, FontFile[]> = {
   ko: [{ file: "NotoSansKR-400.ttf", name: "Noto Sans KR", weight: 400 }],
 };
 
-/** Satori's weights for the design's: kind and chips 560, readouts 620, the brand 640. */
-export const FONT_WEIGHTS = { brand: 800, kind: 600, readout: 700 } as const;
-
 async function loadFont({ file, ...font }: FontFile): Promise<SatoriFont> {
   return { ...font, data: await readFile(join(FONTS_DIR, file)), style: "normal" };
 }
@@ -61,10 +58,4 @@ function loadFonts(key: string, files: FontFile[]): Promise<SatoriFont[]> {
 
 export function getCertificateFonts(locale: string): Promise<SatoriFont[]> {
   return loadFonts(locale, [...LATIN_FONTS, ...(LOCALE_FONTS[locale] ?? [])]);
-}
-
-export function readLatinFonts(files: ReadonlySet<string>): Promise<SatoriFont[]> {
-  return Promise.all(
-    LATIN_FONTS.filter(({ file }) => files.has(file)).map((font) => loadFont(font)),
-  );
 }

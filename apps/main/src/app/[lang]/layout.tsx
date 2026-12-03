@@ -3,6 +3,7 @@ import { MainSpeechProvider } from "@/components/speech/main-speech-provider";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { routing } from "@/i18n/routing";
 import { RefreshStalePages } from "@/lib/http/refresh-stale-pages";
+import { getShareCardImage } from "@/lib/metadata/share-card-image";
 import {
   HeldPressScript,
   KeepTypingScript,
@@ -31,10 +32,15 @@ import "../globals.css";
 
 export const ensureStatic = "shell";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(getBaseUrl()),
-  title: { default: "Zoonk", template: "%s | Zoonk" },
-};
+export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+  const { lang: locale } = await params;
+
+  return {
+    metadataBase: new URL(getBaseUrl()),
+    openGraph: { images: [getShareCardImage({ alt: "Zoonk", href: "/share-card", locale })] },
+    title: { default: "Zoonk", template: "%s | Zoonk" },
+  };
+}
 
 /** Browsers let the on-screen keyboard cover the page; this shrinks the page instead, so a screen's action bar stays above it. */
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
