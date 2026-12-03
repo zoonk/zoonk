@@ -104,6 +104,28 @@ function addCost(costUsd: number, cost: number | undefined) {
   return costUsd + (cost ?? 0);
 }
 
+export async function reviewPublishedStage(
+  state: Extract<LessonActivitiesDraftState, { stage: "reviewPublished" }>,
+  analytics?: Analytics,
+): Promise<FinishedLessonActivitiesDraft> {
+  const { inputs, lesson } = await readLessonInputs(state.lessonId);
+
+  const { costUsd, findings } = await reviewActivities({
+    analytics,
+    context: toWritingContext(inputs),
+    steps: lesson.steps,
+    summary: lesson.summary,
+    valid: new Map(),
+    writerModel: "",
+  });
+
+  return done({
+    ...state,
+    costUsd: addCost(state.costUsd, costUsd),
+    outcome: { ...skipped(state.lessonId, state.skipReason), findings },
+  });
+}
+
 /**
  * The planner picks which of the lesson's practice screens become the activity built for its skill.
  * A staff fix may have reordered the live screens since the plan was written: only a live question
