@@ -71,11 +71,8 @@ struct KindMark: View {
   let kind: LearnKind
   var symbol: String?
 
-  @ScaledMetric(relativeTo: .body) private var pencilLift = 0.75
-
   var body: some View {
     RowSymbol(systemImage)
-      .offset(y: systemImage == LearnKind.mistakes.systemImage ? -pencilLift : 0)
       .foregroundStyle(kind.color)
   }
 

@@ -8,12 +8,19 @@ struct RowSymbol: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
   @ScaledMetric(relativeTo: .body) private var column = MarkColumnMetrics.width
+  @ScaledMetric(relativeTo: .body) private var opticalLift = 0.75
 
   init(_ name: String) {
     self.name = name
   }
 
   var body: some View {
+    symbol
+      .offset(y: -opticalLift)
+      .accessibilityHidden(true)
+  }
+
+  @ViewBuilder private var symbol: some View {
     let size = symbolSize
 
     if size.width > column {
@@ -21,12 +28,10 @@ struct RowSymbol: View {
         .resizable()
         .scaledToFit()
         .frame(width: column, height: size.height * column / size.width)
-        .accessibilityHidden(true)
     } else {
       Image(systemName: name)
         .typeStyle(.rowTitle)
         .imageScale(.medium)
-        .accessibilityHidden(true)
     }
   }
 

@@ -709,7 +709,7 @@ struct TodayPracticeSection: View {
         ListRow(
           Text("Mistakes notebook", tableName: "Today", comment: "Opens the mistakes notebook")
         ) {
-          Image(systemName: LearnKind.mistakes.systemImage)
+          RowSymbol(LearnKind.mistakes.systemImage)
         } trailing: {
           if let ready = places?.readyMistakes, ready > 0 {
             MistakesCount(ready: ready)
