@@ -15,10 +15,8 @@ struct ShellToolbar: ViewModifier {
   /// level is "Level 12" (95) in words and "12" (58) as a number, each beside its 22-point belt.
   @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 256
   @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 219
-  /// iPad's tabs in the bar, centered on it (453 with the sidebar's button), and what the name's
-  /// side keeps besides: its margin (14), the menu's padding and chevron (34) and a gap (12).
-  @ScaledMetric(relativeTo: .body) private var tabsInBar: CGFloat = 470
-  @ScaledMetric(relativeTo: .body) private var besideNameByTabs: CGFloat = 60
+  private let tabsInBar: CGFloat = 500
+  private let besideNameByTabs: CGFloat = 68
   @ScaledMetric(relativeTo: .body) private var barEndWithLevelInWords: CGFloat = 196
   @ScaledMetric(relativeTo: .body) private var shortestName: CGFloat = 96
 
@@ -217,6 +215,9 @@ struct GoalSwitcher: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
+  @Environment(\.tabBarPlacement) private var tabBarPlacement
   @State private var pendingGoalId: String?
   @State private var isStartingWaitingGoal = false
   @State private var failure = Failure.switchGoal
@@ -388,7 +389,7 @@ struct GoalSwitcher: View {
           Image(systemName: "target")
         } else {
           HStack(spacing: 4) {
-            triggerTitle
+            visibleTitle
               .lineLimit(1)
               .frame(maxWidth: maxTitleWidth)
 
@@ -409,6 +410,26 @@ struct GoalSwitcher: View {
             "Current goal. Switch goal", tableName: "Navigation",
             comment: "Spoken hint of the goal switcher, after the current goal's title"))
     }
+  }
+
+  private var visibleTitle: Text {
+    guard tabBarPlacement == .topBar, let name = shownGoal?.displayName else { return triggerTitle }
+
+    // The toolbar can move a Menu to overflow using its label's ideal width, before SwiftUI
+    // offers it the constrained width.
+    let font = TypeStyle.body.weight(.semibold).uiFont(
+      dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+    let attributes: [NSAttributedString.Key: Any] = [.font: font]
+    var title = name[...]
+    var fitting = name
+    while !title.isEmpty,
+      (fitting as NSString).size(withAttributes: attributes).width > maxTitleWidth
+    {
+      title = title.dropLast()
+      fitting = String(title).trimmingCharacters(in: .whitespaces) + "…"
+    }
+
+    return Text(verbatim: fitting)
   }
 
   private var triggerTitle: Text {
