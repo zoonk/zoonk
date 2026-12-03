@@ -1,17 +1,27 @@
 package com.zoonk.android.feature.session
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.feature.story.LocalStoryHost
+import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.StoryBeat
 import com.zoonk.android.feature.story.StoryEnd
+import com.zoonk.android.feature.story.StoryHost
+import com.zoonk.android.feature.story.StoryTask
 import com.zoonk.android.feature.story.UpNextStory
 import com.zoonk.android.feature.story.queue
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.StudyBlockCompletion
@@ -76,26 +86,55 @@ class StoryUpNextScreenshots {
     @Config(qualifiers = "w390dp-h850dp-night-xxhdpi", fontScale = 2f)
     fun storyActionsShareARowAtLargeText() = capture("story-next-phone-dark-font200", verifyRow = true)
 
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun mistakesPractice() = capture("mistakes-up-next-phone", verifyRow = true, mistakes = true)
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-night-xxhdpi", fontScale = 2f)
+    fun mistakesPracticeAtLargeText() = capture("mistakes-up-next-phone-dark-font200", verifyRow = true, mistakes = true)
+
     private fun capture(
         name: String,
         held: Boolean = false,
         offer: Boolean = false,
         verifyRow: Boolean = false,
+        mistakes: Boolean = false,
     ) {
         val app = AppContainer.preview(compose.activity)
-        val completion = completion(held, offer)
+        val completion = completion(held, offer, mistakes)
         compose.setContent {
             ZoonkTheme {
-                StoryUpNext(
-                    UpNextStory(
-                        completion.queue,
-                        StoryEnd(arrives = false, back = {}, total = 4, position = 3, onClose = {}),
-                        extra = null,
-                    ),
-                    app,
-                    rememberAppNavigator(),
-                )
+                val navigator = rememberAppNavigator()
+                if (mistakes) {
+                    CompositionLocalProvider(LocalStoryHost provides StoryHost(upNext = { StoryUpNext(it, app, navigator) })) {
+                        Story(
+                            beats = listOf(StoryBeat.Done("done", StoryTask.Learn, 30, correct = 3, total = 3)),
+                            live = true,
+                            onClose = {},
+                            navigate = navigator::open,
+                            queue = completion.queue,
+                        )
+                    }
+                } else {
+                    StoryUpNext(
+                        UpNextStory(
+                            completion.queue,
+                            StoryEnd(arrives = false, back = {}, total = 4, position = 3, onClose = {}),
+                            extra = null,
+                        ),
+                        app,
+                        navigator,
+                    )
+                }
             }
+        }
+        if (mistakes) {
+            compose.onNodeWithText("Continue").tapForRender()
+            compose.onNodeWithText("Fix 3 mistakes").assertIsDisplayed()
+            compose.onNodeWithContentDescription("Back").tapForRender()
+            compose.onNodeWithText("Lesson complete").assertIsDisplayed()
+            compose.onNodeWithText("Continue").tapForRender()
         }
         compose.waitForIdle()
         val bitmap =
@@ -111,17 +150,30 @@ class StoryUpNextScreenshots {
     private fun completion(
         held: Boolean,
         offer: Boolean,
+        mistakes: Boolean,
     ): StudyBlockCompletion {
         val blocks =
             listOf(
                 lesson(0, "What a cell is", "completed", CHAPTER),
-                lesson(1, "Inside the nucleus", "pending", if (offer) CHAPTER else NEXT_CHAPTER),
+                if (mistakes) {
+                    fixture(
+                        "study-block",
+                        "id" to "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d41",
+                        "position" to 1,
+                        "kind" to "practice",
+                        "screen" to "mistakesPractice",
+                        "questions" to 3,
+                        "estimatedMinutes" to 5,
+                    )
+                } else {
+                    lesson(1, "Inside the nucleus", "pending", if (offer) CHAPTER else NEXT_CHAPTER)
+                },
                 block(2, "review", "Review: cells", 8),
             )
         val next =
             buildJsonObject {
                 put("block", blocks[1])
-                put("opensInPlayer", true)
+                put("opensInPlayer", !mistakes)
                 put(
                     "target",
                     buildJsonObject {
