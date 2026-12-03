@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,6 +57,7 @@ import com.zoonk.android.feature.plan.isInAnotherYear
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -147,7 +149,7 @@ internal fun MockColumnsChart(
 private fun mockRow(stubs: Int) =
     MultiContentMeasurePolicy { (columns, stubParts, flags), constraints ->
         val gap = COLUMN_GAP.roundToPx()
-        val flag = flags.map { it.measure(Constraints(maxWidth = constraints.maxWidth)) }
+        val flag = flags.map { it.measure(Constraints(maxWidth = constraints.maxWidth / 3)) }
         val flagWidth = flag.sumOf { it.width }
         val gaps = gap * (columns.size + stubParts.size + flag.size - 1).coerceAtLeast(0)
         val stubsLeast = if (stubParts.isEmpty()) 0 else stubsMinWidth(stubs).roundToPx()
@@ -345,7 +347,7 @@ private fun stubsMinWidth(count: Int) = STUB_MIN_WIDTH * count + stubGap(count) 
 private fun ExamFlag(date: LocalDate?) {
     val locale = currentLocale()
     val today = LocalDate.now()
-    val day = date?.let { formatDate(it, locale, DateStyle.Day, today) }
+    val day = date?.let { formatDate(it, locale, DateStyle.Day, today).replace('\u00A0', ' ') }
     val maxWidth = if (date != null && isInAnotherYear(date, today)) 96.dp else 64.dp
 
     Column(
@@ -357,7 +359,16 @@ private fun ExamFlag(date: LocalDate?) {
         Box(Modifier.barBottom().height(BAR_HEIGHT).padding(bottom = 20.dp), contentAlignment = Alignment.BottomCenter) {
             Icon(painterResource(R.drawable.ic_flag), contentDescription = null, modifier = Modifier.size(20.dp))
         }
-        ColumnLabel(day.orEmpty())
+        if (day != null) {
+            WholeWordsText(
+                day,
+                style = MaterialTheme.zoonkType.data.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        } else {
+            ColumnLabel("")
+        }
     }
 }
 
