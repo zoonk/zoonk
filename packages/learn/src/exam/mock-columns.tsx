@@ -27,8 +27,12 @@ const LABELED_COLUMNS = 4;
 
 /** Past this many stubs their gaps would take the row, so they close up. */
 const ROOMY_STUBS = 14;
+const ROOMY_STUB_GAP = "6px";
+const TIGHT_STUB_GAP = "2px";
 
 const PERCENT = 100;
+
+const MAX_STUB_GAP_SHARE = 50;
 
 /** An empty column still shows a sliver of fill, so a zero reads as taken. */
 const LEAST_FILL = 4;
@@ -56,7 +60,10 @@ function ColumnLabel({ children, className }: { children?: React.ReactNode; clas
   );
 }
 
-const COLUMN_CLASS = "flex shrink basis-12";
+const COLUMN_CLASS = "flex min-w-0 shrink basis-12";
+
+const AXIS_LABEL_CLASS =
+  "block h-auto min-h-5 max-w-full text-center text-balance whitespace-normal";
 
 const COLUMN_BODY_CLASS = "group/column flex w-full flex-col items-center gap-1.5 outline-none";
 
@@ -83,7 +90,7 @@ function TakenColumn({ labeled, mock }: { labeled: boolean; mock: ExamMockSummar
           style={{ height: `${Math.max(share * PERCENT, LEAST_FILL)}%` }}
         />
       </span>
-      <ColumnLabel>{labeled && date}</ColumnLabel>
+      <ColumnLabel className={AXIS_LABEL_CLASS}>{labeled && date}</ColumnLabel>
     </>
   );
 
@@ -169,7 +176,7 @@ function NextColumn({ current }: { current: boolean }) {
         >
           <CalendarIcon aria-hidden="true" className="text-muted-foreground mb-2.5 size-4" />
         </span>
-        <ColumnLabel>{date}</ColumnLabel>
+        <ColumnLabel className={AXIS_LABEL_CLASS}>{date}</ColumnLabel>
       </LearnLink>
     </li>
   );
@@ -183,14 +190,14 @@ function PlannedStubs({ count }: { count: number }) {
   return (
     <li
       aria-hidden="true"
-      className={cn(
-        "flex h-24 min-w-0 flex-1 items-end justify-between self-center",
-        count > ROOMY_STUBS ? "gap-0.5" : "gap-1.5",
-      )}
+      className="mt-6.5 flex h-24 min-w-0 grow basis-2/5 items-end justify-between"
       data-slot="mock-stubs"
+      style={{
+        columnGap: `min(${count > ROOMY_STUBS ? TIGHT_STUB_GAP : ROOMY_STUB_GAP}, ${MAX_STUB_GAP_SHARE / count}%)`,
+      }}
     >
       {Array.from({ length: count }, (_, index) => (
-        <span className="bg-muted h-7 max-w-3 min-w-0.5 flex-1 rounded-full" key={index} />
+        <span className="bg-muted h-7 max-w-3 min-w-0 flex-1 rounded-full" key={index} />
       ))}
     </li>
   );
@@ -200,15 +207,18 @@ function ExamFlag() {
   const formatDate = useFormatIsoDate();
   const { exam } = useExamScreen();
   const [first] = exam.days;
-  const date = first && !exam.namedMonth ? formatDate(first.date, "row", { year: "never" }) : null;
+  const date = first && !exam.namedMonth ? formatDate(first.date) : null;
 
   return (
-    <li aria-hidden="true" className="flex shrink-0 flex-col items-center gap-1.5">
+    <li
+      aria-hidden={date ? undefined : true}
+      className="flex max-w-1/3 shrink-0 flex-col items-center gap-1.5"
+    >
       <ColumnLabel />
       <span className="flex h-24 items-end pb-5">
         <FlagIcon className="text-foreground size-5" />
       </span>
-      <ColumnLabel>{date}</ColumnLabel>
+      <ColumnLabel className={AXIS_LABEL_CLASS}>{date}</ColumnLabel>
     </li>
   );
 }
@@ -233,7 +243,7 @@ export function MockColumnsChart({ exam }: { exam: ExamView }) {
 
   return (
     <>
-      <ol className="flex items-end gap-2.5" data-slot="mock-columns">
+      <ol className="flex items-start gap-2.5" data-slot="mock-columns">
         {taken.map((mock, index) => (
           <TakenColumn
             key={mock.finishedAt}

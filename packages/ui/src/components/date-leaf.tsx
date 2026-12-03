@@ -1,4 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { isInAnotherYear } from "@zoonk/utils/calendar-day";
 import {
   formatIsoDate,
   formatWeekdayName,
@@ -33,15 +34,18 @@ export function DateLeaf({
   locale,
   size = "row",
   soon = false,
+  today = isoDate,
 }: {
   className?: string;
   isoDate: string;
   locale: string;
   size?: keyof typeof SIZE;
   soon?: boolean;
+  today?: string;
 }) {
   const look = SIZE[size];
-  const date = { isoDate, locale, today: isoDate };
+  const date = { isoDate, locale, today };
+  const year = isInAnotherYear(date) ? formatIsoDate({ ...date, role: "year" }) : null;
 
   const day = getIsoDateParts({ ...date, role: "row" }).find((part) => part.type === "day");
 
@@ -71,7 +75,8 @@ export function DateLeaf({
           look.month,
         )}
       >
-        {formatIsoDate({ ...date, role: "rowMonth" })}
+        {formatIsoDate({ ...date, role: "rowMonth", year: "never" })}
+        {year && <span className="mt-0.5 block">{year}</span>}
       </span>
       <span
         aria-hidden="true"
