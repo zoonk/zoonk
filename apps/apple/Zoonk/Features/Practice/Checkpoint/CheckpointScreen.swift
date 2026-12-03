@@ -416,6 +416,8 @@ private struct DuelOver: View {
 /// A fight's story opens on the Trickster's own screen, a set of questions with no fight on its
 /// Done; what the questions earned follows, one screen each.
 private struct CheckpointResultView: View {
+  @Environment(StudySessionStore.self) private var sessions
+
   let load: CheckpointLoad
   let state: CheckpointDuelState
   @Binding var showsReview: Bool
@@ -449,6 +451,7 @@ private struct CheckpointResultView: View {
           beats: state.resultBeats(for: checkpoint, moment: moment),
           goalID: moment?.goalId, rematch: state.passed(checkpoint) ? nil : rematch,
           live: state.completion != nil,
+          end: upNext(for: moment),
           secondAction: { beat in review(beat) },
           onDone: close)
       }
@@ -459,6 +462,19 @@ private struct CheckpointResultView: View {
           showsReview = false
         }
       }
+    }
+  }
+
+  private func upNext(for moment: BlockMoment?) -> ((StoryEnd) -> AnyView)? {
+    guard state.isDuel, let moment, SessionStoryContinuation.hasUpNextAfterDuel(moment) else {
+      return nil
+    }
+
+    return { end in
+      let day = sessions.session(id: moment.sessionId)
+      return AnyView(
+        SessionStoryUpNext(session: day, moment: moment, end: end, onLeave: close)
+          .loads(day, refreshable: false))
     }
   }
 

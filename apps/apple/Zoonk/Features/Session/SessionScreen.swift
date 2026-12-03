@@ -351,16 +351,31 @@ private struct SessionStory: View {
     }
   }
 
-  @ViewBuilder
   private func upNext(_ end: StoryEnd) -> some View {
+    SessionStoryUpNext(
+      session: session, moment: moment, end: end,
+      testOut: moment.testChapterID.map { ($0, moment.testOutOffer == nil) })
+  }
+}
+
+struct SessionStoryUpNext: View {
+  @Environment(TodayStore.self) private var today
+
+  let session: Resource<StudyDay>
+  let moment: BlockMoment
+  let end: StoryEnd
+  var testOut: (chapterID: String, isNextChapter: Bool)?
+  var onLeave: (() -> Void)?
+
+  var body: some View {
     switch SessionStoryEnding(session.state) {
     case .upNext(let day):
       NextStopView(
-        day: day, sessionID: sessionID, goalID: day.goalId ?? today.day?.goal.id, story: end,
-        testOut: moment.testChapterID.map { ($0, moment.testOutOffer == nil) })
+        day: day, sessionID: moment.sessionId, goalID: day.goalId ?? today.day?.goal.id,
+        story: end, testOut: testOut, onLeave: onLeave)
     case .dayEnd:
-      SessionSummaryView(sessionID: sessionID, stopped: false)
-        .id(sessionID)
+      SessionSummaryView(sessionID: moment.sessionId, stopped: false)
+        .id(moment.sessionId)
     case .failed:
       SessionLoadFailure(session: session, story: end)
     case .waiting:
@@ -393,6 +408,12 @@ enum SessionStoryContinuation: Equatable {
   func lastTestOutChapter(for moment: BlockMoment) -> String? {
     self == .upNext ? nil : moment.testOutOffer?.chapterId
   }
+
+  static func hasUpNextAfterDuel(_ moment: BlockMoment) -> Bool {
+    guard let next = moment.upNext, !next.screen.hasOwnStartScreen else { return false }
+    if moment.held != nil || next.kind != .learn { return true }
+    return next.lesson?.status != .generating && next.lesson?.status != .failed
+  }
 }
 
 extension StudyBlock.Screen {
@@ -418,6 +439,7 @@ private struct NextStopView: View {
   /// The chapter whose test the story's task offers, and whether it's the one the next stop
   /// starts.
   let testOut: (chapterID: String, isNextChapter: Bool)?
+  let onLeave: (() -> Void)?
 
   @State private var action = VisitRequest<(failed: Bool, stopFailed: Bool)>()
   /// Taps that left a lesson waiting here, so a retry the same run answers follows it again.
@@ -437,13 +459,14 @@ private struct NextStopView: View {
 
   init(
     day: StudyDay, sessionID: String?, goalID: String?, story: StoryEnd?,
-    testOut: (chapterID: String, isNextChapter: Bool)? = nil
+    testOut: (chapterID: String, isNextChapter: Bool)? = nil, onLeave: (() -> Void)? = nil
   ) {
     self.day = day
     self.sessionID = sessionID
     self.goalID = goalID
     self.story = story
     self.testOut = testOut
+    self.onLeave = onLeave
   }
 
   /// The step a tap on another screen asked for, until it's done; else the day's next.
@@ -810,8 +833,11 @@ private struct NextStopView: View {
         waits += 1
       case .done(.session):
         // The session shows this step itself.
+        onLeave?()
+      case .done(.changed):
         break
       case .done(let destination) where !Task.isCancelled:
+        onLeave?()
         router.openStudy(destination)
       case .done:
         break
@@ -863,6 +889,7 @@ private struct NextStopView: View {
       }
 
       isStopping = false
+      if case .done = result { onLeave?() }
 
       return outcome
     }

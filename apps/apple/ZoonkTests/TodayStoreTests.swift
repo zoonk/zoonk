@@ -369,6 +369,14 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertNil(upNext.lastTestOutChapter(for: earned))
   }
 
+  func testADuelStoryHasAnUpNextStepOnlyWhenTheDayHasOneForIt() throws {
+    let continuing = try moment(blockID: "b0", nextBlockID: "b1")
+    XCTAssertTrue(SessionStoryContinuation.hasUpNextAfterDuel(continuing))
+
+    let done = try moment(blockID: "b0", nextBlockID: nil)
+    XCTAssertFalse(SessionStoryContinuation.hasUpNextAfterDuel(done))
+  }
+
   private func storyNextBlock(_ screen: StudyBlock.Screen) throws -> StudyBlock {
     try decode(
       blockJSON(
