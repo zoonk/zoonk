@@ -24,6 +24,7 @@ type Fixture = {
 const FIXTURES: Fixture[] = [
   {
     bad: [
+      "export const ensureStatic = 'shell';",
       "export const instant = false;",
       "namespace Layout { export const instant = { unstable_disableBuildValidation: true }; }",
       "namespace Cast { export const instant = { unstable_disableValidation: true } as const; }",
@@ -34,7 +35,12 @@ const FIXTURES: Fixture[] = [
       "namespace Page { export const instant = true; }",
       "namespace Local { const instant = false; }",
     ],
+    lines: [2, 3, 4, 5],
     rule: "no-instant-opt-out",
+    skipped: {
+      "navigation/page.tsx":
+        "export const ensureStatic = 'navigation';\nexport const instant = false;",
+    },
   },
   {
     bad: [

@@ -2,7 +2,6 @@ import {
   CatalogNotFound,
   getCatalogNotFoundMetadata,
 } from "@/components/catalog/catalog-not-found";
-import { LessonSkeleton } from "@/components/catalog/catalog-page-skeleton";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { getLessonStaticParams } from "@/data/catalog/catalog-static-params";
 import { resolveLessonRoute } from "@/data/catalog/resolve-catalog-route";
@@ -10,14 +9,19 @@ import { permanentRedirect } from "@/i18n/navigation";
 import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
-import { Suspense } from "react";
 import { getLibraryLessonMetadata } from "./library-lesson-metadata";
 import { LibraryLessonPage } from "./library-lesson-page";
 
 type Props = PageProps<"/[lang]/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]">;
 
-/** Written whole before it's served, so a missing lesson answers a real 404 and a moved one a permanent redirect. */
 export const ensureStatic = "navigation";
+
+/**
+ * The page is all one static answer, so it reads its address outside any boundary: inside one, its
+ * skeleton would ship in the HTML, and a slow first visit would show it. Links prefetch it in full,
+ * so a tap is still instant.
+ */
+export const instant = false;
 
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
   return getLessonStaticParams(params.lang);
@@ -38,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return getLibraryLessonMetadata({ locale: lang, params: routeParams, route });
 }
 
-async function LessonContent({ params }: Pick<Props, "params">) {
+export default async function LessonPage({ params }: Props) {
   const { lang, ...routeParams } = await params;
   const locale = getSupportedLocaleFromLanguage(lang);
   const route = await resolveLessonRoute(routeParams);
@@ -66,12 +70,4 @@ async function LessonContent({ params }: Pick<Props, "params">) {
   }
 
   return <LibraryLessonPage lesson={lesson} locale={locale} params={routeParams} route={route} />;
-}
-
-export default function LessonPage({ params }: Props) {
-  return (
-    <Suspense fallback={<LessonSkeleton />}>
-      <LessonContent params={params} />
-    </Suspense>
-  );
 }

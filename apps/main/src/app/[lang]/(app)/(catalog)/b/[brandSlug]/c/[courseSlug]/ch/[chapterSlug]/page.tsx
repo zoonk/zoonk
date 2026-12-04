@@ -2,7 +2,6 @@ import {
   CatalogNotFound,
   getCatalogNotFoundMetadata,
 } from "@/components/catalog/catalog-not-found";
-import { ChapterSkeleton } from "@/components/catalog/catalog-page-skeleton";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { getChapterStaticParams } from "@/data/catalog/catalog-static-params";
 import {
@@ -15,13 +14,18 @@ import { getChapterUrls } from "@/lib/public/public-canonical";
 import { getContentLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 import { LibraryChapterPage } from "./library-chapter-page";
 
 type Props = PageProps<"/[lang]/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]">;
 
-/** Written whole before it's served, so a missing chapter answers a real 404 and a moved one a permanent redirect. */
 export const ensureStatic = "navigation";
+
+/**
+ * The page is all one static answer, so it reads its address outside any boundary: inside one, its
+ * skeleton would ship in the HTML, and a slow first visit would show it. Links prefetch it in full,
+ * so a tap is still instant.
+ */
+export const instant = false;
 
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
   return getChapterStaticParams(params.lang);
@@ -79,7 +83,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return getLibraryChapterMetadata({ locale: lang, params: routeParams, route });
 }
 
-async function ChapterContent({ params }: Pick<Props, "params">) {
+/** Static and written whole before it's served, so a move is a real permanent redirect. */
+export default async function ChapterPage({ params }: Props) {
   const { lang, ...routeParams } = await params;
   const locale = getSupportedLocaleFromLanguage(lang);
   const route = await resolveChapterRoute(routeParams);
@@ -97,12 +102,4 @@ async function ChapterContent({ params }: Pick<Props, "params">) {
   }
 
   return <LibraryChapterPage locale={locale} params={routeParams} route={route} />;
-}
-
-export default function ChapterPage({ params }: Props) {
-  return (
-    <Suspense fallback={<ChapterSkeleton />}>
-      <ChapterContent params={params} />
-    </Suspense>
-  );
 }
