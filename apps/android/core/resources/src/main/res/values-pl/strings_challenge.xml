@@ -49,8 +49,10 @@
   "challenge_topics_will_ask": "833c6170e3fff187e83747577c6f1b505b81ba83fae62be786ab5053b27aeee2",
   "challenge_undo": "bb7ef88ec49b7646a504d88706c1eb1c969a125bc05e743898470d6f51f80d7f",
   "challenge_weekly_detail": "e28e94268c74ca61c72214e7966d871840366b64177dea9e23ad74da777819de",
-  "challenge_win_line": "ead6bb351025d238f90eea9e8c6e9873e41651b76a25b275dac1955a413a1c36",
-  "challenge_win_line_recordings": "e04c16471646c87c522fa831c98f18c5a94ce219a5a26c31496d361cfcb5cf66",
+  "challenge_win_line": "3eeca8b1930120fde59b225fc33acec6f75d5c800b01a03951e6fbf8cf831d78",
+  "challenge_win_line_misses": "961321178abde01b94a4941ebe4dad84152f0c95216f5a135b6a4447926ce427",
+  "challenge_win_line_recordings": "391bb2fdd70dc4a001a857067fab210cc0767157ca711542af8d751ffdd380cf",
+  "challenge_win_line_right": "cb9d2b5a4016afcb94099625adf9c0150782f87a19a9afbe7efab7d1836ac7d2",
   "challenge_writing": "64d4b05757cfba0ecdda55cb9c84d684c96c0e1ba080f4f5804891bfef96b363",
   "challenge_writing_detail": "1f896104e6aef555feed55dcc9e5f5102fe44dcda3c026961a6d621ba39698ff",
   "challenge_writing_line": "db927c8fed930cdcd19dd629f1039a036210484e0c0b0d58eda9a27afd4f6207",
@@ -73,18 +75,24 @@
         <item quantity="many">%d pytań</item>
         <item quantity="other">%d pytań</item>
     </plurals>
-    <plurals name="challenge_win_line">
-        <item quantity="one">%1$d z %2$d poprawnych odpowiedzi, by wygrać</item>
-        <item quantity="few">%1$d z %2$d poprawnych odpowiedzi, by wygrać</item>
-        <item quantity="many">%1$d z %2$d poprawnych odpowiedzi, by wygrać</item>
-        <item quantity="other">%1$d z %2$d poprawnych odpowiedzi, by wygrać</item>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win against the Trickster. The first part of challenge_win_line. -->
+    <plurals name="challenge_win_line_right">
+        <item quantity="one">%d poprawna odpowiedź daje wygraną</item>
+        <item quantity="few">%d poprawne odpowiedzi dają wygraną</item>
+        <item quantity="many">%d poprawnych odpowiedzi daje wygraną</item>
+        <item quantity="other">%d poprawnej odpowiedzi daje wygraną</item>
     </plurals>
-    <plurals name="challenge_win_line_recordings">
-        <item quantity="one">%1$d z %2$d poprawnych odpowiedzi, by wygrać w nagraniach</item>
-        <item quantity="few">%1$d z %2$d poprawnych odpowiedzi, by wygrać w nagraniach</item>
-        <item quantity="many">%1$d z %2$d poprawnych odpowiedzi, by wygrać w nagraniach</item>
-        <item quantity="other">%1$d z %2$d poprawnych odpowiedzi, by wygrać w nagraniach</item>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: how many wrong answers lose against the Trickster. The second part of challenge_win_line. -->
+    <plurals name="challenge_win_line_misses">
+        <item quantity="one">%d błąd oznacza przegraną</item>
+        <item quantity="few">%d błędy oznaczają przegraną</item>
+        <item quantity="many">%d błędów oznacza przegraną</item>
+        <item quantity="other">%d błędu oznacza przegraną</item>
     </plurals>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose". -->
+    <string name="challenge_win_line">%1$s, %2$s</string>
+    <!-- As challenge_win_line, when the questions are recordings to listen to. -->
+    <string name="challenge_win_line_recordings">%1$s, %2$s, w trybie nagrań</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s pkt Mocy Umysłu</string>
     <string name="challenge_topics_weekly">Tematy z tego tygodnia</string>

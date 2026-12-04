@@ -13,14 +13,20 @@
         <item quantity="one">%d question</item>
         <item quantity="other">%d questions</item>
     </plurals>
-    <plurals name="challenge_win_line">
-        <item quantity="one">%1$d of %2$d right to win</item>
-        <item quantity="other">%1$d of %2$d right to win</item>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win against the Trickster. The first part of challenge_win_line. -->
+    <plurals name="challenge_win_line_right">
+        <item quantity="one">%d right to win</item>
+        <item quantity="other">%d right to win</item>
     </plurals>
-    <plurals name="challenge_win_line_recordings">
-        <item quantity="one">%1$d of %2$d right to win, on recordings</item>
-        <item quantity="other">%1$d of %2$d right to win, on recordings</item>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: how many wrong answers lose against the Trickster. The second part of challenge_win_line. -->
+    <plurals name="challenge_win_line_misses">
+        <item quantity="one">%d miss loses</item>
+        <item quantity="other">%d misses lose</item>
     </plurals>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose". -->
+    <string name="challenge_win_line">%1$s, %2$s</string>
+    <!-- As challenge_win_line, when the questions are recordings to listen to. -->
+    <string name="challenge_win_line_recordings">%1$s, %2$s, on recordings</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Brain Power</string>
 

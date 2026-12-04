@@ -49,8 +49,10 @@
   "challenge_topics_will_ask": "b99e834d9eb741bf63db49b660c666b68a4551ad5092dc712a75adeb0b3ec6f3",
   "challenge_undo": "64ad6fdadaa9b926d0d1968d6350afab4f5d66cab93cc30d02d63b656b073cbf",
   "challenge_weekly_detail": "75d3b4da7fabe2fb304c0f77b7fb6ae63dfe66f4a0857254bf3d8a9beb24e0c7",
-  "challenge_win_line": "12e5fc81b605662e288fd0c395afeb8135fd169f8f662f1f459e7b0b24382100",
-  "challenge_win_line_recordings": "3bf863dd4c0a3e2c02d19516cf62d6628bb04e30ccb6c508ff9859ce7141485b",
+  "challenge_win_line": "4db2c0145187e831e18c6f2476c9772981e86ec27f3ca71762c2962936948b6c",
+  "challenge_win_line_misses": "4c62f4838f906884cd45157ffe32fd9adbf5f84ea9e6ac411dcd51da5e063e05",
+  "challenge_win_line_recordings": "c3591687a24d39ee9e204080b45efc47f69cbd87326fefa701082fcd2d9dbbad",
+  "challenge_win_line_right": "8484329da456bb9b0c50b31588df8f7c6873636344caad9fdb9ca163d6ec2a92",
   "challenge_writing": "4a502696f6c0c8146867e662795b7964ae34bc7b169c8e220c67abc46ae34f46",
   "challenge_writing_detail": "7cdfc43379836e6540092a93db0ed8e0458f4224134be9ac78fe430af9a0caae",
   "challenge_writing_line": "b2f7d29ae5c5984837e994d328dcc1ab6bcf6405f98d25d658494eac62c495ae",
@@ -70,12 +72,18 @@
     <plurals name="challenge_questions">
         <item quantity="other">%d問</item>
     </plurals>
-    <plurals name="challenge_win_line">
-        <item quantity="other">勝つには%2$d問中%1$d問正解</item>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win against the Trickster. The first part of challenge_win_line. -->
+    <plurals name="challenge_win_line_right">
+        <item quantity="other">正解%d問で勝利</item>
     </plurals>
-    <plurals name="challenge_win_line_recordings">
-        <item quantity="other">録音で勝つには%2$d問中%1$d問正解</item>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: how many wrong answers lose against the Trickster. The second part of challenge_win_line. -->
+    <plurals name="challenge_win_line_misses">
+        <item quantity="other">ミス%d回で敗北</item>
     </plurals>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose". -->
+    <string name="challenge_win_line">%1$s, %2$s</string>
+    <!-- As challenge_win_line, when the questions are recordings to listen to. -->
+    <string name="challenge_win_line_recordings">%1$s, %2$s, 録音問題</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">脳力 +%1$s</string>
     <string name="challenge_topics_weekly">今週のトピック</string>
