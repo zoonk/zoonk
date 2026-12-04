@@ -7,8 +7,8 @@ import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { type Page, chromium } from "@playwright/test";
-import sharp from "sharp";
 import { z } from "zod";
+import { PHONE, writeSquint } from "./squint.mts";
 
 const USAGE = `Usage: pnpm design:sketch <screen.html> [--dark]
        pnpm design:sketch --squint <picture.png>
@@ -28,15 +28,11 @@ tests use: pnpm exec playwright install chromium.`;
 const ROOT = resolve(import.meta.dirname, "../..");
 const UI = join(ROOT, "packages/ui");
 const FONTS = join(ROOT, "apps/apple/Zoonk/Resources/Fonts");
-const PHONE = { height: 844, width: 390 };
 
 const TAILWIND_CLI = join(
   dirname(fileURLToPath(import.meta.resolve("@tailwindcss/cli/package.json"))),
   "dist/index.mjs",
 );
-
-/** Body text stops reading at this blur of a phone-wide picture, while a title keeps its shape. */
-const SQUINT_SIGMA = 3;
 
 const shapeSchema = z.tuple([z.string(), z.record(z.string(), z.string())]);
 
@@ -144,12 +140,7 @@ function withoutExtension(path: string): string {
 
 async function squint(picture: string): Promise<string> {
   const output = `${withoutExtension(picture)}.squint.png`;
-
-  await sharp(picture)
-    .resize({ width: PHONE.width, withoutEnlargement: true })
-    .blur(SQUINT_SIGMA)
-    .toFile(output);
-
+  await writeSquint(picture, output);
   return output;
 }
 

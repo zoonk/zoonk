@@ -80,6 +80,22 @@ describe("the before-and-after section", () => {
     ]);
   });
 
+  it("shows a screen's sketch under its pictures, and attaches it", () => {
+    const { attachments, markdown } = renderMedia({
+      root: "tmp/pr-media",
+      sides: { after: [shot("goals"), shot("today")], before: [shot("today")] },
+      sketches: new Map([["goals", "tmp/pr-media/sketch/goals.png"]]),
+    });
+
+    assert.match(
+      markdown,
+      /<summary>goals<\/summary>\n\n.+\n.+\n\| phone · light \| – \| .+ \|\n\nIts sketch, drawn before it was built: !\[Sketch: goals\]\(tmp\/pr-media\/sketch\/goals\.png\)\n\n<\/details>/u,
+    );
+
+    assert.equal(markdown.match(/Its sketch/gu)?.length, 1);
+    assert.equal(attachments.at(-1), "tmp/pr-media/sketch/goals.png");
+  });
+
   it("marks the missing side of a new screen", () => {
     const { markdown } = renderMedia({
       root: "tmp/pr-media",

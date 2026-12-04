@@ -62,10 +62,17 @@ export function blocks({ before, misleads, rule }: Finding): boolean {
   );
 }
 
+export function isScanRule(rule: string | undefined): boolean {
+  return rule !== undefined && /^V[1-3]\b/iu.test(rule.trim());
+}
+
+/** `new`: no before picture shows the screen, so the change drew it whole. */
+export type Scan = { first: string; freeLines: string[]; new: boolean };
+
 /**
  * A read by someone who built none of it; no findings means the read was clean. `carriedFrom` is
  * the picture that was read, when a later capture showed the same pixels. `retake` marks a read
- * that checked only a retake's fixes.
+ * that checked only a retake's fixes. `scan` is there on a phone picture.
  */
 export type Read = {
   at: string;
@@ -73,6 +80,7 @@ export type Read = {
   carriedFrom?: string;
   findings: Finding[];
   retake?: true;
+  scan?: Scan;
 };
 
 /**
@@ -123,7 +131,18 @@ type PendingItem = RegisteredItem & {
 
 type RegisteredBefore = RegisteredItem & { platform: Platform; side: "before"; source: string };
 
-export type ManifestItem = CaptureItem | PendingItem | RegisteredBefore;
+/** `screens` are the shot names of the built screens the sketch was drawn for. */
+export type SketchItem = RegisteredItem & { kind: "shot"; screens: string[]; side: "sketch" };
+
+export type PictureItem = CaptureItem | PendingItem | RegisteredBefore;
+
+export type ManifestItem = PictureItem | SketchItem;
+
+export function isSketch(item: ManifestItem): item is SketchItem {
+  return item.side === "sketch";
+}
+
+export const SKETCHES = "sketch";
 
 export const MANIFEST = "capture.json";
 
@@ -279,14 +298,19 @@ export function pairItems(sides: Sides, kind: CaptureItem["kind"]): Pair[] {
   return [...pairs.values()];
 }
 
-/** Each video stands alone in its paragraph: GitHub plays a video only there. */
+/**
+ * Each video stands alone in its paragraph: GitHub plays a video only there. A screen with a
+ * sketch in `sketches`, by its name, shows it under its pictures.
+ */
 export function renderMedia({
   root,
   sides,
+  sketches = new Map(),
   unchanged = new Set(),
 }: {
   root: string;
   sides: Sides;
+  sketches?: ReadonlyMap<string, string>;
   unchanged?: ReadonlySet<string>;
 }): { attachments: string[]; markdown: string } {
   const link = (side: Side, item: CaptureItem) => `${root}/${side}/${item.file}`;
@@ -298,17 +322,25 @@ export function renderMedia({
     return item ? `![${SIDE_LABEL[side]}: ${pair.row}](${link(side, item)})` : "–";
   };
 
-  const screenPanels = [...Map.groupBy(shots, (pair) => pair.name)].map(([name, pairs]) => ({
-    body: [
-      "| | Before | After |",
-      "| --- | --- | --- |",
-      ...pairs.map(
-        (pair) => `| ${pair.screen} | ${image("before", pair)} | ${image("after", pair)} |`,
-      ),
-      "",
-    ],
-    summary: name,
-  }));
+  const screenPanels = [...Map.groupBy(shots, (pair) => pair.name)].map(([name, pairs]) => {
+    const sketch = sketches.get(name);
+
+    return {
+      body: [
+        "| | Before | After |",
+        "| --- | --- | --- |",
+        ...pairs.map(
+          (pair) => `| ${pair.screen} | ${image("before", pair)} | ${image("after", pair)} |`,
+        ),
+        "",
+        ...(sketch
+          ? [`Its sketch, drawn before it was built: ![Sketch: ${name}](${sketch})`, ""]
+          : []),
+      ],
+      sketch,
+      summary: name,
+    };
+  });
 
   const videoPanels = videos.map((pair) => ({
     body: SIDES.flatMap((side) => {
@@ -327,12 +359,15 @@ export function renderMedia({
     "",
   ]);
 
-  const attachments = [...shots, ...videos].flatMap((pair) =>
-    SIDES.flatMap((side) => {
-      const item = pair[side];
-      return item ? [link(side, item)] : [];
-    }),
-  );
+  const attachments = [
+    ...[...shots, ...videos].flatMap((pair) =>
+      SIDES.flatMap((side) => {
+        const item = pair[side];
+        return item ? [link(side, item)] : [];
+      }),
+    ),
+    ...screenPanels.flatMap(({ sketch }) => sketch ?? []),
+  ];
 
   return { attachments, markdown: ["## Before and after", "", ...panels].join("\n") };
 }

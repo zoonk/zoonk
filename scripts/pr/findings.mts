@@ -7,11 +7,16 @@ import {
   type ManifestItem,
   type Read,
   blocks,
+  buildOf,
+  isRecorded,
+  isScanRule,
+  isSketch,
   pathWithin,
   readManifest,
   readOf,
   writeManifest,
 } from "./media.mts";
+import { commitIncludes } from "./provenance.mts";
 
 /** The read that holds a picture's findings: its own, or, until a retake is read, the one it kept. */
 function heldBy(item: ManifestItem): Read | undefined {
@@ -19,6 +24,10 @@ function heldBy(item: ManifestItem): Read | undefined {
 }
 
 function closeIn(item: ManifestItem, close: (finding: Finding) => Finding): ManifestItem {
+  if (isSketch(item)) {
+    return item;
+  }
+
   const read = readOf(item);
 
   if (read) {
@@ -37,6 +46,34 @@ function closeIn(item: ManifestItem, close: (finding: Finding) => Finding): Mani
   };
 }
 
+/**
+ * The build of a picture the finding was read on that already had the commit named as its fix:
+ * the reader saw that commit's screen, so it fixed nothing they found.
+ */
+async function alreadyShown({
+  fix,
+  id,
+  items,
+  root,
+}: {
+  fix: string;
+  id: string;
+  items: ManifestItem[];
+  root: string;
+}): Promise<string | undefined> {
+  const builds = items.flatMap((item) =>
+    isRecorded(item) && readOf(item)?.findings.some((finding) => finding.id === id)
+      ? [buildOf(item).commit]
+      : [],
+  );
+
+  const included = await Promise.all(
+    builds.map(async (commit) => commitIncludes({ ancestor: fix, commit, repository: root })),
+  );
+
+  return builds.find((_build, index) => included[index]);
+}
+
 /** An exception names who granted it, and a not-a-fault says why; blank text says neither. */
 function saysWhy(state: FindingState): boolean {
   if (state.state === "exception") {
@@ -48,7 +85,9 @@ function saysWhy(state: FindingState): boolean {
 
 /**
  * Closes the finding `id` on every picture under `root` that holds it. One the PR must fix never
- * goes to an issue: it closes fixed, or by an exception the user granted.
+ * goes to an issue: it closes fixed, or by an exception the user granted. So does a scan finding
+ * (V1 to V3) on what the PR drew, which the builder's reading of the screen never closes, and no
+ * finding closes fixed by a commit the picture it was read on already had.
  */
 export async function resolveFinding({
   id,
@@ -79,6 +118,23 @@ export async function resolveFinding({
 
   if (!found) {
     throw new Error(`No finding ${id} under ${root}.`);
+  }
+
+  if (state.state === "not-a-fault" && isScanRule(found.rule) && found.before === false) {
+    throw new Error(
+      `${id} is a ${found.rule} finding on what this PR drew, raised by a reader who saw only the picture: an explanation changes nothing a learner sees. Redraw it by the carrier order (show-first.md, "When a finding asks for more"), resolve it with --fixed <commit> and retake the picture, or use --exception "<who granted it>" when the user granted one.`,
+    );
+  }
+
+  const read = holding.flatMap((manifest) => manifest.items);
+
+  const shown =
+    state.state === "fixed" && (await alreadyShown({ fix: state.commit, id, items: read, root }));
+
+  if (shown) {
+    throw new Error(
+      `${id} was read on a picture built from ${shown.slice(0, 10)}, which already has ${state.commit.slice(0, 10)}: that commit fixed nothing the reader saw. Fix it, resolve it with the fix's commit and retake the picture.`,
+    );
   }
 
   if (state.state === "issue" && blocks(found)) {

@@ -3,19 +3,18 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { extname, join, relative, resolve } from "node:path";
 import sharp from "sharp";
 import { readJudgedAlignment } from "./alignment-report.mts";
-import { findManifests } from "./locate.mts";
 import {
   type Finding,
-  type ManifestItem,
   type Retake,
   displayPath,
   fileName,
   isRecorded,
   pathWithin,
-  readManifest,
-  readOf,
 } from "./media.mts";
-import { type Picture, sortPictures } from "./tile-pairs.mts";
+import { type ScreenSketches, collectPictures, describeItem, sketchOf } from "./read-pictures.mts";
+import { NEW_SCREENS, RESCAN, SCAN, SCAN_ANSWER, squintLines } from "./scan-sheet.mts";
+import { owesRead, takesScan } from "./scan.mts";
+import { type Picture, sortPictures, unpaired } from "./tile-pairs.mts";
 
 /** Vision models shrink an image past about 1.15 megapixels or 1568 px on a side. */
 const MAX_PIXELS = 1_150_000;
@@ -58,57 +57,7 @@ export function tileBoxes({ height, width }: { height: number; width: number }):
 
 const VIDEO_EXTENSIONS = new Set([".mov", ".mp4", ".webm"]);
 
-async function collect(root: string): Promise<{ folders: string[]; pictures: Picture[] }> {
-  const folders = await findManifests(root);
-
-  const loaded = await Promise.all(
-    folders.map(async (folder) => ({ folder, items: (await readManifest(folder)) ?? [] })),
-  );
-
-  const pictures = loaded.flatMap(({ folder, items }) =>
-    items.map((item) => {
-      const path = resolve(folder, item.file);
-      return { folder, id: pathWithin(root, path), item, path };
-    }),
-  );
-
-  return { folders, pictures };
-}
-
-/** The after pictures a read covers, native ones still pending included. */
-export async function readablePictures(root: string): Promise<Picture[]> {
-  const { pictures } = await collect(root);
-  return pictures.filter(({ item }) => item.side === "after");
-}
-
-function describeItem(item: ManifestItem): string {
-  if (!isRecorded(item)) {
-    return `${item.platform} · pending: no native capture record yet`;
-  }
-
-  return [
-    item.kind === "shot" ? item.name : "video",
-    item.platform,
-    item.viewport,
-    item.scheme,
-    item.locale,
-    `scale ${item.scale}`,
-    `${item.pointer} pointer`,
-    item.scenario && `scenario ${item.scenario}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
-async function cutPicture({
-  link,
-  picture,
-  sheet,
-}: {
-  link: (path: string) => string;
-  picture: Picture;
-  sheet: string;
-}) {
+async function cutPicture({ link, picture, sheet }: Place) {
   if (VIDEO_EXTENSIONS.has(extname(picture.path))) {
     return ["Watch it at full size: tiles aren't cut from a video."];
   }
@@ -149,22 +98,26 @@ function scenarioGroups(pictures: Picture[]): string[] {
   );
 }
 
+type Place = { link: (path: string) => string; picture: Picture; sheet: string };
+
 async function pictureSection({
   heading,
   link,
   picture,
   sheet,
-}: {
-  heading: string;
-  link: (path: string) => string;
-  picture: Picture;
-  sheet: string;
-}): Promise<string[]> {
+  sketches,
+}: Place & { heading: string; sketches: ScreenSketches }): Promise<string[]> {
+  const sketch = sketchOf(picture, sketches);
+
   return [
     `## ${heading}`,
     "",
     describeItem(picture.item),
     "",
+    ...(await squintLines({ link, picture, sheet })),
+    ...(sketch
+      ? [`Sketch, drawn before it was built: ![Sketch of ${picture.id}](${link(sketch)})`, ""]
+      : []),
     `Whole screen: ![${picture.id}](${link(picture.path)})`,
     "",
     ...(await cutPicture({ link, picture, sheet })),
@@ -184,20 +137,17 @@ async function fixesSection({
   picture,
   retakes,
   sheet,
-}: {
-  file: string;
-  link: (path: string) => string;
-  picture: Picture;
-  retakes: Retake;
-  sheet: string;
-}): Promise<string[]> {
+  sketches,
+}: Place & { file: string; retakes: Retake; sketches: ScreenSketches }): Promise<string[]> {
   const fixed = retakes.read.findings.filter((finding) => finding.state === "fixed");
   const earlier = resolve(picture.folder, file);
+  const { scan } = retakes.read;
 
   return [
-    ...(await pictureSection({ heading: `Fixed: ${picture.id}`, link, picture, sheet })),
+    ...(await pictureSection({ heading: `Fixed: ${picture.id}`, link, picture, sheet, sketches })),
     `Read before: ![${picture.id}, read before](${link(earlier)})`,
     "",
+    ...(scan ? [`Its scan answer then had "new": ${scan.new}.`, ""] : []),
     ...(fixed.length > 0
       ? ["Fixed since:", ...fixed.map((finding) => `- ${finding.text}${marksOf(finding)}`)]
       : ["Nothing was fixed since: say only whether anything got worse."]),
@@ -226,21 +176,28 @@ async function alignmentLines({ folder, root }: { folder: string; root: string }
     : report.findings.map((finding) => `${item}${finding.level}: ${finding.message}`);
 }
 
-/** The blind pass over pictures nobody read: pictures, numbers, words, then the sort. */
+const CRAFT =
+  "For each picture, look at the whole screen, then every tile at original size, and write down what is off before you look at any numbers: edges that don't line up, uneven gaps, room left empty, text cut off or crowded, two filled buttons on one surface, words someone new to Zoonk wouldn't know. Crop at 3× only for a small doubt, and keep an unmarked copy beside any overlay.";
+
+/** The blind pass over pictures nobody read: the scan, the pictures, numbers, words, then the sort. */
 async function blindPart({
   blind,
   folders,
   link,
+  phones,
   pictures,
   root,
   sheet,
+  sketches,
 }: {
   blind: Picture[];
   folders: string[];
   link: (path: string) => string;
+  phones: Picture[];
   pictures: Picture[];
   root: string;
   sheet: string;
+  sketches: ScreenSketches;
 }): Promise<string[]> {
   if (blind.length === 0) {
     return [];
@@ -250,14 +207,30 @@ async function blindPart({
 
   for (const [index, picture] of blind.entries()) {
     sections.push(
-      ...(await pictureSection({ heading: `${index + 1}. ${picture.id}`, link, picture, sheet })),
+      ...(await pictureSection({
+        heading: `${index + 1}. ${picture.id}`,
+        link,
+        picture,
+        sheet,
+        sketches,
+      })),
     );
   }
 
   const numbers = await Promise.all(folders.map((folder) => alignmentLines({ folder, root })));
+  const scanned = blind.some((picture) => phones.includes(picture));
 
   return [
-    "Read them as someone who built none of it. For each picture, look at the whole screen, then every tile at original size, and write down what is off before you look at any numbers: edges that don't line up, uneven gaps, room left empty, text cut off or crowded, two filled buttons on one surface, words someone new to Zoonk wouldn't know. Crop at 3× only for a small doubt, and keep an unmarked copy beside any overlay.",
+    ...(scanned
+      ? [
+          "Read them as someone who built none of it: the scan first, then the craft pass.",
+          "",
+          ...SCAN,
+          "## Then the craft pass",
+          "",
+          CRAFT,
+        ]
+      : [`Read them as someone who built none of it. ${CRAFT}`]),
     "",
     ...sections,
     "## Then the numbers",
@@ -275,7 +248,10 @@ async function blindPart({
     "",
     "## Then sort each finding",
     "",
-    "Only now open the before pictures. For each finding, mark whether the before picture shows it too, and whether it stops or misleads a learner: wrong or missing information, an action they can't find or use, text cut so the meaning is lost.",
+    "Only now open the before pictures.",
+    "",
+    ...(scanned ? [NEW_SCREENS, ""] : []),
+    "For each finding, mark whether the before picture shows it too, and whether it stops or misleads a learner: wrong or missing information, an action they can't find or use, text cut so the meaning is lost.",
     "",
     ...sortPictures({ blind, link, pictures }),
     "",
@@ -288,8 +264,19 @@ async function blindPart({
  * only the check of its fixes against the picture read before.
  */
 export async function writeReadingSheet({ root, sheet }: { root: string; sheet: string }) {
-  const { folders, pictures } = await collect(root);
-  const unread = pictures.filter(({ item }) => item.side === "after" && !readOf(item));
+  const { folders, pictures, sketches } = await collectPictures(root);
+  const afters = pictures.filter(({ item }) => item.side === "after");
+
+  const marked = await Promise.all(
+    afters.map(async (picture) => ({
+      owed: await owesRead(picture.item, picture.path),
+      phone: await takesScan(picture.item, picture.path),
+      picture,
+    })),
+  );
+
+  const unread = marked.flatMap(({ owed, picture }) => (owed ? [picture] : []));
+  const phones = marked.flatMap(({ owed, phone, picture }) => (owed && phone ? [picture] : []));
 
   // A retake whose earlier picture was gone gets a whole read.
   const retaken = unread.flatMap((picture) => {
@@ -299,34 +286,43 @@ export async function writeReadingSheet({ root, sheet }: { root: string; sheet: 
 
   const blind = unread.filter((picture) => !retaken.some((one) => one.picture === picture));
 
-  await rm(join(sheet, "tiles"), { force: true, recursive: true });
+  await Promise.all(
+    ["squint", "tiles"].map(async (folder) =>
+      rm(join(sheet, folder), { force: true, recursive: true }),
+    ),
+  );
+
   const link = (path: string) => relative(sheet, path).replaceAll("\\", "/");
   const fixes: string[] = [];
 
   for (const { file, picture, retakes } of retaken) {
-    fixes.push(...(await fixesSection({ file, link, picture, retakes, sheet })));
+    fixes.push(...(await fixesSection({ file, link, picture, retakes, sheet, sketches })));
   }
+
+  const rescanned = retaken.some(({ picture }) => phones.includes(picture));
 
   const markdown = [
     `# Read ${unread.length === 1 ? "this picture" : `these ${unread.length} pictures`}`,
     "",
-    ...(await blindPart({ blind, folders, link, pictures, root, sheet })),
+    ...(await blindPart({ blind, folders, link, phones, pictures, root, sheet, sketches })),
     ...(fixes.length > 0
       ? [
           "## Check the fixes",
           "",
           'Each picture below retakes one that was read. Answer only two things: is each fixed finding gone, and is anything else on the screen worse than in the picture read before? Nothing else is a finding here. Write a fault still there as a finding again, with its marks; one the fix made is a finding with "before": false.',
           "",
+          ...(rescanned ? [RESCAN, ""] : []),
           ...fixes,
         ]
       : []),
     "## Record the read",
     "",
     "```sh",
-    `pnpm pr:media read --by "<who read>" --findings <findings.json> ${displayPath(root)}`,
+    `pnpm pr:media read --by "<who read>" ${phones.length > 0 ? "--scan <scan.json> " : ""}--findings <findings.json> ${displayPath(root)}`,
     "```",
     "",
-    'Each finding is `{ "file": "<a picture as listed above>", "text": "<what is off>", "rule": "<craft rule id, or none>", "before": <true or false>, "misleads": <true or false> }` in a JSON array. Leave out `--findings` for a clean read.',
+    ...(phones.length > 0 ? [SCAN_ANSWER, ""] : []),
+    'Each finding is `{ "file": "<a picture as listed above>", "text": "<what is off>", "rule": "<V1 to V3, a craft rule id, or none>", "before": <true or false>, "misleads": <true or false> }` in a JSON array. Leave out `--findings` for a read with none.',
     "",
   ].join("\n");
 
@@ -335,5 +331,11 @@ export async function writeReadingSheet({ root, sheet }: { root: string; sheet: 
 
   // A retake of a read that itself checked a fix would be a third round.
   const third = retaken.filter(({ retakes }) => retakes.read.retake).length;
-  return { count: unread.length, path: join(sheet, "READ.md"), third };
+
+  // A screen the change drew new comes with its sketch, which the reader sees beside it.
+  const unsketched = unpaired(phones, pictures)
+    .filter((picture) => !sketchOf(picture, sketches))
+    .map(({ id }) => id);
+
+  return { count: unread.length, path: join(sheet, "READ.md"), third, unsketched };
 }

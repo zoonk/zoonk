@@ -16,6 +16,7 @@ import {
   NATIVE_PLATFORMS,
   PLATFORMS,
   SIDES,
+  SKETCHES,
   deviceLine,
   displayPath,
   pathWithin,
@@ -23,9 +24,10 @@ import {
   registerItems,
 } from "./media.mts";
 import { resolveCommit, sha256File } from "./provenance.mts";
-import { type ReadFinding, parseFindings, recordReads } from "./read.mts";
+import { readAnswers, recordReads } from "./read.mts";
 import { formatCheck } from "./report.mts";
 import { writeSection } from "./section.mts";
+import { recordSketch } from "./sketches.mts";
 import { writeReadingSheet } from "./tiles.mts";
 
 const repository = resolve(import.meta.dirname, "../..");
@@ -50,6 +52,7 @@ function readArguments() {
         "not-a-fault": { type: "string" },
         platform: { type: "string" },
         root: { type: "string" },
+        scan: { type: "string" },
         source: { type: "string" },
         to: { type: "string" },
       },
@@ -63,6 +66,10 @@ type Arguments = ReturnType<typeof readArguments>;
 
 function fail(message: string): never {
   throw new Error(`${message}\n\n${USAGE}`);
+}
+
+function failWith(error: unknown): never {
+  fail(error instanceof Error ? error.message : String(error));
 }
 
 async function check({ positionals: [body], values }: Arguments) {
@@ -89,29 +96,13 @@ async function refreshSection(root: string): Promise<boolean> {
   return written;
 }
 
-async function readFindingsFile(path: string | undefined): Promise<ReadFinding[]> {
-  if (!path) {
-    return [];
-  }
-
-  const parsed: unknown = JSON.parse(await readFile(path, "utf8"));
-
-  return (
-    parseFindings(parsed) ??
-    fail(
-      `${path} must be a JSON array of { "file", "text", "rule", "before", "misleads" }, where "file" may list several pictures, "before" and "misleads" are true or false, and "measurement" and "crop" are optional.`,
-    )
-  );
-}
-
 async function recordRead({ positionals: [folder], values }: Arguments) {
   const by = values.by ?? "";
   const root = resolve(folder ?? CAPTURE);
-  const entries = await readFindingsFile(values.findings);
 
-  const { already, read } = await recordReads({ by, entries, root }).catch((error: unknown) =>
-    fail(error instanceof Error ? error.message : String(error)),
-  );
+  const { findings, scan } = values;
+  const { entries, scans } = await readAnswers({ findings, scan }).catch(failWith);
+  const { already, read } = await recordReads({ by, entries, root, scans }).catch(failWith);
 
   console.log(
     `Recorded ${by.trim()}'s read of ${read} pictures (${already} already read), ${entries.length} findings.`,
@@ -153,9 +144,7 @@ async function recordResolution({ positionals: [id, folder], values }: Arguments
   const state = await resolutionOf(values);
   const root = resolve(folder ?? CAPTURE);
 
-  await resolveFinding({ id, root, state }).catch((error: unknown) =>
-    fail(error instanceof Error ? error.message : String(error)),
-  );
+  await resolveFinding({ id, root, state }).catch(failWith);
 
   console.log(`${id}: ${state.state}`);
   return refreshSection(root);
@@ -253,6 +242,19 @@ async function recordBefore({ positionals: files, values }: Arguments) {
   return true;
 }
 
+async function sketch({ positionals: [picture, ...pictures], values }: Arguments) {
+  const to = resolve(values.to ?? join(CAPTURE, SKETCHES));
+
+  const drawn = picture ?? "";
+  const { path, screens } = await recordSketch({ pictures, sketch: drawn, to }).catch(failWith);
+
+  console.log(
+    `${displayPath(path)} is the sketch of ${screens.join(", ")}: READ.md shows it to the reader, and the PR body shows it beside the screen.`,
+  );
+
+  return refreshSection(dirname(to));
+}
+
 async function adopt({ positionals: [sideName, ...renders], values }: Arguments) {
   const side = SIDES.find((name) => name === sideName);
 
@@ -315,8 +317,16 @@ async function printDeviceSection({ positionals: links }: Arguments) {
 
 async function tiles({ positionals: [folder] }: Arguments) {
   const root = resolve(folder ?? CAPTURE);
-  const { count, path, third } = await writeReadingSheet({ root, sheet: join(root, "read") });
+  const sheet = join(root, "read");
+  const { count, path, third, unsketched } = await writeReadingSheet({ root, sheet });
+
   console.log(`${count} pictures to read: ${displayPath(path)}`);
+
+  if (unsketched.length > 0) {
+    console.log(
+      `Phone pictures with no before picture and no sketch (${unsketched.length}): ${unsketched.join(", ")}. A screen the change drew new needs its sketch before the read, so the reader sees it beside the built screen: pnpm pr:media sketch <sketch.png> <picture>...`,
+    );
+  }
 
   if (third > 0) {
     console.log(
@@ -337,6 +347,7 @@ const COMMANDS = {
   pending: recordPending,
   read: recordRead,
   resolve: recordResolution,
+  sketch,
   tiles,
 };
 
