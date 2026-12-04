@@ -11,11 +11,11 @@ const sdk = vi.hoisted(() => ({
 }));
 
 /** The SDK sends to Sentry's servers; these tests check what reaches it and when. */
-vi.mock("./sentry-sdk", () => sdk);
+vi.mock("./sentry-browser-sdk", () => sdk);
 
 async function loadModule() {
   vi.resetModules();
-  return import("./report-error");
+  return import("./sentry-browser");
 }
 
 function dispatch(type: string, fields: Record<string, unknown> = {}) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { reportError } from "@/lib/sentry/report-error";
+import { reportError } from "@zoonk/core/analytics/sentry-browser";
 import { useEffect } from "react";
 import { PageErrorMessage } from "./page-error-message";
 import { getPageRetry } from "./page-retry";

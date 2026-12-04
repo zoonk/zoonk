@@ -1,5 +1,8 @@
-import { captureRouterTransitionStart, init } from "@sentry/nextjs";
-import { getSentryDataCollection } from "@zoonk/utils/sentry";
+import {
+  reportRouterTransition,
+  startSentryAfterPageLoad,
+} from "@zoonk/core/analytics/sentry-browser";
+import { type RouterTransitionType } from "next";
 import { installTranslationResilience } from "translation-resilience";
 
 // Page translators swap React's text nodes for their own, so React's next change to that text
@@ -8,11 +11,9 @@ import { installTranslationResilience } from "translation-resilience";
 installTranslationResilience({ eager: true });
 
 if (process.env.NODE_ENV === "production") {
-  init({
-    dataCollection: getSentryDataCollection(),
-    dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-    tracesSampleRate: 0.1,
-  });
+  startSentryAfterPageLoad();
 }
 
-export const onRouterTransitionStart = captureRouterTransitionStart;
+export function onRouterTransitionStart(url: string, navigationType: RouterTransitionType) {
+  reportRouterTransition(url, navigationType);
+}
