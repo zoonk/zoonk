@@ -663,17 +663,23 @@ msgctxt "EFVK4r"
 msgid "{done, number} of {total, number} lessons done"
 msgstr "Zrobione lekcje: {done, number} z {total, number}"
 
-#. On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it.
+#. On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it.
 #: src/_components/limit-row-words.ts
-msgctxt "limits.MtrTNy"
-msgid "Tomorrow"
-msgstr "Jutro"
+msgctxt "limits.FPG5z7"
+msgid "Back tomorrow"
+msgstr "Odnowi się jutro"
 
-#. On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it.
+#. On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it.
 #: src/_components/limit-row-words.ts
-msgctxt "limits.vhwYA0"
-msgid "Later today"
-msgstr "Później dziś"
+msgctxt "limits.kzN5EE"
+msgid "Back later today"
+msgstr "Odnowi się jeszcze dziś"
+
+#. On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it.
+#: src/_components/limit-row-words.ts
+msgctxt "limits.Cr7jPy"
+msgid "Back on {date}"
+msgstr "Ponownie: {date}"
 
 #. On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
@@ -2391,7 +2397,6 @@ msgid "Getting your mock exam ready"
 msgstr "Przygotowujemy egzamin próbny"
 
 #: src/challenge/challenge-intro-parts.tsx
-#: src/challenge/duel-intro.tsx
 #: src/mock/mock-option-labels.ts
 #: src/session/use-block-copy.ts
 #: src/today/today-weekly.tsx
@@ -2532,9 +2537,14 @@ msgid "What it'll ask"
 msgstr "O co zapyta"
 
 #: src/challenge/duel-intro.tsx
-msgctxt "_zgyFp"
-msgid "{count, plural, one {# question on a recording} other {# questions on recordings}}"
-msgstr "{count, plural, one {# pytanie z nagrania} few {# pytania z nagrania} many {# pytań z nagrania} other {# pytania z nagrania}}"
+msgctxt "OEcQkg"
+msgid "{count, plural, one {# of {total} right to win, on recordings} other {# of {total} right to win, on recordings}}"
+msgstr "{count, plural, one {# z {total} poprawnych odpowiedzi, by wygrać w nagraniach} few {# z {total} poprawnych odpowiedzi, by wygrać w nagraniach} many {# z {total} poprawnych odpowiedzi, by wygrać w nagraniach} other {# z {total} poprawnych odpowiedzi, by wygrać w nagraniach}}"
+
+#: src/challenge/duel-intro.tsx
+msgctxt "4YXH09"
+msgid "{count, plural, one {# of {total} right to win} other {# of {total} right to win}}"
+msgstr "{count, plural, one {# z {total} poprawnych odpowiedzi, by wygrać} few {# z {total} poprawnych odpowiedzi, by wygrać} many {# z {total} poprawnych odpowiedzi, by wygrać} other {# z {total} poprawnych odpowiedzi, by wygrać}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-showdown.tsx
@@ -2542,12 +2552,6 @@ msgstr "{count, plural, one {# pytanie z nagrania} few {# pytania z nagrania} ma
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
 msgstr "{correct, plural, =0 {# z {total} poprawnie} other {# z {total} poprawnie}}"
-
-#: src/challenge/duel-intro.tsx
-#: src/checkpoints/duel-aside.tsx
-msgctxt "qqqXC2"
-msgid "{count, plural, one {# right to win} other {# right to win}}"
-msgstr "{count, plural, one {# poprawna odpowiedź do zwycięstwa} few {# poprawne odpowiedzi do zwycięstwa} other {# poprawnych odpowiedzi do zwycięstwa}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -2735,6 +2739,11 @@ msgstr "{count, plural, other {Jeszcze # do wygranej}}"
 msgctxt "SFplX2"
 msgid "{count, plural, =0 {No questions left} one {# question left} other {# questions left}}"
 msgstr "{count, plural, =0 {Nie ma już pytań} one {Zostało # pytanie} few {Zostały # pytania} many {Zostało # pytań} other {Zostało # pytania}}"
+
+#: src/checkpoints/duel-aside.tsx
+msgctxt "qqqXC2"
+msgid "{count, plural, one {# right to win} other {# right to win}}"
+msgstr "{count, plural, one {# poprawna odpowiedź do zwycięstwa} few {# poprawne odpowiedzi do zwycięstwa} other {# poprawnych odpowiedzi do zwycięstwa}}"
 
 #. In a quiz duel against a character called the Trickster: the learner's last right answer just broke its shield, so the learner won.
 #: src/checkpoints/duel-band.tsx

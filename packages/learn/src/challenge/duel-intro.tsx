@@ -52,22 +52,26 @@ function Him() {
   return <TricksterArt size="stage" reaction={{ act: "sly" }} />;
 }
 
-function useQuestionsLine() {
+function useWinLine() {
   const t = useExtracted();
   const { challenge } = useChallengeScreen();
 
-  return (count: number) =>
+  return ({ passMark, questions }: { passMark: number; questions: number }) =>
     challenge.recordings
-      ? t("{count, plural, one {# question on a recording} other {# questions on recordings}}", {
-          count,
-        })
-      : t("{count, plural, one {# question} other {# questions}}", { count });
+      ? t(
+          "{count, plural, one {# of {total} right to win, on recordings} other {# of {total} right to win, on recordings}}",
+          { count: passMark, total: String(questions) },
+        )
+      : t("{count, plural, one {# of {total} right to win} other {# of {total} right to win}}", {
+          count: passMark,
+          total: String(questions),
+        });
 }
 
 function Shield() {
   const t = useExtracted();
   const { challenge } = useChallengeScreen();
-  const questionsLine = useQuestionsLine();
+  const winLine = useWinLine();
   const { passMark, questions, result, status } = challenge;
 
   if (!passMark || !questions) {
@@ -87,18 +91,13 @@ function Shield() {
         size="band"
       />
 
-      <p className="text-muted-foreground flex items-baseline justify-between gap-3 text-sm tabular-nums">
-        <span className="whitespace-nowrap">
-          {won && result
-            ? t(
-                "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}",
-                { correct: result.correct, total: String(result.total) },
-              )
-            : t("{count, plural, one {# right to win} other {# right to win}}", {
-                count: passMark,
-              })}
-        </span>
-        {!won && <span>{questionsLine(questions)}</span>}
+      <p className="text-muted-foreground text-sm tabular-nums">
+        {won && result
+          ? t(
+              "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}",
+              { correct: result.correct, total: String(result.total) },
+            )
+          : winLine({ passMark, questions })}
       </p>
     </div>
   );

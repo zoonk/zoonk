@@ -96,7 +96,7 @@ test.describe("A free learner out of lessons", () => {
     const freeLessons = page.getByRole("button", { name: /^Free lessons/u });
 
     await expect(row.locator("[data-slot=today-row-lock]")).toBeVisible();
-    await expect(freeLessons).toContainText("Later today");
+    await expect(freeLessons).toContainText("Back later today");
     await page.evaluate(() => Object.assign(globalThis, { stayedOpen: true }));
 
     await expect(row.locator("[data-slot=today-row-lock]")).toBeHidden({ timeout: 20_000 });

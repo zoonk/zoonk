@@ -149,7 +149,7 @@ export function LimitRow({
   /** A lock unless the row says another. */
   mark?: ReactNode;
   said?: ReactNode;
-  /** What's left ("2 left") or the day more comes back ("Tomorrow"), in a word or two. */
+  /** What's left ("2 left") or when more comes back ("Back tomorrow"), in a few words. */
   when?: ReactNode;
 }) {
   return (
