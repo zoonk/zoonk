@@ -5,6 +5,24 @@ import { VIEWPORTS, type ViewportName } from "./viewports.mts";
 
 export const LOAD_TIMEOUT_MS = 60_000;
 
+/**
+ * Scrolls the visible link to `to` into view, as a learner does before tapping it, so a link below
+ * the fold starts its viewport prefetch.
+ */
+export async function revealLinkTo({
+  baseUrl,
+  page,
+  to,
+}: {
+  baseUrl: string;
+  page: Page;
+  to: string;
+}): Promise<void> {
+  if (await page.evaluate(markLinkTo, pathOf(new URL(to, baseUrl)))) {
+    await page.locator("[data-zoonk-verify-target]").first().scrollIntoViewIfNeeded();
+  }
+}
+
 /** Without a visible link to `to`, it loads `to` directly and returns false. */
 export async function tapTo({
   baseUrl,

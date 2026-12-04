@@ -47,7 +47,7 @@ export async function DetailSkeleton({
             {title ? (
               <PageTitle>{title}</PageTitle>
             ) : (
-              <Skeleton className="text-title w-72 max-w-full rounded-md">{" "}</Skeleton>
+              <Skeleton className="text-title h-lh w-72 max-w-full rounded-md" />
             )}
           </DetailHeroText>
         </DetailHero>

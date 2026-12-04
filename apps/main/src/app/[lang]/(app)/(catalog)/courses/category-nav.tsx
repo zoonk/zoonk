@@ -79,7 +79,6 @@ function CategoryNavView(props: CategoryNavProps) {
                 className={cn(TAB_CLASS, "scroll-mx-16")}
                 href={link.href}
                 key={link.key}
-                prefetch
                 ref={link.current ? revealChip : undefined}
               >
                 {link.subject && <SubjectGlyph subject={link.subject} />}
@@ -98,7 +97,6 @@ function CategoryNavView(props: CategoryNavProps) {
                 aria-current={link.current ? "page" : undefined}
                 className={TAB_ROW_CLASS}
                 href={link.href}
-                prefetch
               >
                 {link.subject ? (
                   <SubjectGlyph subject={link.subject} />

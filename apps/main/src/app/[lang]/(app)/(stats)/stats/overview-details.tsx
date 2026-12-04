@@ -104,7 +104,6 @@ export async function PatternsOverview({ patterns }: { patterns: ScorePatternsDa
             variant: "ghost",
           })}
           href={getMenu("patterns").url}
-          prefetch
         >
           {t("See all")}
           <ChevronRightIcon aria-hidden="true" data-icon="inline-end" />

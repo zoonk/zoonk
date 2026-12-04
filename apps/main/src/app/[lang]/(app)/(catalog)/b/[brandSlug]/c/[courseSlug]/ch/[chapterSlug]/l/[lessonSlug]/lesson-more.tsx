@@ -54,7 +54,6 @@ export async function LessonMore({
         <Link
           className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium transition-colors outline-none focus-visible:ring-[3px]"
           href={getChapterHref({ ...params, chapterSlug: chapter.slug })}
-          prefetch
         >
           {t("Go to the chapter")}
           <ChevronRightIcon aria-hidden="true" className="size-4" />

@@ -68,7 +68,6 @@ function CertificateItem({ facts, links }: ListedCertificate) {
     <LearnLink
       className="group press focus-visible:ring-ring/50 flex items-center gap-3 rounded-lg py-2.5 outline-none [--press-scale:0.99] focus-visible:ring-[3px] lg:flex-col lg:items-stretch lg:py-0"
       href={links?.path ?? getCertificatePath(facts.code)}
-      prefetch="intent"
     >
       <span className="w-18 shrink-0 lg:w-full">
         {links ? (

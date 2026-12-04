@@ -9,7 +9,11 @@ const writes = new Set<{ page: string; request: Promise<unknown>; settled: boole
 /** A read covers only writes settled before it started, never one still on its way. */
 let changed = 0;
 let refreshed = 0;
-const reads = new Map<string, { version: number; succeeded: Promise<boolean> }>();
+
+const reads = new Map<
+  string,
+  { ok: boolean | null; succeeded: Promise<boolean>; version: number }
+>();
 
 /** Tells the browser's other tabs; a channel never hears its own messages. */
 let channel: BroadcastChannel | null | undefined;
@@ -74,7 +78,10 @@ export async function takeSettledAppWrites({
  */
 export function hasUntakenAppWrites({ to }: { to: string }): boolean {
   const sending = [...writes].some((write) => !write.settled);
-  return sending || (changed !== refreshed && reads.get(to)?.version !== changed);
+  const read = reads.get(to);
+
+  // A read still on its way covers nothing yet: the router can show its older copy meanwhile.
+  return sending || (changed !== refreshed && !(read?.version === changed && read.ok));
 }
 
 export function onOtherTabWrite(onWrite: () => void): () => void {
@@ -100,6 +107,20 @@ function isAppWrite(input: RequestInfo | URL, init?: RequestInit): boolean {
   );
 }
 
+/** Next draws a page as its body streams in, so only the whole body says the page has it. */
+async function arrivesWhole(response: Promise<Response>): Promise<boolean> {
+  const result = await response;
+
+  if (!result.ok) {
+    return false;
+  }
+
+  // Drained as it arrives, so the page's payload isn't held twice.
+  await result.clone().body?.pipeTo(new WritableStream());
+
+  return true;
+}
+
 /**
  * Server Actions post to the page's address, so one that leaves the page alone notes itself where
  * it's called. Runs once before hydration (`instrumentation-client.ts`).
@@ -123,13 +144,16 @@ export function noteAppWritesSent(): void {
       !headers.has("Next-Router-Prefetch") &&
       !headers.get("Next-Router-State-Tree")?.includes("metadata-only")
     ) {
-      reads.set(url.pathname, {
-        succeeded: response.then(
-          (result) => result.ok,
-          () => false,
+      const read: { ok: boolean | null; succeeded: Promise<boolean>; version: number } = {
+        ok: null,
+        succeeded: arrivesWhole(response).then(
+          (ok) => (read.ok = ok),
+          () => (read.ok = false),
         ),
         version: readVersion,
-      });
+      };
+
+      reads.set(url.pathname, read);
     }
 
     if (isAppWrite(input, init)) {
