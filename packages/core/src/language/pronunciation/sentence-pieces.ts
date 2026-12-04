@@ -1,7 +1,7 @@
 import { splitEdgePunctuation } from "@zoonk/utils/string";
 import {
   type SpokenWordResult,
-  countSpokenTokens,
+  isSentenceToSay,
   matchSpokenAnswer,
 } from "../../library/language/spoken-answer-match";
 import { normalizeWordKey } from "../../player/contracts/build-word-bank-options";
@@ -52,8 +52,7 @@ function joinPlainPieces(pieces: readonly SentencePiece[]): SentencePiece[] {
 
 /**
  * The sentence split around every occurrence of the review's word, so each client marks the same
- * text. Null when the sentence doesn't hold the word or is the word alone: a review is always said
- * inside a sentence, because a lone short word gives a listener nothing to go on.
+ * text. Null when the sentence doesn't hold the word or isn't a sentence to say.
  */
 export function toSentencePieces({
   language,
@@ -66,7 +65,7 @@ export function toSentencePieces({
 
   const holdsWord = pieces.some((piece) => piece.focus);
 
-  return holdsWord && countSpokenTokens({ language, text: sentence }) > 1 ? pieces : null;
+  return holdsWord && isSentenceToSay({ language, text: sentence }) ? pieces : null;
 }
 
 /**

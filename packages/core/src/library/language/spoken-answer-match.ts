@@ -241,9 +241,20 @@ export function matchSpokenAnswer({
   };
 }
 
-/** Counts words the way grading splits them, so an unspaced Chinese or Japanese sentence isn't one. */
-export function countSpokenTokens({ language, text }: { language: string; text: string }): number {
-  return toTokens({ language, text }).length;
+const HAS_LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+
+/**
+ * A sentence to say aloud has two or more words as the learner reads them ("can't" is one), since a
+ * lone word gives a listener nothing to go on. Chinese and Japanese are split into words by meaning.
+ */
+export function isSentenceToSay({ language, text }: { language: string; text: string }): boolean {
+  const segmenter = getUnspacedSegmenter(language);
+
+  const words = segmenter
+    ? [...segmenter.segment(text)].filter((segment) => segment.isWordLike)
+    : text.split(/\s+/u).filter((word) => HAS_LETTER_OR_DIGIT.test(word));
+
+  return words.length > 1;
 }
 
 export function pickWordsToExplain(words: readonly SpokenWordResult[]): SpokenWordResult[] {

@@ -81,6 +81,17 @@ describe(buildLanguageLessonSteps, () => {
     });
   });
 
+  it("never asks the learner to say a lone word, even one the writer gave a speaking prompt", () => {
+    const draft = languageLessonDraft();
+
+    const steps = build({
+      ...draft,
+      sentences: draft.sentences.map((sentence) => ({ ...sentence, sentence: "Rent!" })),
+    });
+
+    expect(steps.filter((step) => step.kind === "spokenAnswer")).toStrictEqual([]);
+  });
+
   it("puts the tip's examples under its text", () => {
     const tip = build().find((step) => step.kind === "explanation");
 

@@ -48,6 +48,8 @@ describe(toSentencePieces, () => {
     expect(toSentencePieces({ language: "it", sentence: "La tua casa.", word: "mia" })).toBeNull();
     expect(toSentencePieces({ language: "it", sentence: "Mia!", word: "mia" })).toBeNull();
     expect(toSentencePieces({ language: "it", sentence: "Mia·amica.", word: "mia" })).toBeNull();
+    expect(toSentencePieces({ language: "en", sentence: "Can't!", word: "can't" })).toBeNull();
+    expect(toSentencePieces({ language: "ja", sentence: "猫。", word: "猫" })).toBeNull();
   });
 });
 
