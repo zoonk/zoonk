@@ -24,6 +24,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.api.models.ExamView
 
+/** Drawn like the Plan's subject rows: a hue here would key nothing, since every bar is the same measure. */
 @Composable
 internal fun ExamSubjects(exam: ExamView) {
     val trends = exam.progress?.subjects.orEmpty()
@@ -39,7 +40,6 @@ internal fun ExamSubjects(exam: ExamView) {
 
                 ListRow(
                     headline = { Text(trend.name) },
-                    leading = { AreaDot(trend.colorKey) },
                     meta = {
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Meter(latest, Modifier.width(METER_WIDTH))
