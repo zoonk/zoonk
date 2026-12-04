@@ -120,7 +120,7 @@ async function gradeAll(): Promise<GradedRun[]> {
     await writeFile(values.out, "");
   }
 
-  await Promise.all(Array.from({ length: concurrency }, () => worker()));
+  await Promise.all(Array.from({ length: Math.min(concurrency, jobs.length) }, () => worker()));
   return results;
 }
 

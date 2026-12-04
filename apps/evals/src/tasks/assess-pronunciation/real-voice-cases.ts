@@ -16,7 +16,7 @@ export type RealVoiceCase = {
   /** What the speaker read, when the case asks for another sentence to plant a mistake. */
   spokenText?: string;
   targetText: string;
-  /** Small words that slipped or were left out but that a listener still follows in context: left out of the score. */
+  /** Small words an expert heard slip that a listener still follows in context: left out of the score. */
   unscoredWords: string[];
 };
 
@@ -1573,9 +1573,9 @@ export const REAL_VOICE_CASES: RealVoiceCase[] = [
     mediaType: "audio/mp4",
     source: "fleurs",
     sourceFile: "7250834376430784014.wav",
-    spokenText: "Pensez à l'itinéraire de ski comme à un itinéraire de randonnée similaire.",
-    targetText: "Pensez à l'itinéraire de ski comme à un itinéraire de randonnée militaire.",
-    unscoredWords: ["à"],
+    spokenText: "Pensez à l'itinéraire de ski comme un itinéraire de randonnée similaire.",
+    targetText: "Pensez à l'itinéraire de ski comme un itinéraire de randonnée militaire.",
+    unscoredWords: [],
   },
   {
     file: "es-fleurs-01.webm",
@@ -1958,8 +1958,8 @@ export const REAL_VOICE_CASES: RealVoiceCase[] = [
     mediaType: "audio/mp4",
     source: "fleurs",
     sourceFile: "15137089231597565713.wav",
-    targetText: "A camada é mais fina debaixo dos mares e mais espessa abaixo das montanhas.",
-    unscoredWords: ["e"],
+    targetText: "A camada é mais fina debaixo dos mares, mais espessa abaixo das montanhas.",
+    unscoredWords: [],
   },
   {
     file: "pt-fleurs-03.webm",
