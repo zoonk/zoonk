@@ -356,7 +356,7 @@ private fun CourseGrid(
             LoadState.Empty -> {
                 item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
                     EmptyState(
-                        icon = R.drawable.ic_edit_square,
+                        icon = R.drawable.ic_pencil_line,
                         title = stringResource(R.string.catalog_empty_title),
                         description = stringResource(R.string.catalog_empty_description),
                         modifier = Modifier.padding(16.dp),

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -24,22 +25,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.theme.zoonkType
 
+/**
+ * Main's `StatusMessage`: when it [fillsPage], centered in the space under the bar and scrolling when it doesn't fit;
+ * otherwise in place, as a failure inside part of a page.
+ */
 @Composable
 fun StatusMessage(
     @DrawableRes icon: Int,
     title: String,
     description: String,
     modifier: Modifier = Modifier,
+    fillsPage: Boolean = true,
     actions: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
@@ -47,37 +55,40 @@ fun StatusMessage(
     BeforeFold(modifier) { beforeFold ->
         BoxWithConstraints(beforeFold) {
             // A list measures it without a height limit, which verticalScroll rejects; the list scrolls it there.
+            val fill =
+                when {
+                    !constraints.hasBoundedHeight -> Modifier
+                    fillsPage -> Modifier.verticalScroll(scroll).heightIn(min = maxHeight)
+                    else -> Modifier.verticalScroll(scroll)
+                }
             Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .then(if (constraints.hasBoundedHeight) Modifier.verticalScroll(scroll) else Modifier)
-                        .padding(horizontal = 24.dp, vertical = 48.dp),
+                modifier = Modifier.fillMaxWidth().then(fill).padding(horizontal = 20.dp, vertical = 64.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
                 Icon(
                     painter = painterResource(icon),
                     contentDescription = null,
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(24.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.size(16.dp))
+                Spacer(Modifier.size(20.dp))
                 Text(
                     text = title,
                     modifier = Modifier.widthIn(max = READABLE_WIDTH).semantics { heading() },
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineMedium,
                 )
-                Spacer(Modifier.size(8.dp))
+                Spacer(Modifier.size(12.dp))
                 Text(
                     text = description,
                     modifier = Modifier.widthIn(max = READABLE_WIDTH),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.zoonkType.lead,
                 )
-                Spacer(Modifier.size(24.dp))
                 Column(
+                    modifier = Modifier.spaceAboveWhenShown(32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     content = actions,
@@ -86,6 +97,15 @@ fun StatusMessage(
         }
     }
 }
+
+/** Main shows the actions' gap only with actions: one a page's bar takes leaves nothing here, so the message stays centered. */
+private fun Modifier.spaceAboveWhenShown(space: Dp) =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        if (placeable.height == 0) return@layout layout(0, 0) {}
+        val top = space.roundToPx()
+        layout(placeable.width, placeable.height + top) { placeable.place(0, top) }
+    }
 
 /** What a page or a screen shows while it loads: a spinner in its middle, on the page before an unfolded book's fold. */
 @Composable
@@ -111,6 +131,7 @@ fun LoadFailedMessage(
         title = stringResource(R.string.load_failed_title),
         description = stringResource(R.string.load_failed_description),
         modifier = modifier,
+        fillsPage = inBar,
     ) {
         LoadFailureRetry(onRetry, inBar)
         actions()

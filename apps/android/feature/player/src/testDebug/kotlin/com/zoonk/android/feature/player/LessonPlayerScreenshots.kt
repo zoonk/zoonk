@@ -146,7 +146,7 @@ class LessonPlayerScreenshots {
             workedExampleStep("worked"),
             checkStep("quiz"),
             typedAnswerStep("why"),
-            spokenStep("say"),
+            spokenStep("say", targetText = "Tengo mucha hambre", translation = "I'm very hungry"),
             activityStep("act"),
             challengeStep("case"),
             summaryStep("end"),

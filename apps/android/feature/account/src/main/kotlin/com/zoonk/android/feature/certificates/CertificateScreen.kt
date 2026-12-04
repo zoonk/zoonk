@@ -235,8 +235,8 @@ private fun CertificateNotFound(onGoHome: () -> Unit) {
     }
 }
 
-/** Non-breaking hyphens keep the example code on one line. */
-private const val EXAMPLE_LINK = "zoonk.com/c/K7QF\u20112M9X\u2011HD4P"
+/** Word joiners after the slashes and non-breaking hyphens keep the example link on one line. */
+private const val EXAMPLE_LINK = "zoonk.com/\u2060c/\u2060K7QF\u20112M9X\u2011HD4P"
 
 /** Main's `CertificateIntro`. */
 @Composable
