@@ -12,8 +12,8 @@ import { getHomeHeadline } from "../(home)/_components/home-headline";
 
 /**
  * Vercel bundles routes with the same limits into one function; a limit of the share cards' own
- * keeps sharp, `next/og` and their fonts out of the function the app's API routes run in. A crawler
- * gives up on a card long before it.
+ * keeps sharp, `next/og` and their fonts out of the function the app's API routes run in. A card
+ * draws in well under a second.
  */
 export const maxDuration = 10;
 
