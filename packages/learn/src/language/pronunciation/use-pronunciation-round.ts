@@ -6,19 +6,21 @@ import {
   type PronunciationRoundResult,
 } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { type Recording } from "@zoonk/ui/hooks/use-voice-recorder";
 import { useMemo, useState, useTransition } from "react";
 import { type TaskSegment } from "../../_components/task-header";
 import { type RecordProblem } from "../../speech/record-note";
 
 export type PronunciationAnswerOutcome =
   | { grade: PronunciationAnswerGrade; status: "graded" }
-  | { status: "failed" | "noSpeech" | "signUpRequired" };
+  | { status: "failed" | "missedStart" | "noSpeech" | "signUpRequired" };
 
 /** `finish` resolves to null when the round didn't go through. */
 export type PronunciationRoundActions = {
   answer: (input: {
     audio: Blob;
     durationMs: number;
+    micStartupMs?: number;
     reviewId: string;
     roundId: string;
   }) => Promise<PronunciationAnswerOutcome>;
@@ -37,12 +39,12 @@ const READY: WordState = { kind: "ready", notice: null };
 
 export function usePronunciationRound({
   actions,
-  words: initialWords,
+  sentences: initialSentences,
 }: {
   actions: PronunciationRoundActions;
-  words: PronunciationReviewsView["words"];
+  sentences: PronunciationReviewsView["sentences"];
 }) {
-  const words = useFirstValue(initialWords);
+  const sentences = useFirstValue(initialSentences);
   const roundId = useMemo(() => crypto.randomUUID(), []);
   const [step, setStep] = useState<RoundStep>({ index: 0, kind: "word", word: READY });
   const [answered, setAnswered] = useState(0);
@@ -50,8 +52,8 @@ export function usePronunciationRound({
   const [failures, setFailures] = useState(0);
   const [isPending, startTransition] = useTransition();
 
-  const index = step.kind === "word" ? step.index : words.length;
-  const current = words[index];
+  const index = step.kind === "word" ? step.index : sentences.length;
+  const current = sentences[index];
 
   const finish = (hasAnswers: boolean) => {
     if (!hasAnswers) {
@@ -72,7 +74,7 @@ export function usePronunciationRound({
   const next = () => {
     setOutcomes((previous) => ({ ...previous, [index]: previous[index] ?? "read" }));
 
-    if (index + 1 < words.length) {
+    if (index + 1 < sentences.length) {
       setStep({ index: index + 1, kind: "word", word: READY });
       return;
     }
@@ -80,14 +82,14 @@ export function usePronunciationRound({
     finish(answered > 0);
   };
 
-  const record = ({ audio, durationMs }: { audio: Blob; durationMs: number }) => {
+  const record = ({ audio, durationMs, micStartupMs }: Recording) => {
     if (!current) {
       return;
     }
 
     startTransition(async () => {
       const outcome = await actions
-        .answer({ audio, durationMs, reviewId: current.id, roundId })
+        .answer({ audio, durationMs, micStartupMs, reviewId: current.id, roundId })
         .catch((): PronunciationAnswerOutcome => ({ status: "failed" }));
 
       if (outcome.status === "graded") {
@@ -106,7 +108,7 @@ export function usePronunciationRound({
     });
   };
 
-  const segments = words.map(
+  const segments = sentences.map(
     (_, position): TaskSegment => outcomes[position] ?? (position === index ? "current" : "ahead"),
   );
 

@@ -4,7 +4,8 @@ import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 
 const PRONUNCIATION_LADDER_DAYS = [1, 3, 7] as const;
 
-export const MAX_PRONUNCIATION_ROUND_WORDS = 8;
+/** Saying a sentence tires more than a word, so a round asks for fewer. */
+export const MAX_PRONUNCIATION_ROUND_SENTENCES = 5;
 
 export type PronunciationSchedule = { dueAt: Date | null; stage: number };
 

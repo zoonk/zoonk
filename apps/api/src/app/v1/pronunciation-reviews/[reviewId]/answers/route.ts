@@ -7,6 +7,7 @@ import { readAudioForm, readPathParams } from "@/lib/request-input";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
 import { answerPronunciationReview } from "@zoonk/core/language/pronunciation/answer-pronunciation-review";
 import { pronunciationAnswerFieldsSchema } from "@zoonk/core/language/pronunciation/pronunciation-contract";
+import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createPronunciationAnswer(
@@ -50,8 +51,16 @@ async function createPronunciationAnswer(
 
   if (result.status === "noSpeech") {
     return createErrorResponse({
-      code: "NO_SPEECH",
-      message: "We couldn't hear the word. Try again.",
+      code: LESSON_PLAYER_ERROR_CODES.noSpeech,
+      message: "We couldn't hear the whole sentence. Try again.",
+      status: httpStatus.unprocessableEntity,
+    });
+  }
+
+  if (result.status === "missedStart") {
+    return createErrorResponse({
+      code: LESSON_PLAYER_ERROR_CODES.missedStart,
+      message: "We may have missed the start. Say it again.",
       status: httpStatus.unprocessableEntity,
     });
   }

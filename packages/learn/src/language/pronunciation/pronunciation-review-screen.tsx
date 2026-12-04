@@ -23,7 +23,7 @@ import { TaskFrame, TaskMainButton, TaskMainLink } from "../../shell/task-frame"
 import { RecordButton } from "../../speech/record-button";
 import { RecordCue } from "../../speech/record-cue";
 import { type RecordProblem, useRecordNote } from "../../speech/record-note";
-import { PronunciationWord, useWordRecorder } from "./pronunciation-word-card";
+import { PronunciationSentence, useWordRecorder } from "./pronunciation-word-card";
 import { type PronunciationRoundActions, usePronunciationRound } from "./use-pronunciation-round";
 
 export type {
@@ -33,15 +33,20 @@ export type {
 
 const PERCENT = 100;
 
-function GradeNote({ grade }: { grade: PronunciationAnswerGrade }) {
+function GradeNote({ grade, word }: { grade: PronunciationAnswerGrade; word: string }) {
   const t = useExtracted();
+  const miss = grade.pieces.find((piece) => piece.status && piece.status !== "correct");
 
   return (
     <div aria-live="polite" className="flex flex-col items-start gap-1" role="status">
-      {grade.isCorrect ? (
-        <FeedbackVerdict tone="right">{t("That sounded right")}</FeedbackVerdict>
-      ) : (
-        <p className="font-semibold">{t("We heard “{heard}”", { heard: grade.transcript })}</p>
+      {!miss && <FeedbackVerdict tone="right">{t("That sounded right")}</FeedbackVerdict>}
+
+      {miss?.heard && (
+        <p className="font-semibold">{t("We heard “{heard}”", { heard: miss.heard })}</p>
+      )}
+
+      {miss && !miss.heard && (
+        <p className="font-semibold">{t("We didn't hear “{word}”", { word })}</p>
       )}
     </div>
   );
@@ -106,9 +111,10 @@ function useWordTake({
 
   const note = useRecordNote({
     checking: pending,
+    noSpeech: t("We couldn't hear the whole sentence. Try again."),
     problem: ready?.notice,
     recording: on,
-    unavailable: mic.available ? null : t("We can't use your microphone, so skip this word."),
+    unavailable: mic.available ? null : t("We can't use your microphone, so skip this sentence."),
   });
 
   const cue =
@@ -131,7 +137,7 @@ export function PronunciationReviewScreen({
   reviews: PronunciationReviewsView;
 }) {
   const t = useExtracted();
-  const round = usePronunciationRound({ actions, words: reviews.words });
+  const round = usePronunciationRound({ actions, sentences: reviews.sentences });
   const mic = useWordRecorder(round.record);
   const { current, step } = round;
   const total = round.segments.length;
@@ -175,7 +181,7 @@ export function PronunciationReviewScreen({
   const graded = step.word.kind === "graded" ? step.word.grade : null;
   const isLast = round.index + 1 === total;
 
-  const position = t("Word {current, number} of {total, number}", {
+  const position = t("Sentence {current, number} of {total, number}", {
     current: round.index + 1,
     total,
   });
@@ -210,14 +216,15 @@ export function PronunciationReviewScreen({
         value: ((round.index + (graded ? 1 : 0)) / total) * PERCENT,
       }}
     >
-      <PronunciationWord
+      <PronunciationSentence
         cue={take.cue}
+        grade={graded}
         key={current.id}
         language={reviews.language}
         recording={take.on}
-        word={current}
+        sentence={current}
       />
-      {graded && <GradeNote grade={graded} />}
+      {graded && <GradeNote grade={graded} word={current.word} />}
     </TaskFrame>
   );
 }

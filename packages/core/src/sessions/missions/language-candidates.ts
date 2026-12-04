@@ -2,7 +2,7 @@ import { type Goal, prisma } from "@zoonk/db";
 import "server-only";
 import { type UsageTotals, getUsageCounts } from "../../entitlements/_utils/usage-counts";
 import { type EntitlementTier } from "../../entitlements/contract";
-import { MAX_PRONUNCIATION_ROUND_WORDS } from "../../language/pronunciation/pronunciation-rules";
+import { MAX_PRONUNCIATION_ROUND_SENTENCES } from "../../language/pronunciation/pronunciation-rules";
 import { type SessionPlanItem } from "../_utils/session-plan-item";
 import { type MissionFactBlock } from "./block-candidates";
 import { hasMissionAllowance } from "./candidate-allowance";
@@ -53,7 +53,7 @@ export async function languageCandidates({
     kind: "assist",
     now,
     tier,
-    uses: Math.min(pronunciation, MAX_PRONUNCIATION_ROUND_WORDS),
+    uses: Math.min(pronunciation, MAX_PRONUNCIATION_ROUND_SENTENCES),
   });
 
   const chapterTitle = items.find(

@@ -21,6 +21,7 @@ export const POST = appPostRoute<{ reviewId: string }>(
     const fields = pronunciationAnswerFieldsSchema.safeParse({
       durationMs: readField(form, "durationMs"),
       goalId: readField(form, "goalId"),
+      micStartupMs: readField(form, "micStartupMs"),
       roundId: readField(form, "roundId"),
       timeZone: readField(form, "timeZone"),
     });
@@ -37,6 +38,7 @@ export const POST = appPostRoute<{ reviewId: string }>(
 
     if (
       result.status === "graded" ||
+      result.status === "missedStart" ||
       result.status === "noSpeech" ||
       result.status === "signUpRequired"
     ) {

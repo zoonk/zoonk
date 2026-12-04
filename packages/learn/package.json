@@ -241,6 +241,7 @@
     "./shell/level-link": "./src/shell/level-link.tsx",
     "./shell/tab-root-bar": "./src/shell/tab-root-bar.tsx",
     "./shell/task-frame": "./src/shell/task-frame.tsx",
+    "./speech/heard-word": "./src/speech/heard-word.tsx",
     "./speech/record-button": "./src/speech/record-button.tsx",
     "./speech/record-cue": "./src/speech/record-cue.tsx",
     "./speech/record-note": "./src/speech/record-note.tsx",

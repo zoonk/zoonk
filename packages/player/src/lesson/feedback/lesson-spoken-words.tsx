@@ -1,6 +1,7 @@
 "use client";
 
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { HEARD_WORD_TONE, HeardWordLabel } from "@zoonk/learn/speech/heard-word";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { SnailIcon, Volume2Icon } from "lucide-react";
@@ -11,29 +12,6 @@ import { usePracticeWordAudio } from "./use-practice-word-audio";
 
 type HeardWord = SpokenAnswerHeard["words"][number];
 type PracticeWord = SpokenAnswerHeard["wordsToPractice"][number];
-
-const WORD_TONE = {
-  correct: "text-success-text",
-  different: "text-destructive-text underline decoration-wavy underline-offset-4",
-  missed: "text-muted-foreground line-through",
-} as const;
-
-function HeardWordLabel({ word }: { word: HeardWord }) {
-  const t = useExtracted();
-
-  return (
-    <>
-      {word.text}
-      {word.status !== "correct" && (
-        <span className="sr-only">
-          {word.status === "missed"
-            ? t("(not heard)")
-            : t("(heard as {heard})", { heard: word.heard ?? "" })}
-        </span>
-      )}
-    </>
-  );
-}
 
 function PracticeWordButton({
   isSelected,
@@ -55,7 +33,7 @@ function PracticeWordButton({
         "bg-destructive/10 hover:bg-destructive/15",
         isSelected &&
           "bg-destructive/20 hover:bg-destructive/20 contrast-more:ring-destructive contrast-more:ring-2",
-        WORD_TONE[word.status],
+        HEARD_WORD_TONE[word.status],
       )}
       onClick={onSelect}
       type="button"
@@ -153,7 +131,7 @@ export function LessonSpokenWords({
           const practiceIndex = findPracticeIndex(practice, item);
 
           return practiceIndex === -1 ? (
-            <span className={cn("me-1.5 inline-block", WORD_TONE[item.status])} key={key}>
+            <span className={cn("me-1.5 inline-block", HEARD_WORD_TONE[item.status])} key={key}>
               <HeardWordLabel word={item} />
             </span>
           ) : (

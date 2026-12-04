@@ -16,6 +16,17 @@ export const MAX_SPOKEN_AUDIO_BYTES = 2_000_000;
 
 export const MAX_SPOKEN_ANSWER_DURATION_MS = 60_000;
 
+export const micStartupMsSchema = z
+  .preprocess(
+    (value) => (typeof value === "string" && value.trim() !== "" ? Number(value) : value),
+    z.int().min(0).max(MAX_MIC_STARTUP_MS),
+  )
+  .optional()
+  .meta({
+    description:
+      "Milliseconds between pressing Record and the recorder starting, measured on a monotonic clock. On iOS and Android, any time awaiting microphone permission is excluded.",
+  });
+
 export function isSpokenAudioMediaType(mediaType: string): boolean {
   const base = normalizeContentType(mediaType);
   return SPOKEN_AUDIO_MEDIA_TYPES.some((type) => type === base);
@@ -56,16 +67,7 @@ export const spokenAnswerFieldsSchema = z
       .max(MAX_SPOKEN_ANSWER_DURATION_MS)
       .meta({ description: "How long the learner spoke, in milliseconds" }),
     goalId: uuidSchema().optional(),
-    micStartupMs: z
-      .preprocess(
-        (value) => (typeof value === "string" && value.trim() !== "" ? Number(value) : value),
-        z.int().min(0).max(MAX_MIC_STARTUP_MS),
-      )
-      .optional()
-      .meta({
-        description:
-          "Milliseconds between pressing Record and the recorder starting, measured on a monotonic clock. On iOS and Android, any time awaiting microphone permission is excluded.",
-      }),
+    micStartupMs: micStartupMsSchema,
     mistakeId: uuidSchema().optional(),
     mockId: uuidSchema().optional().meta({ description: "The finished mock for mistake practice" }),
     practiceDurationMs: z.coerce.number().int().pipe(answerDurationSchema).optional(),

@@ -241,6 +241,11 @@ export function matchSpokenAnswer({
   };
 }
 
+/** Counts words the way grading splits them, so an unspaced Chinese or Japanese sentence isn't one. */
+export function countSpokenTokens({ language, text }: { language: string; text: string }): number {
+  return toTokens({ language, text }).length;
+}
+
 export function pickWordsToExplain(words: readonly SpokenWordResult[]): SpokenWordResult[] {
   const different = words.filter((word) => word.status === "different");
   const missed = words.filter((word) => word.status === "missed");

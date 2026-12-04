@@ -18,7 +18,7 @@ export const pronunciationAnswerRequestSchema = pronunciationAnswerFieldsSchema
       .file()
       .meta({
         description:
-          "The recording of the word: WebM (Opus) or MP4 and M4A (AAC), up to 2 MB and a minute. Never kept.",
+          "The recording of the sentence: WebM (Opus) or MP4 and M4A (AAC), up to 2 MB and a minute. Never kept.",
       }),
   })
   .meta({ id: "PronunciationAnswerRequest" });

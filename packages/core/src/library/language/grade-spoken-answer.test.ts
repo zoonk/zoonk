@@ -15,7 +15,11 @@ import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { wordFixture, wordPronunciationFixture } from "@zoonk/testing/fixtures/words";
+import {
+  sentenceFixture,
+  wordFixture,
+  wordPronunciationFixture,
+} from "@zoonk/testing/fixtures/words";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { listOwed } from "../../_test-utils/follow-ups";
@@ -130,10 +134,16 @@ function mockExplanation(explanation: string) {
 }
 
 async function createSpokenStep(lesson: Parameters<typeof libraryLessonFixture>[0] = {}) {
-  const [createdLesson, skill] = await Promise.all([
+  const [createdLesson, skill, organization] = await Promise.all([
     libraryLessonFixture({ language: "pt", targetLanguage: "en", ...lesson }),
     skillFixture(),
+    aiOrganizationFixture(),
   ]);
+
+  const sentence = await sentenceFixture({
+    organizationId: organization.id,
+    sentence: TARGET_TEXT,
+  });
 
   return libraryStepFixture({
     content: {
@@ -144,6 +154,7 @@ async function createSpokenStep(lesson: Parameters<typeof libraryLessonFixture>[
     },
     kind: "spokenAnswer",
     lessonId: createdLesson.id,
+    sentenceId: sentence.id,
     skillId: skill.id,
   });
 }

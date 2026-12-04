@@ -37,3 +37,23 @@ export async function wordPronunciationFixture(attrs: {
     },
   });
 }
+
+export async function sentenceFixture(attrs: {
+  organizationId: string;
+  audioUrl?: string | null;
+  romanization?: string | null;
+  sentence?: string;
+  targetLanguage?: string;
+}) {
+  const sentence = attrs.sentence ?? `sentence-${crypto.randomUUID()} said aloud.`;
+  const targetLanguage = attrs.targetLanguage ?? "en";
+
+  const key = { organizationId: attrs.organizationId, sentence, targetLanguage };
+
+  await prisma.sentence.createMany({
+    data: [{ ...key, audioUrl: attrs.audioUrl ?? null, romanization: attrs.romanization ?? null }],
+    skipDuplicates: true,
+  });
+
+  return prisma.sentence.findUniqueOrThrow({ where: { orgSentence: key } });
+}

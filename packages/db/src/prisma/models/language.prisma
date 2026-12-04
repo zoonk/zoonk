@@ -63,13 +63,16 @@ model LearnerWord {
 }
 
 /// `stage` climbs waits of 1, 3, then 7 days with each right answer; a miss starts over, and a
-/// right answer on the last rung leaves the reviews (`dueAt` null).
+/// right answer on the last rung leaves the reviews (`dueAt` null). The learner says the word inside
+/// `sentence`, the one they missed it in; a review without one isn't due.
 model PronunciationReview {
   id             String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId         String    @map("user_id") @db.Uuid
   user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   wordId         String    @map("word_id") @db.Uuid
   word           Word      @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  sentenceId     String?   @map("sentence_id") @db.Uuid
+  sentence       Sentence? @relation(fields: [sentenceId], references: [id], onDelete: SetNull)
   language       String    @db.VarChar(10)
   userLanguage   String    @map("user_language") @db.VarChar(10)
   stage          Int       @default(0) @db.SmallInt
@@ -81,6 +84,7 @@ model PronunciationReview {
   @@unique([userId, wordId], name: "userWord")
   @@index([userId, language, dueAt])
   @@index([wordId])
+  @@index([sentenceId])
   @@map("pronunciation_reviews")
 }
 

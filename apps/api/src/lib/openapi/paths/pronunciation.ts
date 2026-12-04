@@ -38,7 +38,7 @@ export const pronunciationPaths = {
       operationId: "listPronunciationReviews",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": jsonResponse(pronunciationReviewsViewSchema, "The words to say again"),
+        "200": jsonResponse(pronunciationReviewsViewSchema, "The sentences to say again"),
         ...errorResponses,
       },
       summary: "List pronunciation reviews",
@@ -48,7 +48,7 @@ export const pronunciationPaths = {
     post: {
       ...common,
       description:
-        "The learner said a review word again. An audio model judges whether a listener would recognize it, not the accent (falling back to transcription), the answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no word was heard. The audio is never kept.",
+        "The learner said a review's sentence. Only the review's word is graded, every time it appears: an audio model judges whether a listener would recognize it, not the accent (falling back to transcription). The answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no words were heard, or only the review's word without the rest of the sentence. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words and the review's word wasn't heard right. Neither outcome records or schedules anything. The audio is never kept.",
       operationId: "answerPronunciationReview",
       requestBody: {
         content: { "multipart/form-data": { schema: pronunciationAnswerRequestSchema } },
@@ -58,12 +58,12 @@ export const pronunciationPaths = {
       responses: {
         "200": jsonResponse(
           pronunciationAnswerGradeSchema,
-          "What we heard and when the word comes back",
+          "How each occurrence of the word was heard",
         ),
         ...smallAiHelpRefusalResponses,
         ...errorResponses,
       },
-      summary: "Say a review word",
+      summary: "Say a review's sentence",
     },
   },
   "/pronunciation-rounds/{roundId}/completions": {
