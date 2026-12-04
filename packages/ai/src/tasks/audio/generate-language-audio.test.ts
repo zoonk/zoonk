@@ -349,6 +349,17 @@ describe(generateLanguageAudio, () => {
     expect(checkWordPronunciationMock).not.toHaveBeenCalled();
   });
 
+  it("voices a look-alike word English says with the same sounds like any other word", async () => {
+    writeWordIpaMock.mockResolvedValue(wordIpa({ englishIpa: "æn", ipa: "ˈæn" }));
+    generateSpeechWithProviderMock.mockRejectedValue(new Error("unavailable"));
+
+    await generateLanguageAudio({ language: "fi", text: "än" });
+
+    expect(firstRequest().instructions).not.toContain("Pronounce it");
+    expect(requestedModels()).toStrictEqual([FLASH, MAI_VOICE]);
+    expect(checkWordPronunciationMock).not.toHaveBeenCalled();
+  });
+
   it("still voices a word whose IPA couldn't be written", async () => {
     writeWordIpaMock.mockRejectedValue(new Error("IPA unavailable"));
 
