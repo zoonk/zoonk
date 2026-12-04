@@ -202,7 +202,7 @@ struct StatRow<Mark: View, Drawing: View>: View {
   private var row: some View {
     let amount = Text(verbatim: value)
 
-    return ListRow(title, valuePart: .declared) {
+    return ListRow(title, valuePart: .declared, hasMark: Mark.self != EmptyView.self) {
       mark
         .frame(width: markWidth, alignment: isStacked ? .leading : .center)
     } trailing: {

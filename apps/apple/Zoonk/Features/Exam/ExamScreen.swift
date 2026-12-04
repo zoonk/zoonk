@@ -729,8 +729,7 @@ extension ExamView {
   }
 }
 
-/// Main's `ExamSubjects`: each subject's dot, its latest share right as a short meter, and the
-/// share.
+/// Main's `ExamSubjects`: each subject's latest share right as a short meter, and the share.
 private struct ExamSubjectsSection: View {
   let exam: ExamView
 
@@ -738,9 +737,7 @@ private struct ExamSubjectsSection: View {
     if !exam.isLastDays, let subjects = exam.progress?.subjects, !subjects.isEmpty {
       Section {
         ForEach(subjects) { subject in
-          ExamAreaRow(
-            name: subject.name, color: subject.colorKey,
-            share: Double(subject.percents.last ?? 0) / 100)
+          ExamAreaRow(name: subject.name, share: Double(subject.percents.last ?? 0) / 100)
         }
       } header: {
         SectionTitle(Text("By subject", tableName: "Exam", comment: "Each subject's latest result"))
@@ -1189,16 +1186,16 @@ private struct ExamScoringRow: View {
   }
 }
 
-/// Main's `ExamSubjects` row: an area's dot and name, then a short meter and its share. They stack
-/// at accessibility sizes.
+/// Main's `ExamSubjects` row, drawn like the Plan's subject rows: the name, then a short meter and
+/// its share. A hue here would key nothing, since every bar is the same measure. They stack at
+/// accessibility sizes.
 private struct ExamAreaRow: View {
   let name: String
-  let color: ExamAreaColor
   let share: Double
 
   var body: some View {
     StatRow(title: Text(name), value: share.formatted(.percent.locale(.appLanguage))) {
-      AreaDot(color: color)
+      EmptyView()
     } drawing: {
       StatRowMeter(share: min(max(share, 0), 1), color: .success)
     }
