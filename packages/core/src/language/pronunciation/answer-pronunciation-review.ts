@@ -102,7 +102,10 @@ async function gradeTake({
   return { graded, status: "graded" as const, transcript };
 }
 
-/** The answer and the word's next review commit together, so a failure never leaves one without the other. */
+/**
+ * The answer, the word's next review and the saved grade commit together, so a retry of the same
+ * recording finds the grade and never records or schedules it twice.
+ */
 async function recordTake({
   fields,
   recordingId,
@@ -127,45 +130,56 @@ async function recordTake({
     timeZone,
   });
 
-  const { events, recorded } = await writeLearnerChange(
-    { planInputs: true, userId },
-    async (tx) => {
-      const answered = await persistLearnerAnswer({
-        input: {
-          answer: {
-            kind: "spoken",
-            pronunciationReviewId: review.id,
-            roundId: fields.roundId,
-            transcript,
-          },
-          answeredAt: now,
-          attemptId: recordingId,
-          graded: {
-            durationMs: fields.durationMs,
-            isCorrect: graded.isCorrect,
-            score: graded.score,
-          },
-          language: review.userLanguage,
-          purpose: "learning",
-          targetLanguage: review.language,
-          timeZone,
-          userId,
+  const { events, grade } = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
+    const answered = await persistLearnerAnswer({
+      input: {
+        answer: {
+          kind: "spoken",
+          pronunciationReviewId: review.id,
+          roundId: fields.roundId,
+          transcript,
         },
-        transaction: tx,
-      });
+        answeredAt: now,
+        attemptId: recordingId,
+        graded: { durationMs: fields.durationMs, isCorrect: graded.isCorrect, score: graded.score },
+        language: review.userLanguage,
+        purpose: "learning",
+        targetLanguage: review.language,
+        timeZone,
+        userId,
+      },
+      transaction: tx,
+    });
 
-      await tx.pronunciationReview.update({
+    const grade = {
+      attemptId: answered.recorded.attempt.id,
+      isCorrect: graded.isCorrect,
+      pieces: graded.pieces,
+    };
+
+    await Promise.all([
+      tx.pronunciationReview.update({
         data: { ...next, lastReviewedAt: now },
         where: { id: review.id },
-      });
+      }),
+      tx.modelGrade.upsert({
+        create: {
+          id: recordingId,
+          questionId: review.id,
+          result: { grade, status: "graded" },
+          userId,
+        },
+        update: { result: { grade, status: "graded" } },
+        where: { id: recordingId },
+      }),
+    ]);
 
-      return answered;
-    },
-  );
+    return { ...answered, grade };
+  });
 
   publishLearnerAnswer({ events, userId });
 
-  return { attemptId: recorded.attempt.id, isCorrect: graded.isCorrect, pieces: graded.pieces };
+  return grade;
 }
 
 export async function answerPronunciationReview({
