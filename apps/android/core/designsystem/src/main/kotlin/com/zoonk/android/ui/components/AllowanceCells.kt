@@ -23,8 +23,9 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Main's `AllowanceCells`: a cell for each use, the used ones in ink (never progress blue) and the ones left pale.
- * In a row ([screen] false) more than ten are a short meter instead; on a screen they are rows of ten across the
- * column. Hidden from TalkBack: the words beside them say the count.
+ * In a row ([screen] false) more than ten are a short meter instead, and one used up draws nothing: all ink reads as
+ * full, and the row's "Back on …" says it. On a screen they are rows of ten across the column. Hidden from TalkBack:
+ * the words beside them say the count.
  */
 @Composable
 fun AllowanceCells(
@@ -33,8 +34,8 @@ fun AllowanceCells(
     modifier: Modifier = Modifier,
     screen: Boolean = false,
 ) {
-    if (total <= 0) return
     val used = (total - left).coerceIn(0, total)
+    if (total <= 0 || (!screen && used == total)) return
     val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = USED_ALPHA)
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val hidden = modifier.clearAndSetSemantics {}
