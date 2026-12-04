@@ -15,21 +15,18 @@ import { type TestPressed } from "./test-offer";
 export function useTestVisit<Read>({
   keeps,
   onRead,
-  opened: openedAtFirst = false,
   read,
 }: {
   /** Whether the screen on show is the one this read would open. */
   keeps: (data: Read) => boolean;
   /** Gets null when the read failed. */
   onRead: (data: Read | null) => Promise<void>;
-  /** The first visit opens on what the server rendered for this request, so it can be pressed at once. */
-  opened?: boolean;
   read: () => Promise<Read>;
 }) {
   const [failed, setFailed] = useState(false);
   const [pressed, setPressed] = useState<TestPressed>(null);
   const [isPending, startTransition] = useTransition();
-  const [opened, setOpened] = useState(openedAtFirst);
+  const [opened, setOpened] = useState(false);
   const screen = useRef(0);
   const waitingPress = useRef<(() => void) | null>(null);
 
@@ -50,15 +47,15 @@ export function useTestVisit<Read>({
 
     const press = waitingPress.current;
     waitingPress.current = null;
-    setOpened(true);
 
     if (press && data !== null && keeps(data)) {
       press();
-      return;
+    } else {
+      setPressed(null);
+      await onRead(data);
     }
 
-    setPressed(null);
-    await onRead(data);
+    setOpened(true);
   };
 
   const readOnOpen = useEffectEvent(readNow);

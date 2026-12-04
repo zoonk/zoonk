@@ -179,7 +179,6 @@ export function usePlacementTest({
     keeps: (outcome) =>
       screenOf(toPlacementTestPhase({ canStart, outcome, surface })) === screenOf(phase),
     onRead: (outcome) => open(outcome ?? FAILED),
-    opened: surface === "onboarding" && host.mode === "offer",
     read: () => {
       analytics.markOpened();
       return actions.get();
