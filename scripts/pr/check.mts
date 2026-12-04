@@ -1,6 +1,10 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { type JudgedAlignment, readJudgedAlignment } from "./alignment-report.mts";
+import {
+  type JudgedAlignment,
+  alignmentProblems,
+  readJudgedAlignment,
+} from "./alignment-report.mts";
 import { type Body, sectionProblems } from "./device-section.mts";
 import { type BuildInputs, outdatedSince, readInputs } from "./inputs.mts";
 import { isRemote } from "./locate.mts";
@@ -11,11 +15,14 @@ import {
   buildOf,
   deviceLine,
   isRecorded,
+  isScanFault,
   readManifest,
   readOf,
 } from "./media.mts";
 import { commitIncludes, latestScreenChange, sha256File } from "./provenance.mts";
 import { type CheckResult, type Problem } from "./report.mts";
+import { type Sketches, scanProblems } from "./scan.mts";
+import { sketchesIn } from "./sketches.mts";
 
 type Entry = { folder: string; inputs?: BuildInputs; item: ManifestItem };
 
@@ -129,7 +136,7 @@ async function findingProblems({
     findings.map(async (finding): Promise<Problem | undefined> => {
       const detail = `${finding.id}: ${finding.text}`;
 
-      if (finding.state === "open") {
+      if (finding.state === "open" || (finding.state === "not-a-fault" && isScanFault(finding))) {
         return { detail, kind: "finding", picture };
       }
 
@@ -150,13 +157,15 @@ async function itemProblems({
   inputs,
   item,
   picture,
+  sketches,
 }: {
   git: Git;
   inputs?: BuildInputs;
   item: ManifestItem;
   picture: string;
+  sketches: Sketches;
 }): Promise<Problem[]> {
-  if (item.side === "before") {
+  if (item.side !== "after") {
     return [];
   }
 
@@ -167,7 +176,10 @@ async function itemProblems({
   const read = readOf(item);
 
   const findings: Problem[] = read
-    ? await findingProblems({ findings: read.findings, git, item, picture })
+    ? [
+        ...(await scanProblems({ item, picture, read, sketches })),
+        ...(await findingProblems({ findings: read.findings, git, item, picture })),
+      ]
     : [{ kind: "unread", picture }];
 
   return [...(await buildProblems({ git, inputs, item, picture })), ...findings];
@@ -182,11 +194,13 @@ async function pictureProblems({
   byPath,
   git,
   picture,
+  sketches,
 }: {
   byHash: Map<string, Entry[]>;
   byPath: Map<string, Entry>;
   git: Git;
   picture: string;
+  sketches: Sketches;
 }): Promise<{ entries: Entry[]; problems: Problem[] }> {
   if (isRemote(picture)) {
     return { entries: [], problems: [{ kind: "remote", picture }] };
@@ -212,7 +226,7 @@ async function pictureProblems({
   const afters = entries.filter(({ item }) => item.side === "after");
 
   const problems = await Promise.all(
-    afters.map(async ({ inputs, item }) => itemProblems({ git, inputs, item, picture })),
+    afters.map(async ({ inputs, item }) => itemProblems({ git, inputs, item, picture, sketches })),
   );
 
   const unique = new Map(problems.flat().map((problem) => [JSON.stringify(problem), problem]));
@@ -224,47 +238,6 @@ function measured({ alignment, items }: Manifest): boolean {
   const { captures = [], findings = [] } = alignment;
   const captured = items.some((item) => isRecorded(item) && !item.device);
   return !captured || captures.length + findings.length > 0;
-}
-
-function alignmentProblems({ alignment, folder }: Manifest): Problem[] {
-  if (alignment.refused !== undefined) {
-    const [first = ""] = alignment.refused.split("\n");
-    const detail = `alignment.json isn't a capture the evaluator reads: ${first}`;
-    return [{ detail, kind: "alignment", picture: folder }];
-  }
-
-  // The evaluator's verdict: what fails and what it couldn't measure, as `verify:alignment` fails.
-  const { findings = [], summary = {} } = alignment;
-
-  const messages = [
-    ...new Set(
-      findings.flatMap((finding) => {
-        if (finding.level === "fail" && !finding.exception) {
-          return [finding.message];
-        }
-
-        return finding.level === "not-measured" ? [`not measured: ${finding.message}`] : [];
-      }),
-    ),
-  ];
-
-  const counted = [
-    ...(summary.unresolved ? [`${summary.unresolved} unresolved`] : []),
-    ...(summary.notMeasured ? [`${summary.notMeasured} not measured`] : []),
-  ];
-
-  const missing = summary.scenariosMissing ?? 0;
-  const details = messages.length > 0 ? messages : counted;
-
-  const problems: Problem[] = details.map((detail) => ({
-    detail,
-    kind: "alignment",
-    picture: folder,
-  }));
-
-  return missing > 0
-    ? [...problems, { detail: `${missing} missing`, kind: "scenarios", picture: folder }]
-    : problems;
 }
 
 /** A device record, where no measured capture records the same bytes. */
@@ -279,7 +252,8 @@ function deviceItem(entries: Entry[]): CaptureItem | undefined {
 /**
  * Before pictures need only their capture record: an old before is expected. After pictures also
  * need a known, committed build that no later change to what draws them outdates (`cachedGit`), and
- * a read with no unresolved finding. A native picture without its platform's record is pending.
+ * a read with no unresolved finding: on a phone picture one that answers the scan, with the sketch
+ * of a screen it found new. A native picture without its platform's record is pending.
  * A device picture, which nothing measures, is held to the section the tool writes (`body`).
  */
 export async function checkPictures({
@@ -313,10 +287,25 @@ export async function checkPictures({
 
   const unique = [...new Set([...pictures, ...capturedAfters])];
 
+  const drawn = loaded.flatMap(({ folder, items }) => sketchesIn(folder, items));
+  const sketchByHash = new Map(drawn.map(([, path]) => [byPath.get(path)?.item.sha256, path]));
+
+  // A sketch copied beside the body is shown too: like a capture, it is known by its bytes.
+  const copies = await Promise.all(
+    pictures
+      .filter((picture) => !byPath.has(picture) && !isRemote(picture) && existsSync(picture))
+      .map(async (picture) => sketchByHash.get(await sha256File(picture))),
+  );
+
+  const sketches: Sketches = {
+    byScreen: new Map(drawn),
+    shown: new Set([...pictures, ...copies.flatMap((path) => path ?? [])]),
+  };
+
   const checked = await Promise.all(
     unique.map(async (picture) => ({
       picture,
-      ...(await pictureProblems({ byHash, byPath, git, picture })),
+      ...(await pictureProblems({ byHash, byPath, git, picture, sketches })),
     })),
   );
 

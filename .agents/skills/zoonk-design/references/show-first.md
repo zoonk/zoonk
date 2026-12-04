@@ -6,7 +6,7 @@ This is for the app's own screens and the staff tools. What the learner came to 
 
 ## The sketch
 
-Before you write a string, a component or a brief, write the screen's sketch. It's a few lines, it travels with the task (a debate's result, a build brief, the PR), and a screen without one isn't ready to build.
+Before you write a string, a component or a brief, write the screen's sketch: a new screen's, a new state's or a new message's, in a fix as much as in a feature. It's a few lines, it travels with the task (a debate's result, a build brief, the PR), and a screen without one isn't ready to build.
 
 1. **The one thing.** What the eye lands on first, and why that is what matters most here. It's what the learner came for (the question, the lesson, the list to pick from), or a readout, a meter, a picture, a character: never a sentence. The title names it and the main action follows from it. Everything else is quieter.
 2. **What the learner needs now.** A request, a spec and the data say what the product knows; the learner needs only what changes what they do next. Keep that, and leave the rest off this screen: it waits for the moment it applies, or behind one tap. A screen that draws every fact it was given is a dashboard, as hard to scan as the same facts written out.
@@ -34,18 +34,18 @@ This isn't a rule to strip screens. A screen cut down to a title and a button is
 
 ## Draw it
 
-Look at the sketch as a picture before anyone builds or briefs it. `pnpm design:sketch <file.html>` renders an HTML fragment written with the app's classes and tokens at phone size in a few seconds, with no server, and writes a squint copy beside it ([how](#the-sketch-tool)). Change the fragment until the picture passes the scan below, then build that. A debate's result and a build brief carry this picture ([what a debate about screens decides](../../../guides/design-debate.md#what-a-debate-about-screens-decides)).
+Look at the sketch as a picture before anyone builds or briefs it. `pnpm design:sketch <file.html>` renders an HTML fragment written with the app's classes and tokens at phone size in a few seconds, with no server, and writes a squint copy beside it ([how](#the-sketch-tool)). Change the fragment until the picture passes the scan below, then build that. A debate's result and a build brief carry this picture ([what a debate about screens decides](../../../guides/design-debate.md#what-a-debate-about-screens-decides)), and so does the PR: `pnpm pr:media sketch <sketch.png> <the built screen's after pictures>` records it, so the reader and the reviewer see it beside the built screen. [The picture gate](../../zoonk-commit/references/picture-gate.md) fails a new screen that has none.
 
 ## The scan
 
-Asked of every new or changed screen, on its phone picture, before any other question and before any ruler. The builder asks it of the sketch; a reader who built none of it asks it again of the built screen ([the first-glance test](checks.md#the-first-glance-test)), on the squint copy first, where body text can't be read (`pnpm design:sketch --squint <picture>` makes one from any screenshot).
+Asked of every new or changed screen, on its phone picture, before any other question and before any ruler. The builder asks it of the sketch; a reader who built none of it asks it again of the built screen, on the squint copy first, where body text can't be read: in [the first-glance test](checks.md#the-first-glance-test), and in the read of the PR's pictures, whose sheet starts with it.
 
 1. What do you see first, second and third, named as shapes (a big number, a bar, a row of marks, a button, a block of gray lines)? Is the first one the one thing?
 2. How many free lines are there between the title and the main action?
 3. For each piece of text, and each thing drawn: would the learner do anything differently without it? Could something drawn say it, or does something already say it?
 4. Is there anything on it worth looking at, or is it only tidy?
 
-Each answer that falls short is a finding against one of the rules below, and on a screen the change drew it is fixed like any named rule's ([the craft read](checks.md#the-craft-read)).
+Each answer that falls short is a finding against one of the rules below, and on a screen the change drew it is fixed like any named rule's ([the craft read](checks.md#the-craft-read)), never explained: the builder knows what the screen means, and the reader saw what a learner will.
 
 ### V1. One thing first
 
@@ -74,4 +74,4 @@ A finding that a learner can't tell something is one fact back at the top of the
 
 ## The sketch tool
 
-`pnpm design:sketch <file.html>` takes what goes inside `<body>`: plain HTML with the classes the app's pieces use (read the piece in `packages/ui`, `packages/learn` or `packages/player` and redraw it), since it compiles the app's `globals.css`. `<i data-lucide="clock" class="size-4"></i>` becomes that Lucide icon. It writes `<file>.png`, what a phone shows of the screen (390 by 844; it says so when the screen is taller), and `<file>.squint.png`, the same picture blurred until its body text can't be read: a title keeps its shape. `--dark` draws dark mode and `--squint <picture.png>` blurs any screenshot, such as a built screen's. It draws with the Chromium the E2E tests use (`pnpm exec playwright install chromium`). The fragment and its pictures stay outside the repository. A sketch shows structure and hierarchy; the built screen is still judged in the running app.
+`pnpm design:sketch <file.html>` takes what goes inside `<body>`: plain HTML with the classes the app's pieces use (read the piece in `packages/ui`, `packages/learn` or `packages/player` and redraw it), since it compiles the app's `globals.css`. It writes `<file>.png`, what a phone shows of the screen, and `<file>.squint.png`, the same picture blurred until its body text can't be read: a title keeps its shape. `--help` has the rest: icons, dark mode, and `--squint <picture.png>` for any screenshot. The fragment and its pictures stay outside the repository. A sketch shows structure and hierarchy; the built screen is still judged in the running app.

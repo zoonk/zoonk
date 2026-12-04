@@ -1,7 +1,8 @@
 /** `pnpm pr:media`'s help. */
 export const USAGE = `Usage: pnpm pr:media check <body.md> [--root <dir>] [--manifests <dir>]...
        pnpm pr:media tiles [<dir>]
-       pnpm pr:media read --by <reader> [--findings <file.json>] [<dir>]
+       pnpm pr:media read --by <reader> [--scan <file.json>] [--findings <file.json>] [<dir>]
+       pnpm pr:media sketch [--to <dir>] <sketch.png> <after picture>...
        pnpm pr:media resolve <finding id> (--fixed <commit> | --issue <number> | --not-a-fault <why>
                                            | --exception <who granted it>) [<dir>]
        pnpm pr:media closed [<dir>]
@@ -17,7 +18,9 @@ Checks the pictures a PR body shows and the after captures collected for the PR.
            picture's build is unknown, has uncommitted changes, or is older than a change to what
            draws it (a file its web build compiled, an Android render's app and the fixtures its
            build reads, or else its app or packages/); when an after picture has no read or an
-           unresolved finding; when an after capture's alignment.json fails a layout
+           unresolved finding; when a phone picture's read has no scan answer; when a screen
+           the reader found new has no sketch, or the body shows it without one; when an after
+           capture's alignment.json fails a layout
            relationship, couldn't measure one, or misses a required scenario; and when a native
            picture is still pending.
            A device picture appears only in the section device-section prints for it, and the
@@ -30,15 +33,27 @@ Checks the pictures a PR body shows and the after captures collected for the PR.
            and under each --manifests folder are checked even when the body omits them. For
            other capture roots, pass --manifests. Exits non-zero on any failure.
   tiles    cuts every after picture under <dir> still to read into original-size tiles and writes
-           <dir>/read/READ.md, the reader's sheet: a blind pass (pictures, numbers, words), then
-           the sort against the before pictures. A retake, whose pixels changed since its read,
-           gets only a check of its fixes against the picture read before, which it keeps.
-  read     records a read on every after picture under <dir> that has none: clean, or the
-           findings in the file, a JSON array of { "file", "text", "rule", "before", "misleads" }
-           with files as READ.md lists them, sorted by the reader after its blind pass.
+           <dir>/read/READ.md, the reader's sheet: the scan of each phone picture on a squint
+           copy it writes (what the eye lands on, the free lines, rules V1 to V3), a blind pass
+           (pictures, numbers, words), then the sort against the before pictures. A retake,
+           whose pixels changed since its read, gets only a check of its fixes against the
+           picture read before, which it keeps, and the scan again. It names the phone pictures
+           with no before and no sketch.
+  read     records a read on every after picture under <dir> that owes one: the findings in the
+           --findings file, a JSON array of { "file", "text", "rule", "before", "misleads" } with
+           files as READ.md lists them, sorted by the reader after its blind pass, or none. A
+           phone picture needs its scan answer in the --scan file, a JSON array of { "file",
+           "first", "freeLines", "new" }: what the eye lands on, each free line's words, and
+           whether no before picture shows the screen. Two or more free lines need a V3 finding.
+  sketch   records the picture pnpm design:sketch drew of a screen before it was built, for the
+           after pictures named: READ.md shows it beside them, media.md under them, and the
+           check fails a screen the reader found new until it has one in the body. --to is
+           tmp/pr-media/sketch by default.
   resolve  closes a finding: fixed in a commit; filed in an issue, when the before picture shows
            it too, or no rule names it and it doesn't mislead a learner; not a fault, with the
            rule, choice or capture fault that explains it; or an exception the user granted.
+           A V1 to V3 finding the before picture doesn't show closes only fixed or by an
+           exception: an explanation of the screen never closes it.
   closed   prints the PR body's list of the findings under <dir> closed without a fix.
   pending  records native after pictures with neither a capture nor a device record; they keep
            failing the check as pending.

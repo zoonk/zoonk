@@ -1,13 +1,28 @@
-import { type Finding, type Read, readManifest, readOf, writeManifest } from "./media.mts";
+import { readFile } from "node:fs/promises";
+import {
+  type Finding,
+  type Read,
+  type Scan,
+  readManifest,
+  readOf,
+  writeManifest,
+} from "./media.mts";
 import { sha256Text } from "./provenance.mts";
-import { readablePictures } from "./tiles.mts";
+import { owedReads, readablePictures } from "./read-pictures.mts";
 
 export type ReadFinding = { files: string[]; finding: Finding };
+export type ReadScan = { files: string[]; scan: Scan };
 
 const FINDING_ID_LENGTH = 8;
 
 function isText(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0;
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function filesOf(file: unknown): string[] | undefined {
+  const listed: unknown[] = Array.isArray(file) ? file : [file];
+  const files = listed.filter((name) => isText(name));
+  return files.length > 0 && files.length === listed.length ? files : undefined;
 }
 
 /** One id per finding, shared by every picture it names, so resolving it resolves them all. */
@@ -28,11 +43,10 @@ function toReadFinding(entry: unknown): ReadFinding | undefined {
     "text",
   ].map((key) => field(key));
 
-  const listed: unknown[] = Array.isArray(file) ? file : [file];
-  const files = listed.filter((name) => isText(name));
+  const files = filesOf(file);
   const sorted = typeof before === "boolean" && typeof misleads === "boolean" && isText(rule);
 
-  if (!isText(text) || !sorted || files.length === 0 || files.length !== listed.length) {
+  if (!isText(text) || !sorted || !files) {
     return undefined;
   }
 
@@ -51,25 +65,149 @@ export function parseFindings(parsed: unknown): ReadFinding[] | undefined {
   return valid.length === entries.length ? valid : undefined;
 }
 
+function toReadScan(entry: unknown): ReadScan | undefined {
+  if (typeof entry !== "object" || entry === null) {
+    return undefined;
+  }
+
+  const [file, first, freeLines, drawnNew] = ["file", "first", "freeLines", "new"].map(
+    (key): unknown => Reflect.get(entry, key),
+  );
+
+  const files = filesOf(file);
+  const lines = Array.isArray(freeLines) ? freeLines.filter((line) => isText(line)) : undefined;
+
+  if (
+    !files ||
+    !isText(first) ||
+    typeof drawnNew !== "boolean" ||
+    !lines ||
+    !Array.isArray(freeLines) ||
+    lines.length !== freeLines.length
+  ) {
+    return undefined;
+  }
+
+  return { files, scan: { first, freeLines: lines, new: drawnNew } };
+}
+
 /**
- * Records a read on every after picture under `root` that has none, each with the findings that
- * name it, matched by the picture the reader named and never by its bytes.
+ * The scan answers a reader wrote, or nothing when any entry isn't
+ * `{ "file", "first", "freeLines", "new" }`.
+ */
+export function parseScans(parsed: unknown): ReadScan[] | undefined {
+  const entries = Array.isArray(parsed) ? parsed.map((entry) => toReadScan(entry)) : [undefined];
+  const valid = entries.filter((entry) => entry !== undefined);
+  return valid.length === entries.length ? valid : undefined;
+}
+
+async function readJson(path: string): Promise<unknown> {
+  return JSON.parse(await readFile(path, "utf8"));
+}
+
+export async function readAnswers({
+  findings,
+  scan,
+}: {
+  findings?: string;
+  scan?: string;
+}): Promise<{ entries: ReadFinding[]; scans: ReadScan[] }> {
+  const entries = findings ? parseFindings(await readJson(findings)) : [];
+  const scans = scan ? parseScans(await readJson(scan)) : [];
+
+  if (!entries) {
+    throw new Error(
+      `${findings} must be a JSON array of { "file", "text", "rule", "before", "misleads" }, where "file" may list several pictures, "before" and "misleads" are true or false, and "measurement" and "crop" are optional.`,
+    );
+  }
+
+  if (!scans) {
+    throw new Error(
+      `${scan} must be a JSON array of { "file", "first", "freeLines", "new" }, where "file" may list several pictures, "first" says what the eye lands on, "freeLines" lists each free line's words and "new" is true or false.`,
+    );
+  }
+
+  return { entries, scans };
+}
+
+function scanProblem({
+  entries,
+  held,
+  phones,
+  root,
+  scans,
+}: {
+  entries: ReadFinding[];
+  held: string[];
+  phones: string[];
+  root: string;
+  scans: ReadScan[];
+}): string | undefined {
+  const answered = scans.flatMap(({ files }) => files);
+  const missing = phones.filter((id) => !answered.includes(id));
+  const strays = answered.filter((id) => !phones.includes(id));
+
+  if (missing.length > 0) {
+    return `These phone pictures have no scan answer: ${missing.join(", ")}. Answer the scan READ.md asks of each, the fine ones too, and pass --scan <scan.json>.`;
+  }
+
+  if (strays.length > 0) {
+    return `These scan answers name no unread phone picture under ${root}: ${strays.join(", ")}`;
+  }
+
+  const sorted = scans.flatMap(({ files, scan }) =>
+    scan.new
+      ? files.filter((id) =>
+          entries.some(({ files: named, finding }) => named.includes(id) && finding.before),
+        )
+      : [],
+  );
+
+  if (sorted.length > 0) {
+    return `These pictures are new screens with a finding marked "before": true: ${sorted.join(", ")}. No before picture shows a new screen, so every finding on it is this change's.`;
+  }
+
+  const uncounted = scans.flatMap(({ files, scan }) =>
+    scan.freeLines.length > 1
+      ? files.filter(
+          (id) =>
+            !held.includes(id) &&
+            !entries.some(({ files: named, finding }) => named.includes(id) && isV3(finding)),
+        )
+      : [],
+  );
+
+  return uncounted.length > 0
+    ? `These pictures count two or more free lines with no V3 finding: ${uncounted.join(", ")}. Write the finding, or count again.`
+    : undefined;
+}
+
+function isV3({ rule }: Finding): boolean {
+  return /^V3\b/iu.test(rule?.trim() ?? "");
+}
+
+/**
+ * Records a read on every after picture under `root` that owes one, each with the findings and the
+ * scan answer that name it, matched by the picture the reader named and never by its bytes.
  */
 export async function recordReads({
   by,
   entries,
   root,
+  scans = [],
 }: {
   by: string;
   entries: ReadFinding[];
   root: string;
+  scans?: ReadScan[];
 }): Promise<{ already: number; read: number }> {
   if (!by.trim()) {
     throw new Error("Say who read the pictures with --by.");
   }
 
   const pictures = await readablePictures(root);
-  const unread = pictures.filter(({ item }) => !readOf(item));
+  const owed = await owedReads(pictures);
+  const { unread } = owed;
   const known = new Set(unread.map(({ id }) => id));
   const strays = entries.flatMap(({ files }) => files.filter((file) => !known.has(file)));
 
@@ -77,6 +215,32 @@ export async function recordReads({
     throw new Error(
       `These findings name no unread after picture under ${root}: ${strays.join(", ")}`,
     );
+  }
+
+  const phones = owed.phones.map(({ id }) => id);
+
+  // A V3 finding an earlier read left on the picture, unless closed as fixed, still counts its lines.
+  const held = unread.flatMap(({ id, item }) => {
+    const earlier = "retakes" in item ? (item.retakes?.read.findings ?? []) : [];
+    const kept = [...earlier, ...(readOf(item)?.findings ?? [])];
+    return kept.some((finding) => isV3(finding) && finding.state !== "fixed") ? [id] : [];
+  });
+
+  // A screen read as new stays new through its retakes, so a fix never drops its sketch.
+  const stillNew = new Set(
+    unread.flatMap(({ id, item }) =>
+      "retakes" in item && item.retakes?.read.scan?.new ? [id] : [],
+    ),
+  );
+
+  const answers = scans.flatMap(({ files, scan }) =>
+    files.map((id) => ({ files: [id], scan: { ...scan, new: scan.new || stillNew.has(id) } })),
+  );
+
+  const problem = scanProblem({ entries, held, phones, root, scans: answers });
+
+  if (problem) {
+    throw new Error(problem);
   }
 
   const at = new Date().toISOString();
@@ -105,7 +269,16 @@ export async function recordReads({
         );
 
         const findings = [...new Map([...kept, ...added].map((one) => [one.id, one])).values()];
-        const read: Read = { at, by, findings, ...(retakes?.file && { retake: true }) };
+        const scan = answers.find(({ files }) => files.includes(id))?.scan;
+
+        const read: Read = {
+          at,
+          by,
+          findings,
+          ...(retakes?.file && { retake: true }),
+          ...(scan && { scan }),
+        };
+
         return { ...item, read };
       });
 

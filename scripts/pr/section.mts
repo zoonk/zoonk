@@ -5,8 +5,9 @@ import { chunk } from "../../packages/utils/src/chunk.ts";
 import { shellQuote } from "../verify/plan-check.mts";
 import { checkPictures } from "./check.mts";
 import { compareSides, describeChange } from "./compare.mts";
-import { SIDES, readCapture, renderMedia } from "./media.mts";
+import { SIDES, SKETCHES, pathWithin, readCapture, readManifest, renderMedia } from "./media.mts";
 import { type CheckResult, formatCheck } from "./report.mts";
+import { sketchesIn } from "./sketches.mts";
 
 const ATTACHMENTS_PER_COMMAND = 50;
 
@@ -41,11 +42,23 @@ export async function writeSection({ out, repository }: { out: string; repositor
   const sides = { after, before };
   const changes = await compareSides(out, sides);
   const unchanged = new Set(changes.filter(({ change }) => !change.box).map(({ row }) => row));
-  const media = renderMedia({ root: relative(repository, out), sides, unchanged });
+  const root = relative(repository, out);
+
+  const sketchFolder = join(out, SKETCHES);
+
+  const sketches = new Map(
+    sketchesIn(sketchFolder, (await readManifest(sketchFolder)) ?? []).map(
+      ([screen, sketch]): [string, string] => [screen, pathWithin(repository, sketch)],
+    ),
+  );
+
+  const media = renderMedia({ root, sides, sketches, unchanged });
   const path = join(out, "media.md");
 
   const check: CheckResult = await checkPictures({
-    manifests: SIDES.map((side) => join(out, side)).filter((folder) => existsSync(folder)),
+    manifests: [...SIDES, SKETCHES]
+      .map((side) => join(out, side))
+      .filter((folder) => existsSync(folder)),
     pictures: media.attachments.map((file) => resolve(repository, file)),
     repository,
   });

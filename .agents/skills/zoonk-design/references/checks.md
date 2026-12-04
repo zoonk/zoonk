@@ -8,7 +8,7 @@ For substantial features, walk the running product as contrasting learner person
 
 ## The first-glance test
 
-You can't judge your own screen: you know what it means. For every new or changed screen, give an agent that has seen neither the code, the spec nor this conversation one phone-size screenshot, its squint copy (`pnpm design:sketch --squint <picture>`) and [show before you say](show-first.md), and nothing else. It runs [the scan](show-first.md#the-scan) first, then answers:
+You can't judge your own screen: you know what it means. For every new or changed screen, give an agent that has seen neither the code, the spec nor this conversation one phone-size screenshot, its [squint copy](show-first.md#the-sketch-tool) and [show before you say](show-first.md), and nothing else. It runs [the scan](show-first.md#the-scan) first, then answers:
 
 - What is this screen for?
 - What would you tap, and what do you expect to happen?
