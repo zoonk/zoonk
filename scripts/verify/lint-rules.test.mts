@@ -24,7 +24,7 @@ type Fixture = {
 const FIXTURES: Fixture[] = [
   {
     bad: [
-      "export const ensureStatic = 'shell';",
+      "export const ensureStatic = 'navigation';",
       "export const instant = { unstable_disableValidation: true };",
       "namespace Plain { export const instant = false; }",
       "namespace Layout { export const instant = { unstable_disableBuildValidation: true }; }",

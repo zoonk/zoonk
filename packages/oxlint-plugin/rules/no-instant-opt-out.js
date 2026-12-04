@@ -19,6 +19,8 @@ function unwrap(node) {
   return node && WRAPPERS.has(node.type) ? unwrap(node.expression) : node;
 }
 
+const PAGE_FILE = /(?:^|[/\\])page\.[cm]?[jt]sx?$/u;
+
 function exportedConstant(statement, name) {
   if (
     statement.type !== "ExportNamedDeclaration" ||
@@ -87,7 +89,8 @@ export default defineRule({
 
     return {
       Program(node) {
-        navigationStatic = isNavigationStatic(node);
+        // A layout's opt-out would turn validation off for every page under it.
+        navigationStatic = PAGE_FILE.test(context.filename) && isNavigationStatic(node);
       },
       ExportNamedDeclaration(node) {
         if (node.declaration?.type !== "VariableDeclaration") {
@@ -108,7 +111,7 @@ export default defineRule({
     },
     messages: {
       optOut:
-        'Next\'s dev overlay offers `instant = false` ("allow a blocking route"), but every navigation here is instant, so fix what blocks it instead: read `params`, `searchParams`, cookies or uncached data inside a `<Suspense>` whose fallback is the page\'s skeleton, cache shared reads with `"use cache"` and a learner\'s with `"use cache: private"`, and link to the page with Main\'s `Link`, which prefetches it in full. Only a page with `ensureStatic = "navigation"`, whole in its HTML, reads its params at the top and sets `instant = { unstable_disableValidation: true }` (.agents/guides/web-rendering.md).',
+        'Next\'s dev overlay offers `instant = false` ("allow a blocking route"), but every navigation here is instant, so fix what blocks it instead: read `params`, `searchParams`, cookies or uncached data inside a `<Suspense>` whose fallback is the page\'s skeleton, cache shared reads with `"use cache"` and a learner\'s with `"use cache: private"`, and link to the page with Main\'s `Link`, which prefetches it in full. Only a page (never a layout) with `ensureStatic = "navigation"`, whole in its HTML, reads its params at the top and sets `instant = { unstable_disableValidation: true }` (.agents/guides/web-rendering.md).',
     },
     schema: [],
     type: "problem",
