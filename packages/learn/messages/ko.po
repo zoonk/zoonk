@@ -6716,7 +6716,7 @@ msgstr "마이크를 사용할 수 없어요. 이 문장은 건너뛰어 보세�
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "JpnnKo"
 msgid "Say the sentence after “Speak now”"
-msgstr "‘지금 말하세요’ 다음에 문장을 말해 주세요"
+msgstr "‘지금 말해 보세요’ 다음에 문장을 말해 주세요"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "mSmk6Q"
