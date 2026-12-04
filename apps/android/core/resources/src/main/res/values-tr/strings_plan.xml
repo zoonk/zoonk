@@ -609,7 +609,7 @@
     <string name="plan_short_day">%1$d. gün / %2$d</string>
     <string name="plan_short_days">%1$d–%2$d. günler / %3$d</string>
     <string name="plan_your_path">Yolun</string>
-    <!-- Under an exam plan's meter of phases: which phase the learner is in (%1$s), of how many (%2$s), and its name (%3$s). -->
+    <!-- Over an exam plan's meter of phases: which phase the learner is in (%1$s), of how many (%2$s), and its name (%3$s). -->
     <string name="plan_meter_phase">Aşama %1$s / %2$s: %3$s</string>
     <!-- Read aloud for the flag before the exam's date at the end of an exam plan's meter. -->
     <string name="plan_exam_day">Sınav günü</string>

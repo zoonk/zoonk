@@ -612,7 +612,7 @@
     <string name="plan_short_day">Día %1$d de %2$d</string>
     <string name="plan_short_days">Días del %1$d al %2$d de %3$d</string>
     <string name="plan_your_path">Tu recorrido</string>
-    <!-- Under an exam plan's meter of phases: which phase the learner is in (%1$s), of how many (%2$s), and its name (%3$s). -->
+    <!-- Over an exam plan's meter of phases: which phase the learner is in (%1$s), of how many (%2$s), and its name (%3$s). -->
     <string name="plan_meter_phase">Fase %1$s de %2$s: %3$s</string>
     <!-- Read aloud for the flag before the exam's date at the end of an exam plan's meter. -->
     <string name="plan_exam_day">Día del examen</string>
