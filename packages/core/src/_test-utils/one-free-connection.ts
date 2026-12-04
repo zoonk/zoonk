@@ -25,10 +25,10 @@ export async function withOneFreeConnection<T>(run: () => Promise<T>): Promise<T
   );
 
   try {
-    await Promise.all(held.map(({ promise }) => promise));
+    await Promise.all(held.map(({ promise }, index) => Promise.race([promise, holders[index]])));
     return await run();
   } finally {
     released.resolve(null);
-    await Promise.all(holders);
+    await Promise.allSettled(holders);
   }
 }
