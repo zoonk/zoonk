@@ -10,43 +10,19 @@ import { withQuery } from "@/lib/with-query";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getMock } from "@zoonk/core/exams/mocks/get-mock";
 import { getSession } from "@zoonk/core/users/get-session";
-import { QuestionSkeleton, TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { MockClient } from "./mock-client";
+import { MockSkeleton } from "./mock-skeleton";
 
 type Props = PageProps<"/[lang]/mock/[blockId]">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { robots: { follow: false, index: false }, title: t("Mock exam") };
-}
-
-function MockSkeleton() {
-  return (
-    <TaskSkeleton
-      actions={<Skeleton className="h-11 w-28 shrink-0 rounded-lg" />}
-      aside={
-        <>
-          <Skeleton className="h-9 w-32" />
-          <Skeleton className="h-36 w-full" />
-        </>
-      }
-      menu
-      progress
-      title={<Skeleton className="h-6 w-24" />}
-    >
-      <div className="flex items-center gap-3">
-        <Skeleton className="h-5.5 w-40 rounded-sm" />
-        <Skeleton className="ml-auto h-3 w-16" />
-      </div>
-      <QuestionSkeleton options={5} />
-    </TaskSkeleton>
-  );
 }
 
 /**

@@ -12,9 +12,7 @@ import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tag
 import { getCheckpoint } from "@zoonk/core/checkpoints/get-checkpoint";
 import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/start-language-conversation";
 import { getSession } from "@zoonk/core/users/get-session";
-import { QuestionSkeleton, TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -22,30 +20,13 @@ import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { CheckpointCallClient, CheckpointCallPreviewClient } from "./checkpoint-call-client";
 import { CheckpointClient } from "./checkpoint-client";
+import { CheckpointSkeleton } from "./checkpoint-skeleton";
 
 type Props = PageProps<"/[lang]/checkpoint/[blockId]">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { robots: { follow: false, index: false }, title: t("Challenge") };
-}
-
-function CheckpointSkeleton() {
-  return (
-    <TaskSkeleton
-      aside={
-        <>
-          <Skeleton className="size-26 rounded-full" />
-          <Skeleton className="h-2 w-full rounded-xs" />
-          <Skeleton className="h-3 w-3/4" />
-        </>
-      }
-      progress
-      title={<Skeleton className="h-4 w-28" />}
-    >
-      <QuestionSkeleton />
-    </TaskSkeleton>
-  );
 }
 
 /** Kept for the learner's browser, so a link's prefetch draws a duel or the week's challenge; progress and plan writes expire it. */
