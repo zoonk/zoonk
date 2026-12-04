@@ -125,6 +125,14 @@ describe("a lesson's end", () => {
       await wear.click();
       await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
       await expect.element(page.getByText("Wearing them")).toBeVisible();
+
+      await page.getByRole("button", { name: "Previous screen" }).click();
+      await page.getByRole("button", { name: /^Continue/u }).click();
+
+      await expect.element(page.getByText("Wearing them")).toBeVisible();
+      await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
+      expect(page.getByRole("button", { name: /^Not now/u }).query()).toBeNull();
+      expect(page.getByRole("button", { name: /^Wear them/u }).query()).toBeNull();
     },
   );
 });

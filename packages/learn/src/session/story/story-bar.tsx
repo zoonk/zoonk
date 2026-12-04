@@ -90,6 +90,7 @@ export function BeatBar({
   onChoose,
   onNext,
   secondAction,
+  worn,
 }: {
   beat: StoryBeat;
   busy: boolean;
@@ -103,6 +104,8 @@ export function BeatBar({
   onChoose?: (worn: boolean) => void;
   onNext: () => void;
   secondAction: React.ReactNode;
+  /** Glasses the learner already put on here: going back shows Continue, not the choice again. */
+  worn?: boolean;
 }) {
   const t = useExtracted();
   const host = useStoryHost();
@@ -110,7 +113,7 @@ export function BeatBar({
   // A story that ends on links has no Continue to run after the choice: the links take its place.
   const leave = lastActions ? () => setChosen(true) : onNext;
   const choice = useGlassesChoice({ beat, onChoose, onNext: leave });
-  const glasses = chosen ? null : choice;
+  const glasses = chosen || worn ? null : choice;
 
   return (
     <TaskActionBar note={barNote({ failed, glassesFailed: glasses?.failed, lastNote })}>

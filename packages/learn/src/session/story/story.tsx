@@ -161,6 +161,7 @@ export function Story({
           onChoose={(choice) => setWorn((chosen) => ({ ...chosen, [beat.id]: choice }))}
           onNext={() => (index < last ? go(index + 1) : done.run())}
           secondAction={secondAction?.(beat)}
+          worn={worn[beat.id]}
         />
       }
       dots={dots}
