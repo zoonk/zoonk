@@ -51,7 +51,7 @@ Checks the pictures a PR body shows and the after captures collected for the PR.
            tmp/pr-media/sketch by default.
   resolve  closes a finding: fixed in a commit; filed in an issue, when the before picture shows
            it too, or no rule names it and it doesn't mislead a learner; not a fault, with the
-           rule, choice or capture fault that explains it; or an exception the user granted.
+           rule, choice or capture fault that explains it; or an exception the agent that owns the PR records.
            A V1 to V3 finding the before picture doesn't show closes only fixed or by an
            exception: an explanation of the screen never closes it.
   closed   prints the PR body's list of the findings under <dir> closed without a fix.
