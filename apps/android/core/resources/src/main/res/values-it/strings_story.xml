@@ -12,6 +12,7 @@
   "story_kind_practice": "02eafd8bcbe3b3b5fa3f619fd25ee0597f74a9ab18b4e0daa56cd0427b8a4c6f",
   "story_kind_review": "6dba6def2321e07728cbf262d3be0274fce42cdccf6ecfb18cd97a31dbdf63aa",
   "story_kind_writing": "91d52ef773b31aab5a6d19c29060aad3fad8ad8d1727ab65a71fedc711d40c23",
+  "story_level_brain_power": "ca2dd3a5c071d9c226cd738b2242aa65546f2988df2aaf6e4b83b1a7486d735e",
   "story_mission_done": "ceccfeca6fbd091a0c4b1837a2f17f93a3106837ecdc6f1c66d6c2e29d90d777",
   "story_missions_all_done": "175b04d920b8fbeb6af8f146d98fc2e15fd42fd9c62677d906917dfc82b77c22",
   "story_missions_done": "dd29425738f4f32b0ed813d54ebd04488bca1e8b913b05a18513bc625aa9ab90",
@@ -41,6 +42,8 @@
     <string name="story_score">Punteggio</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">Tempo</string>
+    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <string name="story_level_brain_power">%1$s punti di Potenza Mentale</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
         <item quantity="one">%d errore corretto</item>

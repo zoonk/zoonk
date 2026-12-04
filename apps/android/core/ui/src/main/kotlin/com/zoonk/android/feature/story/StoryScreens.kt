@@ -183,7 +183,7 @@ private fun BrainPowerLabel(points: Long) {
     StageLabel {
         Icon(painterResource(R.drawable.ic_psychology), null, Modifier.size(20.dp), tint = MaterialTheme.zoonk.brainText)
         Text(
-            formatNumber(points.toDouble(), currentLocale()),
+            stringResource(R.string.story_level_brain_power, formatNumber(points.toDouble(), currentLocale())),
             color = MaterialTheme.zoonk.brainText,
             style = MaterialTheme.typography.titleMedium.withTabularFigures(),
         )

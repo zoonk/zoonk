@@ -12,6 +12,7 @@
   "story_kind_practice": "5758aaf962849c9de079c1b9671c2df370d595315c58d3ea4c28b81e27793e64",
   "story_kind_review": "34e65496c542ee1955f393b688000e47040adb6e5c894243e252a4bef2d44009",
   "story_kind_writing": "aa76c8e60669534c4f4f8a4f051a4ed2fb06f0578217b0b17120ca2fb591b54c",
+  "story_level_brain_power": "9d784329be56c846e47dc1126a2b75d52243cdb2c25fb2a477317648d18f9527",
   "story_mission_done": "4081759079d380e2310ec55426da7b70c897be911df7765e4af219b51fcc7628",
   "story_missions_all_done": "ed8de85e955964ad99abe8b1b23f735dfcc1b6a182ec2fb7acab1b3ea3d567d6",
   "story_missions_done": "3f43608714b3153de44bdfdfec7f4d0ae52787a530ebd15737760ad10135194e",
@@ -40,6 +41,8 @@
     <string name="story_score">puan</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">süre</string>
+    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <string name="story_level_brain_power">%1$s Beyin Gücü</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
         <item quantity="one">%d hata düzeltildi</item>

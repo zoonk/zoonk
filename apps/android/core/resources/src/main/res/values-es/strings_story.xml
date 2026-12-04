@@ -12,6 +12,7 @@
   "story_kind_practice": "e498e049f19dcc23958c515feaf1f211cbae2bfffb2a4f575a572528ce46773f",
   "story_kind_review": "9aa2cc1183cabaf340870fcd3c409c6285c18318f12847713d17fbcb05791558",
   "story_kind_writing": "2fcf6492d11f6c111b88f32438499809a314ade66893e18c28f5aded3e63b693",
+  "story_level_brain_power": "74227146f07f07411ffebfed4252aac69de2d4322ab2add3bbdf0e79fabdff56",
   "story_mission_done": "4d1a8916c2019b12fb79cafb6c0888a8c8875738e53622d2d062683d44df41b7",
   "story_missions_all_done": "3127be58072d5e01a0265b4609baa673a9bb6ba9e306d2ce1ee25adf1b0d3915",
   "story_missions_done": "49570f2aae998fe6f4249c260911d19ab2ebfab0a8730eb258eb2003965276c3",
@@ -41,6 +42,8 @@
     <string name="story_score">puntaje</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">tiempo</string>
+    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <string name="story_level_brain_power">%1$s Poder Mental</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
         <item quantity="one">%d error corregido</item>

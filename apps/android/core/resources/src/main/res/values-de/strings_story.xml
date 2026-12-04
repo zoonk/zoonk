@@ -12,6 +12,7 @@
   "story_kind_practice": "5dd42e9592a2c5ed364279c6ab7eb3318fbccb5a123ddbf203da26eeeca91d92",
   "story_kind_review": "b2f6488f07265ee7891210f7dbf6341eae635d00d1e81ac9ee04c395c1ade09f",
   "story_kind_writing": "b585fe213cf65ee425e949449d63aa0b9be9ae1ddba7f307f11380adaae7b466",
+  "story_level_brain_power": "18fb874a9710800a1741b660eb3d53b314191d66b7bf87d9f0adc7f41d31dc23",
   "story_mission_done": "b8438906a1d3f186018303760377dfd623b024212afe2705edf9c4be0744aa44",
   "story_missions_all_done": "faf45fd4e12060977bc113576121feb5204ead05c611693ad1055446ce78d43f",
   "story_missions_done": "3a58443291f5565e27f97daeac98ff6e9bdb8305df66d272afd639792abac68d",
@@ -40,6 +41,8 @@
     <string name="story_score">Score</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">Zeit</string>
+    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <string name="story_level_brain_power">%1$s Brain Power</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
         <item quantity="one">%d Fehler korrigiert</item>

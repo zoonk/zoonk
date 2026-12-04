@@ -12,6 +12,7 @@
   "story_kind_practice": "88c5e44b4053c6bc06d3ab0d62f066ce114e647bf920c752aebed28141ff3423",
   "story_kind_review": "915e5a22a08582f87288e3bd4a65d492cffb8c161f6d53c46e3b87890a9945c6",
   "story_kind_writing": "ec15451f6b1e692d3d9c6a38d7610c032e8ecb2ea5c90fee8506fac6ac83a2bc",
+  "story_level_brain_power": "46f25c5ab991fd1e41954bbe18bdbfece6eb1cf07997b2a557ea281b517e24ee",
   "story_mission_done": "597feb773a3d03546cd82e7f7defce4a24efcf1422f1ce507a21e6cdb1126322",
   "story_missions_all_done": "ba0ef92a4457abc82a558a3aff15b70209a1ddaebaa27e317e4e1fa8f8a73246",
   "story_missions_done": "f4c1baeaaf1f1e143d9568faa33d5e3f5b3e4f15f8e592a806b341d51b6aa68a",
@@ -39,6 +40,8 @@
     <string name="story_score">スコア</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">時間</string>
+    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <string name="story_level_brain_power">%1$s脳力</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
         <item quantity="other">%d件のミスを修正</item>
