@@ -192,7 +192,10 @@ fun PlanTopReadouts(
     }
 }
 
-/** Until when: the days left to a date the learner or the exam set, else the month the plan finishes. */
+/**
+ * Until when: the days left to a date the learner or the exam set, else the month the plan finishes. A step under the
+ * readout at the meter's start, so that one is read first.
+ */
 @Composable
 private fun PlanEndReadout(
     plan: Plan,
@@ -201,7 +204,7 @@ private fun PlanEndReadout(
     isPaused: Boolean = false,
 ) {
     val schedule = plan.schedule
-    val style = planReadoutStyle()
+    val style = MaterialTheme.typography.headlineSmall
     val days =
         schedule.targetDate
             ?.let { ChronoUnit.DAYS.between(plan.today, it.toJavaLocalDate()).toInt() }
