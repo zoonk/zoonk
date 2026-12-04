@@ -25,10 +25,10 @@ async function CatalogPageSkeletonColumn({ back }: { back?: { href: string; labe
       <Page className="gap-16 sm:gap-24">
         <div className={COURSE_HERO_CLASS}>
           <div className={cn(PAGE_HEADER_CLASS, "max-w-column gap-0")}>
-            <Skeleton className="text-headline w-full rounded-md">{" "}</Skeleton>
-            <Skeleton className="text-headline mt-1 w-2/3 rounded-md">{" "}</Skeleton>
-            <Skeleton className="text-lead mt-4 w-full">{" "}</Skeleton>
-            <Skeleton className="text-lead mt-1 w-4/5">{" "}</Skeleton>
+            <Skeleton className="text-headline h-lh w-full rounded-md" />
+            <Skeleton className="text-headline mt-1 h-lh w-2/3 rounded-md" />
+            <Skeleton className="text-lead mt-4 h-lh w-full" />
+            <Skeleton className="text-lead mt-1 h-lh w-4/5" />
             <Skeleton className="mt-8 h-11 w-full rounded-lg sm:w-56" />
           </div>
         </div>
