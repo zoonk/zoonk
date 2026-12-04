@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { type SavedPlan } from "../../../learner/facts/saved-plan";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import {
@@ -120,7 +121,7 @@ async function loadPaperSkillIds({
 }
 
 export async function loadWeeklyOutline({
-  client,
+  client = prisma,
   finishedMocks,
   goal,
   identity,
@@ -135,12 +136,14 @@ export async function loadWeeklyOutline({
       return identity;
     }
 
-    const [number, finalStretchStart] = await Promise.all([
-      finishedMocks ?? countFinishedMocksBefore({ client, goalId: goal.id }),
-      savedPlan
-        ? getFinalStretchStart(parsePlanPhases(savedPlan.phases))
-        : loadFinalStretchStart(goal.id, client),
-    ]);
+    const [number, finalStretchStart] = await readDatabaseFacts(
+      client,
+      () => finishedMocks ?? countFinishedMocksBefore({ client, goalId: goal.id }),
+      () =>
+        savedPlan
+          ? getFinalStretchStart(parsePlanPhases(savedPlan.phases))
+          : loadFinalStretchStart(goal.id, client),
+    );
 
     return {
       day: days[number % days.length] ?? null,
@@ -183,32 +186,35 @@ export async function loadWeeklyOutline({
 export async function planWeeklyMock(
   input: WeeklyPaper,
 ): Promise<MockPlan & { outline: MockPlan; candidates: MockCandidate[]; audio: MockListening }> {
-  const { client, goal, itemIds = null, savedPlan, structure, userId } = input;
+  const { client = prisma, goal, itemIds = null, savedPlan, structure, userId } = input;
 
-  const [{ outline, written }, candidates, audio] = await Promise.all([
-    loadWeeklyOutline(input),
-    loadPaperSkillIds(input).then((skillIds) =>
-      loadMockCandidates({
+  const [{ outline, written }, candidates, audio] = await readDatabaseFacts(
+    client,
+    () => loadWeeklyOutline(input),
+    () =>
+      loadPaperSkillIds(input).then((skillIds) =>
+        loadMockCandidates({
+          client,
+          goal,
+          itemIds,
+          now: input.now,
+          plan: savedPlan,
+          skillIds,
+          structure,
+          userId,
+        }),
+      ),
+    () =>
+      loadWeeklyMockListening({
         client,
-        goal,
+        exclude: input.exclude,
+        goalId: goal.id,
         itemIds,
         now: input.now,
-        plan: savedPlan,
-        skillIds,
         structure,
         userId,
       }),
-    ),
-    loadWeeklyMockListening({
-      client,
-      exclude: input.exclude,
-      goalId: goal.id,
-      itemIds,
-      now: input.now,
-      structure,
-      userId,
-    }),
-  ]);
+  );
 
   const listening = audio.recordings;
   const { day, fullLength } = outline;
