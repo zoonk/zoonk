@@ -11,7 +11,6 @@ export type RealVoiceCase = {
   learnerLanguage: string;
   mediaType: "audio/mp4" | "audio/webm";
   source: "fleurs" | "speechocean762";
-  /** The recording's name in its source dataset. */
   sourceFile: string;
   /** What the speaker read, when the case asks for another sentence to plant a mistake. */
   spokenText?: string;

@@ -59,7 +59,7 @@ function bare(word: string): string {
     .replaceAll(/^'+|'+$/gu, "");
 }
 
-/** Called the way a lesson grades a spoken sentence. */
+/** Matches the call in `gradeSpokenRecording`, so the bench measures what a lesson grades. */
 async function grade(testCase: RealVoiceCase, run: number): Promise<GradedRun> {
   const bytes = new Uint8Array(await readFile(path.join(REAL_VOICE_DIR, testCase.file)));
   const started = performance.now();
