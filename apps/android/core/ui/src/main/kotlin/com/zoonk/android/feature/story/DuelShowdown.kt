@@ -81,16 +81,27 @@ internal fun ColumnScope.DuelShowdown(
             if (beat.won) {
                 pluralStringResource(R.plurals.checkpoint_right_of, beat.correct, beat.correct, beat.answered)
             } else {
-                pluralStringResource(R.plurals.checkpoint_lost_right_of, beat.correct, beat.correct, beat.answered, beat.passMark)
+                val misses = beat.answered - beat.correct
+                stringResource(
+                    R.string.checkpoint_lost_answers,
+                    pluralStringResource(R.plurals.checkpoint_lost_right, beat.correct, beat.correct),
+                    pluralStringResource(R.plurals.checkpoint_lost_misses, misses, misses),
+                )
             },
         ) {
-            val ordered = beat.answers?.takeIf { answers -> answers.size == beat.answered && answers.count { it } == beat.correct }
-            val marks =
-                List(beat.answered) { index ->
-                    val right = ordered?.get(index) ?: (index < beat.correct)
-                    if (right) AnswerMark.Right else AnswerMark.Empty
-                }
-            AnswerMarks(marks, compact = true)
+            // A finished task's marks, right ones first: a duel has no order to show.
+            AnswerMarks(
+                List(beat.answered) {
+                    if (it <
+                        beat.correct
+                    ) {
+                        AnswerMark.Right
+                    } else {
+                        AnswerMark.Wrong
+                    }
+                },
+                delayMillis = ZoonkMotion.BEAT_MILLIS,
+            )
         }
         if (beat.badge) {
             StageReadout(stringResource(R.string.checkpoint_badge)) {

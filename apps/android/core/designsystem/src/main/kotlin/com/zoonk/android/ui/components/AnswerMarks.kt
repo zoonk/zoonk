@@ -35,15 +35,13 @@ fun AnswerMarks(
     marks: List<AnswerMark>,
     modifier: Modifier = Modifier,
     delayMillis: Int = 0,
-    compact: Boolean = false,
 ) {
     val arrives = celebrates()
     val fill = remember { Animatable(if (arrives) 0f else 1f) }
     LaunchedEffect(arrives) {
         if (arrives) fill.animateTo(1f, tween(ZoonkMotion.FILL_MILLIS, delayMillis, ZoonkMotion.EaseOut))
     }
-    val roomyLimit = if (compact) COMPACT_MARKS else ROOMY_MARKS
-    val crowded = marks.size > roomyLimit
+    val crowded = marks.size > ROOMY_MARKS
     val colors =
         mapOf(
             AnswerMark.Right to MaterialTheme.colorScheme.tertiary,
@@ -57,7 +55,7 @@ fun AnswerMarks(
         modifier
             .clearAndSetSemantics {}
             .height(24.dp)
-            .then(if (crowded) Modifier.width(if (compact) 96.dp else 112.dp) else Modifier)
+            .then(if (crowded) Modifier.width(112.dp) else Modifier)
             .drawWithContent {
                 clipRect(right = size.width * fill.value) { this@drawWithContent.drawContent() }
             },
@@ -93,7 +91,6 @@ fun FixedMarks(
 }
 
 private const val ROOMY_MARKS = 12
-private const val COMPACT_MARKS = 6
 private const val MOST_FIXED = 5
 private const val WRONG_ALPHA = 0.7f
 private const val DONE_ALPHA = 0.25f

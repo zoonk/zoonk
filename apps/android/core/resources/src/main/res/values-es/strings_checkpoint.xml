@@ -11,7 +11,9 @@
   "checkpoint_finishing": "d458633fa7da065e9d5638a8908ebb1ff3cccae59941a17673d8be168519f63a",
   "checkpoint_he_won": "92eaa7934f26dd991d4de312dbbca987a1d67a000ccf83d2f8ddfc1c2d1405db",
   "checkpoint_hit": "a4e63cfd91b78a2f71e4fed9242fdb44ae97cdf954049defca8ec420b30204c2",
-  "checkpoint_lost_right_of": "01c185a3e69350536e9f8abcc98dc936e84e60a939ca4368f6324ac2c10df25c",
+  "checkpoint_lost_answers": "718f386690c75219f0ffb35036e79acaec43f9530aae71a0457db41ebf7c790f",
+  "checkpoint_lost_misses": "b6f35f72113f36a57093b557f2ab994eb6509d7af1b5b916ebe10fcd9c6cbe98",
+  "checkpoint_lost_right": "5990fe317b409e71516cac6d0cbb6e8e3bf317a181e2b6c9a837c9de50bf1267",
   "checkpoint_misses": "5349e80d695f76741aac8c13349d7b58f2693b6e73325cacc9ab46118b628eea",
   "checkpoint_misses_value": "bd3f0d9a70810029ec2ff2a6506225d3fa24c00c659b387c6eaf03dec0edb337",
   "checkpoint_more_and_he_wins": "0ee18cf92ae82f2aa8ac326c49c1f2dd1eb0799fd93c15d3e883f6f941d512d3",
@@ -166,12 +168,20 @@
         <item quantity="many">%1$d de %2$d correctas</item>
         <item quantity="other">%1$d de %2$d correctas</item>
     </plurals>
-    <!-- Under a lost quiz duel's answer cells: the right answers the learner gave (%1$d), of the questions they answered (%2$d), then how many right answers win (%3$d). -->
-    <plurals name="checkpoint_lost_right_of">
-        <item quantity="one">%1$d de %2$d respuestas correctas, %3$d para ganar</item>
-        <item quantity="many">%1$d de %2$d respuestas correctas, %3$d para ganar</item>
-        <item quantity="other">%1$d de %2$d respuestas correctas, %3$d para ganar</item>
+    <!-- The first part of checkpoint_lost_answers: how many answers were right in a lost quiz duel. -->
+    <plurals name="checkpoint_lost_right">
+        <item quantity="one">%d acierto</item>
+        <item quantity="many">%d aciertos</item>
+        <item quantity="other">%d aciertos</item>
     </plurals>
+    <!-- The second part of checkpoint_lost_answers: how many answers were wrong in a lost quiz duel. -->
+    <plurals name="checkpoint_lost_misses">
+        <item quantity="one">%d error</item>
+        <item quantity="many">%d errores</item>
+        <item quantity="other">%d errores</item>
+    </plurals>
+    <!-- Under a lost quiz duel's answer marks, in the words the duel's start used for its rule: %1$s is checkpoint_lost_right, like "1 right"; %2$s is checkpoint_lost_misses, like "2 misses". -->
+    <string name="checkpoint_lost_answers">%1$s, %2$s</string>
     <string name="checkpoint_rematch_won">Ganaste la revancha</string>
     <string name="checkpoint_rematch_tomorrow">Revancha mañana</string>
     <plurals name="checkpoint_rematch_tomorrow_after">

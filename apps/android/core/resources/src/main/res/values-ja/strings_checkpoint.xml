@@ -11,7 +11,9 @@
   "checkpoint_finishing": "a2690c8c1601e0bd59cbde101c82d16ed9abcf11a74de5db29c6ea8673e48ab1",
   "checkpoint_he_won": "d6bfee1a99eff163dfe2aefad545e095d356d69b7345286c78632a206ca22c13",
   "checkpoint_hit": "16e217c0361f47a339c03252b030ec793a264f91a8a1ab5fb83179310e409a74",
-  "checkpoint_lost_right_of": "9ab2ecff75a4575e7cd95fb2061db3e89f60f79ba63ed14ca47d38559d347d39",
+  "checkpoint_lost_answers": "4e2c642885ba15b731d269cf410aebcbcd1d6fa54f1f4c5fc76a3e6c099e5726",
+  "checkpoint_lost_misses": "e32bfc6b928e5701af0c47d7eaad100258348f7369379be09190a1331a8402cf",
+  "checkpoint_lost_right": "bc7d7eb4c1df31cb7d89b6adc51409ed8bc7d3336721fc0625b21e61106954f7",
   "checkpoint_misses": "a1be2023ca174d3da2ea416fea88263bbce9226c01bb47c51e4588729a8192fb",
   "checkpoint_misses_value": "86ca728e632c78125bcf9fcbd8603a553b29f45a7923225afdf78904b027f38f",
   "checkpoint_more_and_he_wins": "3212d982bc65f0c3e133c1a1a922c7c8a84b11b052ce1b9903633939487ca7e2",
@@ -148,10 +150,16 @@
     <plurals name="checkpoint_right_of">
         <item quantity="other">%1$d問正解（全%2$d問）</item>
     </plurals>
-    <!-- Under a lost quiz duel's answer cells: the right answers the learner gave (%1$d), of the questions they answered (%2$d), then how many right answers win (%3$d). -->
-    <plurals name="checkpoint_lost_right_of">
-        <item quantity="other">%1$d問正解／全%2$d問、勝利には%3$d問正解が必要</item>
+    <!-- The first part of checkpoint_lost_answers: how many answers were right in a lost quiz duel. -->
+    <plurals name="checkpoint_lost_right">
+        <item quantity="other">%d問正解</item>
     </plurals>
+    <!-- The second part of checkpoint_lost_answers: how many answers were wrong in a lost quiz duel. -->
+    <plurals name="checkpoint_lost_misses">
+        <item quantity="other">%d問ミス</item>
+    </plurals>
+    <!-- Under a lost quiz duel's answer marks, in the words the duel's start used for its rule: %1$s is checkpoint_lost_right, like "1 right"; %2$s is checkpoint_lost_misses, like "2 misses". -->
+    <string name="checkpoint_lost_answers">%1$s, %2$s</string>
     <string name="checkpoint_rematch_won">再戦に勝ちました</string>
     <string name="checkpoint_rematch_tomorrow">明日、再戦</string>
     <plurals name="checkpoint_rematch_tomorrow_after">
