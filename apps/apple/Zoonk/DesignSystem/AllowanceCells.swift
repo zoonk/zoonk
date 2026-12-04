@@ -9,8 +9,9 @@ struct Allowance: Equatable, Sendable {
 }
 
 /// Main's `AllowanceCells`: a cell for each use, the used ones in ink (never progress blue) and the
-/// ones left pale. In a `row`, more than ten are a short meter instead; on a `screen` they are rows
-/// of ten across the column.
+/// ones left pale. In a `row`, more than ten are a short meter instead, and one used up draws
+/// nothing: all ink reads as full, and the row's "Back on …" says it. On a `screen` they are rows of
+/// ten across the column.
 struct AllowanceCells: View {
   enum Size {
     case row
@@ -27,7 +28,7 @@ struct AllowanceCells: View {
     let total = max(0, allowance.total)
 
     Group {
-      if total == 0 {
+      if total == 0 || (size == .row && allowance.used == total) {
         EmptyView()
       } else if size == .screen {
         VStack(spacing: 4) {
