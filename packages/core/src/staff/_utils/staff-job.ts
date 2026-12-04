@@ -41,14 +41,13 @@ export async function claimNextStaffJobItem({
   const [claimed] = await prisma.$queryRaw<{ target_id: string }[]>`
     UPDATE staff_job_items AS item
     SET status = 'running', lane = ${lane}
-    FROM (
+    WHERE item.job_id = ${jobId}::uuid AND item.target_id = (
       SELECT target_id FROM staff_job_items
       WHERE job_id = ${jobId}::uuid AND status = 'queued'
       ORDER BY position
       LIMIT 1
       FOR UPDATE SKIP LOCKED
-    ) AS next
-    WHERE item.job_id = ${jobId}::uuid AND item.target_id = next.target_id
+    )
     RETURNING item.target_id
   `;
 
