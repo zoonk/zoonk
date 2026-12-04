@@ -13,11 +13,13 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.KindMark
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.limitWords
 
 /** Main's `LockedWords`: a next stop the cap holds says the cap, with the free step the contract names under it. */
@@ -35,7 +37,7 @@ internal fun HeldWords(
     free?.let { other ->
         ListRow(
             headline = { Text(blockTitle(other)) },
-            modifier = Modifier.padding(top = 24.dp).fillMaxWidth(),
+            modifier = Modifier.padding(top = 24.dp).bleed(LIST_ITEM_INSET).fillMaxWidth(),
             leading = { KindMark(other.learnKind) },
             meta = { DayMinutes(other.estimatedMinutes) },
             onClick = { onFree(other) },
