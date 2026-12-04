@@ -98,8 +98,8 @@ function ExamDayLabel() {
 }
 
 /**
- * The phases as one meter, each as wide as its days. For an exam it's the door to the whole path:
- * the current phase's name and the exam's day under it.
+ * The phases as one meter, each as wide as its days. For an exam it's the door to the whole path,
+ * named over the bar (the phase and the exam's day) so it isn't read as the "% prepared" above it.
  */
 export function PlanMeter({ onOpen }: { onOpen: (() => void) | null }) {
   const t = useExtracted();
@@ -126,13 +126,12 @@ export function PlanMeter({ onOpen }: { onOpen: (() => void) | null }) {
       type="button"
     >
       <span className="sr-only">{t("Your path")}</span>
-      {meter}
       <span className="text-muted-foreground flex w-full items-center justify-between gap-3 text-xs">
         <span className="text-foreground min-w-0 font-medium text-pretty">
           {current &&
             t({
               description:
-                "Under the plan's meter of phases: which phase the learner is in, of how many, and its name.",
+                "Over the plan's meter of phases: which phase the learner is in, of how many, and its name.",
               message: "Phase {number} of {total}: {name}",
               values: {
                 name: phaseRowName(current),
@@ -146,6 +145,7 @@ export function PlanMeter({ onOpen }: { onOpen: (() => void) | null }) {
           <RowChevron />
         </span>
       </span>
+      {meter}
     </button>
   );
 }

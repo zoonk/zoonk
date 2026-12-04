@@ -5163,7 +5163,7 @@ msgctxt "Q-aTo1"
 msgid "Exam day"
 msgstr "Día del examen"
 
-#. Under the plan's meter of phases: which phase the learner is in, of how many, and its name.
+#. Over the plan's meter of phases: which phase the learner is in, of how many, and its name.
 #: src/journey/plan-top.tsx
 msgctxt "Rc_f0i"
 msgid "Phase {number} of {total}: {name}"

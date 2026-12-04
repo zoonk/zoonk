@@ -134,11 +134,11 @@ export function useMockOptionQuestions() {
   };
 }
 
-export function hasWritten(option: MockOptionView): boolean {
+function hasWritten(option: MockOptionView): boolean {
   return option.written.length > 0 || option.kind === "written";
 }
 
-/** The subjects an option asks, in words, for the line under its name: the dots beside it are only colors. */
+/** The subjects an option asks, in words, for the line under its name. */
 export function useOptionSubjects() {
   const t = useExtracted();
   const format = useFormatter();
