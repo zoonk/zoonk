@@ -239,7 +239,6 @@ private fun RunningColumn(
     mock: ExamViewRunningMocksInner,
     onOpen: () -> Unit,
 ) {
-    val share = if (mock.questions > 0) mock.answered.toFloat() / mock.questions else 0f
     val ink = MaterialTheme.colorScheme.onSurface
     val questions = mock.questions.toInt()
     val label =
@@ -260,7 +259,6 @@ private fun RunningColumn(
                 .border(2.dp, ink, BAR_SHAPE),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            Box(Modifier.fillMaxWidth().fillMaxHeight(share).background(ink.copy(alpha = RUNNING_FILL)))
             Icon(
                 painterResource(R.drawable.ic_play_arrow_filled),
                 contentDescription = null,
@@ -424,7 +422,6 @@ private const val ROOMY_STUBS = 14
 
 /** An empty column still shows a sliver of fill, so a zero reads as taken. */
 private const val LEAST_FILL = 0.04f
-private const val RUNNING_FILL = 0.15f
 private const val DASH_ALPHA = 0.3f
 private val BAR_HEIGHT = 96.dp
 private val STUB_HEIGHT = 28.dp
