@@ -983,7 +983,6 @@ msgstr "출처 열기"
 #: src/missions/brain-power-reward.tsx
 #: src/missions/missions-sheet.tsx
 #: src/session/story/story-missions.tsx
-#: src/session/story/story-screens.tsx
 #: src/session/summary/day-screens.tsx
 msgctxt "LEuDU7"
 msgid "Brain Power"
@@ -2789,11 +2788,11 @@ msgctxt "1VpodI"
 msgid "Not this time"
 msgstr "이번엔 아쉬워요"
 
-#. Under the shield of a lost quiz duel: the right answers the learner gave, of the number needed to win.
+#. Under a lost quiz duel's answers: the right answers the learner gave, of the questions they answered, then how many right answers win.
 #: src/checkpoints/duel-showdown.tsx
-msgctxt "3cSnfn"
-msgid "{correct, plural, =0 {# of {passMark} to win} one {# of {passMark} to win} other {# of {passMark} to win}}"
-msgstr "{correct, plural, =0 {승리에 필요한 {passMark}개 중 #개 정답} other {승리에 필요한 {passMark}개 중 #개 정답}}"
+msgctxt "8aPQdB"
+msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}, {passMark} to win"
+msgstr "{correct, plural, =0 {정답 #개 / 전체 {total}문제} other {{total}문제 중 정답 #개}}, 이기려면 {passMark}개"
 
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.ooL306"
@@ -12722,6 +12721,12 @@ msgstr "{count, plural, =1 {미션 완료} other {미션 #개 완료}}"
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "레벨 {level}"
+
+#. Under a new level's title: the Brain Power the learner has now reached.
+#: src/session/story/story-screens.tsx
+msgctxt "2Zh-AP"
+msgid "{points} Brain Power"
+msgstr "두뇌력 {points}"
 
 #: src/session/story/story-screens.tsx
 msgctxt "cVpmV7"

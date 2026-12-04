@@ -983,7 +983,6 @@ msgstr "Open the source"
 #: src/missions/brain-power-reward.tsx
 #: src/missions/missions-sheet.tsx
 #: src/session/story/story-missions.tsx
-#: src/session/story/story-screens.tsx
 #: src/session/summary/day-screens.tsx
 msgctxt "LEuDU7"
 msgid "Brain Power"
@@ -2789,11 +2788,11 @@ msgctxt "1VpodI"
 msgid "Not this time"
 msgstr "Not this time"
 
-#. Under the shield of a lost quiz duel: the right answers the learner gave, of the number needed to win.
+#. Under a lost quiz duel's answers: the right answers the learner gave, of the questions they answered, then how many right answers win.
 #: src/checkpoints/duel-showdown.tsx
-msgctxt "3cSnfn"
-msgid "{correct, plural, =0 {# of {passMark} to win} one {# of {passMark} to win} other {# of {passMark} to win}}"
-msgstr "{correct, plural, =0 {# of {passMark} to win} one {# of {passMark} to win} other {# of {passMark} to win}}"
+msgctxt "8aPQdB"
+msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}, {passMark} to win"
+msgstr "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}, {passMark} to win"
 
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.ooL306"
@@ -12722,6 +12721,12 @@ msgstr "{count, plural, one {Mission done} other {# missions done}}"
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "Level {level}"
+
+#. Under a new level's title: the Brain Power the learner has now reached.
+#: src/session/story/story-screens.tsx
+msgctxt "2Zh-AP"
+msgid "{points} Brain Power"
+msgstr "{points} Brain Power"
 
 #: src/session/story/story-screens.tsx
 msgctxt "cVpmV7"

@@ -12,7 +12,6 @@ import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { getEndingBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
-import { TricksterShieldPlates } from "./trickster-shield";
 
 export type DuelRematch = { passed: boolean; title: string };
 
@@ -30,17 +29,24 @@ export type DuelShowdownFacts = {
 const BUDDY_CLASS =
   "[--buddy-height:--spacing(24)] lg:[--buddy-height:--spacing(28)] [@media(height<36em)]:[--buddy-height:--spacing(14)]";
 
-/** Beside two other readouts on a phone the plates are narrower, so the row holds. */
-function Shield({ broken, label, segments }: { broken: number; label: string; segments: number }) {
+/** One cell per answer, the right ones green; beside two other readouts on a phone the row is narrower. */
+function AnswerCells({ facts, label }: { facts: DuelShowdownFacts; label: string }) {
   return (
     <Readout label={label} size="stage">
-      <TricksterShieldPlates
-        aria-hidden="true"
-        broken={broken}
-        className="w-36 max-lg:in-[[data-slot=stage-readouts]:has(>:nth-child(3))]:w-24"
-        segments={segments}
-        size="band"
-      />
+      <MeterParts
+        as="span"
+        className="h-5 w-36 max-w-full gap-1 max-lg:in-[[data-slot=stage-readouts]:has(>:nth-child(3))]:w-24 [@media(height<36em)]:h-3"
+        data-slot="duel-answer-cells"
+      >
+        {Array.from({ length: facts.answered }, (_, index) => (
+          <MeterPart
+            as="span"
+            className="data-[right=true]:bg-success min-w-0"
+            data-right={index < facts.correct}
+            key={index}
+          />
+        ))}
+      </MeterParts>
     </Readout>
   );
 }
@@ -112,28 +118,13 @@ function Won({
 
       <StageReadouts>
         {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
-        <Readout
+        <AnswerCells
+          facts={facts}
           label={t(
             "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}",
             { correct: facts.correct, total: String(facts.answered) },
           )}
-          size="stage"
-        >
-          <MeterParts
-            as="span"
-            className="h-5 w-36 max-w-full gap-1 max-lg:in-[[data-slot=stage-readouts]:has(>:nth-child(3))]:w-24 [@media(height<36em)]:h-3"
-            data-slot="duel-answer-cells"
-          >
-            {Array.from({ length: facts.answered }, (_, index) => (
-              <MeterPart
-                as="span"
-                className="data-[right=true]:bg-success min-w-0"
-                data-right={index < facts.correct}
-                key={index}
-              />
-            ))}
-          </MeterParts>
-        </Readout>
+        />
         {facts.badge && <Badge />}
       </StageReadouts>
     </>
@@ -158,16 +149,19 @@ function Lost({ arrives, facts }: { arrives: boolean; facts: DuelShowdownFacts }
 
       <StageReadouts>
         {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
-        <Shield
-          broken={facts.correct}
+        <AnswerCells
+          facts={facts}
           label={t({
             description:
-              "Under the shield of a lost quiz duel: the right answers the learner gave, of the number needed to win.",
+              "Under a lost quiz duel's answers: the right answers the learner gave, of the questions they answered, then how many right answers win.",
             message:
-              "{correct, plural, =0 {# of {passMark} to win} one {# of {passMark} to win} other {# of {passMark} to win}}",
-            values: { correct: facts.correct, passMark: String(facts.passMark) },
+              "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}, {passMark} to win",
+            values: {
+              correct: facts.correct,
+              passMark: String(facts.passMark),
+              total: String(facts.answered),
+            },
           })}
-          segments={facts.passMark}
         />
         {facts.rematch && <Rematch rematch={facts.rematch} />}
       </StageReadouts>

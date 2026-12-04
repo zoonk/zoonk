@@ -39,8 +39,11 @@ function LevelScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"level"> 
       <StageTitle>{t("Level {level}", { level: format.number(beat.level) })}</StageTitle>
       <StageLabel tone="brain">
         <BrainIcon aria-hidden="true" />
-        {format.number(beat.brainPower)}
-        <span className="sr-only">{t("Brain Power")}</span>
+        {t({
+          description: "Under a new level's title: the Brain Power the learner has now reached.",
+          message: "{points} Brain Power",
+          values: { points: format.number(beat.brainPower) },
+        })}
       </StageLabel>
     </>
   );
