@@ -1,0 +1,125 @@
+{
+  "badges": [
+    {
+      "beltStartBrainPower": null,
+      "earnedAt": "2026-03-12T18:20:00Z",
+      "id": "8f0c2a4e-6b1d-4f3a-9c57-2d1e0b7a9f31",
+      "key": "trap-hunter",
+      "kind": "badge",
+      "shownAt": null
+    }
+  ],
+  "buddyAte": { "fixes": 6, "newIdeas": 14, "reviews": 9 },
+  "comparison": { "days": 1, "minutes": 18, "questions": 22 },
+  "days": [
+    {
+      "completed": 3,
+      "date": "2026-03-09",
+      "goalMinutes": 20,
+      "hitGoal": true,
+      "isToday": false,
+      "kind": "study",
+      "minutes": 24,
+      "studied": true,
+      "total": 3
+    },
+    {
+      "completed": 2,
+      "date": "2026-03-10",
+      "goalMinutes": 20,
+      "hitGoal": false,
+      "isToday": false,
+      "kind": "study",
+      "minutes": 12,
+      "studied": true,
+      "total": 3
+    },
+    {
+      "completed": 0,
+      "date": "2026-03-11",
+      "goalMinutes": 20,
+      "hitGoal": false,
+      "isToday": false,
+      "kind": "study",
+      "minutes": 0,
+      "studied": false,
+      "total": 3
+    },
+    {
+      "completed": 3,
+      "date": "2026-03-12",
+      "goalMinutes": 20,
+      "hitGoal": true,
+      "isToday": false,
+      "kind": "study",
+      "minutes": 27,
+      "studied": true,
+      "total": 3
+    },
+    {
+      "completed": 3,
+      "date": "2026-03-13",
+      "goalMinutes": 20,
+      "hitGoal": true,
+      "isToday": false,
+      "kind": "study",
+      "minutes": 21,
+      "studied": true,
+      "total": 3
+    },
+    {
+      "completed": 0,
+      "date": "2026-03-14",
+      "goalMinutes": 0,
+      "hitGoal": false,
+      "isToday": false,
+      "kind": "rest",
+      "minutes": 0,
+      "studied": false,
+      "total": 0
+    },
+    {
+      "completed": 2,
+      "date": "2026-03-15",
+      "goalMinutes": 20,
+      "hitGoal": false,
+      "isToday": true,
+      "kind": "study",
+      "minutes": 15,
+      "studied": true,
+      "total": 3
+    }
+  ],
+  "lastWeek": {
+    "averageMinutes": 20,
+    "daysStudied": ["2026-03-02", "2026-03-04", "2026-03-06", "2026-03-07"],
+    "minutes": 81,
+    "questions": 96
+  },
+  "nextFocus": { "title": "Fractions on a number line" },
+  "phasesFinished": [{ "name": "Foundations", "phase": 1 }],
+  "ready": true,
+  "turnaround": {
+    "from": 0.42,
+    "name": "Equivalent fractions",
+    "points": [
+      { "accuracy": 0.42, "date": "2026-03-09" },
+      { "accuracy": null, "date": "2026-03-10" },
+      { "accuracy": 0.6, "date": "2026-03-12" },
+      { "accuracy": 0.86, "date": "2026-03-15" }
+    ],
+    "reason": "solid",
+    "rememberedOn": ["2026-03-12", "2026-03-15"],
+    "skillId": "3b9e7c12-5a44-4d0e-8f6b-91c2d7e4a580",
+    "state": "solid",
+    "to": 0.86
+  },
+  "week": {
+    "averageMinutes": 20,
+    "daysStudied": ["2026-03-09", "2026-03-10", "2026-03-12", "2026-03-13", "2026-03-15"],
+    "minutes": 99,
+    "questions": 118
+  },
+  "weekEnd": "2026-03-15",
+  "weekStart": "2026-03-09"
+}

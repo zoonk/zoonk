@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
@@ -27,8 +28,8 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Review screenshots of the weekly summary for a real recap saved as `recap.json` (GET
- * /v1/me/weekly-recap) in the shots folder: `-Pzoonk.shots=<folder>`.
+ * Review screenshots of the weekly summary, `-Pzoonk.shots=<folder>`: the `weekly-recap` fixture, or a real recap
+ * saved as `recap.json` (GET /v1/me/weekly-recap) in that folder.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -40,10 +41,10 @@ class LogbookScreenshots {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val folder = System.getProperty("zoonk.shots").orEmpty()
-    private val recap = File(folder, "recap.json")
+    private val saved = File(folder, "recap.json")
 
     @Before
-    fun onlyOnDemand() = assumeTrue("Save a recap.json in -Pzoonk.shots=<folder>", recap.isFile)
+    fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -98,7 +99,8 @@ class LogbookScreenshots {
         fold: Boolean = false,
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
     ) {
-        val read = ApiJson.decodeFromString<WeeklyRecap>(recap.readText())
+        val read =
+            if (saved.isFile) ApiJson.decodeFromString<WeeklyRecap>(saved.readText()) else decodeFixture<WeeklyRecap>("weekly-recap")
         compose.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
