@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-03T13:27:16.387Z",
+  "fetchedAt": "2026-12-04T16:35:01.574Z",
   "models": {
     "alibaba/qwen-3-14b": { "input": 1.2e-7, "output": 2.4e-7 },
     "alibaba/qwen-3-30b": { "input": 1.2e-7, "output": 5e-7 },
@@ -2374,7 +2374,28 @@
       "inputCacheRead": 1.5e-8,
       "output": 3e-7
     },
-    "zai/glm-5.4": { "input": 0.0000014, "inputCacheRead": 1.4e-7, "output": 0.0000044 }
+    "zai/glm-5.4": { "input": 0.0000014, "inputCacheRead": 1.4e-7, "output": 0.0000044 },
+    "alibaba/qwen4-35b-a3b": {
+      "input": 6e-8,
+      "inputCacheRead": 3e-9,
+      "inputCacheWrite": 7.5e-8,
+      "output": 3.6e-7
+    },
+    "bfl/flux-3.1-image": {
+      "input": 0,
+      "output": 0,
+      "perImage": 0.015,
+      "perImageBySize": {
+        "1024x1024": 0.015,
+        "1536x1536": 0.021,
+        "2048x2048": 0.03,
+        "2560x2560": 0.065,
+        "3584x3584": 0.1015,
+        "4096x4096": 0.14
+      }
+    },
+    "microsoft/mai-transcribe-2.5": { "input": 0, "output": 0, "perSecond": 0.00002778 },
+    "minimax/minimax-m4": { "input": 8e-7, "inputCacheRead": 5e-8, "output": 0.0000031 }
   },
   "source": "https://ai-gateway.vercel.sh/v1/models"
 }

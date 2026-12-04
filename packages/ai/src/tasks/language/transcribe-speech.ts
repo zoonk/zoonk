@@ -16,6 +16,7 @@ export const TRANSCRIPTION_MODELS = [
   "openai/gpt-transcribe",
   "google/gemini-3.5-transcribe",
   "microsoft/mai-transcribe-2",
+  "microsoft/mai-transcribe-2.5",
   "spacexai/grok-stt",
 ] as const;
 
@@ -25,7 +26,9 @@ export type TranscriptionModelId = (typeof TRANSCRIPTION_MODELS)[number];
  * On the 15 MP3 clips both accepted (8 Nov 2026), gpt-transcribe kept the learner's words on 14
  * (PT 2/3) and MAI Transcribe 2 on all 15 at about a third of the cost, but MAI can't read the WebM
  * and MP4 learners record. The model never gets the expected words: as `keywords` they hid three
- * more mistakes.
+ * more mistakes. MAI Transcribe 2.5 (4 Dec 2026, 40 scored clips, 3 runs) reads MP4 but still not
+ * WebM, and graded 72.5% of runs right against gpt-transcribe's 75%: it heard "Um médico", "Ah" for
+ * "un" and "más" for "mas", marking right answers wrong (39/66 against 45/66).
  */
 const defaultModel: TranscriptionModelId = "openai/gpt-transcribe";
 
