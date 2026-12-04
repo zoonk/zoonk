@@ -1,4 +1,5 @@
 import "server-only";
+import { waitUntil } from "@vercel/functions";
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import {
   type AssessPronunciationSchema,
@@ -329,16 +330,17 @@ async function hearWithModels({
 /**
  * The providers back each other up, including for languages the transcriber refuses. A thorough
  * check, like a surname's, lets the judge grade even a transcript that settles the answer, unless
- * Azure's recognizer heard the whole sentence.
+ * Azure's recognizer heard the whole sentence: it answers in about a third of the transcribers'
+ * time, so that verdict doesn't wait for them.
  */
 export async function hearSpokenSentence({
   check = "fast",
   ...input
 }: HearInput & { check?: SentenceCheck }): Promise<HeardSentence> {
-  const [verifyExactReading, transcript, noSpeechCheck, recognized] = await Promise.all([
+  const transcribing = Promise.all([transcribe(input), transcribe(input, NO_SPEECH_CHECK_MODEL)]);
+
+  const [verifyExactReading, recognized] = await Promise.all([
     needsSurnameCheck(input),
-    transcribe(input),
-    transcribe(input, NO_SPEECH_CHECK_MODEL),
     recognize(input),
   ]);
 
@@ -346,8 +348,12 @@ export async function hearSpokenSentence({
   const recognizer = verifyExactReading ? null : recognized;
 
   if (recognizer?.match.isCorrect) {
+    // The transcriptions already started are paid for, so they finish and their cost is recorded.
+    waitUntil(transcribing);
     return recognizer;
   }
+
+  const [transcript, noSpeechCheck] = await transcribing;
 
   const heard = await hearWithModels({
     check,
