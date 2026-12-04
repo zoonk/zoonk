@@ -356,16 +356,6 @@ private fun CourseGrid(
                         title = stringResource(R.string.catalog_empty_title),
                         description = stringResource(R.string.catalog_empty_description),
                         modifier = Modifier.padding(16.dp),
-                        action =
-                            list.category?.let {
-                                {
-                                    OutlinedButton(onClick = { navigator.open(AppRoute.StartGoal()) }) {
-                                        Icon(painterResource(R.drawable.ic_add), contentDescription = null, Modifier.size(18.dp))
-                                        Spacer(Modifier.size(8.dp))
-                                        Text(stringResource(R.string.catalog_start_goal))
-                                    }
-                                }
-                            },
                     )
                 }
             }

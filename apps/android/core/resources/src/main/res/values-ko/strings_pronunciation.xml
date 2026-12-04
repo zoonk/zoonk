@@ -18,7 +18,7 @@
   "pronunciation_practice_done": "81f341a579acc02f4ae1b5a433e31552d8e595293f8e2dd3f09d50f2188ce05d",
   "pronunciation_save_failed": "9cae2f3d361e7863663cf9a2d8216a9ef5ae03870de49f0cc10cd80760fcd40f",
   "pronunciation_save_retry": "d8d786bc57387c2cbdbc5267119fe1abf4c7e318a776f7e81914a05457eb34a0",
-  "pronunciation_say_the_sentence": "845955e226ef7473f1bf980065a597eb9145fd3779ae3cc2fdc877d35204f4f6",
+  "pronunciation_say_the_sentence": "5119ac8be9f9ad28fae88e3dff68b0c56e59597d2a42bdc492a3dc6c45efee49",
   "pronunciation_see_how": "4e696082397789d98d3c796bcfef316b85999d076ea637da1ac203cba5637529",
   "pronunciation_skip": "d3fbe6b30d4f62e56912063b96e3d5ae7f4719dbe623866ec6f0a46fcc31af92",
   "pronunciation_sounded_right": "e98f841950a5836d4e81b16e637bf17ad2a5589e05d7c0daac813a252019fae8",
@@ -37,7 +37,7 @@
     <string name="pronunciation_microphone_off">문장을 말하려면 설정에서 Zoonk의 마이크를 켜 주세요. 지금은 건너뛸 수 있어요.</string>
     <string name="pronunciation_microphone_unavailable">마이크를 사용할 수 없어요. 이 문장은 건너뛰어 보세요.</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
-    <string name="pronunciation_say_the_sentence">‘지금 말하세요’ 다음에 문장을 말해 주세요</string>
+    <string name="pronunciation_say_the_sentence">‘지금 말해 보세요’ 다음에 문장을 말해 주세요</string>
     <string name="pronunciation_sounded_right">발음이 정확했어요</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">이렇게 들렸어요: “%1$s”</string>

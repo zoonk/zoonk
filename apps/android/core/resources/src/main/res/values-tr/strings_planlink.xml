@@ -7,8 +7,6 @@
   "planlink_failed": "f0ef9866c92f9a33207e7e4da94d939712fcf5adc5a23ca1270033ed3c306116",
   "planlink_make_it_yours": "b6ce9ed972999e53540ba2143354598bd75a4920960f9203af70ed67b7436ffd",
   "planlink_minutes_label": "4990b6737308d645568c475419c289306e7bd626cb1ae3470ee3bd86148ba279",
-  "planlink_not_found": "e624e8708afbdb2b35d38dab3a889b9eb34f8efacacdb9e8609de6376957e3f7",
-  "planlink_not_found_description": "b49569e554cd92cfa1b62cb6ca9c92ad46a1776e2f4eddcc2da8303639b75502",
   "planlink_phases": "bdbafcbec535856dd8ecbad08777ae62037381da7b4b3e8fbca12f044fcdd943",
   "planlink_refused": "00a8f93b3dd7673c98b1c974613467b8dc18a0fb85b18c5c74b8355a7ad0d451",
   "planlink_skills": "dcef578d2cc44010535c7d2db16541089d38b4090b754a17878d862ae1c8e858",
@@ -39,6 +37,4 @@
     </plurals>
     <!-- A phase's approximate study time. %1$s is a duration, such as "2 hr". -->
     <string name="planlink_about">~%1$s</string>
-    <string name="planlink_not_found">Bu plan kullanılamıyor</string>
-    <string name="planlink_not_found_description">Bağlantı eskimiş ya da sahibi planı paylaşmayı bırakmış olabilir.</string>
 </resources>

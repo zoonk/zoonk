@@ -22,8 +22,8 @@
   "catalog_continue_plan": "c509d065a2f94f3cea37c78b4fbf35d4d4f4a5ad0fe46d463ad36fd82ce8e24f",
   "catalog_course_meta": "d35095ea5c0b7ec072225b7c81e7ab5e5fd83f11996346ad6aeae3ee0de468ad",
   "catalog_edition_notice": "7b0119042918f9b0c3b64a66a64c00477270199c5127d73ef140981e73ee928a",
-  "catalog_empty_description": "63472420d70b06143f3b90f051cfda0bc9686e48db203a0868b4bf2c14343c54",
-  "catalog_empty_title": "a11b219c40fc8cff804daf91af5ff66c4715f51e56492bb245422782015ed470",
+  "catalog_empty_description": "1c536a68d87a44dd237a8f8cd3110419606dbb7691269a8e58d7581eb8ab8c4f",
+  "catalog_empty_title": "eeb2fa93245747d791d4829ac6ce9f2813a8c157fa15dfbc760d71047b3d9d40",
   "catalog_exam_around": "16f3740d9a5fa443351e472b7488be4a167c17291a352c8414d44b8e7807326e",
   "catalog_exam_around_today": "bd9910be73e8c371ebb519ba07a98c0dbdb365984af819a436c1bbbf0b91ccbb",
   "catalog_exam_on": "9ae79ad7970bc8ef2879c4345a05c82f108f6bcc037a839d6bcd87c87c2bf9d2",
@@ -64,7 +64,6 @@
   "catalog_show_fewer_chapters": "f13c04678ccc679e5915b7ddb6aa95eca14918ed94aa868f418a8b9f41d2181e",
   "catalog_show_more_chapters": "41ce82227a7942a06498bbb3b571e5e958b3292de1fa57cd28f3ddc3f74a04d9",
   "catalog_start_free": "11f67af88125391843a47096c951217ccf2766c301dec652c9ab05676d874bcc",
-  "catalog_start_goal": "ade775c7baf19f96da42795317de1452e943e705c192eb69f26437611fc49b29",
   "catalog_start_lesson": "8a24c17271f7197e4a75dc99a61acfd46e43c7548a71c0cbd38983f8fa4cf40b",
   "catalog_start_this_lesson": "e3fd6c17d456db35d84fd1b6c1bb1289610299e8fcf54ca439e9775403b4ead2",
   "catalog_subject_arts": "0b106b436eb9b85d6208172b99f09d0ee0020850881cde5cc86910606de6a5a2",
@@ -121,9 +120,9 @@
         <item quantity="one">%1$d ders · %2$s</item>
         <item quantity="other">%1$d ders · %2$s</item>
     </plurals>
-    <string name="catalog_empty_title">Kurs yok</string>
-    <string name="catalog_empty_description">Henüz kurs bulunmuyor.</string>
-    <string name="catalog_start_goal">Yeni hedef</string>
+    <string name="catalog_empty_title">Burada henüz kurs yok</string>
+    <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
+    <string name="catalog_empty_description">Öğrenmek istediklerini yukarıdaki kutuya yaz, bunun için bir plan oluşturalım.</string>
     <string name="catalog_loading_more">Daha fazla kurs yüklüyoruz…</string>
     <string name="catalog_load_more_failed">Bir sorun oluştu. Lütfen tekrar dene.</string>
     <string name="catalog_edition_notice">Bu kurs senin dilinde de var.</string>

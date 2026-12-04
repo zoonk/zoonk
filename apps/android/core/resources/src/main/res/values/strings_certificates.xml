@@ -69,6 +69,7 @@
     <string name="certificates_downloaded">Saved to Pictures</string>
     <string name="certificates_picture_failed">The certificate didn\'t load. Try again.</string>
     <string name="certificates_not_found">We couldn\'t find this certificate</string>
+    <string name="certificates_check_the_link">Check the link. It ends in a code like %1$s.</string>
     <!-- A certificate page's headline, which TalkBack also reads for its picture. %1$s is the learner's name and %2$s the certificate's name, such as "Python · Beginner". -->
     <string name="certificates_alt_course">%1$s completed %2$s</string>
     <!-- A certificate page's headline, which TalkBack also reads for its picture. %1$s is the learner's name, %2$s the CEFR level, such as "B1", and %3$s the language, such as "Spanish". -->

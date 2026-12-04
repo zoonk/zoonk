@@ -22,6 +22,4 @@
     </plurals>
     <!-- A phase's approximate study time. %1$s is a duration, such as "2 hr". -->
     <string name="planlink_about">~%1$s</string>
-    <string name="planlink_not_found">This plan isn\'t available</string>
-    <string name="planlink_not_found_description">The link may be old, or its owner stopped sharing it.</string>
 </resources>
