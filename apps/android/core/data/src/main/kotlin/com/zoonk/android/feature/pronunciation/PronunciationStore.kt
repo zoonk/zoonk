@@ -61,6 +61,7 @@ class LivePronunciationApi(
     ) = perform {
         api.streamingClients(session).language.answerPronunciationReview(
             reviewId = UUID.fromString(reviewId),
+            attemptId = recording.attemptId,
             durationMs = recording.durationMs,
             goalId = UUID.fromString(goalId),
             roundId = UUID.fromString(roundId),

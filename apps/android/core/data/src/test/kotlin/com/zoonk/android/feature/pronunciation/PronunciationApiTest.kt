@@ -41,6 +41,15 @@ class PronunciationApiTest {
         }
 
     @Test
+    fun aTakeSendsItsAttemptId() =
+        runTest {
+            val take = VoiceRecording(byteArrayOf(1), 800)
+            val body = sent(take)
+
+            assertTrue(body, body.contains("name=\"attemptId\"") && body.contains("\r\n\r\n${take.attemptId}\r\n"))
+        }
+
+    @Test
     fun aTakeGradedAsHeardSendsNoStartup() =
         runTest {
             assertFalse(sent(VoiceRecording(byteArrayOf(1), 800)).contains("micStartupMs"))

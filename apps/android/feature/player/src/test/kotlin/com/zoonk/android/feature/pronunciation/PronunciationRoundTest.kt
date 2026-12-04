@@ -198,6 +198,30 @@ class PronunciationRoundTest {
         }
 
     @Test
+    fun eachTakeSendsItsOwnAttempt() =
+        runTest {
+            val round =
+                round(
+                    sentence(1, "a"),
+                    grades =
+                        listOf(
+                            GradeOutcome.MissedStart,
+                            GradeOutcome.Graded(grade(isCorrect = false)),
+                            GradeOutcome.Graded(grade(isCorrect = true)),
+                        ),
+                )
+            val takes = List(3) { VoiceRecording(byteArrayOf(1), 800, micStartupMs = 900) }
+
+            round.record(round.attempt, takes[0])
+            round.record(round.attempt, takes[1])
+            round.tryAgain()
+            round.record(round.attempt, takes[2])
+
+            assertEquals(takes.map { it.attemptId }, sent.map { it.attemptId })
+            assertEquals(3, sent.map { it.attemptId }.distinct().size)
+        }
+
+    @Test
     fun afterAMissedStartTheSentenceIsGradedAsHeardAndTheNextOneIsMeasuredAgain() =
         runTest {
             val round =
