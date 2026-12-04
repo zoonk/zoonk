@@ -40,7 +40,6 @@ function transcribe(text: string) {
   transcribers({ first: text, second: "mm" });
 }
 
-/** Azure's recognizer, which the grader never tells the sentence, heard `text`. */
 function recognizerHears(text: string | Error) {
   if (text instanceof Error) {
     vi.mocked(transcribeWithAzureSpeech).mockRejectedValue(text);

@@ -2,7 +2,6 @@ import { type PronunciationReview, prisma } from "@zoonk/db";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 import { sentenceFixture } from "./words";
 
-/** A sentence that holds the word, as a review's sentence would. */
 async function sentenceForWord(wordId: string) {
   const word = await prisma.word.findUniqueOrThrow({ where: { id: wordId } });
 

@@ -41,7 +41,6 @@ function sentenceOf(word: string) {
   return `I said ${word} today.`;
 }
 
-/** Both transcribers write `heard` in the word's place, and the judge agrees. */
 function mockHeard({ heard, word }: { heard: string; word: string }) {
   const isCorrect = heard === word;
   const transcript = sentenceOf(heard);
@@ -59,7 +58,6 @@ function mockHeard({ heard, word }: { heard: string; word: string }) {
   });
 }
 
-/** A lesson screen where the learner said `sentence`, for scheduling to find its sentence. */
 async function spokenStep({
   organizationId,
   sentence,

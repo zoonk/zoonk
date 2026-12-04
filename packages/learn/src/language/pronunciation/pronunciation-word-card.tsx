@@ -103,13 +103,10 @@ function SentenceListenButtons({
 
 const FOCUS_MARK = "rounded-md px-0.5 font-bold";
 
-/** Where each piece starts in the sentence: a key that stays put, since pieces never reorder. */
 function withStarts<TPiece extends { text: string }>(pieces: readonly TPiece[]) {
   return pieces.map((piece, index) => ({
     piece,
-    start: pieces
-      .slice(0, index)
-      .reduce((length, previous) => length + previous.text.length, 0),
+    start: pieces.slice(0, index).reduce((length, previous) => length + previous.text.length, 0),
   }));
 }
 
