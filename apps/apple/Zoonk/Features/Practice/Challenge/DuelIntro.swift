@@ -76,7 +76,8 @@ struct DuelIntroStage: View {
             Text(winLine(passMark: passMark, questions: questions))
           }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
+        .multilineTextAlignment(.center)
         .typeStyle(.body)
         .monospacedDigit()
         .foregroundStyle(.mutedForeground)
