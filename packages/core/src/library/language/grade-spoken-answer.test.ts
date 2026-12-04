@@ -538,7 +538,11 @@ describe(gradeSpokenAnswer, () => {
     expect(result).toMatchObject({ grade: { isCorrect: true }, status: "graded" });
 
     expectJudgedWith(
-      expect.objectContaining({ expectedText: TARGET_TEXT, mediaType: AUDIO.mediaType }),
+      expect.objectContaining({
+        expectedText: TARGET_TEXT,
+        learnerLanguage: "pt",
+        mediaType: AUDIO.mediaType,
+      }),
     );
   });
 
