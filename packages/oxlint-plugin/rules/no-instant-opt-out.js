@@ -37,13 +37,30 @@ function exportedConstant(statement, name) {
 /**
  * A page static through navigation is one answer written before it's served. A `Suspense` around
  * its params would ship its skeleton in that HTML, which a slow first visit shows, so it reads them
- * outside any boundary and links prefetch it in full instead.
+ * outside any boundary, turns validation off, and links prefetch it in full instead. A page's
+ * `false` can't: the root layout's `instant` samples come first.
  */
 function isNavigationStatic(program) {
   return program.body.some((statement) => {
     const init = exportedConstant(statement, "ensureStatic");
     return init?.type === "Literal" && init.value === "navigation";
   });
+}
+
+function isValidationOff(init) {
+  if (init?.type !== "ObjectExpression" || init.properties.length !== 1) {
+    return false;
+  }
+
+  const [property] = init.properties;
+  const value = property.type === "Property" ? unwrap(property.value) : null;
+
+  return (
+    property.type === "Property" &&
+    (property.key.name ?? property.key.value) === "unstable_disableValidation" &&
+    value?.type === "Literal" &&
+    value.value === true
+  );
 }
 
 function isInstantOptOut(declarator, navigationStatic) {
@@ -54,7 +71,11 @@ function isInstantOptOut(declarator, navigationStatic) {
   const init = unwrap(declarator.init);
 
   if (init?.type === "Literal") {
-    return init.value === false && !navigationStatic;
+    return init.value === false;
+  }
+
+  if (navigationStatic && isValidationOff(init)) {
+    return false;
   }
 
   return init?.type === "ObjectExpression" && init.properties.some(isDisableProperty);
@@ -87,7 +108,7 @@ export default defineRule({
     },
     messages: {
       optOut:
-        'Next\'s dev overlay offers `instant = false` ("allow a blocking route"), but every navigation here is instant, so fix what blocks it instead: read `params`, `searchParams`, cookies or uncached data inside a `<Suspense>` whose fallback is the page\'s skeleton, cache shared reads with `"use cache"` and a learner\'s with `"use cache: private"`, and link to the page with Main\'s `Link`, which prefetches it in full. Only a page with `ensureStatic = "navigation"` may set `instant = false`, since it\'s whole in its HTML (.agents/guides/web-rendering.md).',
+        'Next\'s dev overlay offers `instant = false` ("allow a blocking route"), but every navigation here is instant, so fix what blocks it instead: read `params`, `searchParams`, cookies or uncached data inside a `<Suspense>` whose fallback is the page\'s skeleton, cache shared reads with `"use cache"` and a learner\'s with `"use cache: private"`, and link to the page with Main\'s `Link`, which prefetches it in full. Only a page with `ensureStatic = "navigation"`, whole in its HTML, reads its params at the top and sets `instant = { unstable_disableValidation: true }` (.agents/guides/web-rendering.md).',
     },
     schema: [],
     type: "problem",

@@ -49,7 +49,6 @@ msgstr "Ana sayfaya git"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/app/[lang]/(app)/(catalog)/courses/layout.tsx
 #: src/components/catalog/catalog-not-found.tsx
-#: src/components/catalog/catalog-page-skeleton.tsx
 msgctxt "s-Ncqj"
 msgid "Explore courses"
 msgstr "Kursları keşfet"
@@ -479,7 +478,6 @@ msgstr "{count, plural, other {# ders}}"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 #: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
-#: src/components/catalog/catalog-page-skeleton.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "Dersler"
