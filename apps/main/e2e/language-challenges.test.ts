@@ -65,7 +65,7 @@ test("a Plus learner opens and finishes the week's Conversation independently of
   await answerLiveCalls(page, "answers");
 
   await page.goto(`/challenge/${trickster.id}`);
-  await expect(page.getByText(new RegExp(`\\b${questions} questions\\b`, "u"))).toBeVisible();
+  await expect(page.getByText(new RegExp(`\\bof ${questions} right to win\\b`, "u"))).toBeVisible();
   await expect(page.getByRole("button", { name: "Call Linda" })).toBeHidden();
 
   await page.goto(`/challenge/${conversation.id}`);
