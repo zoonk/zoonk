@@ -69,6 +69,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -190,31 +191,28 @@ private fun BrainPowerLabel(points: Long) {
     }
 }
 
+/** Drawn like the level beat: the battery, its name, then its share under it. */
 @Composable
 internal fun ColumnScope.EnergyScreen(
     beat: StoryBeat.Energy,
     arrives: Boolean,
 ) {
-    val short = stageIsShort()
     StageObject {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (short) 4.dp else 16.dp)) {
-            EnergyBattery(
-                share = beat.reached / PERCENT,
-                modifier = Modifier.widthIn(max = stageSize(short = 96.dp, phone = 176.dp, wide = 224.dp)).fillMaxWidth(),
-                size = BatterySize.Object,
-                from = if (arrives) (beat.reached - ENERGY_STEP).coerceAtLeast(0) / PERCENT else null,
-            )
-            Text(
-                formatNumber(beat.reached.toDouble(), currentLocale()),
-                Modifier.clearAndSetSemantics {},
-                style =
-                    MaterialTheme.typography.displayLarge
-                        .copy(fontSize = if (short) 40.sp else 72.sp, lineHeight = if (short) 40.sp else 72.sp)
-                        .withTabularFigures(),
-            )
-        }
+        EnergyBattery(
+            share = beat.reached / PERCENT,
+            modifier = Modifier.widthIn(max = stageSize(short = 96.dp, phone = 176.dp, wide = 224.dp)).fillMaxWidth(),
+            size = BatterySize.Object,
+            from = if (arrives) (beat.reached - ENERGY_STEP).coerceAtLeast(0) / PERCENT else null,
+        )
     }
     StageTitle(stringResource(R.string.stats_energy))
+    StageLabel {
+        Text(
+            formatPercent(beat.reached / PERCENT.toDouble(), currentLocale()),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleMedium.withTabularFigures(),
+        )
+    }
 }
 
 @Composable
