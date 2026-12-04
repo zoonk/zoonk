@@ -72,7 +72,35 @@ export async function recordSketch({
   }
 
   const named = await screensOf(pictures);
+
+  const [sha256, built, recorded = []] = await Promise.all([
+    sha256File(sketch),
+    Promise.all(pictures.map(async (picture) => sha256File(picture))),
+    readManifest(to),
+  ]);
+
+  if (built.includes(sha256)) {
+    throw new Error(
+      `${sketch} is the built screen's own picture. Its sketch is the one pnpm design:sketch drew before it was built.`,
+    );
+  }
+
+  if (recorded.some((item) => !isSketch(item))) {
+    throw new Error(
+      `${displayPath(to)} holds captures. Sketches go in a folder of their own: leave out --to.`,
+    );
+  }
+
   const file = basename(sketch);
+  const earlier = recorded.flatMap((item) => (isSketch(item) && item.file === file ? [item] : []));
+  const redrawn = earlier.every((item) => item.screens.some((screen) => named.includes(screen)));
+
+  if (earlier.some((item) => item.sha256 !== sha256) && !redrawn) {
+    throw new Error(
+      `Another screen's sketch is already recorded as ${file}: give this one its own file name.`,
+    );
+  }
+
   const path = join(to, file);
   await mkdir(to, { recursive: true });
 
@@ -80,18 +108,11 @@ export async function recordSketch({
     await copyFile(sketch, path);
   }
 
-  const recorded = (await readManifest(to)) ?? [];
-
-  const screens = [
-    ...new Set([
-      ...recorded.flatMap((item) => (isSketch(item) && item.file === file ? item.screens : [])),
-      ...named,
-    ]),
-  ];
+  const screens = [...new Set([...earlier.flatMap((item) => item.screens), ...named])];
 
   await writeManifest(to, [
     ...recorded.filter((item) => item.file !== file),
-    { file, kind: "shot", screens, sha256: await sha256File(path), side: "sketch" },
+    { file, kind: "shot", screens, sha256, side: "sketch" },
   ]);
 
   return { path, screens };

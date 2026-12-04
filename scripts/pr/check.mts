@@ -15,6 +15,7 @@ import {
   buildOf,
   deviceLine,
   isRecorded,
+  isScanFault,
   readManifest,
   readOf,
 } from "./media.mts";
@@ -135,7 +136,7 @@ async function findingProblems({
     findings.map(async (finding): Promise<Problem | undefined> => {
       const detail = `${finding.id}: ${finding.text}`;
 
-      if (finding.state === "open") {
+      if (finding.state === "open" || (finding.state === "not-a-fault" && isScanFault(finding))) {
         return { detail, kind: "finding", picture };
       }
 

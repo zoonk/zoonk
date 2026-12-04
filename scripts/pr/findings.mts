@@ -9,7 +9,7 @@ import {
   blocks,
   buildOf,
   isRecorded,
-  isScanRule,
+  isScanFault,
   isSketch,
   pathWithin,
   readManifest,
@@ -54,12 +54,12 @@ async function alreadyShown({
   fix,
   id,
   items,
-  root,
+  repository,
 }: {
   fix: string;
   id: string;
   items: ManifestItem[];
-  root: string;
+  repository: string;
 }): Promise<string | undefined> {
   const builds = items.flatMap((item) =>
     isRecorded(item) && readOf(item)?.findings.some((finding) => finding.id === id)
@@ -68,7 +68,7 @@ async function alreadyShown({
   );
 
   const included = await Promise.all(
-    builds.map(async (commit) => commitIncludes({ ancestor: fix, commit, repository: root })),
+    builds.map(async (commit) => commitIncludes({ ancestor: fix, commit, repository })),
   );
 
   return builds.find((_build, index) => included[index]);
@@ -91,10 +91,12 @@ function saysWhy(state: FindingState): boolean {
  */
 export async function resolveFinding({
   id,
+  repository,
   root,
   state,
 }: {
   id: string;
+  repository?: string;
   root: string;
   state: FindingState;
 }): Promise<void> {
@@ -112,24 +114,28 @@ export async function resolveFinding({
     items.some((item) => heldBy(item)?.findings.some((finding) => finding.id === id)),
   );
 
+  // Two reads can give one id to the same words on the same file: what closes it must close each.
   const found = holding
     .flatMap(({ items }) => items.flatMap((item) => heldBy(item)?.findings ?? []))
-    .find((finding) => finding.id === id);
+    .filter((finding) => finding.id === id);
 
-  if (!found) {
+  if (found.length === 0) {
     throw new Error(`No finding ${id} under ${root}.`);
   }
 
-  if (state.state === "not-a-fault" && isScanRule(found.rule) && found.before === false) {
+  const drawn = found.find((finding) => isScanFault(finding));
+
+  if (state.state === "not-a-fault" && drawn) {
     throw new Error(
-      `${id} is a ${found.rule} finding on what this PR drew, raised by a reader who saw only the picture: an explanation changes nothing a learner sees. Redraw it by the carrier order (show-first.md, "When a finding asks for more"), resolve it with --fixed <commit> and retake the picture, or use --exception "<who granted it>" when the user granted one.`,
+      `${id} is a ${drawn.rule} finding on what this PR drew, raised by a reader who saw only the picture: an explanation changes nothing a learner sees. Redraw it by the carrier order (show-first.md, "When a finding asks for more"), resolve it with --fixed <commit> and retake the picture, or use --exception "<who granted it>" when the user granted one.`,
     );
   }
 
   const read = holding.flatMap((manifest) => manifest.items);
 
   const shown =
-    state.state === "fixed" && (await alreadyShown({ fix: state.commit, id, items: read, root }));
+    state.state === "fixed" &&
+    (await alreadyShown({ fix: state.commit, id, items: read, repository: repository ?? root }));
 
   if (shown) {
     throw new Error(
@@ -137,9 +143,11 @@ export async function resolveFinding({
     );
   }
 
-  if (state.state === "issue" && blocks(found)) {
+  const owed = found.find((finding) => blocks(finding));
+
+  if (state.state === "issue" && owed) {
     throw new Error(
-      `${id} is one this PR must fix: the PR brought it, and it misleads a learner or breaks rule ${found.rule}. Fix it and resolve it with --fixed <commit>, or --exception "<who granted it>" when the user granted one.`,
+      `${id} is one this PR must fix: the PR brought it, and it misleads a learner or breaks rule ${owed.rule}. Fix it and resolve it with --fixed <commit>, or --exception "<who granted it>" when the user granted one.`,
     );
   }
 

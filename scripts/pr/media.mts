@@ -62,8 +62,9 @@ export function blocks({ before, misleads, rule }: Finding): boolean {
   );
 }
 
-export function isScanRule(rule: string | undefined): boolean {
-  return rule !== undefined && /^V[1-3]\b/iu.test(rule.trim());
+/** A scan finding (V1 to V3) on what the PR drew closes fixed or by the user's exception, never explained. */
+export function isScanFault({ before, rule }: Pick<Finding, "before" | "rule">): boolean {
+  return before === false && rule !== undefined && /^V[1-3]\b/iu.test(rule.trim());
 }
 
 /** `new`: no before picture shows the screen, so the change drew it whole. */

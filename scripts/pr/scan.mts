@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { type CaptureItem, type ManifestItem, type Read, isRecorded, readOf } from "./media.mts";
+import { type CaptureItem, type ManifestItem, type Read, isRecorded } from "./media.mts";
 import { type Problem } from "./report.mts";
 
 /** A phone's width in points: narrower is a crop, wider a tablet or an unfolded screen. */
@@ -37,11 +37,6 @@ export async function takesScan(item: ManifestItem, path: string): Promise<boole
   return (
     width >= PHONE_WIDTH.min && width <= PHONE_WIDTH.max && size.height >= size.width * WHOLE_SCREEN
   );
-}
-
-export async function owesRead(item: ManifestItem, path: string): Promise<boolean> {
-  const read = readOf(item);
-  return !read || (!read.scan && (await takesScan(item, path)));
 }
 
 /** `shown` holds the pictures a PR body shows. */

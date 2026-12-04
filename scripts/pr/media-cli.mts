@@ -144,7 +144,7 @@ async function recordResolution({ positionals: [id, folder], values }: Arguments
   const state = await resolutionOf(values);
   const root = resolve(folder ?? CAPTURE);
 
-  await resolveFinding({ id, root, state }).catch(failWith);
+  await resolveFinding({ id, repository, root, state }).catch(failWith);
 
   console.log(`${id}: ${state.state}`);
   return refreshSection(root);

@@ -1,15 +1,7 @@
 import { readFile } from "node:fs/promises";
-import {
-  type Finding,
-  type Read,
-  type Scan,
-  isScanRule,
-  readManifest,
-  writeManifest,
-} from "./media.mts";
+import { type Finding, type Read, type Scan, readManifest, writeManifest } from "./media.mts";
 import { sha256Text } from "./provenance.mts";
-import { readablePictures } from "./read-pictures.mts";
-import { owesRead, takesScan } from "./scan.mts";
+import { owedReads, readablePictures } from "./read-pictures.mts";
 
 export type ReadFinding = { files: string[]; finding: Finding };
 export type ReadScan = { files: string[]; scan: Scan };
@@ -17,7 +9,7 @@ export type ReadScan = { files: string[]; scan: Scan };
 const FINDING_ID_LENGTH = 8;
 
 function isText(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0;
+  return typeof value === "string" && value.trim().length > 0;
 }
 
 function filesOf(file: unknown): string[] | undefined {
@@ -180,7 +172,7 @@ function scanProblem({
 }
 
 function isV3({ rule }: Finding): boolean {
-  return isScanRule(rule) && /^V3/iu.test(rule?.trim() ?? "");
+  return /^V3\b/iu.test(rule?.trim() ?? "");
 }
 
 /**
@@ -203,16 +195,8 @@ export async function recordReads({
   }
 
   const pictures = await readablePictures(root);
-
-  const marked = await Promise.all(
-    pictures.map(async (picture) => ({
-      owed: await owesRead(picture.item, picture.path),
-      phone: await takesScan(picture.item, picture.path),
-      picture,
-    })),
-  );
-
-  const unread = marked.flatMap(({ owed, picture }) => (owed ? [picture] : []));
+  const owed = await owedReads(pictures);
+  const { unread } = owed;
   const known = new Set(unread.map(({ id }) => id));
   const strays = entries.flatMap(({ files }) => files.filter((file) => !known.has(file)));
 
@@ -222,7 +206,7 @@ export async function recordReads({
     );
   }
 
-  const phones = marked.flatMap(({ owed, phone, picture }) => (owed && phone ? [picture.id] : []));
+  const phones = owed.phones.map(({ id }) => id);
   const problem = scanProblem({ entries, phones, root, scans });
 
   if (problem) {
@@ -255,7 +239,13 @@ export async function recordReads({
         );
 
         const findings = [...new Map([...kept, ...added].map((one) => [one.id, one])).values()];
-        const scan = scans.find(({ files }) => files.includes(id))?.scan;
+        const answered = scans.find(({ files }) => files.includes(id))?.scan;
+
+        // A screen read as new stays new through its retakes, so a fix never drops its sketch.
+        const scan = answered && {
+          ...answered,
+          new: answered.new || retakes?.read.scan?.new === true,
+        };
 
         const read: Read = {
           at,

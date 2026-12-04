@@ -11,9 +11,14 @@ import {
   isRecorded,
   pathWithin,
 } from "./media.mts";
-import { type ScreenSketches, collectPictures, describeItem, sketchOf } from "./read-pictures.mts";
+import {
+  type ScreenSketches,
+  collectPictures,
+  describeItem,
+  owedReads,
+  sketchOf,
+} from "./read-pictures.mts";
 import { NEW_SCREENS, RESCAN, SCAN, SCAN_ANSWER, squintLines } from "./scan-sheet.mts";
-import { owesRead, takesScan } from "./scan.mts";
 import { type Picture, sortPictures, unpaired } from "./tile-pairs.mts";
 
 /** Vision models shrink an image past about 1.15 megapixels or 1568 px on a side. */
@@ -267,16 +272,7 @@ export async function writeReadingSheet({ root, sheet }: { root: string; sheet: 
   const { folders, pictures, sketches } = await collectPictures(root);
   const afters = pictures.filter(({ item }) => item.side === "after");
 
-  const marked = await Promise.all(
-    afters.map(async (picture) => ({
-      owed: await owesRead(picture.item, picture.path),
-      phone: await takesScan(picture.item, picture.path),
-      picture,
-    })),
-  );
-
-  const unread = marked.flatMap(({ owed, picture }) => (owed ? [picture] : []));
-  const phones = marked.flatMap(({ owed, phone, picture }) => (owed && phone ? [picture] : []));
+  const { phones, unread } = await owedReads(afters);
 
   // A retake whose earlier picture was gone gets a whole read.
   const retaken = unread.flatMap((picture) => {

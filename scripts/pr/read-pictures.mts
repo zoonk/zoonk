@@ -1,6 +1,14 @@
 import { resolve } from "node:path";
 import { findManifests } from "./locate.mts";
-import { type PictureItem, isRecorded, isSketch, pathWithin, readManifest } from "./media.mts";
+import {
+  type PictureItem,
+  isRecorded,
+  isSketch,
+  pathWithin,
+  readManifest,
+  readOf,
+} from "./media.mts";
+import { takesScan } from "./scan.mts";
 import { sketchesIn } from "./sketches.mts";
 import { type Picture } from "./tile-pairs.mts";
 
@@ -57,4 +65,22 @@ export function describeItem(item: PictureItem): string {
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+/**
+ * The pictures still owed a read: one nobody read, and a phone picture read without the scan.
+ * `phones` are the ones among them whose read answers the scan.
+ */
+export async function owedReads(
+  afters: Picture[],
+): Promise<{ phones: Picture[]; unread: Picture[] }> {
+  const scanned = await Promise.all(afters.map(async ({ item, path }) => takesScan(item, path)));
+  const phones = new Set(afters.filter((_picture, index) => scanned[index]));
+
+  const unread = afters.filter((picture) => {
+    const read = readOf(picture.item);
+    return !read || (phones.has(picture) && !read.scan);
+  });
+
+  return { phones: unread.filter((picture) => phones.has(picture)), unread };
 }
