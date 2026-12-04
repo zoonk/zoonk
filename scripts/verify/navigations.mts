@@ -145,7 +145,7 @@ async function measureTap(
     production,
     requests,
     settled,
-    usedPrefetch: linkFound && hold?.waited === false,
+    usedPrefetch: linkFound && !timing.fullLoad && hold?.waited === false,
   };
 
   return {
