@@ -245,9 +245,10 @@ struct Story: View {
     .id(beat.id)
   }
 
-  /// New glasses the learner can put on the buddy here, until they choose.
+  /// New glasses the learner can put on the buddy here, until they choose. Once they're on, going
+  /// back shows Continue, not the choice again.
   private func glassesChoice(_ beat: StoryBeat) -> BuddyGlasses? {
-    guard !glassesChosen, case .milestone(let milestone) = beat,
+    guard !glassesChosen, worn[beat.id] != true, case .milestone(let milestone) = beat,
       milestone.milestoneKind == "glasses",
       let glasses = BuddyGlasses(rawValue: milestone.key), glasses != .unrecognized
     else { return nil }
