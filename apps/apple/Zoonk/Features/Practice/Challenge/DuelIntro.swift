@@ -64,10 +64,17 @@ struct DuelIntroStage: View {
     {
       let landed =
         won ? passMark : challenge.status == .tried ? (challenge.result?.correct ?? 0) : 0
+      let chances = questions - passMark + 1
+      let missed = challenge.result.map { min($0.total - $0.correct, chances) } ?? 0
 
       VStack(spacing: 8) {
-        TricksterShieldPlates(broken: landed, segments: passMark, size: .band)
-          .accessibilityHidden(landed == 0)
+        HStack(spacing: 12) {
+          TricksterShieldPlates(broken: landed, segments: passMark, size: .band)
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(landed == 0)
+          TricksterShieldRings(misses: missed, chances: chances, size: .band)
+            .accessibilityHidden(missed == 0)
+        }
 
         Group {
           if won, let result = challenge.result {
