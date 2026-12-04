@@ -10,6 +10,13 @@ import { ImageResponse } from "next/og";
 import { type ReactNode } from "react";
 import { getHomeHeadline } from "../(home)/_components/home-headline";
 
+/**
+ * Vercel bundles routes with the same limits into one function; a limit of the share cards' own
+ * keeps sharp, `next/og` and their fonts out of the function the app's API routes run in. A crawler
+ * gives up on a card long before it.
+ */
+export const maxDuration = 10;
+
 function renderLine(chunks: ReactNode) {
   return <div style={{ display: "flex", textWrap: "balance" }}>{chunks}</div>;
 }
