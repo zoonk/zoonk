@@ -18,6 +18,7 @@
   "pronunciation_practice_done": "540608430463115c532f22c633111e20c4976e81bc43333410843938b51e6aca",
   "pronunciation_save_failed": "3035e4493d803e2299d9b569b87a44c489d82584f93890578c37e9411ccfcba6",
   "pronunciation_save_retry": "1783d9a6fbea3104897944b5d47cfdc386a86e7e8f4d0803bedd0637d671cb46",
+  "pronunciation_say_the_sentence": "6bee3b0be45c36f34322d1644ca628fddb03f54a687709aafd850aaa230bca75",
   "pronunciation_see_how": "59396c2ce2bbb841b0f784234a4a33174fdad2a918c22303c9dcb5e464c38c57",
   "pronunciation_skip": "3242f7af2f46911dc8934df24c6eccdba7ca22f3ca5e56b27abe964de6174f9a",
   "pronunciation_sounded_right": "8cfd5befe089612863885e77a23f33792e1b9cd30c63a2a66e2e38f34fcbee36",
@@ -35,6 +36,8 @@
     <string name="pronunciation_skip">Saltar</string>
     <string name="pronunciation_microphone_off">Activa el micrófono para Zoonk en Configuración para decir la oración. Puedes saltarla por ahora.</string>
     <string name="pronunciation_microphone_unavailable">No podemos usar tu micrófono, así que salta esta oración.</string>
+    <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
+    <string name="pronunciation_say_the_sentence">Di la oración después de “Habla ahora”</string>
     <string name="pronunciation_sounded_right">Sonó bien</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">Escuchamos “%1$s”</string>

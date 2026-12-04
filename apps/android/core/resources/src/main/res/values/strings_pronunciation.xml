@@ -8,6 +8,8 @@
     <string name="pronunciation_skip">Skip</string>
     <string name="pronunciation_microphone_off">Turn on the microphone for Zoonk in Settings to say the sentence. You can skip it for now.</string>
     <string name="pronunciation_microphone_unavailable">We can\'t use your microphone, so skip this sentence.</string>
+    <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
+    <string name="pronunciation_say_the_sentence">Say the sentence after “Speak now”</string>
     <string name="pronunciation_sounded_right">That sounded right</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">We heard “%1$s”</string>

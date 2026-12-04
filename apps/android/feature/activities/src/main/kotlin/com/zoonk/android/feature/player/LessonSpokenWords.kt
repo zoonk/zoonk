@@ -97,7 +97,7 @@ fun SpokenWords(
                         listOf(word.spoken()),
                         stringResource(R.string.player_slowly),
                         rate = SpeechPlayer.SLOW_RATE,
-                        icon = R.drawable.ic_slow_motion_video,
+                        icon = R.drawable.ic_snail,
                     )
                 }
             }
@@ -160,8 +160,14 @@ private fun PracticePanel(
                 }.padding(start = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        SoundsLike(word.text, word.respelling, language)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { listen() }
+        FlowRow(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            SoundsLike(word.text, word.respelling, language, Modifier.padding(end = 8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { listen() }
+        }
         word.tip?.let { RichText(text = it, style = MaterialTheme.typography.bodyMedium) }
     }
 }

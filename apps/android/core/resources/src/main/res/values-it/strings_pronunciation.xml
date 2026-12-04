@@ -18,6 +18,7 @@
   "pronunciation_practice_done": "1539029ee43a0bb168245c298e84eee04762ed4ceb7343eb277cf9c72e717c14",
   "pronunciation_save_failed": "de5d70fa3a52a5d6176c5b724c192614483a2cc645e1ae4a93775ee1674652c3",
   "pronunciation_save_retry": "4e04614a7e58bb885c519fdf015782f5dd4f8f0cc6f4e62049c50cf77bf69b95",
+  "pronunciation_say_the_sentence": "f86059422f47b73994626d595d50c5b7381b2dbcfc109e70ba5086c6b7df541f",
   "pronunciation_see_how": "d5c8829426418f0e69cdf1a8a0c10070e72d2413ae524f6fa3106080bbbac540",
   "pronunciation_skip": "4cdfcbcb629eaa7839e527376ef2dc9b2ce7497a89cd13b512170dd6c18009f2",
   "pronunciation_sounded_right": "aada4170b9581b893713338d97e622e18d116eb976d34b9a2071ad3be791656d",
@@ -35,6 +36,8 @@
     <string name="pronunciation_skip">Salta</string>
     <string name="pronunciation_microphone_off">Attiva il microfono per Zoonk nelle Impostazioni per dire la frase. Per ora puoi saltarla.</string>
     <string name="pronunciation_microphone_unavailable">Non possiamo usare il microfono, quindi salta questa frase.</string>
+    <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
+    <string name="pronunciation_say_the_sentence">Di’ la frase dopo «Parla ora»</string>
     <string name="pronunciation_sounded_right">L’hai pronunciata bene</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">Abbiamo sentito “%1$s”</string>

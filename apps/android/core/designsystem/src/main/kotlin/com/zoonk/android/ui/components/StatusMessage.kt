@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.theme.zoonkType
 
 @Composable
 fun StatusMessage(
@@ -133,26 +134,28 @@ fun NotFoundMessage(
 
 @Composable
 fun EmptyState(
-    @DrawableRes icon: Int,
     title: String,
     description: String,
     modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier = modifier.widthIn(max = READABLE_WIDTH)) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = null,
-            modifier = Modifier.glyphInk(icon),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.size(12.dp))
-        Text(text = title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+        if (icon != null) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.glyphInk(icon),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.size(12.dp))
+        }
+        Text(text = title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.zoonkType.sectionTitle)
         Spacer(Modifier.size(4.dp))
         Text(
             text = description,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.zoonkType.compact,
         )
 
         if (action != null) {

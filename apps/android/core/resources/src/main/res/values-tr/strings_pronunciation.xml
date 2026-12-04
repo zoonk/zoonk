@@ -18,6 +18,7 @@
   "pronunciation_practice_done": "68c68051b9b8d933376139eef6c014c084fe4eda9dd51ef856536cce46c052e7",
   "pronunciation_save_failed": "cf9e1535d8663a0a2cb5253dab33775adb607bf2e5e467a7b3d47a7521cd6eb3",
   "pronunciation_save_retry": "506ab7d32e9c7d6daa4f72632bdf2742aa9323412fbb774c363f78f85753a7e3",
+  "pronunciation_say_the_sentence": "0e2367594891d2946e8330116e9a21a9956429c4de3589dc2f096d4010ee33db",
   "pronunciation_see_how": "dfba68c70ab37f2d275c96a363c8d0d1e2242c4598344ac6dbaf0dcc403f5eaa",
   "pronunciation_skip": "b1dcfe11bc5d1d3b878808c400d2c952a00d88022ab9eeddae6c80044199e572",
   "pronunciation_sounded_right": "6e7afce50ec69f9f5ab5242d49d4cd2bb13b51fc90d7bce53a99c800a295eaab",
@@ -35,6 +36,8 @@
     <string name="pronunciation_skip">Atla</string>
     <string name="pronunciation_microphone_off">Cümleyi söylemek için Ayarlar’dan Zoonk’un mikrofonunu aç. Şimdilik geçebilirsin.</string>
     <string name="pronunciation_microphone_unavailable">Mikrofonunu kullanamıyoruz, bu yüzden bu cümleyi atla.</string>
+    <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
+    <string name="pronunciation_say_the_sentence">“Şimdi konuş”tan sonra cümleyi söyle</string>
     <string name="pronunciation_sounded_right">Doğru söyledin</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">“%1$s” duyduk</string>

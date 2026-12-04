@@ -31,6 +31,7 @@ import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.feature.activities.choiceAnswer
+import com.zoonk.android.feature.audio.previewSpeech
 import com.zoonk.android.feature.player.engine.HyperdriveStart
 import com.zoonk.android.feature.player.engine.LESSON_MAP_STEP_ID
 import com.zoonk.android.feature.player.engine.LessonAction
@@ -422,6 +423,7 @@ class LessonPlayerScreenshots {
                     LocalSnackbarHostState provides SnackbarHostState(),
                     LocalPrivatePictures provides pictures,
                     LocalChallengeTeam provides listOf("Priya"),
+                    LocalLessonSpeech provides previewSpeech(),
                 ) {
                     key(index) {
                         LessonPlayer(

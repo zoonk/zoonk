@@ -107,6 +107,7 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DropdownMenu
+import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.FeedbackVerdict
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -336,7 +337,13 @@ private fun SentenceStep(
                 sentence = {
                     key(sentence.id) {
                         SentenceCard(sentence, step.grade, round.language, normal, slow, navigator, listens = listens) {
-                            if (step.grade == null && !micUnavailable) SpeakCue(model.recorder, checking = round.pending)
+                            if (step.grade == null && !micUnavailable) {
+                                SpeakCue(
+                                    model.recorder,
+                                    checking = round.pending,
+                                    prompt = stringResource(R.string.pronunciation_say_the_sentence).takeIf { round.issue == null },
+                                )
+                            }
                         }
                     }
                 },
@@ -481,7 +488,7 @@ private fun SentenceCard(
                 stringResource(R.string.pronunciation_listen_slowly),
                 state = slow.state.withoutFailure(),
                 rate = SpeechPlayer.SLOW_RATE,
-                icon = R.drawable.ic_slow_motion_video,
+                icon = R.drawable.ic_snail,
                 enabled = listens,
             )
         }
@@ -495,7 +502,7 @@ private fun SentenceCard(
             )
         }
 
-        sentence.tip?.let {
+        sentence.tip?.takeIf { grade?.isCorrect == false }?.let {
             ItemLine(it, style = MaterialTheme.zoonkType.compact.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
         }
 
@@ -742,18 +749,11 @@ private fun RoundEnd(
                 done = {
                     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         if (noWords) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(
-                                    stringResource(R.string.pronunciation_no_words),
-                                    Modifier.semantics { heading() },
-                                    style = MaterialTheme.typography.headlineSmall,
-                                )
-                                Text(
-                                    stringResource(R.string.pronunciation_no_words_description),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            }
+                            EmptyState(
+                                title = stringResource(R.string.pronunciation_no_words),
+                                description = stringResource(R.string.pronunciation_no_words_description),
+                                modifier = Modifier.padding(vertical = 24.dp),
+                            )
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
