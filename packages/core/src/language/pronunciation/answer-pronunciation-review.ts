@@ -151,7 +151,7 @@ async function recordTake({
       transaction: tx,
     });
 
-    const grade = {
+    const saved = {
       attemptId: answered.recorded.attempt.id,
       isCorrect: graded.isCorrect,
       pieces: graded.pieces,
@@ -166,15 +166,15 @@ async function recordTake({
         create: {
           id: recordingId,
           questionId: review.id,
-          result: { grade, status: "graded" },
+          result: { grade: saved, status: "graded" },
           userId,
         },
-        update: { result: { grade, status: "graded" } },
+        update: { result: { grade: saved, status: "graded" } },
         where: { id: recordingId },
       }),
     ]);
 
-    return { ...answered, grade };
+    return { ...answered, grade: saved };
   });
 
   publishLearnerAnswer({ events, userId });
