@@ -606,7 +606,7 @@
     <string name="plan_short_day">%1$d日目 / %2$d日間</string>
     <string name="plan_short_days">%1$d〜%2$d日目 / %3$d日間</string>
     <string name="plan_your_path">学習の道のり</string>
-    <!-- Under an exam plan's meter of phases: which phase the learner is in (%1$s), of how many (%2$s), and its name (%3$s). -->
+    <!-- Over an exam plan's meter of phases: which phase the learner is in (%1$s), of how many (%2$s), and its name (%3$s). -->
     <string name="plan_meter_phase">フェーズ%1$s/%2$s：%3$s</string>
     <!-- Read aloud for the flag before the exam's date at the end of an exam plan's meter. -->
     <string name="plan_exam_day">試験日</string>
