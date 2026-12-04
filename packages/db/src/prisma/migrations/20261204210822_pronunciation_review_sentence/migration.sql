@@ -7,8 +7,9 @@ CREATE INDEX "pronunciation_reviews_sentence_id_idx" ON "pronunciation_reviews"(
 -- AddForeignKey
 ALTER TABLE "pronunciation_reviews" ADD CONSTRAINT "pronunciation_reviews_sentence_id_fkey" FOREIGN KEY ("sentence_id") REFERENCES "sentences"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
--- Each review takes a sentence that holds its word: the learner's latest wrong spoken answer on
--- one, else any spoken answer of theirs on one, else one from a lesson they answered in. Reviews
+-- Each review takes a sentence to say that holds its word: the learner's latest wrong spoken answer
+-- on one, else any spoken answer of theirs on one, else one from a lesson they answered in. A
+-- sentence to say has two or more words, or two or more characters in an unspaced language. Reviews
 -- with none wait for the word's next miss.
 UPDATE "pronunciation_reviews" AS r
 SET "sentence_id" = picked."sentence_id"
@@ -25,6 +26,17 @@ FROM (
       SELECT 1
       FROM regexp_split_to_table(s."sentence", '\s+') AS token("text")
       WHERE lower(regexp_replace(token."text", '^[[:punct:]]+|[[:punct:]]+$', '', 'g')) = lower(w."word")
+    )
+    AND (
+      (
+        SELECT count(*)
+        FROM regexp_split_to_table(s."sentence", '\s+') AS token("text")
+        WHERE token."text" ~ '[[:alnum:]]'
+      ) >= 2
+      OR (
+        split_part(r2."language", '-', 1) IN ('ja', 'yue', 'zh')
+        AND char_length(regexp_replace(s."sentence", '[[:punct:][:space:]]', '', 'g')) >= 2
+      )
     )
   ORDER BY
     r2."id",
