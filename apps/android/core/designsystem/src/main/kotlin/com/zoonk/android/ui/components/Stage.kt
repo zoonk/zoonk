@@ -35,11 +35,13 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measured
 import androidx.compose.ui.layout.VerticalAlignmentLine
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -360,7 +362,10 @@ fun StageReadouts(
     }
 }
 
-/** A figure over the words that say what it counts, in a line a number, a row of marks and a time all stand level in. */
+/**
+ * A figure over the words that say what it counts. Every figure stands in a line as tall as a number drawn in [stageFigure],
+ * so a row of marks or a badge beside a number keeps its words level with the number's.
+ */
 @Composable
 fun StageReadout(
     label: String,
@@ -372,13 +377,28 @@ fun StageReadout(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(Modifier.heightIn(min = if (wide) 56.dp else 44.dp), contentAlignment = Alignment.Center) { content() }
+        Box(Modifier.heightIn(min = maxOf(if (wide) 56.dp else 44.dp, figureLine())), contentAlignment = Alignment.Center) { content() }
         Text(
             label,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = if (wide) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+@Composable
+private fun figureLine(): Dp {
+    val style = stageFigure()
+    val measurer = rememberTextMeasurer(cacheSize = 1)
+    val density = LocalDensity.current
+    return remember(style, density) {
+        with(density) {
+            measurer
+                .measure("0", style)
+                .size.height
+                .toDp()
+        }
     }
 }
 
