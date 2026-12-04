@@ -20,6 +20,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.Clock
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -28,11 +29,14 @@ class CodeRunModelTest {
     private val asked = mutableListOf<Pair<UUID, String>>()
     private var updates = Channel<CodeRunUpdate>(Channel.UNLIMITED)
     private val model =
-        CodeRunModel { requestId, _, code ->
-            asked += requestId to code
-            updates = Channel(Channel.UNLIMITED)
-            updates.consumeAsFlow()
-        }
+        CodeRunModel(
+            CodeRuns { requestId, _, code ->
+                asked += requestId to code
+                updates = Channel(Channel.UNLIMITED)
+                updates.consumeAsFlow()
+            },
+            Clock.systemUTC(),
+        )
 
     private val printed = ProgramRun(null, "", "hello\n", ProgramStop.Done, runId = "ec8eedd5-7adf-48aa-b686-ed38e40340b5")
 
