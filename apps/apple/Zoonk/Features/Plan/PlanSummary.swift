@@ -161,7 +161,7 @@ struct PlanSummary: View {
               HStack(spacing: 12) {
                 if let current {
                   let name = phaseName(current)
-                  name.layoutPart(.label, text: name).lineLimit(1)
+                  name.layoutPart(.label, text: name)
                 }
                 Spacer(minLength: 0)
                 finishDayText(part: current == nil ? .label : .value)
@@ -222,6 +222,7 @@ struct PlanSummary: View {
           .typeStyle(.data)
       }
       .foregroundStyle(.mutedForeground)
+      .fixedSize()
     }
   }
 
