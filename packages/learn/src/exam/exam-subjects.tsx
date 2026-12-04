@@ -1,6 +1,5 @@
 "use client";
 
-import { type ExamAreaColorKey } from "@zoonk/core/exams/exam-area-colors";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 import { DetailAsideSection } from "../_components/detail-page";
@@ -9,31 +8,19 @@ import {
   ListRow,
   ListRowBody,
   ListRowContent,
-  ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { AreaDot } from "./exam-areas";
 import { useExamScreen } from "./exam-context";
 
 const PERCENT = 100;
 
-function SubjectTrendRow({
-  colorKey,
-  name,
-  percents,
-}: {
-  colorKey: ExamAreaColorKey;
-  name: string;
-  percents: number[];
-}) {
+/** Drawn like the Plan's subject rows: a hue here would key nothing, since every bar is the same measure. */
+function SubjectTrendRow({ name, percents }: { name: string; percents: number[] }) {
   const latest = percents.at(-1) ?? 0;
 
   return (
     <ListRow role="listitem">
-      <ListRowLeading>
-        <AreaDot colorKey={colorKey} />
-      </ListRowLeading>
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle className="font-normal">{name}</ListRowTitle>
@@ -62,12 +49,7 @@ export function ExamSubjects() {
     <DetailAsideSection title={t("By subject")} titleId="exam-subjects-title">
       <ListGroup data-slot="exam-subjects" role="list">
         {trends.map((trend) => (
-          <SubjectTrendRow
-            colorKey={trend.colorKey}
-            key={trend.name}
-            name={trend.name}
-            percents={trend.percents}
-          />
+          <SubjectTrendRow key={trend.name} name={trend.name} percents={trend.percents} />
         ))}
       </ListGroup>
     </DetailAsideSection>
