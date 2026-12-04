@@ -456,6 +456,7 @@ describe(answerPronunciationReview, () => {
       help: 1,
       stage: 1,
     });
+
     expect(transcribeSpeech).toHaveBeenCalledTimes(2);
   });
 
@@ -666,6 +667,7 @@ describe(finishPronunciationRound, () => {
     const fields = { durationMs: 1500, goalId: goal.id, roundId, timeZone: TIME_ZONE };
 
     mockHeard({ heard: word.word, word: word.word });
+
     await answerPronunciationReview({
       audio: AUDIO,
       fields: { ...fields, attemptId: crypto.randomUUID() },
@@ -673,6 +675,7 @@ describe(finishPronunciationRound, () => {
     });
 
     mockHeard({ heard: "wrong", word: second.word });
+
     await answerPronunciationReview({
       audio: AUDIO,
       fields: { ...fields, attemptId: crypto.randomUUID() },

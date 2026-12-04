@@ -66,12 +66,15 @@ test.describe("Pronunciation reviews", () => {
 
       await expect(mission).toHaveAttribute("href", `/pronunciation?goal=${user.goalId}`);
       await mission.click();
+
       await expect(page.getByRole("region", { name: "The sentence to say" })).toContainText(
         rent.word,
       );
+
       await page.getByRole("button", { exact: true, name: "Record" }).click();
       await page.getByRole("button", { name: /^Stop/u }).click();
       await expect(page.getByRole("status")).toContainText("That sounded right");
+
       await expect(page.getByRole("region", { name: "The sentence to say" })).toContainText(
         rent.word,
       );
