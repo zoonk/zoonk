@@ -5399,7 +5399,6 @@ msgid "Your {language} level"
 msgstr "Il tuo livello di {language}"
 
 #: src/journey/standing-sheet.tsx
-#: src/mock/mock-result-plan.tsx
 #: src/mock/mock-result-view.tsx
 msgctxt "BcEbrR"
 msgid "Your preparation"

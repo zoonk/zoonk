@@ -278,11 +278,9 @@ export function MockPlanStep({
   return (
     <StepCard className="gap-8">
       <StepHeader className="w-full gap-3">
-        {/* The moved title already says it's the plan; a chip saying so would repeat it. */}
-        {!movedIsTitle && (
-          <p className="text-muted-foreground text-sm">
-            {preparation ? t("Your preparation") : t("Your plan")}
-          </p>
+        {/* The moved title already says it's the plan, and "48% prepared" what it measures. */}
+        {!movedIsTitle && !preparation && (
+          <p className="text-muted-foreground text-sm">{t("Your plan")}</p>
         )}
         <StepTitle className="w-full">
           {preparation && <PreparationReadout change={preparation} />}
