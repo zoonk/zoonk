@@ -370,6 +370,7 @@ describe(answerPronunciationReview, () => {
       answerPronunciationReview({
         audio: AUDIO,
         fields: {
+          attemptId: crypto.randomUUID(),
           durationMs: 1200,
           goalId: goal.id,
           roundId: crypto.randomUUID(),
@@ -391,7 +392,13 @@ describe(answerPronunciationReview, () => {
 
     const result = await answerPronunciationReview({
       audio: AUDIO,
-      fields: { durationMs: 1200, goalId: goal.id, roundId, timeZone: TIME_ZONE },
+      fields: {
+        attemptId: crypto.randomUUID(),
+        durationMs: 1200,
+        goalId: goal.id,
+        roundId,
+        timeZone: TIME_ZONE,
+      },
       reviewId: review.id,
     });
 
@@ -419,6 +426,39 @@ describe(answerPronunciationReview, () => {
     });
   });
 
+  it("grades and counts a recording sent twice only once, on one use of help", async () => {
+    const { goal, user, word } = await learnerWithWord();
+    const review = await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
+
+    const fields = {
+      attemptId: crypto.randomUUID(),
+      durationMs: 1200,
+      goalId: goal.id,
+      roundId: crypto.randomUUID(),
+      timeZone: TIME_ZONE,
+    };
+
+    mockHeard({ heard: word.word, word: word.word });
+
+    const first = await answerPronunciationReview({ audio: AUDIO, fields, reviewId: review.id });
+    const again = await answerPronunciationReview({ audio: AUDIO, fields, reviewId: review.id });
+
+    expect(again).toStrictEqual(first);
+
+    const [attempts, help, updated] = await Promise.all([
+      prisma.attempt.count({ where: { userId: user.id } }),
+      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+    ]);
+
+    expect({ attempts, help, stage: updated.stage }).toStrictEqual({
+      attempts: 1,
+      help: 1,
+      stage: 1,
+    });
+    expect(transcribeSpeech).toHaveBeenCalledTimes(2);
+  });
+
   it("starts the word over when it still sounds different", async () => {
     const { goal, user, word } = await learnerWithWord();
     const review = await pronunciationReviewFixture({ stage: 2, userId: user.id, wordId: word.id });
@@ -428,6 +468,7 @@ describe(answerPronunciationReview, () => {
     const result = await answerPronunciationReview({
       audio: AUDIO,
       fields: {
+        attemptId: crypto.randomUUID(),
         durationMs: 900,
         goalId: goal.id,
         roundId: crypto.randomUUID(),
@@ -481,7 +522,11 @@ describe(answerPronunciationReview, () => {
     });
 
     await expect(
-      answerPronunciationReview({ audio: AUDIO, fields, reviewId: review.id }),
+      answerPronunciationReview({
+        audio: AUDIO,
+        fields: { ...fields, attemptId: crypto.randomUUID() },
+        reviewId: review.id,
+      }),
     ).resolves.toStrictEqual({ status: "noSpeech" });
 
     await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
@@ -500,7 +545,11 @@ describe(answerPronunciationReview, () => {
     });
 
     await expect(
-      answerPronunciationReview({ audio: AUDIO, fields, reviewId: review.id }),
+      answerPronunciationReview({
+        audio: AUDIO,
+        fields: { ...fields, attemptId: crypto.randomUUID() },
+        reviewId: review.id,
+      }),
     ).resolves.toMatchObject({ grade: { isCorrect: true }, status: "graded" });
 
     await expect(
@@ -530,6 +579,7 @@ describe(answerPronunciationReview, () => {
       answerPronunciationReview({
         audio: AUDIO,
         fields: {
+          attemptId: crypto.randomUUID(),
           durationMs: 900,
           goalId: goal.id,
           micStartupMs: 900,
@@ -553,6 +603,7 @@ describe(answerPronunciationReview, () => {
       return answerPronunciationReview({
         audio: AUDIO,
         fields: {
+          attemptId: crypto.randomUUID(),
           durationMs: 900,
           goalId: goal.id,
           roundId: crypto.randomUUID(),
@@ -582,13 +633,17 @@ describe(answerPronunciationReview, () => {
     };
 
     await expect(
-      answerPronunciationReview({ audio: AUDIO, fields, reviewId: review.id }),
+      answerPronunciationReview({
+        audio: AUDIO,
+        fields: { ...fields, attemptId: crypto.randomUUID() },
+        reviewId: review.id,
+      }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
       answerPronunciationReview({
         audio: { bytes: new Uint8Array(), mediaType: "audio/webm" },
-        fields,
+        fields: { ...fields, attemptId: crypto.randomUUID() },
         reviewId: review.id,
       }),
     ).resolves.toStrictEqual({ status: "invalidAudio" });
@@ -611,10 +666,18 @@ describe(finishPronunciationRound, () => {
     const fields = { durationMs: 1500, goalId: goal.id, roundId, timeZone: TIME_ZONE };
 
     mockHeard({ heard: word.word, word: word.word });
-    await answerPronunciationReview({ audio: AUDIO, fields, reviewId: first.id });
+    await answerPronunciationReview({
+      audio: AUDIO,
+      fields: { ...fields, attemptId: crypto.randomUUID() },
+      reviewId: first.id,
+    });
 
     mockHeard({ heard: "wrong", word: second.word });
-    await answerPronunciationReview({ audio: AUDIO, fields, reviewId: next.id });
+    await answerPronunciationReview({
+      audio: AUDIO,
+      fields: { ...fields, attemptId: crypto.randomUUID() },
+      reviewId: next.id,
+    });
 
     const input = { goalId: goal.id, timeZone: TIME_ZONE };
 
@@ -666,7 +729,13 @@ describe(finishPronunciationRound, () => {
 
     await answerPronunciationReview({
       audio: AUDIO,
-      fields: { durationMs: 1500, goalId: goal.id, roundId, timeZone: TIME_ZONE },
+      fields: {
+        attemptId: crypto.randomUUID(),
+        durationMs: 1500,
+        goalId: goal.id,
+        roundId,
+        timeZone: TIME_ZONE,
+      },
       reviewId: review.id,
     });
 

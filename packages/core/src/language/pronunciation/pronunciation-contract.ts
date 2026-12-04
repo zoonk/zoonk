@@ -52,6 +52,10 @@ export type PronunciationReviewsView = z.infer<typeof pronunciationReviewsViewSc
 
 export const pronunciationAnswerFieldsSchema = z
   .object({
+    attemptId: uuidSchema().meta({
+      description:
+        "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429.",
+    }),
     durationMs: z.coerce
       .number()
       .int()

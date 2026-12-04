@@ -18,6 +18,7 @@ export type PronunciationAnswerOutcome =
 /** `finish` resolves to null when the round didn't go through. */
 export type PronunciationRoundActions = {
   answer: (input: {
+    attemptId: string;
     audio: Blob;
     durationMs: number;
     micStartupMs?: number;
@@ -93,7 +94,14 @@ export function usePronunciationRound({
 
     startTransition(async () => {
       const outcome = await actions
-        .answer({ audio, durationMs, micStartupMs: measured, reviewId: current.id, roundId })
+        .answer({
+          attemptId: crypto.randomUUID(),
+          audio,
+          durationMs,
+          micStartupMs: measured,
+          reviewId: current.id,
+          roundId,
+        })
         .catch((): PronunciationAnswerOutcome => ({ status: "failed" }));
 
       if (outcome.status === "missedStart") {

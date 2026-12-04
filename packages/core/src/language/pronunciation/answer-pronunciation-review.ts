@@ -1,11 +1,14 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { type JsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
-import { claimAssist } from "../../entitlements/claim-usage";
+import { claimUsage } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
+import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
+import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
 import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { recordLearnerAnswer } from "../../learner/record-learner-answer";
+import { persistLearnerAnswer, publishLearnerAnswer } from "../../learner/record-learner-answer";
 import {
   type SpokenAudio,
   hearSpokenSentence,
@@ -17,6 +20,7 @@ import { getSession } from "../../users/get-session";
 import {
   type PronunciationAnswerFields,
   type PronunciationAnswerGrade,
+  pronunciationAnswerGradeSchema,
 } from "./pronunciation-contract";
 import { nextPronunciationReview } from "./pronunciation-rules";
 import {
@@ -98,6 +102,72 @@ async function gradeTake({
   return { graded, status: "graded" as const, transcript };
 }
 
+/** The answer and the word's next review commit together, so a failure never leaves one without the other. */
+async function recordTake({
+  fields,
+  recordingId,
+  review,
+  take,
+  userId,
+}: {
+  fields: PronunciationAnswerFields;
+  recordingId: string;
+  review: { id: string; language: string; stage: number; userLanguage: string };
+  take: { graded: ReturnType<typeof gradeSentencePieces>; transcript: string };
+  userId: string;
+}): Promise<PronunciationAnswerGrade> {
+  const timeZone = await getLearnerTimeZone({ timeZone: fields.timeZone, userId });
+  const now = new Date();
+  const { graded, transcript } = take;
+
+  const next = nextPronunciationReview({
+    isCorrect: graded.isCorrect,
+    now,
+    stage: review.stage,
+    timeZone,
+  });
+
+  const { events, recorded } = await writeLearnerChange(
+    { planInputs: true, userId },
+    async (tx) => {
+      const answered = await persistLearnerAnswer({
+        input: {
+          answer: {
+            kind: "spoken",
+            pronunciationReviewId: review.id,
+            roundId: fields.roundId,
+            transcript,
+          },
+          answeredAt: now,
+          attemptId: recordingId,
+          graded: {
+            durationMs: fields.durationMs,
+            isCorrect: graded.isCorrect,
+            score: graded.score,
+          },
+          language: review.userLanguage,
+          purpose: "learning",
+          targetLanguage: review.language,
+          timeZone,
+          userId,
+        },
+        transaction: tx,
+      });
+
+      await tx.pronunciationReview.update({
+        data: { ...next, lastReviewedAt: now },
+        where: { id: review.id },
+      });
+
+      return answered;
+    },
+  );
+
+  publishLearnerAnswer({ events, userId });
+
+  return { attemptId: recorded.attempt.id, isCorrect: graded.isCorrect, pieces: graded.pieces };
+}
+
 export async function answerPronunciationReview({
   audio,
   fields,
@@ -150,55 +220,42 @@ export async function answerPronunciationReview({
     userId,
   });
 
-  const usage = await claimAssist();
+  const recordingId = getAnswerAttemptId({
+    key: fields.attemptId,
+    questionId: `pronunciation-recording:${review.id}`,
+    userId,
+  });
+
+  const usage = await claimUsage({ kind: "assist", targetId: recordingId });
 
   if (usage.status !== "allowed") {
     return usage;
   }
 
-  const take = await gradeTake({ audio, fields, pieces, review, sentence, userId });
+  const result = await runAnswerGrade({
+    attemptId: recordingId,
+    cacheWithoutModelClaim: true,
+    grade: async (): Promise<JsonObject> => {
+      const take = await gradeTake({ audio, fields, pieces, review, sentence, userId });
 
-  if (take.status !== "graded") {
-    return take;
-  }
+      if (take.status !== "graded") {
+        return { status: take.status };
+      }
 
-  const { graded, transcript } = take;
-
-  const timeZone = await getLearnerTimeZone({ timeZone: fields.timeZone, userId });
-  const now = new Date();
-
-  const recorded = await recordLearnerAnswer({
-    answer: {
-      kind: "spoken",
-      pronunciationReviewId: review.id,
-      roundId: fields.roundId,
-      transcript,
+      const grade = await recordTake({ fields, recordingId, review, take, userId });
+      return { grade, status: "graded" };
     },
-    answeredAt: now,
-    graded: { durationMs: fields.durationMs, isCorrect: graded.isCorrect, score: graded.score },
-    language: review.userLanguage,
-    purpose: "learning",
-    targetLanguage: review.language,
-    timeZone,
+    questionId: review.id,
     userId,
   });
 
-  const next = nextPronunciationReview({
-    isCorrect: graded.isCorrect,
-    now,
-    stage: review.stage,
-    timeZone,
-  });
+  if (result.status === "retryable") {
+    return { retryAfterSeconds: 1, status: "slowDown" };
+  }
 
-  await writeLearnerChange({ userId }, (tx) =>
-    tx.pronunciationReview.update({
-      data: { ...next, lastReviewedAt: now },
-      where: { id: review.id },
-    }),
-  );
+  const { grade, status } = result.result;
 
-  return {
-    grade: { attemptId: recorded.attempt.id, isCorrect: graded.isCorrect, pieces: graded.pieces },
-    status: "graded",
-  };
+  return status === "noSpeech" || status === "missedStart"
+    ? { status }
+    : { grade: pronunciationAnswerGradeSchema.parse(grade), status: "graded" };
 }

@@ -69,6 +69,7 @@ test.describe("Pronunciation reviews API", () => {
       apiContext.get(`/v1/goals/${randomUUID()}/pronunciation-reviews`),
       apiContext.post(`/v1/pronunciation-reviews/${randomUUID()}/answers`, {
         multipart: {
+          attemptId: randomUUID(),
           audio: RECORDING,
           durationMs: "900",
           goalId: randomUUID(),
@@ -100,10 +101,11 @@ test.describe("Pronunciation reviews API", () => {
 
     const [noAudio, badFormat, notMine] = await Promise.all([
       apiContext.post(`/v1/pronunciation-reviews/${review.id}/answers`, {
-        multipart: { durationMs: "900", goalId: goal.id, roundId },
+        multipart: { attemptId: randomUUID(), durationMs: "900", goalId: goal.id, roundId },
       }),
       apiContext.post(`/v1/pronunciation-reviews/${review.id}/answers`, {
         multipart: {
+          attemptId: randomUUID(),
           audio: { ...RECORDING, mimeType: "video/mp4", name: "word.mp4" },
           durationMs: "900",
           goalId: goal.id,
@@ -111,7 +113,13 @@ test.describe("Pronunciation reviews API", () => {
         },
       }),
       apiContext.post(`/v1/pronunciation-reviews/${foreign.id}/answers`, {
-        multipart: { audio: RECORDING, durationMs: "900", goalId: goal.id, roundId },
+        multipart: {
+          attemptId: randomUUID(),
+          audio: RECORDING,
+          durationMs: "900",
+          goalId: goal.id,
+          roundId,
+        },
       }),
     ]);
 

@@ -123,7 +123,13 @@ function answerWord({
 }) {
   return answerPronunciationReview({
     audio: { bytes: ONE_SECOND_RECORDING, mediaType: "audio/webm;codecs=opus" },
-    fields: { durationMs: 1200, goalId, roundId, timeZone: TIME_ZONE },
+    fields: {
+      attemptId: crypto.randomUUID(),
+      durationMs: 1200,
+      goalId,
+      roundId,
+      timeZone: TIME_ZONE,
+    },
     reviewId,
   });
 }

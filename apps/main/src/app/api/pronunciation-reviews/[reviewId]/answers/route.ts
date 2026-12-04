@@ -19,6 +19,7 @@ export const POST = appPostRoute<{ reviewId: string }>(
     const audio = form?.get("audio");
 
     const fields = pronunciationAnswerFieldsSchema.safeParse({
+      attemptId: readField(form, "attemptId"),
       durationMs: readField(form, "durationMs"),
       goalId: readField(form, "goalId"),
       micStartupMs: readField(form, "micStartupMs"),

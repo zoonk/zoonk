@@ -26,6 +26,7 @@ export function PronunciationClient({
   const actions = useMemo(
     () => ({
       answer: ({
+        attemptId,
         audio,
         durationMs,
         micStartupMs,
@@ -33,6 +34,7 @@ export function PronunciationClient({
         roundId,
       }: Parameters<PronunciationRoundActions["answer"]>[0]) => {
         const form = new FormData();
+        form.set("attemptId", attemptId);
         form.set("audio", audio);
         form.set("durationMs", String(durationMs));
         form.set("goalId", reviews.goalId);
