@@ -80,7 +80,7 @@ function FeatureLinks({
     <ul>
       {slugs.map((slug) => (
         <li key={slug}>
-          <Link className={LIST_LINK_CLASS} href={getFeatureHref(slug)}>
+          <Link className={LIST_LINK_CLASS} href={getFeatureHref(slug)} prefetch>
             {names[slug].name}
           </Link>
         </li>
@@ -106,7 +106,7 @@ async function FooterLists() {
         <ul className="mt-2 grid grid-cols-2 gap-x-6 sm:grid-cols-1">
           {SOLUTION_SLUGS.map((slug) => (
             <li key={slug}>
-              <Link className={LIST_LINK_CLASS} href={getSolutionHref(slug)}>
+              <Link className={LIST_LINK_CLASS} href={getSolutionHref(slug)} prefetch>
                 {solutions[slug].name}
               </Link>
             </li>

@@ -117,7 +117,7 @@ function MenuRow({
   name: string;
 }) {
   return (
-    <Link aria-current={current ? "page" : undefined} className={ROW_CLASS} href={href}>
+    <Link aria-current={current ? "page" : undefined} className={ROW_CLASS} href={href} prefetch>
       {mark}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-base leading-6 font-medium sm:text-sm sm:leading-5">{name}</span>

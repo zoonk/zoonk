@@ -77,7 +77,11 @@ async function SolutionCard({
 
   return (
     <li className="min-w-0">
-      <Link className={cn(CARD_CLASS, "group/card gap-5 p-5 sm:p-6")} href={getSolutionHref(slug)}>
+      <Link
+        className={cn(CARD_CLASS, "group/card gap-5 p-5 sm:p-6")}
+        href={getSolutionHref(slug)}
+        prefetch
+      >
         <span className="flex items-center gap-3">
           <SolutionTile slug={slug} />
           <span className="long-words min-w-0 flex-1 text-xl font-semibold tracking-[-0.02em] group-hover/card:underline">
@@ -169,7 +173,7 @@ function FeatureTile({
 }) {
   return (
     <li className={className}>
-      <Link className={TILE_CLASS} href={getFeatureHref(slug)}>
+      <Link className={TILE_CLASS} href={getFeatureHref(slug)} prefetch>
         <span aria-hidden="true" className="flex min-h-12 items-center">
           <FeatureMini slug={slug} />
         </span>

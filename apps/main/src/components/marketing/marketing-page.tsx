@@ -160,6 +160,7 @@ function Beat({ band, beat }: { band: boolean; beat: MarketingBeat }) {
             <Link
               className="hover:text-muted-foreground text-reading mt-4 inline-flex min-h-11 items-center gap-1 font-medium underline underline-offset-4"
               href={getMarketingHref(beat.link.slug)}
+              prefetch
             >
               {beat.link.label}
               <ChevronRightIcon aria-hidden="true" className="size-4" />
@@ -197,6 +198,7 @@ async function SiblingRows({ slugs }: { slugs: readonly MarketingSlug[] }) {
             <Link
               className="group/row hover:bg-muted/60 focus-visible:ring-ring/50 -mx-2 flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 outline-none focus-visible:ring-[3px]"
               href={getMarketingHref(slug)}
+              prefetch
             >
               {solution ? <SolutionTile slug={slug} /> : <FeatureTile slug={slug} />}
               <span className="flex min-w-0 flex-1 flex-col">

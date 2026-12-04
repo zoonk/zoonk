@@ -1,5 +1,8 @@
+import { instant } from "@next/playwright";
 import { prisma } from "@zoonk/db";
-import { expect, test } from "./fixtures";
+import { expectHydrated } from "@zoonk/e2e/hydration";
+import { type Page, expect, test } from "./fixtures";
+import { waitForStaticPagePrefetch } from "./full-prefetch";
 import { stopRuns } from "./generation-run";
 
 const DRAFT_URL = /\/start\?draft=(?<id>[0-9a-f-]{36})$/u;
@@ -92,4 +95,44 @@ test.describe("Solutions and features", () => {
 
     await expect(page).toHaveURL(/\/features\/mistake-review$/u);
   });
+
+  test("a feature picked from the Features menu on another feature shows at once", async ({
+    page,
+  }) => {
+    await page.goto("/features/study-plan");
+    await pickShortLessons(page);
+
+    await expect(page).toHaveURL(/\/features\/short-lessons$/u);
+  });
+
+  test("a feature picked from the Features menu on a solution shows at once", async ({ page }) => {
+    await page.goto("/solutions/exam-prep");
+    await pickShortLessons(page);
+
+    await expect(page).toHaveURL(/\/features\/short-lessons$/u);
+  });
 });
+
+/**
+ * Opening the menu shows its rows, which starts their prefetch; under `instant()` nothing the server
+ * renders at the click arrives, so the page must come whole from that prefetch.
+ */
+async function pickShortLessons(page: Page) {
+  const trigger = page.getByRole("button", { exact: true, name: "Features" });
+  await expectHydrated(trigger);
+
+  const prefetched = waitForStaticPagePrefetch(page, "/features/short-lessons");
+  await trigger.click();
+  await prefetched;
+
+  await instant(page, async () => {
+    await page
+      .locator("#features-menu")
+      .getByRole("link", { name: /^Short lessons/u })
+      .click();
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Short lessons, a few minutes each." }),
+    ).toBeVisible();
+  });
+}
