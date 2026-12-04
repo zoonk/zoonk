@@ -10,7 +10,7 @@ Fable and Astra debate at high ([models](models.md)). When only one family is av
 2. **First proposals:** each writes its first proposal without seeing the other's, so neither anchors on the other.
 3. **Rounds:** relay each one's latest proposal to the other verbatim. Each reply says what it accepts, gives each objection with its evidence, revises its proposal under the same headings, and ends with `AGREEMENT: yes` or `AGREEMENT: no` and what's still open. Rounds cross: each reply answers the other's previous round.
 4. **Sign-off:** once they're close, merge their proposals into one list and send it to both to sign. A point still open after a few rounds is the lead's call, listed with both sides, instead of another round. On flow, screens, copy and interaction, the Claude side's position stands unless the other shows a concrete learner harm (a bug, an accessibility failure, a broken rule); the data model, architecture and contracts need agreement.
-5. **Decide:** re-check the code claims the agreement rests on, name the assumptions it makes about learners and the user, settle the plan with your own recommendation and build it. The PR lists the plan's calls under **Judgment calls** ([make the call](../../AGENTS.md#scope-and-completion)).
+5. **Decide:** re-check the code claims the agreement rests on, name the assumptions it makes about learners and the user, settle the plan with your own recommendation and build it in the same task: needing a debate is never a reason to hand the change to another issue or PR. The PR lists the plan's calls under **Judgment calls** ([make the call](../../AGENTS.md#scope-and-completion)).
 
 ## What a debate about screens decides
 
