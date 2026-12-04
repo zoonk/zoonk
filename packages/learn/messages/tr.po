@@ -2691,12 +2691,11 @@ msgctxt "2QIwwq"
 msgid "The answers"
 msgstr "Cevaplar"
 
-#. Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start.
+#. Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start, and not a count of answers.
 #: src/checkpoints/checkpoint-review.tsx
-#: src/mock/mock-result-view.tsx
-msgctxt "2mUitd"
-msgid "Answers"
-msgstr "Cevaplar"
+msgctxt "xVvJB7"
+msgid "See answers"
+msgstr "Cevapları gör"
 
 #. Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.
 #: src/checkpoints/duel-aside.tsx
@@ -8587,6 +8586,11 @@ msgstr "Tahmini puan, <mono>0</mono> ile <mono>{max}</mono> arasında"
 msgctxt "xQAJsr"
 msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
 msgstr "En az bir bölümde yanıtını yazdığın için o bölümdeki konuşma becerin puan tahminine dahil edilmedi."
+
+#: src/mock/mock-result-view.tsx
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "Cevaplar"
 
 #: src/mock/mock-result-view.tsx
 msgctxt "InkuxH"

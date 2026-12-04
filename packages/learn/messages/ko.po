@@ -2691,12 +2691,11 @@ msgctxt "2QIwwq"
 msgid "The answers"
 msgstr "정답"
 
-#. Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start.
+#. Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start, and not a count of answers.
 #: src/checkpoints/checkpoint-review.tsx
-#: src/mock/mock-result-view.tsx
-msgctxt "2mUitd"
-msgid "Answers"
-msgstr "답변 수"
+msgctxt "xVvJB7"
+msgid "See answers"
+msgstr "정답 보기"
 
 #. Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.
 #: src/checkpoints/duel-aside.tsx
@@ -8587,6 +8586,11 @@ msgstr "예상 점수, <mono>0</mono>부터 <mono>{max}</mono>까지"
 msgctxt "xQAJsr"
 msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
 msgstr "글로 답한 과제가 있어서 그 과제에서 실제로 어떻게 말하는지는 예상 점수에 반영되지 않아요."
+
+#: src/mock/mock-result-view.tsx
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "답변 수"
 
 #: src/mock/mock-result-view.tsx
 msgctxt "InkuxH"

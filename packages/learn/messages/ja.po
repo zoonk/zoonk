@@ -2691,12 +2691,11 @@ msgctxt "2QIwwq"
 msgid "The answers"
 msgstr "答え"
 
-#. Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start.
+#. Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start, and not a count of answers.
 #: src/checkpoints/checkpoint-review.tsx
-#: src/mock/mock-result-view.tsx
-msgctxt "2mUitd"
-msgid "Answers"
-msgstr "回答数"
+msgctxt "xVvJB7"
+msgid "See answers"
+msgstr "答えを見る"
 
 #. Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.
 #: src/checkpoints/duel-aside.tsx
@@ -8587,6 +8586,11 @@ msgstr "推定スコア（<mono>0</mono>〜<mono>{max}</mono>）"
 msgctxt "xQAJsr"
 msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
 msgstr "文字で回答したタスクがあるため、そのタスクの話し方は推定スコアに反映されていません。"
+
+#: src/mock/mock-result-view.tsx
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "回答数"
 
 #: src/mock/mock-result-view.tsx
 msgctxt "InkuxH"

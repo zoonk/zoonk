@@ -2691,12 +2691,11 @@ msgctxt "2QIwwq"
 msgid "The answers"
 msgstr "Le risposte"
 
-#. Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start.
+#. Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start, and not a count of answers.
 #: src/checkpoints/checkpoint-review.tsx
-#: src/mock/mock-result-view.tsx
-msgctxt "2mUitd"
-msgid "Answers"
-msgstr "Risposte"
+msgctxt "xVvJB7"
+msgid "See answers"
+msgstr "Vedi le risposte"
 
 #. Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.
 #: src/checkpoints/duel-aside.tsx
@@ -8587,6 +8586,11 @@ msgstr "Punteggio stimato, da <mono>0</mono> a <mono>{max}</mono>"
 msgctxt "xQAJsr"
 msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
 msgstr "Hai risposto per iscritto ad almeno un compito, quindi per quella parte la stima non tiene conto di come parli."
+
+#: src/mock/mock-result-view.tsx
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "Risposte"
 
 #: src/mock/mock-result-view.tsx
 msgctxt "InkuxH"
