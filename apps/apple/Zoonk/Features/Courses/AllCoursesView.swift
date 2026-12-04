@@ -23,7 +23,7 @@ struct AllCoursesView: View {
       .listSectionMargins(.trailing, leadingPageMargin)
       .listSectionSpacing(.compact)
 
-      GoalStartEntry(part: .box, goal: $goal)
+      GoalStartEntry(part: .box, goal: $goal, example: goalExample)
         .listSectionMargins(.trailing, leadingPageMargin)
 
       if let counts = catalog.categoryCounts.value {
@@ -48,6 +48,16 @@ struct AllCoursesView: View {
       leadingPageMargin = $0
     }
     .loads(catalog.courses(category: category), catalog.categoryCounts)
+  }
+
+  private var goalExample: LocalizedStringResource {
+    Locale.current.language.languageCode?.identifier == "pt"
+      ? LocalizedStringResource("get ready for the ENEM in November", table: "Courses")
+      : LocalizedStringResource(
+        "become a data analyst by June", table: "Courses",
+        comment:
+          "An example goal a learner might type, short enough to fit on one line beside a button. In Brazilian Portuguese: “virar analista de dados até junho”."
+      )
   }
 
   private var hasCourses: Bool {
