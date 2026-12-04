@@ -96,6 +96,20 @@ describe("the scan on the reader's sheet", () => {
   });
 });
 
+const FILED: Finding = {
+  before: true,
+  id: "v3",
+  issue: 3413,
+  rule: "V3 one free line",
+  state: "issue",
+  text: "Two lines belong to nothing drawn",
+};
+
+async function retakenWith(finding: Finding) {
+  const retakes = { file: "earlier/today.png", read: { ...CLEAN, findings: [finding] } };
+  return capturedScreens([{ file: "today.png", read: undefined, retakes }]);
+}
+
 describe("recording a phone picture's read", () => {
   it("refuses a read with no scan answer for a phone picture, and takes a laptop's without one", async () => {
     const { folder, repository: root } = await capturedScreens([
@@ -179,6 +193,24 @@ describe("recording a phone picture's read", () => {
     const [item] = (await readManifest(folder)) ?? [];
 
     assert.equal(item && readOf(item)?.scan?.new, true);
+  });
+
+  it("counts a V3 finding the read before left on a retake, unless it closed as fixed", async () => {
+    const lines = ["Your plan covers every surah.", "10 questions"];
+
+    const read = async (finding: Finding) => {
+      const { repository: root } = await retakenWith(finding);
+      const { unsketched } = await writeReadingSheet({ root, sheet: join(root, "read") });
+      const counted = scans([{ file: unsketched, freeLines: lines }]);
+      return recordReads({ by: "reader", entries: [], root, scans: counted });
+    };
+
+    await read(FILED);
+
+    await assert.rejects(
+      read({ ...FILED, commit: "abc", state: "fixed" }),
+      /two or more free lines with no V3 finding/u,
+    );
   });
 
   it("takes a scan answer only whole: what the eye lands on, each free line and whether the screen is new", () => {

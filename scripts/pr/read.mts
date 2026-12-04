@@ -1,5 +1,12 @@
 import { readFile } from "node:fs/promises";
-import { type Finding, type Read, type Scan, readManifest, writeManifest } from "./media.mts";
+import {
+  type Finding,
+  type Read,
+  type Scan,
+  readManifest,
+  readOf,
+  writeManifest,
+} from "./media.mts";
 import { sha256Text } from "./provenance.mts";
 import { owedReads, readablePictures } from "./read-pictures.mts";
 
@@ -125,11 +132,13 @@ export async function readAnswers({
 
 function scanProblem({
   entries,
+  held,
   phones,
   root,
   scans,
 }: {
   entries: ReadFinding[];
+  held: string[];
   phones: string[];
   root: string;
   scans: ReadScan[];
@@ -161,7 +170,9 @@ function scanProblem({
   const uncounted = scans.flatMap(({ files, scan }) =>
     scan.freeLines.length > 1
       ? files.filter(
-          (id) => !entries.some(({ files: named, finding }) => named.includes(id) && isV3(finding)),
+          (id) =>
+            !held.includes(id) &&
+            !entries.some(({ files: named, finding }) => named.includes(id) && isV3(finding)),
         )
       : [],
   );
@@ -207,7 +218,15 @@ export async function recordReads({
   }
 
   const phones = owed.phones.map(({ id }) => id);
-  const problem = scanProblem({ entries, phones, root, scans });
+
+  // A V3 finding an earlier read left on the picture, unless closed as fixed, still counts its lines.
+  const held = unread.flatMap(({ id, item }) => {
+    const earlier = "retakes" in item ? (item.retakes?.read.findings ?? []) : [];
+    const kept = [...earlier, ...(readOf(item)?.findings ?? [])];
+    return kept.some((finding) => isV3(finding) && finding.state !== "fixed") ? [id] : [];
+  });
+
+  const problem = scanProblem({ entries, held, phones, root, scans });
 
   if (problem) {
     throw new Error(problem);
