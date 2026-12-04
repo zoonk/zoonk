@@ -50,13 +50,17 @@ struct PageVisit {
 
   func leaveAndComeBack() async throws {
     tabs.selected = 1
-    try await waitForTestCondition("The other tab did not appear") {
+    try await waitForTestCondition("The other tab did not appear: \(seen)") {
       !tabs.pageVisible && test.spoken(in: window).contains("Elsewhere")
     }
     tabs.selected = 0
-    try await waitForTestCondition("The page did not return") {
+    try await waitForTestCondition("The page did not return: \(seen)") {
       tabs.pageVisible && !test.spoken(in: window).contains("Elsewhere")
     }
+  }
+
+  private var seen: String {
+    "the page \(tabs.pageVisible ? "is" : "isn't") showing, \(test.spoken(in: window))"
   }
 }
 
