@@ -152,6 +152,7 @@ struct SuggestionLine<Mark: View, Summary: View, Action: View>: View {
     .padding(8)
     .frame(minHeight: 48)
     .panel()
+    .layoutBlock(.card)
   }
 }
 
