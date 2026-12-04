@@ -11,6 +11,7 @@
   "checkpoint_finishing": "82c95546b48eeae2df3d607ed9aa2b89d5537f82b80f1a9481e7002108171fdd",
   "checkpoint_he_won": "46104cdd440dde132efdf3e99c90e354a493726c0e7bcce43d96fcd6fa9c9b6a",
   "checkpoint_hit": "993d0936c8ba641052bf8c91cc7fbce6864c878f71420717b81a86c9eb558c22",
+  "checkpoint_lost_right_of": "74f4b4cb1dcea68a4f1dc93d0c75573bedc5c2bcd05d28d9c2d2b5d6b2d92060",
   "checkpoint_misses": "48274c5b4459d2ab34bf3b64103747301acde599f705621239f90d03b47058bf",
   "checkpoint_misses_value": "10c6a66dc986d1250d86b5a97fca9a3c01044d4ce651b643d45f70e4f433d586",
   "checkpoint_more_and_he_wins": "a2e46dab7c3348eebeaddcb68c0ad7f930f74f7305a63f802c6111b679daec95",
@@ -51,7 +52,6 @@
   "checkpoint_shield_broken": "9fe3d9cdb0b0cfce8d4a81edff3ed457eb5c5507cb86575c23b961ef4b3327bb",
   "checkpoint_shield_held": "2efe08f4f83b0ce7a77cc9082035941f31036e86f18cfa760d0252df858848cb",
   "checkpoint_shield_value": "2bfb4435800f2a64e31f38d622d98fb167d572f59e3b371f480982536debf892",
-  "checkpoint_to_win_of": "b23d5590aa58bb1ac550422e9c05c1ebe7e3bdc7fb31a19b38a30ad1ca382959",
   "checkpoint_trickster": "07ada7e0de2e939b2eb65ba0218b40a0dc0aacf50511e6f7acf60fbf62d32c13",
   "checkpoint_weekly": "17e3b6bd7379c9a7e8535c6873ad80a64a35c1e54ddf104a15ae9b5ef861c449",
   "checkpoint_weekly_done": "5262c56c44d6ba0dbca639fd9417cc1649c7cce278af999e72ae25a87c36e069",
@@ -157,10 +157,10 @@
         <item quantity="one">%1$d / %2$d doğru</item>
         <item quantity="other">%1$d / %2$d doğru</item>
     </plurals>
-    <!-- Under the shield of a lost quiz duel: the right answers the learner gave (%1$d), of the number needed to win (%2$d). -->
-    <plurals name="checkpoint_to_win_of">
-        <item quantity="one">Kazanmak için %1$d/%2$d doğru cevap</item>
-        <item quantity="other">Kazanmak için %1$d/%2$d doğru cevap</item>
+    <!-- Under a lost quiz duel's answer cells: the right answers the learner gave (%1$d), of the questions they answered (%2$d), then how many right answers win (%3$d). -->
+    <plurals name="checkpoint_lost_right_of">
+        <item quantity="one">%1$d / %2$d doğru, kazanmak için %3$d doğru</item>
+        <item quantity="other">%1$d / %2$d doğru, kazanmak için %3$d doğru</item>
     </plurals>
     <string name="checkpoint_rematch_won">Rövanşı kazandın</string>
     <string name="checkpoint_rematch_tomorrow">Yarın rövanş</string>

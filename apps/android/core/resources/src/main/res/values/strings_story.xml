@@ -15,6 +15,8 @@
     <string name="story_score">score</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">time</string>
+    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <string name="story_level_brain_power">%1$s Brain Power</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
         <item quantity="one">%d mistake fixed</item>

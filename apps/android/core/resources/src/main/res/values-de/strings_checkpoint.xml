@@ -11,6 +11,7 @@
   "checkpoint_finishing": "2b742328441edcc3b309603163ab988ef68cb173a331a1f005afcfe3e76edb51",
   "checkpoint_he_won": "5e6cfd35033fce6a262b2ce5c383874f31090d52cb836065d145f4247d8a62f9",
   "checkpoint_hit": "dff92405068e689e1d5d85235bcc2d108939d8e387224bc879ed251a0e47cd73",
+  "checkpoint_lost_right_of": "9b638aa99dfd5c6af88bb7559dc10da8fe3e9ca0bf73c314ecaad1dc88e30270",
   "checkpoint_misses": "771b0d6890159da2df3d007afd7311fe4d4558e65f111fa251cfbf8b4344f423",
   "checkpoint_misses_value": "3622100f9e0e44d6c76513ec5347d6deaa4ff4fcdd1c9c3f0c6421d2766018c0",
   "checkpoint_more_and_he_wins": "3d7c924444d9070d2582ac04a7cd9faa4c3f13b7654927bc6767a5809ac973f2",
@@ -51,7 +52,6 @@
   "checkpoint_shield_broken": "28237bb05cdb87658e3d431a632523f45e74ca2efbe71c4f703883237c01483f",
   "checkpoint_shield_held": "0b9faf0d5c92dedc9df91b533d9f03a59e486aac014a0d44de534e5981ad77d0",
   "checkpoint_shield_value": "d97ef526d06b445c7384fc00dd4c864259f7cffa21b94682b8815d9323401b21",
-  "checkpoint_to_win_of": "0191cc067b1f7766c9fdf8cb53a9ff69920414b1afb999105a8b3612e9479620",
   "checkpoint_trickster": "95f660f18cc19cc33c523513b868baa3d808212808e595d65bb858d9ee3429a8",
   "checkpoint_weekly": "06f46a9b4a7bbdaec6996563839926921a1edc3c96e6738c663c8f1b5ad2e818",
   "checkpoint_weekly_done": "bf8bffc75888769ddad56ed57b9ac6c8b5f65c75eb819e6490753d0e5bd71c93",
@@ -157,10 +157,10 @@
         <item quantity="one">%1$d von %2$d richtig</item>
         <item quantity="other">%1$d von %2$d richtig</item>
     </plurals>
-    <!-- Under the shield of a lost quiz duel: the right answers the learner gave (%1$d), of the number needed to win (%2$d). -->
-    <plurals name="checkpoint_to_win_of">
-        <item quantity="one">%1$d von %2$d zum Sieg</item>
-        <item quantity="other">%1$d von %2$d zum Sieg</item>
+    <!-- Under a lost quiz duel's answer cells: the right answers the learner gave (%1$d), of the questions they answered (%2$d), then how many right answers win (%3$d). -->
+    <plurals name="checkpoint_lost_right_of">
+        <item quantity="one">%1$d richtige Antwort von %2$d, %3$d zum Gewinnen</item>
+        <item quantity="other">%1$d richtige Antworten von %2$d, %3$d zum Gewinnen</item>
     </plurals>
     <string name="checkpoint_rematch_won">Noch einmal versucht und gewonnen</string>
     <string name="checkpoint_rematch_tomorrow">Morgen noch einmal antreten</string>

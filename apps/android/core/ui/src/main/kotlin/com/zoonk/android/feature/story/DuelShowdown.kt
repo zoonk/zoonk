@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -82,26 +81,16 @@ internal fun ColumnScope.DuelShowdown(
             if (beat.won) {
                 pluralStringResource(R.plurals.checkpoint_right_of, beat.correct, beat.correct, beat.answered)
             } else {
-                pluralStringResource(R.plurals.checkpoint_to_win_of, beat.correct, beat.correct, beat.passMark)
+                pluralStringResource(R.plurals.checkpoint_lost_right_of, beat.correct, beat.correct, beat.answered, beat.passMark)
             },
         ) {
-            if (beat.won) {
-                val ordered = beat.answers?.takeIf { answers -> answers.size == beat.answered && answers.count { it } == beat.correct }
-                val marks =
-                    List(beat.answered) { index ->
-                        val right = ordered?.get(index) ?: (index < beat.correct)
-                        if (right) AnswerMark.Right else AnswerMark.Empty
-                    }
-                AnswerMarks(marks, compact = true)
-            } else {
-                ShieldPlates(
-                    beat.correct,
-                    beat.passMark,
-                    Modifier.width(if (beat.brainPower > 0 && beat.badge) 96.dp else 144.dp),
-                    MeterSize.Band,
-                    spoken = false,
-                )
-            }
+            val ordered = beat.answers?.takeIf { answers -> answers.size == beat.answered && answers.count { it } == beat.correct }
+            val marks =
+                List(beat.answered) { index ->
+                    val right = ordered?.get(index) ?: (index < beat.correct)
+                    if (right) AnswerMark.Right else AnswerMark.Empty
+                }
+            AnswerMarks(marks, compact = true)
         }
         if (beat.badge) {
             StageReadout(stringResource(R.string.checkpoint_badge)) {

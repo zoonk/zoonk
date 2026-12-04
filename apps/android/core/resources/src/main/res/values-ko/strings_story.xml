@@ -12,6 +12,7 @@
   "story_kind_practice": "1683266bcba3f20c30fea6c9c7e53ed5c7c3a42229446f6d2ea0b313b27d5c14",
   "story_kind_review": "96df1d4f8b1e62bbbd56010d88cca613f46dbc236d54fd8d78fbc3bad120358e",
   "story_kind_writing": "97b823ebcd1e1fb74aff593b3e1fb17170bb40baee7f819282f910c1c0da5c47",
+  "story_level_brain_power": "b37b920475088150632513bf825fa2defa41a752f8494d1b25c36707aa848e42",
   "story_mission_done": "176d1d30491ef048fd2e3c7fe36f7dfe2def6546b3b28210c4e48f158817dceb",
   "story_missions_all_done": "9baeda16dc5b03550b89b11ce57fa1da9bbf3f77f5697e389b9052b2ccfe099f",
   "story_missions_done": "fbdbede9f8a569d5e279cd79fc830f9d2d7afe41803832dab45163cbe043069e",
@@ -39,6 +40,8 @@
     <string name="story_score">점수</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">시간</string>
+    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <string name="story_level_brain_power">두뇌력 %1$s</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
         <item quantity="other">실수 %d개 수정 완료</item>
