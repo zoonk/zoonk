@@ -253,9 +253,6 @@ private struct StoryLevelScreen: View {
 
   let level: StoryBeat.Level
 
-  /// Main's `StageLabel` at `lg:text-xl`.
-  private static let wideLabel = TypeStyle(size: 20, relativeTo: .title3, weight: .regular)
-
   var body: some View {
     Stage(
       title: LocalizedStringResource(
@@ -278,7 +275,7 @@ private struct StoryLevelScreen: View {
         } icon: {
           Image(systemName: "brain")
         }
-        .typeStyle(width == .regular && height == .regular ? Self.wideLabel : .reading)
+        .stageLabel()
         .foregroundStyle(.brainText)
       }
     }
@@ -294,28 +291,45 @@ private struct StoryEnergyScreen: View {
 
   /// The beat fills the last tenth it rose by.
   private static let step = 10
-  /// Main's `text-readout text-[4.5rem]` under the battery.
-  private static let number = TypeStyle(
-    size: 72, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
 
+  /// Drawn like the level beat: the battery, its name, then its number under it.
   var body: some View {
     Stage(
       title: LocalizedStringResource(
         "Energy", table: "Session", comment: "A story screen's title: Energy rose.")
     ) {
-      VStack(spacing: 16) {
-        EnergyBattery(
-          share: Double(energy.reached) / 100,
-          from: arrives ? Double(max(0, energy.reached - Self.step)) / 100 : nil, size: .object
-        )
-        .frame(width: height == .compact ? 96 : width == .regular ? 224 : 176)
-        Text(energy.reached, format: .number)
-          .typeStyle(Self.number)
-          .foregroundStyle(Color(.foreground))
-      }
+      EnergyBattery(
+        share: Double(energy.reached) / 100,
+        from: arrives ? Double(max(0, energy.reached - Self.step)) / 100 : nil, size: .object
+      )
+      .frame(width: height == .compact ? 96 : width == .regular ? 224 : 176)
     } readouts: {
-      EmptyView()
+      Text(
+        (Double(energy.reached) / 100).formatted(
+          .percent.precision(.fractionLength(0)).locale(.appLanguage))
+      )
+      .stageLabel()
+      .monospacedDigit()
+      .foregroundStyle(.mutedForeground)
     }
+  }
+}
+
+/// Main's `StageLabel`: the line under a stage's title, a step larger on a wide screen.
+private struct StageLabelStyle: ViewModifier {
+  @Environment(\.horizontalSizeClass) private var width
+  @Environment(\.verticalSizeClass) private var height
+
+  private static let wide = TypeStyle(size: 20, relativeTo: .title3, weight: .regular)
+
+  func body(content: Content) -> some View {
+    content.typeStyle(width == .regular && height == .regular ? Self.wide : .reading)
+  }
+}
+
+extension View {
+  fileprivate func stageLabel() -> some View {
+    modifier(StageLabelStyle())
   }
 }
 
