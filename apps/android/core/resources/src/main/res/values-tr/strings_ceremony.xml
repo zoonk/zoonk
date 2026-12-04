@@ -21,7 +21,8 @@
   "ceremony_not_now": "d4c1eb6257b4a0781cc5a4ba84124d36aebb202001e56f74f68c16a6c5c2d3c6",
   "ceremony_stage_adult": "a68029db6ba87a1b07159440b096a6f46815430abb6f3277810572763cfc7dbb",
   "ceremony_stage_young": "2fb54362c53565c081577ef21ed1e914f7787402dd03e21cb8f04342845abe64",
-  "ceremony_wear": "b74e80d2fa5c4b4b3963debfad610a59ab9dbb0ae977d260d2a154301b30825e"
+  "ceremony_wear": "b74e80d2fa5c4b4b3963debfad610a59ab9dbb0ae977d260d2a154301b30825e",
+  "ceremony_wearing": "16dda45738dec5657748917133d700959176b8f5de844cf9d35edd05ded4b6ae"
 }
 -->
 <resources>
@@ -52,4 +53,6 @@
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
     <string name="ceremony_wear">Tak</string>
     <string name="ceremony_not_now">Sonraya bırak</string>
+    <!-- Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark. -->
+    <string name="ceremony_wearing">Takıyor</string>
 </resources>

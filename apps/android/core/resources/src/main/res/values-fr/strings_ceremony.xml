@@ -21,7 +21,8 @@
   "ceremony_not_now": "54df31bd67ad39342cab53edb13716dc9b084ca4efb475d5ad63ba2c5625c09e",
   "ceremony_stage_adult": "61425a4464c46cadf4279f8680b8b116a11f6996195a468a78ae2698653bce55",
   "ceremony_stage_young": "8f3a7099d7e01e45b8daf6a9efbfb20bca983a60979a041c8b37404330863a91",
-  "ceremony_wear": "645da2c72fcf5c369bd21985592ebc53a1687416340381e097a9db0e64c500fa"
+  "ceremony_wear": "645da2c72fcf5c369bd21985592ebc53a1687416340381e097a9db0e64c500fa",
+  "ceremony_wearing": "091ab70cf0bfcf18ef18a0b4d6b00c40f27a692798fe1beb00b9ac47b0cd396a"
 }
 -->
 <resources>
@@ -52,4 +53,6 @@
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
     <string name="ceremony_wear">Les lui mettre</string>
     <string name="ceremony_not_now">Pas maintenant</string>
+    <!-- Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark. -->
+    <string name="ceremony_wearing">Portées</string>
 </resources>

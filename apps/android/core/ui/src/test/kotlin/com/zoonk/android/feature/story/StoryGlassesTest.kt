@@ -17,6 +17,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -80,6 +81,47 @@ class StoryGlassesTest {
         capture("glasses-save-failed-expanded-dark-font200")
         compose.onNodeWithText("Not now").performClick()
         compose.onNodeWithText("Lesson complete").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun wornGlassesShowTheChoiceWhenTheLearnerGoesBack() {
+        showGlasses { true }
+
+        compose.onNodeWithText("Wear them").performClick()
+        compose.onNodeWithText("Lesson complete").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Back").performClick()
+
+        compose.onNodeWithText("Wearing them").assertIsDisplayed()
+        compose.onAllNodesWithText("For winning your first challenge.").assertCountEquals(0)
+        capture("glasses-worn-phone")
+    }
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-night-xxhdpi")
+    fun wornGlassesShowTheChoiceInTheDark() {
+        showGlasses { true }
+
+        compose.onNodeWithText("Wear them").performClick()
+        compose.onNodeWithText("Lesson complete").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Back").performClick()
+
+        compose.onNodeWithText("Wearing them").assertIsDisplayed()
+        capture("glasses-worn-phone-dark")
+    }
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun glassesLeftForNowComeOffWhenTheLearnerGoesBack() {
+        showGlasses { error("Not now saves nothing") }
+
+        compose.onNodeWithText("Not now").performClick()
+        compose.onNodeWithText("Lesson complete").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Back").performClick()
+
+        compose.onNodeWithText("For winning your first challenge.").assertIsDisplayed()
+        compose.onAllNodesWithText("Wearing them").assertCountEquals(0)
+        capture("glasses-not-now-phone")
     }
 
     private fun showGlasses(save: suspend () -> Boolean) = compose.setContent { GlassesStory(save) }

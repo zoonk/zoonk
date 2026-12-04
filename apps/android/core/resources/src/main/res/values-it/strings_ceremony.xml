@@ -21,7 +21,8 @@
   "ceremony_not_now": "10f5bf513bfdc1300d60a26af640436a9024692cd65e093ed11b8ee24cee53fa",
   "ceremony_stage_adult": "1f6e3dced1d18c3360264c12f203d97a924fe358e1149ebac93cbe554bc077a8",
   "ceremony_stage_young": "9bc6c40230dafe4e07e8f0f34f802201d45b4f24640265282d0dd0c6e04065ce",
-  "ceremony_wear": "7407fce6dd4231b6b113ab3f375d9b5d9c0857c78c6b1748115cb2961c33e4f0"
+  "ceremony_wear": "7407fce6dd4231b6b113ab3f375d9b5d9c0857c78c6b1748115cb2961c33e4f0",
+  "ceremony_wearing": "8c5edfa6eb1276379550b8867f4e9572d1743858ff7688692da9159949057a74"
 }
 -->
 <resources>
@@ -52,4 +53,6 @@
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
     <string name="ceremony_wear">Faglieli indossare</string>
     <string name="ceremony_not_now">Non ora</string>
+    <!-- Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark. -->
+    <string name="ceremony_wearing">Li indossa</string>
 </resources>

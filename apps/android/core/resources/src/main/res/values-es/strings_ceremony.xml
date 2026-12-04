@@ -21,7 +21,8 @@
   "ceremony_not_now": "41c1c303ad2f2ea604e3a98455ef85f1eb2cea9644ad052764a05939c9c84451",
   "ceremony_stage_adult": "2a8dd9d7f61f4db25ad18e9371a0253010ae64fd3dcf654d48cbd3e762ef0e07",
   "ceremony_stage_young": "067d953c13acf8328784f086c4eeea59adeaac62fac0fb0bb8eb6cc02edc57bb",
-  "ceremony_wear": "32584307dbc96bebe6062ef1f18c9d9e798a5f44791ed3d1213ca37c6b66c4c5"
+  "ceremony_wear": "32584307dbc96bebe6062ef1f18c9d9e798a5f44791ed3d1213ca37c6b66c4c5",
+  "ceremony_wearing": "34e0416f70b75b28566a974778fffc0c10d05aa5df49c71c9f1ef2157f0d22b8"
 }
 -->
 <resources>
@@ -52,4 +53,6 @@
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
     <string name="ceremony_wear">Ponérselos</string>
     <string name="ceremony_not_now">Ahora no</string>
+    <!-- Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark. -->
+    <string name="ceremony_wearing">Los lleva puestos</string>
 </resources>

@@ -242,6 +242,7 @@ fun Story(
     }
 
     val position = index.coerceAtMost(last)
+    var worn by rememberSaveable { mutableStateOf(emptyMap<String, Boolean>()) }
     val arrives = remember(index, position, fresh) { fresh && position == index && drawn != position }
     SideEffect {
         index = position
@@ -302,6 +303,7 @@ fun Story(
                         beat = beat,
                         canGoBack = position > 0 || hasOpening,
                         onBack = { go(position - 1) },
+                        onChoose = { choice -> worn = worn + (beat.id to choice) },
                         onNext = { if (position < last) go(position + 1) else onDone?.invoke() },
                         busy = isLast && doneBusy,
                         lastActions = lastActions.takeIf { isLast },
@@ -338,7 +340,7 @@ fun Story(
                             }
 
                             is StoryBeat.Milestone -> {
-                                MilestoneScreen(beat, buddy, arrives)
+                                MilestoneScreen(beat, buddy, arrives, worn[beat.id])
                             }
 
                             is StoryBeat.Certificate -> {
@@ -372,6 +374,7 @@ private fun BeatBar(
     beat: StoryBeat,
     canGoBack: Boolean,
     onBack: () -> Unit,
+    onChoose: (worn: Boolean) -> Unit,
     onNext: () -> Unit,
     busy: Boolean,
     lastActions: (@Composable (main: Modifier) -> Unit)?,
@@ -388,7 +391,10 @@ private fun BeatBar(
     val wearFailed = wearingGlasses?.failure?.value != null
     if (wearingGlasses != null) {
         VisitOf(wearingGlasses.visit)
-        ActOn(wearingGlasses.saved) { leave() }
+        ActOn(wearingGlasses.saved) {
+            onChoose(true)
+            leave()
+        }
     }
 
     TaskActionBar {
@@ -399,7 +405,13 @@ private fun BeatBar(
         }
         TaskActions(back = { StepBackButton(onClick = onBack, enabled = canGoBack) }) { main ->
             if (choice != null) {
-                OutlinedButton(onClick = leave, enabled = !wearing) { Text(stringResource(R.string.ceremony_not_now)) }
+                OutlinedButton(
+                    onClick = {
+                        onChoose(false)
+                        leave()
+                    },
+                    enabled = !wearing,
+                ) { Text(stringResource(R.string.ceremony_not_now)) }
             }
             second?.invoke(beat)
             if (beat is StoryBeat.Certificate) {

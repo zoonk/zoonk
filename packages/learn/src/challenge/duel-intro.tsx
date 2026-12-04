@@ -12,7 +12,7 @@ import { Stage, StageKicker, StageLabel, StageObject, StageTitle } from "../_com
 import { TaskHeaderMenu } from "../_components/task-header";
 import { getShieldCracks } from "../checkpoints/duel-ending";
 import { TricksterArt } from "../checkpoints/trickster-art";
-import { TricksterShieldPlates } from "../checkpoints/trickster-shield";
+import { TricksterShieldPlates, TricksterShieldRings } from "../checkpoints/trickster-shield";
 import { TaskStudyBlockSkipItem, useStudyBlockSkip } from "../session/study-block-skip-menu";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { useChallengeScreen } from "./challenge-context";
@@ -81,15 +81,26 @@ function Shield() {
   const won = status === "done";
   const lost = status === "tried" ? (result?.correct ?? 0) : 0;
   const landed = won ? passMark : lost;
+  const chances = questions - passMark + 1;
+  const missed = result ? Math.min(result.total - result.correct, chances) : 0;
 
   return (
     <div className="flex w-full max-w-72 flex-col gap-2" data-slot="duel-intro-shield">
-      <TricksterShieldPlates
-        aria-hidden={landed === 0}
-        broken={landed}
-        segments={passMark}
-        size="band"
-      />
+      <div className="flex items-center gap-3">
+        <TricksterShieldPlates
+          aria-hidden={landed === 0}
+          broken={landed}
+          className="flex-1"
+          segments={passMark}
+          size="band"
+        />
+        <TricksterShieldRings
+          aria-hidden={missed === 0}
+          chances={chances}
+          misses={missed}
+          size="band"
+        />
+      </div>
 
       <p className="text-muted-foreground text-sm tabular-nums">
         {won && result
