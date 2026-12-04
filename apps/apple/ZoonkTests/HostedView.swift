@@ -11,8 +11,8 @@ extension XCTestCase {
     let window = UIWindow(windowScene: scene)
     window.rootViewController = UIHostingController(rootView: view.background(HostedLayoutProbe()))
     window.makeKeyAndVisible()
-    // The scene keeps every window it was given, and a hidden page's tasks keep running, so without
-    // this every earlier test's page would still be working on the main thread late in the suite.
+    // The scene keeps every window it was given, and hiding one leaves its page's tasks running, so
+    // the window gives up its page and leaves the scene.
     addTeardownBlock {
       window.rootViewController?.dismiss(animated: false)
       window.isHidden = true
