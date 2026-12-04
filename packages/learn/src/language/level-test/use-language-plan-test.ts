@@ -156,21 +156,43 @@ function useLevelTestOut({
   };
 }
 
+/** Only an offer the learner didn't ask past, or a question, shows before the visit's read. */
+function getFirstPhase({
+  asked,
+  initial,
+  surface,
+}: {
+  asked: boolean;
+  initial?: LanguageLevelTestView | null;
+  surface: LevelTestHost["surface"];
+}): LevelTestPhase {
+  const first = initial ? toOpenedLevelTestPhase({ surface, view: initial }) : null;
+
+  if (first?.kind === "test" || (first?.kind === "offer" && !asked)) {
+    return first;
+  }
+
+  return { kind: "loading" };
+}
+
 export function useLanguagePlanTest({
   actions,
   analytics,
   host,
+  initial,
   onLeave,
 }: {
   actions: LanguagePlanTestActions;
   analytics: Pick<TestAnalytics, "markOpened" | "markStarted">;
   host: LevelTestHost;
+  /** Where the test stood when the page was rendered, shown until this visit's read lands. */
+  initial?: LanguageLevelTestView | null;
   /** Leaves the test: onboarding goes on with setup, the Plan is read again. False when it didn't. */
   onLeave: () => Promise<boolean>;
 }) {
   const { surface } = host;
   const asked = host.surface === "onboarding" && host.mode === "direct";
-  const [phase, setPhase] = useState<LevelTestPhase>({ kind: "loading" });
+  const [phase, setPhase] = useState(() => getFirstPhase({ asked, initial, surface }));
   const [bank, setBank] = useState<BankWait>(INITIAL_BANK_WAIT);
 
   const finish = async (attemptId: string) => {

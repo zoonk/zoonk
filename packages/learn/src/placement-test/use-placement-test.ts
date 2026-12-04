@@ -45,11 +45,30 @@ function countFailure({
 
 type OpenAttempt = { id: string };
 
+function getFirstPhase({
+  canStart,
+  initial,
+  offered,
+  surface,
+}: {
+  canStart: boolean;
+  initial?: PlacementOutcome | null;
+  offered: boolean;
+  surface: PlacementTestHost["surface"];
+}): PlacementTestPhase {
+  if (initial) {
+    return toPlacementTestPhase({ canStart, outcome: initial, surface });
+  }
+
+  return { kind: offered ? "offer" : "loading" };
+}
+
 export function usePlacementTest({
   actions,
   analytics,
   canStart,
   host,
+  initial,
   onLeave,
   run: build,
 }: {
@@ -57,6 +76,8 @@ export function usePlacementTest({
   analytics: Pick<TestAnalytics, "markOpened" | "markStarted">;
   canStart: boolean;
   host: PlacementTestHost;
+  /** Where the test stood when the page was rendered, shown until this visit's read lands. */
+  initial?: PlacementOutcome | null;
   /** Leaves the test: onboarding goes on with setup, the Plan is read again. False when it didn't. */
   onLeave: (attemptId?: string) => Promise<boolean>;
   /** The run building the course, in onboarding: a wait for it stops checking once it stops. */
@@ -66,7 +87,7 @@ export function usePlacementTest({
   const direct = host.surface === "onboarding" && host.mode === "direct";
 
   const offered = host.surface === "onboarding" && host.mode === "offer";
-  const [phase, setPhase] = useState<PlacementTestPhase>({ kind: offered ? "offer" : "loading" });
+  const [phase, setPhase] = useState(() => getFirstPhase({ canStart, initial, offered, surface }));
   const waiting = phase.kind === "waiting" ? phase : null;
 
   /**

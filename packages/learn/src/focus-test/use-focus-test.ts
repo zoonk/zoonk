@@ -27,10 +27,23 @@ function countFailure({
     : current;
 }
 
+/** A test the learner asked for starts as it opens, so it shows no invitation first. */
+function getFirstPhase({
+  asked,
+  initial,
+}: {
+  asked: boolean;
+  initial?: PlacementOutcome | null;
+}): FocusTestPhase {
+  const first = initial ? toFocusTestPhase({ opening: true, outcome: initial }) : null;
+  return first && !(first.kind === "invitation" && asked) ? first : { kind: "loading" };
+}
+
 export function useFocusTest({
   actions,
   analytics,
   asked,
+  initial,
   onDone,
   run: build,
 }: {
@@ -38,10 +51,12 @@ export function useFocusTest({
   analytics: Pick<TestAnalytics, "markOpened" | "markStarted">;
   /** The learner asked for the test on the screen that led here, so it starts as it opens. */
   asked: boolean;
+  /** Where the test stood when the page was rendered, shown until this visit's read lands. */
+  initial?: PlacementOutcome | null;
   onDone: () => Promise<boolean>;
   run: GenerationRun | null;
 }) {
-  const [phase, setPhase] = useState<FocusTestPhase>({ kind: "loading" });
+  const [phase, setPhase] = useState(() => getFirstPhase({ asked, initial }));
   const waiting = phase.kind === "waiting" ? phase : null;
   const leave = () => onDone().catch(() => false);
   const arrived = waiting?.arrived;

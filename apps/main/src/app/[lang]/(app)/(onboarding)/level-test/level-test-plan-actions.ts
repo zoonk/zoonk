@@ -2,7 +2,6 @@
 
 import { finishLanguageLevelTest } from "@zoonk/core/language/level-test/finish-language-level-test";
 import { finishLanguageLevelTestOut } from "@zoonk/core/language/level-test/finish-language-level-test-out";
-import { getLanguageLevelTest } from "@zoonk/core/language/level-test/get-language-level-test";
 import {
   type LanguageLevelTestOutResult,
   answerLanguageLevelTestOut,
@@ -16,10 +15,9 @@ import {
   levelTestOutLevelSchema,
 } from "@zoonk/core/language/level-test/level-test-contract";
 import { levelTestOutAnswerSchema } from "@zoonk/core/language/level-test/level-test-out-contract";
-import { readLevelTestAttempts } from "@zoonk/core/language/level-test/read-level-test-summary";
 import { startLanguageLevelTest } from "@zoonk/core/language/level-test/start-language-level-test";
-import { getOwnedGoal } from "@zoonk/core/learner/get-owned-goal";
 import { isUuid } from "@zoonk/utils/uuid";
+import { readLevelTestView } from "./level-test-view";
 
 type TestOutView = Extract<LanguageLevelTestOutResult, { status: "ready" }>["test"];
 
@@ -63,19 +61,7 @@ export async function finishLevelTestAttemptAction(
 export async function getLevelTestAttemptAction(
   goalId: string,
 ): Promise<LanguageLevelTestView | null> {
-  if (!isUuid(goalId)) {
-    return null;
-  }
-
-  const owned = await getOwnedGoal(goalId);
-
-  if (owned.status !== "ready") {
-    return null;
-  }
-
-  const attemptId = readLevelTestAttempts(owned.goal).attempt?.attemptId;
-  const result = await getLanguageLevelTest(goalId, attemptId);
-  return result.status === "ready" ? result.test : null;
+  return readLevelTestView(goalId);
 }
 
 export async function startLevelTestOutAction(

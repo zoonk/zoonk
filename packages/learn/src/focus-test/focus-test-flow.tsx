@@ -2,7 +2,11 @@
 
 import { useExtracted } from "next-intl";
 import { type GenerationRun } from "../generation/generation-run";
-import { type OnboardingActions, type PlacementAnswer } from "../onboarding/onboarding-actions";
+import {
+  type OnboardingActions,
+  type PlacementAnswer,
+  type PlacementOutcome,
+} from "../onboarding/onboarding-actions";
 import { OnboardingTask } from "../onboarding/onboarding-frame";
 import { PlacementQuestionScreen } from "../onboarding/steps/placement-question";
 import { PlacementUnavailable } from "../onboarding/steps/placement-screens";
@@ -64,6 +68,7 @@ export function FocusTestFlow({
   goalId,
   host,
   firstLessonTitle = null,
+  initial,
   onDone,
   plan = null,
   readWarmUp,
@@ -76,6 +81,8 @@ export function FocusTestFlow({
   goalId: string;
   host: FocusTestHost;
   firstLessonTitle?: string | null;
+  /** Where the test stood when the page was rendered, so a tap shows it at once. */
+  initial?: PlacementOutcome | null;
   /** Leaves the test: onboarding saves its step, a plan goes back to it. False when it didn't. */
   onDone: () => Promise<boolean>;
   plan?: FocusTestPlanActions | null;
@@ -85,7 +92,7 @@ export function FocusTestFlow({
   subject: string;
 }) {
   const analytics = useTestAnalytics({ goalId, surface: host, test: "focus" });
-  const test = useFocusTest({ actions, analytics, asked, onDone, run });
+  const test = useFocusTest({ actions, analytics, asked, initial, onDone, run });
   const { failed, phase, pressed } = test;
   const onboarding = host === "onboarding";
   const sitting = phase.kind === "question" ? phase.sitting : null;
