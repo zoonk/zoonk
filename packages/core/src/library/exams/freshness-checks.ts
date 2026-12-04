@@ -1,9 +1,10 @@
 import "server-only";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { owesSourceNotice } from "../sources/unnoticed-changes";
 import { type FreshnessTarget } from "./check-freshness";
-import { type FreshnessCommandAccess, getFreshnessCommandAccess } from "./freshness-access";
+import { type FreshnessCommandAccess, approveFreshnessCommand } from "./freshness-access";
 
 const SWEEP_INTERVAL_MS = MS_PER_DAY;
 const MAX_DUE_TARGETS = 200;
@@ -42,12 +43,16 @@ export async function scheduleFreshnessChecks({
   ]);
 }
 
-export async function stopFreshnessChecks(
-  target: FreshnessTarget,
-): Promise<FreshnessCommandAccess> {
-  const access = await getFreshnessCommandAccess(target);
+export async function stopFreshnessChecks({
+  approval,
+  target,
+}: {
+  approval?: PasskeyAssertion;
+  target: FreshnessTarget;
+}): Promise<FreshnessCommandAccess> {
+  const access = await approveFreshnessCommand({ approval, command: "stop", target });
 
-  if (access !== "ready") {
+  if (access.status !== "ready") {
     return access;
   }
 

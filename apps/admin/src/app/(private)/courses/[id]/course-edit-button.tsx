@@ -1,5 +1,6 @@
 "use client";
 
+import { submitWithPasskey } from "@/lib/submit-with-passkey";
 import { type AdminActionState, useAdminActionState } from "@/lib/use-admin-action-state";
 import { type Course } from "@zoonk/db";
 import { Button } from "@zoonk/ui/components/button";
@@ -50,7 +51,7 @@ function CourseEditForm({ course, onSaved }: { course: EditedCourse; onSaved: ()
 
   const [state, formAction] = useAdminActionState<AdminActionState>({
     action: async (previous, formData) => {
-      const { error } = await updateCourseAction(formData);
+      const { error } = await submitWithPasskey(updateCourseAction, formData);
 
       if (!error) {
         onSaved();

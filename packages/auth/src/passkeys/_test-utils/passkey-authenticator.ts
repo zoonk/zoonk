@@ -38,11 +38,13 @@ export function signApproval({
   challenge,
   key,
   origin = PASSKEY_APPROVAL_ORIGIN,
+  rpId = PASSKEY_RP_ID,
   userVerified = true,
 }: {
   challenge: string;
   key: RestoreKeyAuthenticator;
   origin?: string;
+  rpId?: string;
   userVerified?: boolean;
 }): PasskeyAssertion {
   const json = makeAssertionJson({
@@ -50,7 +52,7 @@ export function signApproval({
     flags: userVerified ? VERIFIED_FLAGS : PRESENT_ONLY_FLAGS,
     key,
     origin,
-    rpId: PASSKEY_RP_ID,
+    rpId,
   });
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the authenticator writes this shape

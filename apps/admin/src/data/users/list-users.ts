@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { findUserActiveSubscription } from "@/data/users/find-active-subscription";
 import { type UserSort } from "@/lib/user-sort";
+import { findUserActiveSubscription } from "@zoonk/core/subscriptions/find-user-active-subscription";
 import { getUserSearchWhere } from "@zoonk/core/users/user-search";
 import { type Subscription, prisma } from "@zoonk/db";
 

@@ -1,9 +1,8 @@
 import { prisma, sql } from "@zoonk/db";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
-import { mockAdminSession } from "../../_test-utils/mock-session";
+import { approvalFor, signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { setSkillsPrerequisites } from "./create-skill";
 import { mergeSkillForAdmin } from "./merge-skill";
 
@@ -14,17 +13,25 @@ describe("concurrent merges joined by a prerequisite", () => {
   it.each(Array.from({ length: 10 }, (_, index) => index))(
     "completes both connected merges without a deadlock (%i)",
     async () => {
-      const [first, firstSurvivor, second, secondSurvivor, admin] = await Promise.all([
+      const [first, firstSurvivor, second, secondSurvivor] = await Promise.all([
         skillFixture(),
         skillFixture(),
         skillFixture(),
         skillFixture(),
-        userFixture({ role: "admin" }),
       ]);
 
       await skillPrerequisiteFixture({ prerequisiteId: second.id, skillId: first.id });
 
-      mockAdminSession(admin.id);
+      const { key: staffKey } = await signInStaffWithPasskey();
+
+      const [firstApproval, secondApproval] = await Promise.all(
+        [
+          { duplicateId: first.id, survivorId: firstSurvivor.id },
+          { duplicateId: second.id, survivorId: secondSurvivor.id },
+        ].map((skills) =>
+          approvalFor(staffKey, (approval) => mergeSkillForAdmin({ ...skills, approval })),
+        ),
+      );
 
       const key = crypto.randomUUID();
       const trigger = `merge_gate_${key.replaceAll("-", "")}`;
@@ -53,8 +60,16 @@ describe("concurrent merges joined by a prerequisite", () => {
       const pid = await held.promise;
 
       const outcomes = Promise.allSettled([
-        mergeSkillForAdmin({ duplicateId: first.id, survivorId: firstSurvivor.id }),
-        mergeSkillForAdmin({ duplicateId: second.id, survivorId: secondSurvivor.id }),
+        mergeSkillForAdmin({
+          approval: firstApproval,
+          duplicateId: first.id,
+          survivorId: firstSurvivor.id,
+        }),
+        mergeSkillForAdmin({
+          approval: secondApproval,
+          duplicateId: second.id,
+          survivorId: secondSurvivor.id,
+        }),
       ]);
 
       try {

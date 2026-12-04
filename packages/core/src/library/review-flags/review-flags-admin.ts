@@ -1,6 +1,8 @@
 import "server-only";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { type StaffWriteHold, approveStaffWrite } from "../../staff/staff-write-approval";
 import { getAdminAccess } from "../../users/get-admin-access";
 
 type AdminFlagResult<T> =
@@ -34,13 +36,18 @@ export async function dismissReviewFlagForAdmin(flagId: string): Promise<AdminFl
   return { status: "ready" };
 }
 
-export async function getOpenReviewFlagForAdmin(
-  flagId: string,
-): Promise<AdminFlagResult<{ flagId: string }>> {
-  const access = await getAdminAccess();
+/** The open flag a rewrite may start for, once a staff passkey approved rewriting it. */
+export async function approveReviewFlagRewrite({
+  approval,
+  flagId,
+}: {
+  approval?: PasskeyAssertion;
+  flagId: string;
+}): Promise<AdminFlagResult<{ flagId: string }> | StaffWriteHold> {
+  const gate = await approveStaffWrite({ approval, write: { flagId, kind: "rewriteReviewFlag" } });
 
-  if (access !== "ready") {
-    return { status: access };
+  if (gate.status !== "ready") {
+    return gate;
   }
 
   const flag = isUuid(flagId)

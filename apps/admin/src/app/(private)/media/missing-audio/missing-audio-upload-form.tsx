@@ -1,13 +1,14 @@
 "use client";
 
 import { AdminActionSubmitButton } from "@/components/admin-action-submit-button";
+import { submitWithPasskey } from "@/lib/submit-with-passkey";
 import { useAdminActionState } from "@/lib/use-admin-action-state";
+import { type MissingAudioResourceKind } from "@zoonk/core/staff/missing-audio";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { UploadIcon } from "lucide-react";
 import { useState } from "react";
 import {
-  type MissingAudioResourceKind,
   type UploadMissingAudioState,
   uploadMissingAudioAction,
 } from "./_actions/upload-missing-audio";
@@ -27,7 +28,10 @@ export function MissingAudioUploadForm({
 
   const [state, formAction] = useAdminActionState<UploadMissingAudioState>({
     action: async (previous, formData) => {
-      const next = await uploadMissingAudioAction(previous, formData);
+      const next = await submitWithPasskey(
+        (data: FormData) => uploadMissingAudioAction(previous, data),
+        formData,
+      );
 
       if (next.status === "success") {
         showSuccessToast("Uploaded.");

@@ -2,6 +2,7 @@ import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { lessonRegenerationRequestSchema } from "@/lib/openapi/schemas/lesson-regenerations";
 import { readBody } from "@/lib/request-input";
+import { isStaffWriteHold, staffWriteHoldResponse } from "@/lib/staff-approval";
 import { startOnce } from "@/workflows/_shared/run-token";
 import { getLessonContentHookToken } from "@/workflows/lessons/lesson-content-result";
 import { lessonContentWorkflow } from "@/workflows/lessons/lesson-content-workflow";
@@ -24,6 +25,10 @@ async function createLessonRegeneration(request: NextRequest) {
   const parsed = await readBody(request, lessonRegenerationRequestSchema);
 
   const result = await pullLessonsForRegeneration(parsed);
+
+  if (isStaffWriteHold(result)) {
+    return staffWriteHoldResponse(result);
+  }
 
   if (result.status !== "pulled") {
     return refusedRegeneration(result.status);

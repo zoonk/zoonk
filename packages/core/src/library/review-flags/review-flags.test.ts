@@ -10,13 +10,15 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it } from "vitest";
+import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
+import { withApproval } from "../../_test-utils/staff-approval";
 import { keyChecked } from "../items/_test-utils/generated-items";
 import { saveLessonContent } from "../lessons/_utils/save-lesson-content";
 import { createSourceChangeNotice } from "../sources/content-review-flags";
 import { recordSourceChangeNotice } from "../sources/source-change-notices";
 import { prepareFlaggedContent } from "./flagged-content";
-import { dismissReviewFlagForAdmin, getOpenReviewFlagForAdmin } from "./review-flags-admin";
+import { approveReviewFlagRewrite, dismissReviewFlagForAdmin } from "./review-flags-admin";
 import { replaceFlaggedDrills } from "./rewrite-flagged-drills";
 
 const LAW_TEXT = [
@@ -376,11 +378,16 @@ describe("review flags in admin", () => {
     });
 
     mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
 
-    await expect(getOpenReviewFlagForAdmin(flag.id)).resolves.toStrictEqual({
-      flagId: flag.id,
-      status: "ready",
+    const rewrite = () =>
+      withApproval(key, (approval) => approveReviewFlagRewrite({ approval, flagId: flag.id }));
+
+    await expect(approveReviewFlagRewrite({ flagId: flag.id })).resolves.toMatchObject({
+      status: "approvalNeeded",
     });
+
+    await expect(rewrite()).resolves.toStrictEqual({ flagId: flag.id, status: "ready" });
 
     await expect(dismissReviewFlagForAdmin(flag.id)).resolves.toStrictEqual({ status: "ready" });
 
@@ -388,6 +395,6 @@ describe("review flags in admin", () => {
       prisma.contentReviewFlag.findUniqueOrThrow({ where: { id: flag.id } }),
     ).resolves.toMatchObject({ status: "dismissed" });
 
-    await expect(getOpenReviewFlagForAdmin(flag.id)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(rewrite()).resolves.toStrictEqual({ status: "notFound" });
   });
 });

@@ -1,19 +1,29 @@
 import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { reviewFlagPathParamsSchema } from "@/lib/openapi/schemas/review-flags";
-import { readPathParams } from "@/lib/request-input";
+import {
+  reviewFlagPathParamsSchema,
+  reviewFlagRewriteRequestSchema,
+} from "@/lib/openapi/schemas/review-flags";
+import { readBody, readPathParams } from "@/lib/request-input";
+import { isStaffWriteHold, staffWriteHoldResponse } from "@/lib/staff-approval";
 import { startOnce } from "@/workflows/_shared/run-token";
 import { flaggedContentWorkflow } from "@/workflows/review-flags/flagged-content-workflow";
-import { getOpenReviewFlagForAdmin } from "@zoonk/core/library/review-flags/review-flags-admin";
+import { approveReviewFlagRewrite } from "@zoonk/core/library/review-flags/review-flags-admin";
 import { NextResponse } from "next/server";
 
 async function createReviewFlagRewrite(
-  _request: Request,
+  request: Request,
   context: RouteContext<"/v1/library/review-flags/[flagId]/rewrites">,
 ) {
   const path = await readPathParams(context, reviewFlagPathParamsSchema);
 
-  const result = await getOpenReviewFlagForAdmin(path.flagId);
+  const { approval } = await readBody(request, reviewFlagRewriteRequestSchema, { emptyBody: {} });
+
+  const result = await approveReviewFlagRewrite({ approval, flagId: path.flagId });
+
+  if (isStaffWriteHold(result)) {
+    return staffWriteHoldResponse(result);
+  }
 
   if (result.status === "unauthorized") {
     return errors.unauthorized();

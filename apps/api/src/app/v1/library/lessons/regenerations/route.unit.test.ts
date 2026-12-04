@@ -60,6 +60,8 @@ describe("POST /v1/library/lessons/regenerations", () => {
     [{ status: "unauthorized" as const }, 401, "UNAUTHORIZED"],
     [{ status: "forbidden" as const }, 403, "FORBIDDEN"],
     [{ status: "invalid" as const }, 400, "BAD_REQUEST"],
+    [{ status: "needsPasskey" as const }, 403, "PASSKEY_REQUIRED"],
+    [{ status: "approvalRefused" as const }, 403, "PASSKEY_APPROVAL_REFUSED"],
   ])("maps %o to HTTP %i", async (result, status, code) => {
     vi.mocked(pullLessonsForRegeneration).mockResolvedValue(result);
 
@@ -67,6 +69,24 @@ describe("POST /v1/library/lessons/regenerations", () => {
 
     expect(response.status).toBe(status);
     await expect(response.json()).resolves.toMatchObject({ error: { code } });
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it("answers 428 with the challenge a staff passkey signs before any lesson is pulled", async () => {
+    const options = {
+      allowCredentials: [],
+      challenge: "challenge",
+      rpId: "localhost",
+      timeout: 300_000,
+      userVerification: "required" as const,
+    };
+
+    vi.mocked(pullLessonsForRegeneration).mockResolvedValue({ options, status: "approvalNeeded" });
+
+    const response = await createLessonRegeneration(regenerationRequest({ model: "any" }));
+
+    expect(response.status).toBe(428);
+    await expect(response.json()).resolves.toStrictEqual({ options, status: "approvalNeeded" });
     expect(start).not.toHaveBeenCalled();
   });
 });

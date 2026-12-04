@@ -7,7 +7,9 @@ import {
   isCliAccessTokenActive,
   refreshCliLogin,
 } from "../../../auth/src/_test-utils/cli-tokens";
+import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
+import { withApproval } from "../_test-utils/staff-approval";
 import { revokeCliLoginsForAdmin } from "./revoke-cli-logins";
 
 describe(revokeCliLoginsForAdmin, () => {
@@ -20,10 +22,13 @@ describe(revokeCliLoginsForAdmin, () => {
     const lost = await cliTokenFixture({ user: person });
     const otherMachine = await cliTokenFixture({ user: person });
     mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
 
     const renewed = await refreshCliLogin(String(lost.refreshToken));
 
-    await expect(revokeCliLoginsForAdmin(person.id)).resolves.toStrictEqual({ status: "ready" });
+    await expect(
+      withApproval(key, (approval) => revokeCliLoginsForAdmin({ approval, userId: person.id })),
+    ).resolves.toStrictEqual({ status: "ready" });
 
     await expect(
       Promise.all(
@@ -52,8 +57,9 @@ describe(revokeCliLoginsForAdmin, () => {
     await cliTokenFixture({ user: person });
     const theirs = await cliTokenFixture({ user: someoneElse });
     mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
 
-    await revokeCliLoginsForAdmin(person.id);
+    await withApproval(key, (approval) => revokeCliLoginsForAdmin({ approval, userId: person.id }));
 
     await expect(isCliAccessTokenActive(theirs.accessToken)).resolves.toBe(true);
 
@@ -69,13 +75,13 @@ describe(revokeCliLoginsForAdmin, () => {
 
     mockSession(learner.id);
 
-    await expect(revokeCliLoginsForAdmin(person.id)).resolves.toStrictEqual({
+    await expect(revokeCliLoginsForAdmin({ userId: person.id })).resolves.toStrictEqual({
       status: "forbidden",
     });
 
     mockSession(null);
 
-    await expect(revokeCliLoginsForAdmin(person.id)).resolves.toStrictEqual({
+    await expect(revokeCliLoginsForAdmin({ userId: person.id })).resolves.toStrictEqual({
       status: "unauthorized",
     });
 
@@ -85,14 +91,17 @@ describe(revokeCliLoginsForAdmin, () => {
   it("says when there's no login to end", async () => {
     const admin = await userFixture({ role: "admin" });
     mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
 
-    await expect(revokeCliLoginsForAdmin("not-an-id")).resolves.toStrictEqual({
-      status: "notFound",
-    });
+    await expect(
+      withApproval(key, (approval) => revokeCliLoginsForAdmin({ approval, userId: "not-an-id" })),
+    ).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(revokeCliLoginsForAdmin(randomUUID())).resolves.toStrictEqual({
-      status: "notFound",
-    });
+    const missingId = randomUUID();
+
+    await expect(
+      withApproval(key, (approval) => revokeCliLoginsForAdmin({ approval, userId: missingId })),
+    ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(prisma.oauthRefreshToken.count({ where: { userId: admin.id } })).resolves.toBe(0);
   });

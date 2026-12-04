@@ -11,7 +11,9 @@ import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-conte
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockAdminSession } from "../../_test-utils/mock-session";
+import { withApproval } from "../../_test-utils/staff-approval";
 import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
 import { findTeachingLessonIds } from "../../mistakes/drill-lessons";
 import { findMistakeLessons } from "../../mistakes/mistake-lessons";
@@ -90,9 +92,12 @@ describe("second takes across skill merges", () => {
       const source = await firstLesson({ skillId: duplicate.id });
       const lessonId = (await ensureSecondTake({ skillId: duplicate.id, userId: admin.id }))!;
       mockAdminSession(admin.id);
+      const key = await passkeyFixture(admin.id);
 
       const merge = () =>
-        mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id });
+        withApproval(key, (approval) =>
+          mergeSkillForAdmin({ approval, duplicateId: duplicate.id, survivorId: survivor.id }),
+        );
 
       if (duringRead) {
         const readSource = sources.findSecondTakeSource;
@@ -139,7 +144,11 @@ describe("second takes across skill merges", () => {
     await firstLesson({ skillId: duplicate.id });
     const lesson = await writtenTake(duplicate.id);
     mockAdminSession(admin.id);
-    await mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id });
+    const key = await passkeyFixture(admin.id);
+
+    await withApproval(key, (approval) =>
+      mergeSkillForAdmin({ approval, duplicateId: duplicate.id, survivorId: survivor.id }),
+    );
 
     const lessons = await findSecondTakes({ skillIds: [survivor.id], userId: admin.id });
 
@@ -160,7 +169,12 @@ describe("second takes across skill merges", () => {
     ]);
 
     mockAdminSession(admin.id);
-    await mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id });
+
+    const key = await passkeyFixture(admin.id);
+
+    await withApproval(key, (approval) =>
+      mergeSkillForAdmin({ approval, duplicateId: duplicate.id, survivorId: survivor.id }),
+    );
 
     await expect(
       prisma.lesson.findUniqueOrThrow({ where: { id: discarded.id } }),
@@ -191,7 +205,12 @@ describe("second takes across skill merges", () => {
       ]);
 
       mockAdminSession(admin.id);
-      await mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id });
+
+      const key = await passkeyFixture(admin.id);
+
+      await withApproval(key, (approval) =>
+        mergeSkillForAdmin({ approval, duplicateId: duplicate.id, survivorId: survivor.id }),
+      );
 
       const lessons = await findSecondTakes({ skillIds: [survivor.id], userId: admin.id });
       expect(lessons.get(survivor.id)?.lessonId).toBe(written.id);

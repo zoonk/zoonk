@@ -1,22 +1,30 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
+import { holdOutcome, isStaffWriteHold, readApproval } from "@/lib/staff-approval";
+import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
 import { resetExamSkillGraphForAdmin } from "@zoonk/core/library/curriculum/exam-skill-graph-reset";
 import { parseFormField } from "@zoonk/utils/form";
 import { revalidatePath } from "next/cache";
 
-export async function resetExamSkillGraphAction(
-  formData: FormData,
-): Promise<{ error: string | null }> {
+export async function resetExamSkillGraphAction(formData: FormData): Promise<StaffWriteOutcome> {
   await assertAdmin();
 
   const examBlueprintId = parseFormField(formData, "examBlueprintId") ?? "";
-  const result = await resetExamSkillGraphForAdmin({ examBlueprintId });
+
+  const result = await resetExamSkillGraphForAdmin({
+    approval: readApproval(formData),
+    examBlueprintId,
+  });
+
+  if (isStaffWriteHold(result)) {
+    return holdOutcome(result);
+  }
 
   if (result.status !== "reset") {
-    return { error: "This exam has no skill graph to reset." };
+    return { approval: null, error: "This exam has no skill graph to reset." };
   }
 
   revalidatePath(`/exams/${examBlueprintId}`);
-  return { error: null };
+  return { approval: null, error: null };
 }

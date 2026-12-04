@@ -2,6 +2,7 @@ import { passkeyAssertionSchema } from "@zoonk/auth/passkeys/passkey-approval-co
 import { MAX_BATCH_FIXES } from "@zoonk/core/staff/content-fixes/batches";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { passkeyApprovalOptionsSchema } from "./staff-approval";
 
 export const contentFixPathParamsSchema = z
   .object({ fixId: uuidSchema().meta({ description: "Content fix ID" }) })
@@ -50,26 +51,6 @@ const decidedSchema = z.object({
   status: z.literal("decided"),
 });
 
-const approvalOptionsSchema = z
-  .object({
-    allowCredentials: z.array(
-      z.object({
-        id: z.string(),
-        transports: z.array(z.string()).optional(),
-        type: z.literal("public-key"),
-      }),
-    ),
-    challenge: z.string(),
-    rpId: z.string(),
-    timeout: z.int(),
-    userVerification: z.literal("required"),
-  })
-  .meta({
-    description:
-      "Pass to `navigator.credentials.get()` (`startAuthentication` in `@simplewebauthn/browser`)",
-    id: "ContentFixApprovalOptions",
-  });
-
 export const contentFixApprovalOptionsRequestSchema = z
   .object({
     fixIds: z
@@ -83,7 +64,7 @@ export const contentFixApprovalOptionsRequestSchema = z
 
 export const contentFixApprovalOptionsResponseSchema = z
   .discriminatedUnion("status", [
-    z.object({ options: approvalOptionsSchema, status: z.literal("ready") }),
+    z.object({ options: passkeyApprovalOptionsSchema, status: z.literal("ready") }),
     z
       .object({ status: z.literal("needsPasskey") })
       .meta({

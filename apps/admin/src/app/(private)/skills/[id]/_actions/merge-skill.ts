@@ -1,6 +1,8 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
+import { holdOutcome, isStaffWriteHold, readApproval } from "@/lib/staff-approval";
+import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
 import { mergeSkillForAdmin } from "@zoonk/core/library/skills/merge-skill";
 import { parseFormField } from "@zoonk/utils/form";
 import { revalidatePath } from "next/cache";
@@ -12,20 +14,28 @@ const ERRORS = {
   unauthorized: "You can't merge skills.",
 } as const;
 
-export async function mergeSkillAction(formData: FormData): Promise<{ error: string | null }> {
+export async function mergeSkillAction(formData: FormData): Promise<StaffWriteOutcome> {
   await assertAdmin();
 
   const duplicateId = parseFormField(formData, "duplicateId") ?? "";
   const survivorId = parseFormField(formData, "survivorId") ?? "";
 
-  const result = await mergeSkillForAdmin({ duplicateId, survivorId });
+  const result = await mergeSkillForAdmin({
+    approval: readApproval(formData),
+    duplicateId,
+    survivorId,
+  });
+
+  if (isStaffWriteHold(result)) {
+    return holdOutcome(result);
+  }
 
   if (result.status !== "merged") {
-    return { error: ERRORS[result.status] };
+    return { approval: null, error: ERRORS[result.status] };
   }
 
   revalidatePath(`/skills/${duplicateId}`);
   revalidatePath(`/skills/${result.survivorId}`);
 
-  return { error: null };
+  return { approval: null, error: null };
 }

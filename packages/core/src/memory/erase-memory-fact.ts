@@ -1,26 +1,34 @@
 import "server-only";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { getAdminAccess } from "../users/get-admin-access";
+import { type StaffWriteHold, approveStaffWrite } from "../staff/staff-write-approval";
 import { forgetExampleLines } from "./_utils/forget-example-lines";
 import { findHistoryIds } from "./_utils/memory-writes";
 
 export type MemoryFactEraseResult =
   | { erased: number; status: "erased" }
+  | StaffWriteHold
   | { status: "forbidden" | "notFound" | "unauthorized" };
 
 /**
  * Admins only. Unlike the learner's delete, it can't be undone: the fact, the facts it replaced and
  * their example lines go now.
  */
-export async function eraseMemoryFactForSupport(factId: string): Promise<MemoryFactEraseResult> {
-  const access = await getAdminAccess();
+export async function eraseMemoryFactForSupport({
+  approval,
+  factId,
+}: {
+  approval?: PasskeyAssertion;
+  factId: string;
+}): Promise<MemoryFactEraseResult> {
+  const gate = await approveStaffWrite({ approval, write: { factId, kind: "eraseMemoryFact" } });
 
-  if (access !== "ready") {
-    return { status: access };
+  if (gate.status !== "ready") {
+    return gate;
   }
 
   if (!isUuid(factId)) {

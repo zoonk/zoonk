@@ -10842,7 +10842,7 @@
     },
     "/library/lessons/regenerations": {
       "post": {
-        "description": "Rewrites the oldest published Library lessons whose screens a model or prompt version wrote, up to 25 per request. Each lesson leaves play until its new version passes the checks, and learners keep their answers. Admins only.",
+        "description": "Rewrites the oldest published Library lessons whose screens a model or prompt version wrote, up to 25 per request. Each lesson leaves play until its new version passes the checks, and learners keep their answers. Staff only, and each request needs their passkey's approval of that exact filter.",
         "operationId": "createLessonRegeneration",
         "security": [
           {
@@ -10898,11 +10898,21 @@
             }
           },
           "403": {
-            "description": "Request forbidden",
+            "description": "Not staff, or the passkey step failed: `PASSKEY_REQUIRED` (no passkey yet; add one in Main's settings) or `PASSKEY_APPROVAL_REFUSED` (the signature isn't this person's passkey on this exact write, or it was used or expired; ask again)",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "The write waits for the staff person's passkey to sign `options.challenge`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffApprovalRequired"
                 }
               }
             }
@@ -10922,7 +10932,7 @@
     },
     "/library/review-flags/{flagId}/rewrites": {
       "post": {
-        "description": "Rewrites what one open review flag names, now instead of in the daily sweep: a lesson built on a source that changed leaves play until its new version, written from the source as it is now, passes the checks; drills on a changed law's article are written again from the new text in place. Admins only.",
+        "description": "Rewrites what one open review flag names, now instead of in the daily sweep: a lesson built on a source that changed leaves play until its new version, written from the source as it is now, passes the checks; drills on a changed law's article are written again from the new text in place. Staff only, and each rewrite needs their passkey's approval.",
         "operationId": "createReviewFlagRewrite",
         "security": [
           {
@@ -10950,6 +10960,16 @@
             "description": "Content review flag ID"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewFlagRewriteRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "202": {
             "description": "The rewrite started",
@@ -10982,7 +11002,7 @@
             }
           },
           "403": {
-            "description": "Request forbidden",
+            "description": "Not staff, or the passkey step failed: `PASSKEY_REQUIRED` (no passkey yet; add one in Main's settings) or `PASSKEY_APPROVAL_REFUSED` (the signature isn't this person's passkey on this exact write, or it was used or expired; ask again)",
             "content": {
               "application/json": {
                 "schema": {
@@ -10997,6 +11017,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "The write waits for the staff person's passkey to sign `options.challenge`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffApprovalRequired"
                 }
               }
             }
@@ -24100,7 +24130,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Check an exam or source now, read an exam's notice again, or stop its checks (admins)",
+        "summary": "Check an exam or source now, read its notice again, or stop its checks (staff)",
         "tags": [
           "Sources"
         ],
@@ -24146,7 +24176,7 @@
             }
           },
           "403": {
-            "description": "Request forbidden",
+            "description": "Not staff, or the passkey step failed: `PASSKEY_REQUIRED` (no passkey yet; add one in Main's settings) or `PASSKEY_APPROVAL_REFUSED` (the signature isn't this person's passkey on this exact write, or it was used or expired; ask again)",
             "content": {
               "application/json": {
                 "schema": {
@@ -24161,6 +24191,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "The write waits for the staff person's passkey to sign `options.challenge`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffApprovalRequired"
                 }
               }
             }
@@ -29277,6 +29317,86 @@
       "LessonRegenerationRequest": {
         "type": "object",
         "properties": {
+          "approval": {
+            "description": "Leave out to get a challenge for this exact write (`428`); then send the same request again with what the staff person's own passkey signed, on Admin's page",
+            "type": "object",
+            "properties": {
+              "authenticatorAttachment": {
+                "type": "string",
+                "enum": [
+                  "platform",
+                  "cross-platform"
+                ]
+              },
+              "clientExtensionResults": {
+                "default": {},
+                "type": "object",
+                "additionalProperties": {}
+              },
+              "id": {
+                "type": "string",
+                "maxLength": 1364,
+                "format": "base64url",
+                "contentEncoding": "base64url",
+                "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+              },
+              "rawId": {
+                "type": "string",
+                "maxLength": 1364,
+                "format": "base64url",
+                "contentEncoding": "base64url",
+                "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "authenticatorData": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  },
+                  "clientDataJSON": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  },
+                  "userHandle": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  }
+                },
+                "required": [
+                  "authenticatorData",
+                  "clientDataJSON",
+                  "signature"
+                ],
+                "additionalProperties": false
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "public-key"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "rawId",
+              "response",
+              "type"
+            ],
+            "additionalProperties": false
+          },
           "model": {
             "description": "Rewrite lessons whose screens this model wrote",
             "type": "string",
@@ -29288,6 +29408,92 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReviewFlagRewriteRequest": {
+        "type": "object",
+        "properties": {
+          "approval": {
+            "description": "Leave out to get a challenge for this exact write (`428`); then send the same request again with what the staff person's own passkey signed, on Admin's page",
+            "type": "object",
+            "properties": {
+              "authenticatorAttachment": {
+                "type": "string",
+                "enum": [
+                  "platform",
+                  "cross-platform"
+                ]
+              },
+              "clientExtensionResults": {
+                "default": {},
+                "type": "object",
+                "additionalProperties": {}
+              },
+              "id": {
+                "type": "string",
+                "maxLength": 1364,
+                "format": "base64url",
+                "contentEncoding": "base64url",
+                "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+              },
+              "rawId": {
+                "type": "string",
+                "maxLength": 1364,
+                "format": "base64url",
+                "contentEncoding": "base64url",
+                "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "authenticatorData": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  },
+                  "clientDataJSON": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  },
+                  "userHandle": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  }
+                },
+                "required": [
+                  "authenticatorData",
+                  "clientDataJSON",
+                  "signature"
+                ],
+                "additionalProperties": false
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "public-key"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "rawId",
+              "response",
+              "type"
+            ],
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -30980,6 +31186,86 @@
       "FreshnessCommandRequest": {
         "type": "object",
         "properties": {
+          "approval": {
+            "description": "Leave out to get a challenge for this exact write (`428`); then send the same request again with what the staff person's own passkey signed, on Admin's page",
+            "type": "object",
+            "properties": {
+              "authenticatorAttachment": {
+                "type": "string",
+                "enum": [
+                  "platform",
+                  "cross-platform"
+                ]
+              },
+              "clientExtensionResults": {
+                "default": {},
+                "type": "object",
+                "additionalProperties": {}
+              },
+              "id": {
+                "type": "string",
+                "maxLength": 1364,
+                "format": "base64url",
+                "contentEncoding": "base64url",
+                "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+              },
+              "rawId": {
+                "type": "string",
+                "maxLength": 1364,
+                "format": "base64url",
+                "contentEncoding": "base64url",
+                "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "authenticatorData": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  },
+                  "clientDataJSON": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  },
+                  "userHandle": {
+                    "type": "string",
+                    "format": "base64url",
+                    "contentEncoding": "base64url",
+                    "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+                  }
+                },
+                "required": [
+                  "authenticatorData",
+                  "clientDataJSON",
+                  "signature"
+                ],
+                "additionalProperties": false
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "public-key"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "rawId",
+              "response",
+              "type"
+            ],
+            "additionalProperties": false
+          },
           "command": {
             "type": "string",
             "enum": [
@@ -37693,7 +37979,7 @@
         ],
         "type": "object"
       },
-      "ContentFixApprovalOptions": {
+      "PasskeyApprovalOptions": {
         "type": "object",
         "properties": {
           "allowCredentials": {
@@ -48355,6 +48641,25 @@
         },
         "required": [
           "lessonIds"
+        ]
+      },
+      "StaffApprovalRequired": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "$ref": "#/components/schemas/PasskeyApprovalOptions"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "approvalNeeded",
+              "__unknown_api_value__"
+            ]
+          }
+        },
+        "required": [
+          "options",
+          "status"
         ]
       },
       "ReviewFlagRewrite": {
@@ -74329,7 +74634,7 @@
         "type": "object",
         "properties": {
           "options": {
-            "$ref": "#/components/schemas/ContentFixApprovalOptions"
+            "$ref": "#/components/schemas/PasskeyApprovalOptions"
           },
           "status": {
             "type": "string",

@@ -4,7 +4,9 @@ import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixture
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
+import { withApproval } from "../_test-utils/staff-approval";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { loadPlacementPlan } from "../learner/_utils/goal-skill-graph";
 import { mergeSkillForAdmin } from "../library/skills/merge-skill";
@@ -100,10 +102,11 @@ describe("preparation after taking a subject out", () => {
 
         mockAdminSession(admin.id);
 
-        const merged = await mergeSkillForAdmin({
-          duplicateId: removed.id,
-          survivorId: survivor.id,
-        });
+        const key = await passkeyFixture(admin.id);
+
+        const merged = await withApproval(key, (approval) =>
+          mergeSkillForAdmin({ approval, duplicateId: removed.id, survivorId: survivor.id }),
+        );
 
         if (merged.status !== "merged") {
           throw new Error(`Expected fixture merge, got ${merged.status}`);

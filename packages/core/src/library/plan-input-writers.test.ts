@@ -5,8 +5,10 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
+import { approvalFor } from "../_test-utils/staff-approval";
 import { moveGoalTimeZoneInTransaction } from "../learner/follow-goal-time-zone";
 import { buildExamIdentityKey } from "./exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "./exams/save-exam-blueprint";
@@ -145,12 +147,19 @@ async function fixture(writer: Writer) {
 
   mockAdminSession(admin.id);
 
+  const key = await passkeyFixture(admin.id);
+  const skills = { duplicateId: duplicate.id, survivorId: survivor.id };
+
+  const approval = await approvalFor(key, (signed) =>
+    mergeSkillForAdmin({ ...skills, approval: signed }),
+  );
+
   return {
     lock: (tx: TransactionClient) =>
       tx.$queryRaw`SELECT id FROM learner_skills WHERE skill_id = ${duplicate.id}::uuid FOR UPDATE`,
     plans: [duplicatePlan.plan, survivorPlan.plan, aliasPlan.plan, masteryPlan.plan],
     read: () => prisma.skill.findUniqueOrThrow({ where: { id: duplicate.id } }),
-    write: () => mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id }),
+    write: () => mergeSkillForAdmin({ ...skills, approval }),
   };
 }
 

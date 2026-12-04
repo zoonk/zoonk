@@ -5,7 +5,7 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { createAuthenticatedApiContext } from "./helpers/auth";
-import { createBearerAdmin } from "./helpers/bearer";
+import { createBearerStaff } from "./helpers/bearer";
 
 async function openFlag() {
   const [source, skill] = await Promise.all([sourceFixture(), skillFixture()]);
@@ -46,16 +46,19 @@ test.describe("Review flag rewrites API", () => {
     await Promise.all([anonymous.dispose(), apiContext.dispose()]);
   });
 
-  test("starts the rewrite of an open flag for an admin", async () => {
-    const [apiContext, flag] = await Promise.all([
-      createBearerAdmin({ baseURL, prefix: "review-flag-admin" }),
+  test("starts the rewrite of an open flag once staff approve it with their passkey", async () => {
+    const [{ api, postApproved }, flag] = await Promise.all([
+      createBearerStaff({ baseURL, prefix: "review-flag-admin" }),
       openFlag(),
     ]);
 
+    const unsigned = await api.post(`/v1/library/review-flags/${flag.id}/rewrites`);
+    expect(unsigned.status()).toBe(428);
+
     const [started, unknown, invalid] = await Promise.all([
-      apiContext.post(`/v1/library/review-flags/${flag.id}/rewrites`),
-      apiContext.post(`/v1/library/review-flags/${randomUUID()}/rewrites`),
-      apiContext.post("/v1/library/review-flags/not-a-uuid/rewrites"),
+      postApproved(`/v1/library/review-flags/${flag.id}/rewrites`),
+      postApproved(`/v1/library/review-flags/${randomUUID()}/rewrites`),
+      postApproved("/v1/library/review-flags/not-a-uuid/rewrites"),
     ]);
 
     expect(started.status()).toBe(202);
@@ -63,6 +66,6 @@ test.describe("Review flag rewrites API", () => {
     expect(unknown.status()).toBe(404);
     expect(invalid.status()).toBe(400);
 
-    await apiContext.dispose();
+    await api.dispose();
   });
 });
