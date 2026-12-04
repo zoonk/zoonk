@@ -1,10 +1,9 @@
 import { getAppLocale } from "@/i18n/locale";
-import { getMenu } from "@/lib/menu";
+import { BLOG_LINK } from "@/lib/menu";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { getSocialProfiles } from "@zoonk/ui/lib/social-profiles";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BLOG_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 
 const FOLLOW_US_ID = "follow-us";
@@ -13,10 +12,7 @@ export async function FollowUs() {
   const t = await getExtracted();
   const locale = await getAppLocale();
 
-  const socials = [
-    { icon: getMenu("blog").icon, label: t("Blog"), name: "blog", url: BLOG_URL },
-    ...getSocialProfiles(locale),
-  ];
+  const socials = [{ ...BLOG_LINK, label: t("Blog"), name: "blog" }, ...getSocialProfiles(locale)];
 
   return (
     <PageSection aria-labelledby={FOLLOW_US_ID}>

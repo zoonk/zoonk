@@ -34,6 +34,9 @@ type PaletteRow = {
 
 type NavigationPaletteItem = PaletteRow & { kind: "navigation"; url: PaletteRoute };
 
+/** A page on another site, opened by a plain link. */
+type ExternalPaletteItem = PaletteRow & { kind: "external"; url: string };
+
 type LogoutPaletteItem = PaletteRow & { kind: "logout" };
 
 type HelpPaletteItem = PaletteRow & { kind: "feedback" | "shortcuts" };
@@ -64,6 +67,7 @@ export type PaletteItem =
   | ContinuePaletteItem
   | CoursePaletteItem
   | ExplanationPaletteItem
+  | ExternalPaletteItem
   | GoalPaletteItem
   | HelpPaletteItem
   | LogoutPaletteItem
@@ -96,6 +100,18 @@ export function createNavigationPaletteItem({
     searchValue: [label, keywords].filter(Boolean).join(" "),
     url: menu.url,
   };
+}
+
+export function createExternalPaletteItem({
+  id,
+  label,
+  link,
+}: {
+  id: string;
+  label: string;
+  link: { icon: LucideIcon; url: string };
+}): ExternalPaletteItem {
+  return { icon: link.icon, id, kind: "external", label, searchValue: label, url: link.url };
 }
 
 export function createLogoutPaletteItem({ label }: { label: string }): LogoutPaletteItem {
