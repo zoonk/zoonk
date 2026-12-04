@@ -49,8 +49,10 @@
   "challenge_topics_will_ask": "ce897652de49af46bb5bec50d1f05575c98d5f26f9605f1e3fa30c4389e42244",
   "challenge_undo": "3feb3fe24bcfa8c1815613a8402fb37b917da3813cbf9ff1a2769b3333ab140c",
   "challenge_weekly_detail": "23e733724cf806d7fb53fc5a83cb4fc575d6e82858892ea2d45c77d439c7e304",
-  "challenge_win_line": "91b78855e23f390bf745d5a989e97e8a3f1c4590a77e05fd065cad5f79024deb",
-  "challenge_win_line_recordings": "c718707b50b506e221887091576c9391cd6e22a301e6591db38b02cae1a6a14c",
+  "challenge_win_line": "f4230c4cd1e36fa160f0ee4964796afbc16379955594d7f23ca20498358476db",
+  "challenge_win_line_misses": "b5550e9291335e9a43af735eb44d35ad2dd6b854d0bcb7634ccbe8341edbc057",
+  "challenge_win_line_recordings": "e423c02146094ccb956cb2543465eacc3aa78b9724ba9f0756a3421a14535723",
+  "challenge_win_line_right": "20d3aa1e9713691e783a27fc940ca0b560fe3bfd8f2fe335cd1cd07e952bb8f5",
   "challenge_writing": "a2b6e2da3700bb12944f7d5d12a9b3f0f64a7eb11102fafd46a83805be2486ef",
   "challenge_writing_detail": "38ead4651ebbf04e9ff4416d4551642c762b766c5cfc2ca242fa5272ab3b4716",
   "challenge_writing_line": "5ee10558e7ba5ba080ab111ce49b10fb30819a7b88d231d25bffca2ae858224e",
@@ -71,14 +73,20 @@
         <item quantity="one">%d soru</item>
         <item quantity="other">%d soru</item>
     </plurals>
-    <plurals name="challenge_win_line">
-        <item quantity="one">Kazanmak için %1$d / %2$d doğru cevap</item>
-        <item quantity="other">Kazanmak için %1$d / %2$d doğru cevap</item>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win against the Trickster. The first part of challenge_win_line. -->
+    <plurals name="challenge_win_line_right">
+        <item quantity="one">%d doğru cevapla kazanırsın</item>
+        <item quantity="other">%d doğru cevapla kazanırsın</item>
     </plurals>
-    <plurals name="challenge_win_line_recordings">
-        <item quantity="one">Kayıtlarda kazanmak için %1$d / %2$d doğru cevap</item>
-        <item quantity="other">Kayıtlarda kazanmak için %1$d / %2$d doğru cevap</item>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: how many wrong answers lose against the Trickster. The second part of challenge_win_line. -->
+    <plurals name="challenge_win_line_misses">
+        <item quantity="one">%d yanlış cevapta kaybedersin</item>
+        <item quantity="other">%d yanlış cevapta kaybedersin</item>
     </plurals>
+    <!-- Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose". -->
+    <string name="challenge_win_line">%1$s, %2$s</string>
+    <!-- As challenge_win_line, when the questions are recordings to listen to. -->
+    <string name="challenge_win_line_recordings">%1$s, %2$s, ses kayıtlarında</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Beyin Gücü</string>
     <string name="challenge_topics_weekly">Bu haftanın konuları</string>

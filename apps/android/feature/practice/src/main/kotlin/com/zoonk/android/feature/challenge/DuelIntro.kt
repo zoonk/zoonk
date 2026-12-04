@@ -110,7 +110,8 @@ private fun Him(challenge: Challenge) {
 
 /**
  * His shield's plates (the right answers that win) beside the misses that let him win, as the duel's header draws them,
- * with what a won fight scored or how many right answers of how many win it.
+ * with what a won fight scored or what each row counts: the right answers that win and the misses that lose, never the
+ * question total.
  */
 @Composable
 private fun Shield(
@@ -141,12 +142,13 @@ private fun Shield(
                     pluralStringResource(R.plurals.checkpoint_right_of, correct, correct, result.total.toInt())
                 }
 
-                challenge.recordings != null && challenge.recordings != 0L -> {
-                    pluralStringResource(R.plurals.challenge_win_line_recordings, passMark, passMark, questions)
-                }
-
                 else -> {
-                    pluralStringResource(R.plurals.challenge_win_line, passMark, passMark, questions)
+                    val recordings = challenge.recordings != null && challenge.recordings != 0L
+                    stringResource(
+                        if (recordings) R.string.challenge_win_line_recordings else R.string.challenge_win_line,
+                        pluralStringResource(R.plurals.challenge_win_line_right, passMark, passMark),
+                        pluralStringResource(R.plurals.challenge_win_line_misses, chances, chances),
+                    )
                 }
             },
             Modifier.fillMaxWidth(),
