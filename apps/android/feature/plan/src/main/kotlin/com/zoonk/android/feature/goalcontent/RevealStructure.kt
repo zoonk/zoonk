@@ -23,7 +23,7 @@ import com.zoonk.android.feature.plan.LeftOutTopicsRow
 import com.zoonk.android.feature.plan.PhaseRow
 import com.zoonk.android.feature.plan.RailEdge
 import com.zoonk.android.feature.plan.RailState
-import com.zoonk.android.feature.plan.findOpenPhase
+import com.zoonk.android.feature.plan.findPlacePhase
 import com.zoonk.android.feature.plan.hasPhaseTopics
 import com.zoonk.android.feature.plan.isWritingAhead
 import com.zoonk.android.feature.plan.optionalStudyLabel
@@ -71,7 +71,7 @@ private fun RevealPath(
     val chapters = only?.chapters.orEmpty().filterNot { it.isWritingAhead }
     val alignChevron = phases.any { it.hasPhaseTopics() }
 
-    val place = findOpenPhase(phases)
+    val place = findPlacePhase(phases)
     // The path stands without its heading, as main's: the rows under the plan's readouts say what it is.
     Column(modifier.fillMaxWidth()) {
         Column(Modifier.bleed(LIST_ITEM_INSET)) {

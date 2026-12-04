@@ -35,7 +35,7 @@ internal fun ExamPath(
     modifier: Modifier = Modifier,
 ) {
     val phases = page.plan.phases
-    val place = findOpenPhase(phases)
+    val place = findPlacePhase(phases)
     val before = phases.filter { it.kind != PlanPhase.Kind.AFTER_EXAM }
     val afterExam = phases.filter { it.kind == PlanPhase.Kind.AFTER_EXAM }
     var details by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -89,26 +89,39 @@ private fun ExamPathPhase(
             edge = edge,
         )
         if (expanded) {
-            if (phase.lessonsTotal > 0) LessonsRow(phase, onOpen)
-            phase.mocks.nextDate?.let { MockRow(page, it.toJavaLocalDate(), links, phase.mocks.nextPlanItemId, rail = RailState.Ahead) }
-            phase.checkpoint?.let { CheckpointRow(page, phase, it, links, rail = RailState.Ahead) }
+            val place = phase.eventPlace()
+
+            fun railAt(row: PhaseEventPlace) = if (place == row) RailState.Place else RailState.Ahead
+            if (phase.lessonsTotal > 0) LessonsRow(phase, isPlace = place == PhaseEventPlace.Lessons, onOpen)
+            phase.mocks.nextDate?.let {
+                MockRow(page, it.toJavaLocalDate(), links, phase.mocks.nextPlanItemId, rail = railAt(PhaseEventPlace.Mock))
+            }
+            phase.checkpoint?.let { CheckpointRow(page, phase, it, links, rail = railAt(PhaseEventPlace.Checkpoint)) }
         }
     }
 }
 
+/** How far into the phase's lessons, opening them; the place until they're done. */
 @Composable
 private fun LessonsRow(
     phase: PlanPhase,
+    isPlace: Boolean,
     onOpen: () -> Unit,
 ) {
-    val share = if (phase.lessonsTotal > 0) phase.lessonsDone.toDouble() / phase.lessonsTotal else 0.0
+    val share = if (phase.lessonsTotal > 0) minOf(1.0, phase.lessonsDone.toDouble() / phase.lessonsTotal) else 0.0
 
     ListRow(
         headline = { Text(stringResource(R.string.plan_lessons)) },
-        modifier = Modifier.rail(RailState.Place),
+        modifier = Modifier.rail(if (isPlace) RailState.Place else RailState.Walked),
         onClick = onOpen,
-        highlighted = true,
-        leading = { StatusMark(MarkStatus.Next, contentDescription = stringResource(R.string.plan_up_next)) },
+        highlighted = isPlace,
+        leading = {
+            if (isPlace) {
+                StatusMark(MarkStatus.Next, contentDescription = stringResource(R.string.plan_up_next))
+            } else {
+                StatusMark(MarkStatus.Done, contentDescription = stringResource(R.string.plan_done))
+            }
+        },
         meta = {
             Text(
                 formatProgressShare(share, currentLocale()),

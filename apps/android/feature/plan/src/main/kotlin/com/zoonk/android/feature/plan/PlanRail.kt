@@ -21,6 +21,7 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.api.models.PlanPhase
 import com.zoonk.api.models.PlanPhaseChaptersInner
+import com.zoonk.api.models.PlanPhaseCheckpoint
 
 /**
  * Where a row sits against the learner's place on the path: [Walked] is behind it (the line blue above and below),
@@ -30,7 +31,31 @@ internal enum class RailState { Ahead, Place, Walked }
 
 internal enum class RailEdge { Start, End }
 
-/** Main's `usePhaseRail`: where a phase sits against the learner's [place] ([findOpenPhase]). */
+/**
+ * Main's `findPlacePhase`: the phase that holds the learner's place, the one they're in or the one with the next chapter
+ * when that comes first, so a next chapter in a later phase never draws the phase still being worked through as done.
+ */
+internal fun findPlacePhase(phases: List<PlanPhase>): Long? =
+    listOfNotNull(
+        phases.firstOrNull { phase -> phase.chapters.any { it.state == PlanPhaseChaptersInner.State.CURRENT } }?.index,
+        phases.firstOrNull { it.state == PlanPhase.State.CURRENT }?.index,
+    ).minOrNull()
+
+internal enum class PhaseEventPlace { Lessons, Mock, Checkpoint }
+
+/**
+ * Main's `findPhaseEventPlace`: the row inside the phase under way that holds the learner's place, its lessons until
+ * they're done, then its next mock, then its Trickster; none once all of them are behind the learner.
+ */
+internal fun PlanPhase.eventPlace(): PhaseEventPlace? =
+    when {
+        lessonsDone < lessonsTotal -> PhaseEventPlace.Lessons
+        mocks.nextDate != null -> PhaseEventPlace.Mock
+        checkpoint != null && checkpoint?.state != PlanPhaseCheckpoint.State.DONE -> PhaseEventPlace.Checkpoint
+        else -> null
+    }
+
+/** Main's `usePhaseRail`: where a phase sits against the learner's [place] ([findPlacePhase]). */
 internal fun phaseRail(
     phase: PlanPhase,
     place: Long?,

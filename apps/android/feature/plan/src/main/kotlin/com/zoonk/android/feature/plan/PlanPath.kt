@@ -97,6 +97,7 @@ internal fun PathSection(
     val phases = page.plan.phases
     val roadmap = page.plan.roadmapPhases
     val openIndex = findOpenPhase(phases)
+    val place = findPlacePhase(phases)
     val beforeFinish = phases.filter { it.kind != PlanPhase.Kind.AFTER_EXAM }
     val afterExam = phases.filter { it.kind == PlanPhase.Kind.AFTER_EXAM }
     val alignChevron = links.hasExam || phases.any { it.canOpen() }
@@ -110,7 +111,7 @@ internal fun PathSection(
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             beforeFinish.forEachIndexed { position, phase ->
                 val edge = RailEdge.Start.takeIf { position == 0 }
-                PhaseItem(page, phase, phase.index == openIndex, links, alignChevron, phaseRail(phase, openIndex), edge)
+                PhaseItem(page, phase, phase.index == openIndex, links, alignChevron, phaseRail(phase, place), edge)
             }
             FinishItem(
                 page,
@@ -834,6 +835,7 @@ internal fun CheckpointRow(
 
     ListRow(
         modifier = Modifier.rail(if (done && rail != null) RailState.Walked else rail),
+        highlighted = rail == RailState.Place && !done,
         chevronSpace = true,
         headline = {
             Text(
@@ -883,6 +885,7 @@ internal fun MockRow(
 
     ListRow(
         modifier = Modifier.rail(rail),
+        highlighted = rail == RailState.Place,
         chevronSpace = true,
         headline = { Text(name) },
         onClick = onClick,
