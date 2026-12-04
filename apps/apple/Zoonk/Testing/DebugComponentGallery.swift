@@ -25,6 +25,8 @@
               DebugRowStack()
             } else if section == "challenge" {
               DebugChallenge()
+            } else if section == "duelHit" || section == "duelBlocked" {
+              DebugDuelAnswer(hit: section == "duelHit")
             } else if section == "composer" {
               DebugComposer()
             } else if section == "lessonBar" {

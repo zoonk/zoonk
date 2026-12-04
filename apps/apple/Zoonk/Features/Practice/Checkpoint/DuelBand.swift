@@ -45,7 +45,8 @@ enum DuelCopy {
 }
 
 /// A fight's answer is a beat of the fight: no "Correct" or "Not quite", and never the right
-/// answer, which waits for the end. He reacts beside the shield it hit.
+/// answer, which waits for the end. He reacts to it; the header above already draws the shield and
+/// the misses.
 struct DuelBand: View {
   let state: CheckpointDuelState
   let isCorrect: Bool
@@ -53,7 +54,6 @@ struct DuelBand: View {
   @Environment(\.verdictBarIsShort) private var isShort
 
   var body: some View {
-    let beat: DuelBeat = isCorrect ? .hit : .block
     let size: CGFloat = isShort ? 64 : 128
 
     VerdictBar(tone: isCorrect ? .right : .wrong) {
@@ -80,17 +80,6 @@ struct DuelBand: View {
                 .foregroundStyle(.mutedForeground)
             }
           }
-
-          Group {
-            if isCorrect {
-              TricksterShieldPlates(
-                broken: state.broken, segments: state.plates, size: .band, beat: beat)
-            } else {
-              TricksterShieldRings(
-                misses: state.misses, chances: state.chances, size: .band, beat: beat)
-            }
-          }
-          .accessibilityHidden(true)
 
           if let decision = state.decision {
             Text(DuelCopy.decisionLine(decision))
