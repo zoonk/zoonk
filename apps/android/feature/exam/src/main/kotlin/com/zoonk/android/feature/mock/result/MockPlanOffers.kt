@@ -2,10 +2,10 @@ package com.zoonk.android.feature.mock.result
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,9 +45,10 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockAdapt
 import com.zoonk.api.models.MockPlanOfferInput.Offer
 import com.zoonk.api.models.MockPlanOfferResult
@@ -57,9 +58,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.text.DecimalFormat
-import java.text.NumberFormat
-import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToLong
 
 sealed interface OfferAnswer {
@@ -133,11 +132,8 @@ internal fun PlanStep(
     val movedIsTitle = preparation == null && movedTopics != null
 
     Column(Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        // A title saying what moved already says it's the plan, so the chip would repeat it.
-        when {
-            preparation != null -> StepLabel(stringResource(R.string.mock_result_your_preparation))
-            !movedIsTitle -> StepLabel(stringResource(R.string.mock_result_your_plan))
-        }
+        // A title saying what moved already says it's the plan, and "48% prepared" what it measures.
+        if (preparation == null && !movedIsTitle) StepLabel(stringResource(R.string.mock_result_your_plan))
         when {
             preparation != null -> PreparationReadout(preparation, MaterialTheme.typography.displayMedium)
             movedIsTitle -> StepTitle(stringResource(R.string.mock_result_plan_moved))
@@ -168,7 +164,11 @@ private fun StepLabel(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
-/** Main's `PreparationReadout`: "18% prepared", with the points it moved signed at the end ("+4"); TalkBack hears where it came from. */
+/**
+ * Main's `PreparationReadout`: "18% prepared", then the points it moved on its baseline with an up or down arrow, the way a
+ * day's end writes its gain; TalkBack hears where it came from.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PreparationReadout(
     preparation: MockResultPreparation,
@@ -181,27 +181,34 @@ internal fun PreparationReadout(
         stringResource(if (preparation.after < preparation.before) R.string.mock_result_down_from else R.string.mock_result_up_from, before)
     val points = ((preparation.after - preparation.before) * PERCENT).roundToLong()
 
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$shown, $from" },
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Readout(shown, Modifier.weight(1f), style = style)
+        Readout(shown, Modifier.alignByBaseline(), style = style)
         if (points != 0L) {
-            Text(
-                formatSigned(points, locale),
-                Modifier.padding(bottom = 4.dp),
-                color = if (points > 0) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.zoonkType.data,
-            )
+            val tint = if (points > 0) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+            Row(
+                Modifier.alignByBaseline(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    painterResource(if (points > 0) R.drawable.ic_arrow_upward else R.drawable.ic_arrow_downward),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = tint,
+                )
+                Text(
+                    formatNumber(abs(points).toDouble(), locale),
+                    color = tint,
+                    style = MaterialTheme.typography.bodyLarge.withTabularFigures(),
+                    fontWeight = FontWeight.Medium,
+                )
+            }
         }
     }
 }
-
-private fun formatSigned(
-    value: Long,
-    locale: Locale,
-): String = NumberFormat.getIntegerInstance(locale).apply { (this as? DecimalFormat)?.positivePrefix = "+" }.format(value)
 
 @Composable
 internal fun PreparationMeter(preparation: MockResultPreparation) {
