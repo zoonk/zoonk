@@ -157,14 +157,14 @@ describe("app write ledger", () => {
       await Promise.resolve();
       await fetch("/en/today", { headers: { RSC: "1" } });
 
-      expect(hasUntakenAppWrites({ to: "/en/today" })).toBe(false);
+      await vi.waitFor(() => expect(hasUntakenAppWrites({ to: "/en/today" })).toBe(false));
       expect(hasUntakenAppWrites({ to: "/en/plan" })).toBe(true);
 
       await expect(takeSettledAppWrites({ to: "/en/plan" })).resolves.toBe(true);
       expect(hasUntakenAppWrites({ to: "/en/plan" })).toBe(false);
     });
 
-    it("tells a page its copy predates the writes while the navigation's read is on its way", async () => {
+    it("tells a page its copy predates the writes until the navigation's read has all arrived", async () => {
       const response = Promise.withResolvers<Response>();
 
       vi.stubGlobal(
@@ -179,10 +179,22 @@ describe("app write ledger", () => {
 
       expect(hasUntakenAppWrites({ to: "/en/mock/block-1" })).toBe(true);
 
-      response.resolve(new Response(null));
+      const body = Promise.withResolvers<null>();
+
+      const stream = new ReadableStream({
+        start: async (controller) => {
+          await body.promise;
+          controller.close();
+        },
+      });
+
+      response.resolve(new Response(stream));
       await read;
 
-      expect(hasUntakenAppWrites({ to: "/en/mock/block-1" })).toBe(false);
+      expect(hasUntakenAppWrites({ to: "/en/mock/block-1" })).toBe(true);
+
+      body.resolve(null);
+      await vi.waitFor(() => expect(hasUntakenAppWrites({ to: "/en/mock/block-1" })).toBe(false));
     });
 
     it("does not count Next's metadata-only request as reading the page's data", async () => {

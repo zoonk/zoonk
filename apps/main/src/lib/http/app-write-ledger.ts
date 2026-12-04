@@ -107,6 +107,18 @@ function isAppWrite(input: RequestInfo | URL, init?: RequestInit): boolean {
   );
 }
 
+/** Next draws a page as its body streams in, so only the whole body says the page has it. */
+async function arrivesWhole(response: Promise<Response>): Promise<boolean> {
+  const result = await response;
+
+  if (!result.ok) {
+    return false;
+  }
+
+  await result.clone().arrayBuffer();
+  return true;
+}
+
 /**
  * Server Actions post to the page's address, so one that leaves the page alone notes itself where
  * it's called. Runs once before hydration (`instrumentation-client.ts`).
@@ -132,8 +144,8 @@ export function noteAppWritesSent(): void {
     ) {
       const read: { ok: boolean | null; succeeded: Promise<boolean>; version: number } = {
         ok: null,
-        succeeded: response.then(
-          (result) => (read.ok = result.ok),
+        succeeded: arrivesWhole(response).then(
+          (ok) => (read.ok = ok),
           () => (read.ok = false),
         ),
         version: readVersion,
