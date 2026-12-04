@@ -495,23 +495,25 @@ class CheckpointScreenshots {
 
     @Test
     @Config(qualifiers = "en-w390dp-h850dp-xxhdpi")
-    fun reviewLabelEnglish() = showReviewLabel("duel-review-en", "Review")
+    fun answersLabelEnglish() = showAnswersLabel("duel-answers-button-en", "Answers")
 
     @Test
     @Config(qualifiers = "en-w390dp-h850dp-xxhdpi", fontScale = 2f)
-    fun reviewLabelEnglishAtLargeText() = showReviewLabel("duel-review-en-font200", "Review")
+    fun answersLabelEnglishAtLargeText() = showAnswersLabel("duel-answers-button-en-font200", "Answers")
 
     @Test
     @Config(qualifiers = "pt-rBR-w390dp-h850dp-xxhdpi")
-    fun reviewLabelPortuguese() = showReviewLabel("duel-review-pt", "Revisar")
+    fun answersLabelPortuguese() = showAnswersLabel("duel-answers-button-pt", "Respostas")
 
     @Test
     @Config(qualifiers = "pt-rBR-w390dp-h850dp-xxhdpi", fontScale = 2f)
-    fun reviewLabelPortugueseAtLargeText() = showReviewLabel("duel-review-pt-font200", "Revisar")
+    fun answersLabelPortugueseAtLargeText() = showAnswersLabel("duel-answers-button-pt-font200", "Respostas", sharesRow = false)
 
-    private fun showReviewLabel(
+    /** The bar keeps Back, [label] and Continue on one row while their labels fit, else Continue takes a row of its own, last. */
+    private fun showAnswersLabel(
         name: String,
         label: String,
+        sharesRow: Boolean = true,
     ) = showResult(
         name,
         trickster(paidNow = true),
@@ -525,11 +527,17 @@ class CheckpointScreenshots {
             val backLabel = rule.activity.getString(R.string.navigation_back)
             val continueLabel = rule.activity.getString(R.string.steps_continue)
             val back = rule.onNodeWithContentDescription(backLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-            val review = rule.onNodeWithText(label).assertIsDisplayed().getUnclippedBoundsInRoot()
+            val answers = rule.onNodeWithText(label).assertIsDisplayed().getUnclippedBoundsInRoot()
             val next = rule.onNodeWithText(continueLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-            val centers = listOf(back, review, next).map { (it.top.value + it.bottom.value) / 2 }
-            assertTrue("Back, $label and $continueLabel should share a row: $centers", centers.max() - centers.min() <= 1f)
-            assertTrue("Review should sit between Back and Continue", back.right <= review.left && review.right <= next.left)
+            if (sharesRow) {
+                val centers = listOf(back, answers, next).map { (it.top.value + it.bottom.value) / 2 }
+                assertTrue("Back, $label and $continueLabel should share a row: $centers", centers.max() - centers.min() <= 1f)
+                assertTrue("$label should sit between Back and Continue", back.right <= answers.left && answers.right <= next.left)
+            } else {
+                val centers = listOf(back, answers).map { (it.top.value + it.bottom.value) / 2 }
+                assertTrue("Back and $label should share a row: $centers", centers.max() - centers.min() <= 1f)
+                assertTrue("$continueLabel should take its own row under $label: $answers, $next", answers.bottom <= next.top)
+            }
         },
     )
 
