@@ -45,7 +45,7 @@ function PaletteOption({
 }) {
   const href = getPaletteItemHref(item);
 
-  const link = href ? <Link href={href} prefetch /> : undefined;
+  const link = href ? <Link href={href} /> : undefined;
 
   return (
     <CommandItem

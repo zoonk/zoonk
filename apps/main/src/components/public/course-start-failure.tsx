@@ -45,11 +45,11 @@ function FailureAction({
     return (
       <>
         {remedy === "upgrade" && (
-          <Link className={secondaryClassName} href="/plan" prefetch>
+          <Link className={secondaryClassName} href="/plan">
             {t("See plan")}
           </Link>
         )}
-        <Link className={className} href="/subscription" prefetch={false}>
+        <Link className={className} href="/subscription">
           {t("Subscribe")}
         </Link>
       </>
@@ -120,7 +120,7 @@ export function CourseStartBlockedAction({ failure }: { failure: CourseStartFail
     <SubscribeMainAction
       action={
         getCourseStartRemedy(failure) === "upgrade" && (
-          <Link className={ONBOARDING_ACTION_LINK_CLASS.other} href="/plan" prefetch>
+          <Link className={ONBOARDING_ACTION_LINK_CLASS.other} href="/plan">
             {t("See plan")}
           </Link>
         )

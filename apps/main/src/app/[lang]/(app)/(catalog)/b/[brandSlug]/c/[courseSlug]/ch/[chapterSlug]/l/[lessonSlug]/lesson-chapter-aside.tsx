@@ -39,7 +39,6 @@ export async function LessonChapterAside({
           <Link
             className="focus-visible:ring-ring/50 hit-area relative rounded-md outline-none hover:underline hover:underline-offset-4 focus-visible:ring-[3px]"
             href={getChapterHref({ ...params, chapterSlug: chapter.slug })}
-            prefetch
           >
             {chapter.title}
           </Link>

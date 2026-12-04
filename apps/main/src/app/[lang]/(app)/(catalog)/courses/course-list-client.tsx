@@ -81,7 +81,6 @@ function CourseItem({
       <Link
         className={COURSE_LINK_CLASS}
         href={`/b/${course.organization.slug}/c/${course.slug}`}
-        prefetch
       >
         <CourseMark course={course} locale={locale} />
 

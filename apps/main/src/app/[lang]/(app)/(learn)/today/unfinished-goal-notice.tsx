@@ -29,7 +29,6 @@ export async function UnfinishedGoalNotice({ goal }: { goal: UnfinishedGoal }) {
             <Link
               className={buttonVariants({ size: "sm", variant: "outline" })}
               href={`/start?${DRAFT_PARAM}=${goal.draftId}`}
-              prefetch
             >
               {t("Continue")}
             </Link>

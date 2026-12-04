@@ -46,9 +46,19 @@ type TypedNavigationRouter = Omit<NavigationRouter, "prefetch" | "push" | "repla
   replace: <const Href extends string>(href: AppRoute<Href>, options?: NavigateOptions) => void;
 };
 
-export const Link = navigation.Link as <const Href extends string>(
-  props: LinkProps<Href>,
-) => ReactNode;
+const IntlLink = navigation.Link;
+
+/**
+ * Prefetches the whole page, so a tap shows it at once. `prefetch="auto"` loads only the route's
+ * shared shell, for a link among many; `prefetch={false}` is for a page that does something when
+ * it's opened.
+ */
+export function Link<const Href extends string>({
+  prefetch = true,
+  ...props
+}: LinkProps<Href>): ReactNode {
+  return <IntlLink {...props} prefetch={prefetch} />;
+}
 export const { getPathname, permanentRedirect, redirect, usePathname } = navigation;
 
 export function useRouter(): TypedNavigationRouter {

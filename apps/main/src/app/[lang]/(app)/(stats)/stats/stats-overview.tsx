@@ -49,7 +49,7 @@ function TileLink<Href extends string>({
   value: string;
 }) {
   return (
-    <Link aria-label={`${label} ${value}`} className={TILE_LINK_CLASS} href={href} prefetch>
+    <Link aria-label={`${label} ${value}`} className={TILE_LINK_CLASS} href={href}>
       {value}
     </Link>
   );
