@@ -50,6 +50,7 @@ export function usePronunciationRound({
   const [answered, setAnswered] = useState(0);
   const [outcomes, setOutcomes] = useState<Record<number, TaskSegment>>({});
   const [failures, setFailures] = useState(0);
+  const [missedStartAt, setMissedStartAt] = useState<number | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const index = step.kind === "word" ? step.index : sentences.length;
@@ -87,10 +88,17 @@ export function usePronunciationRound({
       return;
     }
 
+    // After a missed start, grade every later take of this sentence as heard, as lessons do.
+    const measured = missedStartAt === index ? undefined : micStartupMs;
+
     startTransition(async () => {
       const outcome = await actions
-        .answer({ audio, durationMs, micStartupMs, reviewId: current.id, roundId })
+        .answer({ audio, durationMs, micStartupMs: measured, reviewId: current.id, roundId })
         .catch((): PronunciationAnswerOutcome => ({ status: "failed" }));
+
+      if (outcome.status === "missedStart") {
+        setMissedStartAt(index);
+      }
 
       if (outcome.status === "graded") {
         setAnswered((count) => count + 1);
