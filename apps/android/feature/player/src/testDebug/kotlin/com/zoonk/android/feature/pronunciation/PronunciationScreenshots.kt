@@ -30,6 +30,7 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PronunciationAnswerGrade
+import com.zoonk.api.models.PronunciationReviews
 import com.zoonk.api.models.PronunciationRoundResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +67,10 @@ class PronunciationScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phone() = capture("phone")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneDark() = capture("phone-dark", dark = true)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -109,29 +114,40 @@ class PronunciationScreenshots {
     @Config(qualifiers = "w707dp-h823dp-xhdpi")
     fun galaxyFold() = capture("galaxy-fold", fold = true)
 
-    private val words =
-        arrayOf(
-            word(1, "hola", respelling = "OH-lah", tip = "The **h** is silent: start the word on the vowel."),
-            word(2, "gracias", respelling = "GRAH-syahs"),
+    private val hola =
+        sentence(
+            1,
+            "Hola",
+            "Hola, ¿cómo estás hoy?",
+            respelling = "OH-lah",
+            tip = "The **h** is silent: start the word on the vowel.",
         )
+
+    private val sentences = arrayOf(hola, sentence(2, "gracias", "Muchas gracias por todo.", respelling = "GRAH-syahs"))
+
+    private val arigato =
+        sentence(1, "ありがとう", "どうもありがとうございます。", respelling = "ah-ree-GAH-toh", romanization = "Dōmo arigatō gozaimasu.")
 
     private val states: List<State> =
         listOf(
-            State("word"),
-            State("wrong", listOf(grade(isCorrect = false, transcript = "ola"))),
-            State("right", listOf(grade(isCorrect = true))),
+            State("sentence"),
+            State("wrong", listOf(grade(isCorrect = false, heard = "Ola", of = hola))),
+            State("missed", listOf(grade(isCorrect = false, of = hola))),
+            State("right", listOf(grade(isCorrect = true, of = hola))),
             State("no-speech", listOf(null)),
-            State("practice-done", listOf(grade(isCorrect = true)), skips = 2),
-            State("practice-done-belt", listOf(grade(isCorrect = true)), skips = 2, result = BELT),
+            State("romanized", reviews = reviews(arigato, language = "ja")),
+            State("romanized-wrong", listOf(grade(isCorrect = false, heard = "ありがと", of = arigato)), reviews(arigato, language = "ja")),
+            State("practice-done", listOf(grade(isCorrect = true, of = hola)), skips = 2),
+            State("practice-done-belt", listOf(grade(isCorrect = true, of = hola)), skips = 2, result = BELT),
             State("nothing-said", skips = 2),
-            State("no-words", empty = true),
+            State("no-words", reviews = reviews()),
         )
 
-    private class State(
+    private inner class State(
         val name: String,
         val grades: List<PronunciationAnswerGrade?> = emptyList(),
+        val reviews: PronunciationReviews = reviews(*sentences),
         val skips: Int = 0,
-        val empty: Boolean = false,
         val result: PronunciationRoundResult = RESULT,
     )
 
@@ -151,11 +167,11 @@ class PronunciationScreenshots {
         val models =
             states.map { state ->
                 val api =
-                    FakePronunciationApi(if (state.empty) reviews() else reviews(*words), *state.grades.toTypedArray()).apply {
+                    FakePronunciationApi(state.reviews, *state.grades.toTypedArray()).apply {
                         result = state.result
                     }
                 val store = PronunciationStore(api, cache) { "UTC" }
-                PronunciationViewModel(compose.activity).apply { start(GOAL_ID, api.words, store) }.also { model ->
+                PronunciationViewModel(compose.activity).apply { start(GOAL_ID, api.sentences, store) }.also { model ->
                     runBlocking {
                         state.grades.forEach { _ -> model.round!!.record(model.round!!.attempt, RECORDING) }
                         repeat(state.skips) { model.round!!.next() }

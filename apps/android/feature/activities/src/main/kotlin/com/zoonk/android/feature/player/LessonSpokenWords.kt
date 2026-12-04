@@ -20,17 +20,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.audio.HeardStatus
+import com.zoonk.android.feature.audio.HeardWord
 import com.zoonk.android.feature.audio.ListenButton
+import com.zoonk.android.feature.audio.SoundsLike
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.rememberSpokenAudio
@@ -72,7 +71,12 @@ fun SpokenWords(
             heard.words.forEach { item ->
                 val index = practice.indexOfFirst { it.text == item.text }
                 if (index == -1) {
-                    HeardWord(item, language)
+                    HeardWord(
+                        item.text,
+                        item.status.heard(),
+                        item.heard,
+                        MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
+                    )
                 } else {
                     PracticeWord(item, language, selected = index == selected) {
                         selected = index
@@ -83,7 +87,7 @@ fun SpokenWords(
             }
         }
         if (word != null) {
-            PracticePanel(word) {
+            PracticePanel(word, language) {
                 if (audio != null && slowAudio != null) {
                     ListenButton(audio, listOf(word.spoken()), stringResource(R.string.player_listen))
                     ListenButton(
@@ -101,45 +105,13 @@ fun SpokenWords(
 
 private fun SpokenPracticeWord.spoken() = SpokenText(text, recording = audioUrl)
 
-@Composable
-private fun wordDescription(word: SpokenWordResult): String =
-    when (word.status) {
-        SpokenWordResult.Status.UNKNOWN_DEFAULT_OPEN_API -> word.text
-        SpokenWordResult.Status.CORRECT -> word.text
-        SpokenWordResult.Status.MISSED -> stringResource(R.string.player_word_not_heard, word.text)
-        SpokenWordResult.Status.DIFFERENT -> stringResource(R.string.player_word_heard_as, word.text, word.heard.orEmpty())
+private fun SpokenWordResult.Status.heard(): HeardStatus? =
+    when (this) {
+        SpokenWordResult.Status.CORRECT -> HeardStatus.Correct
+        SpokenWordResult.Status.DIFFERENT -> HeardStatus.Different
+        SpokenWordResult.Status.MISSED -> HeardStatus.Missed
+        SpokenWordResult.Status.UNKNOWN_DEFAULT_OPEN_API -> null
     }
-
-@Composable
-private fun HeardWord(
-    word: SpokenWordResult,
-    language: String,
-) {
-    val description = wordDescription(word)
-
-    Text(
-        text = word.text,
-        modifier = Modifier.clearAndSetSemantics { contentDescription = description },
-        color =
-            when (word.status) {
-                SpokenWordResult.Status.UNKNOWN_DEFAULT_OPEN_API -> MaterialTheme.colorScheme.onSurface
-                SpokenWordResult.Status.CORRECT -> MaterialTheme.colorScheme.tertiary
-                SpokenWordResult.Status.DIFFERENT -> MaterialTheme.colorScheme.error
-                SpokenWordResult.Status.MISSED -> MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        style =
-            MaterialTheme.typography.titleMedium.copy(
-                localeList = LocaleList(language),
-                textDecoration =
-                    when (word.status) {
-                        SpokenWordResult.Status.UNKNOWN_DEFAULT_OPEN_API -> null
-                        SpokenWordResult.Status.CORRECT -> null
-                        SpokenWordResult.Status.DIFFERENT -> TextDecoration.Underline
-                        SpokenWordResult.Status.MISSED -> TextDecoration.LineThrough
-                    },
-            ),
-    )
-}
 
 @Composable
 private fun PracticeWord(
@@ -148,7 +120,6 @@ private fun PracticeWord(
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
-    val description = wordDescription(word)
     val shape = RoundedCornerShape(ZoonkRadius.sm)
 
     Surface(
@@ -158,11 +129,13 @@ private fun PracticeWord(
         shape = shape,
         border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.error) else null,
     ) {
-        Text(
-            text = word.text,
-            modifier = Modifier.padding(horizontal = 4.dp).clearAndSetSemantics { contentDescription = description },
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language), textDecoration = TextDecoration.Underline),
+        HeardWord(
+            word.text,
+            word.status.heard(),
+            word.heard,
+            MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
+            // Room under the word for its wave, clear of the picked word's border.
+            Modifier.padding(horizontal = 4.dp, vertical = 3.dp),
         )
     }
 }
@@ -170,6 +143,7 @@ private fun PracticeWord(
 @Composable
 private fun PracticePanel(
     word: SpokenPracticeWord,
+    language: String,
     listen: @Composable () -> Unit,
 ) {
     val line = MaterialTheme.colorScheme.outlineVariant
@@ -185,16 +159,7 @@ private fun PracticePanel(
                 }.padding(start = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.Bottom) {
-            Text(word.text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-            word.respelling?.let {
-                Text(
-                    stringResource(R.string.player_sounds_like, it),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
+        SoundsLike(word.text, word.respelling, language)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { listen() }
         word.tip?.let { RichText(text = it, style = MaterialTheme.typography.bodyMedium) }
     }

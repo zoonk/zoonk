@@ -34,7 +34,7 @@ import com.zoonk.android.feature.pronunciation.PronunciationStore
 import com.zoonk.android.feature.pronunciation.PronunciationViewModel
 import com.zoonk.android.feature.pronunciation.RECORDING
 import com.zoonk.android.feature.pronunciation.reviews
-import com.zoonk.android.feature.pronunciation.word
+import com.zoonk.android.feature.pronunciation.sentence
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
@@ -272,7 +272,11 @@ class RecordNoteScreenshots {
                 FakeSession(AuthenticatedSession("ana", "token", "local")),
                 CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             )
-        val fake = FakePronunciationApi(reviews(word(1, "hola", respelling = "OH-lah"), word(2, "gracias")), null)
+        val fake =
+            FakePronunciationApi(
+                reviews(sentence(1, "Hola", "¡Hola, Ana!", respelling = "OH-lah"), sentence(2, "gracias", "Muchas gracias.")),
+                null,
+            )
         val api =
             object : PronunciationApi by fake {
                 override suspend fun answer(
@@ -289,7 +293,7 @@ class RecordNoteScreenshots {
                 }
             }
         val store = PronunciationStore(api, cache) { "UTC" }
-        val model = PronunciationViewModel(rule.activity).apply { start(GOAL_ID, fake.words, store) }
+        val model = PronunciationViewModel(rule.activity).apply { start(GOAL_ID, fake.sentences, store) }
         if (taken != null) runBlocking { model.round!!.record(model.round!!.attempt, RECORDING) }
         val app = AppContainer.preview(rule.activity)
         rule.setContent {
