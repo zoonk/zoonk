@@ -140,7 +140,9 @@ private fun Shield(
                     pluralStringResource(R.plurals.challenge_win_line, passMark, passMark, questions)
                 }
             },
+            Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
         )
     }
