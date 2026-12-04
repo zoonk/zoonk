@@ -113,7 +113,6 @@ function RunningColumn({ running }: { running: ExamRunningMock }) {
   const t = useExtracted();
   const title = useMockTitle();
   const { hrefs } = useExamScreen();
-  const share = running.questions > 0 ? running.answered / running.questions : 0;
 
   const label = t("Continue {mock}: {answered, number} of {questions, number} answered", {
     answered: running.answered,
@@ -126,7 +125,6 @@ function RunningColumn({ running }: { running: ExamRunningMock }) {
       <LearnLink aria-label={label} className={COLUMN_BODY_CLASS} href={hrefs.mock(running.id)}>
         <ColumnLabel />
         <span className={cn(BAR_CLASS, "border-foreground border-2")}>
-          <span className="bg-foreground/15 w-full" style={{ height: `${share * PERCENT}%` }} />
           <PlayIcon
             aria-hidden="true"
             className="fill-foreground absolute inset-x-0 bottom-2.5 mx-auto size-4"
