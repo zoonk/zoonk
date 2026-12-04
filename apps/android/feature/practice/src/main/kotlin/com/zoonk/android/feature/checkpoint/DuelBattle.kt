@@ -36,7 +36,6 @@ import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.practice.LocalRunAsideShown
 import com.zoonk.android.feature.story.DuelBeat
 import com.zoonk.android.feature.story.DuelRematch
-import com.zoonk.android.feature.story.MeterSize
 import com.zoonk.android.feature.story.ShieldPlates
 import com.zoonk.android.feature.story.ShieldRings
 import com.zoonk.android.ui.characters.Trickster
@@ -141,14 +140,6 @@ internal fun DuelBand(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     VerdictWord(stringResource(if (isCorrect) R.string.checkpoint_hit else R.string.checkpoint_blocked))
                     if (isCorrect && count.streak >= STREAK_FROM) VerdictStreak(count.streak)
-                }
-                if (!aside) {
-                    val beat = count.beat.takeIf { arrives }
-                    if (isCorrect) {
-                        ShieldPlates(count.broken, count.plates, Modifier.fillMaxWidth(), MeterSize.Band, beat, spoken = false)
-                    } else {
-                        ShieldRings(count.chances, count.misses, size = MeterSize.Band, beat = beat, spoken = false)
-                    }
                 }
                 DuelCountLine(isCorrect, count, short)
             }
