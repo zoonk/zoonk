@@ -131,7 +131,7 @@ export async function MockStart() {
             </Fragment>
           ))}
         </SceneRows>
-        <span className="bg-primary text-primary-foreground mt-4 flex h-11 items-center justify-center rounded-lg text-sm font-medium">
+        <span className="ring-input text-foreground mt-4 flex h-11 items-center justify-center rounded-lg text-sm font-medium ring-1 ring-inset">
           {t("Start")}
         </span>
       </SceneBody>
