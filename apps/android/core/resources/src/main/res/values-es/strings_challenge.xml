@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "challenge_after_todays_lessons": "66c9e717ac203bbd4fb3ca27bcfc9364f6dc50b59f7b9fd29182736f2db0e31e",
   "challenge_back_to_today": "388e24715752ac5a986e353a5a2c8d5a25bef5a41550282581d33b8d801801bc",
   "challenge_beat_trickster": "3cf267645c9367b84c4298031e79ce275b95f98408495f0f786218accb294ae3",
   "challenge_call_detail": "809bbf5d4d6cd37cdfa11722471d230bbefe399859d3f7e73437ff4cefad4b7b",
@@ -27,14 +28,13 @@
   "challenge_moved_title": "9ff0d7ee3b40c500cf18ff84164cea0648228ff8f2ed2498d1c1178f7d157070",
   "challenge_next_session": "ef82f227fb6819466f8be7b86a30edc52fd3eafa974fa00188226d6b09afa2ea",
   "challenge_not_ready": "519b2d4708c0f37d739508a30e4784cf8070a66f164032a7b8fd20ec55c2f40f",
-  "challenge_opens_after_lessons": "21fb970a1b7b9f61cd7f503bff203febcb7161d5d2fafe42a28e9317f902a202",
+  "challenge_opens_after_lessons": "621d876ce656f2fb2d0a978bc6c3d7be4541f3311cb8188c938a87a7b790f392",
   "challenge_opens_in": "858c2cf15f5e304fa76f1bba034f43d239a0f3545fb4ce32e852acd78e9450ff",
   "challenge_opens_tomorrow": "b1c600c0efcc3dc54813ed850e850fb4ac08d397a4845091de9ec3af65c04327",
   "challenge_penalty_cancels": "319450dedaaa5e9e8523cdabef68a7af4fa7b44a71354c3e768b570ddff8612b",
   "challenge_penalty_costs": "1a627b326e75610aff110c330831a72b4822ef3cc8fe543bec164a7c8d6c6d2d",
   "challenge_prize": "48686fa07d6d9aeb1cff2673088a8fbfbdc4b6262856c9562505298180c363a9",
   "challenge_questions": "19af3b1e2ac50643166367b5d5f838b63d126d8f639f315134db55c03b6e0072",
-  "challenge_questions_recordings": "37464489bde449f746f77f12da56bc8845c9f65953382c1e6dbe8e515ebaa710",
   "challenge_result_at_end": "1a98516c8eae6f1f92bd5e5b92e3b2d64f2aaa23c7cf3f352560641694af7291",
   "challenge_section_questions": "1d1759b34b3276349bb93f536638165b80495c4aaa44c398c27423c1c4ff67a9",
   "challenge_section_size": "e20314603d800f0b65d6f65078b90ff37221cc03b033b4e28b3248052444188e",
@@ -49,6 +49,8 @@
   "challenge_topics_will_ask": "a931d24662d998732992269e1e083955d0d38d81cfc7efaebf3fc970574e1550",
   "challenge_undo": "b6431e30a3dbe22216573eab92ea72f9438dbad96266e5a42b6dd2def1b32119",
   "challenge_weekly_detail": "52d2292fdd36a6baae55db9e39635758ee699ed862550277d753918fc7ad4efd",
+  "challenge_win_line": "874fb9d9a59c039661e5b434a59d906f243f7f0f0fd1ab3d3bebfb3b7f0a2b11",
+  "challenge_win_line_recordings": "e9a7f8bb02cbd6dae63cc1829afa638f7f16fac44a266defd0720e11a3405454",
   "challenge_writing": "bf74f5044f26274995d6e265636f4897426ad44bf558074a43fd875794a9bf21",
   "challenge_writing_detail": "ae8478e97bfad255952b5c198af35a8e1e5993a0b38e0898d91e92f186002551",
   "challenge_writing_line": "5edcebc80b38e97b846fe4838744fb8c3c5c84a27a45c22b544c68014eef9a39",
@@ -70,11 +72,15 @@
         <item quantity="many">%d preguntas</item>
         <item quantity="other">%d preguntas</item>
     </plurals>
-    <!-- How many questions a Trickster duel asks, each on a recording played as in the exam. -->
-    <plurals name="challenge_questions_recordings">
-        <item quantity="one">%d pregunta en una grabación</item>
-        <item quantity="many">%d preguntas en grabaciones</item>
-        <item quantity="other">%d preguntas en grabaciones</item>
+    <plurals name="challenge_win_line">
+        <item quantity="one">%1$d respuesta correcta de %2$d para ganar</item>
+        <item quantity="many">%1$d respuestas correctas de %2$d para ganar</item>
+        <item quantity="other">%1$d respuestas correctas de %2$d para ganar</item>
+    </plurals>
+    <plurals name="challenge_win_line_recordings">
+        <item quantity="one">%1$d respuesta correcta de %2$d para ganar con grabaciones</item>
+        <item quantity="many">%1$d respuestas correctas de %2$d para ganar con grabaciones</item>
+        <item quantity="other">%1$d respuestas correctas de %2$d para ganar con grabaciones</item>
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s de Poder Mental</string>
@@ -132,7 +138,8 @@
         <item quantity="many">Disponible en %d días</item>
         <item quantity="other">Disponible en %d días</item>
     </plurals>
-    <string name="challenge_opens_after_lessons">Se abre al completar las lecciones de esta fase</string>
+    <string name="challenge_opens_after_lessons">Se desbloquea al terminar las lecciones anteriores</string>
+    <string name="challenge_after_todays_lessons">Después de las lecciones de hoy</string>
     <string name="challenge_not_ready">Este desafío aún no está listo.</string>
     <string name="challenge_next_session">En tu próxima sesión</string>
     <string name="challenge_back_to_today">Hoy</string>

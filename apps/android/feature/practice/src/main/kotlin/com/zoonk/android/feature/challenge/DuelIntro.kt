@@ -107,7 +107,7 @@ private fun Him(challenge: Challenge) {
     }
 }
 
-/** His shield's plates (the right answers that win), with what a won fight scored or how many it asks. */
+/** His shield's plates (the right answers that win), with what a won fight scored or how many right answers of how many win it. */
 @Composable
 private fun Shield(
     challenge: Challenge,
@@ -125,32 +125,24 @@ private fun Shield(
 
     Column(Modifier.widthIn(max = 288.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ShieldPlates(landed, passMark, Modifier.fillMaxWidth(), MeterSize.Band, spoken = landed > 0)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            val score =
-                if (won && result != null) {
+        Text(
+            when {
+                won && result != null -> {
                     val correct = result.correct.toInt()
                     pluralStringResource(R.plurals.checkpoint_right_of, correct, correct, result.total.toInt())
-                } else {
-                    pluralStringResource(R.plurals.checkpoint_right_to_win, passMark, passMark)
                 }
-            Text(
-                score,
-                Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            if (!won) {
-                Text(
-                    if (challenge.recordings != null && challenge.recordings != 0L) {
-                        pluralStringResource(R.plurals.challenge_questions_recordings, questions, questions)
-                    } else {
-                        pluralStringResource(R.plurals.challenge_questions, questions, questions)
-                    },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
+
+                challenge.recordings != null && challenge.recordings != 0L -> {
+                    pluralStringResource(R.plurals.challenge_win_line_recordings, passMark, passMark, questions)
+                }
+
+                else -> {
+                    pluralStringResource(R.plurals.challenge_win_line, passMark, passMark, questions)
+                }
+            },
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 

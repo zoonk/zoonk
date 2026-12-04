@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "challenge_after_todays_lessons": "b97954125d6069a66796b4438940a45ccbf7641f0cbe20e6c7f1fbc65d72387a",
   "challenge_back_to_today": "1d0cea864af9698a0b2a27b4e62211aa6c182bf70ef979bc197e4b475a9a9892",
   "challenge_beat_trickster": "f43311854c642ca5e0604a7f19ae0e9d050f380768d8c0630758d5ce3ad2cea2",
   "challenge_call_detail": "7c225e2d0bce05fa6d62c0816e2418a02bc5a8059100a5f0758a80a5b9b94b24",
@@ -27,14 +28,13 @@
   "challenge_moved_title": "5da1e86c6bdea576a01db23c35c3a2f6b929553658b859733129ea83ebda1326",
   "challenge_next_session": "e18659e00eba9644c7d8d3ad12a05be7d0a9a14fa2cbe7f54296e7fe1b3e399f",
   "challenge_not_ready": "cfeb035529ee5ceff4cc2fb69d3551cc3da9bd52c83b88ca57bf6786215360b0",
-  "challenge_opens_after_lessons": "c9b7d590881fae1181ddd3f80094d801b3611e4e3826c4756c42f8faf3108576",
+  "challenge_opens_after_lessons": "1519b4763014fbfc8834fddf5db0b2cca8c5801ae6b99bd3da92c576e5fc8b3f",
   "challenge_opens_in": "d7cf9b32adb781e89b29dc42ff45782f45ed3f739ec064a948222ca1a7898199",
   "challenge_opens_tomorrow": "42117e2e521e6297253ae18ca3a5bab994ba91f329f226920e6cef015664fe4d",
   "challenge_penalty_cancels": "e0e988b5d98665841baa516aad7123f3acdc06dc5b875d18496e2aba783834c6",
   "challenge_penalty_costs": "88e507e3f479950029faaa8a5d4d3951a7bcfc1ce66a41b979d1151af1c93f68",
   "challenge_prize": "18622bd9a90024fc18fc18e9eaa6629fc7a3d14bddb4f2cf161071dc7594c8f2",
   "challenge_questions": "3f6b1eec35498265c2df7240cf5fee2ee1465b1672a288cc963ef42b49a7f85e",
-  "challenge_questions_recordings": "4f690745cc42a4ad619a624866b5c8238171e7e3cbb50661d36d3d5a77e62668",
   "challenge_result_at_end": "a17f792f0adeb6fe34e8f1f9bdad037c304869983faf3365c38c91312bfe0256",
   "challenge_section_questions": "4342d84011bb9df58c3b108922150a6f527b765b8fdff50eac08eea91d38bc4d",
   "challenge_section_size": "97bb46e5f7cc1c2bc3a1363198586b2f7c7a730e61d3118ad170e4c24bc39e73",
@@ -49,6 +49,8 @@
   "challenge_topics_will_ask": "294c8443c1a763f55679db1671ac5da5cc5c680fcfa9328b37354d4509c1367f",
   "challenge_undo": "676b865798867587bd93b1ab9da796314b7fd8b758e2eaaeea8b15fdc5b92249",
   "challenge_weekly_detail": "aac242f9f6774c1cd3da11c8214e4a6306fb07582fd8fdbf52d14a5d7edfbb5f",
+  "challenge_win_line": "69a72fc272d940c69109d52c7a1952c0d59659c39c9ea9d5eb96047bed976281",
+  "challenge_win_line_recordings": "8a48a5342b287f0fda6087afc4500be6c0854c0f935ecaaca34575e67bd6ba3c",
   "challenge_writing": "97a653fe44beda98455a50a439d67ae6faa7391e2f1d634bf18eb4b8470a8e12",
   "challenge_writing_detail": "8891bd5f8785a009051b3c973f58c5051e634f055c1c2a05f800ac30d53f0c95",
   "challenge_writing_line": "f8fcaefb9e3e637c90a040c21a382baa2ec7158bede0efef8b8d0f2396319349",
@@ -69,10 +71,13 @@
         <item quantity="one">%d Frage</item>
         <item quantity="other">%d Fragen</item>
     </plurals>
-    <!-- How many questions a Trickster duel asks, each on a recording played as in the exam. -->
-    <plurals name="challenge_questions_recordings">
-        <item quantity="one">%d Frage in einer Aufnahme</item>
-        <item quantity="other">%d Fragen in Aufnahmen</item>
+    <plurals name="challenge_win_line">
+        <item quantity="one">%1$d von %2$d richtigen Antworten zum Sieg</item>
+        <item quantity="other">%1$d von %2$d richtigen Antworten für den Sieg</item>
+    </plurals>
+    <plurals name="challenge_win_line_recordings">
+        <item quantity="one">%1$d von %2$d richtigen Antworten zum Sieg, bei Aufnahmen</item>
+        <item quantity="other">%1$d von %2$d richtigen Antworten für den Sieg, bei Aufnahmen</item>
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Brain Power</string>
@@ -126,7 +131,8 @@
         <item quantity="one">Öffnet in %d Tag</item>
         <item quantity="other">Öffnet in %d Tagen</item>
     </plurals>
-    <string name="challenge_opens_after_lessons">Wird nach den Lektionen dieser Phase freigeschaltet</string>
+    <string name="challenge_opens_after_lessons">Wird freigeschaltet, wenn du die Lektionen davor abgeschlossen hast</string>
+    <string name="challenge_after_todays_lessons">Nach den heutigen Lektionen</string>
     <string name="challenge_not_ready">Diese Herausforderung ist noch nicht bereit.</string>
     <string name="challenge_next_session">In deiner nächsten Lerneinheit</string>
     <string name="challenge_back_to_today">Heute</string>
