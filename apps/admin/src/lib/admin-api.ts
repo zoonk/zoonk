@@ -29,11 +29,13 @@ export async function postAdminApi({
     }),
   );
 
-  if (error || !response?.ok) {
-    return { data: null, ok: false as const };
+  if (error || !response) {
+    return { data: null, ok: false as const, status: null };
   }
 
   const { data } = await safeAsync(() => response.json() as Promise<unknown>);
 
-  return { data, ok: true as const };
+  return response.ok
+    ? { data, ok: true as const, status: response.status }
+    : { data, ok: false as const, status: response.status };
 }

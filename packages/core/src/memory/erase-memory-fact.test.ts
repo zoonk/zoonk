@@ -6,7 +6,9 @@ import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
+import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
+import { approvalFor, withApproval } from "../_test-utils/staff-approval";
 import { getMemoryCacheTag } from "../cache/tags";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { eraseMemoryFactForSupport } from "./erase-memory-fact";
@@ -45,12 +47,12 @@ describe(eraseMemoryFactForSupport, () => {
     });
 
     mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
     const line = await writeExampleLine(learner.id);
 
-    await expect(eraseMemoryFactForSupport(fact.id)).resolves.toStrictEqual({
-      erased: 2,
-      status: "erased",
-    });
+    await expect(
+      withApproval(key, (approval) => eraseMemoryFactForSupport({ approval, factId: fact.id })),
+    ).resolves.toStrictEqual({ erased: 2, status: "erased" });
 
     const remaining = await prisma.memoryFact.findMany({ where: { userId: learner.id } });
 
@@ -78,11 +80,11 @@ describe(eraseMemoryFactForSupport, () => {
     });
 
     mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
 
-    await expect(eraseMemoryFactForSupport(deleted.id)).resolves.toStrictEqual({
-      erased: 2,
-      status: "erased",
-    });
+    await expect(
+      withApproval(key, (approval) => eraseMemoryFactForSupport({ approval, factId: deleted.id })),
+    ).resolves.toStrictEqual({ erased: 2, status: "erased" });
 
     await expect(prisma.memoryFact.count({ where: { userId: learner.id } })).resolves.toBe(0);
   });
@@ -104,6 +106,12 @@ describe(eraseMemoryFactForSupport, () => {
 
       const line = await writeExampleLine(learner.id);
       mockAdminSession(admin.id);
+      const key = await passkeyFixture(admin.id);
+
+      const eraseApproval = await approvalFor(key, (approval) =>
+        eraseMemoryFactForSupport({ approval, factId: fact.id }),
+      );
+
       const locked = Promise.withResolvers<number>();
       const resume = Promise.withResolvers<null>();
 
@@ -134,7 +142,7 @@ describe(eraseMemoryFactForSupport, () => {
 
       try {
         const pid = await locked.promise;
-        erase = eraseMemoryFactForSupport(fact.id);
+        erase = eraseMemoryFactForSupport({ approval: eraseApproval, factId: fact.id });
         settled = Promise.allSettled([first, erase]);
 
         await vi.waitFor(async () => {
@@ -174,26 +182,31 @@ describe(eraseMemoryFactForSupport, () => {
 
     mockSession(learner.id);
 
-    await expect(eraseMemoryFactForSupport(fact.id)).resolves.toStrictEqual({
+    await expect(eraseMemoryFactForSupport({ factId: fact.id })).resolves.toStrictEqual({
       status: "forbidden",
     });
 
     mockSession(null);
 
-    await expect(eraseMemoryFactForSupport(fact.id)).resolves.toStrictEqual({
+    await expect(eraseMemoryFactForSupport({ factId: fact.id })).resolves.toStrictEqual({
       status: "unauthorized",
     });
 
     const admin = await userFixture({ role: "admin" });
     mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
 
-    await expect(eraseMemoryFactForSupport(randomUUID())).resolves.toStrictEqual({
-      status: "notFound",
-    });
+    const missingId = randomUUID();
 
-    await expect(eraseMemoryFactForSupport("not-a-uuid")).resolves.toStrictEqual({
-      status: "notFound",
-    });
+    await expect(
+      withApproval(key, (approval) => eraseMemoryFactForSupport({ approval, factId: missingId })),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(
+      withApproval(key, (approval) =>
+        eraseMemoryFactForSupport({ approval, factId: "not-a-uuid" }),
+      ),
+    ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(prisma.memoryFact.count({ where: { id: fact.id } })).resolves.toBe(1);
   });

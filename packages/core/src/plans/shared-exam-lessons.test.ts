@@ -6,7 +6,9 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockAdminSession, mockSession } from "../_test-utils/mock-session";
+import { withApproval } from "../_test-utils/staff-approval";
 import { setupPlayableLesson } from "../lesson-player/_test-utils/playable-lesson-setup";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
@@ -71,8 +73,12 @@ describe("shared exams follow saved lessons", () => {
 
       mockAdminSession(admin.id);
 
+      const key = await passkeyFixture(admin.id);
+
       await expect(
-        mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: skill.id }),
+        withApproval(key, (approval) =>
+          mergeSkillForAdmin({ approval, duplicateId: duplicate.id, survivorId: skill.id }),
+        ),
       ).resolves.toMatchObject({ status: "merged" });
 
       mockSession(user.id);

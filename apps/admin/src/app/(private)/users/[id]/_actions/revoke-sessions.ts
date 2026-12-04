@@ -1,25 +1,17 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
+import { readApproval } from "@/lib/staff-approval";
+import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
+import { revokeSessionsForAdmin } from "@zoonk/core/staff/user-account-writes";
 import { parseFormField } from "@zoonk/utils/form";
-import { revalidatePath } from "next/cache";
+import { userWriteOutcome } from "./user-write-outcome";
 
-export async function revokeSessionsAction(formData: FormData) {
+export async function revokeSessionsAction(formData: FormData): Promise<StaffWriteOutcome> {
   await assertAdmin();
 
-  const userId = parseFormField(formData, "userId");
+  const userId = parseFormField(formData, "userId") ?? "";
+  const result = await revokeSessionsForAdmin({ approval: readApproval(formData), userId });
 
-  if (!userId) {
-    throw new Error("Invalid user ID");
-  }
-
-  const { error } = await safeAsync(() => prisma.session.deleteMany({ where: { userId } }));
-
-  if (error) {
-    throw error;
-  }
-
-  revalidatePath(`/users/${userId}`);
+  return userWriteOutcome({ result, userId });
 }

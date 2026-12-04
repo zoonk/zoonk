@@ -1,41 +1,30 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
+import { readApproval } from "@/lib/staff-approval";
+import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
+import { banUserForAdmin } from "@zoonk/core/staff/user-account-writes";
 import { parseFormField } from "@zoonk/utils/form";
-import { revalidatePath } from "next/cache";
+import { userWriteOutcome } from "./user-write-outcome";
 
-export async function banUserAction(formData: FormData) {
+export async function banUserAction(formData: FormData): Promise<StaffWriteOutcome> {
   await assertAdmin();
 
-  const userId = parseFormField(formData, "userId");
-
-  if (!userId) {
-    throw new Error("Invalid user ID");
-  }
-
+  const userId = parseFormField(formData, "userId") ?? "";
   const reason = parseFormField(formData, "reason") || null;
   const expiresRaw = parseFormField(formData, "expires");
-  const banExpires = expiresRaw ? new Date(expiresRaw) : null;
+  const expiresAt = expiresRaw ? new Date(expiresRaw) : null;
 
-  // Better Auth refuses a banned user only new sessions, so the ones they hold end here.
-  const { error } = await safeAsync(() =>
-    prisma.$transaction([
-      prisma.user.update({
-        data: { banExpires, banReason: reason, banned: true },
-        // Better Auth lifts an expired ban at the next sign-in, which would make an admin staff again.
-        where: banExpires
-          ? { OR: [{ role: { not: "admin" } }, { role: null }], id: userId }
-          : { id: userId },
-      }),
-      prisma.session.deleteMany({ where: { userId } }),
-    ]),
-  );
-
-  if (error) {
-    throw error;
+  if (expiresAt && Number.isNaN(expiresAt.getTime())) {
+    return { approval: null, error: "Pick a valid end date, or leave it empty." };
   }
 
-  revalidatePath(`/users/${userId}`);
+  const result = await banUserForAdmin({
+    approval: readApproval(formData),
+    expiresAt,
+    reason,
+    userId,
+  });
+
+  return userWriteOutcome({ result, userId });
 }

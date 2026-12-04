@@ -1,14 +1,17 @@
 import "server-only";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag, getCourseRouteCacheTag } from "../cache/tags";
-import { getAdminAccess } from "../users/get-admin-access";
+import { approveStaffWrite } from "../staff/staff-write-approval";
+import { type StaffWriteHold } from "../staff/staff-write-hold";
 
 type RenameCourseResult =
   | { slug: string; status: "renamed"; title: string }
+  | StaffWriteHold
   | { status: "forbidden" | "invalidSlug" | "notFound" | "slugTaken" | "unauthorized" };
 
 /** Preserve unchanged stored slugs byte for byte, including values predating the current rules. */
@@ -16,20 +19,25 @@ function getUpdatedSlug({ currentSlug, submitted }: { currentSlug: string; submi
   return submitted === currentSlug ? currentSlug : toSlug(submitted);
 }
 
-/** Requires an admin session and expires both the old and new route, including cached misses. */
+/** Requires a staff passkey approval and expires both the old and new route, including cached misses. */
 export async function renameCourseForAdmin({
+  approval,
   courseId,
   slug: submittedSlug,
   title,
 }: {
+  approval?: PasskeyAssertion;
   courseId: string;
   slug: string;
   title: string;
 }): Promise<RenameCourseResult> {
-  const access = await getAdminAccess();
+  const gate = await approveStaffWrite({
+    approval,
+    write: { courseId, kind: "renameCourse", slug: submittedSlug, title },
+  });
 
-  if (access !== "ready") {
-    return { status: access };
+  if (gate.status !== "ready") {
+    return gate;
   }
 
   const course = isUuid(courseId)

@@ -12,13 +12,16 @@ import {
 } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
+import { mockSession } from "../../_test-utils/mock-session";
+import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { mergeSkillForAdmin } from "./merge-skill";
 
+/** Signs staff in and returns their merge, approved with their passkey as Admin does. */
 async function signInAdmin() {
-  const admin = await userFixture({ role: "admin" });
+  const { key } = await signInStaffWithPasskey();
 
-  mockAdminSession(admin.id);
+  return (skills: { duplicateId: string; survivorId: string }) =>
+    withApproval(key, (approval) => mergeSkillForAdmin({ ...skills, approval }));
 }
 
 describe(mergeSkillForAdmin, () => {
@@ -66,10 +69,10 @@ describe(mergeSkillForAdmin, () => {
       userId: onlyDuplicate.id,
     });
 
-    await signInAdmin();
+    const merge = await signInAdmin();
 
     await expect(
-      mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id }),
+      merge({ duplicateId: duplicate.id, survivorId: survivor.id }),
     ).resolves.toStrictEqual({ learners: 2, status: "merged", survivorId: survivor.id });
 
     const [merged, learnerSkills, movedAttempt, mistakes, movedItem, lessonSkills, edges] =
@@ -124,8 +127,8 @@ describe(mergeSkillForAdmin, () => {
       learnerSkillFixture({ reps: 5, skillId: survivor.id, state: "mastered", userId: user.id }),
     ]);
 
-    await signInAdmin();
-    await mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id });
+    const merge = await signInAdmin();
+    await merge({ duplicateId: duplicate.id, survivorId: survivor.id });
 
     await expect(
       prisma.learnerSkill.findMany({ where: { userId: user.id } }),
@@ -145,10 +148,10 @@ describe(mergeSkillForAdmin, () => {
       prisma.skill.update({ data: { mergedIntoId: duplicate.id }, where: { id: earlier.id } }),
     ]);
 
-    await signInAdmin();
+    const merge = await signInAdmin();
 
     await expect(
-      mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id }),
+      merge({ duplicateId: duplicate.id, survivorId: survivor.id }),
     ).resolves.toMatchObject({ status: "merged", survivorId: root.id });
 
     await expect(
@@ -170,14 +173,14 @@ describe(mergeSkillForAdmin, () => {
     ]);
 
     await prisma.skill.update({ data: { mergedIntoId: english.id }, where: { id: looped.id } });
-    await signInAdmin();
+    const merge = await signInAdmin();
 
     const results = await Promise.all([
-      mergeSkillForAdmin({ duplicateId: english.id, survivorId: english.id }),
-      mergeSkillForAdmin({ duplicateId: english.id, survivorId: portuguese.id }),
-      mergeSkillForAdmin({ duplicateId: english.id, survivorId: privateSkill.id }),
-      mergeSkillForAdmin({ duplicateId: english.id, survivorId: looped.id }),
-      mergeSkillForAdmin({ duplicateId: looped.id, survivorId: portuguese.id }),
+      merge({ duplicateId: english.id, survivorId: english.id }),
+      merge({ duplicateId: english.id, survivorId: portuguese.id }),
+      merge({ duplicateId: english.id, survivorId: privateSkill.id }),
+      merge({ duplicateId: english.id, survivorId: looped.id }),
+      merge({ duplicateId: looped.id, survivorId: portuguese.id }),
     ]);
 
     expect(results).toStrictEqual(Array.from({ length: 5 }, () => ({ status: "invalid" })));
@@ -187,7 +190,7 @@ describe(mergeSkillForAdmin, () => {
     ).resolves.toMatchObject({ mergedIntoId: null });
   });
 
-  it("is only for admins", async () => {
+  it("is only for staff who approve it with their passkey", async () => {
     const [duplicate, survivor, learner] = await Promise.all([
       skillFixture(),
       skillFixture(),
@@ -201,6 +204,9 @@ describe(mergeSkillForAdmin, () => {
 
     mockSession(learner.id);
     await expect(merge()).resolves.toStrictEqual({ status: "forbidden" });
+
+    await signInStaffWithPasskey();
+    await expect(merge()).resolves.toMatchObject({ status: "approvalNeeded" });
 
     await expect(
       prisma.skill.findUniqueOrThrow({ where: { id: duplicate.id } }),

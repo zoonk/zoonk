@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { getSubscriptionOrderBy } from "@/data/subscriptions/_utils/subscription-order";
-import { findUserActiveSubscription } from "@/data/users/find-active-subscription";
+import { findUserActiveSubscription } from "@zoonk/core/subscriptions/find-user-active-subscription";
 import { prisma } from "@zoonk/db";
 
 export const getUserSubscriptions = cacheAdminData(async (userId: string) => {

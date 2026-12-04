@@ -3,6 +3,7 @@
 import { AdminActionSubmitButton } from "@/components/admin-action-submit-button";
 import { AdminBarMenu } from "@/components/admin-bar-buttons";
 import { AdminConfirmDialog } from "@/components/admin-confirm-dialog";
+import { submitWithPasskey } from "@/lib/submit-with-passkey";
 import { type AdminActionState, useAdminActionState } from "@/lib/use-admin-action-state";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
@@ -14,8 +15,8 @@ import {
 } from "./_actions/send-freshness-command";
 
 /**
- * Checking only looks for a change, so it's one press. Stopping leaves learners on what Zoonk last
- * read, so it sits in the menu and asks first.
+ * Checking only looks for a change, so it's one press and the staff person's passkey. Stopping
+ * leaves learners on what Zoonk last read, so it sits in the menu and asks first.
  */
 export function FreshnessActions({
   menuEnd,
@@ -35,7 +36,7 @@ export function FreshnessActions({
 
   const [, checkNow] = useAdminActionState({
     action: async (previous: AdminActionState, formData: FormData) => {
-      const { error } = await sendFreshnessCommandAction(formData);
+      const { error } = await submitWithPasskey(sendFreshnessCommandAction, formData);
 
       if (!error) {
         showSuccessToast("Checking now. A change updates what learners see.");

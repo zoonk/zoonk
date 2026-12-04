@@ -7,7 +7,9 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
+import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
+import { withApproval } from "../../_test-utils/staff-approval";
 import {
   listDueFreshnessTargets,
   scheduleFreshnessChecks,
@@ -118,7 +120,7 @@ describe(scheduleFreshnessChecks, () => {
 });
 
 describe(stopFreshnessChecks, () => {
-  it("clears an exam's or a source's next check, for admins only", async () => {
+  it("clears an exam's or a source's next check once staff approve it with their passkey", async () => {
     const nextCheckAt = new Date(Date.now() + MS_PER_HOUR);
 
     const [admin, learner, exam, source] = await Promise.all([
@@ -131,20 +133,32 @@ describe(stopFreshnessChecks, () => {
     const examTarget = { examBlueprintId: exam.id, kind: "exam" as const };
     mockSession(learner.id);
 
-    await expect(stopFreshnessChecks(examTarget)).resolves.toBe("forbidden");
+    await expect(stopFreshnessChecks({ target: examTarget })).resolves.toStrictEqual({
+      status: "forbidden",
+    });
 
     await expect(
       prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
     ).resolves.toMatchObject({ nextCheckAt });
 
     mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
+
+    await expect(stopFreshnessChecks({ target: examTarget })).resolves.toMatchObject({
+      status: "approvalNeeded",
+    });
 
     await expect(
-      Promise.all([
-        stopFreshnessChecks(examTarget),
-        stopFreshnessChecks({ kind: "source", sourceId: source.id }),
-      ]),
-    ).resolves.toStrictEqual(["ready", "ready"]);
+      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
+    ).resolves.toMatchObject({ nextCheckAt });
+
+    await expect(
+      Promise.all(
+        [examTarget, { kind: "source" as const, sourceId: source.id }].map((target) =>
+          withApproval(key, (approval) => stopFreshnessChecks({ approval, target })),
+        ),
+      ),
+    ).resolves.toStrictEqual([{ status: "ready" }, { status: "ready" }]);
 
     const [storedExam, storedSource] = await Promise.all([
       prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),

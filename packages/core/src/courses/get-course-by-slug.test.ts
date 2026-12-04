@@ -6,8 +6,10 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheTag, revalidateTag } from "next/cache";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { type CachedRead, compileCachedModule } from "../_test-utils/compiled-cache";
 import { mockAdminSession } from "../_test-utils/mock-session";
+import { withApproval } from "../_test-utils/staff-approval";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import * as courseTags from "../cache/tags";
 import { getCourseCacheTag, getCourseRouteCacheTag } from "../cache/tags";
@@ -229,6 +231,7 @@ describe("the complete course route cache", () => {
       });
 
       mockAdminSession(admin.id);
+      const key = await passkeyFixture(admin.id);
 
       const params = { brandSlug: organization.slug, courseSlug: course.slug };
       const tag = getCourseRouteCacheTag(params);
@@ -236,13 +239,27 @@ describe("the complete course route cache", () => {
       expect(cacheTag).toHaveBeenCalledWith(tag);
 
       await expect(
-        renameCourseForAdmin({ courseId: course.id, slug: course.slug, title: "Legacy title" }),
+        withApproval(key, (approval) =>
+          renameCourseForAdmin({
+            approval,
+            courseId: course.id,
+            slug: course.slug,
+            title: "Legacy title",
+          }),
+        ),
       ).resolves.toMatchObject({ slug: legacySlug, status: "renamed" });
 
       await expect(platform.getCourse(params)).resolves.toMatchObject({ title: "Legacy title" });
 
       await expect(
-        renameCourseForAdmin({ courseId: course.id, slug: "compatible-address", title: "Renamed" }),
+        withApproval(key, (approval) =>
+          renameCourseForAdmin({
+            approval,
+            courseId: course.id,
+            slug: "compatible-address",
+            title: "Renamed",
+          }),
+        ),
       ).resolves.toMatchObject({ status: "renamed" });
 
       expect(revalidateTag).toHaveBeenCalledWith(tag, { expire: 0 });

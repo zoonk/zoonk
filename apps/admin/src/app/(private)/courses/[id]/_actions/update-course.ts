@@ -1,7 +1,10 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
+import { holdOutcome, readApproval } from "@/lib/staff-approval";
+import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
 import { renameCourseForAdmin } from "@zoonk/core/courses/rename-course";
+import { isStaffWriteHold } from "@zoonk/core/staff/staff-write-hold";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -16,7 +19,7 @@ const ERRORS = {
 } as const;
 
 /** Answers why it couldn't save, for the dialog that asked; no error means it saved. */
-export async function updateCourseAction(formData: FormData): Promise<{ error: string | null }> {
+export async function updateCourseAction(formData: FormData): Promise<StaffWriteOutcome> {
   await assertAdmin();
 
   const id = parseFormField(formData, "id");
@@ -24,23 +27,27 @@ export async function updateCourseAction(formData: FormData): Promise<{ error: s
   const slug = parseFormField(formData, "slug");
 
   if (!(isUuid(id) && title && slug)) {
-    return { error: "Title and slug are required." };
+    return { approval: null, error: "Title and slug are required." };
   }
 
   const { data: result, error } = await safeAsync(() =>
-    renameCourseForAdmin({ courseId: id, slug, title }),
+    renameCourseForAdmin({ approval: readApproval(formData), courseId: id, slug, title }),
   );
 
   if (error) {
-    return { error: "Could not save this course. Please try again." };
+    return { approval: null, error: "Could not save this course. Please try again." };
+  }
+
+  if (isStaffWriteHold(result)) {
+    return holdOutcome(result);
   }
 
   if (result.status !== "renamed") {
-    return { error: ERRORS[result.status] };
+    return { approval: null, error: ERRORS[result.status] };
   }
 
   revalidatePath("/courses");
   revalidatePath(`/courses/${id}`);
 
-  return { error: null };
+  return { approval: null, error: null };
 }

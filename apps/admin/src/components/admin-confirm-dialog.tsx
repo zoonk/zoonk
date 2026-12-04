@@ -1,5 +1,7 @@
 "use client";
 
+import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
+import { submitWithPasskey } from "@/lib/submit-with-passkey";
 import { type AdminActionState, useAdminActionState } from "@/lib/use-admin-action-state";
 import {
   AlertDialog,
@@ -29,11 +31,12 @@ import { useFormStatus } from "react-dom";
 
 /**
  * A Server Action that throws when it fails, or one that answers `{ error }` to say why in the
- * dialog. No error closes it.
+ * dialog. No error closes it. A high-impact write first answers `{ approval }`, and the dialog
+ * asks the staff person's passkey to sign it before sending the form again.
  */
 type AdminConfirmAction =
   | ((formData: FormData) => Promise<void>)
-  | ((formData: FormData) => Promise<{ error: string | null }>);
+  | ((formData: FormData) => Promise<Partial<StaffWriteOutcome> & { error: string | null }>);
 
 type ConfirmFormProps = {
   action: AdminConfirmAction;
@@ -125,8 +128,12 @@ function ConfirmForm({
 }: ConfirmFormProps & { onConfirmed: () => void; sheet: boolean }) {
   const [state, formAction] = useAdminActionState<AdminActionState>({
     action: async (previous, formData) => {
-      const result = await action(formData);
-      const error = typeof result === "object" ? result.error : null;
+      const result = await submitWithPasskey(
+        async (data: FormData) => (await action(data)) ?? { error: null },
+        formData,
+      );
+
+      const { error } = result;
 
       if (!error) {
         onConfirmed();

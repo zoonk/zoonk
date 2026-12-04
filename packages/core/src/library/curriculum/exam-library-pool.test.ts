@@ -15,7 +15,9 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockAdminSession } from "../../_test-utils/mock-session";
+import { withApproval } from "../../_test-utils/staff-approval";
 import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
 import { mergeSkillForAdmin } from "../skills/merge-skill";
 import { findExamLibrary } from "./exam-library-skills";
@@ -97,8 +99,12 @@ describe("an exam's reusable Library skill pool", () => {
 
     mockAdminSession(admin.id);
 
+    const key = await passkeyFixture(admin.id);
+
     await expect(
-      mergeSkillForAdmin({ duplicateId: merged.id, survivorId: survivor.id }),
+      withApproval(key, (approval) =>
+        mergeSkillForAdmin({ approval, duplicateId: merged.id, survivorId: survivor.id }),
+      ),
     ).resolves.toMatchObject({ status: "merged", survivorId: survivor.id });
 
     const library = await findExamLibrary({
