@@ -3,6 +3,7 @@ import { type Page } from "@playwright/test";
 import { openPage, recordScreencast, saveFrames, waitForQuiet } from "./browser.mts";
 import { type Finding } from "./checks.mts";
 import { contentFrameAt, countFlashes } from "./content-frames.mts";
+import { holdNavigationRequest } from "./held-navigation.mts";
 import { NETWORK_IDLE_MS, type Target } from "./measure.mts";
 import {
   type NavigationMeasurement,
@@ -11,7 +12,7 @@ import {
 } from "./navigation-checks.mts";
 import { navigationFramesFolder } from "./navigation-frames.mts";
 import { isNextDev, readProbe } from "./probe.mts";
-import { type RequestRecord, classifyRequest, pathOf, redactQuery } from "./requests.mts";
+import { pathOf, redactQuery } from "./requests.mts";
 import { LOAD_TIMEOUT_MS, revealLinkTo, tapTo } from "./tap.mts";
 import { type ViewportName } from "./viewports.mts";
 
@@ -48,7 +49,6 @@ function timeTap({ after, before, tapAt }: { after: Probe; before: Probe; tapAt:
 
   return {
     blankSeenMs: since(after.blankFrames.find((at) => fromClick(at))),
-    clickAt,
     commitMs: since(commitAt),
     contentMs: commitAt === null ? null : since(contentFrameAt(after.mainFrames, commitAt)),
     flashes: commitAt === null ? 0 : countFlashes(after.mainFrames, commitAt),
@@ -60,9 +60,8 @@ function timeTap({ after, before, tapAt }: { after: Probe; before: Probe; tapAt:
   };
 }
 
-const UNTIMED: Omit<ReturnType<typeof timeTap>, "clickAt"> & { clickAt: null } = {
+const UNTIMED: ReturnType<typeof timeTap> = {
   blankSeenMs: null,
-  clickAt: null,
   commitMs: null,
   contentMs: null,
   flashes: 0,
@@ -74,27 +73,6 @@ const UNTIMED: Omit<ReturnType<typeof timeTap>, "clickAt"> & { clickAt: null } =
 };
 
 type Opened = Awaited<ReturnType<typeof openPage>>;
-
-function servedFromPrefetch({
-  clickAt,
-  contentMs,
-  requests,
-  to,
-}: {
-  clickAt: number;
-  contentMs: number | null;
-  requests: RequestRecord[];
-  to: string;
-}): boolean {
-  const destination = pathOf(to);
-
-  return !requests.some(
-    (request) =>
-      ["document", "navigation"].includes(classifyRequest(request)) &&
-      pathOf(request.url) === destination &&
-      (contentMs === null || (request.at ?? clickAt) <= clickAt + contentMs),
-  );
-}
 
 /** How long a learner looks at a link before tapping it. */
 const READ_LINK_MS = 1000;
@@ -134,9 +112,16 @@ async function measureTap(
 
   const before = await page.evaluate(readProbe);
   const screencast = await recordScreencast(cdp);
+
+  const held =
+    mode === "prefetched"
+      ? await holdNavigationRequest({ page, to: new URL(to, target.baseUrl).toString() })
+      : null;
+
   const tapAt = Date.now();
   const linkFound = await tapTo({ baseUrl: target.baseUrl, page, to, viewport });
   const settled = await waitForQuiet(page, traffic);
+  const hold = await held?.release();
   await screencast.stop();
   const after = await page.evaluate(readProbe);
   const timed = before && after && linkFound ? timeTap({ after, before, tapAt }) : UNTIMED;
@@ -148,7 +133,7 @@ async function measureTap(
   );
 
   const requests = traffic.requests.slice(seen.requests);
-  const { clickAt, settleMs, ...timing } = timed;
+  const { settleMs, ...timing } = timed;
 
   const measurement: NavigationMeasurement = {
     ...timing,
@@ -160,12 +145,7 @@ async function measureTap(
     production,
     requests,
     settled,
-    usedPrefetch: servedFromPrefetch({
-      clickAt: clickAt ?? tapAt,
-      contentMs: timing.contentMs,
-      requests,
-      to: new URL(to, target.baseUrl).toString(),
-    }),
+    usedPrefetch: linkFound && hold?.waited === false,
   };
 
   return {
