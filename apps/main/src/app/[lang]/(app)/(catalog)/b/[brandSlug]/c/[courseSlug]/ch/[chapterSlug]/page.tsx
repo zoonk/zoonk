@@ -2,6 +2,7 @@ import {
   CatalogNotFound,
   getCatalogNotFoundMetadata,
 } from "@/components/catalog/catalog-not-found";
+import { ChapterSkeleton } from "@/components/catalog/catalog-page-skeleton";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { getChapterStaticParams } from "@/data/catalog/catalog-static-params";
 import {
@@ -14,13 +15,13 @@ import { getChapterUrls } from "@/lib/public/public-canonical";
 import { getContentLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
 import { LibraryChapterPage } from "./library-chapter-page";
 
 type Props = PageProps<"/[lang]/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]">;
 
+/** Written whole before it's served, so a missing chapter answers a real 404 and a moved one a permanent redirect. */
 export const ensureStatic = "navigation";
-
-export const instant = false;
 
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
   return getChapterStaticParams(params.lang);
@@ -78,8 +79,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return getLibraryChapterMetadata({ locale: lang, params: routeParams, route });
 }
 
-/** Static and written whole before it's served, so a move is a real permanent redirect. */
-export default async function ChapterPage({ params }: Props) {
+async function ChapterContent({ params }: Pick<Props, "params">) {
   const { lang, ...routeParams } = await params;
   const locale = getSupportedLocaleFromLanguage(lang);
   const route = await resolveChapterRoute(routeParams);
@@ -97,4 +97,12 @@ export default async function ChapterPage({ params }: Props) {
   }
 
   return <LibraryChapterPage locale={locale} params={routeParams} route={route} />;
+}
+
+export default function ChapterPage({ params }: Props) {
+  return (
+    <Suspense fallback={<ChapterSkeleton />}>
+      <ChapterContent params={params} />
+    </Suspense>
+  );
 }

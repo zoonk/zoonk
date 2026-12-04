@@ -2,6 +2,7 @@ import {
   CatalogNotFound,
   getCatalogNotFoundMetadata,
 } from "@/components/catalog/catalog-not-found";
+import { CourseSkeleton } from "@/components/catalog/catalog-page-skeleton";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { getCourseStaticParams } from "@/data/catalog/catalog-static-params";
 import { type LibraryCourseRoute, resolveCourseRoute } from "@/data/catalog/resolve-catalog-route";
@@ -11,6 +12,7 @@ import { listCourseEditionLinks } from "@zoonk/core/courses/list-published-cours
 import { getContentLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
 import { LibraryCoursePage } from "./library-course-page";
 
 type Props = PageProps<"/[lang]/b/[brandSlug]/c/[courseSlug]">;
@@ -20,9 +22,6 @@ type Props = PageProps<"/[lang]/b/[brandSlug]/c/[courseSlug]">;
  * served, so a missing course answers a real 404.
  */
 export const ensureStatic = "navigation";
-
-/** The page reads its address outside any boundary, so it has no placeholder to paint first. */
-export const instant = false;
 
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
   return getCourseStaticParams(params.lang);
@@ -98,7 +97,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return getLibraryCourseMetadata({ locale: lang, params: routeParams, route });
 }
 
-export default async function CoursePage({ params }: Props) {
+async function CourseContent({ params }: Pick<Props, "params">) {
   const { lang, ...routeParams } = await params;
   const route = await resolveCourseRoute(routeParams);
 
@@ -116,5 +115,13 @@ export default async function CoursePage({ params }: Props) {
       params={routeParams}
       route={route}
     />
+  );
+}
+
+export default function CoursePage({ params }: Props) {
+  return (
+    <Suspense fallback={<CourseSkeleton />}>
+      <CourseContent params={params} />
+    </Suspense>
   );
 }
