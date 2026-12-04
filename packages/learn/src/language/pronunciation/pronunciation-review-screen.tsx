@@ -117,8 +117,18 @@ function useWordTake({
     unavailable: mic.available ? null : t("We can't use your microphone, so skip this sentence."),
   });
 
+  const prompt = ready?.notice
+    ? null
+    : t({
+        description:
+          "Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.",
+        message: "Say the sentence after “Speak now”",
+      });
+
   const cue =
-    ready && mic.available ? <RecordCue checking={pending} recorder={mic.recorder} /> : null;
+    ready && mic.available ? (
+      <RecordCue checking={pending} prompt={prompt} recorder={mic.recorder} />
+    ) : null;
 
   return { cue, note, on };
 }

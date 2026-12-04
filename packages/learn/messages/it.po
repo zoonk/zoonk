@@ -6712,6 +6712,12 @@ msgctxt "5wuUzr"
 msgid "We can't use your microphone, so skip this sentence."
 msgstr "Non possiamo usare il microfono, quindi salta questa frase."
 
+#. Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+msgctxt "JpnnKo"
+msgid "Say the sentence after “Speak now”"
+msgstr "Di’ la frase dopo «Parla ora»"
+
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "mSmk6Q"
 msgid "Say it again"

@@ -187,7 +187,7 @@ export function PronunciationSentence({
 
       <SentenceListenButtons disabled={recording} language={language} sentence={sentence} />
 
-      {sentence.tip && (
+      {sentence.tip && grade && !grade.isCorrect && (
         <p className="text-muted-foreground text-compact leading-snug">
           <ItemLine text={sentence.tip} />
         </p>
