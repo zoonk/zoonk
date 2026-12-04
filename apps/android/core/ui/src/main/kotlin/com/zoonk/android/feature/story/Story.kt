@@ -304,6 +304,7 @@ fun Story(
                         canGoBack = position > 0 || hasOpening,
                         onBack = { go(position - 1) },
                         onChoose = { choice -> worn = worn + (beat.id to choice) },
+                        worn = worn[beat.id] == true,
                         onNext = { if (position < last) go(position + 1) else onDone?.invoke() },
                         busy = isLast && doneBusy,
                         lastActions = lastActions.takeIf { isLast },
@@ -375,6 +376,7 @@ private fun BeatBar(
     canGoBack: Boolean,
     onBack: () -> Unit,
     onChoose: (worn: Boolean) -> Unit,
+    worn: Boolean,
     onNext: () -> Unit,
     busy: Boolean,
     lastActions: (@Composable (main: Modifier) -> Unit)?,
@@ -386,7 +388,7 @@ private fun BeatBar(
     var chosen by rememberSaveable(beat.id) { mutableStateOf(false) }
     val leave = if (lastActions != null) ({ chosen = true }) else onNext
     val wear = if (glasses != null && wearingGlasses != null) ({ wearingGlasses.wear(glasses) }) else null
-    val choice = wear.takeUnless { chosen }
+    val choice = wear.takeUnless { chosen || worn }
     val wearing = wearingGlasses?.busy == true
     val wearFailed = wearingGlasses?.failure?.value != null
     if (wearingGlasses != null) {

@@ -94,7 +94,11 @@ class StoryGlassesTest {
 
         compose.onNodeWithText("Wearing them").assertIsDisplayed()
         compose.onAllNodesWithText("For winning your first challenge.").assertCountEquals(0)
+        compose.onAllNodesWithText("Not now").assertCountEquals(0)
+        compose.onAllNodesWithText("Wear them").assertCountEquals(0)
         capture("glasses-worn-phone")
+        compose.onNodeWithText("Continue").performClick()
+        compose.onNodeWithText("Lesson complete").assertIsDisplayed()
     }
 
     @Test
@@ -107,6 +111,7 @@ class StoryGlassesTest {
         compose.onNodeWithContentDescription("Back").performClick()
 
         compose.onNodeWithText("Wearing them").assertIsDisplayed()
+        compose.onAllNodesWithText("Not now").assertCountEquals(0)
         capture("glasses-worn-phone-dark")
     }
 
@@ -121,6 +126,7 @@ class StoryGlassesTest {
 
         compose.onNodeWithText("For winning your first challenge.").assertIsDisplayed()
         compose.onAllNodesWithText("Wearing them").assertCountEquals(0)
+        compose.onNodeWithText("Wear them").assertIsDisplayed()
         capture("glasses-not-now-phone")
     }
 
