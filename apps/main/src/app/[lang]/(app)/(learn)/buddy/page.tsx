@@ -1,7 +1,7 @@
 import { listBuddyConversations } from "@zoonk/core/lesson-questions/list-buddy-conversations";
+import { Suspense } from "react";
 import { type BuddyPageRead, handOverBuddyPage } from "./buddy-first-page";
 import { canAskBuddy, findBuddyGoal, readBuddyConversation } from "./buddy-goal";
-import { Suspense } from "react";
 import { BuddyPage } from "./buddy-pages";
 
 async function readCurrentConversation(): Promise<BuddyPageRead> {

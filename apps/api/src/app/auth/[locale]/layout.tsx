@@ -13,9 +13,7 @@ import "@zoonk/ui/styles/globals.css";
 export const ensureStatic = "shell";
 
 export const instant = {
-  unstable_samples: [
-    { params: { locale: "en" }, searchParams: { email: null, redirectTo: null } },
-  ],
+  unstable_samples: [{ params: { locale: "en" }, searchParams: { email: null, redirectTo: null } }],
 };
 
 export function generateStaticParams() {
