@@ -9,7 +9,11 @@ const writes = new Set<{ page: string; request: Promise<unknown>; settled: boole
 /** A read covers only writes settled before it started, never one still on its way. */
 let changed = 0;
 let refreshed = 0;
-const reads = new Map<string, { version: number; succeeded: Promise<boolean> }>();
+
+const reads = new Map<
+  string,
+  { ok: boolean | null; succeeded: Promise<boolean>; version: number }
+>();
 
 /** Tells the browser's other tabs; a channel never hears its own messages. */
 let channel: BroadcastChannel | null | undefined;
@@ -74,7 +78,10 @@ export async function takeSettledAppWrites({
  */
 export function hasUntakenAppWrites({ to }: { to: string }): boolean {
   const sending = [...writes].some((write) => !write.settled);
-  return sending || (changed !== refreshed && reads.get(to)?.version !== changed);
+  const read = reads.get(to);
+
+  // A read still on its way covers nothing yet: the router can show its older copy meanwhile.
+  return sending || (changed !== refreshed && !(read?.version === changed && read.ok));
 }
 
 export function onOtherTabWrite(onWrite: () => void): () => void {
@@ -123,13 +130,16 @@ export function noteAppWritesSent(): void {
       !headers.has("Next-Router-Prefetch") &&
       !headers.get("Next-Router-State-Tree")?.includes("metadata-only")
     ) {
-      reads.set(url.pathname, {
+      const read: { ok: boolean | null; succeeded: Promise<boolean>; version: number } = {
+        ok: null,
         succeeded: response.then(
-          (result) => result.ok,
-          () => false,
+          (result) => (read.ok = result.ok),
+          () => (read.ok = false),
         ),
         version: readVersion,
-      });
+      };
+
+      reads.set(url.pathname, read);
     }
 
     if (isAppWrite(input, init)) {

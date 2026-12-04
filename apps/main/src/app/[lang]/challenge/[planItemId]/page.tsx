@@ -10,32 +10,19 @@ import { withQuery } from "@/lib/with-query";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getChallenge } from "@zoonk/core/checkpoints/get-challenge";
 import { getSession } from "@zoonk/core/users/get-session";
-import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { ChallengeClient } from "./challenge-client";
 import { MOVED_PARAM } from "./challenge-params";
+import { ChallengeSkeleton } from "./challenge-skeleton";
 
 type Props = PageProps<"/[lang]/challenge/[planItemId]">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { robots: { follow: false, index: false }, title: t("Challenge") };
-}
-
-function ChallengeSkeleton() {
-  return (
-    <TaskSkeleton aside={<Skeleton className="h-24 w-full" />}>
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-8 w-2/3" />
-        <Skeleton className="h-5 w-5/6" />
-      </div>
-      <Skeleton className="h-3 w-1/2" />
-    </TaskSkeleton>
-  );
 }
 
 type Query = Record<string, string | string[] | undefined>;

@@ -164,6 +164,27 @@ describe("app write ledger", () => {
       expect(hasUntakenAppWrites({ to: "/en/plan" })).toBe(false);
     });
 
+    it("tells a page its copy predates the writes while the navigation's read is on its way", async () => {
+      const response = Promise.withResolvers<Response>();
+
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(() => response.promise),
+      );
+
+      noteAppWritesSent();
+      heldWrite().save();
+      await Promise.resolve();
+      const read = fetch("/en/mock/block-1", { headers: { RSC: "1" } });
+
+      expect(hasUntakenAppWrites({ to: "/en/mock/block-1" })).toBe(true);
+
+      response.resolve(new Response(null));
+      await read;
+
+      expect(hasUntakenAppWrites({ to: "/en/mock/block-1" })).toBe(false);
+    });
+
     it("does not count Next's metadata-only request as reading the page's data", async () => {
       heldWrite().save();
       await Promise.resolve();

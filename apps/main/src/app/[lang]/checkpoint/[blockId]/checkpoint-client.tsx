@@ -45,6 +45,7 @@ function CheckpointVisit({ buddy, checkpoint, continueHref }: CheckpointProps) {
         const outcome = await noteAppWrite(
           finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() }),
         );
+
         return outcome.status === "finished" ? outcome.moment : null;
       },
     };
