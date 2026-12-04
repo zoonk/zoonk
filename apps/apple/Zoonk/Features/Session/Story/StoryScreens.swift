@@ -57,6 +57,8 @@ struct StoryBeatScreen: View {
   let facts: StoryFacts
   /// Whether Continue just opened it, so it plays its one beat.
   let arrives: Bool
+  /// A glasses screen's choice, once made.
+  var worn: Bool?
 
   var body: some View {
     switch beat {
@@ -76,7 +78,7 @@ struct StoryBeatScreen: View {
     case .missions(let missions):
       StoryMissionsScreen(missions: missions, facts: facts, arrives: arrives)
     case .milestone(let milestone):
-      StoryMilestoneScreen(beat: milestone, facts: facts, arrives: arrives)
+      StoryMilestoneScreen(beat: milestone, facts: facts, arrives: arrives, worn: worn)
     case .certificate(let certificate):
       StoryCertificateScreen(facts: certificate.certificate)
     case .chapter(let chapter):
@@ -455,11 +457,13 @@ private struct MissionDiscs: View {
 
 // MARK: - Milestone
 
-/// The buddy wearing what was just earned: a belt tied on, grown, or the new glasses.
+/// The buddy wearing what was just earned: a belt tied on, grown, or the new glasses. Glasses are
+/// tried on until the learner chooses: worn shows a check, left for now takes them off.
 private struct StoryMilestoneScreen: View {
   let beat: StoryBeat.MilestoneBeat
   let facts: StoryFacts
   let arrives: Bool
+  let worn: Bool?
 
   private var isGlasses: Bool { beat.milestoneKind == "glasses" }
 
@@ -477,7 +481,20 @@ private struct StoryMilestoneScreen: View {
         }
       }
     } readouts: {
-      if !copy.detail.isEmpty {
+      if isGlasses, worn == true {
+        Label {
+          Text(
+            "Wearing them", tableName: "Session",
+            comment:
+              "Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark."
+          )
+        } icon: {
+          Image(systemName: "checkmark")
+            .accessibilityHidden(true)
+        }
+        .typeStyle(.reading.weight(.medium))
+        .foregroundStyle(.successText)
+      } else if !copy.detail.isEmpty {
         Text(copy.detail)
           .typeStyle(.reading)
           .foregroundStyle(.mutedForeground)
@@ -495,7 +512,7 @@ private struct StoryMilestoneScreen: View {
     if beat.milestoneKind == "buddyStage", let stage = BuddyStage(key: beat.key) {
       look = look.grown(to: stage)
     }
-    if isGlasses, let glasses = BuddyGlasses(rawValue: beat.key) {
+    if isGlasses, worn != false, let glasses = BuddyGlasses(rawValue: beat.key) {
       look.glasses = glasses
     }
 

@@ -62,6 +62,8 @@ struct Story: View {
   @State private var certificateShown: CertificateCode?
   @State private var wearing = VisitRequest<MutationResult<Void>>()
   @State private var glassesChosen = false
+  /// Each glasses screen's choice, by its beat, so going back to it still shows it.
+  @State private var worn: [String: Bool] = [:]
 
   private static let opening = -1
 
@@ -156,7 +158,7 @@ struct Story: View {
     }
 
     return PracticeTaskLayout(isResult: true, note: note, centersContent: true) {
-      StoryBeatScreen(beat: beat, facts: facts, arrives: arrives)
+      StoryBeatScreen(beat: beat, facts: facts, arrives: arrives, worn: worn[beat.id])
         .environment(\.celebrates, celebrates && arrives)
         .id(beat.id)
       if index == last, !hasEnd, let lastDetail {
@@ -192,8 +194,11 @@ struct Story: View {
           title: LocalizedStringResource(
             "Not now", table: "Session",
             comment: "Moves on from new glasses without putting them on the buddy"),
-          icon: nil, action: leave
-        )
+          icon: nil
+        ) {
+          worn[beat.id] = false
+          leave()
+        }
         .disabled(wearing.isRunning)
       }
 
@@ -225,6 +230,7 @@ struct Story: View {
             await buddyStore.wear(glasses)
           } then: { result in
             if case .done = result {
+              worn[beat.id] = true
               leave()
             }
           }
