@@ -32,7 +32,7 @@ final class ExamOverVisitTests: XCTestCase {
     try await activate(String(localized: "Keep studying", table: "Plan"), in: window)
     try await api.waitForHeldCall()
     tabs.selected = 1
-    try await waitForTestCondition("The other tab did not appear") {
+    try await waitForTestCondition("The other tab did not appear: \(seen(tabs, in: window))") {
       !tabs.pageVisible && spoken(in: window).contains("Elsewhere")
     }
     await api.releaseHeldCall()
@@ -42,7 +42,7 @@ final class ExamOverVisitTests: XCTestCase {
     let calls = await api.calls
     XCTAssertEqual(calls.changes.count, 1)
     tabs.selected = 0
-    try await waitForTestCondition("The page did not return") {
+    try await waitForTestCondition("The page did not return: \(seen(tabs, in: window))") {
       tabs.pageVisible && spoken(in: window).contains("Your plan")
     }
     try await waitForTestCondition("Expected state did not arrive") {
@@ -59,7 +59,7 @@ final class ExamOverVisitTests: XCTestCase {
     try await archive(in: window)
     try await api.waitForHeldCall()
     tabs.selected = 1
-    try await waitForTestCondition("The other tab did not appear") {
+    try await waitForTestCondition("The other tab did not appear: \(seen(tabs, in: window))") {
       !tabs.pageVisible && spoken(in: window).contains("Elsewhere")
     }
     await api.releaseHeldCall()
@@ -69,7 +69,7 @@ final class ExamOverVisitTests: XCTestCase {
     let calls = await api.calls
     XCTAssertEqual(calls.statuses, [.archived])
     tabs.selected = 0
-    try await waitForTestCondition("The page did not return") {
+    try await waitForTestCondition("The page did not return: \(seen(tabs, in: window))") {
       tabs.pageVisible && spoken(in: window).contains("Your plan")
     }
     try await waitForTestCondition("Expected state did not arrive") {
@@ -87,13 +87,17 @@ final class ExamOverVisitTests: XCTestCase {
 
   private func leaveAndComeBack(_ tabs: Tabs, in window: UIWindow) async throws {
     tabs.selected = 1
-    try await waitForTestCondition("The other tab did not appear") {
+    try await waitForTestCondition("The other tab did not appear: \(seen(tabs, in: window))") {
       !tabs.pageVisible && spoken(in: window).contains("Elsewhere")
     }
     tabs.selected = 0
-    try await waitForTestCondition("The page did not return") {
+    try await waitForTestCondition("The page did not return: \(seen(tabs, in: window))") {
       tabs.pageVisible && spoken(in: window).contains("Your plan")
     }
+  }
+
+  private func seen(_ tabs: Tabs, in window: UIWindow) -> String {
+    "the page \(tabs.pageVisible ? "is" : "isn't") showing, \(spoken(in: window))"
   }
 
   private func showPlan(api: PlanAPIStub, tabs: Tabs) async throws -> UIWindow {
