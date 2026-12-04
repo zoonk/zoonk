@@ -53,7 +53,10 @@ function print(line: string) {
 }
 
 function bare(word: string): string {
-  return word.toLocaleLowerCase().replaceAll(/[^\p{L}\p{N}']/gu, "");
+  return word
+    .toLocaleLowerCase()
+    .replaceAll(/[^\p{L}\p{N}']/gu, "")
+    .replaceAll(/^'+|'+$/gu, "");
 }
 
 /** Called the way a lesson grades a spoken sentence. */
