@@ -7,6 +7,7 @@ import { logError } from "@zoonk/utils/logger";
 import { segmentWords } from "@zoonk/utils/string";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type TaskProvenance } from "../../provenance/task-provenance";
+import { getIpaSimilarity } from "../language/_utils/ipa-similarity";
 import { checkWordPronunciation } from "../language/check-word-pronunciation";
 import { type WordIpa, writeWordIpa } from "../language/word-ipa";
 import { convertWavToMp3 } from "./convert-wav-to-mp3";
@@ -87,7 +88,8 @@ function getSpeechModels({
 
 /**
  * Only a word alone gets read the English way: in a sentence the other words give the language
- * away. Null when the IPA couldn't be written, so the clip is still voiced.
+ * away. Null when the IPA couldn't be written, so the clip is still voiced, and when English says
+ * the same sounds (Finnish "än"), since no clip could sound closer to one reading than the other.
  */
 async function findLookAlike({
   analytics,
@@ -118,7 +120,12 @@ async function findLookAlike({
   }
 
   const { englishIpa, ipa } = data.data;
-  return englishIpa && ipa ? { englishIpa, ipa } : null;
+
+  if (!englishIpa || !ipa || getIpaSimilarity(ipa, englishIpa) === 1) {
+    return null;
+  }
+
+  return { englishIpa, ipa };
 }
 
 /**
