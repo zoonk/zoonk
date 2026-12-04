@@ -88,4 +88,24 @@ final class LimitWordsTests: XCTestCase {
     XCTAssertEqual(lessons(noon, now: opening), ["Your next free lesson is ready"])
     XCTAssertNil(wake(opening))
   }
+
+  /// A limit's row says when more comes back by the learner's own day, as main's
+  /// `useComesBackDay`, and nothing once it's back or for a guest.
+  func testALimitRowSaysWhenMoreComesBack() {
+    let row = { (limit: HelpLimit) in limit.comesBackDay(now: self.now, calendar: self.calendar) }
+
+    XCTAssertEqual(
+      row(.usedUp(tier: .free, availableAt: Date(timeIntervalSince1970: 1_794_623_400))),
+      "Back later today")
+    XCTAssertEqual(
+      row(.usedUp(tier: .free, availableAt: Date(timeIntervalSince1970: 1_794_627_000))),
+      "Back tomorrow")
+    XCTAssertEqual(
+      row(.usedUp(tier: .plus, availableAt: Date(timeIntervalSince1970: 1_795_339_800))),
+      "Back on Nov 22")
+    XCTAssertNil(row(.usedUp(tier: .free, availableAt: Date(timeIntervalSince1970: 1_794_607_200))))
+    XCTAssertNil(
+      row(.usedUp(tier: .guest, availableAt: Date(timeIntervalSince1970: 1_794_627_000))))
+    XCTAssertNil(row(.usedUp(tier: .free, availableAt: nil)))
+  }
 }

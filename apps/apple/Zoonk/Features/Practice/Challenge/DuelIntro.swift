@@ -73,22 +73,10 @@ struct DuelIntroStage: View {
           if won, let result = challenge.result {
             Text(DuelCopy.rightOf(result.correct, total: result.total))
           } else {
-            // Side by side while both fit whole, one over the other at the largest text.
-            ViewThatFits(in: .horizontal) {
-              HStack(alignment: .firstTextBaseline, spacing: 12) {
-                winLine(passMark)
-                Spacer(minLength: 0)
-                Text(questionsLine(questions))
-              }
-
-              VStack(alignment: .leading, spacing: 4) {
-                winLine(passMark)
-                Text(questionsLine(questions))
-              }
-              .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            Text(winLine(passMark: passMark, questions: questions))
           }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .typeStyle(.body)
         .monospacedDigit()
         .foregroundStyle(.mutedForeground)
@@ -117,19 +105,14 @@ struct DuelIntroStage: View {
     }
   }
 
-  private func winLine(_ passMark: Int) -> Text {
-    Text(
-      "\(passMark) right to win", tableName: "Practice",
-      comment: "Under the Trickster's shield before a duel: the right answers that win it")
-  }
-
-  private func questionsLine(_ count: Int) -> LocalizedStringResource {
+  /// Main's `useWinLine`: the right answers that win out of all the duel asks, on one line under
+  /// the plates.
+  private func winLine(passMark: Int, questions: Int) -> LocalizedStringResource {
     (challenge.recordings ?? 0) > 0
       ? LocalizedStringResource(
-        "\(count) questions on recordings", table: "Practice", locale: .appLanguage,
-        comment: "How many questions a listening Trickster duel asks, each on a recording.")
+        "\(passMark) of \(questions) right to win, on recordings", table: "Practice",
+        locale: .appLanguage)
       : LocalizedStringResource(
-        "\(count) questions", table: "Practice", locale: .appLanguage,
-        comment: "How many questions a test asks.")
+        "\(passMark) of \(questions) right to win", table: "Practice", locale: .appLanguage)
   }
 }

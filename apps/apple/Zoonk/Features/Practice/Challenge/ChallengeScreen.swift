@@ -325,7 +325,7 @@ struct ChallengeScreen: View {
       let blockId = challenge.blockId
     {
       if let status = statusLine(challenge) {
-        Text(status).typeStyle(.note).foregroundStyle(.mutedForeground)
+        ChallengeStatusLine(status: status)
       }
 
       PracticeMainButton(
@@ -373,7 +373,7 @@ struct ChallengeScreen: View {
       }
     } else {
       if let status = statusLine(challenge) {
-        Text(status).typeStyle(.note).foregroundStyle(.mutedForeground)
+        ChallengeStatusLine(status: status)
       }
 
       scheduleButton(challenge)
@@ -404,7 +404,7 @@ struct ChallengeScreen: View {
 
   /// Main's footer line: where the challenge stands when there's nothing to start yet, or when a
   /// lost duel comes back.
-  private func statusLine(_ challenge: Components.Schemas.Challenge) -> LocalizedStringResource? {
+  private func statusLine(_ challenge: Components.Schemas.Challenge) -> ChallengeStatus? {
     switch challenge.status {
     case .unrecognized: return nil
     case .ready, .started:
@@ -412,11 +412,14 @@ struct ChallengeScreen: View {
         return nil
       }
 
-      return LocalizedStringResource(
-        "After today's lessons", table: "Today",
-        comment: "A challenge that opens once the lessons before it are done")
+      return ChallengeStatus(
+        LocalizedStringResource(
+          "After today's lessons", table: "Today",
+          comment: "A challenge that opens once the lessons before it are done"),
+        mark: .day)
     case .tried:
-      return CheckpointCopy.rematchTomorrow(lessons: challenge.reinforcementLessons)
+      return ChallengeStatus(
+        CheckpointCopy.rematchTomorrow(lessons: challenge.reinforcementLessons), mark: .rematch)
     case .waiting:
       let empty = challenge.questions == 0 && challenge.call == nil && !challenge.mock
 
@@ -424,13 +427,15 @@ struct ChallengeScreen: View {
         return opensLine(challenge)
       }
 
-      return empty
-        ? LocalizedStringResource(
-          "This challenge isn't ready yet.", table: "Practice",
-          comment: "A challenge whose questions aren't there yet.")
-        : LocalizedStringResource(
-          "Next time you study", table: "Practice",
-          comment: "A challenge that opens in the learner's next study session.")
+      return ChallengeStatus(
+        empty
+          ? LocalizedStringResource(
+            "This challenge isn't ready yet.", table: "Practice",
+            comment: "A challenge whose questions aren't there yet.")
+          : LocalizedStringResource(
+            "Next time you study", table: "Practice",
+            comment: "A challenge that opens in the learner's next study session."),
+        mark: .day)
     case .upcoming, .queued:
       // A mock's page already says when it opens.
       return challenge.mock ? nil : opensLine(challenge)
@@ -439,26 +444,30 @@ struct ChallengeScreen: View {
     }
   }
 
-  /// When a challenge opens: its day, else once the lessons before it are done.
-  private func opensLine(_ challenge: Components.Schemas.Challenge) -> LocalizedStringResource {
+  /// When a challenge opens: its day, else once the lessons before it are done, under a lock.
+  private func opensLine(_ challenge: Components.Schemas.Challenge) -> ChallengeStatus {
     guard let date = challenge.date.flatMap(Self.parseDay),
       let today = Self.parseDay(challenge.today)
     else {
-      return LocalizedStringResource(
-        "Opens when you finish the lessons before it", table: "Practice",
-        comment: "A challenge waiting for the lessons before it.")
+      return ChallengeStatus(
+        LocalizedStringResource(
+          "Opens when you finish the lessons before it", table: "Practice",
+          comment: "A challenge waiting for the lessons before it."),
+        mark: .locked)
     }
 
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .gmt
     let days = max(1, calendar.dateComponents([.day], from: today, to: date).day ?? 1)
 
-    return days == 1
-      ? LocalizedStringResource(
-        "Opens tomorrow", table: "Practice", comment: "A challenge that opens tomorrow.")
-      : LocalizedStringResource(
-        "Opens in \(days) days", table: "Practice",
-        locale: .appLanguage, comment: "How many days until a challenge opens.")
+    return ChallengeStatus(
+      days == 1
+        ? LocalizedStringResource(
+          "Opens tomorrow", table: "Practice", comment: "A challenge that opens tomorrow.")
+        : LocalizedStringResource(
+          "Opens in \(days) days", table: "Practice",
+          locale: .appLanguage, comment: "How many days until a challenge opens."),
+      mark: .day)
   }
 
   private func isLocked(_ challenge: Components.Schemas.Challenge) -> Bool {
@@ -1056,5 +1065,41 @@ private struct ChallengeTopicsSheet: View {
     }
     .presentationDetents([.medium, .large])
     .zoonkSheet()
+  }
+}
+
+/// Main's challenge `StatusLine`: where a challenge stands, its mark then its words.
+struct ChallengeStatus {
+  enum Mark: String {
+    /// A day or a session it waits for.
+    case day = "calendar.badge.clock"
+    /// Lessons that come first.
+    case locked = "lock"
+    /// A lost duel's rematch.
+    case rematch = "arrow.counterclockwise"
+  }
+
+  let words: LocalizedStringResource
+  let mark: Mark
+
+  init(_ words: LocalizedStringResource, mark: Mark) {
+    self.words = words
+    self.mark = mark
+  }
+}
+
+private struct ChallengeStatusLine: View {
+  let status: ChallengeStatus
+
+  var body: some View {
+    Label {
+      Text(status.words)
+    } icon: {
+      Image(systemName: status.mark.rawValue)
+        .accessibilityHidden(true)
+    }
+    .typeStyle(.note)
+    .foregroundStyle(.mutedForeground)
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

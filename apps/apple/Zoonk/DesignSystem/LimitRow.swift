@@ -11,7 +11,7 @@ struct LimitRow<Action: View>: View {
   var label: Text?
   var said: Text?
   var allowance: Allowance?
-  /// What's left ("2 left") or the day more comes back ("Tomorrow"), in a word or two.
+  /// What's left ("2 left") or when more comes back ("Back tomorrow"), in a few words.
   var when: Text?
   @ViewBuilder var action: Action
 

@@ -272,13 +272,13 @@ extension HelpLimit {
   }
 
   /// Main's `useComesBackDay`: the day a used-up cap comes back, in a word or two for a limit's
-  /// row ("Tomorrow", "Dec 27"), with nothing once it's back, for a guest or for a cap that never
-  /// comes back.
+  /// row ("Back tomorrow", "Back on Dec 27"), with nothing once it's back, for a guest or for a cap
+  /// that never comes back.
   func comesBackDay(now: Date = .now, calendar: Calendar = .current) -> String? {
     let tomorrow = String(
-      localized: "Tomorrow", table: "Subscriptions",
+      localized: "Back tomorrow", table: "Subscriptions",
       comment:
-        "On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it."
+        "On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it."
     )
 
     switch self {
@@ -290,12 +290,17 @@ extension HelpLimit {
       case .tomorrow: return tomorrow
       case .today:
         return String(
-          localized: "Later today", table: "Subscriptions",
+          localized: "Back later today", table: "Subscriptions",
           comment:
-            "On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it."
+            "On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it."
         )
       case .on:
-        return PlanDate.moment(availableAt, year: .never, now: now, timeZone: calendar.timeZone)
+        let date = PlanDate.moment(availableAt, year: .never, now: now, timeZone: calendar.timeZone)
+        return String(
+          localized: "Back on \(date)", table: "Subscriptions",
+          comment:
+            "On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it."
+        )
       }
     default:
       return nil
