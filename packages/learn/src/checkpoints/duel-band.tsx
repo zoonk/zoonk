@@ -12,7 +12,6 @@ import {
 } from "../_components/verdict-bar";
 import { getAnswerBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
-import { TricksterShieldPlates, TricksterShieldRings } from "./trickster-shield";
 import { useDuelCount, useIsDuel } from "./use-duel-count";
 
 const STREAK_FROM = 2;
@@ -70,7 +69,7 @@ function DuelCount({ isCorrect }: { isCorrect: boolean }) {
  */
 function BattleBand({ isCorrect }: { isCorrect: boolean }) {
   const t = useExtracted();
-  const { beat, broken, chances, misses, plates, streak } = useDuelCount();
+  const { broken, plates, streak } = useDuelCount();
 
   return (
     <VerdictBar tone={isCorrect ? "right" : "wrong"}>
@@ -104,26 +103,6 @@ function BattleBand({ isCorrect }: { isCorrect: boolean }) {
             </VerdictBarWord>
             {isCorrect && streak >= STREAK_FROM && <VerdictBarStreak count={streak} />}
           </div>
-
-          {isCorrect ? (
-            <TricksterShieldPlates
-              aria-hidden="true"
-              beat={beat}
-              broken={broken}
-              className="with-aside:hidden"
-              segments={plates}
-              size="band"
-            />
-          ) : (
-            <TricksterShieldRings
-              aria-hidden="true"
-              beat={beat}
-              chances={chances}
-              className="with-aside:hidden"
-              misses={misses}
-              size="band"
-            />
-          )}
 
           <DuelCount isCorrect={isCorrect} />
         </div>
