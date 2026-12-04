@@ -2536,15 +2536,17 @@ msgctxt "XCBG54"
 msgid "What it'll ask"
 msgstr "Lo que preguntará"
 
+#. Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win and how many wrong answers lose, against the Trickster. The questions are recordings to listen to.
 #: src/challenge/duel-intro.tsx
-msgctxt "OEcQkg"
-msgid "{count, plural, one {# of {total} right to win, on recordings} other {# of {total} right to win, on recordings}}"
-msgstr "{count, plural, one {# respuesta correcta de {total} para ganar con grabaciones} other {# respuestas correctas de {total} para ganar con grabaciones}}"
+msgctxt "8d5Th2"
+msgid "{count, plural, one {# right to win} other {# right to win}}, {misses, plural, one {# miss loses} other {# misses lose}}, on recordings"
+msgstr "{count, plural, one {# respuesta correcta para ganar} other {# respuestas correctas para ganar}}, {misses, plural, one {# error te hace perder} other {# errores te hacen perder}}, en audio"
 
+#. Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win and how many wrong answers lose, against the Trickster.
 #: src/challenge/duel-intro.tsx
-msgctxt "4YXH09"
-msgid "{count, plural, one {# of {total} right to win} other {# of {total} right to win}}"
-msgstr "{count, plural, one {# respuesta correcta de {total} para ganar} other {# respuestas correctas de {total} para ganar}}"
+msgctxt "u8kaLA"
+msgid "{count, plural, one {# right to win} other {# right to win}}, {misses, plural, one {# miss loses} other {# misses lose}}"
+msgstr "{count, plural, one {# respuesta correcta para ganar} other {# respuestas correctas para ganar}}, {misses, plural, one {# error te hace perder} other {# errores te hacen perder}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-showdown.tsx

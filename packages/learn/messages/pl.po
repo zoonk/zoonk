@@ -2536,15 +2536,17 @@ msgctxt "XCBG54"
 msgid "What it'll ask"
 msgstr "O co zapyta"
 
+#. Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win and how many wrong answers lose, against the Trickster. The questions are recordings to listen to.
 #: src/challenge/duel-intro.tsx
-msgctxt "OEcQkg"
-msgid "{count, plural, one {# of {total} right to win, on recordings} other {# of {total} right to win, on recordings}}"
-msgstr "{count, plural, one {# z {total} poprawnych odpowiedzi, by wygrać w nagraniach} few {# z {total} poprawnych odpowiedzi, by wygrać w nagraniach} many {# z {total} poprawnych odpowiedzi, by wygrać w nagraniach} other {# z {total} poprawnych odpowiedzi, by wygrać w nagraniach}}"
+msgctxt "8d5Th2"
+msgid "{count, plural, one {# right to win} other {# right to win}}, {misses, plural, one {# miss loses} other {# misses lose}}, on recordings"
+msgstr "{count, plural, one {# poprawna odpowiedź daje wygraną} few {# poprawne odpowiedzi dają wygraną} many {# poprawnych odpowiedzi daje wygraną} other {# poprawnej odpowiedzi daje wygraną}}, {misses, plural, one {# błąd oznacza przegraną} few {# błędy oznaczają przegraną} many {# błędów oznacza przegraną} other {# błędu oznacza przegraną}}, w trybie nagrań"
 
+#. Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win and how many wrong answers lose, against the Trickster.
 #: src/challenge/duel-intro.tsx
-msgctxt "4YXH09"
-msgid "{count, plural, one {# of {total} right to win} other {# of {total} right to win}}"
-msgstr "{count, plural, one {# z {total} poprawnych odpowiedzi, by wygrać} few {# z {total} poprawnych odpowiedzi, by wygrać} many {# z {total} poprawnych odpowiedzi, by wygrać} other {# z {total} poprawnych odpowiedzi, by wygrać}}"
+msgctxt "u8kaLA"
+msgid "{count, plural, one {# right to win} other {# right to win}}, {misses, plural, one {# miss loses} other {# misses lose}}"
+msgstr "{count, plural, one {# poprawna odpowiedź daje wygraną} few {# poprawne odpowiedzi dają wygraną} many {# poprawnych odpowiedzi daje wygraną} other {# poprawnej odpowiedzi daje wygraną}}, {misses, plural, one {# błąd oznacza przegraną} few {# błędy oznaczają przegraną} many {# błędów oznacza przegraną} other {# błędu oznacza przegraną}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-showdown.tsx

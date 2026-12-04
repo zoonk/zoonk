@@ -52,19 +52,26 @@ function Him() {
   return <TricksterArt size="stage" reaction={{ act: "sly" }} />;
 }
 
+/** Names both rows the meter draws: the plates to break and the misses that lose, never the question total. */
 function useWinLine() {
   const t = useExtracted();
   const { challenge } = useChallengeScreen();
 
-  return ({ passMark, questions }: { passMark: number; questions: number }) =>
+  return ({ chances, passMark }: { chances: number; passMark: number }) =>
     challenge.recordings
-      ? t(
-          "{count, plural, one {# of {total} right to win, on recordings} other {# of {total} right to win, on recordings}}",
-          { count: passMark, total: String(questions) },
-        )
-      : t("{count, plural, one {# of {total} right to win} other {# of {total} right to win}}", {
-          count: passMark,
-          total: String(questions),
+      ? t({
+          description:
+            "Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win and how many wrong answers lose, against the Trickster. The questions are recordings to listen to.",
+          message:
+            "{count, plural, one {# right to win} other {# right to win}}, {misses, plural, one {# miss loses} other {# misses lose}}, on recordings",
+          values: { count: passMark, misses: chances },
+        })
+      : t({
+          description:
+            "Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win and how many wrong answers lose, against the Trickster.",
+          message:
+            "{count, plural, one {# right to win} other {# right to win}}, {misses, plural, one {# miss loses} other {# misses lose}}",
+          values: { count: passMark, misses: chances },
         });
 }
 
@@ -108,7 +115,7 @@ function Shield() {
               "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}",
               { correct: result.correct, total: String(result.total) },
             )
-          : winLine({ passMark, questions })}
+          : winLine({ chances, passMark })}
       </p>
     </div>
   );

@@ -60,12 +60,12 @@ test("a Free learner can open the next lesson while the earlier call challenge s
 test("a Plus learner opens and finishes the week's Conversation independently of the Trickster", async ({
   browser,
 }) => {
-  const { block, conversation, questions, trickster, user } = await createWeeklyConversation();
+  const { block, conversation, trickster, user } = await createWeeklyConversation();
   const page = await openAs(browser, user);
   await answerLiveCalls(page, "answers");
 
   await page.goto(`/challenge/${trickster.id}`);
-  await expect(page.getByText(new RegExp(`\\bof ${questions} right to win\\b`, "u"))).toBeVisible();
+  await expect(page.getByText(/\bright to win, \d+ miss(?:es)? lose\b/u)).toBeVisible();
   await expect(page.getByRole("button", { name: "Call Linda" })).toBeHidden();
 
   await page.goto(`/challenge/${conversation.id}`);
