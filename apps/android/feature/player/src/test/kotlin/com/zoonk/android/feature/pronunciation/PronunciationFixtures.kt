@@ -19,7 +19,6 @@ internal const val GOAL_ID = "00000000-0000-4000-8000-000000000047"
 
 internal val RECORDING = VoiceRecording(byteArrayOf(1), 800, micStartupMs = 900)
 
-/** A review of [word] said inside [text], split around each time [word] appears, as the API sends it. */
 internal fun sentence(
     number: Int,
     word: String,
@@ -51,10 +50,6 @@ internal fun reviews(
     language: String = "es",
 ) = PronunciationReviews(UUID.fromString(GOAL_ID), language, sentences.toList())
 
-/**
- * [of]'s grade as the API sends it: each time its word appears said right when [isCorrect], otherwise heard as [heard], or
- * not heard without it.
- */
 internal fun grade(
     isCorrect: Boolean,
     heard: String? = null,

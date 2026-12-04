@@ -137,7 +137,6 @@ import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationGradedPiece
 import com.zoonk.api.models.PronunciationRoundResult
 
-/** `/pronunciation` (main's `PronunciationReviewScreen`): the active goal's sentences due to say again, or [AppRoute.Pronunciation.goalId]'s. */
 @Composable
 fun PronunciationScreen(
     route: AppRoute.Pronunciation,
@@ -503,7 +502,6 @@ private fun SentenceCard(
     }
 }
 
-/** A piece of the sentence: the word when [focus], with how it was [heard] once the take is graded. */
 private data class SentencePiece(
     val text: String,
     val focus: Boolean,
@@ -525,11 +523,6 @@ private fun PronunciationGradedPiece.piece() =
         heard = heard,
     )
 
-/**
- * Main's `SentencePieces`: the sentence to say in the lesson's type, its word marked each time it appears. Before a take
- * the word is bold in a soft box with a line under it; once heard, each time takes the tone it was heard in, as the lesson
- * shows the words it heard, and TalkBack reads how.
- */
 @Composable
 private fun SentenceText(
     pieces: List<SentencePiece>,
@@ -588,7 +581,6 @@ private fun SentenceText(
     )
 }
 
-/** Where one time the word appears sits in the joined sentence, from [start] until [end], with how it was heard. */
 private data class WordMark(
     val start: Int,
     val end: Int,
@@ -604,7 +596,6 @@ private fun List<SentencePiece>.marks(): List<WordMark> {
     }
 }
 
-/** What the verdict names: the first time the word wasn't heard right, or null when every time was. */
 internal fun PronunciationAnswerGrade.firstMiss(): PronunciationGradedPiece? =
     pieces.firstOrNull { it.status != null && it.status != PronunciationGradedPiece.Status.CORRECT }
 
@@ -798,7 +789,6 @@ private fun RoundMoment(
     )
 }
 
-/** The word's soft box before a take, main's `bg-primary/10`. */
 private const val TO_SAY_TINT = 0.1f
 
 /** Enter presses the screen's main action and Escape leaves, as in the lesson player. */

@@ -48,7 +48,6 @@ class PronunciationRound(
     var step: RoundStep by mutableStateOf(if (sentences.isEmpty()) RoundStep.Result(null) else RoundStep.Sentence(0))
         private set
 
-    /** Each sentence's [TaskSegment.Right], [TaskSegment.Wrong] or, when skipped, [TaskSegment.Read]. */
     var outcomes by mutableStateOf(emptyMap<Int, TaskSegment>())
         private set
 
@@ -60,7 +59,10 @@ class PronunciationRound(
 
     private var hasAnswers = false
 
-    /** The sentence whose take came back as a missed start: as in the lesson, its later takes are graded as heard. */
+    /**
+     * As in the lesson, a sentence's takes after a missed start go without the mic's startup, so a slow mic can't ask
+     * for a retake forever.
+     */
     private var missedStartAt: Int? = null
 
     /**
@@ -80,7 +82,6 @@ class PronunciationRound(
     val segments: List<TaskSegment>
         get() = sentences.indices.map { outcomes[it] ?: if (it == index) TaskSegment.Current else TaskSegment.Ahead }
 
-    /** Bumped by Try again and the next sentence, so only a take recorded for the attempt in view answers it. */
     var attempt = 0
         private set
 

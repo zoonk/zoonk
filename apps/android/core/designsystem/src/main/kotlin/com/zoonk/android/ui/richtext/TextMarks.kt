@@ -165,9 +165,8 @@ private fun DrawScope.drawCodeChip(
 }
 
 /**
- * [text] with room in the spaces beside each word [drawWordBox] boxes, given as start and end offsets, as main's `<mark>`
- * padding keeps a whole space between the box and the next word. Punctuation and unspaced scripts stay where they are:
- * Android spreads letter spacing on both sides of a character, which would open a gap inside them.
+ * Only spaces take the room: Android spreads letter spacing on both sides of a character, which would open a gap
+ * inside punctuation or an unspaced script.
  */
 fun withWordBoxRoom(
     text: AnnotatedString,
@@ -181,7 +180,6 @@ fun withWordBoxRoom(
         .toAnnotatedString()
 }
 
-/** Main's `<mark>` behind a word inside a sentence: the highlighter's box on each line from [start] until [end]. */
 fun DrawScope.drawWordBox(
     layout: TextLayoutResult,
     start: Int,
@@ -192,10 +190,6 @@ fun DrawScope.drawWordBox(
     layout.lineSpans(start, end).forEach { drawHighlight(it, em, color) }
 }
 
-/**
- * A line under a word from [start] until [end], clear of the descenders as main's `underline-offset-4`: straight and
- * 2dp as `decoration-2`, or [wavy] as `decoration-wavy`, which marks a word heard as another.
- */
 fun DrawScope.drawWordLine(
     layout: TextLayoutResult,
     start: Int,
@@ -206,20 +200,24 @@ fun DrawScope.drawWordLine(
     val em = layout.em()
     layout.lineSpans(start, end).forEach { span ->
         if (!wavy) {
-            val y = span.baseline + em * LINE_DROP
+            val y = span.baseline + em * WORD_LINE_DROP_EM
             drawLine(color, Offset(span.left, y), Offset(span.right, y), strokeWidth = 2.dp.toPx())
             return@forEach
         }
-        val center = span.baseline + em * WAVE_DROP
-        val length = em * WAVE_LENGTH
-        val step = length / WAVE_SAMPLES
+        val center = span.baseline + em * WORD_WAVE_DROP_EM
+        val length = em * WORD_WAVE_LENGTH_EM
+        val step = length / WAVE_SAMPLES_PER_LENGTH
         val path = Path().apply { moveTo(span.left, center) }
         var x = span.left
         while (x < span.right) {
             x = minOf(x + step, span.right)
-            path.lineTo(x, center + em * WAVE_HEIGHT * sin(TAU * (x - span.left) / length))
+            path.lineTo(x, center + em * WORD_WAVE_HEIGHT_EM * sin(TAU * (x - span.left) / length))
         }
-        drawPath(path, color, style = Stroke(maxOf(em * WAVE_WIDTH, 1.5.dp.toPx()), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(
+            path,
+            color,
+            style = Stroke(maxOf(em * WORD_WAVE_STROKE_EM, 1.5.dp.toPx()), cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
     }
 }
 
@@ -306,10 +304,9 @@ private const val CURL_LENGTH = 0.7f
 private const val CURL_LIFT = 0.12f
 private const val UNDERLINE_WIDTH = 0.12f
 
-// In ems below the baseline: a word's straight line, and the middle of its wave with the wave's height, length and stroke.
-private const val LINE_DROP = 0.17f
-private const val WAVE_DROP = 0.24f
-private const val WAVE_HEIGHT = 0.07f
-private const val WAVE_LENGTH = 0.4f
-private const val WAVE_WIDTH = 0.065f
-private const val WAVE_SAMPLES = 8
+private const val WORD_LINE_DROP_EM = 0.17f
+private const val WORD_WAVE_DROP_EM = 0.24f
+private const val WORD_WAVE_HEIGHT_EM = 0.07f
+private const val WORD_WAVE_LENGTH_EM = 0.4f
+private const val WORD_WAVE_STROKE_EM = 0.065f
+private const val WAVE_SAMPLES_PER_LENGTH = 8

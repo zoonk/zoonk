@@ -63,7 +63,6 @@ fun MicrophoneOffNote(text: String) {
     }
 }
 
-/** [noSpeech] replaces the no-speech line where it wouldn't be true, as for a sentence said in part. */
 @Composable
 fun recordNote(
     status: VoiceRecorder.Status,

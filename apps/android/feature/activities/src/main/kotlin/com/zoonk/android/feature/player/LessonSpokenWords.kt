@@ -134,8 +134,7 @@ private fun PracticeWord(
             word.status.heard(),
             word.heard,
             MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
-            // Room under the word for its wave, clear of the picked word's border.
-            Modifier.padding(horizontal = 4.dp, vertical = 3.dp),
+            Modifier.padding(horizontal = 4.dp, vertical = ROOM_FOR_WAVE),
         )
     }
 }
@@ -164,3 +163,5 @@ private fun PracticePanel(
         word.tip?.let { RichText(text = it, style = MaterialTheme.typography.bodyMedium) }
     }
 }
+
+private val ROOM_FOR_WAVE = 3.dp

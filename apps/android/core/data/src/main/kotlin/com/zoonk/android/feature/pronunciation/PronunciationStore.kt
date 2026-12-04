@@ -83,7 +83,6 @@ class LivePronunciationApi(
     }
 }
 
-/** The sentences due to say again, per goal. An answer changes them, so they follow the learner model. */
 class PronunciationStore(
     private val api: PronunciationApi,
     private val cache: AppCache,

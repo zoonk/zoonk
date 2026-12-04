@@ -12,7 +12,6 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 
-/** A word to practice, then how it sounds spelled for the learner when there's a [respelling]. */
 @Composable
 fun SoundsLike(
     word: String,
