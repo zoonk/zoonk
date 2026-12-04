@@ -69,10 +69,12 @@
     <string name="limit_outlines_day">No more early lessons today</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">You\'ve used your early lessons</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it. -->
-    <string name="limit_row_tomorrow">Tomorrow</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it. -->
-    <string name="limit_row_later_today">Later today</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_tomorrow">Back tomorrow</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_later_today">Back later today</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_back_on">Back on %1$s</string>
     <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
     <string name="limit_readout_when">more %1$s</string>
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->

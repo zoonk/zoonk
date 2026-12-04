@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "challenge_after_todays_lessons": "6c940262d2721443b3afbf09907da9bc0ef26d3d18c2362363b1713fe2e6b8d0",
   "challenge_back_to_today": "dec86148d0590131db0f340e2280261815b999743215dbe245c5de5841831ed6",
   "challenge_beat_trickster": "3b34944cb5f93a38ebbd64d6d03550052284a799179997902048b730e06ec909",
   "challenge_call_detail": "27088cb346522508c4c9c4d6dc61890ae77f146d35bbbefca15cac3f60c90e5b",
@@ -27,14 +28,13 @@
   "challenge_moved_title": "6f4c8440a7239f75d25fb8aa899b47eb6646c9c201aef396078fc5d49ca44cb5",
   "challenge_next_session": "cce4bf92d1a55ca88a148ca145d3e32980711d021062ede4f998c4c83dd85079",
   "challenge_not_ready": "ffba56842f35859ce62836c60562ca32e1b356e140a53c275ed59426afdd7c9e",
-  "challenge_opens_after_lessons": "bb2d53f364689e3a1285ee5236a695bc427dc7915f5fb08601e50524750b3862",
+  "challenge_opens_after_lessons": "3720a6029728ccb4734b72f0628b54802bd5b4e853bbbb8a77442c5a99bafe25",
   "challenge_opens_in": "9090cd0eddad5044bcc9ee109c96ce6137e56a3a868083218ed03d926382bcc9",
   "challenge_opens_tomorrow": "fe76081785d9df330b331bd5f484c314f844e2b083caad7f9c39e71d31d1c490",
   "challenge_penalty_cancels": "a2a1aeff3dbda74c9d183fc65c693ea937af017c3af680fd8c8430fe5043096a",
   "challenge_penalty_costs": "fa7f5e6040239ab5a4352196423800654f39e437b2f98ac8083299c8b1848092",
   "challenge_prize": "d89ef011e01d214068bffb6697c672f0727943fd7832b366080ae16fc1e1ba08",
   "challenge_questions": "6272d4dbd9c9ad6c1077b0a1e9e8573ee6388ccaa643b090f186d3fb2fdd52e5",
-  "challenge_questions_recordings": "132812b62e320eb5da11edb448c4d9ef76ca9f0cb71126f7bdc75a7649c460d6",
   "challenge_result_at_end": "aa70e133d7172f552b503b414988142b581b3ed3bd6b1ae6e6075bb219ffdfcd",
   "challenge_section_questions": "0d434b9d57392c7fc77837155577407e94309094ad6f44215e4ebabec7f07722",
   "challenge_section_size": "6aaaba40b380f6e4eea08896b8689bc8a36054cb06b134a455c616c3c8a7374b",
@@ -49,6 +49,8 @@
   "challenge_topics_will_ask": "ce897652de49af46bb5bec50d1f05575c98d5f26f9605f1e3fa30c4389e42244",
   "challenge_undo": "3feb3fe24bcfa8c1815613a8402fb37b917da3813cbf9ff1a2769b3333ab140c",
   "challenge_weekly_detail": "23e733724cf806d7fb53fc5a83cb4fc575d6e82858892ea2d45c77d439c7e304",
+  "challenge_win_line": "91b78855e23f390bf745d5a989e97e8a3f1c4590a77e05fd065cad5f79024deb",
+  "challenge_win_line_recordings": "c718707b50b506e221887091576c9391cd6e22a301e6591db38b02cae1a6a14c",
   "challenge_writing": "a2b6e2da3700bb12944f7d5d12a9b3f0f64a7eb11102fafd46a83805be2486ef",
   "challenge_writing_detail": "38ead4651ebbf04e9ff4416d4551642c762b766c5cfc2ca242fa5272ab3b4716",
   "challenge_writing_line": "5ee10558e7ba5ba080ab111ce49b10fb30819a7b88d231d25bffca2ae858224e",
@@ -69,10 +71,13 @@
         <item quantity="one">%d soru</item>
         <item quantity="other">%d soru</item>
     </plurals>
-    <!-- How many questions a Trickster duel asks, each on a recording played as in the exam. -->
-    <plurals name="challenge_questions_recordings">
-        <item quantity="one">Bir kayıtta %d soru</item>
-        <item quantity="other">Kayıtlarda toplam %d soru</item>
+    <plurals name="challenge_win_line">
+        <item quantity="one">Kazanmak için %1$d / %2$d doğru cevap</item>
+        <item quantity="other">Kazanmak için %1$d / %2$d doğru cevap</item>
+    </plurals>
+    <plurals name="challenge_win_line_recordings">
+        <item quantity="one">Kayıtlarda kazanmak için %1$d / %2$d doğru cevap</item>
+        <item quantity="other">Kayıtlarda kazanmak için %1$d / %2$d doğru cevap</item>
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s Beyin Gücü</string>
@@ -126,7 +131,8 @@
         <item quantity="one">%d gün sonra açılacak</item>
         <item quantity="other">%d gün sonra açılacak</item>
     </plurals>
-    <string name="challenge_opens_after_lessons">Bu aşamanın dersleri bitince açılır</string>
+    <string name="challenge_opens_after_lessons">Önceki dersleri bitirince açılır</string>
+    <string name="challenge_after_todays_lessons">Bugünkü derslerden sonra</string>
     <string name="challenge_not_ready">Bu meydan okuma henüz hazır değil.</string>
     <string name="challenge_next_session">Bir sonraki çalışmanda</string>
     <string name="challenge_back_to_today">Bugün</string>

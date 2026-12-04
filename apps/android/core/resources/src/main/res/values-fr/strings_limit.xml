@@ -55,8 +55,9 @@
   "limit_readout_on": "20ceddaa0a5f585a9cc1d9112a52289798620b875947108e3c7f6d0e1ed4ff76",
   "limit_readout_tomorrow": "54b5d6c8c0c23451c8a7cccb8b787c348f75c79ba0b925a02bdf9cd42e2c66e6",
   "limit_readout_when": "63cb53c7df740ddee146565ec8a78bb113caba916830f4292847a1f2dd7cba91",
-  "limit_row_later_today": "51d345b0e4bd637e50634df3d8036b030c62f81201d556bb5585962860a2b0e2",
-  "limit_row_tomorrow": "af4a0192f3d10c2ebd782a971063ff0736102aa3c0d6cf2ba4dd1acbc451d813",
+  "limit_row_back_on": "e8825368d2f35b5e2b69c3a701d049260ce5c844a89b23b7d3df4baf4d6b8caf",
+  "limit_row_later_today": "9f58b82283478a8917412a0e3331de52780903f3af68d8ea10dd0574a99f3d82",
+  "limit_row_tomorrow": "e632b63ff1a788f572cc0a58cae5aa84204061440ce1338adb0d9962746184bc",
   "limit_runs_day": "e83bf6707cb1aeafc22bb61094867df32d60091af4868212bc052d1d310d954c",
   "limit_runs_used": "4be4ca5e9b45f906dad50492b6f937958a9c16c0cec710a8782b8f7d077460ec",
   "limit_sentence": "31450e9c865b50909733b4e60d7e55ad8130c525b3c7e810f934d89258fd50bc",
@@ -141,10 +142,12 @@
     <string name="limit_outlines_day">Plus de leçons en avance aujourd’hui</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">Tu as utilisé tes leçons en avance</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it. -->
-    <string name="limit_row_tomorrow">Demain</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it. -->
-    <string name="limit_row_later_today">Plus tard aujourd’hui</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_tomorrow">De retour demain</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_later_today">De retour plus tard aujourd’hui</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_back_on">De retour le %1$s</string>
     <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
     <string name="limit_readout_when">à nouveau %1$s</string>
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->

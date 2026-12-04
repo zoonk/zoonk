@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "challenge_after_todays_lessons": "355e424aad5509e27233d74ac9153e1b0105d1d9c10c54c70bc4671ce175066a",
   "challenge_back_to_today": "37466bc899ab5b315af74da80fec59c8553395ded9628aae2d2b3ef75ef6f603",
   "challenge_beat_trickster": "3a770e77345358963d7099c6bd7a169daa215b3b5a470a7be9ff6ecd2559b2d5",
   "challenge_call_detail": "516c453bad9b0e1bff6a8646f4478b89a606c2d95829d34fcdabb7849db99c3d",
@@ -27,14 +28,13 @@
   "challenge_moved_title": "4a25403b1741b0f3764933c9265eaceaf8b7651c8b04de174a81d6f5918e32b7",
   "challenge_next_session": "62c1df8d49b3f58834c928851862b644b23063c37970d1d124700506108027ae",
   "challenge_not_ready": "66a57a945d5cb30e4afe5c4dd7c449c8511a075b40384ee17a7f7f1accf564d2",
-  "challenge_opens_after_lessons": "5bc7010ea4d740ac43d1cbb5ff1f075625603612217f9684be8779eaeb24e485",
+  "challenge_opens_after_lessons": "d231afdbbc8b68cf2b65b8ae871443498f5a4ab4cd1d810d99a77d3c97525845",
   "challenge_opens_in": "19d050de19353a103e70aee9b0b39663954df0c37e035aec67c0dac6a59e1e79",
   "challenge_opens_tomorrow": "6c42a250552382f9e75e49b6d9659469a55e6923118642db651b25ab5e3cc19d",
   "challenge_penalty_cancels": "d2859afcb20a9b0731ef75bd2dca9905eb71e6dd3777c7305fb56f8e4fe7c09a",
   "challenge_penalty_costs": "2b2da457deb081a56a38e9031a87ecec5647d1a7a50975c678104920a807103e",
   "challenge_prize": "a798dd367dc5e07ab49d6cd55bea6545c7986e4b5414dc78bc9e8e7a647f01ed",
   "challenge_questions": "01ae7a1d41b374b0d4aff4abf978e526a4dc766907316a87a10cb287a2299f0b",
-  "challenge_questions_recordings": "d23ff42b7be449a019fdab8f96cd8caa0aafe79392da0907a1c6cde7bb12a12d",
   "challenge_result_at_end": "b15e31b8b629fe340b5bcf6d8663b736f0afd34aa6e56d9678413994ac6d123f",
   "challenge_section_questions": "d200efd2ce5bf4da329381a88317c40c8b80fe7a6c781d8c693c8850e93307a0",
   "challenge_section_size": "68153c00a312ceb1aa7c9aa284dc3496f13d159e864f0356cfbcc0f0d701f081",
@@ -49,6 +49,8 @@
   "challenge_topics_will_ask": "833c6170e3fff187e83747577c6f1b505b81ba83fae62be786ab5053b27aeee2",
   "challenge_undo": "bb7ef88ec49b7646a504d88706c1eb1c969a125bc05e743898470d6f51f80d7f",
   "challenge_weekly_detail": "e28e94268c74ca61c72214e7966d871840366b64177dea9e23ad74da777819de",
+  "challenge_win_line": "ead6bb351025d238f90eea9e8c6e9873e41651b76a25b275dac1955a413a1c36",
+  "challenge_win_line_recordings": "e04c16471646c87c522fa831c98f18c5a94ce219a5a26c31496d361cfcb5cf66",
   "challenge_writing": "64d4b05757cfba0ecdda55cb9c84d684c96c0e1ba080f4f5804891bfef96b363",
   "challenge_writing_detail": "1f896104e6aef555feed55dcc9e5f5102fe44dcda3c026961a6d621ba39698ff",
   "challenge_writing_line": "db927c8fed930cdcd19dd629f1039a036210484e0c0b0d58eda9a27afd4f6207",
@@ -71,12 +73,17 @@
         <item quantity="many">%d pytań</item>
         <item quantity="other">%d pytań</item>
     </plurals>
-    <!-- How many questions a Trickster duel asks, each on a recording played as in the exam. -->
-    <plurals name="challenge_questions_recordings">
-        <item quantity="one">%d pytanie z nagrania</item>
-        <item quantity="few">%d pytania z nagrań</item>
-        <item quantity="many">%d pytań z nagrań</item>
-        <item quantity="other">%d pytania z nagrania</item>
+    <plurals name="challenge_win_line">
+        <item quantity="one">%1$d z %2$d poprawnych odpowiedzi, by wygrać</item>
+        <item quantity="few">%1$d z %2$d poprawnych odpowiedzi, by wygrać</item>
+        <item quantity="many">%1$d z %2$d poprawnych odpowiedzi, by wygrać</item>
+        <item quantity="other">%1$d z %2$d poprawnych odpowiedzi, by wygrać</item>
+    </plurals>
+    <plurals name="challenge_win_line_recordings">
+        <item quantity="one">%1$d z %2$d poprawnych odpowiedzi, by wygrać w nagraniach</item>
+        <item quantity="few">%1$d z %2$d poprawnych odpowiedzi, by wygrać w nagraniach</item>
+        <item quantity="many">%1$d z %2$d poprawnych odpowiedzi, by wygrać w nagraniach</item>
+        <item quantity="other">%1$d z %2$d poprawnych odpowiedzi, by wygrać w nagraniach</item>
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">+%1$s pkt Mocy Umysłu</string>
@@ -138,7 +145,8 @@
         <item quantity="many">Dostępne za %d dni</item>
         <item quantity="other">Dostępne za %d dni</item>
     </plurals>
-    <string name="challenge_opens_after_lessons">Dostępne po ukończeniu lekcji z tego etapu</string>
+    <string name="challenge_opens_after_lessons">Odblokuje się, gdy ukończysz wcześniejsze lekcje</string>
+    <string name="challenge_after_todays_lessons">Po dzisiejszych lekcjach</string>
     <string name="challenge_not_ready">To wyzwanie nie jest jeszcze gotowe.</string>
     <string name="challenge_next_session">Podczas następnej nauki</string>
     <string name="challenge_back_to_today">Dziś</string>

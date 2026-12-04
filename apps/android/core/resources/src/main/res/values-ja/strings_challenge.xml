@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "challenge_after_todays_lessons": "a36761a8407ab66b4b97067d9cdaa690d05f1fc0c83aab98b639bd5c1ac9b06f",
   "challenge_back_to_today": "713ca8c50dd8a5f3ff62a6969ce858c6ef960d01828dbb64c41e9d247a65ce9e",
   "challenge_beat_trickster": "f58ccc7086f5ebe01620b221a6b7f74149d88cca6a162726e1daae59ee13ddd0",
   "challenge_call_detail": "27ffbbc1b17a94a21120d4e046a151450ce9fdf23490981718c98dd6535f4dfe",
@@ -27,14 +28,13 @@
   "challenge_moved_title": "8c93773a29da77aef155d647e1dc0fe58c6ade0fc03d968839acb5c7c802607c",
   "challenge_next_session": "e9b479a5c8fc17bbd445dab368778c26a0c6d7b3e38346b5f075b8787d72899c",
   "challenge_not_ready": "c75224890b26be242a1f79df67b67eb86ed45d9c9291c8737bc2f05aa40868fa",
-  "challenge_opens_after_lessons": "ba2c5a0ec029e199e28f57d96dba1fd27658cd345773f99a09da6f11bd7e83af",
+  "challenge_opens_after_lessons": "f35c138132d718a9ee4b3241df4c2bbe67c08b0df8c57cbe029852ee85d295b4",
   "challenge_opens_in": "ee589d143b19e4d702e7e5e8109a12593a25672ad77db26bf77a85787f84763e",
   "challenge_opens_tomorrow": "6249feff807237b4bbc7f2623b9d01df1e3c2dcfeea3d58dfd9a28323d4cb7b2",
   "challenge_penalty_cancels": "1d26866ae960dc62cbdfdbc23f9f5ed7e24d6a64a23482cfb4271685ac755510",
   "challenge_penalty_costs": "b36f2b82700e2a61ddff20617bb82e3cccaaca5cbb4a62e3fc9bf1afd4557841",
   "challenge_prize": "4ca4e677a659fe11e6c32ae7e23a46aabf5eaddb531e50183304e72a60fd8e52",
   "challenge_questions": "8f361047b124a51f32f18f4989ebaf00e81deb08718d8da9286f2e0fcab3ef17",
-  "challenge_questions_recordings": "1b81e9bd7adede3d0dc9bcbe694b8ce590208c4de3cc7c5d164ec79ea34ea4d7",
   "challenge_result_at_end": "4f6f671a169488845d3439bb0f6e4d2d66904fb50d95a84d52737603ff4acb47",
   "challenge_section_questions": "e608345d5747ee582e2f20639f4d9392a5c5e5e3daa5bfde75f2f9a3d0bc25ad",
   "challenge_section_size": "998ed42aabd4af37fc185d105e2a27f50d5771db29d487191a36e49bbb8e44a1",
@@ -49,6 +49,8 @@
   "challenge_topics_will_ask": "b99e834d9eb741bf63db49b660c666b68a4551ad5092dc712a75adeb0b3ec6f3",
   "challenge_undo": "64ad6fdadaa9b926d0d1968d6350afab4f5d66cab93cc30d02d63b656b073cbf",
   "challenge_weekly_detail": "75d3b4da7fabe2fb304c0f77b7fb6ae63dfe66f4a0857254bf3d8a9beb24e0c7",
+  "challenge_win_line": "12e5fc81b605662e288fd0c395afeb8135fd169f8f662f1f459e7b0b24382100",
+  "challenge_win_line_recordings": "3bf863dd4c0a3e2c02d19516cf62d6628bb04e30ccb6c508ff9859ce7141485b",
   "challenge_writing": "4a502696f6c0c8146867e662795b7964ae34bc7b169c8e220c67abc46ae34f46",
   "challenge_writing_detail": "7cdfc43379836e6540092a93db0ed8e0458f4224134be9ac78fe430af9a0caae",
   "challenge_writing_line": "b2f7d29ae5c5984837e994d328dcc1ab6bcf6405f98d25d658494eac62c495ae",
@@ -68,9 +70,11 @@
     <plurals name="challenge_questions">
         <item quantity="other">%d問</item>
     </plurals>
-    <!-- How many questions a Trickster duel asks, each on a recording played as in the exam. -->
-    <plurals name="challenge_questions_recordings">
-        <item quantity="other">録音で出題される問題が%d問</item>
+    <plurals name="challenge_win_line">
+        <item quantity="other">勝つには%2$d問中%1$d問正解</item>
+    </plurals>
+    <plurals name="challenge_win_line_recordings">
+        <item quantity="other">録音で勝つには%2$d問中%1$d問正解</item>
     </plurals>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="challenge_prize">脳力 +%1$s</string>
@@ -120,7 +124,8 @@
     <plurals name="challenge_opens_in">
         <item quantity="other">あと%d日で挑戦できる</item>
     </plurals>
-    <string name="challenge_opens_after_lessons">このフェーズのレッスンを終えると挑戦できます</string>
+    <string name="challenge_opens_after_lessons">前のレッスンを終えると挑戦できます</string>
+    <string name="challenge_after_todays_lessons">今日のレッスンのあと</string>
     <string name="challenge_not_ready">このチャレンジはまだ準備中です。</string>
     <string name="challenge_next_session">次の学習で</string>
     <string name="challenge_back_to_today">今日</string>

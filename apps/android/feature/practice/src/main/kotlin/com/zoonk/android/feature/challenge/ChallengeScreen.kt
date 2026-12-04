@@ -753,7 +753,7 @@ private fun ChallengeFooter(
             val wait = challenge.waitReason
             when {
                 wait != null -> {
-                    StatusLine(R.drawable.ic_calendar_clock, stringResource(R.string.challenge_opens_after_lessons))
+                    StatusLine(R.drawable.ic_calendar_clock, stringResource(R.string.challenge_after_todays_lessons))
                 }
 
                 isPreparing(challenge, ui) -> {
@@ -942,20 +942,20 @@ private fun ChallengeGate(
 @Composable
 private fun OpensLine(challenge: Challenge) {
     val date = challenge.date
+    if (date == null) {
+        StatusLine(R.drawable.ic_lock, stringResource(R.string.challenge_opens_after_lessons))
+        return
+    }
+    val days =
+        ChronoUnit.DAYS
+            .between(challenge.today.toJavaLocalDate(), date.toJavaLocalDate())
+            .toInt()
+            .coerceAtLeast(1)
     val text =
-        if (date == null) {
-            stringResource(R.string.challenge_opens_after_lessons)
+        if (days == 1) {
+            stringResource(R.string.challenge_opens_tomorrow)
         } else {
-            val days =
-                ChronoUnit.DAYS
-                    .between(challenge.today.toJavaLocalDate(), date.toJavaLocalDate())
-                    .toInt()
-                    .coerceAtLeast(1)
-            if (days == 1) {
-                stringResource(R.string.challenge_opens_tomorrow)
-            } else {
-                pluralStringResource(R.plurals.challenge_opens_in, days, days)
-            }
+            pluralStringResource(R.plurals.challenge_opens_in, days, days)
         }
     StatusLine(R.drawable.ic_calendar_clock, text)
 }

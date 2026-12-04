@@ -55,8 +55,9 @@
   "limit_readout_on": "d77a9da523ced024498422a782d48286d83d4904fbeae2fdbd6491c532bbc563",
   "limit_readout_tomorrow": "1eb568472d19409e20cee5b3962f4d8bd34b7dbde815e6980b87ecaba6095156",
   "limit_readout_when": "8be21535c0e142a2be2ff952c8c434eccf6cc98d94e0ac41b48187176f37a818",
-  "limit_row_later_today": "a37530d3a9d322530b1b35022533957b13e579d524240e1f645564d0b475d7c8",
-  "limit_row_tomorrow": "f001d1e51cc86b2251d2cf59c1aa361352d33d335fda0832ebc5f42f2a946ff7",
+  "limit_row_back_on": "8b3f2db1f871ac70321782b183eeb3857d9bb48564d1d553c713176c3b619e7d",
+  "limit_row_later_today": "d5f80b7b82d810b7d7d0dc156ac850e7cd5d992832b3ff25af8264161a0c19ac",
+  "limit_row_tomorrow": "d06816530839167503c3174f6f03fcb76fa82a01d1dc016941dcf785b126389b",
   "limit_runs_day": "b01e72c7188d6df259cef5d07b751eeb801aab117d24bc115e6c197871256bce",
   "limit_runs_used": "c16346e1d28dae15f56c9dd517338975ff64e42561ab3fd61fa650472f9033eb",
   "limit_sentence": "80406619a4b014f9f5aeebf41a9616ffb200a05163747b5f44b9d2f7801c289d",
@@ -137,10 +138,12 @@
     <string name="limit_outlines_day">今日はこれ以上先取りレッスンを利用できません</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">先取りレッスンを使い切りました</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it. -->
-    <string name="limit_row_tomorrow">明日</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it. -->
-    <string name="limit_row_later_today">今日の後ほど</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_tomorrow">明日また使える</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_later_today">今日中にまた使える</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_back_on">%1$sにまた使える</string>
     <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
     <string name="limit_readout_when">%1$sに補充</string>
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->
