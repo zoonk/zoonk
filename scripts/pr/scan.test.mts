@@ -272,6 +272,11 @@ describe("pr:media check, on the scan and a new screen's sketch", () => {
     ]);
 
     assert.deepEqual(kinds(await check([folder, sketches], [...shown, sketch])), []);
+
+    const copy = join(repository, "copy.png");
+    cpSync(sketch, copy);
+
+    assert.deepEqual(kinds(await check([folder, sketches], [...shown, copy])), []);
   });
 });
 

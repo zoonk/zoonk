@@ -287,9 +287,19 @@ export async function checkPictures({
 
   const unique = [...new Set([...pictures, ...capturedAfters])];
 
+  const drawn = loaded.flatMap(({ folder, items }) => sketchesIn(folder, items));
+  const sketchByHash = new Map(drawn.map(([, path]) => [byPath.get(path)?.item.sha256, path]));
+
+  // A sketch copied beside the body is shown too: like a capture, it is known by its bytes.
+  const copies = await Promise.all(
+    pictures
+      .filter((picture) => !byPath.has(picture) && !isRemote(picture) && existsSync(picture))
+      .map(async (picture) => sketchByHash.get(await sha256File(picture))),
+  );
+
   const sketches: Sketches = {
-    byScreen: new Map(loaded.flatMap(({ folder, items }) => sketchesIn(folder, items))),
-    shown: new Set(pictures),
+    byScreen: new Map(drawn),
+    shown: new Set([...pictures, ...copies.flatMap((path) => path ?? [])]),
   };
 
   const checked = await Promise.all(
