@@ -55,8 +55,9 @@
   "limit_readout_on": "6053ebaf8de5590f352786603e9948ac927cddc49dc42cb1b0a61877c67f6703",
   "limit_readout_tomorrow": "274f0238d0c7abf436a609a51d581b5d45972b080fc1fe48ab6d73b59d42afca",
   "limit_readout_when": "7ba2d94805c424fbee2283dab14dd4b8ae438d2fa8efa041dc44c09049fe6e07",
-  "limit_row_later_today": "e3e5d4c16887e5f8a47a5f32a5228fb8c3429eb0d702e0b541ee09953cff4cfe",
-  "limit_row_tomorrow": "f0997110d4f95fe0544a8c99ef233702f81a8921e847dec38b29998de7334595",
+  "limit_row_back_on": "0f91cb0071b79f15a74a4d3f8cb14f18c9822d99d745fff07c4683e0b683ecd7",
+  "limit_row_later_today": "6a4354625e331b8ef66fa5b391635e34c053b00232720feebc8a7c3128745343",
+  "limit_row_tomorrow": "340818ae877a4c38e805528d5fe275e2abf88f279ba6a7c2556eb7e01bb33681",
   "limit_runs_day": "f988396446848b2bcaab3e2ac1394c87fb1b957d775844c67bf558586b02fe4c",
   "limit_runs_used": "49dba309fa61f1ab79f41a0050ab62ab2cf45c1aef0827699d245c2a0e46fe4c",
   "limit_sentence": "82f5312a98d72a91e84081dcf74f07f4169f4be75eb4d441eed65a99508c3900",
@@ -141,10 +142,12 @@
     <string name="limit_outlines_day">Nessun’altra lezione anticipata oggi</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">Hai usato le tue lezioni anticipate</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it. -->
-    <string name="limit_row_tomorrow">Domani</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it. -->
-    <string name="limit_row_later_today">Più tardi oggi</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_tomorrow">Di nuovo domani</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_later_today">Di nuovo più tardi oggi</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_back_on">Di nuovo il %1$s</string>
     <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
     <string name="limit_readout_when">Ancora %1$s</string>
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->

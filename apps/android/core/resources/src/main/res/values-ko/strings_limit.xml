@@ -55,8 +55,9 @@
   "limit_readout_on": "bb114daff362505c9eae509cafd6345b890345064f7cada7befc891a0893bd95",
   "limit_readout_tomorrow": "62ab576dd4fa94b3b8a2727a2b4a5acfc46aeb968d966899461e9964d3d6dbaf",
   "limit_readout_when": "8705ba8759a3f84a48df32d64fc896d2559527d07d482eaab52a8a7d0e479b03",
-  "limit_row_later_today": "798b039b0fc6bf2297df39baa42b05743cd965ce23ceed0e6ffe0a316d16700e",
-  "limit_row_tomorrow": "0e4754fa40479e2428ac7d640837cd706d6b647cd83231f252d0c3c14fc09c33",
+  "limit_row_back_on": "51b9bad38bcb43b5ab7595c7a17a3d32325cf141d6b26c1abf31877f9af605fd",
+  "limit_row_later_today": "9900ebac950789225eaf136fc454148f15e8be9c478ec952bbbac01c742ae235",
+  "limit_row_tomorrow": "4a8e8643a67f552ff58d693902ae0cec0631c4d2df0a2039a4a7e74a11ce4d84",
   "limit_runs_day": "ae4ff0cef6399e49e10708203a35248bfbad635e445047f83d76eb655b3e9cb1",
   "limit_runs_used": "4c071ddc8ec0345dd23ae60aea9d7cd7ff95ce8cb589698d3f935fd3fb2e6a3a",
   "limit_sentence": "d1f077669c7a7f752de86e3c9818c0adbbdadf0db60a5b339125522bf83343c7",
@@ -137,10 +138,12 @@
     <string name="limit_outlines_day">오늘은 미리 준비된 레슨을 더 이용할 수 없어요</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">미리 준비된 레슨을 다 이용했어요</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it. -->
-    <string name="limit_row_tomorrow">내일</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it. -->
-    <string name="limit_row_later_today">오늘 늦게</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_tomorrow">내일 다시 이용 가능</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_later_today">오늘 늦게 다시 이용 가능</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_back_on">%1$s에 다시 이용 가능</string>
     <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
     <string name="limit_readout_when">추가 제공: %1$s</string>
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->

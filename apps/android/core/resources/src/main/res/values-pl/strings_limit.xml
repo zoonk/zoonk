@@ -55,8 +55,9 @@
   "limit_readout_on": "3e540b31ccf873d5670ab04e468dfd39464b9cf952f3248c2ebad7e27cb4cb34",
   "limit_readout_tomorrow": "6689592cca88f845689c135c3ef8bb285eab2644276877ced32b94cae4eea74a",
   "limit_readout_when": "657b8a4f09f0dd94e5ea95bc3106167a16faa9692b4281b59d49b03a3dd77690",
-  "limit_row_later_today": "b2edd1719ba62e6cb1cb2dbe6525e29191494d85d51a0d6cdf94b40fcca82d42",
-  "limit_row_tomorrow": "03500ca60812987b0adbbeb1ea07e08b50b632d00a27b08795852aab25cec501",
+  "limit_row_back_on": "822d05559f804bcc56df3bfcbcffab836bc3869d0f4e9ecaa6de8449d016ef1f",
+  "limit_row_later_today": "992025b0abb8d49ccb8f9e70662bb1d69c20c949d58a2da2445968690218152e",
+  "limit_row_tomorrow": "21406ef0583c6955e318073920c7eec4c1ed7510e97fb949e6820a21d1f12c8b",
   "limit_runs_day": "93cf21819f83587f2c0086b093f4f005ce846e86a0f4af96fe26ee7ad8db49f1",
   "limit_runs_used": "05baf4e6109f3cb62eec2ce75dca8716547899c2ba13888c87cfdd33dc617ee3",
   "limit_sentence": "66de3c044470be8f8571478a737f73065386222f7e05dee5f32b62f4ada53b46",
@@ -143,10 +144,12 @@
     <string name="limit_outlines_day">Nie ma już dziś wcześniejszych lekcji</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">Wykorzystano już wcześniejsze lekcje</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it. -->
-    <string name="limit_row_tomorrow">Jutro</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it. -->
-    <string name="limit_row_later_today">Później dziś</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_tomorrow">Odnowi się jutro</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_later_today">Odnowi się jeszcze dziś</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_back_on">Ponownie: %1$s</string>
     <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
     <string name="limit_readout_when">więcej %1$s</string>
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->

@@ -55,8 +55,9 @@
   "limit_readout_on": "c830074d259a992842c9a67152aca407914ddbd86cf0ed351d3ca9675aca8d04",
   "limit_readout_tomorrow": "f22b4f377d3d41d1ad8705f9e847bb77360dad6d9b72781018531cd4194c84b2",
   "limit_readout_when": "94b0119d858d3d8a9f42e31faa6487b5f5919b128899f383ab793b821adcf964",
-  "limit_row_later_today": "7a17bdf1ff3f82ac8ab09716efce98f25306c424e852a0a96b29fd120f85a931",
-  "limit_row_tomorrow": "e117afe49f48578852557743f72395ce650d7464072eb14e87309a37d9a89e3e",
+  "limit_row_back_on": "76c504a2ed18357d0ea3fc772c1aff2217ba080534fb8cb28b331052215efdd8",
+  "limit_row_later_today": "0d155802d06e0f93eca5dab64eb67e6f7810c6611b773a83de9b8c808e993804",
+  "limit_row_tomorrow": "4d711067f2811c49ca84f1b1d00ddd817cfa6d584a8392038b0d64f55de8d27a",
   "limit_runs_day": "ae66a0962c5b4dc51a127d9cad82e726b3bd1ef05db6a819b3707261ec52fc2a",
   "limit_runs_used": "741a5ab1aafa542242e4da3013b5a071211397d6ca8e06be86c28e6f5d2ff5a6",
   "limit_sentence": "d9b076e87343071708447aa56ee16a6b05790ba05d865cf809caad6ba094c189",
@@ -139,10 +140,12 @@
     <string name="limit_outlines_day">Heute gibt es keine weiteren vorab erstellten Lektionen</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">Du hast deine vorab erstellten Lektionen aufgebraucht</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it. -->
-    <string name="limit_row_tomorrow">Morgen</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it. -->
-    <string name="limit_row_later_today">Heute noch</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_tomorrow">Morgen wieder verfügbar</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_later_today">Heute später wieder verfügbar</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_back_on">Am %1$s wieder verfügbar</string>
     <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
     <string name="limit_readout_when">mehr %1$s</string>
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->

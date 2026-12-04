@@ -55,8 +55,9 @@
   "limit_readout_on": "3f93ac3a89fb8b3492e5bc2a6d1722a9f1b0314ba7867271159257463f8e8882",
   "limit_readout_tomorrow": "045f25fd5b274076ff60a00e70d0d744f892e97dc5c8dc42ec8f425ed73d976e",
   "limit_readout_when": "0489ecfb121e5e80e1c3287595471133d00a76ab92ca658d9b3c0d0ead8d6888",
-  "limit_row_later_today": "33364ad66b8ce1e8a565225f4bf286951ddf99b2b77a3a6b6acb8051094f4d03",
-  "limit_row_tomorrow": "e9646c7bf97888931f846bc502d7784019d0209b4d02d11f8c0a73d6823bc012",
+  "limit_row_back_on": "f04383af0103544642826e611b81f54120419cfcfbbf9b83a03bb940dfb5d0b6",
+  "limit_row_later_today": "0758987f50878af7c51294e85e0d13e91cde3efe22c08b181f6925f6c6482904",
+  "limit_row_tomorrow": "5ab4dd910e9a6cbbfc3ef945f3b46d6300a29d5b390c11b8565b4e8b8ea6ded3",
   "limit_runs_day": "d6209b7ce3e540371dc969d2684d01af3acaf0f950539a88fe1ab7b121449ac9",
   "limit_runs_used": "3ddfb91fe40cdc72e04441c22bf19f2b4ba982cf3676a62fb5efa6b3aa4468d3",
   "limit_sentence": "b2ba71e50648d586b8f76853a2215cc9f0d7ede270ffbec2cbd0a7619864ef9b",
@@ -139,10 +140,12 @@
     <string name="limit_outlines_day">Bugün daha fazla erken erişim dersi yok</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">Erken erişim derslerini kullandın</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it. -->
-    <string name="limit_row_tomorrow">Yarın</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it. -->
-    <string name="limit_row_later_today">Bugün ilerleyen saatlerde</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_tomorrow">Yarın yenileniyor</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_later_today">Bugün daha sonra yenileniyor</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_back_on">%1$s tarihinde yenileniyor</string>
     <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
     <string name="limit_readout_when">daha fazla %1$s</string>
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->

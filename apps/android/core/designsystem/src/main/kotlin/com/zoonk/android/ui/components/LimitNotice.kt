@@ -275,8 +275,8 @@ fun comesBackLine(limit: Limit.Reached): String? {
 }
 
 /**
- * Main's `useComesBackDay`: the day a used-up cap comes back, in a word or two for a limit's row ("Tomorrow", "Dec 31"),
- * nothing once it's back, for a guest, or for a cap that never comes back.
+ * Main's `useComesBackDay`: when a used-up cap comes back, in a few words for a limit's row ("Back tomorrow",
+ * "Back on Dec 31"), nothing once it's back, for a guest, or for a cap that never comes back.
  */
 @Composable
 fun comesBackDay(limit: Limit.Reached): String? {
@@ -285,7 +285,7 @@ fun comesBackDay(limit: Limit.Reached): String? {
         limit.tier == LimitTier.Guest || limit.period == LimitPeriod.Total -> null
         !limit.rolling || day == OpeningDay.Tomorrow -> stringResource(R.string.limit_row_tomorrow)
         day == OpeningDay.Today -> stringResource(R.string.limit_row_later_today)
-        day is OpeningDay.On -> formatDate(day.date, currentLocale(), DateStyle.DayNoYear)
+        day is OpeningDay.On -> stringResource(R.string.limit_row_back_on, formatDate(day.date, currentLocale(), DateStyle.DayNoYear))
         else -> null
     }
 }

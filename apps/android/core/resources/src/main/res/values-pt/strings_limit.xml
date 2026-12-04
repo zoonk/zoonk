@@ -55,8 +55,9 @@
   "limit_readout_on": "a3dabb7c2549b2db80b116f456fff99c0fcecde0063d10db8cecbf86c7caad27",
   "limit_readout_tomorrow": "5f59abc94630235b53fb4227feca46d44238a517e4b5e256c05630c344cd48b5",
   "limit_readout_when": "a3c3540d6b91581b55225aad69a04512cf387501cb5b76d097149c6e40ff0e0d",
-  "limit_row_later_today": "5453dcbb263cedd7a8c165bf9061ed5332f2fc39b2bb58c28997a3278c84a9c5",
-  "limit_row_tomorrow": "ae74fa3b1614c7fb35aa8445da0d6c4aca5ef75d2081efff819540356afb2a5c",
+  "limit_row_back_on": "0a2955a7418ef21b50c342488fbbd9c3da3286c6d5dac56f81e86e51443cebe0",
+  "limit_row_later_today": "ffb9df58955da59be6a1c464bbd9008c7a976726e41a580379f65b6b59f0fce4",
+  "limit_row_tomorrow": "0ef3bcfff5a0b47d6e33d706e4cd52332b30548596e9639287a6feffd7a6967c",
   "limit_runs_day": "3305f383a2473ce3afae7d4d4efbb8e63d4d29bbe90785216d754398c56a64d3",
   "limit_runs_used": "2f37ea6d21c4b521137492fe2105cd649d22f5bfad876e32ab77e8de181641da",
   "limit_sentence": "c6bb79f104338d21507dfe5720114f9a8ddddab7105f8c1607c83eec63a42dd1",
@@ -141,10 +142,12 @@
     <string name="limit_outlines_day">Sem mais aulas antecipadas por hoje</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">Você atingiu o limite de aulas antecipadas</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day more comes back, alone, with no sentence around it. -->
-    <string name="limit_row_tomorrow">Amanhã</string>
-    <!-- On a row that shows something the learner uses ran out, such as their free lessons: more comes back later the same day. Alone, with no sentence around it. -->
-    <string name="limit_row_later_today">Hoje, mais tarde</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_tomorrow">Volta amanhã</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_later_today">Volta mais tarde hoje</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_back_on">Volta em %1$s</string>
     <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
     <string name="limit_readout_when">mais %1$s</string>
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->
