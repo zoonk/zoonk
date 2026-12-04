@@ -45,30 +45,38 @@ function countFailure({
 
 type OpenAttempt = { id: string };
 
-/**
- * Only an offer the learner didn't ask past, or a question, shows before the visit's read: both can
- * be pressed at once, since the server answers a start or an answer from where the test stands.
- */
+/** What a press on the screen acts on, so one pressed before the visit's read goes through only on it. */
+function screenOf(phase: PlacementTestPhase): string {
+  if (phase.kind === "question") {
+    return `question:${phase.attempt.id}:${phase.question.itemId}`;
+  }
+
+  if (phase.kind === "over") {
+    return `over:${phase.attempt.id}`;
+  }
+
+  return phase.kind === "result" ? `result:${phase.attemptId}` : phase.kind;
+}
+
+/** Only an offer the learner didn't ask past, or a question, shows before the visit's read. */
 function getFirstPhase({
   canStart,
-  direct,
+  host,
   initial,
-  offered,
-  surface,
 }: {
   canStart: boolean;
-  direct: boolean;
+  host: PlacementTestHost;
   initial?: PlacementOutcome | null;
-  offered: boolean;
-  surface: PlacementTestHost["surface"];
 }): PlacementTestPhase {
+  const { surface } = host;
   const first = initial ? toPlacementTestPhase({ canStart, outcome: initial, surface }) : null;
+  const direct = surface === "onboarding" && host.mode === "direct";
 
   if (first?.kind === "question" || (first?.kind === "offer" && !direct)) {
     return first;
   }
 
-  return { kind: offered ? "offer" : "loading" };
+  return { kind: surface === "onboarding" && host.mode === "offer" ? "offer" : "loading" };
 }
 
 export function usePlacementTest({
@@ -93,11 +101,7 @@ export function usePlacementTest({
 }) {
   const { surface } = host;
   const direct = host.surface === "onboarding" && host.mode === "direct";
-
-  const offered = host.surface === "onboarding" && host.mode === "offer";
-  const [phase, setPhase] = useState(() =>
-    getFirstPhase({ canStart, direct, initial, offered, surface }),
-  );
+  const [phase, setPhase] = useState(() => getFirstPhase({ canStart, host, initial }));
   const waiting = phase.kind === "waiting" ? phase : null;
 
   /**
@@ -172,8 +176,10 @@ export function usePlacementTest({
   };
 
   const { failed, isPending, pressed, reopen, run, save, setFailed } = useTestVisit({
+    keeps: (outcome) =>
+      screenOf(toPlacementTestPhase({ canStart, outcome, surface })) === screenOf(phase),
     onRead: (outcome) => open(outcome ?? FAILED),
-    opened: phase.kind !== "loading",
+    opened: surface === "onboarding" && host.mode === "offer",
     read: () => {
       analytics.markOpened();
       return actions.get();

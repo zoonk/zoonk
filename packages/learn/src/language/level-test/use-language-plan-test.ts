@@ -156,10 +156,12 @@ function useLevelTestOut({
   };
 }
 
-/**
- * Only an offer the learner didn't ask past, or a question, shows before the visit's read: both can
- * be pressed at once, since the server answers a start or an answer from where the test stands.
- */
+/** What a press on the screen acts on, so one pressed before the visit's read goes through only on it. */
+function screenOf(phase: LevelTestPhase): string {
+  return "attemptId" in phase ? `${phase.kind}:${phase.attemptId}` : phase.kind;
+}
+
+/** Only an offer the learner didn't ask past, or a question, shows before the visit's read. */
 function getFirstPhase({
   asked,
   initial,
@@ -253,8 +255,8 @@ export function useLanguagePlanTest({
   };
 
   const visit = useTestVisit({
+    keeps: (view) => screenOf(toOpenedLevelTestPhase({ surface, view })) === screenOf(phase),
     onRead: (view) => open(view),
-    opened: phase.kind !== "loading",
     read: () => {
       analytics.markOpened();
       return actions.get();

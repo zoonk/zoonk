@@ -27,9 +27,16 @@ function countFailure({
     : current;
 }
 
+/** What a press on the screen acts on, so one pressed before the visit's read goes through only on it. */
+function screenOf(phase: FocusTestPhase): string {
+  return phase.kind === "question"
+    ? `question:${phase.sitting.id}:${phase.question.itemId}`
+    : phase.kind;
+}
+
 /**
  * Only an invitation the learner didn't ask past, or a question, shows before the visit's read: a
- * test the learner asked for starts as it opens, and a result's choices wait for a fresh read.
+ * test the learner asked for starts as it opens.
  */
 function getFirstPhase({
   asked,
@@ -135,8 +142,8 @@ export function useFocusTest({
   };
 
   const { failed, isPending, pressed, reopen, run, save, setFailed } = useTestVisit({
+    keeps: (outcome) => screenOf(toFocusTestPhase({ opening: true, outcome })) === screenOf(phase),
     onRead: (outcome) => open(outcome ?? FAILED),
-    opened: phase.kind !== "loading",
     read: () => {
       analytics.markOpened();
       return actions.get();
