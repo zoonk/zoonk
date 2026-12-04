@@ -2,7 +2,6 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { LongVideo } from "../scenes/every-day-pains";
 import { ExamDay } from "../scenes/exam-scenes";
 import { LessonStep } from "../scenes/lesson-step-scenes";
 import { MindMap } from "../scenes/mind-map-scenes";
@@ -19,16 +18,8 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
   const limits = getFreePlanLimits();
 
   return {
-    art: <LongVideo />,
+    art: <LessonStep />,
     beats: [
-      {
-        art: <LessonStep />,
-        body: t(
-          "You read a little, then you answer. Each screen asks something of you, so you learn by doing.",
-        ),
-        fix: t("Something to do on every screen."),
-        pain: t("Videos put me to sleep."),
-      },
       {
         art: <SavedMiss />,
         body: t(

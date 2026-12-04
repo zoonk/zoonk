@@ -5,23 +5,14 @@ import { type MarketingPageContent } from "../marketing-page";
 import { MistakeNotebook } from "../scenes/exam-scenes";
 import { MatrixMindMap } from "../scenes/mind-map-scenes";
 import { MaterialScene, SchoolPlan } from "../scenes/plan-scenes";
-import { FileHeap } from "../scenes/sticks-pains";
 
 export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
   const limits = getFreePlanLimits();
 
   return {
-    art: <FileHeap />,
+    art: <MaterialScene />,
     beats: [
-      {
-        art: <MaterialScene />,
-        body: t(
-          "PDF, Word and PowerPoint files, photos, text or a link. The plan teaches what they cover.",
-        ),
-        fix: t("Hand them in, get a plan."),
-        pain: t("My files are everywhere."),
-      },
       {
         art: <SchoolPlan />,
         body: t(

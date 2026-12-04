@@ -3,23 +3,14 @@ import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { ReviewToday } from "../scenes/day-scenes";
 import { ChapterMindMap, MindMap } from "../scenes/mind-map-scenes";
-import { ScatteredNotes } from "../scenes/sticks-pains";
 import { TutorChat } from "../scenes/tutor-chat-scenes";
 
 export async function getMindMapsPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
-    art: <ScatteredNotes />,
+    art: <MindMap />,
     beats: [
-      {
-        art: <MindMap />,
-        body: t(
-          "A mind map puts the main idea in the middle and branches out to its parts, so you see the shape before the details.",
-        ),
-        fix: t("The idea first, then its parts."),
-        pain: t("My notes are a list, not a picture."),
-      },
       {
         art: <ChapterMindMap />,
         body: t("A chapter's mind map joins its lessons, so you see how they connect."),

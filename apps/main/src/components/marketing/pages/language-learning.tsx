@@ -3,7 +3,6 @@ import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { ReviewTimeline } from "../scenes/day-scenes";
 import { CallScene, LanguageDayScene, SlipAndRule } from "../scenes/language-scenes";
-import { FlashcardsAndQuestion } from "../scenes/solution-pains";
 import { getAiLessonsQuestion } from "./shared-questions";
 
 export async function getLanguageLearningPage(): Promise<MarketingPageContent> {
@@ -14,17 +13,8 @@ export async function getLanguageLearningPage(): Promise<MarketingPageContent> {
   ]);
 
   return {
-    art: <FlashcardsAndQuestion />,
+    art: <LanguageDayScene />,
     beats: [
-      {
-        art: <LanguageDayScene />,
-        body: t(
-          "Moving for a new life? You learn to rent an apartment and the grammar it needs before the names of zoo animals. A short test finds your level, so you skip what you know.",
-        ),
-        fix: t("Your plan starts from why you're learning."),
-        link: { label: t("How the short test works"), slug: "skip-what-you-know" },
-        pain: t("I learn words I'll never use."),
-      },
       {
         art: <CallScene />,
         body: t(

@@ -2,7 +2,6 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { MissedDay, ReminderScene } from "../scenes/day-scenes";
-import { DayFillsUp } from "../scenes/every-day-pains";
 import { ExamDay } from "../scenes/exam-scenes";
 import { LessonStep } from "../scenes/lesson-step-scenes";
 
@@ -10,16 +9,8 @@ export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
-    art: <DayFillsUp />,
+    art: <ReminderScene />,
     beats: [
-      {
-        art: <ReminderScene />,
-        body: t(
-          "Pick the time, to the quarter hour, and the email comes then. After a week without studying, reminders pause until you're back.",
-        ),
-        fix: t("An email at the time you pick."),
-        pain: t("I forget until it's too late."),
-      },
       {
         art: <ExamDay />,
         body: t(

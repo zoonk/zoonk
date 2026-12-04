@@ -8,7 +8,7 @@ import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { ExampleDayCard } from "../example-card";
 import { getLanguageDay } from "../language-day";
-import { EmptyReply, Wave } from "./drawing-kit";
+import { Wave } from "./drawing-kit";
 import { Mono, SceneBody, SceneRow, SceneRows, TodoMark } from "./scene-kit";
 
 /**
@@ -27,16 +27,7 @@ export async function getLanguageWords() {
           said: "“I can move in on the first of March.”",
           words: "landlord, deposit",
         },
-    cards: [
-      { meaning: t("apple"), word: spanish ? "la manzana" : "the apple" },
-      { meaning: t("cat"), word: spanish ? "el gato" : "the cat" },
-      { meaning: t("book"), word: spanish ? "el libro" : "the book" },
-    ],
     heard: spanish ? { heard: "pero", meant: "perro" } : { heard: "sink", meant: "think" },
-    language: spanish ? "es" : "en",
-    question: spanish
-      ? "¿Para cuándo necesita el departamento?"
-      : "When would you like to move in?",
     slip: spanish
       ? { after: "panes", before: "pan", end: ", por favor.", start: "Quiero dos " }
       : { after: "coffees", before: "coffee", end: ", please.", start: "Two " },
@@ -50,25 +41,6 @@ export async function getLanguageWords() {
           { meaning: t("deposit"), word: "the deposit" },
         ],
   };
-}
-
-export async function SpokenQuestion() {
-  const { language, question } = await getLanguageWords();
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="bg-muted flex max-w-[88%] flex-col gap-3 self-start rounded-3xl rounded-bl-md px-5 py-4 sm:px-6 sm:py-5">
-        <Wave />
-        <span
-          className="text-xl leading-7 font-semibold tracking-[-0.02em] sm:text-[1.75rem] sm:leading-9"
-          lang={language}
-        >
-          {question}
-        </span>
-      </div>
-      <EmptyReply />
-    </div>
-  );
 }
 
 export async function LanguageDayScene() {

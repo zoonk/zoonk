@@ -3,7 +3,6 @@ import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { MissedDay, ReviewToday } from "../scenes/day-scenes";
-import { DeadPlan } from "../scenes/every-day-pains";
 import { ExamDay, ExamSubjects } from "../scenes/exam-scenes";
 
 export async function getStudyPlanPage(): Promise<MarketingPageContent> {
@@ -11,16 +10,8 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
   const limits = getFreePlanLimits();
 
   return {
-    art: <DeadPlan />,
+    art: <ExamDay />,
     beats: [
-      {
-        art: <ExamDay />,
-        body: t(
-          "Each day is a short list of what's new, what to review and what to practice, with the minutes each one takes.",
-        ),
-        fix: t("Today is planned before you open it."),
-        pain: t("Planning takes longer than studying."),
-      },
       {
         art: <MissedDay plan="exam" />,
         body: t(

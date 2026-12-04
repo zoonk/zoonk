@@ -5,7 +5,6 @@ import { type MarketingPageContent } from "../marketing-page";
 import { MistakeNotebook } from "../scenes/exam-scenes";
 import { MatrixMindMap } from "../scenes/mind-map-scenes";
 import { SchoolPlan } from "../scenes/plan-scenes";
-import { SlideStack } from "../scenes/solution-pains";
 import { LinearAlgebraChat } from "../scenes/tutor-chat-scenes";
 import { getAiLessonsQuestion } from "./shared-questions";
 
@@ -19,17 +18,8 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
   const limits = getFreePlanLimits();
 
   return {
-    art: <SlideStack />,
+    art: <SchoolPlan />,
     beats: [
-      {
-        art: <SchoolPlan />,
-        body: t(
-          "Upload a PDF, slides, photos of your notes or a link. The plan follows what your class covers, sized to the days before the exam.",
-        ),
-        fix: t("Your class material, turned into lessons."),
-        link: { label: t("How your own material works"), slug: "your-own-material" },
-        pain: t("My teacher's slides make no sense to me."),
-      },
       {
         art: <MatrixMindMap />,
         body: t(

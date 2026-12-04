@@ -1,7 +1,6 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { ChapterOneAgain } from "../scenes/every-day-pains";
 import { PlanAfterMock } from "../scenes/mock-scenes";
 import { CareerPlan, LevelResult, PlacementResult } from "../scenes/plan-scenes";
 
@@ -9,16 +8,8 @@ export async function getSkipWhatYouKnowPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
-    art: <ChapterOneAgain />,
+    art: <PlacementResult />,
     beats: [
-      {
-        art: <PlacementResult />,
-        body: t(
-          "Answer a few questions at the start and we skip the parts you already know, so your first lesson is something new.",
-        ),
-        fix: t("A short test at the start."),
-        pain: t("I already know half of this."),
-      },
       {
         art: <LevelResult />,
         body: t(

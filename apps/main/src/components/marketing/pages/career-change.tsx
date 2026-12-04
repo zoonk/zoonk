@@ -5,7 +5,6 @@ import { type MarketingPageContent } from "../marketing-page";
 import { MissedDay } from "../scenes/day-scenes";
 import { CareerPlan, PlacementResult } from "../scenes/plan-scenes";
 import { CertificateScene } from "../scenes/proof-scenes";
-import { CareerHeap } from "../scenes/solution-pains";
 import { getAiLessonsQuestion } from "./shared-questions";
 
 export async function getCareerChangePage(): Promise<MarketingPageContent> {
@@ -18,17 +17,8 @@ export async function getCareerChangePage(): Promise<MarketingPageContent> {
   const lessons = getFreePlanLimits().lessonsPer30Days ?? 0;
 
   return {
-    art: <CareerHeap />,
+    art: <CareerPlan />,
     beats: [
-      {
-        art: <CareerPlan />,
-        body: t(
-          "Your plan puts what the job asks for in the order you'll need it, each part split into short lessons and sized to the time you have each day.",
-        ),
-        fix: t("One list, in the order the job needs it."),
-        link: { label: t("How the study plan works"), slug: "study-plan" },
-        pain: t("Every course says it's the one to start with."),
-      },
       {
         art: <PlacementResult />,
         body: t(

@@ -2773,7 +2773,6 @@ msgstr "Günde {time}"
 #: src/components/marketing/example-card.tsx
 #: src/components/marketing/scenes/day-scenes.tsx
 #: src/components/marketing/scenes/plan-scenes.tsx
-#: src/components/marketing/scenes/real-thing-pains.tsx
 msgctxt "marketing.zWgbGg"
 msgid "Today"
 msgstr "Bugün"
@@ -3265,34 +3264,6 @@ msgid "See prices"
 msgstr "Fiyatları gör"
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.7458E0"
-msgid "Your plan puts what the job asks for in the order you'll need it, each part split into short lessons and sized to the time you have each day."
-msgstr "Planın, işin gerektirdiği konuları ihtiyaç duyacağın sıraya koyuyor; her adımı kısa derslere bölüp her gün ayırabildiğin süreye göre düzenliyor."
-
-#: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.pZhSeQ"
-msgid "One list, in the order the job needs it."
-msgstr "İşin gerektirdikleri, gereken sırayla tek listede."
-
-#: src/components/marketing/pages/career-change.tsx
-#: src/components/marketing/pages/exam-prep.tsx
-#: src/components/marketing/pages/grow-your-business.tsx
-#: src/components/marketing/pages/learn-anything.tsx
-#: src/components/marketing/pages/mind-maps.tsx
-#: src/components/marketing/pages/personal-tutor.tsx
-#: src/components/marketing/pages/short-lessons.tsx
-#: src/components/marketing/pages/spaced-review.tsx
-#: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.YMmsbT"
-msgid "How the study plan works"
-msgstr "Çalışma planı nasıl işliyor"
-
-#: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.HkD-vD"
-msgid "Every course says it's the one to start with."
-msgstr "Her kurs, başlaman gerekenin kendisi olduğunu söylüyor."
-
-#: src/components/marketing/pages/career-change.tsx
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.VGCf5R"
 msgid "A short test at the start finds what you already know and skips it. Later, you can test out of any part of your plan."
@@ -3304,7 +3275,6 @@ msgid "Skip what you already know."
 msgstr "Zaten bildiklerini atla."
 
 #: src/components/marketing/pages/career-change.tsx
-#: src/components/marketing/pages/language-learning.tsx
 msgctxt "marketing.CEo09M"
 msgid "How the short test works"
 msgstr "Kısa test nasıl çalışıyor"
@@ -3413,21 +3383,6 @@ msgstr "Kariyer planında seni neler bekliyor"
 msgctxt "marketing.BRfbGK"
 msgid "Career change: a study plan for the job you want | Zoonk"
 msgstr "Kariyer değişikliği: istediğin iş için çalışma planı | Zoonk"
-
-#: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.QJuGe7"
-msgid "Each certificate has its own page that anyone with the link can open."
-msgstr "Her sertifikanın, bağlantısı olan herkesin açabileceği kendi sayfası var."
-
-#: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.Zy2K9h"
-msgid "A certificate with its own link."
-msgstr "Kendine ait bağlantısı olan bir sertifika."
-
-#: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.kykwpH"
-msgid "Nobody believes I studied."
-msgstr "Çalıştığıma kimse inanmıyor."
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.MfyFyT"
@@ -3553,21 +3508,6 @@ msgstr "Sertifikalar nelerle uyumlu"
 msgctxt "marketing.Quq4lj"
 msgid "Certificates for each course and level you finish | Zoonk"
 msgstr "Tamamladığın her kurs ve seviye için sertifikalar | Zoonk"
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.T7yTZJ"
-msgid "Each week brings five questions on what you studied, against a rival. Get four right to win."
-msgstr "Her hafta, çalıştıklarınla ilgili rakibine karşı beş soru geliyor. Kazanmak için dört soruyu doğru cevapla."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.8t8mHI"
-msgid "A short challenge every week."
-msgstr "Her hafta kısa bir meydan okuma."
-
-#: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.WUMA-H"
-msgid "Quizzes are too easy to count."
-msgstr "Testlerde puan toplamak çok kolay."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.JSxZl4"
@@ -3726,21 +3666,6 @@ msgid "Challenges: find out if you learned it | Zoonk"
 msgstr "Meydan okumalar: öğrendiklerini gör | Zoonk"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.XtgFjz"
-msgid "You speak and they answer. Each call has goals to reach, like asking about the deposit, and you can ask for help mid-sentence."
-msgstr "Sen konuşursun, karşındaki cevap verir. Her sohbette depozitoyu sormak gibi ulaşman gereken hedefler vardır; cümlenin ortasında yardım da isteyebilirsin."
-
-#: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.3R-tjj"
-msgid "Talk out loud with a character."
-msgstr "Bir karakterle sesli konuş."
-
-#: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.VTE2aR"
-msgid "Apps never make me actually talk."
-msgstr "Uygulamalar bana gerçekten konuşma fırsatı vermiyor."
-
-#: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.AdxgW6"
 msgid "After the call you see what you said well and the words to practice saying, with your slips marked."
 msgstr "Sohbetten sonra neleri iyi söylediğini, çalışman gereken kelimeleri ve işaretlenmiş hatalarını görürsün."
@@ -3860,21 +3785,6 @@ msgstr "Konuşma pratiğiyle birlikte kullanabileceklerin"
 msgctxt "marketing.dDDp0-"
 msgid "Conversation practice out loud, before the real one | Zoonk"
 msgstr "Gerçek konuşmadan önce sesli konuşma pratiği | Zoonk"
-
-#: src/components/marketing/pages/exam-prep.tsx
-msgctxt "marketing.ZqeuzB"
-msgid "Each day is a short list: what's new, what to review and what to practice, with the minutes each one takes. Miss a day and what's left comes first tomorrow."
-msgstr "Her gün; yeni konular, tekrar edilecekler ve pratik yapacaklarından oluşan kısa bir liste görürsün. Her birinin ne kadar süreceği de yazar. Bir günü kaçırırsan kalanlar ertesi gün ilk sıraya gelir."
-
-#: src/components/marketing/pages/exam-prep.tsx
-msgctxt "marketing.N8Vog2"
-msgid "Open it and today is already planned."
-msgstr "Açtığında bugünün planı hazır."
-
-#: src/components/marketing/pages/exam-prep.tsx
-msgctxt "marketing.4wSeku"
-msgid "I never know what to study today."
-msgstr "Bugün ne çalışacağımı hiç bilemiyorum."
 
 #: src/components/marketing/pages/exam-prep.tsx
 msgctxt "marketing.cGx_ep"
@@ -4008,21 +3918,6 @@ msgid "Exam prep: a study plan for each day until your exam | Zoonk"
 msgstr "Sınava hazırlık: sınav gününe kadar her güne özel çalışma planı | Zoonk"
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "marketing.x79zIN"
-msgid "Your goal becomes parts, each with its lessons: who your customers are, where they look, what to offer them and how to ask for the sale."
-msgstr "Hedefin, her biri kendi derslerinden oluşan parçalara ayrılır: müşterilerinin kim olduğu, nerelere baktıkları, onlara ne sunabileceğin ve satışı nasıl isteyeceğin."
-
-#: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "marketing.JoTXm7"
-msgid "What your next step takes, in order."
-msgstr "Bir sonraki adımının gerektirdikleri, sırayla."
-
-#: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "marketing.cDXpA4"
-msgid "I don't know what I don't know."
-msgstr "Bilmediğim şeyleri bile bilmiyorum."
-
-#: src/components/marketing/pages/grow-your-business.tsx
 msgctxt "marketing.1o0vlm"
 msgid "Each lesson takes a few minutes and has something to do on every screen, so you can study between customers."
 msgstr "Her ders birkaç dakika sürer ve her ekranda yapabileceğin bir şey vardır; böylece müşteriler arasındaki boşluklarda çalışabilirsin."
@@ -4145,21 +4040,6 @@ msgid "Grow your business: learn what your next step takes | Zoonk"
 msgstr "İşini büyüt: sonraki adımın için gerekenleri öğren | Zoonk"
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.cbELEM"
-msgid "Moving for a new life? You learn to rent an apartment and the grammar it needs before the names of zoo animals. A short test finds your level, so you skip what you know."
-msgstr "Yeni bir hayat kurmak için mi taşınıyorsun? Hayvanat bahçesindeki hayvanların adlarını öğrenmeden önce ev kiralamayı ve bunun için gereken dil bilgisini öğrenirsin. Kısa bir test seviyeni belirler; böylece bildiğin konuları geçersin."
-
-#: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.UOfYXg"
-msgid "Your plan starts from why you're learning."
-msgstr "Planın, öğrenme nedeninle başlar."
-
-#: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.sTO1kO"
-msgid "I learn words I'll never use."
-msgstr "Hiç kullanmayacağım kelimeleri öğreniyorum."
-
-#: src/components/marketing/pages/language-learning.tsx
 msgctxt "marketing.5VGsNf"
 msgid "Talk out loud with a character who plays the landlord, the interviewer or the waiter. You see what the call is for and phrases you can use, and you can ask for help mid-sentence."
 msgstr "Ev sahibi, iş görüşmecisi ya da garson rolündeki bir karakterle sesli konuş. Sohbetin ne için olduğunu ve kullanabileceğin kalıpları görür, cümlenin ortasında yardım isteyebilirsin."
@@ -4271,21 +4151,6 @@ msgid "Language learning for real conversations | Zoonk"
 msgstr "Gerçek sohbetler için dil öğren | Zoonk"
 
 #: src/components/marketing/pages/learn-anything.tsx
-msgctxt "marketing.IjxZvw"
-msgid "We lay the subject out from its first idea, in chapters of short lessons, at the minutes a day you pick."
-msgstr "Konuyu ilk kavramından başlayarak, seçtiğin günlük çalışma süresine uygun kısa derslerden oluşan ünitelere ayırıyoruz."
-
-#: src/components/marketing/pages/learn-anything.tsx
-msgctxt "marketing.Ife8UE"
-msgid "A course from scratch, chapter by chapter."
-msgstr "Sıfırdan bir kurs, ünite ünite."
-
-#: src/components/marketing/pages/learn-anything.tsx
-msgctxt "marketing.D7eGer"
-msgid "I don't know where to begin."
-msgstr "Nereden başlayacağımı bilmiyorum."
-
-#: src/components/marketing/pages/learn-anything.tsx
 msgctxt "marketing.MjTibg"
 msgid "Each lesson takes a few minutes and asks something of you on every screen, so you're doing, not watching."
 msgstr "Her ders birkaç dakika sürüyor ve her ekranda senden bir şey yapmanı istiyor; böylece sadece izlemiyor, öğrenmeye katılıyorsun."
@@ -4382,21 +4247,6 @@ msgid "Learn anything: a course from scratch, a few minutes a day | Zoonk"
 msgstr "Her konuyu öğren: sıfırdan bir kurs, günde birkaç dakika | Zoonk"
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.xHWwUi"
-msgid "A mind map puts the main idea in the middle and branches out to its parts, so you see the shape before the details."
-msgstr "Zihin haritası, ana kavramı ortaya koyup diğer kavramları dallar halinde çevresine yerleştirir; böylece ayrıntılardan önce bütünün şeklini görürsün."
-
-#: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.6mW6Tr"
-msgid "The idea first, then its parts."
-msgstr "Önce ana kavram, sonra parçaları."
-
-#: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.Gj9Oca"
-msgid "My notes are a list, not a picture."
-msgstr "Notlarım bir resim değil, liste gibi."
-
-#: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.JmlSKI"
 msgid "A chapter's mind map joins its lessons, so you see how they connect."
 msgstr "Bir ünitenin zihin haritası derslerini bir araya getirir ve aralarındaki ilişkiyi görmeni sağlar."
@@ -4405,6 +4255,15 @@ msgstr "Bir ünitenin zihin haritası derslerini bir araya getirir ve aralarınd
 msgctxt "marketing.nuG70K"
 msgid "A map for each chapter too."
 msgstr "Her ünite için bir harita da var."
+
+#: src/components/marketing/pages/mind-maps.tsx
+#: src/components/marketing/pages/personal-tutor.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+#: src/components/marketing/pages/spaced-review.tsx
+#: src/components/marketing/pages/study-reminders.tsx
+msgctxt "marketing.YMmsbT"
+msgid "How the study plan works"
+msgstr "Çalışma planı nasıl işliyor"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.zMcIg4"
@@ -4486,21 +4345,6 @@ msgstr "Zihin haritaları nelerle birlikte kullanılır?"
 msgctxt "marketing.D9pkSZ"
 msgid "Mind maps of every lesson and chapter | Zoonk"
 msgstr "Her ders ve ünite için zihin haritaları | Zoonk"
-
-#: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.ZhdK2N"
-msgid "The question, your answer and the right one go into your notebook with a one-line reason. There's nothing to copy down."
-msgstr "Soru, verdiğin cevap ve doğru cevap, tek cümlelik bir açıklamayla birlikte Yanlış defterine kaydedilir. Not alman gerekmez."
-
-#: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.pXHgHR"
-msgid "A miss is saved the moment it happens."
-msgstr "Yanlışın olduğu anda kaydedilir."
-
-#: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.PvmcBt"
-msgid "I get it wrong, read the answer and move on."
-msgstr "Yanlış cevap veriyorum, doğru cevabı okuyup geçiyorum."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.3x1gDp"
@@ -4617,21 +4461,6 @@ msgstr "Yanlışların nereden geliyor, nereye gidiyor"
 msgctxt "marketing.veGOeC"
 msgid "Mistake review: wrong answers come back until fixed | Zoonk"
 msgstr "Yanlış tekrarı: yanlış cevaplar düzelene kadar yeniden karşına çıkar | Zoonk"
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.nmaLBw"
-msgid "Take the full exam, half of it or one subject. The timer runs like the real one, and you see your result at the end."
-msgstr "Sınavın tamamına, yarısına ya da tek bir branşa gir. Süre gerçek sınavdaki gibi işler ve sonucu sonunda görürsün."
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.mwXC6w"
-msgid "The same sections, the same clock, the same breaks."
-msgstr "Aynı oturumlar, aynı süre, aynı molalar."
-
-#: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.TI_TjB"
-msgid "Practice questions aren't the exam."
-msgstr "Pratik sorular sınavın kendisi değil."
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.Vpor5M"
@@ -4760,22 +4589,6 @@ msgid "Mock exams timed like the real exam | Zoonk"
 msgstr "Gerçek sınav gibi süre tutulan deneme sınavları | Zoonk"
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.VEvlsp"
-msgid "The question, your answer and the lesson are already there when you ask, so you don't have to explain."
-msgstr "Soru, cevabın ve ders sen sorduğunda zaten önünde olur; böylece açıklama yapman gerekmez."
-
-#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
-#: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.hOIncQ"
-msgid "Ask about the exact question you're on."
-msgstr "Tam olarak takıldığın yeri sor."
-
-#: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.AKmeAX"
-msgid "Searching online gives me answers to other questions."
-msgstr "İnternette arayınca karşıma başka soruların cevapları çıkıyor."
-
-#: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.BIFGQ5"
 msgid "After you check an answer, ask why yours was wrong, or for another way to see it."
 msgstr "Bir cevabı kontrol ettikten sonra neden yanlış olduğunu ya da konuya başka bir açıdan nasıl bakabileceğini sor."
@@ -4884,26 +4697,6 @@ msgstr "Soru sorma özelliğiyle birlikte kullanabileceklerin"
 msgctxt "marketing.Qrit1U"
 msgid "Personal tutor: ask about the question you're on | Zoonk"
 msgstr "Kişisel öğretmen: Takıldığın yeri sor | Zoonk"
-
-#: src/components/marketing/pages/school-and-college.tsx
-msgctxt "marketing.fh8nt7"
-msgid "Upload a PDF, slides, photos of your notes or a link. The plan follows what your class covers, sized to the days before the exam."
-msgstr "PDF, slayt, notlarının fotoğraflarını veya bir bağlantıyı yükle. Plan, derste işlenen konuları takip eder ve sınava kalan günlere göre hazırlanır."
-
-#: src/components/marketing/pages/school-and-college.tsx
-msgctxt "marketing.CJ12Jn"
-msgid "Your class material, turned into lessons."
-msgstr "Ders materyallerin derslere dönüşsün."
-
-#: src/components/marketing/pages/school-and-college.tsx
-msgctxt "marketing.p5TdpY"
-msgid "How your own material works"
-msgstr "Kendi materyallerin nasıl kullanılır"
-
-#: src/components/marketing/pages/school-and-college.tsx
-msgctxt "marketing._5uc0Y"
-msgid "My teacher's slides make no sense to me."
-msgstr "Öğretmenimin slaytlarından hiçbir şey anlamıyorum."
 
 #: src/components/marketing/pages/school-and-college.tsx
 msgctxt "marketing.P36ZFq"
@@ -5026,21 +4819,6 @@ msgid "Can I trust lessons made by AI?"
 msgstr "Yapay zekâyla hazırlanan derslere güvenebilir miyim?"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.y_3eor"
-msgid "You read a little, then you answer. Each screen asks something of you, so you learn by doing."
-msgstr "Biraz okur, sonra cevap verirsin. Her ekranda senden bir şey yapman istenir; böylece yaparak öğrenirsin."
-
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.7aA1aM"
-msgid "Something to do on every screen."
-msgstr "Her ekranda yapacak bir şey var."
-
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.nv2xew"
-msgid "Videos put me to sleep."
-msgstr "Videolar beni uyutuyor."
-
-#: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.plMUjY"
 msgid "You see right away whether you got it, the right answer and one line of why. A miss is saved to come back another day."
 msgstr "Doğru cevap verip vermediğini hemen görürsün: doğru cevabı ve nedenini tek cümlede. Yanlış cevaplar, başka bir gün tekrar karşına çıkmak üzere kaydedilir."
@@ -5146,21 +4924,6 @@ msgid "Short lessons: learn in a few minutes a day | Zoonk"
 msgstr "Kısa dersler: Günde birkaç dakikada öğren | Zoonk"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "marketing.6IxjKo"
-msgid "Answer a few questions at the start and we skip the parts you already know, so your first lesson is something new."
-msgstr "Başta birkaç soruyu cevapla; böylece zaten bildiğin konular atlanır ve ilk dersinde yeni şeyler öğrenirsin."
-
-#: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "marketing.UrO96_"
-msgid "A short test at the start."
-msgstr "Başlangıçta kısa bir test."
-
-#: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "marketing.0FVs2H"
-msgid "I already know half of this."
-msgstr "Bunların yarısını zaten biliyorum."
-
-#: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.6DiRp_"
 msgid "For a language, a level test places you on the CEFR scale, from A1 to C2, and your plan starts there."
 msgstr "Dil öğrenirken seviye tespit testi, A1’den C2’ye kadar CEFR ölçeğindeki seviyeni belirler; planın da o seviyeden başlar."
@@ -5251,21 +5014,6 @@ msgstr "Bildiklerini atlama özelliğiyle birlikte kullanabileceklerin"
 msgctxt "marketing.WIwbaO"
 msgid "Skip what you know: a short test finds your level | Zoonk"
 msgstr "Bildiklerini atla: Kısa bir test seviyeni bulsun | Zoonk"
-
-#: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.zRtByz"
-msgid "Get one right and its next review is further away. Miss it and it's back sooner. There's nothing to schedule."
-msgstr "Bir soruyu doğru cevapladığında tekrar zamanı daha ileri bir tarihe alınır. Yanlış cevapladığında daha kısa sürede tekrar karşına çıkar. Takvime eklemen gerekmez."
-
-#: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.0t3M2N"
-msgid "We work out when each one comes back."
-msgstr "Her birinin ne zaman tekrar karşına çıkacağını biz belirliyoruz."
-
-#: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.ewh4Ed"
-msgid "I don't know when to review."
-msgstr "Ne zaman tekrar yapacağımı bilmiyorum."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.CfzvNh"
@@ -5359,21 +5107,6 @@ msgid "Spaced review: remember what you learn | Zoonk"
 msgstr "Aralıklı tekrar: öğrendiklerini hatırla | Zoonk"
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.yDKA1_"
-msgid "Each day is a short list of what's new, what to review and what to practice, with the minutes each one takes."
-msgstr "Her gün; yeni konular, tekrar edilecekler ve pratik yapacaklarınla ilgili kısa bir liste görürsün. Her birinin ne kadar süreceği de yazar."
-
-#: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.453j3b"
-msgid "Today is planned before you open it."
-msgstr "Bugünün planı, sen açmadan önce hazır."
-
-#: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.gqHVsT"
-msgid "Planning takes longer than studying."
-msgstr "Plan yapmak, ders çalışmaktan uzun sürüyor."
-
-#: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.h4zbzZ"
 msgid "What's left moves into the next days. If you fall behind, you choose: add time, keep your time, or see what changes first."
 msgstr "Kalanlar sonraki günlere aktarılır. Geride kalırsan süre eklemeyi, mevcut süreni korumayı ya da önce nelerin değişeceğini görmeyi seçebilirsin."
@@ -5463,21 +5196,6 @@ msgstr "Çalışma planınla birlikte kullanabileceklerin"
 msgctxt "marketing.5aBPzo"
 msgid "Study plan: a plan for each day that fits your time | Zoonk"
 msgstr "Çalışma planı: Her güne, ayırabildiğin süreye uygun bir plan | Zoonk"
-
-#: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.XF1rgW"
-msgid "Pick the time, to the quarter hour, and the email comes then. After a week without studying, reminders pause until you're back."
-msgstr "Saati 15 dakikalık aralıklarla seç; e-posta o saatte gelsin. Bir hafta çalışmazsan hatırlatmalar, sen tekrar başlayana kadar duraklar."
-
-#: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.BuloHz"
-msgid "An email at the time you pick."
-msgstr "Seçtiğin saatte bir e-posta."
-
-#: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.6C0Gkk"
-msgid "I forget until it's too late."
-msgstr "Çok geç olana kadar unutuyorum."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.9GLq8M"
@@ -5578,21 +5296,6 @@ msgstr "Hatırlatmalar nelerle birlikte kullanılabilir"
 msgctxt "marketing.aUW6BE"
 msgid "Study reminders: an email at the time you pick | Zoonk"
 msgstr "Ders çalışma hatırlatmaları: seçtiğin saatte e-posta | Zoonk"
-
-#: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.sfnGLL"
-msgid "Each of the exam's criteria gets its score and a comment on what to do next."
-msgstr "Sınavın her ölçütü için bir puan ve sonraki adımlara dair bir yorum alırsın."
-
-#: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.2M6If1"
-msgid "Scored by the criteria graders use."
-msgstr "Değerlendiricilerin kullandığı ölçütlere göre puanlanır."
-
-#: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.ojRRbl"
-msgid "I don't know what the graders look for."
-msgstr "“Değerlendiriciler neye bakıyor, bilmiyorum.”"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.dLEyrn"
@@ -5699,21 +5402,6 @@ msgstr "Yazma geri bildirimiyle birlikte kullanabileceklerin"
 msgctxt "marketing.fui3JK"
 msgid "Writing feedback by your exam's own criteria | Zoonk"
 msgstr "Sınavının kendi ölçütlerine göre yazma geri bildirimi | Zoonk"
-
-#: src/components/marketing/pages/your-own-material.tsx
-msgctxt "marketing.MCyet7"
-msgid "PDF, Word and PowerPoint files, photos, text or a link. The plan teaches what they cover."
-msgstr "PDF, Word ve PowerPoint dosyaları, fotoğraflar, metinler veya bir bağlantı. Plan, bunların kapsadığı konuları öğretir."
-
-#: src/components/marketing/pages/your-own-material.tsx
-msgctxt "marketing.S_b0wQ"
-msgid "Hand them in, get a plan."
-msgstr "Dosyalarını teslim et, planını al."
-
-#: src/components/marketing/pages/your-own-material.tsx
-msgctxt "marketing.e_mm-L"
-msgid "My files are everywhere."
-msgstr "Dosyalarım her yerde."
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.d2VSor"
@@ -5959,51 +5647,6 @@ msgctxt "marketing.2BnaxB"
 msgid "4 days"
 msgstr "4 gün"
 
-#: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "marketing.8tJQEp"
-msgid "My study plan"
-msgstr "Çalışma planım"
-
-#: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "marketing.xgMIZV"
-msgid "Lecture 4 of 38"
-msgstr "38 dersten 4.’sü"
-
-#: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "marketing.prsBc7"
-msgid "Chapter 1: The basics"
-msgstr "1. ünite: Temeller"
-
-#: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "marketing.dPDzyl"
-msgid "Again"
-msgstr "Tekrar"
-
-#: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "marketing.GcPFLS"
-msgid "Work"
-msgstr "İş"
-
-#: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "marketing.cHO20-"
-msgid "Gym"
-msgstr "Spor salonu"
-
-#: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "marketing.a6n0ds"
-msgid "Dinner"
-msgstr "Akşam yemeği"
-
-#: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "marketing.7rmjUd"
-msgid "Errands"
-msgstr "Günlük işler"
-
-#: src/components/marketing/scenes/every-day-pains.tsx
-msgctxt "marketing.UTFsoN"
-msgid "Study"
-msgstr "Çalışma"
-
 #. How many topics an exam covers: the number drawn large.
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.eNbJHf"
@@ -6071,21 +5714,6 @@ msgstr "{count, plural, one {Düzeltilecek # hata} other {Düzeltilecek # hata}}
 msgctxt "marketing.1qzP4X"
 msgid "1 fixed"
 msgstr "1 düzeltildi"
-
-#: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "marketing.hE2HeR"
-msgid "apple"
-msgstr "elma"
-
-#: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "marketing.QkG5hq"
-msgid "cat"
-msgstr "kedi"
-
-#: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "marketing.kmmXht"
-msgid "book"
-msgstr "kitap"
 
 #: src/components/marketing/scenes/language-scenes.tsx
 msgctxt "marketing.SaxARz"
@@ -6261,7 +5889,6 @@ msgid "Why it ends lower"
 msgstr "Neden daha düşük biter"
 
 #: src/components/marketing/scenes/mind-map-scenes.tsx
-#: src/components/marketing/scenes/sticks-pains.tsx
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "Yüzde değişimi"
@@ -6454,7 +6081,6 @@ msgid "Next"
 msgstr "Sıradaki"
 
 #: src/components/marketing/scenes/mock-scenes.tsx
-#: src/components/marketing/scenes/real-thing-pains.tsx
 msgctxt "marketing.Q-aTo1"
 msgid "Exam day"
 msgstr "Sınav günü"
@@ -6791,7 +6417,6 @@ msgid "Certificate"
 msgstr "Sertifika"
 
 #: src/components/marketing/scenes/proof-scenes.tsx
-#: src/components/marketing/scenes/real-thing-pains.tsx
 msgctxt "marketing.uZ-eiI"
 msgid "Spanish, level B1"
 msgstr "İspanyolca, B1 seviyesi"
@@ -6832,144 +6457,6 @@ msgstr "<sentence>Bu kararın <struck>bir çok</struck> <fix>birçok</fix> kişi
 msgctxt "marketing.9fXIEL"
 msgid "3 marked"
 msgstr "3 işaretli"
-
-#: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "marketing.0wm6dN"
-msgid "your score"
-msgstr "puanı"
-
-#: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "marketing.q2iq9d"
-msgid "Does social media help democracy?"
-msgstr "Sosyal medya demokrasiye yardımcı oluyor mu?"
-
-#: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "marketing.xsArMw"
-msgid "Handed in 3 weeks ago"
-msgstr "3 hafta önce teslim edildi"
-
-#: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "marketing.JXdbo8"
-msgid "Done"
-msgstr "Tamamlandı"
-
-#: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "marketing.VleH11"
-msgid "Nothing to show"
-msgstr "Gösterilecek bir şey yok"
-
-#: src/components/marketing/scenes/real-thing-pains.tsx
-msgctxt "marketing.9QGaxm"
-msgid "96 lessons"
-msgstr "96 ders"
-
-#: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.15r_bs"
-msgid "Which one first?"
-msgstr "Önce hangisi?"
-
-#: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.wgodRA"
-msgid "Post every day?"
-msgstr "Her gün paylaşım yap?"
-
-#: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.BLPC0K"
-msgid "Run ads?"
-msgstr "Reklam ver?"
-
-#: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.ITVOZe"
-msgid "Lower my prices?"
-msgstr "Fiyatlarımı düşür?"
-
-#. A small business's count of new customers this month: the number drawn large.
-#: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.t7SKAZ"
-msgid "{count, plural, =0 {# new customers this month} one {# new customer this month} other {# new customers this month}}"
-msgstr "{count, plural, =0 {Bu ay # yeni müşteri} one {Bu ay # yeni müşteri} other {Bu ay # yeni müşteri}}"
-
-#: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.wN7tMP"
-msgid "Lecture 12: Eigenvalues"
-msgstr "12. Ders: Özdeğerler"
-
-#. The days until a student's exam: the number drawn large.
-#: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.YgAdok"
-msgid "{days, plural, one {# day to the exam} other {# days to the exam}}"
-msgstr "{days, plural, one {Sınava # gün kaldı} other {Sınava # gün kaldı}}"
-
-#: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.mP3DlB"
-msgid "12 lectures"
-msgstr "12 ders"
-
-#: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.GQnULh"
-msgid "Week 1"
-msgstr "1. hafta"
-
-#: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.C9VEOO"
-msgid "Week 2"
-msgstr "2. hafta"
-
-#: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.UftJF-"
-msgid "Week 3"
-msgstr "3. hafta"
-
-#: src/components/marketing/scenes/solution-pains.tsx
-msgctxt "marketing.XcSSaS"
-msgid "Week 4"
-msgstr "4. hafta"
-
-#. The topic of a missed question, in a narrow card on a phone: keep it as short as the English.
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.7j7K2C"
-msgid "% change"
-msgstr "% değişim"
-
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.RSJTqH"
-msgid "Why is the answer 4% lower and not the same?"
-msgstr "Cevap neden %4 daha düşük, aynı değil?"
-
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.5TkF8m"
-msgid "Anyone?"
-msgstr "Bilen var mı?"
-
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.gntkI0"
-msgid "No replies"
-msgstr "Cevap yok"
-
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.KCRilY"
-msgid "Multipliers?"
-msgstr "Çarpanlar?"
-
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.cpe3zq"
-msgid "Up 20%, down 20%"
-msgstr "%20 arttı, %20 azaldı"
-
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.mg-aO7"
-msgid "Compound interest"
-msgstr "Bileşik faiz"
-
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.n-Gwbu"
-msgid "Discounts"
-msgstr "İndirimler"
-
-#: src/components/marketing/scenes/sticks-pains.tsx
-msgctxt "marketing.IJXOe2"
-msgid "Why lower??"
-msgstr "Neden daha düşük??"
 
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
 msgctxt "marketing.ZT0z9z"

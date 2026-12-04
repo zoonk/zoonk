@@ -4,22 +4,13 @@ import { type MarketingPageContent } from "../marketing-page";
 import { MistakeNotebook } from "../scenes/exam-scenes";
 import { SlipAndRule } from "../scenes/language-scenes";
 import { MistakeCauses, SavedMiss } from "../scenes/practice-scenes";
-import { ThreePapers } from "../scenes/sticks-pains";
 
 export async function getMistakeReviewPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
-    art: <ThreePapers />,
+    art: <SavedMiss />,
     beats: [
-      {
-        art: <SavedMiss />,
-        body: t(
-          "The question, your answer and the right one go into your notebook with a one-line reason. There's nothing to copy down.",
-        ),
-        fix: t("A miss is saved the moment it happens."),
-        pain: t("I get it wrong, read the answer and move on."),
-      },
       {
         art: <MistakeCauses />,
         body: t(

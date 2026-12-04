@@ -5,7 +5,6 @@ import { type MarketingPageContent } from "../marketing-page";
 import { ChallengeScene } from "../scenes/challenge-scenes";
 import { QuantumLessonStep } from "../scenes/lesson-step-scenes";
 import { ShortAnswer, TopicCourse } from "../scenes/plan-scenes";
-import { StalledWeeks } from "../scenes/solution-pains";
 import { getAiLessonsQuestion } from "./shared-questions";
 
 export async function getLearnAnythingPage(): Promise<MarketingPageContent> {
@@ -18,17 +17,8 @@ export async function getLearnAnythingPage(): Promise<MarketingPageContent> {
   const limits = getFreePlanLimits();
 
   return {
-    art: <StalledWeeks />,
+    art: <TopicCourse />,
     beats: [
-      {
-        art: <TopicCourse />,
-        body: t(
-          "We lay the subject out from its first idea, in chapters of short lessons, at the minutes a day you pick.",
-        ),
-        fix: t("A course from scratch, chapter by chapter."),
-        link: { label: t("How the study plan works"), slug: "study-plan" },
-        pain: t("I don't know where to begin."),
-      },
       {
         art: <QuantumLessonStep />,
         body: t(

@@ -22,7 +22,7 @@ import {
   getSceneCalendar,
 } from "./scene-kit";
 
-export async function ExamCountdown({ size = "text-5xl" }: { size?: string }) {
+async function ExamCountdown({ size = "text-5xl" }: { size?: string }) {
   const [t, locale, examDate, { exam }] = await Promise.all([
     getExtracted("marketing"),
     getAppLocale(),

@@ -4,20 +4,13 @@ import { type MarketingPageContent } from "../marketing-page";
 import { ChallengeScene } from "../scenes/challenge-scenes";
 import { CareerPlan, LevelResult } from "../scenes/plan-scenes";
 import { CertificateScene } from "../scenes/proof-scenes";
-import { EmptyFrame } from "../scenes/real-thing-pains";
 
 export async function getCertificatesPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
-    art: <EmptyFrame />,
+    art: <CertificateScene />,
     beats: [
-      {
-        art: <CertificateScene />,
-        body: t("Each certificate has its own page that anyone with the link can open."),
-        fix: t("A certificate with its own link."),
-        pain: t("Nobody believes I studied."),
-      },
       {
         art: <LevelResult />,
         body: t("Language certificates follow the CEFR scale, from A1 to C2."),

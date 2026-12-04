@@ -4,7 +4,6 @@ import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { ExamSubjects } from "../scenes/exam-scenes";
 import { SavedMiss, TutorMemory } from "../scenes/practice-scenes";
-import { UnansweredQuestion } from "../scenes/sticks-pains";
 import { TutorChat } from "../scenes/tutor-chat-scenes";
 
 export async function getPersonalTutorPage(): Promise<MarketingPageContent> {
@@ -12,20 +11,8 @@ export async function getPersonalTutorPage(): Promise<MarketingPageContent> {
   const limits = getFreePlanLimits();
 
   return {
-    art: <UnansweredQuestion />,
+    art: <TutorChat />,
     beats: [
-      {
-        art: <TutorChat />,
-        body: t(
-          "The question, your answer and the lesson are already there when you ask, so you don't have to explain.",
-        ),
-        fix: t({
-          description:
-            "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
-          message: "Ask about the exact question you're on.",
-        }),
-        pain: t("Searching online gives me answers to other questions."),
-      },
       {
         art: <SavedMiss />,
         body: t(

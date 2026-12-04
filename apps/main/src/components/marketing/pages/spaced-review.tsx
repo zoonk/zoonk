@@ -5,7 +5,6 @@ import { type MarketingPageContent } from "../marketing-page";
 import { ReviewTimeline, ReviewToday } from "../scenes/day-scenes";
 import { MistakeNotebook } from "../scenes/exam-scenes";
 import { LanguageLessonStep } from "../scenes/lesson-step-scenes";
-import { FadingWords } from "../scenes/sticks-pains";
 
 export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
   const [t, goals, day] = await Promise.all([
@@ -17,16 +16,8 @@ export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
   const topics = day.steps.slice(1).map((step) => step.title);
 
   return {
-    art: <FadingWords />,
+    art: <ReviewTimeline />,
     beats: [
-      {
-        art: <ReviewTimeline />,
-        body: t(
-          "Get one right and its next review is further away. Miss it and it's back sooner. There's nothing to schedule.",
-        ),
-        fix: t("We work out when each one comes back."),
-        pain: t("I don't know when to review."),
-      },
       {
         art: <ReviewToday rows={topics} />,
         body: t("Your day has a short review of what's due, next to what's new."),

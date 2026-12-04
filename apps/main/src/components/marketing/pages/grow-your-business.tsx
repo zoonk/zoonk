@@ -5,7 +5,6 @@ import { type MarketingPageContent } from "../marketing-page";
 import { ReviewToday } from "../scenes/day-scenes";
 import { BusinessLessonStep } from "../scenes/lesson-step-scenes";
 import { BusinessPlan } from "../scenes/plan-scenes";
-import { GuessworkChart } from "../scenes/solution-pains";
 import { BusinessChat } from "../scenes/tutor-chat-scenes";
 import { getAiLessonsQuestion } from "./shared-questions";
 
@@ -19,17 +18,8 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
   const lessons = getFreePlanLimits().lessonsPer30Days ?? 0;
 
   return {
-    art: <GuessworkChart />,
+    art: <BusinessPlan />,
     beats: [
-      {
-        art: <BusinessPlan />,
-        body: t(
-          "Your goal becomes parts, each with its lessons: who your customers are, where they look, what to offer them and how to ask for the sale.",
-        ),
-        fix: t("What your next step takes, in order."),
-        link: { label: t("How the study plan works"), slug: "study-plan" },
-        pain: t("I don't know what I don't know."),
-      },
       {
         art: <BusinessLessonStep />,
         body: t(

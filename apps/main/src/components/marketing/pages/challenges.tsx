@@ -3,22 +3,13 @@ import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { ChallengeLost, ChallengeScene } from "../scenes/challenge-scenes";
 import { ReviewTimeline } from "../scenes/day-scenes";
-import { DoneButUnsure } from "../scenes/real-thing-pains";
 
 export async function getChallengesPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
-    art: <DoneButUnsure />,
+    art: <ChallengeScene fight="week" />,
     beats: [
-      {
-        art: <ChallengeScene fight="week" />,
-        body: t(
-          "Each week brings five questions on what you studied, against a rival. Get four right to win.",
-        ),
-        fix: t("A short challenge every week."),
-        pain: t("Quizzes are too easy to count."),
-      },
       {
         art: <ChallengeScene fight="part" />,
         body: t(

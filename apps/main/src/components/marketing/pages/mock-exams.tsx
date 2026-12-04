@@ -2,22 +2,13 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { MockResult, MockStart, MockTrend, PlanAfterMock } from "../scenes/mock-scenes";
-import { EmptyTrack } from "../scenes/real-thing-pains";
 
 export async function getMockExamsPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
-    art: <EmptyTrack />,
+    art: <MockStart />,
     beats: [
-      {
-        art: <MockStart />,
-        body: t(
-          "Take the full exam, half of it or one subject. The timer runs like the real one, and you see your result at the end.",
-        ),
-        fix: t("The same sections, the same clock, the same breaks."),
-        pain: t("Practice questions aren't the exam."),
-      },
       {
         art: <MockResult />,
         body: t(

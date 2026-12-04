@@ -3,20 +3,13 @@ import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { MockStart } from "../scenes/mock-scenes";
 import { EssayErrors, EssayFeedback, VersionChange } from "../scenes/proof-scenes";
-import { UnmarkedEssay } from "../scenes/real-thing-pains";
 
 export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
-    art: <UnmarkedEssay />,
+    art: <EssayFeedback />,
     beats: [
-      {
-        art: <EssayFeedback />,
-        body: t("Each of the exam's criteria gets its score and a comment on what to do next."),
-        fix: t("Scored by the criteria graders use."),
-        pain: t("I don't know what the graders look for."),
-      },
       {
         art: <EssayErrors />,
         body: t("We quote each language error from your text and show the fix."),

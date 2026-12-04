@@ -3,22 +3,13 @@ import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { CallScene, LanguageDayScene, SlipAndRule } from "../scenes/language-scenes";
 import { LevelResult } from "../scenes/plan-scenes";
-import { FrozenReply } from "../scenes/real-thing-pains";
 
 export async function getConversationPracticePage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return {
-    art: <FrozenReply />,
+    art: <CallScene />,
     beats: [
-      {
-        art: <CallScene />,
-        body: t(
-          "You speak and they answer. Each call has goals to reach, like asking about the deposit, and you can ask for help mid-sentence.",
-        ),
-        fix: t("Talk out loud with a character."),
-        pain: t("Apps never make me actually talk."),
-      },
       {
         art: <SlipAndRule />,
         body: t(

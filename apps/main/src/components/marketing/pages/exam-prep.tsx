@@ -5,7 +5,6 @@ import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { ExamDay, ExamSubjects, MistakeNotebook } from "../scenes/exam-scenes";
 import { MockResult } from "../scenes/mock-scenes";
-import { ExamHeap } from "../scenes/solution-pains";
 import { getAiLessonsQuestion } from "./shared-questions";
 
 export async function getExamPrepPage(): Promise<MarketingPageContent> {
@@ -19,17 +18,8 @@ export async function getExamPrepPage(): Promise<MarketingPageContent> {
   const lessons = getFreePlanLimits().lessonsPer30Days ?? 0;
 
   return {
-    art: <ExamHeap />,
+    art: <ExamDay />,
     beats: [
-      {
-        art: <ExamDay />,
-        body: t(
-          "Each day is a short list: what's new, what to review and what to practice, with the minutes each one takes. Miss a day and what's left comes first tomorrow.",
-        ),
-        fix: t("Open it and today is already planned."),
-        link: { label: t("How the study plan works"), slug: "study-plan" },
-        pain: t("I never know what to study today."),
-      },
       {
         art: <ExamSubjects />,
         body: t(
