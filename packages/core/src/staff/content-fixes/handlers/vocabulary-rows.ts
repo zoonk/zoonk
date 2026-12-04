@@ -284,6 +284,10 @@ async function applySet(
       ? clipData({ after: stored.clip.after, context, model: stored.model, row, text })
       : {};
 
+  if (typeof text === "string") {
+    await tx.clipAudit.deleteMany({ where: { clipId: stored.id, unit: UNIT_KIND[stored.model] } });
+  }
+
   if (stored.model === "Word") {
     await tx.word.update({
       data: { ...romanization, ...voiced, ...(typeof text === "string" ? { word: text } : {}) },

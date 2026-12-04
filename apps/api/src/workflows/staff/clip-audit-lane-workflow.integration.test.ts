@@ -42,12 +42,13 @@ describe(clipAuditLane, () => {
       },
     });
 
-    await prisma.clipEndingAudit.createMany({
+    await prisma.clipAudit.createMany({
       data: words.map(({ audioUrl, id }) => ({
         added: "none",
         audioUrl: audioUrl!,
         claimExpiresAt: new Date(0),
         clipId: id,
+        reading: "right",
         unit: "word",
       })),
     });

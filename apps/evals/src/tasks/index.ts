@@ -9,6 +9,7 @@ import { challengeReviewTask } from "./challenge-review/task";
 import { changingFactsTask } from "./changing-facts/task";
 import { checkCitedFactsTask } from "./check-cited-facts/task";
 import { checkClipEndingTask } from "./check-clip-ending/task";
+import { checkClipReadingTask } from "./check-clip-reading/task";
 import { checkExamReadingTask } from "./check-exam-reading/task";
 import { checkLevelTestQuestionsTask } from "./check-level-test-questions/task";
 import { checkRecallOverlapTask } from "./check-recall-overlap/task";
@@ -277,6 +278,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       wordIpaTask,
       checkWordPronunciationTask,
       checkClipEndingTask,
+      checkClipReadingTask,
       conversationScenarioTask,
       speakingMockScenarioTask,
       examSpeakingCardTask,

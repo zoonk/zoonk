@@ -4,13 +4,28 @@ enum ClipEndingAddition {
   sound
 }
 
-model ClipEndingAudit {
+/// `otherWords`: another word, a translation or nothing. `otherSounds`: its text, read with another
+/// language's sounds, a wrong sound, stress or tone.
+enum ClipReading {
+  right
+  otherWords
+  otherSounds
+}
+
+/// One recording's audit verdicts, each saved as soon as its check answers, so a rerun or a retry
+/// listens only for what's missing.
+model ClipAudit {
   unit           ContentFixUnit
   clipId         String              @map("clip_id") @db.Uuid
   audioUrl       String              @map("audio_url")
+  /// Held while one of its checks listens.
   claimExpiresAt DateTime            @map("claim_expires_at")
   added          ClipEndingAddition?
+  /// What the ending check heard, written out.
   heard          String              @default("")
+  reading        ClipReading?
+  /// What the reading check heard, in IPA.
+  readingHeard   String              @default("") @map("reading_heard")
 
   @@id([unit, clipId, audioUrl], name: "recording")
   @@map("clip_ending_audits")
