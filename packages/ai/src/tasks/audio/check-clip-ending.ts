@@ -9,13 +9,15 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./check-clip-ending.prompt.md";
 
 /**
- * On 35 labeled clips (27 Nov 2026), Gemini 3.1 Flash Lite caught 31 of 33 additions over three
- * runs and called one misread clip added, at 1.6 s p95 and $0.13/1k. Gemini 3.5 Flash Lite caught
- * 5 of 11. Gemini 3.8 Flash and MiMo V2.6 Pro, the other provider, caught all with no false alarm
- * but took 8 s and 6.5 s p95, past what a learner tapping a new phrase should wait.
+ * On 35 labeled clips, two rounds of three runs (2 Dec 2026), Gemini 3.1 Flash Lite caught 57 of 66
+ * additions and called 6 of 144 clean clips added, at $0.13 per 1k and 1.9 s p95. Google shuts it
+ * down on 7 May 2027. `findClipAddition` stops waiting after 5 s, so a model counts only what it
+ * catches by then: in the last round, MiMo V2.6 Pro caught 22 of 33 ($0.16), Gemini 3.5 Flash Lite
+ * 13 (it always answers in time), Gemini 4 Neon 11 ($5.92), Gemini 3.8 Flash 4 to 7 at any
+ * reasoning level ($0.64), and MiMo V2.6 Flash 11 of 66 (30 with reasoning off) on 3 Dec 2026.
  */
 const defaultModel = "google/gemini-3.1-flash-lite";
-const fallbackModels = ["google/gemini-3.8-flash", "xiaomi/mimo-v2.6-pro"] as const;
+const fallbackModels = ["xiaomi/mimo-v2.6-pro", "google/gemini-3.5-flash-lite"] as const;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the model writes what it heard before choosing. */
 const schema = z.object({ heard: z.string(), added: z.enum(["none", "speech", "sound"]) });

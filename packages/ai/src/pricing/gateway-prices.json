@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-18T11:59:45.510Z",
+  "fetchedAt": "2026-12-03T13:27:16.387Z",
   "models": {
     "alibaba/qwen-3-14b": { "input": 1.2e-7, "output": 2.4e-7 },
     "alibaba/qwen-3-30b": { "input": 1.2e-7, "output": 5e-7 },
@@ -139,7 +139,7 @@
       "inputCacheRead": 2.5e-7,
       "output": 0.000006
     },
-    "alibaba/qwen3.8-27b": { "input": 6e-8, "inputCacheRead": 5.9e-8, "output": 0.0000022 },
+    "alibaba/qwen3.8-27b": { "input": 6e-8, "inputCacheRead": 5.9e-8, "output": 0.00000196 },
     "alibaba/qwen3.8-flash": {
       "input": 1.5e-7,
       "inputCacheRead": 1.6e-8,
@@ -505,11 +505,11 @@
       "output": 0.00000396
     },
     "deepseek/deepseek-v4-pro-0813": {
-      "input": 6.6e-7,
-      "inputCacheRead": 6.6e-8,
-      "output": 0.00000198
+      "input": 0.00000132,
+      "inputCacheRead": 1.32e-7,
+      "output": 0.00000396
     },
-    "deepseek/deepseek-v4.1-flash": { "input": 3e-7, "inputCacheRead": 6e-9, "output": 0.0000012 },
+    "deepseek/deepseek-v4.1-flash": { "input": 3e-7, "inputCacheRead": 7e-9, "output": 0.0000012 },
     "deepseek/deepseek-v4.1-flash-1017": {
       "input": 3e-7,
       "inputCacheRead": 7e-9,
@@ -521,9 +521,9 @@
       "output": 0.0000024
     },
     "deepseek/deepseek-v4.1-flash-1017-ultrafast": {
-      "input": 0.0000024,
-      "inputCacheRead": 4.8e-8,
-      "output": 0.0000096
+      "input": 0.0000012,
+      "inputCacheRead": 2.4e-8,
+      "output": 0.0000048
     },
     "deepseek/deepseek-v4.1-flash-fast": {
       "input": 6e-7,
@@ -789,19 +789,19 @@
     "google/gemini-3.8-live-extended-thinking": { "input": 7.5e-7, "output": 0.0000045 },
     "google/gemini-4-live": { "input": 7.5e-7, "output": 0.0000045 },
     "google/gemini-4-argon": {
-      "input": 0.000002,
-      "inputCacheRead": 1e-7,
-      "output": 0.00001,
+      "input": 0.000004,
+      "inputCacheRead": 2e-7,
+      "output": 0.00002,
       "serviceTiers": {
-        "priority": { "input": 0.0000036, "inputCacheRead": 1.8e-7, "output": 0.000018 }
+        "priority": { "input": 0.0000072, "inputCacheRead": 3.6e-7, "output": 0.000036 }
       }
     },
     "google/gemini-4-carbon": {
-      "input": 0.000002,
-      "inputCacheRead": 1e-7,
-      "output": 0.00001,
+      "input": 0.000004,
+      "inputCacheRead": 2e-7,
+      "output": 0.00002,
       "serviceTiers": {
-        "priority": { "input": 0.0000036, "inputCacheRead": 1.8e-7, "output": 0.000018 }
+        "priority": { "input": 0.0000072, "inputCacheRead": 3.6e-7, "output": 0.000036 }
       }
     },
     "google/gemini-4-hydrogen": {
@@ -826,7 +826,7 @@
     "google/gemma-4-31b-it": { "input": 1.4e-7, "output": 4e-7 },
     "heygen/heygen-decision-1": { "input": 1.4e-7, "output": 0 },
     "heygen/heygen-decision-1-turbo": { "input": 9e-8, "output": 0 },
-    "humansand/ampersand-v0.1": { "input": 0, "output": 0 },
+    "humansand/ampersand-v0.1": { "input": 0.000001, "inputCacheRead": 2e-7, "output": 0.0000052 },
     "inception/mercury-3": { "input": 1e-7, "inputCacheRead": 1e-8, "output": 3.5e-7 },
     "inclusionai/ling-3.0-flash": { "input": 2.1e-8, "inputCacheRead": 4.2e-9, "output": 6.3e-8 },
     "inclusionai/ling-3.0-flash-fin": {
@@ -889,7 +889,7 @@
     "minimax/minimax-h3-image-highspeed": { "input": 0.0000023, "output": 0.0000076 },
     "minimax/minimax-m2.1": { "input": 3e-7, "inputCacheRead": 1.5e-7, "output": 0.0000012 },
     "minimax/minimax-m2.5": { "input": 3e-7, "output": 0.0000012 },
-    "minimax/minimax-m2.7": { "input": 2.1e-7, "inputCacheRead": 4.2e-8, "output": 8.4e-7 },
+    "minimax/minimax-m2.7": { "input": 3e-7, "inputCacheRead": 6e-8, "output": 0.0000012 },
     "minimax/minimax-m3": {
       "input": 3e-7,
       "inputCacheRead": 6e-8,
@@ -1960,7 +1960,7 @@
     "recraft/recraft-v4.1-utility": { "input": 0, "output": 0, "perImage": 0.035 },
     "recraft/recraft-v4.1-utility-pro": { "input": 0, "output": 0, "perImage": 0.21 },
     "recursive/flint-v1.0": { "input": 0, "output": 0 },
-    "reflection/beam": { "input": 0, "output": 0 },
+    "reflection/beam": { "input": 1.25e-7, "inputCacheRead": 1.5e-8, "output": 4e-7 },
     "reflection/beam-free": { "input": 0, "output": 0 },
     "sakana/fugu-max": { "input": 0.000002, "inputCacheRead": 2.5e-7, "output": 0.000006 },
     "sakana/fugu-ultra": {
@@ -1997,7 +1997,7 @@
         { "cost": 0.000045, "min": 272001 }
       ]
     },
-    "sakana/namazu": { "input": 9.5e-7, "inputCacheRead": 1.5e-7, "output": 0.000004 },
+    "sakana/namazu": { "input": 0.0000019, "inputCacheRead": 3e-7, "output": 0.000006 },
     "scaledown/scaledown-classify-1": { "input": 5e-8, "output": 0 },
     "scaledown/scaledown-extract-1": { "input": 5e-8, "output": 0 },
     "scaledown/scaledown-summarize-1": { "input": 5e-8, "output": 0 },
@@ -2009,7 +2009,7 @@
     "tencent/hy-mt2-pro": { "input": 7.4e-8, "output": 2.95e-7 },
     "tencent/hy3": { "input": 1.4e-7, "inputCacheRead": 3.5e-8, "output": 5.8e-7 },
     "tencent/hy4": { "input": 4.17e-7, "inputCacheRead": 2.1e-8, "output": 0.0000012505 },
-    "tencent/hy4-flash": { "input": 3.5e-8, "inputCacheRead": 1.5e-9, "output": 1.405e-7 },
+    "tencent/hy4-flash": { "input": 7e-8, "inputCacheRead": 3e-9, "output": 2.81e-7 },
     "tencent/hy4-preview": { "input": 8.34e-7, "inputCacheRead": 4.2e-8, "output": 0.000002501 },
     "thinkingmachines/inkling": {
       "input": 0.000001,
@@ -2333,7 +2333,48 @@
     "zai/glm-5.3-flash": { "input": 1.5e-7, "inputCacheRead": 3e-8, "output": 5e-7 },
     "zai/glm-5.3-flashx": { "input": 3.7e-7, "inputCacheRead": 7.5e-8, "output": 0.00000125 },
     "zai/glm-5.3-flashx-legal": { "input": 3.7e-7, "inputCacheRead": 7.5e-8, "output": 0.00000125 },
-    "zai/glm-5v-turbo": { "input": 0.0000012, "inputCacheRead": 2.4e-7, "output": 0.000004 }
+    "zai/glm-5v-turbo": { "input": 0.0000012, "inputCacheRead": 2.4e-7, "output": 0.000004 },
+    "amazon/ergo-1.0": {
+      "input": 0.000001,
+      "inputCacheRead": 3e-8,
+      "inputCacheWrite": 0.00000125,
+      "output": 0.000003
+    },
+    "assemblyai/stt-3.7": { "input": 0, "output": 0, "perSecond": 0.00005834 },
+    "assemblyai/universal-2": { "input": 0, "output": 0, "perSecond": 0.00004167 },
+    "baseten/bison-1": { "input": 1e-7, "output": 0 },
+    "baseten/groundhog-1": { "input": 3.5e-8, "output": 0 },
+    "fish-audio/transcribe-2-pro": { "input": 0, "output": 0, "perSecond": 0 },
+    "google/gemini-4-neon": {
+      "input": 0.000003,
+      "inputCacheRead": 1.5e-7,
+      "output": 0.000015,
+      "serviceTiers": {
+        "priority": { "input": 0.0000054, "inputCacheRead": 2.7e-7, "output": 0.000027 }
+      }
+    },
+    "google/gemini-4-neon-fast": {
+      "input": 0.0000054,
+      "inputCacheRead": 2.7e-7,
+      "output": 0.000027
+    },
+    "liquid/d1.3-ultra": { "input": 4.2e-8, "output": 0 },
+    "modaic/mo": { "input": 4e-8, "output": 0 },
+    "nace-ai/drex-max-v1.2": { "input": 4e-8, "output": 0 },
+    "recraft/recraft-v4.1-flash-v2": { "input": 0, "output": 0, "perImage": 0.007 },
+    "recursive/flint-v1.1": { "input": 0, "output": 0 },
+    "reflection/beam-contributor": { "input": 0, "output": 0 },
+    "scaledown/extract-1": { "input": 5e-8, "output": 0 },
+    "scaledown/toolcall": { "input": 0, "output": 0 },
+    "stepfun/step-5": { "input": 0.000001, "inputCacheRead": 1e-7, "output": 0.0000027 },
+    "subquadratic/subq-savant-1.4": { "input": 1e-7, "inputCacheRead": 1e-8, "output": 5e-7 },
+    "subquadratic/subq-snap-1.2": { "input": 4e-8, "output": 0 },
+    "thinkingmachines/inkling-2-mini": {
+      "input": 7.5e-8,
+      "inputCacheRead": 1.5e-8,
+      "output": 3e-7
+    },
+    "zai/glm-5.4": { "input": 0.0000014, "inputCacheRead": 1.4e-7, "output": 0.0000044 }
   },
   "source": "https://ai-gateway.vercel.sh/v1/models"
 }

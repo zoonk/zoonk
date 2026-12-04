@@ -3,7 +3,7 @@
 import { PageErrorMessage } from "@/components/errors/page-error-message";
 import { getPageRetry } from "@/components/errors/page-retry";
 import { Link } from "@/i18n/navigation";
-import { reportError } from "@/lib/sentry/report-error";
+import { reportError } from "@zoonk/core/analytics/sentry-browser";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useEffect } from "react";

@@ -2368,12 +2368,6 @@ msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "間違えたところの練習"
 
-#. The home share card's subhead, under a headline listing goals.
-#: src/app/[lang]/opengraph-image.tsx
-msgctxt "3v2HCV"
-msgid "Tell Zoonk your goal and when you want to be ready. It builds a plan for each day that fits your time and starts from what you already know."
-msgstr "目標と、いつまでに準備を整えたいかをZoonkに教えてください。今の知識をもとに、使える時間に合わせた毎日の学習計画を作成します。"
-
 #: src/app/[lang]/pattern/[patternId]/page.tsx
 msgctxt "KS_o38"
 msgid "Mistake pattern"
@@ -2476,6 +2470,12 @@ msgstr "プライバシーポリシー"
 msgctxt "mSmk6Q"
 msgid "Say it again"
 msgstr "もう一度声に出して言う"
+
+#. The home share card's subhead, under a headline listing goals.
+#: src/app/[lang]/share-card/route.tsx
+msgctxt "3v2HCV"
+msgid "Tell Zoonk your goal and when you want to be ready. It builds a plan for each day that fits your time and starts from what you already know."
+msgstr "目標と、いつまでに準備を整えたいかをZoonkに教えてください。今の知識をもとに、使える時間に合わせた毎日の学習計画を作成します。"
 
 #: src/app/[lang]/study-reminders/unsubscribe/page.tsx
 msgctxt "QacXkK"

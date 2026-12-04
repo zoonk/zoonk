@@ -17,6 +17,9 @@ import promptTemplate from "./solve-items.prompt.md";
  * high and at xhigh reasoning, and Gemini 4 Argon missed the assembly key in every run. Sonnet and
  * Opus at low missed 6 of 30, so Sonnet backs Terra up at high, its default, where it caught all
  * 30. Terra writes most of these items, and its blind solve still caught its own air fryer key.
+ * Amazon Ergo 1.0 (2 Dec 2026, 3 runs of 16 cases) missed a wrong key in 7 of 48 runs, every run
+ * of the CF/88 "desumano e degradante" and assembly-notice cases, at $4.83/1k against Terra low's
+ * $2.01.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";

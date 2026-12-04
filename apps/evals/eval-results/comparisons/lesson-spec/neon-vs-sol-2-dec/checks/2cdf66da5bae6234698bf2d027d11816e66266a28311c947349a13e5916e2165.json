@@ -1,0 +1,12 @@
+{
+  "blockingProblems": [],
+  "caseId": "visual-en-syntax-tree",
+  "costUsd": 0,
+  "criteria": [],
+  "name": "code checks",
+  "passed": 3,
+  "problems": [],
+  "run": 2,
+  "side": "challenger",
+  "total": 3
+}

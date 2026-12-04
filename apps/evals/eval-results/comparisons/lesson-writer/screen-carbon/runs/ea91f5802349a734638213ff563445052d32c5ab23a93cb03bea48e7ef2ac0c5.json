@@ -1,0 +1,13 @@
+{
+  "caseId": "en-particle-in-a-box-advanced",
+  "challenger": null,
+  "failures": [
+    {
+      "costUsd": 0,
+      "reason": "provider",
+      "side": "challenger"
+    }
+  ],
+  "incumbent": null,
+  "run": 2
+}

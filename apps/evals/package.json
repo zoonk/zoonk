@@ -20,13 +20,14 @@
     "typecheck": "next typegen && tsrs --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/gateway": "4.0.157",
+    "@ai-sdk/gateway": "4.0.160",
     "@zoonk/ai": "workspace:*",
     "@zoonk/core": "workspace:*",
     "@zoonk/db": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "ai": "catalog:",
+    "esbuild": "0.28.2",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "react": "catalog:",

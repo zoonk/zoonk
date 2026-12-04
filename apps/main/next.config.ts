@@ -1,6 +1,7 @@
 import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
+import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
@@ -45,6 +46,16 @@ const movedPageRedirects = localePrefixes.flatMap((prefix) => [
   { destination: `${prefix}/support`, permanent: true, source: `${prefix}/help` },
 ]);
 
+/** Link previews made before share cards moved still hold their old addresses. */
+const oldShareCardRedirects = localePrefixes.flatMap((prefix) => [
+  { destination: `${prefix}/share-card`, permanent: true, source: `${prefix}/opengraph-image` },
+  ...["", "/ch/:chapter", "/ch/:chapter/l/:lesson"].map((page) => ({
+    destination: `${prefix}/b/:brand/c/:course/share-card`,
+    permanent: true,
+    source: `${prefix}/b/:brand/c/:course${page}/opengraph-image-:id`,
+  })),
+]);
+
 /** Its URL carries a token that turns a learner's email reminders off. */
 const unsubscribePageHeaders = localePrefixes.map((prefix) => ({
   headers: [
@@ -78,20 +89,16 @@ const nextConfig: NextConfig = {
   logging: { browserToTerminal: true },
   // fontconfig finds the shaping fonts through fonts.conf, which no import reaches.
   outputFileTracingIncludes: {
-    "/**/opengraph-image*": [
-      "./src/lib/certificates/fonts/Geist-*.ttf",
-      "./src/lib/certificates/fonts/NotoSans-400.ttf",
-    ],
     "/\\[lang\\]/c/\\[code\\]/image/\\[variant\\]": ["./src/lib/certificates/fonts/**/*"],
   },
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   partialPrefetching: true,
   reactCompiler: true,
-  redirects: async () => [...oldStartRedirects, ...movedPageRedirects],
+  redirects: async () => [...oldStartRedirects, ...movedPageRedirects, ...oldShareCardRedirects],
   // Mediabunny detects duplicate initialization across the RSC and SSR bundles.
   serverExternalPackages: ["mediabunny"],
   turbopack: {
-    resolveAlias: { ...e2eAliases },
+    resolveAlias: { ...databaseUrlAlias(), ...e2eAliases },
     rules: { ...tailwindRules, ...catalogs.rules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
   },
   typedRoutes: true,

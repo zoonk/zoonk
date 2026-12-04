@@ -1,5 +1,5 @@
-import { createSharedImport } from "@/lib/shared-import";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { createSharedImport } from "@zoonk/utils/shared-import";
 import { type ScoreChartPlot } from "./score-chart-plot";
 
 export const importScoreChartPlot = createSharedImport<{ ScoreChartPlot: typeof ScoreChartPlot }>();

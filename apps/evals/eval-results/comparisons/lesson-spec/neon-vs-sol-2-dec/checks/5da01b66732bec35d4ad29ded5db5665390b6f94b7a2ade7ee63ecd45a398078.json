@@ -1,0 +1,12 @@
+{
+  "blockingProblems": [],
+  "caseId": "visual-pt-ligacao-covalente",
+  "costUsd": 0,
+  "criteria": [],
+  "name": "code checks",
+  "passed": 1,
+  "problems": [],
+  "run": 1,
+  "side": "challenger",
+  "total": 1
+}

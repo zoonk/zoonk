@@ -166,7 +166,9 @@ export const selectionSchema = z.object({
 export const runSchema = z.object({
   caseId: text,
   challenger: slotSchema.nullable(),
-  failures: z.array(z.object({ costUsd: z.number().nonnegative(), reason: text, side })),
+  failures: z.array(
+    z.object({ costUsd: z.number().nonnegative(), message: text.optional(), reason: text, side }),
+  ),
   incumbent: slotSchema.nullable(),
   run: z.int().positive(),
 });

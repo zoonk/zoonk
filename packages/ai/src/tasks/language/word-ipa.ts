@@ -13,7 +13,9 @@ import systemPrompt from "./word-ipa.prompt.md";
  * look-alike readings right on the word-ipa eval; Haiku, Luna and Flash Lite got some wrong (11 Oct
  * 2026). On 18 Nov 2026 GPT-6.2 Sol tied 6.1 Sol's 9.78 at $1.03/1k against $1.64/1k, but a blind
  * read preferred 6.1 Sol on 7 of the 8 words where they differed (vowel length, nasal vowels);
- * Gemini 4 Hydrogen scored 9.85 to Sonnet's 9.93 at $5.56/1k.
+ * Gemini 4 Hydrogen scored 9.85 to Sonnet's 9.93 at $5.56/1k. On 83 words x 2 runs (2 Dec 2026),
+ * Sonnet got 95.2% at $0.73/1k with every look-alike's sounds right; Gemini 4 Neon got 93.4% at
+ * $12.14/1k, and Amazon Ergo 1.0 97.0% at $2.18/1k but read Portuguese "mouse" the English way once.
  */
 const defaultModel = "anthropic/claude-sonnet-5.5";
 const fallbackModels = ["openai/gpt-6.1-sol", "google/gemini-3.8-flash"] as const;

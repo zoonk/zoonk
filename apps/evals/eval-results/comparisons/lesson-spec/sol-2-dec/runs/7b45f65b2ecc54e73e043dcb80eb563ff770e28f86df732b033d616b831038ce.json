@@ -1,0 +1,13 @@
+{
+  "caseId": "visual-pt-ligacao-covalente",
+  "challenger": {
+    "costUsd": 0.052539100000000005,
+    "durationMs": 96475.03674999997,
+    "hash": "aac22cc26f3b42e97dd1d7d1dc0b3e45eefbebec41ee793eadc94bc5f1b22855",
+    "systemPromptHash": "9a890c0ecab7b3691cfb018daa05feb8d931e3a61511bcee47a4b9ac4176e794",
+    "userPromptHash": "a11056544641da7091db3003f806be5f4d987d5a1df15603e7b9d5a29ab724a5"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 2
+}

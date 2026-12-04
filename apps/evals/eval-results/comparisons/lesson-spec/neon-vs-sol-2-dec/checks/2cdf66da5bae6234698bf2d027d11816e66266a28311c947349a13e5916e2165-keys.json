@@ -1,0 +1,12 @@
+{
+  "caseId": "visual-en-syntax-tree",
+  "costUsd": 0.075888,
+  "name": "answer keys",
+  "passed": 5,
+  "problems": [
+    "{\"itemLocator\":\"lessons[0].screens[14]\",\"keyedAnswer\":\"Approve the output because VP branches into V (“called”) and the object NP (“Leah”).\",\"kind\":\"noCorrectOption\",\"workedAnswer\":\"Two NP nodes and one VP node are the expected counts, but they do not establish where the parser attached “Leah.” Approval requires checking that the VP has V (“called”) and NP (“Leah”) as its children. The reported counts do not justify approval, and neither offered reason for flagging a bug is valid.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 6
+}

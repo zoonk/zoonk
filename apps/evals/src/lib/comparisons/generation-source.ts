@@ -1,36 +1,101 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { build } from "esbuild";
 import { hash, hashJson } from "./identity";
 
-const root = path.resolve(import.meta.dirname, "../../../../..");
+const evalsDir = process.cwd();
+const root = path.resolve(evalsDir, "../..");
+const tasksDir = path.join(evalsDir, "src", "tasks");
+const dataDir = path.join(evalsDir, "data");
 
-// A resumed comparison can reach a case it has never rendered. Pin its generation source before
-// the first call so that case cannot silently introduce a new prompt version.
-export function generationSourceHash() {
-  const files = execFileSync(
-    "git",
-    [
-      "ls-files",
-      "-z",
-      "--cached",
-      "--others",
-      "--exclude-standard",
-      "--",
-      "apps/evals/src/lib",
-      "apps/evals/src/tasks",
-      "apps/evals/package.json",
-      ":(glob)packages/*/src/**",
-      ":(glob)packages/*/package.json",
-      "pnpm-lock.yaml",
+function filesIn(dir: string) {
+  return existsSync(dir)
+    ? readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => path.join(entry.parentPath, entry.name))
+    : [];
+}
+
+// A task reads its images from datasets/images/<task> and its clips from the data/ folder its own
+// files name.
+function fixturesFor(taskId: string) {
+  const sources = filesIn(path.join(tasksDir, taskId))
+    .map((file) => readFileSync(file, "utf8"))
+    .join("\n");
+
+  const clipDirs = existsSync(dataDir)
+    ? readdirSync(dataDir).filter((name) => sources.includes(`"${name}"`))
+    : [];
+
+  return [
+    path.join(evalsDir, "datasets", "images", taskId),
+    ...clipDirs.map((name) => path.join(dataDir, name)),
+  ].flatMap((dir) => filesIn(dir));
+}
+
+function packageName(specifier: string) {
+  return specifier
+    .split("/")
+    .slice(0, specifier.startsWith("@") ? 2 : 1)
+    .join("/");
+}
+
+function installedVersion(name: string, from: string): string | null {
+  const file = path.join(from, "node_modules", name, "package.json");
+
+  if (existsSync(file)) {
+    return (JSON.parse(readFileSync(file, "utf8")) as { version: string }).version;
+  }
+
+  const parent = path.dirname(from);
+  return parent === from ? null : installedVersion(name, parent);
+}
+
+// A resumed comparison can reach a case it has never rendered. Pin what its task generates with (the
+// task's own module graph, the installed versions of the packages it imports, and the image and
+// audio fixtures it reads at run time) before the first call, so that case cannot silently
+// introduce a new prompt version, while edits elsewhere in the repository leave it resumable.
+export async function generationSourceHash(taskId: string) {
+  const packages = new Map<string, string | null>();
+
+  const { metafile } = await build({
+    absWorkingDir: evalsDir,
+    bundle: true,
+    conditions: ["react-server"],
+    entryPoints: [path.join(tasksDir, taskId, "task.ts")],
+    format: "esm",
+    loader: { ".md": "text" },
+    logLevel: "silent",
+    metafile: true,
+    platform: "node",
+    plugins: [
+      {
+        name: "generation-source",
+        setup(source) {
+          // oxlint-disable-next-line require-unicode-regexp -- esbuild filters are Go regular expressions, which take no flags.
+          source.onResolve({ filter: /^[^./#]/ }, ({ path: specifier, resolveDir }) => {
+            if (specifier.startsWith("@zoonk/") || specifier.startsWith("@/")) {
+              return null;
+            }
+
+            if (!specifier.startsWith("node:")) {
+              const name = packageName(specifier);
+              packages.set(name, installedVersion(name, resolveDir));
+            }
+
+            return { external: true };
+          });
+        },
+      },
     ],
-    { cwd: root, encoding: "utf8" },
-  );
+    tsconfig: path.join(evalsDir, "tsconfig.json"),
+    write: false,
+  });
 
-  return hashJson(
-    [...new Set(files.split("\0").filter(Boolean))].toSorted().flatMap((file) => {
-      const absolute = path.join(root, file);
-      return existsSync(absolute) ? [[file, hash(readFileSync(absolute))]] : [];
-    }),
-  );
+  const files = [
+    ...Object.keys(metafile.inputs).map((file) => path.join(evalsDir, file)),
+    ...fixturesFor(taskId),
+  ].map((file) => [path.relative(root, file), hash(readFileSync(file))] as const);
+
+  return hashJson({ files: Object.fromEntries(files), packages: Object.fromEntries(packages) });
 }

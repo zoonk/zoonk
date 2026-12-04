@@ -49,8 +49,11 @@ const systemPrompt = specTemplate.replace("{{ACTIVITIES}}", () => activityRules.
  * visual (18 Nov 2026), GPT-6.2 Sol tied 6.1 Sol's score (9.16 to 9.14) at about half the wait (p50
  * 41 s against 82 s) and $42/1k against $48/1k, but a blind read of 16 plans preferred 6.1 Sol 10
  * to 3: 6.2 Sol left a lobe unnamed on its own screen, a compound-interest lesson without a balance
- * table and a molecule explanation without a picture. Gemini 4 Hydrogen scored 8.57 at $181/1k. A
- * learner's own lesson is planned with its scope's models.
+ * table and a molecule explanation without a picture. Gemini 4 Hydrogen scored 8.57 at $181/1k. On
+ * the same 14 plans x 2 runs (2 Dec 2026, lesson-spec/neon-vs-sol-2-dec), Gemini 4 Neon cost $401/1k
+ * against Sol's $49/1k (p50 220 s against 73 s), and the key solve flagged 18 of its 28 plans (false
+ * facts, questions with no right option) against Sol's 2; Amazon Ergo 1.0 cost $65/1k. A learner's own
+ * lesson is planned with its scope's models.
  */
 const defaultModel = "openai/gpt-6.1-sol";
 const defaultFallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.5"] as const;

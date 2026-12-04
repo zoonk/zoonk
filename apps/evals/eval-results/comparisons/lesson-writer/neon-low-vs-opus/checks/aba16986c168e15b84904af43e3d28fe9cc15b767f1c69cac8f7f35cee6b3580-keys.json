@@ -1,0 +1,12 @@
+{
+  "caseId": "en-ux-goals-spot-ai",
+  "costUsd": 0.055328,
+  "name": "answer keys",
+  "passed": 2,
+  "problems": [
+    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"s2. The explanation says the later steps “only check whether the fix was built.”\",\"kind\":\"factualError\",\"workedAnswer\":\"Step s2 is correctly keyed: showing the fee on the home screen is a design choice. But counting how many people see the fee measures exposure, not just whether the feature was built. What that count cannot tell the team is whether fewer people cancel when they see the fee.\"}"
+  ],
+  "run": 1,
+  "side": "incumbent",
+  "total": 3
+}

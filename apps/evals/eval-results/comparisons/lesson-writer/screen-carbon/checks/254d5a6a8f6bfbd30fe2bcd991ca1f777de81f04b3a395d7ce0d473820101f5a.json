@@ -1,0 +1,20 @@
+{
+  "blockingProblems": [
+    "Screen 8: data: Cite the data's source or mark it as an example",
+    "Screen 10: Puts {L} inside $…$. Write a value's placeholder outside the formula.",
+    "Screen 10: Puts {result} inside $…$. Write a value's placeholder outside the formula."
+  ],
+  "caseId": "en-particle-in-a-box-advanced",
+  "costUsd": 0,
+  "name": "code checks",
+  "passed": 9,
+  "problems": [
+    "Screen 8: data: Cite the data's source or mark it as an example",
+    "Screen 10: Puts {L} inside $…$. Write a value's placeholder outside the formula.",
+    "Screen 10: Puts {result} inside $…$. Write a value's placeholder outside the formula.",
+    "Screen 11: Uses an em dash: \"Those glowing cadmium selenide crystals—tiny semiconductor particles known as quantum dots—trap electrons in a width $L$, adding a box-like confinement energy $E_n \\propto n^2 / L^2$.\". Write it without one."
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 12
+}

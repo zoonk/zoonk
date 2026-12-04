@@ -486,6 +486,7 @@
       ],
       "testCase": {
         "expected": {
+          "examWeights": [],
           "gapCourses": [
             "ciencia-politica"
           ],

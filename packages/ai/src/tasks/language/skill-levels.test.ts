@@ -51,4 +51,20 @@ describe(classifySkillLevels, () => {
     expect(userPrompt).toContain("TARGET_LANGUAGE: US English");
     expect(userPrompt).toContain("2. B1 or B2 | Meetings: Follow a meeting");
   });
+
+  it("falls back to Gemini 4 Neon at low reasoning while Luna reasons at medium", async () => {
+    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ skills: [] }));
+
+    await classifySkillLevels({ skills: SKILLS, targetLanguage: "en" });
+
+    expect(vi.mocked(generateText).mock.calls[0]?.[0]).toMatchObject({
+      model: "openai/gpt-6-luna",
+      providerOptions: {
+        gateway: { models: ["google/gemini-4-neon"] },
+        google: { thinkingConfig: { thinkingLevel: "low" } },
+        openai: { reasoningEffort: "medium" },
+      },
+      reasoning: "medium",
+    });
+  });
 });

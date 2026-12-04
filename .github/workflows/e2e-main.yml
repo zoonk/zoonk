@@ -129,6 +129,9 @@ jobs:
       - name: Check Main's navigation pages are prerendered whole
         run: pnpm perf:check
 
+      - name: Check Main's server functions ship only the files they read
+        run: pnpm perf:traces
+
       # A pull request's own entries would serve only its later runs, and in the repository's
       # shared cache storage they evict main's, which every pull request restores.
       - name: Save Main's build cache

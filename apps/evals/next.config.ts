@@ -1,3 +1,4 @@
+import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { type NextConfig } from "next";
 
@@ -13,7 +14,11 @@ const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx"],
   partialPrefetching: true,
   reactCompiler: true,
-  turbopack: { rules: { ...tailwindRules, "*.md": { as: "*.js", loaders: ["raw-loader"] } } },
+  serverExternalPackages: ["esbuild"],
+  turbopack: {
+    resolveAlias: databaseUrlAlias(),
+    rules: { ...tailwindRules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
+  },
   typedRoutes: true,
   typescript: { ignoreBuildErrors: true },
 };

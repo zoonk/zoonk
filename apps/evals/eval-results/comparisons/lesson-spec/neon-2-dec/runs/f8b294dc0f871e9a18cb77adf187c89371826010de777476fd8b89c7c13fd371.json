@@ -1,0 +1,13 @@
+{
+  "caseId": "visual-en-syntax-tree",
+  "challenger": {
+    "costUsd": 0.488343,
+    "durationMs": 573612.5351249999,
+    "hash": "9f4dd5bc0f2305cbe520d131af627c878b4cf4025ba2fc136b21803f90fda7ff",
+    "systemPromptHash": "aceb2a1ead67178912406caa3d231a45d5c4774a7ba9cc799165b805d14d3c43",
+    "userPromptHash": "b5371234b1974fe890f568773953d77426dce3c280ff9a60fcbcd4855f3f5c84"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 1
+}

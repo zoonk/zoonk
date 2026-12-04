@@ -298,6 +298,7 @@ export const TEST_CASES: TestCase<CoverageCheckExpected, CoverageCheckParams>[] 
   },
   {
     expected: {
+      examWeights: [],
       gapCourses: ["ciencia-politica"],
       gaps: ["5 Sistemas eleitorais"],
       placements: [
@@ -459,6 +460,7 @@ export const TEST_CASES: TestCase<CoverageCheckExpected, CoverageCheckParams>[] 
   },
   {
     expected: {
+      examWeights: [],
       gapCourses: ["penal", "administrativo"],
       gaps: ["1 Crimes de falsidade documental", "4 Improbidade administrativa"],
     },

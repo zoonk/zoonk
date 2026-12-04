@@ -43,7 +43,7 @@ export async function fixture() {
       `/sitemaps/${resource}/sitemap/[__metadata_id__]`,
       getSitemapPageIds(resource).map((id) => `/sitemaps/${resource}/sitemap/${id}.xml`),
     ]),
-    ["/[lang]/opengraph-image", SUPPORTED_LOCALES.map((locale) => `/${locale}/opengraph-image`)],
+    ["/[lang]/share-card", SUPPORTED_LOCALES.map((locale) => `/${locale}/share-card`)],
   ];
 
   const routes = Object.fromEntries(

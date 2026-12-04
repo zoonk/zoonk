@@ -1,6 +1,6 @@
 "use client";
 
-import { createSharedImport } from "@/lib/shared-import";
+import { createSharedImport } from "@zoonk/utils/shared-import";
 import dynamic from "next/dynamic";
 import { type StartClient } from "./start-client";
 

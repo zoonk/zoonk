@@ -14,7 +14,11 @@ export type ModelConfig = {
   kind: ModelKind;
   gatewayModelId: string;
   reasoning?: Reasoning;
+  /** Why the model takes no new runs; its saved outputs and scores stay readable. */
+  retired?: string;
 };
+
+type ListedModel = { id: string; name: string; retired?: string };
 
 export const DEFAULT_REASONING: Reasoning = "provider-default";
 
@@ -32,7 +36,7 @@ export const REASONING_OPTIONS = [
   { label: "Extra high", value: "xhigh" },
 ] as const satisfies readonly { label: string; value: Reasoning }[];
 
-const GENERATION_MODELS: { id: string; name: string }[] = [
+const GENERATION_MODELS: ListedModel[] = [
   { id: "anthropic/claude-opus-5.5", name: "claude-opus-5.5" },
   { id: "anthropic/claude-fable-5.2", name: "claude-fable-5.2" },
   { id: "anthropic/claude-fable-5.1", name: "claude-fable-5.1" },
@@ -43,8 +47,14 @@ const GENERATION_MODELS: { id: string; name: string }[] = [
   { id: "deepseek/deepseek-v4-pro", name: "deepseek-v4-pro" },
   { id: "deepseek/deepseek-v4-flash", name: "deepseek-v4-flash" },
   { id: "google/gemini-4-carbon", name: "gemini-4-carbon" },
+  { id: "google/gemini-4-neon", name: "gemini-4-neon" },
   { id: "google/gemini-4-hydrogen", name: "gemini-4-hydrogen" },
-  { id: "google/gemini-4-argon", name: "gemini-4-argon" },
+  {
+    id: "google/gemini-4-argon",
+    name: "gemini-4-argon",
+    retired:
+      "Google shuts it down on 15 Dec 2026 and sends its calls to Gemini 4 Carbon, so a new run would save Carbon's answers under Argon's name.",
+  },
   { id: "google/gemini-3.8-flash", name: "gemini-3.8-flash" },
   { id: "google/gemini-3.5-flash-lite", name: "gemini-3.5-flash-lite" },
   { id: "google/gemini-3.1-pro-preview", name: "gemini-3.1-pro" },
@@ -64,11 +74,13 @@ const GENERATION_MODELS: { id: string; name: string }[] = [
   { id: "openai/gpt-5.4-mini", name: "gpt-5.4-mini" },
   { id: "meta/muse-ember", name: "muse-ember" },
   { id: "xiaomi/mimo-v2.6-pro", name: "mimo-v2.6-pro" },
+  { id: "xiaomi/mimo-v2.6-flash", name: "mimo-v2.6-flash" },
   { id: "moonshotai/kimi-k3.1-pro", name: "kimi-k3.1-pro" },
   { id: "spacexai/grok-4.7", name: "grok-4.7" },
+  { id: "amazon/ergo-1.0", name: "ergo-1.0" },
 ];
 
-const EVALUATION_MODELS: { gatewayModelId: string; name: string }[] = [
+const EVALUATION_MODELS: { gatewayModelId: string; name: string; retired?: string }[] = [
   { gatewayModelId: JEV_MODEL_ID, name: "jev" },
   { gatewayModelId: "typesafe-ai/jev-1.14.0", name: "jev-1.14.0" },
   { gatewayModelId: "baseten/joey-1", name: "joey-1" },
@@ -78,7 +90,11 @@ const EVALUATION_MODELS: { gatewayModelId: string; name: string }[] = [
   { gatewayModelId: "perplexity/pplx-decider-flash-v1.2", name: "pplx-decider-flash-v1.2" },
   { gatewayModelId: "perplexity/pplx-decider-v1.2", name: "pplx-decider-v1.2" },
   { gatewayModelId: LUNA_DECISIONS_MODEL_ID, name: "gpt-6-luna-decisions" },
-  { gatewayModelId: "liquid/d1", name: "liquid-d1" },
+  {
+    gatewayModelId: "liquid/d1",
+    name: "liquid-d1",
+    retired: "The AI Gateway no longer serves it (3 Dec 2026). Liquid d1.2 replaced it.",
+  },
   { gatewayModelId: "google/gemini-decision-1", name: "gemini-decision-1" },
   { gatewayModelId: "openai/gpt-6-luna", name: "gpt-6-luna (evaluation)" },
   { gatewayModelId: "google/gemini-3.5-flash-lite", name: "gemini-3.5-flash-lite (evaluation)" },
@@ -86,10 +102,14 @@ const EVALUATION_MODELS: { gatewayModelId: string; name: string }[] = [
   { gatewayModelId: "anthropic/claude-haiku-4.5", name: "claude-haiku-4.5 (evaluation)" },
 ];
 
-const IMAGE_MODELS: { id: string; name: string }[] = [
+const IMAGE_MODELS: ListedModel[] = [
   { id: "openai/gpt-image-2.5-flare", name: "gpt-image-2.5-flare" },
   { id: "openai/gpt-image-2.5-sunburst", name: "gpt-image-2.5-sunburst" },
-  { id: "openai/gpt-image-2", name: "gpt-image-2" },
+  {
+    id: "openai/gpt-image-2",
+    name: "gpt-image-2",
+    retired: "OpenAI shuts it down on 10 Feb 2027. GPT Image 2.6 Sunburst and Flare replace it.",
+  },
   { id: "microsoft/mai-image-2.6", name: "mai-image-2.6" },
   { id: "microsoft/mai-image-2.6-flash", name: "mai-image-2.6-flash" },
   { id: "microsoft/mai-image-2.7", name: "mai-image-2.7" },
@@ -97,30 +117,37 @@ const IMAGE_MODELS: { id: string; name: string }[] = [
   { id: "bytedance/seedream-5.0-pro", name: "seedream-5.0-pro" },
 ];
 
-const SPEECH_MODELS: { id: string; name: string }[] = [
+const SPEECH_MODELS: ListedModel[] = [
   { id: "google/gemini-3.8-flash-tts", name: "gemini-3.8-flash-tts" },
   { id: "google/gemini-3.8-flash-lite-tts", name: "gemini-3.8-flash-lite-tts" },
   { id: "microsoft/mai-voice-2.1-flash", name: "mai-voice-2.1-flash" },
-  // Rejected on 2 Dec 2026 and listed only so their saved results and clips stay readable: they
-  // ignore the IPA hint for look-alike words, and none has an endpoint that rules out training on
-  // learner input, so production refuses to voice with them.
-  { id: "fish-audio/s3-pro", name: "s3-pro" },
-  { id: "assemblyai/tts-1", name: "assemblyai-tts-1" },
-  { id: "elevenlabs/eleven-flash-v2", name: "eleven-flash-v2" },
-  { id: "elevenlabs/eleven-v4-turbo", name: "eleven-v4-turbo" },
-  { id: "elevenlabs/eleven-v4", name: "eleven-v4" },
+  ...[
+    { id: "fish-audio/s3-pro", name: "s3-pro" },
+    { id: "assemblyai/tts-1", name: "assemblyai-tts-1" },
+    { id: "elevenlabs/eleven-flash-v2", name: "eleven-flash-v2" },
+    { id: "elevenlabs/eleven-v4-turbo", name: "eleven-v4-turbo" },
+    { id: "elevenlabs/eleven-v4", name: "eleven-v4" },
+  ].map((model) => ({
+    ...model,
+    retired:
+      "Rejected on 2 Dec 2026: it ignores the IPA hint for look-alike words, and no endpoint rules out training on learner input, so production refuses to voice with it.",
+  })),
 ];
 
-const TRANSCRIPTION_MODELS: { id: string; name: string }[] = [
+const TRANSCRIPTION_MODELS: ListedModel[] = [
   { id: "openai/gpt-transcribe", name: "gpt-transcribe" },
   { id: "google/gemini-3.5-transcribe", name: "gemini-3.5-transcribe" },
   { id: "microsoft/mai-transcribe-2", name: "mai-transcribe-2" },
   { id: "spacexai/grok-stt", name: "grok-stt" },
 ];
 
-const REALTIME_MODELS: { id: string; name: string }[] = [
+const REALTIME_MODELS: ListedModel[] = [
   { id: "openai/gpt-live-1.1", name: "gpt-live-1.1" },
-  { id: "openai/gpt-live-1", name: "gpt-live-1" },
+  {
+    id: "openai/gpt-live-1",
+    name: "gpt-live-1",
+    retired: "OpenAI shuts it down on 1 Jun 2027. GPT-Live 1.1 replaces it.",
+  },
   { id: "google/gemini-4-live", name: "gemini-4-live" },
 ];
 
@@ -154,6 +181,12 @@ export const EVAL_MODELS: ModelConfig[] = [
     kind: "realtime" as const,
   })),
 ];
+
+export function assertTakesNewRuns(model: ModelConfig) {
+  if (model.retired) {
+    throw new Error(`${model.name} takes no new runs. ${model.retired}`);
+  }
+}
 
 /** Whether the model produces what the task outputs (text, an image, speech, a live call). */
 export function supportsModel(task: RegisteredTask, model: ModelConfig): boolean {

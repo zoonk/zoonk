@@ -10,11 +10,12 @@ import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-
 import promptTemplate from "./check-level-test-questions.prompt.md";
 
 /**
- * A missed flaw reaches every learner of the pair. On the eval's 15 levels (11 Nov 2026, each run 3
- * times, 18 planted flaws), Terra at low reasoning and Gemini 4 Carbon at low caught all 18 and
- * kept all 129 good questions; Terra answers in 4.8 s p50 at $2.69 per 1,000 checks, Carbon in
- * 7.2 s at $6.46. Gemini 3.8 Flash missed the café answer every time, Luna missed the floors, and
- * Haiku and Sonnet (also at high) missed several. The writer is Anthropic's, so the check isn't.
+ * A missed flaw reaches every learner of the pair. On the eval's 15 levels (2 Dec 2026, each run 3
+ * times, 18 planted flaws), all at low reasoning, Terra caught all 18 and kept 128 of 129 good
+ * questions at $2.68 per 1,000 checks, 6.3 s p50; Gemini 4 Carbon caught all and kept all at
+ * $12.72, 7.3 s. Gemini 4 Neon caught all but dropped 10 good C1 questions at $29.90; Ergo 1.0
+ * missed a flaw and dropped 20. Earlier (11 Nov), Gemini 3.8 Flash, Luna, Haiku and Sonnet each
+ * missed flaws. The writer is Anthropic's, so the check isn't.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";

@@ -1,0 +1,13 @@
+{
+  "caseId": "en-pea-crosses-chance",
+  "challenger": {
+    "costUsd": 0.439888,
+    "durationMs": 244699.77316699998,
+    "hash": "c4dca513250de2d0e416f27fd17d90611812a23535daa014d34a14872737c3ac",
+    "systemPromptHash": "c4423f8aaaad6ae221b959e16cc64d5c39658d6734fd33e64c5ccb5f797de594",
+    "userPromptHash": "ea255be13abe26d6f3d44751a5e8dbac31e541cca27513e6ca670ce9ef3571e8"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 1
+}

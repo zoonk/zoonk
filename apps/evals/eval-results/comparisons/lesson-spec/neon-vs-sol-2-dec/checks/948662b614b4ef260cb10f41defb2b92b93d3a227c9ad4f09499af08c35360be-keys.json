@@ -1,0 +1,12 @@
+{
+  "caseId": "visual-en-contour-lines",
+  "costUsd": 0.090656,
+  "name": "answer keys",
+  "passed": 6,
+  "problems": [
+    "{\"itemLocator\":\"lessons[0].screens[10]\",\"keyedAnswer\":\"4 → Flat ground\",\"kind\":\"factualError\",\"workedAnswer\":\"The blank area at 4 could be flat, but it could also slope gently without crossing the next contour elevation. The map does not establish that the ground is level.\"}"
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 7
+}

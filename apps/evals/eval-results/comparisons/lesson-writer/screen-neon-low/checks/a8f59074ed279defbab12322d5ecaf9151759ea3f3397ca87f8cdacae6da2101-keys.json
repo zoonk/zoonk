@@ -1,0 +1,12 @@
+{
+  "caseId": "pt-patrimonio-liquido-dense-brief",
+  "costUsd": 0.070816,
+  "name": "answer keys",
+  "passed": 2,
+  "problems": [
+    "{\"itemLocator\":\"screens[5]\",\"keyedAnswer\":\"R$ 3.000,00\",\"kind\":\"factualError\",\"workedAnswer\":\"The keyed answer is correct: R$ 8.000,00 in assets minus R$ 5.000,00 in debt leaves R$ 3.000,00. The feedback for R$ 10.000,00 is incorrect: adding the debt instead of subtracting it would give R$ 13.000,00.\"}"
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 3
+}

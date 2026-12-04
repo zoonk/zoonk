@@ -10,13 +10,15 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import basePrompt from "./language-sentence-orders.prompt.md";
 
 /**
- * Finds candidates generously, since `checkSentenceOrders` reviews each one. Over 12 lessons Terra
- * found every right order any other generator found; Gemini 4 Argon, the best from another
- * provider, found 91% (8 Nov 2026). Gemini 4 Hydrogen kept every valid order like Terra but scored
- * 8.01 to Terra's 8.25 at $23.48/1k against $19.48/1k (18 Nov 2026).
+ * Finds candidates generously, since `checkSentenceOrders` reviews each one. On the eval's 8
+ * lessons, three runs each, through that review (2 Dec 2026), Terra's orders kept 73 of the 78
+ * expected right orders at $16.94 per 1k lessons, 48 s p95. Gemini 4 Carbon kept 68 at $22.85,
+ * 45 s p95; Gemini 4 Neon and Ergo 1.0 kept 69 at $47.70 and $42.50. Terra's broader candidates
+ * let the review keep a wrong Portuguese order in 2 of 24 runs; the others' kept none. Over 12
+ * lessons (8 Nov) Terra found every right order any other generator found.
  */
 const defaultModel = "openai/gpt-6.1-terra";
-const fallbackModels = ["google/gemini-4-argon"] as const;
+const fallbackModels = ["google/gemini-4-carbon"] as const;
 
 const orders = z.array(z.string());
 

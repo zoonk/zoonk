@@ -825,6 +825,7 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       - Every check before the application is decided by a sentence an earlier screen states, quoted in its \`basis\`, never an idea no screen taught (a regression: an earlier lesson's checks asked about ideas not taught)
       - Money is written in one format on every screen (never R$ 2.000 on one and R$ 2.000,00 on another)
       - The summary card is a \`hub\` whose sentences each name their subject ("O patrimônio líquido é…"), never a fragment that only reads with its label
+      - Each wrong option's reason names a slip that really gives that option's amount (a regression from Neon and Opus drafts, 2 Dec 2026: "somar a dívida" was blamed for R$ 10.000 when R$ 8.000 + R$ 5.000 gives R$ 13.000)
 
       ${SHARED_EXPECTATIONS}
     `,

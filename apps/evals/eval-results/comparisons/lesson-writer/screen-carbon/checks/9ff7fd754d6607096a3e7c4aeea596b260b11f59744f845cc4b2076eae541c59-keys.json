@@ -1,0 +1,13 @@
+{
+  "caseId": "en-python-range-beginner",
+  "costUsd": 0.060056,
+  "name": "answer keys",
+  "passed": 1,
+  "problems": [
+    "{\"itemLocator\":\"screens[3]\",\"keyedAnswer\":\"expectedOutput: \\\"1\\\\n2\\\\n3\\\\n4\\\\n5\\\"\",\"kind\":\"wrongKey\",\"workedAnswer\":\"The solution prints \\\"1\\\\n2\\\\n3\\\\n4\\\\n5\\\\n\\\". Each print(n) adds a newline, including the call that prints 5, so the exact expected output is missing its final newline.\"}",
+    "{\"itemLocator\":\"screens[4]\",\"keyedAnswer\":\"1\",\"kind\":\"factualError\",\"workedAnswer\":\"The last number is correctly keyed as 1 because the descending range excludes 0. The stem’s claim that the loop counts down each second is inaccurate: -1 sets the step between values, and the code has no delay.\"}"
+  ],
+  "run": 2,
+  "side": "challenger",
+  "total": 3
+}
