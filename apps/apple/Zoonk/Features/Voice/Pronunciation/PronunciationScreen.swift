@@ -152,7 +152,9 @@ private struct PronunciationRoundView: View {
           PronunciationSentenceView(
             sentence: sentence, grade: state.grade, language: reviews.language,
             owner: reviews.goalId, canListen: !isTakeOn,
-            cue: canRecord ? RecordCue(recorder: recorder, isChecking: round.isPending) : nil
+            cue: canRecord
+              ? RecordCue(recorder: recorder, isChecking: round.isPending, prompt: prompt(state))
+              : nil
           )
           .id(sentence.id)
         } response: {
@@ -184,6 +186,18 @@ private struct PronunciationRoundView: View {
         .onChange(of: round.index) { recorder.clearStartFailure() }
       }
     }
+  }
+
+  private func prompt(_ state: PronunciationRound.SentenceState) -> Text? {
+    guard case .ready(nil) = state else {
+      return nil
+    }
+
+    return Text(
+      "Say the sentence after “Speak now”", tableName: "Voice",
+      comment:
+        "Before recording a sentence. “Speak now” must match the cue shown when the microphone is on."
+    )
   }
 
   private func canRecord(_ state: PronunciationRound.SentenceState) -> Bool {

@@ -28,7 +28,7 @@ struct PronunciationSentenceView: View {
       ListenButtons(sentence: sentence, language: language, owner: owner)
         .disabled(!canListen)
 
-      if let tip = sentence.tip {
+      if let tip = sentence.tip, grade?.isCorrect == false {
         Text(tip)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
@@ -120,7 +120,7 @@ private struct ListenButtons: View {
           Label {
             Text("Listen", tableName: "Voice", comment: "Plays the word")
           } icon: {
-            icon(for: .normal, state: state, idle: "speaker.wave.2")
+            icon(for: .normal, state: state) { Image(systemName: "speaker.wave.2") }
           }
         }
 
@@ -128,7 +128,7 @@ private struct ListenButtons: View {
           Label {
             Text("Listen slowly", tableName: "Voice", comment: "Plays the word slowly")
           } icon: {
-            icon(for: .slow, state: state, idle: "tortoise")
+            icon(for: .slow, state: state) { SnailIcon() }
           }
         }
       }
@@ -187,14 +187,16 @@ private struct ListenButtons: View {
   }
 
   @ViewBuilder
-  private func icon(for value: Pace, state: SpeechPlayer.State, idle: String) -> some View {
+  private func icon(
+    for value: Pace, state: SpeechPlayer.State, @ViewBuilder idle: () -> some View
+  ) -> some View {
     if pace == value, state == .loading {
       ProgressView()
         .controlSize(.mini)
     } else if pace == value, state == .playing {
       Image(systemName: "stop.fill")
     } else {
-      Image(systemName: idle)
+      idle()
     }
   }
 }

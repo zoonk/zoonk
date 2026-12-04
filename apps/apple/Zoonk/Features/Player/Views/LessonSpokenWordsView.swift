@@ -109,7 +109,7 @@ struct LessonSpokenWordsView: View {
           Label {
             Text("Slowly", tableName: "Player", comment: "Plays a word to practice slowly")
           } icon: {
-            Image(systemName: "tortoise")
+            SnailIcon()
           }
         }
       }
