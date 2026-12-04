@@ -209,8 +209,8 @@ export function CheckpointReviewDrawer() {
     <DetailsDrawer
       label={t({
         description:
-          "Button on a finished challenge: opens its questions with the right answers and why.",
-        message: "Review",
+          "Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start.",
+        message: "Answers",
       })}
       title={t("The answers")}
       trigger="secondary"

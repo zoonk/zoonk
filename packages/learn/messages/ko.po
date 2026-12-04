@@ -2691,13 +2691,12 @@ msgctxt "2QIwwq"
 msgid "The answers"
 msgstr "정답"
 
-#. Button on a finished challenge: opens its questions with the right answers and why.
+#. Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start.
 #: src/checkpoints/checkpoint-review.tsx
-#: src/session/use-review-title.ts
-#: src/today/today-weekly.tsx
-msgctxt "R-J5ox"
-msgid "Review"
-msgstr "복습"
+#: src/mock/mock-result-view.tsx
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "답변 수"
 
 #. Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.
 #: src/checkpoints/duel-aside.tsx
@@ -8590,11 +8589,6 @@ msgid "You typed in at least one task, so the estimate leaves out how you sounde
 msgstr "글로 답한 과제가 있어서 그 과제에서 실제로 어떻게 말하는지는 예상 점수에 반영되지 않아요."
 
 #: src/mock/mock-result-view.tsx
-msgctxt "2mUitd"
-msgid "Answers"
-msgstr "답변 수"
-
-#: src/mock/mock-result-view.tsx
 msgctxt "InkuxH"
 msgid "After this mock exam"
 msgstr "이번 모의고사 이후"
@@ -12958,6 +12952,12 @@ msgstr "대화"
 msgctxt "stepKinds.Z9Sg5E"
 msgid "Mind maps"
 msgstr "마인드맵"
+
+#: src/session/use-review-title.ts
+#: src/today/today-weekly.tsx
+msgctxt "R-J5ox"
+msgid "Review"
+msgstr "복습"
 
 #. Read by screen readers right after a goal's name. {variety} is the language and country the learner chose, such as “Spanish (Argentina)”.
 #: src/shell/goal-mark.tsx

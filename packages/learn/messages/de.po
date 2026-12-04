@@ -2691,13 +2691,12 @@ msgctxt "2QIwwq"
 msgid "The answers"
 msgstr "Die Antworten"
 
-#. Button on a finished challenge: opens its questions with the right answers and why.
+#. Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start.
 #: src/checkpoints/checkpoint-review.tsx
-#: src/session/use-review-title.ts
-#: src/today/today-weekly.tsx
-msgctxt "R-J5ox"
-msgid "Review"
-msgstr "Wiederholen"
+#: src/mock/mock-result-view.tsx
+msgctxt "2mUitd"
+msgid "Answers"
+msgstr "Antworten"
 
 #. Heading of a reward row: the Brain Power that winning this challenge earns. Not something still to win.
 #: src/checkpoints/duel-aside.tsx
@@ -8590,11 +8589,6 @@ msgid "You typed in at least one task, so the estimate leaves out how you sounde
 msgstr "Du hast bei mindestens einer Aufgabe getippt. Die Schätzung berücksichtigt deshalb nicht, wie du bei dieser Aufgabe gesprochen hast."
 
 #: src/mock/mock-result-view.tsx
-msgctxt "2mUitd"
-msgid "Answers"
-msgstr "Antworten"
-
-#: src/mock/mock-result-view.tsx
 msgctxt "InkuxH"
 msgid "After this mock exam"
 msgstr "Nach dieser Probeprüfung"
@@ -12958,6 +12952,12 @@ msgstr "Gespräch"
 msgctxt "stepKinds.Z9Sg5E"
 msgid "Mind maps"
 msgstr "Mindmaps"
+
+#: src/session/use-review-title.ts
+#: src/today/today-weekly.tsx
+msgctxt "R-J5ox"
+msgid "Review"
+msgstr "Wiederholen"
 
 #. Read by screen readers right after a goal's name. {variety} is the language and country the learner chose, such as “Spanish (Argentina)”.
 #: src/shell/goal-mark.tsx
