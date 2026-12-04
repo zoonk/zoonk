@@ -2,6 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type ImageResponse } from "next/og";
+import { FONT_WEIGHTS } from "./certificate-spec";
 
 export type SatoriFont = NonNullable<
   NonNullable<ConstructorParameters<typeof ImageResponse>[1]>["fonts"]
@@ -12,17 +13,16 @@ type FontFile = Pick<SatoriFont, "name" | "weight"> & { file: string };
 const FONTS_DIR = join(process.cwd(), "src/lib/certificates/fonts");
 
 /*
- * Satori takes no variable fonts, so each weight the design uses is its own instance, named in
- * hundreds: the 560, 620 and 640 instances answer for 600, 700 and 800. These copies carry no
- * kerning: the Satori inside `next/og` leaves a wide gap after every word it kerns
+ * Satori takes no variable fonts, so each weight the design uses is its own instance. These copies
+ * carry no kerning: the Satori inside `next/og` leaves a wide gap after every word it kerns
  * (https://github.com/vercel/next.js/issues/101100).
  */
 const LATIN_FONTS: FontFile[] = [
   { file: "Geist-400.ttf", name: "Geist", weight: 400 },
   { file: "Geist-500.ttf", name: "Geist", weight: 500 },
-  { file: "Geist-560.ttf", name: "Geist", weight: 600 },
-  { file: "Geist-620.ttf", name: "Geist", weight: 700 },
-  { file: "Geist-640.ttf", name: "Geist", weight: 800 },
+  { file: "Geist-560.ttf", name: "Geist", weight: FONT_WEIGHTS.kind },
+  { file: "Geist-620.ttf", name: "Geist", weight: FONT_WEIGHTS.readout },
+  { file: "Geist-640.ttf", name: "Geist", weight: FONT_WEIGHTS.brand },
   { file: "GeistMono-400.ttf", name: "Geist Mono", weight: 400 },
   { file: "GeistMono-500.ttf", name: "Geist Mono", weight: 500 },
   { file: "GeistMono-600.ttf", name: "Geist Mono", weight: 600 },
