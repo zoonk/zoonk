@@ -1,0 +1,8 @@
+# Real voices
+
+Recordings of real people for `pnpm --filter evals eval:spoken-grading`, which grades them through the same path a learner's answer takes. Every other speech clip in `data/` is a synthetic voice reading perfectly. These recordings measure how often the grader marks a real speaker wrong after they said the sentence right.
+
+- `en-so762-*`: adult Mandarin speakers reading English, from [Speechocean762](https://huggingface.co/datasets/mispeech/speechocean762) (Zhang et al., "speechocean762: An Open-Source Non-native English Speech Corpus For Pronunciation Assessment", Interspeech 2021), under the Apache License 2.0 in `LICENSE-speechocean762.txt`. Five experts scored every word from 0 to 10. In `clear` recordings every word scored 7 or more ("correct, with an accent"). In `slip` recordings a word scored 3 or less ("mispronounced into another word") and every other word scored 7 or more. A slipped small word that a listener still follows in context (such as "the" or "was") is left out of the score.
+- `it-cv-*`, `fr-cv-*`, `es-cv-*`, `de-cv-*`, `pt-cv-*`: readings that Common Voice volunteers checked, recorded on their own phones and computers, from [Common Voice 17](https://commonvoice.mozilla.org) (CC0). A `swap` case asks for a sentence one word away from what the speaker read, so the grader should flag that word.
+
+Recordings alternate between WebM (Opus), which Chrome records, and MP4 (AAC), which Safari, iOS and Android record. `src/tasks/assess-pronunciation/real-voice-cases.ts` lists each recording with its sentence, its labels and its name in the source dataset.

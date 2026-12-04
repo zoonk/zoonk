@@ -248,6 +248,19 @@ pnpm --filter evals eval:gate-rates --from 2026-11-01
 pnpm --filter evals sample:library --limit 12
 ```
 
+## Grading Real Voices
+
+`eval:spoken-grading` grades the recordings of real people in `data/real-voice` through the same code a learner's spoken answer runs (transcribers, the judge and their rules), not one model alone. Run it before and after changing how spoken answers are graded. It prints how many right readings were marked wrong, how many slipped words were caught, how many words said right were flagged anyway, and the wait at p50 and p90, overall and per language and source. Then it lists every grade that missed its labels. `data/real-voice/README.md` says where the recordings come from and how they're labeled.
+
+```bash
+pnpm --filter evals eval:spoken-grading --runs 2 --out /tmp/spoken-grading.jsonl
+```
+
+- `--runs <n>` grades each recording `n` times (2 by default), since a grader that listens can pass a recording once and fail it the next time.
+- `--only <prefix>` keeps the recordings whose id starts with it, such as `--only it-` or `--only en-so762-slip`.
+- `--concurrency <n>` grades that many recordings at once (8 by default).
+- `--out <file>` saves each grade as a JSON line as it lands, to compare runs.
+
 ## Removing Test Cases
 
 To rerun some cases from scratch, remove their saved outputs and results for every model. Pass each case id with its run number, as saved:
