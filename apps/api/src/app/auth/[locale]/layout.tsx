@@ -7,6 +7,7 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getExtracted } from "next-intl/server";
+import { AuthAnalytics } from "./auth-analytics";
 import "@zoonk/ui/styles/globals.css";
 
 /** Apps open these pages in a new document, so the CDN must answer before any function runs. */
@@ -38,6 +39,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/auth/[local
           </main>
           <Toaster />
           <HeldPressCommit />
+          <AuthAnalytics />
         </NextIntlClientProvider>
       </body>
     </html>
