@@ -198,8 +198,6 @@ private struct RunningColumn: View {
   let open: (AppRoute) -> Void
 
   var body: some View {
-    let share = running.questions > 0 ? Double(running.answered) / Double(running.questions) : 0
-
     Button {
       open(.mock(blockId: running.id))
     } label: {
@@ -210,18 +208,14 @@ private struct RunningColumn: View {
           isStrong: true, isSans: true, height: metrics.label),
         metrics: metrics
       ) {
-        ZStack(alignment: .bottom) {
-          Color(.foreground).opacity(0.15)
-            .frame(height: metrics.bar * share)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-          Image(systemName: "play.fill")
-            .typeStyle(.meta)
-            .foregroundStyle(Color(.foreground))
-            .padding(.bottom, 10)
-        }
-        .overlay {
-          RoundedRectangle(cornerRadius: 8).strokeBorder(Color(.foreground), lineWidth: 2)
-        }
+        Image(systemName: "play.fill")
+          .typeStyle(.meta)
+          .foregroundStyle(Color(.foreground))
+          .padding(.bottom, 10)
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+          .overlay {
+            RoundedRectangle(cornerRadius: 8).strokeBorder(Color(.foreground), lineWidth: 2)
+          }
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
