@@ -2788,11 +2788,11 @@ msgctxt "1VpodI"
 msgid "Not this time"
 msgstr "Bu kez olmadı"
 
-#. Under a lost quiz duel's answers: the right answers the learner gave, of the questions they answered, then how many right answers win.
+#. Under a lost quiz duel's answer marks: the right answers and the misses, in the words the duel's start used for its rule ("4 right to win, 2 misses lose").
 #: src/checkpoints/duel-showdown.tsx
-msgctxt "8aPQdB"
-msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}, {passMark} to win"
-msgstr "{correct, plural, =0 {# / {total} doğru} one {# / {total} doğru} other {# / {total} doğru}}, kazanmak için {passMark} doğru"
+msgctxt "1t03Hq"
+msgid "{correct, plural, one {# right} other {# right}}, {misses, plural, one {# miss} other {# misses}}"
+msgstr "{correct, plural, other {# doğru}}, {misses, plural, other {# yanlış}}"
 
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.ooL306"

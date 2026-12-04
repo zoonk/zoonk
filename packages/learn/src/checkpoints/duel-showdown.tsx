@@ -1,13 +1,12 @@
 "use client";
 
 import { type DuelDecision } from "@zoonk/core/checkpoints/checkpoint-contract";
-import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { CheckIcon, RotateCcwIcon, SearchCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Readout } from "../_components/finish-readout";
 import { StageObject, StageReadouts, StageTitle } from "../_components/stage";
-import { StageBrainPower } from "../_components/stage-readouts";
+import { type AnswerMark, AnswerMarks, StageBrainPower } from "../_components/stage-readouts";
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { getEndingBeat, getShieldCracks } from "./duel-ending";
@@ -29,24 +28,23 @@ export type DuelShowdownFacts = {
 const BUDDY_CLASS =
   "[--buddy-height:--spacing(24)] lg:[--buddy-height:--spacing(28)] [@media(height<36em)]:[--buddy-height:--spacing(14)]";
 
-/** One cell per answer, the right ones green; beside two other readouts on a phone the row is narrower. */
-function AnswerCells({ facts, label }: { facts: DuelShowdownFacts; label: string }) {
+/** The duel's answers as a task's end draws them, right ones first: it has no order to show. */
+function DuelAnswers({
+  arrives,
+  facts,
+  label,
+}: {
+  arrives: boolean;
+  facts: DuelShowdownFacts;
+  label: string;
+}) {
+  const marks = Array.from({ length: facts.answered }, (_, index): AnswerMark =>
+    index < facts.correct ? "right" : "wrong",
+  );
+
   return (
     <Readout label={label} size="stage">
-      <MeterParts
-        as="span"
-        className="h-5 w-36 max-w-full gap-1 max-lg:in-[[data-slot=stage-readouts]:has(>:nth-child(3))]:w-24 [@media(height<36em)]:h-3"
-        data-slot="duel-answer-cells"
-      >
-        {Array.from({ length: facts.answered }, (_, index) => (
-          <MeterPart
-            as="span"
-            className="data-[right=true]:bg-success min-w-0"
-            data-right={index < facts.correct}
-            key={index}
-          />
-        ))}
-      </MeterParts>
+      <AnswerMarks arrives={arrives} delayMs={BEAT_MS} marks={marks} />
     </Readout>
   );
 }
@@ -118,7 +116,8 @@ function Won({
 
       <StageReadouts>
         {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
-        <AnswerCells
+        <DuelAnswers
+          arrives={arrives}
           facts={facts}
           label={t(
             "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}",
@@ -149,18 +148,15 @@ function Lost({ arrives, facts }: { arrives: boolean; facts: DuelShowdownFacts }
 
       <StageReadouts>
         {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
-        <AnswerCells
+        <DuelAnswers
+          arrives={arrives}
           facts={facts}
           label={t({
             description:
-              "Under a lost quiz duel's answers: the right answers the learner gave, of the questions they answered, then how many right answers win.",
+              "Under a lost quiz duel's answer marks: the right answers and the misses, in the words the duel's start used for its rule (\"4 right to win, 2 misses lose\").",
             message:
-              "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}, {passMark} to win",
-            values: {
-              correct: facts.correct,
-              passMark: String(facts.passMark),
-              total: String(facts.answered),
-            },
+              "{correct, plural, one {# right} other {# right}}, {misses, plural, one {# miss} other {# misses}}",
+            values: { correct: facts.correct, misses: facts.answered - facts.correct },
           })}
         />
         {facts.rematch && <Rematch rematch={facts.rematch} />}
