@@ -478,7 +478,7 @@ private struct CheckpointResultView: View {
     }
   }
 
-  /// "Answers" beside the fight's own screen, once there are answers to read.
+  /// "See answers" beside the fight's own screen, once there are answers to read.
   private func review(_ beat: StoryBeat) -> AnyView? {
     guard let answers = fresh?.answers, !answers.isEmpty else { return nil }
 
@@ -487,9 +487,9 @@ private struct CheckpointResultView: View {
       return AnyView(
         PracticeSecondaryButton(
           title: LocalizedStringResource(
-            "Answers", table: "Practice",
+            "See answers", table: "Practice",
             comment:
-              "Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start."
+              "Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start, and not a count of answers."
           ),
           icon: nil
         ) { showsReview = true })
