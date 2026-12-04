@@ -59,7 +59,8 @@ function StopKicker({ block }: { block: DayStep }) {
 
 /**
  * A cap that holds the next lesson, in the next stop's words: what ran out and what stays free.
- * The held stop keeps its line over the title, so the title stands where every other state's does.
+ * Kind and minutes show over the title only once the lesson opens again: held, they'd belong to
+ * a lesson the screen doesn't offer.
  */
 export function LockedWords({
   actions,
@@ -76,7 +77,7 @@ export function LockedWords({
 
   return (
     <>
-      <StopKicker block={block} />
+      {words.opened && <StopKicker block={block} />}
       <StageTitle>{words.title}</StageTitle>
       <div className="row-start-5 mt-3 flex flex-col gap-6 lg:mt-4" data-slot="next-stop-limit">
         {words.line && <p className="text-muted-foreground text-base leading-6">{words.line}</p>}
