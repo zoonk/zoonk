@@ -24,6 +24,18 @@ type Fixture = {
 const FIXTURES: Fixture[] = [
   {
     bad: [
+      "export const instant = false;",
+      "namespace Layout { export const instant = { unstable_disableBuildValidation: true }; }",
+    ],
+    good: [
+      "export const instant = { unstable_samples: [{ params: { lang: 'en' } }] };",
+      "namespace Page { export const instant = true; }",
+      "namespace Local { const instant = false; }",
+    ],
+    rule: "no-instant-opt-out",
+  },
+  {
+    bad: [
       "export const A = <button className='outline-none focus-visible:outline-3' />;",
       "export const B = cn('outline-none', 'focus-visible:outline-2');",
       "export const C = `outline-none focus-visible:outline-[2px]`;",
