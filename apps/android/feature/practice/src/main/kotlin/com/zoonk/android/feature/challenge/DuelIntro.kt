@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.story.MeterSize
 import com.zoonk.android.feature.story.ShieldPlates
+import com.zoonk.android.feature.story.ShieldRings
 import com.zoonk.android.ui.characters.TricksterAct
 import com.zoonk.android.ui.characters.TricksterArt
 import com.zoonk.android.ui.characters.shieldCracks
@@ -107,7 +108,10 @@ private fun Him(challenge: Challenge) {
     }
 }
 
-/** His shield's plates (the right answers that win), with what a won fight scored or how many right answers of how many win it. */
+/**
+ * His shield's plates (the right answers that win) beside the misses that let him win, as the duel's header draws them,
+ * with what a won fight scored or how many right answers of how many win it.
+ */
 @Composable
 private fun Shield(
     challenge: Challenge,
@@ -122,9 +126,14 @@ private fun Shield(
             challenge.status == Challenge.Status.TRIED -> result?.correct?.toInt() ?: 0
             else -> 0
         }
+    val chances = questions - passMark + 1
+    val missed = result?.let { minOf((it.total - it.correct).toInt(), chances) } ?: 0
 
     Column(Modifier.widthIn(max = 288.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ShieldPlates(landed, passMark, Modifier.fillMaxWidth(), MeterSize.Band, spoken = landed > 0)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ShieldPlates(landed, passMark, Modifier.weight(1f), MeterSize.Band, spoken = landed > 0)
+            ShieldRings(chances, missed, size = MeterSize.Band, spoken = missed > 0)
+        }
         Text(
             when {
                 won && result != null -> {
