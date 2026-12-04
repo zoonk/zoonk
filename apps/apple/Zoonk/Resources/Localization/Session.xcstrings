@@ -362,7 +362,7 @@
       }
     },
     "%lld Brain Power" : {
-      "comment" : "Spoken: the learner's Brain Power when they reached a level.",
+      "comment" : "Under a new level's title: the Brain Power the learner has now reached.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -373,13 +373,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld de Poder Mental"
+            "value" : "%lld Poder Mental"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld points de Puissance Mentale"
+            "value" : "%lld points de Puissance Mentale"
           }
         },
         "it" : {

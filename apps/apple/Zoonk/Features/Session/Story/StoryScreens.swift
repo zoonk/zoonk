@@ -193,10 +193,9 @@ struct AnswerMarks: View {
   @State private var filled = false
 
   let marks: [StoryBeat.Mark]
-  var leavesMissesEmpty = false
 
   /// As many marks as a phone's readout holds at full width; more share the same room, thinner.
-  private var isRoomy: Bool { marks.count <= (leavesMissesEmpty ? 8 : 12) }
+  private var isRoomy: Bool { marks.count <= 12 }
 
   private var fills: Bool { celebrates && !reduceMotion }
 
@@ -223,7 +222,7 @@ struct AnswerMarks: View {
   private func color(_ mark: StoryBeat.Mark) -> Color {
     switch mark {
     case .right: .success
-    case .wrong: leavesMissesEmpty ? .surface3 : Color.destructive.opacity(0.7)
+    case .wrong: Color.destructive.opacity(0.7)
     case .partial: .warning
     }
   }
@@ -273,16 +272,14 @@ private struct StoryLevelScreen: View {
     } readouts: {
       if level.brainPower > 0 {
         Label {
-          Text(level.brainPower, format: .number)
+          Text(
+            "\(level.brainPower) Brain Power", tableName: "Session",
+            comment: "Under a new level's title: the Brain Power the learner has now reached.")
         } icon: {
           Image(systemName: "brain")
         }
         .typeStyle(width == .regular && height == .regular ? Self.wideLabel : .reading)
         .foregroundStyle(.brainText)
-        .accessibilityLabel(
-          Text(
-            "\(level.brainPower) Brain Power", tableName: "Session",
-            comment: "Spoken: the learner's Brain Power when they reached a level."))
       }
     }
   }
