@@ -15,6 +15,16 @@ function getCallbackUrl(response: Response): URL {
   return new URL(getAuthUrl(response).searchParams.get("redirectTo") ?? "");
 }
 
+function getUsageDataParam(headers: Record<string, string>): string | null {
+  const response = startOneTimeTokenLogin({
+    callbackPath: "/auth/callback",
+    locale: "en",
+    request: new NextRequest("http://localhost:3000/login", { headers }),
+  });
+
+  return getAuthUrl(response).searchParams.get("usageData");
+}
+
 describe(startOneTimeTokenLogin, () => {
   it("binds a new state to the browser and sends it to central auth in its language", () => {
     const response = startOneTimeTokenLogin({
@@ -33,7 +43,6 @@ describe(startOneTimeTokenLogin, () => {
     expect(`${authUrl.origin}${authUrl.pathname}`).toBe(new URL("/auth/login", API_URL).href);
     expect(authUrl.searchParams.get("locale")).toBe("pt");
     expect(authUrl.searchParams.get("error")).toBeNull();
-    expect(authUrl.searchParams.get("usageData")).toBeNull();
 
     expect(`${callbackUrl.origin}${callbackUrl.pathname}`).toBe(
       "http://localhost:3000/auth/callback",
@@ -75,16 +84,17 @@ describe(startOneTimeTokenLogin, () => {
     expect(getCallbackUrl(response).searchParams.get("error")).toBe("auth");
   });
 
-  it("tells central auth the usage-data choice this browser made, which its cookie can't carry there", () => {
-    const response = startOneTimeTokenLogin({
-      callbackPath: "/auth/callback",
-      locale: "en",
-      request: new NextRequest("http://localhost:3000/login", {
-        headers: { cookie: `${USAGE_DATA_COOKIE}=off` },
-      }),
-    });
+  it("tells central auth what this browser decided about usage data, which its cookie can't carry there", () => {
+    expect(getUsageDataParam({ "x-vercel-ip-country": "BR" })).toBe("on");
+    expect(getUsageDataParam({ "x-vercel-ip-country": "DE" })).toBeNull();
 
-    expect(getAuthUrl(response).searchParams.get("usageData")).toBe("off");
+    expect(
+      getUsageDataParam({ cookie: `${USAGE_DATA_COOKIE}=off`, "x-vercel-ip-country": "BR" }),
+    ).toBe("off");
+
+    expect(
+      getUsageDataParam({ cookie: `${USAGE_DATA_COOKIE}=on`, "x-vercel-ip-country": "DE" }),
+    ).toBe("on");
   });
 
   it("makes the router load the page as a document instead of binding a state", () => {
