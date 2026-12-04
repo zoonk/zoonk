@@ -16,7 +16,8 @@ function shownWords(destination: string): number | false {
     return false;
   }
 
-  const main = document.querySelector("main");
+  // The router keeps the page it left mounted but hidden, and its `main` can come first.
+  const main = [...document.querySelectorAll("main")].find((element) => element.checkVisibility());
 
   if (!main) {
     return false;
@@ -73,7 +74,7 @@ export async function holdNavigationRequest({ page, to }: { page: Page; to: stri
     release: async () => {
       await page.unroute(matches, hold);
       const settled = await page.evaluate(shownWords, destination).catch((): false => false);
-      const partial = shown !== null && settled !== false && shown < settled * SHOWN_SHARE;
+      const partial = shown !== null && (settled === false || shown < settled * SHOWN_SHARE);
       return { waited: waited || partial };
     },
   };
