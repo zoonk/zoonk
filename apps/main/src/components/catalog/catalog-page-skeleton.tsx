@@ -1,13 +1,14 @@
 import { Page } from "@zoonk/learn/_components/page";
 import { ROUTE_CLASS } from "@zoonk/learn/_components/route-line";
 import { PageWithAside } from "@zoonk/learn/shell/learn-shell";
+import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { PAGE_HEADER_CLASS } from "@zoonk/ui/components/page-header-class";
 import { PageTopBar } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { COURSE_HERO_CLASS } from "./catalog-hero";
-import { CatalogPageBar } from "./catalog-page-bar";
+import { CatalogPageBar, CatalogVisitorLinks } from "./catalog-page-bar";
 
 type Kind = "chapter" | "course" | "lesson";
 
@@ -28,7 +29,10 @@ const PLAN_WIDTHS = ["w-full", "w-3/4"];
 /** Lines of a paragraph, each one line of its text tall. */
 function SkeletonLines({ className, widths }: { className: string; widths: string[] }) {
   return widths.map((width, index) => (
-    <Skeleton className={cn(className, "h-lh", index > 0 && "mt-1", width)} key={index} />
+    <Skeleton
+      className={cn(className, "h-lh rounded-md", index > 0 && "mt-1", width)}
+      key={index}
+    />
   ));
 }
 
@@ -37,7 +41,7 @@ function StartSkeleton() {
   return (
     <div className="mt-7 flex flex-col items-stretch gap-3 sm:mt-9 sm:flex-row sm:items-center sm:gap-5">
       <Skeleton className="h-11 rounded-lg sm:w-44" />
-      <Skeleton className="text-compact mx-auto h-lh w-44 sm:mx-0 sm:text-sm" />
+      <Skeleton className="text-compact mx-auto h-lh w-44 rounded-md sm:mx-0 sm:text-sm" />
     </div>
   );
 }
@@ -54,7 +58,7 @@ function HeroSkeleton({ kind }: { kind: Kind }) {
       )}
 
       <div className={cn(kind === "course" && "mt-3")}>
-        <SkeletonLines className="text-headline rounded-md" widths={TITLE_WIDTHS[kind]} />
+        <SkeletonLines className="text-headline" widths={TITLE_WIDTHS[kind]} />
       </div>
 
       <div className={kind === "lesson" ? "mt-3" : "mt-4"}>
@@ -62,8 +66,14 @@ function HeroSkeleton({ kind }: { kind: Kind }) {
       </div>
 
       {kind !== "lesson" && (
-        <div className="mt-4 ps-7">
-          <SkeletonLines className="text-reading leading-snug" widths={PLAN_WIDTHS} />
+        <div className="text-reading mt-4 flex gap-3 leading-snug">
+          <LineMarker>
+            <Skeleton className="size-4 rounded-sm" />
+          </LineMarker>
+
+          <div className="min-w-0 flex-1">
+            <SkeletonLines className="text-reading leading-snug" widths={PLAN_WIDTHS} />
+          </div>
         </div>
       )}
 
@@ -96,7 +106,10 @@ function CatalogPageSkeletonColumn({
       {back ? (
         <CatalogPageBar back={back} />
       ) : (
-        <PageTopBar back={<Skeleton className="h-5 w-40 max-w-full" />} />
+        <PageTopBar
+          actions={<CatalogVisitorLinks />}
+          back={<Skeleton className="h-5 w-40 max-w-full rounded-md" />}
+        />
       )}
 
       <Page className="gap-16 sm:gap-24">
