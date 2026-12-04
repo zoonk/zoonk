@@ -134,12 +134,15 @@ struct MockIntro: View {
         .foregroundStyle(Color.warning)
 
       VStack(alignment: .leading, spacing: 10) {
-        FlowLayout(spacing: 10, rowSpacing: 6) {
-          Text(shapeName)
-            .typeStyle(.rowTitle)
-            .foregroundStyle(Color(.foreground))
+        Text(shapeName)
+          .typeStyle(.rowTitle)
+          .foregroundStyle(Color(.foreground))
 
-          shapeMarks
+        if let subjects = shapeSubjects {
+          Text(subjects)
+            .layoutPart(.note, text: Text(subjects))
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
         }
 
         if let minutes = challenge.minutes {
@@ -194,31 +197,14 @@ struct MockIntro: View {
         localized: "Half length", table: "Practice", comment: "A mock half the exam's length")
   }
 
-  @ViewBuilder
-  private var shapeMarks: some View {
-    let areas = challenge.sections.compactMap { section in
-      section.name.map { (name: $0, color: ExamAreaColor(key: section.colorKey?.value1.rawValue)) }
-    }
+  /// What the mock asks, in words under its name, as the chooser names an option's subjects.
+  private var shapeSubjects: String? {
+    let areas = challenge.sections.compactMap(\.name)
     let written = askedWritten
 
-    if areas.count > 1 || !written.isEmpty {
-      HStack(spacing: 6) {
-        if areas.count > 1 {
-          ForEach(areas, id: \.name) { area in
-            AreaDot(color: area.color)
-          }
-        }
+    guard areas.count > 1 || !written.isEmpty else { return nil }
 
-        if !written.isEmpty {
-          Image(systemName: "pencil.line")
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(
-        Text((areas.map(\.name) + written.map(\.name)).formatted(.list(type: .and))))
-    }
+    return (areas + written.map(\.name)).formatted(.list(type: .and).locale(.appLanguage))
   }
 
   /// Each part in the sheet: a section's questions and time, a written part's tasks.

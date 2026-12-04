@@ -748,8 +748,7 @@ private struct MockAreaSection: View {
     area.score.map { $0.high - $0.low } ?? 0
   }
 
-  /// Stacked at accessibility sizes: the dot and the figure, then the name, then the band across
-  /// the row.
+  /// Stacked at accessibility sizes: the name and the figure, then the band across the row.
   @ViewBuilder
   private func row(_ area: MockResult.Area) -> some View {
     let name = Text(area.name)
@@ -757,15 +756,10 @@ private struct MockAreaSection: View {
     Group {
       if isStacked {
         VStack(alignment: .leading, spacing: 8) {
-          HStack(spacing: 12) {
-            AreaDot(color: area.colorKey)
-              .layoutPart(.mark, words: false)
-            Spacer(minLength: 8)
-            figure(area)
-          }
-
           name
             .layoutPart(.label, text: name)
+
+          figure(area)
 
           if let score = area.score {
             BandScale(
@@ -774,9 +768,6 @@ private struct MockAreaSection: View {
         }
       } else {
         HStack(spacing: 12) {
-          AreaDot(color: area.colorKey)
-            .layoutPart(.mark, words: false)
-
           name
             .layoutPart(.label, text: name)
             .frame(maxWidth: .infinity, alignment: .leading)
