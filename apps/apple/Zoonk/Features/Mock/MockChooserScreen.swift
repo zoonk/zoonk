@@ -356,7 +356,8 @@ private struct MockChooser: View {
     if tests < 2 { shown.sections = nil }
 
     let longest = view.options.map(\.minutes).max() ?? option.minutes
-    let detail = optionDetail(shown)
+    let detail = [optionDetail(shown), OptionMarks.subjects(option)].compactMap { $0 }
+      .filter { !$0.isEmpty }.joinedFacts()
     let size = [
       MockLabels.size(option),
       MockLabels.duration(minutes: option.minutes),
@@ -463,15 +464,15 @@ private struct MockChooser: View {
 }
 
 /// Main's `OptionMarks`: what a mock covers after its name, each subject as its dot and a pen for
-/// a written part; VoiceOver hears them as a list. A one-subject mock is its subject's dot.
+/// a written part. They're only colors: the line under the option names them. A one-subject mock
+/// is its subject's dot.
 private struct OptionMarks: View {
   let option: MockOption
   let colors: [String: ExamAreaColor]
 
   var body: some View {
     let areas = option.kind == .area ? [] : option.areas
-    let written = !option.written.isEmpty || option.kind == .written
-    let said = spoken(areas: areas, written: written)
+    let written = Self.hasWritten(option)
 
     if option.kind == .area, let area = option.areas.first ?? option.area {
       AreaDot(color: colors[area])
@@ -487,26 +488,31 @@ private struct OptionMarks: View {
             .foregroundStyle(.mutedForeground)
         }
       }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(Text(said))
-      .accessibilityHidden(said.isEmpty)
+      .accessibilityHidden(true)
     }
   }
 
+  static func hasWritten(_ option: MockOption) -> Bool {
+    !option.written.isEmpty || option.kind == .written
+  }
+
+  /// Main's `useOptionSubjects`: the subjects an option asks, in words, for the line under its name.
   /// The written part's own name repeats the subjects, and a written option's name already says
-  /// it's the essay, so the pen is read as one word after them.
-  private func spoken(areas: [String], written: Bool) -> String {
+  /// it's the essay, so the pen is one word after them.
+  static func subjects(_ option: MockOption) -> String? {
+    let areas = option.kind == .area ? [] : option.areas
     let essay =
-      written && option.kind != .written
+      hasWritten(option) && option.kind != .written
       ? [
         String(
           localized: "an essay", table: "Mock",
           comment:
-            "Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”."
+            "After the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”."
         )
       ] : []
+    let parts = areas + essay
 
-    return (areas + essay).formatted(.list(type: .and))
+    return parts.isEmpty ? nil : parts.formatted(.list(type: .and).locale(.appLanguage))
   }
 }
 

@@ -248,8 +248,9 @@ struct MockResultView: View {
 
           skip
         } header: {
+          // "48% prepared" already says what it measures.
           if preparation != nil {
-            SectionTitle(MockPlanWords.preparation)
+            EmptyView()
           } else if moved != nil {
             SectionTitle(MockPlanWords.moved)
           } else {
@@ -1182,7 +1183,8 @@ private struct MockMovedTopics: View {
 }
 
 /// Main's `PreparationReadout` over its `PreparationMeter`: how prepared the learner is now, large,
-/// with the points it moved; the meter's lighter part is what this mock added.
+/// with the points it moved beside it as a day's end writes its gain, an arrow and the points; the
+/// meter's lighter part is what this mock added.
 private struct MockPreparationRow: View {
   let preparation: MockResult.Preparation
   var style = TypeStyle.momentReadout
@@ -1191,22 +1193,24 @@ private struct MockPreparationRow: View {
     let points = Int(((preparation.after - preparation.before) * 100).rounded())
 
     VStack(alignment: .leading, spacing: 12) {
-      HStack(alignment: .lastTextBaseline, spacing: 16) {
-        BigQuantity(
-          String(
-            localized: "\(percent(preparation.after)) prepared", table: "Mock",
-            comment: "How prepared the learner is for the exam, like “18% prepared”."),
-          style: style)
+      let figure = BigQuantity(
+        String(
+          localized: "\(percent(preparation.after)) prepared", table: "Mock",
+          comment: "How prepared the learner is for the exam, like “18% prepared”."),
+        style: style)
 
-        Spacer(minLength: 0)
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .lastTextBaseline, spacing: 12) {
+          figure
+          gain(points)
+        }
 
-        if points != 0 {
-          Text(points, format: .number.sign(strategy: .always()).locale(.appLanguage))
-            .typeStyle(.note.monospaced())
-            .foregroundStyle(points > 0 ? Color.successText : .mutedForeground)
-            .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 4) {
+          figure
+          gain(points)
         }
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
 
       GainMeter(
         before: min(preparation.before, preparation.after),
@@ -1223,6 +1227,20 @@ private struct MockPreparationRow: View {
         : Text(
           "Up from \(percent(preparation.before))", tableName: "Mock",
           comment: "Preparation went up from this percent"))
+  }
+
+  @ViewBuilder private func gain(_ points: Int) -> some View {
+    if points != 0 {
+      Label {
+        Text(abs(points), format: .number.locale(.appLanguage))
+      } icon: {
+        Image(systemName: points > 0 ? "arrow.up" : "arrow.down")
+      }
+      .typeStyle(.body.weight(.medium))
+      .monospacedDigit()
+      .foregroundStyle(points > 0 ? Color.successText : .mutedForeground)
+      .accessibilityHidden(true)
+    }
   }
 
   private func percent(_ share: Double) -> String {

@@ -143,7 +143,7 @@ struct PlanSummary: View {
         VStack(alignment: .leading, spacing: 8) {
           PhasesMeter(phases: phases)
 
-          let current = phases.first { $0.state == .current }
+          let current = phases.firstIndex { $0.state == .current }
 
           Group {
             if dynamicTypeSize.isAccessibilitySize {
@@ -161,7 +161,7 @@ struct PlanSummary: View {
               HStack(spacing: 12) {
                 if let current {
                   let name = phaseName(current)
-                  name.layoutPart(.label, text: name).lineLimit(1)
+                  name.layoutPart(.label, text: name)
                 }
                 Spacer(minLength: 0)
                 finishDayText(part: current == nil ? .label : .value)
@@ -179,26 +179,50 @@ struct PlanSummary: View {
       .accessibilityLabel(Text("Your path", tableName: "Plan"))
       .accessibilityValue(
         Text(
-          verbatim: [phases.first { $0.state == .current }?.label, finishDay].compactMap(\.self)
-            .joinedFacts()))
+          verbatim: [
+            phases.firstIndex { $0.state == .current }.map { String(localized: phaseCaption($0)) },
+            finishDay.map { _ in String(localized: Self.examDay) }, finishDay,
+          ].compactMap(\.self).joinedFacts()))
     } else {
       PhasesMeter(phases: phases)
     }
   }
 
-  private func phaseName(_ phase: PlanPhase) -> Text {
-    Text(verbatim: phase.label)
+  private static let examDay = LocalizedStringResource(
+    "Exam day", table: "Plan",
+    comment:
+      "Spoken before the exam's date under the plan's meter of phases, where a flag marks it.")
+
+  /// Main's caption under the meter: the phase at `index`, of how many, and its name.
+  private func phaseCaption(_ index: Int) -> LocalizedStringResource {
+    let phases = context.plan.meterPhases
+
+    return LocalizedStringResource(
+      "Phase \(index + 1) of \(phases.count): \(phases[index].label)", table: "Plan",
+      comment:
+        "Under the plan's meter of phases: which phase the learner is in, of how many, and its name."
+    )
+  }
+
+  private func phaseName(_ index: Int) -> Text {
+    Text(phaseCaption(index))
       .typeWeight(.medium, legibility: legibilityWeight)
       .foregroundStyle(Color(.foreground))
   }
 
+  /// The flag is the path's own mark for its end, so the date isn't read as the current phase's.
   @ViewBuilder private func finishDayText(part: LayoutPart) -> some View {
     if let day = finishDay {
       let text = Text(verbatim: day)
-      text
-        .layoutPart(part, text: text)
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
+
+      HStack(spacing: 4) {
+        Image(systemName: "flag")
+        text
+          .layoutPart(part, text: text)
+          .typeStyle(.data)
+      }
+      .foregroundStyle(.mutedForeground)
+      .fixedSize()
     }
   }
 
