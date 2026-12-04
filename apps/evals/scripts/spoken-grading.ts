@@ -149,9 +149,12 @@ function describe(label: string, graded: GradedRun[]) {
     return testCase?.flaggedWords.length === 0 && testCase.unscoredWords.length === 0;
   });
 
-  const wrongWords = heard.flatMap((run) => {
+  const wrongWords = answered.flatMap((run) => {
     const flagged = new Set(run.flagged.map((word) => bare(word)));
-    return [...labels(byId.get(run.id)).scoredWords].map((word) => flagged.has(word));
+
+    return [...labels(byId.get(run.id)).scoredWords].map(
+      (word) => !run.heardNothing && flagged.has(word),
+    );
   });
 
   const flaggedRightWords = heard.flatMap((run) => {
