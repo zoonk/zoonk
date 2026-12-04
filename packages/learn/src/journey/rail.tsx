@@ -111,6 +111,24 @@ export function findPlacePhase(phases: readonly PlanPhaseView[]): number | null 
   return places.length > 0 ? Math.min(...places) : null;
 }
 
+/**
+ * The row inside the phase under way that holds the learner's place: its lessons until they're
+ * done, then its next mock, then its Trickster; none once all of them are behind the learner.
+ */
+export function findPhaseEventPlace(
+  phase: Pick<PlanPhaseView, "checkpoint" | "lessonsDone" | "lessonsTotal" | "mocks">,
+): "checkpoint" | "lessons" | "mock" | null {
+  if (phase.lessonsDone < phase.lessonsTotal) {
+    return "lessons";
+  }
+
+  if (phase.mocks.nextDate) {
+    return "mock";
+  }
+
+  return phase.checkpoint && phase.checkpoint.state !== "done" ? "checkpoint" : null;
+}
+
 /** Null outside a path drawn as a rail, such as a phase's sheet, whose rows draw no line. */
 const RailContext = createContext<{ place: number | null } | null>(null);
 

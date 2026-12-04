@@ -33,6 +33,7 @@ import {
   PhaseNode,
   RailProvider,
   type RailState,
+  findPhaseEventPlace,
   findPlacePhase,
   railProps,
   usePhaseRail,
@@ -110,21 +111,33 @@ function PhaseSheetRow({
   );
 }
 
-/** The place: how far into the phase's lessons, opening them. */
-function LessonsRow({ links, phase }: { links: JourneyPathLinks; phase: PlanPhaseView }) {
+/** How far into the phase's lessons, opening them; the place until they're done. */
+function LessonsRow({
+  isPlace,
+  links,
+  phase,
+}: {
+  isPlace: boolean;
+  links: JourneyPathLinks;
+  phase: PlanPhaseView;
+}) {
   const t = useExtracted();
   const formatProgressShare = useFormatProgressShare();
 
   return (
     <Drawer>
       <DrawerTrigger
-        className={PATH_ROW_CLASS}
-        data-highlighted=""
+        className={cn(PATH_ROW_CLASS, !isPlace && "hover:bg-muted/70")}
+        data-highlighted={isPlace ? "" : undefined}
         data-slot="path-row"
-        {...railProps("place")}
+        {...railProps(isPlace ? "place" : "walked")}
       >
         <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-          <StatusMark label={t("Up next")} status="next" />
+          {isPlace ? (
+            <StatusMark label={t("Up next")} status="next" />
+          ) : (
+            <StatusMark label={t("Done")} status="done" />
+          )}
         </span>
         <PathRowBody
           value={
@@ -155,6 +168,7 @@ function CurrentPhase({
   phase: PlanPhaseView;
 }) {
   const { mocks, checkpoint } = phase;
+  const place = findPhaseEventPlace(phase);
 
   return (
     <Collapsible defaultOpen>
@@ -169,18 +183,25 @@ function CurrentPhase({
 
       <CollapsibleContent>
         <div className="flex flex-col" data-slot="path-nested">
-          <LessonsRow links={links} phase={phase} />
+          {phase.lessonsTotal > 0 && (
+            <LessonsRow isPlace={place === "lessons"} links={links} phase={phase} />
+          )}
           {mocks.nextDate && (
             <MockRow
               challengeHref={links.challenge}
               date={mocks.nextDate}
               examHref={links.exam}
               planItemId={mocks.nextPlanItemId ?? null}
-              rail="ahead"
+              rail={place === "mock" ? "place" : "ahead"}
             />
           )}
           {checkpoint && (
-            <CheckpointRow checkpoint={checkpoint} links={links} phase={phase} rail="ahead" />
+            <CheckpointRow
+              checkpoint={checkpoint}
+              links={links}
+              phase={phase}
+              rail={place === "checkpoint" ? "place" : "ahead"}
+            />
           )}
         </div>
       </CollapsibleContent>

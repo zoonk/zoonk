@@ -71,9 +71,16 @@ function EventRow({
   href: string | null;
   rail?: RailState | null;
 }) {
+  const highlighted = rail === "place" ? "" : undefined;
+
   if (!href) {
     return (
-      <div className={PATH_ROW_CLASS} data-slot="path-row" {...railProps(rail)}>
+      <div
+        className={PATH_ROW_CLASS}
+        data-highlighted={highlighted}
+        data-slot="path-row"
+        {...railProps(rail)}
+      >
         {children}
         <ListRowChevronSpace />
       </div>
@@ -81,7 +88,13 @@ function EventRow({
   }
 
   return (
-    <LearnLink className={EVENT_ROW_CLASS} data-slot="path-row" href={href} {...railProps(rail)}>
+    <LearnLink
+      className={EVENT_ROW_CLASS}
+      data-highlighted={highlighted}
+      data-slot="path-row"
+      href={href}
+      {...railProps(rail)}
+    >
       {children}
       <RowChevron />
     </LearnLink>
@@ -263,6 +276,7 @@ export function MockRow({
         "has-[a:hover]:bg-muted/70 has-[a:focus-visible]:ring-[3px]",
         "has-[a:focus-visible]:ring-ring/50",
       )}
+      data-highlighted={rail === "place" ? "" : undefined}
       data-slot="path-row"
       {...railProps(rail)}
     >
