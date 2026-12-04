@@ -2,7 +2,7 @@ import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goa
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
 import { LEVEL_TEST_OUT_PARAM } from "@/lib/placement-test/level-check-href";
-import { getGoalsCacheTag } from "@zoonk/core/cache/tags";
+import { getGoalsCacheTag, getLearnerModelCacheTag } from "@zoonk/core/cache/tags";
 import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
 import { getGoalPlan } from "@zoonk/core/plans/get-goal-plan";
 import { getSession } from "@zoonk/core/users/get-session";
@@ -33,7 +33,7 @@ async function readInitialLevelTest(goalId: string) {
   const session = await getSession();
 
   if (session) {
-    cacheTag(getGoalsCacheTag(session.user.id));
+    cacheTag(getGoalsCacheTag(session.user.id), getLearnerModelCacheTag(session.user.id));
   }
 
   return readLevelTestView(goalId);

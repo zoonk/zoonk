@@ -1,5 +1,5 @@
 import "server-only";
-import { getGoalsCacheTag } from "@zoonk/core/cache/tags";
+import { getGoalsCacheTag, getLearnerModelCacheTag } from "@zoonk/core/cache/tags";
 import { getGoalPlacement } from "@zoonk/core/learner/placement/get-goal-placement";
 import { getSession } from "@zoonk/core/users/get-session";
 import { type PlacementOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
@@ -16,7 +16,7 @@ export async function readInitialPlacement(goalId: string): Promise<PlacementOut
   const session = await getSession();
 
   if (session) {
-    cacheTag(getGoalsCacheTag(session.user.id));
+    cacheTag(getGoalsCacheTag(session.user.id), getLearnerModelCacheTag(session.user.id));
   }
 
   const result = await getGoalPlacement({ goalId });
