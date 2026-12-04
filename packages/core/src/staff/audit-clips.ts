@@ -1,7 +1,14 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma, sql } from "@zoonk/db";
-import { type StoredClip, isCleanClip, listenToClip, nextCheck } from "./_utils/listen-to-clip";
+import {
+  type Check,
+  type StoredClip,
+  listenToClip,
+  needsRevoice,
+  nextCheck,
+  withVerdict,
+} from "./_utils/listen-to-clip";
 import { CLIP_AUDIT, modelFromAuditKey } from "./clip-audit-jobs";
 import { targetsOf } from "./content-fixes/_utils/prepare-content-fix";
 import { contentFixChangesSchema } from "./content-fixes/contract";
@@ -98,15 +105,17 @@ export async function clipsToSkip(clips: StoredClip[]) {
 type Item = { jobId: string; targetId: string };
 
 async function finishAuditItem({
+  db = prisma,
   item,
   reason = null,
   status,
 }: {
+  db?: TransactionClient;
   item: Item;
   reason?: string | null;
   status: "clean" | "failed" | "flagged" | "skipped";
 }) {
-  await prisma.staffJobItem.updateMany({
+  await db.staffJobItem.updateMany({
     data: { reason, status },
     where: { ...item, status: "running" },
   });
@@ -128,10 +137,10 @@ function addItemCost({
 }
 
 /**
- * Runs the one check the recording still lacks and returns true, so the caller runs the next in a
- * new step; returns false once the item is finished.
+ * Runs one check, named by the caller so a replayed step never starts the other one, and returns
+ * true while the clip still needs its next check.
  */
-export async function auditClaimedClip(item: Item): Promise<boolean> {
+export async function auditClaimedClip(item: Item, check: Check): Promise<boolean> {
   const pending = await prisma.staffJobItem.findUnique({
     select: { job: { select: { key: true, kind: true } }, source: true },
     where: { jobId_targetId: item, status: "running" },
@@ -172,25 +181,40 @@ export async function auditClaimedClip(item: Item): Promise<boolean> {
     return false;
   }
 
-  return checkAndRecordClip({ audioUrl, clip, item });
+  return checkAndRecordClip({ audioUrl, check, clip, item });
 }
 
 async function checkAndRecordClip({
   audioUrl,
+  check,
   clip,
   item,
 }: {
   audioUrl: string;
+  check: Check;
   clip: StoredClip;
   item: Item;
 }): Promise<boolean> {
   const recording = { audioUrl, clipId: clip.id, unit: UNIT_KIND[clip.model] };
-  const where = { recording };
-  const current = await prisma.clipAudit.findUnique({ where });
-  const check = current ? nextCheck(current) : "added";
+  const current = await prisma.clipAudit.findUnique({ where: { recording } });
+  const next = nextCheck(current);
 
-  if (!check) {
-    await finishAuditItem({ item, status: current && isCleanClip(current) ? "clean" : "flagged" });
+  if (next === null) {
+    await finishAuditItem({ item, status: current && needsRevoice(current) ? "flagged" : "clean" });
+    return false;
+  }
+
+  if (next !== check) {
+    if (check === "added") {
+      return true;
+    }
+
+    await finishAuditItem({
+      item,
+      reason: "Its text changed while it was checked.",
+      status: "skipped",
+    });
+
     return false;
   }
 
@@ -226,6 +250,9 @@ async function checkAndRecordClip({
     throw new Error(result.entry.reason);
   }
 
+  const verdicts = withVerdict(current, result.verdict);
+  const done = nextCheck(verdicts) === null;
+
   await prisma.$transaction(async (db) => {
     const saved = await db.clipAudit.updateMany({
       data: { ...result.verdict, claimExpiresAt: new Date() },
@@ -237,9 +264,13 @@ async function checkAndRecordClip({
     }
 
     await addItemCost({ costUsd: result.costUsd, db, item });
+
+    if (done) {
+      await finishAuditItem({ db, item, status: needsRevoice(verdicts) ? "flagged" : "clean" });
+    }
   });
 
-  return true;
+  return !done;
 }
 
 export async function failClipAuditItem(item: Item, reason?: string) {

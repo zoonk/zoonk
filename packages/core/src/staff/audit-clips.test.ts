@@ -73,9 +73,8 @@ async function makeJob(words: Awaited<ReturnType<typeof wordFixture>>[]) {
 }
 
 async function auditUntilDone(item: { jobId: string; targetId: string }) {
-  // oxlint-disable-next-line no-await-in-loop -- Each check runs after the one before, as the lane runs them.
-  while (await auditClaimedClip(item)) {
-    // Runs the clip's next check.
+  if (await auditClaimedClip(item, "added")) {
+    await auditClaimedClip(item, "reading");
   }
 }
 
@@ -227,6 +226,8 @@ describe("clip audit jobs", () => {
     ownedJobs.push(spent.id);
 
     await expect(startClipAudit(input)).resolves.toMatchObject({ status: "limited" });
+    await prisma.staffJob.update({ data: { reserved: 39_999 }, where: { id: spent.id } });
+    await expect(startClipAudit(input)).resolves.toMatchObject({ status: "limited" });
 
     await expect(
       prisma.staffJob.count({ where: { endedAt: null, kind: "clipAudit" } }),
@@ -267,9 +268,14 @@ describe("clip audit jobs", () => {
     const listening = Promise.withResolvers<null>();
 
     const result = {
-      data: { added: "speech", heard: "living in town" } as const,
+      data: { added: "none", heard: "living in" } as const,
       provenance: { costUsd: 0.014 } as never,
     };
+
+    hearReading.mockResolvedValueOnce({
+      data: { heard: "ˈlɪvɪŋ taʊn", reading: "otherWords" },
+      provenance: { costUsd: 0.01 } as never,
+    });
 
     listen.mockImplementationOnce(async () => {
       listening.resolve(null);
@@ -281,12 +287,14 @@ describe("clip audit jobs", () => {
     await expect(claimNextStaffJobItem({ jobId, lane: 0 })).resolves.toBe(word.id);
     await expect(claimNextStaffJobItem({ jobId, lane: 1 })).resolves.toBeNull();
 
-    const first = auditClaimedClip(item);
+    const first = auditClaimedClip(item, "added");
     await listening.promise;
-    await expect(auditClaimedClip(item)).rejects.toThrow("holds this recording");
+    await expect(auditClaimedClip(item, "added")).rejects.toThrow("holds this recording");
     paused.resolve(null);
     await expect(first).resolves.toBe(true);
-    await auditUntilDone(item);
+    await expect(auditClaimedClip(item, "added")).resolves.toBe(true);
+    await expect(auditClaimedClip(item, "reading")).resolves.toBe(false);
+    await expect(auditClaimedClip(item, "reading")).resolves.toBe(false);
 
     await endStaffJob(jobId);
 
@@ -362,9 +370,7 @@ describe("clip audit jobs", () => {
     await expect(readClipAuditProposal({ jobId, page: 1 })).resolves.toMatchObject({
       proposal: { fixes: [{ changes: [{ id: flagged.id, model: "Word", revoice: true }] }] },
       unchecked: [{ id: failed.id, reason: "Listen failed." }],
-      unsupported: [
-        { heard: "Extra sound", id: unsupported.id, reading: "right", readingHeard: "ˈlɪvɪŋ ɪn" },
-      ],
+      unsupported: [{ heard: "Extra sound", id: unsupported.id, reading: null }],
     });
 
     await prisma.word.update({
@@ -376,6 +382,42 @@ describe("clip audit jobs", () => {
       proposal: { fixes: [] },
       stale: [{ id: flagged.id }],
     });
+  });
+
+  it("proposes a clip whose ending was flagged before the reading check existed", async () => {
+    const word = await wordFixture();
+    const jobId = await makeJob([word]);
+
+    await prisma.clipAudit.create({
+      data: {
+        added: "speech",
+        audioUrl: word.audioUrl!,
+        claimExpiresAt: old,
+        clipId: word.id,
+        heard: "living in town",
+        unit: "word",
+      },
+    });
+
+    await prisma.staffJobItem.updateMany({ data: { status: "flagged" }, where: { jobId } });
+    await endStaffJob(jobId);
+
+    await expect(readClipAuditProposal({ jobId, page: 1 })).resolves.toMatchObject({
+      proposal: { fixes: [{ changes: [{ id: word.id, model: "Word", revoice: true }] }] },
+      stale: [],
+    });
+
+    const rerun = await makeJob([word]);
+    await runItem(rerun);
+
+    await expect(
+      prisma.staffJobItem.findUnique({
+        where: { jobId_targetId: { jobId: rerun, targetId: word.id } },
+      }),
+    ).resolves.toMatchObject({ costUsd: null, status: "flagged" });
+
+    expect(listen).not.toHaveBeenCalled();
+    expect(hearReading).not.toHaveBeenCalled();
   });
 
   it("skips a replaced recording and honors pending and rejected revoice fixes at claim time", async () => {

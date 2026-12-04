@@ -96,23 +96,31 @@ const CHECKS: Record<"added" | "reading", Listen> = {
   },
 };
 
-type Check = keyof typeof CHECKS;
+export type Check = keyof typeof CHECKS;
 
 type Verdicts = {
   added: ClipEndingCheck["added"] | null;
   reading: ClipReadingCheck["reading"] | null;
 };
 
+export function needsRevoice({ added, reading }: Verdicts) {
+  return (added !== null && added !== "none") || (reading !== null && reading !== "right");
+}
+
+/** A clip that already needs a new recording skips its other check. */
 export function nextCheck(audit: Verdicts | null): Check | null {
   if (!audit?.added) {
     return "added";
   }
 
-  return audit.reading ? null : "reading";
+  return audit.reading || needsRevoice(audit) ? null : "reading";
 }
 
-export function isCleanClip({ added, reading }: Verdicts) {
-  return added === "none" && reading === "right";
+export function withVerdict(audit: Verdicts | null, verdict: Verdict): Verdicts {
+  return {
+    added: "added" in verdict ? verdict.added : (audit?.added ?? null),
+    reading: "reading" in verdict ? verdict.reading : (audit?.reading ?? null),
+  };
 }
 
 export async function listenToClip({
@@ -163,9 +171,5 @@ export async function listenToClip({
     });
   }
 
-  return {
-    costUsd: listen.data.costUsd,
-    status: "heard",
-    verdict: listen.data.verdict,
-  } as const;
+  return { costUsd: listen.data.costUsd, status: "heard", verdict: listen.data.verdict } as const;
 }

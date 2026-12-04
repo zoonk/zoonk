@@ -470,6 +470,17 @@ describe("word and sentence fixes", () => {
     const { sentence } = await languageLessonFixture({ sentenceText: "The rent is 12 dollars" });
     await prisma.sentence.update({ data: clip, where: { id: sentence.id } });
 
+    await prisma.clipAudit.create({
+      data: {
+        added: "none",
+        audioUrl: clip.audioUrl,
+        claimExpiresAt: new Date(),
+        clipId: sentence.id,
+        reading: "otherWords",
+        unit: "sentence",
+      },
+    });
+
     await signInProposer();
 
     const fix = await proposeFix({
@@ -496,6 +507,8 @@ describe("word and sentence fixes", () => {
     await expect(
       prisma.sentence.findUniqueOrThrow({ where: { id: sentence.id } }),
     ).resolves.toMatchObject({ ...clip, sentence: "The rent is twelve dollars" });
+
+    await expect(prisma.clipAudit.count({ where: { clipId: sentence.id } })).resolves.toBe(0);
 
     await signInProposer();
     const revert = await revertFix({ fixId: fix.id, reason: "Put it back." });

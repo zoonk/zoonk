@@ -11,10 +11,13 @@ export async function claimClipStep(input: { jobId: string; lane: number }) {
   return claimNextStaffJobItem(input);
 }
 
-export async function auditClipStep(item: { jobId: string; targetId: string }) {
+export async function auditClipStep(
+  item: { jobId: string; targetId: string },
+  check: "added" | "reading",
+) {
   "use step";
 
-  return auditClaimedClip(item);
+  return auditClaimedClip(item, check);
 }
 
 export async function failClipStep(item: { jobId: string; targetId: string }) {

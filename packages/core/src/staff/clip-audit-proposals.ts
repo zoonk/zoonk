@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { z } from "zod";
-import { isCleanClip } from "./_utils/listen-to-clip";
+import { needsRevoice } from "./_utils/listen-to-clip";
 import { clipsToSkip, readAuditClips } from "./audit-clips";
 import { CLIP_AUDIT, clipAuditJobSchema, modelFromAuditKey } from "./clip-audit-jobs";
 import { MAX_BATCH_FIXES } from "./content-fixes/batches";
@@ -83,9 +83,8 @@ export function readClipAuditProposal(input: unknown) {
           !clip ||
           clip.audio.audioUrl !== source ||
           skip.has(targetId) ||
-          !audit?.added ||
-          !audit.reading ||
-          isCleanClip(audit)
+          !audit ||
+          !needsRevoice(audit)
         ) {
           stale.push({ id: targetId, model });
         } else if (isTTSSupportedLanguage(clip.language)) {

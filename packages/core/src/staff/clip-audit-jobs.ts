@@ -14,7 +14,7 @@ import { staffRead } from "./read";
 
 export const CLIP_AUDIT = "clipAudit";
 const CLIP_AUDIT_LANES = 24;
-const CLIPS_PER_DAY = 40_000;
+const CHECKS_PER_DAY = 40_000;
 
 const startSchema = z.strictObject({
   cutoff: z.union([z.iso.datetime({ offset: true }), z.iso.date()]),
@@ -49,11 +49,13 @@ async function reserveClips({
     where: { createdAt: { gte: since }, kind: CLIP_AUDIT },
   });
 
-  const remaining = CLIPS_PER_DAY - (_sum.reserved ?? 0);
+  const remaining = CHECKS_PER_DAY - (_sum.reserved ?? 0);
 
   const [result] = await db.$queryRaw<{ reserved: number }[]>(sql`
     WITH candidates AS MATERIALIZED (
-      SELECT clip.id, clip.audio_url, audit.added IS NULL OR audit.reading IS NULL AS unchecked
+      SELECT clip.id, clip.audio_url,
+        (audit.added IS NULL)::int
+          + (audit.reading IS NULL AND COALESCE(audit.added, 'none') = 'none')::int AS checks
       FROM ${TABLE[model]} AS clip
       JOIN organizations AS org ON org.id = clip.organization_id
       LEFT JOIN clip_ending_audits AS audit
@@ -62,7 +64,7 @@ async function reserveClips({
       WHERE org.slug = ${AI_ORG_SLUG} AND clip.audio_url IS NOT NULL
         AND (clip.audio_generated_at IS NULL OR clip.audio_generated_at < ${before})
     ), reservation AS (
-      SELECT count(*) FILTER (WHERE unchecked)::int AS reserved FROM candidates
+      SELECT COALESCE(sum(checks), 0)::int AS reserved FROM candidates
     ), inserted AS (
       INSERT INTO staff_job_items (job_id, target_id, position, source)
       SELECT ${jobId}::uuid, id, row_number() OVER (ORDER BY id), audio_url FROM candidates
