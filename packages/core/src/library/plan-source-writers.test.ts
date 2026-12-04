@@ -31,8 +31,10 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
+import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockAdminSession } from "../_test-utils/mock-session";
+import { approvalFor } from "../_test-utils/staff-approval";
 import {
   ENGLISH,
   LANGUAGES,
@@ -1668,6 +1670,11 @@ async function graphResetCase(): Promise<WriterCase> {
   const plan = await examPlan(blueprint.id);
 
   mockAdminSession(admin.id);
+  const key = await passkeyFixture(admin.id);
+
+  const approval = await approvalFor(key, (signed) =>
+    resetExamSkillGraphForAdmin({ approval: signed, examBlueprintId: blueprint.id }),
+  );
 
   return {
     expectWritten: () =>
@@ -1676,7 +1683,7 @@ async function graphResetCase(): Promise<WriterCase> {
       ).resolves.toBeNull(),
     plan,
     root: blueprintRoot(blueprint.id),
-    write: () => resetExamSkillGraphForAdmin({ examBlueprintId: blueprint.id }),
+    write: () => resetExamSkillGraphForAdmin({ approval, examBlueprintId: blueprint.id }),
   };
 }
 

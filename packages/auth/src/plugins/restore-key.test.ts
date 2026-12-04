@@ -406,13 +406,15 @@ describe(restoreKeyPlugin, () => {
     const [admin, learner] = await Promise.all([signUp(), signUp()]);
     await prisma.user.update({ data: { role: "admin" }, where: { id: admin.userId } });
 
-    const impersonation = await post({
-      body: { userId: learner.userId },
-      path: "/admin/impersonate-user",
-      token: admin.token,
+    const { token } = await prisma.session.create({
+      data: {
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        impersonatedBy: admin.userId,
+        token: randomUUID(),
+        userId: learner.userId,
+      },
     });
 
-    const { token } = (impersonation.body as { session: { token: string } }).session;
     const key = makeRestoreKey();
 
     await expect(register({ key, token })).resolves.toMatchObject({

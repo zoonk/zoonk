@@ -8,8 +8,13 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
-import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
-import { getFreshnessCommandAccess } from "./freshness-access";
+import { mockSession } from "../../_test-utils/mock-session";
+import {
+  approvalFor,
+  signInStaffWithPasskey,
+  withApproval,
+} from "../../_test-utils/staff-approval";
+import { approveFreshnessCommand } from "./freshness-access";
 import { getResearchAccess } from "./research-access";
 
 async function privateSourceFixture(ownerId: string) {
@@ -85,29 +90,54 @@ describe(getResearchAccess, () => {
   });
 });
 
-describe(getFreshnessCommandAccess, () => {
+describe(approveFreshnessCommand, () => {
   beforeEach(() => {
     mockSession(null);
   });
 
-  it("lets only admins check an exam now or stop its checks", async () => {
-    const [admin, learner] = await Promise.all([userFixture({ role: "admin" }), userFixture()]);
+  it("lets only staff who approve it with their passkey check an exam now", async () => {
+    const learner = await userFixture();
     const blueprint = await examBlueprintFixture();
     const target = { examBlueprintId: blueprint.id, kind: "exam" as const };
+    const checkNow = { command: "checkNow" as const, target };
 
-    await expect(getFreshnessCommandAccess(target)).resolves.toBe("unauthorized");
+    await expect(approveFreshnessCommand(checkNow)).resolves.toStrictEqual({
+      status: "unauthorized",
+    });
 
     mockSession(learner.id);
-    await expect(getFreshnessCommandAccess(target)).resolves.toBe("forbidden");
+    await expect(approveFreshnessCommand(checkNow)).resolves.toStrictEqual({ status: "forbidden" });
 
-    mockAdminSession(admin.id);
-    await expect(getFreshnessCommandAccess(target)).resolves.toBe("ready");
+    const { key } = await signInStaffWithPasskey();
+
+    await expect(approveFreshnessCommand(checkNow)).resolves.toMatchObject({
+      status: "approvalNeeded",
+    });
+
+    const approved = (command: Parameters<typeof approveFreshnessCommand>[0]) =>
+      withApproval(key, (approval) => approveFreshnessCommand({ ...command, approval }));
+
+    await expect(approved(checkNow)).resolves.toStrictEqual({ status: "ready" });
 
     await expect(
-      getFreshnessCommandAccess({ kind: "source", sourceId: randomUUID() }),
-    ).resolves.toBe("notFound");
+      approved({ command: "checkNow", target: { kind: "source", sourceId: randomUUID() } }),
+    ).resolves.toStrictEqual({ status: "notFound" });
 
     await prisma.examBlueprint.delete({ where: { id: blueprint.id } });
-    await expect(getFreshnessCommandAccess(target)).resolves.toBe("notFound");
+    await expect(approved(checkNow)).resolves.toStrictEqual({ status: "notFound" });
+  });
+
+  it("refuses a signature for one command on another", async () => {
+    const blueprint = await examBlueprintFixture();
+    const target = { examBlueprintId: blueprint.id, kind: "exam" as const };
+    const { key } = await signInStaffWithPasskey();
+
+    const stop = await approvalFor(key, (approval) =>
+      approveFreshnessCommand({ approval, command: "stop", target }),
+    );
+
+    await expect(
+      approveFreshnessCommand({ approval: stop, command: "readAgain", target }),
+    ).resolves.toStrictEqual({ status: "approvalRefused" });
   });
 });

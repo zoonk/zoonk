@@ -58,6 +58,23 @@ const KINDS = [
     label: "No read recorded: run pnpm pr:media tiles, read, then pnpm pr:media read",
     summary: "with no read",
   },
+  {
+    kind: "unscanned",
+    label:
+      "Phone picture read without the scan: run pnpm pr:media tiles, answer the scan, then pnpm pr:media read --scan",
+    summary: "read without the scan",
+  },
+  {
+    kind: "no-sketch",
+    label:
+      "New screen with no sketch: draw it with pnpm design:sketch, then pnpm pr:media sketch <sketch.png> <picture>",
+    summary: "new screens with no sketch",
+  },
+  {
+    kind: "sketch-not-shown",
+    label: "New screen shown without its sketch: show the sketch in the body beside it",
+    summary: "shown without their sketch",
+  },
   { kind: "finding", label: "Unresolved finding from the read", summary: "unresolved findings" },
   {
     kind: "fixed-not-retaken",

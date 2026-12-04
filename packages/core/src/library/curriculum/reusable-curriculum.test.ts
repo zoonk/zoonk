@@ -16,7 +16,9 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
+import { withApproval } from "../../_test-utils/staff-approval";
 import { loadCourseOutline, plansFromCourseOutline } from "../../goals/_utils/course-outline";
 import { createGoalPlan } from "../../plans/create-goal-plan";
 import { findBeyondNoticeSkillIds } from "../../plans/planner/beyond-notice-skills";
@@ -846,9 +848,12 @@ describe(resetExamSkillGraphForAdmin, () => {
     await expect(findReusableCurriculum({ inputs, scope: SHARED })).resolves.not.toBeNull();
 
     mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
 
     await expect(
-      resetExamSkillGraphForAdmin({ examBlueprintId: blueprint.id }),
+      withApproval(key, (approval) =>
+        resetExamSkillGraphForAdmin({ approval, examBlueprintId: blueprint.id }),
+      ),
     ).resolves.toStrictEqual({ status: "reset" });
 
     await expect(findReusableCurriculum({ inputs, scope: SHARED })).resolves.toBeNull();

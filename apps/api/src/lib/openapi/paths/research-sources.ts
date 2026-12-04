@@ -32,6 +32,7 @@ import {
   unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
+import { staffApprovalResponses } from "../schemas/staff-approval";
 import {
   AUTHENTICATED_SECURITY,
   OPTIONAL_AUTHENTICATION_SECURITY,
@@ -72,12 +73,11 @@ export const researchSourcePaths = {
         },
         "400": validationErrorResponse,
         "401": unauthorizedResponse,
-        "403": forbiddenResponse,
         "404": notFoundResponse,
+        ...staffApprovalResponses,
       },
       security: AUTHENTICATED_SECURITY,
-      summary:
-        "Check an exam or source now, read an exam's notice again, or stop its checks (admins)",
+      summary: "Check an exam or source now, read an exam's notice again, or stop checks (staff)",
       tags: TAGS,
     },
   },

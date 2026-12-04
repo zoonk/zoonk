@@ -1,10 +1,12 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { staffApprovalField } from "./staff-approval";
 
 const MAX_PROVENANCE_LENGTH = 200;
 
 export const lessonRegenerationRequestSchema = z
   .object({
+    approval: staffApprovalField,
     model: z
       .string()
       .trim()

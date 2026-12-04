@@ -1,4 +1,5 @@
 import "server-only";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import {
   type LearnerSkill,
   type Lesson,
@@ -14,7 +15,8 @@ import {
   getLibraryLessonCacheTag,
   getSkillCacheTag,
 } from "../../cache/tags";
-import { getAdminAccess } from "../../users/get-admin-access";
+import { approveStaffWrite } from "../../staff/staff-write-approval";
+import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { writePlanInputs } from "../_utils/plan-input-write";
 import { getSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { findSurvivingSkill } from "./_utils/find-surviving-skill";
@@ -226,16 +228,21 @@ async function mergeInto(pair: SkillPair) {
 }
 
 export async function mergeSkillForAdmin({
+  approval,
   duplicateId,
   survivorId,
 }: {
+  approval?: PasskeyAssertion;
   duplicateId: string;
   survivorId: string;
-}): Promise<SkillMergeResult> {
-  const access = await getAdminAccess();
+}): Promise<SkillMergeResult | StaffWriteHold> {
+  const gate = await approveStaffWrite({
+    approval,
+    write: { duplicateId, kind: "mergeSkill", survivorId },
+  });
 
-  if (access !== "ready") {
-    return { status: access };
+  if (gate.status !== "ready") {
+    return gate;
   }
 
   if (!isUuid(duplicateId) || !isUuid(survivorId)) {

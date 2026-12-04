@@ -1,5 +1,6 @@
 import "server-only";
 import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { findExamSpeakingSetup } from "../../../language/exam-speaking/_utils/exam-speaking-setup";
 import { loadGoalSkillIds } from "../../../learner/_utils/goal-skill-graph";
 import { type SavedPlan } from "../../../learner/facts/saved-plan";
@@ -165,11 +166,15 @@ export async function findRunningAnytimeMock({
   return active.find((mock) => !hasStoredTimeRunOutAway({ mock, now })) ?? null;
 }
 
-export async function loadMockSkillIds(goalId: string): Promise<string[]> {
-  const [plan, lessonSkillIds] = await Promise.all([
-    prisma.plan.findUnique({ select: { graph: true }, where: { goalId } }),
-    loadGoalSkillIds(goalId),
-  ]);
+export async function loadMockSkillIds(
+  goalId: string,
+  client: TransactionClient = prisma,
+): Promise<string[]> {
+  const [plan, lessonSkillIds] = await readDatabaseFacts(
+    client,
+    () => client.plan.findUnique({ select: { graph: true }, where: { goalId } }),
+    () => loadGoalSkillIds(goalId, client),
+  );
 
   const graphSkillIds = parsePlanGraph(plan?.graph).skills.map((skill) => skill.skillId);
   return [...new Set([...graphSkillIds, ...lessonSkillIds])];

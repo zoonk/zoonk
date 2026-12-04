@@ -1,30 +1,17 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
+import { readApproval } from "@/lib/staff-approval";
+import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
+import { unbanUserForAdmin } from "@zoonk/core/staff/user-account-writes";
 import { parseFormField } from "@zoonk/utils/form";
-import { revalidatePath } from "next/cache";
+import { userWriteOutcome } from "./user-write-outcome";
 
-export async function unbanUserAction(formData: FormData) {
+export async function unbanUserAction(formData: FormData): Promise<StaffWriteOutcome> {
   await assertAdmin();
 
-  const userId = parseFormField(formData, "userId");
+  const userId = parseFormField(formData, "userId") ?? "";
+  const result = await unbanUserForAdmin({ approval: readApproval(formData), userId });
 
-  if (!userId) {
-    throw new Error("Invalid user ID");
-  }
-
-  const { error } = await safeAsync(() =>
-    prisma.user.update({
-      data: { banExpires: null, banReason: null, banned: false },
-      where: { OR: [{ role: { not: "admin" } }, { role: null }], id: userId },
-    }),
-  );
-
-  if (error) {
-    throw error;
-  }
-
-  revalidatePath(`/users/${userId}`);
+  return userWriteOutcome({ result, userId });
 }

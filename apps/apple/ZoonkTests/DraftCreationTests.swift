@@ -113,18 +113,12 @@ final class DraftCreationTests: XCTestCase {
     _ page: Page, cards: [String: Resource<OnboardingDraft>], store: OnboardingStore,
     router: AppRouter
   ) throws -> UIWindow {
-    let scene = try XCTUnwrap(
-      UIApplication.shared.connectedScenes.first { $0 is UIWindowScene } as? UIWindowScene)
-    let window = UIWindow(windowScene: scene)
-    window.rootViewController = UIHostingController(
-      rootView: DraftHost(page: page, cards: cards)
+    try show(
+      DraftHost(page: page, cards: cards)
         .environment(store)
         .environment(router)
         .environment(session)
         .zoonkStyles())
-    window.makeKeyAndVisible()
-    addTeardownBlock { window.isHidden = true }
-    return window
   }
 
   private static func hidesBack(in window: UIWindow) -> Bool? {

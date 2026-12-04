@@ -1,7 +1,8 @@
 "use server";
 
-import { postAdminApi } from "@/lib/admin-api";
 import { assertAdmin } from "@/lib/admin-guard";
+import { postStaffWrite } from "@/lib/staff-approval";
+import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidatePath } from "next/cache";
@@ -10,7 +11,7 @@ type FreshnessCommand = "checkNow" | "readAgain" | "stop";
 export type FreshnessTargetKind = "exam" | "source";
 type FreshnessResult = "started" | "stopped";
 
-type FreshnessCommandResult = { error: string | null; result: FreshnessResult | null };
+type FreshnessCommandResult = StaffWriteOutcome & { result: FreshnessResult | null };
 
 function parseCommand(value: string | null): FreshnessCommand | null {
   return value === "checkNow" || value === "readAgain" || value === "stop" ? value : null;
@@ -49,19 +50,25 @@ export async function sendFreshnessCommandAction(
   const target = buildTarget({ id: targetId, kind: targetKind });
 
   if (!(command && target)) {
-    return { error: "Invalid freshness command.", result: null };
+    return { approval: null, error: "Invalid freshness command.", result: null };
   }
 
-  const response = await postAdminApi({
+  const { held, response } = await postStaffWrite({
     body: { command, target },
+    formData,
     path: "/v1/freshness/commands",
     sessionToken: session.session.token,
   });
+
+  if (held) {
+    return { ...held, result: null };
+  }
 
   const result = response.ok ? readResult(response.data) : null;
 
   if (!result) {
     return {
+      approval: null,
       error: "Could not reach the API. Check that it is running and try again.",
       result: null,
     };
@@ -69,5 +76,5 @@ export async function sendFreshnessCommandAction(
 
   revalidatePath(target.kind === "exam" ? `/exams/${targetId}` : `/sources/${targetId}`);
 
-  return { error: null, result };
+  return { approval: null, error: null, result };
 }

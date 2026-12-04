@@ -1,5 +1,10 @@
 import { request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
+import { z } from "zod";
+import {
+  passkeyFixture,
+  signApproval,
+} from "../../../../packages/auth/src/passkeys/_test-utils/passkey-authenticator";
 import { guestSessionResponseSchema } from "../../src/lib/openapi/schemas/guests";
 import { createAuthenticatedApiContext } from "./auth";
 import { readBody } from "./response";
@@ -23,15 +28,41 @@ export async function createBearerLearner({
   return { api: await createBearerContext({ baseURL, token }), userId: user.id };
 }
 
-export async function createBearerAdmin({ baseURL, prefix }: { baseURL: string; prefix: string }) {
+const APPROVAL_REQUIRED = 428;
+
+const approvalRequiredSchema = z.object({
+  options: z.object({ challenge: z.string(), rpId: z.string() }),
+});
+
+/**
+ * Staff with a passkey, and their high-impact writes sent as Admin sends them: once for the
+ * challenge, then again with their passkey's signature.
+ */
+export async function createBearerStaff({ baseURL, prefix }: { baseURL: string; prefix: string }) {
   const { apiContext, token, user } = await createAuthenticatedApiContext({ baseURL, prefix });
 
-  await Promise.all([
+  const [key] = await Promise.all([
+    passkeyFixture(user.id),
     prisma.user.update({ data: { role: "admin" }, where: { id: user.id } }),
     apiContext.dispose(),
   ]);
 
-  return createBearerContext({ baseURL, token });
+  const api = await createBearerContext({ baseURL, token });
+
+  async function postApproved(path: string, data: Record<string, unknown> = {}) {
+    const first = await api.post(path, { data });
+
+    if (first.status() !== APPROVAL_REQUIRED) {
+      return first;
+    }
+
+    const { options } = approvalRequiredSchema.parse(await first.json());
+    const approval = signApproval({ challenge: options.challenge, key, rpId: options.rpId });
+
+    return api.post(path, { data: { ...data, approval } });
+  }
+
+  return { api, postApproved };
 }
 
 export async function createGuest(baseURL: string) {

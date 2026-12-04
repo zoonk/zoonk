@@ -4,7 +4,9 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
+import { withApproval } from "../../_test-utils/staff-approval";
 import { pullLessonsForRegeneration } from "./regenerate-lessons";
 
 async function writtenLessonFixture({
@@ -49,11 +51,19 @@ describe(pullLessonsForRegeneration, () => {
     ]);
 
     mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
 
-    await expect(pullLessonsForRegeneration({ promptVersion })).resolves.toStrictEqual({
-      lessonIds: [matching.id],
-      status: "pulled",
+    await expect(pullLessonsForRegeneration({ promptVersion })).resolves.toMatchObject({
+      status: "approvalNeeded",
     });
+
+    await expect(
+      prisma.lesson.findUniqueOrThrow({ where: { id: matching.id } }),
+    ).resolves.toMatchObject({ contentStatus: "completed" });
+
+    await expect(
+      withApproval(key, (approval) => pullLessonsForRegeneration({ approval, promptVersion })),
+    ).resolves.toStrictEqual({ lessonIds: [matching.id], status: "pulled" });
 
     const lessons = await prisma.lesson.findMany({
       select: { contentStatus: true, id: true },
@@ -82,8 +92,11 @@ describe(pullLessonsForRegeneration, () => {
     await libraryStepFixture({ lessonId: explanation.id, model, position: 0 });
 
     mockAdminSession(admin.id);
+    const key = await passkeyFixture(admin.id);
 
-    const result = await pullLessonsForRegeneration({ model });
+    const result = await withApproval(key, (approval) =>
+      pullLessonsForRegeneration({ approval, model }),
+    );
 
     expect(result.status).toBe("pulled");
 
@@ -96,7 +109,7 @@ describe(pullLessonsForRegeneration, () => {
     ).resolves.toMatchObject({ contentStatus: "completed" });
   });
 
-  it("requires an admin and a filter", async () => {
+  it("requires staff, a filter and a passkey approval of that filter", async () => {
     const [admin, learner] = await Promise.all([userFixture({ role: "admin" }), userFixture()]);
 
     mockSession(null);

@@ -3,6 +3,7 @@ import { createPasskeyApprovalOptions, verifyPasskeyApproval } from "./passkey-a
 import { type PasskeyApprovalOptions, type PasskeyAssertion } from "./passkey-approval-contract";
 import { type PasskeyChange } from "./passkey-change-contract";
 import { PASSKEY_REGISTRATION_ORIGIN } from "./relying-party";
+import { storeSingleUseValue, takeSingleUseValue } from "./single-use-values";
 
 /** Long enough to confirm with one passkey and then create the next one. */
 const CONFIRMATION_MS = 300_000;
@@ -28,30 +29,6 @@ function confirmationKey({ sessionId, userId }: Owner, step: ConfirmedStep): str
   return `passkey-change:${userId}:${sessionId}:${step}`;
 }
 
-function store({ identifier, value }: { identifier: string; value: string }) {
-  return prisma.$transaction([
-    prisma.verification.deleteMany({ where: { identifier } }),
-    prisma.verification.create({
-      data: { expiresAt: new Date(Date.now() + CONFIRMATION_MS), identifier, value },
-    }),
-  ]);
-}
-
-/** Takes the stored value so nothing else can use it; null when there's none or it expired. */
-async function take(identifier: string): Promise<string | null> {
-  const stored = await prisma.verification.findFirst({
-    select: { id: true, value: true },
-    where: { expiresAt: { gt: new Date() }, identifier },
-  });
-
-  if (!stored) {
-    return null;
-  }
-
-  const { count } = await prisma.verification.deleteMany({ where: { id: stored.id } });
-  return count === 1 ? stored.value : null;
-}
-
 /**
  * Starts confirming a change to `userId`'s passkeys: one of their existing passkeys signs a
  * single-use challenge with user verification. Null when they have none, since an account's first
@@ -64,7 +41,11 @@ export async function createPasskeyChangeOptions({
   const options = await createPasskeyApprovalOptions(owner.userId);
 
   if (options) {
-    await store({ identifier: challengeKey(owner, toStep(change)), value: options.challenge });
+    await storeSingleUseValue({
+      identifier: challengeKey(owner, toStep(change)),
+      ttlMs: CONFIRMATION_MS,
+      value: options.challenge,
+    });
   }
 
   return options;
@@ -80,7 +61,7 @@ export async function confirmPasskeyChange({
   ...owner
 }: Owner & { assertion: PasskeyAssertion; change: PasskeyChange }): Promise<boolean> {
   const step = toStep(change);
-  const expectedChallenge = await take(challengeKey(owner, step));
+  const expectedChallenge = await takeSingleUseValue(challengeKey(owner, step));
 
   if (!expectedChallenge) {
     return false;
@@ -94,7 +75,11 @@ export async function confirmPasskeyChange({
   });
 
   if (verified) {
-    await store({ identifier: confirmationKey(owner, step), value: step });
+    await storeSingleUseValue({
+      identifier: confirmationKey(owner, step),
+      ttlMs: CONFIRMATION_MS,
+      value: step,
+    });
   }
 
   return verified;
@@ -116,10 +101,14 @@ export async function spendPasskeyConfirmation({
     return true;
   }
 
-  const confirmed = await take(confirmationKey(owner, step));
+  const confirmed = await takeSingleUseValue(confirmationKey(owner, step));
 
   if (confirmed && step === "add") {
-    await store({ identifier: confirmationKey(owner, "register"), value: "register" });
+    await storeSingleUseValue({
+      identifier: confirmationKey(owner, "register"),
+      ttlMs: CONFIRMATION_MS,
+      value: "register",
+    });
   }
 
   return confirmed !== null;

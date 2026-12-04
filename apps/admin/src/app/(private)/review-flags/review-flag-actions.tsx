@@ -1,6 +1,7 @@
 "use client";
 
 import { AdminActionSubmitButton } from "@/components/admin-action-submit-button";
+import { submitWithPasskey } from "@/lib/submit-with-passkey";
 import { useAdminActionState } from "@/lib/use-admin-action-state";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { CheckIcon, RefreshCwIcon } from "lucide-react";
@@ -31,7 +32,9 @@ function sayingWhatItDid(action: ReviewFlagAction): ReviewFlagAction {
 
 export function ReviewFlagActions({ flagId }: { flagId: string }) {
   const [, rewriteAction] = useAdminActionState({
-    action: sayingWhatItDid(rewriteReviewFlagAction),
+    action: sayingWhatItDid((state, formData) =>
+      submitWithPasskey((data: FormData) => rewriteReviewFlagAction(state, data), formData),
+    ),
     initialState: INITIAL_STATE,
   });
 

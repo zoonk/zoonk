@@ -57,7 +57,7 @@ async function saveAsMp4(recording: string): Promise<void> {
  * Waits until the page stops changing, unless `settle` is false, as for a loading state.
  * `scenario` names the state shown, with the id every platform uses for it.
  */
-type ShotOptions = Omit<PageScreenshotOptions, "animations" | "path"> & {
+type ShotOptions = Omit<PageScreenshotOptions, "animations" | "path" | "scale"> & {
   scenario?: string;
   settle?: boolean;
 };

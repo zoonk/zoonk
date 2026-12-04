@@ -1,9 +1,13 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
-import { uploadAudio } from "@zoonk/core/audio/upload-audio";
-import { prisma } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
+import { holdOutcome, readApproval } from "@/lib/staff-approval";
+import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
+import {
+  type MissingAudioResourceKind,
+  setMissingAudioForAdmin,
+} from "@zoonk/core/staff/missing-audio";
+import { isStaffWriteHold } from "@zoonk/core/staff/staff-write-hold";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidatePath } from "next/cache";
@@ -22,13 +26,19 @@ const AUDIO_FILE_EXTENSIONS = {
   "audio/x-wav": "wav",
 } as const;
 
-export type MissingAudioResourceKind = "sentence" | "word";
-
-export type UploadMissingAudioState = {
+export type UploadMissingAudioState = Partial<StaffWriteOutcome> & {
   error: string | null;
   status: "idle" | "error" | "success";
   submissionId: number;
 };
+
+const SAVE_ERRORS = {
+  forbidden: "You can't upload audio.",
+  notFound: "This word or sentence no longer exists. Reload the page.",
+  saveFailed: "Could not save this audio. Please try again.",
+  unauthorized: "Your session ended. Log in again.",
+  uploadFailed: "Could not upload this audio. Please try again.",
+} as const;
 
 function getAudioFileExtension(file: File): string | null {
   return (
@@ -38,23 +48,6 @@ function getAudioFileExtension(file: File): string | null {
 
 function isResourceKind(value: string | null): value is MissingAudioResourceKind {
   return value === "sentence" || value === "word";
-}
-
-async function saveAudioUrl({
-  audioUrl,
-  resourceId,
-  resourceKind,
-}: {
-  audioUrl: string;
-  resourceId: string;
-  resourceKind: MissingAudioResourceKind;
-}) {
-  if (resourceKind === "word") {
-    await prisma.word.update({ data: { audioUrl }, where: { id: resourceId } });
-    return;
-  }
-
-  await prisma.sentence.update({ data: { audioUrl }, where: { id: resourceId } });
 }
 
 export async function uploadMissingAudioAction(
@@ -86,25 +79,21 @@ export async function uploadMissingAudioAction(
     return { error: "Audio files must be 5 MB or smaller.", status: "error", submissionId };
   }
 
-  const { data: audioUrl, error: uploadError } = await uploadAudio({
+  const result = await setMissingAudioForAdmin({
+    approval: readApproval(formData),
     audio: new Uint8Array(await audioFile.arrayBuffer()),
-    fileName: `audio/admin/${resourceKind}/${resourceId}.${extension}`,
+    extension,
+    resourceId,
+    resourceKind,
   });
 
-  if (uploadError || !audioUrl) {
-    return {
-      error: "Could not upload this audio. Please try again.",
-      status: "error",
-      submissionId,
-    };
+  if (isStaffWriteHold(result)) {
+    const held = holdOutcome(result);
+    return { ...held, status: held.error ? "error" : "idle", submissionId };
   }
 
-  const { error: updateError } = await safeAsync(() =>
-    saveAudioUrl({ audioUrl, resourceId, resourceKind }),
-  );
-
-  if (updateError) {
-    return { error: "Could not save this audio. Please try again.", status: "error", submissionId };
+  if (result.status !== "saved") {
+    return { error: SAVE_ERRORS[result.status], status: "error", submissionId };
   }
 
   revalidatePath("/media/missing-audio");

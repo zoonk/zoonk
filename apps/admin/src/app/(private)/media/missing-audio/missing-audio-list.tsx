@@ -11,9 +11,9 @@ import {
   listMissingAudio,
 } from "@/data/media/list-missing-audio";
 import { languageName } from "@/lib/language-filter";
+import { type MissingAudioResourceKind } from "@zoonk/core/staff/missing-audio";
 import { TableCell } from "@zoonk/ui/components/table";
 import Link from "next/link";
-import { type MissingAudioResourceKind } from "./_actions/upload-missing-audio";
 import { MissingAudioUploadForm } from "./missing-audio-upload-form";
 
 /** The upload sits under its text, so a phone shows the row's action without scrolling sideways. */

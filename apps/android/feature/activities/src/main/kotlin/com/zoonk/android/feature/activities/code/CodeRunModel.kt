@@ -12,8 +12,10 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LocalClock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.time.Clock
 import java.util.UUID
 
 class ServerRun(
@@ -42,6 +44,8 @@ sealed interface ServerRunIssue {
  */
 class CodeRunModel(
     private val runs: CodeRuns,
+    /** What a refusal is stamped with as it arrives: the screen's clock, which counts its wait down. */
+    private val clock: Clock,
 ) : ViewModel() {
     private var job: Job? = null
 
@@ -101,7 +105,7 @@ class CodeRunModel(
         code: String,
         result: MutationResult<ProgramRun>,
     ) {
-        val limit = (result as? MutationResult.Failed)?.let(Limit::of)
+        val limit = (result as? MutationResult.Failed)?.let { Limit.of(it, clock.instant()) }
         // A dropped connection or a server error may have run it, so the same code asks again by its request and gets
         // that run's answer; a result or a refusal is the request's answer.
         val mayHaveRun = result is MutationResult.Failed && (result.error == ApiError.Network || (result.status ?: 0) >= SERVER_ERROR)
@@ -140,7 +144,8 @@ class CodeRunModel(
 @Composable
 internal fun codeRunModel(key: String): CodeRunModel {
     val runs = LocalCodeRuns.current
-    val model = viewModel(key = "codeRun:$key") { CodeRunModel(runs) }
+    val clock = LocalClock.current
+    val model = viewModel(key = "codeRun:$key") { CodeRunModel(runs, clock) }
     VisitOf(model.visit)
     return model
 }

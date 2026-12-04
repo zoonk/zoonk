@@ -220,7 +220,7 @@ export async function loadMockBank({
     itemIds: null,
     now,
     reuse,
-    skillIds: await loadMockSkillIds(goal.id),
+    skillIds: await loadMockSkillIds(goal.id, client),
     structure: setup.structure,
     userId,
   });

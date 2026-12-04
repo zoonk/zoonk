@@ -12,6 +12,7 @@ export const httpStatus = {
   notFound: 404,
   ok: 200,
   paymentRequired: 402,
+  preconditionRequired: 428,
   seeOther: 303,
   serviceUnavailable: 503,
   tooManyRequests: 429,

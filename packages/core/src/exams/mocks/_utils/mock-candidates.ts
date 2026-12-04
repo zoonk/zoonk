@@ -7,6 +7,7 @@ import {
   type TransactionClient,
   prisma,
 } from "@zoonk/db";
+import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { GRADABLE_ITEM_FORMATS } from "../../../learner/_utils/choice-items";
 import { getLessonSkillRows, toIdKey } from "../../../library/_utils/shared-rows";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
@@ -43,9 +44,11 @@ function getLessonAreas({
 }
 
 async function loadAreaLessonSkills({
+  client,
   known,
   lessonIds,
 }: {
+  client: TransactionClient;
   known?: { items: Pick<PlanItem, "lessonId">[] };
   lessonIds: readonly string[];
 }) {
@@ -55,7 +58,7 @@ async function loadAreaLessonSkills({
     return rows.filter((row) => wanted.has(row.lessonId));
   }
 
-  return prisma.lessonSkill.findMany({
+  return client.lessonSkill.findMany({
     orderBy: { createdAt: "asc" },
     select: { lessonId: true, skillId: true },
     where: { lessonId: { in: [...lessonIds] } },
@@ -65,10 +68,11 @@ async function loadAreaLessonSkills({
 export async function loadExamPlanAreas(
   goalId: string,
   known?: Pick<Plan, "graph"> & { items: Pick<PlanItem, "chapterId" | "lessonId" | "skillId">[] },
+  client: TransactionClient = prisma,
 ) {
   const plan =
     known ??
-    (await prisma.plan.findUnique({
+    (await client.plan.findUnique({
       select: {
         graph: true,
         items: { select: { chapterId: true, lessonId: true, skillId: true } },
@@ -84,7 +88,11 @@ export async function loadExamPlanAreas(
 
   const lessonAreas = getLessonAreas({ graphAreas, items: plan?.items ?? [] });
 
-  const lessonSkills = await loadAreaLessonSkills({ known, lessonIds: [...lessonAreas.keys()] });
+  const lessonSkills = await loadAreaLessonSkills({
+    client,
+    known,
+    lessonIds: [...lessonAreas.keys()],
+  });
 
   const taughtAreas = lessonSkills.flatMap((row) => {
     const area = lessonAreas.get(row.lessonId);
@@ -155,36 +163,38 @@ export async function loadMockCandidates({
 
   const blocked = itemIds ? null : await unavailableMockUse(client, userId, reuse, now);
 
-  const [items, areas] = await Promise.all([
-    client.item.findMany({
-      orderBy: { id: "asc" },
-      select: {
-        content: true,
-        difficulty: true,
-        format: true,
-        id: true,
-        mockUses: { select: { spentAt: true }, where: { userId } },
-        set: { select: { _count: { select: { items: true } } } },
-        setId: true,
-        setPosition: true,
-        skillId: true,
-      },
-      where: {
-        ...getFormatFilter(typed),
-        ...(blocked && { mockUses: { none: blocked } }),
-        ...(itemIds
-          ? { id: { in: [...itemIds] } }
-          : {
-              NOT: { set: { is: { kind: "audio" } } },
-              examBlueprintId: goal.examBlueprintId,
-              mockOnly: true,
-              retiredAt: null,
-              skillId: { in: [...skillIds] },
-            }),
-      },
-    }),
-    goal.id ? loadSkillAreas(goal.id, plan) : new Map<string, string>(),
-  ]);
+  const [items, areas] = await readDatabaseFacts(
+    client,
+    () =>
+      client.item.findMany({
+        orderBy: { id: "asc" },
+        select: {
+          content: true,
+          difficulty: true,
+          format: true,
+          id: true,
+          mockUses: { select: { spentAt: true }, where: { userId } },
+          set: { select: { _count: { select: { items: true } } } },
+          setId: true,
+          setPosition: true,
+          skillId: true,
+        },
+        where: {
+          ...getFormatFilter(typed),
+          ...(blocked && { mockUses: { none: blocked } }),
+          ...(itemIds
+            ? { id: { in: [...itemIds] } }
+            : {
+                NOT: { set: { is: { kind: "audio" } } },
+                examBlueprintId: goal.examBlueprintId,
+                mockOnly: true,
+                retiredAt: null,
+                skillId: { in: [...skillIds] },
+              }),
+        },
+      }),
+    () => (goal.id ? loadSkillAreas(goal.id, plan, client) : new Map<string, string>()),
+  );
 
   return items
     .filter((item) => itemIds || typed.includes(item.format) || fitsExamChoice({ choices, item }))

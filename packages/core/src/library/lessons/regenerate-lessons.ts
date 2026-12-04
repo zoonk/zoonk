@@ -1,6 +1,8 @@
 import "server-only";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
-import { getAdminAccess } from "../../users/get-admin-access";
+import { approveStaffWrite } from "../../staff/staff-write-approval";
+import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { pullLessonForFix } from "../quality/pull-lesson-for-fix";
 import {
   type LessonRegenerationFilter,
@@ -10,20 +12,32 @@ import {
 
 export type LessonRegenerationResult =
   | { lessonIds: string[]; status: "pulled" }
+  | StaffWriteHold
   | { status: "forbidden" | "invalid" | "unauthorized" };
 
-/** Requires an admin and an explicit filter; the caller must start a writing run for each returned lesson. */
-export async function pullLessonsForRegeneration(
-  filter: LessonRegenerationFilter,
-): Promise<LessonRegenerationResult> {
-  const access = await getAdminAccess();
-
-  if (access !== "ready") {
-    return { status: access };
-  }
-
+/**
+ * Requires an explicit filter and a staff passkey approval of it; the caller must start a writing
+ * run for each returned lesson.
+ */
+export async function pullLessonsForRegeneration({
+  approval,
+  ...filter
+}: LessonRegenerationFilter & { approval?: PasskeyAssertion }): Promise<LessonRegenerationResult> {
   if (!(filter.model || filter.promptVersion)) {
     return { status: "invalid" };
+  }
+
+  const gate = await approveStaffWrite({
+    approval,
+    write: {
+      kind: "regenerateLessons",
+      model: filter.model ?? null,
+      promptVersion: filter.promptVersion ?? null,
+    },
+  });
+
+  if (gate.status !== "ready") {
+    return gate;
   }
 
   const lessons = await prisma.lesson.findMany({

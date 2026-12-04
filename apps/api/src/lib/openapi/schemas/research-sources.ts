@@ -12,6 +12,7 @@ import {
 import { LearnerSourceOrigin, LibraryVisibility, SourceKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { staffApprovalField } from "./staff-approval";
 import { uploadRequestSchema } from "./upload-request";
 import { generationResourceSchema } from "./workflows";
 
@@ -263,6 +264,7 @@ export const goalUploadRequestResponseSchema = z
 
 export const freshnessCommandRequestSchema = z
   .object({
+    approval: staffApprovalField,
     command: z
       .enum(["checkNow", "readAgain", "stop"])
       .meta({

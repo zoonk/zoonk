@@ -5,7 +5,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
-import { mockAdminSession } from "../../_test-utils/mock-session";
+import { approvalFor, signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { setSkillsPrerequisites } from "./create-skill";
 import { mergeSkillForAdmin } from "./merge-skill";
 
@@ -39,11 +39,10 @@ describe("a merge's inputs while it waits", () => {
   ] as const)(
     "rechecks newly arriving aliases and mastery before $writer writes",
     async ({ writer, marks }) => {
-      const [incoming, duplicate, survivor, admin] = await Promise.all([
+      const [incoming, duplicate, survivor] = await Promise.all([
         skillFixture(),
         skillFixture(),
         skillFixture(),
-        userFixture({ role: "admin" }),
       ]);
 
       const [incomingPlan, duplicatePlan, survivorPlan, masteryPlan] = await Promise.all([
@@ -55,7 +54,16 @@ describe("a merge's inputs while it waits", () => {
 
       await learnerSkillFixture({ skillId: incoming.id, userId: masteryPlan.user.id });
 
-      mockAdminSession(admin.id);
+      const { key: staffKey } = await signInStaffWithPasskey();
+
+      const [incomingApproval, duplicateApproval] = await Promise.all(
+        [
+          { duplicateId: incoming.id, survivorId: duplicate.id },
+          { duplicateId: duplicate.id, survivorId: survivor.id },
+        ].map((skills) =>
+          approvalFor(staffKey, (approval) => mergeSkillForAdmin({ ...skills, approval })),
+        ),
+      );
 
       const held = Promise.withResolvers<number>();
       const resume = Promise.withResolvers<null>();
@@ -68,7 +76,13 @@ describe("a merge's inputs while it waits", () => {
       });
 
       const pid = await held.promise;
-      const first = mergeSkillForAdmin({ duplicateId: incoming.id, survivorId: duplicate.id });
+
+      const first = mergeSkillForAdmin({
+        approval: incomingApproval,
+        duplicateId: incoming.id,
+        survivorId: duplicate.id,
+      });
+
       const writes: Promise<unknown>[] = [first];
       let stage = "incoming merge source lock";
 
@@ -77,7 +91,11 @@ describe("a merge's inputs while it waits", () => {
 
         writes.push(
           writer === "merge"
-            ? mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id })
+            ? mergeSkillForAdmin({
+                approval: duplicateApproval,
+                duplicateId: duplicate.id,
+                survivorId: survivor.id,
+              })
             : setSkillsPrerequisites({
                 among: new Set([survivor.id]),
                 prerequisitesBySkill: new Map([[duplicate.id, [survivor.id]]]),

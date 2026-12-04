@@ -28,6 +28,7 @@
     "./passkeys/passkey-approval-contract": "./src/passkeys/passkey-approval-contract.ts",
     "./passkeys/passkey-browser": "./src/passkeys/passkey-browser.ts",
     "./passkeys/passkey-client": "./src/passkeys/passkey-client.ts",
+    "./passkeys/single-use-values": "./src/passkeys/single-use-values.ts",
     "./permissions": "./src/permissions.ts",
     "./play-integrity/play-integrity-contract": "./src/play-integrity/play-integrity-contract.ts",
     "./profile-update": "./src/profile-update.ts",

@@ -2,7 +2,9 @@ import { type Skill } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockAdminSession } from "../../_test-utils/mock-session";
+import { withApproval } from "../../_test-utils/staff-approval";
 import { mergeSkillForAdmin } from "../../library/skills/merge-skill";
 import { readSurvivorOf } from "./plan-library-rows";
 
@@ -38,8 +40,12 @@ describe("skill merges across apps", () => {
 
     mockAdminSession(admin.id);
 
+    const key = await passkeyFixture(admin.id);
+
     await expect(
-      mergeSkillForAdmin({ duplicateId: duplicate.id, survivorId: survivor.id }),
+      withApproval(key, (approval) =>
+        mergeSkillForAdmin({ approval, duplicateId: duplicate.id, survivorId: survivor.id }),
+      ),
     ).resolves.toMatchObject({ status: "merged" });
 
     const after = await readSurvivorOf([duplicate.id], "shared");

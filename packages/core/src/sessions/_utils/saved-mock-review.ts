@@ -2,7 +2,9 @@ import "server-only";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readBlockPayload } from "../block-payload";
 import { isCurrentSession } from "./current-session";
+import { hasSameBlocks } from "./day-block-content";
 import { type DayBlockInput } from "./day-block-view";
+import { hasSameGoalInputs } from "./goal-input-snapshot";
 import { planPreparingMockReview } from "./plan-preparing-mock-review";
 import { loadPreparingMockPositions } from "./preparing-mock-blocks";
 import { followSavedDay } from "./refresh-study-day-selection";
@@ -65,10 +67,13 @@ export async function planSavedMockReview(input: SavedReview) {
   );
 }
 
+/** Plans on the pool, then writes only if the locked goal and queue are still what it planned from. */
 export async function persistSavedMockReview(
   input: SavedReview & { matches?: (blocks: readonly DayBlockInput[]) => boolean },
 ): Promise<StudySessionRow> {
-  if (!getMockReviewGoal(input)) {
+  const next = await planSavedMockReview(input);
+
+  if (!next || (input.matches && !input.matches([...input.session.blocks, next]))) {
     return input.session;
   }
 
@@ -81,9 +86,12 @@ export async function persistSavedMockReview(
         throw new Error("The study session no longer exists.");
       }
 
-      const next = await planSavedMockReview({ session, timeZone: input.timeZone });
-
-      if (!next || (input.matches && !input.matches([...session.blocks, next]))) {
+      if (
+        !input.session.goal ||
+        !hasSameGoalInputs({ current: session.goal, planned: input.session.goal }) ||
+        !getMockReviewGoal({ session, timeZone: input.timeZone }) ||
+        !hasSameBlocks({ locked: session.blocks, read: input.session.blocks })
+      ) {
         return unchanged(session);
       }
 
