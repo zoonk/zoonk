@@ -43,8 +43,12 @@ type Rule = {
   budget: number;
   counts: (functionName: string, file: string) => boolean;
   label: string;
+  /** Checks what each function ships with the functions deployed beside it, not only what it traces. */
+  shipped?: boolean;
 };
 
+type Entry = { bytes: number; file: string };
+type TracedFunction = { files: Entry[]; name: string };
 type TracedFile = { bytes: number; functions: Set<string> };
 
 const { values } = parseArgs({
@@ -78,7 +82,12 @@ function isMisplaced(functionName: string, file: string): boolean {
  * work out at build time takes in the whole folder it starts from.
  */
 const RULES: Rule[] = [
-  { budget: 0, counts: isMisplaced, label: "restricted files outside the functions allowed them" },
+  {
+    budget: 0,
+    counts: isMisplaced,
+    label: "restricted files outside the functions allowed them",
+    shipped: true,
+  },
   {
     budget: 3 * MIB,
     // Vercel can bundle any of an app's functions together, so these share one budget.
@@ -111,7 +120,7 @@ async function readTrace(trace: string): Promise<string[]> {
 }
 
 /** The file an entry ships, by its real path so a link and its target count once; null for a folder. */
-async function resolveEntry(path: string) {
+async function resolveEntry(path: string): Promise<Entry | "missing" | null> {
   const real = await realpath(path).catch(() => null);
 
   if (!real) {
@@ -120,6 +129,54 @@ async function resolveEntry(path: string) {
 
   const stats = await stat(real);
   return stats.isFile() ? { bytes: stats.size, file: relative(root, real) } : null;
+}
+
+/** The limits Next records for each route that sets its own, such as `maxDuration`. */
+async function readLimits(): Promise<Record<string, unknown>> {
+  const manifest = await readFile(join(server, "functions-config-manifest.json"), "utf8").catch(
+    () => null,
+  );
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Next writes this shape.
+  return manifest ? (JSON.parse(manifest) as { functions: Record<string, unknown> }).functions : {};
+}
+
+/** The route a function serves as Next's manifests name it, without route groups or slots. */
+function routeOf(functionName: string): string {
+  const segments = functionName
+    .split("/")
+    .slice(1, -1)
+    .filter((segment) => !/^\(.*\)$/u.test(segment) && !segment.startsWith("@"));
+
+  return `/${segments.join("/")}`;
+}
+
+/**
+ * Vercel deploys the pages, or the routes, that share their limits as one function, so a file one of
+ * them traces ships with all of them.
+ */
+function shipTogether(functions: TracedFunction[], limits: Record<string, unknown>) {
+  const groupOf = (name: string) => {
+    const kind = /\/(?<kind>page|route)\.js$/u.exec(name)?.groups?.kind ?? name;
+    return `${kind} ${JSON.stringify(limits[routeOf(name)] ?? {})}`;
+  };
+
+  const groups = new Map<string, Map<string, Entry>>();
+
+  for (const { files, name } of functions) {
+    const group = groups.get(groupOf(name)) ?? new Map<string, Entry>();
+
+    for (const entry of files) {
+      group.set(entry.file, entry);
+    }
+
+    groups.set(groupOf(name), group);
+  }
+
+  return functions.map(({ name }) => ({
+    files: [...(groups.get(groupOf(name))?.values() ?? [])],
+    name,
+  }));
 }
 
 async function readTraces() {
@@ -138,7 +195,7 @@ async function readTraces() {
     await Promise.all(paths.map(async (path) => [path, await resolveEntry(path)] as const)),
   );
 
-  const functions = listed.map(({ name, paths: tracePaths }) => ({
+  const traced = listed.map(({ name, paths: tracePaths }) => ({
     files: tracePaths.flatMap((path) => {
       const entry = entries.get(path);
       return entry && entry !== "missing" ? [entry] : [];
@@ -152,7 +209,7 @@ async function readTraces() {
       .map((path) => `  ${relative(root, path)}  (${name})`),
   );
 
-  return { functions, missing };
+  return { missing, shipped: shipTogether(traced, await readLimits()), traced };
 }
 
 function mib(bytes: number): string {
@@ -165,11 +222,11 @@ function describeFile(file: string, { bytes, functions }: TracedFile): string {
   return `  ${mib(bytes)}  ${file}  (${first}${others})`;
 }
 
-function checkRule(rule: Rule, functions: Awaited<ReturnType<typeof readTraces>>["functions"]) {
+function checkRule(rule: Rule, functions: TracedFunction[]) {
   const files = new Map<string, TracedFile>();
 
-  for (const { files: traced, name } of functions) {
-    for (const { bytes, file } of traced) {
+  for (const { files: entries, name } of functions) {
+    for (const { bytes, file } of entries) {
       if (rule.counts(name, file)) {
         const entry = files.get(file) ?? { bytes, functions: new Set<string>() };
         entry.functions.add(name);
@@ -194,9 +251,9 @@ function checkRule(rule: Rule, functions: Awaited<ReturnType<typeof readTraces>>
 }
 
 try {
-  const { functions, missing } = await readTraces();
+  const { missing, shipped, traced } = await readTraces();
 
-  if (functions.length === 0) {
+  if (traced.length === 0) {
     throw new Error(`No .nft.json traces under ${server}: build the app first.`);
   }
 
@@ -209,14 +266,14 @@ try {
     );
   }
 
-  const results = RULES.map((rule) => checkRule(rule, functions));
+  const results = RULES.map((rule) => checkRule(rule, rule.shipped ? shipped : traced));
   const failures = results.flatMap(({ failure }) => (failure ? [failure] : []));
 
   if (failures.length > 0) {
     throw new Error(
       [
         ...failures,
-        "Read a file through a literal path, such as join(process.cwd(), 'src/fonts/Inter.ttf'), so the tracer takes only that file. Keep what renders images (next/og, sharp, fonts) out of pages' imports: a page imports every opengraph-image file above it, so link a share card from metadata instead. A function that needs a restricted file gets it in RESTRICTED in scripts/perf/check-traced-files.mts.",
+        "Read a file through a literal path, such as join(process.cwd(), 'src/fonts/Inter.ttf'), so the tracer takes only that file. Keep what renders images (next/og, sharp, fonts) out of pages' imports: a page imports every opengraph-image file above it, so link a share card from metadata instead. Vercel deploys routes with the same limits as one function, so a route that draws images sets a limit of its own (maxDuration). A function that needs a restricted file gets it in RESTRICTED in scripts/perf/check-traced-files.mts.",
       ].join("\n"),
     );
   }

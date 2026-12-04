@@ -44,8 +44,24 @@ async function repository(files: Record<string, number>) {
     );
   }
 
+  /** What Next records for routes that set their own limits, which Vercel deploys apart. */
+  async function limit(routes: string[]) {
+    await mkdir(join(dist, "server"), { recursive: true });
+
+    await writeFile(
+      join(dist, "server/functions-config-manifest.json"),
+      JSON.stringify({
+        functions: Object.fromEntries(
+          routes.map((route, index) => [route, { maxDuration: index + 10 }]),
+        ),
+        version: 1,
+      }),
+    );
+  }
+
   return {
     check: () => run(process.execPath, [script, "--dist", dist, "--root", root]),
+    limit,
     link: (file: string, target: string) => symlink(target, join(root, file)),
     root,
     trace,
@@ -94,6 +110,7 @@ describe("traced files gate", () => {
     });
 
     try {
+      await repo.limit(["/[lang]/c/[code]/image/[variant]", "/[lang]/share-card"]);
       await repo.trace(CERTIFICATE_IMAGE, [`${FONTS}/shaping/NotoSansCJK-650.otf`, LIBVIPS]);
       await repo.trace(SHARE_CARD, [`${FONTS}/Geist-400.ttf`, LIBVIPS]);
       const { stdout } = await repo.check();
@@ -116,6 +133,26 @@ describe("traced files gate", () => {
         code: 1,
         stderr: /@vercel\/og\/index\.node\.js {2}\(app\/api\/health\/route\.js\)/u,
       });
+    } finally {
+      await rm(repo.root, { recursive: true });
+    }
+  });
+
+  it("fails when a route that draws images is deployed with routes that don't", async () => {
+    const repo = await repository({ [LIBVIPS]: LARGE, "apps/main/src/icon.svg": 2000 });
+
+    try {
+      await repo.trace(SHARE_CARD, [LIBVIPS]);
+      await repo.trace(HEALTH, ["apps/main/src/icon.svg"]);
+
+      await assert.rejects(repo.check(), {
+        code: 1,
+        stderr: /libvips\.so {2}\(app\/api\/health\/route\.js\)/u,
+      });
+
+      await repo.limit(["/[lang]/share-card"]);
+      const { stdout } = await repo.check();
+      assert.match(stdout, /PASS: restricted files outside the functions allowed them: 0 files/u);
     } finally {
       await rm(repo.root, { recursive: true });
     }
