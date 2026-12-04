@@ -624,7 +624,7 @@ describe(gradeSpokenAnswer, () => {
     mockSession(user.id);
 
     vi.mocked(transcribeSpeech).mockRejectedValueOnce(new Error("OpenAI is down"));
-    vi.mocked(assessPronunciation).mockRejectedValueOnce(new Error("Gemini is down"));
+    vi.mocked(assessPronunciation).mockRejectedValue(new Error("Gemini is down"));
 
     await expect(
       gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id }),

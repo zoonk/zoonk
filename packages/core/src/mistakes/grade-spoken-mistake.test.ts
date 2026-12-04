@@ -445,7 +445,8 @@ describe("Original notebook questions", () => {
       .mockResolvedValueOnce(targetTranscript())
       .mockResolvedValueOnce(targetTranscript());
 
-    vi.mocked(assessPronunciation).mockRejectedValueOnce(new Error("Speech provider unavailable"));
+    const outage = new Error("Speech provider unavailable");
+    vi.mocked(assessPronunciation).mockRejectedValueOnce(outage).mockRejectedValueOnce(outage);
 
     const input = {
       audio: AUDIO,

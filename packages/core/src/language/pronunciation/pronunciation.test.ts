@@ -309,7 +309,8 @@ describe(answerPronunciationReview, () => {
     const review = await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
 
     const answer = (text: string) => {
-      vi.mocked(assessPronunciation).mockRejectedValueOnce(new Error("provider down"));
+      const outage = new Error("provider down");
+      vi.mocked(assessPronunciation).mockRejectedValueOnce(outage).mockRejectedValueOnce(outage);
       mockTranscripts(text, text);
 
       return answerPronunciationReview({

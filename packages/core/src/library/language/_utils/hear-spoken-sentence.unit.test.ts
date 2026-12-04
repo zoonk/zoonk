@@ -224,6 +224,43 @@ describe(hearSpokenSentence, () => {
     },
   );
 
+  it("grades with the listen that answered when the other fails", async () => {
+    transcribe("Alla finestra.");
+    verdict("Dalla finestra.", true);
+    vi.mocked(assessPronunciation).mockRejectedValueOnce(new Error("judge timed out"));
+
+    const result = await hearSpokenSentence({
+      ...recording,
+      expected: "Dalla finestra.",
+      language: "it",
+    });
+
+    expect(result.match.isCorrect).toBe(true);
+  });
+
+  it.each([true, false])(
+    "keeps the transcript of the listen that heard speech when both flag as much (silence first: %s)",
+    async (silenceFirst) => {
+      transcribe("Alla.");
+
+      const listens = [
+        { heard: null, status: "missed" as const, transcript: "" },
+        { heard: "Alla", status: "different" as const, transcript: "Alla" },
+      ];
+
+      for (const { heard, status, transcript } of silenceFirst ? listens : listens.toReversed()) {
+        vi.mocked(assessPronunciation).mockResolvedValueOnce({
+          data: { transcript, words: [{ heard, issue: null, status, text: "Dalla" }] },
+        } as Awaited<ReturnType<typeof assessPronunciation>>);
+      }
+
+      const result = await hearSpokenSentence({ ...recording, expected: "Dalla", language: "it" });
+
+      expect(result.transcript).toBe("Alla");
+      expect(result.match).toMatchObject({ isCorrect: false, normalizedHeard: "alla" });
+    },
+  );
+
   it("keeps an audible mistake when two spellings could sound alike", async () => {
     transcribe("Il parle.");
     verdict("Ils parlent.", false);

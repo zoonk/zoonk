@@ -137,7 +137,8 @@ async function compareTranscript({
  * A word is wrong only when both listens hear it wrong. Grading labeled text-to-speech clips end to
  * end (4 Dec 2026, 2 runs each), correct readings passed 44 of 44 times against 41 with one listen
  * and real mistakes were caught 27 of 36 times against 29. A quiet opening "Dalla" that the
- * transcriber wrote as "Alla" passed 45 of 58 times against 36.
+ * transcriber wrote as "Alla" passed 45 of 58 times against 36. A listen that fails leaves the
+ * other to grade alone.
  */
 const JUDGE_LISTENS = 2;
 
@@ -145,10 +146,14 @@ function countFlagged({ words }: AssessPronunciationSchema): number {
   return words.filter((word) => word.status !== "correct").length;
 }
 
-async function assessWordByWord(
-  input: HearInput & { transcriberHeard?: string },
-): Promise<HeardSentence> {
-  const listens = await Promise.all(
+/** Fewer flagged words, then a transcript with words, so silence never outranks heard speech. */
+function isKinder(listen: AssessPronunciationSchema, than: AssessPronunciationSchema): boolean {
+  const flagged = countFlagged(listen) - countFlagged(than);
+  return flagged < 0 || (flagged === 0 && !normalizeTypedAnswer(than.transcript));
+}
+
+async function listenTwice(input: HearInput & { transcriberHeard?: string }) {
+  const settled = await Promise.allSettled(
     Array.from({ length: JUDGE_LISTENS }, async () => {
       const { data } = await assessPronunciation({
         analytics: { contentScope: "personal", distinctId: input.userId },
@@ -165,9 +170,25 @@ async function assessWordByWord(
     }),
   );
 
-  const kindest = listens.reduce((kinder, listen) =>
-    countFlagged(listen) < countFlagged(kinder) ? listen : kinder,
+  const listens = settled.flatMap((listen) =>
+    listen.status === "fulfilled" ? [listen.value] : [],
   );
+
+  const [failure] = settled.flatMap((listen) => (listen.status === "rejected" ? [listen] : []));
+
+  if (listens.length === 0 && failure) {
+    throw failure.reason;
+  }
+
+  return listens;
+}
+
+async function assessWordByWord(
+  input: HearInput & { transcriberHeard?: string },
+): Promise<HeardSentence> {
+  const listens = await listenTwice(input);
+
+  const kindest = listens.reduce((kinder, listen) => (isKinder(listen, kinder) ? listen : kinder));
 
   const words = kindest.words.map(({ heard, status, text }, index) =>
     listens.every((listen) => listen.words[index]?.status !== "correct")
