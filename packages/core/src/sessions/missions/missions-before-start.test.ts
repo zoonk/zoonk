@@ -95,13 +95,17 @@ async function dueWordFixture(userId: string) {
     word: `rent${crypto.randomUUID().slice(0, 8)}`,
   });
 
+  const sentence = `I said ${word.word} today.`;
+
   judgeHears({
-    transcript: word.word,
-    words: [{ heard: null, issue: null, status: "correct", text: word.word }],
+    transcript: sentence,
+    words: sentence
+      .split(" ")
+      .map((text) => ({ heard: null, issue: null, status: "correct", text })),
   });
 
-  // Answers run concurrently, so every transcription hears speech and the verdicts above decide.
-  vi.mocked(transcribeSpeech).mockResolvedValue({ data: { text: "rent" } } as Awaited<
+  // Answers run concurrently, so every transcription hears the sentence and the verdicts above decide.
+  vi.mocked(transcribeSpeech).mockResolvedValue({ data: { text: "I said rent today." } } as Awaited<
     ReturnType<typeof transcribeSpeech>
   >);
 
