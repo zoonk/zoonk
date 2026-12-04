@@ -22,7 +22,10 @@ import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.limitWords
 
-/** Main's `LockedWords`: a next stop the cap holds says the cap, with the free step the contract names under it. */
+/**
+ * Main's `LockedWords`: a next stop the cap holds says the cap, with the free step the contract names under it.
+ * Kind and minutes show over the title only once the lesson opens again: held, they'd belong to a lesson the screen doesn't offer.
+ */
 @Composable
 internal fun HeldWords(
     step: DayStep,
@@ -30,8 +33,8 @@ internal fun HeldWords(
     free: DayStep?,
     onFree: (DayStep) -> Unit,
 ) {
-    UpNextKicker(step)
     val words = limitWords(limit, LimitSubject.Lessons)
+    if (words.opened) UpNextKicker(step)
     StageTitle(words.title ?: blockTitle(step))
     words.line?.let { StageText(it) }
     free?.let { other ->
