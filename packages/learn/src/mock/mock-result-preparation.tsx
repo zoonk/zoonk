@@ -2,6 +2,7 @@
 
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { GainMeter } from "../_components/gain-meter";
 import { useFormatShare } from "../_utils/percent";
@@ -24,7 +25,7 @@ export function PreparationReadout({
   const points = Math.round((change.after - change.before) * PERCENT);
 
   return (
-    <span className="flex w-full items-end justify-between gap-4">
+    <span className="flex w-full flex-wrap items-baseline gap-x-3">
       <BigQuantity className={className ?? "text-6xl"}>
         {t({
           description: 'How prepared the learner is for the exam, like "18% prepared".',
@@ -37,11 +38,12 @@ export function PreparationReadout({
           aria-hidden="true"
           className={
             points > 0
-              ? "text-success-text pb-1 font-mono text-sm tabular-nums"
-              : "text-muted-foreground pb-1 font-mono text-sm tabular-nums"
+              ? "text-success-text flex items-center gap-1 text-base font-medium tabular-nums [&_svg]:size-4"
+              : "text-muted-foreground flex items-center gap-1 text-base font-medium tabular-nums [&_svg]:size-4"
           }
         >
-          {format.number(points, { signDisplay: "always" })}
+          {points > 0 ? <ArrowUpIcon /> : <ArrowDownIcon />}
+          {format.number(Math.abs(points))}
         </span>
       )}
       <span className="sr-only">
