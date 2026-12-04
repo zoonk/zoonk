@@ -132,6 +132,7 @@ import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.spreadFold
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationGradedPiece
@@ -495,7 +496,7 @@ private fun SentenceCard(
         }
 
         sentence.tip?.let {
-            ItemLine(it, style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
+            ItemLine(it, style = MaterialTheme.zoonkType.compact.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
         }
 
         cue()
@@ -612,7 +613,8 @@ private fun GradeNote(
         Text(
             miss.heard?.let { stringResource(R.string.pronunciation_heard, it) } ?: stringResource(R.string.pronunciation_didnt_hear, word),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }

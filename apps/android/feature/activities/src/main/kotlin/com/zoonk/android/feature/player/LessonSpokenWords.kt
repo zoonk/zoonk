@@ -35,7 +35,9 @@ import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.player.model.SpokenHeard
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.SpokenPracticeWord
 import com.zoonk.api.models.SpokenWordResult
 
@@ -125,9 +127,9 @@ private fun PracticeWord(
     Surface(
         selected = selected,
         onClick = onSelect,
-        color = MaterialTheme.colorScheme.errorContainer,
+        color = if (selected) MaterialTheme.zoonk.destructive.copy(alpha = PICKED_FILL) else MaterialTheme.colorScheme.errorContainer,
         shape = shape,
-        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.error) else null,
+        border = if (selected && LocalMoreContrast.current) BorderStroke(2.dp, MaterialTheme.colorScheme.error) else null,
     ) {
         HeardWord(
             word.text,
@@ -165,3 +167,5 @@ private fun PracticePanel(
 }
 
 private val ROOM_FOR_WAVE = 3.dp
+
+private const val PICKED_FILL = 0.2f
