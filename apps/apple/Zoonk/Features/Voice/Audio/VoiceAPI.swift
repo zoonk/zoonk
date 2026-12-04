@@ -88,6 +88,7 @@ struct VoiceAPI: Sendable {
   ) async throws -> Refusable<Components.Schemas.PronunciationAnswerGrade> {
     try await clients.perform(token: token) { client in
       var parts: [Components.Schemas.PronunciationAnswerRequest] = [
+        .attemptId(.init(payload: .init(body: HTTPBody(recording.attemptId)))),
         .durationMs(.init(payload: .init(body: HTTPBody(String(recording.durationMs))))),
         .goalId(.init(payload: .init(body: HTTPBody(goalId)))),
         .roundId(.init(payload: .init(body: HTTPBody(roundId)))),

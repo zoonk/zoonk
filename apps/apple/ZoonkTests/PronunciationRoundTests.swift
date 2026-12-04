@@ -72,20 +72,23 @@ final class PronunciationRoundTests: XCTestCase {
     XCTAssertEqual(round.outcomes, [:])
   }
 
-  func testAfterAMissedStartLaterTakesOfThatSentenceAreGradedAsHeard() async {
+  func testAfterAMissedStartLaterTakesAreGradedAsHeardEachUnderItsOwnAttemptID() async {
     let server = Server(grades: [
       .missedStart, .graded(.fixture(isCorrect: false)), .graded(.fixture(isCorrect: true)),
     ])
     let round = PronunciationRound(
       sentences: [.fixture("a"), .fixture("b")], actions: server.actions)
-    let measured = VoiceRecording(audio: Data([1]), durationMs: 800, micStartupMs: 640)
+    let takes = (0..<3).map { _ in
+      VoiceRecording(audio: Data([1]), durationMs: 800, micStartupMs: 640)
+    }
 
-    await round.record(measured)
-    await round.record(measured)
+    await round.record(takes[0])
+    await round.record(takes[1])
     await round.next()
-    await round.record(measured)
+    await round.record(takes[2])
 
     XCTAssertEqual(server.micStartups, [640, nil, 640])
+    XCTAssertEqual(server.attemptIds, takes.map(\.attemptId))
   }
 
   func testTheVerdictNamesTheFirstTimeTheWordWasNotHeardRight() {
@@ -133,6 +136,7 @@ private final class Server {
   private var finishFails: Int
   private(set) var answered: [String] = []
   private(set) var micStartups: [Int?] = []
+  private(set) var attemptIds: [String] = []
   private(set) var finished: [String] = []
 
   init(grades: [GradeOutcome<PronunciationRound.Grade>], finishFails: Int = 0) {
@@ -145,6 +149,7 @@ private final class Server {
       answer: { reviewId, _, recording in
         self.answered.append(reviewId)
         self.micStartups.append(recording.micStartupMs)
+        self.attemptIds.append(recording.attemptId)
         return self.grades.removeFirst()
       },
       finish: { roundId in
