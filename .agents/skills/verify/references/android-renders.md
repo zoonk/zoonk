@@ -16,6 +16,8 @@ Use `tapForRender()` from `com.zoonk.android.ui.testing` to open or select somet
 
 Run the test task of the module that owns the screen (`:app` for the gallery and the shell); each module writes its reports under its own `build/`.
 
+Renders draw API fixtures from `:core:data` test fixtures (`fixture("<name>")`). To review a screen with a real response instead, a render may read one saved in the shots folder: the Logbook renders use `recap.json` (`GET /v1/me/weekly-recap`) there in place of the `weekly-recap` fixture.
+
 Read the PNGs. Images aren't committed and CI doesn't compare pixels. A render shows layout, color and type; it doesn't show system bars, timing or TalkBack, so the emulator check still follows for runtime behavior.
 
 ## Layout capture

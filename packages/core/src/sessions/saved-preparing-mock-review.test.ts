@@ -9,6 +9,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { withOneFreeConnection } from "../_test-utils/one-free-connection";
 import {
   SESSION_NOW,
   SESSION_TODAY,
@@ -282,6 +283,21 @@ describe("a saved day whose last scheduled mock becomes unavailable", () => {
     await expect(
       prisma.studySessionBlock.count({ where: { sessionId: session.id } }),
     ).resolves.toBe(3);
+  });
+
+  it("adds the review while other requests hold every database connection but one", async () => {
+    const { goal, reserve, session } = await savedDay();
+    await prisma.item.update({ data: { retiredAt: SESSION_NOW }, where: { id: reserve.id } });
+
+    await expect(
+      withOneFreeConnection(() =>
+        openStudyDay({ goalId: goal.id, shownDate: "2026-09-30", timeZone: "UTC" }),
+      ),
+    ).resolves.toMatchObject({ status: "opened" });
+
+    await expect(
+      prisma.studySessionBlock.findMany({ where: { kind: "review", sessionId: session.id } }),
+    ).resolves.toMatchObject([{ position: 2, status: "pending" }]);
   });
 
   it("returns the review as the next action from the preceding block’s completion", async () => {
