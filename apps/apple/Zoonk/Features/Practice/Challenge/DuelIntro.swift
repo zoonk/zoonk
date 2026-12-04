@@ -80,7 +80,7 @@ struct DuelIntroStage: View {
           if won, let result = challenge.result {
             Text(DuelCopy.rightOf(result.correct, total: result.total))
           } else {
-            Text(winLine(passMark: passMark, questions: questions))
+            Text(winLine(passMark: passMark, chances: chances))
           }
         }
         .frame(maxWidth: .infinity)
@@ -113,14 +113,21 @@ struct DuelIntroStage: View {
     }
   }
 
-  /// Main's `useWinLine`: the right answers that win out of all the duel asks, on one line under
-  /// the plates.
-  private func winLine(passMark: Int, questions: Int) -> LocalizedStringResource {
+  /// Main's `useWinLine`: names both rows the meter draws, the plates to break and the misses that
+  /// lose, never the question total.
+  private func winLine(passMark: Int, chances: Int) -> LocalizedStringResource {
     (challenge.recordings ?? 0) > 0
       ? LocalizedStringResource(
-        "\(passMark) of \(questions) right to win, on recordings", table: "Practice",
-        locale: .appLanguage)
+        "\(passMark) right to win, \(chances) misses lose, on recordings", table: "Practice",
+        locale: .appLanguage,
+        comment:
+          "Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win and how many wrong answers lose, against the Trickster. The questions are recordings to listen to."
+      )
       : LocalizedStringResource(
-        "\(passMark) of \(questions) right to win", table: "Practice", locale: .appLanguage)
+        "\(passMark) right to win, \(chances) misses lose", table: "Practice",
+        locale: .appLanguage,
+        comment:
+          "Under a duel's meter of shield plates and miss rings, before it starts: how many right answers win and how many wrong answers lose, against the Trickster."
+      )
   }
 }
