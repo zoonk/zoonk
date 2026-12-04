@@ -38,8 +38,9 @@ function Cells({
 
 /**
  * An allowance drawn: a cell for each use, the used ones in ink (never progress blue) and the ones
- * left pale. In a `row`, more than ten are a short meter instead; on a `screen` they are rows of
- * ten across the column.
+ * left pale. In a `row`, more than ten are a short meter instead, and one used up draws nothing:
+ * all ink reads as full, and the row's "Back on …" says it. On a `screen` they are rows of ten
+ * across the column.
  */
 export function AllowanceCells({
   allowance,
@@ -53,7 +54,7 @@ export function AllowanceCells({
   const total = Math.max(0, Math.round(allowance.total));
   const used = Math.min(total, Math.max(0, total - Math.round(allowance.left)));
 
-  if (total === 0) {
+  if (total === 0 || (size === "row" && used === total)) {
     return null;
   }
 
