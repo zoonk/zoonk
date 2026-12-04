@@ -27,4 +27,6 @@
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
     <string name="ceremony_wear">Wear them</string>
     <string name="ceremony_not_now">Not now</string>
+    <!-- Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark. -->
+    <string name="ceremony_wearing">Wearing them</string>
 </resources>

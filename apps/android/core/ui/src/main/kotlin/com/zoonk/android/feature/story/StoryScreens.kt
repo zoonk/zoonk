@@ -347,26 +347,44 @@ private fun BonusBox(amount: Long) {
 
 /**
  * A belt, a buddy stage or glasses, on the buddy wearing what it earned. Never on a disc of the belt's own color: a white or
- * black belt would vanish into it, and the buddy wearing it says it on its own.
+ * black belt would vanish into it, and the buddy wearing it says it on its own. Glasses are tried on until the learner
+ * chooses: [worn] shows a check, left for now takes them off.
  */
 @Composable
 internal fun ColumnScope.MilestoneScreen(
     beat: StoryBeat.Milestone,
     buddy: MomentBuddy,
     arrives: Boolean,
+    worn: Boolean? = null,
 ) {
     val belt = beat.belt
     val glasses = beat.glasses
     StageObject(burst = beat.kind != MilestoneKind.Glasses) {
         BuddyActor(
-            buddy.look.copy(belt = belt ?: buddy.look.belt, glasses = glasses ?: buddy.look.glasses),
+            buddy.look.copy(
+                belt = belt ?: buddy.look.belt,
+                glasses = if (worn == false) buddy.look.glasses else glasses ?: buddy.look.glasses,
+            ),
             Modifier.size(storyBuddySize()),
             expression = BuddyExpression.Happy,
             reaction = ActReaction(if (glasses != null) BuddyAct.Proud else BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS).takeIf { arrives },
         )
     }
     StageTitle(milestoneTitle(beat, belt, glasses, buddy.name))
-    StageText(milestoneDetail(beat, belt, glasses, buddy.name))
+    if (glasses != null && worn == true) {
+        GlassesWorn()
+    } else {
+        StageText(milestoneDetail(beat, belt, glasses, buddy.name))
+    }
+}
+
+@Composable
+private fun GlassesWorn() {
+    StageLabel {
+        val success = MaterialTheme.colorScheme.onTertiaryContainer
+        Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), tint = success)
+        Text(stringResource(R.string.ceremony_wearing), color = success, style = MaterialTheme.typography.titleMedium)
+    }
 }
 
 @Composable

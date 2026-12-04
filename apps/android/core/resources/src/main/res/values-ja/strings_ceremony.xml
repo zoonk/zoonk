@@ -21,7 +21,8 @@
   "ceremony_not_now": "16bd8b943e751ae0aa78a75fd05387a4e2cfb5bc841b438f87e654a3fdc66d52",
   "ceremony_stage_adult": "12eae09a9670794fbe00c3c01afffbe9a6676e711c975655331b3d2c79a02b73",
   "ceremony_stage_young": "8ae79611cbb34982304883271ef1247088d704a676295726d878e93990996a30",
-  "ceremony_wear": "0362999d84f4ea6312443f9709287f646dc7ecbc1d13af2f7f06a90a57d89e4e"
+  "ceremony_wear": "0362999d84f4ea6312443f9709287f646dc7ecbc1d13af2f7f06a90a57d89e4e",
+  "ceremony_wearing": "1e397160a0dc7bc46ce9a0876be5d4045197fe3f442178cf6ff6700af84ed8ab"
 }
 -->
 <resources>
@@ -52,4 +53,6 @@
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
     <string name="ceremony_wear">メガネをかける</string>
     <string name="ceremony_not_now">今はしない</string>
+    <!-- Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark. -->
+    <string name="ceremony_wearing">着用中</string>
 </resources>
