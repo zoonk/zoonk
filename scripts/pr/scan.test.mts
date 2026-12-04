@@ -189,7 +189,15 @@ describe("recording a phone picture's read", () => {
     ]);
 
     const { unsketched } = await writeReadingSheet({ root, sheet: join(root, "read") });
-    await recordReads({ by: "reader", entries: [], root, scans: scans([{ file: unsketched }]) });
+    const notNew = scans([{ file: unsketched }]);
+    const found = { before: true, file: unsketched, misleads: false, rule: "V1", text: "Bare" };
+
+    await assert.rejects(
+      recordReads({ by: "reader", entries: parseFindings([found]) ?? [], root, scans: notNew }),
+      /new screens with a finding marked "before": true/u,
+    );
+
+    await recordReads({ by: "reader", entries: [], root, scans: notNew });
     const [item] = (await readManifest(folder)) ?? [];
 
     assert.equal(item && readOf(item)?.scan?.new, true);

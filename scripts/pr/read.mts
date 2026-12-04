@@ -226,7 +226,18 @@ export async function recordReads({
     return kept.some((finding) => isV3(finding) && finding.state !== "fixed") ? [id] : [];
   });
 
-  const problem = scanProblem({ entries, held, phones, root, scans });
+  // A screen read as new stays new through its retakes, so a fix never drops its sketch.
+  const stillNew = new Set(
+    unread.flatMap(({ id, item }) =>
+      "retakes" in item && item.retakes?.read.scan?.new ? [id] : [],
+    ),
+  );
+
+  const answers = scans.flatMap(({ files, scan }) =>
+    files.map((id) => ({ files: [id], scan: { ...scan, new: scan.new || stillNew.has(id) } })),
+  );
+
+  const problem = scanProblem({ entries, held, phones, root, scans: answers });
 
   if (problem) {
     throw new Error(problem);
@@ -258,13 +269,7 @@ export async function recordReads({
         );
 
         const findings = [...new Map([...kept, ...added].map((one) => [one.id, one])).values()];
-        const answered = scans.find(({ files }) => files.includes(id))?.scan;
-
-        // A screen read as new stays new through its retakes, so a fix never drops its sketch.
-        const scan = answered && {
-          ...answered,
-          new: answered.new || retakes?.read.scan?.new === true,
-        };
+        const scan = answers.find(({ files }) => files.includes(id))?.scan;
 
         const read: Read = {
           at,
