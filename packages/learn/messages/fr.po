@@ -79,6 +79,7 @@ msgstr "Sauté"
 #: src/focus-test/focus-test-result.tsx
 #: src/generation/generation-step-label.ts
 #: src/generation/generation-wait.tsx
+#: src/journey/journey-path.tsx
 #: src/journey/phase-details.tsx
 #: src/language/level-test/level-test-results.tsx
 #: src/language/pattern/language-pattern-screen.tsx
