@@ -546,6 +546,15 @@ struct PlanPhase: Decodable, Equatable, Identifiable, Sendable {
 
     return lessonsTotal > 0 ? min(1, Double(lessonsDone) / Double(lessonsTotal)) : 0
   }
+
+  /// Main's `orderPhaseEvents`: the Trickster comes before the next mock once it's won, or when
+  /// it's due on an earlier day.
+  var tricksterBeforeMock: Bool {
+    guard let checkpoint, let mockDay = mocks.nextDate else { return false }
+    if checkpoint.state == .done { return true }
+    guard let day = checkpoint.date else { return false }
+    return day < mockDay
+  }
 }
 
 struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {

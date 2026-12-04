@@ -21,7 +21,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PlanPhase
-import kotlinx.datetime.toJavaLocalDate
 
 /**
  * Main's `JourneyPath`, the exam's path sheet: the whole path as one rail, each phase with when it ends and how many
@@ -90,13 +89,8 @@ private fun ExamPathPhase(
         )
         if (expanded) {
             val place = phase.eventPlace()
-
-            fun railAt(row: PhaseEventPlace) = if (place == row) RailState.Place else RailState.Ahead
             if (phase.lessonsTotal > 0) LessonsRow(phase, isPlace = place == PhaseEventPlace.Lessons, onOpen)
-            phase.mocks.nextDate?.let {
-                MockRow(page, it.toJavaLocalDate(), links, phase.mocks.nextPlanItemId, rail = railAt(PhaseEventPlace.Mock))
-            }
-            phase.checkpoint?.let { CheckpointRow(page, phase, it, links, rail = railAt(PhaseEventPlace.Checkpoint)) }
+            PhaseEvents(page, phase, links) { if (place == it) RailState.Place else RailState.Ahead }
         }
     }
 }

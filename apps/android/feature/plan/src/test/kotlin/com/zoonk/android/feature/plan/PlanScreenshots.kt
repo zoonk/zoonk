@@ -60,6 +60,7 @@ import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanChangePreview
 import com.zoonk.api.models.PlanExtraOffer
 import com.zoonk.api.models.PlanPhase
+import com.zoonk.api.models.PlanPhaseCheckpoint
 import com.zoonk.api.models.PlanPlacementTest
 import com.zoonk.api.models.PlanSuggestedTime
 import com.zoonk.api.models.SkillOutline
@@ -69,6 +70,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.serialization.decodeFromString
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -437,6 +439,32 @@ class PlanScreenshots {
                             },
                     ),
             )
+        val examTricksterToday =
+            examLessonsDone.copy(
+                plan =
+                    examLessonsDone.plan.copy(
+                        phases =
+                            examLessonsDone.plan.phases.map {
+                                if (it.state == PlanPhase.State.CURRENT) {
+                                    it.copy(
+                                        mocks =
+                                            it.mocks.copy(
+                                                count = 1,
+                                                nextDate = examLessonsDone.today.plusDays(23).toKotlinLocalDate(),
+                                            ),
+                                        checkpoint =
+                                            it.checkpoint?.copy(
+                                                date = examLessonsDone.today.toKotlinLocalDate(),
+                                                state = PlanPhaseCheckpoint.State.UPCOMING,
+                                                `when` = PlanPhaseCheckpoint.`When`.NEXT_SESSION,
+                                            ),
+                                    )
+                                } else {
+                                    it
+                                }
+                            },
+                    ),
+            )
         val sheets: Map<String, @Composable ColumnScope.(PlanLinks) -> Unit> =
             mapOf(
                 "plan-sheet-pace" to { links -> PaceDetails(page, requireNotNull(page.plan.status?.pace), links, onAdjust = {}) },
@@ -474,6 +502,7 @@ class PlanScreenshots {
                 "plan-sheet-phase-details" to { links -> PhaseDetails(page, page.plan.phases[1], links) },
                 "plan-sheet-exam-path" to { links -> ExamPath(exam, links) },
                 "plan-sheet-exam-path-lessons-done" to { links -> ExamPath(examLessonsDone, links) },
+                "plan-sheet-exam-path-trickster-today" to { links -> ExamPath(examTricksterToday, links) },
                 "plan-change-diff" to
                     { _ ->
                         PlanEffectDiff(planChange(effect = effect(""""lessonsRemoved":3""")).effect)

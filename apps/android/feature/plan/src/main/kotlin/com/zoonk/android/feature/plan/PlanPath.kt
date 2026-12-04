@@ -790,6 +790,27 @@ private fun challengeNotInPlan(page: PlanPageState): String =
         },
     )
 
+/** Main's ordered mock and Trickster rows: a phase's next mock and its Trickster in the order the learner meets them. */
+@Composable
+internal fun PhaseEvents(
+    page: PlanPageState,
+    phase: PlanPhase,
+    links: PlanLinks,
+    railAt: (PhaseEventPlace) -> RailState? = { null },
+) {
+    phase.orderedEvents().forEach { event ->
+        when (event) {
+            PhaseEventPlace.Mock -> {
+                phase.mocks.nextDate?.let { MockRow(page, it.toJavaLocalDate(), links, phase.mocks.nextPlanItemId, rail = railAt(event)) }
+            }
+
+            else -> {
+                phase.checkpoint?.let { CheckpointRow(page, phase, it, links, rail = railAt(event)) }
+            }
+        }
+    }
+}
+
 /** A phase's challenge on the path: the Trickster or a language plan's call, and when it comes. */
 @Composable
 internal fun CheckpointRow(
@@ -1077,7 +1098,6 @@ internal fun ColumnScope.PhaseDetails(
         if (learn) {
             PhaseChapters(page, phase, links)
         } else {
-            phase.mocks.nextDate?.let { MockRow(page, it.toJavaLocalDate(), links, phase.mocks.nextPlanItemId) }
             if (phase.mocks.nextDate == null && phase.mocks.count > 0) {
                 Row(
                     modifier = Modifier.padding(horizontal = LIST_ITEM_INSET, vertical = 8.dp),
@@ -1087,7 +1107,7 @@ internal fun ColumnScope.PhaseDetails(
                     MetaLine(pluralStringResource(R.plurals.plan_mock_exams_count, phase.mocks.count.toInt(), phase.mocks.count.toInt()))
                 }
             }
-            phase.checkpoint?.let { CheckpointRow(page, phase, it, links) }
+            PhaseEvents(page, phase, links)
         }
     }
 }

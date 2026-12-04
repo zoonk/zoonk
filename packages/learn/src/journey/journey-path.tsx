@@ -12,6 +12,7 @@ import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { Fragment } from "react";
 import { ListRowChevronSpace } from "../_components/list-group";
 import { StatusMark } from "../_components/status-mark";
 import { useFormatProgressShare } from "../_utils/percent";
@@ -35,6 +36,7 @@ import {
   type RailState,
   findPhaseEventPlace,
   findPlacePhase,
+  orderPhaseEvents,
   railProps,
   usePhaseRail,
 } from "./rail";
@@ -170,6 +172,26 @@ function CurrentPhase({
   const { mocks, checkpoint } = phase;
   const place = findPhaseEventPlace(phase);
 
+  const events = {
+    checkpoint: checkpoint && (
+      <CheckpointRow
+        checkpoint={checkpoint}
+        links={links}
+        phase={phase}
+        rail={place === "checkpoint" ? "place" : "ahead"}
+      />
+    ),
+    mock: mocks.nextDate && (
+      <MockRow
+        challengeHref={links.challenge}
+        date={mocks.nextDate}
+        examHref={links.exam}
+        planItemId={mocks.nextPlanItemId ?? null}
+        rail={place === "mock" ? "place" : "ahead"}
+      />
+    ),
+  };
+
   return (
     <Collapsible defaultOpen>
       <CollapsibleTrigger
@@ -186,23 +208,9 @@ function CurrentPhase({
           {phase.lessonsTotal > 0 && (
             <LessonsRow isPlace={place === "lessons"} links={links} phase={phase} />
           )}
-          {mocks.nextDate && (
-            <MockRow
-              challengeHref={links.challenge}
-              date={mocks.nextDate}
-              examHref={links.exam}
-              planItemId={mocks.nextPlanItemId ?? null}
-              rail={place === "mock" ? "place" : "ahead"}
-            />
-          )}
-          {checkpoint && (
-            <CheckpointRow
-              checkpoint={checkpoint}
-              links={links}
-              phase={phase}
-              rail={place === "checkpoint" ? "place" : "ahead"}
-            />
-          )}
+          {orderPhaseEvents(phase).map((event) => (
+            <Fragment key={event}>{events[event]}</Fragment>
+          ))}
         </div>
       </CollapsibleContent>
     </Collapsible>

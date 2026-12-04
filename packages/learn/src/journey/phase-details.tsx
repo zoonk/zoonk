@@ -15,6 +15,7 @@ import { usePhaseRowName } from "./path-phase-row";
 import { isNamedLikeAChapter } from "./path-phases";
 import { getPhaseStart } from "./phase-dates";
 import { usePhaseEnd } from "./phase-when";
+import { orderPhaseEvents } from "./rail";
 
 /** From the phase's start to the end it's named by everywhere (`usePhaseEnd`), or a short plan's days. */
 function usePhaseRange() {
@@ -75,30 +76,29 @@ function ExamPhaseEvents({ links, phase }: { links: JourneyPathLinks; phase: Pla
     return null;
   }
 
+  const events = {
+    checkpoint: checkpoint && <CheckpointRow checkpoint={checkpoint} links={links} phase={phase} />,
+    mock: mocks.nextDate && (
+      <MockRow
+        challengeHref={links.challenge}
+        date={mocks.nextDate}
+        planItemId={mocks.nextPlanItemId ?? null}
+        examHref={links.exam}
+      />
+    ),
+  };
+
   return (
     <ul className="flex flex-col">
-      {mocks.nextDate && (
-        <li>
-          <MockRow
-            challengeHref={links.challenge}
-            date={mocks.nextDate}
-            planItemId={mocks.nextPlanItemId ?? null}
-            examHref={links.exam}
-          />
-        </li>
-      )}
-
       {!mocks.nextDate && mocks.count > 0 && (
         <li className="text-muted-foreground py-1.5 text-xs">
           {mocksLine({ count: mocks.count, forNextSitting: false, nextSitting: null })}
         </li>
       )}
 
-      {checkpoint && (
-        <li>
-          <CheckpointRow checkpoint={checkpoint} links={links} phase={phase} />
-        </li>
-      )}
+      {orderPhaseEvents(phase).map((event) => (
+        <li key={event}>{events[event]}</li>
+      ))}
     </ul>
   );
 }

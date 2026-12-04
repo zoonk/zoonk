@@ -324,6 +324,28 @@ final class PhaseEndTests: XCTestCase {
     PhaseEnd(isoDate, estimate: estimate, grain: grain, today: "2027-01-04", weekday: current)
   }
 
+  func testTheTricksterComesBeforeTheMockWhenItIsDueFirstOrWon() throws {
+    func order(challenge: String?, state: String = "upcoming", mock: String?) throws -> Bool {
+      let mocks =
+        mock.map { "{ \"count\": 1, \"nextDate\": \"\($0)\" }" }
+        ?? "{ \"count\": 0, \"nextDate\": null }"
+      let json = phase(
+        0, kind: "gaps", state: "current", end: "2027-03-03", challenge: challenge,
+        challengeState: state
+      )
+      .replacingOccurrences(of: "{ \"count\": 0, \"nextDate\": null }", with: mocks)
+      return try plan(phases: [json]).phases[0].tricksterBeforeMock
+    }
+
+    XCTAssertTrue(
+      try order(challenge: "2026-12-04", mock: "2026-12-27"), "due today, before the mock")
+    XCTAssertFalse(try order(challenge: "2027-03-03", mock: "2026-12-27"), "the mock comes first")
+    XCTAssertFalse(
+      try order(challenge: "2026-12-27", mock: "2026-12-27"), "the mock first on one day")
+    XCTAssertTrue(try order(challenge: "2027-03-03", state: "done", mock: "2026-12-27"), "won")
+    XCTAssertFalse(try order(challenge: "2026-12-04", mock: nil), "no mock to come before")
+  }
+
   private func phase(
     _ index: Int, kind: String, state: String, end: String?, challenge: String? = nil,
     challengeState: String = "upcoming", precision: String? = nil, later: Bool = false

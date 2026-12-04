@@ -44,16 +44,32 @@ internal fun findPlacePhase(phases: List<PlanPhase>): Long? =
 internal enum class PhaseEventPlace { Lessons, Mock, Checkpoint }
 
 /**
- * Main's `findPhaseEventPlace`: the row inside the phase under way that holds the learner's place, its lessons until
- * they're done, then its next mock, then its Trickster; none once all of them are behind the learner.
+ * Main's `orderPhaseEvents`: the phase's next mock and its Trickster in the order the learner meets them, a won Trickster
+ * first, then by day, the mock first on the same day.
  */
-internal fun PlanPhase.eventPlace(): PhaseEventPlace? =
-    when {
-        lessonsDone < lessonsTotal -> PhaseEventPlace.Lessons
-        mocks.nextDate != null -> PhaseEventPlace.Mock
-        checkpoint != null && checkpoint?.state != PlanPhaseCheckpoint.State.DONE -> PhaseEventPlace.Checkpoint
-        else -> null
+internal fun PlanPhase.orderedEvents(): List<PhaseEventPlace> {
+    val mockDay = mocks.nextDate
+    val trickster = checkpoint ?: return listOfNotNull(mockDay?.let { PhaseEventPlace.Mock })
+    if (mockDay == null) return listOf(PhaseEventPlace.Checkpoint)
+    val tricksterDay = trickster.date
+    val tricksterFirst =
+        trickster.state == PlanPhaseCheckpoint.State.DONE || (tricksterDay != null && tricksterDay < mockDay)
+    return if (tricksterFirst) {
+        listOf(PhaseEventPlace.Checkpoint, PhaseEventPlace.Mock)
+    } else {
+        listOf(PhaseEventPlace.Mock, PhaseEventPlace.Checkpoint)
     }
+}
+
+/**
+ * Main's `findPhaseEventPlace`: the row inside the phase under way that holds the learner's place, its lessons until
+ * they're done, then the first of its next mock and its Trickster still ahead; none once all of them are behind the
+ * learner.
+ */
+internal fun PlanPhase.eventPlace(): PhaseEventPlace? {
+    if (lessonsDone < lessonsTotal) return PhaseEventPlace.Lessons
+    return orderedEvents().firstOrNull { it == PhaseEventPlace.Mock || checkpoint?.state == PlanPhaseCheckpoint.State.UPCOMING }
+}
 
 /** Main's `usePhaseRail`: where a phase sits against the learner's [place] ([findPlacePhase]). */
 internal fun phaseRail(

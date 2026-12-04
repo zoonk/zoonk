@@ -269,9 +269,21 @@ private struct PlanPhaseRow: View {
     }
   }
 
-  /// `rail`: the line through these rows where they sit on the path's own rail.
+  /// `rail`: the line through these rows where they sit on the path's own rail. The next mock and
+  /// the Trickster come in the order the learner meets them.
   @ViewBuilder
   private func events(rail: RailState?) -> some View {
+    if phase.tricksterBeforeMock {
+      checkpointRow(rail: rail)
+      mockRows(rail: rail)
+    } else {
+      mockRows(rail: rail)
+      checkpointRow(rail: rail)
+    }
+  }
+
+  @ViewBuilder
+  private func mockRows(rail: RailState?) -> some View {
     if let date = phase.mocks.nextDate {
       let funded = context.plan.fundedMocks?.first { $0.scheduledFor == date }
       let itemId = phase.mocks.nextPlanItemId ?? funded?.id
@@ -302,6 +314,10 @@ private struct PlanPhaseRow: View {
           .railNode(rail)
       }
     }
+  }
+
+  @ViewBuilder
+  private func checkpointRow(rail: RailState?) -> some View {
     if let checkpoint = phase.checkpoint {
       PlanCheckpointRow(
         checkpoint: checkpoint, phase: phase, isLanguage: context.goal.kind == .language,

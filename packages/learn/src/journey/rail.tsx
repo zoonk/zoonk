@@ -111,22 +111,44 @@ export function findPlacePhase(phases: readonly PlanPhaseView[]): number | null 
   return places.length > 0 ? Math.min(...places) : null;
 }
 
+type PhaseEvents = Pick<PlanPhaseView, "checkpoint" | "lessonsDone" | "lessonsTotal" | "mocks">;
+
+/**
+ * A phase's next mock and its Trickster in the order the learner meets them: a won Trickster
+ * first, then by day, the mock first on the same day.
+ */
+export function orderPhaseEvents({ checkpoint, mocks }: PhaseEvents): ("checkpoint" | "mock")[] {
+  const mockDay = mocks.nextDate;
+
+  if (!checkpoint) {
+    return mockDay ? ["mock"] : [];
+  }
+
+  if (!mockDay) {
+    return ["checkpoint"];
+  }
+
+  const tricksterFirst =
+    checkpoint.state === "done" || (checkpoint.date !== null && checkpoint.date < mockDay);
+
+  return tricksterFirst ? ["checkpoint", "mock"] : ["mock", "checkpoint"];
+}
+
 /**
  * The row inside the phase under way that holds the learner's place: its lessons until they're
- * done, then its next mock, then its Trickster; none once all of them are behind the learner.
+ * done, then the first of its next mock and its Trickster still ahead; none once all of them are
+ * behind the learner.
  */
-export function findPhaseEventPlace(
-  phase: Pick<PlanPhaseView, "checkpoint" | "lessonsDone" | "lessonsTotal" | "mocks">,
-): "checkpoint" | "lessons" | "mock" | null {
+export function findPhaseEventPlace(phase: PhaseEvents): "checkpoint" | "lessons" | "mock" | null {
   if (phase.lessonsDone < phase.lessonsTotal) {
     return "lessons";
   }
 
-  if (phase.mocks.nextDate) {
-    return "mock";
-  }
-
-  return phase.checkpoint && phase.checkpoint.state !== "done" ? "checkpoint" : null;
+  return (
+    orderPhaseEvents(phase).find(
+      (event) => event === "mock" || phase.checkpoint?.state === "upcoming",
+    ) ?? null
+  );
 }
 
 /** Null outside a path drawn as a rail, such as a phase's sheet, whose rows draw no line. */
