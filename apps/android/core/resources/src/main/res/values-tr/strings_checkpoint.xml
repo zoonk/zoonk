@@ -11,7 +11,9 @@
   "checkpoint_finishing": "82c95546b48eeae2df3d607ed9aa2b89d5537f82b80f1a9481e7002108171fdd",
   "checkpoint_he_won": "46104cdd440dde132efdf3e99c90e354a493726c0e7bcce43d96fcd6fa9c9b6a",
   "checkpoint_hit": "993d0936c8ba641052bf8c91cc7fbce6864c878f71420717b81a86c9eb558c22",
-  "checkpoint_lost_right_of": "74f4b4cb1dcea68a4f1dc93d0c75573bedc5c2bcd05d28d9c2d2b5d6b2d92060",
+  "checkpoint_lost_answers": "b0de7a965d58b8e44e3842484fa212e7f762b001a1a1d4971a06d423619d64f3",
+  "checkpoint_lost_misses": "842307e9550d70dce5c26641bfe0c2237cd2cf5b2f04f10340cab9a3ba7c281e",
+  "checkpoint_lost_right": "e40f9ead8a5703045353dd3e9b7ece77a3748d3e9cd6436ab5dbe432678093a9",
   "checkpoint_misses": "48274c5b4459d2ab34bf3b64103747301acde599f705621239f90d03b47058bf",
   "checkpoint_misses_value": "10c6a66dc986d1250d86b5a97fca9a3c01044d4ce651b643d45f70e4f433d586",
   "checkpoint_more_and_he_wins": "a2e46dab7c3348eebeaddcb68c0ad7f930f74f7305a63f802c6111b679daec95",
@@ -157,11 +159,18 @@
         <item quantity="one">%1$d / %2$d doğru</item>
         <item quantity="other">%1$d / %2$d doğru</item>
     </plurals>
-    <!-- Under a lost quiz duel's answer cells: the right answers the learner gave (%1$d), of the questions they answered (%2$d), then how many right answers win (%3$d). -->
-    <plurals name="checkpoint_lost_right_of">
-        <item quantity="one">%1$d / %2$d doğru, kazanmak için %3$d doğru</item>
-        <item quantity="other">%1$d / %2$d doğru, kazanmak için %3$d doğru</item>
+    <!-- The first part of checkpoint_lost_answers: how many answers were right in a lost quiz duel. -->
+    <plurals name="checkpoint_lost_right">
+        <item quantity="one">%d doğru</item>
+        <item quantity="other">%d doğru</item>
     </plurals>
+    <!-- The second part of checkpoint_lost_answers: how many answers were wrong in a lost quiz duel. -->
+    <plurals name="checkpoint_lost_misses">
+        <item quantity="one">%d yanlış</item>
+        <item quantity="other">%d yanlış</item>
+    </plurals>
+    <!-- Under a lost quiz duel's answer marks, in the words the duel's start used for its rule: %1$s is checkpoint_lost_right, like "1 right"; %2$s is checkpoint_lost_misses, like "2 misses". -->
+    <string name="checkpoint_lost_answers">%1$s, %2$s</string>
     <string name="checkpoint_rematch_won">Rövanşı kazandın</string>
     <string name="checkpoint_rematch_tomorrow">Yarın rövanş</string>
     <plurals name="checkpoint_rematch_tomorrow_after">

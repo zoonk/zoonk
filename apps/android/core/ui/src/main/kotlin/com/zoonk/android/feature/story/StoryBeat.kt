@@ -47,7 +47,6 @@ sealed interface StoryBeat {
         val passMark: Int,
         val brainPower: Long,
         val badge: Boolean,
-        val answers: List<Boolean>? = null,
     ) : StoryBeat
 
     data class Level(

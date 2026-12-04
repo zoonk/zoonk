@@ -682,14 +682,7 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
     val completion = state.completion
     val told = completion?.storyBeats(StoryTask.Checkpoint).orEmpty()
     val opening = told.firstOrNull()
-    val answers = state.verdicts.values.toList()
-    if (completion?.story != null) {
-        when (opening) {
-            is StoryBeat.Done -> return told
-            is StoryBeat.DuelOutcome -> return listOf(opening.copy(answers = answers)) + told.drop(1)
-            else -> Unit
-        }
-    }
+    if (completion?.story != null && (opening is StoryBeat.Done || opening is StoryBeat.DuelOutcome)) return told
 
     val checkpoint = read.checkpoint
     if (completion == null && outcome.passed && !checkpoint.reward.badge) {
@@ -713,7 +706,6 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
             passMark = read.passMark,
             brainPower = earnedBrainPower(this, outcome.passed),
             badge = outcome.passed && checkpoint.reward.badge,
-            answers = answers,
         )
     return listOf(showdown) + told.filterNot { it is StoryBeat.Done }
 }
