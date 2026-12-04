@@ -11,7 +11,6 @@ import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatRange } from "../_utils/range";
-import { AreaDot } from "../exam/exam-areas";
 import { FoldRow, focusRevealedRow } from "../today/today-fold-row";
 import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
@@ -102,7 +101,6 @@ function AreaFacts({ area }: { area: Area }) {
 
   return (
     <>
-      <AreaDot colorKey={area.colorKey} />
       <span className="min-w-0 flex-1 font-medium">{area.name}</span>
       {area.score && (
         <BandScale

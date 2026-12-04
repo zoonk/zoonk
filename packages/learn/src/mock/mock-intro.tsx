@@ -5,7 +5,7 @@ import { getBreakEven } from "@zoonk/core/exams/scoring/net-score";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { DateLeaf } from "@zoonk/ui/components/date-leaf";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
-import { CalendarCogIcon, EyeOffIcon, PenLineIcon, ScaleIcon, TimerIcon } from "lucide-react";
+import { CalendarCogIcon, EyeOffIcon, ScaleIcon, TimerIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { Callout } from "../_components/callout";
 import {
@@ -14,6 +14,7 @@ import {
   ListRowBody,
   ListRowButton,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLeading,
   ListRowTitle,
@@ -27,7 +28,6 @@ import { useFormatShare } from "../_utils/percent";
 import { useFormatDuration, useFormatTimeOfDay } from "../_utils/time-format";
 import { useChallengeScreen } from "../challenge/challenge-context";
 import { useQuestionsFact } from "../challenge/challenge-intro-parts";
-import { AreaDot } from "../exam/exam-areas";
 import { DurationBar } from "./duration-bar";
 import { MockSchedule } from "./mock-schedule";
 
@@ -100,32 +100,21 @@ function useShapeName(): string {
   return challenge.fullLength ? t("Full length") : t("Half length");
 }
 
-function ShapeMarks() {
+/** What the mock asks, in words under its name, as the chooser names an option's subjects. */
+function ShapeSubjects() {
   const format = useFormatter();
   const written = useAskedWritten();
   const { challenge } = useChallengeScreen();
-
-  const areas = challenge.sections.flatMap(({ colorKey, index, name }) =>
-    name && colorKey ? [{ colorKey, index, name }] : [],
-  );
+  const areas = challenge.sections.flatMap(({ name }) => (name ? [name] : []));
 
   if (areas.length < 2 && written.length === 0) {
     return null;
   }
 
   return (
-    <span className="flex items-center gap-1.5">
-      {areas.length > 1 &&
-        areas.map(({ colorKey, index }) => <AreaDot colorKey={colorKey} key={index} />)}
-      {written.length > 0 && (
-        <PenLineIcon aria-hidden="true" className="text-muted-foreground size-3.5" />
-      )}
-      <span className="sr-only">
-        {format.list([...areas.map(({ name }) => name), ...written.map(({ name }) => name)], {
-          type: "conjunction",
-        })}
-      </span>
-    </span>
+    <ListRowDescription>
+      {format.list([...areas, ...written.map(({ name }) => name)], { type: "conjunction" })}
+    </ListRowDescription>
   );
 }
 
@@ -145,10 +134,8 @@ function ShapeRowBody() {
       </ListRowLeading>
       <ListRowBody className="items-start *:first:max-w-none">
         <ListRowContent className="gap-2.5">
-          <ListRowTitle className="flex items-center gap-2.5 font-normal">
-            <span className="min-w-0">{name}</span>
-            <ShapeMarks />
-          </ListRowTitle>
+          <ListRowTitle className="font-normal">{name}</ListRowTitle>
+          <ShapeSubjects />
           {minutes !== null && (
             <DurationBar
               longest={challenge.fullLength ? minutes : minutes * 2}
