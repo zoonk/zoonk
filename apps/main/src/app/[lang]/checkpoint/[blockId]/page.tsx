@@ -8,6 +8,7 @@ import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { readStudyBlockSkip } from "@/lib/session/read-study-block-skip";
 import { getSessionBlockReturn } from "@/lib/session/session-block-return";
 import { withQuery } from "@/lib/with-query";
+import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getCheckpoint } from "@zoonk/core/checkpoints/get-checkpoint";
 import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/start-language-conversation";
 import { getSession } from "@zoonk/core/users/get-session";
@@ -17,7 +18,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { connection } from "next/server";
+import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { CheckpointCallClient, CheckpointCallPreviewClient } from "./checkpoint-call-client";
 import { CheckpointClient } from "./checkpoint-client";
@@ -45,6 +46,19 @@ function CheckpointSkeleton() {
       <QuestionSkeleton />
     </TaskSkeleton>
   );
+}
+
+/** Kept for the learner's browser, so a link's prefetch draws a duel or the week's challenge; progress and plan writes expire it. */
+async function loadCheckpoint(blockId: string) {
+  "use cache: private";
+
+  const session = await getSession();
+
+  if (session) {
+    cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
+  }
+
+  return getCheckpoint(blockId);
 }
 
 async function CheckpointContent({ params, searchParams }: Props) {
@@ -95,9 +109,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
     );
   }
 
-  // A duel or the week's challenge is the learner's own and reads as of today: render per request.
-  await connection();
-  const result = await getCheckpoint(blockId);
+  const result = await loadCheckpoint(blockId);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={withQuery(`/checkpoint/${blockId}`, query)} />;
