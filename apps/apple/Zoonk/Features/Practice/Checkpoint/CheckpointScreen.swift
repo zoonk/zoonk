@@ -478,7 +478,7 @@ private struct CheckpointResultView: View {
     }
   }
 
-  /// "Review" beside the fight's own screen, once there are answers to read.
+  /// "Answers" beside the fight's own screen, once there are answers to read.
   private func review(_ beat: StoryBeat) -> AnyView? {
     guard let answers = fresh?.answers, !answers.isEmpty else { return nil }
 
@@ -487,8 +487,10 @@ private struct CheckpointResultView: View {
       return AnyView(
         PracticeSecondaryButton(
           title: LocalizedStringResource(
-            "Review", table: "Practice",
-            comment: "Opens a finished challenge's answers with why."),
+            "Answers", table: "Practice",
+            comment:
+              "Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start."
+          ),
           icon: nil
         ) { showsReview = true })
     default:
@@ -547,8 +549,10 @@ private struct CheckpointReviewSheet: View {
       CheckpointReview(load: load, answers: answers, given: given)
         .navigationTitle(
           Text(
-            "Review", tableName: "Practice",
-            comment: "Title of the sheet with a finished challenge's answers and why.")
+            "The answers", tableName: "Practice",
+            comment:
+              "Title of the sheet with a finished challenge's questions, the right answers and why."
+          )
         )
         .toolbarTitleDisplayMode(.inline)
         .sheetClose(close)
