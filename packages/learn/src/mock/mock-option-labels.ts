@@ -133,3 +133,28 @@ export function useMockOptionQuestions() {
     return t("{count, plural, one {# question} other {# questions}}", { count: questions });
   };
 }
+
+export function hasWritten(option: MockOptionView): boolean {
+  return option.written.length > 0 || option.kind === "written";
+}
+
+/** The subjects an option asks, in words, for the line under its name: the dots beside it are only colors. */
+export function useOptionSubjects() {
+  const t = useExtracted();
+  const format = useFormatter();
+
+  const essay = t({
+    description:
+      "After the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”.",
+    message: "an essay",
+  });
+
+  // The written part's own name repeats the subjects ("Languages, Humanities and essay"), and a
+  // written option's label already says it's the essay, so the pen is read as one word.
+  return (option: MockOptionView): string | undefined => {
+    const areas = option.kind === "area" ? [] : option.areas;
+    const parts = hasWritten(option) && option.kind !== "written" ? [...areas, essay] : areas;
+
+    return parts.length > 0 ? format.list(parts, { type: "conjunction" }) : undefined;
+  };
+}

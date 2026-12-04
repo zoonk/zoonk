@@ -2,11 +2,11 @@
 
 import { type MockOptionView, type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { PenLineIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
 import { useFormatDuration } from "../_utils/time-format";
 import { AreaDot } from "../exam/exam-areas";
-import { useMockOptionQuestions } from "./mock-option-labels";
+import { hasWritten, useMockOptionQuestions } from "./mock-option-labels";
 
+/** Each subject's color and a pen for the written part; the line under the option names them. */
 export function OptionMarks({
   areaColors,
   option,
@@ -14,39 +14,19 @@ export function OptionMarks({
   areaColors: MockOptionsView["areaColors"];
   option: MockOptionView;
 }) {
-  const t = useExtracted();
-  const format = useFormatter();
   const areas = option.kind === "area" ? [] : option.areas;
-  const written = option.written.length > 0 || option.kind === "written";
+  const written = hasWritten(option);
 
   if (areas.length === 0 && !written) {
     return null;
   }
 
-  // The written part's own name repeats the subjects ("Languages, Humanities and essay"), and a
-  // written option's label already says it's the essay, so the pen is read as one word.
-  const essay =
-    written && option.kind !== "written"
-      ? [
-          t({
-            description:
-              "Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”.",
-            message: "an essay",
-          }),
-        ]
-      : [];
-
   return (
-    <span className="flex items-center gap-1.5" data-slot="mock-option-marks">
+    <span aria-hidden="true" className="flex items-center gap-1.5" data-slot="mock-option-marks">
       {areas.map((area) => (
         <AreaDot colorKey={areaColors[area] ?? "general"} key={area} />
       ))}
-      {written && <PenLineIcon aria-hidden="true" className="text-muted-foreground size-3.5" />}
-      {areas.length + essay.length > 0 && (
-        <span className="sr-only">
-          {format.list([...areas, ...essay], { type: "conjunction" })}
-        </span>
-      )}
+      {written && <PenLineIcon className="text-muted-foreground size-3.5" />}
     </span>
   );
 }

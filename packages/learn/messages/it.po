@@ -5158,6 +5158,17 @@ msgctxt "VnP0TP"
 msgid "You finish"
 msgstr "Fine del piano"
 
+#: src/journey/plan-top.tsx
+msgctxt "Q-aTo1"
+msgid "Exam day"
+msgstr "Giorno dell’esame"
+
+#. Under the plan's meter of phases: which phase the learner is in, of how many, and its name.
+#: src/journey/plan-top.tsx
+msgctxt "Rc_f0i"
+msgid "Phase {number} of {total}: {name}"
+msgstr "Fase {number} di {total}: {name}"
+
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "6wpEuS"
 msgid "Take a full or half mock exam to see your estimated score."
@@ -8206,8 +8217,8 @@ msgctxt "by03BQ"
 msgid "{count, plural, one {# essay} other {# essays}}"
 msgstr "{count, plural, one {# tema} other {# temi}}"
 
-#. Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”.
-#: src/mock/mock-option-parts.tsx
+#. After the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”.
+#: src/mock/mock-option-labels.ts
 msgctxt "XC_KQJ"
 msgid "an essay"
 msgstr "un tema"

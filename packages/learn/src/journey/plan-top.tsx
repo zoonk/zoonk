@@ -77,14 +77,22 @@ function usePhaseParts(): { current: PlanPhaseView | null; parts: PhasePart[] } 
   };
 }
 
-/** The exam's day under the meter's end, in full: it's a fixed day, not an estimate. */
+/**
+ * The exam's day under the meter's end, in full: it's a fixed day, not an estimate. The flag is the
+ * path's own mark for the end, so the date isn't read as the current phase's.
+ */
 function ExamDayLabel() {
+  const t = useExtracted();
   const formatDate = useFormatIsoDate();
   const finish = useRoadmapFinish();
 
   return finish ? (
-    <span className="font-mono tabular-nums">
-      {formatDate(finish.isoDate, "row", { year: "always" })}
+    <span className="flex items-center gap-1">
+      <FlagIcon aria-hidden="true" className="size-3.5" />
+      <span className="sr-only">{t("Exam day")}</span>
+      <span className="font-mono tabular-nums">
+        {formatDate(finish.isoDate, "row", { year: "always" })}
+      </span>
     </span>
   ) : null;
 }
@@ -97,6 +105,7 @@ export function PlanMeter({ onOpen }: { onOpen: (() => void) | null }) {
   const t = useExtracted();
   const phaseRowName = usePhaseRowName();
   const { current, parts } = usePhaseParts();
+  const currentNumber = current ? parts.findIndex((part) => part.current) + 1 : 0;
 
   if (parts.length === 0) {
     return null;
@@ -120,7 +129,17 @@ export function PlanMeter({ onOpen }: { onOpen: (() => void) | null }) {
       {meter}
       <span className="text-muted-foreground flex w-full items-center justify-between gap-3 text-xs">
         <span className="text-foreground min-w-0 truncate font-medium">
-          {current && phaseRowName(current)}
+          {current &&
+            t({
+              description:
+                "Under the plan's meter of phases: which phase the learner is in, of how many, and its name.",
+              message: "Phase {number} of {total}: {name}",
+              values: {
+                name: phaseRowName(current),
+                number: String(currentNumber),
+                total: String(parts.length),
+              },
+            })}
         </span>
         <span className="flex shrink-0 items-center gap-2">
           <ExamDayLabel />
