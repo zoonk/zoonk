@@ -1,15 +1,17 @@
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
+import { transcribeWithAzureSpeech } from "@zoonk/ai/tasks/language/azure-speech-transcript";
 import {
   NO_SPEECH_CHECK_MODEL,
   transcribeSpeech,
 } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { expectJudgedWith } from "../../../_test-utils/pronunciation-judge";
+import { expectJudgedWith, judgeHears } from "../../../_test-utils/pronunciation-judge";
 import { matchSpokenAnswer } from "../spoken-answer-match";
 import { hearSpokenSentence } from "./hear-spoken-sentence";
 
 vi.mock("@zoonk/ai/tasks/language/assess-pronunciation");
 vi.mock("@zoonk/ai/tasks/language/transcribe-speech");
+vi.mock("@zoonk/ai/tasks/language/azure-speech-transcript");
 
 const recording = {
   audio: { bytes: new Uint8Array(), mediaType: "audio/webm" },
@@ -36,6 +38,18 @@ function transcribers({ first, second }: { first: string | Error; second?: strin
 /** The no-speech check hears speech here; its own text is never graded. */
 function transcribe(text: string) {
   transcribers({ first: text, second: "mm" });
+}
+
+/** Azure's recognizer, which the grader never tells the sentence, heard `text`. */
+function recognizerHears(text: string | Error) {
+  if (text instanceof Error) {
+    vi.mocked(transcribeWithAzureSpeech).mockRejectedValue(text);
+    return;
+  }
+
+  vi.mocked(transcribeWithAzureSpeech).mockResolvedValue({ data: { text } } as Awaited<
+    ReturnType<typeof transcribeWithAzureSpeech>
+  >);
 }
 
 function verdict(text: string, correct: boolean) {
@@ -401,6 +415,85 @@ describe(hearSpokenSentence, () => {
     });
 
     expectJudgedWith(expect.objectContaining({ transcriberHeard: "anno." }));
+
+    expect(result.match.isCorrect).toBe(false);
+  });
+
+  it("clears a flagged word Azure's recognizer heard in its place and keeps one it heard otherwise", async () => {
+    const expected = "Dalla finestra si vede la strada.";
+    transcribe("Alla finestra si vede la strada.");
+    recognizerHears("Dalla finestra si vede la strata.");
+
+    judgeHears({
+      transcript: "Alla finestra si vede la strata.",
+      words: [
+        { heard: "Alla", issue: null, status: "different", text: "Dalla" },
+        { heard: null, issue: null, status: "correct", text: "finestra" },
+        { heard: null, issue: null, status: "correct", text: "si" },
+        { heard: null, issue: null, status: "correct", text: "vede" },
+        { heard: null, issue: null, status: "correct", text: "la" },
+        { heard: "strata", issue: "sound", status: "different", text: "strada." },
+      ],
+    });
+
+    const result = await hearSpokenSentence({ ...recording, expected, language: "it" });
+
+    expect(result.match.words.filter((word) => word.status !== "correct")).toStrictEqual([
+      { heard: "strata", status: "different", text: "strada." },
+    ]);
+
+    expect(result.match).toMatchObject({ isCorrect: false, score: 5 / 6 });
+  });
+
+  it.each(["fast", "thorough"] as const)(
+    "accepts a sentence Azure's recognizer heard whole without asking the judge (%s)",
+    async (check) => {
+      transcribe("Bill had put down his book.");
+      recognizerHears("Bill hunt put down his book.");
+
+      const result = await hearSpokenSentence({
+        ...recording,
+        check,
+        expected: "Bill hunt put down his book",
+        language: "en",
+      });
+
+      expect(result).toMatchObject({
+        match: { isCorrect: true, score: 1 },
+        transcript: "Bill hunt put down his book.",
+      });
+
+      expect(assessPronunciation).not.toHaveBeenCalled();
+    },
+  );
+
+  it("lets the judge grade a surname's reading even when Azure's recognizer spelled it right", async () => {
+    const expected = "我姓单";
+    transcribers({ first: expected });
+    recognizerHears(expected);
+    verdict(expected, false);
+
+    const result = await hearSpokenSentence({
+      ...recording,
+      expected,
+      language: "zh",
+      romanization: "Wǒ xìng Shàn",
+    });
+
+    expect(result.match.isCorrect).toBe(false);
+    expect(assessPronunciation).toHaveBeenCalledTimes(2);
+  });
+
+  it("grades without Azure's recognizer when it fails", async () => {
+    transcribe("Alla finestra.");
+    recognizerHears(new Error("Azure Speech answered 503"));
+    verdict("Dalla finestra.", false);
+
+    const result = await hearSpokenSentence({
+      ...recording,
+      expected: "Dalla finestra.",
+      language: "it",
+    });
 
     expect(result.match.isCorrect).toBe(false);
   });

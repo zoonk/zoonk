@@ -96,6 +96,7 @@
     "./tasks/language/_utils/live-call-provider": "./src/tasks/language/_utils/live-call-provider.ts",
     "./tasks/language/alphabet-lesson": "./src/tasks/language/alphabet-lesson.ts",
     "./tasks/language/assess-pronunciation": "./src/tasks/language/assess-pronunciation.ts",
+    "./tasks/language/azure-speech-transcript": "./src/tasks/language/azure-speech-transcript.ts",
     "./tasks/language/check-level-test-questions": "./src/tasks/language/check-level-test-questions.ts",
     "./tasks/language/check-sentence-orders": "./src/tasks/language/check-sentence-orders.ts",
     "./tasks/language/check-word-pronunciation": "./src/tasks/language/check-word-pronunciation.ts",
