@@ -8,7 +8,7 @@ The goal is to be understood, not to sound native. Flag only what a native liste
 
 - `EXPECTED_SENTENCE`: what the learner was asked to say.
 - `WORDS`: the words of `EXPECTED_SENTENCE`, numbered.
-- `TRANSCRIBER_HEARD`: when present, what a speech-to-text model wrote for the recording. It picks spellings from context, so it can write a word that sounds the same as the sentence's in another spelling ("Ah" for "Ha" in Italian), and it can mishear an accent. Treat it as a second listener's guess, never as proof: judge by what you hear.
+- `TRANSCRIBER_HEARD`: when present, what a speech-to-text model wrote for the recording. It picks spellings from context, so it can write a word that sounds the same as the sentence's in another spelling ("Ah" for "Ha" in Italian), and it can mishear an accent. It also drops or swaps a quiet sound, most often the first sound of the recording, and writes a common word instead ("and" for "hand", "Ella" for "Bella"). Treat it as a second listener's guess, never as proof: it shows where to listen closely, not what was said. A word is `different` only when you hear the different sound in the recording yourself.
 - The recording.
 
 # How to judge

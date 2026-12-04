@@ -4,6 +4,7 @@ import {
   transcribeSpeech,
 } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expectJudgedWith } from "../../../_test-utils/pronunciation-judge";
 import { matchSpokenAnswer } from "../spoken-answer-match";
 import { hearSpokenSentence } from "./hear-spoken-sentence";
 
@@ -38,7 +39,7 @@ function transcribe(text: string) {
 }
 
 function verdict(text: string, correct: boolean) {
-  vi.mocked(assessPronunciation).mockResolvedValueOnce({
+  vi.mocked(assessPronunciation).mockResolvedValue({
     data: {
       transcript: text,
       words: [{ heard: null, issue: null, status: correct ? "correct" : "different", text }],
@@ -106,7 +107,7 @@ describe(hearSpokenSentence, () => {
       verdict(expected, true);
       const result = await hearSpokenSentence({ ...recording, expected, language, romanization });
 
-      expect(assessPronunciation).toHaveBeenCalledExactlyOnceWith(
+      expectJudgedWith(
         expect.objectContaining({ expectedText: expected, transcriberHeard: heard }),
       );
 
@@ -134,7 +135,7 @@ describe(hearSpokenSentence, () => {
       const transcript = said ? expected : "Tempo.";
       transcribe("Tempo.");
 
-      vi.mocked(assessPronunciation).mockResolvedValueOnce({
+      vi.mocked(assessPronunciation).mockResolvedValue({
         data: {
           transcript,
           words: [
@@ -146,7 +147,7 @@ describe(hearSpokenSentence, () => {
 
       const result = await hearSpokenSentence({ ...recording, expected, language: "it" });
 
-      expect(assessPronunciation).toHaveBeenCalledExactlyOnceWith(
+      expectJudgedWith(
         expect.objectContaining({ audio: recording.audio.bytes, expectedText: expected }),
       );
 
@@ -172,14 +173,12 @@ describe(hearSpokenSentence, () => {
 
       expect(result.match.isCorrect).toBe(correct);
 
-      expect(assessPronunciation).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ romanization }),
-      );
+      expectJudgedWith(expect.objectContaining({ romanization }));
     },
   );
 
   it("does not award an ambiguous surname on spelling alone during an audio checker outage", async () => {
-    vi.mocked(assessPronunciation).mockRejectedValueOnce(new Error("audio unavailable"));
+    vi.mocked(assessPronunciation).mockRejectedValue(new Error("audio unavailable"));
     transcribe("我姓單");
 
     await expect(
@@ -191,8 +190,39 @@ describe(hearSpokenSentence, () => {
       }),
     ).rejects.toThrow("audio unavailable");
 
-    expect(assessPronunciation).toHaveBeenCalledOnce();
+    expect(assessPronunciation).toHaveBeenCalledTimes(2);
   });
+
+  it.each([
+    ["one listen", ["different", "correct"], true, "Dalla finestra"],
+    ["both listens", ["different", "different"], false, "Alla finestra"],
+  ] as const)(
+    "marks a word wrong only when %s hear it wrong",
+    async (_, firstWord, isCorrect, transcript) => {
+      transcribe("Alla finestra.");
+
+      for (const status of firstWord) {
+        vi.mocked(assessPronunciation).mockResolvedValueOnce({
+          data: {
+            transcript: status === "correct" ? "Dalla finestra" : "Alla finestra",
+            words: [
+              { heard: status === "correct" ? null : "Alla", issue: null, status, text: "Dalla" },
+              { heard: null, issue: null, status: "correct", text: "finestra." },
+            ],
+          },
+        } as Awaited<ReturnType<typeof assessPronunciation>>);
+      }
+
+      const result = await hearSpokenSentence({
+        ...recording,
+        expected: "Dalla finestra.",
+        language: "it",
+      });
+
+      expect(result.match).toMatchObject({ isCorrect, score: isCorrect ? 1 : 0.5 });
+      expect(result.transcript).toBe(transcript);
+    },
+  );
 
   it("keeps an audible mistake when two spellings could sound alike", async () => {
     transcribe("Il parle.");
@@ -205,7 +235,7 @@ describe(hearSpokenSentence, () => {
     });
 
     expect(result.match.isCorrect).toBe(false);
-    expect(assessPronunciation).toHaveBeenCalledOnce();
+    expect(assessPronunciation).toHaveBeenCalledTimes(2);
   });
 
   it.each(["fast", "thorough"] as const)(
@@ -239,9 +269,7 @@ describe(hearSpokenSentence, () => {
         language: "fr",
       });
 
-      expect(assessPronunciation).toHaveBeenCalledExactlyOnceWith(
-        expect.not.objectContaining({ transcriberHeard: expect.anything() }),
-      );
+      expectJudgedWith(expect.not.objectContaining({ transcriberHeard: expect.anything() }));
 
       expect(result.match.isCorrect).toBe(true);
     },
@@ -335,9 +363,7 @@ describe(hearSpokenSentence, () => {
       language: "it",
     });
 
-    expect(assessPronunciation).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ transcriberHeard: "anno." }),
-    );
+    expectJudgedWith(expect.objectContaining({ transcriberHeard: "anno." }));
 
     expect(result.match.isCorrect).toBe(false);
   });

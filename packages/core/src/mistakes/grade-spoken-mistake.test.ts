@@ -14,6 +14,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { judgeHears } from "../_test-utils/pronunciation-judge";
 import { mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
 import { gradingTranscriptions } from "../_test-utils/transcriptions";
 import { getUsageRule } from "../entitlements/limits";
@@ -164,23 +165,7 @@ describe("Original notebook questions", () => {
     const heard = { ...targetTranscript(), data: { text: transcript } };
     vi.mocked(transcribeSpeech).mockResolvedValueOnce(heard).mockResolvedValueOnce(heard);
 
-    vi.mocked(assessPronunciation).mockResolvedValueOnce({
-      data: { transcript, words: words.map((word) => ({ ...word, issue: null })) },
-      provenance: targetTranscript().provenance,
-      systemPrompt: "",
-      usage: {
-        inputTokenDetails: {
-          cacheReadTokens: undefined,
-          cacheWriteTokens: undefined,
-          noCacheTokens: 0,
-        },
-        inputTokens: 0,
-        outputTokenDetails: { reasoningTokens: undefined, textTokens: 0 },
-        outputTokens: 0,
-        totalTokens: 0,
-      },
-      userPrompt: "",
-    });
+    judgeHears({ transcript, words: words.map((word) => ({ ...word, issue: null })) });
 
     const input = {
       audio: AUDIO,
