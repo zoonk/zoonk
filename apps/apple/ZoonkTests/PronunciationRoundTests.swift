@@ -6,9 +6,9 @@ import XCTest
 final class PronunciationRoundTests: XCTestCase {
   private let recording = VoiceRecording(audio: Data([1]), durationMs: 800)
 
-  func testAWordSaidRightThenTheRoundCountsOnce() async {
+  func testASentenceSaidRightThenTheRoundCountsOnce() async {
     let server = Server(grades: [.graded(.fixture(isCorrect: true))])
-    let round = PronunciationRound(words: [.fixture("a")], actions: server.actions)
+    let round = PronunciationRound(sentences: [.fixture("a")], actions: server.actions)
 
     await round.record(recording)
     XCTAssertEqual(round.outcomes, [0: .right])
@@ -19,17 +19,17 @@ final class PronunciationRoundTests: XCTestCase {
     XCTAssertEqual(server.finished, [round.roundId])
   }
 
-  func testTryingAgainStartsTheWordOver() async {
+  func testTryingAgainStartsTheSentenceOver() async {
     let server = Server(grades: [
       .graded(.fixture(isCorrect: false)), .graded(.fixture(isCorrect: true)),
     ])
-    let round = PronunciationRound(words: [.fixture("a")], actions: server.actions)
+    let round = PronunciationRound(sentences: [.fixture("a")], actions: server.actions)
 
     await round.record(recording)
     XCTAssertEqual(round.outcomes, [0: .wrong])
 
     round.tryAgain()
-    XCTAssertEqual(round.step, .word(index: 0, state: .ready(nil)))
+    XCTAssertEqual(round.step, .sentence(index: 0, state: .ready(nil)))
     XCTAssertEqual(round.outcomes, [:])
 
     await round.record(recording)
@@ -38,7 +38,8 @@ final class PronunciationRoundTests: XCTestCase {
 
   func testNothingSaidEndsWithoutCountingTheRound() async {
     let server = Server(grades: [])
-    let round = PronunciationRound(words: [.fixture("a"), .fixture("b")], actions: server.actions)
+    let round = PronunciationRound(
+      sentences: [.fixture("a"), .fixture("b")], actions: server.actions)
 
     await round.next()
     await round.next()
@@ -48,27 +49,68 @@ final class PronunciationRoundTests: XCTestCase {
     XCTAssertTrue(server.finished.isEmpty)
   }
 
-  func testARecordingWithoutWordsOrALimitKeepsTheWord() async {
-    let server = Server(grades: [.noSpeech, .limit(.signUpRequired), .failed, .obsolete])
-    let round = PronunciationRound(words: [.fixture("a")], actions: server.actions)
+  func testARecordingWithoutWordsOrALimitKeepsTheSentence() async {
+    let server = Server(grades: [
+      .noSpeech, .missedStart, .limit(.signUpRequired), .failed, .obsolete,
+    ])
+    let round = PronunciationRound(sentences: [.fixture("a")], actions: server.actions)
 
     await round.record(recording)
-    XCTAssertEqual(round.step, .word(index: 0, state: .ready(.noSpeech)))
+    XCTAssertEqual(round.step, .sentence(index: 0, state: .ready(.noSpeech)))
 
     await round.record(recording)
-    XCTAssertEqual(round.step, .word(index: 0, state: .ready(.limit(.signUpRequired))))
+    XCTAssertEqual(round.step, .sentence(index: 0, state: .ready(.missedStart)))
 
     await round.record(recording)
-    XCTAssertEqual(round.step, .word(index: 0, state: .ready(.failed)))
+    XCTAssertEqual(round.step, .sentence(index: 0, state: .ready(.limit(.signUpRequired))))
 
     await round.record(recording)
-    XCTAssertEqual(round.step, .word(index: 0, state: .ready(.failed)))
+    XCTAssertEqual(round.step, .sentence(index: 0, state: .ready(.failed)))
+
+    await round.record(recording)
+    XCTAssertEqual(round.step, .sentence(index: 0, state: .ready(.failed)))
     XCTAssertEqual(round.outcomes, [:])
+  }
+
+  func testAfterAMissedStartLaterTakesOfThatSentenceAreGradedAsHeard() async {
+    let server = Server(grades: [
+      .missedStart, .graded(.fixture(isCorrect: false)), .graded(.fixture(isCorrect: true)),
+    ])
+    let round = PronunciationRound(
+      sentences: [.fixture("a"), .fixture("b")], actions: server.actions)
+    let measured = VoiceRecording(audio: Data([1]), durationMs: 800, micStartupMs: 640)
+
+    await round.record(measured)
+    await round.record(measured)
+    await round.next()
+    await round.record(measured)
+
+    XCTAssertEqual(server.micStartups, [640, nil, 640])
+  }
+
+  func testTheVerdictNamesTheFirstTimeTheWordWasNotHeardRight() {
+    let right = PronunciationRound.Grade.fixture(pieces: [
+      .init(heard: nil, status: .correct, text: "mia"), .init(heard: nil, status: nil, text: " e "),
+      .init(heard: nil, status: .correct, text: "mia"),
+    ])
+    let heard = PronunciationRound.Grade.fixture(pieces: [
+      .init(heard: nil, status: .correct, text: "mia"),
+      .init(heard: "Livia", status: .different, text: "mia"),
+      .init(heard: nil, status: .missed, text: "mia"),
+    ])
+    let notHeard = PronunciationRound.Grade.fixture(pieces: [
+      .init(heard: nil, status: .missed, text: "mia"),
+      .init(heard: "Livia", status: .different, text: "mia"),
+    ])
+
+    XCTAssertEqual(right.verdict, .right)
+    XCTAssertEqual(heard.verdict, .heard("Livia"))
+    XCTAssertEqual(notHeard.verdict, .notHeard)
   }
 
   func testAFailedFinishCanBeRetried() async {
     let server = Server(grades: [.graded(.fixture(isCorrect: true))], finishFails: 1)
-    let round = PronunciationRound(words: [.fixture("a")], actions: server.actions)
+    let round = PronunciationRound(sentences: [.fixture("a")], actions: server.actions)
 
     await round.record(recording)
     await round.next()
@@ -79,8 +121,8 @@ final class PronunciationRoundTests: XCTestCase {
     XCTAssertEqual(round.step, .result(.fixture))
   }
 
-  func testNoWordsDueShowsTheEndAtOnce() {
-    let round = PronunciationRound(words: [], actions: Server(grades: []).actions)
+  func testNoSentencesDueShowsTheEndAtOnce() {
+    let round = PronunciationRound(sentences: [], actions: Server(grades: []).actions)
     XCTAssertEqual(round.step, .result(nil))
   }
 }
@@ -90,6 +132,7 @@ private final class Server {
   private var grades: [GradeOutcome<PronunciationRound.Grade>]
   private var finishFails: Int
   private(set) var answered: [String] = []
+  private(set) var micStartups: [Int?] = []
   private(set) var finished: [String] = []
 
   init(grades: [GradeOutcome<PronunciationRound.Grade>], finishFails: Int = 0) {
@@ -99,8 +142,9 @@ private final class Server {
 
   var actions: PronunciationRound.Actions {
     PronunciationRound.Actions(
-      answer: { reviewId, _, _ in
+      answer: { reviewId, _, recording in
         self.answered.append(reviewId)
+        self.micStartups.append(recording.micStartupMs)
         return self.grades.removeFirst()
       },
       finish: { roundId in
@@ -116,15 +160,26 @@ private final class Server {
   }
 }
 
-extension PronunciationRound.Word {
+extension PronunciationRound.Sentence {
   fileprivate static func fixture(_ id: String) -> Self {
-    .init(audioUrl: nil, id: id, respelling: "AH", romanization: nil, tip: nil, word: id)
+    .init(
+      audioUrl: nil, id: id,
+      pieces: [.init(focus: false, text: "La "), .init(focus: true, text: id)],
+      respelling: "AH", romanization: nil, tip: nil, word: id)
   }
 }
 
 extension PronunciationRound.Grade {
   fileprivate static func fixture(isCorrect: Bool) -> Self {
-    .init(attemptId: "attempt", isCorrect: isCorrect, transcript: "a")
+    .init(
+      attemptId: "attempt", isCorrect: isCorrect,
+      pieces: [
+        .init(heard: isCorrect ? nil : "o", status: isCorrect ? .correct : .different, text: "a")
+      ])
+  }
+
+  fileprivate static func fixture(pieces: [Components.Schemas.PronunciationGradedPiece]) -> Self {
+    .init(attemptId: "attempt", isCorrect: false, pieces: pieces)
   }
 }
 

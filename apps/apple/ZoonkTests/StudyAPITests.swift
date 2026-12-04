@@ -57,14 +57,23 @@ final class StudyAPITests: XCTestCase {
     for recording in [measured, unmeasured] {
       _ = try? await api.answerSpokenStep(
         stepId: UUID().uuidString, studySessionId: nil, recording: recording, token: "token")
+      _ = try? await api.answerPronunciation(
+        reviewId: UUID().uuidString, goalId: UUID().uuidString, roundId: UUID().uuidString,
+        recording: recording, token: "token")
     }
 
     let bodies = transport.sent.value.map { String(decoding: $0.body, as: UTF8.self) }
-    XCTAssertEqual(bodies.count, 2)
-    let part = bodies[0].components(separatedBy: "name=\"micStartupMs\"").dropFirst().first
-    let value = part?.components(separatedBy: "\r\n\r\n").dropFirst().first
-    XCTAssertEqual(value?.components(separatedBy: "\r\n").first, "640")
-    XCTAssertFalse(bodies[1].contains("micStartupMs"))
+    XCTAssertEqual(bodies.count, 4)
+
+    for body in bodies[..<2] {
+      let part = body.components(separatedBy: "name=\"micStartupMs\"").dropFirst().first
+      let value = part?.components(separatedBy: "\r\n\r\n").dropFirst().first
+      XCTAssertEqual(value?.components(separatedBy: "\r\n").first, "640")
+    }
+
+    for body in bodies[2...] {
+      XCTAssertFalse(body.contains("micStartupMs"))
+    }
   }
 
   func testReviewMatchDecodesItsKeyAndKeepsTheOrderOfMisses() throws {

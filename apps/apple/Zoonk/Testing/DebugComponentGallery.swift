@@ -29,6 +29,8 @@
               DebugComposer()
             } else if section == "lessonBar" {
               DebugLessonBar()
+            } else if section == "pronunciation" {
+              DebugPronunciation()
             } else if section == "unitPlan" || section == "unitPlanDone" {
               DebugUnitPlan(doneLeftOut: section == "unitPlanDone")
             } else if let writing = DebugLessonWait.writing(section) {
@@ -790,6 +792,91 @@
           "startDate": "2027-02-17", "state": "\(index == 0 ? "current" : "upcoming")" }
         """
       return try! JSONDecoder().decode(PlanPhase.self, from: Data(json.utf8))
+    }
+  }
+
+  /// `ZOONK_DEBUG_GALLERY=pronunciation` draws a pronunciation round's sentence before it's said and
+  /// after each kind of grade, with the line under it, the word opening the sentence and inside it;
+  /// then a lesson's words as heard, which share how a heard word reads.
+  private struct DebugPronunciation: View {
+    private typealias Piece = Components.Schemas.PronunciationGradedPiece
+
+    private static let sentence = PronunciationRound.Sentence(
+      audioUrl: nil, id: "debug",
+      pieces: [
+        .init(focus: true, text: "Mia"),
+        .init(focus: false, text: " sorella dice che la "),
+        .init(focus: true, text: "mia"),
+        .init(focus: false, text: " casa è troppo piccola."),
+      ],
+      respelling: "MEE-ah", romanization: nil,
+      tip: "Italian has no long “ee”: keep the i short and open.", word: "mia")
+
+    private static let states: [(title: String, grade: PronunciationRound.Grade?)] = [
+      ("Ready", nil),
+      ("Right", grade(first: .correct, second: .correct)),
+      ("Heard as another word", grade(first: .correct, second: .different)),
+      ("Not heard", grade(first: .missed, second: .correct)),
+    ]
+
+    private static let heard = SpokenHeard(
+      words: [
+        .init(text: "Mia", status: .correct, heard: nil),
+        .init(text: "sorella", status: .missed, heard: nil),
+        .init(text: "dice", status: .correct, heard: nil),
+        .init(text: "mia", status: .different, heard: "Livia"),
+      ],
+      wordsToPractice: [
+        .init(text: "mia", audioUrl: nil, respelling: "MEE-ah", tip: nil),
+        .init(text: "sorella", audioUrl: nil, respelling: "so-REL-lah", tip: nil),
+      ])
+
+    private static func grade(first: Piece.StatusPayload, second: Piece.StatusPayload)
+      -> PronunciationRound.Grade
+    {
+      let heard = { (status: Piece.StatusPayload) in status == .different ? "Livia" : nil }
+
+      return PronunciationRound.Grade(
+        attemptId: "debug", isCorrect: first == .correct && second == .correct,
+        pieces: [
+          .init(heard: heard(first), status: first, text: "Mia"),
+          .init(heard: nil, status: nil, text: " sorella dice che la "),
+          .init(heard: heard(second), status: second, text: "mia"),
+          .init(heard: nil, status: nil, text: " casa è troppo piccola."),
+        ])
+    }
+
+    var body: some View {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 40) {
+          ForEach(Self.states, id: \.title) { state in
+            VStack(alignment: .leading, spacing: 12) {
+              Text(verbatim: state.title)
+                .typeStyle(.label)
+                .foregroundStyle(.mutedForeground)
+
+              PronunciationSentenceView(
+                sentence: Self.sentence, grade: state.grade, language: "it", owner: state.title)
+
+              if let grade = state.grade {
+                PronunciationGradeNote(verdict: grade.verdict, word: Self.sentence.word)
+              }
+            }
+          }
+
+          VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: "A lesson's words as heard")
+              .typeStyle(.label)
+              .foregroundStyle(.mutedForeground)
+
+            LessonSpokenWordsView(heard: Self.heard, language: "it")
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .taskColumn()
+      }
+      .navigationTitle(Text(verbatim: "Say it again"))
+      .navigationBarTitleDisplayMode(.inline)
     }
   }
 

@@ -2,11 +2,11 @@ import Foundation
 import Observation
 
 /// Mirrors main's `usePronunciationRound`. The round is counted once, at the end, and only when a
-/// word was said. It keeps the words it started with, even if grading changes what's due.
+/// sentence was said. It keeps the sentences it started with, even if grading changes what's due.
 @MainActor
 @Observable
 final class PronunciationRound {
-  typealias Word = Components.Schemas.PronunciationReviewWord
+  typealias Sentence = Components.Schemas.PronunciationReviewSentence
   typealias Grade = Components.Schemas.PronunciationAnswerGrade
   typealias Result = Components.Schemas.PronunciationRoundResult
 
@@ -17,13 +17,13 @@ final class PronunciationRound {
     case limit(HelpLimit)
   }
 
-  enum WordState: Equatable {
+  enum SentenceState: Equatable {
     case ready(Notice?)
     case graded(Grade)
   }
 
   enum Step: Equatable {
-    case word(index: Int, state: WordState)
+    case sentence(index: Int, state: SentenceState)
     /// The round's end: what it earned, or nil when nothing was said.
     case result(Result?)
   }
@@ -34,6 +34,14 @@ final class PronunciationRound {
     case skipped
   }
 
+  /// Main's `GradeNote`: the first time the word wasn't heard right decides the line under the
+  /// sentence.
+  enum Verdict: Equatable {
+    case right
+    case heard(String)
+    case notHeard
+  }
+
   struct Actions {
     let answer:
       @MainActor (_ reviewId: String, _ roundId: String, VoiceRecording) async -> GradeOutcome<
@@ -42,75 +50,84 @@ final class PronunciationRound {
     let finish: @MainActor (_ roundId: String) async -> MutationResult<Result>
   }
 
-  let words: [Word]
+  let sentences: [Sentence]
   let roundId = UUID().uuidString.lowercased()
   private(set) var step: Step
   private(set) var outcomes: [Int: Outcome] = [:]
   private(set) var isPending = false
   private(set) var finishFailures = 0
   @ObservationIgnored private var answered = 0
+  /// As the lesson: after a missed start, every later take of that sentence is graded as heard.
+  @ObservationIgnored private var missedStartAt: Int?
   @ObservationIgnored private let actions: Actions
 
-  init(words: [Word], actions: Actions) {
-    self.words = words
+  init(sentences: [Sentence], actions: Actions) {
+    self.sentences = sentences
     self.actions = actions
-    step = words.isEmpty ? .result(nil) : .word(index: 0, state: .ready(nil))
+    step = sentences.isEmpty ? .result(nil) : .sentence(index: 0, state: .ready(nil))
   }
 
   var index: Int {
-    if case .word(let index, _) = step {
+    if case .sentence(let index, _) = step {
       return index
     }
 
-    return words.count
+    return sentences.count
   }
 
-  var current: Word? {
-    words.indices.contains(index) ? words[index] : nil
+  var current: Sentence? {
+    sentences.indices.contains(index) ? sentences[index] : nil
   }
 
   var isLast: Bool {
-    index + 1 == words.count
+    index + 1 == sentences.count
   }
 
   func record(_ recording: VoiceRecording) async {
-    guard case .word(let index, _) = step, let word = current else {
+    guard case .sentence(let index, _) = step, let sentence = current else {
       return
+    }
+
+    var recording = recording
+
+    if missedStartAt == index {
+      recording.micStartupMs = nil
     }
 
     isPending = true
     defer { isPending = false }
 
-    switch await actions.answer(word.id, roundId, recording) {
+    switch await actions.answer(sentence.id, roundId, recording) {
     case .graded(let grade):
       answered += 1
       outcomes[index] = grade.isCorrect ? .right : .wrong
-      step = .word(index: index, state: .graded(grade))
+      step = .sentence(index: index, state: .graded(grade))
     case .noSpeech:
-      step = .word(index: index, state: .ready(.noSpeech))
+      step = .sentence(index: index, state: .ready(.noSpeech))
     case .missedStart:
-      step = .word(index: index, state: .ready(.missedStart))
+      missedStartAt = index
+      step = .sentence(index: index, state: .ready(.missedStart))
     case .limit(let limit):
-      step = .word(index: index, state: .ready(.limit(limit)))
+      step = .sentence(index: index, state: .ready(.limit(limit)))
     case .failed:
-      step = .word(index: index, state: .ready(.failed))
+      step = .sentence(index: index, state: .ready(.failed))
     case .obsolete:
       break
     }
   }
 
   func tryAgain() {
-    guard case .word(let index, _) = step else {
+    guard case .sentence(let index, _) = step else {
       return
     }
 
     outcomes[index] = nil
-    step = .word(index: index, state: .ready(nil))
+    step = .sentence(index: index, state: .ready(nil))
   }
 
-  /// A word left without a grade was skipped.
+  /// A sentence left without a grade was skipped.
   func next() async {
-    guard case .word(let index, _) = step else {
+    guard case .sentence(let index, _) = step else {
       return
     }
 
@@ -118,8 +135,8 @@ final class PronunciationRound {
       outcomes[index] = .skipped
     }
 
-    if index + 1 < words.count {
-      step = .word(index: index + 1, state: .ready(nil))
+    if index + 1 < sentences.count {
+      step = .sentence(index: index + 1, state: .ready(nil))
       return
     }
 
@@ -144,5 +161,22 @@ final class PronunciationRound {
     case .obsolete:
       break
     }
+  }
+}
+
+extension PronunciationRound.Sentence {
+  /// The pieces joined: the sentence exactly.
+  var text: String {
+    pieces.map(\.text).joined()
+  }
+}
+
+extension PronunciationRound.Grade {
+  var verdict: PronunciationRound.Verdict {
+    guard let miss = pieces.first(where: { $0.status != nil && $0.status != .correct }) else {
+      return .right
+    }
+
+    return miss.heard.map(PronunciationRound.Verdict.heard) ?? .notHeard
   }
 }

@@ -66,6 +66,8 @@ final class RecordInBar {
 
 enum RecordNote: Equatable {
   case noSpeech
+  /// Pronunciation review, where a take of the word alone isn't graded either.
+  case noWholeSentence
   case missedStart
   case failed
   case slow
@@ -88,6 +90,10 @@ enum RecordNote: Equatable {
         LocalizedStringResource(
           "We couldn't hear any words. Try again.", table: "Voice",
           comment: "A recording had no words in it"), tone: .waiting)
+    case .noWholeSentence:
+      BarNote(
+        LocalizedStringResource(
+          "We couldn't hear the whole sentence. Try again.", table: "Voice"), tone: .waiting)
     case .failed:
       BarNote(
         LocalizedStringResource(
@@ -109,7 +115,7 @@ enum RecordNote: Equatable {
     case .microphoneUnavailableSkip:
       BarNote(
         LocalizedStringResource(
-          "We can't use your microphone, so skip this word.", table: "Voice"),
+          "We can't use your microphone, so skip this sentence.", table: "Voice"),
         tone: .status)
     case .microphoneOff(let line):
       BarNote(

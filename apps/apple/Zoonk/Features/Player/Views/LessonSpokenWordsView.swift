@@ -82,20 +82,7 @@ struct LessonSpokenWordsView: View {
   }
 
   private func name(_ word: SpokenHeard.PracticeWord) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 8) {
-      Text(word.text)
-        .typeWeight(.semibold)
-        .typesettingLanguage(.init(identifier: language))
-
-      if let respelling = word.respelling {
-        Text(
-          "sounds like \(respelling)", tableName: "Player",
-          comment: "How a word to practice sounds, spelled for the learner"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-      }
-    }
+    SoundsLikeLine(word: word.text, respelling: word.respelling, language: language)
   }
 
   @ViewBuilder
@@ -149,44 +136,6 @@ struct LessonSpokenWordsView: View {
           await audio.play(recording, rate: rate)
         }
       }
-    }
-  }
-}
-
-private struct HeardWordText: View {
-  let word: SpokenHeard.Word
-
-  var body: some View {
-    Group {
-      switch word.status {
-      case .correct:
-        Text(word.text)
-          .foregroundStyle(.successText)
-      case .different:
-        Text(word.text)
-          .underline(pattern: .dot, color: .destructive)
-          .foregroundStyle(.destructiveText)
-      case .missed:
-        Text(word.text)
-          .strikethrough()
-          .foregroundStyle(.mutedForeground)
-      }
-    }
-    .accessibilityLabel(label)
-  }
-
-  private var label: Text {
-    switch word.status {
-    case .correct:
-      Text(word.text)
-    case .different:
-      Text(
-        "\(word.text) (heard as \(word.heard ?? ""))", tableName: "Player",
-        comment: "VoiceOver: a spoken word that sounded like another; the second is what was heard")
-    case .missed:
-      Text(
-        "\(word.text) (not heard)", tableName: "Player",
-        comment: "VoiceOver: a word missing from a spoken answer")
     }
   }
 }

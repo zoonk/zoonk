@@ -4716,65 +4716,6 @@
         }
       }
     },
-    "No words to say again today." : {
-      "comment" : "Nothing due in a pronunciation round",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute gibt es keine Wörter, die du noch einmal aussprechen musst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No tienes palabras que repetir hoy."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun mot à redire aujourd’hui."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessuna parola da ripetere oggi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日はもう一度声に出して言う単語はありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘 다시 소리 내어 말할 단어가 없어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na dziś nie ma słów do powtórzenia."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhuma palavra para repetir hoje."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün tekrar söylemen gereken kelime yok."
-          }
-        }
-      }
-    },
     "Not rated" : {
       "comment" : "A criterion without an estimate",
       "localizations" : {
@@ -6428,65 +6369,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar söyle"
-          }
-        }
-      }
-    },
-    "Say it like %@" : {
-      "comment" : "Introduces how to spell the word's sound",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprich es so aus: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pronúncialo así: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prononce-le comme %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dillo così: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」のように声に出して言ってください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@처럼 발음하세요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wymów tak: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fale como %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şöyle söyle: %@"
           }
         }
       }
@@ -8562,65 +8444,6 @@
         }
       }
     },
-    "The words didn't load" : {
-      "comment" : "Loading the pronunciation round failed",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Wörter konnten nicht geladen werden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se cargaron las palabras"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les mots n’ont pas pu se charger"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile caricare le parole"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "単語を読み込めませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "단어를 불러오지 못했어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się wczytać słów"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As palavras não carregaram"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kelimeler yüklenemedi"
-          }
-        }
-      }
-    },
     "This call has ended" : {
       "comment" : "A call that can't go on",
       "localizations" : {
@@ -9329,65 +9152,6 @@
         }
       }
     },
-    "Turn on the microphone for Zoonk in Settings to say the word. You can skip it for now." : {
-      "comment" : "How to say a word when the microphone is off",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktiviere in den Einstellungen das Mikrofon für Zoonk, um das Wort auszusprechen. Du kannst es vorerst überspringen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa el micrófono para Zoonk en Configuración para decir la palabra. Puedes saltarla por ahora."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active le micro pour Zoonk dans Réglages pour dire le mot. Tu peux le passer pour l’instant."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attiva il microfono per Zoonk in Impostazioni per dire la parola. Per ora puoi saltarla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "単語を声に出して言うには、「設定」でZoonkのマイクをオンにしてください。今はスキップすることもできます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "단어를 소리 내어 말하려면 설정에서 Zoonk의 마이크 사용을 허용하세요. 지금은 건너뛸 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W Ustawieniach zezwól Zoonkowi na dostęp do mikrofonu, aby powiedzieć słowo na głos. Na razie możesz je pominąć."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ative o microfone para o Zoonk em Ajustes para falar a palavra. Você pode pular por enquanto."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kelimeyi söylemek için Ayarlar’da Zoonk’a mikrofon izni ver. Şimdilik atlayabilirsin."
-          }
-        }
-      }
-    },
     "Turn your sound on." : {
       "comment" : "Before a call: what it needs from the learner's device",
       "localizations" : {
@@ -9856,64 +9620,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kelime bilgisi"
-          }
-        }
-      }
-    },
-    "We can't use your microphone, so skip this word." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir können dein Mikrofon nicht verwenden, also überspring dieses Wort."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No podemos usar tu micrófono, así que sáltate esta palabra."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On ne peut pas utiliser ton micro, alors saute ce mot."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non possiamo usare il microfono, quindi salta questa parola."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "マイクを使えないため、この単語はスキップしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "마이크를 사용할 수 없으니 이 단어는 건너뛰어 주세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie możemy skorzystać z mikrofonu, więc pomiń to słowo."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não dá para usar seu microfone, então pule esta palavra."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mikrofonunu kullanamıyoruz, bu yüzden bu kelimeyi atla."
           }
         }
       }
@@ -10678,71 +10384,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diğer adayla (yapay zekâ)"
-          }
-        }
-      }
-    },
-    "Word %lld of %lld" : {
-      "comment" : "Where the learner is in the round",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wort %1$lld von %2$lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Word %1$lld of %2$lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Palabra %1$lld de %2$lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mot %1$lld sur %2$lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parola %1$lld di %2$lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld語目（全%2$lld語）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld번째 단어, 총 %2$lld개"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Słowo %1$lld z %2$lld"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Palavra %1$lld de %2$lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kelime %1$lld / %2$lld"
           }
         }
       }
@@ -11513,7 +11154,29 @@
           }
         }
       }
-    }
+    },
+    "No words to say again today" : {},
+    "Sentence %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sentence %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "The sentence to say" : {},
+    "The sentences didn't load" : {
+      "comment" : "Loading the pronunciation round failed"
+    },
+    "Turn on the microphone for Zoonk in Settings to say the sentence. You can skip it for now." : {
+      "comment" : "How to say a sentence when the microphone is off"
+    },
+    "We can't use your microphone, so skip this sentence." : {},
+    "We couldn't hear the whole sentence. Try again." : {},
+    "We didn't hear “%@”" : {},
+    "Words that were hard to say come back here to practice." : {}
   },
   "version" : "1.0"
 }
