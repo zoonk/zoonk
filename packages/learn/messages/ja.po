@@ -6693,14 +6693,24 @@ msgid "We heard “{heard}”"
 msgstr "「{heard}」と聞こえました"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+msgctxt "yGWFM3"
+msgid "We didn't hear “{word}”"
+msgstr "「{word}」が聞き取れませんでした"
+
+#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "XYrbkk"
 msgid "Nothing said this time"
 msgstr "今回は発音しませんでした"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "lMwCDv"
-msgid "We can't use your microphone, so skip this word."
-msgstr "マイクを使えないため、この単語はスキップしてください。"
+msgctxt "qEUeVi"
+msgid "We couldn't hear the whole sentence. Try again."
+msgstr "文全体を聞き取れませんでした。もう一度お試しください。"
+
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+msgctxt "5wuUzr"
+msgid "We can't use your microphone, so skip this sentence."
+msgstr "マイクを使えないため、この文はスキップしてください。"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "mSmk6Q"
@@ -6718,9 +6728,9 @@ msgid "Words that were hard to say come back here to practice."
 msgstr "声に出して言うのが難しかった単語は、ここでもう一度練習できます。"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "c3Fawv"
-msgid "Word {current, number} of {total, number}"
-msgstr "{current, number}語目（全{total, number}語）"
+msgctxt "tEkD6s"
+msgid "Sentence {current, number} of {total, number}"
+msgstr "全{total, number}文中{current, number}文目"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -6733,14 +6743,14 @@ msgid "Listen slowly"
 msgstr "ゆっくり聞く"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "4m41w6"
-msgid "The word to say"
-msgstr "声に出して言う単語"
+msgctxt "ukxc4H"
+msgid "The sentence to say"
+msgstr "声に出して言う文"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "O1LlS-"
-msgid "Say it like"
-msgstr "発音のしかた"
+msgctxt "ilXsym"
+msgid "sounds like {respelling}"
+msgstr "{respelling}に近い発音"
 
 #: src/language/today/language-today-section.tsx
 msgctxt "VR3SAU"
@@ -13127,6 +13137,16 @@ msgstr "または、登録して一度にもっと多くの目標を学べます
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "登録する"
+
+#: src/speech/heard-word.tsx
+msgctxt "xdf2SR"
+msgid "(not heard)"
+msgstr "（聞き取れず）"
+
+#: src/speech/heard-word.tsx
+msgctxt "aUHSNM"
+msgid "(heard as {heard})"
+msgstr "（「{heard}」と聞き取られました）"
 
 #. Stops a recording. Hints tell the learner to press it by this name.
 #: src/speech/record-button.tsx

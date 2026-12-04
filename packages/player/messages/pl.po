@@ -3234,16 +3234,6 @@ msgid "{count} right in a row"
 msgstr "{count} z rzędu bez błędu"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "xdf2SR"
-msgid "(not heard)"
-msgstr "(nie usłyszano)"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "aUHSNM"
-msgid "(heard as {heard})"
-msgstr "(usłyszano jako {heard})"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "Jak powiedzieć {word}"

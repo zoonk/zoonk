@@ -3234,16 +3234,6 @@ msgid "{count} right in a row"
 msgstr "{count}問連続正解"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "xdf2SR"
-msgid "(not heard)"
-msgstr "（聞き取れませんでした）"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "aUHSNM"
-msgid "(heard as {heard})"
-msgstr "（{heard}と聞き取りました）"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "{word}の発音"

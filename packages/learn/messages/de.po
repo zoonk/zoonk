@@ -6693,14 +6693,24 @@ msgid "We heard “{heard}”"
 msgstr "Wir haben „{heard}“ gehört"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+msgctxt "yGWFM3"
+msgid "We didn't hear “{word}”"
+msgstr "Wir haben „{word}“ nicht gehört"
+
+#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "XYrbkk"
 msgid "Nothing said this time"
 msgstr "Diesmal nichts gesagt"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "lMwCDv"
-msgid "We can't use your microphone, so skip this word."
-msgstr "Wir können dein Mikrofon nicht verwenden, also überspring dieses Wort."
+msgctxt "qEUeVi"
+msgid "We couldn't hear the whole sentence. Try again."
+msgstr "Wir konnten den ganzen Satz nicht hören. Versuch es noch einmal."
+
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+msgctxt "5wuUzr"
+msgid "We can't use your microphone, so skip this sentence."
+msgstr "Wir können dein Mikrofon nicht verwenden. Überspring diesen Satz."
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "mSmk6Q"
@@ -6718,9 +6728,9 @@ msgid "Words that were hard to say come back here to practice."
 msgstr "Wörter, die dir beim Aussprechen schwerfielen, kannst du hier noch einmal üben."
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "c3Fawv"
-msgid "Word {current, number} of {total, number}"
-msgstr "Wort {current, number} von {total, number}"
+msgctxt "tEkD6s"
+msgid "Sentence {current, number} of {total, number}"
+msgstr "Satz {current, number} von {total, number}"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -6733,14 +6743,14 @@ msgid "Listen slowly"
 msgstr "Langsam anhören"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "4m41w6"
-msgid "The word to say"
-msgstr "Das Wort zum Aussprechen"
+msgctxt "ukxc4H"
+msgid "The sentence to say"
+msgstr "Der Satz zum Sprechen"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "O1LlS-"
-msgid "Say it like"
-msgstr "Sprich es so aus"
+msgctxt "ilXsym"
+msgid "sounds like {respelling}"
+msgstr "klingt wie {respelling}"
 
 #: src/language/today/language-today-section.tsx
 msgctxt "VR3SAU"
@@ -13127,6 +13137,16 @@ msgstr "Oder abonniere, um gleichzeitig mehr Ziele zu verfolgen."
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "Abonnieren"
+
+#: src/speech/heard-word.tsx
+msgctxt "xdf2SR"
+msgid "(not heard)"
+msgstr "(nicht gehört)"
+
+#: src/speech/heard-word.tsx
+msgctxt "aUHSNM"
+msgid "(heard as {heard})"
+msgstr "(als {heard} gehört)"
 
 #. Stops a recording. Hints tell the learner to press it by this name.
 #: src/speech/record-button.tsx

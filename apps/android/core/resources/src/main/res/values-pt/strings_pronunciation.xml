@@ -2,54 +2,58 @@
 <!-- eloqnt-fingerprints-v1
 {
   "pronunciation_continue": "437d63fa59b4ddecbdac606d02dd349ee94c080191ebfcad99f5ed699ce72461",
+  "pronunciation_didnt_hear": "0fa71a96f077df4a65f3d3e414471bf65262d3eb32fe7c0332e69484267cacb3",
   "pronunciation_done": "64d3a09fbe9a62fd707b3342cd7c23545698be1d360aa6e260d0c4014a891cb9",
   "pronunciation_heard": "dc9f23ba9ed730db88dab584aaadd17d89cc8b1ba04c6bd52fc2cfddf83c7acb",
   "pronunciation_listen": "ef9d3a929ed579fd17e91b15fbbbb81f003758fd7852eb6d71d294117875f829",
   "pronunciation_listen_slowly": "f9c4a08cb595bee01aba31fa3d3cbcb1882badd0f931921169348204bcde065a",
-  "pronunciation_microphone_off": "03670c712fd1b501c927d82e308ef8d4a02122973a704db8a923c1f6f29a0384",
-  "pronunciation_microphone_unavailable": "e552433fb68fec32fcfa1572f1abe7c85b982462d0971d80300f86660cdd891f",
-  "pronunciation_no_words": "7e6376c1ae409ea2f9e55a90697ca857e7d4b531635722b2742c49af171816c7",
+  "pronunciation_microphone_off": "365c8133bec346a8080c194a78999f730f9b464a7b2229359e4dca9ed07c6796",
+  "pronunciation_microphone_unavailable": "e134cdc32dd83db988ebcd444393105e72c421cee052e6126de8d6208b12a70d",
+  "pronunciation_no_speech": "fe691266fde15b7f95fb0bd4564b4b713e255b7af3b09c11c50f55c00029eebd",
+  "pronunciation_no_words": "38947de6dddd62c1848be6cfaf17952956507508d40a6decba4268de84467e95",
+  "pronunciation_no_words_description": "67380b00f6835aed2ce05b1ffb4c6ff4d7d77a1f2aaac3a2bb65a470c83bcfc2",
   "pronunciation_nothing_said": "498114653c26ec712edac51c97bb31b0f668aa9ec80082fb94a98dec7d584071",
   "pronunciation_options": "d84eac015a8badd6e59ef318b32b09ed2585360f090c450fc252cf5ac25c4456",
-  "pronunciation_position": "c3e4d21f11b0c0e3ab4e22caf4df0ddb2d5f9b41684ad3050f3923b875d0b374",
+  "pronunciation_position": "8eefd2580a3f99484dfc445eb47b789483383d6e3e300346ef55b0ff8b0da9d8",
   "pronunciation_practice_done": "9eb0556359b18184043821f6bef27e2be9da4290e4d2a16780e55a035065c1f2",
   "pronunciation_save_failed": "8b8db685019a7256bc650da0a9677f202238a8f5ff06b482928002627675c760",
   "pronunciation_save_retry": "c732b552094b4e347c7cae04eda2e87b37b7e351993d50c6ea6bd068356cf123",
-  "pronunciation_say_it_like": "bea98d8cb3b2de0b26f25da7a97ba60f7528596c7894b72845a4ec901e13e4d1",
   "pronunciation_see_how": "83d925a448c1d653d9bfebdaa011035ab90d70736c7ca3e1c2635280dbea766d",
   "pronunciation_skip": "9e701d017456d321ee5d3a433c41488cac1dc0803ee6fdf59d8c82dd7855c174",
   "pronunciation_sounded_right": "48cca9f1737fe6a0c1838f5e7efbff75620c7dc151acac1f12a4cd4ee72a141c",
   "pronunciation_title": "d82334a471d3290d936c0a49f6eb0a7019288a5553d33466e207a2a309715361",
+  "pronunciation_today": "837453f274d4da85c2838f59e54a385d8fd25f0da243d5257d6ff3ce96aa31b4",
   "pronunciation_try_again": "79194533775ee01147f4dd3aa804ece7f1af4a53d085a0acccd37d930c9e8beb"
 }
 -->
 <resources>
     <string name="pronunciation_title">Fale de novo</string>
-    <!-- %1$s is the word in view, %2$s how many words the round has. -->
-    <string name="pronunciation_position">Palavra %1$s de %2$s</string>
+    <string name="pronunciation_position">Frase %1$s de %2$s</string>
     <string name="pronunciation_listen">Ouvir</string>
     <string name="pronunciation_listen_slowly">Ouvir devagar</string>
-    <!-- %1$s is the word spelled the way it sounds in the learner's language, shown in a fixed-width font. -->
-    <string name="pronunciation_say_it_like">Fale como %1$s</string>
     <string name="pronunciation_options">Opções da tela</string>
     <string name="pronunciation_skip">Pular</string>
-    <string name="pronunciation_microphone_off">Para falar a palavra, permita que o Zoonk acesse o microfone nas Configurações. Você pode pular por enquanto.</string>
-    <string name="pronunciation_microphone_unavailable">Não dá para usar seu microfone, então pule esta palavra.</string>
+    <string name="pronunciation_microphone_off">Ative o microfone do Zoonk nas Configurações para falar a frase. Você pode pular por enquanto.</string>
+    <string name="pronunciation_microphone_unavailable">Não conseguimos usar seu microfone, então pule esta frase.</string>
     <string name="pronunciation_sounded_right">Soou certo</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">A gente ouviu “%1$s”</string>
-    <!-- Says the same word again. -->
+    <string name="pronunciation_didnt_hear">Não ouvimos “%1$s”</string>
+    <string name="pronunciation_no_speech">Não conseguimos ouvir a frase toda. Tente de novo.</string>
+    <!-- Says the same sentence again. -->
     <string name="pronunciation_try_again">Tentar de novo</string>
-    <!-- Goes on to the next word. -->
+    <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">Continuar</string>
-    <!-- Ends the round after its last word. -->
+    <!-- Ends the round after its last sentence. -->
     <string name="pronunciation_see_how">Ver resultado</string>
     <string name="pronunciation_save_failed">Não deu certo. Suas respostas estão guardadas.</string>
     <!-- Retries saving the round. -->
     <string name="pronunciation_save_retry">Tentar de novo</string>
-    <string name="pronunciation_no_words">Nenhuma palavra para repetir hoje.</string>
+    <string name="pronunciation_no_words">Nenhuma palavra para repetir hoje</string>
+    <string name="pronunciation_no_words_description">Palavras que foram difíceis de falar voltam aqui para você praticar.</string>
     <string name="pronunciation_practice_done">Prática concluída</string>
     <string name="pronunciation_nothing_said">Nenhuma palavra falada desta vez</string>
     <!-- Closes the finished round. -->
     <string name="pronunciation_done">Concluído</string>
+    <string name="pronunciation_today">Hoje</string>
 </resources>

@@ -2,54 +2,58 @@
 <!-- eloqnt-fingerprints-v1
 {
   "pronunciation_continue": "8dd5f087670b30801618d8224a5f64ea11ad4675843051882d66cdf5c94be897",
+  "pronunciation_didnt_hear": "0416b809a9efbcf7561e3b369312003946708c7e78d722ec4649af76ff2eecec",
   "pronunciation_done": "553bf1e6c41559c70790808ca98742dbb745e6a0e2abb44908b9def3a7228204",
   "pronunciation_heard": "d5a96ceef2a9a907d288e2c14b53d6c7b31d9c1dac9157a9d5ed88832d657455",
   "pronunciation_listen": "76ac75c032492fa7783783865e222450324c2d02fb6203521896c51b8b1980b8",
   "pronunciation_listen_slowly": "254bfbb9b2e6c5fbee2a5baf92e798ca2feddf6619186b38187dd1c5cbef6f73",
-  "pronunciation_microphone_off": "150f4365cae63d4fdd09ff15cef841a0d3d953f6ef7f2dbe6ddc8f5b66b48b46",
-  "pronunciation_microphone_unavailable": "18c10814764e6f51ff6ce1b867a9ecf63aa2e33e66f3db959dce96456bfa143c",
-  "pronunciation_no_words": "34696164ae65a1bda2253610b79f1d048e865ca40886c5f382efb6b18540c9b9",
+  "pronunciation_microphone_off": "e6b20e483c462244798bf7d93eff000e9f4a17d89dcdabe42ba93c905ae7c849",
+  "pronunciation_microphone_unavailable": "2a0819effb7a875a0f6d6d0999fec69fdb025c3ed18b19bc831201768a6a2320",
+  "pronunciation_no_speech": "0501a3b82ad2f25d53a08d2be482f6e007b79f88ed14dd2edff987b40f6166ba",
+  "pronunciation_no_words": "ffa22b809255546d55e33781476ab9768e622b060707863ae58680bdf0f310d9",
+  "pronunciation_no_words_description": "261fd87152af5bc3b2439bdd518d555cab97c625e16de0a0f219633a25e82581",
   "pronunciation_nothing_said": "3b1992749193fa57ec2c4084365f6fbd2cfbbe2b6b4764ddc5d014996f8bb3fa",
   "pronunciation_options": "fc887e60c14f455ade6ddfeb18926e4d4510ccd7c9260246cbc688783d124cd1",
-  "pronunciation_position": "a797a7fe49d4e1f2944372ca5730db18c501de7340cad4e16dd1a468483acf24",
+  "pronunciation_position": "bfdda9477ccc07e32adc98df73a5559eb533d05b3623fb8137f422c867d14b65",
   "pronunciation_practice_done": "68c68051b9b8d933376139eef6c014c084fe4eda9dd51ef856536cce46c052e7",
   "pronunciation_save_failed": "cf9e1535d8663a0a2cb5253dab33775adb607bf2e5e467a7b3d47a7521cd6eb3",
   "pronunciation_save_retry": "506ab7d32e9c7d6daa4f72632bdf2742aa9323412fbb774c363f78f85753a7e3",
-  "pronunciation_say_it_like": "e4e216510b14d167a43645487258efef67559d8714c492f59be3797a03dab069",
   "pronunciation_see_how": "dfba68c70ab37f2d275c96a363c8d0d1e2242c4598344ac6dbaf0dcc403f5eaa",
   "pronunciation_skip": "b1dcfe11bc5d1d3b878808c400d2c952a00d88022ab9eeddae6c80044199e572",
   "pronunciation_sounded_right": "6e7afce50ec69f9f5ab5242d49d4cd2bb13b51fc90d7bce53a99c800a295eaab",
   "pronunciation_title": "8835bc6d15fded452ad0c3a3dd39826a50ec211648b4ce8ab7d62baa7e40489f",
+  "pronunciation_today": "000673ebbd72304712e24c4f02527d312bd159737723e5443074ff653f0d077c",
   "pronunciation_try_again": "2781e726df3a586e0bfa823edd22d10781f33de433437013ad147463d696173a"
 }
 -->
 <resources>
     <string name="pronunciation_title">Tekrar söyle</string>
-    <!-- %1$s is the word in view, %2$s how many words the round has. -->
-    <string name="pronunciation_position">%1$s. kelime (toplam %2$s)</string>
+    <string name="pronunciation_position">Cümle %1$s / %2$s</string>
     <string name="pronunciation_listen">Dinle</string>
     <string name="pronunciation_listen_slowly">Yavaş dinle</string>
-    <!-- %1$s is the word spelled the way it sounds in the learner's language, shown in a fixed-width font. -->
-    <string name="pronunciation_say_it_like">Şöyle söyle: %1$s</string>
     <string name="pronunciation_options">Ekran seçeneklerini aç</string>
     <string name="pronunciation_skip">Atla</string>
-    <string name="pronunciation_microphone_off">Kelimeyi söylemek için Ayarlar’dan Zoonk’a mikrofon izni ver. Şimdilik atlayabilirsin.</string>
-    <string name="pronunciation_microphone_unavailable">Mikrofonunu kullanamıyoruz, bu yüzden bu kelimeyi atla.</string>
+    <string name="pronunciation_microphone_off">Cümleyi söylemek için Ayarlar’dan Zoonk’un mikrofonunu aç. Şimdilik geçebilirsin.</string>
+    <string name="pronunciation_microphone_unavailable">Mikrofonunu kullanamıyoruz, bu yüzden bu cümleyi atla.</string>
     <string name="pronunciation_sounded_right">Doğru söyledin</string>
     <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">“%1$s” duyduk</string>
-    <!-- Says the same word again. -->
+    <string name="pronunciation_didnt_hear">“%1$s” duyulmadı</string>
+    <string name="pronunciation_no_speech">Cümlenin tamamını duyamadık. Tekrar dene.</string>
+    <!-- Says the same sentence again. -->
     <string name="pronunciation_try_again">Tekrar dene</string>
-    <!-- Goes on to the next word. -->
+    <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">Devam et</string>
-    <!-- Ends the round after its last word. -->
+    <!-- Ends the round after its last sentence. -->
     <string name="pronunciation_see_how">Sonucu gör</string>
     <string name="pronunciation_save_failed">Gönderilemedi. Cevapların saklanıyor.</string>
     <!-- Retries saving the round. -->
     <string name="pronunciation_save_retry">Tekrar dene</string>
-    <string name="pronunciation_no_words">Bugün tekrar söylemen gereken kelime yok.</string>
+    <string name="pronunciation_no_words">Bugün tekrar söylemen gereken kelime yok</string>
+    <string name="pronunciation_no_words_description">Söylemekte zorlandığın kelimeler, pratik yapman için burada yeniden karşına çıkar.</string>
     <string name="pronunciation_practice_done">Alıştırma tamamlandı</string>
     <string name="pronunciation_nothing_said">Bu kez hiçbir şey söylemedin</string>
     <!-- Closes the finished round. -->
     <string name="pronunciation_done">Kapat</string>
+    <string name="pronunciation_today">Bugün</string>
 </resources>
