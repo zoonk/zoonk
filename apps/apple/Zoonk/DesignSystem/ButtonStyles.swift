@@ -120,7 +120,8 @@ private struct ZoonkButton: View {
       // A button's icon stays at its words when they wrap, never above them as a row's does.
       .environment(\.labelIconStacks, false)
       // A list would set the icon in a column of its own, far from its words.
-      .labelReservedIconWidth(16)
+      .labelReservedIconWidth(iconBox)
+      .labelStyle(IconBoxLabelStyle(box: iconBox))
       .labelIconToTitleSpacing(ZoonkButtonStyle.iconGap(controlSize))
       .typeStyle(typeStyle)
       .multilineTextAlignment(.center)
@@ -168,6 +169,10 @@ private struct ZoonkButton: View {
   private var isDestructive: Bool { configuration.role == .destructive }
 
   private var typeStyle: TypeStyle { isSmall ? .smallButton : .button }
+
+  private var iconBox: CGFloat {
+    16 * typeStyle.pointSize(dynamicTypeSize) / typeStyle.size
+  }
 
   private let verticalPadding: CGFloat = 6
 
@@ -228,6 +233,62 @@ private struct TrailingIconLabel: View {
       configuration.title
       configuration.icon
     }
+  }
+}
+
+/// A label centers its icon in the width it reserves, so a symbol drawn wider than that (a tortoise)
+/// would run into its words: they move over by what it spills.
+private struct IconBoxLabelStyle: LabelStyle {
+  let box: CGFloat
+
+  func makeBody(configuration: Configuration) -> some View {
+    Label {
+      ClearsWideIcon(box: box) {
+        configuration.icon
+          .hidden()
+          .accessibilityHidden(true)
+        configuration.title
+      }
+    } icon: {
+      configuration.icon
+    }
+  }
+}
+
+/// Lays out the title (the second view) past what the icon (the first, hidden) spills from `box`.
+private struct ClearsWideIcon: Layout {
+  let box: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let spill = spill(subviews)
+    let title = subviews[1].sizeThatFits(titleProposal(proposal, spill: spill))
+    return CGSize(width: title.width + spill, height: title.height)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    let spill = spill(subviews)
+    subviews[0].place(at: bounds.origin, proposal: .zero)
+    subviews[1].place(
+      at: CGPoint(x: bounds.minX + spill, y: bounds.minY),
+      proposal: titleProposal(ProposedViewSize(bounds.size), spill: spill))
+  }
+
+  func explicitAlignment(
+    of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize,
+    subviews: Subviews, cache: inout ()
+  ) -> CGFloat? {
+    let title = titleProposal(ProposedViewSize(bounds.size), spill: spill(subviews))
+    return bounds.minY + subviews[1].dimensions(in: title)[guide]
+  }
+
+  private func spill(_ subviews: Subviews) -> CGFloat {
+    max(0, (subviews[0].sizeThatFits(.unspecified).width - box) / 2)
+  }
+
+  private func titleProposal(_ proposal: ProposedViewSize, spill: CGFloat) -> ProposedViewSize {
+    ProposedViewSize(width: proposal.width.map { max(0, $0 - spill) }, height: proposal.height)
   }
 }
 

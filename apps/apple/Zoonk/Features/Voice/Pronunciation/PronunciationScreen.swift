@@ -357,25 +357,16 @@ private struct RoundMeter: View {
   let round: PronunciationRound
 
   var body: some View {
-    ZStack {
-      MeterParts(
-        parts: round.sentences.indices.map { position in
-          switch round.outcomes[position] {
-          case .right:
-            .init(fill: .color(.success))
-          case .wrong:
-            .init(fill: .color(.destructive))
-          case .skipped:
-            .init(fill: .color(Color.faint))
-          case nil:
-            .init(fill: position == round.index ? .current : .track)
-          }
+    TaskSegments(
+      segments: round.sentences.indices.map { position in
+        switch round.outcomes[position] {
+        case .right: .right
+        case .wrong: .wrong
+        case .skipped: .read
+        case nil: position == round.index ? .current : .ahead
         }
-      )
-    }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      Text("Sentence \(round.index + 1) of \(round.sentences.count)", tableName: "Voice"))
+      },
+      label: Text("Sentence \(round.index + 1) of \(round.sentences.count)", tableName: "Voice"))
   }
 }
 
@@ -385,13 +376,7 @@ struct PronunciationGradeNote: View {
 
   var body: some View {
     if verdict == .right {
-      Label {
-        Text(verdict.line(word: word))
-      } icon: {
-        Image(systemName: "checkmark.circle.fill")
-      }
-      .typeStyle(.body.weight(.semibold))
-      .foregroundStyle(.successText)
+      FeedbackVerdict(Text(verdict.line(word: word)), tone: .right)
     } else {
       Text(verdict.line(word: word))
         .typeStyle(.body.weight(.semibold))

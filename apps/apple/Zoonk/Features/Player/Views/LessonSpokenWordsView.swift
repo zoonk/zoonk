@@ -5,6 +5,7 @@ import SwiftUI
 /// it sounds and its tip.
 struct LessonSpokenWordsView: View {
   @Environment(\.lessonAudio) private var audio
+  @Environment(\.colorSchemeContrast) private var contrast
   @State private var selected = 0
   @State private var playing: Task<Void, Never>?
 
@@ -25,11 +26,14 @@ struct LessonSpokenWordsView: View {
             } label: {
               HeardWordText(word: word)
                 .padding(.horizontal, 4)
-                .background(.destructive.opacity(0.12), in: .rect(cornerRadius: Radius.sm))
+                .background(
+                  .destructive.opacity(index == selected ? 0.2 : 0.1),
+                  in: .rect(cornerRadius: Radius.sm)
+                )
                 .overlay {
-                  if index == selected {
+                  if index == selected, contrast == .increased {
                     RoundedRectangle(cornerRadius: Radius.sm).strokeBorder(
-                      .destructive.opacity(0.5))
+                      .destructive, lineWidth: 2)
                   }
                 }
             }
