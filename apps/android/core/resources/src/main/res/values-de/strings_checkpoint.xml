@@ -3,7 +3,7 @@
 {
   "checkpoint_after_lessons": "4239c233aff99f4c116d0b6bc12fb4b5b22c966753bf2f52256091846810145a",
   "checkpoint_answers": "ed7f3ee38c908d483b902cdf843cfc8a13da0af426a96e7ba1cd652fc1d33178",
-  "checkpoint_answers_button": "87fc36d59f3b1ad30ddf3fd1766f1adf40892d14b88e308f806844f300585ccf",
+  "checkpoint_answers_button": "b3b2a89309cb928c131d6d63e2cbcd5152def40ae0a1095b6ee3d52ce97b1260",
   "checkpoint_badge": "1907984b518670661c811da847edba6f1b66eda62b54c6377bcba57c2b786b86",
   "checkpoint_beat": "c161e106bdd62fb1136c51789ba8a78e65107eb80adb02756207004566a64f2a",
   "checkpoint_blocked": "caf882d3fc66c7ddfdda434c428cee0843fcbc5e098a1ed7533d0532961c00a7",
@@ -123,8 +123,8 @@
     <!-- %1$s is the next phase's name. -->
     <string name="checkpoint_next_phase_open">Die nächste Phase, %1$s, ist bereits freigeschaltet.</string>
     <string name="checkpoint_answers">Die Antworten</string>
-    <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start. -->
-    <string name="checkpoint_answers_button">Antworten</string>
+    <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
+    <string name="checkpoint_answers_button">Antworten ansehen</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game. -->
     <string name="checkpoint_hit">Treffer!</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game. -->

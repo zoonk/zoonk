@@ -495,19 +495,19 @@ class CheckpointScreenshots {
 
     @Test
     @Config(qualifiers = "en-w390dp-h850dp-xxhdpi")
-    fun answersLabelEnglish() = showAnswersLabel("duel-answers-button-en", "Answers")
+    fun answersLabelEnglish() = showAnswersLabel("duel-answers-button-en", "See answers")
 
     @Test
     @Config(qualifiers = "en-w390dp-h850dp-xxhdpi", fontScale = 2f)
-    fun answersLabelEnglishAtLargeText() = showAnswersLabel("duel-answers-button-en-font200", "Answers")
+    fun answersLabelEnglishAtLargeText() = showAnswersLabel("duel-answers-button-en-font200", "See answers", sharesRow = false)
 
     @Test
     @Config(qualifiers = "pt-rBR-w390dp-h850dp-xxhdpi")
-    fun answersLabelPortuguese() = showAnswersLabel("duel-answers-button-pt", "Respostas")
+    fun answersLabelPortuguese() = showAnswersLabel("duel-answers-button-pt", "Ver respostas")
 
     @Test
     @Config(qualifiers = "pt-rBR-w390dp-h850dp-xxhdpi", fontScale = 2f)
-    fun answersLabelPortugueseAtLargeText() = showAnswersLabel("duel-answers-button-pt-font200", "Respostas", sharesRow = false)
+    fun answersLabelPortugueseAtLargeText() = showAnswersLabel("duel-answers-button-pt-font200", "Ver respostas", sharesRow = false)
 
     /** The bar keeps Back, [label] and Continue on one row while their labels fit, else Continue takes a row of its own, last. */
     private fun showAnswersLabel(
