@@ -11,6 +11,7 @@
   "checkpoint_finishing": "f5b7e8496ba433a1894dd2a390b531b3be3a7d0b876cc30666152bed406e0ca8",
   "checkpoint_he_won": "2c98e5b219be764945ab3a535a6bcfe826146d677f1f4e9fc4cc0a52b1baa37c",
   "checkpoint_hit": "608e7e1da254f9bf7668e1e2eeb1f79dbfa9ebfbc1742ec968066e42b4c3e936",
+  "checkpoint_lost_right_of": "9d6dbebd110f039b61270ec6de0cf1d5a09924198f85e0abb5dab4de58463c82",
   "checkpoint_misses": "9fa8ca29ce55c1692a91529aa85ddb00cabcf08bb7059f234ecd0a13c193b454",
   "checkpoint_misses_value": "b1b1867a1f8ce391bf594b25325d0d2402ed4ac9980645f25b283367301f353e",
   "checkpoint_more_and_he_wins": "4981d2d93de6638e63692f1ddf0554c38291ead9902d2338f7d01f4ceb0775d1",
@@ -51,7 +52,6 @@
   "checkpoint_shield_broken": "168c90baa125ab812d6d520212a02f986d38b92a83f89224928c1830eca7b333",
   "checkpoint_shield_held": "ccb84dea97a6ef3a7ed633f7895a70979e8057e458995da92cb80df2db39a98d",
   "checkpoint_shield_value": "da514b57a4c6440ac14a8efdc89ef248e45a4f30e62e975a7d37788d74c696da",
-  "checkpoint_to_win_of": "0a54a5b8f07a99d6bad1214c4b3bdf62f3b40865b9addda63a9cc014e3963d97",
   "checkpoint_trickster": "b6f51078d5e510551856ed3161e2674793c3b7c4fc19e84184c346a074d8d662",
   "checkpoint_weekly": "8954bb0f0e9199db11ddde54ef602c1ef4d1863aacdfe629eacfc29ad8369a10",
   "checkpoint_weekly_done": "b041c7eddb7d809de7d054fbe436aeeed0c5018ddccb86414ee1a17bb1d200c9",
@@ -175,12 +175,12 @@
         <item quantity="many">%1$d z %2$d poprawnie</item>
         <item quantity="other">%1$d z %2$d poprawnie</item>
     </plurals>
-    <!-- Under the shield of a lost quiz duel: the right answers the learner gave (%1$d), of the number needed to win (%2$d). -->
-    <plurals name="checkpoint_to_win_of">
-        <item quantity="one">%1$d z %2$d potrzebnych do wygranej</item>
-        <item quantity="few">%1$d z %2$d potrzebnych do wygranej</item>
-        <item quantity="many">%1$d z %2$d potrzebnych do wygranej</item>
-        <item quantity="other">%1$d z %2$d potrzebnych do wygranej</item>
+    <!-- Under a lost quiz duel's answer cells: the right answers the learner gave (%1$d), of the questions they answered (%2$d), then how many right answers win (%3$d). -->
+    <plurals name="checkpoint_lost_right_of">
+        <item quantity="one">%1$d poprawna odpowiedź z %2$d, %3$d do wygranej</item>
+        <item quantity="few">%1$d poprawne odpowiedzi z %2$d, %3$d do wygranej</item>
+        <item quantity="many">%1$d poprawnych odpowiedzi z %2$d, %3$d do wygranej</item>
+        <item quantity="other">%1$d poprawnej odpowiedzi z %2$d, %3$d do wygranej</item>
     </plurals>
     <string name="checkpoint_rematch_won">Rewanż wygrany</string>
     <string name="checkpoint_rematch_tomorrow">Rewanż jutro</string>

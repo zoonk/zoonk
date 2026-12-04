@@ -11,6 +11,7 @@
   "checkpoint_finishing": "46940bd2663ef633dc78bc97f8eb0b79cea857dfacdb7decd73f401f98c8aed3",
   "checkpoint_he_won": "2fd556dbdbddac99d13c94b310223e83c3241b8b2ff38be6f08740d52715b8f0",
   "checkpoint_hit": "b6881a0513422047d617d0ef4fa76a0a2b7c08cbc3a68df64a04827b0a6a7949",
+  "checkpoint_lost_right_of": "1eefac9baf5ed88a08499d277aaf3266bfdb5b8d3017b87bb8256e38d3151ae1",
   "checkpoint_misses": "977f4c602b55322e618ed09f436c746b7cfd23cbb8d6c177e1b5b1bf16fcbe08",
   "checkpoint_misses_value": "cc8405952983fe79692b87f243b5965cb663d39263fc123c376634f631aa11df",
   "checkpoint_more_and_he_wins": "a3b6521ed71273409eb260127ac0bee438c6e4d741606ed351944688bd869f4d",
@@ -51,7 +52,6 @@
   "checkpoint_shield_broken": "51c3325f3e771922ffc75505f55f6b3f9dd9df7c80124c2a08775be86fa95dbf",
   "checkpoint_shield_held": "0f7ede17f26bbc1f609e7265d276df3553faf8e6e99915c2b9007cad5c728f0b",
   "checkpoint_shield_value": "bfef6cb0d9937922ff80cfc08f28712a6b54487a6cb2815855c56f048c84637c",
-  "checkpoint_to_win_of": "a7fa4f5f09e1aa3c46281200a45da9256ba02e308371f97105ce9c1587a4328d",
   "checkpoint_trickster": "61a23d1c03a9c7bd98863763aac374f2c66555a97157a67e5cb211c842b459fa",
   "checkpoint_weekly": "7dbc69a96e093d2b62a0e9498b875741b2d5099bfd5038f409d45432ac0fdeea",
   "checkpoint_weekly_done": "ae31d21fbcd1fc8ba5477d47aa6fc5172bb1bea07dcfa481f5ae436c2eaedfac",
@@ -148,9 +148,9 @@
     <plurals name="checkpoint_right_of">
         <item quantity="other">정답 %1$d개 / 전체 %2$d개</item>
     </plurals>
-    <!-- Under the shield of a lost quiz duel: the right answers the learner gave (%1$d), of the number needed to win (%2$d). -->
-    <plurals name="checkpoint_to_win_of">
-        <item quantity="other">승리에 필요한 정답 중 %1$d/%2$d개</item>
+    <!-- Under a lost quiz duel's answer cells: the right answers the learner gave (%1$d), of the questions they answered (%2$d), then how many right answers win (%3$d). -->
+    <plurals name="checkpoint_lost_right_of">
+        <item quantity="other">%2$d문제 중 정답 %1$d개, 이기려면 %3$d개</item>
     </plurals>
     <string name="checkpoint_rematch_won">재대결에서 이겼어요</string>
     <string name="checkpoint_rematch_tomorrow">내일 재대결</string>

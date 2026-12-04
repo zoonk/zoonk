@@ -96,10 +96,10 @@
         <item quantity="one">%1$d of %2$d right</item>
         <item quantity="other">%1$d of %2$d right</item>
     </plurals>
-    <!-- Under the shield of a lost quiz duel: the right answers the learner gave (%1$d), of the number needed to win (%2$d). -->
-    <plurals name="checkpoint_to_win_of">
-        <item quantity="one">%1$d of %2$d to win</item>
-        <item quantity="other">%1$d of %2$d to win</item>
+    <!-- Under a lost quiz duel's answer cells: the right answers the learner gave (%1$d), of the questions they answered (%2$d), then how many right answers win (%3$d). -->
+    <plurals name="checkpoint_lost_right_of">
+        <item quantity="one">%1$d of %2$d right, %3$d to win</item>
+        <item quantity="other">%1$d of %2$d right, %3$d to win</item>
     </plurals>
     <string name="checkpoint_rematch_won">You won the rematch</string>
     <string name="checkpoint_rematch_tomorrow">Rematch tomorrow</string>

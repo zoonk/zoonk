@@ -11,6 +11,7 @@
   "checkpoint_finishing": "a2690c8c1601e0bd59cbde101c82d16ed9abcf11a74de5db29c6ea8673e48ab1",
   "checkpoint_he_won": "d6bfee1a99eff163dfe2aefad545e095d356d69b7345286c78632a206ca22c13",
   "checkpoint_hit": "16e217c0361f47a339c03252b030ec793a264f91a8a1ab5fb83179310e409a74",
+  "checkpoint_lost_right_of": "9ab2ecff75a4575e7cd95fb2061db3e89f60f79ba63ed14ca47d38559d347d39",
   "checkpoint_misses": "a1be2023ca174d3da2ea416fea88263bbce9226c01bb47c51e4588729a8192fb",
   "checkpoint_misses_value": "86ca728e632c78125bcf9fcbd8603a553b29f45a7923225afdf78904b027f38f",
   "checkpoint_more_and_he_wins": "3212d982bc65f0c3e133c1a1a922c7c8a84b11b052ce1b9903633939487ca7e2",
@@ -51,7 +52,6 @@
   "checkpoint_shield_broken": "9b5afd0b23c512b5a12e84b263dc7a0c3c9334977301c5c832baac3b69b79d6e",
   "checkpoint_shield_held": "125a3d137b0aafd15b209052d4f7f8157a157d261658f02286b444fc070b7e1a",
   "checkpoint_shield_value": "11e20fa37fce152960a4c7eb3972647f210242c19d47e1b96b74a56d311bc556",
-  "checkpoint_to_win_of": "2fd6e8f552aa176ae9ae176984844fd2087b8bcb8192899f89e7ab9ca599e8e0",
   "checkpoint_trickster": "e6dc46416bbc6fe0fbb5e2f40a53d4519525d73c336f7570d1fe81a7554bb3dc",
   "checkpoint_weekly": "3c3d3b25fed540c80f4891de3837d67d2853175bb7bd727d78092d0a63bfbe94",
   "checkpoint_weekly_done": "cba6e0ada05a47f634fb97427c270ac2cfe9e4196318f48bc17bf304eed017ff",
@@ -148,9 +148,9 @@
     <plurals name="checkpoint_right_of">
         <item quantity="other">%1$d問正解（全%2$d問）</item>
     </plurals>
-    <!-- Under the shield of a lost quiz duel: the right answers the learner gave (%1$d), of the number needed to win (%2$d). -->
-    <plurals name="checkpoint_to_win_of">
-        <item quantity="other">勝利に必要な%2$d問中%1$d問正解</item>
+    <!-- Under a lost quiz duel's answer cells: the right answers the learner gave (%1$d), of the questions they answered (%2$d), then how many right answers win (%3$d). -->
+    <plurals name="checkpoint_lost_right_of">
+        <item quantity="other">%1$d問正解／全%2$d問、勝利には%3$d問正解が必要</item>
     </plurals>
     <string name="checkpoint_rematch_won">再戦に勝ちました</string>
     <string name="checkpoint_rematch_tomorrow">明日、再戦</string>
