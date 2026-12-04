@@ -215,7 +215,8 @@ struct PlanSummary: View {
 }
 
 /// Main's `PlanEndReadout`: until when, as the days left to a date the learner or the exam set,
-/// else the month the plan finishes, on the Plan's top and the plan's reveal.
+/// else the month the plan finishes, on the Plan's top and the plan's reveal. It's a step under the
+/// readout at the meter's start, so that one is read first.
 struct PlanEndReadout: View {
   let context: PlanContext
 
@@ -231,7 +232,8 @@ struct PlanEndReadout: View {
             comment: "The Plan's readout on the goal's own day")
           : AttributedString(
             localized: "**\(days)** days left", table: "Plan",
-            comment: "The days left to the goal's date on the Plan, the number drawn large"))
+            comment: "The days left to the goal's date on the Plan, the number drawn large"),
+        figure: .readout)
     } else if let finish = plan.roadmapFinish(isExam: isExam) {
       HStack(alignment: .firstTextBaseline, spacing: 6) {
         Image(systemName: "flag")
@@ -239,7 +241,7 @@ struct PlanEndReadout: View {
           .foregroundStyle(.mutedForeground)
           .accessibilityHidden(true)
 
-        MonthYear(isoDate: finish.isoDate, style: .momentReadout)
+        MonthYear(isoDate: finish.isoDate)
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
