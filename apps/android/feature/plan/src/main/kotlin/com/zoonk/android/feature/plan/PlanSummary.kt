@@ -243,8 +243,8 @@ private fun PlanEndReadout(
 }
 
 /**
- * The phases as one meter, each as wide as its days. For an exam it's the door to the whole path: which phase the learner
- * is in, of how many, and the exam's day under it, flagged as the path's end so it isn't read as the phase's.
+ * The phases as one meter, each as wide as its days. For an exam it's the door to the whole path, named over the bar
+ * (the phase and the exam's day, flagged as the path's end) so it isn't read as the "% prepared" above it.
  */
 @Composable
 private fun PlanMeter(
@@ -272,7 +272,6 @@ private fun PlanMeter(
             .padding(horizontal = LIST_ITEM_INSET, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        PhasesMeter(phases, Modifier.fillMaxWidth())
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 current
@@ -307,6 +306,7 @@ private fun PlanMeter(
             }
             ListRowChevron()
         }
+        PhasesMeter(phases, Modifier.fillMaxWidth())
     }
 }
 

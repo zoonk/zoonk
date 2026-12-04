@@ -5,15 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -37,13 +34,10 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -51,7 +45,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
-import com.zoonk.android.feature.exam.AreaDot
 import com.zoonk.android.feature.mock.DurationBar
 import com.zoonk.android.feature.mock.MockPreparingNote
 import com.zoonk.android.feature.mock.MockSummaryRow
@@ -79,7 +72,6 @@ import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.ExamAreaColorKey
 import com.zoonk.api.models.MockOption
 import com.zoonk.api.models.MockOptionSectionsInner
 import com.zoonk.api.models.MockOptions
@@ -115,9 +107,9 @@ internal fun PracticeChooser(
     val leads = { it: MockOption ->
         if (tests > 1) it.kind != MockOption.Kind.HALF && it.kind != MockOption.Kind.AREA else it.kind != MockOption.Kind.AREA
     }
-    val look = ChoiceLook(longest = options.maxOfOrNull { it.minutes } ?: 0L, colors = view.areaColors)
-    val examChoices = practiceChoices(options.filter(leads), severalDays, tests, look, refusal = refusal)
-    val subjectChoices = practiceChoices(options.filterNot(leads), severalDays, 0, look, refusal = refusal)
+    val longest = options.maxOfOrNull { it.minutes } ?: 0L
+    val examChoices = practiceChoices(options.filter(leads), severalDays, tests, refusal = refusal)
+    val subjectChoices = practiceChoices(options.filterNot(leads), severalDays, 0, refusal = refusal)
     val blocked = option?.hasWrittenTest() == true && refusal is MockStartOutcome.GradesUsed
     val pickedChoice = option?.let { pendingChoice(it, refusal) }
     val examTitle =
@@ -250,12 +242,12 @@ internal fun PracticeChooser(
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (subjectChoices.isNotEmpty() || tests > 1) SectionHeader(examTitle)
-                    ChoiceRows(examChoices, picked, look.longest, onEnter = mainAction) { picked = it }
+                    ChoiceRows(examChoices, picked, longest, onEnter = mainAction) { picked = it }
                 }
                 if (subjectChoices.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         SectionHeader(restTitle)
-                        ChoiceRows(subjectChoices, picked, look.longest, onEnter = mainAction) { picked = it }
+                        ChoiceRows(subjectChoices, picked, longest, onEnter = mainAction) { picked = it }
                     }
                 }
             }
@@ -352,15 +344,8 @@ internal data class RowChoice(
     val description: String?,
     val questions: String,
     val minutes: Long,
-    val marks: @Composable () -> Unit,
     /** Why the choice can't be taken now, under its description. */
     val note: String? = null,
-)
-
-/** What every row in the chooser draws against: the longest mock, and each area's dot. */
-private data class ChoiceLook(
-    val longest: Long,
-    val colors: Map<String, ExamAreaColorKey>,
 )
 
 @Composable
@@ -368,7 +353,6 @@ private fun practiceChoices(
     options: List<MockOption>,
     severalDays: Boolean,
     tests: Int,
-    look: ChoiceLook,
     refusal: MockStartOutcome?,
 ): List<RowChoice> =
     options.map { option ->
@@ -380,12 +364,11 @@ private fun practiceChoices(
             description = listOfNotNull(mockOptionDetail(shown, severalDays), optionSubjects(option)).joinToString(" · ").ifEmpty { null },
             questions = mockOptionQuestions(option),
             minutes = option.minutes,
-            marks = { OptionMarks(option, look.colors) },
             note = rowLimit(option, refusal),
         )
     }
 
-/** Main's `useOptionSubjects`: the subjects an option asks, in words, for the line under its name; its dots are only colors. */
+/** Main's `useOptionSubjects`: the subjects an option asks, in words, for the line under its name. */
 @Composable
 private fun optionSubjects(option: MockOption): String? {
     val areas = if (option.kind == MockOption.Kind.AREA) emptyList() else option.areas
@@ -395,34 +378,7 @@ private fun optionSubjects(option: MockOption): String? {
     return formatList(areas + listOfNotNull(essay), currentLocale()).ifEmpty { null }
 }
 
-/** Main's `OptionMarks`: each area's color and a pen for the written part; the line under the option names them. */
-@Composable
-private fun OptionMarks(
-    option: MockOption,
-    colors: Map<String, ExamAreaColorKey>,
-) {
-    val areas = if (option.kind == MockOption.Kind.AREA) listOfNotNull(option.areas.firstOrNull() ?: option.area) else option.areas
-    val written = option.kind != MockOption.Kind.AREA && (option.written.isNotEmpty() || option.kind == MockOption.Kind.WRITTEN)
-    if (areas.isEmpty() && !written) return
-
-    Row(
-        Modifier.clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        areas.forEach { AreaDot(colors[it]) }
-        if (written) {
-            Icon(
-                painterResource(R.drawable.ic_edit),
-                contentDescription = null,
-                modifier = Modifier.size(14.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-/** Main's `ChoiceRows`: one pick of a few, each with its name and marks over its length, its size at the end. */
+/** Main's `ChoiceRows`: one pick of a few, each with its name over its length, its size at the end. */
 @Composable
 private fun ChoiceRows(
     choices: List<RowChoice>,
@@ -459,10 +415,7 @@ private fun ChoiceRow(
 
     ListRow(
         headline = {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                Text(choice.label, style = MaterialTheme.typography.bodyLarge.balanced())
-                choice.marks()
-            }
+            Text(choice.label, style = MaterialTheme.typography.bodyLarge.balanced())
         },
         modifier =
             Modifier

@@ -349,14 +349,14 @@ private struct MockChooser: View {
   }
 
   /// An exam taken as one test reads its options as it always did; its sections say nothing new.
-  /// Main's `useMockChoices`: the name with what the mock covers marked after it, its size at the
-  /// end, its length to scale under the name and when it's held under that.
+  /// Main's `useMockChoices`: the name, its size at the end, its length to scale under the name and
+  /// what it covers and when it's held under that.
   private func optionRow(_ option: MockOption) -> some View {
     var shown = option
     if tests < 2 { shown.sections = nil }
 
     let longest = view.options.map(\.minutes).max() ?? option.minutes
-    let detail = [optionDetail(shown), OptionMarks.subjects(option)].compactMap { $0 }
+    let detail = [optionDetail(shown), OptionSubjects.words(option)].compactMap { $0 }
       .filter { !$0.isEmpty }.joinedFacts()
     let size = [
       MockLabels.size(option),
@@ -370,14 +370,10 @@ private struct MockChooser: View {
         VStack(alignment: .leading, spacing: 2) {
           let title = Text(MockLabels.optionName(shown, severalDays: severalDays, tests: tests))
 
-          HStack(spacing: 8) {
-            title
-              .layoutPart(.label, text: title)
-              .typeStyle(ChoiceWords.titleStyle)
-              .foregroundStyle(Color(.foreground))
-
-            OptionMarks(option: option, colors: view.areaColors)
-          }
+          title
+            .layoutPart(.label, text: title)
+            .typeStyle(ChoiceWords.titleStyle)
+            .foregroundStyle(Color(.foreground))
 
           DurationBar(minutes: option.minutes, longest: longest)
             .padding(.top, 8)
@@ -463,43 +459,15 @@ private struct MockChooser: View {
   }
 }
 
-/// Main's `OptionMarks`: what a mock covers after its name, each subject as its dot and a pen for
-/// a written part. They're only colors: the line under the option names them. A one-subject mock
-/// is its subject's dot.
-private struct OptionMarks: View {
-  let option: MockOption
-  let colors: [String: ExamAreaColor]
-
-  var body: some View {
-    let areas = option.kind == .area ? [] : option.areas
-    let written = Self.hasWritten(option)
-
-    if option.kind == .area, let area = option.areas.first ?? option.area {
-      AreaDot(color: colors[area])
-    } else if !areas.isEmpty || written {
-      HStack(spacing: 6) {
-        ForEach(areas, id: \.self) { area in
-          AreaDot(color: colors[area])
-        }
-
-        if written {
-          Image(systemName: "pencil.line")
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
-      .accessibilityHidden(true)
-    }
-  }
-
-  static func hasWritten(_ option: MockOption) -> Bool {
+/// Main's `useOptionSubjects`: the subjects an option asks, in words, for the line under its name.
+private enum OptionSubjects {
+  private static func hasWritten(_ option: MockOption) -> Bool {
     !option.written.isEmpty || option.kind == .written
   }
 
-  /// Main's `useOptionSubjects`: the subjects an option asks, in words, for the line under its name.
   /// The written part's own name repeats the subjects, and a written option's name already says
-  /// it's the essay, so the pen is one word after them.
-  static func subjects(_ option: MockOption) -> String? {
+  /// it's the essay, so the essay is one word after them.
+  static func words(_ option: MockOption) -> String? {
     let areas = option.kind == .area ? [] : option.areas
     let essay =
       hasWritten(option) && option.kind != .written

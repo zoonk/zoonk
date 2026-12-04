@@ -606,7 +606,7 @@
     <string name="plan_short_day">%1$d일차(총 %2$d일)</string>
     <string name="plan_short_days">%1$d~%2$d일차(총 %3$d일)</string>
     <string name="plan_your_path">내 학습 경로</string>
-    <!-- Under an exam plan's meter of phases: which phase the learner is in (%1$s), of how many (%2$s), and its name (%3$s). -->
+    <!-- Over an exam plan's meter of phases: which phase the learner is in (%1$s), of how many (%2$s), and its name (%3$s). -->
     <string name="plan_meter_phase">%2$s단계 중 %1$s단계: %3$s</string>
     <!-- Read aloud for the flag before the exam's date at the end of an exam plan's meter. -->
     <string name="plan_exam_day">시험일</string>

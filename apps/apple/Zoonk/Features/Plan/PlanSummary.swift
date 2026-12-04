@@ -131,8 +131,8 @@ struct PlanSummary: View {
 
   // MARK: The phases
 
-  /// For an exam it's the door to the whole path: the current phase's name and the exam's day
-  /// under it.
+  /// For an exam it's the door to the whole path, named over the bar (the phase and the exam's day)
+  /// so it isn't read as the "% prepared" above it.
   @ViewBuilder private var meter: some View {
     let phases = context.plan.meterPhases
 
@@ -141,8 +141,6 @@ struct PlanSummary: View {
         context.show(.path)
       } label: {
         VStack(alignment: .leading, spacing: 8) {
-          PhasesMeter(phases: phases)
-
           let current = phases.firstIndex { $0.state == .current }
 
           Group {
@@ -171,6 +169,8 @@ struct PlanSummary: View {
             }
           }
           .typeStyle(.meta)
+
+          PhasesMeter(phases: phases)
         }
         .contentShape(.rect)
       }
@@ -191,16 +191,16 @@ struct PlanSummary: View {
   private static let examDay = LocalizedStringResource(
     "Exam day", table: "Plan",
     comment:
-      "Spoken before the exam's date under the plan's meter of phases, where a flag marks it.")
+      "Spoken before the exam's date over the plan's meter of phases, where a flag marks it.")
 
-  /// Main's caption under the meter: the phase at `index`, of how many, and its name.
+  /// Main's caption over the meter: the phase at `index`, of how many, and its name.
   private func phaseCaption(_ index: Int) -> LocalizedStringResource {
     let phases = context.plan.meterPhases
 
     return LocalizedStringResource(
       "Phase \(index + 1) of \(phases.count): \(phases[index].label)", table: "Plan",
       comment:
-        "Under the plan's meter of phases: which phase the learner is in, of how many, and its name."
+        "Over the plan's meter of phases: which phase the learner is in, of how many, and its name."
     )
   }
 

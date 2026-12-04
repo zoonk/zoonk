@@ -11100,7 +11100,7 @@
       }
     },
     "Exam day" : {
-      "comment" : "Spoken before the exam's date under the plan's meter of phases, where a flag marks it.",
+      "comment" : "Spoken before the exam's date over the plan's meter of phases, where a flag marks it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11159,7 +11159,7 @@
       }
     },
     "Phase %lld of %lld: %@" : {
-      "comment" : "Under the plan's meter of phases: which phase the learner is in, of how many, and its name.",
+      "comment" : "Over the plan's meter of phases: which phase the learner is in, of how many, and its name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
