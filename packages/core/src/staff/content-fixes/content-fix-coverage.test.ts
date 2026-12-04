@@ -42,7 +42,7 @@ const NOT_FIXED: Record<string, string> = {
   Attempt: ONE_LEARNERS,
   Certificate: ONE_LEARNERS,
   "Chapter: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
-  ClipEndingAudit: BOOKKEEPING,
+  ClipAudit: BOOKKEEPING,
   CodeRun: ONE_LEARNERS,
   ContentFix: "The fixes themselves; revert proposes an inverse fix.",
   ContentReviewFlag: BOOKKEEPING,

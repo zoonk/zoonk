@@ -10,7 +10,7 @@ const excludedModels = [
   "OauthClientAssertion",
   "DeviceCode",
   "Passkey",
-  "ClipEndingAudit",
+  "ClipAudit",
 ];
 
 const strippedFields: Readonly<Record<string, readonly string[]>> = {

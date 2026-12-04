@@ -26,8 +26,12 @@ async function auditBatch(input: Lane): Promise<boolean> {
     const item = { jobId: input.jobId, targetId };
 
     try {
-      // oxlint-disable-next-line no-await-in-loop -- Finish this clip before claiming another.
-      await auditClipStep(item);
+      let listened = true;
+
+      while (listened) {
+        // oxlint-disable-next-line no-await-in-loop -- One check per step, then this clip's next one.
+        listened = await auditClipStep(item);
+      }
     } catch {
       // oxlint-disable-next-line no-await-in-loop -- Release this lane's clip after step retries.
       await failClipStep(item);

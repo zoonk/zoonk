@@ -14,7 +14,7 @@ export async function claimClipStep(input: { jobId: string; lane: number }) {
 export async function auditClipStep(item: { jobId: string; targetId: string }) {
   "use step";
 
-  await auditClaimedClip(item);
+  return auditClaimedClip(item);
 }
 
 export async function failClipStep(item: { jobId: string; targetId: string }) {

@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { z } from "zod";
+import { isCleanClip } from "./_utils/listen-to-clip";
 import { clipsToSkip, readAuditClips } from "./audit-clips";
 import { CLIP_AUDIT, clipAuditJobSchema, modelFromAuditKey } from "./clip-audit-jobs";
 import { MAX_BATCH_FIXES } from "./content-fixes/batches";
@@ -17,7 +18,8 @@ const pageSchema = clipAuditJobSchema.extend({
     .max(Math.floor(staffIntegerMax / MAX_BATCH_FIXES)),
 });
 
-const REASON = "Replace vocabulary recordings that contain speech or sounds outside their text.";
+const REASON =
+  "Replace vocabulary recordings that say another word, read their text with the wrong sounds, or add speech or sounds outside their text.";
 
 export function readClipAuditProposal(input: unknown) {
   return staffRead({
@@ -50,8 +52,15 @@ export function readClipAuditProposal(input: unknown) {
 
       const audits =
         ids.length > 0
-          ? await prisma.clipEndingAudit.findMany({
-              select: { added: true, audioUrl: true, clipId: true, heard: true },
+          ? await prisma.clipAudit.findMany({
+              select: {
+                added: true,
+                audioUrl: true,
+                clipId: true,
+                heard: true,
+                reading: true,
+                readingHeard: true,
+              },
               where: {
                 OR: flagged.flatMap(({ source, targetId }) =>
                   source ? [{ audioUrl: source, clipId: targetId }] : [],
@@ -75,7 +84,8 @@ export function readClipAuditProposal(input: unknown) {
           clip.audio.audioUrl !== source ||
           skip.has(targetId) ||
           !audit?.added ||
-          audit.added === "none"
+          !audit.reading ||
+          isCleanClip(audit)
         ) {
           stale.push({ id: targetId, model });
         } else if (isTTSSupportedLanguage(clip.language)) {
@@ -87,6 +97,8 @@ export function readClipAuditProposal(input: unknown) {
             id: clip.id,
             language: clip.language,
             model,
+            reading: audit.reading,
+            readingHeard: audit.readingHeard,
             text: clip.text,
           });
         }

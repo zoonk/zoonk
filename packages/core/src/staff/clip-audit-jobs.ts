@@ -53,7 +53,7 @@ async function reserveClips({
 
   const [result] = await db.$queryRaw<{ reserved: number }[]>(sql`
     WITH candidates AS MATERIALIZED (
-      SELECT clip.id, clip.audio_url, audit.added IS NULL AS unchecked
+      SELECT clip.id, clip.audio_url, audit.added IS NULL OR audit.reading IS NULL AS unchecked
       FROM ${TABLE[model]} AS clip
       JOIN organizations AS org ON org.id = clip.organization_id
       LEFT JOIN clip_ending_audits AS audit
