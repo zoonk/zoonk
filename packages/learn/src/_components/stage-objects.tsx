@@ -6,7 +6,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type BeltColor } from "@zoonk/utils/belt-level";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { CheckIcon } from "lucide-react";
-import { useFormatter } from "next-intl";
 import { useFormatWeekday } from "../_utils/iso-date";
 import { useAppLocale } from "../_utils/locale";
 import { type StudySession } from "../session/session-types";
@@ -40,23 +39,13 @@ const PERCENT = 100;
 
 /** Energy as a story screen's object: its battery over the number, charging from `from` once. */
 export function StageEnergy({ energy, from }: { energy: number; from?: number }) {
-  const format = useFormatter();
-
   return (
-    <div
-      className="mb-2 flex flex-col items-center gap-4 [@media(height<36em)]:mb-0 [@media(height<36em)]:gap-1"
-      data-slot="stage-energy"
-    >
-      <EnergyBattery
-        className="w-44 lg:w-56 [@media(height<36em)]:w-24"
-        from={from === undefined ? undefined : from / PERCENT}
-        share={energy / PERCENT}
-        size="object"
-      />
-      <span className="text-readout text-[4.5rem] leading-none [@media(height<36em)]:text-[2.5rem]">
-        {format.number(energy)}
-      </span>
-    </div>
+    <EnergyBattery
+      className="mb-2 w-44 lg:w-56 [@media(height<36em)]:mb-0 [@media(height<36em)]:w-24"
+      from={from === undefined ? undefined : from / PERCENT}
+      share={energy / PERCENT}
+      size="object"
+    />
   );
 }
 

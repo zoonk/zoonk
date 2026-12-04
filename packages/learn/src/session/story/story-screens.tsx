@@ -50,9 +50,12 @@ function LevelScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"level"> 
 }
 
 const ENERGY_STEP = 10;
+const PERCENT = 100;
 
+/** Drawn like the level beat: the object, its name, then its number under it. */
 function EnergyScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"energy"> }) {
   const t = useExtracted();
+  const format = useFormatter();
 
   return (
     <>
@@ -63,6 +66,7 @@ function EnergyScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"energy"
         />
       </StageObject>
       <StageTitle>{t("Energy")}</StageTitle>
+      <StageLabel>{format.number(beat.reached / PERCENT, { style: "percent" })}</StageLabel>
     </>
   );
 }
