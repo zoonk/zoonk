@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -78,10 +77,9 @@ import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.stageFigure
 import com.zoonk.android.ui.components.stageIsShort
-import com.zoonk.android.ui.components.taskOption
+import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatMinutes
@@ -197,6 +195,7 @@ internal fun DayEnd(
     TaskScaffold(
         onClose = actions.finish,
         title = { if (screens.size > 1) StepDots(screens.size, shown) },
+        note = if (last && facts.guest) ({ SavePlanNote(actions.signUp) }) else null,
         bottomBar = {
             TaskActionBar {
                 TaskActions(back = { StepBackButton(onClick = { go(shown - 1) }, enabled = shown > 0) }) { main ->
@@ -209,7 +208,6 @@ internal fun DayEnd(
                         Button(onClick = { go(shown + 1) }, modifier = main) { Text(stringResource(R.string.steps_continue)) }
                     }
                 }
-                if (last && facts.guest) SavePlanNote(actions.signUp)
             }
         },
     ) { padding ->
@@ -429,22 +427,22 @@ internal fun DayStopped(
     }
 }
 
+/** Main's `SavePlanNote`: one sentence over the bar, its last words the link that makes the account. */
 @Composable
 private fun SavePlanNote(signUp: () -> Unit) {
-    FlowRow(
-        modifier = Modifier.taskOption(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            stringResource(R.string.session_summary_save_note),
-            Modifier.align(Alignment.CenterVertically),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodySmall,
-        )
-        TextButton(onClick = signUp) { Text(stringResource(R.string.session_summary_create_account)) }
-    }
+    val link = stringResource(R.string.session_summary_create_account)
+    val space = if (currentLocale().language == "ja") "" else " "
+    Text(
+        buildAnnotatedString {
+            append(stringResource(R.string.session_summary_save_note))
+            append(space)
+            withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface)) { append(statusLink(link, signUp)) }
+        },
+        Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 private const val NONE = -1
