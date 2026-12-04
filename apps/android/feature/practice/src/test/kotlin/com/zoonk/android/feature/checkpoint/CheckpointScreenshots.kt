@@ -485,7 +485,7 @@ class CheckpointScreenshots {
         rule.waitForIdle()
         verify()
         if (openReview) {
-            rule.onNodeWithText(rule.activity.getString(R.string.checkpoint_review)).tapForRender()
+            rule.onNodeWithText(rule.activity.getString(R.string.checkpoint_answers_button)).tapForRender()
             rule.mainClock.advanceTimeBy(1_000)
             rule.waitForIdle()
         }

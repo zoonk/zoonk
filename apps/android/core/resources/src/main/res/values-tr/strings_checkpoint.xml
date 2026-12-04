@@ -3,6 +3,7 @@
 {
   "checkpoint_after_lessons": "cb87484891473bfc2b8c905f27071c7d5964c20220bfea7d0758bccf7d300e19",
   "checkpoint_answers": "dffcda18b1e579742bee99d5668bcd8290d5a1330ea8d78214d3acb9cbe160c3",
+  "checkpoint_answers_button": "1c3cc14e4ef1af1e18aab88262eea4af23bed4cf6b7b9be46cff48c010be2237",
   "checkpoint_badge": "bb04d2bccff96bd2989c1eb096a147da7e0bd7bf3e21e71d9824d6c56c577124",
   "checkpoint_beat": "47b31a45fe7e464375fc26b7200ec19a2b1e0ae739ca8573ad72a3e22fc386aa",
   "checkpoint_blocked": "001da65df308977d54d3c4fded809c1604047b18fdadcca762a867d519b59220",
@@ -46,7 +47,6 @@
   "checkpoint_removed_title": "3207b4d02e5695e39d7de11b3d6d0c429811d26275e62fc91d9b7903d738921c",
   "checkpoint_retry_after_lessons": "ccd828d34d2a88d0e0dbf50418df4939ab482913cc8df5b08d7c5e416757035d",
   "checkpoint_retry_tomorrow": "c54a1da3e23537caaac4a67595d3d243dd101bdd73d5e7c50530907281f813d8",
-  "checkpoint_review": "33a8da49e649715bd1d05c177c2947207dbcd402c68bee935c48ab53c26b7d18",
   "checkpoint_rewards": "2192af6a53970dc6bd45cf06f50042c6627f1f4d2b640a4b956740260f5e7361",
   "checkpoint_right_of": "72d4f72ea59009f54b814cf9b99d83756bdd0c6c69d1063c5a038f29782fee14",
   "checkpoint_right_to_win": "7815f14d073074f2b3ab6324ecf3f028897e58b2fe3149956592ab56b8d21ca6",
@@ -123,8 +123,8 @@
     <!-- %1$s is the next phase's name. -->
     <string name="checkpoint_next_phase_open">Sıradaki aşama olan %1$s şimdiden açık.</string>
     <string name="checkpoint_answers">Cevaplar</string>
-    <!-- Button on a finished challenge: opens its questions with the right answers and why. -->
-    <string name="checkpoint_review">Tekrar yap</string>
+    <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start. -->
+    <string name="checkpoint_answers_button">Cevaplar</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game. -->
     <string name="checkpoint_hit">İsabet!</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game. -->

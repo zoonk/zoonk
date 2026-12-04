@@ -60,8 +60,8 @@
     <!-- %1$s is the next phase's name. -->
     <string name="checkpoint_next_phase_open">The next phase, %1$s, is already open.</string>
     <string name="checkpoint_answers">The answers</string>
-    <!-- Button on a finished challenge: opens its questions with the right answers and why. -->
-    <string name="checkpoint_review">Review</string>
+    <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start. -->
+    <string name="checkpoint_answers_button">Answers</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game. -->
     <string name="checkpoint_hit">Hit!</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game. -->

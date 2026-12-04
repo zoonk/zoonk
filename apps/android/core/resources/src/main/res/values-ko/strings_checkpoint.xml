@@ -3,6 +3,7 @@
 {
   "checkpoint_after_lessons": "e50abd7f465fe41cf10a994dddeaf3cd5c3dd85c935f87f063f32037b7482965",
   "checkpoint_answers": "5c8371c54adb1d31cacc3e605b7f757c26a651e7171caea11e6c01b54fabf6db",
+  "checkpoint_answers_button": "afc4fa6609043f902e782adddb9d3fc8e06edee197073bd8009d242d42f965fa",
   "checkpoint_badge": "34ff79ec4e735376f307cc305555e3d44ed22a66c760e03f67b2c358166ba22b",
   "checkpoint_beat": "213303c9ecebc2aa46091ad4d2beedd7e46f2c2d124c8d1f1f8eeb5bbb49775c",
   "checkpoint_blocked": "fd49d6c10aa43e951d5d1c0599e64c34e16e05f17312947afa61be0d1906c989",
@@ -46,7 +47,6 @@
   "checkpoint_removed_title": "f59eafc84cf0af35b5c1b171ec053b3acb24e48f77d5760774073387025fdcb2",
   "checkpoint_retry_after_lessons": "b15e946019259ef1c4b1882668851c98b9176780cea6edeb73d5174465b965e4",
   "checkpoint_retry_tomorrow": "4961797c7d19b70fb6d675d95df745c0b3bd150004512669f6937c8e4c9f0a71",
-  "checkpoint_review": "09ce3143bd1126fd6fe35846d012b073ccfd59b62b69769bd5f57b7c41366e98",
   "checkpoint_rewards": "98cb8dc69e3c5b003344abf539ffe374242f0b299b227a16be5f351f77ffdebe",
   "checkpoint_right_of": "4ced48c4921c1bb9d827e4401ebcc5733e04e50655003c6de37a9709f9e2197f",
   "checkpoint_right_to_win": "75b559cb7c2c3e24a205b8631f9561a4a89e28d5983d1ce254096d54090d62a8",
@@ -118,8 +118,8 @@
     <!-- %1$s is the next phase's name. -->
     <string name="checkpoint_next_phase_open">다음 단계인 %1$s도 이미 열려 있어요.</string>
     <string name="checkpoint_answers">정답</string>
-    <!-- Button on a finished challenge: opens its questions with the right answers and why. -->
-    <string name="checkpoint_review">복습</string>
+    <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start. -->
+    <string name="checkpoint_answers_button">정답</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game. -->
     <string name="checkpoint_hit">명중!</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game. -->

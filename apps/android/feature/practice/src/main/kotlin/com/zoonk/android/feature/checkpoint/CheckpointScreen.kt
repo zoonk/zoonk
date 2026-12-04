@@ -663,7 +663,7 @@ private fun DuelEndStory(
         doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
         secondAction = { beat ->
             if ((beat is StoryBeat.DuelOutcome || beat is StoryBeat.Done) && answers.isNotEmpty()) {
-                OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_review)) }
+                OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_answers_button)) }
             }
         },
         duelRematch = rematch,
@@ -768,7 +768,7 @@ private fun PlainResultPage(
                     TaskActionBar {
                         TaskActions { width ->
                             if (answers.isNotEmpty() && !taskAsideBeside()) {
-                                OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_review)) }
+                                OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_answers_button)) }
                             }
                             Button(
                                 onClick = { page.next?.invoke(1) ?: viewModel.continueOn() },

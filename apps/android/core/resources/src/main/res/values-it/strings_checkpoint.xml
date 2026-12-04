@@ -3,6 +3,7 @@
 {
   "checkpoint_after_lessons": "5e2b555a08bce0085dbd85ace7e01c627aa24d31333105749bdb5f6ffec10aad",
   "checkpoint_answers": "a3cffa5cb6218bf8568d16d7c1c22d774bc1de5a26103c80d836694f2bce921c",
+  "checkpoint_answers_button": "0eaa9a5a43cb6db9eaf63d6ced95f1904e5813269cd92080038e0748c7626608",
   "checkpoint_badge": "83a574d95b0ed0df5657e4d0b6126e6b98daf3a8a30aa2f305ba1cfcfc435c27",
   "checkpoint_beat": "5ac8cdd2ecf5067b293003899819d0accfee8f400ce67962d635de0c576ff64a",
   "checkpoint_blocked": "0562d80d1a38aa05e7db1c04225e664fb04cb6d7fd42e6a1643941e65100011d",
@@ -46,7 +47,6 @@
   "checkpoint_removed_title": "c6141f9aa760bdea22c70e1b6d66a170962d72b5e9e377eb66380ae55e1f2d74",
   "checkpoint_retry_after_lessons": "b3cf14477c334d983a1caba8457d68e1a9de34ce23ccbd123c09d988285ae9fa",
   "checkpoint_retry_tomorrow": "8d05f9074707a211d6209d3ec4ef0c02ef1f8e448ec572b6f6da2f960cc3c5dd",
-  "checkpoint_review": "ffdbec8d546f281a73725bee847a8382827d967ff00f9aa09bc50d21fec6866f",
   "checkpoint_rewards": "f7a96c2738363f1694b54eab6d4ec0878039898b19b21aaceb6a26018c322c85",
   "checkpoint_right_of": "9da4527be9fce5eee2c4a255eac934fc2b056eec842ff2c7f7920900d40db3d4",
   "checkpoint_right_to_win": "805d0699297a1bb5c721942e0f4f2fab400c1c996fd163c5f95fd65c8c16915c",
@@ -128,8 +128,8 @@
     <!-- %1$s is the next phase's name. -->
     <string name="checkpoint_next_phase_open">La prossima fase, %1$s, è già disponibile.</string>
     <string name="checkpoint_answers">Le risposte</string>
-    <!-- Button on a finished challenge: opens its questions with the right answers and why. -->
-    <string name="checkpoint_review">Ripassa</string>
+    <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start. -->
+    <string name="checkpoint_answers_button">Risposte</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's right answer hit the Trickster's shield. One short word, as in a game. -->
     <string name="checkpoint_hit">Colpito!</string>
     <!-- In a quiz duel against a character called the Trickster: the learner's answer was wrong, so the Trickster's shield blocked it. One short word, as in a game. -->
