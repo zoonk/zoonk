@@ -5273,9 +5273,9 @@ msgid "Do you send notifications to my phone?"
 msgstr "スマートフォンに通知を送っていますか？"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.EXKYYb"
-msgid "At the time you pick. After a week without studying, they pause until you're back."
-msgstr "選んだ時間に届きます。1週間学習しないと、再開するまで一時停止します。"
+msgctxt "marketing.rpiBxW"
+msgid "At the time you pick, in steps of 15 minutes. After a week without studying, they pause until you're back."
+msgstr "15分単位で選んだ時間に届きます。1週間学習しないと、再開するまで一時停止します。"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.v5pslu"

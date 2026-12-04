@@ -55,7 +55,7 @@ export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
-          "At the time you pick. After a week without studying, they pause until you're back.",
+          "At the time you pick, in steps of 15 minutes. After a week without studying, they pause until you're back.",
         ),
         id: "often",
         question: t("How often will you email me?"),

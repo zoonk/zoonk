@@ -5273,9 +5273,9 @@ msgid "Do you send notifications to my phone?"
 msgstr "Czy będę otrzymywać powiadomienia na telefon?"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.EXKYYb"
-msgid "At the time you pick. After a week without studying, they pause until you're back."
-msgstr "O wybranej przez ciebie porze. Jeśli przez tydzień nie będziesz się uczyć, przypomnienia zostaną wstrzymane, aż wrócisz do nauki."
+msgctxt "marketing.rpiBxW"
+msgid "At the time you pick, in steps of 15 minutes. After a week without studying, they pause until you're back."
+msgstr "O wybranej przez ciebie porze, z dokładnością do kwadransa. Jeśli przez tydzień nie będziesz się uczyć, przypomnienia zostaną wstrzymane, aż wrócisz do nauki."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.v5pslu"

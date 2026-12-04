@@ -5273,9 +5273,9 @@ msgid "Do you send notifications to my phone?"
 msgstr "휴대폰으로 알림을 보내 주나요?"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.EXKYYb"
-msgid "At the time you pick. After a week without studying, they pause until you're back."
-msgstr "정한 시간에 보내 드려요. 일주일 동안 공부하지 않으면 다시 공부할 때까지 알림이 일시 중지돼요."
+msgctxt "marketing.rpiBxW"
+msgid "At the time you pick, in steps of 15 minutes. After a week without studying, they pause until you're back."
+msgstr "15분 단위로 정한 시간에 보내 드려요. 일주일 동안 공부하지 않으면 다시 공부할 때까지 알림이 일시 중지돼요."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.v5pslu"
