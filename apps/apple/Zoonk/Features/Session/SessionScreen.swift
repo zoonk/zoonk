@@ -573,15 +573,15 @@ private struct NextStopView: View {
       let showsReviewIntro = next.kind == .review && next.maps == nil
 
       if let held {
-        // Main's `LockedWords`: the held stop keeps its line over the title, the cap's words take
-        // the title's place, and what stays free is a row that opens it.
+        // Main's `LockedWords`: the cap's words take the title's place, and what stays free is a
+        // row that opens it. Kind and minutes come back only once the lesson opens again.
         Section {
           LimitClock(limit: held) { now in
             let words = held.words(.lessons, now: now)
 
             UpNextTitle(
               block: next, line: words.line.map { String(localized: $0) },
-              title: words.title.map { Text($0) })
+              title: words.title.map { Text($0) }, showsKicker: held.isOpen(at: now))
           }
         }
         .listRowBackground(Color.clear)
@@ -1075,22 +1075,26 @@ private struct UpNextTitle: View {
   let line: String?
   /// In the stop's title's place, such as the words of a cap that holds it.
   var title: Text?
+  /// Held, the kind and minutes would belong to a lesson the screen doesn't offer.
+  var showsKicker = true
 
   var body: some View {
     let kind = block.learnKind.name
 
     VStack(alignment: .leading, spacing: 12) {
-      HStack(alignment: .center, spacing: 12) {
-        if kind != block.displayTitle {
-          Chip(Text(kind))
+      if showsKicker {
+        HStack(alignment: .center, spacing: 12) {
+          if kind != block.displayTitle {
+            Chip(Text(kind))
+          }
+
+          Spacer(minLength: 0)
+
+          Text(studyDuration(minutes: block.estimatedMinutes))
+            .typeStyle(.data)
+            .monospacedDigit()
+            .foregroundStyle(.mutedForeground)
         }
-
-        Spacer(minLength: 0)
-
-        Text(studyDuration(minutes: block.estimatedMinutes))
-          .typeStyle(.data)
-          .monospacedDigit()
-          .foregroundStyle(.mutedForeground)
       }
 
       (title ?? Text(block.displayTitle))
