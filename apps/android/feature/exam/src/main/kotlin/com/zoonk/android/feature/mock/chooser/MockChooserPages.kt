@@ -377,7 +377,7 @@ private fun practiceChoices(
         RowChoice(
             key = option.key,
             label = mockOptionName(shown, severalDays, tests),
-            description = mockOptionDetail(shown, severalDays),
+            description = listOfNotNull(mockOptionDetail(shown, severalDays), optionSubjects(option)).joinToString(" · ").ifEmpty { null },
             questions = mockOptionQuestions(option),
             minutes = option.minutes,
             marks = { OptionMarks(option, look.colors) },
@@ -385,7 +385,17 @@ private fun practiceChoices(
         )
     }
 
-/** Main's `OptionMarks`: each area the mock covers as its dot, and a pen when it has a written part. */
+/** Main's `useOptionSubjects`: the subjects an option asks, in words, for the line under its name; its dots are only colors. */
+@Composable
+private fun optionSubjects(option: MockOption): String? {
+    val areas = if (option.kind == MockOption.Kind.AREA) emptyList() else option.areas
+    // The written part's own name repeats the areas, and a written option's label already says it's the essay.
+    val written = option.written.isNotEmpty() || option.kind == MockOption.Kind.WRITTEN
+    val essay = stringResource(R.string.mock_chooser_an_essay).takeIf { written && option.kind != MockOption.Kind.WRITTEN }
+    return formatList(areas + listOfNotNull(essay), currentLocale()).ifEmpty { null }
+}
+
+/** Main's `OptionMarks`: each area's color and a pen for the written part; the line under the option names them. */
 @Composable
 private fun OptionMarks(
     option: MockOption,
@@ -394,12 +404,9 @@ private fun OptionMarks(
     val areas = if (option.kind == MockOption.Kind.AREA) listOfNotNull(option.areas.firstOrNull() ?: option.area) else option.areas
     val written = option.kind != MockOption.Kind.AREA && (option.written.isNotEmpty() || option.kind == MockOption.Kind.WRITTEN)
     if (areas.isEmpty() && !written) return
-    // The written part's own name repeats the areas, and a written option's label already says it's the essay.
-    val essay = stringResource(R.string.mock_chooser_an_essay).takeIf { written && option.kind != MockOption.Kind.WRITTEN }
-    val spoken = formatList(areas + listOfNotNull(essay), currentLocale())
 
     Row(
-        if (spoken.isEmpty()) Modifier.clearAndSetSemantics {} else Modifier.semantics { contentDescription = spoken },
+        Modifier.clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

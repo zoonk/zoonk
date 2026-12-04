@@ -61,6 +61,6 @@
     <plurals name="mock_chooser_essays">
         <item quantity="other">%1$d本の小論文</item>
     </plurals>
-    <!-- Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
+    <!-- After the subjects a mock exam option asks, in the line under it, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
     <string name="mock_chooser_an_essay">小論文</string>
 </resources>
