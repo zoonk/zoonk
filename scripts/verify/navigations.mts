@@ -12,7 +12,7 @@ import {
 import { navigationFramesFolder } from "./navigation-frames.mts";
 import { isNextDev, readProbe } from "./probe.mts";
 import { type RequestRecord, classifyRequest, pathOf, redactQuery } from "./requests.mts";
-import { LOAD_TIMEOUT_MS, tapTo } from "./tap.mts";
+import { LOAD_TIMEOUT_MS, revealLinkTo, tapTo } from "./tap.mts";
 import { type ViewportName } from "./viewports.mts";
 
 export type NavigationReport = NavigationMeasurement & {
@@ -96,6 +96,9 @@ function servedFromPrefetch({
   );
 }
 
+/** How long a learner looks at a link before tapping it. */
+const READ_LINK_MS = 1000;
+
 async function measureTap(
   target: Target,
   {
@@ -115,6 +118,13 @@ async function measureTap(
   },
 ): Promise<NavigationReport> {
   const { cdp, page, traffic } = opened;
+
+  if (mode === "prefetched") {
+    await revealLinkTo({ baseUrl: target.baseUrl, page, to });
+    // Next starts a link's viewport prefetch a moment after it scrolls in, so quiet comes after that.
+    await page.waitForTimeout(READ_LINK_MS);
+    await waitForQuiet(page, traffic);
+  }
 
   const seen = {
     console: traffic.console.length,
