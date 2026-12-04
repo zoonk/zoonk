@@ -1,4 +1,3 @@
-import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -14,6 +13,7 @@ import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { judgeHears } from "../../_test-utils/pronunciation-judge";
 import { startLanguageConversation } from "../../language/conversations/start-language-conversation";
 import { practiceMistakePattern } from "../../language/patterns/practice-mistake-pattern";
 import { answerPronunciationReview } from "../../language/pronunciation/answer-pronunciation-review";
@@ -95,12 +95,10 @@ async function dueWordFixture(userId: string) {
     word: `rent${crypto.randomUUID().slice(0, 8)}`,
   });
 
-  vi.mocked(assessPronunciation).mockResolvedValueOnce({
-    data: {
-      transcript: word.word,
-      words: [{ heard: null, issue: null, status: "correct", text: word.word }],
-    },
-  } as Awaited<ReturnType<typeof assessPronunciation>>);
+  judgeHears({
+    transcript: word.word,
+    words: [{ heard: null, issue: null, status: "correct", text: word.word }],
+  });
 
   // Answers run concurrently, so every transcription hears speech and the verdicts above decide.
   vi.mocked(transcribeSpeech).mockResolvedValue({ data: { text: "rent" } } as Awaited<

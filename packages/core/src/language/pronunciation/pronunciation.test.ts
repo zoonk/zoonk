@@ -14,6 +14,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { GUEST_OUT_OF_HELP } from "../../_test-utils/guest-out-of-help";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { judgeHears } from "../../_test-utils/pronunciation-judge";
 import { getUsageRule } from "../../entitlements/limits";
 import { getLanguageTodayView } from "../../view-models/language/get-language-today-view";
 import { answerPronunciationReview } from "./answer-pronunciation-review";
@@ -37,19 +38,17 @@ function mockHeard({ heard, word }: { heard: string; word: string }) {
   const isCorrect = heard === word;
   mockTranscripts(heard, heard);
 
-  vi.mocked(assessPronunciation).mockResolvedValueOnce({
-    data: {
-      transcript: heard,
-      words: [
-        {
-          heard: isCorrect ? null : heard,
-          issue: isCorrect ? null : "sound",
-          status: isCorrect ? "correct" : "different",
-          text: word,
-        },
-      ],
-    },
-  } as Awaited<ReturnType<typeof assessPronunciation>>);
+  judgeHears({
+    transcript: heard,
+    words: [
+      {
+        heard: isCorrect ? null : heard,
+        issue: isCorrect ? null : "sound",
+        status: isCorrect ? "correct" : "different",
+        text: word,
+      },
+    ],
+  });
 }
 
 async function learnerWithWord(text = `rent${crypto.randomUUID().slice(0, 8)}`) {
@@ -310,7 +309,8 @@ describe(answerPronunciationReview, () => {
     const review = await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
 
     const answer = (text: string) => {
-      vi.mocked(assessPronunciation).mockRejectedValueOnce(new Error("provider down"));
+      const outage = new Error("provider down");
+      vi.mocked(assessPronunciation).mockRejectedValueOnce(outage).mockRejectedValueOnce(outage);
       mockTranscripts(text, text);
 
       return answerPronunciationReview({
