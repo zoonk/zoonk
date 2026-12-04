@@ -1,10 +1,12 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 
 export async function countFinishedMocksBefore({
+  client = prisma,
   createdAt,
   goalId,
 }: {
+  client?: TransactionClient;
   createdAt?: Date;
   goalId: string | null;
 }): Promise<number> {
@@ -12,7 +14,7 @@ export async function countFinishedMocksBefore({
     return 0;
   }
 
-  return prisma.mockExam.count({
+  return client.mockExam.count({
     where: { goalId, status: "finished", ...(createdAt && { createdAt: { lt: createdAt } }) },
   });
 }

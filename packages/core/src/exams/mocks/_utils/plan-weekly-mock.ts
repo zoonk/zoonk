@@ -75,6 +75,7 @@ async function loadWeeklyMockListening({
 }
 
 type WeeklyOutline = {
+  client?: TransactionClient;
   /** A GET's finished-mock count; without it, it's counted fresh. */
   finishedMocks?: Promise<number>;
   goal: Pick<Goal, "examBlueprintId" | "targetDate"> & { id: string | null };
@@ -90,7 +91,6 @@ type WeeklyPaper = WeeklyOutline & {
   graph?: unknown;
   exclude?: ReadonlySet<string>;
   now?: Date;
-  client?: TransactionClient;
   itemIds?: readonly string[] | null;
 };
 
@@ -120,6 +120,7 @@ async function loadPaperSkillIds({
 }
 
 export async function loadWeeklyOutline({
+  client,
   finishedMocks,
   goal,
   identity,
@@ -135,10 +136,10 @@ export async function loadWeeklyOutline({
     }
 
     const [number, finalStretchStart] = await Promise.all([
-      finishedMocks ?? countFinishedMocksBefore({ goalId: goal.id }),
+      finishedMocks ?? countFinishedMocksBefore({ client, goalId: goal.id }),
       savedPlan
         ? getFinalStretchStart(parsePlanPhases(savedPlan.phases))
-        : loadFinalStretchStart(goal.id),
+        : loadFinalStretchStart(goal.id, client),
     ]);
 
     return {

@@ -325,8 +325,11 @@ export function loadCoursePlacementPlan(
 }
 
 /** Preserves plan order. */
-export async function loadGoalSkillIds(goalId: string): Promise<string[]> {
-  const plan = await loadGoalPlan(goalId);
+export async function loadGoalSkillIds(
+  goalId: string,
+  tx: TransactionClient = prisma,
+): Promise<string[]> {
+  const plan = await loadGoalPlan(goalId, undefined, { tx });
   return plan.skills.map((skill) => skill.id);
 }
 
