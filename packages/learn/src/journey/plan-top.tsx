@@ -128,7 +128,7 @@ export function PlanMeter({ onOpen }: { onOpen: (() => void) | null }) {
       <span className="sr-only">{t("Your path")}</span>
       {meter}
       <span className="text-muted-foreground flex w-full items-center justify-between gap-3 text-xs">
-        <span className="text-foreground min-w-0 truncate font-medium">
+        <span className="text-foreground min-w-0 font-medium text-pretty">
           {current &&
             t({
               description:
