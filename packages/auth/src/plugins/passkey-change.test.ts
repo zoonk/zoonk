@@ -259,6 +259,10 @@ describe("staff authority", () => {
     ).resolves.toMatchObject({ body: { code: "STAFF_AUTHORITY_LOCKED" }, status: 403 });
 
     await expect(prisma.session.count({ where: { userId: learner.userId } })).resolves.toBe(1);
+
+    await expect(admin.request("/admin/stop-impersonating", {})).resolves.not.toMatchObject({
+      body: { code: "STAFF_AUTHORITY_LOCKED" },
+    });
   });
 });
 

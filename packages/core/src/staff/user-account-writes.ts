@@ -1,7 +1,7 @@
 import "server-only";
 import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type Subscription, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { type SubscriptionPlanName } from "@zoonk/utils/subscription";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -12,7 +12,7 @@ import { type StaffWriteHold } from "./staff-write-hold";
 
 export type UserAccountWriteResult =
   | StaffWriteHold
-  | { status: "done" | "forbidden" | "notFound" | "unauthorized" };
+  | { status: "adminProtected" | "done" | "endPassed" | "forbidden" | "notFound" | "unauthorized" };
 
 type Approved = { approval?: PasskeyAssertion; userId: string };
 
@@ -40,6 +40,10 @@ export async function banUserForAdmin({
     return gate;
   }
 
+  if (expiresAt && expiresAt <= new Date()) {
+    return { status: "endPassed" };
+  }
+
   if (!(await userExists(userId))) {
     return { status: "notFound" };
   }
@@ -59,7 +63,7 @@ export async function banUserForAdmin({
     return count === 1;
   });
 
-  return { status: banned ? "done" : "forbidden" };
+  return { status: banned ? "done" : "adminProtected" };
 }
 
 /** Lets a banned learner sign in again; an admin's ban stays until it's lifted another way. */
@@ -82,7 +86,7 @@ export async function unbanUserForAdmin({
     where: { OR: [{ role: { not: "admin" } }, { role: null }], id: userId },
   });
 
-  return { status: count === 1 ? "done" : "forbidden" };
+  return { status: count === 1 ? "done" : "adminProtected" };
 }
 
 /** Signs a person out everywhere. */
@@ -128,58 +132,9 @@ export async function setAnalyticsDisabledForAdmin({
 
 /**
  * A move to Free ends the paid interval instead of deleting it: conversion analytics need the
- * history, and no active support-managed row is left to block a self-serve Stripe upgrade.
- */
-async function saveManualPlanChange({
-  existing,
-  plan,
-  userId,
-}: {
-  existing: Subscription | null;
-  plan: SubscriptionPlanName;
-  userId: string;
-}) {
-  const changedAt = new Date();
-
-  if (plan === "free") {
-    return prisma.subscription.updateMany({
-      data: { canceledAt: changedAt, endedAt: changedAt, periodEnd: changedAt, status: "canceled" },
-      where: { provider: "zoonk", referenceId: userId, status: { in: ["active", "trialing"] } },
-    });
-  }
-
-  // The learner locks before their subscription row, as in every writer, and the grant issues what they earned.
-  return prisma.$transaction(async (tx) => {
-    await lockLearner(tx, { userId });
-
-    const saved = existing
-      ? await tx.subscription.update({
-          data: { plan, status: "active" },
-          where: { id: existing.id },
-        })
-      : await tx.subscription.create({
-          data: {
-            periodStart: changedAt,
-            plan,
-            provider: "zoonk",
-            referenceId: userId,
-            status: "active",
-          },
-        });
-
-    await issueEarnedCertificates(tx, { now: changedAt, plus: "check", userId });
-
-    if (!existing) {
-      await owePlusMocks(tx, userId);
-    }
-
-    return saved;
-  });
-}
-
-/**
- * Grants or ends a Zoonk-managed plan. A plan a store or Stripe manages is changed there, so
- * `storeManaged` leaves it as it is.
+ * history, and no active support-managed row is left to block a self-serve Stripe upgrade. The
+ * learner locks before their subscription rows, as in every writer, so the plan is read and
+ * changed under that lock.
  */
 export async function changePlanForAdmin({
   approval,
@@ -198,13 +153,49 @@ export async function changePlanForAdmin({
     return { status: "notFound" };
   }
 
-  const subscriptions = await prisma.subscription.findMany({ where: { referenceId: userId } });
-  const existing = findUserActiveSubscription(subscriptions);
+  return prisma.$transaction(async (tx) => {
+    await lockLearner(tx, { userId });
 
-  if (existing && existing.provider !== "zoonk") {
-    return { status: "storeManaged" };
-  }
+    const subscriptions = await tx.subscription.findMany({ where: { referenceId: userId } });
+    const existing = findUserActiveSubscription(subscriptions);
+    const changedAt = new Date();
 
-  await saveManualPlanChange({ existing, plan, userId });
-  return { status: "done" };
+    if (existing && existing.provider !== "zoonk") {
+      return { status: "storeManaged" } as const;
+    }
+
+    if (plan === "free") {
+      await tx.subscription.updateMany({
+        data: {
+          canceledAt: changedAt,
+          endedAt: changedAt,
+          periodEnd: changedAt,
+          status: "canceled",
+        },
+        where: { provider: "zoonk", referenceId: userId, status: { in: ["active", "trialing"] } },
+      });
+
+      return { status: "done" } as const;
+    }
+
+    await (existing
+      ? tx.subscription.update({ data: { plan, status: "active" }, where: { id: existing.id } })
+      : tx.subscription.create({
+          data: {
+            periodStart: changedAt,
+            plan,
+            provider: "zoonk",
+            referenceId: userId,
+            status: "active",
+          },
+        }));
+
+    await issueEarnedCertificates(tx, { now: changedAt, plus: "check", userId });
+
+    if (!existing) {
+      await owePlusMocks(tx, userId);
+    }
+
+    return { status: "done" } as const;
+  });
 }

@@ -14,7 +14,8 @@ import { profileUpdateSchema } from "../profile-update";
  * session alone can't act on anyone's account: the apps call none of the admin plugin's endpoints,
  * several (role, ban, unban, user updates) can grant or restore staff access, and impersonation would
  * hand the session a learner's whole account without a passkey. Admin's account writes go through
- * core, which asks for one.
+ * core, which asks for one. Stopping an impersonation that already started stays open: it only
+ * ends it.
  */
 const guardStaffAuthority = createAuthMiddleware(async () => {
   throw new APIError("FORBIDDEN", {
@@ -128,7 +129,9 @@ export function accessGuardsPlugin() {
       before: [
         {
           handler: guardStaffAuthority,
-          matcher: (context) => context.path?.startsWith("/admin/") === true,
+          matcher: (context) =>
+            context.path?.startsWith("/admin/") === true &&
+            context.path !== "/admin/stop-impersonating",
         },
         {
           handler: guardPlusPurchase,

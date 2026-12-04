@@ -6,7 +6,9 @@ import { type UserAccountWriteResult } from "@zoonk/core/staff/user-account-writ
 import { revalidatePath } from "next/cache";
 
 const ERRORS = {
-  forbidden: "Admins can't get a ban that expires or be unbanned here.",
+  adminProtected: "Admins can't get a ban that expires or be unbanned here.",
+  endPassed: "Pick an end date in the future, or leave it empty.",
+  forbidden: "Your account can't make this change. Log in again as staff.",
   notFound: "This person no longer exists. Reload the page.",
   storeManaged: "Their plan is managed by a store or Stripe, so change it there.",
   unauthorized: "Your session ended. Log in again.",
