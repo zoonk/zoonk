@@ -282,6 +282,34 @@ test.describe("public Library lesson page", () => {
 });
 
 test.describe("public Library chapter and course pages", () => {
+  test("sends an old link to a chapter or lesson the course no longer has to the course, for good", async ({
+    request,
+  }) => {
+    const { chapterPath, coursePath } = await createLibraryCourse();
+    const paths = [`${coursePath}/ch/gone`, `${chapterPath}/l/gone`];
+
+    const responses = await Promise.all(
+      paths.map((path) => request.get(path, { maxRedirects: 0 })),
+    );
+
+    expect(
+      responses.map((response) => ({
+        locations: [
+          ...new Set(
+            response
+              .headersArray()
+              .filter((header) => header.name.toLowerCase() === "location")
+              .map((header) => header.value),
+          ),
+        ],
+        status: response.status(),
+      })),
+    ).toEqual([
+      { locations: [coursePath], status: 308 },
+      { locations: [coursePath], status: 308 },
+    ]);
+  });
+
   test("keeps a course's description inside its structured data, where it can't add markup", async ({
     request,
   }) => {
