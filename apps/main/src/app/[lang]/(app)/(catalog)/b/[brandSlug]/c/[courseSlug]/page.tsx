@@ -5,6 +5,7 @@ import {
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { getCourseStaticParams } from "@/data/catalog/catalog-static-params";
 import { type LibraryCourseRoute, resolveCourseRoute } from "@/data/catalog/resolve-catalog-route";
+import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getCourseUrl } from "@/lib/public/public-canonical";
 import { listCourseEditionLinks } from "@zoonk/core/courses/list-published-course-editions";
 import { getContentLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
@@ -65,6 +66,9 @@ async function getLibraryCourseMetadata({
           "Learn {course} online in short lessons, with a study plan for each day that starts from what you already know. Start free.",
           { course: course.title },
         ),
+    openGraph: {
+      images: [getCourseShareCardImage({ alt: "Zoonk course preview", course, params })],
+    },
     robots: { follow: true, index: route.isListed && contentLocale === locale },
     title:
       course.format === "exam"

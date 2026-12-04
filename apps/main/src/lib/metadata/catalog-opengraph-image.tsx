@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { FONT_WEIGHTS } from "@/lib/certificates/certificate-fonts";
+import { FONT_WEIGHTS } from "@/lib/certificates/certificate-spec";
 import { optimizeImage } from "@zoonk/core/images/optimize-image";
 import { safeAsync } from "@zoonk/utils/error";
 import { ImageResponse } from "next/og";
@@ -12,6 +12,7 @@ import {
 import { OpenGraphBrand, getOpenGraphLogo } from "./open-graph-brand";
 import { getOpenGraphWordBreak } from "./open-graph-word-break";
 import { shareCardFonts } from "./share-card-fonts";
+import { SHARE_CARD_SIZE } from "./share-card-image";
 
 const ROOT_OPEN_GRAPH_IMAGE_PATH = "src/app/icon.svg";
 const DESCRIPTION_LINE_COUNT = 5;
@@ -24,9 +25,6 @@ const MEDIUM_TITLE_LENGTH = 38;
 const LONG_TITLE_FONT_SIZE = 52;
 const MEDIUM_TITLE_FONT_SIZE = 60;
 const SHORT_TITLE_FONT_SIZE = 68;
-
-export const catalogOpenGraphImageSize = { height: 630, width: 1200 };
-export const catalogOpenGraphImageContentType = "image/png";
 
 type CatalogOpenGraphImageParams = {
   description?: string | null;
@@ -49,7 +47,7 @@ export async function createCatalogOpenGraphImage(params: CatalogOpenGraphImageP
 
   return new ImageResponse(
     <CatalogOpenGraphImage imageSrc={imageSrc} logoSrc={getOpenGraphLogo("light")} {...params} />,
-    { ...catalogOpenGraphImageSize, fonts: shareCardFonts },
+    { ...SHARE_CARD_SIZE, fonts: shareCardFonts },
   );
 }
 

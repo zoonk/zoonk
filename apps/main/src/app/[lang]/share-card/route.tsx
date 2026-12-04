@@ -1,17 +1,21 @@
 import { routing } from "@/i18n/routing";
-import { FONT_WEIGHTS } from "@/lib/certificates/certificate-fonts";
+import { FONT_WEIGHTS } from "@/lib/certificates/certificate-spec";
 import { getOpenGraphLogo } from "@/lib/metadata/open-graph-brand";
 import { getOpenGraphWordBreak } from "@/lib/metadata/open-graph-word-break";
 import { shareCardFonts } from "@/lib/metadata/share-card-fonts";
+import { SHARE_CARD_SIZE } from "@/lib/metadata/share-card-image";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { ImageResponse } from "next/og";
 import { type ReactNode } from "react";
-import { getHomeHeadline } from "./(home)/_components/home-headline";
+import { getHomeHeadline } from "../(home)/_components/home-headline";
 
-export const alt = "Zoonk";
-export const contentType = "image/png";
-export const size = { height: 630, width: 1200 };
+/**
+ * Vercel bundles routes with the same limits into one function; a limit of the share cards' own
+ * keeps sharp, `next/og` and their fonts out of the function the app's API routes run in. A card
+ * draws in well under a second.
+ */
+export const maxDuration = 10;
 
 function renderLine(chunks: ReactNode) {
   return <div style={{ display: "flex", textWrap: "balance" }}>{chunks}</div>;
@@ -25,7 +29,7 @@ export function generateStaticParams() {
   return routing.locales.map((language) => ({ lang: language }));
 }
 
-export default async function OpenGraphImage({ params }: { params: Promise<{ lang: string }> }) {
+export async function GET(_request: Request, { params }: RouteContext<"/[lang]/share-card">) {
   const { lang } = await params;
   const locale = isValidLocale(lang) ? lang : DEFAULT_LOCALE;
   const t = await getExtracted({ locale });
@@ -91,6 +95,6 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ lan
         </div>
       </div>
     </div>,
-    { ...size, fonts: shareCardFonts },
+    { ...SHARE_CARD_SIZE, fonts: shareCardFonts },
   );
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { getCatalogNotFoundMetadata } from "@/components/catalog/catalog-not-found";
 import { type LibraryLessonRoute } from "@/data/catalog/resolve-catalog-route";
+import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
 import { getLessonUrls } from "@/lib/public/public-canonical";
 import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { getContentLocale } from "@zoonk/utils/locale";
@@ -34,6 +35,11 @@ export async function getLibraryLessonMetadata({
   return {
     alternates: { canonical: urls.canonical },
     description: lesson.description,
+    openGraph: {
+      images: [
+        getCourseShareCardImage({ alt: "Zoonk lesson preview", course: route.course, params }),
+      ],
+    },
     robots: {
       follow: true,
       index: route.isListed && getContentLocale(route.course.language) === locale,

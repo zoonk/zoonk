@@ -50,6 +50,7 @@
     "palette": "pnpm --filter android --filter apple palette",
     "perf:build-metrics": "node scripts/perf/check-build-metrics.mts",
     "perf:check": "node scripts/perf/check-static-routes.mts",
+    "perf:traces": "node scripts/perf/check-traced-files.mts",
     "pr:capture": "node scripts/pr/capture.mts",
     "pr:media": "node scripts/pr/media-cli.mts",
     "start": "node scripts/dev/start.mts --production",

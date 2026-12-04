@@ -46,6 +46,16 @@ const movedPageRedirects = localePrefixes.flatMap((prefix) => [
   { destination: `${prefix}/support`, permanent: true, source: `${prefix}/help` },
 ]);
 
+/** Link previews made before share cards moved still hold their old addresses. */
+const oldShareCardRedirects = localePrefixes.flatMap((prefix) => [
+  { destination: `${prefix}/share-card`, permanent: true, source: `${prefix}/opengraph-image` },
+  ...["", "/ch/:chapter", "/ch/:chapter/l/:lesson"].map((page) => ({
+    destination: `${prefix}/b/:brand/c/:course/share-card`,
+    permanent: true,
+    source: `${prefix}/b/:brand/c/:course${page}/opengraph-image-:id`,
+  })),
+]);
+
 /** Its URL carries a token that turns a learner's email reminders off. */
 const unsubscribePageHeaders = localePrefixes.map((prefix) => ({
   headers: [
@@ -79,16 +89,12 @@ const nextConfig: NextConfig = {
   logging: { browserToTerminal: true },
   // fontconfig finds the shaping fonts through fonts.conf, which no import reaches.
   outputFileTracingIncludes: {
-    "/**/opengraph-image*": [
-      "./src/lib/certificates/fonts/Geist-*.ttf",
-      "./src/lib/certificates/fonts/NotoSans-400.ttf",
-    ],
     "/\\[lang\\]/c/\\[code\\]/image/\\[variant\\]": ["./src/lib/certificates/fonts/**/*"],
   },
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   partialPrefetching: true,
   reactCompiler: true,
-  redirects: async () => [...oldStartRedirects, ...movedPageRedirects],
+  redirects: async () => [...oldStartRedirects, ...movedPageRedirects, ...oldShareCardRedirects],
   // Mediabunny detects duplicate initialization across the RSC and SSR bundles.
   serverExternalPackages: ["mediabunny"],
   turbopack: {

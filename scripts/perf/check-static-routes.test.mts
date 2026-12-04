@@ -193,8 +193,8 @@ describe("navigation static route and artifact derivation", () => {
   it.each([
     {
       artifact: "metadata body",
-      dropped: ["/en/opengraph-image", "/pt/opengraph-image"],
-      source: "/[lang]/opengraph-image",
+      dropped: ["/en/share-card", "/pt/share-card"],
+      source: "/[lang]/share-card",
     },
     { artifact: "HTML", dropped: ["/en", "/pt"], source: "/[lang]" },
     {
@@ -223,7 +223,7 @@ describe("navigation static route and artifact derivation", () => {
 
   it("names every missing locale when a route lost all of them", async () => {
     const data = await fixture();
-    const source = "/[lang]/opengraph-image";
+    const source = "/[lang]/share-card";
 
     try {
       data.manifest.routes = Object.fromEntries(
@@ -233,7 +233,7 @@ describe("navigation static route and artifact derivation", () => {
       );
 
       await writeFile(join(data.dist, "prerender-manifest.json"), JSON.stringify(data.manifest));
-      const paths = SUPPORTED_LOCALES.map((locale) => `/${locale}/opengraph-image`).join(", ");
+      const paths = SUPPORTED_LOCALES.map((locale) => `/${locale}/share-card`).join(", ");
 
       await assert.rejects(check(data), {
         code: 1,
