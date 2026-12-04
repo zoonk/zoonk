@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.exam.AreaDot
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.SectionHeader
@@ -102,7 +101,6 @@ private fun AreaRow(
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = if (folds) ({ onToggle(key) }) else null,
             expanded = open.takeIf { folds },
-            leading = { AreaDot(area.colorKey) },
             meta = {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     area.score?.let { BandScale(it.low, it.high, it.scale.min, it.scale.max, Modifier.width(AREA_BAND_WIDTH)) }

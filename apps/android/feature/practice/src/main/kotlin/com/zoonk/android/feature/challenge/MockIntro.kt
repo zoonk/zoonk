@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,16 +16,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.exam.AreaDot
 import com.zoonk.android.feature.mock.DurationBar
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.ui.components.DateLeaf
@@ -142,6 +138,7 @@ private fun shapeName(challenge: Challenge): String {
 private fun ShapeRow(challenge: Challenge) {
     val written = challenge.written.filter { it.asked }
     val name = shapeName(challenge)
+    val subjects = shapeSubjects(challenge)
     val several = challenge.sections.size + written.size > 1
     var open by rememberSaveable { mutableStateOf(false) }
     val minutes = challenge.minutes
@@ -149,17 +146,21 @@ private fun ShapeRow(challenge: Challenge) {
     val dataStyle = MaterialTheme.zoonkType.data.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize)
 
     ListRow(
-        headline = {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(name)
-                ShapeMarks(challenge)
-            }
-        },
+        headline = { Text(name) },
         onClick = if (several) ({ open = true }) else null,
         leading = { MarkIcon(R.drawable.ic_timer, tint = MaterialTheme.zoonk.warning) },
         supporting =
-            minutes?.let {
-                { DurationBar(it, if (challenge.fullLength) it else it * 2, Modifier.padding(top = 10.dp), strong = true) }
+            if (subjects != null || minutes != null) {
+                {
+                    Column {
+                        subjects?.let { Text(it) }
+                        minutes?.let {
+                            DurationBar(it, if (challenge.fullLength) it else it * 2, Modifier.padding(top = 10.dp), strong = true)
+                        }
+                    }
+                }
+            } else {
+                null
             },
         meta = {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -172,28 +173,13 @@ private fun ShapeRow(challenge: Challenge) {
     if (open) TitledSheet(name, onDismiss = { open = false }) { MockSections(challenge) }
 }
 
+/** Main's `ShapeSubjects`: what the mock asks, in words under its name, as the chooser names an option's subjects. */
 @Composable
-private fun ShapeMarks(challenge: Challenge) {
-    val areas = challenge.sections.filter { it.name != null }
+private fun shapeSubjects(challenge: Challenge): String? {
+    val areas = challenge.sections.mapNotNull { it.name }
     val written = challenge.written.filter { it.asked }
-    if (areas.size < 2 && written.isEmpty()) return
-    val spoken = formatList(areas.mapNotNull { it.name } + written.map { it.name }, currentLocale())
-
-    Row(
-        Modifier.semantics(mergeDescendants = true) { contentDescription = spoken },
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (areas.size > 1) areas.forEach { AreaDot(it.colorKey) }
-        if (written.isNotEmpty()) {
-            Icon(
-                painterResource(R.drawable.ic_edit),
-                contentDescription = null,
-                modifier = Modifier.size(14.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    if (areas.size < 2 && written.isEmpty()) return null
+    return formatList(areas + written.map { it.name }, currentLocale())
 }
 
 /** The sheet under the size row: each section and written part with its size. */
