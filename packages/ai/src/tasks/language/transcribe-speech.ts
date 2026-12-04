@@ -27,8 +27,9 @@ export type TranscriptionModelId = (typeof TRANSCRIPTION_MODELS)[number];
  * (PT 2/3) and MAI Transcribe 2 on all 15 at about a third of the cost, but MAI can't read the WebM
  * and MP4 learners record. The model never gets the expected words: as `keywords` they hid three
  * more mistakes. MAI Transcribe 2.5 (4 Dec 2026, 40 scored clips, 3 runs) reads MP4 but still not
- * WebM, and graded 72.5% of runs right against gpt-transcribe's 75%: it heard "Um médico", "Ah" for
- * "un" and "más" for "mas", marking right answers wrong (39/66 against 45/66).
+ * WebM, and graded 72.5% of all runs right against gpt-transcribe's 75%. On runs where the learner
+ * said it right it kept 39 of 66 right against 45, hearing "Um médico", "Ah" for "un" and "más"
+ * for "mas".
  */
 const defaultModel: TranscriptionModelId = "openai/gpt-transcribe";
 
