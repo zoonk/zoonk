@@ -1435,7 +1435,7 @@ export const REAL_VOICE_CASES: RealVoiceCase[] = [
     mediaType: "audio/webm",
     source: "fleurs",
     sourceFile: "2048967565158935434.wav",
-    targetText: "Elle est plus fine au niveau des mers et plus épaisse sur les continents.",
+    targetText: "Elle est plus fine au niveau des mers et plus épaisse sous les continents.",
     unscoredWords: [],
   },
   {
@@ -1572,8 +1572,8 @@ export const REAL_VOICE_CASES: RealVoiceCase[] = [
     mediaType: "audio/mp4",
     source: "fleurs",
     sourceFile: "7250834376430784014.wav",
-    spokenText: "Pensez à l'itinéraire de ski comme un itinéraire de randonnée similaire.",
-    targetText: "Pensez à l'itinéraire de ski comme un itinéraire de randonnée militaire.",
+    spokenText: "Pensez à l'itinéraire de ski comme à un itinéraire de randonnée similaire.",
+    targetText: "Pensez à l'itinéraire de ski comme à un itinéraire de randonnée militaire.",
     unscoredWords: [],
   },
   {
@@ -1597,7 +1597,7 @@ export const REAL_VOICE_CASES: RealVoiceCase[] = [
     mediaType: "audio/mp4",
     source: "fleurs",
     sourceFile: "15211544435800665113.wav",
-    targetText: "Imagínense la pista de esquí como una ruta de senderismo.",
+    targetText: "Imagínese la pista de esquí como una ruta de senderismo.",
     unscoredWords: [],
   },
   {
@@ -1901,8 +1901,10 @@ export const REAL_VOICE_CASES: RealVoiceCase[] = [
     mediaType: "audio/mp4",
     source: "fleurs",
     sourceFile: "4343792187032295371.wav",
-    spokenText: "Das ist eine wichtige Art, um verschiedene Verben und Objekte zu unterscheiden.",
-    targetText: "Das ist eine richtige Art, um verschiedene Verben und Objekte zu unterscheiden.",
+    spokenText:
+      "Das ist eine wichtige Art um zwischen einigen Verben und Objekten zu unterscheiden.",
+    targetText:
+      "Das ist eine richtige Art um zwischen einigen Verben und Objekten zu unterscheiden.",
     unscoredWords: [],
   },
   {
@@ -1957,7 +1959,7 @@ export const REAL_VOICE_CASES: RealVoiceCase[] = [
     mediaType: "audio/mp4",
     source: "fleurs",
     sourceFile: "15137089231597565713.wav",
-    targetText: "A camada é mais fina debaixo dos mares, mais espessa abaixo das montanhas.",
+    targetText: "A camada é mais fina debaixo dos mares e mais espessa abaixo das montanhas.",
     unscoredWords: [],
   },
   {
