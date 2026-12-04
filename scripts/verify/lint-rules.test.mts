@@ -26,6 +26,8 @@ const FIXTURES: Fixture[] = [
     bad: [
       "export const instant = false;",
       "namespace Layout { export const instant = { unstable_disableBuildValidation: true }; }",
+      "namespace Cast { export const instant = { unstable_disableValidation: true } as const; }",
+      "namespace Widened { export const instant = false as boolean; }",
     ],
     good: [
       "export const instant = { unstable_samples: [{ params: { lang: 'en' } }] };",
