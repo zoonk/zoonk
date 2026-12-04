@@ -4461,7 +4461,7 @@
       }
     },
     "an essay" : {
-      "comment" : "Read aloud after the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”.",
+      "comment" : "After the subjects a mock exam option asks, for the pen mark that shows it includes the written part, such as “Languages, Humanities and an essay”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
