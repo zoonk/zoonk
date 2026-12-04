@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.story
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -17,12 +19,20 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -45,6 +55,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.CelebrationScope
+import com.zoonk.android.ui.components.LocalTaskBarKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Stage
 import com.zoonk.android.ui.components.StepBackButton
@@ -52,6 +63,8 @@ import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.TaskBarKey
+import com.zoonk.android.ui.components.TaskBarKeys
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
@@ -237,113 +250,115 @@ fun Story(
 
     BackHandler(enabled = position > 0 || (hasOpening && position == 0)) { go(position - 1) }
 
-    if (position == OPENING) {
-        val goesOn = beats.isNotEmpty() || hasEnd
-        opening?.invoke(
-            StoryOpening(
-                after = beats.size + (if (hasEnd) 1 else 0),
-                next =
-                    { shown: Int ->
-                        lead = shown
-                        go(0)
-                    }.takeIf { goesOn },
-                returned = furthest > OPENING,
-                doneBusy = !goesOn && doneBusy,
-                doneNote = doneNote.takeUnless { goesOn },
-            ),
-        )
-        return
-    }
-
-    val beat = beats.getOrNull(position)
-    if (beat == null) {
-        val story =
-            StoryEnd(
-                arrives = arrives,
-                back = { go(beats.size - 1) }.takeIf { beats.isNotEmpty() || hasOpening },
-                total = total,
-                position = lead + position,
-                onClose = onClose,
+    StoryKeys(onClose) {
+        if (position == OPENING) {
+            val goesOn = beats.isNotEmpty() || hasEnd
+            opening?.invoke(
+                StoryOpening(
+                    after = beats.size + (if (hasEnd) 1 else 0),
+                    next =
+                        { shown: Int ->
+                            lead = shown
+                            go(0)
+                        }.takeIf { goesOn },
+                    returned = furthest > OPENING,
+                    doneBusy = !goesOn && doneBusy,
+                    doneNote = doneNote.takeUnless { goesOn },
+                ),
             )
-        end?.invoke(story)
-        return
-    }
-
-    val isLast = position == last && !hasEnd
-    val glasses = (beat as? StoryBeat.Milestone)?.glasses
-    val wearingGlasses =
-        host.wearGlasses?.takeIf { glasses != null }?.let { save ->
-            viewModel(key = "story-glasses") { StoryGlassesViewModel(save) }
+            return@StoryKeys
         }
 
-    TaskScaffold(
-        onClose = onClose,
-        modifier = modifier,
-        title = { StepDots(total, lead + position) },
-        actions = headerActions,
-        note = doneNote.takeIf { isLast },
-        bottomBar = {
-            key(beat.id) {
-                BeatBar(
-                    beat = beat,
-                    canGoBack = position > 0 || hasOpening,
-                    onBack = { go(position - 1) },
-                    onNext = { if (position < last) go(position + 1) else onDone?.invoke() },
-                    busy = isLast && doneBusy,
-                    lastActions = lastActions.takeIf { isLast },
-                    second = secondAction,
-                    glasses = glasses.takeIf { learnerBuddy != null },
-                    wearingGlasses = wearingGlasses,
-                    onView = { navigate(AppRoute.Certificate(it)) },
+        val beat = beats.getOrNull(position)
+        if (beat == null) {
+            val story =
+                StoryEnd(
+                    arrives = arrives,
+                    back = { go(beats.size - 1) }.takeIf { beats.isNotEmpty() || hasOpening },
+                    total = total,
+                    position = lead + position,
+                    onClose = onClose,
                 )
+            end?.invoke(story)
+            return@StoryKeys
+        }
+
+        val isLast = position == last && !hasEnd
+        val glasses = (beat as? StoryBeat.Milestone)?.glasses
+        val wearingGlasses =
+            host.wearGlasses?.takeIf { glasses != null }?.let { save ->
+                viewModel(key = "story-glasses") { StoryGlassesViewModel(save) }
             }
-        },
-    ) { padding ->
-        CelebrationScope(play = arrives) {
-            key(beat.id) {
-                Stage(Modifier.padding(padding)) {
-                    when (beat) {
-                        is StoryBeat.Done -> {
-                            DoneScreen(beat, buddy, testedOut, arrives)
-                        }
 
-                        is StoryBeat.DuelOutcome -> {
-                            DuelShowdown(beat, buddy, arrives, duelRematch.takeUnless { beat.won })
-                        }
+        TaskScaffold(
+            onClose = onClose,
+            modifier = modifier,
+            title = { StepDots(total, lead + position) },
+            actions = headerActions,
+            note = doneNote.takeIf { isLast },
+            bottomBar = {
+                key(beat.id) {
+                    BeatBar(
+                        beat = beat,
+                        canGoBack = position > 0 || hasOpening,
+                        onBack = { go(position - 1) },
+                        onNext = { if (position < last) go(position + 1) else onDone?.invoke() },
+                        busy = isLast && doneBusy,
+                        lastActions = lastActions.takeIf { isLast },
+                        second = secondAction,
+                        glasses = glasses.takeIf { learnerBuddy != null },
+                        wearingGlasses = wearingGlasses,
+                        onView = { navigate(AppRoute.Certificate(it)) },
+                    )
+                }
+            },
+        ) { padding ->
+            CelebrationScope(play = arrives) {
+                key(beat.id) {
+                    Stage(Modifier.padding(padding)) {
+                        when (beat) {
+                            is StoryBeat.Done -> {
+                                DoneScreen(beat, buddy, testedOut, arrives)
+                            }
 
-                        is StoryBeat.Level -> {
-                            LevelScreen(beat)
-                        }
+                            is StoryBeat.DuelOutcome -> {
+                                DuelShowdown(beat, buddy, arrives, duelRematch.takeUnless { beat.won })
+                            }
 
-                        is StoryBeat.Energy -> {
-                            EnergyScreen(beat, arrives)
-                        }
+                            is StoryBeat.Level -> {
+                                LevelScreen(beat)
+                            }
 
-                        is StoryBeat.Missions -> {
-                            MissionsScreen(beat, buddy, arrives)
-                        }
+                            is StoryBeat.Energy -> {
+                                EnergyScreen(beat, arrives)
+                            }
 
-                        is StoryBeat.Milestone -> {
-                            MilestoneScreen(beat, buddy, arrives)
-                        }
+                            is StoryBeat.Missions -> {
+                                MissionsScreen(beat, buddy, arrives)
+                            }
 
-                        is StoryBeat.Certificate -> {
-                            CertificateScreen(beat, arrives)
-                        }
+                            is StoryBeat.Milestone -> {
+                                MilestoneScreen(beat, buddy, arrives)
+                            }
 
-                        is StoryBeat.Chapter -> {
-                            ChapterScreen(
-                                beat,
-                                arrives,
-                                (goalId ?: queue?.goalId)?.let { goal ->
-                                    host.chapterMap?.let { { it(goal, beat) } }
-                                },
-                            )
+                            is StoryBeat.Certificate -> {
+                                CertificateScreen(beat, arrives)
+                            }
+
+                            is StoryBeat.Chapter -> {
+                                ChapterScreen(
+                                    beat,
+                                    arrives,
+                                    (goalId ?: queue?.goalId)?.let { goal ->
+                                        host.chapterMap?.let { { it(goal, beat) } }
+                                    },
+                                )
+                            }
                         }
-                    }
-                    if (isLast) {
-                        queue?.testOutChapterId?.let { chapterId ->
-                            StoryTestOut(chapterId, navigate, modifier = Modifier.padding(top = 24.dp))
+                        if (isLast) {
+                            queue?.testOutChapterId?.let { chapterId ->
+                                StoryTestOut(chapterId, navigate, modifier = Modifier.padding(top = 24.dp))
+                            }
                         }
                     }
                 }
@@ -438,6 +453,47 @@ private class StoryGlassesViewModel(
                 }
             if (succeeded) saved.send(started, Unit) else failure.send(started, Unit)
         }
+    }
+}
+
+/**
+ * The story holds the keyboard as the lesson player does: Enter presses the main button of whichever screen's bar shows, its
+ * opening's, a beat's or its ending's ([TaskBarKeys.mainButtons]), and Escape closes, as main's story does.
+ */
+@Composable
+private fun StoryKeys(
+    onClose: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val keys = remember { TaskBarKeys(mainButtons = true) }
+    val focus = remember { FocusRequester() }
+    val close by rememberUpdatedState(onClose)
+    LaunchedEffect(focus) { focus.requestFocus() }
+
+    Box(
+        Modifier
+            .focusRequester(focus)
+            .focusable()
+            .onKeyEvent { event ->
+                event.type == KeyEventType.KeyDown &&
+                    event.nativeKeyEvent.repeatCount == 0 &&
+                    when (event.key) {
+                        Key.Enter, Key.NumPadEnter -> {
+                            keys.press(TaskBarKey.Main)
+                        }
+
+                        Key.Escape -> {
+                            close()
+                            true
+                        }
+
+                        else -> {
+                            false
+                        }
+                    }
+            },
+    ) {
+        CompositionLocalProvider(LocalTaskBarKeys provides keys) { content() }
     }
 }
 

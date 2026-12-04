@@ -84,22 +84,25 @@ fun Button(
     contentPadding: PaddingValues = size.contentPadding(leadingIcon != null, trailingIcon != null),
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = FilledButton(
-    onClick = onClick,
-    modifier = modifier,
-    variant = LayoutPart.Variant.Filled,
-    enabled = enabled,
-    busy = busy,
-    focusableWhenDisabled = focusableWhenDisabled,
-    leadingIcon = leadingIcon,
-    trailingIcon = trailingIcon,
-    size = size,
-    shape = shape,
-    colors = colors,
-    contentPadding = contentPadding,
-    interactionSource = interactionSource,
-    content = content,
-)
+) {
+    TakeMainKey(modifier, onClick.takeIf { enabled && !busy })
+    FilledButton(
+        onClick = onClick,
+        modifier = modifier,
+        variant = LayoutPart.Variant.Filled,
+        enabled = enabled,
+        busy = busy,
+        focusableWhenDisabled = focusableWhenDisabled,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        size = size,
+        shape = shape,
+        colors = colors,
+        contentPadding = contentPadding,
+        interactionSource = interactionSource,
+        content = content,
+    )
+}
 
 @Composable
 private fun FilledButton(

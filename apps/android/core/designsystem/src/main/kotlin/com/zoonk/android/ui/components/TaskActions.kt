@@ -81,6 +81,8 @@ fun TaskActions(
 /** How [TaskActions] lays out one of its buttons; a button with none is one of the others. */
 private enum class BarRole { Start, Main, OwnLine, Ask, Wrap }
 
+internal fun Modifier.isTaskMain(): Boolean = any { it is BarItemElement && it.role == BarRole.Main }
+
 /** Adds [role] to the ones a button already has, so the main action can also take a line of its own ([taskOption]). */
 private fun Modifier.barItem(role: BarRole): Modifier = this then BarItemElement(role)
 
