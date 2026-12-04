@@ -44,9 +44,12 @@ async function started(lessonIds: string[]) {
   return result.job;
 }
 
-/** Ends what a test left running: one job runs at a time across staff. */
+/** Ends what a test left running: one job of a kind runs at a time across staff. */
 async function endRunningJobs() {
-  await prisma.staffJob.updateMany({ data: { endedAt: new Date() }, where: { endedAt: null } });
+  await prisma.staffJob.updateMany({
+    data: { endedAt: new Date() },
+    where: { endedAt: null, kind: "lessonActivities" },
+  });
 }
 
 describe(startLessonActivitiesJob, () => {
