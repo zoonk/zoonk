@@ -33,7 +33,6 @@ export function ChapterMapRow({ chapter, study }: { chapter: MindMapsPageChapter
   return (
     <ListRowLink
       href={buildStudyHref({ place: { chapterId: chapter.chapterId }, study, view: "chapters" })}
-      prefetch="intent"
     >
       <ListRowLeading className={LEADING_CLASS}>
         <MindMapSlot thumbnailUrl={chapter.thumbnailUrl}>
@@ -73,7 +72,6 @@ export function LessonGroupRow({ group, study }: { group: LessonGroupRowData; st
   return (
     <ListRowLink
       href={buildStudyHref({ place: { chapterId: group.chapterId }, study, view: "lessons" })}
-      prefetch="intent"
     >
       <ListRowContent>
         <ListRowTitle>{group.title}</ListRowTitle>
@@ -139,7 +137,6 @@ export function SavedMapRow({
       }
       // Removed here, it's no longer in the Saved deck, so it opens in its own kind's.
       href={buildStudyHref({ place: place || null, study, view: isSaved ? "saved" : kindView })}
-      prefetch="intent"
     >
       <ListRowLeading className={LEADING_CLASS}>
         {isChapter ? (

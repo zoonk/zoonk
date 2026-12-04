@@ -53,7 +53,6 @@ function SavedLessonRow({
       }
       href={href}
       lessonWritten
-      prefetch="intent"
     >
       <ListRowContent>
         <ListRowTitle>{lesson.title}</ListRowTitle>
