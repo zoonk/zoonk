@@ -250,7 +250,7 @@ pnpm --filter evals sample:library --limit 12
 
 ## Grading Real Voices
 
-`eval:spoken-grading` grades the recordings of real people in `data/real-voice` through the same code a learner's spoken answer runs (transcribers, the judge and their rules), not one model alone. Run it before and after changing how spoken answers are graded. It prints how many right readings were marked wrong, how many slipped words were caught, how many words said right were flagged anyway, and the wait at p50 and p90, overall and per language and source. Then it lists every grade that missed its labels. `data/real-voice/README.md` says where the recordings come from and how they're labeled.
+`eval:spoken-grading` grades the recordings of real people in `data/real-voice` the way a lesson grades a spoken sentence (transcribers, the judge and their rules), not one model alone. Run it before and after changing how spoken answers are graded. It prints how many right readings were marked wrong or heard as silence, how many wrong words were caught, how many words said right were flagged anyway, and the wait at p50 and p90, overall and per language and source. Then it lists every grade that missed its labels, and it exits with an error when a grade failed. `data/real-voice/README.md` says where the recordings come from and how they're labeled.
 
 ```bash
 pnpm --filter evals eval:spoken-grading --runs 2 --out /tmp/spoken-grading.jsonl
