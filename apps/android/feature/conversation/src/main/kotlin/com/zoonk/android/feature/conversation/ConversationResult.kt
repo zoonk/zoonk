@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.ListenButton
 import com.zoonk.android.feature.audio.SpeechPlayer
@@ -264,7 +265,7 @@ private fun EarnedStep(brainPower: Long) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        BrainPowerCount(brainPower)
+        BrainPowerCount(brainPower, MaterialTheme.typography.displayLarge.copy(fontSize = 72.sp, lineHeight = 72.sp))
         Text(
             stringResource(R.string.conversation_brain_power),
             Modifier.semantics { heading() },

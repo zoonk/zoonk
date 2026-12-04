@@ -76,7 +76,7 @@ internal fun ColumnScope.DuelShowdown(
 
     StageTitle(stringResource(if (beat.won) R.string.checkpoint_beat else R.string.checkpoint_not_this_time))
 
-    StageReadouts {
+    StageReadouts(listOf(beat.brainPower > 0, true, beat.badge, rematch != null).count { it }) {
         if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
         StageReadout(
             if (beat.won) {

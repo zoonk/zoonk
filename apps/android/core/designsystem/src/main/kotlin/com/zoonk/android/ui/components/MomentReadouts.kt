@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -90,9 +91,15 @@ private fun BrainPowerReadout(points: Long) {
 
 /** Main's `BrainPowerCount`: the points alone, large, counting up where the moment celebrates, for a readout with its words under it. */
 @Composable
-fun BrainPowerCount(points: Long) {
-    val large = stageFigure().withTabularFigures()
-    Text("+" + formatNumber(countedUp(points).toDouble(), currentLocale()), color = MaterialTheme.zoonk.brainText, style = large)
+fun BrainPowerCount(
+    points: Long,
+    style: TextStyle = stageFigure(),
+) {
+    Text(
+        "+" + formatNumber(countedUp(points).toDouble(), currentLocale()),
+        color = MaterialTheme.zoonk.brainText,
+        style = style.withTabularFigures(),
+    )
 }
 
 /** The sentence's words small and muted, its number large, wherever the language puts it. */

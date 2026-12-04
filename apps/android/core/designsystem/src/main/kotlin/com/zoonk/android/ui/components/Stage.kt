@@ -60,6 +60,7 @@ enum class StageAlign { Center, Start }
 private val LocalStageAlign = compositionLocalOf { StageAlign.Center }
 private val LocalStageShort = compositionLocalOf { false }
 private val LocalStageWide = compositionLocalOf { false }
+private val LocalStageCrowded = compositionLocalOf { false }
 
 @Composable
 @ReadOnlyComposable
@@ -83,11 +84,18 @@ fun stageSize(
         else -> phone
     }
 
-/** A stage readout's figure: larger on a wide stage, as main's `--readout-size` is at `lg`. */
+/**
+ * A stage readout's figure, as main's `--readout-size`: smaller where three readouts share a phone's row, larger on a wide
+ * stage.
+ */
 @Composable
 fun stageFigure(): TextStyle {
     val figure = MaterialTheme.typography.displaySmall
-    return if (stageIsWide()) figure.copy(fontSize = 56.sp, lineHeight = 60.sp) else figure
+    return when {
+        stageIsWide() -> figure.copy(fontSize = 56.sp, lineHeight = 60.sp)
+        LocalStageCrowded.current -> figure.copy(fontSize = 36.sp, lineHeight = 40.sp)
+        else -> figure.copy(fontSize = 44.sp, lineHeight = 48.sp)
+    }
 }
 
 @Composable
@@ -325,33 +333,52 @@ fun StageText(
     )
 }
 
+/** A story screen's row of [readouts]: three on a phone share it at a smaller figure, as main's do. */
 @Composable
-fun StageReadouts(content: @Composable () -> Unit) {
+fun StageReadouts(
+    readouts: Int,
+    content: @Composable () -> Unit,
+) {
     val center = LocalStageAlign.current == StageAlign.Center
-    FlowRow(
-        Modifier.padding(top = if (stageIsShort()) 16.dp else 32.dp).fillMaxWidth(),
-        horizontalArrangement =
-            Arrangement.spacedBy(
-                if (stageIsWide()) 56.dp else 24.dp,
-                if (center) Alignment.CenterHorizontally else Alignment.Start,
-            ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        itemVerticalAlignment = Alignment.Bottom,
-    ) { content() }
+    val wide = stageIsWide()
+    val crowded = !wide && readouts > 2
+    CompositionLocalProvider(LocalStageCrowded provides crowded) {
+        FlowRow(
+            Modifier.padding(top = if (stageIsShort()) 16.dp else 32.dp).fillMaxWidth(),
+            horizontalArrangement =
+                Arrangement.spacedBy(
+                    when {
+                        wide -> 56.dp
+                        crowded -> 24.dp
+                        else -> 40.dp
+                    },
+                    if (center) Alignment.CenterHorizontally else Alignment.Start,
+                ),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            itemVerticalAlignment = Alignment.Top,
+        ) { content() }
+    }
 }
 
+/** A figure over the words that say what it counts, in a line a number, a row of marks and a time all stand level in. */
 @Composable
 fun StageReadout(
     label: String,
     content: @Composable () -> Unit,
 ) {
+    val wide = stageIsWide()
     Column(
         Modifier.semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(Modifier.heightIn(min = 44.dp), contentAlignment = Alignment.BottomCenter) { content() }
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
+        Box(Modifier.heightIn(min = if (wide) 56.dp else 44.dp), contentAlignment = Alignment.Center) { content() }
+        Text(
+            label,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = if (wide) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

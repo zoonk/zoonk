@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.missions.MissionMark
 import com.zoonk.android.feature.missions.missionName
@@ -94,10 +95,12 @@ internal fun ColumnScope.DoneScreen(
         )
     }
     StageTitle(doneTitle(beat.task, testedOut))
-    StageReadouts {
+    val seconds = beat.seconds?.takeIf { it > 0 }
+    val answers = beat.mistakesFixed > 0 || beat.netScore != null || beat.total > 0
+    StageReadouts(listOf(beat.brainPower > 0, answers, seconds != null).count { it }) {
         if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
         AnswersReadout(beat)
-        beat.seconds?.takeIf { it > 0 }?.let { TimeReadout(it) }
+        seconds?.let { TimeReadout(it) }
     }
 }
 
@@ -204,7 +207,10 @@ internal fun ColumnScope.EnergyScreen(
             Text(
                 formatNumber(beat.reached.toDouble(), currentLocale()),
                 Modifier.clearAndSetSemantics {},
-                style = (if (short) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayLarge).withTabularFigures(),
+                style =
+                    MaterialTheme.typography.displayLarge
+                        .copy(fontSize = if (short) 40.sp else 72.sp, lineHeight = if (short) 40.sp else 72.sp)
+                        .withTabularFigures(),
             )
         }
     }
@@ -230,7 +236,7 @@ internal fun ColumnScope.MissionsScreen(
             }
         }
         StageTitle(stringResource(R.string.story_missions_all_done))
-        StageReadouts { StageBrainPower(beat.bonus) }
+        StageReadouts(1) { StageBrainPower(beat.bonus) }
         return
     }
 

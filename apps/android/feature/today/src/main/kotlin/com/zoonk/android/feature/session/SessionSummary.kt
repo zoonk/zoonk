@@ -240,7 +240,7 @@ private fun ColumnScope.DoneForToday(
 
 @Composable
 private fun DayReadouts(summary: StudySessionSummary) {
-    StageReadouts {
+    StageReadouts(2) {
         StageReadout(stringResource(R.string.session_day_studied)) {
             Readout(
                 formatDuration(summary.minutes.coerceAtLeast(1) * SECONDS_PER_MINUTE, currentLocale()),
