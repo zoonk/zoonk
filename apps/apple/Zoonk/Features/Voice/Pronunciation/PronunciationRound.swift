@@ -1,8 +1,6 @@
 import Foundation
 import Observation
 
-/// Mirrors main's `usePronunciationRound`. The round is counted once, at the end, and only when a
-/// sentence was said. It keeps the sentences it started with, even if grading changes what's due.
 @MainActor
 @Observable
 final class PronunciationRound {
@@ -34,8 +32,6 @@ final class PronunciationRound {
     case skipped
   }
 
-  /// Main's `GradeNote`: the first time the word wasn't heard right decides the line under the
-  /// sentence.
   enum Verdict: Equatable {
     case right
     case heard(String)
@@ -57,7 +53,7 @@ final class PronunciationRound {
   private(set) var isPending = false
   private(set) var finishFailures = 0
   @ObservationIgnored private var answered = 0
-  /// As the lesson: after a missed start, every later take of that sentence is graded as heard.
+  /// As in lessons, a sentence asks for a retake after a missed start only once.
   @ObservationIgnored private var missedStartAt: Int?
   @ObservationIgnored private let actions: Actions
 
@@ -125,7 +121,6 @@ final class PronunciationRound {
     step = .sentence(index: index, state: .ready(nil))
   }
 
-  /// A sentence left without a grade was skipped.
   func next() async {
     guard case .sentence(let index, _) = step else {
       return
@@ -165,7 +160,6 @@ final class PronunciationRound {
 }
 
 extension PronunciationRound.Sentence {
-  /// The pieces joined: the sentence exactly.
   var text: String {
     pieces.map(\.text).joined()
   }

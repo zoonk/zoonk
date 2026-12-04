@@ -1,12 +1,9 @@
 import SwiftUI
 
-/// Main's `PronunciationSentence`: the sentence to say with the word to practice marked in place,
-/// then each time the word appears as it was heard.
 struct PronunciationSentenceView: View {
   let sentence: PronunciationRound.Sentence
   var grade: PronunciationRound.Grade? = nil
   let language: String
-  /// So leaving the round stops the sentence's sound.
   let owner: AnyHashable
   var canListen = true
   var cue: RecordCue? = nil
@@ -44,8 +41,7 @@ struct PronunciationSentenceView: View {
   }
 }
 
-/// The sentence as one text, so it wraps as words do: the word bold with a soft fill each time it
-/// appears, underlined before it's graded and in its heard tone after.
+/// One `Text`, so the marked words wrap with the sentence.
 private struct SentencePieces: View {
   @Environment(\.legibilityWeight) private var legibility
 
@@ -93,7 +89,6 @@ private struct SentencePieces: View {
 }
 
 extension Components.Schemas.PronunciationGradedPiece {
-  /// Nil for the rest of the sentence. A grade this build doesn't know reads as not heard.
   fileprivate var heardWord: SpokenHeard.Word? {
     status.map { status in
       SpokenHeard.Word(

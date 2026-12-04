@@ -66,7 +66,7 @@ final class RecordInBar {
 
 enum RecordNote: Equatable {
   case noSpeech
-  /// Pronunciation review, where a take of the word alone isn't graded either.
+  /// A round also refuses a take of the word alone, so "any words" wouldn't be true.
   case noWholeSentence
   case missedStart
   case failed

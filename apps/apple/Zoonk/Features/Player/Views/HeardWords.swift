@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Main's `HeardWordLabel`: a word as heard, in a lesson's words as heard or in a pronunciation
-/// sentence.
 struct HeardWordText: View {
   let word: SpokenHeard.Word
 
@@ -13,9 +11,7 @@ struct HeardWordText: View {
 }
 
 extension SpokenHeard.Word {
-  /// Main's `HEARD_WORD_TONE`, never by color alone: a different word is underlined with a wave and
-  /// a missed one struck through. `fill` sets a soft fill behind it; a text that sets this in a
-  /// sentence draws it with `WordMarks`.
+  /// The wave and `fill` draw only in a text that has `WordMarks`.
   func heardText(fill: Color? = nil) -> Text {
     let word = Text(verbatim: text)
 
@@ -48,7 +44,6 @@ extension SpokenHeard.Word {
   }
 }
 
-/// A word to practice and how it sounds, spelled for the learner.
 struct SoundsLikeLine: View {
   let word: String
   let respelling: String?
@@ -72,12 +67,9 @@ struct SoundsLikeLine: View {
   }
 }
 
-/// Marks a word inside a text, for `WordMarks` to draw.
 struct WordMark: TextAttribute {
   enum Line: Hashable {
-    /// Main's `underline decoration-2`.
     case solid(Color)
-    /// Main's `decoration-wavy`.
     case wavy(Color)
   }
 
@@ -85,12 +77,10 @@ struct WordMark: TextAttribute {
   var line: Line?
 }
 
-/// Draws each `WordMark` line by line, so a word marked inside a sentence wraps with it: main's
-/// `rounded-md` fill behind the word and its line under it, sized from the line's metrics so they
-/// follow Dynamic Type.
+/// SwiftUI has no rounded background or wavy line for a run inside a `Text`, so this draws them.
 struct WordMarks: TextRenderer {
-  /// Below only: SwiftUI lays a text out wider by its renderer's side padding than it measured it,
-  /// so a line near the edge would wrap later than the text's height counts on.
+  /// Bottom only: side padding makes SwiftUI lay the text out wider than it measured it, so a line
+  /// near the edge would wrap late.
   var displayPadding: EdgeInsets {
     EdgeInsets(top: 0, leading: 0, bottom: 4, trailing: 0)
   }
@@ -132,7 +122,7 @@ struct WordMarks: TextRenderer {
     }
   }
 
-  /// Runs side by side with one mark, such as a word drawn partly in a fallback font, make one.
+  /// A word drawn partly in a fallback font comes as several runs.
   private static func marks(in line: Text.Layout.Line) -> [(WordMark, CGRect)] {
     var marks: [(WordMark, CGRect)] = []
     var follows = false
@@ -157,7 +147,6 @@ struct WordMarks: TextRenderer {
     return marks
   }
 
-  /// A wave whose length follows the text's size, so a long word gets more waves, not wider ones.
   private static func wave(from minX: CGFloat, to maxX: CGFloat, at y: CGFloat, size: CGFloat)
     -> Path
   {

@@ -795,9 +795,7 @@
     }
   }
 
-  /// `ZOONK_DEBUG_GALLERY=pronunciation` draws a pronunciation round's sentence before it's said and
-  /// after each kind of grade, with the line under it, the word opening the sentence and inside it;
-  /// then a lesson's words as heard, which share how a heard word reads.
+  /// `ZOONK_DEBUG_GALLERY=pronunciation` draws a round's sentence in each state of its grade.
   private struct DebugPronunciation: View {
     private typealias Piece = Components.Schemas.PronunciationGradedPiece
 

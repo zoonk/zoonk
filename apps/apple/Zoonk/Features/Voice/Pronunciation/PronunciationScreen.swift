@@ -34,8 +34,7 @@ struct PronunciationScreen: View {
         return
       }
 
-      // A round reads its sentences once, when it opens: what grading changes later isn't this
-      // round's.
+      // Read once: what grading changes belongs to the next round.
       reviews = voice.cache.resource(audience: .signedIn) { [api = voice.api] session in
         guard let session else {
           return nil
@@ -380,7 +379,6 @@ private struct RoundMeter: View {
   }
 }
 
-/// Main's `GradeNote`: the line under a graded sentence.
 struct PronunciationGradeNote: View {
   let verdict: PronunciationRound.Verdict
   let word: String
@@ -427,6 +425,8 @@ extension PronunciationRound.SentenceState {
 }
 
 private struct PronunciationResultView: View {
+  @Environment(AppRouter.self) private var router
+
   let isEmpty: Bool
   let result: PronunciationRound.Result?
   let done: () -> Void
@@ -446,7 +446,7 @@ private struct PronunciationResultView: View {
       } description: {
         Text("Words that were hard to say come back here to practice.", tableName: "Voice")
       }
-      .bottomBar { doneButton }
+      .bottomBar { todayButton }
       .lonePage()
     } else {
       PaneSplit {
@@ -516,6 +516,16 @@ private struct PronunciationResultView: View {
     if let day {
       DayMomentSections(result: day)
     }
+  }
+
+  private var todayButton: some View {
+    Button {
+      router.showRoot(of: .today)
+    } label: {
+      Text("Today", tableName: "Voice")
+    }
+    .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
   }
 
   private var doneButton: some View {
