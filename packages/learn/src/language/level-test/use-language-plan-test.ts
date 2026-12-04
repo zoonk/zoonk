@@ -156,7 +156,10 @@ function useLevelTestOut({
   };
 }
 
-/** Only an offer the learner didn't ask past, or a question, shows before the visit's read. */
+/**
+ * Only an offer the learner didn't ask past, or a question, shows before the visit's read: both can
+ * be pressed at once, since the server answers a start or an answer from where the test stands.
+ */
 function getFirstPhase({
   asked,
   initial,
@@ -251,6 +254,7 @@ export function useLanguagePlanTest({
 
   const visit = useTestVisit({
     onRead: (view) => open(view),
+    opened: phase.kind !== "loading",
     read: () => {
       analytics.markOpened();
       return actions.get();

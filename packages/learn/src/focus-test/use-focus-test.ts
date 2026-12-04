@@ -27,7 +27,10 @@ function countFailure({
     : current;
 }
 
-/** A test the learner asked for starts as it opens, so it shows no invitation first. */
+/**
+ * Only an invitation the learner didn't ask past, or a question, shows before the visit's read: a
+ * test the learner asked for starts as it opens, and a result's choices wait for a fresh read.
+ */
 function getFirstPhase({
   asked,
   initial,
@@ -36,7 +39,12 @@ function getFirstPhase({
   initial?: PlacementOutcome | null;
 }): FocusTestPhase {
   const first = initial ? toFocusTestPhase({ opening: true, outcome: initial }) : null;
-  return first && !(first.kind === "invitation" && asked) ? first : { kind: "loading" };
+
+  if (first?.kind === "question" || (first?.kind === "invitation" && !asked)) {
+    return first;
+  }
+
+  return { kind: "loading" };
 }
 
 export function useFocusTest({
@@ -128,6 +136,7 @@ export function useFocusTest({
 
   const { failed, isPending, pressed, reopen, run, save, setFailed } = useTestVisit({
     onRead: (outcome) => open(outcome ?? FAILED),
+    opened: phase.kind !== "loading",
     read: () => {
       analytics.markOpened();
       return actions.get();

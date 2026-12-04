@@ -45,19 +45,27 @@ function countFailure({
 
 type OpenAttempt = { id: string };
 
+/**
+ * Only an offer the learner didn't ask past, or a question, shows before the visit's read: both can
+ * be pressed at once, since the server answers a start or an answer from where the test stands.
+ */
 function getFirstPhase({
   canStart,
+  direct,
   initial,
   offered,
   surface,
 }: {
   canStart: boolean;
+  direct: boolean;
   initial?: PlacementOutcome | null;
   offered: boolean;
   surface: PlacementTestHost["surface"];
 }): PlacementTestPhase {
-  if (initial) {
-    return toPlacementTestPhase({ canStart, outcome: initial, surface });
+  const first = initial ? toPlacementTestPhase({ canStart, outcome: initial, surface }) : null;
+
+  if (first?.kind === "question" || (first?.kind === "offer" && !direct)) {
+    return first;
   }
 
   return { kind: offered ? "offer" : "loading" };
@@ -87,7 +95,9 @@ export function usePlacementTest({
   const direct = host.surface === "onboarding" && host.mode === "direct";
 
   const offered = host.surface === "onboarding" && host.mode === "offer";
-  const [phase, setPhase] = useState(() => getFirstPhase({ canStart, initial, offered, surface }));
+  const [phase, setPhase] = useState(() =>
+    getFirstPhase({ canStart, direct, initial, offered, surface }),
+  );
   const waiting = phase.kind === "waiting" ? phase : null;
 
   /**
@@ -163,7 +173,7 @@ export function usePlacementTest({
 
   const { failed, isPending, pressed, reopen, run, save, setFailed } = useTestVisit({
     onRead: (outcome) => open(outcome ?? FAILED),
-    opened: offered,
+    opened: phase.kind !== "loading",
     read: () => {
       analytics.markOpened();
       return actions.get();
