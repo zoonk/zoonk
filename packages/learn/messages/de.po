@@ -12726,6 +12726,12 @@ msgctxt "cVpmV7"
 msgid "Energy"
 msgstr "Energie"
 
+#. Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark.
+#: src/session/story/story-screens.tsx
+msgctxt "uYOU-0"
+msgid "Wearing them"
+msgstr "Wird getragen"
+
 #: src/session/study-block-skip-menu.tsx
 msgctxt "zvA5Hp"
 msgid "Skip this call for today"

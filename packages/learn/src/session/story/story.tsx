@@ -99,6 +99,7 @@ export function Story({
   const after = beats.length + (renderEnd ? 1 : 0);
   // An opening page counts its own screens, and says how many when Continue leaves it.
   const [lead, setLead] = useState(hasOpening ? 1 : 0);
+  const [worn, setWorn] = useState<Readonly<Record<string, boolean>>>({});
 
   const { furthest, go, last, position, total } = useStoryWalk({
     beats,
@@ -157,6 +158,7 @@ export function Story({
           lastNote={ending.note}
           link={link}
           onBack={() => go(index - 1)}
+          onChoose={(choice) => setWorn((chosen) => ({ ...chosen, [beat.id]: choice }))}
           onNext={() => (index < last ? go(index + 1) : done.run())}
           secondAction={secondAction?.(beat)}
         />
@@ -170,7 +172,7 @@ export function Story({
     >
       <CelebrationScope play={position.arrives}>
         <Stage data-beat={beat.kind} key={beat.id} ref={stage}>
-          <BeatScreen arrives={position.arrives} beat={beat} facts={facts} />
+          <BeatScreen arrives={position.arrives} beat={beat} facts={facts} worn={worn[beat.id]} />
           <LastDetail>{ending.detail}</LastDetail>
         </Stage>
       </CelebrationScope>

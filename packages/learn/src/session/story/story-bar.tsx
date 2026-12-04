@@ -26,7 +26,15 @@ const SECOND_LINK_CLASS = cn(
   "max-w-full shrink-0 max-lg:px-4",
 );
 
-function useGlassesChoice({ beat, onNext }: { beat: StoryBeat | undefined; onNext: () => void }) {
+function useGlassesChoice({
+  beat,
+  onChoose,
+  onNext,
+}: {
+  beat: StoryBeat | undefined;
+  onChoose?: (worn: boolean) => void;
+  onNext: () => void;
+}) {
   const host = useStoryHost();
   const stillMounted = useStillMounted();
 
@@ -42,6 +50,7 @@ function useGlassesChoice({ beat, onNext }: { beat: StoryBeat | undefined; onNex
       const saved = Boolean(wear && glasses && (await wear(glasses).catch(() => false)));
 
       if (saved && stillMounted()) {
+        onChoose?.(true);
         onNext();
       }
 
@@ -78,6 +87,7 @@ export function BeatBar({
   lastNote,
   link: Link = LearnLink,
   onBack,
+  onChoose,
   onNext,
   secondAction,
 }: {
@@ -89,6 +99,8 @@ export function BeatBar({
   lastNote: React.ReactNode;
   link?: StoryLink;
   onBack: () => void;
+  /** A glasses screen's choice: worn, or left for now. */
+  onChoose?: (worn: boolean) => void;
   onNext: () => void;
   secondAction: React.ReactNode;
 }) {
@@ -97,7 +109,7 @@ export function BeatBar({
   const [chosen, setChosen] = useState(false);
   // A story that ends on links has no Continue to run after the choice: the links take its place.
   const leave = lastActions ? () => setChosen(true) : onNext;
-  const choice = useGlassesChoice({ beat, onNext: leave });
+  const choice = useGlassesChoice({ beat, onChoose, onNext: leave });
   const glasses = chosen ? null : choice;
 
   return (
@@ -106,7 +118,13 @@ export function BeatBar({
         <QuestionBack disabled={!canGoBack || glasses?.isPending} onClick={onBack} />
 
         {glasses && (
-          <QuestionSecondAction disabled={glasses.isPending} onClick={leave}>
+          <QuestionSecondAction
+            disabled={glasses.isPending}
+            onClick={() => {
+              onChoose?.(false);
+              leave();
+            }}
+          >
             {t("Not now")}
           </QuestionSecondAction>
         )}

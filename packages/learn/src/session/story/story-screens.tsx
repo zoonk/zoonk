@@ -3,7 +3,7 @@
 import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BrainIcon } from "lucide-react";
+import { BrainIcon, CheckIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { StageLabel, StageObject, StageTitle } from "../../_components/stage";
 import { StageEnergy, StageLevel } from "../../_components/stage-objects";
@@ -64,15 +64,19 @@ function EnergyScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"energy"
   );
 }
 
+/** Glasses are tried on until the learner chooses: worn shows a check, left for now takes them off. */
 function MilestoneScreen({
   arrives,
   beat,
   buddy: learnerBuddy,
+  worn,
 }: {
   arrives: boolean;
   beat: Beat<"milestone">;
   buddy: LearnBuddy | null;
+  worn?: boolean;
 }) {
+  const t = useExtracted();
   const buddy = resolveLearnBuddy(learnerBuddy);
   const belt = beat.milestoneKind === "belt" ? toBeltColor(beat.key) : null;
   const glasses = beat.milestoneKind === "glasses" ? toBuddyGlasses(beat.key) : null;
@@ -90,7 +94,7 @@ function MilestoneScreen({
           buddy={{
             ...buddy,
             beltColor: belt ?? buddy.beltColor,
-            glasses: glasses ?? buddy.glasses,
+            glasses: worn === false ? buddy.glasses : (glasses ?? buddy.glasses),
           }}
           className={STORY_BUDDY_CLASS}
           expression="happy"
@@ -104,7 +108,18 @@ function MilestoneScreen({
         {beat.milestoneKind !== "glasses" && <StageBurst />}
       </StageObject>
       <StageTitle>{copy.title}</StageTitle>
-      <StageLabel>{copy.detail}</StageLabel>
+      {glasses && worn ? (
+        <StageLabel data-slot="glasses-worn" tone="success">
+          <CheckIcon aria-hidden="true" />
+          {t({
+            description:
+              "Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark.",
+            message: "Wearing them",
+          })}
+        </StageLabel>
+      ) : (
+        <StageLabel>{copy.detail}</StageLabel>
+      )}
     </>
   );
 }
@@ -166,10 +181,13 @@ export function BeatScreen({
   arrives,
   beat,
   facts,
+  worn,
 }: {
   arrives: boolean;
   beat: StoryBeat;
   facts: StoryScreenFacts;
+  /** A glasses screen's choice, once made. */
+  worn?: boolean;
 }) {
   switch (beat.kind) {
     case "done":
@@ -204,7 +222,7 @@ export function BeatScreen({
     case "missions":
       return <MissionsBeat arrives={arrives} beat={beat} buddy={facts.buddy} />;
     case "milestone":
-      return <MilestoneScreen arrives={arrives} beat={beat} buddy={facts.buddy} />;
+      return <MilestoneScreen arrives={arrives} beat={beat} buddy={facts.buddy} worn={worn} />;
     case "certificate":
       return <CertificateScreen arrives={arrives} facts={beat.certificate} />;
     case "chapter":

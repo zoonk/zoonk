@@ -124,6 +124,7 @@ describe("a lesson's end", () => {
       wearGlasses.mockResolvedValueOnce(true);
       await wear.click();
       await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
+      await expect.element(page.getByText("Wearing them")).toBeVisible();
     },
   );
 });
