@@ -115,7 +115,9 @@ async function arrivesWhole(response: Promise<Response>): Promise<boolean> {
     return false;
   }
 
-  await result.clone().arrayBuffer();
+  // Drained as it arrives, so the page's payload isn't held twice.
+  await result.clone().body?.pipeTo(new WritableStream());
+
   return true;
 }
 
