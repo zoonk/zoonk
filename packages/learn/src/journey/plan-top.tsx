@@ -18,6 +18,9 @@ import { getLessonShare, useRoadmapFinish } from "./use-roadmap";
 /** A readout over the plan's meter, on the Plan's top and the plan's reveal. */
 export const READOUT_CLASS = "text-readout text-4xl leading-none";
 
+/** The meter's end, a step under the readout at its start so that one is read first. */
+const END_READOUT_CLASS = "text-readout text-2xl leading-none";
+
 /** Until when: the days left to a date the learner or the exam set, else the month the plan finishes. */
 export function PlanEndReadout() {
   const t = useExtracted();
@@ -29,7 +32,7 @@ export function PlanEndReadout() {
 
   if (days !== null && (exam || !targetDateEstimated)) {
     return (
-      <span className={cn(READOUT_CLASS, "shrink-0")} data-slot="plan-end-readout">
+      <span className={cn(END_READOUT_CLASS, "shrink-0")} data-slot="plan-end-readout">
         <BigQuantity>
           {t("{days, plural, =0 {Today} one {# day left} other {# days left}}", { days })}
         </BigQuantity>
@@ -45,7 +48,7 @@ export function PlanEndReadout() {
     <span className="flex shrink-0 items-baseline gap-1.5" data-slot="plan-end-readout">
       <FlagIcon aria-hidden="true" className="text-muted-foreground size-3.5 self-center" />
       <span className="sr-only">{t("You finish")}</span>
-      <span className={READOUT_CLASS}>
+      <span className={END_READOUT_CLASS}>
         <MonthYear isoDate={finish.isoDate} />
       </span>
     </span>
