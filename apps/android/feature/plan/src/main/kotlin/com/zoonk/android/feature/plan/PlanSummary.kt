@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -29,8 +30,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.language.LevelValue
 import com.zoonk.android.feature.today.StandingRow
@@ -42,6 +44,7 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.theme.zoonkType
@@ -232,7 +235,7 @@ private fun PlanEndReadout(
         Icon(
             painterResource(R.drawable.ic_flag),
             contentDescription = null,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(flagSize()),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         MonthReadout(month, year, formatDate(finish.date, locale, DateStyle.MonthShortAlone), style = style)
@@ -240,8 +243,8 @@ private fun PlanEndReadout(
 }
 
 /**
- * The phases as one meter, each as wide as its days. For an exam it's the door to the whole path: the current phase's
- * name and the exam's day under it.
+ * The phases as one meter, each as wide as its days. For an exam it's the door to the whole path: which phase the learner
+ * is in, of how many, and the exam's day under it, flagged as the path's end so it isn't read as the phase's.
  */
 @Composable
 private fun PlanMeter(
@@ -256,7 +259,7 @@ private fun PlanMeter(
         return
     }
 
-    val current = phases.firstOrNull { it.state == PlanPhase.State.CURRENT }
+    val current = phases.indexOfFirst { it.state == PlanPhase.State.CURRENT }.takeIf { it >= 0 }
     val locale = currentLocale()
 
     Column(
@@ -272,19 +275,35 @@ private fun PlanMeter(
         PhasesMeter(phases, Modifier.fillMaxWidth())
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                current?.let { phaseRowName(it, page.mocksRequirePlus) }.orEmpty(),
+                current
+                    ?.let { index ->
+                        stringResource(
+                            R.string.plan_meter_phase,
+                            formatNumber((index + 1).toDouble(), locale),
+                            formatNumber(phases.size.toDouble(), locale),
+                            phaseRowName(phases[index], page.mocksRequirePlus),
+                        )
+                    }.orEmpty(),
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             page.finish?.let {
-                Text(
-                    formatDate(it.date, locale, DateStyle.Short),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.zoonkType.data,
-                )
+                val date = formatDate(it.date, locale, DateStyle.Short)
+                val spoken = "${stringResource(R.string.plan_exam_day)} $date"
+                Row(
+                    Modifier.clearAndSetSemantics { contentDescription = spoken },
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_flag),
+                        contentDescription = null,
+                        modifier = Modifier.size(flagSize()),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(date, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)
+                }
             }
             ListRowChevron()
         }
@@ -321,3 +340,7 @@ private fun PlanStanding(
         modifier = modifier.bleed(LIST_ITEM_INSET),
     )
 }
+
+/** The flag beside a date grows with the date's text, so it stays readable at a large font. */
+@Composable
+private fun flagSize(): Dp = with(LocalDensity.current) { 14.sp.toDp() }

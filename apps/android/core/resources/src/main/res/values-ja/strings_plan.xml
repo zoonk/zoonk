@@ -247,6 +247,7 @@
   "plan_exam_choice_question": "5e92a161dc0b636007d121e9da390d2c31b776156156e809c5ac83fbc6bbd323",
   "plan_exam_choice_question_several": "f3d2e851620c6fa034804d7d57a21a63a7885c1e90a23cde85403f6e2c066f77",
   "plan_exam_date": "a0a39f1220465490a59bb9abcf23f3f4d0497a51b4250ed1919d38d807d29a6f",
+  "plan_exam_day": "fc997f279fa0130cd080242fa5cc34dc258a7f6f35feb2e6c8efc9a84348053a",
   "plan_exam_over_ask": "b9a751a78fb96c253ec4dd5bba73b58b63a6eae3672223f0b4dd0841379dc636",
   "plan_extra_offer_title": "cf8f78caf6e622d942be3bd90e0fcf032d25e851fad3f69ccf653eeb98d1c1b7",
   "plan_far_count_from": "8546a6249ba9712ab85e58be02669cf32bddd34865d06b647855b772b76737cc",
@@ -294,6 +295,7 @@
   "plan_measure_mock_exam": "68b39b2f257f84de69ebba136eb3d7e3eb7ce5cd0ae3ff9b0a21d469c99a240d",
   "plan_measure_progress": "a73453725d00109ee445f6158575e073676753f01fca53d9f8c6a2f8a7943bb8",
   "plan_measure_review_once": "dbda13649cc82429437bf4b8a43b509a6453e938c0c395143011b8484de270b6",
+  "plan_meter_phase": "85e09934afd9285f93fb13acd7424c50a2da2457110a58f8a42c994e732d1377",
   "plan_mind_maps": "da3ff8bfa6023f7aec43431ae79edd726c07e122b3096237a46b737e1493915c",
   "plan_mock_exam": "a18d43d4b68a1343dd89d50210cae62f31a0d0b6f82485e792bccb054c8478db",
   "plan_mock_exams": "9dd5c6956f1ca2e7926b4039154a2c11bf8c49356f1268ea23c64adc7ec10f6c",
@@ -604,6 +606,10 @@
     <string name="plan_short_day">%1$d日目 / %2$d日間</string>
     <string name="plan_short_days">%1$d〜%2$d日目 / %3$d日間</string>
     <string name="plan_your_path">学習の道のり</string>
+    <!-- Under an exam plan's meter of phases: which phase the learner is in (%1$s), of how many (%2$s), and its name (%3$s). -->
+    <string name="plan_meter_phase">フェーズ%1$s/%2$s：%3$s</string>
+    <!-- Read aloud for the flag before the exam's date at the end of an exam plan's meter. -->
+    <string name="plan_exam_day">試験日</string>
     <string name="plan_lessons_to_redo">やり直すレッスン</string>
     <plurals name="plan_lessons_done_of">
         <item quantity="other">%1$d / %2$dレッスン完了</item>

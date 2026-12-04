@@ -247,6 +247,7 @@
   "plan_exam_choice_question": "8f39718d8501399865a3f1fc05e258758f87606d03dca05379d270f151ad4834",
   "plan_exam_choice_question_several": "4ca7f1ca4eb35a0feafbcf7a1df80159f02cd083e77145f8c8476cad5d62a514",
   "plan_exam_date": "af134b505098e9b769b7b9cbd7821f28aba1207d248ba0a0465c5114588b575f",
+  "plan_exam_day": "fdd0d94b54b6c5284830c835138d39c4226d372a6d82d7ed69ab9183aab2a9a6",
   "plan_exam_over_ask": "30c13fc0e6269aa90901cbb0c044f57b72e199f2596a51d2d7053d67f898d98d",
   "plan_extra_offer_title": "763941f8a5b967dcad0d46f2db56ab0c7f1812c677f17c613fcc413de66e7989",
   "plan_far_count_from": "d3cdaa5e502d7aa0fb6acb609f8d60505631f4e14623528c306e21bdb287b585",
@@ -294,6 +295,7 @@
   "plan_measure_mock_exam": "ecececee449eb88873d61d07090ea5b89e3603e18fe38fa1ccb776531619a0ee",
   "plan_measure_progress": "1775efa84c3f1569cf764cd04cd4fcf51f7976004ec5781d34c3f3043d823ecc",
   "plan_measure_review_once": "855be9f5aedf3ea5c9c5de706bb8cc1a42126a385066305c4d1e7d521a18987c",
+  "plan_meter_phase": "ea360d10ead1a5f95e881660e96f7b8fbe2084b2ba7666db1d1a4611c92fc2f7",
   "plan_mind_maps": "dcb457bfa4cfb1a8f9b3ebdc2206a66593e20ceca5b4099a9d04f08b533163b5",
   "plan_mock_exam": "1c7c332ba3f7b2cd529a17322f9af0152f3356a25b8e725a9d74ebcc871828fb",
   "plan_mock_exams": "13036099ebdc32c3afaa9ebb332643f46a6a0fbd6080ade2bdcb0bd82bfa5579",
@@ -607,6 +609,10 @@
     <string name="plan_short_day">%1$d. gün / %2$d</string>
     <string name="plan_short_days">%1$d–%2$d. günler / %3$d</string>
     <string name="plan_your_path">Yolun</string>
+    <!-- Under an exam plan's meter of phases: which phase the learner is in (%1$s), of how many (%2$s), and its name (%3$s). -->
+    <string name="plan_meter_phase">Aşama %1$s / %2$s: %3$s</string>
+    <!-- Read aloud for the flag before the exam's date at the end of an exam plan's meter. -->
+    <string name="plan_exam_day">Sınav günü</string>
     <string name="plan_lessons_to_redo">Tekrar edilecek dersler</string>
     <plurals name="plan_lessons_done_of">
         <item quantity="one">%1$d / %2$d ders tamamlandı</item>

@@ -247,6 +247,7 @@
   "plan_exam_choice_question": "b51c17807e98c19eba6148d13138988c3e3ea375abce943e607c3878ed377f25",
   "plan_exam_choice_question_several": "f07119237429b78751effd08f18b2fa0e38a6bcea9acc2c408afcb6735fb55cb",
   "plan_exam_date": "be27cc6bbb76f7ac14aed161fbca88c6b68999909d958fe448bbf55a46b01ed9",
+  "plan_exam_day": "efbcd5a520e496403b9e6e8a994545baa7d2c0409e2eb02f6b1922eb144c9080",
   "plan_exam_over_ask": "69c5b28bacc4ba827e6e287acfcbba7d9337cd295be7f24155ca28b5dd513a3c",
   "plan_extra_offer_title": "d41a8600d30e4dc089147b74afa439e37483e15543e2646b2cad7a0a4258f7c8",
   "plan_far_count_from": "1788cc0ea13b442d0392ad7e722a8806d95c20aee8c9a90d9355d3caf9a4a538",
@@ -294,6 +295,7 @@
   "plan_measure_mock_exam": "3a1b44d246ae6693ba3ace1b577f4c9aeca7f69ed2f3678bc688362791c88a4a",
   "plan_measure_progress": "2e5fcacc833848ec469628a8793734749acecce45f557909956fb6444c3a18fa",
   "plan_measure_review_once": "328fb9bb7b16395e4252e2239329899fa8d3b3c8dbc7f1e5dfb78595818c57e0",
+  "plan_meter_phase": "58d9201260c931f9be312abf76dd96320dc2f6a69e0ad5a67a295a26f95370ca",
   "plan_mind_maps": "0acc3eb1a25adafb0ffe6d8f85ceaa854f953f80a43695e4a00257283eb8ce1b",
   "plan_mock_exam": "f124b7e3210a50105fd8d0558b6fd3bb14f1535f7f40d0c1eee88029e5e019d9",
   "plan_mock_exams": "8c2c0a483ecf3ac90558744531c223b1f5bb3b497e1f8223abc0c6eb51029276",
@@ -604,6 +606,10 @@
     <string name="plan_short_day">%1$d일차(총 %2$d일)</string>
     <string name="plan_short_days">%1$d~%2$d일차(총 %3$d일)</string>
     <string name="plan_your_path">내 학습 경로</string>
+    <!-- Under an exam plan's meter of phases: which phase the learner is in (%1$s), of how many (%2$s), and its name (%3$s). -->
+    <string name="plan_meter_phase">%2$s단계 중 %1$s단계: %3$s</string>
+    <!-- Read aloud for the flag before the exam's date at the end of an exam plan's meter. -->
+    <string name="plan_exam_day">시험일</string>
     <string name="plan_lessons_to_redo">다시 할 레슨</string>
     <plurals name="plan_lessons_done_of">
         <item quantity="other">레슨 %1$d개 완료(총 %2$d개)</item>

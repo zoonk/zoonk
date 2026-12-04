@@ -247,6 +247,7 @@
   "plan_exam_choice_question": "e6f6a84003dc02c9643fab75454bf8c0fd9db98059451fbd9066d9910c34c2f6",
   "plan_exam_choice_question_several": "7effe10d651c6898e8e1009e5960e1adf7ae53700c3b6aa58957c373f74f6148",
   "plan_exam_date": "41a05252c5d853f8537f4ee8b40bfe29e2d2e6e6e4ee696a5ad46f2dd843f02c",
+  "plan_exam_day": "9dd20b958bfe79dbc1f5d50d63963b0eadba74458cd6427d547a3d598d2b5fad",
   "plan_exam_over_ask": "bd2add18008ec38448899656e28a5f73515e3c15b1c4cd5254e975eb663b4296",
   "plan_extra_offer_title": "a7e9567f6e6eab0cbe9173426b2642ae84a015d4dd7906b93d3ec95f336892e8",
   "plan_far_count_from": "f37a4df41ce004473a1b9a5fb3c728e8a1f6ee6afa7f308175ab5e7dcd65fe56",
@@ -294,6 +295,7 @@
   "plan_measure_mock_exam": "1e6bad36312335af07bab16c30a833bdac5a5ff36879a068dff79a34b7ae35cb",
   "plan_measure_progress": "d0e856730e11d60d61344fb2a4ef40ee8c2e332e6896110e1be088ab7c123ef8",
   "plan_measure_review_once": "5d3a6a351b33b1c161ba86846626cbdcf2ebbf33172080f433e57cd4be5db95e",
+  "plan_meter_phase": "63cfcdcba8aa21898be6523bc095373637d72f50b06b1b6fbb3bf3639fb5c52d",
   "plan_mind_maps": "75961fe393f5d8b8b2b92ffe474196919ac5f91352a032728c1bdbe0fa351f18",
   "plan_mock_exam": "125cdfb703981466dc7f5774f9d78a15b97cf80999546adfc5d4a69c4af40232",
   "plan_mock_exams": "3f1b1d86a76d1f5e70131fb01f3c2d5e107083560ea6edbfca6376c00c0d4f75",
@@ -607,6 +609,10 @@
     <string name="plan_short_day">Tag %1$d von %2$d</string>
     <string name="plan_short_days">Tag %1$d bis %2$d von %3$d</string>
     <string name="plan_your_path">Dein Weg</string>
+    <!-- Under an exam plan's meter of phases: which phase the learner is in (%1$s), of how many (%2$s), and its name (%3$s). -->
+    <string name="plan_meter_phase">Phase %1$s von %2$s: %3$s</string>
+    <!-- Read aloud for the flag before the exam's date at the end of an exam plan's meter. -->
+    <string name="plan_exam_day">Prüfungstag</string>
     <string name="plan_lessons_to_redo">Zu wiederholende Lektionen</string>
     <plurals name="plan_lessons_done_of">
         <item quantity="one">%1$d von %2$d Lektion abgeschlossen</item>
