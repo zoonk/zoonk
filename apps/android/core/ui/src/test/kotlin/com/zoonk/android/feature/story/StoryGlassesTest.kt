@@ -85,7 +85,7 @@ class StoryGlassesTest {
 
     @Test
     @Config(qualifiers = "w390dp-h850dp-xxhdpi")
-    fun wornGlassesShowTheChoiceWhenTheLearnerGoesBack() {
+    fun wornGlassesShowOnlyContinueWhenTheLearnerGoesBack() {
         showGlasses { true }
 
         compose.onNodeWithText("Wear them").performClick()
@@ -103,7 +103,7 @@ class StoryGlassesTest {
 
     @Test
     @Config(qualifiers = "w390dp-h850dp-night-xxhdpi")
-    fun wornGlassesShowTheChoiceInTheDark() {
+    fun wornGlassesShowOnlyContinueInTheDark() {
         showGlasses { true }
 
         compose.onNodeWithText("Wear them").performClick()
