@@ -3,7 +3,8 @@ import { CLI_CLIENT_ID } from "@zoonk/auth/cli-login-contract";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { type StaffWriteHold, approveStaffWrite } from "../staff/staff-write-approval";
+import { approveStaffWrite } from "../staff/staff-write-approval";
+import { type StaffWriteHold } from "../staff/staff-write-hold";
 
 /**
  * Ends every CLI login a person has, as the remote kill switch for a lost machine. The provider's

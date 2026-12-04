@@ -1,11 +1,6 @@
-import { type StaffWriteHold } from "@zoonk/core/staff/staff-write-approval";
+import { type StaffWriteHold } from "@zoonk/core/staff/staff-write-hold";
 import { NextResponse } from "next/server";
 import { createErrorResponse, httpStatus } from "./api-errors";
-
-/** True when a staff write is waiting for, or was refused, its passkey approval. */
-export function isStaffWriteHold(result: { status: string }): result is StaffWriteHold {
-  return ["approvalNeeded", "approvalRefused", "needsPasskey"].includes(result.status);
-}
 
 /** What a client does next: sign `options`, add a passkey, or ask again. */
 export function staffWriteHoldResponse(hold: StaffWriteHold) {

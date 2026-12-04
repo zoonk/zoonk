@@ -1,9 +1,10 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
-import { holdOutcome, isStaffWriteHold, readApproval } from "@/lib/staff-approval";
+import { holdOutcome, readApproval } from "@/lib/staff-approval";
 import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
 import { renameCourseForAdmin } from "@zoonk/core/courses/rename-course";
+import { isStaffWriteHold } from "@zoonk/core/staff/staff-write-hold";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";

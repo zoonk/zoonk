@@ -4,13 +4,13 @@ import {
   type PasskeyAssertion,
   passkeyAssertionSchema,
 } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type StaffWriteHold } from "@zoonk/core/staff/staff-write-approval";
+import { type StaffWriteHold } from "@zoonk/core/staff/staff-write-hold";
 import { z } from "zod";
 import { postAdminApi } from "./admin-api";
 import { APPROVAL_FIELD, type StaffWriteOutcome } from "./staff-approval-contract";
 
 const HOLD_ERRORS = {
-  approvalRefused: "Your passkey didn't approve this, so nothing changed. Try again.",
+  approvalRefused: "Your passkey didn't confirm, so nothing changed. Try again.",
   needsPasskey: "Add a passkey in Main's settings first, then try again.",
 } as const;
 
@@ -45,11 +45,6 @@ export function readApproval(formData: FormData): PasskeyAssertion | undefined {
     .safeParse(raw);
 
   return parsed.success ? parsed.data : undefined;
-}
-
-/** True when core held the write for its passkey approval instead of running it. */
-export function isStaffWriteHold(result: { status: string }): result is StaffWriteHold {
-  return ["approvalNeeded", "approvalRefused", "needsPasskey"].includes(result.status);
 }
 
 /** What the page does with a held write: ask the passkey to sign, or say why nothing changed. */

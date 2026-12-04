@@ -5,7 +5,8 @@ import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uploadAudio } from "../audio/upload-audio";
-import { type StaffWriteHold, approveStaffWrite } from "./staff-write-approval";
+import { approveStaffWrite } from "./staff-write-approval";
+import { type StaffWriteHold } from "./staff-write-hold";
 
 export type MissingAudioResourceKind = "sentence" | "word";
 

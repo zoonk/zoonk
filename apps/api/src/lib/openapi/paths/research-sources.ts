@@ -77,7 +77,7 @@ export const researchSourcePaths = {
         ...staffApprovalResponses,
       },
       security: AUTHENTICATED_SECURITY,
-      summary: "Check an exam or source now, read its notice again, or stop its checks (staff)",
+      summary: "Check an exam or source now, read an exam's notice again, or stop checks (staff)",
       tags: TAGS,
     },
   },

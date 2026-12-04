@@ -4,15 +4,13 @@ import {
   createPasskeyApprovalOptions,
   verifyPasskeyApproval,
 } from "@zoonk/auth/passkeys/passkey-approval";
-import {
-  type PasskeyApprovalOptions,
-  type PasskeyAssertion,
-} from "@zoonk/auth/passkeys/passkey-approval-contract";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { storeSingleUseValue, takeSingleUseValue } from "@zoonk/auth/passkeys/single-use-values";
 import {
   type StaffSessionRefusal,
   getStaffSessionUser,
 } from "./content-fixes/_utils/staff-session";
+import { type StaffWriteHold } from "./staff-write-hold";
 
 /**
  * A high-impact Admin write, with every input that decides what it does, so a passkey that
@@ -35,14 +33,6 @@ export type StaffWrite = {
     | "setMissingAudio"
     | "unbanUser";
 } & Record<string, boolean | number | string | null | undefined>;
-
-/**
- * Why a write didn't run yet: it waits for the staff person's passkey (`approvalNeeded` carries
- * what the browser signs), the signature didn't match this write, or they have no passkey.
- */
-export type StaffWriteHold =
-  | { options: PasskeyApprovalOptions; status: "approvalNeeded" }
-  | { status: "approvalRefused" | "needsPasskey" };
 
 type StaffWriteGate = StaffSessionRefusal | StaffWriteHold | { status: "ready"; userId: string };
 

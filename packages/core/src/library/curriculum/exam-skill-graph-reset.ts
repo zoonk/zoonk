@@ -1,7 +1,8 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { isUuid } from "@zoonk/utils/uuid";
-import { type StaffWriteHold, approveStaffWrite } from "../../staff/staff-write-approval";
+import { approveStaffWrite } from "../../staff/staff-write-approval";
+import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 
 export async function resetExamSkillGraphForAdmin({

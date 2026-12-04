@@ -7,7 +7,8 @@ import { type SubscriptionPlanName } from "@zoonk/utils/subscription";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findUserActiveSubscription } from "../subscriptions/find-user-active-subscription";
 import { owePlusMocks } from "../subscriptions/owe-plus-mocks";
-import { type StaffWriteHold, approveStaffWrite } from "./staff-write-approval";
+import { approveStaffWrite } from "./staff-write-approval";
+import { type StaffWriteHold } from "./staff-write-hold";
 
 export type UserAccountWriteResult =
   | StaffWriteHold

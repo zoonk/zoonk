@@ -9,17 +9,17 @@ import { findRequestGuest } from "../guests/guest-request";
 import { linkGuestAccount } from "../guests/link-guest-account";
 import { profileUpdateSchema } from "../profile-update";
 
-const IMPERSONATION_PATHS = new Set(["/admin/impersonate-user", "/admin/stop-impersonating"]);
-
 /**
- * Staff authority (admin role, not banned) is provisioned outside browser sessions: the apps call
- * none of the admin plugin's other endpoints, and several (role, ban, unban, user updates) can grant
- * or restore it.
+ * Staff authority (admin role, not banned) is provisioned outside browser sessions, and a staff
+ * session alone can't act on anyone's account: the apps call none of the admin plugin's endpoints,
+ * several (role, ban, unban, user updates) can grant or restore staff access, and impersonation would
+ * hand the session a learner's whole account without a passkey. Admin's account writes go through
+ * core, which asks for one.
  */
 const guardStaffAuthority = createAuthMiddleware(async () => {
   throw new APIError("FORBIDDEN", {
     code: "STAFF_AUTHORITY_LOCKED",
-    message: "Staff accounts cannot be created or updated here.",
+    message: "Staff accounts and other people's accounts can't change here.",
   });
 });
 
@@ -128,8 +128,7 @@ export function accessGuardsPlugin() {
       before: [
         {
           handler: guardStaffAuthority,
-          matcher: (context) =>
-            context.path?.startsWith("/admin/") === true && !IMPERSONATION_PATHS.has(context.path),
+          matcher: (context) => context.path?.startsWith("/admin/") === true,
         },
         {
           handler: guardPlusPurchase,

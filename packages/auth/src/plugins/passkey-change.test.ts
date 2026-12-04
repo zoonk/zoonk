@@ -249,24 +249,16 @@ describe("staff authority", () => {
     await expect(prisma.user.findUnique({ where: { email } })).resolves.toBeNull();
   });
 
-  it("refuses impersonation of an admin but allows impersonation of a learner", async () => {
+  it("refuses impersonation, which would let a session act as anyone", async () => {
     const admin = await signUp();
-    const target = await signUp();
-
-    await prisma.user.updateMany({
-      data: { role: "admin" },
-      where: { id: { in: [admin.userId, target.userId] } },
-    });
-
-    await expect(
-      admin.request("/admin/impersonate-user", { userId: target.userId }),
-    ).resolves.toMatchObject({ status: 403 });
-
     const learner = await signUp();
+    await prisma.user.update({ data: { role: "admin" }, where: { id: admin.userId } });
 
     await expect(
       admin.request("/admin/impersonate-user", { userId: learner.userId }),
-    ).resolves.toMatchObject({ status: 200 });
+    ).resolves.toMatchObject({ body: { code: "STAFF_AUTHORITY_LOCKED" }, status: 403 });
+
+    await expect(prisma.session.count({ where: { userId: learner.userId } })).resolves.toBe(1);
   });
 });
 

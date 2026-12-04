@@ -6,7 +6,8 @@ import { normalizeString, toSlug } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag, getCourseRouteCacheTag } from "../cache/tags";
-import { type StaffWriteHold, approveStaffWrite } from "../staff/staff-write-approval";
+import { approveStaffWrite } from "../staff/staff-write-approval";
+import { type StaffWriteHold } from "../staff/staff-write-hold";
 
 type RenameCourseResult =
   | { slug: string; status: "renamed"; title: string }

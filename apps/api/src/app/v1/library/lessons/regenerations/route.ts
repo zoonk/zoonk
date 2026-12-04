@@ -2,11 +2,12 @@ import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { lessonRegenerationRequestSchema } from "@/lib/openapi/schemas/lesson-regenerations";
 import { readBody } from "@/lib/request-input";
-import { isStaffWriteHold, staffWriteHoldResponse } from "@/lib/staff-approval";
+import { staffWriteHoldResponse } from "@/lib/staff-approval";
 import { startOnce } from "@/workflows/_shared/run-token";
 import { getLessonContentHookToken } from "@/workflows/lessons/lesson-content-result";
 import { lessonContentWorkflow } from "@/workflows/lessons/lesson-content-workflow";
 import { pullLessonsForRegeneration } from "@zoonk/core/library/lessons/regenerate-lessons";
+import { isStaffWriteHold } from "@zoonk/core/staff/staff-write-hold";
 import { type NextRequest, NextResponse } from "next/server";
 
 function refusedRegeneration(status: "forbidden" | "invalid" | "unauthorized") {

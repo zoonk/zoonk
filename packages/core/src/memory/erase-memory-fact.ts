@@ -5,7 +5,8 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { type StaffWriteHold, approveStaffWrite } from "../staff/staff-write-approval";
+import { approveStaffWrite } from "../staff/staff-write-approval";
+import { type StaffWriteHold } from "../staff/staff-write-hold";
 import { forgetExampleLines } from "./_utils/forget-example-lines";
 import { findHistoryIds } from "./_utils/memory-writes";
 

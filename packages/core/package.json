@@ -781,6 +781,7 @@
     "./staff/repair-language-bands": "./src/staff/repair-language-bands.ts",
     "./staff/repair-written-preparation": "./src/staff/repair-written-preparation.ts",
     "./staff/staff-write-approval": "./src/staff/staff-write-approval.ts",
+    "./staff/staff-write-hold": "./src/staff/staff-write-hold.ts",
     "./staff/user-account-writes": "./src/staff/user-account-writes.ts",
     "./staff/users": "./src/staff/users.ts",
     "./subscriptions/apple-contract": "./src/subscriptions/apple-contract.ts",

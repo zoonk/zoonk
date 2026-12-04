@@ -3,9 +3,10 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startFreshnessCheck, startNoticeReadingAgain } from "@/lib/freshness";
 import { freshnessCommandRequestSchema } from "@/lib/openapi/schemas/research-sources";
 import { readBody } from "@/lib/request-input";
-import { isStaffWriteHold, staffWriteHoldResponse } from "@/lib/staff-approval";
+import { staffWriteHoldResponse } from "@/lib/staff-approval";
 import { approveFreshnessCommand } from "@zoonk/core/library/exams/freshness-access";
 import { stopFreshnessChecks } from "@zoonk/core/library/exams/freshness-checks";
+import { isStaffWriteHold } from "@zoonk/core/staff/staff-write-hold";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function sendFreshnessCommand(request: NextRequest) {

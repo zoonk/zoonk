@@ -1,11 +1,12 @@
 import "server-only";
-import { holdOutcome, isStaffWriteHold } from "@/lib/staff-approval";
+import { holdOutcome } from "@/lib/staff-approval";
 import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
+import { isStaffWriteHold } from "@zoonk/core/staff/staff-write-hold";
 import { type UserAccountWriteResult } from "@zoonk/core/staff/user-account-writes";
 import { revalidatePath } from "next/cache";
 
 const ERRORS = {
-  forbidden: "You can't do this to this person. An admin can't get a ban that expires.",
+  forbidden: "Admins can't get a ban that expires or be unbanned here.",
   notFound: "This person no longer exists. Reload the page.",
   storeManaged: "Their plan is managed by a store or Stripe, so change it there.",
   unauthorized: "Your session ended. Log in again.",

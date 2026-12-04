@@ -15,7 +15,8 @@ import {
   getLibraryLessonCacheTag,
   getSkillCacheTag,
 } from "../../cache/tags";
-import { type StaffWriteHold, approveStaffWrite } from "../../staff/staff-write-approval";
+import { approveStaffWrite } from "../../staff/staff-write-approval";
+import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { writePlanInputs } from "../_utils/plan-input-write";
 import { getSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { findSurvivingSkill } from "./_utils/find-surviving-skill";

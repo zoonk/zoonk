@@ -1,7 +1,8 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
-import { type StaffWriteHold, approveStaffWrite } from "../../staff/staff-write-approval";
+import { approveStaffWrite } from "../../staff/staff-write-approval";
+import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { pullLessonForFix } from "../quality/pull-lesson-for-fix";
 import {
   type LessonRegenerationFilter,

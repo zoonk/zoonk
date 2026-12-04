@@ -2,7 +2,8 @@ import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { type StaffWriteHold, approveStaffWrite } from "../../staff/staff-write-approval";
+import { approveStaffWrite } from "../../staff/staff-write-approval";
+import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { getAdminAccess } from "../../users/get-admin-access";
 
 type AdminFlagResult<T> =

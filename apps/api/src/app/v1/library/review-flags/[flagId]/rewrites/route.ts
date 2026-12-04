@@ -5,10 +5,11 @@ import {
   reviewFlagRewriteRequestSchema,
 } from "@/lib/openapi/schemas/review-flags";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { isStaffWriteHold, staffWriteHoldResponse } from "@/lib/staff-approval";
+import { staffWriteHoldResponse } from "@/lib/staff-approval";
 import { startOnce } from "@/workflows/_shared/run-token";
 import { flaggedContentWorkflow } from "@/workflows/review-flags/flagged-content-workflow";
 import { approveReviewFlagRewrite } from "@zoonk/core/library/review-flags/review-flags-admin";
+import { isStaffWriteHold } from "@zoonk/core/staff/staff-write-hold";
 import { NextResponse } from "next/server";
 
 async function createReviewFlagRewrite(
