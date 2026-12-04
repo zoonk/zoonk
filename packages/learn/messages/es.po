@@ -6747,11 +6747,6 @@ msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "La oración que debes decir"
 
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "ilXsym"
-msgid "sounds like {respelling}"
-msgstr "suena como {respelling}"
-
 #: src/language/today/language-today-section.tsx
 msgctxt "VR3SAU"
 msgid "We noticed a pattern"
@@ -13184,6 +13179,11 @@ msgstr "Dilo cuando aparezca “Habla ahora”"
 msgctxt "pvPbx0"
 msgid "We may have missed the start. Say it again."
 msgstr "Puede que no hayamos captado el inicio. Dilo otra vez."
+
+#: src/speech/sounds-like.tsx
+msgctxt "ilXsym"
+msgid "sounds like {respelling}"
+msgstr "suena como {respelling}"
 
 #: src/speech/speech-parts.tsx
 msgctxt "e__Yqd"

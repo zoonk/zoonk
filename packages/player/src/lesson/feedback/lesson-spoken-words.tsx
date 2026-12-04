@@ -2,6 +2,7 @@
 
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { HEARD_WORD_TONE, HeardWordLabel } from "@zoonk/learn/speech/heard-word";
+import { SoundsLike } from "@zoonk/learn/speech/sounds-like";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { SnailIcon, Volume2Icon } from "lucide-react";
@@ -62,14 +63,7 @@ function PracticePanel({
       role="region"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-baseline gap-2">
-          <span className="font-semibold">{word.text}</span>
-          {word.respelling && (
-            <span className="text-muted-foreground text-sm">
-              {t("sounds like {respelling}", { respelling: word.respelling })}
-            </span>
-          )}
-        </p>
+        <SoundsLike respelling={word.respelling} word={word.text} />
         <span className="flex gap-1.5">
           <Button onClick={() => onPlay(false)} size="sm" variant="outline">
             <Volume2Icon aria-hidden="true" />

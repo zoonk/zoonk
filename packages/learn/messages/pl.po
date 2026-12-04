@@ -6747,11 +6747,6 @@ msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "Zdanie do powiedzenia"
 
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "ilXsym"
-msgid "sounds like {respelling}"
-msgstr "brzmi jak {respelling}"
-
 #: src/language/today/language-today-section.tsx
 msgctxt "VR3SAU"
 msgid "We noticed a pattern"
@@ -13184,6 +13179,11 @@ msgstr "Powiedz to, gdy pojawi się „Mów teraz”"
 msgctxt "pvPbx0"
 msgid "We may have missed the start. Say it again."
 msgstr "Początek mógł nam umknąć. Powiedz to jeszcze raz."
+
+#: src/speech/sounds-like.tsx
+msgctxt "ilXsym"
+msgid "sounds like {respelling}"
+msgstr "brzmi jak {respelling}"
 
 #: src/speech/speech-parts.tsx
 msgctxt "e__Yqd"

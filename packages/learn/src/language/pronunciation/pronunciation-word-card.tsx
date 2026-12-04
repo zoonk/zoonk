@@ -12,6 +12,7 @@ import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
 import { ItemLine } from "../../questions/item-text";
 import { HEARD_WORD_TONE, HeardWordLabel } from "../../speech/heard-word";
+import { SoundsLike } from "../../speech/sounds-like";
 import { SpeechFailedNote, SpeechStatusIcon, withoutFailure } from "../../speech/speech-parts";
 import { useSpokenAudio } from "../../speech/use-spoken-audio";
 
@@ -101,7 +102,7 @@ function SentenceListenButtons({
   );
 }
 
-const FOCUS_MARK = "rounded-md px-0.5 font-bold";
+const FOCUS_MARK = "-mx-0.5 rounded-md px-0.5 font-bold";
 
 function withStarts<TPiece extends { text: string }>(pieces: readonly TPiece[]) {
   return pieces.map((piece, index) => ({
@@ -171,7 +172,7 @@ export function PronunciationSentence({
   return (
     <section aria-label={t("The sentence to say")} className="flex flex-col items-start gap-3">
       <div className="flex flex-col gap-1">
-        <p className="text-2xl leading-tight font-semibold tracking-[-0.02em]" lang={language}>
+        <p className="text-spoken" lang={language}>
           <SentencePieces grade={grade} sentence={sentence} />
         </p>
 
@@ -181,14 +182,7 @@ export function PronunciationSentence({
       </div>
 
       {sentence.respelling && (
-        <p className="flex items-baseline gap-2">
-          <span className="font-semibold" lang={language}>
-            {sentence.word}
-          </span>
-          <span className="text-muted-foreground text-sm">
-            {t("sounds like {respelling}", { respelling: sentence.respelling })}
-          </span>
-        </p>
+        <SoundsLike language={language} respelling={sentence.respelling} word={sentence.word} />
       )}
 
       <SentenceListenButtons disabled={recording} language={language} sentence={sentence} />

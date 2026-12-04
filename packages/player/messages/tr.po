@@ -3239,11 +3239,6 @@ msgid "How to say {word}"
 msgstr "{word} nasıl söylenir"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "ilXsym"
-msgid "sounds like {respelling}"
-msgstr "{respelling} gibi okunur"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "zhvWvI"
 msgid "Listen"
