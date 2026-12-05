@@ -9,11 +9,12 @@ Choose the cheapest boundary that exercises the behavior under investigation. A 
 
 ## The keep bar
 
-Every test costs CI time and can flake, so a test stays only when it names a realistic bug a learner, our data, our money or our security would suffer, and no other test catches it.
+Every test costs CI time and can flake, so a test stays only when it names a realistic bug a learner, our data, our money or our security would suffer, and no other test catches it. The bar cuts duplicates, never coverage.
 
+- **Cover every way it can break:** before choosing tests, list how the change could realistically go wrong (each branch and edge of a new rule, such as a missing value, a tie or a second document; every table it writes and everything that reads it back, an export included; the settings and plans it must respect), and make sure one test fails for each. A case that guards a different break is no duplicate, even when it runs the same code.
 - **What clears it:** admission (limits, budgets, "once" claims, concurrent and forged requests), auth, permissions and one learner's data kept from another's, billing and AI spend, persistence, transactions, migrations and owed follow-ups, learner state that can be lost or corrupted (answers, progress, streaks, review scheduling, plans, calendar days), parsing external formats and the API contract, lesson player journeys, gates and deploy or cleanup scripts, and deterministic race fixes.
 - **Extend before you add:** when a test or table already covers the behavior, add a row or an assertion there.
-- **One layer:** test a behavior once, at the lowest layer that fails without the fix: not again in a wrapper, at each call site, or in Main, Apple and Android when core or the API decides it.
+- **One layer:** test a behavior once, at the lowest layer that fails without the fix: not again in a wrapper, at each call site, or in Main, Apple and Android when core or the API decides it. A seam no lower layer can see, such as a cache the write must refresh, gets its one test where it shows.
 - **A regression test proves a fix;** it stays only when it clears this bar. A one-off bug that can't realistically come back is proved, then left out of the commit.
 
 ## Choose coverage
