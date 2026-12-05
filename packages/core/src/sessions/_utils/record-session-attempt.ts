@@ -8,6 +8,7 @@ import {
   persistLearnerAnswer,
   publishLearnerAnswer,
 } from "../../learner/record-learner-answer";
+import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { getBlockItemIds, readBlockPayload } from "../block-payload";
 
 type SessionAttemptResult =
@@ -96,7 +97,7 @@ export async function recordSessionAttempt({
 
       if (existing) {
         const mistake = await tx.mistake.findFirst({
-          where: { attemptId: existing.id, userId: input.userId },
+          where: { ...visibleMistakeWhere, attemptId: existing.id, userId: input.userId },
         });
 
         const recorded: RecordedLearnerAnswer = {

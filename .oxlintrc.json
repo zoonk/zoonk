@@ -375,9 +375,10 @@
       ],
       "rules": { "zoonk/no-custom-retry": "error" }
     },
+    { "files": ["packages/core/src/**"], "rules": { "zoonk/visible-mistakes": "error" } },
     {
-      "files": ["*.test.ts", "*.test.tsx", "*.test.mts"],
-      "rules": { "zoonk/no-custom-retry": "off" }
+      "files": ["*.test.ts", "*.test.tsx", "*.test.mts", "**/_test-utils/**"],
+      "rules": { "zoonk/no-custom-retry": "off", "zoonk/visible-mistakes": "off" }
     },
     {
       "files": [

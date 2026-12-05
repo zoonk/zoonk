@@ -20,6 +20,7 @@ import { isCurrentSession } from "./_utils/current-session";
 import { withExtraStudyCheck } from "./_utils/extra-blocks";
 import {
   type SkillMove,
+  countSessionMistakes,
   loadBuddyMeal,
   loadComesBack,
   loadSealedCapsules,
@@ -271,7 +272,7 @@ export async function getStudySessionSummary({
     viewRead,
     movesRead,
     movesRead.then((list) => loadSkillNames(list.map((move) => move.skillId))),
-    prisma.mistake.count({ where: { attempt: { studySessionId: sessionId }, userId } }),
+    countSessionMistakes({ sessionId, userId }),
     session.goal ? null : sumSessionSeconds(prisma, { sessionId, userId }).then(toStudiedMinutes),
     answersRead.then((list) => loadComesBack({ answers: list, session, timeZone, userId })),
     loadSealedCapsules({ session, timeZone, userId }),

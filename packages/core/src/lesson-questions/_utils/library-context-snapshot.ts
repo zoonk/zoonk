@@ -13,6 +13,7 @@ import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { gradeStepAnswer } from "../../lesson-player/grade-step-answer";
 import { isAnswerableStep } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
+import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { getAnsweredShowing } from "../../mistakes/mistake-item";
 import { loadMistakeReplay } from "../../mistakes/mistake-replay";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
@@ -200,7 +201,10 @@ async function buildMistakeContext({
   lesson: LibraryQuestionLesson;
   userId: string;
 }) {
-  const mistake = await prisma.mistake.findFirst({ where: { id: context.mistakeId, userId } });
+  const mistake = await prisma.mistake.findFirst({
+    where: { ...visibleMistakeWhere, id: context.mistakeId, userId },
+  });
+
   const replay = mistake ? await loadMistakeReplay({ mistake, userId }) : null;
 
   if (

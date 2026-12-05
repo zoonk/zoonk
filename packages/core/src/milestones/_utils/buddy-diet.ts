@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { CAPSULE_LEDGER_KIND } from "../award-milestones";
 
 export type BuddyDiet = { fixes: number; newIdeas: number; reviews: number };
@@ -26,7 +27,9 @@ export async function loadBuddyDiet({
         userId,
       },
     }),
-    prisma.mistake.count({ where: { fixedAt: { gte: from, lt: to }, status: "fixed", userId } }),
+    prisma.mistake.count({
+      where: { ...visibleMistakeWhere, fixedAt: { gte: from, lt: to }, status: "fixed", userId },
+    }),
   ]);
 
   return {

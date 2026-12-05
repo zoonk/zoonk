@@ -2,6 +2,7 @@ import "server-only";
 import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { type Goal, prisma } from "@zoonk/db";
 import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
+import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../../mistakes/mistake-snapshot";
 import { getSkillArea } from "../../../plans/planner/graph-areas";
 import { toIsoDate } from "../../../plans/planner/plan-calendar";
@@ -67,7 +68,7 @@ export async function lookUpMistakes({
       status: true,
     },
     take: SEARCHED_MISTAKES,
-    where: { skillId: { in: skillIds }, userId: goal.userId },
+    where: { ...visibleMistakeWhere, skillId: { in: skillIds }, userId: goal.userId },
   });
 
   const mistakes = rows
