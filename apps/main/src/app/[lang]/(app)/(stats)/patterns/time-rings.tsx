@@ -93,9 +93,11 @@ function TimeColumn({
       <TimeRing period={time.period} score={time.score} state={time.state} />
 
       <span aria-hidden="true" className="mt-3 flex">
-        <BigQuantity className="text-2xl">
-          {time.state === "empty" ? PATTERN_DASH : time.value}
-        </BigQuantity>
+        {time.state === "empty" ? (
+          <span className="text-readout text-muted-foreground text-2xl">{PATTERN_DASH}</span>
+        ) : (
+          <BigQuantity className="text-2xl">{time.value}</BigQuantity>
+        )}
       </span>
 
       <span
