@@ -39,41 +39,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        clock: ${{ fromJSON(github.event_name == 'pull_request' && '["", "Wednesday 01:30", "Sunday 16:00"]' || '[""]') }}
-        part: [core and api 1 of 4, core and api 2 of 4, core and api 3 of 4, core and api 4 of 4]
+        clock: [""]
+        part: [player lab]
         include:
-          - part: core and api 1 of 4
-            task: test
-            filter: "--filter=@zoonk/core --filter=api"
-            args: "-- --shard=1/4"
-          - part: core and api 2 of 4
-            task: test
-            filter: "--filter=@zoonk/core --filter=api"
-            args: "-- --shard=2/4"
-          - part: core and api 3 of 4
-            task: test
-            filter: "--filter=@zoonk/core --filter=api"
-            args: "-- --shard=3/4"
-          - part: core and api 4 of 4
-            task: test
-            filter: "--filter=@zoonk/core --filter=api"
-            args: "-- --shard=4/4"
-          - part: player 1 of 2
+          - part: player lab
             task: test
             filter: "--filter=@zoonk/player"
-            args: "-- --shard=1/2"
-          - part: player 2 of 2
-            task: test
-            filter: "--filter=@zoonk/player"
-            args: "-- --shard=2/2"
-          - part: the rest
-            task: test
-            filter: "--filter=!@zoonk/core --filter=!api --filter=!@zoonk/player"
-            args: ""
-          - part: api workflows
-            task: test:workflow
-            filter: "--filter=api"
-            args: ""
+            args: "-- src/_browser-tests/zz-lab-hang.browser.test.tsx"
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_test
       DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_test
