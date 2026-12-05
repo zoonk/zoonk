@@ -1,10 +1,10 @@
-import { OPTION_CHARACTERS, SCREEN_CHARACTERS } from "@zoonk/ai/tasks/_utils/screen-length";
 import { MATCH_SIDE_TARGET } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ItemFormat } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { interleave } from "@zoonk/utils/interleave";
 import { isJsonObject } from "@zoonk/utils/json";
 import { segmentWords } from "@zoonk/utils/string";
+import { isLightQuestion } from "../library/items/item-reading";
 
 /** Swipe capsules use net scoring for exams where wrong answers cancel right ones. */
 export const CAPSULE_FORMATS = ["rapidFire", "matchPairs", "swipe"] as const;
@@ -12,10 +12,8 @@ export const CAPSULE_FORMATS = ["rapidFire", "matchPairs", "swipe"] as const;
 export type CapsuleFormat = (typeof CAPSULE_FORMATS)[number];
 
 const CAPSULE_QUESTIONS = 3;
-const LENGTH_HEADROOM = 1.25;
-const MAX_MATCH_LABEL_LENGTH = Math.ceil(MATCH_SIDE_TARGET * LENGTH_HEADROOM);
-const MAX_QUESTION_LENGTH = Math.ceil(SCREEN_CHARACTERS * LENGTH_HEADROOM);
-const MAX_OPTION_LENGTH = Math.ceil(OPTION_CHARACTERS * LENGTH_HEADROOM);
+const MATCH_LABEL_HEADROOM = 1.25;
+const MAX_MATCH_LABEL_LENGTH = Math.ceil(MATCH_SIDE_TARGET * MATCH_LABEL_HEADROOM);
 const MAX_MATCH_LABEL_WORDS = 5;
 const MAX_LIGHT_MATCH_PAIRS = 5;
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
@@ -85,32 +83,6 @@ export function isLightMatch(content: unknown): boolean {
     content.pairs.length <= MAX_LIGHT_MATCH_PAIRS &&
     content.pairs.every(
       (pair) => isJsonObject(pair) && isShortMatchLabel(pair.left) && isShortMatchLabel(pair.right),
-    )
-  );
-}
-
-function countGraphemes(text: unknown): number {
-  return typeof text === "string" ? [...GRAPHEMES.segment(text)].length : 0;
-}
-
-/** A quick review question is read at a glance: a short setup and question, and options of a word, a phrase or a short sentence. @internal */
-export function isLightQuestion(content: unknown): boolean {
-  if (!isJsonObject(content)) {
-    return false;
-  }
-
-  const options = Array.isArray(content.options) ? content.options : [];
-
-  const setup =
-    countGraphemes(content.context) +
-    countGraphemes(content.question) +
-    countGraphemes(content.statement);
-
-  return (
-    setup > 0 &&
-    setup <= MAX_QUESTION_LENGTH &&
-    options.every(
-      (option) => isJsonObject(option) && countGraphemes(option.text) <= MAX_OPTION_LENGTH,
     )
   );
 }

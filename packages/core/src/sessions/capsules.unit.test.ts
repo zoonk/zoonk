@@ -5,7 +5,6 @@ import {
   getCapsuleOpening,
   groupIntoCapsules,
   isLightMatch,
-  isLightQuestion,
   pickCapsuleItems,
 } from "./capsules";
 
@@ -62,36 +61,6 @@ describe(isLightMatch, () => {
     expect(
       isLightMatch({ pairs: [pair, { ...pair, right: "The Moon moves through Earth's shadow" }] }),
     ).toBe(false);
-  });
-});
-
-describe(isLightQuestion, () => {
-  const options = [{ text: "The pack of 6" }, { text: "The pack of 12" }];
-
-  it("accepts a question read at a glance and sets aside a long case or sentence-length options", () => {
-    expect(
-      isLightQuestion({ context: "A shop sells packs.", options, question: "Which is cheaper?" }),
-    ).toBe(true);
-
-    expect(
-      isLightQuestion({ context: null, statement: "Water boils at 100 °C at sea level." }),
-    ).toBe(true);
-
-    expect(
-      isLightQuestion({ context: "A".repeat(320), options, question: "Which is cheaper?" }),
-    ).toBe(false);
-
-    expect(
-      isLightQuestion({
-        options: [
-          ...options,
-          { text: "I ordered a blue sweater but got a black one, can I swap it for the blue one?" },
-        ],
-        question: "What do you write?",
-      }),
-    ).toBe(false);
-
-    expect(isLightQuestion(null)).toBe(false);
   });
 });
 
