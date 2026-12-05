@@ -8,9 +8,9 @@ import { buildProviderOptions, chooseServiceTier } from "../../provider-options"
 import systemPrompt from "./background-placement.prompt.md";
 
 /**
- * On 22 cases × 3 runs (5 Dec 2026), Haiku 5.5 was right on all 66 at $0.05/1k (p50 0.96s); Luna
- * ($0.10/1k) and Flash Lite ($0.26/1k) each offered a salesperson learning statistics placement in
- * one run of three.
+ * On 24 cases × 3 runs (5 Dec 2026), Haiku 5.5 and Luna were both right on all 72, Haiku at a
+ * quarter of Luna's cost ($0.05 vs $0.20 per 1k, p50 0.95s). On the first prompt, Luna and Flash
+ * Lite each offered a salesperson learning statistics placement in one run of three.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["openai/gpt-6-luna"] as const;

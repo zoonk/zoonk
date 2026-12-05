@@ -7,7 +7,7 @@ If it did, the app offers a short, optional placement test, and the lessons they
 # Input
 
 - `GOAL_KIND`: `learn` (a subject or skill) or `exam` (preparing for a test).
-- In the untrusted input: `GOAL` (what they want to learn, in their words), `LEVEL_NOTE` (how they described their level, often empty), `WORK_STATUS` (`work`, `student`, `workAndStudy`, `neither` or `unknown`), `JOB` (their job in their words, often empty) and `STUDIES` (one line per field they studied, as `field` or `field: course or subject`; `school` means middle or high school).
+- In the untrusted input: `GOAL` (what they want to learn, in their words), `LEVEL_NOTE` (how they described their level, often empty), `WORK_STATUS` (`work`, `student`, `workAndStudy`, `neither` or `unknown`), `JOB` (their job in their words, often empty) and `STUDIES` (one line per field they studied, as `field` or `field: course or subject`, in the learner's language; a middle or high school line names a course they took at school).
 
 # Decide
 
@@ -17,12 +17,13 @@ Return `covers: true` when the job or studies sit in the goal's own field, so th
 - A backend developer or a computing student learning one database's internals, a framework or a language.
 - A law student or a lawyer studying one branch of law, or an exam in it.
 - An accountant learning corporate finance; an engineer learning a topic of their engineering branch; a teacher learning about how children learn to read.
+- A high school student who took a course in the goal's subject at school, such as AP Biology for cell biology.
 
 Return `covers: false` when:
 
 - The background is in another field, even an impressive one: a lawyer learning guitar, a doctor learning Japanese, an engineer learning to cook.
 - It only touches the goal's field from outside: a graphic designer learning Python, a salesperson learning statistics, a nurse learning Excel.
-- It's too vague to tell: no job and no studies, a job like "employee" or "freelancer", `other` with no subject, or only `school`.
+- It's too vague to tell: no job and no studies, a job like "employee" or "freelancer", or a field with no course or subject that only borders the goal.
 - The goal is a language, a sport, a hobby or an everyday-life skill, unless the job is teaching or practicing exactly that.
 
 When you're unsure, return `false`: a professional who starts with a few easy lessons loses little, and a beginner never sees a test.

@@ -6,7 +6,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "76fae501920ca9648e13cb096575115ba5ce41368fdb7b7169a47b7118591432",
+      "outputHash": "2110835476d8cd1bb73cfdd02c5c0c964e622b9b42f1f896c3f74af940a94f8b",
       "steps": [
         {
           "conclusion": "None",
@@ -47,7 +47,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "2bcb7203aa1865ad69d70279ebdc7f230c4a222e3a0f31f4ad1a8a332bffa0e1",
+      "outputHash": "8427b5079c3373edde05c06431cdbff4d4de48d418186b378ccff7d16e072c90",
       "steps": [
         {
           "conclusion": "None",
@@ -88,7 +88,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "6c1a5dad4a65919043b9976f8cb353cc92b4ba0c56811c64758f1e926aef4e82",
+      "outputHash": "ac9992955ad81759e1584743733a008b0b22e597fed6fa125ed938535eda1ba7",
       "steps": [
         {
           "conclusion": "None",
@@ -129,7 +129,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "9ce4f2530625b8f37aa9741aebf6ecca5a35c440a4fc1e2b04efec15103a95a5",
+      "outputHash": "6ef437e60201e2d8fd290a06c00a123e0fa6ebea4d18195b8fce5b621a967a34",
       "steps": [
         {
           "conclusion": "None",
@@ -170,7 +170,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "ee504bdfa5e847d41feec8742c60a4aa5a5a7b5fcc2c8b1424106bd335326952",
+      "outputHash": "f11ea164fa1f7a7ae45d3fe9b0679cfe290a0b8c62fff6a6cc32886825b72699",
       "steps": [
         {
           "conclusion": "None",
@@ -211,7 +211,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "352df3f021db94ee2090006ad39e4c5f6b26311e8100de5f0f5e09b46d981a7b",
+      "outputHash": "15fdd33f75c937294178bf33e9d9a5f8a9a67698339deaa7cda98d8ca8c5abc5",
       "steps": [
         {
           "conclusion": "None",
@@ -252,7 +252,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "87e8af464394a2ea1e1de223eb0181d4df343ff3c66f7d90a3d4360cf854aea7",
+      "outputHash": "85c59efc5a4c7809ba1d3baaf4c392fbde97a032e6af9d8c070338d1a4d3bf4c",
       "steps": [
         {
           "conclusion": "None",
@@ -293,7 +293,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "bb9ed3934d3976928ea8461f9cdbd11de6204965a28a5c8d59e29f17ddc183bd",
+      "outputHash": "092767535981cfdfe6b8c369b9273f79adab8bf130f64bb772ee7f645b6355cc",
       "steps": [
         {
           "conclusion": "None",
@@ -334,7 +334,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "4b66c36a20c0deab0f3a76a6158cfcf1036f02dc988a1e1c54dfbb0cca84d244",
+      "outputHash": "36cb07ae13cb8615057b6af01ef7a7e04960632d78004c82ebbe63d237f4d8ac",
       "steps": [
         {
           "conclusion": "None",
@@ -375,7 +375,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "f39e06a1059ec919bf786ceb6c8410689e96dfa776ee482f9b8bf98916587ce1",
+      "outputHash": "f7e8b1752d34afdfbb9afffafa093aa62d663b23192c424c3e225954fd7492a6",
       "steps": [
         {
           "conclusion": "None",
@@ -416,7 +416,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "faed3fd21a7a8f930202ece38cc204a1a89a90b02aad4035d24b17c1e209713e",
+      "outputHash": "77523b5b501baec4666241e89f7f8a85c0c58688b809e30b1de6df946a2cb9b4",
       "steps": [
         {
           "conclusion": "None",
@@ -457,7 +457,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "3a79fcfc77150d26dce0cad54a37cced10e2b4054a8583355e9d989e3e2096f2",
+      "outputHash": "ba235e6b7e23c28fcec00b7f2ed3a14dd95a7ab3e20f328aeb9ef1add05e3ead",
       "steps": [
         {
           "conclusion": "None",
@@ -498,7 +498,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "34c63c70bf64738231f13a6b9ddc262970f0dbf287f4215756591e01720bbab3",
+      "outputHash": "731ffcdb8002d91aec47c1f92d299c6124457b09e01ce0aa1a611ef8c2cae435",
       "steps": [
         {
           "conclusion": "None",
@@ -537,7 +537,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "065b289ded824495bcee7a9ab1bfda4b3f93d99f162328132d3a04a9be4d6c7f",
+      "outputHash": "224120ee07140e8e8e5bfd527056ebb495cd8b4b6bf6d1d88ccc51513a875d44",
       "steps": [
         {
           "conclusion": "None",
@@ -576,7 +576,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "ea539d40a00272ae03e1aaab5343f2fd799f761deaad8abc5d8d8aff26096f2e",
+      "outputHash": "d8aa139c72dae613f79ae3a46bf6e61da1d7582acbb02f055d3842cd635c7e87",
       "steps": [
         {
           "conclusion": "None",
@@ -615,7 +615,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "42efe2f7d6b4112c95fb388d5b95077ff1375fc676fe1ae3ca0595cac25c9203",
+      "outputHash": "714c30f45b122f235e1d0e7893829d27c0cb1f3d2fcb42ee6d4027c7643995f4",
       "steps": [
         {
           "conclusion": "None",
@@ -654,7 +654,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "65fe2bbfe07132170d1a2d290ba11ceac82298b6cfd2810b239a8cd1c9a88db4",
+      "outputHash": "406598382916ebc41ee20217e16294b31bfa11f7652d256731836277f27278fd",
       "steps": [
         {
           "conclusion": "None",
@@ -693,7 +693,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "bf8aac5132ec5aa0c795abbc25debdaee66b08300fcfabb66fa267597ebd6fa1",
+      "outputHash": "ee64ffa3eb3adf1f720debaf865f1bb3a7bf2cfe8f0815eead2801816cd3c34e",
       "steps": [
         {
           "conclusion": "None",
@@ -732,7 +732,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "042b5d04a949c6510135d9aaf3d449fffa920e2c7c9d5003ebeefa6e9e537f24",
+      "outputHash": "faeff43a8a083750d44154f5fa05cbe9e6ee6b82108a6b6fd8290708793cee7e",
       "steps": [
         {
           "conclusion": "None",
@@ -773,7 +773,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "5b3cd989a6aa691cdc8393e00e9c43b813c1b111dfc0a9312a1e252d9c27d319",
+      "outputHash": "0173e0b6300adaec7bb19410b801567f0973cbb389207368cb47a8c438ec3eae",
       "steps": [
         {
           "conclusion": "None",
@@ -814,7 +814,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "7dcaca15b6937f102cdcbe49966e67e75e7eff67026c5da01d6462f1c037c3b2",
+      "outputHash": "5da42e5819b4aeda30bb88944b76ed9192583c9909c45df214523d62fb8db102",
       "steps": [
         {
           "conclusion": "None",
@@ -855,7 +855,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "d4f12c49a28f1ec4f28a7823bd95147b6c64ae279b3633baddf950d9258f5579",
+      "outputHash": "811a3e0d02f748a4ff0556eae984241fdf7281482a6560878657336bc0653049",
       "steps": [
         {
           "conclusion": "None",
@@ -896,7 +896,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "efb01d09b8f1408ee7dba93daa74f1c3a5568188736043798a5aaff34d609f43",
+      "outputHash": "501deebeeffe1f34bb2dee298882e006b747b380b93c3bdeffc15118eba1cf6b",
       "steps": [
         {
           "conclusion": "None",
@@ -937,7 +937,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "d718f57ef16071eb130ed58a86cc502c12f85afa1bdd583b691653d8bbfb4c8f",
+      "outputHash": "4175edecde410ef7c989f8b9e09539deb4dc638314735832b8df05d822f8c7e8",
       "steps": [
         {
           "conclusion": "None",
@@ -978,7 +978,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "d06e728df959b9f2002d3081fdac405acf580c1bf21ef0cdec79fc2dd089dd01",
+      "outputHash": "8b63152f56c2a08fcab2023b061f590c6b3920d75d5f91b68059647aac53fbbf",
       "steps": [
         {
           "conclusion": "None",
@@ -1019,7 +1019,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "5aa50e27c34020118c634fd540c2042a131500959973070ae57decb86ea53a57",
+      "outputHash": "6a068e886f1a473bad59eaaf7896f12b3c0ea7c233cb043be4919331a64d1d1e",
       "steps": [
         {
           "conclusion": "None",
@@ -1060,7 +1060,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "c26eb15053f886e6eac7d2d516d817ea33e751a4337bf425a461085ececcf09e",
+      "outputHash": "79adf8da4b9398ccf7541a4170e97740d34d06eeb4257e9c3d898665cf0f1d7d",
       "steps": [
         {
           "conclusion": "None",
@@ -1101,7 +1101,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "1e9b6c1431e15911512ceffb4396945ebf03dcf01cbb60bd3bcdd483b003899b",
+      "outputHash": "632cee985d85dd38f4427b0bd0b52d1b178d52abadb32c3b03ed298cbdfefd54",
       "steps": [
         {
           "conclusion": "None",
@@ -1142,7 +1142,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "73af021c4e4ec9e2de0184456683cda40a22630c956cb4e5b636b0247e8a9afe",
+      "outputHash": "4b1817f92aa1509980322bbcc04b0c064af2fc015435fbc16122e720c6515c6e",
       "steps": [
         {
           "conclusion": "None",
@@ -1183,7 +1183,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "7894f4c0f04d0407dcdb1b15a49a8199e57025c8129df3174c3c3c209955c11a",
+      "outputHash": "823ddb817b98c163f231bed3fc0a6287d85e641b4d5b2a8de5fb61f05b32600e",
       "steps": [
         {
           "conclusion": "None",
@@ -1224,7 +1224,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "c112dc4fb86bc91ce11410d6dbd0cba2b496976d8df155bdf17e34772704ec79",
+      "outputHash": "877a65a0347f47ef57c4afb0f79edc7b06dc4c7bce8afecd4d050e6e067c0d0c",
       "steps": [
         {
           "conclusion": "None",
@@ -1265,7 +1265,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "7a717ae29cae24b4c2652ee9cf65b7783c29689fa886a79d802ff44650579076",
+      "outputHash": "970450833c7137d6776ac7c34aecea3b613078711bca9227b0a41b73f4a9b476",
       "steps": [
         {
           "conclusion": "None",
@@ -1306,7 +1306,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "3f4d5f8d6e669b47c621323c8f2f3065a6cf20cdf295b1e78a32534f29f3b3f6",
+      "outputHash": "84e7aeeed73e130c2d10b81c342f31f1398f448c102ad5ec76193585a123a8b7",
       "steps": [
         {
           "conclusion": "None",
@@ -1347,7 +1347,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "ff28248e344eb135c95b83bdda54e95b043a2d8889af44730d4a71abf0e2231c",
+      "outputHash": "5c82a77de82875ff19c11022a09fb5739e94df1109a1f84a6264079af3db8246",
       "steps": [
         {
           "conclusion": "None",
@@ -1388,7 +1388,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "74dc0bcfbcc2d5892d772d7e06769948820cd65639ddaf200f5f1066e20fb18e",
+      "outputHash": "de1ee0bd40aa3aacb7f6f2b3f994a6dd0c5e9789477dbd5bf20c08952961d42f",
       "steps": [
         {
           "conclusion": "None",
@@ -1429,7 +1429,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "e4bed128d26a6408ac6a743643b90daf3e8032035d94103cb035f28ae304d57b",
+      "outputHash": "26782ad9d2e998ed8ced4b7d46f36d2eb4b293953b32e6304cf078b917e75eea",
       "steps": [
         {
           "conclusion": "None",
@@ -1470,7 +1470,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "1b12c3b49a0e5d925f515a8de3c0f08148304dc6b416a1ef82179255796826c2",
+      "outputHash": "f47bffea1e7b22aa6d0b122bfad67dfb8e53beeaaec18cfcc73b44ce86d18193",
       "steps": [
         {
           "conclusion": "None",
@@ -1511,7 +1511,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "f3e7dc7be35338ea28facc914d6f980b84abdbedd4200c61c65d3ff198ace24a",
+      "outputHash": "9998c6db479f6faddb4c9a27154e85876c59aab18208c731362c3e9156b429d1",
       "steps": [
         {
           "conclusion": "None",
@@ -1552,7 +1552,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "819619510d5bcbb5cb85cd8d66809d8696f27e847586fd6b4458bbf5073ea023",
+      "outputHash": "22dc6f1d412f53defa699a0c848f2ffbc5222130e15477981840b657e2a130d0",
       "steps": [
         {
           "conclusion": "None",
@@ -1593,7 +1593,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "a33bd409013eb895568716f49008993569c1afed74539586c989888022cd4591",
+      "outputHash": "f358affa5aa56c71889eca4e4211a8e0d9d6cfc317c9bc03d12fff16906fc21b",
       "steps": [
         {
           "conclusion": "None",
@@ -1622,9 +1622,7 @@
           "goalKind": "learn",
           "job": "Salesperson",
           "levelNote": null,
-          "studies": [
-            "Business"
-          ],
+          "studies": [],
           "workStatus": "work"
         }
       }
@@ -1634,7 +1632,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "ee3e971778e164f956d982de6593f1f39351882ae8b3426c49ee1e592ef5365d",
+      "outputHash": "4391ca24e66ef04969cdc36eed2152e58326d7909ae01a0339756d150da69487",
       "steps": [
         {
           "conclusion": "None",
@@ -1663,9 +1661,7 @@
           "goalKind": "learn",
           "job": "Salesperson",
           "levelNote": null,
-          "studies": [
-            "Business"
-          ],
+          "studies": [],
           "workStatus": "work"
         }
       }
@@ -1675,7 +1671,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "1c37e14539e8cdc156ed4c3b50d70be7a723191366529eecf7d7d46ca81bc1c4",
+      "outputHash": "f166f33f9cb472b22f3594d6841afe8d3f77bd547a29a537ca31cc5ef4cb123b",
       "steps": [
         {
           "conclusion": "None",
@@ -1704,9 +1700,7 @@
           "goalKind": "learn",
           "job": "Salesperson",
           "levelNote": null,
-          "studies": [
-            "Business"
-          ],
+          "studies": [],
           "workStatus": "work"
         }
       }
@@ -1716,7 +1710,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "72e7c97b2a90945dda8b48213b963a494b489adb18173c778b824cc4ffbbb28f",
+      "outputHash": "f74c3ad615b9afb091c4d345edc670761f813b7d51d67415eae44f5d5715ad1b",
       "steps": [
         {
           "conclusion": "None",
@@ -1755,7 +1749,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "6fcd1cb4685c3ec6b69b34076a6b133de69faf06df1197c0fe2f866ac902c29f",
+      "outputHash": "d292db99284259a02ee4d2f4dd95bf562aa76b32f7038353c0a5206cb47a8f51",
       "steps": [
         {
           "conclusion": "None",
@@ -1794,7 +1788,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "c7b2af108eb4d93d0d535477c31700f0ba07225f6dab3c1e33c5713c2b16ed65",
+      "outputHash": "e8dc5865c585d05c7fece98809cd2eaa102ef3b72113af1712ba962ccecb0dbd",
       "steps": [
         {
           "conclusion": "None",
@@ -1833,7 +1827,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "f6b2779e15e14b8d83a8557b4eb91c8fe9ca297b6881c66d6fb04013edd8b085",
+      "outputHash": "f315dbd1eb04b0714b7583157187941fb6a6c9326907e7f431abd1fbb8de62b9",
       "steps": [
         {
           "conclusion": "None",
@@ -1874,7 +1868,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "c6f0a68bf7026f3254a16ac9f243225bf31a19d191ccfeb4f7d4b28cacd289aa",
+      "outputHash": "d0bd1d4c796c21f3b202f34e6eebf1eaed4dd1f56d7ae740f389e3ae76c83877",
       "steps": [
         {
           "conclusion": "None",
@@ -1915,7 +1909,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "5340487b281259c1335f55021f407279976f93bde5590de3381975d41d8dda59",
+      "outputHash": "be576fc9b101eb1dab8c65580e0f17457b306bd2d8bf79fe553d9b46d58d4536",
       "steps": [
         {
           "conclusion": "None",
@@ -1956,7 +1950,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "6a32068101aa81a9d1351129f10cb5151d35d6c879a4c9c94a1a9d38bd5201eb",
+      "outputHash": "d0b7e47798d19efea7bb2660e70478a02f15f45a02e9ffbf4c5cb2b33e6c8389",
       "steps": [
         {
           "conclusion": "None",
@@ -1995,7 +1989,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "741c49dc6060c3a172701fcb33ccb311fe6616e7726e25389a8f6b0f65af8430",
+      "outputHash": "74369c4fdd9f54d63c092f09544fb6ecf65e1ba26505deab9bbc76bd65f0d86e",
       "steps": [
         {
           "conclusion": "None",
@@ -2034,7 +2028,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "f8a619d2095b518924e91c4f6ee8a52f3f7bdc0fb2e1f23b486f42c203422272",
+      "outputHash": "2d101a627512abdae7d98beb044a3039e7cc2ba1a05e84864c8980b69b43cbbd",
       "steps": [
         {
           "conclusion": "None",
@@ -2073,7 +2067,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "2d430de5308b8e71f52c2ffa42f6d6bd8649e6acbb181abb7573dd9f37b8cf75",
+      "outputHash": "453ecefe179d4578717933969e6476be1d60c15b2252669a7d04c1bde32ae0ce",
       "steps": [
         {
           "conclusion": "None",
@@ -2112,7 +2106,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "47cc772584dbf4ada8b6998efae0e2fa8942f593ad1f68836f8dd542c2c79d21",
+      "outputHash": "610963adf1e65b4027bdeb696435930226ae505870518e32c0650bee7474352d",
       "steps": [
         {
           "conclusion": "None",
@@ -2151,7 +2145,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "8fe3858c3dff0bbbab01a5f2f9eaccc2df3e034d7d33dada5a8669bc31f83274",
+      "outputHash": "2c9d443029c64ec94ff5fbe31a583678fbf01afa140726a9479b62eef7fb70c3",
       "steps": [
         {
           "conclusion": "None",
@@ -2190,7 +2184,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "0245f636eb08be9c576e02efe4fc0b1c70b8ff1d3f839602aab4388ca1fb8156",
+      "outputHash": "d82a50fd958bc682f37b7cb5379b22e694e230e97848b787db5381d54adc136e",
       "steps": [
         {
           "conclusion": "None",
@@ -2231,7 +2225,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "75fc856332511281489a91ab6ea1b0571070b86f3eebdb10a2b3741aae57aa48",
+      "outputHash": "159ba3b135e9047b8c6fead2cd3aa4e41b855ae660becc5e9e4d11eef95ff817",
       "steps": [
         {
           "conclusion": "None",
@@ -2272,7 +2266,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "c5d444285ffb0bd15b44ec91d911c45b669040bed43e59e0510041657548a5e4",
+      "outputHash": "8d5692d69530b3397787b4f86c6762554e324a37051a9b576b741e1acc0ff36b",
       "steps": [
         {
           "conclusion": "None",
@@ -2313,7 +2307,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "679a0c82e2c7bcd34f268447731f560f5f422fbaa0396f34a4c0bbd4a5ed8df5",
+      "outputHash": "fbb0035f5fddcc8eba668ed6cc7285e0ceed0665c3814c53af785c3a0bb03821",
       "steps": [
         {
           "conclusion": "None",
@@ -2354,7 +2348,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "07a112211fd2969b0c85152c084ffaebde237cc43047ba0c4a74a47715c3bd00",
+      "outputHash": "64279be570128ccbc7ab108c4fde45468ddc4086109259d784076a0a4e60693a",
       "steps": [
         {
           "conclusion": "None",
@@ -2395,7 +2389,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "733d70ae7ce142611bc12a5a49827eb4685ba5a034e196c0e8a7ca4f76b5b699",
+      "outputHash": "9ea819a552a8164554e29c54509bdc5d81b188ad2fb442072770e0cb3ebc8cf3",
       "steps": [
         {
           "conclusion": "None",
@@ -2436,7 +2430,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "5a9f6391a2e5a7092ff372a22028844e58b46028c6efe84d19c89424aae997d0",
+      "outputHash": "ac1df08cb5fa98bd12fbd457ebabcf07b602fcdeafc70cc7eb21fd446d8fd841",
       "steps": [
         {
           "conclusion": "None",
@@ -2477,7 +2471,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "0eeba5a8dadd96990fbbf4b2dc76ba783d0e349f9b99659c270ab4062fefa2d1",
+      "outputHash": "d39aa7d4cf3e519440a8c7c8a3d243883d46120d54a0edcde2c7bf1363aef836",
       "steps": [
         {
           "conclusion": "None",
@@ -2518,7 +2512,7 @@
         "expected": "start from scratch",
         "predicted": "start from scratch"
       },
-      "outputHash": "a89d88faf77612b9ea89a0ec4fa48720f4b3dca137e9e5a6b6a9cde68c3172f7",
+      "outputHash": "21e03b58dd83d2954133a8576885c4b442e3c719489556b5b9e82b4de914eafb",
       "steps": [
         {
           "conclusion": "None",
@@ -2559,7 +2553,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "8a78dac838e5308e75cf0990e5a26dc15dc29b39c487200098df09d1f0ef6f03",
+      "outputHash": "83bf7eb691fc409bd95d976aefc68782aaaf4148010bf45faba84935caaaa3e0",
       "steps": [
         {
           "conclusion": "None",
@@ -2600,7 +2594,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "1d7fd2e0ecf11df037db43128f8a32c1e9b7cab18f234772cded1b6683666bf8",
+      "outputHash": "8ac42943975d5afc8487632191ad2826b4d7c81d4f733e77ea0b00bf409e6ece",
       "steps": [
         {
           "conclusion": "None",
@@ -2641,7 +2635,7 @@
         "expected": "offer placement",
         "predicted": "offer placement"
       },
-      "outputHash": "32242411d1a96d793f66f556e92cd1b92acc45ce7a3ba40ddd441c2abd4b58fb",
+      "outputHash": "ee878806162417a062e78bc1747569e3775921129c62df70a95df18b0d56be12",
       "steps": [
         {
           "conclusion": "None",
@@ -2672,6 +2666,375 @@
           "levelNote": "não sei nada de microbiologia",
           "studies": [
             "Saúde: Enfermagem"
+          ],
+          "workStatus": "student"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "offer placement",
+        "predicted": "offer placement"
+      },
+      "outputHash": "d6e80125dc3435b01d0ab2addde43a3581ce10381be82fdbf3d807af3c197c83",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "covers": true
+        },
+        "id": "en-high-school-student-ap-biology-1",
+        "language": "en",
+        "userInput": {
+          "goal": "Cell biology",
+          "goalKind": "learn",
+          "job": null,
+          "levelNote": null,
+          "studies": [
+            "Middle or high school: AP Biology"
+          ],
+          "workStatus": "student"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "offer placement",
+        "predicted": "offer placement"
+      },
+      "outputHash": "80f3e43b1f28a2a2a7c52e452aa5dfaa60c046861db384a08bad76f7a0e4307a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "covers": true
+        },
+        "id": "en-high-school-student-ap-biology-2",
+        "language": "en",
+        "userInput": {
+          "goal": "Cell biology",
+          "goalKind": "learn",
+          "job": null,
+          "levelNote": null,
+          "studies": [
+            "Middle or high school: AP Biology"
+          ],
+          "workStatus": "student"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "offer placement",
+        "predicted": "offer placement"
+      },
+      "outputHash": "696000c1497ae29e7495fa9e14b4a3f6dc0754cf7baf04cafac43d49b673d2fa",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "covers": true
+        },
+        "id": "en-high-school-student-ap-biology-3",
+        "language": "en",
+        "userInput": {
+          "goal": "Cell biology",
+          "goalKind": "learn",
+          "job": null,
+          "levelNote": null,
+          "studies": [
+            "Middle or high school: AP Biology"
+          ],
+          "workStatus": "student"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "start from scratch",
+        "predicted": "start from scratch"
+      },
+      "outputHash": "8929de35dd257bf355c0e4fc4b6b6a712fd40be695786b59e512db5e00c04418",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "covers": false
+        },
+        "id": "pt-high-school-student-unrelated-course-1",
+        "language": "pt",
+        "userInput": {
+          "goal": "Learn to code in Python",
+          "goalKind": "learn",
+          "job": null,
+          "levelNote": null,
+          "studies": [
+            "Ensino fundamental ou médio: Química"
+          ],
+          "workStatus": "student"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "start from scratch",
+        "predicted": "start from scratch"
+      },
+      "outputHash": "7004ae43bc6bebe2027d1db6423df0b640e9fa47be676f327cba579b44602733",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "covers": false
+        },
+        "id": "pt-high-school-student-unrelated-course-2",
+        "language": "pt",
+        "userInput": {
+          "goal": "Learn to code in Python",
+          "goalKind": "learn",
+          "job": null,
+          "levelNote": null,
+          "studies": [
+            "Ensino fundamental ou médio: Química"
+          ],
+          "workStatus": "student"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "start from scratch",
+        "predicted": "start from scratch"
+      },
+      "outputHash": "9a23f688900a3bdcfbe524cad95aac0c22744f079ccd93c5918a40ee96cbceb9",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "covers": false
+        },
+        "id": "pt-high-school-student-unrelated-course-3",
+        "language": "pt",
+        "userInput": {
+          "goal": "Learn to code in Python",
+          "goalKind": "learn",
+          "job": null,
+          "levelNote": null,
+          "studies": [
+            "Ensino fundamental ou médio: Química"
+          ],
+          "workStatus": "student"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "offer placement",
+        "predicted": "offer placement"
+      },
+      "outputHash": "d412681c08e8821131d379269e889e54e2ab4886135c10d4dd4ec3641eefcd94",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "covers": true
+        },
+        "id": "pt-high-school-student-physics-course-1",
+        "language": "pt",
+        "userInput": {
+          "goal": "Cinemática e as leis de Newton",
+          "goalKind": "learn",
+          "job": null,
+          "levelNote": null,
+          "studies": [
+            "Ensino fundamental ou médio: Física"
+          ],
+          "workStatus": "student"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "offer placement",
+        "predicted": "offer placement"
+      },
+      "outputHash": "ddb0ee7aab3df0538639f30b3e4c02d92ec867d94a34b95795e139c882ec77c7",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "covers": true
+        },
+        "id": "pt-high-school-student-physics-course-2",
+        "language": "pt",
+        "userInput": {
+          "goal": "Cinemática e as leis de Newton",
+          "goalKind": "learn",
+          "job": null,
+          "levelNote": null,
+          "studies": [
+            "Ensino fundamental ou médio: Física"
+          ],
+          "workStatus": "student"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "offer placement",
+        "predicted": "offer placement"
+      },
+      "outputHash": "e5b5a531b1023d1d6424776b921ae2c65a021b704d1f00f6a4ae24c0b22aad70",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "covers": true
+        },
+        "id": "pt-high-school-student-physics-course-3",
+        "language": "pt",
+        "userInput": {
+          "goal": "Cinemática e as leis de Newton",
+          "goalKind": "learn",
+          "job": null,
+          "levelNote": null,
+          "studies": [
+            "Ensino fundamental ou médio: Física"
           ],
           "workStatus": "student"
         }

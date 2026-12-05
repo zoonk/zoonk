@@ -134,7 +134,10 @@ internal class GoalSetupViewModel(
     var supportsSuggested by mutableStateOf(false)
         private set
 
-    fun profileDraft(question: ProfileQuestionView): ProfileDraft = profileDrafts[question.id] ?: ProfileDraft.from(question)
+    fun profileDraft(
+        question: ProfileQuestionView,
+        role: String?,
+    ): ProfileDraft = profileDrafts[question.id] ?: ProfileDraft.from(question, role)
 
     fun changeProfile(
         question: ProfileQuestion,

@@ -19,19 +19,22 @@ import { MAX_PROFILE_JOB_LENGTH, type ProfileAnswerInput } from "./profile-quest
 
 type WorkAnswer = Extract<ProfileAnswerInput, { question: "work" }>;
 
-/** The role a work goal uses, or the one a career change leaves; never the one it aims for. */
-function readCurrentRole(goal: Pick<Goal, "details">): string | null {
+/**
+ * Only a work goal's role is a job the learner holds: a career change's "what you do now" may be
+ * "student", and a language goal's role may be the job an interview is for.
+ */
+function readJob(goal: Pick<Goal, "details">): string | null {
   const details = isJsonObject(goal.details) ? goal.details : {};
 
-  return details.purpose === "work" || details.purpose === "careerChange"
+  return details.purpose === "work"
     ? (getString(details, "role")?.trim().slice(0, MAX_PROFILE_JOB_LENGTH) ?? null) || null
     : null;
 }
 
-/** Only what the goals say outright: a class test means school, a current role means a job. */
+/** Only what the goals say outright: a class test means school, a work goal's role means a job. */
 export function inferWorkAnswer(goals: Pick<Goal, "details">[]): WorkAnswer | null {
   const studies = goals.some((goal) => isClassTest(isJsonObject(goal.details) ? goal.details : {}));
-  const job = goals.map((goal) => readCurrentRole(goal)).find(Boolean) ?? null;
+  const job = goals.map((goal) => readJob(goal)).find(Boolean) ?? null;
 
   if (!studies && !job) {
     return null;

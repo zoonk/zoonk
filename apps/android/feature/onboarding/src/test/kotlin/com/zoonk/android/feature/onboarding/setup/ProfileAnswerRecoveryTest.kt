@@ -51,11 +51,11 @@ class ProfileAnswerRecoveryTest {
                 api.refusal = ApiException(ApiError.Network)
                 vm.answer(ProfileDraft(declined = true).onboardingInput(ProfileQuestion.WATCH, memoryEnabled = true))!!.await()
                 assertTrue(vm.saveFailed)
-                assertEquals(draft, vm.profileDraft(question))
+                assertEquals(draft, vm.profileDraft(question, null))
                 api.refusal = null
                 api.reply = { _, _ -> setupView(listOf("plan")) }
                 vm.answer(ProfileDraft(declined = true).onboardingInput(ProfileQuestion.WATCH, memoryEnabled = true))!!.await()
-                assertEquals(ProfileDraft(), vm.profileDraft(question))
+                assertEquals(ProfileDraft(), vm.profileDraft(question, null))
             } finally {
                 models.clear()
                 Dispatchers.resetMain()
@@ -92,7 +92,7 @@ class ProfileAnswerRecoveryTest {
                 vm.back()
                 vm.answer(ProfileDraft(declined = true).onboardingInput(ProfileQuestion.CONDITIONS, true))!!.await()
                 assertFalse(vm.supportsSuggested)
-                assertEquals(ProfileDraft.from(support), vm.profileDraft(support))
+                assertEquals(ProfileDraft.from(support), vm.profileDraft(support, null))
             } finally {
                 models.clear()
                 Dispatchers.resetMain()

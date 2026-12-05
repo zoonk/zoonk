@@ -209,11 +209,19 @@ data class ProfileDraft(
         }
 
     companion object {
-        fun from(question: ProfileQuestionView): ProfileDraft {
+        fun from(
+            question: ProfileQuestionView,
+            role: String? = null,
+        ): ProfileDraft {
             val tools = question.id == ProfileQuestion.TOOLS
             return ProfileDraft(
                 picks = if (question.id == ProfileQuestion.STUDIES) question.saved.studies.map { it.field } else question.saved.picks,
-                text = if (tools) "" else question.saved.text,
+                text =
+                    if (tools) {
+                        ""
+                    } else {
+                        question.saved.text.ifEmpty { profileJobPrefill(role).takeIf { question.id == ProfileQuestion.WORK }.orEmpty() }
+                    },
                 subjects = question.saved.studies.associate { it.field to it.subject.orEmpty() },
                 declined =
                     question.status == ProfileQuestionView.Status.DECLINED &&
@@ -243,6 +251,8 @@ fun splitProfileFavorites(text: String): List<String> =
         .map { it.trim() }
         .filter { it.isNotEmpty() }
         .distinctBy { it.lowercase() }
+
+fun profileJobPrefill(role: String?): String? = role?.trim()?.take(80)?.ifEmpty { null }
 
 fun suggestedSupports(conditions: List<String>): List<String> =
     conditions

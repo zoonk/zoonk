@@ -299,8 +299,9 @@ export async function createGoals(
       ? await selectNewGoals({ input, mainId, userId })
       : ((await findActiveGoalId(userId)) ?? mainId);
 
-  await saveWorkAnswerFromGoals({ goalIds: results.created, userId });
-  await Promise.all(results.created.map((id) => settleBackgroundPlacement(id)));
+  // A retried confirm finds the goals the first one made, so they settle here too.
+  await saveWorkAnswerFromGoals({ goalIds: results.ids, userId });
+  await Promise.all(results.ids.map((id) => settleBackgroundPlacement(id)));
 
   const rows = await prisma.goal.findMany({ where: { id: { in: results.ids } } });
   const goals = results.ids.flatMap((id) => rows.find((goal) => goal.id === id) ?? []);

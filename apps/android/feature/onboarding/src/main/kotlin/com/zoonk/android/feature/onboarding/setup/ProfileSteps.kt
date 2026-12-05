@@ -17,8 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.onboarding.start.text
 import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.ProfileQuestionBody
+import com.zoonk.android.feature.profile.profileJobPrefill
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.profile.profileQuestionDescription
 import com.zoonk.android.feature.profile.profileQuestionTitle
@@ -39,7 +41,8 @@ internal fun ColumnScope.ProfileStep(
 ) {
     val id = step.profileQuestion ?: return
     val question = view.profile.questions.first { it.id == id }
-    val draft = vm.profileDraft(question)
+    val role = profileJobPrefill(view.goal.details.text("role"))
+    val draft = vm.profileDraft(question, role)
     val answer = draft.submitted(question)
     val memory = view.profile.memoryEnabled
     val valid = answer.valid(id, memory)

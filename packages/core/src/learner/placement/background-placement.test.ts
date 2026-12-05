@@ -71,10 +71,13 @@ async function answerAsNurse(goalId: string) {
   await answer(goalId, { purpose: "deep", question: "purpose" });
   await answer(goalId, { level: "none", question: "level" });
   await answer(goalId, { question: "targetDate", targetDate: null });
-  await answer(goalId, { answer: { job: "ICU nurse", status: "work" }, question: "work" });
+  await answer(goalId, {
+    answer: { declined: false, job: "ICU nurse", status: "work" },
+    question: "work",
+  });
 
   await answer(goalId, {
-    answer: { studies: [{ field: "health", subject: "Nursing" }] },
+    answer: { declined: false, studies: [{ field: "health", subject: "Nursing" }] },
     question: "studies",
   });
 
@@ -132,8 +135,14 @@ describe("a background in the goal's field", () => {
 
     await answer(goalId, { purpose: "deep", question: "purpose" });
     await answer(goalId, { level: "none", question: "level" });
-    await answer(goalId, { answer: { job: null, status: "student" }, question: "work" });
-    await answer(goalId, { answer: { studies: [{ field: "school" }] }, question: "studies" });
+    await answer(goalId, {
+      answer: { declined: false, job: null, status: "student" },
+      question: "work",
+    });
+    await answer(goalId, {
+      answer: { declined: false, studies: [{ field: "school", subject: null }] },
+      question: "studies",
+    });
     await answer(goalId, { forever: false, question: "skipProfile" });
 
     const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
@@ -141,6 +150,25 @@ describe("a background in the goal's field", () => {
     expect(judgeBackgroundPlacement).not.toHaveBeenCalled();
     expect(isPlacementSkipped(goal)).toBe(true);
     await expect(plannedSteps(goalId)).resolves.not.toContain("placement");
+  });
+
+  it("reads a subject a learner in school names as background", async () => {
+    mockVerdict(true);
+    const { goalId } = await startGoal();
+
+    await answer(goalId, { purpose: "deep", question: "purpose" });
+    await answer(goalId, { level: "none", question: "level" });
+
+    await answer(goalId, {
+      answer: { declined: false, studies: [{ field: "school", subject: "AP Biology" }] },
+      question: "studies",
+    });
+
+    await answer(goalId, { forever: false, question: "skipProfile" });
+
+    expect(judgeBackgroundPlacement).toHaveBeenCalledWith(
+      expect.objectContaining({ job: null, studies: ["Middle or high school: AP Biology"] }),
+    );
   });
 
   it("asks once when the background doesn't cover the goal, and offers no test", async () => {
@@ -248,10 +276,22 @@ describe("the work answer a goal already gave", () => {
     ).resolves.toMatchObject({ profileAnswer: { job: "Cashier", status: "workAndStudy" } });
   });
 
+  it("leaves a career change's current role to the learner, since it may be what they study", async () => {
+    const { goalId, user } = await startGoal();
+
+    await answer(goalId, { purpose: "careerChange", question: "purpose" });
+    await answer(goalId, { question: "role", role: "student", targetPosition: "Nurse" });
+
+    await expect(prisma.profileAnswer.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
   it("never replaces the learner's own answer, or saves one with Memory off", async () => {
     const own = await startGoal();
 
-    await answer(own.goalId, { answer: { job: null, status: "neither" }, question: "work" });
+    await answer(own.goalId, {
+      answer: { declined: false, job: null, status: "neither" },
+      question: "work",
+    });
     await answer(own.goalId, { purpose: "work", question: "purpose" });
     await answer(own.goalId, { question: "role", role: "Pharmacist" });
 

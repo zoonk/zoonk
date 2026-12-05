@@ -11857,6 +11857,11 @@ msgid "Add"
 msgstr "Adicionar"
 
 #: src/profile-questions/profile-chip-bodies.tsx
+msgctxt "3o2Lj7"
+msgid "From your earlier answer"
+msgstr "Da sua resposta anterior"
+
+#: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "6LTpuU"
 msgid "Your job (optional)"
 msgstr "Sua profissão (opcional)"

@@ -220,4 +220,20 @@ export const TEST_CASES: BackgroundCase[] = [
     studies: ["Saúde: Enfermagem"],
     workStatus: "student",
   }),
+  backgroundCase({
+    covers: true,
+    goal: "Cinemática e as leis de Newton",
+    id: "pt-high-school-student-physics-course",
+    language: "pt",
+    studies: ["Ensino fundamental ou médio: Física"],
+    workStatus: "student",
+  }),
+  backgroundCase({
+    covers: false,
+    goal: "Learn to code in Python",
+    id: "pt-high-school-student-unrelated-course",
+    language: "pt",
+    studies: ["Ensino fundamental ou médio: Química"],
+    workStatus: "student",
+  }),
 ];

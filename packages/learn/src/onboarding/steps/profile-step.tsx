@@ -7,6 +7,7 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getString } from "@zoonk/utils/json";
 import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
@@ -16,6 +17,7 @@ import {
   type ProfileDraft,
   declineProfileQuestion,
   getPrecheckedSupports,
+  getProfileJobPrefill,
   toProfileDraft,
   toProfileInput,
   withPrecheckedSupports,
@@ -30,9 +32,11 @@ import { getProfileProgress } from "../_utils/setup-progress";
 import { StepForm } from "./step-form";
 
 function initialDraft({
+  jobPrefill,
   precheck,
   question,
 }: {
+  jobPrefill: string | null;
   precheck: readonly string[];
   question: ProfileQuestionView;
 }): ProfileDraft {
@@ -40,6 +44,10 @@ function initialDraft({
 
   if (question.status !== null) {
     return draft;
+  }
+
+  if (question.id === "work" && jobPrefill) {
+    return { ...draft, text: jobPrefill };
   }
 
   if (question.id === "learningSupport" && precheck.length > 0) {
@@ -92,6 +100,7 @@ function LessonOffer({ answer, href }: { answer: (() => Promise<boolean>) | null
 }
 
 function ProfileStep({
+  jobPrefill,
   lessonHref,
   memoryEnabled,
   onAnswer,
@@ -100,6 +109,7 @@ function ProfileStep({
   precheck,
   question,
 }: {
+  jobPrefill: string | null;
   /** Set while the first lesson is ready to open. */
   lessonHref: string | null;
   memoryEnabled: boolean;
@@ -114,7 +124,7 @@ function ProfileStep({
   const title = useProfileQuestionTitle(question.id);
   const description = useProfileQuestionDescription(question.id, "onboarding");
 
-  const [draft, setDraft] = useState(() => initialDraft({ precheck, question }));
+  const [draft, setDraft] = useState(() => initialDraft({ jobPrefill, precheck, question }));
   const input = toProfileInput({ draft, from: "onboarding", memoryEnabled, question });
 
   const send = () => {
@@ -147,6 +157,7 @@ function ProfileStep({
       <ProfileQuestionBody
         draft={draft}
         from="onboarding"
+        jobPrefill={jobPrefill}
         label={title}
         memoryEnabled={memoryEnabled}
         onChange={setDraft}
@@ -199,6 +210,7 @@ export function ProfileStepScreen({
     question &&
     progress && (
       <ProfileStep
+        jobPrefill={getProfileJobPrefill(getString(view.goal.details, "role"))}
         lessonHref={lessonHref}
         memoryEnabled={view.profile.memoryEnabled}
         onAnswer={onAnswer}

@@ -25,7 +25,7 @@ type Evidence = {
   workStatus: "neither" | "student" | "work" | "workAndStudy" | null;
 };
 
-/** A status alone ("I work", "I'm a student") or school names no field, so it can't cover a goal. */
+/** A status alone ("I work", "I'm a student") or school with no subject names no field. */
 export function readBackgroundEvidence({
   locale,
   state,
@@ -47,7 +47,7 @@ export function readBackgroundEvidence({
   const studies =
     studied.question === "studies" && !studied.answer.declined
       ? studied.answer.studies.flatMap(({ field, subject }) => {
-          if (field === "school" || (field === "other" && !subject)) {
+          if ((field === "school" || field === "other") && !subject) {
             return [];
           }
 
