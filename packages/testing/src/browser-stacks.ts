@@ -7,7 +7,6 @@ const INSTALL_TIMEOUT_MS = 180_000;
 const BUDGET_MS = 360_000;
 const MAX_OUTPUT_BYTES = 67_108_864;
 
-/** Each thread's name, state, wait channel and kernel stack, reading `/proc` as root. */
 const THREADS_SCRIPT = String.raw`for t in /proc/"$1"/task/*; do echo "== thread $(basename "$t") $(cat "$t/comm") $(grep State: "$t/status") wchan=$(cat "$t/wchan")"; cat "$t/stack"; done`;
 
 function textOf(value: unknown) {
@@ -77,9 +76,14 @@ function hasGdb() {
   }
 }
 
+/** Only on CI: a stall on a developer's machine never installs packages there. */
 function installGdb() {
   if (hasGdb()) {
     return "gdb already installed";
+  }
+
+  if (!process.env.CI) {
+    return "gdb isn't installed";
   }
 
   return run(
@@ -117,11 +121,14 @@ export function writeBrowserStacks(folder: string) {
     .map((pid) => ({ args: readProc(`/proc/${pid}/cmdline`).replaceAll("\0", " "), pid }))
     .filter(({ args }) => /chrom/iu.test(args));
 
+  const binary = browsers[0]?.args.split(" ")[0] ?? "chrome";
+
   writeFileSync(
     join(folder, "processes.txt"),
     [
       run("uptime", []),
       run("free", ["-m"]),
+      run("sh", ["-c", '"$1" --version; readelf -n "$1"', "sh", binary]),
       run("ps", [
         "-o",
         "pid,ppid,stat,pcpu,rss,etime,args",
@@ -134,6 +141,10 @@ export function writeBrowserStacks(folder: string) {
   const installed = installGdb();
 
   for (const { args, pid } of browsers) {
+    if (Date.now() >= deadline) {
+      break;
+    }
+
     const type = processType(args);
 
     const parts = [
@@ -149,7 +160,7 @@ export function writeBrowserStacks(folder: string) {
       threadsOf(pid),
     ];
 
-    if (type === "renderer" && Date.now() < deadline) {
+    if (type === "renderer") {
       parts.push(
         "# gdb",
         installed,
@@ -166,6 +177,9 @@ export function writeBrowserStacks(folder: string) {
           "info threads",
           "-ex",
           "thread apply all bt 60",
+          // Chrome's frames don't unwind, so the main thread's raw stack keeps its return addresses.
+          "-ex",
+          "thread apply 1 x/1024gx $sp",
           "-ex",
           "info sharedlibrary",
         ]),
