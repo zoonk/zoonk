@@ -135,8 +135,9 @@ struct TestOutScreen: View {
         id: "testOut:\(chapterId)"),
       goalID: chapter?.goalId ?? goalId,
       openingSound: !resultWasRecorded
-    ) { next in
-      resultPage(result, next: next)
+    ) { page in
+      resultPage(result, next: page.next)
+        .taskProgressBar(page.dots)
     } wayOn: {
       continueButton
     }

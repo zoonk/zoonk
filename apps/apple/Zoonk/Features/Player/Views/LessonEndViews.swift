@@ -59,15 +59,16 @@ struct LessonCompletionView: View {
           chapter: completion.summary?.finishedChapter.map { ($0.chapterId, $0.title) },
           id: "lesson:\(lesson?.id ?? "")"),
         goalID: completion.summary?.finishedChapter?.goalId, soundsOverride: soundsEnabled
-      ) { next in
+      ) { page in
         ending.content(completion, correct, answered)
           .bottomBar {
-            if let next {
+            if let next = page.next {
               ResultContinueButton(action: next)
             } else {
               endingDone(ending)
             }
           }
+          .taskProgressBar(page.dots)
       } wayOn: {
         PracticeMainButton(
           title: LocalizedStringResource("Done", table: "Player"), action: ending.done)
