@@ -30,26 +30,41 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.TrackVisibleWait
+import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
+import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.tutor.TutorGreeting
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.rememberGoalExamples
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.api.models.BuddyStatus
 
 /**
- * Main's buddy without a goal to tutor: it offers to plan one. An example fills the box; only the
- * learner's own send starts it, and a goal from search ([ask]) waits there the same way.
+ * Main's buddy without a goal to tutor: it offers to plan one. An example fills the box, and a goal from search ([ask])
+ * waits there the same way; only the learner's own send reads the words, and goal setup opens on the draft it saved,
+ * already reading them.
  */
 @Composable
 internal fun BuddyGoalStart(
     status: BuddyStatus,
     ask: String?,
+    app: AppContainer,
     navigator: AppNavigator,
 ) {
+    val sender = viewModel { GoalSenderViewModel(app.onboarding, app.analytics) }
+    VisitOf(sender.visit)
+    ActOn(sender.sent) { navigator.open(AppRoute.StartGoal(draftId = it)) }
+    if (sender.isSending) TrackVisibleWait("understanding", "curriculum", attemptId = sender.attemptId)
+    val language = currentLocale().language
     val look = status.look()
     val name = buddyName(look.kind, status.buddy.name)
     val goal = androidx.compose.runtime.key(ask) { rememberTextFieldState(ask.orEmpty()) }
@@ -74,9 +89,16 @@ internal fun BuddyGoalStart(
                 }
                 GoalBox(
                     state = goal,
-                    onSubmit = { navigator.open(AppRoute.StartGoal(goal = it)) },
+                    onSubmit = { sender.send(it, language) },
+                    isSubmitting = sender.isSending,
                     placeholder = stringResource(R.string.buddy_page_goal_placeholder),
                     hiddenLabel = stringResource(R.string.buddy_page_goal_label),
+                )
+                GoalErrorAlert(
+                    sender.error,
+                    onCreateAccount = { navigator.open(AppRoute.Login) },
+                    onOpenPlan = { navigator.open(AppRoute.Plan()) },
+                    onSubscribe = { navigator.open(AppRoute.Subscription) },
                 )
             }
         }
