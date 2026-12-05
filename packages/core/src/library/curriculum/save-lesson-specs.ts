@@ -5,6 +5,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
+import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { getChapterCacheTags, getLessonOutlineCacheTags } from "../chapters/chapter-cache-tags";
@@ -156,7 +157,6 @@ export async function saveLessonSpecs({
     select: {
       homeChapter: { select: { homeCourse: { select: { id: true, title: true } } } },
       level: true,
-      title: true,
     },
     where: { id: lessonId },
   });
@@ -222,12 +222,7 @@ export async function saveLessonSpecs({
         throw new SpecClaimLostError();
       }
 
-      if (first.title !== lesson.title) {
-        await tx.planItem.updateMany({
-          data: { titleSnapshot: first.title },
-          where: { lessonId, status: "todo" },
-        });
-      }
+      await retitleLessonPlanItems(tx, { lessonId, title: first.title });
     }),
   );
 

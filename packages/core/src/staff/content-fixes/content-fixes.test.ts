@@ -372,12 +372,27 @@ describe(approveContentFixes, () => {
     });
   });
 
-  it("marks dependent plans when an approved fix renames their lesson", async () => {
+  it("marks dependent plans when an approved fix renames their lesson, and retitles its items to do", async () => {
     const { lesson } = await publishedLesson();
     const learner = await userFixture();
     const goal = await goalFixture({ userId: learner.id });
     const plan = await planFixture({ goalId: goal.id });
-    await planItemFixture({ lessonId: lesson.id, planId: plan.id });
+
+    const todo = await planItemFixture({
+      lessonId: lesson.id,
+      planId: plan.id,
+      position: 0,
+      titleSnapshot: lesson.title,
+    });
+
+    const done = await planItemFixture({
+      lessonId: lesson.id,
+      planId: plan.id,
+      position: 1,
+      status: "done",
+      titleSnapshot: lesson.title,
+    });
+
     await signInProposer();
 
     const fix = await proposeFix({
@@ -395,6 +410,15 @@ describe(approveContentFixes, () => {
       inputVersion: plan.inputVersion,
       sourceVersion: plan.sourceVersion + 1,
     });
+
+    const items = await prisma.planItem.findMany({ where: { id: { in: [todo.id, done.id] } } });
+
+    expect(new Map(items.map((item) => [item.id, item.titleSnapshot]))).toStrictEqual(
+      new Map([
+        [todo.id, "Fixed lesson title"],
+        [done.id, lesson.title],
+      ]),
+    );
   });
 
   it("ends stale and writes nothing when the content changed after the proposal", async () => {
