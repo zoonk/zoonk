@@ -14221,6 +14221,21 @@
           }
         }
       }
+    },
+    "Close" : {
+      "comment" : "Closes a lesson's map shown full screen"
+    },
+    "Enlarge map" : {
+      "comment" : "Opens a lesson's map full screen"
+    },
+    "Fit to screen" : {
+      "comment" : "Shows a lesson's whole map again after zooming"
+    },
+    "Zoom in" : {
+      "comment" : "Zooms into a lesson's map"
+    },
+    "Zoom out" : {
+      "comment" : "Zooms out of a lesson's map"
     }
   },
   "version" : "1.0"
