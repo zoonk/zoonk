@@ -267,13 +267,14 @@ private struct WritingNextStepSection: View {
               localized: "This answer is too short to grade. Add more and send it again.",
               table: "Essay"))
         case .zero(let text, let zeroKind):
-          let copy = zeroKind.map(Self.zeroCopy)
-          card(
-            title: copy?.title
-              ?? String(localized: "Answer the question asked", table: "Essay"),
-            text: copy?.text
-              ?? (text.isEmpty
-                ? String(localized: "Rewrite it following the rule above.", table: "Essay") : text))
+          if let zeroKind {
+            card(title: Self.zeroTitle(zeroKind))
+          } else {
+            card(
+              title: String(localized: "Answer the question asked", table: "Essay"),
+              text: text.isEmpty
+                ? String(localized: "Rewrite it following the rule above.", table: "Essay") : text)
+          }
         case .criterion(let title, let text, let quote, let example):
           card(
             title: title
@@ -287,7 +288,9 @@ private struct WritingNextStepSection: View {
   }
 
   @ViewBuilder
-  private func card(title: String, text: String, quote: String? = nil, example: String? = nil)
+  private func card(
+    title: String, text: String? = nil, quote: String? = nil, example: String? = nil
+  )
     -> some View
   {
     PageHeader(
@@ -299,8 +302,10 @@ private struct WritingNextStepSection: View {
         QuotedPassage(quote, accent: .warning)
       }
 
-      Text(text)
-        .typeStyle(.reading)
+      if let text {
+        Text(text)
+          .typeStyle(.reading)
+      }
 
       if let example {
         Text("For example: \(example)", tableName: "Essay", comment: "A rewrite example")
@@ -324,56 +329,30 @@ private struct WritingNextStepSection: View {
         localized: "Graders stop at the line limit, so the rest isn't read.", table: "Essay")
   }
 
-  /// A zeroed answer's step, by the rule it broke. The notice's rule shows above it, so this says
-  /// what to do, never why it scored zero.
-  private static func zeroCopy(_ kind: WritingResult.ZeroKind) -> (title: String, text: String) {
+  /// A zeroed answer's step, by the rule it broke: the notice's rule shows above it, so the step is
+  /// the one action, with no line restating it (main's `useZeroStepCopy`).
+  private static func zeroTitle(_ kind: WritingResult.ZeroKind) -> String {
     switch kind {
     case .blank:
-      (
-        String(localized: "Write an answer", table: "Essay"),
-        String(localized: "Start with the points the question asks for.", table: "Essay")
-      )
+      String(localized: "Write an answer", table: "Essay")
     case .offTopic:
-      (
-        String(localized: "Answer the question asked", table: "Essay"),
-        String(localized: "Reread the question and write about what it asks.", table: "Essay")
-      )
+      String(localized: "Answer the question asked", table: "Essay")
     case .wrongForm:
-      (
-        String(
-          localized: "Write it in the form asked", table: "Essay",
-          comment:
-            "The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked."
-        ),
-        String(
-          localized: "Check what kind of text the question asks for, and write that.",
-          table: "Essay")
+      String(
+        localized: "Write it in the form asked", table: "Essay",
+        comment:
+          "The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked."
       )
     case .tooFewLines:
-      (
-        String(
-          localized: "Reach the minimum length", table: "Essay",
-          comment:
-            "The next step of a written answer zeroed for being shorter than the exam's minimum number of lines."
-        ),
-        String(
-          localized: "Develop each point the question asks for until you reach it.",
-          table: "Essay")
+      String(
+        localized: "Reach the minimum length", table: "Essay",
+        comment:
+          "The next step of a written answer zeroed for being shorter than the exam's minimum number of lines."
       )
     case .copiedSupport:
-      (
-        String(localized: "Use your own words", table: "Essay"),
-        String(
-          localized: "Take the support text as a starting point, not as your answer.",
-          table: "Essay")
-      )
+      String(localized: "Use your own words", table: "Essay")
     case .identification:
-      (
-        String(localized: "Leave out anything that identifies you", table: "Essay"),
-        String(
-          localized: "Remove names, signatures and marks that aren't part of the answer.",
-          table: "Essay")
-      )
+      String(localized: "Leave out anything that identifies you", table: "Essay")
     }
   }
 }
