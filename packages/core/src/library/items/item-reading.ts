@@ -5,6 +5,9 @@ import { segmentWords } from "@zoonk/utils/string";
 const LENGTH_HEADROOM = 1.25;
 const MAX_SETUP_LENGTH = Math.ceil(SCREEN_CHARACTERS * LENGTH_HEADROOM);
 const MAX_OPTION_LENGTH = Math.ceil(OPTION_CHARACTERS * LENGTH_HEADROOM);
+/** The whole screen: a setup at its target and a usual set of options at theirs. */
+const USUAL_OPTION_COUNT = 4;
+const MAX_TOTAL_LENGTH = SCREEN_CHARACTERS + USUAL_OPTION_COUNT * OPTION_CHARACTERS;
 
 /** The right option reads as the answer when it runs this much longer than every wrong one. */
 const LONE_LONG_RATIO = 1.4;
@@ -43,10 +46,14 @@ export function isLightQuestion(content: unknown): boolean {
     countGraphemes(content.question) +
     countGraphemes(content.statement);
 
+  const options = readOptions(content).map((option) => countGraphemes(option.text));
+  const total = options.reduce((sum, length) => sum + length, setup);
+
   return (
     setup > 0 &&
     setup <= MAX_SETUP_LENGTH &&
-    readOptions(content).every((option) => countGraphemes(option.text) <= MAX_OPTION_LENGTH)
+    total <= MAX_TOTAL_LENGTH &&
+    options.every((length) => length <= MAX_OPTION_LENGTH)
   );
 }
 
@@ -98,9 +105,10 @@ export function findReadingTells({
   forLearning: boolean;
 }): string[] {
   const options = readOptions(content);
+  const fixedOrder = isJsonObject(content) && content.fixedOrder === true;
 
   return [
-    ...(isLoneLongAnswer(options) ? ["The right option is the only long one."] : []),
+    ...(!fixedOrder && isLoneLongAnswer(options) ? ["The right option is the only long one."] : []),
     ...(forLearning && !isLightQuestion(content) ? ["It takes more than a glance to read."] : []),
     ...(forLearning && isCopiedSentence(options)
       ? ["The options repeat one long sentence with a detail changed."]

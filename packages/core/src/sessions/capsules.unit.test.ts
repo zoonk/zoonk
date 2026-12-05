@@ -83,6 +83,19 @@ describe(pickCapsuleItems, () => {
     ).toStrictEqual({ format: "rapidFire", itemIds: ["long"] });
   });
 
+  it("fills a round with short questions from any skill before a long one", () => {
+    const long = {
+      ...item("long", "b"),
+      content: { context: "A".repeat(600), options: [{ text: "Yes" }], question: "Why?" },
+    };
+
+    const candidates = [item("short1", "a"), item("short2", "a"), item("short3", "a"), long];
+
+    expect(
+      pickCapsuleItems({ candidates, netScoring: false, skillIds: ["a", "b"] }).itemIds,
+    ).toStrictEqual(["short1", "short2", "short3"]);
+  });
+
   it("takes one question per skill in turn, least recently answered first, up to three", () => {
     const candidates = [
       item("a-old", "a", "multipleChoice", "2026-09-01T10:00:00Z"),

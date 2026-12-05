@@ -141,15 +141,18 @@ export function pickCapsuleItems({
 
   const orderedSkills = [first.skillId, ...skillIds.filter((skillId) => skillId !== first.skillId)];
 
-  const perSkill = orderedSkills.map((skillId) =>
-    usable.filter((item) => item.skillId === skillId),
-  );
+  const takeInTurn = (items: readonly CapsuleItemCandidate[]) =>
+    interleave(orderedSkills.map((skillId) => items.filter((item) => item.skillId === skillId)));
+
+  // A long question joins the round only when too few short ones are left to fill it.
+  const inTurn = [
+    ...takeInTurn(usable.filter((item) => isLight(item))),
+    ...takeInTurn(usable.filter((item) => !isLight(item))),
+  ];
 
   return {
     format: firstStatement ? "swipe" : "rapidFire",
-    itemIds: interleave(perSkill)
-      .slice(0, CAPSULE_QUESTIONS)
-      .map((item) => item.id),
+    itemIds: inTurn.slice(0, CAPSULE_QUESTIONS).map((item) => item.id),
   };
 }
 

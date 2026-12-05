@@ -35,6 +35,13 @@ describe(isLightQuestion, () => {
       }),
     ).toBe(false);
 
+    expect(
+      isLightQuestion({
+        options: Array.from({ length: 5 }, () => ({ text: "B".repeat(60) })),
+        question: "C".repeat(250),
+      }),
+    ).toBe(false);
+
     expect(isLightQuestion(null)).toBe(false);
   });
 });
@@ -63,6 +70,27 @@ describe(findReadingTells, () => {
         forLearning: false,
       }),
     ).toStrictEqual(["The right option is the only long one."]);
+  });
+
+  it("leaves an exam's fixed answer list alone", () => {
+    expect(
+      findReadingTells({
+        content: {
+          fixedOrder: true,
+          options: [
+            { isCorrect: false, text: "Quantity A is greater" },
+            { isCorrect: false, text: "Quantity B is greater" },
+            { isCorrect: false, text: "The two quantities are equal" },
+            {
+              isCorrect: true,
+              text: "The relationship cannot be determined from the information given",
+            },
+          ],
+          question: "Compare the quantities.",
+        },
+        forLearning: false,
+      }),
+    ).toStrictEqual([]);
   });
 
   it("flags options that copy one long message with a detail changed, only in practice", () => {
