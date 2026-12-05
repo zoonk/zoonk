@@ -57,10 +57,17 @@ function toLatinLetter(text: string, index: number): string {
   return shoutedWord ? latin.toUpperCase() : latin.charAt(0).toUpperCase() + latin.slice(1);
 }
 
+const CYRILLIC_LETTER = /\p{Script=Cyrillic}/gu;
+
+/** The first `end` characters of `text` in Latin, each cased by the letters around it in `text`. */
+function toSerbianLatinUntil(text: string, end: number): string {
+  return text
+    .slice(0, end)
+    .replaceAll(CYRILLIC_LETTER, (_char, index: number) => toLatinLetter(text, index));
+}
+
 export function toSerbianLatin(text: string): string {
-  return text.replaceAll(/\p{Script=Cyrillic}/gu, (_char, index: number) =>
-    toLatinLetter(text, index),
-  );
+  return toSerbianLatinUntil(text, text.length);
 }
 
 /**
@@ -70,8 +77,8 @@ export function toSerbianLatin(text: string): string {
  */
 const CONVERTIBLE_SCRIPTS: Record<
   string,
-  { convert: (text: string) => string; other: ReadingScript; stored: ReadingScript }
-> = { sr: { convert: toSerbianLatin, other: "Latn", stored: "Cyrl" } };
+  { convert: (text: string, end: number) => string; other: ReadingScript; stored: ReadingScript }
+> = { sr: { convert: toSerbianLatinUntil, other: "Latn", stored: "Cyrl" } };
 
 function getBase(language: string): string {
   return language.toLowerCase().split(/[-_]/u)[0] ?? "";
@@ -107,5 +114,77 @@ export function inReadingScript({
     return text;
   }
 
-  return scripts.convert(text);
+  return scripts.convert(text, text.length);
+}
+
+const ENDS_WITH_CYRILLIC = /\p{Script=Cyrillic}$/u;
+
+/**
+ * `inReadingScript` for text that arrives in pieces, such as a streamed reply. A letter waits for
+ * the next one, since a capital digraph is written by the letter after it: "Љу" is "Lju", "ЉУ" is
+ * "LJU". `end` sends what's left once the text is complete.
+ */
+export function createReadingScriptReplacer({
+  language,
+  script,
+}: {
+  language: string;
+  script: ReadingScript | null;
+}): { end: () => string; push: (piece: string) => string } {
+  const scripts = CONVERTIBLE_SCRIPTS[getBase(language)];
+
+  if (!scripts || !script || script === scripts.stored) {
+    return { end: () => "", push: (piece) => piece };
+  }
+
+  const { convert } = scripts;
+  let text = "";
+  let sentLength = 0;
+
+  const send = (settled: number) => {
+    const converted = convert(text, settled);
+    const piece = converted.slice(sentLength);
+    sentLength = converted.length;
+    return piece;
+  };
+
+  return {
+    end: () => send(text.length),
+    push: (piece) => {
+      text += piece;
+      return send(ENDS_WITH_CYRILLIC.test(text) ? text.length - 1 : text.length);
+    },
+  };
+}
+
+export type ScriptChoice = {
+  code: ReadingScript;
+  /** In the learner's language, as CLDR names it. */
+  name: string;
+  /** "Hello" in the language, written in this script. */
+  sample: string;
+};
+
+const SAMPLES: Record<string, string> = { sr: "Здраво" };
+
+function capitalize(name: string): string {
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/** The scripts a learner can read the language in, the stored one first; empty for one script. */
+export function getScriptChoices({
+  language,
+  userLanguage,
+}: {
+  language: string;
+  userLanguage: string;
+}): ScriptChoice[] {
+  const names = new Intl.DisplayNames([userLanguage], { type: "script" });
+  const sample = SAMPLES[getBase(language)] ?? "";
+
+  return getReadingScripts(language).map((code) => ({
+    code,
+    name: capitalize(names.of(code) ?? code),
+    sample: inReadingScript({ language, script: code, text: sample }),
+  }));
 }

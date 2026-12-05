@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { SUPPORTED_LOCALES } from "./locale";
 import {
+  createReadingScriptReplacer,
   getReadingScripts,
+  getScriptChoices,
   getStoredScript,
   inReadingScript,
   isReadingScriptOf,
@@ -52,5 +55,48 @@ describe(inReadingScript, () => {
 
   it("never converts another language's Cyrillic", () => {
     expect(inReadingScript({ language: "ru", script: "Latn", text: "Привет" })).toBe("Привет");
+  });
+});
+
+describe(getScriptChoices, () => {
+  it("names each script in the learner's language with a greeting written in it", () => {
+    expect(getScriptChoices({ language: "sr", userLanguage: "en" })).toStrictEqual([
+      { code: "Cyrl", name: "Cyrillic", sample: "Здраво" },
+      { code: "Latn", name: "Latin", sample: "Zdravo" },
+    ]);
+  });
+
+  it("offers nothing for a language written one way", () => {
+    expect(getScriptChoices({ language: "ru", userLanguage: "en" })).toStrictEqual([]);
+  });
+});
+
+describe("learner languages", () => {
+  it("are never read in two scripts, so converting a read never touches their text", () => {
+    expect(SUPPORTED_LOCALES.filter((locale) => getStoredScript(locale) !== null)).toStrictEqual(
+      [],
+    );
+  });
+});
+
+function streamed(pieces: string[], script: "Cyrl" | "Latn"): string[] {
+  const replacer = createReadingScriptReplacer({ language: "sr", script });
+  return [...pieces.map((piece) => replacer.push(piece)), replacer.end()];
+}
+
+describe(createReadingScriptReplacer, () => {
+  it("writes a capital digraph by the letter after it, even across pieces", () => {
+    expect(streamed(["Љ", "убљана и Љ", "У", "Б"], "Latn").join("")).toBe("Ljubljana i LJUB");
+  });
+
+  it("streams the same text the whole reply converts to", () => {
+    const reply = "Добар дан! ЏЕП, Њујорк, ђак.";
+    const pieces = reply.split("");
+
+    expect(streamed(pieces, "Latn").join("")).toBe(toSerbianLatin(reply));
+  });
+
+  it("passes text through for a reader of the stored script", () => {
+    expect(streamed(["Добар ", "дан"], "Cyrl")).toStrictEqual(["Добар ", "дан", ""]);
   });
 });

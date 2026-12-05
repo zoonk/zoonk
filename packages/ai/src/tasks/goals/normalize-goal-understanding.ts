@@ -84,6 +84,7 @@ function cleanCountry(code: string | null): string | undefined {
   return upper && isCountryCode(upper) ? upper : undefined;
 }
 
+/** A script the learner named (`sr-Latn`) stays in the tag, so creating the goal saves it. */
 function cleanTargetLanguage({
   code,
   kind,
@@ -97,8 +98,12 @@ function cleanTargetLanguage({
     return {};
   }
 
-  const { targetLanguage, targetRegion } = splitTargetLanguage(tag);
-  return { targetLanguage, targetRegion: (kind === "language" && targetRegion) || undefined };
+  const { readingScript, targetLanguage, targetRegion } = splitTargetLanguage(tag);
+
+  return {
+    targetLanguage: readingScript ? `${targetLanguage}-${readingScript}` : targetLanguage,
+    targetRegion: (kind === "language" && targetRegion) || undefined,
+  };
 }
 
 const MONTHS_PER_YEAR = 12;
