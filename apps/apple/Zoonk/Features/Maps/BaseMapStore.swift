@@ -1,4 +1,5 @@
 import Foundation
+import HTTPTypes
 import Observation
 import Synchronization
 
@@ -63,9 +64,10 @@ struct BaseMapAPI: Sendable {
     let saved = savedMap(id)
 
     do {
-      let output = try await clients.perform(token: nil) {
-        try await $0.getBaseMap(
-          path: .init(baseMapId: id), headers: .init(ifNoneMatch: saved?.etag))
+      let output = try await clients.perform(
+        token: nil, headers: saved?.etag.map { [.ifNoneMatch: $0] } ?? [:]
+      ) {
+        try await $0.getBaseMap(path: .init(baseMapId: id))
       }
 
       switch output {

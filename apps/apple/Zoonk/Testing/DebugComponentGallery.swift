@@ -248,7 +248,7 @@
     @Environment(BaseMapStore.self) private var maps: BaseMapStore?
 
     private static let missing: LessonMapVisual = {
-      let map = DebugLessonMaps.population
+      let map = DebugLessonMaps.literacyByRegion
       return LessonMapVisual(
         title: map.title, baseMapId: "missing-map", scale: map.scale, unit: map.unit,
         classes: map.classes, source: map.source)

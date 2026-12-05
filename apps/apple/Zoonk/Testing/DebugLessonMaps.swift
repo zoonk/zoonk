@@ -163,32 +163,31 @@
       }
       """#)
 
-    static let population = map(
+    /// The shared `brazilRegionsMapFixture` in `packages/testing`.
+    static let literacyByRegion = map(
       #"""
       {
         "kind": "map",
-        "title": "População por região, 2022 (milhões de pessoas)",
+        "title": "Analfabetismo de 15 anos ou mais, 2022",
         "baseMapId": "brazil-regions",
         "scale": "ranges",
-        "unit": "mi",
+        "unit": "%",
         "source": "IBGE, Censo 2022",
         "classes": [
-          {"label": "Até 20 milhões", "upTo": 20, "regions": [
-            {"id": "BR-N", "name": "Norte", "value": 17.3},
-            {"id": "BR-CO", "name": "Centro-Oeste", "value": 16.3}
+          {"label": "Até 6%", "upTo": 6, "regions": [
+            {"id": "BR-CO", "name": "Centro-Oeste", "value": 4.2},
+            {"id": "BR-SE", "name": "Sudeste", "value": 2.9},
+            {"id": "BR-S", "name": "Sul", "value": 2.8}
           ]},
-          {"label": "Mais de 20 a 50 milhões", "upTo": 50, "regions": [
-            {"id": "BR-S", "name": "Sul", "value": 29.9}
-          ]},
-          {"label": "Mais de 50 milhões", "upTo": null, "regions": [
-            {"id": "BR-NE", "name": "Nordeste", "value": 54.6},
-            {"id": "BR-SE", "name": "Sudeste", "value": 84.8}
+          {"label": "Mais de 6%", "upTo": null, "regions": [
+            {"id": "BR-NE", "name": "Nordeste", "value": 11.7},
+            {"id": "BR-N", "name": "Norte", "value": 6.4}
           ]}
         ]
       }
       """#)
 
-    static let all = [literacy, humanDevelopment, timeZones, population]
+    static let all = [literacy, humanDevelopment, timeZones, literacyByRegion]
 
     private static func map(_ json: String) -> LessonMapVisual {
       do {

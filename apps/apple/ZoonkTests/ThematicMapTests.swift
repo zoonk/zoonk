@@ -3,7 +3,7 @@ import XCTest
 
 @testable import Zoonk
 
-final class LessonMapTests: XCTestCase {
+final class ThematicMapTests: XCTestCase {
   func testATapOnARegionPicksItAndATinyRegionCountsWithinReach() throws {
     let map = try geometry()
     let frame = CGAffineTransform.identity

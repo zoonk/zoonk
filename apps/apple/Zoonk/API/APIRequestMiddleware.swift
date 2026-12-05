@@ -133,6 +133,28 @@ struct ExplicitNullMiddleware: ClientMiddleware {
   }
 }
 
+/// For a header the generated client would percent-encode, such as an ETag's quotes.
+struct HeaderFieldsMiddleware: ClientMiddleware {
+  let fields: HTTPFields
+
+  func intercept(
+    _ request: HTTPRequest,
+    body: HTTPBody?,
+    baseURL: URL,
+    operationID: String,
+    next:
+      @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    var request = request
+
+    for field in fields {
+      request.headerFields[field.name] = field.value
+    }
+
+    return try await next(request, body, baseURL)
+  }
+}
+
 /// For a body the generated types can't encode, such as a nested `null`.
 struct JSONBodyMiddleware: ClientMiddleware {
   let body: Data

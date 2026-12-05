@@ -21,6 +21,7 @@ struct LessonMapFigure: View {
       HStack(alignment: .top, spacing: 12) {
         Text(map.title)
           .typeStyle(.body.weight(.semibold))
+          .balancedLines()
           .frame(maxWidth: .infinity, alignment: .leading)
 
         if geometry != nil {
@@ -355,11 +356,13 @@ struct LessonMapLegend: View {
 struct LessonMapSwatch: View {
   let color: Color
 
+  @ScaledMetric(relativeTo: .caption) private var side = 14.0
+
   var body: some View {
     RoundedRectangle(cornerRadius: 3, style: .continuous)
       .fill(color)
       .strokeBorder(Color.primary.opacity(0.1))
-      .frame(width: 14, height: 14)
+      .frame(width: side, height: side)
       .accessibilityHidden(true)
   }
 }
@@ -471,8 +474,9 @@ private struct LessonMapEnlarged: View {
         GeometryReader { proxy in
           let size = proxy.size
           let shownZoom = min(max(zoom * pinch, 1), Self.maxZoom)
-          let shownOffset = CGSize(
-            width: offset.width + drag.width, height: offset.height + drag.height)
+          let shownOffset = Self.bounded(
+            CGSize(width: offset.width + drag.width, height: offset.height + drag.height),
+            crop: crop, in: size, zoom: shownZoom)
           let transform = { (canvas: CGSize) in
             Self.transform(crop: crop, in: canvas, zoom: shownZoom, offset: shownOffset)
           }
@@ -490,8 +494,11 @@ private struct LessonMapEnlarged: View {
                 with: DragGesture(minimumDistance: 4)
                   .updating($drag) { value, state, _ in state = value.translation }
                   .onEnded { value in
-                    offset.width += value.translation.width
-                    offset.height += value.translation.height
+                    offset = Self.bounded(
+                      CGSize(
+                        width: offset.width + value.translation.width,
+                        height: offset.height + value.translation.height),
+                      crop: crop, in: size, zoom: zoom)
                   })
           )
           .onTapGesture { point in
@@ -587,6 +594,20 @@ private struct LessonMapEnlarged: View {
     if zoom == 1 {
       offset = .zero
     }
+  }
+
+  /// Keeps the map's middle on the screen, so it can't be dragged away.
+  private static func bounded(_ offset: CGSize, crop: CGRect, in canvas: CGSize, zoom: Double)
+    -> CGSize
+  {
+    let fit = min(canvas.width / max(crop.width, 1), canvas.height / max(crop.height, 1))
+    let reach = CGSize(
+      width: max(crop.width * fit * zoom - canvas.width, 0) / 2 + canvas.width / 4,
+      height: max(crop.height * fit * zoom - canvas.height, 0) / 2 + canvas.height / 4)
+
+    return CGSize(
+      width: min(max(offset.width, -reach.width), reach.width),
+      height: min(max(offset.height, -reach.height), reach.height))
   }
 
   /// The crop fitted whole in the canvas, then zoomed about the canvas's center and moved.
