@@ -24,6 +24,17 @@ struct WritingResultSections: View {
   }
 }
 
+/// The exam's rule that gives the answer a zero, in the notice's words, under its score in the
+/// same row, as the next step's text reads (main's `ZeroRule`).
+private struct WritingZeroRule: View {
+  let reason: String
+
+  var body: some View {
+    Text(reason)
+      .typeStyle(.reading)
+  }
+}
+
 /// "Your answer" over the score it would get, the same for every result that has one.
 private struct WritingScoreHeading: View {
   let readout: PointsReadout
@@ -50,10 +61,9 @@ private struct WritingZeroSection: View {
     Section {
       VStack(alignment: .leading, spacing: 12) {
         WritingScoreHeading(readout: PointsReadout(range: WritingRange(high: 0, low: 0)))
+        WritingZeroRule(reason: reason)
       }
       .padding(.vertical, 4)
-
-      Text(reason)
     }
   }
 }
@@ -110,12 +120,14 @@ private struct WritingPointsSection: View {
             }
           }
         }
+
+        if let zeroReason {
+          WritingZeroRule(reason: zeroReason)
+        }
       }
       .padding(.vertical, 4)
 
-      if let zeroReason {
-        Text(zeroReason)
-      } else {
+      if zeroReason == nil {
         LabeledContent {
           Text(verbatim: WritingLabels.range(points.content, decimals: points.decimals))
             .typeStyle(.data)
