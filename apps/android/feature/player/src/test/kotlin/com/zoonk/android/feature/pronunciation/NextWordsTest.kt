@@ -33,7 +33,7 @@ class NextWordsTest {
     @Test
     fun scheduledWordsShowTheirDayAndCount() {
         open(PronunciationReviewsNextDay(count = 3, day = NEXT_DAY))
-        rule.onNodeWithText("3 words come back").assertExists()
+        rule.onNodeWithText("3 hard words come back").assertExists()
         rule.onNodeWithText("Nothing to say again today.").assertExists()
         rule.onNodeWithText("No words to say again today").assertDoesNotExist()
     }
@@ -42,7 +42,7 @@ class NextWordsTest {
     @Config(qualifiers = "pt-w411dp-h891dp")
     fun oneScheduledWordReadsInTheLearnersLanguage() {
         open(PronunciationReviewsNextDay(count = 1, day = NEXT_DAY))
-        rule.onNodeWithText("1 palavra volta").assertExists()
+        rule.onNodeWithText("1 palavra difícil de falar volta").assertExists()
         rule.onNodeWithText("Nada para repetir hoje.").assertExists()
     }
 

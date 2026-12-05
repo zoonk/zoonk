@@ -10,7 +10,7 @@
   "pronunciation_listen_slowly": "2b809c2b642d0a6634cdecfff93ee1e96d075bae4b36a9e7afc48fa148b3fb2d",
   "pronunciation_microphone_off": "3162228be97a65691a350e54a4defc4d04aa1589c0b2c7c77b6a8fc0f8d0dc78",
   "pronunciation_microphone_unavailable": "a70e6f7d7f5e2c54795b37b230ef72f8c1c4d22d74ad5484b46daded5267f67f",
-  "pronunciation_next_words": "ce8ee11ef88f3ed351e5646ef644404888e5fff031cc7a195a7a460097947300",
+  "pronunciation_next_words": "5ffa911d253f677eb1254af47dd42e619cc7852524d4155cb26f7034288e38ce",
   "pronunciation_no_words": "43c8a9078d5f477f2efc7e5caeb9cfa2f863ac251d43af72fa1e9c57ce4d3649",
   "pronunciation_no_words_detail": "836508b49c7a73a845f3038a22d3144e714aeb546c298075bf28d04cb9eb4389",
   "pronunciation_nothing_said": "5a072b0e13aad1bb4ddb293b4dd7bfaa2b59975a86fd3c03635fa833e1b12758",
@@ -54,10 +54,10 @@
     <string name="pronunciation_save_retry">Noch einmal versuchen</string>
     <string name="pronunciation_no_words">Heute musst du keine Wörter noch einmal aussprechen</string>
     <string name="pronunciation_no_words_detail">Wörter, deren Aussprache dir schwerfiel, findest du hier wieder.</string>
-    <!-- Under the date the learner's hard words come back to the Say it again practice: how many come back that day (%1$d). -->
+    <!-- Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day (%1$d). -->
     <plurals name="pronunciation_next_words">
-        <item quantity="one">%1$d Wort kommt zurück</item>
-        <item quantity="other">%1$d Wörter kommen zurück</item>
+        <item quantity="one">%1$d schwer auszusprechendes Wort kommt wieder</item>
+        <item quantity="other">%1$d schwer auszusprechende Wörter kommen wieder</item>
     </plurals>
     <string name="pronunciation_nothing_today">Heute gibt es nichts zum Wiederholen.</string>
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->

@@ -10,7 +10,7 @@
   "pronunciation_listen_slowly": "8494b3eb33ef650a7649537d5d4a46c860c5857b448cf27411670f345005974f",
   "pronunciation_microphone_off": "776f3b473a3f2705a6e1fc438152c002aa12e460d449233a03ad3c87dd5be427",
   "pronunciation_microphone_unavailable": "2f302d7a94223c53a05626f6b8e1b45ef8ba1865375e55806a6557e9a7d26e70",
-  "pronunciation_next_words": "5d666a747196a9215c8de89fcd3e4b56d6230199c62935417d6b105c374c8779",
+  "pronunciation_next_words": "32a69d74ee8ed9e44bddeef6fc95766d154d8c508db03f2ff80977342b6c5250",
   "pronunciation_no_words": "9c81955ea0e254c551a654c7aff74ae87a1458321a2dee596303f8b0b54a92f9",
   "pronunciation_no_words_detail": "f0b42fc7cc419c2140b36982e686bee1e2ce792992f9213dec96e57dcab76569",
   "pronunciation_nothing_said": "4e110f0aac66b905b172c1b225a28347fc32f929d2c8683b5555b523e5cbb0ac",
@@ -54,12 +54,12 @@
     <string name="pronunciation_save_retry">Spróbuj ponownie</string>
     <string name="pronunciation_no_words">Dziś nie ma słów do powtórki</string>
     <string name="pronunciation_no_words_detail">Słowa, których trudno było wymówić, pojawią się tutaj ponownie.</string>
-    <!-- Under the date the learner's hard words come back to the Say it again practice: how many come back that day (%1$d). -->
+    <!-- Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day (%1$d). -->
     <plurals name="pronunciation_next_words">
-        <item quantity="one">%1$d słowo wraca</item>
-        <item quantity="few">%1$d słowa wracają</item>
-        <item quantity="many">%1$d słów wraca</item>
-        <item quantity="other">%1$d słowa wraca</item>
+        <item quantity="one">Wraca %1$d trudne słowo</item>
+        <item quantity="few">Wracają %1$d trudne słowa</item>
+        <item quantity="many">Wraca %1$d trudnych słów</item>
+        <item quantity="other">Wraca %1$d trudnego słowa</item>
     </plurals>
     <string name="pronunciation_nothing_today">Dziś nie ma nic do powtórzenia.</string>
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
