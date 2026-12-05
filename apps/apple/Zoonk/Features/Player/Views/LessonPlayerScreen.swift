@@ -16,7 +16,8 @@ final class LessonPlayerDependencies {
   init(
     api: LessonPlayerAPI, cache: AppCache, preferences: Resource<LearningPreferences>,
     saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
-    saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false },
+    saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false
+    },
     blockFinished: @escaping @MainActor (_ sessionID: String, BlockMoment) -> Void,
     sessionStarted: @escaping @MainActor (_ sessionID: String) -> Void,
     runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void = {
@@ -219,7 +220,8 @@ private struct LessonPlayerContent: View {
       context: reportedStep ?? FeedbackContext(screen: "lesson-step"), isReport: true
     )
     .alert(
-      Text("Couldn't save", tableName: "Player", comment: "Title of an error saving a lesson setting"),
+      Text(
+        "Couldn't save", tableName: "Player", comment: "Title of an error saving a lesson setting"),
       isPresented: $store.scriptSwitchFailed
     ) {
     } message: {
@@ -490,7 +492,8 @@ private struct LessonPlayerContent: View {
           Text(
             "Latin letters", tableName: "Player",
             comment:
-              "In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic")
+              "In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic"
+          )
         } icon: {
           Image(systemName: isOn ? "checkmark" : "character")
         }

@@ -143,7 +143,8 @@ final class LearnerSummaryStore {
         self.summary.update { summary in
           var summary = summary
 
-          for index in summary.goals.indices where summary.goals[index].scripts?.language == language {
+          for index in summary.goals.indices
+          where summary.goals[index].scripts?.language == language {
             summary.goals[index].scripts?.current = script
           }
 
