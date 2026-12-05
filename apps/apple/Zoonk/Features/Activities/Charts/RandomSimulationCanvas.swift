@@ -118,7 +118,8 @@ private struct ChanceSimulationView: View {
             "Your guess: \(guess.map(percentText) ?? "–")", tableName: "ActivitiesCharts",
             comment: "The learner's guess next to a simulation"
           )
-          .typeStyle(.note.weight(.medium))
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
         }
       }
 

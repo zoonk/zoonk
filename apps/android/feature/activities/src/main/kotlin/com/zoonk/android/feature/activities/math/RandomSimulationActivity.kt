@@ -204,7 +204,8 @@ private fun ChanceSimulation(
             if (isChoice) {
                 Text(
                     guessLabel ?: stringResource(R.string.activities_math_chance_your_guess, "–"),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }
