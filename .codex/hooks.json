@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agents/hold-unwatched-pr.mts\"",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agents/hold-unfinished-pr.mts\"",
             "timeout": 60
           }
         ]

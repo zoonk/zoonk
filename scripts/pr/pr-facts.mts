@@ -36,7 +36,7 @@ export type PrFacts = {
   number: number;
   open: boolean;
   requiredChecks: string[];
-  reviewersStarted: boolean;
+  reviewersNotStarted: string[];
   reviewersWorking: string[];
   runningWorkflows: string[];
   secondsSinceReviewsCouldStart: number;
@@ -241,10 +241,10 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     number: view.number,
     open: view.state === "OPEN",
     requiredChecks,
-    reviewersStarted:
-      codex.started ||
-      reviewersWorking.length > 0 ||
-      checks.some((check) => check.name.startsWith("cubic")),
+    reviewersNotStarted: [
+      ...(checks.some((check) => check.name.startsWith("cubic")) ? [] : ["cubic"]),
+      ...(codex.started || reviewersWorking.length > 0 ? [] : ["Codex"]),
+    ],
     reviewersWorking,
     runningWorkflows: runs.filter((run) => run.status !== "completed").map((run) => run.name),
     secondsSinceReviewsCouldStart: Math.round((Date.now() - reviewsCouldStartAt) / 1000),
