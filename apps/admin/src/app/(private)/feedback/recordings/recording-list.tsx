@@ -23,12 +23,9 @@ const EMPTY_LABELS: Record<RecordingView, string> = {
 function recordingColumns(view: RecordingView): AdminTableColumn[] {
   return [
     { label: "Sentence", twoLines: true },
-    ...(view === "labeled"
-      ? [{ label: "Label", phone: "fact" as const, size: "wide" as const }]
-      : []),
-    // On a phone, a label beside the dates cuts the sentence: there staff scan the label alone.
-    { align: "right", label: "Disputed", phone: view === "labeled" ? "hide" : "fact" },
-    { align: "right", label: "Deleted in", phone: view === "labeled" ? "hide" : "fact" },
+    ...(view === "labeled" ? [{ label: "Label", size: "wide" as const }] : []),
+    { align: "right", label: "Disputed" },
+    { align: "right", label: "Deleted in" },
   ];
 }
 
