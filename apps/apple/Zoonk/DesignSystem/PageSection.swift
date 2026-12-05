@@ -256,6 +256,9 @@ struct DividedRows<Content: View>: View {
         }
       }
     }
+    // A list row's buttons act as one, so in a list row one tap picked every choice; here each
+    // row's button acts on its own.
+    .buttonStyle(.plain)
     .layoutBlock(.rows(.listGroup))
   }
 }
