@@ -189,7 +189,9 @@ struct QuestionBlockView: View {
         }
         .environment(\.practiceFocus, focuses)
         .environment(\.answerArrives, true)
-        .answerSounds(answer: run.draft, verdict: checked(phase)?.verdict.sound)
+        .answerSounds(
+          answer: run.draft,
+          verdict: checked(phase).flatMap { $0.question.placement ? nil : $0.verdict.sound })
       }
     }
     .onChange(of: phase) { _, phase in
