@@ -119,16 +119,31 @@ const PROVENANCE = {
   usage: {},
 };
 
+/** What `createAnswerStream` reports: whether any of the answer's words streamed. */
+function watchWords() {
+  const progress = { wroteWords: false };
+
+  return {
+    onChunk: ({ chunk }: { chunk: { text?: string; type: string } }) => {
+      progress.wroteWords ||= chunk.type === "text-delta" && Boolean(chunk.text);
+    },
+    wroteWords: () => progress.wroteWords,
+  };
+}
+
 function createTestGeneration(
   doStream: MockLanguageModelV4["doStream"] = successfulProviderStream,
 ) {
+  const words = watchWords();
+
   const generation = streamText({
     model: new MockLanguageModelV4({ doStream, modelId: "openai/gpt-6-luna", provider: "gateway" }),
+    onChunk: words.onChunk,
     onError: vi.fn(),
     prompt: "Test lesson question",
   });
 
-  return { generation, provenance: Promise.resolve(PROVENANCE) };
+  return { generation, provenance: Promise.resolve(PROVENANCE), wroteWords: words.wroteWords };
 }
 
 async function readUntil({
@@ -262,7 +277,10 @@ function createGoalTutorGeneration({
           ]),
       ...calls,
       {
-        finishReason: { raw: undefined, unified: "tool-calls" as const },
+        finishReason: {
+          raw: undefined,
+          unified: calls.length > 0 ? ("tool-calls" as const) : ("stop" as const),
+        },
         type: "finish" as const,
         usage: STEP_USAGE,
       },
@@ -281,12 +299,15 @@ function createGoalTutorGeneration({
     stream: simulateReadableStream({ chunks: steps.shift() ?? [] }),
   });
 
+  const words = watchWords();
+
   const generation = streamText({
     model: new MockLanguageModelV4({
       doStream,
       modelId: "google/gemini-3.8-flash",
       provider: "gateway",
     }),
+    onChunk: words.onChunk,
     onError: vi.fn(),
     prompt: "No studying on Saturdays",
     stopWhen: isStepCount(2),
@@ -296,9 +317,11 @@ function createGoalTutorGeneration({
     },
   });
 
-  return { generation, provenance: Promise.resolve(PROVENANCE) } as unknown as ReturnType<
-    typeof streamGoalTutorAnswer
-  >;
+  return {
+    generation,
+    provenance: Promise.resolve(PROVENANCE),
+    wroteWords: words.wroteWords,
+  } as unknown as ReturnType<typeof streamGoalTutorAnswer>;
 }
 
 async function createAnswerResponse() {
@@ -553,6 +576,7 @@ describe("lesson question answer route", () => {
     await Promise.all(afterTasks);
 
     expect(logError).toHaveBeenCalledExactlyOnceWith("[Lesson Question Answer Error]", {
+      name: "Error",
       questionId: QUESTION_ID,
       revision: 1,
     });
@@ -560,6 +584,7 @@ describe("lesson question answer route", () => {
     expect(logError).not.toHaveBeenCalledWith(expect.anything(), providerError);
 
     expect(failLessonQuestionAnswer).toHaveBeenCalledExactlyOnceWith({
+      answerShown: false,
       questionId: QUESTION_ID,
       revision: 1,
     });
@@ -578,6 +603,7 @@ describe("lesson question answer route", () => {
       await Promise.all(afterTasks);
 
       expect(failLessonQuestionAnswer).toHaveBeenCalledExactlyOnceWith({
+        answerShown: true,
         questionId: QUESTION_ID,
         revision: 1,
       });

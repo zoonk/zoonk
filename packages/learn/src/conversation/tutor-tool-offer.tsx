@@ -47,10 +47,11 @@ export type TutorToolActions = {
     memory: string;
     mistakes: string;
     pronunciation: string;
-    startGoal: (goal: string) => string;
     stats: string;
     subject: (key: string) => string;
   };
+  /** Starts goal setup with these words and opens it. */
+  sendGoal: (goal: string) => void;
   startConversation: (input: {
     chapterId: string;
     goalId: string;
@@ -219,12 +220,7 @@ export function TutorToolOfferCard({
 
   switch (offer.kind) {
     case "startGoal":
-      return (
-        <StartGoalOffer
-          hrefs={{ course: hrefs.course, start: hrefs.startGoal(offer.goal) }}
-          offer={offer}
-        />
-      );
+      return <StartGoalOffer courseHref={hrefs.course} offer={offer} onStart={actions.sendGoal} />;
     case "chapterTest":
       return <ChapterTestOffer actions={actions} offer={offer} />;
     case "chooseFocus":

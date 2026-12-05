@@ -27,5 +27,3 @@ export type TutorToolResult =
   | { offer: TutorToolOffer; status: "offered" }
   | { reason: UnavailableReason; status: "unavailable" }
   | { status: "notFound" | "unauthorized" };
-
-export type TutorOfferAccess = "open" | "plusRequired";

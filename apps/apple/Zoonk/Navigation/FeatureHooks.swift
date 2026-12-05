@@ -52,7 +52,7 @@ extension TutorAskButton {
 }
 
 extension TutorPlaces {
-  static func routed(by router: AppRouter) -> TutorPlaces {
+  static func routed(by router: AppRouter, onboarding: OnboardingStore) -> TutorPlaces {
     TutorPlaces { place in
       switch place {
       case .account:
@@ -61,8 +61,10 @@ extension TutorPlaces {
         router.present(.account(.memory))
       case .subscription:
         router.present(.subscription)
-      case .startGoal:
-        router.open(.startGoal())
+      case .sendGoal(let goal):
+        router.startGoal(SentGoal(words: goal), onboarding: onboarding)
+      case .course(let courseId, let title):
+        router.open(.course(courseId: courseId, title: title))
       case .chapterTest(let chapterId):
         router.open(.testOut(chapterId: chapterId))
       case .chooseFocus(let goalId):

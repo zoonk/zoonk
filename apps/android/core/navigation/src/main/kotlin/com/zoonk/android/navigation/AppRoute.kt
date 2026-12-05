@@ -174,13 +174,15 @@ sealed interface AppRoute : NavKey {
 
     /**
      * `goal` fills the box (reading it waits for the learner's tap); `planId` starts from a shared
-     * plan; `draftId` shows a goal already sent, which opening only reads.
+     * plan; `draftId` shows a goal already sent, which opening only reads; `attach` opens the box's
+     * material, for a paperclip pressed on a goal box outside it.
      */
     @Serializable
     data class StartGoal(
         val goal: String? = null,
         val planId: String? = null,
         val draftId: String? = null,
+        val attach: Boolean = false,
     ) : AppRoute
 
     @Serializable

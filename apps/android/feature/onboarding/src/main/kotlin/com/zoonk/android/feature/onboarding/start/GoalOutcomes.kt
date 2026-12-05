@@ -127,7 +127,7 @@ internal fun CreateAccountButton(onClick: () -> Unit) {
 
 /** An account asks for one, a Plus limit says what Plus lifts, anything else in words. */
 @Composable
-internal fun GoalErrorAlert(
+fun GoalErrorAlert(
     error: GoalError?,
     onCreateAccount: () -> Unit,
     onOpenPlan: () -> Unit,

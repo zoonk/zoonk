@@ -49,10 +49,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.onboarding.sendAttempt
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -90,7 +92,18 @@ fun rememberTutor(
     val homeCountry = summary.value?.homeCountry
     val vm =
         viewModel(key = "tutor:${scope.thread}:$account") {
-            TutorViewModel(scope, app.tutor, createSavedStateHandle(), openMission = app.studyOpener::openMission)
+            TutorViewModel(
+                scope,
+                app.tutor,
+                createSavedStateHandle(),
+                sendGoal = {
+                    goal,
+                    language,
+                    ->
+                    app.onboarding.sendAttempt(AnalyticsEvent.GoalTyped(hasAttachment = false), app.analytics, goal, language)
+                },
+                openMission = app.studyOpener::openMission,
+            )
         }
     SideEffect {
         vm.scope = scope

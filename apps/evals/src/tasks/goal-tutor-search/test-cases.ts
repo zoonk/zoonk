@@ -75,13 +75,15 @@ const COMMUNITY_PROPERTY_SCREEN = stepScreen({
 });
 
 function searchCase({
+  areas = [],
   earlierQuestion,
   goal,
   id,
   needsCurrentSource,
   question,
   screen,
-}: Omit<GoalTutorSearchInput, "earlierQuestion" | "screen"> & {
+}: Omit<GoalTutorSearchInput, "areas" | "earlierQuestion" | "screen"> & {
+  areas?: string[];
   earlierQuestion?: string;
   id: string;
   needsCurrentSource: boolean;
@@ -90,7 +92,7 @@ function searchCase({
   return {
     expected: { needsCurrentSource },
     id,
-    userInput: { earlierQuestion: earlierQuestion ?? null, goal, question, screen },
+    userInput: { areas, earlierQuestion: earlierQuestion ?? null, goal, question, screen },
   };
 }
 

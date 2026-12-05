@@ -2,18 +2,14 @@ package com.zoonk.android.feature.onboarding.start
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,7 +17,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -66,7 +61,6 @@ import com.zoonk.android.ui.components.QuestionPanel
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.rememberGoalExamples
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -106,7 +100,8 @@ fun StartGoalScreen(
     navigator: AppNavigator,
 ) {
     val analytics = LocalEventTracker.current
-    val vm = viewModel { StartGoalViewModel(store, createSavedStateHandle(), route.goal, route.draftId, route.planId, analytics) }
+    val vm =
+        viewModel { StartGoalViewModel(store, createSavedStateHandle(), route.goal, route.draftId, route.planId, analytics, route.attach) }
     val hasSession = sessionKey != null
     LaunchedEffect(sessionKey) { vm.followSession(sessionKey, hasAccount = canAttach) }
     val caps by allowance.collectShown()
@@ -257,17 +252,7 @@ private fun ColumnScope.Entry(
         canSubmitEmpty = flow.attached.isNotEmpty() && flow.intent != null,
         isSubmitting = vm.heldGoal != null,
         pinSubmit = { button -> OnboardingActions { button() } },
-        leading = {
-            IconButton(onClick = vm::toggleAttach, enabled = vm.materialLimitReached == null) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
-                    Icon(
-                        painterResource(R.drawable.ic_attach_file),
-                        contentDescription = stringResource(R.string.onboarding_study_material),
-                        modifier = Modifier.glyphInk(R.drawable.ic_attach_file).size(24.dp),
-                    )
-                }
-            }
-        },
+        leading = { MaterialButton(onClick = vm::toggleAttach, enabled = vm.materialLimitReached == null) },
     )
 
     vm.heldGoal?.let { held ->

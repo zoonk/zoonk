@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// An example fills the field for the learner to edit first.
+/// An example fills the field for the learner to edit first. "Build my plan" is the learner's own
+/// press, so goal setup opens already reading their words.
 struct BuddyGoalStart: View {
   @Environment(\.tutorPlaces) private var places
   @Environment(\.stacksContent) private var isStacked
@@ -55,7 +56,9 @@ struct BuddyGoalStart: View {
           .submitLabel(.go)
 
           Button(action: start) {
-            Text("Build my plan", tableName: "Buddy", comment: "Starts a goal with the words typed")
+            Text(
+              "Build my plan", tableName: "Onboarding",
+              comment: "Sends the typed goal to start building a plan")
           }
           .buttonStyle(.mainAction)
           .buttonSizing(isStacked ? .flexible : .automatic)
@@ -79,7 +82,7 @@ struct BuddyGoalStart: View {
       return
     }
 
-    places.open(.startGoal(goal: trimmedGoal))
+    places.open(.sendGoal(trimmedGoal))
   }
 
   private var examples: [String] {

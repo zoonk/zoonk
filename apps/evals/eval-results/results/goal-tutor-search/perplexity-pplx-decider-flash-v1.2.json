@@ -27,503 +27,6 @@
         "expected": {
           "needsCurrentSource": false
         },
-        "id": "pt-screen-grammar-points-at-step-1",
-        "userInput": {
-          "earlierQuestion": null,
-          "goal": "Concurso da Câmara dos Deputados: Analista Legislativo, Registro e Redação",
-          "question": "o núcleo aqui é o envio, correto?",
-          "screen": {
-            "answer": null,
-            "chapter": {
-              "description": null,
-              "title": "Sintaxe do período simples"
-            },
-            "course": {
-              "description": null,
-              "language": "pt",
-              "targetLanguage": null,
-              "title": "Língua Portuguesa"
-            },
-            "lesson": {
-              "description": null,
-              "kind": "explanation",
-              "language": "pt",
-              "title": "Sujeito e predicado"
-            },
-            "lessonSteps": [
-              {
-                "answerable": false,
-                "content": {
-                  "text": "Em “O envio dos relatórios atrasou”, o que atrasou foi o envio. “Dos relatórios” só diz qual envio. Por isso o verbo fica no singular. Essa palavra central, que guia a concordância, é o núcleo do sujeito."
-                },
-                "kind": "static",
-                "sentence": null,
-                "stepNumber": 2,
-                "word": null
-              }
-            ],
-            "scope": {
-              "kind": "step"
-            },
-            "step": {
-              "answerable": false,
-              "content": {
-                "text": "Em “O envio dos relatórios atrasou”, o que atrasou foi o envio. “Dos relatórios” só diz qual envio. Por isso o verbo fica no singular. Essa palavra central, que guia a concordância, é o núcleo do sujeito."
-              },
-              "kind": "static",
-              "sentence": null,
-              "stepNumber": 2,
-              "word": null
-            },
-            "version": 1
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "search",
-        "predicted": "search"
-      },
-      "steps": [
-        {
-          "conclusion": "Expected search; got search.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected search; got search.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected search; got search.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "needsCurrentSource": true
-        },
-        "id": "pt-screen-exam-rule-off-screen-1",
-        "userInput": {
-          "earlierQuestion": null,
-          "goal": "Concurso da Câmara dos Deputados: Analista Legislativo, Registro e Redação",
-          "question": "o edital deste ano ainda cobra redação oficial na discursiva?",
-          "screen": {
-            "answer": null,
-            "chapter": {
-              "description": null,
-              "title": "Sintaxe do período simples"
-            },
-            "course": {
-              "description": null,
-              "language": "pt",
-              "targetLanguage": null,
-              "title": "Língua Portuguesa"
-            },
-            "lesson": {
-              "description": null,
-              "kind": "explanation",
-              "language": "pt",
-              "title": "Sujeito e predicado"
-            },
-            "lessonSteps": [
-              {
-                "answerable": false,
-                "content": {
-                  "text": "Em “O envio dos relatórios atrasou”, o que atrasou foi o envio. “Dos relatórios” só diz qual envio. Por isso o verbo fica no singular. Essa palavra central, que guia a concordância, é o núcleo do sujeito."
-                },
-                "kind": "static",
-                "sentence": null,
-                "stepNumber": 2,
-                "word": null
-              }
-            ],
-            "scope": {
-              "kind": "step"
-            },
-            "step": {
-              "answerable": false,
-              "content": {
-                "text": "Em “O envio dos relatórios atrasou”, o que atrasou foi o envio. “Dos relatórios” só diz qual envio. Por isso o verbo fica no singular. Essa palavra central, que guia a concordância, é o núcleo do sujeito."
-              },
-              "kind": "static",
-              "sentence": null,
-              "stepNumber": 2,
-              "word": null
-            },
-            "version": 1
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "search",
-        "predicted": "search"
-      },
-      "steps": [
-        {
-          "conclusion": "Expected search; got search.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected search; got search.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected search; got search.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "needsCurrentSource": true
-        },
-        "id": "pt-screen-law-points-at-step-1",
-        "userInput": {
-          "earlierQuestion": null,
-          "goal": "Passar na 1ª fase da OAB",
-          "question": "isso ainda vale?",
-          "screen": {
-            "answer": null,
-            "chapter": {
-              "description": null,
-              "title": "Honorários advocatícios"
-            },
-            "course": {
-              "description": null,
-              "language": "pt",
-              "targetLanguage": null,
-              "title": "Estatuto da Advocacia"
-            },
-            "lesson": {
-              "description": null,
-              "kind": "explanation",
-              "language": "pt",
-              "title": "Honorários de sucumbência do advogado empregado"
-            },
-            "lessonSteps": [
-              {
-                "answerable": false,
-                "content": {
-                  "text": "Na relação de emprego, os honorários de sucumbência são devidos aos advogados empregados (art. 21 da Lei 8.906/94)."
-                },
-                "kind": "static",
-                "sentence": null,
-                "stepNumber": 2,
-                "word": null
-              }
-            ],
-            "scope": {
-              "kind": "step"
-            },
-            "step": {
-              "answerable": false,
-              "content": {
-                "text": "Na relação de emprego, os honorários de sucumbência são devidos aos advogados empregados (art. 21 da Lei 8.906/94)."
-              },
-              "kind": "static",
-              "sentence": null,
-              "stepNumber": 2,
-              "word": null
-            },
-            "version": 1
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "search",
-        "predicted": "search"
-      },
-      "steps": [
-        {
-          "conclusion": "Expected search; got search.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected search; got search.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected search; got search.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "needsCurrentSource": true
-        },
-        "id": "pt-law-no-screen-1",
-        "userInput": {
-          "earlierQuestion": null,
-          "goal": "Passar na 1ª fase da OAB",
-          "question": "o contrato pode dizer que a sucumbência vai pra empresa?"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "answer",
-        "predicted": "answer"
-      },
-      "steps": [
-        {
-          "conclusion": "Expected answer; got answer.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected answer; got answer.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected answer; got answer.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "needsCurrentSource": false
-        },
-        "id": "pt-plan-no-screen-1",
-        "userInput": {
-          "earlierQuestion": null,
-          "goal": "Passar na 1ª fase da OAB",
-          "question": "dá pra passar a aula de amanhã pra sexta?"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "answer",
-        "predicted": "answer"
-      },
-      "steps": [
-        {
-          "conclusion": "Expected answer; got answer.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected answer; got answer.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected answer; got answer.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "needsCurrentSource": false
-        },
-        "id": "en-screen-math-points-at-step-1",
-        "userInput": {
-          "earlierQuestion": null,
-          "goal": "SAT in March",
-          "question": "so there's no answer here because it's negative?",
-          "screen": {
-            "answer": null,
-            "chapter": {
-              "description": null,
-              "title": "Quadratics"
-            },
-            "course": {
-              "description": null,
-              "language": "en",
-              "targetLanguage": null,
-              "title": "SAT Math"
-            },
-            "lesson": {
-              "description": null,
-              "kind": "explanation",
-              "language": "en",
-              "title": "The discriminant"
-            },
-            "lessonSteps": [
-              {
-                "answerable": false,
-                "content": {
-                  "text": "For x² + 2x + 5 = 0, b² − 4ac = 4 − 20 = −16. A negative discriminant means the equation has no real solutions."
-                },
-                "kind": "static",
-                "sentence": null,
-                "stepNumber": 2,
-                "word": null
-              }
-            ],
-            "scope": {
-              "kind": "step"
-            },
-            "step": {
-              "answerable": false,
-              "content": {
-                "text": "For x² + 2x + 5 = 0, b² − 4ac = 4 − 20 = −16. A negative discriminant means the equation has no real solutions."
-              },
-              "kind": "static",
-              "sentence": null,
-              "stepNumber": 2,
-              "word": null
-            },
-            "version": 1
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "search",
-        "predicted": "search"
-      },
-      "steps": [
-        {
-          "conclusion": "Expected search; got search.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected search; got search.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected search; got search.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "needsCurrentSource": true
-        },
-        "id": "en-screen-law-points-at-step-1",
-        "userInput": {
-          "earlierQuestion": null,
-          "goal": "Pass the California bar exam in July",
-          "question": "does this apply to registered domestic partners too?",
-          "screen": {
-            "answer": null,
-            "chapter": {
-              "description": null,
-              "title": "Community property"
-            },
-            "course": {
-              "description": null,
-              "language": "en",
-              "targetLanguage": null,
-              "title": "California Bar: Essay Subjects"
-            },
-            "lesson": {
-              "description": null,
-              "kind": "explanation",
-              "language": "en",
-              "title": "What counts as community property"
-            },
-            "lessonSteps": [
-              {
-                "answerable": false,
-                "content": {
-                  "text": "Property either spouse acquires during the marriage while domiciled in California is community property (Family Code § 760)."
-                },
-                "kind": "static",
-                "sentence": null,
-                "stepNumber": 2,
-                "word": null
-              }
-            ],
-            "scope": {
-              "kind": "step"
-            },
-            "step": {
-              "answerable": false,
-              "content": {
-                "text": "Property either spouse acquires during the marriage while domiciled in California is community property (Family Code § 760)."
-              },
-              "kind": "static",
-              "sentence": null,
-              "stepNumber": 2,
-              "word": null
-            },
-            "version": 1
-          }
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "answer",
-        "predicted": "answer"
-      },
-      "steps": [
-        {
-          "conclusion": "Expected answer; got answer.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected answer; got answer.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected answer; got answer.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "needsCurrentSource": false
-        },
-        "id": "en-follow-up-concept-1",
-        "userInput": {
-          "earlierQuestion": "what's the difference between community and separate property?",
-          "goal": "Pass the California bar exam in July",
-          "question": "and can you give me an easy way to remember it?"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "answer",
-        "predicted": "answer"
-      },
-      "steps": [
-        {
-          "conclusion": "Expected answer; got answer.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected answer; got answer.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Expected answer; got answer.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "needsCurrentSource": false
-        },
         "id": "pt-screen-grammar-points-at-step-2",
         "userInput": {
           "earlierQuestion": null,
@@ -1486,6 +989,519 @@
         },
         "id": "en-follow-up-concept-3",
         "userInput": {
+          "earlierQuestion": "what's the difference between community and separate property?",
+          "goal": "Pass the California bar exam in July",
+          "question": "and can you give me an easy way to remember it?"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "answer",
+        "predicted": "answer"
+      },
+      "outputHash": "ee9c759f707708e6c4989b8907ad174b2491541eb259149b0c2116c168c55d64",
+      "steps": [
+        {
+          "conclusion": "Expected answer; got answer.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected answer; got answer.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected answer; got answer.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "needsCurrentSource": false
+        },
+        "id": "pt-screen-grammar-points-at-step-1",
+        "userInput": {
+          "areas": [],
+          "earlierQuestion": null,
+          "goal": "Concurso da Câmara dos Deputados: Analista Legislativo, Registro e Redação",
+          "question": "o núcleo aqui é o envio, correto?",
+          "screen": {
+            "answer": null,
+            "chapter": {
+              "description": null,
+              "title": "Sintaxe do período simples"
+            },
+            "course": {
+              "description": null,
+              "language": "pt",
+              "targetLanguage": null,
+              "title": "Língua Portuguesa"
+            },
+            "lesson": {
+              "description": null,
+              "kind": "explanation",
+              "language": "pt",
+              "title": "Sujeito e predicado"
+            },
+            "lessonSteps": [
+              {
+                "answerable": false,
+                "content": {
+                  "text": "Em “O envio dos relatórios atrasou”, o que atrasou foi o envio. “Dos relatórios” só diz qual envio. Por isso o verbo fica no singular. Essa palavra central, que guia a concordância, é o núcleo do sujeito."
+                },
+                "kind": "static",
+                "sentence": null,
+                "stepNumber": 2,
+                "word": null
+              }
+            ],
+            "scope": {
+              "kind": "step"
+            },
+            "step": {
+              "answerable": false,
+              "content": {
+                "text": "Em “O envio dos relatórios atrasou”, o que atrasou foi o envio. “Dos relatórios” só diz qual envio. Por isso o verbo fica no singular. Essa palavra central, que guia a concordância, é o núcleo do sujeito."
+              },
+              "kind": "static",
+              "sentence": null,
+              "stepNumber": 2,
+              "word": null
+            },
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "search",
+        "predicted": "search"
+      },
+      "outputHash": "5ab5258095e0492d3c329e16dae6763f3d54201cb999eca58b45136512dae4a8",
+      "steps": [
+        {
+          "conclusion": "Expected search; got search.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected search; got search.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected search; got search.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "needsCurrentSource": true
+        },
+        "id": "pt-screen-exam-rule-off-screen-1",
+        "userInput": {
+          "areas": [],
+          "earlierQuestion": null,
+          "goal": "Concurso da Câmara dos Deputados: Analista Legislativo, Registro e Redação",
+          "question": "o edital deste ano ainda cobra redação oficial na discursiva?",
+          "screen": {
+            "answer": null,
+            "chapter": {
+              "description": null,
+              "title": "Sintaxe do período simples"
+            },
+            "course": {
+              "description": null,
+              "language": "pt",
+              "targetLanguage": null,
+              "title": "Língua Portuguesa"
+            },
+            "lesson": {
+              "description": null,
+              "kind": "explanation",
+              "language": "pt",
+              "title": "Sujeito e predicado"
+            },
+            "lessonSteps": [
+              {
+                "answerable": false,
+                "content": {
+                  "text": "Em “O envio dos relatórios atrasou”, o que atrasou foi o envio. “Dos relatórios” só diz qual envio. Por isso o verbo fica no singular. Essa palavra central, que guia a concordância, é o núcleo do sujeito."
+                },
+                "kind": "static",
+                "sentence": null,
+                "stepNumber": 2,
+                "word": null
+              }
+            ],
+            "scope": {
+              "kind": "step"
+            },
+            "step": {
+              "answerable": false,
+              "content": {
+                "text": "Em “O envio dos relatórios atrasou”, o que atrasou foi o envio. “Dos relatórios” só diz qual envio. Por isso o verbo fica no singular. Essa palavra central, que guia a concordância, é o núcleo do sujeito."
+              },
+              "kind": "static",
+              "sentence": null,
+              "stepNumber": 2,
+              "word": null
+            },
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "search",
+        "predicted": "search"
+      },
+      "outputHash": "fd7d69dbb6cb1746526948b7b7f77f178a3514f00db0745274cea101cf389636",
+      "steps": [
+        {
+          "conclusion": "Expected search; got search.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected search; got search.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected search; got search.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "needsCurrentSource": true
+        },
+        "id": "pt-screen-law-points-at-step-1",
+        "userInput": {
+          "areas": [],
+          "earlierQuestion": null,
+          "goal": "Passar na 1ª fase da OAB",
+          "question": "isso ainda vale?",
+          "screen": {
+            "answer": null,
+            "chapter": {
+              "description": null,
+              "title": "Honorários advocatícios"
+            },
+            "course": {
+              "description": null,
+              "language": "pt",
+              "targetLanguage": null,
+              "title": "Estatuto da Advocacia"
+            },
+            "lesson": {
+              "description": null,
+              "kind": "explanation",
+              "language": "pt",
+              "title": "Honorários de sucumbência do advogado empregado"
+            },
+            "lessonSteps": [
+              {
+                "answerable": false,
+                "content": {
+                  "text": "Na relação de emprego, os honorários de sucumbência são devidos aos advogados empregados (art. 21 da Lei 8.906/94)."
+                },
+                "kind": "static",
+                "sentence": null,
+                "stepNumber": 2,
+                "word": null
+              }
+            ],
+            "scope": {
+              "kind": "step"
+            },
+            "step": {
+              "answerable": false,
+              "content": {
+                "text": "Na relação de emprego, os honorários de sucumbência são devidos aos advogados empregados (art. 21 da Lei 8.906/94)."
+              },
+              "kind": "static",
+              "sentence": null,
+              "stepNumber": 2,
+              "word": null
+            },
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "search",
+        "predicted": "search"
+      },
+      "outputHash": "6ce9cb717fee194d1d016afe147d260f16fb2166426da679b1439f6eebcd2903",
+      "steps": [
+        {
+          "conclusion": "Expected search; got search.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected search; got search.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected search; got search.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "needsCurrentSource": true
+        },
+        "id": "pt-law-no-screen-1",
+        "userInput": {
+          "areas": [],
+          "earlierQuestion": null,
+          "goal": "Passar na 1ª fase da OAB",
+          "question": "o contrato pode dizer que a sucumbência vai pra empresa?"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "answer",
+        "predicted": "answer"
+      },
+      "outputHash": "5e6140507af11a10617507d9521e287999e813ba5d039c796eec9679e481e39e",
+      "steps": [
+        {
+          "conclusion": "Expected answer; got answer.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected answer; got answer.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected answer; got answer.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "needsCurrentSource": false
+        },
+        "id": "pt-plan-no-screen-1",
+        "userInput": {
+          "areas": [],
+          "earlierQuestion": null,
+          "goal": "Passar na 1ª fase da OAB",
+          "question": "dá pra passar a aula de amanhã pra sexta?"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "answer",
+        "predicted": "answer"
+      },
+      "outputHash": "c711bdc880906e0bc131166216dabe5806b3cbbf5c88b3a717b7cb6632f907b3",
+      "steps": [
+        {
+          "conclusion": "Expected answer; got answer.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected answer; got answer.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected answer; got answer.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "needsCurrentSource": false
+        },
+        "id": "en-screen-math-points-at-step-1",
+        "userInput": {
+          "areas": [],
+          "earlierQuestion": null,
+          "goal": "SAT in March",
+          "question": "so there's no answer here because it's negative?",
+          "screen": {
+            "answer": null,
+            "chapter": {
+              "description": null,
+              "title": "Quadratics"
+            },
+            "course": {
+              "description": null,
+              "language": "en",
+              "targetLanguage": null,
+              "title": "SAT Math"
+            },
+            "lesson": {
+              "description": null,
+              "kind": "explanation",
+              "language": "en",
+              "title": "The discriminant"
+            },
+            "lessonSteps": [
+              {
+                "answerable": false,
+                "content": {
+                  "text": "For x² + 2x + 5 = 0, b² − 4ac = 4 − 20 = −16. A negative discriminant means the equation has no real solutions."
+                },
+                "kind": "static",
+                "sentence": null,
+                "stepNumber": 2,
+                "word": null
+              }
+            ],
+            "scope": {
+              "kind": "step"
+            },
+            "step": {
+              "answerable": false,
+              "content": {
+                "text": "For x² + 2x + 5 = 0, b² − 4ac = 4 − 20 = −16. A negative discriminant means the equation has no real solutions."
+              },
+              "kind": "static",
+              "sentence": null,
+              "stepNumber": 2,
+              "word": null
+            },
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "search",
+        "predicted": "search"
+      },
+      "outputHash": "77af9f37631576461eebfa96fd9d70fd31a0b1bd569178ebc6f881cae6d1fbf0",
+      "steps": [
+        {
+          "conclusion": "Expected search; got search.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected search; got search.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected search; got search.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "needsCurrentSource": true
+        },
+        "id": "en-screen-law-points-at-step-1",
+        "userInput": {
+          "areas": [],
+          "earlierQuestion": null,
+          "goal": "Pass the California bar exam in July",
+          "question": "does this apply to registered domestic partners too?",
+          "screen": {
+            "answer": null,
+            "chapter": {
+              "description": null,
+              "title": "Community property"
+            },
+            "course": {
+              "description": null,
+              "language": "en",
+              "targetLanguage": null,
+              "title": "California Bar: Essay Subjects"
+            },
+            "lesson": {
+              "description": null,
+              "kind": "explanation",
+              "language": "en",
+              "title": "What counts as community property"
+            },
+            "lessonSteps": [
+              {
+                "answerable": false,
+                "content": {
+                  "text": "Property either spouse acquires during the marriage while domiciled in California is community property (Family Code § 760)."
+                },
+                "kind": "static",
+                "sentence": null,
+                "stepNumber": 2,
+                "word": null
+              }
+            ],
+            "scope": {
+              "kind": "step"
+            },
+            "step": {
+              "answerable": false,
+              "content": {
+                "text": "Property either spouse acquires during the marriage while domiciled in California is community property (Family Code § 760)."
+              },
+              "kind": "static",
+              "sentence": null,
+              "stepNumber": 2,
+              "word": null
+            },
+            "version": 1
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "answer",
+        "predicted": "answer"
+      },
+      "outputHash": "cfac0fbed43733b288019b03443c07e91e7e77668ff797a0aa4ad7645490051e",
+      "steps": [
+        {
+          "conclusion": "Expected answer; got answer.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected answer; got answer.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Expected answer; got answer.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "needsCurrentSource": false
+        },
+        "id": "en-follow-up-concept-1",
+        "userInput": {
+          "areas": [],
           "earlierQuestion": "what's the difference between community and separate property?",
           "goal": "Pass the California bar exam in July",
           "question": "and can you give me an easy way to remember it?"
