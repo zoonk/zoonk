@@ -48,6 +48,12 @@ Language bands repair
                                            no situations in. --apply rebuilds the plan so its graph
                                            covers every band; finished lessons stay.
 
+Set-aside lesson repair
+  staff repair-set-aside-lesson <lessonId> [--apply]
+                                           Preview why a shared lesson's drafts were set aside.
+                                           --apply clears them and writes the lesson again, once
+                                           a fix for what held them back has shipped.
+
 Shared clip audit
   staff audit-clips <words|sentences> --voiced-before <ISO date> --out <dir>
                                            Start or rejoin an audit of shared recordings voiced before the cutoff:
