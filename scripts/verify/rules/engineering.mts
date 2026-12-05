@@ -219,8 +219,9 @@ export const ENGINEERING_RULES: Rule[] = [
     role: "security",
   },
   {
-    files: /(?:\.(?:test|spec)\.[cm]?[jt]sx?|Tests?\.(?:kt|swift))$/u,
-    line: /^\s*(?:(?:it|test)(?:\.\w+)*\s*[(<]|@Test\b|func test[A-Z_])/u,
+    files:
+      /(?:\.(?:test|spec)\.[cm]?[jt]sx?|\/Zoonk\w*Tests\/.+\.swift|\/src\/\w*[tT]est\w*\/.+\.kt)$/u,
+    line: /^\s*(?:(?:it|test)(?:\.(?:each|only|skip|todo|concurrent|fails|for))*\s*[(<]|@Test\b|func test[A-Z_])/u,
     name: "New test",
     question:
       "Which realistic bug, one a learner, our data, our money or our security would suffer, does it catch that no existing test does? A regression test proves a fix and stays only when it clears the keep bar (`.agents/skills/zoonk-testing/SKILL.md`); otherwise add a row or an assertion to the test that already covers the behavior, or delete it once it has proved the fix.",

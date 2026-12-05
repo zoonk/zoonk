@@ -220,10 +220,23 @@ describe("questioning a diff", () => {
     assert.deepEqual(names([file("packages/core/src/streaks.test.ts", vitest)]), ["New test 1"]);
     assert.deepEqual(names([file("packages/core/src/streaks.ts", vitest)]), []);
 
+    const setup = [
+      'test.describe("goal", () => {',
+      '  test.step("opens", async () => {',
+      "  test.setTimeout(60_000);",
+    ];
+
+    assert.deepEqual(names([file("apps/main/e2e/goal.test.ts", setup)]), []);
+
     const native = [
       file("apps/main/e2e/goal.spec.ts", ['test.each(["en"])("%s", () => {']),
       file("apps/android/app/src/test/GoalTest.kt", ["  @Test", "  fun keepsGoal() {"]),
+      file("apps/android/app/src/testDebug/kotlin/GoalShots.kt", [
+        "  @Test",
+        "  fun drawsGoal() {",
+      ]),
       file("apps/apple/ZoonkTests/GoalTests.swift", ["  func testKeepsGoal() {"]),
+      file("apps/apple/ZoonkTests/HostedView.swift", ["  func testDrawsGoal() {"]),
     ];
 
     for (const test of native) {
