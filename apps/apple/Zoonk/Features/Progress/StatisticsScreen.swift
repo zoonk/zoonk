@@ -193,7 +193,7 @@ struct StatRow<Mark: View, Drawing: View>: View {
       .accessibilityLabel(title)
       .accessibilityValue(Text(verbatim: value))
       .accessibilityAddTraits(.isButton)
-      .containerValue(\.padsItselfAsDividedRow, true)
+      .padsItselfAsDividedRow()
     } else {
       row
         .accessibilityElement(children: .ignore)
