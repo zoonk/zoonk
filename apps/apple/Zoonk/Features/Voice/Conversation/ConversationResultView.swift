@@ -23,7 +23,7 @@ struct ConversationResultView: View {
   var body: some View {
     ResultStory(
       earned: StoryBeat.earned(from: day, id: "call:\(conversation.id)"),
-      goalID: conversation.goalId, lastNote: barNote
+      goalID: conversation.goalId, openingSound: day != nil, lastNote: barNote
     ) { next in
       page(next: next)
     } wayOn: {
