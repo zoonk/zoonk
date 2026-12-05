@@ -48,16 +48,18 @@ function toGraph(skills: Skill[]): GoalSkillGraph {
 }
 
 function areasAfter({
+  outline = OUTLINE,
   placements,
   skills,
 }: {
+  outline?: ExamOutline;
   placements: { area: string; key: string; topics: string[] }[];
   skills: Skill[];
 }) {
   const { graph } = applyGraphCoverage({
     coverage: { examWeights: [], missing: [], placements },
     graph: toGraph(skills),
-    outline: OUTLINE,
+    outline,
   });
 
   return Object.fromEntries(graph.skills.map((item) => [item.key, item.area]));
@@ -91,6 +93,77 @@ describe("settling a plan's areas into a notice in another language", () => {
       motion: MECHANICS,
       vectors: MECHANICS,
     });
+  });
+
+  it("follows the skill that needs it before its area's other skills, and places a skill with no area", () => {
+    expect(
+      areasAfter({
+        placements: [
+          { area: MECHANICS, key: "motion", topics: ["Кинематика"] },
+          { area: THERMO, key: "gas", topics: ["МКТ"] },
+          { area: MECHANICS, key: "pendulum", topics: [] },
+        ],
+        skills: [
+          skill({ area: "Experiments", key: "pendulum" }),
+          skill({ area: "Experiments", key: "thermometer" }),
+          skill({ area: "", key: "vectors" }),
+          skill({ area: "Mechanics", key: "motion", prerequisites: ["vectors"] }),
+          skill({ area: "Thermodynamics", key: "gas", prerequisites: ["thermometer"] }),
+        ],
+      }),
+    ).toMatchObject({ pendulum: MECHANICS, thermometer: THERMO, vectors: MECHANICS });
+  });
+
+  it("never puts a prerequisite other subjects need into one option of a choice", () => {
+    const languages: ExamOutline = {
+      ...OUTLINE,
+      subjects: [
+        { group: null, name: "Português", questions: null, topics: ["Verbos"], weight: null },
+        ...["Francês", "Espanhol"].map((name) => ({
+          choiceGroup: "Língua estrangeira",
+          group: null,
+          name,
+          questions: null,
+          topics: [`Verbos em ${name}`],
+          weight: null,
+        })),
+      ],
+      writtenTasks: [],
+    };
+
+    expect(
+      areasAfter({
+        outline: languages,
+        placements: [],
+        skills: [
+          skill({ area: "Gramática básica", key: "verb" }),
+          skill({ area: "Francês", key: "fr", prerequisites: ["verb"] }),
+          skill({ area: "Espanhol", key: "es", prerequisites: ["verb"] }),
+          skill({ area: "Português", key: "pt", prerequisites: ["verb"] }),
+        ],
+      }),
+    ).toMatchObject({ verb: "Português" });
+  });
+
+  it("keeps written practice out of a subject when the exam has several written parts", () => {
+    const twoParts: ExamOutline = {
+      ...OUTLINE,
+      writtenTasks: [
+        { description: "Расчетная задача", section: "Часть 2", subjects: [] },
+        { description: "Эссе", section: "Сочинение", subjects: [] },
+      ],
+    };
+
+    expect(
+      areasAfter({
+        outline: twoParts,
+        placements: [{ area: MECHANICS, key: "motion", topics: ["Кинематика"] }],
+        skills: [
+          skill({ area: "Mechanics", key: "motion" }),
+          skill({ area: "Written answers", key: "long", outcome: true, prerequisites: ["motion"] }),
+        ],
+      }),
+    ).toMatchObject({ long: "Written answers", motion: MECHANICS });
   });
 
   it("leaves a plan that keeps its own topics as it is", () => {

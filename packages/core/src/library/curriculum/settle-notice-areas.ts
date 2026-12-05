@@ -3,14 +3,31 @@ import {
   findWrittenTaskArea,
   placeInExam,
 } from "@zoonk/ai/tasks/curriculum/exam-outline";
-import { followsNotice, matchNoticeAreas } from "../../exams/_utils/match-areas";
+import { matchNoticeAreas } from "../../exams/_utils/match-areas";
 import { type PlannedSkillGraph } from "./goal-plan-graph";
 
 type Skill = PlannedSkillGraph["skills"][number];
 
-function isNoticeArea({ area, outline }: { area: string; outline: ExamOutline }): boolean {
-  const { matches } = matchNoticeAreas({ areas: [area], subjects: outline.subjects });
-  return matches.has(area) || findWrittenTaskArea({ area, outline }) !== null;
+type Notice = {
+  isInside: (area: string) => boolean;
+  isOption: (area: string) => boolean;
+  writtenPart: string | null;
+};
+
+function readNotice(outline: ExamOutline): Notice {
+  const match = (area: string) => matchNoticeAreas({ areas: [area], subjects: outline.subjects });
+  const sections = [...new Set((outline.writtenTasks ?? []).map((task) => task.section))];
+  const [section] = sections;
+
+  return {
+    isInside: (area) =>
+      match(area).matches.has(area) || findWrittenTaskArea({ area, outline }) !== null,
+    isOption: (area) => Boolean(outline.subjects[match(area).named.get(area) ?? -1]?.choiceGroup),
+    writtenPart:
+      sections.length === 1 && section
+        ? placeInExam({ area: section, outline, topics: [] }).area
+        : null,
+  };
 }
 
 function mostCommon(areas: readonly string[]): string | null {
@@ -24,51 +41,68 @@ function mostCommon(areas: readonly string[]): string | null {
   );
 }
 
-function findWrittenPart({ outline, skills }: { outline: ExamOutline; skills: readonly Skill[] }) {
-  const sections = [...new Set((outline.writtenTasks ?? []).map((task) => task.section))];
-  const [section] = sections;
-
-  if (sections.length !== 1 || !section || !skills.every((skill) => skill.outcome)) {
-    return null;
-  }
-
-  return placeInExam({ area: section, outline, topics: [] }).area;
+function isOutside({ notice, skill }: { notice: Notice; skill: Skill }): boolean {
+  return !skill.area || !notice.isInside(skill.area);
 }
 
-function findNeighborArea({
-  area,
-  isInside,
+function findPlace({
+  mates,
+  notice,
+  skill,
   skills,
 }: {
-  area: string;
-  isInside: (area: string) => boolean;
+  mates: ReadonlyMap<string, string[]>;
+  notice: Notice;
+  skill: Skill;
   skills: readonly Skill[];
 }): string | null {
-  const own = skills.filter((skill) => skill.area === area);
-  const keys = new Set(own.map((skill) => skill.key));
-
-  const dependents = skills.filter((skill) =>
-    skill.prerequisites.some((prerequisite) => keys.has(prerequisite)),
-  );
-
-  const prerequisites = skills.filter((skill) =>
-    own.some((item) => item.prerequisites.includes(skill.key)),
-  );
-
   const inside = (list: readonly Skill[]) =>
-    list.flatMap((skill) => (skill.area && isInside(skill.area) ? [skill.area] : []));
+    list.flatMap((item) => (item.area && notice.isInside(item.area) ? [item.area] : []));
 
-  return mostCommon(inside(dependents)) ?? mostCommon(inside(prerequisites));
+  const dependents = skills.filter((item) => item.prerequisites.includes(skill.key));
+  const prerequisites = skills.filter((item) => skill.prerequisites.includes(item.key));
+  const placedMates = skill.area ? (mates.get(skill.area) ?? []) : [];
+
+  if (skill.outcome) {
+    return notice.writtenPart ?? mostCommon(placedMates);
+  }
+
+  // An option's skills are only for learners who pick it, so nothing outside it may need them.
+  const fits = (area: string | null) =>
+    area !== null && (!notice.isOption(area) || dependents.every((item) => item.area === area));
+
+  return (
+    [
+      mostCommon(inside(dependents).filter((area) => fits(area))),
+      mostCommon(placedMates),
+      mostCommon(inside(prerequisites)),
+    ].find((area) => fits(area)) ?? null
+  );
 }
 
-function moveArea({ from, skills, to }: { from: string; skills: readonly Skill[]; to: string }) {
-  return skills.map((skill) => (skill.area === from ? { ...skill, area: to } : skill));
+function settle({
+  mates,
+  notice,
+  skills,
+}: {
+  mates: ReadonlyMap<string, string[]>;
+  notice: Notice;
+  skills: Skill[];
+}): Skill[] {
+  const moved = skills.map((skill) => {
+    const place = isOutside({ notice, skill }) ? findPlace({ mates, notice, skill, skills }) : null;
+    return place ? { ...skill, area: place } : skill;
+  });
+
+  return moved.some((skill, index) => skill !== skills[index])
+    ? settle({ mates, notice, skills: moved })
+    : skills;
 }
 
 /**
- * Coverage can skip skills whose area names a subject in another language, or a prerequisite area,
- * so each such area follows where its other skills were placed, the exam's one written part, or
- * the subject the skills around it sit in.
+ * Coverage can skip skills whose area names a subject in another language, or a prerequisite, so
+ * once a plan follows the notice each one goes where the skills that need it sit, where its area's
+ * other skills were placed, or into the exam's one written part.
  */
 export function settleNoticeAreas({
   before,
@@ -79,52 +113,23 @@ export function settleNoticeAreas({
   graph: PlannedSkillGraph;
   outline: ExamOutline;
 }): PlannedSkillGraph {
-  const isInside = (area: string) => isNoticeArea({ area, outline });
-  const areaBefore = new Map(before.skills.map((skill) => [skill.key, skill.area]));
+  const notice = readNotice(outline);
+  const inside = graph.skills.filter((skill) => !isOutside({ notice, skill }));
 
-  const listOutside = (skills: readonly Skill[]) => [
-    ...new Set(
-      skills.flatMap((skill) => (skill.area && !isInside(skill.area) ? [skill.area] : [])),
-    ),
-  ];
-
-  const placed = listOutside(graph.skills).reduce((skills, area) => {
-    const mates = skills.flatMap((skill) =>
-      areaBefore.get(skill.key) === area && skill.area && isInside(skill.area) ? [skill.area] : [],
-    );
-
-    const target =
-      mostCommon(mates) ??
-      findWrittenPart({ outline, skills: skills.filter((skill) => skill.area === area) });
-
-    return target ? moveArea({ from: area, skills, to: target }) : skills;
-  }, graph.skills);
-
-  const areas = [...new Set(placed.flatMap((skill) => skill.area || []))];
-  const { matches } = matchNoticeAreas({ areas, subjects: outline.subjects });
-
-  if (!followsNotice({ areas, matches })) {
-    return placed === graph.skills ? graph : { ...graph, skills: placed };
+  // A plan that keeps its own topics, such as one from the learner's material, isn't regrouped.
+  if (inside.length * 2 < graph.skills.length) {
+    return graph;
   }
 
-  const settled = settleByNeighbors({ isInside, listOutside, skills: placed });
+  const areaBefore = new Map(before.skills.map((skill) => [skill.key, skill.area]));
 
-  return settled === graph.skills ? graph : { ...graph, skills: settled };
-}
+  const mates = new Map(
+    [...Map.groupBy(inside, (skill) => areaBefore.get(skill.key) ?? "")].map(
+      ([area, list]) => [area, list.map((skill) => skill.area ?? "")] as const,
+    ),
+  );
 
-function settleByNeighbors({
-  isInside,
-  listOutside,
-  skills,
-}: {
-  isInside: (area: string) => boolean;
-  listOutside: (skills: readonly Skill[]) => string[];
-  skills: Skill[];
-}): Skill[] {
-  const moved = listOutside(skills).reduce((current, area) => {
-    const target = findNeighborArea({ area, isInside, skills: current });
-    return target ? moveArea({ from: area, skills: current, to: target }) : current;
-  }, skills);
+  const skills = settle({ mates, notice, skills: graph.skills });
 
-  return moved === skills ? skills : settleByNeighbors({ isInside, listOutside, skills: moved });
+  return skills === graph.skills ? graph : { ...graph, skills };
 }
