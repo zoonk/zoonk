@@ -46,6 +46,9 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.questionsLeft
+import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
+import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
+import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -58,6 +61,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.rememberGoalExamples
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TabRootScaffold
@@ -95,7 +99,7 @@ fun PlanScreen(
             }
 
             goal == null -> {
-                PlanNoGoal(navigator, padding)
+                PlanNoGoal(app, navigator, padding)
             }
 
             else -> {
@@ -390,21 +394,29 @@ private fun PlanLoadFailed(
     }
 }
 
-/** A quick explanation has no plan, so the Plan offers to start a goal; on an open book it faces the goal's examples, as Today's does. */
+/**
+ * Main's Plan without a goal to plan (none yet, or only a quick explanation): Build my plan reads the words at once, and
+ * goal setup opens on the draft it saved, already reading them. On an open book it faces the goal's examples, as Today's
+ * does, and an example sends the same way.
+ */
 @Composable
 private fun PlanNoGoal(
+    app: AppContainer,
     navigator: AppNavigator,
     padding: PaddingValues,
 ) {
+    val sender = viewModel(key = "plan-no-goal") { GoalSenderViewModel(app.onboarding, app.analytics) }
     val words = rememberTextFieldState()
-    val start = { goal: String -> navigator.open(AppRoute.StartGoal(goal = goal)) }
+    SentGoalOpens(sender, words, navigator)
+    val language = currentLocale().language
+    val send = { goal: String -> sender.send(goal, language) }
 
     PageWithSupportingPane(
         atFoldOnly = true,
         supportingPane = {
             GoalExamples(
                 examples = rememberGoalExamples(),
-                onPick = start,
+                onPick = send,
                 modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 24.dp),
             )
         },
@@ -417,7 +429,13 @@ private fun PlanNoGoal(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            GoalBox(state = words, onSubmit = start, modifier = Modifier.padding(top = 16.dp))
+            GoalBox(state = words, onSubmit = send, isSubmitting = sender.isSending, modifier = Modifier.padding(top = 16.dp))
+            GoalErrorAlert(
+                sender.error,
+                onCreateAccount = { navigator.open(AppRoute.Login) },
+                onOpenPlan = { navigator.open(AppRoute.Plan()) },
+                onSubscribe = { navigator.open(AppRoute.Subscription) },
+            )
         }
     }
 }
