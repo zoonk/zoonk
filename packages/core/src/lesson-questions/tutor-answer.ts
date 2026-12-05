@@ -278,11 +278,17 @@ export async function finishTutorAnswer({
     };
   } catch (error) {
     logError("[Lesson Question Answer Error]", {
+      name: error instanceof Error ? error.name : typeof error,
       questionId: target.questionId,
       revision: target.revision,
     });
 
-    await failLessonQuestionAnswer({ questionId: target.questionId, revision: target.revision });
+    await failLessonQuestionAnswer({
+      answerShown: run.answer.wroteWords(),
+      questionId: target.questionId,
+      revision: target.revision,
+    });
+
     throw error;
   }
 }

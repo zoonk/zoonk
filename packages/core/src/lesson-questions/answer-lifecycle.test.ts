@@ -216,6 +216,7 @@ describe("lesson question answer lifecycle", () => {
       });
     } else {
       await failLessonQuestionAnswer({
+        answerShown: true,
         questionId: question.id,
         revision: firstClaim.claim.revision,
       });
@@ -282,6 +283,68 @@ describe("lesson question answer lifecycle", () => {
       thread: {
         questions: [expect.objectContaining({ answer: "Current answer", status: "completed" })],
       },
+    });
+  });
+
+  it("gives the tutor message back once for an answer that failed before any words", async () => {
+    const { question, user } = await createLessonQuestionFixture();
+    const claim = await claimLessonQuestionAnswer({ questionId: question.id });
+
+    if (claim.status !== "ready") {
+      throw new Error(`Expected a ready claim, received ${claim.status}`);
+    }
+
+    const charged = { kind: "tutorMessage" as const, targetId: question.id, userId: user.id };
+    const failure = { answerShown: false, questionId: question.id, revision: claim.claim.revision };
+
+    await expect(failLessonQuestionAnswer(failure)).resolves.toStrictEqual({ status: "updated" });
+    await expect(failLessonQuestionAnswer(failure)).resolves.toStrictEqual({ status: "stale" });
+    await expect(prisma.usageRecord.count({ where: charged })).resolves.toBe(0);
+
+    await expect(claimLessonQuestionAnswer({ questionId: question.id })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await expect(prisma.usageRecord.count({ where: charged })).resolves.toBe(1);
+  });
+
+  it("keeps the tutor message of a failed answer the learner saw part of", async () => {
+    const { question, user } = await createLessonQuestionFixture();
+    const claim = await claimLessonQuestionAnswer({ questionId: question.id });
+
+    if (claim.status !== "ready") {
+      throw new Error(`Expected a ready claim, received ${claim.status}`);
+    }
+
+    await failLessonQuestionAnswer({
+      answerShown: true,
+      questionId: question.id,
+      revision: claim.claim.revision,
+    });
+
+    await expect(
+      prisma.usageRecord.count({
+        where: { kind: "tutorMessage", targetId: question.id, userId: user.id },
+      }),
+    ).resolves.toBe(1);
+  });
+
+  it("reads an answer cut off with the function serving it as failed", async () => {
+    const { lesson, question } = await createLessonQuestionFixture();
+    await claimLessonQuestionAnswer({ questionId: question.id });
+    const target = { kind: "lesson" as const, lessonId: lesson.id };
+
+    await expect(getLessonQuestionThread({ target })).resolves.toMatchObject({
+      thread: { questions: [expect.objectContaining({ status: "running" })] },
+    });
+
+    await prisma.lessonQuestion.update({
+      data: { updatedAt: new Date(Date.now() - 180_000) },
+      where: { id: question.id },
+    });
+
+    await expect(getLessonQuestionThread({ target })).resolves.toMatchObject({
+      thread: { questions: [expect.objectContaining({ status: "failed" })] },
     });
   });
 

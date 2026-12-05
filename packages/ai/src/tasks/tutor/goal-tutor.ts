@@ -9,7 +9,7 @@ import {
   addressFormTemplate,
   getAddressFormPrompt,
 } from "../_utils/address-form";
-import { answerStreamOptions } from "../_utils/answer-stream";
+import { createAnswerStream } from "../_utils/answer-stream";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type LessonQuestionPriorTurn } from "../lessons/lesson-question";
 import { type PlanScopeContext, type TutorScreenContext } from "../lessons/lesson-question-context";
@@ -325,6 +325,7 @@ export async function generateGoalTutorAnswer({
  */
 export function streamGoalTutorAnswer({ analytics, ...input }: GoalTutorInput) {
   const context = { contentScope: "personal" as const, ...analytics };
+  const answerStream = createAnswerStream({ task: GOAL_TUTOR_TASK, tools: TOOL_TIMEOUT.tools });
 
   const { generation, provenance } = streamTaskGeneration({
     analytics: context,
@@ -336,11 +337,15 @@ export function streamGoalTutorAnswer({ analytics, ...input }: GoalTutorInput) {
           model: GOAL_TUTOR_MODEL,
           useFallback: true,
         }),
-        ...answerStreamOptions(GOAL_TUTOR_TASK),
+        ...answerStream.options,
       }),
     systemPrompt: getPromptVersionText(input),
     task: GOAL_TUTOR_TASK,
   });
 
-  return { generation, provenance: provenance satisfies Promise<TaskProvenance> };
+  return {
+    generation,
+    provenance: provenance satisfies Promise<TaskProvenance>,
+    wroteWords: answerStream.wroteWords,
+  };
 }

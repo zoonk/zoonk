@@ -35,6 +35,7 @@ function mockAnswer({ finishReason = "stop", text }: { finishReason?: string; te
       stream: new ReadableStream(),
     },
     provenance: Promise.resolve(PROVENANCE),
+    wroteWords: () => text !== "",
   } as never);
 }
 
@@ -103,7 +104,7 @@ describe("the tutor's answer", () => {
     });
   });
 
-  it("marks a failed answer failed, so the learner can ask again", async () => {
+  it("marks a failed answer failed and gives back its message, so the learner can ask again", async () => {
     mockAnswer({ finishReason: "error", text: "" });
     const { questionId, run } = await startClaimedAnswer();
 
@@ -115,6 +116,10 @@ describe("the tutor's answer", () => {
       answer: null,
       status: "failed",
     });
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "tutorMessage", targetId: questionId } }),
+    ).resolves.toBe(0);
   });
 
   it("saves the confirmation only when the answer has no words of its own", async () => {

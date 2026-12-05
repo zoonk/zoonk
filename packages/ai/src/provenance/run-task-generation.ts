@@ -3,7 +3,7 @@ import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import { type PromptTrainingInput, runUnderPromptTrainingRule } from "../data-protection";
 import { type AiGenerationContext } from "./ai-generation-event";
 import { captureAiGeneration } from "./ai-generation-sink";
-import { collectRunCalls } from "./billed-calls";
+import { collectRunCalls, collectStreamCalls } from "./billed-calls";
 import {
   type FinishedGeneration,
   type GenerationStep,
@@ -65,22 +65,26 @@ function startTaskGeneration(input: TaskGenerationInput) {
   const finish = (generation: FinishedGeneration, failed?: true) =>
     run.finish((details) => buildTaskProvenance({ ...details, generation }), failed);
 
+  /** A failed run has no answer to read its calls from, so it logs the ones the provider billed. */
+  const finishFailed = async (billed: readonly GenerationStep[]) => {
+    const finalStep = billed.at(-1);
+
+    if (finalStep) {
+      await finish({ finalStep, steps: billed }, true);
+    }
+  };
+
   return {
-    /** A failed run has no answer to read its calls from, so it logs the ones the provider billed. */
     attempt: async <T>(work: () => Promise<T>): Promise<T> => {
       const billed: GenerationStep[] = [];
 
       return collectRunCalls(billed, work).catch(async (error: unknown) => {
-        const finalStep = billed.at(-1);
-
-        if (finalStep) {
-          await finish({ finalStep, steps: billed }, true);
-        }
-
+        await finishFailed(billed);
         throw error;
       });
     },
     finish,
+    finishFailed,
     promptVersion: run.promptVersion,
     runId: run.runId,
   };
@@ -96,17 +100,23 @@ export function logBilledCallsWhenFailed<T>(
 
 /**
  * `provenance` resolves once the stream ends, whether or not its output passes, and rejects when
- * it fails. Streamed runs always keep the no-training filter.
+ * it fails, after logging what the failed stream was billed for. Streamed runs always keep the
+ * no-training filter.
  */
 export function streamTaskGeneration<TGeneration extends StreamedGeneration>({
   stream,
   ...input
 }: TaskGenerationInput & { stream: () => TGeneration }) {
   const run = startTaskGeneration(input);
-  const generation = stream();
+  const billed: GenerationStep[] = [];
+  const generation = collectStreamCalls(billed, stream);
 
   const provenance = Promise.all([generation.finalStep, generation.steps]).then(
     ([finalStep, steps]) => run.finish({ finalStep, steps }),
+    async (error: unknown) => {
+      await run.finishFailed(billed);
+      throw error;
+    },
   );
 
   // A failed stream rejects this too; nothing else may be waiting for it.

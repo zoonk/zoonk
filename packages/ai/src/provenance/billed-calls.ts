@@ -111,6 +111,11 @@ export function collectRunCalls<T>(steps: GenerationStep[], work: () => Promise<
   return listeners.run({ ...listeners.getStore(), run: steps }, work);
 }
 
+/** For a stream, which makes its calls later, while it's read. */
+export function collectStreamCalls<T>(steps: GenerationStep[], start: () => T): T {
+  return listeners.run({ ...listeners.getStore(), run: steps }, start);
+}
+
 /** `calls` gets each call `work` makes, whether it resolves or throws. */
 export function meterBilledCalls<T>(calls: BilledCall[], work: () => Promise<T>): Promise<T> {
   return listeners.run({ ...listeners.getStore(), meter: calls }, work);
