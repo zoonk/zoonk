@@ -1786,110 +1786,6 @@
       }
     },
     {
-      "outputHash": "5829c7f2a38800b726e09fda0b4aec1cf8788a770a96a48515a0b288895d962e",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "noticeHints": [
-            "fi_11"
-          ],
-          "officialDomains": [
-            "fipi.ru",
-            "obrnadzor.gov.ru"
-          ]
-        },
-        "id": "ege-physics-paper-2027:parallel-1",
-        "language": "ru",
-        "userInput": {
-          "plan": {
-            "board": "ФИПИ",
-            "country": "RU",
-            "edition": "2027",
-            "name": "ЕГЭ",
-            "officialDomains": [
-              "fipi.ru",
-              "obrnadzor.gov.ru"
-            ],
-            "queries": [
-              "ЕГЭ 2027 физика спецификация кодификатор демоверсия ФИПИ",
-              "расписание ЕГЭ 2027 физика"
-            ],
-            "role": "Физика"
-          },
-          "searchTool": "parallel",
-          "topic": "exam"
-        }
-      }
-    },
-    {
-      "outputHash": "04400d586be6976f786dfa07e28af2f069ba616ca98d025b81df8792932c09a2",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "noticeHints": [
-            "fi_11"
-          ],
-          "officialDomains": [
-            "fipi.ru",
-            "obrnadzor.gov.ru"
-          ]
-        },
-        "id": "ege-physics-paper-2027:parallel-2",
-        "language": "ru",
-        "userInput": {
-          "plan": {
-            "board": "ФИПИ",
-            "country": "RU",
-            "edition": "2027",
-            "name": "ЕГЭ",
-            "officialDomains": [
-              "fipi.ru",
-              "obrnadzor.gov.ru"
-            ],
-            "queries": [
-              "ЕГЭ 2027 физика спецификация кодификатор демоверсия ФИПИ",
-              "расписание ЕГЭ 2027 физика"
-            ],
-            "role": "Физика"
-          },
-          "searchTool": "parallel",
-          "topic": "exam"
-        }
-      }
-    },
-    {
       "outputHash": "c72880a26b968c512cbdba908294040e9b2f47ae3686790225c704628b2e7665",
       "steps": [
         {
@@ -3541,6 +3437,110 @@
             "role": null
           },
           "searchTool": "exa",
+          "topic": "exam"
+        }
+      }
+    },
+    {
+      "outputHash": "e56f2ce3030a7b21b311f5c45e2deb393d7417e888d66c6ad68a17fa8ae42e38",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "noticeHints": [
+            "fi_11"
+          ],
+          "officialDomains": [
+            "fipi.ru",
+            "obrnadzor.gov.ru"
+          ]
+        },
+        "id": "ege-physics-paper-2027:parallel-1",
+        "language": "ru",
+        "userInput": {
+          "plan": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "edition": "2027",
+            "name": "ЕГЭ",
+            "officialDomains": [
+              "fipi.ru",
+              "obrnadzor.gov.ru"
+            ],
+            "queries": [
+              "ЕГЭ 2027 физика спецификация кодификатор демоверсия ФИПИ",
+              "расписание ЕГЭ 2027 физика"
+            ],
+            "role": "Физика"
+          },
+          "searchTool": "parallel",
+          "topic": "exam"
+        }
+      }
+    },
+    {
+      "outputHash": "c0cf4eb99ceab873864c6acae85d8a478d74d343760b4e7422e928714d9d4901",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "noticeHints": [
+            "fi_11"
+          ],
+          "officialDomains": [
+            "fipi.ru",
+            "obrnadzor.gov.ru"
+          ]
+        },
+        "id": "ege-physics-paper-2027:parallel-2",
+        "language": "ru",
+        "userInput": {
+          "plan": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "edition": "2027",
+            "name": "ЕГЭ",
+            "officialDomains": [
+              "fipi.ru",
+              "obrnadzor.gov.ru"
+            ],
+            "queries": [
+              "ЕГЭ 2027 физика спецификация кодификатор демоверсия ФИПИ",
+              "расписание ЕГЭ 2027 физика"
+            ],
+            "role": "Физика"
+          },
+          "searchTool": "parallel",
           "topic": "exam"
         }
       }
