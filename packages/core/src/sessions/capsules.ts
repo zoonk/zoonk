@@ -144,11 +144,14 @@ export function pickCapsuleItems({
   const takeInTurn = (items: readonly CapsuleItemCandidate[]) =>
     interleave(orderedSkills.map((skillId) => items.filter((item) => item.skillId === skillId)));
 
-  // A long question joins the round only when too few short ones are left to fill it.
-  const inTurn = [
-    ...takeInTurn(usable.filter((item) => isLight(item))),
-    ...takeInTurn(usable.filter((item) => !isLight(item))),
-  ];
+  // Review order holds across the round: field questions first, and a long question only when too few short ones are left.
+  const inTurn = [true, false].flatMap((inField) =>
+    [true, false].flatMap((light) =>
+      takeInTurn(
+        usable.filter((item) => Boolean(item.inField) === inField && isLight(item) === light),
+      ),
+    ),
+  );
 
   return {
     format: firstStatement ? "swipe" : "rapidFire",

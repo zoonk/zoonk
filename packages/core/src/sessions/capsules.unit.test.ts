@@ -83,6 +83,20 @@ describe(pickCapsuleItems, () => {
     ).toStrictEqual({ format: "rapidFire", itemIds: ["long"] });
   });
 
+  it("keeps the learner's field questions first, long ones included", () => {
+    const fieldLong = {
+      ...item("field-long", "a"),
+      content: { context: "A".repeat(320), options: [{ text: "Yes" }], question: "Why?" },
+      inField: true,
+    };
+
+    const candidates = [item("short1", "a"), item("short2", "a"), item("short3", "a"), fieldLong];
+
+    expect(
+      pickCapsuleItems({ candidates, netScoring: false, skillIds: ["a"] }).itemIds,
+    ).toStrictEqual(["field-long", "short1", "short2"]);
+  });
+
   it("fills a round with short questions from any skill before a long one", () => {
     const long = {
       ...item("long", "b"),

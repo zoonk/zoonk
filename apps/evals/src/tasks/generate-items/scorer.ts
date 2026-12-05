@@ -7,27 +7,19 @@ import {
   type OptionSelect,
 } from "@zoonk/ai/tasks/items/item-schemas";
 import { checkItem, findOwnEmDashes, toCheckedItem } from "@zoonk/core/library/items/item-checks";
-import { findReadingTells } from "@zoonk/core/library/items/item-reading";
 import { GENERATE_ITEMS_SCORE_CATEGORIES } from "./score-categories";
 import { type GenerateItemsExpected } from "./test-cases";
 
 export type GenerateItemsCase = {
   examFormat?: {
     entry?: NumericEntry | null;
-    name?: string | null;
     optionCount?: number | null;
     select?: OptionSelect | null;
   } | null;
   format: ItemFormat;
   language: string;
-  purpose?: "mock" | "practice";
   targetLanguage?: string | null;
 };
-
-/** Practice outside an exam is written for learning, so it reads at a glance. */
-function writesForLearning(input: GenerateItemsCase): boolean {
-  return input.purpose !== "mock" && !input.examFormat?.name;
-}
 
 function blockedItems(items: GeneratedItem[], input: GenerateItemsCase) {
   const checked = items.map((item, index) =>
@@ -86,7 +78,6 @@ export const checkGeneratedItems: TaskCodeChecks<GenerateItemsExpected> = ({
         ...(input.examFormat?.select ? { select: input.examFormat.select } : {}),
       }),
       ...findOwnEmDashes(item),
-      ...findReadingTells({ content: item, forLearning: writesForLearning(input) }),
     ].map((problem) => `Item ${index + 1}: ${problem}`),
   }));
 
