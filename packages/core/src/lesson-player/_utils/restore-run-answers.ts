@@ -96,6 +96,40 @@ async function restoreRunAnswer({
   };
 }
 
+/**
+ * A spoken take the learner disputed is answered without a verdict, so the lesson goes on past it
+ * instead of asking the sentence again.
+ */
+export function restoreDisputedTakes({
+  stepIds,
+  takes,
+}: {
+  stepIds: ReadonlySet<string>;
+  takes: readonly { createdAt: Date; questionId: string; targetText: string; transcript: string }[];
+}): LibraryLessonRun["answers"] {
+  return takes
+    .filter((take) => stepIds.has(take.questionId))
+    .map((take) => {
+      const verdict = {
+        ...NOT_CHECKED,
+        answerText: take.transcript,
+        correctAnswer: take.targetText,
+      };
+
+      return {
+        answer: null,
+        answeredAt: take.createdAt.toISOString(),
+        isCorrect: false,
+        result: {
+          ...toCheckResult({ savedMistake: false, verdict }),
+          answerText: verdict.answerText,
+          disputed: true,
+        },
+        stepId: take.questionId,
+      };
+    });
+}
+
 /** Rebuilds each answer's result from what was saved, by code alone: no model call and no writes. */
 export function restoreRunAnswers({
   attempts,

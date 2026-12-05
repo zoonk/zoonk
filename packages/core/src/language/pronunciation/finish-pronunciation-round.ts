@@ -11,6 +11,7 @@ import { applySessionProgress } from "../../sessions/_utils/session-progress";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
 import { withActivityMissionMoment } from "../../sessions/missions/activity-mission-result";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
+import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { recordLearningEvent } from "../../stats/record-learning-event";
 import { getSession } from "../../users/get-session";
@@ -49,6 +50,34 @@ function toRoundResult(
   };
 }
 
+/**
+ * A round whose every take the learner disputed counts nothing and ends with nothing earned; a
+ * round with no takes at all isn't one.
+ */
+async function finishDisputedRound({
+  roundId,
+  userId,
+}: {
+  roundId: string;
+  userId: string;
+}): Promise<FinishPronunciationRoundResult> {
+  const disputed = await prisma.spokenTake.findFirst({
+    select: { id: true },
+    where: { disputedAt: { not: null }, roundId, surface: "review", userId },
+  });
+
+  if (!disputed) {
+    return { status: "invalid" };
+  }
+
+  const celebration = await celebrateProgress({ progress: null, userId });
+
+  return {
+    result: { ...celebration, brainPower: 0, correct: 0, missionMoment: null, total: 0 },
+    status: "ready",
+  };
+}
+
 /** Retrying the same round returns its already-counted result. */
 export async function finishPronunciationRound({
   input,
@@ -75,6 +104,9 @@ export async function finishPronunciationRound({
     return owned;
   }
 
+  // The round's last take may still be held: finishing moves past it.
+  await countHeldTakes({ userId, where: { roundId, surface: "review" } });
+
   const answers = await prisma.attempt.findMany({
     orderBy: { answeredAt: "asc" },
     select: { answeredAt: true, durationMs: true, isCorrect: true },
@@ -82,7 +114,7 @@ export async function finishPronunciationRound({
   });
 
   if (answers.length === 0) {
-    return { status: "invalid" };
+    return finishDisputedRound({ roundId, userId });
   }
 
   const correct = answers.filter((answer) => answer.isCorrect).length;

@@ -1,0 +1,342 @@
+import { prisma } from "@zoonk/db";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { assert, beforeEach, describe, expect, it, vi } from "vitest";
+import { mockSession } from "../_test-utils/mock-session";
+import { finishPronunciationRound } from "../language/pronunciation/finish-pronunciation-round";
+import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
+import { checkLessonStep } from "../lesson-player/check-lesson-step";
+import { finishMistakePractice } from "../mistakes/finish-mistake-practice";
+import { moveOnFromHeldTakes } from "./_test-utils/move-on";
+import {
+  SENTENCE,
+  TIME_ZONE,
+  learnerWithReview,
+  sayInLesson,
+  sayInReplay,
+  sayReview,
+  spokenLesson,
+  spokenMistake,
+} from "./_test-utils/spoken-takes";
+import { disputeSpokenTake } from "./dispute-spoken-take";
+import { MAX_STORED_SPOKEN_TAKES } from "./spoken-take-contract";
+
+const MISSED = "How much is the hent?";
+
+async function heldLessonTake() {
+  const [{ lesson, steps }, learner] = await Promise.all([spokenLesson(2), userFixture()]);
+  const [step, next] = steps;
+  assert(step && next);
+  mockSession(learner.id);
+  const run = await lessonRunFixture({ lessonId: lesson.id, userId: learner.id });
+  const grade = await sayInLesson({ heard: MISSED, stepId: step.id });
+  assert(grade.disputeId);
+  return { learner, next, run, step, takeId: grade.disputeId };
+}
+
+describe(disputeSpokenTake, () => {
+  beforeEach(() => {
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
+  });
+
+  it("needs a signed-in learner", async () => {
+    mockSession(null);
+
+    await expect(disputeSpokenTake({ takeId: crypto.randomUUID() })).resolves.toStrictEqual({
+      status: "unauthorized",
+    });
+  });
+
+  it("doesn't find an unknown or malformed take, another learner's or a right one", async () => {
+    const { learner, takeId } = await heldLessonTake();
+    const { steps } = await spokenLesson();
+    const right = await sayInLesson({ heard: SENTENCE, stepId: steps[0]!.id });
+
+    const other = await userFixture();
+    mockSession(other.id);
+
+    for (const id of [crypto.randomUUID(), "not-a-take", takeId]) {
+      // oxlint-disable-next-line no-await-in-loop -- Each refusal is checked on its own.
+      await expect(disputeSpokenTake({ takeId: id })).resolves.toStrictEqual({
+        status: "notFound",
+      });
+    }
+
+    mockSession(learner.id);
+
+    await expect(disputeSpokenTake({ takeId: right.attemptId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await expect(
+      prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
+    ).resolves.toMatchObject({ disputedAt: null });
+  });
+
+  it("takes the take back once, and a repeat answers the same without changing it", async () => {
+    const { learner, takeId } = await heldLessonTake();
+
+    const first = await disputeSpokenTake({ takeId });
+    expect(first).toStrictEqual({ recording: "wanted", status: "disputed" });
+
+    const disputed = await prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } });
+    await expect(disputeSpokenTake({ takeId })).resolves.toStrictEqual(first);
+
+    await expect(
+      prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
+    ).resolves.toMatchObject({ disputedAt: disputed.disputedAt });
+
+    await moveOnFromHeldTakes(learner.id);
+
+    await expect(prisma.attempt.count({ where: { userId: learner.id } })).resolves.toBe(0);
+    await expect(prisma.mistake.count({ where: { userId: learner.id } })).resolves.toBe(0);
+  });
+
+  it("answers counted, changing nothing, once the learner's next step counted the take", async () => {
+    const { next, run, takeId } = await heldLessonTake();
+
+    await checkLessonStep({
+      input: {
+        answer: { kind: "spokenAnswer", text: SENTENCE },
+        durationMs: 2400,
+        runId: run.id,
+        timeZone: TIME_ZONE,
+      },
+      stepId: next.id,
+    });
+
+    await expect(disputeSpokenTake({ takeId })).resolves.toStrictEqual({
+      recording: "notWanted",
+      status: "counted",
+    });
+
+    await expect(
+      prisma.attempt.findUniqueOrThrow({ where: { id: takeId } }),
+    ).resolves.toMatchObject({ isCorrect: false });
+  });
+
+  it("lets exactly one of a dispute and the next step win when they arrive together", async () => {
+    const { learner, takeId } = await heldLessonTake();
+
+    const [dispute] = await Promise.all([
+      disputeSpokenTake({ takeId }),
+      moveOnFromHeldTakes(learner.id),
+    ]);
+
+    const [attempts, take] = await Promise.all([
+      prisma.attempt.count({ where: { id: takeId } }),
+      prisma.spokenTake.findUnique({ where: { id: takeId } }),
+    ]);
+
+    const outcome = { attempts, dispute: dispute.status, held: take !== null };
+
+    expect([
+      { attempts: 0, dispute: "disputed", held: true },
+      { attempts: 1, dispute: "counted", held: false },
+    ]).toContainEqual(outcome);
+  });
+
+  it("answers the same to two disputes sent at once", async () => {
+    const { takeId } = await heldLessonTake();
+
+    const [first, second] = await Promise.all([
+      disputeSpokenTake({ takeId }),
+      disputeSpokenTake({ takeId }),
+    ]);
+
+    expect(first).toStrictEqual({ recording: "wanted", status: "disputed" });
+    expect(second).toStrictEqual(first);
+  });
+
+  it("doesn't ask for a recording once the learner keeps the most, or recordings can't be kept", async () => {
+    const { learner, step, takeId } = await heldLessonTake();
+    const take = await prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } });
+    const now = new Date();
+
+    await prisma.spokenTake.createMany({
+      data: Array.from({ length: MAX_STORED_SPOKEN_TAKES }, () => ({
+        ...take,
+        context: {},
+        disputedAt: now,
+        id: crypto.randomUUID(),
+        recordingUrl: "https://store.private.blob.vercel-storage.com/audio/kept.webm",
+        sharedAt: now,
+        words: [],
+      })),
+    });
+
+    await expect(disputeSpokenTake({ takeId })).resolves.toStrictEqual({
+      recording: "notWanted",
+      status: "disputed",
+    });
+
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "");
+    mockSession(learner.id);
+    const another = await sayInLesson({ heard: MISSED, stepId: step.id });
+    assert(another.disputeId);
+
+    await expect(disputeSpokenTake({ takeId: another.disputeId })).resolves.toStrictEqual({
+      recording: "notWanted",
+      status: "disputed",
+    });
+  });
+
+  it("stops a day block asking a disputed replay's mistake, which stays open and unanswered", async () => {
+    const user = await userFixture();
+    const { mistake, step } = await spokenMistake(user.id);
+
+    const session = await studySessionFixture({
+      startedAt: new Date(),
+      status: "active",
+      userId: user.id,
+    });
+
+    const block = await studySessionBlockFixture({
+      kind: "review",
+      payload: { mistakeIds: [mistake.id] },
+      sessionId: session.id,
+      status: "active",
+    });
+
+    const held = await sayInReplay({
+      blockId: block.id,
+      heard: "How much rent?",
+      mistakeId: mistake.id,
+      stepId: step.id,
+    });
+
+    expect(held).toMatchObject({
+      disputeId: held.attemptId,
+      isCorrect: false,
+      practice: { answerId: held.attemptId, fixed: false, mistakeStatus: "open" },
+    });
+
+    await expect(disputeSpokenTake({ takeId: held.attemptId })).resolves.toMatchObject({
+      status: "disputed",
+    });
+
+    const finished = await finishMistakePractice({
+      answerIds: [held.attemptId],
+      blockId: block.id,
+      ended: true,
+      timeZone: TIME_ZONE,
+    });
+
+    expect(finished).toMatchObject({ result: { correct: 0, total: 0 }, status: "ready" });
+
+    const [payload, attempts, open] = await Promise.all([
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.attempt.count({ where: { userId: user.id } }),
+      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+    ]);
+
+    expect(payload.payload).toMatchObject({ uncheckedMistakeIds: [mistake.id] });
+    expect({ attempts, status: open.status }).toStrictEqual({ attempts: 0, status: "open" });
+  });
+
+  it("finishes a notebook run whose every answer was disputed with nothing counted", async () => {
+    const user = await userFixture();
+    const { mistake, step } = await spokenMistake(user.id);
+
+    const held = await sayInReplay({
+      heard: "How much rent?",
+      mistakeId: mistake.id,
+      stepId: step.id,
+    });
+
+    await disputeSpokenTake({ takeId: held.attemptId });
+
+    await expect(
+      finishMistakePractice({ answerIds: [held.attemptId], ended: true, timeZone: TIME_ZONE }),
+    ).resolves.toMatchObject({ result: { brainPower: 0, correct: 0, total: 0 }, status: "ready" });
+  });
+
+  it("counts a held replay take when the run's next count names it", async () => {
+    const user = await userFixture();
+    const { mistake, step } = await spokenMistake(user.id);
+
+    const held = await sayInReplay({
+      heard: "How much rent?",
+      mistakeId: mistake.id,
+      stepId: step.id,
+    });
+
+    await expect(
+      finishMistakePractice({ answerIds: [held.attemptId], timeZone: TIME_ZONE }),
+    ).resolves.toMatchObject({ result: { correct: 0, total: 1 }, status: "ready" });
+
+    await expect(
+      prisma.attempt.findUniqueOrThrow({ where: { id: held.attemptId } }),
+    ).resolves.toMatchObject({ evidence: "replay", isCorrect: false });
+
+    await expect(disputeSpokenTake({ takeId: held.attemptId })).resolves.toMatchObject({
+      status: "counted",
+    });
+  });
+
+  it("leaves a pronunciation review untouched by a disputed take, and its all-disputed round earns nothing", async () => {
+    const { goal, review, user } = await learnerWithReview({ stage: 2 });
+    const roundId = crypto.randomUUID();
+
+    const held = await sayReview({ goalId: goal.id, heard: "hent", reviewId: review.id, roundId });
+    expect(held).toMatchObject({ disputeId: held.attemptId, isCorrect: false });
+
+    await expect(disputeSpokenTake({ takeId: held.attemptId })).resolves.toMatchObject({
+      status: "disputed",
+    });
+
+    await expect(
+      finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
+    ).resolves.toMatchObject({
+      result: { brainPower: 0, correct: 0, missionMoment: null, total: 0 },
+      status: "ready",
+    });
+
+    const [after, attempts] = await Promise.all([
+      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+      prisma.attempt.count({ where: { userId: user.id } }),
+    ]);
+
+    expect({
+      attempts,
+      dueAt: after.dueAt,
+      lastReviewedAt: after.lastReviewedAt,
+      stage: after.stage,
+    }).toStrictEqual({
+      attempts: 0,
+      dueAt: review.dueAt,
+      lastReviewedAt: review.lastReviewedAt,
+      stage: 2,
+    });
+
+    await expect(
+      finishPronunciationRound({
+        input: { goalId: goal.id, timeZone: TIME_ZONE },
+        roundId: crypto.randomUUID(),
+      }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+  });
+
+  it("counts a held review take when the word is said again or the round ends", async () => {
+    const { goal, review, user } = await learnerWithReview({ stage: 2 });
+    const roundId = crypto.randomUUID();
+
+    const first = await sayReview({ goalId: goal.id, heard: "hent", reviewId: review.id, roundId });
+    await sayReview({ goalId: goal.id, heard: "hent", reviewId: review.id, roundId });
+
+    await expect(
+      prisma.attempt.findUniqueOrThrow({ where: { id: first.attemptId } }),
+    ).resolves.toMatchObject({ isCorrect: false, userId: user.id });
+
+    await expect(
+      finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
+    ).resolves.toMatchObject({ result: { correct: 0, total: 2 }, status: "ready" });
+
+    await expect(
+      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+    ).resolves.toMatchObject({ stage: 0 });
+  });
+});

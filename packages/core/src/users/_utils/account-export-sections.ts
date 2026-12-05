@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { getRetentionEnd } from "../../spoken-takes/_utils/kept-recordings";
 
 const byCreation = [{ createdAt: "asc" as const }, { id: "asc" as const }];
 
@@ -53,23 +54,52 @@ export async function loadStudyExport(userId: string) {
   return { examResults, mockExams, sessions };
 }
 
-export async function loadLanguageExport(userId: string) {
-  const [levels, words, pronunciationReviews, calls, mistakePatterns] = await Promise.all([
-    prisma.languageSkillLevel.findMany({ orderBy: byCreation, where: { userId } }),
-    prisma.learnerWord.findMany({
-      orderBy: [{ learnedAt: "asc" }, { id: "asc" }],
-      where: { userId },
-    }),
-    prisma.pronunciationReview.findMany({ orderBy: byCreation, where: { userId } }),
-    prisma.languageConversation.findMany({
-      omit: { ...MODEL_FIELDS, liveModel: true },
-      orderBy: byCreation,
-      where: { userId },
-    }),
-    prisma.mistakePattern.findMany({ omit: MODEL_FIELDS, orderBy: byCreation, where: { userId } }),
-  ]);
+/** Held takes waiting to count are left out: they're the answers they become. */
+async function loadDisputedTakes(userId: string) {
+  const takes = await prisma.spokenTake.findMany({
+    orderBy: [{ disputedAt: "asc" }, { id: "asc" }],
+    select: { disputedAt: true, language: true, recordingUrl: true, targetText: true },
+    where: { disputedAt: { not: null }, userId },
+  });
 
-  return { calls, levels, mistakePatterns, pronunciationReviews, words };
+  return takes.flatMap(({ disputedAt, language, recordingUrl, targetText }) =>
+    disputedAt
+      ? [
+          {
+            deletesAt: getRetentionEnd(disputedAt),
+            disputedAt,
+            language,
+            recordingUrl,
+            sentence: targetText,
+          },
+        ]
+      : [],
+  );
+}
+
+export async function loadLanguageExport(userId: string) {
+  const [levels, words, pronunciationReviews, calls, mistakePatterns, disputedTakes] =
+    await Promise.all([
+      prisma.languageSkillLevel.findMany({ orderBy: byCreation, where: { userId } }),
+      prisma.learnerWord.findMany({
+        orderBy: [{ learnedAt: "asc" }, { id: "asc" }],
+        where: { userId },
+      }),
+      prisma.pronunciationReview.findMany({ orderBy: byCreation, where: { userId } }),
+      prisma.languageConversation.findMany({
+        omit: { ...MODEL_FIELDS, liveModel: true },
+        orderBy: byCreation,
+        where: { userId },
+      }),
+      prisma.mistakePattern.findMany({
+        omit: MODEL_FIELDS,
+        orderBy: byCreation,
+        where: { userId },
+      }),
+      loadDisputedTakes(userId),
+    ]);
+
+  return { calls, disputedTakes, levels, mistakePatterns, pronunciationReviews, words };
 }
 
 /** Excludes private source file addresses. */

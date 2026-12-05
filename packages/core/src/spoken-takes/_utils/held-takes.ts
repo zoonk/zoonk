@@ -1,0 +1,112 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { type SpokenTakeSurface, type TransactionClient, prisma } from "@zoonk/db";
+import { type JsonObject } from "@zoonk/utils/json";
+import { normalizeContentType } from "@zoonk/utils/upload";
+import { after } from "next/server";
+import { z } from "zod";
+import { trackLearnerEvents } from "../../analytics/track-learner-event";
+import { type SpokenAudio } from "../../library/language/_utils/hear-spoken-sentence";
+import { type SpokenWordResult } from "../../library/language/spoken-answer-match";
+
+/** A held take another write already counted or deleted, so this write must count nothing. */
+export const HELD_TAKE_GONE = "heldTakeGone";
+
+export function hashSpokenAudio(audio: SpokenAudio): string {
+  return createHash("sha256").update(audio.bytes).digest("hex");
+}
+
+/** Dates become strings, as in every other stored snapshot. */
+const storedContextSchema = z.record(z.string(), z.json());
+
+export type HeldTake = {
+  audio: SpokenAudio;
+  /** What counting the take later reads; the surface's schema reads it back. */
+  context: object;
+  focusWord?: string | null;
+  id: string;
+  language: string;
+  lessonId?: string | null;
+  practiceBlockId?: string | null;
+  questionId: string;
+  roundId?: string | null;
+  surface: SpokenTakeSurface;
+  targetText: string;
+  transcript: string;
+  userId: string;
+  userLanguage: string;
+  words: readonly SpokenWordResult[] | readonly JsonObject[];
+};
+
+/**
+ * Holds a take heard as wrong instead of counting it. `counted` when its recording is already an
+ * attempt, as when a grade runs again after the held take counted; a retry of a take still held,
+ * or already disputed, holds the same row.
+ */
+export async function holdSpokenTake(
+  take: HeldTake,
+  db: TransactionClient = prisma,
+): Promise<"counted" | "held"> {
+  const counted = await db.attempt.findFirst({
+    select: { id: true },
+    where: { id: take.id, userId: take.userId },
+  });
+
+  if (counted) {
+    return "counted";
+  }
+
+  const serialized = JSON.stringify(take.context);
+
+  const { count } = await db.spokenTake.createMany({
+    data: {
+      audioSha256: hashSpokenAudio(take.audio),
+      context: storedContextSchema.parse(JSON.parse(serialized)),
+      focusWord: take.focusWord ?? null,
+      id: take.id,
+      language: take.language,
+      lessonId: take.lessonId ?? null,
+      mediaType: normalizeContentType(take.audio.mediaType),
+      practiceBlockId: take.practiceBlockId ?? null,
+      questionId: take.questionId,
+      roundId: take.roundId ?? null,
+      surface: take.surface,
+      targetText: take.targetText,
+      transcript: take.transcript,
+      userId: take.userId,
+      userLanguage: take.userLanguage,
+      words: take.words.map((word) => ({ ...word })),
+    },
+    skipDuplicates: true,
+  });
+
+  if (count > 0) {
+    after(() =>
+      trackLearnerEvents({
+        events: [
+          {
+            name: "Spoken Verdict Wrong",
+            properties: { surface: take.surface, target_language: take.language },
+          },
+        ],
+        userId: take.userId,
+      }),
+    );
+  }
+
+  return "held";
+}
+
+/**
+ * Takes the held row for the write that counts it, under the learner's lock: only one write ever
+ * counts a take, and never one the learner disputed first.
+ */
+export async function claimHeldTake(tx: TransactionClient, takeId: string): Promise<boolean> {
+  const { count } = await tx.spokenTake.deleteMany({ where: { disputedAt: null, id: takeId } });
+  return count > 0;
+}
+
+/** A held take that can't count, such as one whose screen another answer already closed. */
+export async function dropHeldTake(takeId: string): Promise<void> {
+  await prisma.spokenTake.deleteMany({ where: { disputedAt: null, id: takeId } });
+}

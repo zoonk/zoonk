@@ -348,4 +348,41 @@ describe("guest language linking", () => {
       prisma.languageSkillLevel.findMany({ where: { language: "es", userId: accountId } }),
     ).resolves.toStrictEqual([raised]);
   });
+
+  it("moves the guest's held and disputed spoken takes to the account, so a held miss still counts there", async () => {
+    const [accountId, guestId] = await Promise.all([
+      createLearner({ isAnonymous: false }),
+      createLearner({ isAnonymous: true }),
+    ]);
+
+    const ids = [randomUUID(), randomUUID()];
+
+    await prisma.spokenTake.createMany({
+      data: ids.map((id, index) => ({
+        audioSha256: "0".repeat(64),
+        context: {},
+        disputedAt: index === 0 ? null : OLDER,
+        id,
+        language: "en",
+        mediaType: "audio/webm",
+        questionId: randomUUID(),
+        surface: "lesson" as const,
+        targetText: "How much is the rent?",
+        transcript: "How much is the hent?",
+        userId: guestId,
+        userLanguage: "pt",
+        words: [],
+      })),
+    });
+
+    await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
+
+    const moved = await prisma.spokenTake.findMany({
+      orderBy: { id: "asc" },
+      select: { id: true, userId: true },
+      where: { id: { in: ids } },
+    });
+
+    expect(moved).toStrictEqual(ids.toSorted().map((id) => ({ id, userId: accountId })));
+  });
 });

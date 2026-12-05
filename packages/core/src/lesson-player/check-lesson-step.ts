@@ -13,6 +13,7 @@ import {
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { claimModelGrade } from "../learner/_utils/model-grading";
 import { recordLessonWindowAnswer } from "../sessions/_utils/record-lesson-window";
+import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findClosingAnswer } from "./_utils/answer-recording";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
@@ -222,6 +223,9 @@ export async function checkLessonStep({
   if (!row || !run) {
     return { status: "notFound" };
   }
+
+  // A spoken take still held in this lesson counts first, since the learner moved past it.
+  await countHeldTakes({ userId, where: { lessonId: row.lessonId, surface: "lesson" } });
 
   const { attemptId, saved } = await loadSavedCheck({ key: input.attemptId, stepId, userId });
 

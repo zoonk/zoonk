@@ -7,6 +7,7 @@ import {
   prisma,
 } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import {
   type LearnerAnswer,
   type RecordedLearnerAnswer,
@@ -59,6 +60,8 @@ export type RefusedOutcome<Refusal extends string> = { refusal: Refusal; status:
 
 type RecordAnswerInput = {
   answer: LearnerAnswer;
+  /** Null for an answer a sweep counts, which no app sent in this request. */
+  platform?: AnalyticsPlatform | null;
   withAnswer?: (transaction: TransactionClient, attempt: Attempt) => Promise<void>;
 };
 
@@ -73,6 +76,7 @@ export function recordAnswerOnce<Refusal extends string>(
 
 export async function recordAnswerOnce<Refusal extends string>({
   answer,
+  platform,
   refuse,
   withAnswer,
 }: RecordAnswerInput & {
@@ -96,7 +100,7 @@ export async function recordAnswerOnce<Refusal extends string>({
   );
 
   if (data) {
-    publishLearnerAnswer({ events: data.events, userId: answer.userId });
+    publishLearnerAnswer({ events: data.events, platform, userId: answer.userId });
     return { recorded: data.recorded, status: "recorded" };
   }
 

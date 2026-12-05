@@ -79,6 +79,7 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
     transaction.evaluationRun.updateMany({ data: toAccount, where: fromGuest }),
     transaction.languageConversation.updateMany({ data: toAccount, where: fromGuest }),
     transaction.mistakePattern.updateMany({ data: toAccount, where: fromGuest }),
+    transaction.spokenTake.updateMany({ data: toAccount, where: fromGuest }),
     transaction.mockExam.updateMany({ data: toAccount, where: fromGuest }),
     transaction.examResult.updateMany({ data: toAccount, where: fromGuest }),
     transaction.sourceRedirect.updateMany({ data: toAccount, where: fromGuest }),

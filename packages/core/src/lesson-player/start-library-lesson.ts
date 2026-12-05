@@ -5,6 +5,7 @@ import { type UsageDecision } from "../entitlements/contract";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
 import { type StudyBlockOpening } from "../sessions/open-block-contract";
+import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { trackLessonStarted } from "./_utils/lesson-events";
 import { findLessonStudySessionId, getRunHyperdrive } from "./_utils/lesson-hyperdrive";
@@ -23,7 +24,7 @@ import {
 import { resolveLessonStudyOpening } from "./_utils/lesson-study-opening";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { openLessonRun, reopenRunClock } from "./_utils/open-lesson-run";
-import { restoreRunAnswers } from "./_utils/restore-run-answers";
+import { restoreDisputedTakes, restoreRunAnswers } from "./_utils/restore-run-answers";
 import { getLatePictureStepIds } from "./_utils/screen-pictures";
 import { type LibraryLessonRun, type LibraryLessonStartInput } from "./contract";
 
@@ -46,9 +47,20 @@ async function loadRunProgress({
   const since = await loadProgressSince({ lessonId, until: run.startedAt, userId });
   const version = await findOpenedVersion({ lessonId, since, userId });
 
-  const [attempts, lesson] = await Promise.all([
+  const [attempts, lesson, disputed] = await Promise.all([
     loadProgressAnswers({ lessonId, since, userId, version }),
     findPlayableLessonRow({ lessonId, userId, version }),
+    prisma.spokenTake.findMany({
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { createdAt: true, questionId: true, targetText: true, transcript: true },
+      where: {
+        createdAt: { gte: since },
+        disputedAt: { not: null },
+        lessonId,
+        surface: "lesson",
+        userId,
+      },
+    }),
   ]);
 
   if (!lesson) {
@@ -69,8 +81,15 @@ async function loadRunProgress({
     getRunHyperdrive({ run, steps: lesson.steps, studySessionId, userId }),
   ]);
 
+  const disputedAnswers = restoreDisputedTakes({
+    stepIds: new Set(lesson.steps.map((row) => row.id)),
+    takes: disputed,
+  });
+
   return {
-    answers,
+    answers: [...answers, ...disputedAnswers].toSorted((a, b) =>
+      a.answeredAt.localeCompare(b.answeredAt),
+    ),
     hyperdrive,
     optionalStepIds: [
       ...getLatePictureStepIds({ rows: lesson.steps, runStartedAt: run.startedAt }),
@@ -127,6 +146,9 @@ export async function startLibraryLesson({
   }
 
   const userId = session.user.id;
+
+  // A spoken take still held in the lesson counts before the run's answers and streak are read.
+  await countHeldTakes({ userId, where: { lessonId, surface: "lesson" } });
 
   // Continuing an admitted run does not repeat new-start admission when limits or the local day change.
   if (input.runId) {

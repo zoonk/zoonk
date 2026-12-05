@@ -47783,6 +47783,10 @@
             "nullable": true,
             "description": "What the learner's answer reads as: the picked option's text, the typed text or what a recording heard. Null when there's nothing to show",
             "type": "string"
+          },
+          "disputed": {
+            "description": "Set on a spoken take the learner said they said right (`POST /spoken-takes/{takeId}/dispute`): the screen is answered, but the take counts neither way, so it's no miss, mistake or break in a streak. `checked` and `isCorrect` are false. Always true when present; absent on every other answer",
+            "type": "boolean"
           }
         },
         "required": [

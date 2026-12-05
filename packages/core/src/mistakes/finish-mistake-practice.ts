@@ -17,6 +17,7 @@ import { finishStudyBlock } from "../sessions/finish-study-block";
 import { loadMissionMomentFacts } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
 import { type ProgressCelebration } from "../sessions/progress-celebration";
+import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findPracticeMock, mockMistakeWhere } from "./_utils/mock-practice";
 import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice-block";
@@ -100,7 +101,53 @@ async function answersMatchScope({
   return true;
 }
 
-async function loadCompletionScope(input: MistakePracticeFinishInput, userId: string) {
+/**
+ * The run's held takes count first, since the learner moved past them; a take the learner
+ * disputed is no answer at all.
+ */
+async function resolveHeldAnswers({
+  input,
+  userId,
+}: {
+  input: MistakePracticeFinishInput;
+  userId: string;
+}): Promise<{ answerIds: string[]; disputedIds: string[] }> {
+  const named = input.answerIds.length > 0 ? [{ id: { in: input.answerIds } }] : [];
+  const inBlock = input.blockId ? [{ practiceBlockId: input.blockId }] : [];
+
+  await countHeldTakes({ userId, where: { OR: [...named, ...inBlock], surface: "replay" } });
+
+  const disputed =
+    input.answerIds.length > 0
+      ? await prisma.spokenTake.findMany({
+          select: { id: true },
+          where: { disputedAt: { not: null }, id: { in: input.answerIds }, userId },
+        })
+      : [];
+
+  const disputedIds = disputed.map((take) => take.id);
+
+  return { answerIds: input.answerIds.filter((id) => !disputedIds.includes(id)), disputedIds };
+}
+
+/** A run whose every answer was disputed still finishes, with nothing counted. */
+function getPracticeId({
+  answers,
+  block,
+  disputedIds,
+}: {
+  answers: readonly { id: string }[] | null;
+  block: Awaited<ReturnType<typeof findPracticeBlock>>;
+  disputedIds: readonly string[];
+}): string | undefined {
+  return block?.block.id ?? answers?.[0]?.id ?? disputedIds[0];
+}
+
+async function loadCompletionScope(
+  input: MistakePracticeFinishInput,
+  userId: string,
+  disputedIds: readonly string[],
+) {
   const { blockId, mockId } = input;
 
   const [block, mock, answers] = await Promise.all([
@@ -123,7 +170,7 @@ async function loadCompletionScope(input: MistakePracticeFinishInput, userId: st
     return { status: "notFound" as const };
   }
 
-  const practiceId = block?.block.id ?? answers?.[0]?.id;
+  const practiceId = getPracticeId({ answers, block, disputedIds });
 
   if (!answers || !practiceId) {
     return { status: "invalid" as const };
@@ -212,7 +259,13 @@ export async function finishMistakePractice(
   }
 
   const userId = session.user.id;
-  const scope = await loadCompletionScope(input, userId);
+  const held = await resolveHeldAnswers({ input, userId });
+
+  const scope = await loadCompletionScope(
+    { ...input, answerIds: held.answerIds },
+    userId,
+    held.disputedIds,
+  );
 
   if (scope.status !== "ready") {
     return scope;
