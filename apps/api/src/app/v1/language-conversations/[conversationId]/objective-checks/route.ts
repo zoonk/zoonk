@@ -3,7 +3,7 @@ import { languageError } from "@/lib/language-errors";
 import { languageConversationPathParamsSchema } from "@/lib/openapi/schemas/language";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { checkLanguageConversationObjectives } from "@zoonk/core/language/conversations/check-language-conversation-objectives";
-import { languageConversationObjectiveCheckInputSchema } from "@zoonk/core/language/conversations/conversation-contract";
+import { languageConversationObjectiveCheckInputSchema } from "@zoonk/core/language/conversations/objective-check-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function checkObjectives(

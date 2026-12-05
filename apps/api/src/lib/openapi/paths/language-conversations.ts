@@ -2,14 +2,16 @@ import {
   completedLanguageConversationSchema,
   languageConversationCompletionInputSchema,
   languageConversationConnectInputSchema,
-  languageConversationObjectiveCheckInputSchema,
-  languageConversationObjectiveCheckSchema,
   languageConversationSetupSchema,
   languageConversationStartInputSchema,
   languageConversationViewSchema,
   liveCallSdpInputSchema,
   liveCallSdpResponseSchema,
 } from "@zoonk/core/language/conversations/conversation-contract";
+import {
+  languageConversationObjectiveCheckInputSchema,
+  languageConversationObjectiveCheckSchema,
+} from "@zoonk/core/language/conversations/objective-check-contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { contentWritingResponse } from "../schemas/content-writing";
 import {
