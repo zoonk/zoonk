@@ -3,7 +3,6 @@ package com.zoonk.android.feature.audio
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -167,11 +166,11 @@ fun rememberDisputeFocus(dispute: TakeDispute?): DisputeFocus? {
 }
 
 /**
- * "I said it right", in the wrong verdict's header end, while the take can be disputed; it waits in place while asked.
+ * "I said it right", as the wrong verdict's header action, while the take can be disputed; it waits in place while asked.
  * Nothing once the take counted.
  */
 @Composable
-fun RowScope.SaidItRight(
+fun SaidItRight(
     dispute: TakeDispute?,
     focus: DisputeFocus?,
     onDispute: () -> Unit,

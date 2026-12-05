@@ -32,9 +32,9 @@ import org.robolectric.annotation.GraphicsMode
 import java.util.Locale
 
 /**
- * The two pieces that put an action or a value beside their words or under them (a suggestion's line, a list row's
- * value), at every width from the narrowest phone to a tablet, 100% to 200% text, with each catalog's longest words
- * and longest short label: each lays out, and its action or value has a width inside the column.
+ * The pieces that put an action or a value beside their words or under them (a suggestion's line, a list row's value, a
+ * verdict's action), at every width from the narrowest phone to a tablet, 100% to 200% text, with each catalog's longest
+ * words and longest short label: each lays out, and its action or value has a width inside the column.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -64,6 +64,12 @@ class BesideOrUnderSweepTest {
                                 },
                             ) {}
                             ListRow(headline = { Text(case.words.long) }, meta = { Text(case.words.short, Modifier.testTag(VALUE)) })
+                            VerdictBar(FeedbackTone.Wrong) {
+                                VerdictHeader(
+                                    word = case.words.short,
+                                    action = { VerdictHeaderAction(case.words.short, onClick = {}, Modifier.testTag(VERDICT_ACTION)) },
+                                ) { VerdictSaveMark(VerdictSave.Saved) }
+                            }
                         }
                     }
                 }
@@ -76,7 +82,7 @@ class BesideOrUnderSweepTest {
                 for (fontScale in FONT_SCALES) {
                     case = Case(words, width, fontScale)
                     compose.waitForIdle()
-                    for (tag in listOf(ACTION, VALUE)) {
+                    for (tag in listOf(ACTION, VALUE, VERDICT_ACTION)) {
                         val node = compose.onNodeWithTag(tag, useUnmergedTree = true).assertExists().getUnclippedBoundsInRoot()
                         val where = "$tag at $locale, $width, ${fontScale}x: $node"
                         assertTrue("no width $where", node.right - node.left > 0.dp)
@@ -109,6 +115,7 @@ class BesideOrUnderSweepTest {
     private companion object {
         const val ACTION = "action"
         const val VALUE = "value"
+        const val VERDICT_ACTION = "verdict action"
         const val SHORT = 40
         val WIDTHS = listOf(240.dp, 320.dp, 411.dp, 600.dp, 840.dp)
         val FONT_SCALES = listOf(1f, 1.3f, 2f)

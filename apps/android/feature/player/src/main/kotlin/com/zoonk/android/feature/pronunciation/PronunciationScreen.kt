@@ -666,9 +666,11 @@ private fun GradeVerdict(
     val miss = grade.firstMiss()
     val heard = miss?.heard?.takeIf { it.isNotBlank() }
     VerdictBar(verdict.tone) {
-        VerdictHeader(verdict.label, Modifier.disputeVerdictFocus(dispute, focus)) {
-            SaidItRight(dispute.takeIf { !grade.isCorrect }, focus, onDispute)
-        }
+        VerdictHeader(
+            verdict.label,
+            Modifier.disputeVerdictFocus(dispute, focus),
+            action = { SaidItRight(dispute.takeIf { !grade.isCorrect }, focus, onDispute) },
+        )
         if (heard != null) {
             VerdictAnswer(
                 listOf(

@@ -334,6 +334,7 @@ fun LessonVerdict(
             modifier =
                 (if (comesBack == null) Modifier else Modifier.semantics { stateDescription = comesBack })
                     .disputeVerdictFocus(dispute, disputeFocus),
+            action = { SaidItRight(dispute.takeIf { !shown.fixing }, disputeFocus, onDispute) },
         ) {
             when {
                 count != null || save != null -> {
@@ -345,7 +346,6 @@ fun LessonVerdict(
                     VerdictStreak(hyperdriveStreak)
                 }
             }
-            SaidItRight(dispute.takeIf { !shown.fixing }, disputeFocus, onDispute)
         }
 
         when (answer) {

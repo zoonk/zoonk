@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -39,9 +41,11 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -68,27 +72,71 @@ fun VerdictBar(
     }
 }
 
+/**
+ * The verdict's line: its mark, the word, and what ends it ([end]: a count, a streak, the notebook's mark). Beside an [action]
+ * the word stays whole, and an action too wide for what's left takes the next line, at its end (main's header).
+ */
 @Composable
 fun VerdictHeader(
     word: String,
     modifier: Modifier = Modifier,
+    action: @Composable () -> Unit = {},
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val tone = LocalVerdictTone.current
 
-    Row(
-        modifier.fillMaxWidth().heightIn(min = VERDICT_MARK),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        VerdictMark(tone)
-        Text(
-            text = word,
-            modifier = Modifier.weight(1f).semantics { heading() },
-            color = tone.wordColor(),
-            style = MaterialTheme.zoonkType.verdictLabel,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically, content = end)
+    Layout(
+        contents =
+            listOf(
+                { VerdictMark(tone) },
+                {
+                    Text(
+                        text = word,
+                        modifier = Modifier.semantics { heading() },
+                        color = tone.wordColor(),
+                        style = MaterialTheme.zoonkType.verdictLabel,
+                    )
+                },
+                {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(END_GAP),
+                        verticalAlignment = Alignment.CenterVertically,
+                        content = end,
+                    )
+                },
+                { Box { action() } },
+            ),
+        modifier = modifier.fillMaxWidth().heightIn(min = VERDICT_MARK),
+    ) { (mark, text, ending, act), constraints ->
+        val width = constraints.maxWidth
+        val gap = 8.dp.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val markPlaceable = mark.single().measure(loose)
+        val endPlaceable = ending.single().measure(loose)
+        val actionWide = act.single().maxIntrinsicWidth(Constraints.Infinity)
+        val endRoom = if (endPlaceable.width > 0) gap + endPlaceable.width else 0
+        val actionGap = if (endPlaceable.width > 0) END_GAP.roundToPx() else gap
+        val actionRoom = if (actionWide > 0) actionGap + actionWide else 0
+        val wordRoom = (width - markPlaceable.width - gap - endRoom).coerceAtLeast(0)
+        val beside = text.single().maxIntrinsicWidth(Constraints.Infinity) + actionRoom <= wordRoom
+        val wordPlaceable = text.single().measure(loose.copy(maxWidth = if (beside) wordRoom - actionRoom else wordRoom))
+        val actionPlaceable = act.single().measure(loose)
+        val line = listOf(markPlaceable, wordPlaceable, endPlaceable) + if (beside) listOf(actionPlaceable) else emptyList()
+        val lineHeight = line.maxOf { it.height }
+        val under = actionWide > 0 && !beside
+        val height = if (under) lineHeight + gap + actionPlaceable.height else lineHeight
+
+        layout(width, height.coerceAtLeast(constraints.minHeight)) {
+            fun Placeable.inLine(x: Int) = placeRelative(x, (lineHeight - this.height) / 2)
+            markPlaceable.inLine(0)
+            wordPlaceable.inLine(markPlaceable.width + gap)
+            endPlaceable.inLine((if (beside) width - actionRoom else width) - endPlaceable.width)
+            if (under) {
+                actionPlaceable.placeRelative(width - actionPlaceable.width, lineHeight + gap)
+            } else {
+                actionPlaceable.inLine(width - actionPlaceable.width)
+            }
+        }
     }
 }
 
@@ -127,9 +175,9 @@ private fun VerdictMark(tone: FeedbackTone) {
 }
 
 /**
- * A quiet action at the end of the verdict's line (main's header end slot), such as "I said it right": small muted words,
+ * A quiet action at the end of the verdict's line ([VerdictHeader]'s `action`), such as "I said it right": small muted words,
  * underlined. It keeps the line's height, since Compose answers a tap within the minimum touch target around a smaller
- * control; at a large text size the line wraps it under the word and the bar grows. [busy] holds it while what it asked is out.
+ * control. [busy] holds it while what it asked is out.
  */
 @Composable
 fun VerdictHeaderAction(
@@ -143,6 +191,7 @@ fun VerdictHeaderAction(
             text = label,
             modifier = modifier.busyClickable(busy, onClick = onClick),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End,
             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline),
         )
     }
@@ -391,6 +440,7 @@ private fun FeedbackTone.glyph(): Int =
 
 /** Main's `size-5` verdict mark: about 20 at the default text size. */
 private val VERDICT_MARK = 20.dp
+private val END_GAP = 12.dp
 private const val ANSWER_LINES = 3
 private const val REASON_LINES = 4
 private const val SHORT_SCREEN_EMS = 36
