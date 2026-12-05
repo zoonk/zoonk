@@ -3,6 +3,7 @@ import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goa
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
+import { LANGUAGE_FOCUSES } from "../../../language/aims/language-focus";
 import { ownLevelSchema } from "../../../learner/placement/placement-contract";
 import { ONBOARDING_PURPOSES } from "../onboarding-contract";
 import { isNamedExam } from "./exam-facts";
@@ -24,6 +25,7 @@ const understoodGoalFields = {
   examYear: z.number().optional(),
   institution: z.string().optional(),
   kind: z.enum(["learn", "exam", "language"]),
+  languageFocus: z.enum(LANGUAGE_FOCUSES).optional(),
   level: z.string().optional(),
   nativeLanguage: z.string().optional(),
   ownLevel: ownLevelSchema.optional(),

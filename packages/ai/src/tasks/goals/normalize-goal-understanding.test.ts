@@ -25,6 +25,7 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
     followUps: [],
     institution: null,
     kind: "learn",
+    languageFocus: null,
     level: null,
     nativeLanguage: null,
     ownLevel: null,
@@ -220,6 +221,28 @@ describe(normalizeGoalUnderstanding, () => {
       "bounded",
       undefined,
     ]);
+  });
+
+  it("keeps whether a language goal asks to speak with people, and no other goal's", () => {
+    const result = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [
+          rawGoal({
+            kind: "language",
+            languageFocus: "conversation",
+            targetLanguage: "es",
+            title: "Speak Spanish",
+          }),
+          rawGoal({ kind: "learn", languageFocus: "conversation", title: "Learn cooking" }),
+        ],
+      }),
+      today: TODAY,
+    });
+
+    expect(
+      result.route === "goals" && result.goals.map((goal) => goal.languageFocus),
+    ).toStrictEqual(["conversation", undefined]);
   });
 
   it("writes the course an exam's learner aims for with a capital, as a name stands alone", () => {

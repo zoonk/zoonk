@@ -205,6 +205,7 @@ function normalizeGoal({
     ...cleanExamFields({ goal, targetDate }),
     institution: cleanText(goal.institution),
     kind: goal.kind,
+    languageFocus: goal.kind === "language" ? (goal.languageFocus ?? undefined) : undefined,
     level: cleanText(goal.level),
     nativeLanguage: goal.kind === "language" ? cleanNativeLanguage(goal.nativeLanguage) : undefined,
     ownLevel: goal.ownLevel ?? undefined,

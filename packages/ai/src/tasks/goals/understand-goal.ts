@@ -39,6 +39,7 @@ const goalSchema = z.object({
   followUps: z.array(z.string()),
   institution: z.string().nullable(),
   kind: z.enum(["learn", "exam", "language"]),
+  languageFocus: z.enum(["conversation", "balanced"]).nullable(),
   level: z.string().nullable(),
   nativeLanguage: z.string().nullable(),
   ownLevel: z.enum(["none", "basic", "intermediate", "advanced"]).nullable(),

@@ -27,6 +27,8 @@ type ExpectedGoal = {
   examTarget?: "admission" | "position" | "score" | null;
   examYear?: number;
   hasTargetDate?: boolean;
+  /** Language goals only: whether the words ask to speak or talk with people. */
+  languageFocus?: "balanced" | "conversation";
   month?: string;
   nativeLanguage?: string;
   ownLevel?: string;
@@ -239,6 +241,10 @@ function checkGoal({ expected, goal }: { expected: ExpectedGoal; goal: unknown }
     ],
     [!expected.purpose || goal.purpose === expected.purpose, `purpose ${show(goal.purpose)}`],
     [!expected.breadth || goal.breadth === expected.breadth, `breadth ${show(goal.breadth)}`],
+    [
+      !expected.languageFocus || goal.languageFocus === expected.languageFocus,
+      `languageFocus ${show(goal.languageFocus)}`,
+    ],
     [matchesText({ pattern: expected.role, value: goal.role }), `role ${show(goal.role)}`],
     [!expected.hasTarget || hasTarget, "target missing"],
     [
