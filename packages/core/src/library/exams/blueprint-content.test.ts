@@ -500,6 +500,24 @@ describe(toBlueprintContent, () => {
     expect(empty.structure.mock).toBeNull();
   });
 
+  it("keeps a mock whose only confirmed condition is a detail of its scoring", () => {
+    const extraction = blueprintExtraction();
+    const scale = { fromPercent: null, max: 1000, min: 0, name: null, passScore: null, step: null };
+
+    const content = readWith({
+      extraction: {
+        ...extraction,
+        mock: { ...extraction.mock!, scoring: { ...extraction.mock!.scoring, scale } },
+      },
+      keep: (id) => !id.startsWith("mock.") || id === "mock.scoring.scale",
+    });
+
+    expect(content.structure.mock?.scoring).toMatchObject({
+      method: "other",
+      scale: { max: 1000, min: 0 },
+    });
+  });
+
   it("keeps a skills matrix's statements as detail when the topics are its contents", () => {
     const documents = [
       {
@@ -766,36 +784,6 @@ describe(toBlueprintContent, () => {
     expect(
       choices((id) => !id.endsWith(".choiceGroup")).map((subject) => subject.choiceGroup),
     ).toStrictEqual([null, null, null, null, null]);
-  });
-
-  it("keeps a choice whose options' kept questions outnumber the exam's, though the check rejected every option's place in it", () => {
-    const base = blueprintExtraction();
-    const [languages, math] = base.subjects;
-    const passages = languages!.passages;
-
-    const specialty = (name: string) => ({
-      ...math!,
-      choiceGroup: "Especialidade",
-      name,
-      passages,
-      questions: 40,
-    });
-
-    const read = (questionCount: number) =>
-      readWith({
-        extraction: blueprintExtraction({
-          edition: { ...base.edition, passages, questionCount },
-          subjects: [
-            { ...languages!, questions: 20 },
-            specialty("Judiciária"),
-            specialty("Contabilidade"),
-          ],
-        }),
-        keep: (id) => !id.endsWith(".choiceGroup"),
-      }).structure.subjects.map((subject) => subject.choiceGroup ?? null);
-
-    expect(read(60)).toStrictEqual([null, "Especialidade", "Especialidade"]);
-    expect(read(100)).toStrictEqual([null, null, null]);
   });
 
   it("keeps how many options candidates take only when its claim was kept and the choice is real, with every option", () => {

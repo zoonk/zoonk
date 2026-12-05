@@ -281,8 +281,13 @@ export function toMock({
     }),
   } satisfies MockConditions;
 
+  const hasScoringDetails = Object.keys(conditions.scoring).some(
+    (key) => key !== "description" && key !== "method",
+  );
+
   const known =
     kept.has("mock.scoring") ||
+    hasScoringDetails ||
     conditions.sections.length > 0 ||
     conditions.timeLimitMinutes !== null ||
     conditions.totalQuestions !== null;

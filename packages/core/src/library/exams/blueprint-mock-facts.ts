@@ -37,7 +37,8 @@ function describeScale(scale: NonNullable<Mock["scoring"]["scale"]>): string {
     ? `; the score is ${scale.fromPercent.base} plus ${scale.fromPercent.perPercent} per percent of right answers`
     : "";
 
-  return `The result is reported on a scale (${name}from ${scale.min} to ${scale.max})${pass}${conversion}`;
+  const step = scale.step ? `, in steps of ${scale.step}` : "";
+  return `The result is reported on a scale (${name}from ${scale.min} to ${scale.max}${step})${pass}${conversion}`;
 }
 
 function describeNavigation(
@@ -146,7 +147,8 @@ function sectionFacts({
 
   return mock.sections.flatMap((section, index) => {
     const id = `mock.sections.${index}`;
-    const name = `Exam section "${section.name}"`;
+    // "Section" reads as a subject area to the check when a notice splits its exam into areas.
+    const name = `Timed part of the exam "${section.name}"`;
 
     const passages = toPartPassages({
       found,
@@ -158,7 +160,7 @@ function sectionFacts({
       claims: [
         section.minutes !== null && {
           id: `${id}.minutes`,
-          statement: `The sitting for ${name}${isMultiDay && section.day !== null ? ` on exam day ${section.day}` : ""} lasts ${section.minutes} minutes`,
+          statement: `${name}${isMultiDay && section.day !== null ? ` on exam day ${section.day}` : ""} lasts ${section.minutes} minutes`,
         },
         section.day !== null && {
           id: `${id}.day`,

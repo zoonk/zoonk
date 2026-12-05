@@ -54,6 +54,23 @@ describe(listBlueprintFacts, () => {
     expect(toCitedFacts(facts).map((fact) => fact.id)).not.toContain("rules.0");
   });
 
+  it("claims a scale's step with its range, since a score is rounded to it", () => {
+    const extraction = blueprintExtraction();
+    const scale = { fromPercent: null, max: 100, min: 0, name: null, passScore: null, step: 25 };
+
+    const facts = listBlueprintFacts({
+      documents: DOCUMENTS,
+      extraction: {
+        ...extraction,
+        mock: { ...extraction.mock!, scoring: { ...extraction.mock!.scoring, scale } },
+      },
+    });
+
+    expect(facts.find((fact) => fact.id === "mock.scoring.scale")?.statement).toBe(
+      "The result is reported on a scale (from 0 to 100, in steps of 25)",
+    );
+  });
+
   it("names a sitting's day only when the exam has several", () => {
     const extraction = blueprintExtraction();
     const first = extraction.mock!.sections[0]!;
@@ -65,7 +82,7 @@ describe(listBlueprintFacts, () => {
       }).find((fact) => fact.id === "mock.sections.0.minutes")?.statement;
 
     expect(minutes([{ ...first, day: 1 }])).toBe(
-      `The sitting for Exam section "${first.name}" lasts ${first.minutes} minutes`,
+      `Timed part of the exam "${first.name}" lasts ${first.minutes} minutes`,
     );
 
     expect(
@@ -73,9 +90,7 @@ describe(listBlueprintFacts, () => {
         { ...first, day: 1 },
         { ...first, day: 2, name: "Dia 2" },
       ]),
-    ).toBe(
-      `The sitting for Exam section "${first.name}" on exam day 1 lasts ${first.minutes} minutes`,
-    );
+    ).toBe(`Timed part of the exam "${first.name}" on exam day 1 lasts ${first.minutes} minutes`);
   });
 
   it("gives every detail its own claim, so a subject's claim names only the subject", () => {
@@ -88,11 +103,11 @@ describe(listBlueprintFacts, () => {
       "formats.0.description": "Question format: Múltipla escolha com cinco alternativas",
       "mock.scoring": "Scoring: scored with item response theory",
       "mock.scoring.description": "Scoring: Proficiência pela TRI",
-      "mock.sections.0": 'Exam section "Linguagens"',
-      "mock.sections.0.day": 'Exam section "Linguagens" is on exam day 1',
+      "mock.sections.0": 'Timed part of the exam "Linguagens"',
+      "mock.sections.0.day": 'Timed part of the exam "Linguagens" is on exam day 1',
       "mock.sections.0.minutes":
-        'The sitting for Exam section "Linguagens" on exam day 1 lasts 330 minutes',
-      "mock.sections.0.questions": 'Exam section "Linguagens" has 45 questions',
+        'Timed part of the exam "Linguagens" on exam day 1 lasts 330 minutes',
+      "mock.sections.0.questions": 'Timed part of the exam "Linguagens" has 45 questions',
       "subjects.0": 'Subject "Linguagens"',
       "subjects.0.questions": 'Subject "Linguagens" has 45 questions',
       "subjects.0.weight": 'Subject "Linguagens" is worth 25% of the final score',
@@ -272,9 +287,9 @@ describe(listBlueprintFacts, () => {
         .filter((fact) => fact.id.startsWith("mock.sections.0.tasks.0"))
         .map((fact) => fact.statement),
     ).toStrictEqual([
-      `Exam section "Listening": the recording part quoted as "${part}" has 10 questions`,
-      'Exam section "Listening" has a recording part: Part 1: a conversation between two speakers in an everyday context',
-      `Exam section "Listening": the recording part quoted as "${part}" is played 1 time`,
+      `Timed part of the exam "Listening": the recording part quoted as "${part}" has 10 questions`,
+      'Timed part of the exam "Listening" has a recording part: Part 1: a conversation between two speakers in an everyday context',
+      `Timed part of the exam "Listening": the recording part quoted as "${part}" is played 1 time`,
     ]);
   });
 

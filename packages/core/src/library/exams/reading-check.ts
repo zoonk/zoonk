@@ -1,5 +1,6 @@
 import { type ExamReadingFindings } from "@zoonk/ai/tasks/research/check-exam-reading";
 import { type ReadingCorrection } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
+import { toNameWords } from "@zoonk/utils/name-words";
 import { nameOverlap, namesMatch } from "../../exams/_utils/name-match";
 import { listCountedSubjects } from "../../exams/choices/choice-groups";
 import { isWrittenOnly, isWrittenSubject } from "../../exams/mocks/written-subject";
@@ -39,8 +40,13 @@ function isReadSubject({ name, structure }: { name: string; structure: ExamStruc
   return structure.subjects.some(
     (subject) =>
       isNamed({ name, subject }) ||
-      (subject.topicGroups ?? []).some((group) => isNamed({ name, subject: { name: group.name } })),
+      (subject.topicGroups ?? []).some((group) => isHeadingOf({ heading: group.name, name })),
   );
+}
+
+/** Every word of the name is in the heading: "Procedure" doesn't hold a "Criminal Procedure" paper. */
+function isHeadingOf({ heading, name }: { heading: string; name: string }): boolean {
+  return toNameWords(name).length <= toNameWords(heading).length && namesMatch(name, heading);
 }
 
 /** Stored problems a re-read is told about, without a subject the stored reading already has. */
@@ -148,22 +154,28 @@ export function findWholeExamSubjects(content: BlueprintContent): ReadingProblem
     : null;
 }
 
-function findTotalProblems(content: BlueprintContent): ReadingProblem[] {
+/**
+ * Counts that don't add up to the exam's questions, or already outnumber them before the unknown
+ * ones: a reading that contradicts itself, such as specialties read as tests every candidate sits.
+ */
+export function findCountsOffTotal(content: BlueprintContent): ReadingProblem | null {
   const { edition, structure } = content;
   const total = structure.mock?.totalQuestions ?? edition.questionCount;
   const counts = listObjectiveCounts(structure).map((subject) => subject.questions);
-  const whole = findWholeExamSubjects(content);
-
-  if (whole) {
-    return [whole];
-  }
-
-  if (total === null || counts.length === 0 || counts.includes(null)) {
-    return [];
-  }
-
   const sum = counts.reduce<number>((all, count) => all + (count ?? 0), 0);
-  return sum === total ? [] : [{ kind: "countsOffTotal", sum, total }];
+
+  if (total === null || counts.length === 0 || findWholeExamSubjects(content)) {
+    return null;
+  }
+
+  const isOff = counts.includes(null) ? sum > total : sum !== total;
+  return isOff ? { kind: "countsOffTotal", sum, total } : null;
+}
+
+function findTotalProblems(content: BlueprintContent): ReadingProblem[] {
+  const whole = findWholeExamSubjects(content);
+  const off = findCountsOffTotal(content);
+  return [...(whole ? [whole] : []), ...(off ? [off] : [])];
 }
 
 type ReadFacts = {
