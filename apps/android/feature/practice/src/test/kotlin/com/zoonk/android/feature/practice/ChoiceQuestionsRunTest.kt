@@ -9,10 +9,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -21,6 +18,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.style.LineBreak
@@ -134,11 +132,13 @@ class ChoiceQuestionsRunTest {
         assertEquals(1, presses)
     }
 
-    /** A chapter test's order goes as shown when left alone, and its match waits for every pair, as main's run does. */
+    /** A chapter test's order can go as shown and goes as the learner moved it; its match waits for every pair, as main's run does. */
+    @OptIn(ExperimentalTestApi::class)
     @Test
     fun aTestsOrderAndMatchQuestionsSendWhatTheLearnerMade() {
         show(questions = listOf(ORDER, MATCH))
-        rule.onNodeWithText("Boil the water").assert(movable)
+        rule.onNodeWithText(appString(R.string.practice_next)).assertIsEnabled()
+        rule.onNodeWithText("Boil the water").performCustomAccessibilityActionWithLabel(appString(R.string.activities_sortable_move_down))
         rule.onNodeWithText(appString(R.string.practice_next)).performClick()
         answered = 1
         rule.waitForIdle()
@@ -148,11 +148,8 @@ class ChoiceQuestionsRunTest {
         listOf("Madrid", "Spain").forEach { tapCard(it) }
         rule.onNodeWithText(appString(R.string.practice_finish)).assertIsEnabled().performClick()
 
-        assertEquals(listOf(Answer.Order(listOf(0, 1, 2, 3)), Answer.Matches(listOf(1, 3, 2, 0))), answers)
+        assertEquals(listOf(Answer.Order(listOf(1, 0, 2, 3)), Answer.Matches(listOf(1, 3, 2, 0))), answers)
     }
-
-    private val movable =
-        SemanticsMatcher("a step that moves") { !it.config.getOrNull(SemanticsActions.CustomActions).isNullOrEmpty() }
 
     private fun tapCard(text: String) {
         rule.onNode(hasClickAction() and hasText(text)).performScrollTo().performClick()

@@ -4,7 +4,7 @@ import XCTest
 @testable import Zoonk
 
 /// A chapter's test asks "put in order" and matching questions, graded only at the end: an order
-/// goes as shown when left alone, and a match waits for every pair before it can go, as on main.
+/// goes as the learner moved it, and a match waits for every pair before it can go, as on main.
 @MainActor
 final class GradedAtEndRunTests: XCTestCase {
   func testAChapterTestsOrderAndMatchQuestionsSendWhatTheLearnerMade() async throws {
@@ -30,11 +30,21 @@ final class GradedAtEndRunTests: XCTestCase {
       )
       .zoonkStyles())
 
-    try await waitForTestCondition("The steps don't move: \(spoken(in: window))") {
-      accessibilityElements(in: window).contains {
-        $0.accessibilityLabel == "1. Boil the water"
-          && !($0.accessibilityCustomActions ?? []).isEmpty
-      }
+    var moveDown: UIAccessibilityCustomAction?
+    try await waitForTestCondition("The first step doesn't move down: \(spoken(in: window))") {
+      moveDown = accessibilityElements(in: window)
+        .first { $0.accessibilityLabel == "1. Boil the water" }?
+        .accessibilityCustomActions?.first { $0.name == "Move down" }
+      return moveDown != nil
+    }
+    let action = try XCTUnwrap(moveDown)
+    if let handler = action.actionHandler {
+      _ = handler(action)
+    } else {
+      _ = (action.target as? NSObject)?.perform(action.selector, with: action)
+    }
+    try await waitForTestCondition("The step didn't move: \(spoken(in: window))") {
+      spoken(in: window).contains("2. Boil the water")
     }
     try await activate("Next", in: window)
     for card in ["Paris", "France", "Rome", "Italy", "Berlin", "Germany"] {
@@ -49,6 +59,6 @@ final class GradedAtEndRunTests: XCTestCase {
     try await activate("Spain", in: window)
     try await activate("Finish", in: window)
 
-    XCTAssertEqual(sent, [.order([0, 1, 2, 3]), .matches([1, 3, 2, 0])])
+    XCTAssertEqual(sent, [.order([1, 0, 2, 3]), .matches([1, 3, 2, 0])])
   }
 }
