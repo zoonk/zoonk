@@ -325,6 +325,7 @@ struct LessonWordHints: View {
     } icon: {
       Image(systemName: symbol)
         .foregroundStyle(.mutedForeground)
+        .markColumn()
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(verbatim: "\(name) \(LessonRichText.spoken(text))"))
