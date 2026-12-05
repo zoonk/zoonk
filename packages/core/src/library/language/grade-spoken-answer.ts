@@ -22,6 +22,7 @@ import { findFixedScreenIds } from "../../lesson-player/_utils/fixed-screens";
 import { findOpenLessonRun } from "../../lesson-player/_utils/lesson-runs";
 import { gradeSpokenMistake } from "../../mistakes/grade-spoken-mistake";
 import { recordLessonWindowAnswer } from "../../sessions/_utils/record-lesson-window";
+import { gradeSayIt } from "../../sessions/say-it-answers";
 import { getSession } from "../../users/get-session";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
 import { SPOKEN_EVIDENCE_SCORE, gradeSpokenRecording } from "./_utils/grade-spoken-recording";
@@ -93,8 +94,10 @@ export async function gradeSpokenAnswer({
   fields: SpokenAnswerFields;
   stepId: string;
 }): Promise<GradeSpokenAnswerResult> {
-  if (fields.mistakeId) {
-    return gradeSpokenMistake({ audio, fields, stepId });
+  if (fields.mistakeId || fields.blockId) {
+    return fields.mistakeId
+      ? gradeSpokenMistake({ audio, fields, stepId })
+      : gradeSayIt({ audio, fields, stepId });
   }
 
   const receivedAt = new Date();

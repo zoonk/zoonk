@@ -1,0 +1,398 @@
+import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
+import { prisma } from "@zoonk/db";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
+import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
+import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
+import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it, vi } from "vitest";
+import { mockSession } from "../_test-utils/mock-session";
+import { gradingTranscriptions } from "../_test-utils/transcriptions";
+import { gradeSpokenAnswer } from "../library/language/grade-spoken-answer";
+import { loadSayItWork } from "./_utils/load-say-it";
+import { placeSayIts } from "./_utils/say-it-blocks";
+import { readBlockPayload, toBlockPayload } from "./block-payload";
+import { getStudyBlock } from "./get-study-block";
+import { answerSayItListening } from "./say-it-listening";
+
+const AUDIO = { bytes: ONE_SECOND_RECORDING, mediaType: "audio/webm" };
+const DAY_MS = 86_400_000;
+const NO_SKIPS = { skippedActivities: [] };
+
+function heard(text: string) {
+  return {
+    data: { text },
+    provenance: {
+      generatedAt: new Date().toISOString(),
+      latencyMs: 1,
+      model: "openai/gpt-transcribe",
+      promptVersion: "test",
+      provider: "openai",
+      requestedModel: "openai/gpt-transcribe",
+      runId: crypto.randomUUID(),
+      usage: {},
+    },
+  };
+}
+
+/** A lesson speaking screen on the skill, backed by a sentence so it has a listening version. */
+async function spokenScreen({ sentenceText, skillId }: { sentenceText: string; skillId: string }) {
+  const { sentence, steps } = await languageLessonFixture({ sentenceText });
+  const step = steps.find((candidate) => candidate.kind === "spokenAnswer");
+
+  if (!step) {
+    throw new Error("The language lesson fixture has no speaking screen");
+  }
+
+  await prisma.step.update({ data: { skillId }, where: { id: step.id } });
+  return { sentence, stepId: step.id };
+}
+
+async function learner({ focus = "conversation" }: { focus?: "balanced" | "conversation" } = {}) {
+  const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
+
+  const goal = await goalFixture({
+    details: { languageFocus: focus },
+    kind: "language",
+    targetLanguage: "en",
+    userId: user.id,
+  });
+
+  return { goal, skill, user };
+}
+
+function loadWork({
+  goal,
+  settings = NO_SKIPS,
+  skillId,
+}: {
+  goal: Awaited<ReturnType<typeof goalFixture>>;
+  settings?: { skippedActivities: ("speaking" | "listening" | "vocabulary" | "writing")[] };
+  skillId: string;
+}) {
+  return loadSayItWork({
+    goal,
+    localDate: new Date(new Date().toISOString().slice(0, 10)),
+    now: new Date(),
+    settings,
+    skillIds: [skillId],
+    until: new Date(Date.now() + DAY_MS),
+    userId: goal.userId,
+  });
+}
+
+/** A started practice block holding a say-it, placed as the day's build places it. */
+async function practiceWithSayIt() {
+  const { goal, skill, user } = await learner();
+  const screen = await spokenScreen({ sentenceText: "How much is the rent?", skillId: skill.id });
+
+  const [items] = await Promise.all([
+    Promise.all(Array.from({ length: 4 }, () => itemFixture({ skillId: skill.id }))),
+    attemptFixture({
+      answeredAt: new Date(Date.now() - DAY_MS),
+      isCorrect: false,
+      skillId: skill.id,
+      stepId: screen.stepId,
+      userId: user.id,
+    }),
+  ]);
+
+  const work = await loadWork({ goal, skillId: skill.id });
+  const itemIds = items.map((item) => item.id);
+
+  const [placed] = placeSayIts({
+    blocks: [
+      {
+        canDo: null,
+        estimatedMinutes: 6,
+        kind: "practice",
+        lessonId: null,
+        payload: toBlockPayload({ itemIds, skillIds: [skill.id] }),
+      },
+    ],
+    practice: itemIds.map((itemId) => ({ itemId, skillId: skill.id })),
+    work,
+  });
+
+  const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
+
+  const block = await studySessionBlockFixture({
+    estimatedMinutes: placed?.estimatedMinutes,
+    kind: "practice",
+    payload: placed?.payload,
+    sessionId: session.id,
+    startedAt: new Date(),
+    status: "active",
+  });
+
+  mockSession(user.id);
+  return { block, goal, itemIds, screen, session, skill, user };
+}
+
+function countAssist(userId: string) {
+  return prisma.usageRecord.count({ where: { kind: "assist", userId } });
+}
+
+describe("choosing a say-it", () => {
+  it("offers none to a balanced goal, or when the plan skips speaking", async () => {
+    const [balanced, conversation] = await Promise.all([learner({ focus: "balanced" }), learner()]);
+
+    await Promise.all(
+      [balanced, conversation].map(async ({ skill, user }) => {
+        const { stepId } = await spokenScreen({ sentenceText: "Where is it?", skillId: skill.id });
+        await attemptFixture({ isCorrect: false, skillId: skill.id, stepId, userId: user.id });
+      }),
+    );
+
+    await expect(loadWork({ ...balanced, skillId: balanced.skill.id })).resolves.toBeUndefined();
+
+    await expect(
+      loadWork({
+        ...conversation,
+        settings: { skippedActivities: ["speaking"] },
+        skillId: conversation.skill.id,
+      }),
+    ).resolves.toBeUndefined();
+
+    await expect(
+      loadWork({ ...conversation, skillId: conversation.skill.id }),
+    ).resolves.toMatchObject({ candidates: [{ source: "missed" }], practice: true, review: true });
+  });
+
+  it("offers a missed sentence first, then one on a skill due today, and leaves out one practiced in pronunciation", async () => {
+    const { goal, skill, user } = await learner();
+
+    const [due, missed, practiced, notDue] = await Promise.all([
+      spokenScreen({ sentenceText: "I would like a coffee.", skillId: skill.id }),
+      spokenScreen({ sentenceText: "Where is the station?", skillId: skill.id }),
+      spokenScreen({ sentenceText: "The bill, please.", skillId: skill.id }),
+      skillFixture().then((other) =>
+        spokenScreen({ sentenceText: "See you soon.", skillId: other.id }),
+      ),
+    ]);
+
+    const word = await prisma.word.create({
+      data: {
+        organizationId: practiced.sentence.organizationId,
+        targetLanguage: "en",
+        word: "bill",
+      },
+    });
+
+    await Promise.all([
+      learnerSkillFixture({
+        due: new Date(Date.now() - DAY_MS),
+        skillId: skill.id,
+        userId: user.id,
+      }),
+      attemptFixture({
+        answeredAt: new Date(Date.now() - 3 * DAY_MS),
+        stepId: due.stepId,
+        userId: user.id,
+      }),
+      attemptFixture({ isCorrect: false, stepId: missed.stepId, userId: user.id }),
+      attemptFixture({ isCorrect: false, stepId: practiced.stepId, userId: user.id }),
+      attemptFixture({ stepId: notDue.stepId, userId: user.id }),
+      pronunciationReviewFixture({
+        dueAt: new Date(Date.now() - 1000),
+        sentenceId: practiced.sentence.id,
+        userId: user.id,
+        wordId: word.id,
+      }),
+    ]);
+
+    const work = await loadWork({ goal, skillId: skill.id });
+
+    expect(
+      work?.candidates.map(({ lesson, source }) => ({ source, stepId: lesson.step.id })),
+    ).toStrictEqual([
+      { source: "missed", stepId: missed.stepId },
+      { source: "due", stepId: due.stepId },
+    ]);
+  });
+
+  it("keeps the study day to one say-it in practice and one in review, across its sessions", async () => {
+    const { block, goal, skill, user } = await practiceWithSayIt();
+
+    await expect(loadWork({ goal, skillId: skill.id })).resolves.toBeUndefined();
+
+    await prisma.studySessionBlock.update({ data: { kind: "review" }, where: { id: block.id } });
+
+    const [{ stepId }, other] = await Promise.all([
+      spokenScreen({ sentenceText: "Is this seat free?", skillId: skill.id }),
+      goalFixture({ kind: "language", targetLanguage: "en", userId: user.id }),
+    ]);
+
+    await attemptFixture({ isCorrect: false, stepId, userId: user.id });
+
+    await expect(loadWork({ goal, skillId: skill.id })).resolves.toMatchObject({
+      practice: true,
+      review: false,
+    });
+
+    await expect(
+      loadWork({
+        goal: { ...other, details: { languageFocus: "conversation" } },
+        skillId: skill.id,
+      }),
+    ).resolves.toMatchObject({ practice: true, review: false });
+  });
+});
+
+describe("answering a say-it", () => {
+  it("keeps the questions it replaces in the block for apps that don't know it", async () => {
+    const { block, itemIds, screen, session } = await practiceWithSayIt();
+    const { sayIt } = readBlockPayload(block);
+
+    expect(sayIt?.replacesItemIds).toStrictEqual(itemIds.slice(2));
+    expect(readBlockPayload(block).itemIds).toStrictEqual(itemIds);
+    expect(block.estimatedMinutes).toBe(6);
+
+    const read = await getStudyBlock({ blockId: block.id, sessionId: session.id });
+
+    expect(read).toMatchObject({
+      detail: {
+        questions: itemIds.map((itemId) => ({ itemId })),
+        sayIt: {
+          answered: null,
+          lesson: { step: { id: screen.stepId } },
+          replacesItemIds: itemIds.slice(2),
+        },
+      },
+      status: "ready",
+    });
+  });
+
+  it("grades a recording once, credits the skill's review, and gives a second take the saved grade without a help check", async () => {
+    const { block, screen, session, skill, user } = await practiceWithSayIt();
+    vi.mocked(transcribeSpeech).mockResolvedValue(heard("How much is the rent?"));
+
+    const input = {
+      audio: AUDIO,
+      fields: {
+        attemptId: crypto.randomUUID(),
+        blockId: block.id,
+        durationMs: 2400,
+        studySessionId: session.id,
+        timeZone: "UTC",
+      },
+      stepId: screen.stepId,
+    };
+
+    const first = await gradeSpokenAnswer(input);
+
+    expect(first).toMatchObject({ grade: { isCorrect: true }, status: "graded" });
+    await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual(first);
+
+    await expect(
+      gradeSpokenAnswer({ ...input, fields: { ...input.fields, attemptId: crypto.randomUUID() } }),
+    ).resolves.toStrictEqual(first);
+
+    expect(gradingTranscriptions()).toHaveLength(1);
+
+    const [assist, attempts, credit, saved] = await Promise.all([
+      countAssist(user.id),
+      prisma.attempt.findMany({
+        where: { stepId: screen.stepId, studySessionId: session.id, userId: user.id },
+      }),
+      prisma.learnerSkill.findUnique({
+        where: { userSkill: { skillId: skill.id, userId: user.id } },
+      }),
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+    ]);
+
+    expect(assist).toBe(1);
+    expect(attempts).toMatchObject([{ isCorrect: true, skillId: skill.id }]);
+    expect(credit?.lastReviewedAt).not.toBeNull();
+    expect(readBlockPayload(saved).sayIt?.attemptId).toBe(attempts[0]?.id);
+  });
+
+  it("refuses another learner's block, another screen and a block not started before any help check", async () => {
+    const { block, screen, session, user } = await practiceWithSayIt();
+    const foreign = await userFixture();
+
+    const input = {
+      audio: AUDIO,
+      fields: {
+        attemptId: crypto.randomUUID(),
+        blockId: block.id,
+        durationMs: 2400,
+        studySessionId: session.id,
+        timeZone: "UTC",
+      },
+      stepId: crypto.randomUUID(),
+    };
+
+    await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual({ status: "notFound" });
+
+    await prisma.studySessionBlock.update({ data: { status: "pending" }, where: { id: block.id } });
+
+    await expect(gradeSpokenAnswer({ ...input, stepId: screen.stepId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await prisma.studySessionBlock.update({ data: { status: "active" }, where: { id: block.id } });
+    mockSession(foreign.id);
+
+    await expect(gradeSpokenAnswer({ ...input, stepId: screen.stepId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    expect(transcribeSpeech).not.toHaveBeenCalled();
+    await expect(countAssist(user.id)).resolves.toBe(0);
+  });
+
+  it("checks its listening screen without a help check, saves a miss and takes no second answer", async () => {
+    const { block, screen, session, user } = await practiceWithSayIt();
+
+    const input = {
+      answer: { arrangedWords: ["rent", "the", "is"], kind: "listening" as const },
+      attemptId: crypto.randomUUID(),
+      durationMs: 9000,
+      reason: "cantTalk" as const,
+      stepId: screen.stepId,
+      timeZone: "UTC",
+    };
+
+    await expect(
+      answerSayItListening({ blockId: block.id, input, sessionId: session.id }),
+    ).resolves.toMatchObject({ result: { isCorrect: false, savedMistake: true }, status: "ready" });
+
+    await expect(
+      answerSayItListening({
+        blockId: block.id,
+        input: { ...input, attemptId: crypto.randomUUID() },
+        sessionId: session.id,
+      }),
+    ).resolves.toStrictEqual({ status: "alreadyAnswered" });
+
+    await expect(
+      gradeSpokenAnswer({
+        audio: AUDIO,
+        fields: {
+          attemptId: crypto.randomUUID(),
+          blockId: block.id,
+          durationMs: 2400,
+          studySessionId: session.id,
+          timeZone: "UTC",
+        },
+        stepId: screen.stepId,
+      }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    const [assist, mistakes] = await Promise.all([
+      countAssist(user.id),
+      prisma.mistake.count({ where: { stepId: screen.stepId, userId: user.id } }),
+    ]);
+
+    expect(assist).toBe(0);
+    expect(mistakes).toBe(1);
+    expect(transcribeSpeech).not.toHaveBeenCalled();
+  });
+});

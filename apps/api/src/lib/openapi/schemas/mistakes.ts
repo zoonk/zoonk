@@ -29,6 +29,15 @@ const lessonReferenceSchema = z.object({ id: uuidSchema(), title: z.string() });
 
 export const mistakeLessonSchema = lessonReferenceSchema.meta({ id: "MistakeLesson" });
 
+/** A lesson screen played again on its own, outside its lesson. */
+export const lessonReplaySchema = z.object({
+  language: z.string(),
+  lessonId: uuidSchema(),
+  level: z.enum(CourseLevel),
+  step: playableStepSchema,
+  targetLanguage: z.string().nullable(),
+});
+
 const mistakeSchema = z
   .object({
     cause: mistakeCauseSchema
@@ -112,15 +121,7 @@ export const mistakePracticeResponseSchema = z
       z.object({
         cause: mistakeCauseSchema.nullable(),
         drill: mistakeDrillSchema,
-        lesson: z
-          .object({
-            language: z.string(),
-            lessonId: uuidSchema(),
-            level: z.enum(CourseLevel),
-            step: playableStepSchema,
-            targetLanguage: z.string().nullable(),
-          })
-          .nullable(),
+        lesson: lessonReplaySchema.nullable(),
         mistakeId: uuidSchema(),
         questions: z
           .array(mistakeQuestionSchema)

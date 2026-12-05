@@ -38,6 +38,7 @@ import {
 import { weeklyChallengeResponseSchema } from "../schemas/weekly-challenge";
 import { AUTHENTICATED_SECURITY } from "../security";
 import { studyBlockCompletionOperations } from "./study-block-completions";
+import { studySayItAnswerOperations } from "./study-say-it-answers";
 
 const TAGS = ["Study sessions"];
 
@@ -185,6 +186,7 @@ export const studySessionPaths = {
     },
   },
   "/study-sessions/{sessionId}/blocks/{blockId}/completions": studyBlockCompletionOperations(TAGS),
+  "/study-sessions/{sessionId}/blocks/{blockId}/say-it-answers": studySayItAnswerOperations(TAGS),
   "/study-sessions/{sessionId}/blocks/{blockId}/starts": {
     post: {
       description:
