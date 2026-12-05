@@ -7,6 +7,7 @@ import {
   hasWayOn,
 } from "@zoonk/learn/_components/help-limit-notice";
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { LessonHelpLimitNotice } from "../../lesson/_components/help-limit-notice";
@@ -136,26 +137,35 @@ export function CodeRunnerActivity({
         showsSolution={showsSolution}
       />
 
+      {/* After a miss, the working code's toggle takes the run bar's place, in its room, so nothing moves. */}
       {(canShowSolution || !(limit && hasWayOn(limit))) && (
-        <SandboxRunBar
-          canReset={!isChecked}
-          canRun={!isChecked && limit === null}
-          hasRun={run !== null}
-          isRunning={isRunning}
-          isExploring={isExploring}
-          onReset={hasUndo({ edited, run }) ? reset : undefined}
-          onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
-          onRun={handleRun}
-          problem={codeRun.problem}
-          runtimeStatus={codeRun.runtimeStatus}
-          solution={
-            canShowSolution ? (
-              <Button onClick={() => setShowsSolution(!showsSolution)} size="lg" variant="outline">
-                {showsSolution ? t("Show your code") : t("Show working code")}
-              </Button>
-            ) : null
-          }
-        />
+        <div className="grid *:col-start-1 *:row-start-1">
+          <div className={cn(canShowSolution && "invisible")} inert={canShowSolution}>
+            <SandboxRunBar
+              canReset={!isChecked}
+              canRun={!isChecked && limit === null}
+              hasRun={run !== null}
+              isRunning={isRunning}
+              isExploring={isExploring}
+              onReset={hasUndo({ edited, run }) ? reset : undefined}
+              onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
+              onRun={handleRun}
+              problem={codeRun.problem}
+              runtimeStatus={codeRun.runtimeStatus}
+            />
+          </div>
+
+          {canShowSolution && (
+            <Button
+              className="self-start justify-self-start"
+              onClick={() => setShowsSolution(!showsSolution)}
+              size="lg"
+              variant="outline"
+            >
+              {showsSolution ? t("Show your code") : t("Show working code")}
+            </Button>
+          )}
+        </div>
       )}
 
       {!isChecked && <RunLimit limit={limit} shortBreak={codeRun.shortBreak} />}
