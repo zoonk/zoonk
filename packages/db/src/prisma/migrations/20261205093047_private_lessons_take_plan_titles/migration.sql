@@ -18,6 +18,7 @@ WITH renamed AS (
   RETURNING id, title
 )
 UPDATE plan_items
-SET title_snapshot = renamed.title
+SET title_snapshot = renamed.title,
+  updated_at = now()
 FROM renamed
 WHERE plan_items.lesson_id = renamed.id AND plan_items.status = 'todo';
