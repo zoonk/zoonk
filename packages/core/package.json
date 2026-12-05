@@ -886,7 +886,7 @@
     "pdfjs-dist": "6.5.438",
     "pinyin-pro": "3.29.5",
     "posthog-js": "catalog:",
-    "posthog-node": "6.6.0",
+    "posthog-node": "6.7.0",
     "pyodide": "314.0.8",
     "quickjs-wasi": "3.7.1",
     "sql.js": "1.17.0",

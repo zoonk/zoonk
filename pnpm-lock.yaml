@@ -375,8 +375,8 @@ importers:
         specifier: 'catalog:'
         version: 31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0)
       knip:
-        specifier: 6.51.1
-        version: 6.51.1(@clack/prompts@1.9.0)
+        specifier: 6.52.0
+        version: 6.52.0(@clack/prompts@1.9.0)
       mdast-util-from-markdown:
         specifier: 2.1.0
         version: 2.1.0(supports-color@10.2.2)
@@ -1254,8 +1254,8 @@ importers:
         specifier: 'catalog:'
         version: 1.457.11(@types/react@19.3.3)(react@19.3.1)
       posthog-node:
-        specifier: 6.6.0
-        version: 6.6.0(@opentelemetry/api@1.10.0)
+        specifier: 6.7.0
+        version: 6.7.0(@opentelemetry/api@1.10.0)
       pyodide:
         specifier: 314.0.8
         version: 314.0.8
@@ -7116,8 +7116,8 @@ packages:
     resolution: {integrity: sha512-dhG34DXATL5hSxJbIexCft8FChFXtmskoZYnoPWjXQuebWYCNkVeV3KkGegCK9CP1oswI/vQibS2GY7Em/sJJA==}
     engines: {node: '>= 8'}
 
-  knip@6.51.1:
-    resolution: {integrity: sha512-708u8ARC50tYA/dwMrLFWwD7LeD/FQOX7uO8p2Ms9pY0xHSUtpinClv5laFTPj9dig1uHOrHKNAexOA6bADl0w==}
+  knip@6.52.0:
+    resolution: {integrity: sha512-GAYxjBb/id8DnnXigY3sPDdl+933Gf3urGPcrH6eHWEVThtHDSl6MrrOfn8lnnmJ+0a8903FqTDbZQsKwskKYg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -8010,8 +8010,8 @@ packages:
       react:
         optional: true
 
-  posthog-node@6.6.0:
-    resolution: {integrity: sha512-0mFb6BQsI9s3QdTAKkv76IgZPORgp5fGmD2jRvWjvF7ZFtyuCV9ad7nrcscgjI1L1yU3d9acVA+ghqAO6/Fqng==}
+  posthog-node@6.7.0:
+    resolution: {integrity: sha512-EK+VhBgOcM1pb0N3nTAgLq5ApA0X/GsnQKjvzvF6MMdg16IJiHmyfEI0aCMZ17eyMeuDSnbYizDc8PnSWzO6UA==}
     engines: {node: '>=22.22.0'}
     peerDependencies:
       '@opentelemetry/api': ^1.2.0
@@ -14122,7 +14122,7 @@ snapshots:
 
   klona@2.0.6: {}
 
-  knip@6.51.1(@clack/prompts@1.9.0):
+  knip@6.52.0(@clack/prompts@1.9.0):
     dependencies:
       formatly: 0.12.3(@clack/prompts@1.9.0)
       get-tsconfig: 4.14.3
@@ -15337,7 +15337,7 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  posthog-node@6.6.0(@opentelemetry/api@1.10.0):
+  posthog-node@6.7.0(@opentelemetry/api@1.10.0):
     dependencies:
       '@posthog/core': 1.71.5
     optionalDependencies:
