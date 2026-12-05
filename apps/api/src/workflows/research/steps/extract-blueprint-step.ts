@@ -58,6 +58,7 @@ type BlueprintTextDocument = Pick<
 
 function toReadSubjects(extraction: BlueprintExtraction) {
   return extraction.subjects.map((subject) => ({
+    headings: (subject.topicHeadings ?? []).map((heading) => heading.name),
     name: subject.name,
     questions: subject.questions,
   }));

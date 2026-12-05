@@ -185,11 +185,10 @@ function toScoring({
   partNames: readonly string[];
   subjects: ExamStructure["subjects"];
 }) {
-  const { description, method, relative, scale, wrongPenalty } = mock.scoring;
+  const { description, relative, scale, wrongPenalty } = mock.scoring;
 
-  if (!kept.has("mock.scoring")) {
-    return { description: "", method: "other" as const };
-  }
+  // The method is one claim among the scoring's: the minimums, points and scale it confirmed stay.
+  const method = kept.has("mock.scoring") ? mock.scoring.method : null;
 
   const penalty =
     method === "wrongCancelsRight" && typeof wrongPenalty === "number"
@@ -201,7 +200,7 @@ function toScoring({
       method === "other"
         ? description
         : keptOr({ gap: "", id: "mock.scoring.description", kept, value: description }),
-    method,
+    method: method ?? ("other" as const),
     ...(relative && kept.has("mock.scoring.relative") ? { relative: true } : {}),
     ...(penalty === null ? {} : { wrongPenalty: normalizePenalty(penalty) }),
     ...toScale({ kept, scale }),

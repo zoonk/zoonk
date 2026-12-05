@@ -82,6 +82,47 @@ describe(findReadingProblems, () => {
     ]);
   });
 
+  it("drops a subject the reading holds as a heading of another, such as a specialty's disciplines", () => {
+    const passage = "Direitos Humanos terá 6 (seis) questões.";
+    const base = reading([{ name: "Judiciária" }]);
+
+    const content: BlueprintContent = {
+      ...base,
+      structure: {
+        ...base.structure,
+        subjects: base.structure.subjects.map((subject) => ({
+          ...subject,
+          topicGroups: [
+            { name: "Direito Constitucional", topics: [] },
+            { name: "Direitos Humanos e Tutela Coletiva", topics: [] },
+          ],
+        })),
+      },
+    };
+
+    const problems = findReadingProblems({
+      checked: content.structure.subjects,
+      content,
+      documents,
+      findings: {
+        missingSubjects: [
+          { document: 1, name: "Direitos Humanos e Tutela Coletiva", passage },
+          { document: 1, name: "Direitos Humanos", passage },
+          { document: 1, name: "Filosofia do Direito", passage: ETHICS_PASSAGE },
+        ],
+        statedCounts: [],
+      },
+    });
+
+    expect(problems).toStrictEqual([
+      {
+        citation: { passage: ETHICS_PASSAGE, sourceId: "notice" },
+        kind: "missingSubject",
+        name: "Filosofia do Direito",
+      },
+    ]);
+  });
+
   it("keeps a count the notice states for a subject only when its passage has that number", () => {
     const content = reading([{ name: "Direitos Humanos" }, { name: "Filosofia do Direito" }]);
     const passage = "3.4.2. Direitos Humanos terá 6 (seis) questões.";

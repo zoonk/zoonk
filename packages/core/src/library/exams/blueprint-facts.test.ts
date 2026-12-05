@@ -54,6 +54,30 @@ describe(listBlueprintFacts, () => {
     expect(toCitedFacts(facts).map((fact) => fact.id)).not.toContain("rules.0");
   });
 
+  it("names a sitting's day only when the exam has several", () => {
+    const extraction = blueprintExtraction();
+    const first = extraction.mock!.sections[0]!;
+
+    const minutes = (sections: (typeof first)[]) =>
+      listBlueprintFacts({
+        documents: DOCUMENTS,
+        extraction: { ...extraction, mock: { ...extraction.mock!, sections } },
+      }).find((fact) => fact.id === "mock.sections.0.minutes")?.statement;
+
+    expect(minutes([{ ...first, day: 1 }])).toBe(
+      `The sitting for Exam section "${first.name}" lasts ${first.minutes} minutes`,
+    );
+
+    expect(
+      minutes([
+        { ...first, day: 1 },
+        { ...first, day: 2, name: "Dia 2" },
+      ]),
+    ).toBe(
+      `The sitting for Exam section "${first.name}" on exam day 1 lasts ${first.minutes} minutes`,
+    );
+  });
+
   it("gives every detail its own claim, so a subject's claim names only the subject", () => {
     const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction: blueprintExtraction() });
     const statements = Object.fromEntries(facts.map((fact) => [fact.id, fact.statement]));
@@ -98,7 +122,7 @@ describe(listBlueprintFacts, () => {
 
     expect(statements).toMatchObject({
       "choiceGroups.0": 'Each candidate takes 2 of the options of "Módulos"',
-      "subjects.1.choiceGroup": 'Subject "Premedicina" is one of the options of "Módulos"',
+      "subjects.1.choiceGroup": 'Option "Premedicina" is one of the options of "Módulos"',
     });
   });
 

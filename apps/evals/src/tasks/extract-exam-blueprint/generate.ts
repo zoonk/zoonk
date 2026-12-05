@@ -168,6 +168,7 @@ async function readChecked({
             documents,
             exam: input.exam,
             subjects: checked.subjects.map((subject) => ({
+              headings: (subject.topicHeadings ?? []).map((heading) => heading.name),
               name: subject.name,
               questions: subject.questions,
             })),

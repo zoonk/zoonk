@@ -224,6 +224,24 @@ describe(toBlueprintContent, () => {
     expect(isUsableBlueprint({ content, shared: true })).toBe(true);
   });
 
+  it("keeps a format whose number of options the check rejected, without the number", () => {
+    const extraction = blueprintExtraction();
+    const [choice] = extraction.formats;
+
+    const formats = (keep: (id: string) => boolean) =>
+      readWith({
+        extraction: { ...extraction, formats: [{ ...choice!, options: 5 }] },
+        keep,
+      }).structure.formats.map(({ kind, options }) => ({ kind, options }));
+
+    expect(formats(() => true)[0]).toStrictEqual({ kind: "multipleChoice", options: 5 });
+
+    expect(formats((id) => id !== "formats.0.options")[0]).toStrictEqual({
+      kind: "multipleChoice",
+      options: null,
+    });
+  });
+
   it("keeps a mock's sections only as a whole, and its days only when every one was kept", () => {
     const withoutSection = readWith({ keep: (id) => id !== "mock.sections.1" });
     const withoutDay = readWith({ keep: (id) => id !== "mock.sections.1.day" });
@@ -701,7 +719,7 @@ describe(toBlueprintContent, () => {
     ]);
   });
 
-  it("keeps a choice the check confirmed for two options or more, and only a part of a kept subject", () => {
+  it("keeps every option of a choice the check confirmed for one of them, and only a part of a kept subject", () => {
     const base = blueprintExtraction();
     const [languages, math] = base.subjects;
 
@@ -743,7 +761,41 @@ describe(toBlueprintContent, () => {
 
     expect(
       choices((id) => id !== "subjects.2.choiceGroup").map((subject) => subject.choiceGroup),
+    ).toStrictEqual([null, "Língua Estrangeira", "Língua Estrangeira", null, null]);
+
+    expect(
+      choices((id) => !id.endsWith(".choiceGroup")).map((subject) => subject.choiceGroup),
     ).toStrictEqual([null, null, null, null, null]);
+  });
+
+  it("keeps a choice whose options' kept questions outnumber the exam's, though the check rejected every option's place in it", () => {
+    const base = blueprintExtraction();
+    const [languages, math] = base.subjects;
+    const passages = languages!.passages;
+
+    const specialty = (name: string) => ({
+      ...math!,
+      choiceGroup: "Especialidade",
+      name,
+      passages,
+      questions: 40,
+    });
+
+    const read = (questionCount: number) =>
+      readWith({
+        extraction: blueprintExtraction({
+          edition: { ...base.edition, passages, questionCount },
+          subjects: [
+            { ...languages!, questions: 20 },
+            specialty("Judiciária"),
+            specialty("Contabilidade"),
+          ],
+        }),
+        keep: (id) => !id.endsWith(".choiceGroup"),
+      }).structure.subjects.map((subject) => subject.choiceGroup ?? null);
+
+    expect(read(60)).toStrictEqual([null, "Especialidade", "Especialidade"]);
+    expect(read(100)).toStrictEqual([null, null, null]);
   });
 
   it("keeps how many options candidates take only when its claim was kept and the choice is real, with every option", () => {
@@ -794,7 +846,7 @@ describe(toBlueprintContent, () => {
 
     expect(
       dropped((id) => id !== "subjects.2.choiceGroup" && id !== "choiceGroups.0"),
-    ).toStrictEqual([null, "Módulos", null, "Módulos"]);
+    ).toStrictEqual([null, "Módulos", "Módulos", "Módulos"]);
 
     const two = read({ modules: ["Biología", "Química"] });
 

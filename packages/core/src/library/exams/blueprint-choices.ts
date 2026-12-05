@@ -45,3 +45,56 @@ export function toChoiceGroups({ extraction, kept }: { extraction: Extraction; k
       : [],
   );
 }
+
+function findKeptTotal({ extraction, kept }: { extraction: Extraction; kept: KeptFacts }) {
+  const mockTotal = extraction.mock?.totalQuestions ?? null;
+
+  if (mockTotal !== null && kept.has("mock.totalQuestions")) {
+    return mockTotal;
+  }
+
+  const { questionCount } = extraction.edition;
+  return questionCount !== null && kept.has("edition.questionCount") ? questionCount : null;
+}
+
+/** Options whose confirmed questions together outnumber the exam's: no candidate could sit them all. */
+function findOverfullChoices({ extraction, kept }: { extraction: Extraction; kept: KeptFacts }) {
+  const total = findKeptTotal({ extraction, kept });
+
+  const options = extraction.subjects.flatMap((subject, index) => {
+    const id = `subjects.${index}`;
+    const isCounted = kept.has(id) && kept.has(`${id}.questions`);
+
+    return subject.choiceGroup && subject.questions && isCounted
+      ? [{ group: subject.choiceGroup, questions: subject.questions }]
+      : [];
+  });
+
+  return [...new Set(options.map((option) => option.group))].filter((group) => {
+    const counted = options.filter((option) => option.group === group);
+    const sum = counted.reduce((all, option) => all + option.questions, 0);
+    return total !== null && counted.length > 1 && sum > total;
+  });
+}
+
+/**
+ * The choices the check confirmed: one whose count it kept, one with an option it kept as part of
+ * it, or one whose options' kept counts together outnumber the exam's kept total. Every option the
+ * reading put in a confirmed choice stays in it, since an option left out would be studied by every
+ * learner as if they sat all of them.
+ */
+export function findConfirmedChoices({
+  extraction,
+  kept,
+}: {
+  extraction: Extraction;
+  kept: KeptFacts;
+}): Set<string> {
+  const counted = toChoiceGroups({ extraction, kept }).map((choice) => choice.name);
+
+  const vouched = extraction.subjects.flatMap((subject, index) =>
+    subject.choiceGroup && kept.has(`subjects.${index}.choiceGroup`) ? [subject.choiceGroup] : [],
+  );
+
+  return new Set([...counted, ...vouched, ...findOverfullChoices({ extraction, kept })]);
+}

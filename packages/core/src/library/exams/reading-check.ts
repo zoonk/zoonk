@@ -3,7 +3,11 @@ import { type ReadingCorrection } from "@zoonk/ai/tasks/research/extract-exam-bl
 import { nameOverlap, namesMatch } from "../../exams/_utils/name-match";
 import { listCountedSubjects } from "../../exams/choices/choice-groups";
 import { isWrittenOnly, isWrittenSubject } from "../../exams/mocks/written-subject";
-import { type BlueprintContent, type ReadingProblem } from "./blueprint-contract";
+import {
+  type BlueprintContent,
+  type ExamStructure,
+  type ReadingProblem,
+} from "./blueprint-contract";
 import { type ExtractionDocument } from "./blueprint-passages";
 import { isPassageInDocument } from "./passage-check";
 
@@ -11,7 +15,13 @@ const MIN_OVERLAP = 0.5;
 
 type Subject = BlueprintContent["structure"]["subjects"][number];
 
-function isNamed({ name, subject }: { name: string; subject: Subject }): boolean {
+function isNamed({
+  name,
+  subject,
+}: {
+  name: string;
+  subject: Pick<Subject, "name" | "shortName">;
+}): boolean {
   return [subject.name, subject.shortName].some(
     (other) => other && (namesMatch(name, other) || nameOverlap(name, other) > MIN_OVERLAP),
   );
@@ -19,6 +29,32 @@ function isNamed({ name, subject }: { name: string; subject: Subject }): boolean
 
 function findSubject({ content, name }: { content: BlueprintContent; name: string }) {
   return content.structure.subjects.find((subject) => isNamed({ name, subject }));
+}
+
+/**
+ * The reading already has it: one of its subjects, or a heading it grouped a subject's syllabus
+ * under, such as a specialty's disciplines.
+ */
+function isReadSubject({ name, structure }: { name: string; structure: ExamStructure }): boolean {
+  return structure.subjects.some(
+    (subject) =>
+      isNamed({ name, subject }) ||
+      (subject.topicGroups ?? []).some((group) => isNamed({ name, subject: { name: group.name } })),
+  );
+}
+
+/** Stored problems a re-read is told about, without a subject the stored reading already has. */
+export function listOpenProblems({
+  problems,
+  structure,
+}: {
+  problems: readonly ReadingProblem[];
+  structure: ExamStructure;
+}): ReadingProblem[] {
+  return problems.filter(
+    (problem) =>
+      problem.kind !== "missingSubject" || !isReadSubject({ name: problem.name, structure }),
+  );
 }
 
 function toCitation({
@@ -51,7 +87,7 @@ function toMissingSubjects({
   return findings.missingSubjects.flatMap((finding) => {
     const citation = toCitation({ documents, finding });
 
-    return citation && !findSubject({ content, name: finding.name })
+    return citation && !isReadSubject({ name: finding.name, structure: content.structure })
       ? [{ citation, kind: "missingSubject" as const, name: finding.name }]
       : [];
   });
