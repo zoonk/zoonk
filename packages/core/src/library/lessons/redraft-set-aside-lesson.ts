@@ -55,7 +55,7 @@ export async function approveSetAsideRedraft({
 export async function releaseSetAsideLesson(lessonId: string): Promise<void> {
   const released = await writePlanInputs(async (tx) => {
     const current = await tx.lesson.findFirst({
-      select: { id: true },
+      select: { skills: { select: { skillId: true } } },
       where: setAsideShared(lessonId),
     });
 
@@ -63,7 +63,11 @@ export async function releaseSetAsideLesson(lessonId: string): Promise<void> {
       return false;
     }
 
-    const planIds = await lockPlanSourceWrite(tx, { lessonIds: [lessonId] });
+    const planIds = await lockPlanSourceWrite(tx, {
+      lessonIds: [lessonId],
+      skillIds: current.skills.map(({ skillId }) => skillId),
+    });
+
     await markLockedPlanInputsChanged(tx, { planIds });
 
     const { count } = await tx.lesson.updateMany({
