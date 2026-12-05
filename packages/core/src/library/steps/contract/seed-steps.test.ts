@@ -3,10 +3,11 @@ import { localizeObject } from "../../../../../db/src/prisma/seed/_utils/localiz
 import { enemCourse } from "../../../../../db/src/prisma/seed/library/enem/enem-course";
 import { englishCourse } from "../../../../../db/src/prisma/seed/library/english/english-course";
 import { physicsCourse } from "../../../../../db/src/prisma/seed/library/physics/physics-course";
+import { serbianCourse } from "../../../../../db/src/prisma/seed/library/serbian/serbian-course";
 import { stockMarketCourse } from "../../../../../db/src/prisma/seed/library/stock-market/stock-market-course";
 import { describeContentIssues, safeParseStepContent } from "./step-contract";
 
-const courses = [enemCourse, englishCourse, physicsCourse, stockMarketCourse];
+const courses = [enemCourse, englishCourse, physicsCourse, serbianCourse, stockMarketCourse];
 
 const seededSteps = courses.flatMap((course) =>
   [...course.chapters.flatMap((chapter) => chapter.lessons), ...(course.explanations ?? [])]
