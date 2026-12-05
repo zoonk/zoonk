@@ -606,6 +606,25 @@ describe(generateLanguageAudio, () => {
     }
   });
 
+  it("names each model whose request failed when none voices the text", async () => {
+    generateSpeechWithProviderMock.mockRejectedValue(new Error("unavailable"));
+
+    await generateLanguageAudio({ language: "zh", text: "你好" });
+
+    expect(logged()).toContain(
+      `${FLASH}: unavailable; ${FLASH_LITE}: unavailable; ${MAI_VOICE}: unavailable`,
+    );
+  });
+
+  it("gives a digit a syllable's time in every script", async () => {
+    await generateLanguageAudio({ language: "en", text: "1".repeat(60) });
+    await generateLanguageAudio({ language: "hi", text: "१".repeat(60) });
+
+    expect(convertWavToMp3Mock.mock.calls.map(([input]) => input.maxSeconds)).toStrictEqual([
+      24, 24,
+    ]);
+  });
+
   it("lets a long passage play longer than a word", async () => {
     const passage = "Una frase lunga. ".repeat(25).trim();
 

@@ -38,8 +38,9 @@ function count(text: string, pattern: RegExp): number {
 /** How long the slowest correct reading of the text takes, before any pause around it. */
 export function getSlowestReadingSeconds(text: string): number {
   const syllables = count(text, SYLLABLE);
-  const vowelCarryingLetters = count(text, VOWEL_CARRYING_LETTER);
-  const others = count(text, CHARACTER) - syllables - vowelCarryingLetters;
+  const rest = text.replaceAll(SYLLABLE, "");
+  const vowelCarryingLetters = count(rest, VOWEL_CARRYING_LETTER);
+  const others = count(rest, CHARACTER) - vowelCarryingLetters;
 
   return (
     syllables / SYLLABLES_PER_SECOND +

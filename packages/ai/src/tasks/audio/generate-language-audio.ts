@@ -291,7 +291,7 @@ async function generateWithFallback({
 
     const added = firstAdded ?? (error instanceof AddedToClipError ? error : undefined);
     const lastError = error instanceof Error ? error : new Error(String(error));
-    const allFailures = [...failures, lastError.message];
+    const allFailures = [...failures, `${model}: ${lastError.message}`];
 
     if (remainingModels.length > 0) {
       return generateWithFallback({
