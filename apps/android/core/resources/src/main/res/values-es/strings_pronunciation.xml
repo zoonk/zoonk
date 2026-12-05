@@ -30,7 +30,7 @@
 -->
 <resources>
     <string name="pronunciation_title">Dilo de nuevo</string>
-    <string name="pronunciation_position">Frase %1$s de %2$s</string>
+    <string name="pronunciation_position">Oración %1$s de %2$s</string>
     <string name="pronunciation_listen">Escuchar</string>
     <string name="pronunciation_listen_slowly">Escuchar despacio</string>
     <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
@@ -45,7 +45,7 @@
     <string name="pronunciation_heard">Escuchamos “%1$s”</string>
     <string name="pronunciation_no_speech">No pudimos escuchar la oración completa. Inténtalo de nuevo.</string>
     <!-- Says the same sentence again. -->
-    <string name="pronunciation_try_again">Volver a intentarlo</string>
+    <string name="pronunciation_try_again">Volver a intentar</string>
     <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">Continuar</string>
     <!-- Ends the round after its last sentence. -->
@@ -67,5 +67,5 @@
     <string name="pronunciation_practice_done">Práctica completada</string>
     <string name="pronunciation_nothing_said">Esta vez no dijiste nada</string>
     <!-- Closes the finished round. -->
-    <string name="pronunciation_done">Cerrar</string>
+    <string name="pronunciation_done">Listo</string>
 </resources>

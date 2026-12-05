@@ -231,12 +231,12 @@
     <!-- Shown after the learner chose "I can't talk now": the lesson's questions answered out loud are off until tomorrow. Word it like its twin "Writing is off for today." (shown after "Can't write now"), naming the spoken questions the way that line names the written ones. -->
     <string name="player_notice_speaking_skipped">Bugün konuşma kapalı.</string>
     <string name="player_turn_back_on">Yeniden aç</string>
-    <string name="player_verdict_almost">Çok yaklaştın</string>
+    <string name="player_verdict_almost">Neredeyse doğru</string>
     <string name="player_verdict_correct">Doğru!</string>
     <string name="player_verdict_guess">İşte cevap</string>
     <string name="player_verdict_guess_right">Güzel tahmin!</string>
     <!-- Gentle verdict on a wrong answer: it isn't right. Not "not this time" or "almost right". -->
-    <string name="player_verdict_incorrect">Doğru değil</string>
+    <string name="player_verdict_incorrect">Tam olmadı</string>
     <string name="player_verdict_sample_answer">İşte iyi bir cevap</string>
     <string name="player_verdict_typo">Doğru, yazımına dikkat et</string>
     <!-- Verdict when the learner's answer wasn't checked this time. -->
@@ -350,7 +350,7 @@
     <string name="player_word_heard_as">%1$s (%2$s olarak duyuldu)</string>
     <string name="player_how_to_say">%1$s nasıl söylenir</string>
     <!-- %1$s spells how the word sounds, such as “AHM-breh”. -->
-    <string name="player_sounds_like">okunuşu %1$s</string>
+    <string name="player_sounds_like">%1$s gibi okunur</string>
     <string name="player_listen">Dinle</string>
     <string name="player_slowly">Yavaş dinle</string>
     <string name="player_activity_example_data">Örnek sayılar, gerçek veri değil</string>

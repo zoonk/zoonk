@@ -231,12 +231,12 @@
     <!-- Shown after the learner chose "I can't talk now": the lesson's questions answered out loud are off until tomorrow. Word it like its twin "Writing is off for today." (shown after "Can't write now"), naming the spoken questions the way that line names the written ones. -->
     <string name="player_notice_speaking_skipped">Sprechen ist für heute deaktiviert.</string>
     <string name="player_turn_back_on">Wieder einschalten</string>
-    <string name="player_verdict_almost">Fast geschafft</string>
+    <string name="player_verdict_almost">Fast richtig</string>
     <string name="player_verdict_correct">Richtig!</string>
     <string name="player_verdict_guess">Hier ist die Antwort</string>
     <string name="player_verdict_guess_right">Gut geraten!</string>
     <!-- Gentle verdict on a wrong answer: it isn't right. Not "not this time" or "almost right". -->
-    <string name="player_verdict_incorrect">Noch nicht richtig</string>
+    <string name="player_verdict_incorrect">Das stimmt so nicht</string>
     <string name="player_verdict_sample_answer">Hier ist eine gute Antwort</string>
     <string name="player_verdict_typo">Richtig, achte auf die Rechtschreibung</string>
     <!-- Verdict when the learner's answer wasn't checked this time. -->
@@ -351,7 +351,7 @@
     <string name="player_how_to_say">So sprichst du %1$s aus</string>
     <!-- %1$s spells how the word sounds, such as “AHM-breh”. -->
     <string name="player_sounds_like">klingt wie %1$s</string>
-    <string name="player_listen">Anhören</string>
+    <string name="player_listen">Hör zu</string>
     <string name="player_slowly">Langsam</string>
     <string name="player_activity_example_data">Beispielzahlen, keine echten Daten</string>
     <!-- %1$s names where an activity's data comes from, such as "World Bank (2023)". -->

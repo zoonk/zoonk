@@ -231,12 +231,12 @@
     <!-- Shown after the learner chose "I can't talk now": the lesson's questions answered out loud are off until tomorrow. Word it like its twin "Writing is off for today." (shown after "Can't write now"), naming the spoken questions the way that line names the written ones. -->
     <string name="player_notice_speaking_skipped">声に出して答える問題は今日はお休みです。</string>
     <string name="player_turn_back_on">再開する</string>
-    <string name="player_verdict_almost">あと少し</string>
+    <string name="player_verdict_almost">惜しいです</string>
     <string name="player_verdict_correct">正解です！</string>
     <string name="player_verdict_guess">答えはこちらです</string>
     <string name="player_verdict_guess_right">予想が当たりました！</string>
     <!-- Gentle verdict on a wrong answer: it isn't right. Not "not this time" or "almost right". -->
-    <string name="player_verdict_incorrect">正解ではありません</string>
+    <string name="player_verdict_incorrect">少し違います</string>
     <string name="player_verdict_sample_answer">回答例はこちらです</string>
     <string name="player_verdict_typo">正解です。つづりに気をつけましょう</string>
     <!-- Verdict when the learner's answer wasn't checked this time. -->
@@ -347,7 +347,7 @@
     <string name="player_word_heard_as">%1$s（%2$sと聞こえました）</string>
     <string name="player_how_to_say">%1$sの発音</string>
     <!-- %1$s spells how the word sounds, such as “AHM-breh”. -->
-    <string name="player_sounds_like">発音は%1$sです</string>
+    <string name="player_sounds_like">%1$sに近い発音</string>
     <string name="player_listen">聞く</string>
     <string name="player_slowly">ゆっくり聞く</string>
     <string name="player_activity_example_data">例として示した数値で、実際のデータではありません</string>

@@ -67,5 +67,5 @@
     <string name="pronunciation_practice_done">Esercitazione completata</string>
     <string name="pronunciation_nothing_said">Questa volta non hai parlato</string>
     <!-- Closes the finished round. -->
-    <string name="pronunciation_done">Chiudi</string>
+    <string name="pronunciation_done">Fatto</string>
 </resources>
