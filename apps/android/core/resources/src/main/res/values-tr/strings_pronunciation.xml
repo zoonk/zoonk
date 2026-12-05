@@ -7,7 +7,6 @@
   "pronunciation_hear_again": "289d8d1ece0270b9153dcf373b3ec9fb6c3722f62ccb7a4e4cdf625a7d0ad6a3",
   "pronunciation_heard": "57f2dc9c37d313fb58464fb0c3f9b473ec265e8910bca0c55a2ffbf095cda211",
   "pronunciation_listen": "76ac75c032492fa7783783865e222450324c2d02fb6203521896c51b8b1980b8",
-  "pronunciation_listen_slowly": "254bfbb9b2e6c5fbee2a5baf92e798ca2feddf6619186b38187dd1c5cbef6f73",
   "pronunciation_microphone_off": "e6b20e483c462244798bf7d93eff000e9f4a17d89dcdabe42ba93c905ae7c849",
   "pronunciation_microphone_unavailable": "2a0819effb7a875a0f6d6d0999fec69fdb025c3ed18b19bc831201768a6a2320",
   "pronunciation_next_words": "dc365e86ab580da9fdec1846ca1edf390c7c7e281c5f7f1a12e625b8ea5b0f1f",
@@ -31,7 +30,6 @@
     <string name="pronunciation_title">Tekrar söyle</string>
     <string name="pronunciation_position">Cümle %1$s / %2$s</string>
     <string name="pronunciation_listen">Dinle</string>
-    <string name="pronunciation_listen_slowly">Yavaş dinle</string>
     <string name="pronunciation_hear_again">Cümleyi tekrar dinle</string>
     <string name="pronunciation_options">Ekran seçenekleri</string>
     <string name="pronunciation_skip">Atla</string>

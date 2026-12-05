@@ -524,7 +524,7 @@ private fun SentenceCard(
             ListenButton(
                 slow,
                 segments,
-                stringResource(R.string.pronunciation_listen_slowly),
+                stringResource(R.string.player_slowly),
                 state = slow.state.withoutFailure(),
                 rate = SpeechPlayer.SLOW_RATE,
                 icon = R.drawable.ic_snail,

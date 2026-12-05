@@ -7,7 +7,6 @@
   "pronunciation_hear_again": "22477e0295008dfb0f090e45b0e3339336fc006ea30fc72085aa082d2b49ea89",
   "pronunciation_heard": "2ed001eafafbc0ad090b5695736404754fd72ec8cfc2cc308bccebfd0e13e843",
   "pronunciation_listen": "f06d7cdce56dfdb0b09b82f165ae645ae5b3f941eb44aa01fc965d8c366a93c4",
-  "pronunciation_listen_slowly": "4196c33de4cb10f41bc40386e0625cb96a1da41f0472b3a0577fade866663218",
   "pronunciation_microphone_off": "4eef58d1e85a4de9a25f270d3df80ca4dbd11a9a3c2ba07b00c0e4654b52033c",
   "pronunciation_microphone_unavailable": "2a5dfbdb9b8e704303b673c3dddc6b280ecfb3a53ffff27c0272c1e09e0459ec",
   "pronunciation_next_words": "a66e81470f1f3caedffca640f2746e29a538097b402220b89e223cc0ba51f07b",
@@ -31,7 +30,6 @@
     <string name="pronunciation_title">Redis-le</string>
     <string name="pronunciation_position">Phrase %1$s sur %2$s</string>
     <string name="pronunciation_listen">Écouter</string>
-    <string name="pronunciation_listen_slowly">Écouter lentement</string>
     <string name="pronunciation_hear_again">Réécouter la phrase</string>
     <string name="pronunciation_options">Options de l’écran</string>
     <string name="pronunciation_skip">Passer</string>

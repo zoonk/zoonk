@@ -7,7 +7,6 @@
   "pronunciation_hear_again": "f1b515a38d7b41104266d401c4d689947bf7043546a003ff7161377a772e0473",
   "pronunciation_heard": "dc9f23ba9ed730db88dab584aaadd17d89cc8b1ba04c6bd52fc2cfddf83c7acb",
   "pronunciation_listen": "ef9d3a929ed579fd17e91b15fbbbb81f003758fd7852eb6d71d294117875f829",
-  "pronunciation_listen_slowly": "f9c4a08cb595bee01aba31fa3d3cbcb1882badd0f931921169348204bcde065a",
   "pronunciation_microphone_off": "365c8133bec346a8080c194a78999f730f9b464a7b2229359e4dca9ed07c6796",
   "pronunciation_microphone_unavailable": "e134cdc32dd83db988ebcd444393105e72c421cee052e6126de8d6208b12a70d",
   "pronunciation_next_words": "5965ca9279a0256b651fe54b867e9d1b3d443bb9f019267612989eb58329c40a",
@@ -31,7 +30,6 @@
     <string name="pronunciation_title">Fale de novo</string>
     <string name="pronunciation_position">Frase %1$s de %2$s</string>
     <string name="pronunciation_listen">Ouvir</string>
-    <string name="pronunciation_listen_slowly">Ouvir devagar</string>
     <string name="pronunciation_hear_again">Ouvir a frase de novo</string>
     <string name="pronunciation_options">Opções da tela</string>
     <string name="pronunciation_skip">Pular</string>

@@ -7,7 +7,6 @@
   "pronunciation_hear_again": "588daa804a8acb2f443cc35eace33f2d90de203c0415ca1894807810be685faa",
   "pronunciation_heard": "8be4101531f5ad3d41c55f49c5a533f8b9ce189efad384829cd39f04e0adb6c4",
   "pronunciation_listen": "cefed615e5ab62605620d1c986a01e0e590622a274d37a47978da5eb452edee8",
-  "pronunciation_listen_slowly": "e25158e8d11666ef56743ba33e2636b088bfcd67074d319ac435c88369d83427",
   "pronunciation_microphone_off": "9db8db3f81df45483a5ecbecc742e5ae53ea439df6341a05b601c46f91f9fa36",
   "pronunciation_microphone_unavailable": "8a505937d3c642ab5acfcfeb7040e864d05f4ac8e410377a09ea78c1cb770968",
   "pronunciation_next_words": "62ffb3d407d68ff66327b9b6ca9e0a62a0a6f180ba810789effa250ffa4a4c2c",
@@ -31,7 +30,6 @@
     <string name="pronunciation_title">Dilo de nuevo</string>
     <string name="pronunciation_position">Oración %1$s de %2$s</string>
     <string name="pronunciation_listen">Escuchar</string>
-    <string name="pronunciation_listen_slowly">Escuchar despacio</string>
     <string name="pronunciation_hear_again">Volver a escuchar la oración</string>
     <string name="pronunciation_options">Opciones de pantalla</string>
     <string name="pronunciation_skip">Saltar</string>

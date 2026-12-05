@@ -7,7 +7,6 @@
   "pronunciation_hear_again": "f8441985fb8e86fd98b2e9061fb8bacadd9d6b4da7813a74abcf1bbd3d95c5e8",
   "pronunciation_heard": "2c2dc986abb6707039f1af4fbca3b192a677329926b71e49e13758424cf3395a",
   "pronunciation_listen": "66df8a35f691aa67d5d0daa6047d182f0c64c2b41d267b9f0e1e5f130dcd111b",
-  "pronunciation_listen_slowly": "af0fa30f0709e23ffbccbe4673b5a183a1f8086c87a3fcef2a7b40cf4e1a1b14",
   "pronunciation_microphone_off": "cdf1cb6d4676e9d70c8d68e4ba51a9c8919977819066b4db7e7cfa636e75a73d",
   "pronunciation_microphone_unavailable": "62c8dcc7cbe74ab595287d19663dfdda80199ac96814cd0faad9b35623967406",
   "pronunciation_next_words": "103d2b7592a6ca72127b4cde11bf35aaf4e66328c2257e5b1e285fa045577850",
@@ -31,7 +30,6 @@
     <string name="pronunciation_title">もう一度声に出して言う</string>
     <string name="pronunciation_position">全%2$s文中%1$s文目</string>
     <string name="pronunciation_listen">聞く</string>
-    <string name="pronunciation_listen_slowly">ゆっくり聞く</string>
     <string name="pronunciation_hear_again">もう一度文を聞く</string>
     <string name="pronunciation_options">画面のオプション</string>
     <string name="pronunciation_skip">スキップ</string>

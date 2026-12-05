@@ -7,7 +7,6 @@
   "pronunciation_hear_again": "42dec11de6dd4f513bfa77a2443e4bdfc5b56a2c7b9ef66666da3fc9c7da32f1",
   "pronunciation_heard": "d651ef11e1300bd85031742329ed2429a87508ba64a78f9812d1b64602849f76",
   "pronunciation_listen": "b92162f2d5e2ff9435ca627e1e4e72862ba80afa3dfb321dfb1b9876b7d1cdab",
-  "pronunciation_listen_slowly": "905e07e7752d2569f01beeef3abc59404390f6d8aaac311a0449ad920fa43fec",
   "pronunciation_microphone_off": "e00774cd523be82e6c9ef2af3093b318797b5af8474a092f6e63900d8d491b6b",
   "pronunciation_microphone_unavailable": "96e3eb9f6c8d1cf4494e62b92e38a94bc560091fe1c959b38f2d6740a4153545",
   "pronunciation_next_words": "dba6fc3433980c9c99bef183fd20a968e58c3525b66bcb168f93bce51581f067",
@@ -31,7 +30,6 @@
     <string name="pronunciation_title">다시 소리 내어 말하기</string>
     <string name="pronunciation_position">%2$s문장 중 %1$s번째</string>
     <string name="pronunciation_listen">듣기</string>
-    <string name="pronunciation_listen_slowly">천천히 듣기</string>
     <string name="pronunciation_hear_again">문장 다시 듣기</string>
     <string name="pronunciation_options">화면 옵션</string>
     <string name="pronunciation_skip">건너뛰기</string>

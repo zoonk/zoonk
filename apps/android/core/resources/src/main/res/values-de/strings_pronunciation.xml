@@ -7,7 +7,6 @@
   "pronunciation_hear_again": "e73bd1ade2b3556e001ee695ca7263f43861c0ad39c587d5f8257c95c70da622",
   "pronunciation_heard": "c60fbc5685073a17194aa46b5ab02a2f7f386155657ce3b3774091b8e6b77a9a",
   "pronunciation_listen": "6dde94a2e746075b1cfad4d418f42c2efdcac434f4ee4e7dbb60db5745d19536",
-  "pronunciation_listen_slowly": "2b809c2b642d0a6634cdecfff93ee1e96d075bae4b36a9e7afc48fa148b3fb2d",
   "pronunciation_microphone_off": "efa368b07cedab545e205d391938df7078c033c58a993683c97068140f970a28",
   "pronunciation_microphone_unavailable": "fcfb583669c481589c750837338454b4f94a223bb2b158b44bfb8edb95228abb",
   "pronunciation_next_words": "5ffa911d253f677eb1254af47dd42e619cc7852524d4155cb26f7034288e38ce",
@@ -31,7 +30,6 @@
     <string name="pronunciation_title">Sag es noch einmal</string>
     <string name="pronunciation_position">Satz %1$s von %2$s</string>
     <string name="pronunciation_listen">Anhören</string>
-    <string name="pronunciation_listen_slowly">Langsam anhören</string>
     <string name="pronunciation_hear_again">Satz noch einmal anhören</string>
     <string name="pronunciation_options">Seitenoptionen</string>
     <string name="pronunciation_skip">Überspringen</string>
