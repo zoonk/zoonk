@@ -298,7 +298,7 @@ private fun SentenceStep(
             }
         }
 
-    rememberAnswerSounds(step.grade?.isCorrect, sentence.id)
+    rememberAnswerSounds(step.grade?.isCorrect, sentence.id to round.attempt)
 
     SpreadScreen {
         TaskScaffold(

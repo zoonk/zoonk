@@ -323,12 +323,15 @@ internal fun RunFrame(
     }
 }
 
-/** After a check the run's bar is the verdict: its [band] over the buttons, in its [tone], rising when a press just earned it. */
+/**
+ * After a check the run's bar is the verdict: its [band] over the buttons, in its [tone], rising when a press just earned it.
+ * [isCorrect] is null for a check with no verdict, such as "I'm not sure", which plays no sound.
+ */
 @Immutable
 internal data class RunVerdict(
     val tone: FeedbackTone,
     val arrives: Boolean,
-    val isCorrect: Boolean,
+    val isCorrect: Boolean?,
     val band: @Composable () -> Unit,
 )
 
@@ -524,7 +527,8 @@ internal fun questionRunVerdict(
         }
     }
 
-    return RunVerdict(checked.verdict().tone, arrives, checked.feedback.isCorrect) {
+    val graded = !checked.feedback.blank && checked.answer != Answer.DontKnow
+    return RunVerdict(checked.verdict().tone, arrives, checked.feedback.isCorrect.takeIf { graded }) {
         QuestionVerdict(
             checked,
             onExplain = if (explains) ({ explaining = index }) else null,
