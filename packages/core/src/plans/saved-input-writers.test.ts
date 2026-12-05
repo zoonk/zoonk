@@ -82,6 +82,7 @@ describe("saved input writers", () => {
     const { goal, read } = await setup(blueprint.id);
     const before = await read();
     const lookup = await findCourseWeightsLookup({ goalId: goal.id, year: 2020 });
+
     expect(lookup).not.toBeNull();
 
     await recordCourseWeights({
@@ -97,6 +98,7 @@ describe("saved input writers", () => {
     });
 
     const saved = await read();
+
     expect(saved.inputsKey).not.toBe(before.inputsKey);
     expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
   });
@@ -129,7 +131,9 @@ describe("saved input writers", () => {
     });
 
     expect(result).toMatchObject({ outcome: { passed: false }, status: "ready" });
+
     const saved = await read();
+
     expect(saved.inputsKey).not.toBe(before.inputsKey);
     expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
   });
@@ -187,8 +191,10 @@ describe("saved input writers", () => {
     ).resolves.toStrictEqual({ setAside: true });
 
     const saved = await read();
+
     expect(saved.inputsKey).not.toBe(before.inputsKey);
     expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
+
     const changes = await prisma.planChange.findMany({ where: { planId: saved.id } });
 
     expect(changes).toStrictEqual(

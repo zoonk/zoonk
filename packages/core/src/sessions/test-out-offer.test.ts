@@ -74,6 +74,7 @@ describe(findTestOutOffer, () => {
     const lessonSetup = await setup();
 
     await finish({ index: 0, setup: lessonSetup });
+
     await expect(offerAfter({ index: 0, setup: lessonSetup })).resolves.toBeNull();
 
     await finish({ index: 1, setup: lessonSetup });
@@ -86,6 +87,7 @@ describe(findTestOutOffer, () => {
     });
 
     await finish({ index: 2, setup: lessonSetup });
+
     await expect(offerAfter({ index: 2, setup: lessonSetup })).resolves.toBeNull();
   });
 
@@ -94,6 +96,7 @@ describe(findTestOutOffer, () => {
 
     await finish({ index: 0, setup: lessonSetup, wrong: 1 });
     await finish({ index: 1, setup: lessonSetup });
+
     await expect(offerAfter({ index: 1, setup: lessonSetup })).resolves.toBeNull();
 
     await finish({ index: 2, setup: lessonSetup });

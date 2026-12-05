@@ -29,10 +29,15 @@ describe("display subscription request fact", () => {
 
     expect(fact).toMatchObject({ result: subscription, writes: 0 });
     await expect(readActiveSubscription(other.id)).resolves.toBeNull();
+
     mockSession(owner.id);
+
     await expect(getActiveSubscription()).resolves.toStrictEqual(subscription);
+
     mockSession(other.id);
+
     await expect(getActiveSubscription()).resolves.toBeNull();
+
     mockSession(null);
 
     const visitor = await countDatabaseStatements(getActiveSubscription);
@@ -81,6 +86,7 @@ describe("display subscription request fact", () => {
     });
 
     mockSession(user.id);
+
     await expect(getActiveSubscription()).resolves.toStrictEqual(subscription);
 
     await prisma.subscription.update({

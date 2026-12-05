@@ -257,6 +257,7 @@ describe("written preparation for the saved CGU notice", () => {
 
       const { options: mocks } = options.view;
       const objective = mocks.find(({ kind }) => kind === "objective");
+
       expect(objective).toMatchObject({ minutes: 300, questions: 170 });
 
       expect(

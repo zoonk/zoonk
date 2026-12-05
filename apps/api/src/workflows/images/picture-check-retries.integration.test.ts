@@ -154,7 +154,9 @@ describe("picture check durability", () => {
     const second = await start(pictureChecksWorkflow, [{ assetIds: [asset.id] }]);
 
     await expect(second.returnValue).resolves.toStrictEqual({ passed: 0, removed: 0, replaced: 0 });
+
     release.resolve(null);
+
     await expect(first.returnValue).resolves.toStrictEqual({ passed: 1, removed: 0, replaced: 0 });
     expect(checkLessonImage).toHaveBeenCalledOnce();
   });
@@ -170,6 +172,7 @@ describe("picture check durability", () => {
     vi.mocked(checkLessonImage).mockRejectedValue(new Error("Gateway unavailable"));
 
     const failed = await start(pictureChecksWorkflow, [{ assetIds: [asset.id] }]);
+
     await expect(failed.returnValue).resolves.toStrictEqual({ passed: 0, removed: 0, replaced: 0 });
 
     await expect(
@@ -178,6 +181,7 @@ describe("picture check durability", () => {
 
     vi.mocked(checkLessonImage).mockResolvedValue(passedCheck as never);
     const later = await start(pictureChecksWorkflow, [{ assetIds: [asset.id] }]);
+
     await expect(later.returnValue).resolves.toStrictEqual({ passed: 1, removed: 0, replaced: 0 });
 
     await expect(

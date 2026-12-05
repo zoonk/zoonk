@@ -92,6 +92,7 @@ describe(arrangeStudyCycle, () => {
     ]);
 
     const heaviest = arrangeStudyCycle({ days, prerequisites: new Map(), rates, units });
+
     expect(blocksByDay({ days, units: heaviest })[0]).toStrictEqual(["Informática", "Português"]);
 
     const gaps = arrangeStudyCycle({

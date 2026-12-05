@@ -39,17 +39,20 @@ describe("run activity", () => {
     "observes a %s run with recent progress as alive",
     async (status) => {
       fakeRun(status);
+
       await expect(settleRunActivity("run-1")).resolves.toBe("alive");
     },
   );
 
   it.each(["completed", "failed", "cancelled"])("observes a %s run as ended", async (status) => {
     fakeRun(status);
+
     await expect(settleRunActivity("run-1")).resolves.toBe("ended");
   });
 
   it("observes a confirmed missing run as ended", async () => {
     vi.mocked(getRun).mockReset();
+
     await expect(settleRunActivity("run-1")).resolves.toBe("ended");
   });
 
@@ -63,6 +66,7 @@ describe("run activity", () => {
 
   it("observes a run as unknown when its events cannot be read", async () => {
     vi.mocked(getWorld).mockRejectedValueOnce(new Error("Workflow events unavailable"));
+
     await expect(settleRunActivity("run-1")).resolves.toBe("unknown");
   });
 

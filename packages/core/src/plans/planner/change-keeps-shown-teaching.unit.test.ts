@@ -170,8 +170,11 @@ describe("a learner's change keeps the teaching the learner was shown", () => {
     });
 
     const kept = listShownDays({ items: after.items, mockDate: shown.mock.date });
+
     expect(kept.lessonIds).toStrictEqual(expect.arrayContaining(before.lessonIds));
+
     const promised = after.items.find((item) => item.lessonId === next?.lessonId);
+
     expect(promised && next && dateOf(promised) <= dateOf(next)).toBe(true);
   });
 });

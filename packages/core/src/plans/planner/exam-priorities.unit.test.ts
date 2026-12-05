@@ -339,6 +339,7 @@ describe("an exam's subject the learner already knows part of", () => {
   it("never keeps what they know while a gap waits, whatever their time", () => {
     for (const dailyMinutes of [15, 20, 25, 30]) {
       const planned = plannedSkills(buildPlan(placedInput(dailyMinutes)));
+
       expect(planned.has("taxonomy") || !planned.has("mechanics")).toBe(true);
     }
   });

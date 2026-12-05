@@ -116,6 +116,7 @@ describe(levelTestBankWorkflow, () => {
     ]);
 
     audio.resolve(voicedAudio());
+
     await expect(writing).resolves.toStrictEqual({ status: "written" });
   });
 
@@ -161,6 +162,7 @@ describe(levelTestBankWorkflow, () => {
     );
 
     vi.mocked(generateLanguageAudio).mockClear();
+
     await expect(levelTestBankWorkflow({ pair })).resolves.toStrictEqual({ status: "ready" });
 
     expect(vi.mocked(generateLanguageAudio).mock.calls.map(([input]) => input.text)).toStrictEqual([
@@ -218,6 +220,7 @@ describe(levelTestBankWorkflow, () => {
     });
 
     const row = await prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } });
+
     expect(row.generatedAt.getTime()).toBe(0);
   });
 });

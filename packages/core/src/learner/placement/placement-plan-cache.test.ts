@@ -31,7 +31,9 @@ async function cachedPlanRow(goalId: string, userId: string) {
   vi.mocked(cacheTag).mockClear();
   const row = await readPlanRow(goalId);
   const tags = vi.mocked(cacheTag).mock.calls.flat();
+
   expect(tags).toContain(getGoalsCacheTag(userId));
+
   vi.mocked(revalidateTag).mockClear();
 
   return () =>
@@ -58,8 +60,11 @@ describe("returning to the Plan after answering a test question", () => {
     );
 
     const row = await cachedPlanRow(goal.id, user.id);
+
     await expect(row()).resolves.toMatchObject({ attempt: { answered: 0 }, kind: "learn" });
+
     await sitting.answerNext(sitting.first);
+
     expect(revalidateTag).toHaveBeenCalledWith(getGoalsCacheTag(user.id), { expire: 0 });
     await expect(row()).resolves.toMatchObject({ attempt: { answered: 1 }, kind: "learn" });
   });
@@ -92,6 +97,7 @@ describe("returning to the Plan after answering a test question", () => {
     }
 
     const row = await cachedPlanRow(goal.id, user.id);
+
     await expect(row()).resolves.toMatchObject({ answered: 0, kind: "language" });
 
     await answerLanguageLevelTest({

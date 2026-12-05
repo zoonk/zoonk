@@ -52,9 +52,11 @@ describe(setupLessonsWorkflow, () => {
     };
 
     const first = await start(setupLessonsWorkflow, [writing]);
+
     await expect(first.returnValue).resolves.toStrictEqual({ status: "written" });
 
     const again = await start(setupLessonsWorkflow, [writing]);
+
     await expect(again.returnValue).resolves.toStrictEqual({ status: "written" });
 
     expect(generateSetupLessonOutline).toHaveBeenCalledTimes(tools.length);

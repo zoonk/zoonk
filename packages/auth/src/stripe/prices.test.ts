@@ -21,6 +21,7 @@ describe(getStripePrices, () => {
 
   it("returns empty map for empty lookup keys", async () => {
     const result = await getStripePrices([], "usd");
+
     expect(result.size).toBe(0);
   });
 
@@ -83,6 +84,7 @@ describe(getStripePrices, () => {
     });
 
     const result = await getStripePrices(["plus_monthly"], "usd");
+
     expect(result.size).toBe(0);
   });
 

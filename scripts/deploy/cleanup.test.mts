@@ -56,6 +56,7 @@ describe("Closed PR cleanup", () => {
       });
 
       await import("./cleanup.mts");
+
       expect(prReads).toHaveLength(2);
 
       expect(deletions.toSorted()).toStrictEqual(

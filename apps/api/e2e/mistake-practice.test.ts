@@ -121,6 +121,7 @@ test.describe("Mistake practice API", () => {
     });
 
     expect(response.status()).toBe(401);
+
     await api.dispose();
   });
 
@@ -171,6 +172,7 @@ test.describe("Mistake practice API", () => {
       expect(notebook.data.find((entry) => entry.id === today.id)?.practiceAvailable).toBe(true);
 
       const foreignBlock = await stranger.api.get(blockPath);
+
       expect(foreignBlock.status()).toBe(404);
 
       const scoped = await readBody({
@@ -179,11 +181,13 @@ test.describe("Mistake practice API", () => {
       });
 
       expect(scoped.practice.map((entry) => entry.mistakeId)).toStrictEqual([today.id]);
+
       const shown = scoped.practice[0]?.questions[0]?.options;
       const showing = scoped.practice[0]?.showing;
 
       const completion = { answerIds: [], blockId: block.id, ended: true, timeZone: "UTC" };
       const foreignCompletion = await stranger.api.post(completionPath, { data: completion });
+
       expect(foreignCompletion.status()).toBe(404);
 
       const premature = await readBody({
@@ -358,6 +362,7 @@ test.describe("Mistake practice API", () => {
 
       const path = `/v1/me/mistake-practice?mockId=${mock.id}`;
       const unfinished = await api.get(path);
+
       expect(unfinished.status()).toBe(404);
 
       await prisma.mockExam.update({
@@ -476,6 +481,7 @@ test.describe("Mistake practice API", () => {
     });
 
     expect(retry).toStrictEqual(feedback);
+
     await api.dispose();
   });
 

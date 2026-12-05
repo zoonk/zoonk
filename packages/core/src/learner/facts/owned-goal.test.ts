@@ -29,17 +29,20 @@ describe("owned goal request facts", () => {
     });
 
     mockSession(other.id);
+
     await expect(getOwnedGoal(goal.id)).resolves.toStrictEqual({ status: "notFound" });
     await expect(getOwnedGoal(randomUUID())).resolves.toStrictEqual({ status: "notFound" });
   });
 
   it("keeps visitors unauthorized and rejects malformed IDs without a query", async () => {
     const visitor = await countDatabaseStatements(() => getOwnedGoal(randomUUID()));
+
     expect(visitor).toMatchObject({ result: { status: "unauthorized" }, statements: 0, writes: 0 });
 
     const owner = await userFixture();
     mockSession(owner.id);
     const malformed = await countDatabaseStatements(() => getOwnedGoal("not-a-goal"));
+
     expect(malformed).toMatchObject({ result: { status: "notFound" }, statements: 0, writes: 0 });
   });
 
@@ -55,6 +58,7 @@ describe("owned goal request facts", () => {
 
     const error = new Error("session unavailable");
     mockSessionFailure(error);
+
     await expect(getOwnedGoal(goal.id)).rejects.toBe(error);
   });
 });

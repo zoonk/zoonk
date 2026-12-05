@@ -153,9 +153,11 @@ describe("PostHog in the browser", () => {
     const posthog = await loadModule();
 
     await posthog.startPostHog();
+
     expect(posthog.isSharingUsageData()).toBe(true);
 
     await posthog.stopPostHog();
+
     expect(posthog.isSharingUsageData()).toBe(false);
   });
 

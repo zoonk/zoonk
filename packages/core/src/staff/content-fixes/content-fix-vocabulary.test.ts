@@ -130,6 +130,7 @@ describe("word and sentence fixes", () => {
     ]);
 
     await signInApprover();
+
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "changed" });
 
     mockVoice();
@@ -166,6 +167,7 @@ describe("word and sentence fixes", () => {
     await updateLessonsShowing({ id: word.id, kind: "word" });
 
     const fixedLesson = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+
     expect(fixedLesson.updatedAt.getTime()).toBeGreaterThan(lesson.updatedAt.getTime());
   });
 
@@ -188,6 +190,7 @@ describe("word and sentence fixes", () => {
     ).resolves.toMatchObject({ media: [{ result: "failed" }], mediaOwedAt: expect.any(Date) });
 
     await signInApprover();
+
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "changed" });
   });
 
@@ -236,6 +239,7 @@ describe("word and sentence fixes", () => {
     );
 
     await signInApprover();
+
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "changed" });
     await expect(listPendingFixMedia(fix.id)).resolves.toStrictEqual([second]);
 

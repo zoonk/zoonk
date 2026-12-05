@@ -44,8 +44,11 @@ describe("the frame's explicit Continue after Plus lapses", () => {
     }
 
     expect(shown.session.blocks.some((block) => block.kind === "checkpoint")).toBe(false);
+
     const after = await readLapsedDayState(day.user.id);
+
     expect(after.plans[0]?.inputVersion).toBe(before.plans[0]!.inputVersion + 1);
+
     const target = shown.session.blocks.find((block) => block.id === shown.session.nextBlockId);
     const replay = await countDatabaseStatements(() => openStudyBlock(next));
 

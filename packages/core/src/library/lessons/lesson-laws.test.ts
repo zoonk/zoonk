@@ -147,6 +147,7 @@ describe(linkLessonLaws, () => {
     });
 
     const source = await prisma.source.findUniqueOrThrow({ where: { id: law.id } });
+
     expect(source.nextCheckAt).not.toBeNull();
   });
 

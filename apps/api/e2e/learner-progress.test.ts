@@ -51,6 +51,7 @@ async function getSuccessfulBody<Body>({
   schema: ZodType<Body>;
 }): Promise<Body> {
   expect(response.status()).toBe(200);
+
   return schema.parse(await getResponseBody(response));
 }
 
@@ -222,6 +223,7 @@ test.describe("Learner Progress API", () => {
     expect(scoreBody.score?.periodStart).toMatch(LOGICAL_DATE_PATTERN);
     expect(scoreBody.score?.periodEnd).toMatch(LOGICAL_DATE_PATTERN);
     expect(scoreBody.score?.dataPoints.at(-1)?.date).toMatch(LOGICAL_DATE_PATTERN);
+
     await Promise.all([apiContext.dispose(), cookieContext.dispose()]);
   });
 });

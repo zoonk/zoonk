@@ -67,6 +67,7 @@ describe(findDayTap, () => {
 
   it("draws the step the tap named, even when the day's next step is another", () => {
     const row = entry({ next: false, step: { ...entry().step, position: 2 } });
+
     expect(findDayTap({ ...scope, day, entry: row })?.step).toBe(blocks[2]);
   });
 
@@ -82,11 +83,13 @@ describe(findDayTap, () => {
 
   it("says a failed tap failed, so the step offers Start again", () => {
     const failed = entry({ result: { kind: "failed" } });
+
     expect(findDayTap({ ...scope, day, entry: failed })?.tap.state).toBe("failed");
   });
 
   it("draws a step the tap only brought here at rest, waiting for Start, with the focus its control had", () => {
     const tapped = findDayTap({ ...scope, day, entry: entry({ waiting: true }) });
+
     expect(tapped?.tap).toMatchObject({ focus: true, state: "waiting" });
   });
 
@@ -118,6 +121,7 @@ describe(findDayTap, () => {
     ).toBeNull();
 
     const elsewhere = entry({ step: { ...entry().step, position: 5 } });
+
     expect(findDayTap({ ...scope, day, entry: elsewhere })).toBeNull();
   });
 

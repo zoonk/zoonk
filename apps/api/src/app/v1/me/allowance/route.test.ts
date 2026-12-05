@@ -28,6 +28,7 @@ describe("rolling allowances", () => {
     const response = await getAllowanceResponse();
 
     expect(response.status).toBe(200);
+
     const json = await response.json();
     const body = allowanceResponseSchema.parse(json);
 

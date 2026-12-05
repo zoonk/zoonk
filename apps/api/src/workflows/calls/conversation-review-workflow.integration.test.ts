@@ -231,6 +231,7 @@ describe(conversationReviewWorkflow, () => {
     };
 
     const run = await start(conversationReviewWorkflow, [completion]);
+
     await expect(run.returnValue).resolves.toMatchObject({ status: "completed" });
 
     await vi.waitFor(
@@ -259,6 +260,7 @@ describe(conversationReviewWorkflow, () => {
     });
 
     const replay = await start(conversationReviewWorkflow, [completion]);
+
     await expect(replay.returnValue).resolves.toMatchObject({ status: "completed" });
 
     expect(extractionsFor(call.userId)).toHaveLength(1);

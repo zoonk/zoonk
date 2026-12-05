@@ -84,6 +84,7 @@ const SHARED_TEXT = "Numbers that end in 0, 2, 4, 6 or 8 are even; the others ar
 async function missAndAskWhy() {
   await page.getByRole("button", { name: "Check" }).click();
   await askFromAside(WHY_MISSED);
+
   await expect.element(dockedConversation().getByText(TUTOR_ANSWER)).toBeVisible();
 }
 
@@ -162,6 +163,7 @@ describe("the buddy beside a run of questions", () => {
     render(<IdeaScreens />);
 
     await askFromAside("Why do even numbers end in 0, 2, 4, 6 or 8?");
+
     await expect.element(dockedConversation().getByText(TUTOR_ANSWER)).toBeVisible();
 
     await page.getByRole("button", { name: "Next drill" }).click();
@@ -186,6 +188,7 @@ describe("the buddy beside a run of questions", () => {
     await askFromAside("Any hint?");
 
     const conversation = dockedConversation();
+
     await expect.element(conversation.getByText("Any hint?")).toBeVisible();
     await expect.element(conversation.getByText(TUTOR_ANSWER)).toBeVisible();
     expect(api.inputs).toMatchObject([{ context: { answered: false, kind: "item" } }]);
@@ -212,7 +215,9 @@ describe("the buddy beside a run of questions", () => {
     await missAndAskWhy();
 
     await page.getByRole("button", { name: "Continue" }).click();
+
     await expect.element(page.getByText(ODD.text)).toBeVisible();
+
     await page.getByRole("button", { name: "Check" }).click();
     await page.getByRole("button", { name: "Continue" }).click();
 
@@ -221,6 +226,7 @@ describe("the buddy beside a run of questions", () => {
     await expect.element(composer()).not.toHaveFocus();
 
     await askFromAside("Any hint?");
+
     await expect.element(dockedConversation().getByText("Any hint?")).toBeVisible();
   });
 
@@ -235,11 +241,13 @@ describe("the buddy beside a run of questions", () => {
     await askFromAside("Any hint?");
 
     const conversation = dockedConversation();
+
     await expect.element(conversation.getByText("Any hint?")).toBeVisible();
     await expect.element(conversation.getByText(WHY_MISSED)).not.toBeInTheDocument();
     expect(api.inputs[1]).toMatchObject({ context: { answered: false, kind: "item" } });
 
     await page.getByRole("button", { name: "Check" }).click();
+
     await expect.element(conversation.getByText(WHY_MISSED)).toBeVisible();
   });
 
@@ -253,6 +261,7 @@ describe("the buddy beside a run of questions", () => {
 
     render(<QuestionRun questions={[EVEN, ODD, EVEN]} />);
     await missAndAskWhy();
+
     expect(api.requests.question).toBe(1);
 
     await page.getByRole("button", { name: "Continue" }).click();
@@ -260,12 +269,15 @@ describe("the buddy beside a run of questions", () => {
     await page.getByRole("button", { name: "Continue" }).click();
 
     await expect.poll(() => api.requests.thread).toBe(2);
+
     const release = api.hold("thread");
     await askFromAside("Any hint?");
 
     const conversation = dockedConversation();
+
     await expect.element(conversation.getByText("Any hint?")).toBeVisible();
     await expect.element(conversation.getByText(WHY_MISSED)).not.toBeInTheDocument();
+
     await release();
   });
 
@@ -277,6 +289,7 @@ describe("the buddy beside a run of questions", () => {
     await askFromAside("Another hint?");
 
     const conversation = dockedConversation();
+
     await expect.element(conversation.getByText("Another hint?")).toBeVisible();
     await expect.element(conversation.getByText("Think about the last digit.")).toBeVisible();
 
@@ -285,6 +298,7 @@ describe("the buddy beside a run of questions", () => {
       .not.toBeInTheDocument();
 
     await page.getByRole("button", { name: "Check" }).click();
+
     await expect.element(conversation.getByText("8 is even: it ends in 8.")).toBeVisible();
     await expect.element(conversation.getByText("About your answer")).toBeVisible();
   });
@@ -295,11 +309,15 @@ describe("the buddy beside a run of questions", () => {
     await missAndAskWhy();
 
     await dockedConversation().getByRole("button", { name: "Back" }).click();
+
     await expect.element(dockedConversation()).not.toBeInTheDocument();
 
     const conversationLink = runAside().getByRole("button", { name: "1 question" });
+
     await expect.element(conversationLink).toBeVisible();
+
     await conversationLink.click();
+
     await expect.element(dockedConversation().getByText(TUTOR_ANSWER)).toBeVisible();
   });
 
@@ -309,16 +327,19 @@ describe("the buddy beside a run of questions", () => {
 
     const material = page.getByText(SHARED_TEXT);
     const intro = runAside().getByText("Pip is an AI study buddy and can make mistakes.");
+
     await expect.element(material).toBeVisible();
     await expect.element(intro).not.toBeVisible();
 
     await askFromAside("Any hint?");
 
     const conversation = dockedConversation();
+
     await expect.element(conversation.getByText(TUTOR_ANSWER)).toBeVisible();
     await expect.element(material).not.toBeVisible();
 
     await conversation.getByRole("button", { name: "Back" }).click();
+
     await expect.element(material).toBeVisible();
     await expect.element(intro).not.toBeVisible();
   });

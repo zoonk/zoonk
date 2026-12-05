@@ -293,6 +293,7 @@ describe(getPlanTimeAdvice, () => {
 
     const schedule = { dailyMinutes: 15, studyDays: WEEKDAYS };
     const advice = await readCoverage(goal.id, WEEKDAYS, schedule);
+
     expect(advice.endDate).toBe("2026-12-01");
 
     await expect(
@@ -389,6 +390,7 @@ describe(getPlanTimeAdvice, () => {
     for (const { dailyMinutes, ...savedDates } of shortOfFitting) {
       // eslint-disable-next-line no-await-in-loop -- Each candidate reads the previous accepted state.
       const preview = await readAdvice(goal.id, studyDays, { dailyMinutes });
+
       expect(preview.coveredShare).toBeLessThan(1);
 
       // eslint-disable-next-line no-await-in-loop -- Acceptances mutate the same learner's plan.
@@ -398,12 +400,16 @@ describe(getPlanTimeAdvice, () => {
       });
 
       expect(accepted.status).toBe("updated");
+
       // eslint-disable-next-line no-await-in-loop -- Read the persisted result before accepting another time.
       const saved = await readFeasibility(goal.id);
+
       expect(saved?.fits).toBe(false);
       expect(saved?.coveredShare).toBe(preview.coveredShare);
+
       // eslint-disable-next-line no-await-in-loop -- The time the Plan finds for the accepted week.
       const savedTime = await readPlanTime(goal.id);
+
       expect([preview.recommendedMinutes, savedTime.recommendedMinutes]).toStrictEqual([50, 50]);
       // eslint-disable-next-line no-await-in-loop -- What the accepted time funds and overflows.
       await expect(readSavedDates(goal.id)).resolves.toStrictEqual(savedDates);
@@ -424,8 +430,10 @@ describe(getPlanTimeAdvice, () => {
     });
 
     expect(withAnotherMock.status).toBe("updated");
+
     const saved55 = await readFeasibility(goal.id);
     const time55 = await readPlanTime(goal.id);
+
     expect(saved55?.fits).toBe(false);
     expect(saved55?.coveredShare).toBe(preview55.coveredShare);
 
@@ -503,6 +511,7 @@ describe(getPlanTimeAdvice, () => {
     ).resolves.toMatchObject({ status: "applied" });
 
     await expect(readSuggestedTime(goal.id)).resolves.toBeNull();
+
     await refreshPlanSuggestion({ goalId: goal.id, userId: goal.userId });
 
     await expect(readSuggestedTime(goal.id)).resolves.toStrictEqual({
@@ -562,6 +571,7 @@ describe(getPlanTimeAdvice, () => {
     });
 
     await change(goal.id, [{ kind: "setDailyMinutes", minutes: suggested?.minutes ?? 0 }]);
+
     await expect(readFeasibility(goal.id)).resolves.toMatchObject({ fits: true });
   });
 
@@ -582,6 +592,7 @@ describe(getPlanTimeAdvice, () => {
     });
 
     await change(goal.id, [{ kind: "setDailyMinutes", minutes: 300 }]);
+
     await expect(readSuggestedTime(goal.id)).resolves.toBeNull();
   });
 
@@ -894,9 +905,11 @@ describe(getPlanTimeAdvice, () => {
       const input = { dailyMinutes, studyDays, weekendMinutes };
       const picked = await readCoverage(goal.id, studyDays, input);
       const result = await updateGoal({ goalId: goal.id, input: { ...input, timeZone: "UTC" } });
+
       expect(result.status).toBe("updated");
 
       const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
       expect(saved.dailyMinutes).toBe(weekendMinutes);
 
       await expect(readFeasibility(goal.id)).resolves.toMatchObject({
@@ -973,6 +986,7 @@ describe(getPlanTimeAdvice, () => {
 
     const input = { dailyMinutes: 5, studyDays: [0, 1, 6], weekendMinutes: 240 };
     const advice = await readAdvice(goal.id, input.studyDays, input);
+
     expect(advice.recommendedMinutes).toBeGreaterThan(240);
 
     const result = await updateGoal({
@@ -996,6 +1010,7 @@ describe(getPlanTimeAdvice, () => {
     const input = { dailyMinutes: 20, studyDays: WEEKDAYS };
     const picked = await readCoverage(goal.id, WEEKDAYS, input);
     const result = await updateGoal({ goalId: goal.id, input: { ...input, timeZone: "UTC" } });
+
     expect(result.status).toBe("updated");
 
     await expect(readFeasibility(goal.id)).resolves.toMatchObject({
@@ -1143,6 +1158,7 @@ describe(getPlanTimeAdvice, () => {
     ).resolves.toMatchObject({ status: "applied" });
 
     const everything = await readEstimate();
+
     expect(everything.fullCourseEndDate).toBe(everything.endDate);
     expect(everything.precision).toBe("month");
     expect((everything.fullCourseEndDate ?? "") > "2020-10-16").toBe(true);
@@ -1152,6 +1168,7 @@ describe(getPlanTimeAdvice, () => {
     ).resolves.toMatchObject({ status: "updated" });
 
     const sundays = await readEstimate();
+
     expect(sundays.endDate).not.toBeNull();
     expect(sundays.fullCourseEndDate).toBeNull();
 
@@ -1163,6 +1180,7 @@ describe(getPlanTimeAdvice, () => {
     ).resolves.toMatchObject({ status: "updated" });
 
     const wholeDays = await readEstimate();
+
     expect((wholeDays.endDate ?? "") <= "2020-10-16").toBe(true);
     expect(wholeDays.fullCourseEndDate).toBeNull();
   });
@@ -1274,6 +1292,7 @@ describe(getPlanTimeAdvice, () => {
 
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
     const graph = stored.graph as { skills: { lessons: number }[] };
+
     expect(graph.skills.reduce((total, skill) => total + skill.lessons, 0)).toBe(656);
 
     const items = await prisma.planItem.findMany({ where: { planId: plan.id } });
@@ -1286,6 +1305,7 @@ describe(getPlanTimeAdvice, () => {
     ).toBeGreaterThanOrEqual(lastWeek);
 
     const advice = await readAdvice(goal.id, WEEKDAYS);
+
     expect(advice.recommendedMinutes).toBeGreaterThan(60);
   });
 

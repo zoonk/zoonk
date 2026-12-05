@@ -91,6 +91,7 @@ async function prepareCoursePractice(dailyMinutes: number) {
 
     expect(opened.session.minutes.planned).toBeLessThanOrEqual(dailyMinutes);
     expect(blocks).toHaveLength(1);
+
     return readBlockPayload(blocks[0]!);
   };
 
@@ -139,6 +140,7 @@ describe("course placement after completion", () => {
       };
 
       expect(finished.completion.result).toMatchObject(result);
+
       await refreshTestedOutPlan({ goalId, userId: user.id });
 
       await expect(getGoalPlan(goalId)).resolves.toMatchObject({
@@ -173,6 +175,7 @@ describe("course placement after completion", () => {
 
     const checkpoint = () => prisma.planItem.findUniqueOrThrow({ where: { id: bosses[0]!.id } });
     await finish();
+
     await expect(checkpoint()).resolves.toMatchObject({ status: "testedOut" });
 
     await prisma.plan.update({
@@ -325,9 +328,12 @@ describe("course placement after completion", () => {
       });
 
     const before = await known();
+
     expect(before.has(first)).toBe(false);
+
     await finish();
     const after = await known();
+
     expect(after.has(first)).toBe(false);
   });
 
@@ -373,6 +379,7 @@ describe("course placement after completion", () => {
     ).resolves.toMatchObject({ isCorrect: true });
 
     const afterAnswer = await units();
+
     expect(afterAnswer.units.some((unit) => !unit.finished)).toBe(true);
 
     await prisma.$transaction((tx) =>
@@ -384,6 +391,7 @@ describe("course placement after completion", () => {
     );
 
     const afterStudy = await units();
+
     expect(afterStudy.units.every((unit) => unit.finished)).toBe(true);
   });
 
@@ -399,22 +407,30 @@ describe("course placement after completion", () => {
     });
 
     expect(signals.hardRecheckSkillIds).toStrictEqual([needed]);
+
     const seen = new Set<string>();
 
     const takeWeek = async (week: number) => {
       const payload = await practice(week);
+
       expect(payload.itemIds).toHaveLength(2);
       expect(payload.skillIds).toContain(studied);
+
       const skipped = payload.skillIds.find((id) => id !== studied)!;
+
       expect(seen.has(skipped)).toBe(false);
+
       seen.add(skipped);
     };
 
     await takeWeek(0);
     await takeWeek(1);
+
     expect(seen.has(needed)).toBe(true);
+
     await takeWeek(2);
     await takeWeek(3);
+
     expect(seen.size).toBe(4);
   });
 
@@ -428,6 +444,7 @@ describe("course placement after completion", () => {
       }
 
       const payload = await practice(0);
+
       expect(payload.itemIds).toHaveLength(1);
       expect(payload.skillIds).toStrictEqual([requiresStart ? needed : studied]);
     },

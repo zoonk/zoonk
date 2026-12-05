@@ -35,6 +35,7 @@ describe("only the control that sent a request spins", () => {
     await expect.element(next).toHaveAttribute("aria-disabled", "true");
 
     saved.resolve(null);
+
     await expect.element(skip).not.toHaveAttribute("aria-busy");
   });
 
@@ -84,15 +85,18 @@ describe("only the control that sent a request spins", () => {
     const laterResting = laterOpacity();
 
     await row.click();
+
     await expect.element(row).toHaveAttribute("aria-busy", "true");
     expect(rowOpacity()).toBe(resting);
     await expect.element(keepLearning).not.toHaveAttribute("aria-busy");
     await expect.element(keepLearning).toHaveAttribute("aria-disabled", "true");
 
     opens[0]!.resolve(false);
+
     await expect.element(row).not.toHaveAttribute("aria-busy");
 
     await keepLearning.click();
+
     await expect.element(keepLearning).toHaveAttribute("aria-busy", "true");
     await expect.element(row).not.toHaveAttribute("aria-busy");
     await expect.element(row).toHaveAttribute("aria-disabled", "true");
@@ -100,6 +104,7 @@ describe("only the control that sent a request spins", () => {
     expect(laterOpacity()).toBe(laterResting);
 
     opens[1]!.resolve(false);
+
     await expect.element(keepLearning).not.toHaveAttribute("aria-busy");
   });
 });

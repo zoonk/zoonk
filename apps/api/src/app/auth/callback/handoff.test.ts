@@ -50,6 +50,7 @@ describe("auth callback error handling", () => {
     await expect(isTrustedRedirect(CALLBACK_URL)).rejects.toBe(error);
 
     authMocks.generateOneTimeToken.mockRejectedValue(error);
+
     await expect(createOneTimeTokenUrl(CALLBACK_URL)).rejects.toBe(error);
   });
 

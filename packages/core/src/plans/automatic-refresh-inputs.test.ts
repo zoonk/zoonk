@@ -201,11 +201,13 @@ describe("automatic refresh admits fresh inputs before running the producer", ()
       );
 
       const after = await readPlan();
+
       expect(after.items).toStrictEqual(before.items);
       expect(after.version).toBe(before.version);
       expect(after.inputVersion).toBe(before.inputVersion);
 
       const replay = await countDatabaseStatements(() => refreshGoalPlan({ goalId: goal.id }));
+
       expect(replay.result).toStrictEqual({ status: "unchanged" });
       expect(replay.writes).toBe(0);
       expect(builds).not.toHaveBeenCalled();
@@ -241,11 +243,15 @@ describe("automatic refresh admits fresh inputs before running the producer", ()
       const builds = vi.spyOn(producer, "buildPlan");
       vi.setSystemTime(new Date("2026-10-25T12:00:00Z"));
       await refreshGoalPlan({ goalId: goal.id });
+
       await expect(readItems()).resolves.toStrictEqual(before);
+
       builds.mockClear();
       vi.setSystemTime(new Date("2026-10-26T12:00:00Z"));
       await refreshGoalPlan({ goalId: goal.id });
+
       expect(builds).toHaveBeenCalledWith(expect.objectContaining({ goalId: goal.id }));
+
       const after = await readItems();
 
       expect(
@@ -270,6 +276,7 @@ describe("automatic refresh admits fresh inputs before running the producer", ()
 
       vi.setSystemTime(new Date("2026-10-26T12:00:00Z"));
       await refreshGoalPlan({ goalId: goal.id });
+
       await expect(readTested(plan.id)).resolves.toStrictEqual(finished);
     }));
 
@@ -309,8 +316,11 @@ describe("automatic refresh admits fresh inputs before running the producer", ()
 
         const builds = vi.spyOn(producer, "buildPlan");
         await refreshGoalPlan({ goalId: goal.id });
+
         expect(builds).toHaveBeenCalledWith(expect.objectContaining({ goalId: goal.id }));
+
         const after = await readPlan();
+
         expect(after.inputsKey).not.toBe(before.inputsKey);
 
         expect(after.items.find((item) => item.id === lesson.id)?.status).toBe(
@@ -319,6 +329,7 @@ describe("automatic refresh admits fresh inputs before running the producer", ()
 
         builds.mockClear();
         const replay = await countDatabaseStatements(() => refreshGoalPlan({ goalId: goal.id }));
+
         expect(replay.result).toStrictEqual({ status: "unchanged" });
         expect(builds).not.toHaveBeenCalled();
         expect(replay.writes).toBe(0);

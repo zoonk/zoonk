@@ -130,12 +130,14 @@ test.describe("Mock speaking sections", () => {
     await answerLiveCalls(page, "answers");
     await page.goto(`/mock/${mock.id}`);
     await page.getByRole("listitem").nth(1).getByRole("link", { name: "Start" }).click();
+
     await expect(page).toHaveURL(new RegExp(`/conversation/${calls[1]?.id}\\?mock=`, "u"));
 
     await page.getByRole("button", { name: "Start call" }).click();
     await page.getByRole("textbox", { name: "Type your reply" }).fill("Me parece una buena idea.");
     await page.keyboard.press("Enter");
     const transcript = page.getByRole("log", { name: "Conversation" });
+
     await expect(transcript.getByText(CHARACTER_REPLY)).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "End" }).click();
@@ -151,6 +153,7 @@ test.describe("Mock speaking sections", () => {
     await page.getByRole("alertdialog").getByRole("button", { name: "Hand in" }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: "No estimate" })).toBeVisible();
+
     await page.context().close();
   });
 });

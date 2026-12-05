@@ -30,6 +30,7 @@ async function answerRight() {
 
 async function continueFromMap() {
   await expect.element(page.getByRole("heading", { name: "Lesson map" })).toBeVisible();
+
   await page.getByRole("button", { name: /^Continue/u }).click();
 }
 
@@ -46,6 +47,7 @@ describe("lesson screens", () => {
     await expect.element(page.getByText(EXPLANATION_TITLE)).toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeVisible();
   });
 
@@ -68,8 +70,10 @@ describe("lesson screens", () => {
       const knowThis = page.getByRole("menuitem", { name: "I already know this" });
       const summaryItem = page.getByRole("menuitem", { name: "Lesson map" });
       await page.getByRole("button", { name: "Screen options" }).click();
+
       await expect.element(knowThis).toBeVisible();
       await expect.element(summaryItem).not.toBeInTheDocument();
+
       await press("Escape");
 
       await page.getByRole("button", { name: /^Continue/u }).click();
@@ -77,16 +81,19 @@ describe("lesson screens", () => {
       await page.getByRole("button", { name: /^Check/u }).click();
       await page.getByRole("button", { name: /^Continue/u }).click();
       await continueFromMap();
+
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
       await page.getByRole("button", { name: "Screen options" }).click();
       await summaryItem.click();
 
       const summary = page.getByRole("dialog", { name: "Lesson map" });
+
       await expect.element(summary.getByText("Electrons live in clouds.")).toBeVisible();
       await expect.element(summary.getByText("The densest part is likeliest.")).toBeVisible();
 
       await summary.getByRole("button", { name: "Got it" }).click();
+
       await expect.element(summary).not.toBeInTheDocument();
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
     });
@@ -102,12 +109,15 @@ describe("lesson screens", () => {
 
       await answerRight();
       await continueFromMap();
+
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
       const aside = page.getByRole("complementary", { name: "Lesson map" });
+
       await expect.element(aside.getByText("Electrons live in clouds.")).toBeVisible();
 
       await page.getByRole("button", { name: "Screen options" }).click();
+
       await expect.element(page.getByRole("menu")).toBeVisible();
 
       await expect
@@ -136,14 +146,18 @@ describe("lesson screens", () => {
 
       await answerRight();
       await continueFromMap();
+
       await expect.element(page.getByRole("heading", { name: "Block done" })).toBeVisible();
 
       const header = page.getByRole("group", { name: "Today" });
+
       await expect.element(header.getByRole("button", { name: "Screen options" })).toBeVisible();
+
       await header.getByRole("button", { name: "Screen options" }).click();
       await page.getByRole("menuitem", { name: "Lesson map" }).click();
 
       const summary = page.getByRole("dialog", { name: "Lesson map" });
+
       await expect.element(summary.getByText("Electrons live in clouds.")).toBeVisible();
     });
   });
@@ -182,6 +196,7 @@ describe("lesson screens", () => {
       await page.getByRole("menuitem", { name: "Lesson map" }).click();
 
       const summary = page.getByRole("dialog", { name: "Lesson map" });
+
       await expect.element(summary).toBeVisible();
 
       saving.resolve({ status: "incomplete" });
@@ -231,6 +246,7 @@ describe("lesson screens", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
     await page.getByRole("button", { name: "Explain" }).click();
     await page.getByRole("button", { name: "Explain my answer" }).click();
+
     await expect.element(page.getByText("A cloud maps chances, not a path.")).toBeVisible();
 
     expect(explainAnswer).toHaveBeenCalledWith({
@@ -268,6 +284,7 @@ describe("lesson screens", () => {
       .fill("It's where it probably is");
 
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict("Not checked this time")).toBeVisible();
 
     await expect
@@ -281,6 +298,7 @@ describe("lesson screens", () => {
     await expect.element(verdict("Not quite")).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
   });
 
@@ -312,6 +330,7 @@ describe("lesson screens", () => {
       .fill("It's the path it takes");
 
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict("Not checked this time")).toBeVisible();
 
     await expect
@@ -330,6 +349,7 @@ describe("lesson screens", () => {
       .not.toBeInTheDocument();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
   });
 
@@ -361,10 +381,12 @@ describe("lesson screens", () => {
       .fill("It shows where the electorn is likely to be");
 
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict("Right, watch the spelling")).toBeVisible();
     await expect.element(page.getByRole("status").getByText(RIGHT_TYPED)).toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
   });
 
@@ -400,9 +422,11 @@ describe("lesson screens", () => {
       .fill(answer);
 
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict("Almost there")).toBeVisible();
 
     const bar = page.getByRole("region", { name: "Answer feedback" });
+
     await expect.element(bar.getByRole("deletion")).toHaveTextContent("It show");
     await expect.element(bar.getByRole("insertion")).toHaveTextContent("It shows");
     await expect.element(bar.getByText("2 of 2")).not.toBeInTheDocument();
@@ -412,6 +436,7 @@ describe("lesson screens", () => {
 
     const explain = page.getByRole("region", { name: "Explain" });
     const corrections = explain.getByRole("listitem");
+
     await expect.element(corrections.nth(0)).toMatchTextContent("Your answer: It show");
     await expect.element(corrections.nth(1)).toMatchTextContent("Correct answer: It shows");
     await expect.element(explain.getByText("2 of 2 key points")).toBeVisible();
@@ -451,6 +476,7 @@ describe("lesson screens", () => {
       .fill("It shows where the electron probably is");
 
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict("Correct!")).toBeVisible();
     await expect.element(page.getByRole("status").getByText(feedback)).toBeVisible();
 
@@ -471,11 +497,14 @@ describe("lesson screens", () => {
     await expect.element(page.getByText("Não confunda com renda, que é income.")).toBeVisible();
     await expect.element(page.getByText("O r do começo é suave, não como em rato.")).toBeVisible();
     await expect.element(page.getByText("r", { exact: true })).toHaveProperty("tagName", "CODE");
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByText("Translate", { exact: true })).toBeVisible();
+
     await page.getByRole("radio", { name: "Rent" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict("Correct!")).toBeVisible();
 
     await page.getByRole("button", { name: "Explain" }).click();
@@ -489,6 +518,7 @@ describe("lesson screens", () => {
       .toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("group", { name: "Word bank" })).toBeVisible();
   });
 
@@ -505,8 +535,10 @@ describe("lesson screens", () => {
     await expect.element(page.getByText("Which one means this?", { exact: true })).toBeVisible();
     await expect.element(page.getByText(rent.translation, { exact: true })).toBeVisible();
     await expect.element(page.getByText("Translate", { exact: true })).not.toBeInTheDocument();
+
     await page.getByRole("radio", { name: "Rent" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(verdict("Correct!")).toBeVisible();
   });
 
@@ -525,9 +557,11 @@ describe("lesson screens", () => {
     renderLessonPlayer({ lesson: buildLesson([fromLaw, teachingStep("check")]) });
 
     await expect.element(page.getByText(EXPLANATION_TITLE)).toBeVisible();
+
     await page.getByRole("button", { name: "Sources · Checked Sep 2026" }).click();
 
     const source = page.getByRole("dialog");
+
     await expect.element(source.getByRole("heading", { name: "Law 8,112" })).toBeVisible();
     await expect.element(source.getByText("Planalto · Checked Sep 12, 2026")).toBeVisible();
 
@@ -536,6 +570,7 @@ describe("lesson screens", () => {
       .toHaveAttribute("href", fromLaw.citation.url);
 
     await press("Escape");
+
     await expect.element(source).not.toBeInTheDocument();
     await expect.element(page.getByText(EXPLANATION_TITLE)).toBeVisible();
   });
@@ -578,14 +613,18 @@ describe("lesson screens", () => {
     const example = page.getByRole("complementary", { name: "Your example" });
 
     await expect.element(example).toHaveTextContent(lines[discount.id] ?? "");
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByText("Interest", { exact: true })).toBeVisible();
     await expect.element(example).toHaveTextContent(lines[interest.id] ?? "");
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByText("Markups", { exact: true })).toBeVisible();
+
     await vi.waitFor(() => expect(getExampleLine).toHaveBeenCalledWith({ stepId: markup.id }));
+
     await expect.element(example).not.toBeInTheDocument();
   });
 
@@ -625,9 +664,11 @@ describe("lesson screens", () => {
 
     await expect.element(page.getByText("Percents", { exact: true })).toBeVisible();
     expect(requestExampleLine).not.toHaveBeenCalled();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     const example = page.getByRole("complementary", { name: "Your example" });
+
     await expect.element(page.getByText("Discounts", { exact: true })).toBeVisible();
     expect(requestExampleLine).toHaveBeenCalledExactlyOnceWith({ stepId: discount.id });
     await expect.element(page.getByRole("button", { name: /example/iu })).not.toBeInTheDocument();
@@ -635,11 +676,15 @@ describe("lesson screens", () => {
 
     lessonLines.written = true;
     writing.resolve({ line });
+
     await expect.element(example).toHaveTextContent(line);
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByText("Interest", { exact: true })).toBeVisible();
+
     await vi.waitFor(() => expect(getExampleLine).toHaveBeenCalledWith({ stepId: interest.id }));
+
     await expect.element(example).not.toBeInTheDocument();
     expect(requestExampleLine).toHaveBeenCalledOnce();
   });
@@ -679,9 +724,11 @@ describe("lesson screens", () => {
     });
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByText("A discount lowers the price.")).toBeVisible();
 
     await vi.waitFor(() => expect(readAfterWrite).toHaveBeenCalledWith());
+
     await expect.element(page.getByRole("button", { name: /example/iu })).not.toBeInTheDocument();
 
     await expect
@@ -689,6 +736,7 @@ describe("lesson screens", () => {
       .not.toBeInTheDocument();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     expect(requestExampleLine).toHaveBeenCalledOnce();
   });
 
@@ -711,11 +759,13 @@ describe("lesson screens", () => {
     await expect.element(outline.getByText("1 quick question at the end")).toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(row("From spin to heat")).toHaveAttribute("aria-current", "step");
     await expect.element(row("Molecules that spin")).not.toHaveAttribute("aria-current");
     await expect.element(row("Molecules that spin").getByText(", read")).toBeInTheDocument();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(outline).not.toBeInTheDocument();
 
     await expect

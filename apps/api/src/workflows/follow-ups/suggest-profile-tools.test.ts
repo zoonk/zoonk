@@ -124,6 +124,7 @@ describe("the profile tools workflow", () => {
     ]);
 
     await backgroundTaskWorkflow(task);
+
     expect(model).not.toHaveBeenCalled();
     await expect(prisma.followUp.findUnique({ where: { id: task.id } })).resolves.toBeNull();
   });

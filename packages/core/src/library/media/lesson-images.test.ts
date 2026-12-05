@@ -226,6 +226,7 @@ describe(createStepImage, () => {
     mockSearchTerms([]);
     const draw = mockDrawnImages([await drawTestImage()]);
     vi.mocked(put).mockRejectedValueOnce(new Error("Blob unavailable"));
+
     await expect(createStepImage({ stepId: step.id })).resolves.toStrictEqual({ status: "failed" });
     expect(draw).toHaveBeenCalledOnce();
   });
@@ -306,6 +307,7 @@ describe(createStepImage, () => {
     });
 
     const linked = await prisma.step.findUniqueOrThrow({ where: { id: step.id } });
+
     expect(linked.pictureAvailableAt?.getTime()).toBeGreaterThan(existing.createdAt.getTime());
     await expect(createStepImage({ stepId: step.id })).resolves.toStrictEqual({ status: "none" });
 
@@ -339,6 +341,7 @@ describe(createStepImage, () => {
     const drawSpy = mockDrawnImages([await drawTestImage()]);
 
     const outcome = await createStepImage({ stepId: first.id });
+
     expect(outcome).toMatchObject({ status: "generated" });
     expect(drawSpy).toHaveBeenCalledOnce();
 

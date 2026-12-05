@@ -163,12 +163,14 @@ describe("held-back lessons", () => {
     await redraft({ lessonId: lesson.id, workflowRunId });
 
     const lastDraft = vi.mocked(writeLessonDraft).mock.calls[2]?.[0];
+
     expect(lastDraft?.model).toBe(OPUS);
     expect(lastDraft?.heldBackProblems).toHaveLength(2);
 
     expect(checkLessonQuality).not.toHaveBeenCalled();
 
     const setAside = await readLesson(lesson.id);
+
     expect(setAside.contentStatus).toBe("failed");
     expect(setAside.setAsideAt).toBeInstanceOf(Date);
     expect(setAside.heldBackDrafts).toHaveLength(3);

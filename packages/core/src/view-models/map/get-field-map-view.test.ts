@@ -27,6 +27,7 @@ describe(getFieldMapView, () => {
     const { goal } = await signedInCourseGoal();
 
     mockSession(null);
+
     await expect(getFieldMapView()).resolves.toStrictEqual({ status: "unauthorized" });
 
     const other = await userFixture();

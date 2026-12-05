@@ -123,6 +123,7 @@ describe("published course study order", () => {
       }
 
       const weeks = estimate.chapters.map((chapter) => chapter.week);
+
       expect(weeks).toStrictEqual(weeks.toSorted((a, b) => (a ?? Infinity) - (b ?? Infinity)));
 
       mockSession(user.id);

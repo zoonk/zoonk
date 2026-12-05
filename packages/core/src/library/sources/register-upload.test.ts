@@ -408,6 +408,7 @@ describe(registerSourceUpload, () => {
     await registerScan("other-scan.pdf");
 
     const sources = await prisma.source.findMany({ where: { ownerId: user.id } });
+
     expect(sources.map((source) => source.extractedText)).toStrictEqual(["\f", "\f"]);
     expect(new Set(sources.map((source) => source.contentHash)).size).toBe(2);
   });
@@ -911,7 +912,9 @@ describe(registerSourceUpload, () => {
 
     await shareNotice(first.source.id);
     servePublisherCopy(uniqueText());
+
     await expect(refreshWebSource(first.source.id)).resolves.toMatchObject({ status: "changed" });
+
     await recordGoalResearchOutcome({ goalId: goal.id, uploadReason: "unverified" });
 
     const again = await registerSourceUpload({

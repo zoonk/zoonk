@@ -106,6 +106,7 @@ describe("private courses in the catalog", () => {
     await expect(readCourse(input)).resolves.toStrictEqual(HIDDEN);
 
     mockSession(other.id);
+
     await expect(readCourse(input)).resolves.toStrictEqual(HIDDEN);
   });
 

@@ -202,7 +202,9 @@ describe("guest completion during account linking", () => {
       }
 
       const [linked] = await Promise.all([linking, written]);
+
       expect(linked).toMatchObject([{ status: "fulfilled" }]);
+
       await writing;
 
       await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();

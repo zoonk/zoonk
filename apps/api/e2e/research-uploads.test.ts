@@ -39,6 +39,7 @@ test.describe("Research upload requests API", () => {
     const responses = await Promise.all([api.get(path), api.delete(path)]);
 
     expect(responses.map((response) => response.status())).toStrictEqual([401, 401]);
+
     await api.dispose();
   });
 
@@ -73,6 +74,7 @@ test.describe("Research upload requests API", () => {
     expect([hidden.status(), hiddenDismissal.status()]).toStrictEqual([404, 404]);
 
     const dismissal = await learner.api.delete(path);
+
     expect(dismissal.status()).toBe(204);
 
     const after = await learner.api.get(path);
@@ -111,6 +113,7 @@ test.describe("Research upload requests API", () => {
 
     const data = { goalId: goal.id, sourceIds: [priorUpload.id, photo.id] };
     const refused = await learner.api.post("/v1/research", { data });
+
     expect(refused.status()).toBe(422);
     await expect(refused.json()).resolves.toMatchObject({ error: { code: "UPLOAD_UNREADABLE" } });
 
@@ -190,7 +193,9 @@ test.describe("Research upload requests API", () => {
     });
 
     expect(started.status()).toBe(202);
+
     const research = researchResourceSchema.parse(await started.json());
+
     expect(research).toMatchObject({ result: null });
 
     const anonymous = await request.newContext({ baseURL });
@@ -201,6 +206,7 @@ test.describe("Research upload requests API", () => {
     });
 
     expect(run.id).toBe(research.id);
+
     await anonymous.dispose();
 
     const [ask, link] = await Promise.all([
@@ -219,6 +225,7 @@ test.describe("Research upload requests API", () => {
     });
 
     expect(again.status()).toBe(409);
+
     await Promise.all([learner.api.dispose(), other.api.dispose()]);
   });
 });

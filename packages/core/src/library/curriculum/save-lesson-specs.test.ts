@@ -144,6 +144,7 @@ describe(saveLessonSpecs, () => {
     });
 
     expect(saved.status).toBe("saved");
+
     const [, splitId] = saved.status === "saved" ? saved.lessonIds : [];
 
     const order = await prisma.chapterLesson.findMany({

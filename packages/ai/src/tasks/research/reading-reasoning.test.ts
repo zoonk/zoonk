@@ -60,6 +60,7 @@ describe(mergeQuestionFormats, () => {
     const passage = "Questions ask you to select one answer or select two answers.";
     const one = { ...format("multipleChoice", 5), passage, select: 1 as const };
     const two = { ...one, select: 2 as const };
+
     expect(mergeQuestionFormats({ found: [one], read: [one, two] })).toStrictEqual([one, two]);
   });
 

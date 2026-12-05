@@ -15,6 +15,7 @@ describe("picture omission and completion share a generation deadline", () => {
     vi.useFakeTimers();
     vi.setSystemTime(WRITTEN_AT.getTime() + 152_000);
     const pictures = getScreenPictures({ content: numberedCheckContent, kind: "check", row });
+
     expect(pictures.content).toStrictEqual(numberedCheckContent);
     expect(pictures.imagePending).toBe(true);
     expect(pictures.pictureWaitStartedAt).toBe(WRITTEN_AT.getTime());
@@ -28,9 +29,12 @@ describe("picture omission and completion share a generation deadline", () => {
     vi.useFakeTimers();
     vi.setSystemTime(WRITTEN_AT.getTime() + PICTURE_WAIT_MS);
     const pictures = getScreenPictures({ content: numberedCheckContent, kind: "check", row });
+
     expect(pictures.imagePending).toBe(false);
     expect(pictures.content).toBeNull();
+
     const steps = pictures.content ? [{ id: "numbered", kind: "check" as const }] : [];
+
     expect(tallyLessonRun({ attempts: [], steps }).isComplete).toBe(true);
   });
 
@@ -38,6 +42,7 @@ describe("picture omission and completion share a generation deadline", () => {
     vi.useFakeTimers();
     vi.setSystemTime(WRITTEN_AT.getTime() + PICTURE_WAIT_MS);
     const diagram = activityContentFixtures.labeledDiagram;
+
     expect(getScreenPictures({ content: diagram, kind: "activity", row }).content).toBeNull();
 
     const explanation = {

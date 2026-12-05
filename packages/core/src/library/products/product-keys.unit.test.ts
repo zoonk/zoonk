@@ -26,6 +26,7 @@ describe(toNameKey, () => {
     assert(
       property(string({ unit: "grapheme" }), (name) => {
         const key = toNameKey(name);
+
         expect(key).toMatch(/^(?:[\p{L}\p{M}\p{N}]|(?<=\p{N})\.(?=\p{N}))*$/u);
         expect(toNameKey(key)).toBe(key);
       }),

@@ -382,11 +382,13 @@ describe("skill extensions", () => {
     const items = await planItems(plan.id);
     const standIn = items.find((item) => item.kind === "lesson" && !item.lessonId);
     const days = readSelectedItemFacts(standIn?.facts)?.days ?? [];
+
     expect(days.length).toBeGreaterThan(1);
 
     const today = fromIsoDate(toIsoDate(NOW));
     const firstDay = daysBetween(today, fromIsoDate(days[0]![0]));
     const lastDay = daysBetween(today, fromIsoDate(days.at(-1)![0]));
+
     expect(firstDay).toBeGreaterThan(0);
     expect(lastDay).toBeGreaterThan(firstDay);
 

@@ -136,7 +136,9 @@ async function loadPlanLessonIds(goalId: string) {
 
 async function loadInsight(userId: string) {
   const insight = await prisma.memoryInsight.findFirstOrThrow({ where: { userId } });
+
   expect(insight.payload).not.toHaveProperty("effect");
+
   const changeId = readInsightPayload(insight.payload).planChangeId;
 
   const change = changeId

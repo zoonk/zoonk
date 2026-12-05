@@ -630,6 +630,7 @@ describe(planMock, () => {
     });
 
     const wanted = fullLength ? 15 : 8;
+
     expect(plan.sections[1]?.questions).toBe(wanted);
     expect(plan.sections[1]?.routing?.easier).toHaveLength(wanted);
     expect(plan.sections[1]?.routing?.harder).toHaveLength(wanted);
@@ -994,6 +995,7 @@ describe("a mock of an exam with a written test", () => {
       });
 
       const plan = outlineMock({ fullLength, structure: exam });
+
       expect.soft(plan.sections.map((section) => section.questions)).toStrictEqual(quotas);
       expect.soft(plan.sections.reduce((total, part) => total + part.minutes, 0)).toBe(minutes);
       expect(getMockClock({ day: null, fullLength, structure: exam })).toBe(minutes);

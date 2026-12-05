@@ -46,6 +46,7 @@ test.describe("Memory API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual(responses.map(() => 401));
+
     await api.dispose();
   });
 
@@ -85,6 +86,7 @@ test.describe("Memory API", () => {
     expect([readFact.status(), oldCorrection.status()]).toStrictEqual([405, 405]);
 
     const untouched = await prisma.memoryFact.findUniqueOrThrow({ where: { id: football.id } });
+
     expect(untouched.statement).toBe(football.statement);
 
     const corrected = await readBody({

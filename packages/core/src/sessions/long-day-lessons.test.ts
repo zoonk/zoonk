@@ -201,6 +201,7 @@ describe("a long study day", () => {
       .reduce((sum, block) => sum + block.estimatedMinutes, 0);
 
     const today = result.session.week.days.find((day) => day.isToday);
+
     expect(lessonMinutes).toBe(MINUTES_PER_DAY);
     expect(today?.goalMinutes).toBe(MINUTES_PER_DAY);
   });

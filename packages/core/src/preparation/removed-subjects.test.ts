@@ -116,6 +116,7 @@ describe("preparation after taking a subject out", () => {
       }
 
       const result = await getGoalPreparation(goal.id);
+
       expect(result.status).toBe("ready");
 
       if (result.status !== "ready") {
@@ -135,6 +136,7 @@ describe("preparation after taking a subject out", () => {
       ).toStrictEqual(subjects.slice(1).toSorted());
 
       const syllabus = await getSyllabusView({ goalId: goal.id });
+
       expect(syllabus.status).toBe("ready");
 
       if (syllabus.status !== "ready") {
@@ -154,6 +156,7 @@ describe("preparation after taking a subject out", () => {
       );
 
       const placement = await loadPlacementPlan(goal.id);
+
       expect(placement.skills.find((skill) => skill.id === skills[3]!.id)?.foundation).toBe(true);
 
       expect(pastBasics?.preparation).toBe(0);

@@ -193,6 +193,7 @@ describe(toSlug, () => {
 
   it("truncates to SLUG_MAX_LENGTH", () => {
     const long = "a".repeat(100);
+
     expect(toSlug(long)).toBe("a".repeat(50));
 
     expect(
@@ -255,6 +256,7 @@ describe(segmentWords, () => {
 
   it("segments Japanese text into individual words", () => {
     const result = segmentWords("あのやまはきれいです");
+
     expect(result.length).toBeGreaterThan(1);
     expect(result).toContain("あの");
     expect(result).toContain("きれい");
@@ -263,6 +265,7 @@ describe(segmentWords, () => {
 
   it("segments Chinese text into individual words", () => {
     const result = segmentWords("猫吃鱼");
+
     expect(result.length).toBeGreaterThan(1);
   });
 

@@ -30,12 +30,14 @@ function days(shapes: Partial<DayShape>[]): PlanDay[] {
 describe("scheduled study time across learning intervals", () => {
   it("keeps the same-share conversion and original learning minutes", () => {
     const result = scheduleUnits({ days: days([{}, {}, {}]), units: [lesson(25)] });
+
     expect(result.dropped).toStrictEqual([]);
     expect(result.units[0]).toMatchObject({ date: START, minutes: 25, studyMinutes: 50 });
   });
 
   it("counts later practice even when the first course lesson is due on day zero", () => {
     const result = scheduleUnits({ days: days([{ share: 1 }, {}, {}]), units: [lesson(25)] });
+
     expect(result.units[0]).toMatchObject({ date: START, minutes: 25, studyMinutes: 30 });
     expect(result.dropped).toStrictEqual([]);
   });
@@ -107,12 +109,14 @@ describe("scheduled study time across learning intervals", () => {
 
   it("keeps the first lesson's overflow when the horizon cannot cover it", () => {
     const result = scheduleUnits({ days: days([{}]), units: [lesson(25)] });
+
     expect(result.units[0]).toMatchObject({ date: START, minutes: 25, studyMinutes: 50 });
     expect(result.dropped).toStrictEqual([]);
   });
 
   it("charges consumed shares and keeps uncovered first-lesson time whole", () => {
     const result = scheduleUnits({ days: days([{ share: 1 }, {}]), units: [lesson(40)] });
+
     expect(result.units[0]).toMatchObject({ date: START, minutes: 40, studyMinutes: 50 });
     expect(result.dropped).toStrictEqual([]);
   });

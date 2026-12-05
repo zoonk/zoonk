@@ -53,6 +53,7 @@ test.describe("OTP Login Flow", () => {
     await expect(input).toHaveValue(otp);
 
     await page.waitForURL(/\/auth\/en\/setup/u);
+
     await expect(page.getByRole("heading", { name: "What should we call you?" })).toBeVisible();
 
     await cleanupVerifications(email);
@@ -108,27 +109,35 @@ test.describe("OTP Login Flow", () => {
     await expect(page.getByText("Something went wrong. Try again in a moment.")).toBeVisible();
 
     await page.unroute("**/sign-in/email-otp");
+
     await expect(continueButton).toBeEnabled();
+
     await page.keyboard.press("Enter");
+
     await expect(wrong).toBeVisible();
 
     await expect(continueButton).toBeDisabled();
+
     await page.keyboard.press("Enter");
     await input.fill("");
     await input.fill(wrongCode);
+
     await expect(continueButton).toBeDisabled();
 
     await tryCode(secondWrongCode);
+
     expect(checkedCodes).toEqual([wrongCode, wrongCode, secondWrongCode]);
 
     await tryCode(thirdWrongCode);
     await tryCode(code);
+
     await expect(tooMany).toBeVisible();
 
     await expect(continueButton).toHaveCount(0);
     await expect(input).toBeDisabled();
 
     await page.getByRole("button", { name: "Send a new code" }).click();
+
     await expect(page.getByText("We emailed you again.")).toBeVisible();
 
     const newCode = await getOTPForEmail(email);
@@ -156,7 +165,9 @@ test.describe("OTP Login Flow", () => {
     const checkedCodes = () => checks.map((check) => String(check.request().postDataJSON().otp));
 
     await input.fill(wrongCode);
+
     await expect.poll(checkedCodes).toEqual([wrongCode]);
+
     await input.fill("");
     await input.fill(wrongCode);
     await checks[0]?.continue();
@@ -167,12 +178,15 @@ test.describe("OTP Login Flow", () => {
 
     await input.fill("");
     await input.fill(wrongCode);
+
     await expect(page.getByRole("button", { name: /^continue$/iu })).toBeDisabled();
+
     await input.fill("");
     await input.fill(code);
 
     await expect.poll(checkedCodes).toEqual([wrongCode, code]);
     await expect(page.getByRole("button", { name: "Send again" })).toBeDisabled();
+
     await checks[1]?.continue();
 
     await page.waitForURL(/\/auth\/en\/setup/u);
@@ -238,6 +252,7 @@ test.describe("OTP Login Flow", () => {
 
     const newCodeRequests = await holdRequests(page, newCodeUrl);
     await sendAgain.click();
+
     await expect.poll(() => newCodeRequests).toHaveLength(1);
 
     await input.fill("");
@@ -249,6 +264,7 @@ test.describe("OTP Login Flow", () => {
     expect(checkedCodes).toEqual([wrongCode]);
 
     await expect(getOTPForEmail(email)).resolves.toBe(firstCode);
+
     await input.fill(firstCode);
 
     await page.waitForURL(/\/auth\/en\/setup/u);
@@ -265,6 +281,8 @@ test("requires the email code before continuing", async ({ page }) => {
   await expectHydrated(code);
 
   await expect(next).toBeDisabled();
+
   await code.fill("123");
+
   await expect(next).toBeDisabled();
 });

@@ -76,6 +76,7 @@ function complete({ lessonId, runId }: { lessonId: string; runId: string }) {
 
 async function finishStaticLesson(lessonId: string) {
   const runId = await startRun(lessonId);
+
   await expect(complete({ lessonId, runId })).resolves.toMatchObject({ status: "completed" });
 }
 
@@ -137,7 +138,9 @@ describe(completeLibraryLesson, () => {
       });
 
     await expect(signal()).resolves.toMatchObject({ stuck: true });
+
     await finishStaticLesson(lesson.id);
+
     await expect(memory()).resolves.toMatchObject({ helpedAt: first });
 
     await expect(signal()).resolves.toMatchObject({
@@ -151,12 +154,14 @@ describe(completeLibraryLesson, () => {
     await lessonSkillFixture({ lessonId: another.lesson.id, skillId: skill.id });
     vi.setSystemTime(new Date(first.getTime() + MS_PER_DAY));
     await finishStaticLesson(another.lesson.id);
+
     await expect(memory()).resolves.toMatchObject({ helpedAt: first });
     await expect(signal()).resolves.toMatchObject({ helpedAt: first, stage: "none" });
 
     const replayedAt = new Date(first.getTime() + 2 * MS_PER_DAY);
     vi.setSystemTime(replayedAt);
     await finishStaticLesson(lesson.id);
+
     await expect(memory()).resolves.toMatchObject({ helpedAt: replayedAt });
 
     await expect(signal()).resolves.toMatchObject({

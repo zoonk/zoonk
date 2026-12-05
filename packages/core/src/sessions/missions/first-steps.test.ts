@@ -95,6 +95,7 @@ describe("First steps from real learner history", () => {
     expect(finished.firstSteps?.steps.every((step) => step.status === "done")).toBe(true);
 
     const nextDay = await day("2026-10-14", "2026-10-14T12:00:00Z");
+
     expect(nextDay.firstSteps).toBeNull();
   });
 
@@ -195,6 +196,7 @@ describe("First steps from real learner history", () => {
     await prisma.goal.delete({ where: { id: input.goal.id } });
     const second = await goalFixture({ userId: input.userId });
     const facts = await load({ ...input, goal: second });
+
     expect(facts.firstSteps).toBeNull();
   });
 
@@ -310,6 +312,7 @@ describe("First steps from real learner history", () => {
 
   it("offers first steps before a learner studies", async () => {
     const facts = await load(await learner());
+
     expect(facts.firstSteps).toMatchObject({ done: 0 });
 
     expect(facts.firstSteps?.steps.map((step) => step.kind)).toStrictEqual([
@@ -372,6 +375,7 @@ describe("First steps from real learner history", () => {
     const input = await learner();
     const second = await goalFixture({ userId: input.userId });
     const facts = await load({ ...input, goal: second });
+
     expect(facts.firstSteps).toBeNull();
   });
 
@@ -398,6 +402,7 @@ describe("First steps from real learner history", () => {
     });
 
     const facts = await load(input);
+
     expect(facts.firstSteps).toBeNull();
   });
 
@@ -405,6 +410,7 @@ describe("First steps from real learner history", () => {
     const input = await learner();
 
     const facts = await load({ ...input, goal: { ...input.goal, status: "paused" } });
+
     expect(facts.available).toBe(false);
   });
 });

@@ -88,11 +88,13 @@ describe(findNextCall, () => {
   it("names nothing once the call is under way: Continue resumes it with a request", async () => {
     const { call, goal } = await languageDayFixture();
     await prisma.studySessionBlock.update({ data: { status: "active" }, where: { id: call?.id } });
+
     await expect(readNextCall(goal.id)).resolves.toBeNull();
   });
 
   it("names nothing while a lesson comes before the call", async () => {
     const { goal } = await languageDayFixture({ lessonFirst: true });
+
     await expect(readNextCall(goal.id)).resolves.toBeNull();
   });
 
@@ -106,6 +108,7 @@ describe(findNextCall, () => {
 
   it("names nothing before the day is opened: its steps have no ids yet", async () => {
     const { goal } = await languageDayFixture({ saved: false });
+
     await expect(readNextCall(goal.id)).resolves.toBeNull();
   });
 

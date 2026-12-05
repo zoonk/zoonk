@@ -74,6 +74,7 @@ describe(listPublishedCourseEditions, () => {
 
   it("returns nothing for a course without a family", async () => {
     const course = await courseFixture({ isPublished: true });
+
     await expect(listPublishedCourseEditions({ courseId: course.id })).resolves.toStrictEqual([]);
   });
 });

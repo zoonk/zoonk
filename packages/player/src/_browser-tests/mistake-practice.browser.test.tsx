@@ -31,6 +31,7 @@ function verdict() {
 /** The verdict is the bar's own band. */
 function expectVerdictInBar() {
   const bar = document.querySelector("[data-slot='bottom-bar']");
+
   expect(bar?.contains(verdict().element())).toBe(true);
 }
 
@@ -41,8 +42,11 @@ describe("exact lesson mistake practice", () => {
     const actions = openPractice(teachingStep("typedAnswer"));
     await page.getByRole("textbox").fill("Where the electron is likely to be");
     await userEvent.keyboard("{Enter>8}{/Enter}");
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
+
     await userEvent.keyboard("{Enter}");
+
     await expect.element(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     expect(actions.finish).toHaveBeenCalledWith({ answerIds: ["saved-answer"] });
   });
@@ -56,6 +60,7 @@ describe("exact lesson mistake practice", () => {
       .click();
 
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
     expect(actions.answer).toHaveBeenCalledWith(
@@ -71,6 +76,7 @@ describe("exact lesson mistake practice", () => {
     );
 
     await page.getByRole("button", { name: "Leave. What you answered counts." }).click();
+
     await expect.element(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     expect(actions.finish).toHaveBeenCalledWith({ answerIds: ["saved-answer"] });
   });
@@ -85,7 +91,9 @@ describe("exact lesson mistake practice", () => {
 
       await option.click();
       await page.getByRole("button", { name: /^Check/u }).click();
+
       await expect.element(verdict().getByText("Correct!")).toBeVisible();
+
       expectVerdictInBar();
 
       await expect
@@ -110,11 +118,15 @@ describe("exact lesson mistake practice", () => {
       openPractice(languageStep("reading"));
 
       const bank = page.getByRole("group", { name: "Word bank" });
+
       await expect.element(bank).toBeVisible();
+
       const room = barRect().top - bank.element().getBoundingClientRect().bottom;
 
       await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+
       await expect.element(verdict()).toBeVisible();
+
       expectVerdictInBar();
 
       await expect.element(bank).toBeInViewport();
@@ -139,7 +151,9 @@ describe("exact lesson mistake practice", () => {
       .toHaveTextContent("That didn't go through. Your answers are kept. Try again");
 
     await expect.element(field).toHaveValue("Where the electron is likely to be");
+
     await page.getByRole("button", { name: "Try again" }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
     expect(answer.mock.calls[0]?.[0]).toStrictEqual(answer.mock.calls[1]?.[0]);
   });
@@ -153,9 +167,12 @@ describe("exact lesson mistake practice", () => {
     openPractice(teachingStep("typedAnswer"), { answer });
     await page.getByRole("textbox").fill("First answer");
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("alert")).toBeVisible();
+
     await page.getByRole("textbox").fill("A revised answer");
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
     expect(answer.mock.calls[0]?.[0].attemptId).not.toBe(answer.mock.calls[1]?.[0].attemptId);
   });
@@ -167,8 +184,11 @@ describe("exact lesson mistake practice", () => {
 
     await page.getByRole("textbox").fill("A paraphrase");
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
+
     await expect.element(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
     expect(actions.finish).toHaveBeenCalledExactlyOnceWith({ answerIds: [] });
   });
@@ -187,6 +207,7 @@ describe("exact lesson mistake practice", () => {
     openPractice(languageStep("matchColumns"), { answer });
 
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
+
     await matchCard("Electron").click();
     await matchCard("Positive charge").click();
     await matchCard("Negative charge").click();
@@ -196,6 +217,7 @@ describe("exact lesson mistake practice", () => {
     await matchCard("No charge").click();
 
     await expect.element(verdict()).toBeVisible();
+
     await verdict().getByRole("button", { name: "Explain" }).click();
 
     await expect
@@ -222,6 +244,7 @@ describe("exact lesson mistake practice", () => {
     const step = languageStep(kind);
     const actions = openPractice(step);
     await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
     expect(actions.answer).toHaveBeenCalledWith(
@@ -271,10 +294,13 @@ describe("exact lesson mistake practice", () => {
     openPractice(spokenAnswerStep(), { record });
     await page.getByRole("button", { exact: true, name: "Record" }).click();
     await page.getByRole("button", { name: /^Stop/u }).click();
+
     await expect.element(page.getByRole("alert")).toBeVisible();
+
     await page.getByRole("button", { name: "Try again" }).click();
     await page.getByRole("button", { exact: true, name: "Record" }).click();
     await page.getByRole("button", { name: /^Stop/u }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
     expect(record.mock.calls[0]?.[0]).toStrictEqual(record.mock.calls[1]?.[0]);
     expect(record.mock.calls[1]?.[0].attemptId).not.toBe(record.mock.calls[2]?.[0].attemptId);
@@ -310,9 +336,12 @@ describe("exact lesson mistake practice", () => {
 
     await page.getByRole("button", { exact: true, name: "Record" }).click();
     await page.getByRole("button", { name: /^Stop/u }).click();
+
     await expect.poll(() => record.mock.calls).toHaveLength(2);
+
     await page.getByRole("button", { exact: true, name: "Record" }).click();
     await page.getByRole("button", { name: /^Stop/u }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
     expect(record.mock.calls[0]?.[0].micStartupMs).toBeGreaterThanOrEqual(0);
     expect(record.mock.calls[1]?.[0]).not.toHaveProperty("micStartupMs");
@@ -330,6 +359,7 @@ describe("exact lesson mistake practice", () => {
       .not.toBeInTheDocument();
 
     await page.getByRole("button", { name: "I can talk now" }).click();
+
     await expect.element(page.getByRole("button", { exact: true, name: "Record" })).toBeVisible();
   });
 
@@ -355,13 +385,17 @@ describe("exact lesson mistake practice", () => {
     openPractice(step, { record });
     await page.getByRole("button", { exact: true, name: "Record" }).click();
     await page.getByRole("button", { name: /^Stop/u }).click();
+
     await expect.element(page.getByRole("alert")).toBeVisible();
     await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
 
     const recordButton = page.getByRole("button", { exact: true, name: "Record" });
+
     await expect.element(recordButton).toBeVisible();
     expect(recordButton.element().closest("[data-slot=bottom-bar]")).not.toBeNull();
+
     await page.getByRole("button", { name: "Try again" }).click();
+
     await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
     expect(record.mock.calls[0]?.[0]).toStrictEqual(record.mock.calls[1]?.[0]);
     expect(record.mock.calls[1]?.[0].stepId).toBe(step.id);
@@ -389,6 +423,7 @@ describe("exact lesson mistake practice", () => {
     openPractice(spokenAnswerStep(), { record });
     await page.getByRole("button", { exact: true, name: "Record" }).click();
     await page.getByRole("button", { name: /^Stop/u }).click();
+
     await expect.element(verdict()).toBeVisible();
     await expect.element(verdict()).toMatchTextContent(/Correct/u);
     await expect.element(page.getByText("What we heard")).toBeVisible();
@@ -431,7 +466,9 @@ const SUMMARY = {
 async function answerAndContinue() {
   await page.getByRole("textbox").fill("A paraphrase");
   await page.getByRole("button", { name: /^Check/u }).click();
+
   await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
+
   await page.getByRole("button", { name: /^Continue/u }).click();
 }
 
@@ -464,6 +501,7 @@ describe("the end of a mistake practice run", () => {
       .toBeVisible();
 
     await page.getByRole("button", { name: /^Practice again/u }).click();
+
     await expect.element(page.getByRole("textbox")).toBeVisible();
     expect(again).toHaveBeenCalledTimes(2);
   });
@@ -475,6 +513,7 @@ describe("the end of a mistake practice run", () => {
     });
 
     await answerAndContinue();
+
     await expect.element(page.getByRole("link", { name: /^Done/u })).toBeVisible();
 
     await expect
@@ -488,6 +527,7 @@ describe("the end of a mistake practice run", () => {
     });
 
     await answerAndContinue();
+
     await expect.element(page.getByText("1 mistake fixed")).toBeVisible();
   });
 
@@ -495,6 +535,7 @@ describe("the end of a mistake practice run", () => {
     openPractice(teachingStep("typedAnswer"));
 
     await answerAndContinue();
+
     await expect.element(page.getByText("1 mistake fixed")).toBeVisible();
   });
 
@@ -533,6 +574,7 @@ describe("the end of a mistake practice run", () => {
       .toBeVisible();
 
     await page.getByRole("button", { name: "Try again" }).click();
+
     await expect.element(page.getByRole("heading", { name: "Already fixed" })).toBeVisible();
 
     await expect

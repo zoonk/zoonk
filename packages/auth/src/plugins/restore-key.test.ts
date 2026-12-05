@@ -278,6 +278,7 @@ describe(restoreKeyPlugin, () => {
     const key = await registeredKey({ session: await signUp() });
 
     const spent = await issueAppChallenge();
+
     await expect(redeem({ challenge: spent, key })).resolves.toMatchObject({ status: 200 });
 
     const expired = await issueAppChallenge();

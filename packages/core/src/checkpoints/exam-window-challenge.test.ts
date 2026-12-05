@@ -95,7 +95,9 @@ describe("a challenge before a skill's core is in", () => {
 
     expect(day.checkpoints[0]?.skillIds).toStrictEqual([first!.id, second!.id]);
     expect(day.checkpoints[0]?.minutes).toBe(15);
+
     const writing = await requestChallengeQuestions({ planItemId: created[2]!.id });
+
     expect(writing.status).toBe("start");
 
     expect(

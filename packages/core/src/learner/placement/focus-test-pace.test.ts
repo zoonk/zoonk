@@ -43,6 +43,7 @@ async function readPace(chosen: number[]) {
 describe("the learner's pace from chosen test answers", () => {
   it("keeps the starting pace until five chosen answers, despite quick unknown taps", async () => {
     const { finished, summary } = await readPace([60_000, 60_000, 60_000, 60_000]);
+
     expect(summary).toMatchObject({ paceMs: 60_000 });
 
     expect(finished).toMatchObject({ completion: { focusTest: { offer: { minutes: 10 } } } });
@@ -50,6 +51,7 @@ describe("the learner's pace from chosen test answers", () => {
 
   it("excludes unknown taps from the own pace and caps each chosen answer", async () => {
     const { summary } = await readPace([60_000, 60_000, 60_000, 60_000, 900_000]);
+
     expect(summary).toMatchObject({ paceMs: 84_000 });
   });
 

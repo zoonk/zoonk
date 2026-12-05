@@ -21,6 +21,7 @@ describe(withClassTestMock, () => {
 
   it("keeps a public exam's own conditions", () => {
     const structure = withClassTestMock({ dayMinutes: 15, ownerId: null, structure: STRUCTURE });
+
     expect(structure.mock).toBeNull();
   });
 });

@@ -36,16 +36,19 @@ describe(shouldSearchFirst, () => {
 
   it("searches first when the answer rests on facts that change", async () => {
     vi.mocked(evaluateQuestions).mockResolvedValueOnce(verdict(0.93));
+
     await expect(shouldSearchFirst(SUCUMBENCIA)).resolves.toBe(true);
   });
 
   it("leaves stable questions to the buddy's own judgment", async () => {
     vi.mocked(evaluateQuestions).mockResolvedValueOnce(verdict(0.08));
+
     await expect(shouldSearchFirst(SUCUMBENCIA)).resolves.toBe(false);
   });
 
   it("never holds the answer back when the classifier fails", async () => {
     vi.mocked(evaluateQuestions).mockRejectedValueOnce(new Error("Gateway unavailable"));
+
     await expect(shouldSearchFirst(SUCUMBENCIA)).resolves.toBe(false);
   });
 

@@ -34,6 +34,7 @@ describe("code runtimes pinned in jsDelivr URLs", () => {
     "$file loads core's $runtime, which checks programs on the server",
     ({ file, runtime, url }) => {
       const pinned = [...read(file).matchAll(url)].map((match) => match.groups?.version);
+
       expect(pinned).toStrictEqual([coreVersion(runtime)]);
     },
   );

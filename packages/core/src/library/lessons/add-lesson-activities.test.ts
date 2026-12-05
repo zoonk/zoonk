@@ -182,6 +182,7 @@ describe(advanceLessonActivitiesDraft, () => {
     mockPlan([]);
 
     const draft = await draftLessonActivities({ lessonId: lesson.id });
+
     expect(draft).toMatchObject({ status: "skipped" });
 
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(draft);
@@ -228,6 +229,7 @@ describe(advanceLessonActivitiesDraft, () => {
     expect(draft.setScreens.screens).toStrictEqual(expected);
 
     const reviewed = vi.mocked(checkLessonQuality).mock.lastCall?.[0];
+
     expect(reviewed?.lesson.screens[PRACTICE]?.kind).toBe("activity");
     expect(reviewed?.spec.screens[PRACTICE]?.activityTemplate).toBe("codeRunner");
   });
@@ -244,6 +246,7 @@ describe(advanceLessonActivitiesDraft, () => {
     expect(draft).toMatchObject({ status: "drafted" });
 
     const entry = draft.status === "drafted" ? draft.setScreens.screens[PRACTICE] : null;
+
     expect(entry).toMatchObject({ kind: "activity", picture: image });
   });
 
@@ -363,6 +366,7 @@ describe(advanceLessonActivitiesDraft, () => {
     mockReview();
 
     const drafted = await draftLessonActivities({ lessonId: lesson.id });
+
     expect(drafted).toMatchObject({ status: "drafted" });
 
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(
@@ -453,6 +457,7 @@ describe(advanceLessonActivitiesDraft, () => {
     }
 
     await finishLessonActivity({ jobId, state });
+
     await expect(claimNextLessonActivity({ jobId, lane: 0 })).resolves.toBeNull();
 
     const page = await readLessonActivitiesProposal({ jobId, page: 1 });

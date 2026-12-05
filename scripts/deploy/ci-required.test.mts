@@ -50,6 +50,7 @@ describe("Release CI reuse", () => {
       });
 
       await import("./ci-required.mts");
+
       await expect(readFile(outputFile, "utf8")).resolves.toBe(`required=${required}\n`);
     },
   );

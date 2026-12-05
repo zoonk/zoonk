@@ -95,6 +95,7 @@ describe("content fix regressions", () => {
 
     expect(result).toMatchObject({ status: "invalid" });
     expect(JSON.stringify(result)).toContain("Lesson.setSkills");
+
     const after = await loadGoalPlannerLessons(input);
 
     expect({

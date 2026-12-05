@@ -110,7 +110,9 @@ function lastCheckedTurns() {
 
 async function live(conversationId: string): Promise<LanguageConversationSetup> {
   const setup = await reserved(conversationId);
+
   await expect(offer(setup, conversationId)).resolves.toMatchObject({ status: "ready" });
+
   return setup;
 }
 
@@ -355,6 +357,7 @@ describe("live calls", () => {
     const second = await live(conversation.id);
 
     expect(second.continuesCall).toBe(false);
+
     await checkGoals(second, conversation.id, NEW_TURNS);
 
     expect(lastCheckedTurns()).toStrictEqual(NEW_TURNS);
@@ -381,6 +384,7 @@ describe("live calls", () => {
     const reconnected = await live(conversation.id);
 
     expect(reconnected.continuesCall).toBe(true);
+
     await checkGoals(reconnected, conversation.id, NEW_TURNS);
 
     expect(lastCheckedTurns()).toStrictEqual(NEW_TURNS);
@@ -392,6 +396,7 @@ describe("live calls", () => {
     const refused = await reserved(conversation.id);
 
     vi.mocked(createLiveCallSession).mockRejectedValueOnce(new LiveCallCreationRefusedError(429));
+
     await expect(offer(refused, conversation.id)).resolves.toStrictEqual({ status: "retryable" });
 
     advance(30);
@@ -482,7 +487,9 @@ describe("live calls", () => {
     const setup = await reserved(conversation.id);
 
     advance(10);
+
     await expect(offer(setup, conversation.id)).resolves.toMatchObject({ status: "ready" });
+
     advance(TWO_MINUTES);
 
     await expect(
@@ -938,6 +945,7 @@ describe("live calls", () => {
     expect(getCallExposureMicros({ connection: starting, now: new Date() })).toBe(clock);
 
     creation.reject(new Error("The creation request timed out"));
+
     await expect(offered).resolves.toStrictEqual({ status: "retryable" });
 
     await expect(connection(setup.connectionId)).resolves.toMatchObject({
@@ -1048,6 +1056,7 @@ describe("live calls", () => {
     const setup = await reserved(conversation.id);
 
     vi.mocked(isLiveCallAvailable).mockReturnValue(false);
+
     await expect(offer(setup, conversation.id)).resolves.toStrictEqual({ status: "callsPaused" });
     await expect(reserve(conversation.id)).resolves.toStrictEqual({ status: "callsPaused" });
 

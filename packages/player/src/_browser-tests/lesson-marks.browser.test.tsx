@@ -95,7 +95,9 @@ async function newTermBackground(lessonOptions: Parameters<typeof buildLesson>[1
   });
 
   const term = page.getByText("cloud of possibilities", { exact: true });
+
   await expect.element(term).toBeVisible();
+
   return getComputedStyle(term.element()).backgroundColor;
 }
 
@@ -108,9 +110,11 @@ describe("lesson marks", () => {
 
     await page.getByRole("button", { name: "Idea 2 of 2" }).click();
     const about = page.getByRole("dialog", { name: "Reading the cloud" });
+
     await expect.element(about).toMatchTextContent("How to read the cloud");
 
     await userEvent.keyboard("{Escape}");
+
     await expect.element(about).not.toBeInTheDocument();
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
     await expect.element(page.getByText(SCENE)).toBeVisible();
@@ -122,9 +126,11 @@ describe("lesson marks", () => {
     const first = page.getByRole("dialog", { name: "A cloud, not an orbit" });
 
     await page.getByRole("button", { name: "Idea 1 of 2" }).click();
+
     await expect.element(first).toBeVisible();
 
     await page.getByRole("button", { name: "Idea 2 of 2" }).click();
+
     await expect.element(page.getByRole("dialog", { name: "Reading the cloud" })).toBeVisible();
     await expect.element(first).not.toBeInTheDocument();
   });
@@ -135,10 +141,12 @@ describe("lesson marks", () => {
 
     const about = page.getByRole("dialog", { name: "A cloud, not an orbit" });
     const line = "What the electron does around the nucleus";
+
     await expect.element(about).toHaveAccessibleDescription(line);
 
     const name = about.getByText("A cloud, not an orbit").element().getBoundingClientRect();
     const covers = about.getByText(line).element().getBoundingClientRect();
+
     expect(name.bottom).toBeLessThanOrEqual(covers.top);
   });
 
@@ -182,10 +190,12 @@ describe("lesson marks", () => {
     await answerCheck();
 
     const map = page.getByRole("main");
+
     await expect.element(map.getByRole("heading", { name: "Lesson map" })).toBeVisible();
     await expect.element(map.getByText(tagged.title, { exact: true })).toBeVisible();
 
     const ideas = map.getByRole("listitem");
+
     expect(ideas.elements()).toHaveLength(MAP.ideas.length);
 
     await expect
@@ -217,6 +227,7 @@ describe("lesson marks", () => {
     });
 
     renderLessonPlayer({ lesson: buildLesson([explanation], { summary: MAP }) });
+
     await expect.element(page.getByText("Example", { exact: true })).toBeVisible();
 
     const lists = page
@@ -243,9 +254,11 @@ describe("lesson marks", () => {
 
     await expect.element(page.getByText(SCENE)).toBeVisible();
     await expect.element(page.getByText(/Tap an idea/u)).not.toBeInTheDocument();
+
     await next();
 
     const text = playableStepContent.explanation.text.replaceAll("**", "");
+
     await expect.element(page.getByText(text, { exact: true })).toBeVisible();
 
     await expect.element(strip()).not.toBeInTheDocument();
@@ -255,6 +268,7 @@ describe("lesson marks", () => {
     await next();
     await answerCheck();
     const [first] = plainMap.ideas;
+
     expect(boxOf(first?.label ?? "").left).toBe(boxOf(first?.text ?? "").left);
   });
 
@@ -282,6 +296,7 @@ describe("lesson marks", () => {
     });
 
     await expect.element(page.getByText("cloud of possibilities", { exact: true })).toBeVisible();
+
     await document.fonts.ready;
 
     const phrase = document.querySelector('[data-slot="underline"]');

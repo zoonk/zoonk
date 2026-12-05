@@ -78,6 +78,7 @@ async function practiceDay({ brainPower }: { brainPower?: bigint } = {}) {
   const request = { blockId: block.id, input: { timeZone: "UTC" }, sessionId: session.id };
 
   await expect(startStudyBlock(request)).resolves.toMatchObject({ status: "ready" });
+
   await answerBlockInOrder({ blockId: block.id, sessionId: session.id });
 
   return { block, goal, request, session, user };
@@ -110,6 +111,7 @@ async function failPlanPageLesson({ brainPower }: { brainPower?: bigint } = {}) 
   }
 
   const day = await prisma.studySession.findFirstOrThrow({ where: { goalId: goal.id } });
+
   expect(day.status).toBe("planned");
 
   const complete = () =>
@@ -119,6 +121,7 @@ async function failPlanPageLesson({ brainPower }: { brainPower?: bigint } = {}) 
     });
 
   vi.mocked(settleSessionDay).mockRejectedValueOnce(new Error("Connection lost"));
+
   await expect(complete()).rejects.toThrow("Connection lost");
 
   return { complete, day, goal, user };
@@ -177,6 +180,7 @@ describe("a finished block's day settles even when its request fails after the b
     });
 
     const today = await openStudyDay({ goalId: goal.id, shownDate: "2026-10-01", timeZone: "UTC" });
+
     expect(today.status === "opened" && today.session.id).not.toBe(session.id);
   });
 
@@ -186,11 +190,13 @@ describe("a finished block's day settles even when its request fails after the b
     const crossedByBlock = await practiceDay({ brainPower: 2499n });
     await failFinish(crossedByBlock.request);
     await runOwedSettlements(crossedByBlock.user.id);
+
     await expect(readBelts(crossedByBlock.user.id)).resolves.toStrictEqual([{ key: "yellow" }]);
 
     const crossedByMeal = await practiceDay({ brainPower: 2470n });
     await failFinish(crossedByMeal.request);
     await runOwedSettlements(crossedByMeal.user.id);
+
     await expect(readBelts(crossedByMeal.user.id)).resolves.toStrictEqual([{ key: "yellow" }]);
   });
 
@@ -305,6 +311,7 @@ describe("a finished block's day settles even when its request fails after the b
     });
 
     const owed = await countDatabaseStatements(() => runOwedSettlements(user.id));
+
     expect(owed.writes).toBe(0);
   });
 
@@ -325,6 +332,7 @@ describe("a finished block's day settles even when its request fails after the b
     freezeClock();
     const { complete, user } = await failPlanPageLesson({ brainPower: 2499n });
     await runOwedSettlements(user.id);
+
     await expect(readBelts(user.id)).resolves.toStrictEqual([{ key: "yellow" }]);
 
     await expect(complete()).resolves.toMatchObject({

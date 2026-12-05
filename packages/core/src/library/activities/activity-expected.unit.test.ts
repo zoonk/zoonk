@@ -130,6 +130,7 @@ describe(getActivityExpected, () => {
 
     for (const answer of ends) {
       const expected = { answer, kind: "interaction" };
+
       expect(activityExpectedSchema.parse(expected)).toStrictEqual(expected);
     }
   });

@@ -124,6 +124,7 @@ describe(assertBlogReleasePostsLive, () => {
     ]);
 
     const check = assertBlogReleasePostsLive();
+
     await expect(check).rejects.toThrow("production may still run v2.5.3");
 
     await expect(check).rejects.toThrow(
@@ -230,6 +231,7 @@ describe(assertPullRequestReleasePostsLive, () => {
     ]);
 
     const check = assertPullRequestReleasePostsLive();
+
     await expect(check).rejects.toThrow(`(${INDEX})`);
     await expect(check).rejects.toThrow(`(${PAGE_2_6})`);
     await expect(check).rejects.not.toThrow("Zoonk 2.5");

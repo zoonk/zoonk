@@ -83,6 +83,7 @@ describe("public mock funding views", () => {
   it("shows exact saved funding in Plan and Today and the real upcoming mock item before its week", async () => {
     const { goal, mock, plan } = await setup();
     const planned = await getGoalPlan(goal.id);
+
     expect(planned.status).toBe("ready");
 
     if (planned.status !== "ready") {
@@ -124,6 +125,7 @@ describe("public mock funding views", () => {
     });
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(parsePlanSettings(saved.settings).mockFunding).toStrictEqual(FUNDING);
     expect(planResponseSchema.parse(planned.plan)).toStrictEqual(planned.plan);
 
@@ -185,7 +187,9 @@ describe("public mock funding views", () => {
     });
 
     expect(planned.plan.fundedMocks).toMatchObject([{ id: mock.id, minutes: 165 }]);
+
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(parsePlanSettings(saved.settings).mockFunding).toStrictEqual(FUNDING);
   });
 
@@ -199,6 +203,7 @@ describe("public mock funding views", () => {
     }
 
     expect(today.today).toMatchObject({ mockFunding: null });
+
     const plan = await getGoalPlan(goal.id);
 
     if (plan.status !== "ready") {
@@ -279,6 +284,7 @@ describe("public mock funding views", () => {
     }
 
     expect(before.plan).toMatchObject({ fundedMocks: [] });
+
     setDay("2026-09-30");
     const after = await getGoalPlan(goal.id);
 
@@ -335,6 +341,7 @@ describe("public mock funding views", () => {
 
     const opened = await openTodayView({ goalId: goal.id });
     const refreshed = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(refreshed.version).toBeGreaterThan(plan.version);
 
     const expected = findMockFundingOn({
@@ -377,9 +384,12 @@ describe("public mock funding views", () => {
     const { goal } = await setup();
     const other = await userFixture();
     mockSession(other.id);
+
     await expect(getGoalPlan(goal.id)).resolves.toStrictEqual({ status: "notFound" });
     await expect(getTodayView({ goalId: goal.id })).resolves.toStrictEqual({ status: "notFound" });
+
     mockSession(null);
+
     await expect(getGoalPlan(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
 
     await expect(getTodayView({ goalId: goal.id })).resolves.toStrictEqual({

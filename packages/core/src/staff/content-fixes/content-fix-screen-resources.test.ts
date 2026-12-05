@@ -281,6 +281,7 @@ describe("resources reviewed with a screen list", () => {
     });
 
     expect(invalid).toMatchObject({ message: expect.stringContaining("words[0].word") });
+
     await prisma.mediaAsset.update({ data: { checkOwedAt: null }, where: { id: asset.id } });
     const fix = await proposeFix({ changes: [change], reason: "Show the count." });
     const { key } = await signInApprover();
@@ -336,7 +337,9 @@ describe("resources reviewed with a screen list", () => {
     try {
       const scene = await planFixPicture(need);
       const drawn = await drawFixPicture({ need, scene });
+
       await expect(checkFixPicture({ drawn, need, scene })).resolves.toBe(true);
+
       const result = await storeFixPicture({ drawn, fixId: fix.id, need, scene });
       await recordFixMedia({ fixId: fix.id, key: need.key, result });
 
@@ -440,7 +443,9 @@ describe("resources reviewed with a screen list", () => {
     });
 
     const pending = await listPendingFixMedia(fix.id);
+
     expect(pending).toMatchObject([{ model: "Sentence" }, { model: "AlphabetCard" }]);
+
     mockVoice();
 
     await Promise.all(
@@ -520,6 +525,7 @@ describe("resources reviewed with a screen list", () => {
     };
 
     const reused = await proposeContentFix(input, { check: true });
+
     expect(reused).toMatchObject({ fixes: [{ media: { length: 8 } }], status: "checked" });
 
     await prisma.word.update({ data: { audioUrl: null }, where: { id: shared.id } });

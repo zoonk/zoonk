@@ -47,6 +47,7 @@ describe("staff lesson activities", () => {
     const lessonIds = [randomUUID(), randomUUID()];
 
     const response = await post({ lessonIds });
+
     expect(response.status).toBe(202);
 
     const { job } = (await response.json()) as { job: { id: string } };
@@ -57,10 +58,12 @@ describe("staff lesson activities", () => {
     ]);
 
     const again = await post({ lessonIds });
+
     expect(again.status).toBe(202);
     await expect(again.json()).resolves.toMatchObject({ job: { id: job.id }, status: "joined" });
 
     const busy = await post({ lessonIds: [randomUUID()] });
+
     expect(busy.status).toBe(409);
 
     await expect(busy.json()).resolves.toMatchObject({
@@ -78,6 +81,7 @@ describe("staff lesson activities", () => {
     expect(startedLanes()).toHaveLength(2);
 
     const progress = await read(job.id);
+
     expect(progress.status).toBe(200);
 
     await expect(progress.json()).resolves.toMatchObject({
@@ -89,14 +93,17 @@ describe("staff lesson activities", () => {
 
   it("needs a staff login that can propose, and a valid list of lessons", async () => {
     sendStaffAuthorization();
+
     await expect(post({ lessonIds: [randomUUID()] })).resolves.toMatchObject({ status: 401 });
 
     await signIn([STAFF_READ_SCOPE]);
     const readOnly = await post({ lessonIds: [randomUUID()] });
+
     expect(readOnly.status).toBe(403);
     await expect(readOnly.json()).resolves.toMatchObject({ error: { code: "SCOPE_REQUIRED" } });
 
     await signIn();
+
     await expect(post({ lessonIds: ["not-an-id"] })).resolves.toMatchObject({ status: 400 });
     expect(start).not.toHaveBeenCalled();
   });

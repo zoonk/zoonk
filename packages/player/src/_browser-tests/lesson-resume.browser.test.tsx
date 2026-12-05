@@ -37,6 +37,7 @@ function checkIds(lesson: ReturnType<typeof createLesson>) {
 async function answerRight() {
   await page.getByRole("radio", { name: RIGHT_OPTION }).click();
   await page.getByRole("button", { name: /^Check/u }).click();
+
   await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
 }
 
@@ -53,6 +54,7 @@ describe("coming back to a lesson", () => {
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     await page.getByRole("button", { exact: true, name: "Finish" }).click();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
     expect(adapters.completeLesson).toHaveBeenCalledOnce();
   });
@@ -75,6 +77,7 @@ describe("coming back to a lesson", () => {
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     await page.getByRole("button", { name: /^Check/u }).click();
+
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
     expect(adapters.checkStep).toHaveBeenCalledOnce();
   });
@@ -98,6 +101,7 @@ describe("coming back to a lesson", () => {
     expect(adapters.checkStep).not.toHaveBeenCalled();
 
     await page.getByRole("button", { exact: true, name: "Finish" }).click();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
     await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
     expect(adapters.completeLesson).toHaveBeenCalledOnce();
@@ -122,10 +126,12 @@ describe("coming back to a lesson", () => {
     renderLessonPlayer({ adapters, lesson, resume });
 
     await expect.element(page.getByText("Reading it")).toBeVisible();
+
     await page.getByRole("button", { name: "Previous screen" }).click();
 
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeChecked();
     await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByText("Reading it")).toBeVisible();
@@ -163,10 +169,13 @@ describe("coming back to a lesson", () => {
       renderLessonPlayer({ adapters, lesson, resume: [] });
 
       await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
+
       const main = page.getByRole("main", { name: "Lesson content" }).element();
       main.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "F5" }));
       main.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, ctrlKey: true, key: "r" }));
+
       expect(startLesson).not.toHaveBeenCalled();
+
       await activate();
 
       start.resolve(
@@ -185,6 +194,7 @@ describe("coming back to a lesson", () => {
       await expect.element(page.getByText("Reading it")).not.toBeInTheDocument();
 
       await page.getByRole("button", { name: /^Continue/u }).click();
+
       await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeChecked();
       await expect.element(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
     },
@@ -386,10 +396,14 @@ describe("coming back to a lesson", () => {
     renderLessonPlayer({ adapters, lesson, resume });
 
     await answerRight();
+
     await expect.element(page.getByText(/right in a row/u)).not.toBeInTheDocument();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
     await answerRight();
+
     await expect.element(page.getByText(/right in a row/u)).not.toBeInTheDocument();
+
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
@@ -481,6 +495,7 @@ describe("coming back to a lesson", () => {
 
     await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
     await expect.element(page.getByRole("link", { name: /^Continue/u })).not.toBeInTheDocument();
+
     await userEvent.keyboard("{Enter}");
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
@@ -559,6 +574,7 @@ describe("coming back to a lesson", () => {
 
     try {
       renderLessonPlayer({ adapters, lesson });
+
       await expect.element(page.getByText(QUESTION)).toBeVisible();
 
       vi.setSystemTime(Date.now() + TEN_HOURS_MS);

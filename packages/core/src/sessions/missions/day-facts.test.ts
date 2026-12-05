@@ -113,6 +113,7 @@ describe("build-time mission facts and selection against the real database", () 
     });
 
     const partial = await load(input, blocks.slice(0, 1));
+
     expect(partial.candidates.some((pick) => pick.kind === "finishChapter")).toBe(false);
   });
 
@@ -195,6 +196,7 @@ describe("build-time mission facts and selection against the real database", () 
     ]);
 
     const short = await load(input, [block("review"), block("practice")], 14);
+
     expect(pickMissions(short).map((pick) => pick.kind)).toStrictEqual(["review", "practice"]);
   });
 
@@ -202,6 +204,7 @@ describe("build-time mission facts and selection against the real database", () 
     const input = await fixture();
     await mistakes(input, 5);
     const facts = await load(input, []);
+
     expect(pickMissions(facts)).toStrictEqual([]);
   });
 
@@ -217,6 +220,7 @@ describe("build-time mission facts and selection against the real database", () 
 
     const facts = await load(input, [block("review"), block("learn"), block("practice")]);
     facts.firstSteps = null;
+
     expect(facts.recentPicks).toStrictEqual([["practice"]]);
     expect(pickMissions(facts).at(-1)?.kind).toBe("askBuddy");
   });
@@ -232,6 +236,7 @@ describe("build-time mission facts and selection against the real database", () 
     });
 
     const facts = await load(input, [block("review")]);
+
     expect(facts.candidates.some((pick) => pick.kind === "askBuddy")).toBe(false);
     await expect(prisma.usageRecord.count({ where: { userId: input.userId } })).resolves.toBe(10);
   });
@@ -295,6 +300,7 @@ describe("build-time mission facts and selection against the real database", () 
     });
 
     const facts = await load(input, [block("review")]);
+
     expect(pickMissions(facts)).toStrictEqual([]);
     expect(facts.firstSteps).not.toBeNull();
   });

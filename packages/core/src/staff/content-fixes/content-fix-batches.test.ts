@@ -103,6 +103,7 @@ describe("proposing a batch", () => {
     });
 
     expect(result).toMatchObject({ status: "invalid" });
+
     const message = result.status === "invalid" ? result.message : "";
 
     expect(message).not.toContain("fixes[0]");

@@ -70,6 +70,7 @@ describe("country views", () => {
     });
 
     await updateLearningProfile({ homeCountry: "BR" });
+
     await expect(getGoal(general.id)).resolves.toMatchObject({ goal: { examplesCountry: null } });
   });
 
@@ -92,6 +93,7 @@ describe("country views", () => {
       });
 
       const result = await getGoal(goal.id);
+
       expect(result).toMatchObject({ status: "ready" });
 
       if (result.status !== "ready") {

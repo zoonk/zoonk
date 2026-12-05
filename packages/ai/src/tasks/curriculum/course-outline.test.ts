@@ -120,6 +120,7 @@ function isSent({ name, prompt }: { name: string; prompt: string }): boolean {
 
 async function sendOutline(params: CourseOutlineParams) {
   vi.mocked(generateText).mockRejectedValue(new Error("Only the prompt is checked"));
+
   await expect(generateCourseOutline(params)).rejects.toThrow("Only the prompt is checked");
 
   const [call] = vi.mocked(generateText).mock.calls.map(([options]) => options);

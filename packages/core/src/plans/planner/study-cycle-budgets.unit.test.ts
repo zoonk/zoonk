@@ -46,11 +46,13 @@ describe("a chapter's due lesson through scheduling", () => {
     expect(getReserves({ chosen: [other, lane], date: TODAY }).get(other)).toBe(6);
 
     lane.units = [];
+
     expect(isDue({ date: TODAY, lane })).toBe(false);
   });
 
   it("gives no due priority before the shown day or without a dated lesson", () => {
     const lane = laneFor([lesson("next", fromIsoDate("2026-10-14"))]);
+
     expect(isDue({ date: TODAY, lane })).toBe(false);
     expect(isDue({ date: undefined, lane })).toBe(false);
     expect(isDue({ date: TODAY, lane: laneFor([lesson("undated")]) })).toBe(false);

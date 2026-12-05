@@ -34,6 +34,7 @@ describe("preparing level test-out questions", () => {
     }
 
     const input = { attemptId: opened.test.attemptId, goalId: goal.id, userId: user.id };
+
     expect(opened.test).toMatchObject({ next: null, preparing: true, total: 0 });
     await expect(getLanguageLevelTestOut(input)).resolves.toStrictEqual(opened);
     await expect(start()).resolves.toStrictEqual(opened);

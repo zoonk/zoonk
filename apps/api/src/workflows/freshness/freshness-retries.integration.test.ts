@@ -55,6 +55,7 @@ describe("law change durability", () => {
     vi.mocked(generateSourceChangeNotice).mockRejectedValue(new Error("Gateway timeout"));
 
     const failed = await start(freshnessWorkflow, [{ kind: "source", sourceId: law.id }]);
+
     await expect(failed.returnValue).rejects.toThrow();
 
     vi.mocked(generateSourceChangeNotice).mockResolvedValue(
@@ -62,6 +63,7 @@ describe("law change durability", () => {
     );
 
     const next = await start(freshnessWorkflow, [{ kind: "source", sourceId: law.id }]);
+
     await expect(next.returnValue).resolves.toMatchObject({ status: "checked" });
 
     await expect(
@@ -107,6 +109,7 @@ describe("law change durability", () => {
     );
 
     const run = await start(freshnessWorkflow, [{ kind: "source", sourceId: page.id }]);
+
     await expect(run.returnValue).resolves.toMatchObject({ status: "checked" });
 
     const unreadable = await prisma.source.findUniqueOrThrow({ where: { id: page.id } });

@@ -13,6 +13,7 @@ describe("unit call availability", () => {
     const { renting, user } = await languageGoalFixture();
     mockSession(user.id);
     const result = await getLanguageUnitView({ chapterId: renting.id });
+
     expect(result).toMatchObject({ status: "ready", unit: { conversation: { paused: true } } });
   });
 });

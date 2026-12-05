@@ -30,6 +30,7 @@ describe(toIconFiles, () => {
 
   it("clears a white background a model drew instead of leaving it transparent", async () => {
     const { large } = await toIconFiles(await drawnIcon({ background: "#FFFFFF" }));
+
     await expect(readCorner(large)).resolves.toBe(0);
   });
 
