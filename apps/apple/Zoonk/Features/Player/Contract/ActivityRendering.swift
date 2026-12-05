@@ -31,6 +31,22 @@ struct ActivityCanvasContext {
   }
 }
 
+extension ActivityCheck {
+  /// A numeric check's answer.
+  var numericAnswer: Double? {
+    if case .numeric(_, let answer, _, _, _, _, _) = self { answer } else { nil }
+  }
+}
+
+/// A checked answer, for what its board has to say in Explain.
+struct ActivityChecked {
+  let content: ActivityStepContent
+  let answer: ActivityAnswer?
+  let isCorrect: Bool
+  /// The learner's work on the canvas (code run, pieces placed), when Explain needs it.
+  let work: ActivityWork?
+}
+
 /// A renderer draws the canvas only; the player owns the prompt, the check and the feedback. An
 /// `interaction` check's answer is the canvas's end state: the canvas calls `setAnswer` with it (nil
 /// while it isn't an answer yet).
@@ -48,6 +64,10 @@ struct ActivityRenderer: Sendable {
   let grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)?
   let canAnswer: @Sendable (ActivityStepContent) -> Bool
   let canvas: @MainActor @Sendable (ActivityCanvasContext) -> AnyView
+  /// Main's `explain`: what a check has to say in words, which the board doesn't add under itself
+  /// so nothing on the screen moves. Nil when this check has nothing to say, so the bar offers no
+  /// Explain for it.
+  let explain: @MainActor @Sendable (ActivityChecked) -> AnyView?
 
   init<Fields: Decodable & Sendable, Canvas: View>(
     template: String,
@@ -56,6 +76,7 @@ struct ActivityRenderer: Sendable {
     answersOnCanvas: Bool = false,
     grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)? = nil,
     canAnswer: @escaping @Sendable (Fields) -> Bool = { _ in true },
+    explain: (@MainActor @Sendable (ActivityChecked, Fields) -> AnyView?)? = nil,
     @ViewBuilder canvas: @escaping @MainActor @Sendable (ActivityCanvasContext, Fields) -> Canvas
   ) {
     self.template = template
@@ -65,6 +86,13 @@ struct ActivityRenderer: Sendable {
     self.grade = grade
     self.canAnswer = { content in
       (try? content.fields(as: Fields.self)).map(canAnswer) ?? false
+    }
+    self.explain = { checked in
+      guard let explain, let fields = try? checked.content.fields(as: Fields.self) else {
+        return nil
+      }
+
+      return explain(checked, fields)
     }
     self.canvas = { context in
       guard let fields = try? context.fields(as: Fields.self) else { return AnyView(EmptyView()) }

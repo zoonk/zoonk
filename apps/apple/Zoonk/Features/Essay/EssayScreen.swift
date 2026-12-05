@@ -318,7 +318,7 @@ private struct EssayContent: View {
     ZoonkList {
       Section {
         PageHeader(
-          Text(essay.writing.title), facts: WritingLabels.facts(essay.writing, pacing: essay.pacing)
+          essay.writing.title, facts: WritingLabels.facts(essay.writing, pacing: essay.pacing)
         ) {
           EmptyView()
         }

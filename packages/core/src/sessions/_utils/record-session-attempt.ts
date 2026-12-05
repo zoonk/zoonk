@@ -1,5 +1,6 @@
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { getSessionAttemptTarget } from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import {
   type LearnerAnswer,
@@ -83,7 +84,7 @@ export async function recordSessionAttempt({
         orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
         where: {
           fromLesson: false,
-          itemId: input.itemId,
+          ...getSessionAttemptTarget(payload, input.itemId),
           studySessionId: input.studySessionId,
           userId: input.userId,
         },

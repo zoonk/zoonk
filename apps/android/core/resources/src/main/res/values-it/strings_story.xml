@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "story_answers_right": "a874c6185939ae578fecb693bf4d44ffb28ad7d43b2b5952e56fcd7d9d1b1051",
+  "story_certificate_kind": "7e0eafddce9b6168ea4094b9ed5d1fcca84080ac962c4eac1cd7e873032f11c1",
+  "story_kind_call": "1d5599fd42642ca586f5d0836326d8d9d973b2828c6814530579b86f8322457c",
+  "story_kind_challenge": "99c34fadd6005d32766f3ca356da26959e83bc38be7107120741b06b5f318996",
+  "story_kind_lesson": "5d23286ae07a3a7794f25cc85d6f159389a57fbf6e0e28d6243b49d33f1029ad",
+  "story_kind_mind_maps": "f1c07d3fcbc2313202d75c1fd0259098201fd63e86ba544c3e649ac8d3538cdf",
+  "story_kind_mistakes": "8f40c56505dbfbfcdfe226a0315dc98ce9b75b5cc50522816d83e09cabf591c3",
+  "story_kind_mock": "3d646e43cf9ac04674db2bc3b69511b687945fa967a898d8fff24fda6192ddc2",
+  "story_kind_practice": "02eafd8bcbe3b3b5fa3f619fd25ee0597f74a9ab18b4e0daa56cd0427b8a4c6f",
+  "story_kind_review": "6dba6def2321e07728cbf262d3be0274fce42cdccf6ecfb18cd97a31dbdf63aa",
+  "story_kind_writing": "91d52ef773b31aab5a6d19c29060aad3fad8ad8d1727ab65a71fedc711d40c23",
+  "story_level_brain_power": "ca2dd3a5c071d9c226cd738b2242aa65546f2988df2aaf6e4b83b1a7486d735e",
+  "story_mission_done": "ceccfeca6fbd091a0c4b1837a2f17f93a3106837ecdc6f1c66d6c2e29d90d777",
+  "story_missions_all_done": "175b04d920b8fbeb6af8f146d98fc2e15fd42fd9c62677d906917dfc82b77c22",
+  "story_missions_done": "dd29425738f4f32b0ed813d54ebd04488bca1e8b913b05a18513bc625aa9ab90",
+  "story_mistakes_fixed": "9f986df1d173a13666da22ee0e68b2ac57a48cc589a3c34d8b27603898839fda",
+  "story_practice_complete": "496f7959e02cb3373be86592ff8822ea86d85d3bfc24a9024b00e595690b93c8",
+  "story_review_complete": "90d10017968695ec90924196b93e1040df739f15e66d79e5c9bcc2b3dcfccc50",
+  "story_score": "9d5d8c5f9d5aaa1694939b8b3e9b2ffa74424a1ee1a4cd5790197e2ab5ea8a44",
+  "story_time": "df5fb763a8ade12740a50da1e21b9ce57ce3897ec452d036133df57e177402fe",
+  "story_view": "faef3f7fc29c5a33cee4f0597ffb6411ac6720a0d6e9b3bb9b0853f6ad8e941c",
+  "story_writing_complete": "3836a76043727a727581a69d1bb75f3e9ce451426c3431c4779096896feee29f"
+}
+-->
+<resources>
+    <!-- A screen's title after a finished review of earlier lessons. -->
+    <string name="story_review_complete">Ripasso completato</string>
+    <!-- A screen's title after a finished practice. -->
+    <string name="story_practice_complete">Esercitazione completata</string>
+    <!-- A screen's title after a finished writing task. -->
+    <string name="story_writing_complete">Scrittura completata</string>
+    <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
+    <plurals name="story_answers_right">
+        <item quantity="one">%1$s su %2$s corrette</item>
+        <item quantity="many">%1$s su %2$s corrette</item>
+        <item quantity="other">%1$s su %2$s corrette</item>
+    </plurals>
+    <!-- Under a number: a swipe round's score, its right answers minus its wrong. -->
+    <string name="story_score">Punteggio</string>
+    <!-- Under a duration such as "6 min": how long the task just finished took. -->
+    <string name="story_time">Tempo</string>
+    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <string name="story_level_brain_power">%1$s punti di Potenza Mentale</string>
+    <!-- Under a row of checks: how many mistakes a practice fixed. -->
+    <plurals name="story_mistakes_fixed">
+        <item quantity="one">%d errore corretto</item>
+        <item quantity="many">%d errori corretti</item>
+        <item quantity="other">%d errori corretti</item>
+    </plurals>
+    <!-- A screen's title when a task finished the last of today's missions. -->
+    <string name="story_missions_all_done">Missioni di oggi completate</string>
+    <!-- A story screen's title: the task just finished one mission. -->
+    <string name="story_mission_done">Missione completata</string>
+    <!-- A screen's title when a task finished more than one of today's missions. -->
+    <plurals name="story_missions_done">
+        <item quantity="one">%d missione completata</item>
+        <item quantity="many">%d missioni completate</item>
+        <item quantity="other">%d missioni completate</item>
+    </plurals>
+    <!-- Opens the certificate the learner just earned. -->
+    <string name="story_view">Visualizza</string>
+    <!-- The kind of document, above the learner's name on a drawn certificate. -->
+    <string name="story_certificate_kind">Certificato di completamento</string>
+    <!-- The kind of the day's next stop, as a small chip over its title. -->
+    <string name="story_kind_lesson">Lezione</string>
+    <string name="story_kind_review">Ripassa</string>
+    <string name="story_kind_practice">Esercitazione</string>
+    <string name="story_kind_mistakes">Errori</string>
+    <string name="story_kind_mock">Simulazione d’esame</string>
+    <string name="story_kind_challenge">Sfida</string>
+    <string name="story_kind_writing">Scrittura</string>
+    <string name="story_kind_call">Conversazione</string>
+    <string name="story_kind_mind_maps">Mappe mentali</string>
+</resources>

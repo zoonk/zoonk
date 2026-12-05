@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -129,22 +130,25 @@ private fun PatternTableActivity(props: ActivityProps) {
                     )
                 },
         )
-        if (!props.isChecked && activeRow != null) {
+        // Checked, the endings stay where they were with nothing to press, so the page holds still.
+        if (activeRow != null) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     stringResource(R.string.activities_pattern_which_ending, activeRow.label),
+                    if (props.isChecked) Modifier.reservesRoom() else Modifier,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                 )
                 ActivitySelectGrid(
                     fields.choices,
                     label = stringResource(R.string.activities_pattern_endings, activeRow.label),
                     columns = if (fields.choices.size > SHORT_CHOICES) 4 else 3,
+                    modifier = Modifier.alpha(if (props.isChecked) CHECKED_ALPHA else 1f),
                 ) { choice ->
                     ActivityTile(
-                        picked = filled["$active"] == choice,
+                        picked = !props.isChecked && filled["$active"] == choice,
                         result = null,
                         onClick = { choose(choice) },
-                        enabled = !props.isLocked,
+                        enabled = !props.isLocked && !props.isChecked,
                         role = Role.RadioButton,
                     ) {
                         Text("-$choice", style = MaterialTheme.typography.bodyLarge)
@@ -454,3 +458,5 @@ internal fun tableWidths(
         else -> narrowest.zip(widest) { low, high -> low + ((high - low).toLong() * (room - least) / (most - least)).toInt() }
     }
 }
+
+private const val CHECKED_ALPHA = 0.6f

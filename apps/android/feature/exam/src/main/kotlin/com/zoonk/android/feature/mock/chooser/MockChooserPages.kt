@@ -1,20 +1,16 @@
 package com.zoonk.android.feature.mock.chooser
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -22,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,12 +40,12 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
+import com.zoonk.android.feature.mock.DurationBar
 import com.zoonk.android.feature.mock.MockPreparingNote
 import com.zoonk.android.feature.mock.MockSummaryRow
 import com.zoonk.android.feature.plan.WhileShown
@@ -59,14 +56,21 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DetailPage
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.android.ui.theme.balanced
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockOption
 import com.zoonk.api.models.MockOptionSectionsInner
@@ -88,9 +92,13 @@ internal fun PracticeChooser(
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val refusal by viewModel.refusal.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
-    // Nothing is picked as the page opens, so a first tap on Start can't begin an hours-long exam.
-    var picked by rememberSaveable { mutableStateOf<String?>(null) }
     val options = view.options.filterNot { it.kind == MockOption.Kind.UNKNOWN_DEFAULT_OPEN_API }
+    // The shortest whole-exam size is picked as the page opens, so Start is never a dead end.
+    var picked by rememberSaveable {
+        mutableStateOf(
+            (options.firstOrNull { it.kind == MockOption.Kind.HALF } ?: options.firstOrNull())?.key,
+        )
+    }
     val option = options.firstOrNull { it.key == picked }
     val severalDays = options.count { it.kind == MockOption.Kind.FULL } > 1
     val open = view.access == MockOptions.Access.OPEN
@@ -99,8 +107,9 @@ internal fun PracticeChooser(
     val leads = { it: MockOption ->
         if (tests > 1) it.kind != MockOption.Kind.HALF && it.kind != MockOption.Kind.AREA else it.kind != MockOption.Kind.AREA
     }
+    val longest = options.maxOfOrNull { it.minutes } ?: 0L
     val examChoices = practiceChoices(options.filter(leads), severalDays, tests, refusal = refusal)
-    val subjectChoices = practiceChoices(options.filterNot(leads), severalDays, tests, objectiveTitled = tests > 1, refusal = refusal)
+    val subjectChoices = practiceChoices(options.filterNot(leads), severalDays, 0, refusal = refusal)
     val blocked = option?.hasWrittenTest() == true && refusal is MockStartOutcome.GradesUsed
     val pickedChoice = option?.let { pendingChoice(it, refusal) }
     val examTitle =
@@ -233,12 +242,12 @@ internal fun PracticeChooser(
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (subjectChoices.isNotEmpty() || tests > 1) SectionHeader(examTitle)
-                    ChoiceRows(examChoices, picked, onEnter = mainAction) { picked = it }
+                    ChoiceRows(examChoices, picked, longest, onEnter = mainAction) { picked = it }
                 }
                 if (subjectChoices.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         SectionHeader(restTitle)
-                        ChoiceRows(subjectChoices, picked, onEnter = mainAction) { picked = it }
+                        ChoiceRows(subjectChoices, picked, longest, onEnter = mainAction) { picked = it }
                     }
                 }
             }
@@ -333,7 +342,8 @@ internal data class RowChoice(
     val key: String,
     val label: String,
     val description: String?,
-    val trailing: String,
+    val questions: String,
+    val minutes: Long,
     /** Why the choice can't be taken now, under its description. */
     val note: String? = null,
 )
@@ -343,115 +353,104 @@ private fun practiceChoices(
     options: List<MockOption>,
     severalDays: Boolean,
     tests: Int,
-    /** The group's title already says its options hold objective questions only. */
-    objectiveTitled: Boolean = false,
     refusal: MockStartOutcome?,
 ): List<RowChoice> =
-    options.map {
+    options.map { option ->
+        // An exam taken as one test reads its options as it always did; its sections say nothing new.
+        val shown = if (tests > 1) option else option.copy(sections = null)
         RowChoice(
-            key = it.key,
-            label = mockOptionName(it, severalDays, tests),
-            description = if (objectiveTitled) null else mockOptionDetail(it, severalDays),
-            trailing = mockOptionSize(it),
-            note = rowLimit(it, refusal),
+            key = option.key,
+            label = mockOptionName(shown, severalDays, tests),
+            description = listOfNotNull(mockOptionDetail(shown, severalDays), optionSubjects(option)).joinToString(" · ").ifEmpty { null },
+            questions = mockOptionQuestions(option),
+            minutes = option.minutes,
+            note = rowLimit(option, refusal),
         )
     }
 
-/** Main's `ChoiceRows`: one pick of a few, its size at the end, or under its words where the row is narrow. */
+/** Main's `useOptionSubjects`: the subjects an option asks, in words, for the line under its name. */
+@Composable
+private fun optionSubjects(option: MockOption): String? {
+    val areas = if (option.kind == MockOption.Kind.AREA) emptyList() else option.areas
+    // The written part's own name repeats the areas, and a written option's label already says it's the essay.
+    val written = option.written.isNotEmpty() || option.kind == MockOption.Kind.WRITTEN
+    val essay = stringResource(R.string.mock_chooser_an_essay).takeIf { written && option.kind != MockOption.Kind.WRITTEN }
+    return formatList(areas + listOfNotNull(essay), currentLocale()).ifEmpty { null }
+}
+
+/** Main's `ChoiceRows`: one pick of a few, each with its name over its length, its size at the end. */
 @Composable
 private fun ChoiceRows(
     choices: List<RowChoice>,
     picked: String?,
+    longest: Long,
     onEnter: () -> Unit,
     onPick: (String) -> Unit,
 ) {
-    BoxWithConstraints {
-        val stacked = maxWidth < STACK_BELOW
-        // A pick is a radio, which main lets Enter pass to the screen's Start; the arrows move it.
-        Column(Modifier.selectableGroup().onPreviewKeyEvent { event -> enterTakes(event, onEnter) }) {
-            choices.forEachIndexed { index, choice ->
-                if (index > 0) HorizontalDivider()
-                ChoiceRow(choice, selected = choice.key == picked, stacked = stacked) { onPick(choice.key) }
-            }
+    // A pick is a radio, which main lets Enter pass to the screen's Start; the arrows move it.
+    Column(Modifier.bleed(LIST_ITEM_INSET).selectableGroup().onPreviewKeyEvent { event -> enterTakes(event, onEnter) }) {
+        choices.forEachIndexed { index, choice ->
+            if (index > 0) ListDivider(besideHighlight = choice.key == picked || choices[index - 1].key == picked)
+            ChoiceRow(choice, selected = choice.key == picked, longest = longest) { onPick(choice.key) }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChoiceRow(
     choice: RowChoice,
     selected: Boolean,
-    stacked: Boolean,
+    longest: Long,
     onClick: () -> Unit,
 ) {
-    val labelStyle = MaterialTheme.typography.bodyLarge.balanced()
-    // A one-line choice sits in the middle of its row's height; a longer one starts at the top.
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .onFocusChanged { if (it.isFocused && !selected) onClick() }
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(vertical = 12.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        ChoiceRowContent(choice, selected, stacked, labelStyle)
+    // At large text the counts move under the bar, so the name keeps its whole words.
+    val stacked = LocalDensity.current.fontScale >= STACK_SCALE
+    val dataStyle = MaterialTheme.zoonkType.data.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize)
+    val interaction = remember { MutableInteractionSource() }
+    val size: @Composable () -> Unit = {
+        Text(choice.questions, style = dataStyle)
+        Text(minutesText(choice.minutes), style = dataStyle)
     }
-}
 
-@Composable
-private fun ChoiceRowContent(
-    choice: RowChoice,
-    selected: Boolean,
-    stacked: Boolean,
-    labelStyle: TextStyle,
-) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Column(Modifier.weight(1f).alignByBaseline(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(choice.label, style = labelStyle)
-            choice.description?.let {
-                Text(
-                    it,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
+    ListRow(
+        headline = {
+            Text(choice.label, style = MaterialTheme.typography.bodyLarge.balanced())
+        },
+        modifier =
+            Modifier
+                .onFocusChanged { if (it.isFocused && !selected) onClick() }
+                .selectable(
+                    selected = selected,
+                    interactionSource = interaction,
+                    indication = null,
+                    role = Role.RadioButton,
+                    onClick = onClick,
+                ),
+        interactionSource = interaction,
+        highlighted = selected,
+        highlightColor = MaterialTheme.zoonk.selectedTint,
+        supporting = {
+            DurationBar(choice.minutes, longest, Modifier.padding(top = 8.dp, bottom = 2.dp))
+            if (stacked) size()
+            choice.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             choice.note?.let {
-                Text(
-                    it,
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
             }
-            if (stacked) ChoiceSize(choice, MaterialTheme.typography.bodySmall)
-        }
-        if (!stacked) ChoiceSize(choice, MaterialTheme.typography.labelMedium, Modifier.alignByBaseline())
-        // The radio stands at the row's end, beside the label's first line however many lines follow.
-        Box(Modifier.height(with(LocalDensity.current) { labelStyle.lineHeight.toDp() }), contentAlignment = Alignment.Center) {
-            RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk())
-        }
-    }
-}
-
-@Composable
-private fun ChoiceSize(
-    choice: RowChoice,
-    style: TextStyle,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        choice.trailing,
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.zoonkType.data.copy(fontSize = style.fontSize, lineHeight = style.lineHeight),
+        },
+        meta =
+            if (stacked) {
+                null
+            } else {
+                (
+                    {
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) { size() }
+                    }
+                )
+            },
+        trailing = { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk()) },
     )
 }
 
-private val STACK_BELOW = 480.dp
-
 private val READ_AGAIN = 15.seconds
+private const val STACK_SCALE = 1.5f

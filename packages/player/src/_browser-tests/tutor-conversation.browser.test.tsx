@@ -81,7 +81,7 @@ function renderConversation({
       draft={draft}
       goalId="01a11014-0000-7000-8000-00000000000a"
       greeting="Hi! I'm Zu."
-      identity={{ avatar: null, figure: null, name: "Zu" }}
+      identity={{ avatar: null, buddy: null, figure: null, name: "Zu" }}
       onAnswered={onAnswered}
       onAsked={onAsked}
       placeholder="Message Zu"

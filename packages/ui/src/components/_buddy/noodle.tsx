@@ -67,13 +67,15 @@ export function NoodleBody({ face, uid, view }: BuddyBodyProps) {
               </>
             )}
           </g>
-          <g fill="none" opacity=".8" stroke="#e0598a" strokeLinecap="round" strokeWidth="3">
-            <path d="M47 27 q6 -7 13 -1" />
-            <path d="M65 22 q7 -5 13 2" />
-            <path d="M28 46 q5 -6 11 -2" />
-            <path d="M82 44 q6 -4 11 2" />
-            <path d="M58 40 q3 -4 7 -2" />
-          </g>
+          <Part name="folds" pivot={[60, 36]}>
+            <g fill="none" opacity=".8" stroke="#e0598a" strokeLinecap="round" strokeWidth="3">
+              <path d="M47 27 q6 -7 13 -1" />
+              <path d="M65 22 q7 -5 13 2" />
+              <path d="M28 46 q5 -6 11 -2" />
+              <path d="M82 44 q6 -4 11 2" />
+              <path d="M58 40 q3 -4 7 -2" />
+            </g>
+          </Part>
           <ellipse
             cx="44"
             cy="30"

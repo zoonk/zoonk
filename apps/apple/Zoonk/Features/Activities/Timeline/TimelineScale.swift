@@ -69,6 +69,17 @@ enum TimelineScale {
     var year: Int
   }
 
+  /// A held order answer placed back on the line: each event at the real year of the place the
+  /// learner gave it, so the board shows the order they answered.
+  static func restoredPlacements(_ fields: TimelineFields, answer: ActivityAnswer?) -> [Placement] {
+    guard answer?.kind == "order", let ids = answer?.ids, ids.count == fields.events.count else {
+      return []
+    }
+
+    let years = fields.events.map(\.year).sorted()
+    return zip(ids, years).map { Placement(id: $0, year: $1) }
+  }
+
   /// Positions a year can take: about a hundred along the axis, in round steps.
   private static let steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000]
 

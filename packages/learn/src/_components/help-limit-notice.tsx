@@ -1,7 +1,6 @@
 "use client";
 
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import {
@@ -13,15 +12,13 @@ import {
   useMapLessonsWords,
   useOpeningDay,
 } from "./comes-back-words";
-import { CreateAccountLink } from "./create-account-link";
+import { LimitNoticeBody, needsAccount } from "./limit-notice-body";
+import { type Allowance } from "./limit-row";
+import { useLimitLabels } from "./limit-row-words";
 import { useSlowDownWords } from "./slow-down-words";
-import {
-  GateWords,
-  SignUpMainAction,
-  SubscribeAction,
-  SubscribeMainAction,
-} from "./subscribe-gate";
+import { GateWords, SignUpMainAction, SubscribeMainAction } from "./subscribe-gate";
 
+export { hasWayOn, LimitMainLink, needsAccount } from "./limit-notice-body";
 export { slowDownEnd, timedSlowDown } from "./slow-down-words";
 
 /**
@@ -121,11 +118,15 @@ export type CallLimit = {
 
 type LimitLink = (props: { children: ReactNode; className?: string; href: string }) => ReactNode;
 
-type LimitNoticeProps = {
+export type LimitNoticeProps = {
   /** `lg` where the way on takes the place of a large action, such as Run, at that action's size. */
   actionSize?: "lg" | "sm";
+  /** How many the plan gives and how many are left, drawn as cells where the screen knows it. */
+  allowance?: Allowance | null;
   className?: string;
   linkComponent: LimitLink;
+  /** What's limited, drawn, where a lock would say less (the paperclip for uploads). */
+  mark?: ReactNode;
   routes: { signUp: string; upgrade: string };
 };
 
@@ -135,6 +136,8 @@ type LimitNoticeProps = {
  * hears in place of a `line` that counts down, so it isn't read again every second.
  */
 export type LimitWords = {
+  /** What's limited in a word or two ("Messages"), for the limit's row. */
+  label?: string;
   line?: string;
   opened?: boolean;
   provisional?: boolean;
@@ -149,61 +152,6 @@ export type NoticeLimit =
   | { status: "signUpRequired" | "slowDown" }
   | { ceiling?: boolean; status: "limitReached"; tier: EntitlementTier };
 
-export function needsAccount(limit: NoticeLimit): boolean {
-  return (
-    limit.status === "signUpRequired" || (limit.status === "limitReached" && limit.tier === "guest")
-  );
-}
-
-export function hasWayOn(limit: NoticeLimit): boolean {
-  return needsAccount(limit) || subscribingLifts(limit);
-}
-
-function toWayOn({
-  actionSize,
-  limit,
-  linkComponent,
-  routes,
-}: Omit<LimitNoticeProps, "className"> & { limit: NoticeLimit }): ReactNode {
-  if (needsAccount(limit)) {
-    return <CreateAccountLink href={routes.signUp} size={actionSize} />;
-  }
-
-  return subscribingLifts(limit) ? (
-    <SubscribeAction href={routes.upgrade} link={linkComponent} size={actionSize} />
-  ) : null;
-}
-
-function LimitNoticeBody({
-  action,
-  actionSize,
-  className,
-  limit,
-  linkComponent,
-  routes,
-  words,
-}: LimitNoticeProps & { action?: ReactNode; limit: NoticeLimit; words: LimitWords }) {
-  const wayOn = words.opened ? null : toWayOn({ actionSize, limit, linkComponent, routes });
-
-  return (
-    <div className={cn("flex flex-col items-start gap-2", className)}>
-      <GateWords
-        line={words.line}
-        provisional={words.provisional}
-        said={words.said}
-        title={words.title}
-      />
-
-      {(wayOn || action) && (
-        <div className="flex flex-wrap gap-2">
-          {wayOn}
-          {action}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function toCapLimit(limit: CallLimit): HelpLimit {
   return limit.period === "rolling30Days"
     ? {
@@ -215,7 +163,14 @@ function toCapLimit(limit: CallLimit): HelpLimit {
     : { period: limit.period, status: "limitReached", tier: limit.tier };
 }
 
-type CapTitles = { day: string; guest: string; rolling: string };
+/** `label` is what's limited in a word or two, on the limit's row; `rollingLabel` where a monthly cap is called something else. */
+type CapTitles = {
+  day: string;
+  guest: string;
+  label: string;
+  rolling: string;
+  rollingLabel?: string;
+};
 
 /**
  * Every cap reads the same way: what ran out as the title and when more comes back as the line. A
@@ -242,32 +197,59 @@ function useCapWords(limit: HelpLimit, titles: CapTitles): LimitWords {
     return { line: comesBack.line, opened: true };
   }
 
-  return { ...comesBack, title: isRollingCap(limit) ? titles.rolling : titles.day };
+  return {
+    ...comesBack,
+    label: isRollingCap(limit) ? (titles.rollingLabel ?? titles.label) : titles.label,
+    title: isRollingCap(limit) ? titles.rolling : titles.day,
+  };
 }
 
 function useHelpTitles(kind: HelpKind | undefined): CapTitles {
   const t = useExtracted();
+  const labels = useLimitLabels();
   const guest = t("That's all you can try without an account");
 
   switch (kind) {
     case "messages":
-      return { day: t("No more messages today"), guest, rolling: t("You've used your messages") };
+      return {
+        day: t("No more messages today"),
+        guest,
+        label: labels.messages,
+        rolling: t("You've used your messages"),
+      };
     case "explanations":
       return {
         day: t("No more explanations today"),
         guest,
+        label: labels.explanations,
         rolling: t("You've used your explanations"),
       };
     case "questions":
-      return { day: t("No more questions today"), guest, rolling: t("You've used your questions") };
+      return {
+        day: t("No more questions today"),
+        guest,
+        label: labels.questions,
+        rolling: t("You've used your questions"),
+      };
     case "runs":
-      return { day: t("No more code runs today"), guest, rolling: t("You've used your code runs") };
+      return {
+        day: t("No more code runs today"),
+        guest,
+        label: labels.runs,
+        rolling: t("You've used your code runs"),
+      };
     case "uploads":
-      return { day: t("No more material today"), guest, rolling: t("You've used your uploads") };
+      return {
+        day: t("No more material today"),
+        guest,
+        label: labels.uploads,
+        rolling: t("You've used your uploads"),
+      };
     case undefined:
       return {
         day: t("You've reached today's limit"),
         guest,
+        label: labels.limit,
         rolling: t("You've reached your limit"),
       };
     default:
@@ -289,11 +271,14 @@ export function useFreeLessonReady(limit: LessonLimit): boolean {
 export function useLessonLimitWords(limit: LessonLimit): LimitWords {
   const t = useExtracted();
   const ready = useFreeLessonReady(limit);
+  const labels = useLimitLabels();
 
   const words = useCapWords(limit, {
     day: t("No more new lessons today"),
     guest: t("No more lessons without an account"),
+    label: labels.newLessons,
     rolling: t("You've used your free lessons"),
+    rollingLabel: labels.freeLessons,
   });
 
   return ready ? { opened: true, title: t("Your next free lesson is ready") } : words;
@@ -304,10 +289,12 @@ function useMindMapRefusalWords(limit: MindMapLimit): LimitWords {
   const help = useHelpLimitWords(limit);
   const lesson = useLessonLimitWords(limit);
   const mapLessons = useMapLessonsWords(limit);
+  const labels = useLimitLabels();
 
   const maps = useCapWords(limit, {
     day: t("No more new mind maps today"),
     guest: t("No more mind maps without an account"),
+    label: labels.maps,
     rolling: t("You've used your mind maps"),
   });
 
@@ -324,6 +311,7 @@ function useMindMapRefusalWords(limit: MindMapLimit): LimitWords {
 
 function useOutlineLimitWords(limit: OutlineLimit): LimitWords {
   const t = useExtracted();
+  const labels = useLimitLabels();
 
   return useCapWords(limit, {
     day: t({
@@ -336,6 +324,7 @@ function useOutlineLimitWords(limit: OutlineLimit): LimitWords {
         "Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons.",
       message: "No more early lessons without an account",
     }),
+    label: labels.earlyLessons,
     rolling: t({
       description:
         "Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons.",
@@ -398,8 +387,15 @@ export function CallLimitNotice({
   title,
   ...props
 }: LimitNoticeProps & { limit: CallLimit; title?: string }) {
+  const labels = useLimitLabels();
   const reached = toCapLimit(limit);
   const comesBack = useComesBackLine(reached);
 
-  return <LimitNoticeBody {...props} limit={reached} words={{ ...comesBack, title }} />;
+  return (
+    <LimitNoticeBody
+      {...props}
+      limit={reached}
+      words={{ ...comesBack, label: labels.callTime, title }}
+    />
+  );
 }

@@ -20,6 +20,7 @@ private enum RhythmDeviceDelay {
 private struct RhythmTapperCanvas: View {
   @AppStorage(RhythmDeviceDelay.key) private var storedDelay: String?
   @State private var audio = MusicAudio()
+  @State private var run = RhythmRun()
   @ActivityState("isCalibrating") private var isCalibrating = false
 
   let fields: RhythmTapperFields
@@ -31,7 +32,9 @@ private struct RhythmTapperCanvas: View {
 
   var body: some View {
     MusicCanvas(audio: audio) {
-      if !isChecked, storedDelay == nil || isCalibrating {
+      if !isChecked,
+        isCalibrating || (storedDelay == nil && context.answer?.tapTimesMs == nil && !run.isRunning)
+      {
         RhythmCalibrationView(audio: audio) { delayMs in
           storedDelay = String(Int(delayMs))
           isCalibrating = false
@@ -41,7 +44,7 @@ private struct RhythmTapperCanvas: View {
         }
       } else {
         RhythmRunView(
-          fields: fields, context: context, audio: audio,
+          fields: fields, context: context, audio: audio, run: run,
           deviceDelayMs: storedDelay.flatMap(Double.init)
         ) {
           context.setAnswer(nil)
@@ -54,11 +57,10 @@ private struct RhythmTapperCanvas: View {
 }
 
 private struct RhythmRunView: View {
-  @State private var run = RhythmRun()
-
   let fields: RhythmTapperFields
   let context: ActivityCanvasContext
   let audio: MusicAudio
+  let run: RhythmRun
   let deviceDelayMs: Double?
   let onCalibrate: () -> Void
 
@@ -74,8 +76,8 @@ private struct RhythmRunView: View {
       let taps = phase == .idle || phase == .done ? answeredTaps : nil
       let results = taps.map {
         Rhythm.results(
-          beatMs: fields.beatMs, deviceDelayMs: deviceDelayMs, expectedMs: fields.tapTimesMs,
-          tapsMs: $0, toleranceMs: Double(fields.toleranceMs))
+          beatMs: fields.beatMs, deviceDelayMs: context.answer?.deviceDelayMs,
+          expectedMs: fields.tapTimesMs, tapsMs: $0, toleranceMs: Double(fields.toleranceMs))
       }
 
       VStack(alignment: .leading, spacing: 16) {
@@ -88,29 +90,45 @@ private struct RhythmRunView: View {
           fields: fields, position: run.position(at: now, patternLength: fields.pattern.count),
           results: results?.hits)
 
-        if !isChecked {
+        // The count sits under the grid in room held from the start, so a try or a check adds it
+        // without moving anything.
+        Group {
+          if let results {
+            RhythmFeedback(hits: results.hits, extraTaps: results.extraTaps)
+          } else {
+            RhythmFeedback(hits: placeholderHits, extraTaps: 0)
+              .opacity(0)
+              .accessibilityHidden(true)
+          }
+        }
+
+        // Checked, the pad and the controls keep their room.
+        Group {
           RhythmTapPad(
             isActive: phase == .countIn || phase == .tapping, isCountingIn: phase == .countIn
           ) { time in
             run.tap(at: time, fields: fields)
           }
-        }
 
-        if !isChecked, !run.isRunning {
           RhythmControls(hasTried: taps != nil, onCalibrate: onCalibrate) {
             run.start(.listen, fields: fields, audio: audio) { _ in }
           } onStart: {
-            context.setAnswer(nil)
             run.start(.tap, fields: fields, audio: audio) { taps in
               context.setAnswer(
                 taps.isEmpty ? nil : .rhythm(tapTimesMs: taps, deviceDelayMs: deviceDelayMs))
             }
-          }
-        }
 
-        if let results {
-          RhythmFeedback(hits: results.hits, extraTaps: results.extraTaps)
+            if run.isRunning {
+              context.setAnswer(nil)
+            }
+          }
+          .opacity(run.isRunning ? 0 : 1)
+          .disabled(run.isRunning)
+          .accessibilityHidden(run.isRunning)
         }
+        .opacity(isChecked ? 0 : 1)
+        .disabled(isChecked)
+        .accessibilityHidden(isChecked)
       }
       .announcesStatus(
         results.map {
@@ -121,6 +139,14 @@ private struct RhythmRunView: View {
       audio.onInterruption = { run.reset() }
     }
     .onDisappear { run.reset() }
+  }
+
+  /// A try's count with every tap missed: the room the count holds before there's a try.
+  private var placeholderHits: [Rhythm.HitResult] {
+    Rhythm.results(
+      beatMs: fields.beatMs, deviceDelayMs: nil, expectedMs: fields.tapTimesMs, tapsMs: [],
+      toleranceMs: Double(fields.toleranceMs)
+    ).hits
   }
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { LineMarker } from "@zoonk/ui/components/line-marker";
-import { CalendarClockIcon } from "lucide-react";
+import { CalendarClockIcon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { daysBetween } from "../_utils/iso-date";
 import { useChallengeScreen } from "./challenge-context";
@@ -50,7 +50,7 @@ function LessonsFirstLine() {
   const t = useExtracted();
 
   return (
-    <StatusLine icon={<CalendarClockIcon className="size-4" />}>
+    <StatusLine icon={<LockIcon className="size-4" />}>
       {t("Opens when you finish the lessons before it")}
     </StatusLine>
   );

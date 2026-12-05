@@ -70,10 +70,7 @@ enum AppTab: Hashable {
     case .plan:
       LocalizedStringResource(
         "Plan", table: "Navigation", comment: "Tab for the learner's plan toward their goal")
-    case .buddy:
-      LocalizedStringResource(
-        "Buddy", table: "Navigation",
-        comment: "Tab for the learner's study buddy, used until the buddy's name is known")
+    case .buddy: BuddyKind.zuName
     case .search:
       LocalizedStringResource(
         "Search", table: "Navigation", comment: "Tab for searching the plan and the catalog")
@@ -128,7 +125,7 @@ enum AppTab: Hashable {
     case .exam: "graduationcap"
     case .speaking: "mic"
     case .mindMaps: "point.3.connected.trianglepath.dotted"
-    case .mockExam: "doc.text.magnifyingglass"
+    case .mockExam: "timer"
     case .statistics: "chart.bar"
     case .stats(.level): "medal"
     case .stats(.energy): "bolt"

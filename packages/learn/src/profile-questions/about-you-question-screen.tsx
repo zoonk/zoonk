@@ -21,26 +21,54 @@ import {
 } from "../_components/page";
 import { CLEAR_OF_PINNED_ACTIONS_CLASS } from "../_components/pinned-actions";
 import { useChangeSaveFailed } from "../_components/save-error";
-import { toProfileDraft, toProfileInput, toSentDraft } from "./profile-draft";
+import { type ProfileQuestion, toProfileDraft, toProfileInput, toSentDraft } from "./profile-draft";
 import { ProfileQuestionBody } from "./profile-question-body";
 import { useProfileQuestionDescription, useProfileQuestionTitle } from "./profile-question-copy";
 
 const QUESTION_COLUMN_CLASS = "flex flex-col gap-6";
 
-/** Sized to a one-line title and description, the length most questions have. */
-export function AboutYouQuestionSkeleton() {
+/** The question's own title and description: fixed words, so they show before the answer loads. */
+function QuestionHeader({ question }: { question: ProfileQuestion }) {
+  const title = useProfileQuestionTitle(question);
+  const description = useProfileQuestionDescription(question, "settings");
+
+  return (
+    <PageHeader>
+      <PageHeaderContent className={SECTION_SUBPAGE_HEADER_CLASS}>
+        <PageTitle className={cn(SECTION_SUBPAGE_TITLE_CLASS, "outline-none")} tabIndex={-1}>
+          {title}
+        </PageTitle>
+        {description && <PageSubtitle>{description}</PageSubtitle>}
+      </PageHeaderContent>
+    </PageHeader>
+  );
+}
+
+/**
+ * The question's real header over a block for its answers, so nothing above the answers moves
+ * when they load. Without `question`, bars sized to a one-line title and description.
+ */
+export function AboutYouQuestionSkeleton({
+  question = null,
+}: {
+  question?: ProfileQuestion | null;
+}) {
   return (
     <div className={QUESTION_COLUMN_CLASS}>
-      <PageHeader>
-        <PageHeaderContent className={cn("flex-1", SECTION_SUBPAGE_HEADER_CLASS)}>
-          <div className={cn("text-title", SECTION_SUBPAGE_TITLE_CLASS)}>
-            <Skeleton className="h-lh w-3/4" />
-          </div>
-          <PageSubtitle>
-            <Skeleton className="h-5 w-full" />
-          </PageSubtitle>
-        </PageHeaderContent>
-      </PageHeader>
+      {question ? (
+        <QuestionHeader question={question} />
+      ) : (
+        <PageHeader>
+          <PageHeaderContent className={cn("flex-1", SECTION_SUBPAGE_HEADER_CLASS)}>
+            <div className={cn("text-title", SECTION_SUBPAGE_TITLE_CLASS)}>
+              <Skeleton className="h-lh w-3/4" />
+            </div>
+            <PageSubtitle>
+              <Skeleton className="h-5 w-full" />
+            </PageSubtitle>
+          </PageHeaderContent>
+        </PageHeader>
+      )}
 
       <Skeleton className="h-64 rounded-lg" />
     </div>
@@ -59,7 +87,6 @@ export function AboutYouQuestionScreen({
 }) {
   const t = useExtracted();
   const title = useProfileQuestionTitle(question.id);
-  const description = useProfileQuestionDescription(question.id, "settings");
   const [draft, setDraft] = useState(() => toProfileDraft(question));
   const saveFailed = useChangeSaveFailed();
   const [isPending, startTransition] = useTransition();
@@ -91,14 +118,7 @@ export function AboutYouQuestionScreen({
           });
         }}
       >
-        <PageHeader>
-          <PageHeaderContent className={SECTION_SUBPAGE_HEADER_CLASS}>
-            <PageTitle className={cn(SECTION_SUBPAGE_TITLE_CLASS, "outline-none")} tabIndex={-1}>
-              {title}
-            </PageTitle>
-            {description && <PageSubtitle>{description}</PageSubtitle>}
-          </PageHeaderContent>
-        </PageHeader>
+        <QuestionHeader question={question.id} />
 
         <ProfileQuestionBody
           draft={draft}

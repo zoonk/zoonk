@@ -3,7 +3,6 @@
 import { useExtracted } from "next-intl";
 import { CategorizeGroupList } from "./categorize-group";
 import { type Placements, misplacedItems } from "./categorize-placements";
-import { CategorizeResults } from "./categorize-results";
 import { CategorizeMoveRow, CategorizeResultRow } from "./categorize-row";
 
 type Item = { groupId: string; id: string; text: string; why: string };
@@ -61,13 +60,16 @@ export function CategorizeSorted({
               {cards.map((item) =>
                 checkedPairs ? (
                   <CategorizeResultRow
+                    groups={groups}
                     isRight={checkedPairs[item.id] === group.id}
                     key={item.id}
+                    rightGroupId={checkedPairs[item.id] ?? item.groupId}
                     text={item.text}
                   />
                 ) : (
                   <CategorizeMoveRow
                     groupId={group.id}
+                    groups={groups}
                     id={rowId(item.id)}
                     itemId={item.id}
                     key={item.id}
@@ -81,10 +83,6 @@ export function CategorizeSorted({
           );
         })}
       </div>
-
-      {checkedPairs && misplaced.length > 0 && (
-        <CategorizeResults groups={groups} misplaced={misplaced} pairs={checkedPairs} />
-      )}
     </>
   );
 }

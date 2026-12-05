@@ -64,9 +64,7 @@ class BuddyChangesTest {
         val cache = AppCache(FakeSession(AuthenticatedSession("ana", "token-a", "local-a")), scope)
         val vm =
             BuddyViewModel(
-                BuddyStore(NoStatusApi, cache, { "UTC" }, cache.resource(Audience.SignedIn) { learnerSummary() }, scope),
                 LearningProfileStore(ProfileApi(held, fails), cache),
-                StudyOpener(FakeStudyApi(), { _, _ -> error("Not used") }, cache, { "UTC" }),
                 tutorStore(FakeTutorApi(), cache, FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))),
                 SavedStateHandle(),
             )
@@ -102,13 +100,6 @@ class BuddyChangesTest {
         } finally {
             scope.cancel()
         }
-    }
-
-    private object NoStatusApi : BuddyApi {
-        override suspend fun status(
-            session: AuthenticatedSession,
-            timeZone: String,
-        ): BuddyStatus = error("Not used")
     }
 
     private class ProfileApi(

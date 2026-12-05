@@ -17,6 +17,7 @@ import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationReviews
+import com.zoonk.api.models.PronunciationReviewsNextDay
 import com.zoonk.api.models.PronunciationRoundResult
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -40,6 +41,8 @@ sealed interface RoundStep {
 class PronunciationRound(
     val language: String,
     val sentences: List<ReviewSentence>,
+    /** With no sentence due: the learner's next day words come back, and how many. */
+    val nextDay: PronunciationReviewsNextDay? = null,
     private val answer: suspend (reviewId: String, roundId: String, VoiceRecording) -> GradeOutcome<PronunciationAnswerGrade>,
     private val complete: suspend (roundId: String) -> MutationResult<PronunciationRoundResult>,
 ) {
@@ -206,6 +209,7 @@ class PronunciationViewModel(
             PronunciationRound(
                 language = reviews?.language.orEmpty(),
                 sentences = reviews?.sentences.orEmpty(),
+                nextDay = reviews?.nextDay,
                 answer = { reviewId, roundId, recording -> store.answer(reviewId, goalId, roundId, recording) },
                 complete = { roundId -> store.finish(roundId, goalId) },
             )

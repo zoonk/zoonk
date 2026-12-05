@@ -108,51 +108,61 @@ private struct ChanceSimulationView: View {
           Text(verbatim: runsLabel).typeStyle(.note).foregroundStyle(.mutedForeground)
           ChartsCaption(fields.hitLabel)
 
-          if isRunning, let guess {
-            Text(
-              "Your guess: \(percentText(guess))", tableName: "ActivitiesCharts",
-              comment: "The learner's guess next to a simulation"
-            )
-            .typeStyle(.note.weight(.medium))
-          }
+          // Held from the start, so the guess the learner picks shows without moving anything.
+          Text(
+            "Your guess: \(percentText(guess ?? 0))", tableName: "ActivitiesCharts",
+            comment: "The learner's guess next to a simulation"
+          )
+          .typeStyle(.note.weight(.medium))
+          .opacity(guess == nil ? 0 : 1)
+          .accessibilityHidden(guess == nil)
         }
 
         Spacer()
 
-        if isRunning {
-          ChartsReadout(text: percentText(share))
-            .accessibilityHidden(true)
+        ChartsReadout(text: percentText(share))
+          .opacity(isRunning ? 1 : 0)
+          .accessibilityHidden(true)
+      }
+
+      // The chart's room is held under the hint, so the check runs it where the hint was.
+      ZStack {
+        Group {
+          if case .sharedBirthday = fields.model {
+            runningShareChart(hits: hits)
+          } else {
+            histogram(all: outcomes, shown: shown)
+          }
+        }
+        .opacity(isRunning ? 1 : 0)
+        .accessibilityHidden(!isRunning)
+
+        if !isRunning {
+          Text(
+            "Pick your guess, then check it to run the simulation.", tableName: "ActivitiesCharts",
+            comment: "Before a simulation runs"
+          )
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+          .multilineTextAlignment(.center)
+          .frame(maxWidth: .infinity)
         }
       }
 
-      if !isRunning {
-        Text(
-          "Pick your guess, then check it to run the simulation.", tableName: "ActivitiesCharts",
-          comment: "Before a simulation runs"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity, minHeight: 128)
-      } else if case .sharedBirthday = fields.model {
-        runningShareChart(hits: hits)
-      } else {
-        histogram(all: outcomes, shown: shown)
-      }
-
-      if isDone {
-        ViewThatFits(in: .horizontal) {
-          HStack {
-            Text(doneSummary(share: share)).typeStyle(.body.monospaced())
-            Spacer()
-            runAgain
-          }
-          VStack(alignment: .leading, spacing: 12) {
-            Text(doneSummary(share: share)).typeStyle(.body.monospaced())
-            runAgain
-          }
+      ViewThatFits(in: .horizontal) {
+        HStack {
+          Text(doneSummary(share: share)).typeStyle(.body.monospaced())
+          Spacer()
+          runAgain
+        }
+        VStack(alignment: .leading, spacing: 12) {
+          Text(doneSummary(share: share)).typeStyle(.body.monospaced())
+          runAgain
         }
       }
+      .opacity(isDone ? 1 : 0)
+      .disabled(!isDone)
+      .accessibilityHidden(!isDone)
     }
     // An explored simulation plays its first run as the screen opens.
     .announcesStatus(
@@ -334,10 +344,7 @@ private struct SamplingSimulationView: View {
     return false
   }
 
-  private var isShare: Bool {
-    if case .proportion = fields.population { return true }
-    return false
-  }
+  private var isShare: Bool { fields.isShare }
 
   private var smallest: Int { fields.sampleSizes.first ?? 1 }
   private var size: Int {
@@ -359,27 +366,7 @@ private struct SamplingSimulationView: View {
       : ActivityNumberFormat.format(value, unit: fields.unit, digits: digits)
   }
 
-  private func marginText(_ margin: Double) -> String {
-    guard isShare else {
-      return String(
-        localized: "±\(ActivityNumberFormat.format(margin, unit: fields.unit))",
-        table: "ActivitiesCharts",
-        comment: "A margin of error in a measured unit, like ±2.1 cm")
-    }
-
-    let points = margin * 100
-    let text = ActivityNumberFormat.format(points, digits: 1)
-
-    if let whole = Int(exactly: (points * 10).rounded() / 10) {
-      return String(
-        localized: "±\(whole) points", table: "ActivitiesCharts",
-        locale: .appLanguage, comment: "A margin of error in percentage points, like ±3 points")
-    }
-
-    return String(
-      localized: "±\(text) points", table: "ActivitiesCharts",
-      comment: "A margin of error in percentage points with a decimal, like ±3.5 points")
-  }
+  private func marginText(_ margin: Double) -> String { fields.marginText(margin) }
 
   var body: some View {
     let domain = SamplingModel.domain(fields.population, smallest: smallest)
@@ -521,10 +508,6 @@ private struct SamplingSimulationView: View {
           runAgain(isDone: isDone)
         }
       }
-
-      if isChecked {
-        expectedSpread
-      }
     }
     .task(id: simulationKey) {
       guard simulated?.key != simulationKey else {
@@ -624,8 +607,46 @@ private struct SamplingSimulationView: View {
     .controlSize(.large)
     .disabled(!isDone)
   }
+}
 
-  private var expectedSpread: some View {
+extension RandomSimulationFields.Sampling {
+  var isShare: Bool {
+    if case .proportion = population { return true }
+    return false
+  }
+
+  func marginText(_ margin: Double) -> String {
+    guard isShare else {
+      return String(
+        localized: "±\(ActivityNumberFormat.format(margin, unit: unit))",
+        table: "ActivitiesCharts",
+        comment: "A margin of error in a measured unit, like ±2.1 cm")
+    }
+
+    let points = margin * 100
+    let text = ActivityNumberFormat.format(points, digits: 1)
+
+    if let whole = Int(exactly: (points * 10).rounded() / 10) {
+      return String(
+        localized: "±\(whole) points", table: "ActivitiesCharts",
+        locale: .appLanguage, comment: "A margin of error in percentage points, like ±3 points")
+    }
+
+    return String(
+      localized: "±\(text) points", table: "ActivitiesCharts",
+      comment: "A margin of error in percentage points with a decimal, like ±3.5 points")
+  }
+
+}
+
+/// Main's `RandomSimulationExplain`: the margin the math expects at each sample size, which a
+/// check no longer writes under the board.
+struct SamplingExplain: View {
+  let fields: RandomSimulationFields.Sampling
+
+  private var smallest: Int { fields.sampleSizes.first ?? 1 }
+
+  var body: some View {
     let largest = fields.sampleSizes.last ?? smallest
     let ratio =
       SamplingModel.standardError(fields.population, size: largest)
@@ -637,29 +658,29 @@ private struct SamplingSimulationView: View {
         comment: "Title above the expected margins"
       )
       .typeStyle(.body.weight(.medium))
+      .foregroundStyle(.mutedForeground)
 
       ForEach(fields.sampleSizes, id: \.self) { size in
         LabeledContent {
           Text(
-            verbatim: marginText(SamplingModel.standardError(fields.population, size: size) * 1.96)
+            verbatim: fields.marginText(
+              SamplingModel.standardError(fields.population, size: size) * 1.96)
           )
           .typeWeight(.medium)
         } label: {
           Text(verbatim: ActivityNumberFormat.format(Double(size)))
+            .foregroundStyle(.mutedForeground)
         }
-        .typeStyle(.body.monospaced())
+        .typeStyle(.body.monospacedDigit())
       }
 
       Text(
         "From \(ActivityNumberFormat.format(Double(smallest))) to \(ActivityNumberFormat.format(Double(largest))), the margin shrinks to \(ActivityNumberFormat.format(ratio * 100, unit: "%", digits: 1)) of its size.",
         tableName: "ActivitiesCharts", comment: "How much a margin of error shrinks as samples grow"
       )
-      .typeStyle(.note)
+      .typeStyle(.body)
       .foregroundStyle(.mutedForeground)
     }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 10)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .activityBox()
   }
 }

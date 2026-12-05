@@ -185,7 +185,7 @@ describe("lesson player accessibility", () => {
       await enterTo(verdict("Correct!"));
       await enterTo(page.getByRole("heading", { name: "Lesson map" }));
       await expectAccessibleScreen("the lesson map");
-      await enterTo(page.getByRole("heading", { level: 2, name: "Lesson complete" }));
+      await enterTo(page.getByRole("heading", { level: 1, name: "Lesson complete" }));
       await expectAccessibleScreen("the completion moment");
     });
   });

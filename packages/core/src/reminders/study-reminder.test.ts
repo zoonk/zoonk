@@ -6,6 +6,7 @@ import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockAccountSession, mockAdminSession, mockSession } from "../_test-utils/mock-session";
+import { withOneFreeConnection } from "../_test-utils/one-free-connection";
 import { claimStudyReminderOffer } from "./claim-study-reminder-offer";
 import { signStudyReminderUnsubscribeToken, turnOffStudyReminderEmail } from "./email-unsubscribe";
 import { getStudyReminder, getStudyReminderForAdmin } from "./get-study-reminder";
@@ -73,6 +74,22 @@ describe("study reminder settings", () => {
 
     await prisma.goal.update({ data: { studyTime: "23:53" }, where: { id: goal.id } });
     await expect(getStudyReminder()).resolves.toMatchObject({ time: "23:45" });
+  });
+
+  it("saves a first reminder and phone while other requests hold every database connection but one", async () => {
+    const user = await accountLearner();
+    const goal = await goalFixture({ studyTime: "07:38", userId: user.id });
+    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
+
+    await expect(
+      withOneFreeConnection(() => selectStudyReminderPhone(phone())),
+    ).resolves.toMatchObject({ reminder: { push: { phone: { label: "Ana's iPhone" } } } });
+
+    await prisma.studyReminder.delete({ where: { userId: user.id } });
+
+    await expect(
+      withOneFreeConnection(() => updateStudyReminder({ emailOn: true, locale: "en" })),
+    ).resolves.toMatchObject({ reminder: { email: { on: true }, time: "07:45" } });
   });
 
   it("refuses a time off the quarter hour", async () => {
@@ -191,6 +208,27 @@ describe(getStudyReminderForAdmin, () => {
 });
 
 describe("study reminder offer", () => {
+  it("keeps the offer available after an already enabled reminder is turned off", async () => {
+    const user = await accountLearner();
+    await updateStudyReminder({ emailOn: true, locale: "en" });
+
+    await expect(claimStudyReminderOffer({ locale: "en" })).resolves.toStrictEqual({
+      claimed: false,
+      status: "ready",
+    });
+
+    await expect(
+      prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+    ).resolves.toMatchObject({ offeredAt: null });
+
+    await updateStudyReminder({ emailOn: false, locale: "en" });
+
+    await expect(claimStudyReminderOffer({ locale: "en" })).resolves.toStrictEqual({
+      claimed: true,
+      status: "ready",
+    });
+  });
+
   it("is claimed once, creating the row", async () => {
     const user = await accountLearner();
 

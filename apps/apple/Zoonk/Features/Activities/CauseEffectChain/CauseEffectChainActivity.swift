@@ -3,10 +3,15 @@ import SwiftUI
 extension ActivityRenderer {
   static let causeEffectChain = ActivityRenderer(
     template: "causeEffectChain",
-    grade: ActivityExpectedAnswer.grader(CauseEffectFields.self) { .links($0.expected) }
-  ) { context, fields in
-    CauseEffectCanvas(fields: fields, context: context)
-  }
+    grade: ActivityExpectedAnswer.grader(CauseEffectFields.self) { .links($0.expected) },
+    explain: { (checked: ActivityChecked, fields: CauseEffectFields) in
+      guard case .interaction = checked.content.check else { return nil }
+      return AnyView(CauseEffectExplain(fields: fields, learnerLinks: checked.answer?.links ?? []))
+    },
+    canvas: { context, fields in
+      CauseEffectCanvas(fields: fields, context: context)
+    }
+  )
 }
 
 struct CauseEffectFields: Decodable, Hashable, Sendable {
@@ -61,6 +66,7 @@ struct CauseEffectFields: Decodable, Hashable, Sendable {
   }
 
   /// The lesson's chain shows ungraded. A guided chain keeps only real links, so they show as right.
+  /// A checked chain marks the learner's links where they are and adds the ones missed under them.
   func shownLinks(learnerLinks: [ActivityExpectedAnswer.Link]?, isChecked: Bool, isGuided: Bool)
     -> [ShownLink]
   {
@@ -69,12 +75,16 @@ struct CauseEffectFields: Decodable, Hashable, Sendable {
     }
 
     if isChecked, !isGuided {
-      return learnerLinks.map {
-        ShownLink(link: $0, state: expected.contains($0) ? .correct : .incorrect)
-      } + expected.filter { !learnerLinks.contains($0) }.map { ShownLink(link: $0, state: .missed) }
+      return compared(learnerLinks)
     }
 
     return learnerLinks.map { ShownLink(link: $0, state: isGuided ? .correct : .made) }
+  }
+
+  /// Main's `compareLinks`: the learner's links, right or not, then the ones they missed.
+  func compared(_ learnerLinks: [ActivityExpectedAnswer.Link]) -> [ShownLink] {
+    learnerLinks.map { ShownLink(link: $0, state: expected.contains($0) ? .correct : .incorrect) }
+      + expected.filter { !learnerLinks.contains($0) }.map { ShownLink(link: $0, state: .missed) }
   }
 }
 
@@ -113,7 +123,9 @@ private struct CauseEffectCanvas: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      if !isLocked {
+      // Checked, the hint keeps its room and the count stays, so the chain under it stays where it
+      // was.
+      if !isExploring {
         HStack(alignment: .firstTextBaseline) {
           Group {
             if let causeId {
@@ -128,6 +140,8 @@ private struct CauseEffectCanvas: View {
             }
           }
           .typeStyle(.body.weight(.medium))
+          .opacity(isChecked ? 0 : 1)
+          .accessibilityHidden(isChecked)
 
           Spacer(minLength: 8)
 
@@ -146,10 +160,12 @@ private struct CauseEffectCanvas: View {
         }
       }
 
-      if !isLocked, let notice {
+      if !isExploring, let notice {
         LessonRichText(notice)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
+          .opacity(isChecked ? 0 : 1)
+          .accessibilityHidden(isChecked)
       }
 
       linkList
@@ -310,7 +326,9 @@ private struct CauseEffectCanvas: View {
 
   private func linkRow(_ link: Link, state: CauseEffectFields.LinkState) -> some View {
     let why = fields.links.first { $0.from == link.from && $0.to == link.to }?.why
-    let showsWhy = (isGuided || isLocked) && state != .incorrect
+    // A checked chain of the learner's own says why in Explain, so its rows keep their size.
+    let isOwnChecked = isChecked && !isGuided && learnerLinks != nil
+    let showsWhy = (isGuided || isLocked) && state != .incorrect && !isOwnChecked
 
     return HStack(alignment: .firstTextBaseline, spacing: 8) {
       VStack(alignment: .leading, spacing: 2) {
@@ -319,24 +337,14 @@ private struct CauseEffectCanvas: View {
           .accessibilityLabel(
             Text(
               "\(LessonRichText.spoken(fields.label(link.from))) led to \(LessonRichText.spoken(fields.label(link.to)))",
-              tableName: "Activities", comment: "VoiceOver: one cause-effect link"))
-
-        switch state {
-        case .incorrect:
-          Text(
-            "Not a link in this story", tableName: "Activities",
-            comment: "After the check: a wrong cause-effect link"
+              tableName: "Activities", comment: "VoiceOver: one cause-effect link")
           )
-          .foregroundStyle(.destructiveText)
-        case .missed:
-          Text(
-            "Missed link", tableName: "Activities",
-            comment: "After the check: a cause-effect link the learner missed"
-          )
-          .foregroundStyle(Color.successText)
-        default:
-          EmptyView()
-        }
+          .accessibilityValue(
+            state == .missed
+              ? Text(
+                "Missed link", tableName: "Activities",
+                comment: "After the check: a cause-effect link the learner missed")
+              : Text(verbatim: ""))
 
         if showsWhy, let why {
           LessonRichText(why)
@@ -345,43 +353,107 @@ private struct CauseEffectCanvas: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
 
-      // A link's one arrow is in its words; its mark after Check sits at the row's end, as main's.
-      Group {
+      // A link's one arrow is in its words; its mark after Check sits at the row's end, as main's,
+      // in the room the remove button had.
+      ZStack {
         switch state {
-        case .correct: Image(systemName: "checkmark").foregroundStyle(Color.successText)
-        case .incorrect: Image(systemName: "xmark").foregroundStyle(Color.destructiveText)
-        case .missed: Image(systemName: "circle.dashed").foregroundStyle(Color.successText)
-        case .made: EmptyView()
+        case .correct:
+          Image(systemName: "checkmark").foregroundStyle(Color.successText)
+            .accessibilityLabel(ActivityTileMark.right.verdict ?? Text(verbatim: ""))
+        case .incorrect:
+          Image(systemName: "xmark").foregroundStyle(Color.destructiveText)
+            .accessibilityLabel(ActivityTileMark.wrong.verdict ?? Text(verbatim: ""))
+        case .missed, .made:
+          EmptyView()
         }
-      }
-      .accessibilityHidden(true)
 
-      if !isLocked, !isGuided {
-        Button {
-          self.link(from: link.from, to: link.to)
-        } label: {
-          Label {
-            Text(
-              "Remove the link from \(LessonRichText.spoken(fields.label(link.from))) to \(LessonRichText.spoken(fields.label(link.to)))",
-              tableName: "Activities", comment: "Takes out a cause-effect link")
-          } icon: {
-            Image(systemName: "xmark.circle.fill")
+        if !isLocked, !isGuided {
+          Button {
+            self.link(from: link.from, to: link.to)
+          } label: {
+            Label {
+              Text(
+                "Remove the link from \(LessonRichText.spoken(fields.label(link.from))) to \(LessonRichText.spoken(fields.label(link.to)))",
+                tableName: "Activities", comment: "Takes out a cause-effect link")
+            } icon: {
+              Image(systemName: "xmark.circle.fill")
+            }
+            .labelStyle(.iconOnly)
           }
-          .labelStyle(.iconOnly)
+          .buttonStyle(.borderless)
+          .foregroundStyle(.mutedForeground)
+        } else if !isGuided, learnerLinks != nil {
+          Image(systemName: "xmark.circle.fill").hidden()
         }
-        .buttonStyle(.borderless)
-        .foregroundStyle(.mutedForeground)
       }
     }
     .typeStyle(.note)
     .padding(12)
-    .activityBox(cornerRadius: Radius.option)
-    .overlay {
-      if state == .missed {
-        RoundedRectangle(cornerRadius: Radius.option)
-          .strokeBorder(Color.success, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+    .modifier(LinkRowGround(state: isOwnChecked ? state : .made))
+    .accessibilityElement(children: .contain)
+  }
+}
+
+/// A checked link wears its verdict's ring, and a missed one the dashed ring of a piece the check
+/// put in place; an unchecked link sits on the board's box.
+private struct LinkRowGround: ViewModifier {
+  let state: CauseEffectFields.LinkState
+
+  func body(content: Content) -> some View {
+    switch state {
+    case .made:
+      content.activityBox(cornerRadius: Radius.option)
+    case .correct:
+      content.answerSurface(.right)
+    case .incorrect:
+      content.answerSurface(.wrong)
+    case .missed:
+      content.answerSurface(.missed)
+    }
+  }
+}
+
+/// Main's `CauseEffectChainExplain`: why each link of the story holds, the ones the learner missed
+/// named, and the links that aren't in it.
+private struct CauseEffectExplain: View {
+  let fields: CauseEffectFields
+  let learnerLinks: [ActivityExpectedAnswer.Link]
+
+  var body: some View {
+    ActivityExplainLines {
+      ForEach(fields.compared(learnerLinks), id: \.link) { item in
+        let link = item.link
+        let why = fields.links.first { $0.from == link.from && $0.to == link.to }?.why
+
+        ActivityExplainLine {
+          LessonRichText("\(fields.label(link.from)) → \(fields.label(link.to))")
+            .accessibilityLabel(
+              Text(
+                "\(LessonRichText.spoken(fields.label(link.from))) led to \(LessonRichText.spoken(fields.label(link.to)))",
+                tableName: "Activities", comment: "VoiceOver: one cause-effect link"))
+        } note: {
+          if item.state == .incorrect {
+            Text(
+              "Not a link in this story", tableName: "Activities",
+              comment: "After the check: a wrong cause-effect link")
+          } else {
+            VStack(alignment: .leading, spacing: 2) {
+              if item.state == .missed {
+                Text(
+                  "Missed link", tableName: "Activities",
+                  comment: "After the check: a cause-effect link the learner missed"
+                )
+                .typeStyle(.meta)
+                .foregroundStyle(Color(.foreground))
+              }
+
+              if let why {
+                LessonRichText(why)
+              }
+            }
+          }
+        }
       }
     }
-    .accessibilityElement(children: .contain)
   }
 }

@@ -34,28 +34,40 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityDragDrop
 import com.zoonk.android.feature.activities.ActivityDragDropState
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ExplainLine
+import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.activityDraggable
 import com.zoonk.android.feature.activities.activityDropTarget
 import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.rememberActivityDragDrop
 import com.zoonk.android.feature.activities.seededShuffle
+import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.WholeWordsText
+import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -65,6 +77,7 @@ val labeledDiagramRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_sorting_badge_label_it, R.drawable.ic_sell) },
         canvas = { LabeledDiagramActivity(it) },
+        explain = ActivityExplain({ diagramMixUps(it).isNotEmpty() }) { LabeledDiagramExplain(it) },
     )
 
 private enum class SpotState { Empty, Filled, Active, Right, Wrong }
@@ -109,7 +122,6 @@ private fun DiagramBoard(props: ActivityProps) {
     val resources = LocalResources.current
     val editable = !props.isChecked && !props.isLocked
     val active = slots.firstOrNull { it.key == activeKey }?.takeIf { !props.isChecked }
-    val mixUps = fields.mixUps.map { it.feedback to it.labels }
 
     fun update(
         next: Map<String, String>,
@@ -148,19 +160,34 @@ private fun DiagramBoard(props: ActivityProps) {
     ActivityDragDrop(dragDrop) {
         ActivityCanvas(gap = 16.dp) {
             val bank = unplacedNames(names, placements)
-            if (!props.isChecked && bank.isNotEmpty()) {
+            // Checked, the names left over stay where they were, dimmed, so the spots under them hold still.
+            if (bank.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ActivityCanvasLabel(
+                    val hint =
                         active?.let { stringResource(R.string.activities_sorting_tap_a_name, it.number) }
-                            ?: stringResource(R.string.activities_sorting_every_spot_named),
+                            ?: stringResource(R.string.activities_sorting_every_spot_named)
+                    val extra =
+                        fields.distractors.size.takeIf { it > 0 }?.let {
+                            pluralStringResource(R.plurals.activities_sorting_names_dont_belong, it, it)
+                        }
+                    ActivityCanvasLabel(
+                        listOfNotNull(hint, extra).joinToString(" "),
+                        Modifier.then(if (props.isChecked) Modifier.reservesRoom() else Modifier),
                     )
-                    val namesLabel = stringResource(R.string.activities_sorting_names)
+                    val namesLabel =
+                        stringResource(
+                            if (props.isChecked) R.string.activities_sorting_names_left_over else R.string.activities_sorting_names,
+                        )
                     FlowRow(
                         Modifier.semantics { contentDescription = namesLabel },
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         bank.forEach { name ->
+                            if (props.isChecked) {
+                                LeftOverName(name)
+                                return@forEach
+                            }
                             NameChip(
                                 name = name,
                                 activeNumber = active?.number,
@@ -179,7 +206,7 @@ private fun DiagramBoard(props: ActivityProps) {
             Column(Modifier.semantics { contentDescription = spotsLabel }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 slots.forEach { slot ->
                     if (props.isChecked) {
-                        CheckedSlot(slot, placements[slot.key], mixUpFeedback(slot.label, placements[slot.key], mixUps))
+                        CheckedSlot(slot, placements[slot.key])
                     } else {
                         SlotButton(
                             slot = slot,
@@ -232,6 +259,18 @@ private fun NameChip(
         Text(
             name,
             color = if (placeable) colors.onSurface else colors.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+        )
+    }
+}
+
+/** A name no spot took, once checked: the chip's size, without its handle or border. */
+@Composable
+private fun LeftOverName(name: String) {
+    Box(Modifier.heightIn(min = 48.dp).padding(horizontal = LEFT_OVER_PADDING), contentAlignment = Alignment.Center) {
+        Text(
+            name,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
         )
     }
@@ -309,12 +348,11 @@ private fun SlotButton(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** A spot once checked, the size it had as a button: the learner's wrong name struck through beside the right one. */
 @Composable
 private fun CheckedSlot(
     slot: DiagramSlot,
     name: String?,
-    mixUp: String?,
 ) {
     val colors = MaterialTheme.colorScheme
     val right = name == slot.label
@@ -329,20 +367,20 @@ private fun CheckedSlot(
             ).joinToString(". ")
         }
 
-    Column(
+    val tone = answerTone(picked = true, result = if (right) AnswerResult.Right else AnswerResult.Wrong)
+    Row(
         Modifier
             .fillMaxWidth()
-            .background(if (right) colors.tertiaryContainer else colors.errorContainer, shape)
-            .border(1.dp, if (right) colors.tertiary else colors.error, shape)
-            .semantics(mergeDescendants = true) {}
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .background(tone.container)
+            .border(tone.border, shape)
+            .clearAndSetSemantics { contentDescription = description }
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        run {
             SpotNumber(slot.number, if (right) SpotState.Right else SpotState.Wrong)
             if (right) {
                 Text(slot.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
@@ -353,23 +391,78 @@ private fun CheckedSlot(
                     tint = colors.tertiary,
                 )
             } else {
-                name?.let {
-                    Text(
-                        it,
-                        color = colors.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.LineThrough),
+                FlowRow(
+                    Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    name?.let {
+                        WholeWordsText(
+                            it,
+                            MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.LineThrough),
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                    WholeWordsText(
+                        slot.label,
+                        MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        color = colors.onTertiaryContainer,
                     )
                 }
+            }
+        }
+    }
+}
+
+/** Why each name the learner mixed up belongs on the other spot. */
+@Composable
+private fun LabeledDiagramExplain(checked: ActivityChecked) {
+    val colors = MaterialTheme.colorScheme
+    ExplainLines {
+        diagramMixUps(checked).forEach { mixUp ->
+            val description =
+                listOf(
+                    stringResource(R.string.activities_sorting_spot_named, mixUp.slot.number, mixUp.placed),
+                    stringResource(R.string.activities_sorting_correct_answer, mixUp.slot.label),
+                ).joinToString(". ")
+            ExplainLine(
+                Modifier.clearAndSetSemantics { contentDescription = "$description. ${mixUp.feedback}" },
+                lead = { SpotNumber(mixUp.slot.number, SpotState.Wrong) },
+                note = { Text(mixUp.feedback) },
+            ) {
                 Text(
-                    slot.label,
-                    color = colors.onTertiaryContainer,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    buildAnnotatedString {
+                        withStyle(
+                            SpanStyle(
+                                color = colors.onSurfaceVariant,
+                                fontWeight = FontWeight.Normal,
+                                textDecoration = TextDecoration.LineThrough,
+                            ),
+                        ) {
+                            append(mixUp.placed)
+                        }
+                        append(" ")
+                        append(mixUp.slot.label)
+                    },
                 )
             }
         }
-        mixUp?.let {
-            Text(it, Modifier.padding(start = 36.dp), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        }
+    }
+}
+
+private class DiagramMixUp(
+    val slot: DiagramSlot,
+    val placed: String,
+    val feedback: String,
+)
+
+private fun diagramMixUps(checked: ActivityChecked): List<DiagramMixUp> {
+    val fields = (checked.content as LabeledDiagramContent).value.fields
+    val placements = checked.answer.assignmentPairs.orEmpty()
+    val mixUps = fields.mixUps.map { it.feedback to it.labels }
+    return diagramSlots(fields.parts.map { it.label }).mapNotNull { slot ->
+        val placed = placements[slot.key] ?: return@mapNotNull null
+        mixUpFeedback(slot.label, placed, mixUps)?.let { DiagramMixUp(slot, placed, it) }
     }
 }
 
@@ -416,5 +509,8 @@ private fun SpotNumber(
 }
 
 private const val SOFT = 0.16f
+
+/** Half of a name chip's handle, its gaps and its end padding, so a name left over keeps its chip's width. */
+private val LEFT_OVER_PADDING = 23.dp
 private const val EMPTY_RING = 0.7f
 private val SPOT = 24.dp

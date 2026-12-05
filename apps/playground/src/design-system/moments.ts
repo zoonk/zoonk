@@ -2,74 +2,68 @@ export type Moment = { id: string; summary: string; title: string; where: string
 
 export const MOMENTS: readonly Moment[] = [
   {
+    id: "story",
+    summary:
+      'A lesson, a session\'s block and a notebook practice end on a story: one screen for each thing the work earned, in the order core sends them. Done comes first ("Lesson complete" over Brain Power in violet, the score as marks and the time it took), then a level, Energy, a mission, a new belt, stage or glasses, a certificate and a finished chapter, each as one object with its title and at most one line. A screen plays its beat (motion, sound, haptic) once, when Continue first opens it; Back, a reload and another device show it still and silent. The last screen is Up next: the day as a line of stops, the next one large, its bar holding Start with "Stop for today" as the second choice. A wait, a write that failed and the free limit are that same screen, shown before any tap.',
+    title: "A task's story",
+    where:
+      "`Story` (`BeatScreen`, `StoryFrame`, the kit's `Stage`), then `NextStop`; `PracticeDone` and the lesson's `LessonCompletionMoment` tell it too, and `ResultStory` tells it after a result's own page. Every screen and state: `/kit/show?piece=story`.",
+  },
+  {
     id: "task-end",
     summary:
-      'The end of any work that earns Brain Power or Energy (a lesson in the session or on its own, a session\'s block, a notebook practice, a drill, a round, a quick explanation) opens one way: its title says what happened ("Practice done"), with a quiet line under it where it has one, then what it earned as readouts (the score in the text color, "3 of 5 right" or, for a pronunciation round judged by how each try sounded, "2 of 3 sounded right"; Brain Power in violet) and its other facts on one mono line ("Review on Oct 28"), then what it did to the day and what\'s next. While it saves, a quiet shimmering "Saving your progress…" holds the title\'s place, since the server can still say it isn\'t done, and the main action waits in the bar; an end whose last button sends the work (a drill, a round) keeps that button busy until it opens. A result told in steps (a call, a mock, a test) leads with its own anchor and puts its facts on tiles, Brain Power\'s number violet there too.',
+      'A result with a page of its own (a drill, a round, a quick explanation, a call, a mock, a test) opens the story with that page: its title says what happened ("Practice done"), with a quiet line under it where it has one, then what it earned as readouts (the score in the text color, "3 of 5 right" or, for a pronunciation round judged by how each try sounded, "2 of 3 sounded right"; Brain Power in violet) and its other facts on one mono line ("Review on Oct 28"). Continue then opens what the work earned, one screen each, and the result\'s own way on waits on the last screen there is; with nothing earned the page keeps it. While it saves, a quiet shimmering "Saving your progress…" holds the title\'s place, since the server can still say it isn\'t done, and the main action waits in the bar; an end whose last button sends the work (a drill, a round) keeps that button busy until it opens. A result told in steps (a call, a mock, a test) leads with its own anchor and draws its facts with readouts, rows, or a meter. Brain Power\'s number is violet.',
     title: "A task's end",
     where:
-      "`MomentHeader` with `MomentReadouts` (`BrainPowerReadout`), then `DayMoment`; `PendingMoment` (`MomentSavingTitle`, `PendingMainAction`) while it saves. `StudyMoment`, the lesson's `LessonCompletionMoment`, `PracticeDone`, `PatternDrillResult`, the round's result and `ExplainEnding` all use them.",
+      "`MomentHeader` with `MomentReadouts` (`BrainPowerReadout`) inside `ResultStory`; `PendingMoment` (`MomentSavingTitle`, `PendingMainAction`) while it saves. `PatternDrillResult`, the round's result and `ExplainEnding` all use them.",
   },
   {
     id: "mission",
     summary:
-      "The work that completed a mission: the buddy's face beside \"Mission done!\", smiling as the mission's check stamps in (\"Just done\"), what's left for the day's bonus and the violet track filling.",
+      "A question to the tutor that completed a mission, said in the chat where it happened: \"Mission done!\", what's left for the day's bonus and the violet track filling. A task's end tells its missions as a screen of its story instead.",
     title: "A mission done",
     where:
-      "`MissionMoment` on its violet-tinted panel (in `DayMoment`), `MissionTrack`, `MissionsRing`'s moment.",
+      "`MissionMoment` on its violet-tinted panel (the tutor's chat), `MissionTrack`, `MissionsRing`'s moment; the story's `MissionsBeat`.",
   },
   {
     id: "missions",
     summary:
-      "The day's last mission: the whole buddy cheering, \"Today's missions done!\" and the bonus as Brain Power's violet readout. On Today the reward lights up as a solid violet chip and the buddy's ring closes in violet.",
+      "The day's last mission: \"Today's missions done!\" and the bonus as Brain Power's violet readout. On Today the reward lights up as a solid violet chip and the buddy's ring closes in violet.",
     title: "Today's missions done",
     where:
       "`MissionMoment` with the bonus paid, `BrainPowerReward` earned, `MissionsRing` complete.",
   },
   {
-    id: "reached",
-    summary:
-      "What any result took the learner to, as rows under its missions: \"Level up!\" with the new level on its belt's color and the belt's ten levels as a meter in that color; Energy's next tenth with its bolt and an amber meter, and what it means for the buddy. Work that earns only Energy (a test) shows Energy's row alone.",
-    title: "A level or Energy reached",
-    where: "`ReachedMoment` in `DayMoment`, `BeltTicks`, `Meter`.",
-  },
-  {
-    id: "ceremony",
-    summary:
-      "A new belt, the buddy's next stage or new glasses: the loudest moment, full screen and before the result it crowned, wherever the work earned it (a block, a lesson on its own, a mock, a duel, a practice, a drill, a round, a call, a test). The buddy big, wearing what changed and cheering (proud for new glasses), a title, one line and one action (new glasses add \"Not now\"). As it closes, the result is drawn under it and its moment plays, so the ceremony fades out over the result, never over an empty screen; once it's gone, the result's title takes the focus. A badge has no ceremony: the challenge's result shows it, and the result shows at once.",
-    title: "A milestone's ceremony",
-    where:
-      "`MilestoneCeremony`, put first by `MomentAfterCeremony` or a step's `moment` (`getCeremonyMoment`); the result's title carries `MOMENT_TITLE_PROPS`.",
-  },
-  {
     id: "challenge",
     summary:
-      "The Trickster acting out the result (his defeat when the learner won, smug when he did), the title, the score as a readout, then the day's moment (missions, a level or Energy reached) and what the duel earned as rows, with what comes next.",
-    title: "A challenge's end",
-    where: "`CheckpointResultView` (`MomentReadouts`, `DayMoment`).",
+      "The Trickster's own screen. A win: his shield breaks and he falls with the buddy cheering beside him, the prize counts up, the shield's plates are all blue and the badge sits beside them. A loss: his laugh, what the learner still earned, how close they came (\"5 of 7 to win\") and when the rematch is. It plays once with its sound, for the answer that ended the fight; opened again it's still. What the day earned (missions, a level, a belt) comes on the screens after it.",
+    title: "A duel's showdown",
+    where:
+      "`DuelShowdown` as the story's `duelOutcome` screen (`BeatScreen`), from `CheckpointResultView`.",
   },
   {
     id: "mock",
     summary:
-      "A mock done: a graded result, so its score leads, the chip naming it above the number, with the answers it comes from as tiles; then the day's moment as every block's end has it (missions, a level or Energy reached), how each area went and what's next. A milestone it crowned opens first, full screen.",
+      "A mock's score leads, with its band on the exam's scale when estimated. The answer meter shows the counts behind the score, followed by how each area went. What it earned (missions, a level, Energy, a belt, a certificate) follows one screen each, and its way on waits on the last of them.",
     title: "A mock's end",
     where:
-      "`MockResultView`'s score step (`LabeledStepTitle`, `StepTitleNumber`, `MockResultAnswers`), then `DayMoment`; `MilestoneCeremony` before it.",
+      "`MockResultView`'s score step (`ScoreHeading`, `BandScale`, `MockResultAnswers`) as `ResultStory`'s page.",
   },
   {
     id: "summary",
     summary:
-      "The session's end: the day's numbers as tiles and the skills that rose, then what it earned: the buddy proud of the day, Brain Power as its violet readout, and the bonus, a belt's new stripes and the best streak as rows. On a wide screen what it earned is the aside, so the tiles leave Brain Power to it.",
-    title: "The session's end",
-    where: "`SessionSummary`, `RewardsStep` and `EarnedToday` (`BrainPowerReadout`, `BeltTicks`).",
+      "The day's end, after the last task's story: Done for today, with the week's rings closing over how long the learner studied and the day's Brain Power; the goal's number when today raised it; then Tomorrow, its first stop and the reminder as one row with a time and a switch. The last screen there is holds Finish. A day stopped early is one screen, Done for now: the day's line with what's left, and Continue beside a quiet Finish.",
+    title: "The day's end",
+    where: "`SessionSummary` (`DayEnd`: `DoneForToday`, `GoalNumber`, `Tomorrow`; `DayStopped`).",
   },
 ];
 
 export const MOMENT_RULES: readonly string[] = [
-  "One family, one order: a celebration sits where a task's result sits (top of the column, under the header) and reads the title, what was earned as readouts, the day's moment (`DayMoment`: missions, then a level or Energy reached), then what's next, each part 24px from the next (`StepWithDayMoment` keeps it in a result told in steps). A graded result (a mock's score) leads with its number, the words naming it small above. Its one action is pinned in the bar and Enter presses it.",
-  "Warmer than everyday screens, never busy: the buddy or the Trickster where it's the subject, a big readout for what was earned, and nothing to read twice.",
+  "One layout, the stage: one object in the middle of the room, a title, then at most one label or one row of up to three readouts, and one action in the bar, which Enter presses. A result with a page of its own (a mock's score, a call's stars) comes first, and what the work earned (a level, Energy, missions, a milestone) follows, one screen each, in the order core sends. No screen stacks two things that were earned, and none is a dialog over the page.",
+  "Warmer than everyday screens, never busy: the object is the thing earned, drawn from the learner's real state (the buddy in the belt just earned, the certificate with its title), and a picture never contradicts its title.",
   "Color only by meaning: violet for Brain Power and missions, a belt in its own colors, Energy amber, done blue. Louder means a solid fill or a tint whose color is the reward (the lit chip, the missions panel) and a short motion, never a new color.",
-  "Each fires once, when it's earned: never on load, never as decoration, and never in the way of the next step.",
-  "Every motion has a calm reduced-motion version. Each part that may move is its own element with a `data-slot`: `readout-number`, `missions-bonus`, `mission-stamp`, `mission-track`, `level-badge`, `belt-ticks`, `energy-mark`, and a ceremony's `ceremony-stage` and `ceremony-text`. The buddy (`moment-buddy`) and the Trickster react with their parts, once (`reaction`), never as one block: `/design/characters` maps each moment to its act.",
+  "Each plays once, with its sound and haptic, when Continue first opens it: Back, a reload and another device show it still and silent, and it's never in the way of the next step.",
+  "Every motion has a calm reduced-motion version. Each part that may move is its own element with a `data-slot`: `readout-number`, `missions-bonus`, `mission-stamp`, `mission-track`, `level-badge`, `level-belt-newest` and `energy-mark`. The buddy and the Trickster react with their parts, once (`reaction`), never as one block: `/design/characters` maps each moment to its act.",
 ];
 
 export const PRINCIPLES: readonly string[] = [

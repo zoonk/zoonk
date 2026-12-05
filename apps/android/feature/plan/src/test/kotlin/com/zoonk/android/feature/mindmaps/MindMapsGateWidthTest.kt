@@ -25,6 +25,7 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.TestClock
+import com.zoonk.android.ui.testing.onAllNodesSaying
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.GoalMindMaps
 import kotlinx.coroutines.CoroutineScope
@@ -90,7 +91,7 @@ class MindMapsGateWidthTest {
         }
     }
 
-    private fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodesSaying(text).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun aWiderGateUsesTheHeightForItsNewWidth() {

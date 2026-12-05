@@ -1,200 +1,213 @@
 "use client";
 
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { MomentReadouts } from "@zoonk/learn/_components/moment-readouts";
+import { QuestionActions, QuestionBack } from "@zoonk/learn/_components/question-actions";
 import {
   TASK_WRAPPING_ACTION_CLASS,
   TaskActionBar,
   TaskActionLabel,
-  TaskActions,
   TaskBody,
 } from "@zoonk/learn/_components/task-layout";
-import { useStudyTimeFact } from "@zoonk/learn/_utils/time-format";
-import { DayMoment } from "@zoonk/learn/session/day-moment";
 import { FailedMoment } from "@zoonk/learn/session/failed-moment";
-import { getLessonCelebration } from "@zoonk/learn/session/lesson-celebration";
 import { LevelCheckOfferCard } from "@zoonk/learn/session/level-check-offer";
-import {
-  MomentHeader,
-  MomentSavingTitle,
-  PendingMainAction,
-} from "@zoonk/learn/session/moment-header";
-import { pickDayMoment } from "@zoonk/learn/session/pick-day-moment";
+import { PendingMoment } from "@zoonk/learn/session/pending-moment";
+import { Story, type StoryEnd } from "@zoonk/learn/session/story/story";
+import { getLessonStoryBeats } from "@zoonk/learn/session/story/story-beats";
+import { StoryFrame } from "@zoonk/learn/session/story/story-frame";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { type ComponentProps } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import {
   type LessonCompletionSlotProps,
+  type LessonEndSlotProps,
   useLessonPlayer,
   useLessonPlayerConfig,
 } from "../lesson-player-context";
 import { LessonCompletionPlan, SeePlanAction } from "./lesson-completion-plan";
 
-function CompletionReadouts({
-  answered,
-  brainPower,
-  correct,
-  seconds,
-}: {
-  answered: number;
-  brainPower: number;
-  correct: number;
-  seconds: number;
-}) {
-  const studied = useStudyTimeFact(seconds);
-
-  return <MomentReadouts brainPower={brainPower} facts={[studied]} score={{ answered, correct }} />;
-}
-
-function BackLabel({ exitTo }: { exitTo: "chapter" | "unit" | null }) {
-  const t = useExtracted();
-
-  return (
-    <TaskActionLabel>
-      {exitTo === "unit" ? t("Back to unit") : t("Back to chapter")}
-    </TaskActionLabel>
-  );
-}
-
-function NextLabel({ nextLesson }: { nextLesson: boolean }) {
-  const t = useExtracted();
-  return <TaskActionLabel>{nextLesson ? t("Next lesson") : t("Continue")}</TaskActionLabel>;
-}
-
-function CompletionLinks({ pending }: { pending: boolean }) {
-  const { linkComponent: LinkComponent, routes } = useLessonPlayerConfig();
+function useNextLessonHref(): string | null {
+  const { routes } = useLessonPlayerConfig();
   const { state } = useLessonPlayer();
   const replay = state.run.status === "started" && state.run.replay;
-  const nextLessonHref = replay ? null : routes.nextLesson;
-  const nextLesson = Boolean(nextLessonHref);
+
+  return replay ? null : routes.nextLesson;
+}
+
+function useNextLabel(): string {
+  const t = useExtracted();
+  return useNextLessonHref() ? t("Next lesson") : t("Continue");
+}
+
+/** The way out of a lesson's end: back to where it was opened from, and on to the next lesson. */
+function CompletionLinks() {
+  const t = useExtracted();
+  const { linkComponent: LinkComponent, routes } = useLessonPlayerConfig();
+  const nextLessonHref = useNextLessonHref();
+  const next = useNextLabel();
 
   return (
-    <TaskActionBar>
-      <TaskActions>
-        {nextLessonHref && (
-          <LinkComponent
-            className={cn(
-              buttonVariants({ size: "xl", variant: "outline" }),
-              TASK_WRAPPING_ACTION_CLASS,
-            )}
-            href={routes.exit}
-          >
-            <BackLabel exitTo={routes.exitTo} />
-          </LinkComponent>
-        )}
+    <>
+      {nextLessonHref && (
+        <LinkComponent
+          className={cn(
+            buttonVariants({ size: "xl", variant: "outline" }),
+            TASK_WRAPPING_ACTION_CLASS,
+          )}
+          href={routes.exit}
+        >
+          <TaskActionLabel>
+            {routes.exitTo === "unit" ? t("Back to unit") : t("Back to chapter")}
+          </TaskActionLabel>
+        </LinkComponent>
+      )}
 
-        {pending ? (
-          <PendingMainAction>
-            <NextLabel nextLesson={nextLesson} />
-          </PendingMainAction>
-        ) : (
-          <EnterLink href={nextLessonHref ?? routes.exit} link={LinkComponent}>
-            <NextLabel nextLesson={nextLesson} />
-          </EnterLink>
-        )}
-      </TaskActions>
-    </TaskActionBar>
+      <EnterLink href={nextLessonHref ?? routes.exit} link={LinkComponent}>
+        <TaskActionLabel>{next}</TaskActionLabel>
+      </EnterLink>
+    </>
   );
 }
 
-function SavedReadouts({ completion, correctCount, incorrectCount }: LessonCompletionSlotProps) {
-  const { result } = completion;
-  const celebration = result ? getLessonCelebration(result) : null;
-
-  return (
-    <CompletionReadouts
-      answered={correctCount + incorrectCount}
-      brainPower={celebration?.brainPower ?? 0}
-      correct={correctCount}
-      seconds={result?.seconds ?? 0}
-    />
-  );
-}
-
-/** The lesson end's actions: the plan's reveal, a host's own, or the way to the next lesson. */
-function CompletionBar({
+/** The last screen's bar: the plan's reveal, a host's own, or the way to the next lesson. */
+function EndBar({
+  back,
   planReveal,
   ...props
 }: LessonCompletionSlotProps & {
+  back: StoryEnd["back"];
   planReveal: ComponentProps<typeof SeePlanAction>["reveal"] | null;
 }) {
   const { slots } = useLessonPlayerConfig();
-  const isSaved = props.completion.status === "saved";
 
   if (planReveal) {
     return <SeePlanAction reveal={planReveal} />;
   }
 
   if (slots.completionActions) {
-    return isSaved && slots.completionActions(props);
-  }
-
-  return <CompletionLinks pending={!isSaved} />;
-}
-
-/** A lesson's end shows one extra moment at most; the host draws a finished chapter's. */
-function ExtraMoment({
-  result,
-}: {
-  result: NonNullable<LessonCompletionSlotProps["completion"]["result"]>;
-}) {
-  const { buddy, slots } = useLessonPlayerConfig();
-  const celebration = getLessonCelebration(result);
-  const { finishedChapter } = result;
-
-  if (
-    slots.finishedChapter &&
-    finishedChapter &&
-    pickDayMoment({ ...celebration, finishedChapter }) === "chapter"
-  ) {
-    return slots.finishedChapter(finishedChapter);
+    return slots.completionActions(props);
   }
 
   return (
-    <DayMoment
-      buddy={buddy}
-      ceremony={celebration.ceremony}
-      missionMoment={celebration.missionMoment}
-      reached={celebration.reached}
-    />
+    <TaskActionBar>
+      <QuestionActions>
+        <QuestionBack disabled={!back} onClick={back ?? undefined} />
+        <CompletionLinks />
+      </QuestionActions>
+    </TaskActionBar>
   );
 }
 
-export function LessonCompletionMoment(props: LessonCompletionSlotProps) {
+/**
+ * What a lesson outside the day's session offers once its story is told (the plan it opened, a
+ * level check, a host's own), as the story's last screen.
+ */
+function LessonEnd({
+  children,
+  menu,
+  planReveal,
+  story,
+  ...props
+}: LessonEndSlotProps & {
+  children: ReactNode;
+  planReveal: ComponentProps<typeof SeePlanAction>["reveal"] | null;
+  story: StoryEnd;
+}) {
+  const { linkComponent: LinkComponent, routes } = useLessonPlayerConfig();
+
+  return (
+    <StoryFrame
+      bar={<EndBar {...props} back={story.back} planReveal={planReveal} />}
+      dots={story.dots}
+      exitHref={routes.exit}
+      headerEnd={menu}
+      hosted
+      link={LinkComponent}
+    >
+      <TaskBody data-slot="lesson-completion">{children}</TaskBody>
+    </StoryFrame>
+  );
+}
+
+/** A lesson's end outside the day's session: the wait until it's saved, then its story. */
+export function LessonCompletionMoment(props: LessonEndSlotProps) {
   const { completion, onRetry } = props;
-  const t = useExtracted();
-  const { linkComponent: LinkComponent, routes, slots } = useLessonPlayerConfig();
+
+  const {
+    buddy,
+    lesson,
+    linkComponent: LinkComponent,
+    routes,
+    slots,
+    track,
+  } = useLessonPlayerConfig();
+
+  const next = useNextLabel();
+  const [offerDismissed, setOfferDismissed] = useState(false);
   const { result } = completion;
-  const isSaved = completion.status === "saved";
-  const planReveal = isSaved ? (result?.planReveal ?? null) : null;
-  const title = completion.testedOut ? t("You already knew this") : t("Lesson complete");
 
   if (completion.status === "failed") {
     return <FailedMoment failures={completion.failures} onRetry={onRetry} />;
   }
 
+  if (!result || completion.status !== "saved") {
+    return <PendingMoment action={next} />;
+  }
+
+  // A lesson that settled one of the day's stops carries what it earned on that stop's result.
+  const block = result.studyBlock;
+  const planReveal = result.planReveal ?? null;
+  const details = slots.completionDetails?.(props);
+
+  const dismissOffer = async () => {
+    const saved = await props.onDismissOffer();
+    setOfferDismissed(saved);
+    return saved;
+  };
+
+  // Once the offer is turned down, a page left with nothing on it goes, so the story ends on its result.
+  const offer = !offerDismissed && result.placementOffer && routes.checkLevel && (
+    <LevelCheckOfferCard
+      href={routes.checkLevel(result.placementOffer)}
+      link={LinkComponent}
+      offer={result.placementOffer}
+      onDismiss={dismissOffer}
+    />
+  );
+
+  const hasEnd = Boolean(planReveal || offer || details || slots.completionActions);
+
   return (
-    <>
-      <TaskBody data-slot="lesson-completion">
-        <MomentHeader title={isSaved ? title : <MomentSavingTitle />}>
-          {isSaved && <SavedReadouts {...props} />}
-        </MomentHeader>
-
-        {isSaved && result && <ExtraMoment result={result} />}
-        {planReveal && <LessonCompletionPlan reveal={planReveal} />}
-        {isSaved && result?.placementOffer && routes.checkLevel && (
-          <LevelCheckOfferCard
-            href={routes.checkLevel(result.placementOffer)}
-            link={LinkComponent}
-            offer={result.placementOffer}
-            onDismiss={props.onDismissOffer}
-          />
-        )}
-        {isSaved && slots.completionDetails?.(props)}
-      </TaskBody>
-
-      <CompletionBar {...props} planReveal={planReveal} />
-    </>
+    <Story
+      beats={getLessonStoryBeats({
+        answers: { correct: props.correctCount, total: props.correctCount + props.incorrectCount },
+        lessonId: lesson.id,
+        result,
+      })}
+      renderEnd={
+        hasEnd
+          ? (story) => (
+              <LessonEnd {...props} planReveal={planReveal} story={story}>
+                {planReveal && <LessonCompletionPlan reveal={planReveal} />}
+                {offer}
+                {details}
+              </LessonEnd>
+            )
+          : undefined
+      }
+      exitHref={routes.exit}
+      facts={{
+        buddy: buddy ?? null,
+        goalId: (block?.finishedChapter ?? result.finishedChapter)?.goalId ?? null,
+        testedOut: completion.testedOut,
+      }}
+      headerEnd={props.menu}
+      hosted
+      lastActions={<CompletionLinks />}
+      link={LinkComponent}
+      live
+      openingSound={false}
+      track={track}
+    />
   );
 }

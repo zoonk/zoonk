@@ -1,5 +1,9 @@
 import { UserAvatar } from "@/app/[lang]/(app)/(catalog)/_components/user-avatar";
+import { getAppLocale } from "@/i18n/locale";
+import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getMenu } from "@/lib/menu";
+import { getCurrentUserMemory } from "@zoonk/core/memory/get-current-user-memory";
+import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
 import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
 import { getSession } from "@zoonk/core/users/get-session";
 import {
@@ -10,12 +14,13 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
+import { countAboutYouAnswers } from "@zoonk/learn/profile-questions/about-you-order";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { SettingsAccountRow } from "../_components/settings-account-button";
-import { SettingsHubLists } from "../_components/settings-links";
+import { SettingsHubLists, type SettingsHubValues } from "../_components/settings-links";
 import { getSettingsPagesShown } from "../_components/settings-pages-shown";
 import ProfilePage from "../profile/page";
 import AppearancePage from "./appearance/page";
@@ -39,11 +44,13 @@ async function AccountRow() {
   return (
     <ListGroup>
       <ListRowLink href={getMenu("profile").url}>
-        <span className="flex size-9 shrink-0 self-center overflow-hidden rounded-full">
+        <span className="flex size-14 shrink-0 self-center overflow-hidden rounded-full text-xl">
           <UserAvatar image={session.user.image} name={session.user.name || session.user.email} />
         </span>
         <ListRowContent>
-          <ListRowTitle className="truncate">{session.user.name}</ListRowTitle>
+          <ListRowTitle className="truncate text-lg font-semibold">
+            {session.user.name}
+          </ListRowTitle>
           <ListRowDescription className="truncate">{session.user.email}</ListRowDescription>
         </ListRowContent>
       </ListRowLink>
@@ -51,16 +58,29 @@ async function AccountRow() {
   );
 }
 
+async function getHubValues(): Promise<SettingsHubValues> {
+  const [reminder, questions, memory, buddy] = await Promise.all([
+    getStudyReminder(),
+    getProfileQuestions({ locale: await getAppLocale() }),
+    getCurrentUserMemory(),
+    getLearnerBuddy(),
+  ]);
+
+  return {
+    aboutYou: questions && countAboutYouAnswers(questions),
+    buddy,
+    memory: memory?.facts.length ?? null,
+    reminders: reminder && { on: reminder.email.on || reminder.push.on, time: reminder.time },
+  };
+}
+
 async function SettingsHubContent() {
-  const [shown, reminder] = await Promise.all([getSettingsPagesShown(), getStudyReminder()]);
+  const [shown, values] = await Promise.all([getSettingsPagesShown(), getHubValues()]);
 
   return (
     <>
       <AccountRow />
-      <SettingsHubLists
-        {...shown}
-        reminders={reminder && { on: reminder.email.on || reminder.push.on, time: reminder.time }}
-      />
+      <SettingsHubLists {...shown} values={values} />
     </>
   );
 }

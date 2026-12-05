@@ -1,49 +1,69 @@
 import SwiftUI
 
+enum RowValuePart {
+  case inferred
+  case text(Text)
+  case glyphs
+  case declared
+
+  @MainActor @ViewBuilder func report(_ content: some View) -> some View {
+    switch self {
+    case .inferred: content.layoutPart(.value)
+    case .text(let text): content.layoutPart(.value, text: text)
+    case .glyphs: content.layoutPart(.value, words: false)
+    case .declared: content
+    }
+  }
+}
+
 /// Main's `ListRow`: a leading mark, a title over an optional description, and quiet data at its
 /// end, which goes under the words once content stacks, as main's and Android's rows wrap it. It's
 /// a row's content, so a `NavigationLink` or a `Button` around it keeps the row's chevron and press.
 struct ListRow<Leading: View, Trailing: View>: View {
   let title: Text
+  let titleWords: String?
   /// Main's `ListRowNumberedTitle`: a place in a list before the title, quiet and mono.
   var number: Int?
-  /// The list's highest place, so every number takes its width and the titles start on one edge.
-  var highestNumber: Int?
   var description: Text?
   var descriptionFacts: [String]
   var alignment = VerticalAlignment.center
   var stackedLeadingSpacing: CGFloat?
+  var valuePart: RowValuePart
+  var hasMark: Bool
   @ViewBuilder let leading: Leading
   @ViewBuilder let trailing: Trailing
 
   init(
-    _ title: Text, number: Int? = nil, highestNumber: Int? = nil, description: Text? = nil,
+    _ title: some PageTitleSource, number: Int? = nil, description: Text? = nil,
     descriptionFacts: [String] = [], alignment: VerticalAlignment = .center,
-    stackedLeadingSpacing: CGFloat? = nil,
+    stackedLeadingSpacing: CGFloat? = nil, valuePart: RowValuePart = .inferred,
+    hasMark: Bool? = nil,
     @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing
   ) {
-    self.title = title
+    self.title = title.pageTitleText
+    self.titleWords = title.pageTitleWords
     self.number = number
-    self.highestNumber = highestNumber
     self.description = description
     self.descriptionFacts = descriptionFacts
     self.alignment = alignment
     self.stackedLeadingSpacing = stackedLeadingSpacing
+    self.valuePart = valuePart
+    self.hasMark = hasMark ?? (Leading.self != EmptyView.self)
     self.leading = leading()
     self.trailing = trailing()
   }
 
   var body: some View {
     RowLayout(
-      alignment: alignment, hasMark: Leading.self != EmptyView.self,
-      stackedMarkSpacing: stackedLeadingSpacing
+      alignment: alignment, hasMark: hasMark,
+      stackedMarkSpacing: stackedLeadingSpacing, valuePart: valuePart
     ) {
       leading
         .foregroundStyle(.mutedForeground)
     } words: {
       HStack(alignment: .firstTextBaseline, spacing: 6) {
         if let number {
-          Text(verbatim: numberLead(number))
+          Text(verbatim: "\(number).")
             .layoutPart(.lead)
             .typeStyle(.data)
             .capitalsLevel(.data, with: .rowTitle)
@@ -73,16 +93,10 @@ struct ListRow<Leading: View, Trailing: View>: View {
     }
   }
 
-  /// "4." padded to the width of the list's "10.", in the mono lead, so the titles share an edge.
-  private func numberLead(_ number: Int) -> String {
-    let lead = "\(number)."
-    let width = highestNumber.map { "\($0).".count } ?? lead.count
-    return String(repeating: " ", count: max(0, width - lead.count)) + lead
-  }
-
   @ViewBuilder private var titleText: some View {
     let text = title.layoutPart(.label, text: title).typeStyle(.rowTitle)
       .foregroundStyle(Color(.foreground))
+      .wholeWords(titleWords, in: .rowTitle)
 
     if let number {
       // One phrase, "3. Title", rather than the number and the title read apart.
@@ -108,6 +122,7 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
   var hasMark = Mark.self != EmptyView.self
   var stackedMarkSpacing: CGFloat?
   var piece = LayoutPiece.listGroup
+  var valuePart = RowValuePart.inferred
   @ViewBuilder let mark: Mark
   @ViewBuilder let words: Words
   @ViewBuilder let value: Value
@@ -137,7 +152,7 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
           .fixedSize()
       }
     }
-    .modifier(ListRowTrailing(isRow: true))
+    .modifier(ListRowTrailing())
     .layoutStacks(isStacked)
     .layoutRow(piece)
   }
@@ -157,14 +172,13 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
   }
 
   private var shownValue: some View {
-    value
-      .layoutPart(.value)
+    valuePart.report(value)
   }
 }
 
 extension ListRow where Trailing == EmptyView {
   init(
-    _ title: Text, description: Text? = nil, descriptionFacts: [String] = [],
+    _ title: some PageTitleSource, description: Text? = nil, descriptionFacts: [String] = [],
     stackedLeadingSpacing: CGFloat? = nil,
     @ViewBuilder leading: () -> Leading
   ) {
@@ -176,7 +190,7 @@ extension ListRow where Trailing == EmptyView {
 }
 
 extension ListRow where Leading == EmptyView, Trailing == EmptyView {
-  init(_ title: Text, description: Text? = nil, descriptionFacts: [String] = []) {
+  init(_ title: some PageTitleSource, description: Text? = nil, descriptionFacts: [String] = []) {
     self.init(title, description: description, descriptionFacts: descriptionFacts) {
       EmptyView()
     } trailing: {

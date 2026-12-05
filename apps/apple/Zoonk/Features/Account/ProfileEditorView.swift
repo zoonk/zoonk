@@ -44,7 +44,15 @@ struct ProfileEditorView: View {
         } else {
           Section {
             PageHeader(
-              Text("Profile", tableName: "Account", comment: "Profile editor navigation title"))
+              LocalizedStringResource(
+                "Profile", table: "Account", comment: "Profile editor navigation title"))
+          }
+        }
+
+        if !isRequiredSetup {
+          Section {
+            CertificateNamePreview(name: name)
+              .listRowBackground(Color.clear)
           }
         }
 
@@ -72,8 +80,6 @@ struct ProfileEditorView: View {
                 "Use 150 characters or fewer.", tableName: "Account"
               )
               .foregroundStyle(.destructiveText)
-            } else if !isRequiredSetup {
-              NameHint()
             }
           }
 

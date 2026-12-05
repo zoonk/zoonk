@@ -1,3 +1,4 @@
+import { WEEKLY_ACTIVITIES } from "@zoonk/core/sessions/brain-power";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -19,4 +20,13 @@ export const checkpointPhaseSchema = z
 
 export const checkpointKindSchema = z
   .enum(["boss", "finalBoss", "weekly"])
-  .meta({ description: "A phase boss, the final boss or the weekly Big Challenge" });
+  .meta({
+    description: "The legacy checkpoint kind. See weeklyActivity for scheduled weekly activities.",
+  });
+
+export const weeklyActivitySchema = z
+  .enum(WEEKLY_ACTIVITIES)
+  .meta({
+    description:
+      "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges.",
+  });

@@ -17,17 +17,11 @@ import { type BuddyGlasses, type BuddyKind } from "@zoonk/utils/buddy";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowLeading,
-  ListRowTitle,
-} from "../_components/list-group";
 import { Page, PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { CLEAR_OF_PINNED_ACTIONS_CLASS } from "../_components/pinned-actions";
 import { SheetHeader } from "../_components/sheet-header";
 import { SIDE_DETAIL_PANE_CLASS } from "../_components/side-detail";
+import { SURFACE_CLASS } from "../_components/surface";
 import { type BuddyGlassesOption, BuddyGlassesPicker } from "../buddies/buddy-glasses-picker";
 import { BUDDY_GLASSES } from "../buddies/buddy-labels";
 import { type BuddyChoice, type BuddyLook, BuddyPicker } from "../buddies/buddy-picker";
@@ -221,26 +215,43 @@ function BuddyPane({
   );
 }
 
-function CurrentBuddy({ look, buddy }: { look: BuddyLook; buddy: AppearanceBuddy }) {
+/** The buddy drawn whole, its name under "Your buddy", and `action` at the card's end. */
+function CurrentBuddyCard({
+  action,
+  buddy,
+  look,
+}: {
+  action: React.ReactNode;
+  buddy: AppearanceBuddy;
+  look: BuddyLook;
+}) {
+  const t = useExtracted();
   const name = useBuddyName(buddy);
 
   return (
-    <>
-      <ListRowLeading>
+    <div
+      className={cn(
+        SURFACE_CLASS,
+        "@container flex flex-wrap items-center gap-4 p-4 xl:in-data-signed-in:hidden",
+      )}
+    >
+      <span className="stacked:size-auto flex size-16 shrink-0 items-center justify-center">
         <Buddy
           beltColor={look.beltColor}
-          className="size-8"
+          className="[--buddy-height:4rem]"
           energy={look.energy}
+          fit="ink"
           glasses={buddy.glasses}
           kind={buddy.kind}
           studiedToday={look.studiedToday}
-          view="face"
         />
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle className="truncate">{name}</ListRowTitle>
-      </ListRowContent>
-    </>
+      </span>
+      <div className="stacked:basis-full flex min-w-0 flex-1 basis-16 flex-col">
+        <span className="text-muted-foreground text-sm">{t("Your buddy")}</span>
+        <span className="truncate text-lg font-semibold">{name}</span>
+      </div>
+      {action}
+    </div>
   );
 }
 
@@ -285,28 +296,21 @@ export function BuddySettings({
 
   return (
     <>
-      <PageSection className="xl:in-data-signed-in:hidden">
-        <PageSectionHeader>
-          <PageSectionTitle>{t("Your buddy")}</PageSectionTitle>
-        </PageSectionHeader>
-
-        <ListGroup>
-          <ListRow className="items-center">
-            <CurrentBuddy look={look} buddy={buddy} />
-
-            <Button
-              aria-haspopup="dialog"
-              className="shrink-0"
-              onClick={() => setIsEditing(true)}
-              ref={trigger}
-              size="lg"
-              variant="outline"
-            >
-              {buddy.picked ? t("Change") : t("Choose your buddy")}
-            </Button>
-          </ListRow>
-        </ListGroup>
-      </PageSection>
+      <CurrentBuddyCard
+        action={
+          <Button
+            aria-haspopup="dialog"
+            className="min-h-control h-auto max-w-full py-2 text-balance whitespace-normal"
+            onClick={() => setIsEditing(true)}
+            ref={trigger}
+            variant="outline"
+          >
+            {buddy.picked ? t("Change") : t("Choose your buddy")}
+          </Button>
+        }
+        buddy={buddy}
+        look={look}
+      />
 
       {isEditing && (
         <BuddyDialog

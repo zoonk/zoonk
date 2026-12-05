@@ -20,22 +20,22 @@ enum class StudyPlace(
     val icon: PlaceIcon,
 ) {
     Mistakes(AppRoute.Mistakes, R.string.navigation_mistakes, PlaceIcon.Mistakes),
+    MindMaps(AppRoute.MindMaps(), R.string.navigation_mind_maps, PlaceIcon.MindMaps),
+    MockExam(AppRoute.MockChooser, R.string.navigation_mock_exam, PlaceIcon.MockExam),
+    Exam(AppRoute.Exam, R.string.navigation_exam, PlaceIcon.Exam),
+    Speaking(AppRoute.Speaking(), R.string.navigation_speaking, PlaceIcon.Speaking),
     SavedLessons(AppRoute.SavedLessons, R.string.navigation_saved_lessons, PlaceIcon.SavedLessons),
     CompletedLessons(AppRoute.CompletedLessons, R.string.navigation_completed_lessons, PlaceIcon.CompletedLessons),
     Certificates(AppRoute.Certificates, R.string.certificates_title, PlaceIcon.Certificates),
-    Exam(AppRoute.Exam, R.string.navigation_exam, PlaceIcon.Exam),
-    Speaking(AppRoute.Speaking(), R.string.navigation_speaking, PlaceIcon.Speaking),
-    MindMaps(AppRoute.MindMaps(), R.string.navigation_mind_maps, PlaceIcon.MindMaps),
     Statistics(AppRoute.Statistics, R.string.navigation_statistics, PlaceIcon.Statistics),
     ;
 
     fun isShowing(route: AppRoute): Boolean =
         when (this) {
-            Exam -> route == AppRoute.Exam || route == AppRoute.MockChooser
             Statistics -> route.section == AppSection.Statistics
             Speaking -> route is AppRoute.Speaking
             MindMaps -> route is AppRoute.MindMaps
-            Certificates -> route == AppRoute.Certificates || route is AppRoute.Certificate
+            Certificates -> route == AppRoute.Certificates || route is AppRoute.Certificate || route is AppRoute.ClaimedCertificates
             else -> route == this.route
         }
 }

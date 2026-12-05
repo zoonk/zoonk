@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { findActiveSubscriptionForUser } from "../auth/subscription";
 import { loadVisiblePhaseBlocks } from "../checkpoints/_utils/phase-challenge-access";
@@ -71,13 +72,18 @@ async function markSessionStop({ session, timeZone, userId }: StopContext) {
       return unchanged(false);
     }
 
-    const [stopped] = await tx.studySession.updateManyAndReturn({
-      data: { stoppedAt },
-      where: { id: session.id, stoppedAt: null },
-    });
+    const stopped = current.status !== "completed" && !current.summaryStopId;
+    const firstStop = stopped && !current.stoppedAt;
+
+    if (stopped) {
+      await tx.studySession.update({
+        data: { ...(firstStop && { stoppedAt }), summaryStopId: randomUUID() },
+        where: { id: session.id },
+      });
+    }
 
     const planOwed = await oweSessionPlanSettlement(tx, {
-      followUps: stopped
+      followUps: firstStop
         ? [{ input: { sessionId: session.id }, kind: "prepareSession" }, ...followUps]
         : [],
       goal: session.goal,
@@ -85,11 +91,7 @@ async function markSessionStop({ session, timeZone, userId }: StopContext) {
       timeZone,
     });
 
-    if (!stopped) {
-      return planOwed ? false : unchanged(false);
-    }
-
-    return true;
+    return stopped || planOwed ? firstStop : unchanged(false);
   });
 }
 

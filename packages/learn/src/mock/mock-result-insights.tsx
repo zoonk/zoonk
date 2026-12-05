@@ -5,6 +5,7 @@ import { BookmarkIcon, ScaleIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useMockScreen } from "./mock-context";
+import { useMockNumber } from "./mock-labels";
 import { ResultSection } from "./mock-result-section";
 
 type Area = MockResult["areas"][number];
@@ -43,6 +44,7 @@ function Insight({
 
 function TimingInsight({ result }: { result: MockResult }) {
   const t = useExtracted();
+  const number = useMockNumber();
   const slowest = findSlowestArea(result.areas);
 
   if (!slowest && result.unansweredAtTimeout === 0) {
@@ -61,7 +63,7 @@ function TimingInsight({ result }: { result: MockResult }) {
             values: {
               area: slowest.name,
               seconds: slowest.secondsPerQuestion,
-              target: String(Math.round(slowest.targetSecondsPerQuestion ?? 0)),
+              target: number(Math.round(slowest.targetSecondsPerQuestion ?? 0)),
             },
           })}
         </p>
@@ -102,6 +104,7 @@ function ConsistencyInsight({ result }: { result: MockResult }) {
 
 function CalibrationInsight({ result }: { result: MockResult }) {
   const t = useExtracted();
+  const number = useMockNumber();
   const { calibration } = result;
 
   if (!calibration || calibration.unsure.answered === 0) {
@@ -114,9 +117,9 @@ function CalibrationInsight({ result }: { result: MockResult }) {
         {t(
           "Sure: {sureRight, plural, =0 {# of {sureAnswered} right} one {# of {sureAnswered} right} other {# of {sureAnswered} right}}. Not sure: {unsureRight, plural, =0 {# of {unsureAnswered} right} one {# of {unsureAnswered} right} other {# of {unsureAnswered} right}}.",
           {
-            sureAnswered: String(calibration.sure.answered),
+            sureAnswered: number(calibration.sure.answered),
             sureRight: calibration.sure.right,
-            unsureAnswered: String(calibration.unsure.answered),
+            unsureAnswered: number(calibration.unsure.answered),
             unsureRight: calibration.unsure.right,
           },
         )}

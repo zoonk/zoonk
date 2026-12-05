@@ -1,5 +1,4 @@
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
-import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
 import {
   studyAnswerInputSchema,
   studyBlockStartInputSchema,
@@ -23,6 +22,8 @@ import {
   forbiddenResponse,
   jsonResponse,
   notFoundResponse,
+  paymentRequiredResponse,
+  tooManyRequestsResponse,
   unauthorizedResponse,
   unprocessableEntityResponse,
   validationErrorResponse,
@@ -36,6 +37,7 @@ import {
 } from "../schemas/study-sessions";
 import { weeklyChallengeResponseSchema } from "../schemas/weekly-challenge";
 import { AUTHENTICATED_SECURITY } from "../security";
+import { studyBlockCompletionOperations } from "./study-block-completions";
 
 const TAGS = ["Study sessions"];
 
@@ -182,30 +184,7 @@ export const studySessionPaths = {
       tags: TAGS,
     },
   },
-  "/study-sessions/{sessionId}/blocks/{blockId}/completions": {
-    post: {
-      description:
-        "Finishes a block and returns its completion moment: Brain Power (with the full 50-point bonus for finishing every offered mission when it just paid), the session bar, achievable missions, a checkpoint's result with each right answer and why, when a lesson comes back, and milestones earned. One, two or three offered missions earn the same completion bonus; zero missions earn none. Learn blocks finish once their lesson was finished in the lesson player. Finishing a finished block again (a retry after a lost response) returns its moment again, paying nothing twice. A mind map review credits focus time and no Brain Power. Without the map-review feature token, a map block is skipped without credit.",
-      operationId: "createStudyBlockCompletion",
-      requestBody: timeZoneBody,
-      requestParams: { path: studyBlockPathParamsSchema, ...studyClientFeaturesParams },
-      responses: {
-        "200": jsonResponse(studyBlockCompletionSchema, "The block's completion moment"),
-        ...readErrors,
-        "409": {
-          ...conflictResponse,
-          description: `Skipped, or finished by another request at the same moment, or the lesson isn't finished yet. Error codes: ${studySessionErrorCodes.blockFinished}, ${studySessionErrorCodes.lessonNotFinished}.`,
-        },
-        "422": {
-          ...unprocessableEntityResponse,
-          description: `Nothing answered yet, or a checkpoint with unanswered questions (a boss finishes once its duel is decided: its right answers reach its pass mark, or its misses leave too few questions to reach it, the rest unasked). Error codes: ${studySessionErrorCodes.noAnswers}, ${studySessionErrorCodes.unanswered}.`,
-        },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Finish a study block",
-      tags: TAGS,
-    },
-  },
+  "/study-sessions/{sessionId}/blocks/{blockId}/completions": studyBlockCompletionOperations(TAGS),
   "/study-sessions/{sessionId}/blocks/{blockId}/starts": {
     post: {
       description:
@@ -223,11 +202,13 @@ export const studySessionPaths = {
           "The scheduled mock needs questions before it can start",
         ),
         ...readErrors,
+        "402": { ...paymentRequiredResponse, description: "The free plan's lessons are used up" },
         "403": forbiddenResponse,
         "409": {
           ...conflictResponse,
           description: `The block is finished (error code ${studySessionErrorCodes.blockFinished}), a phase challenge waits for earlier work in the same session (error code ${studySessionErrorCodes.earlierFirst}, with details.reason \`lessons\` or \`challenge\`; complete or skip that work, then start again), or a non-mock challenge needs questions (error code ${studySessionErrorCodes.questionsNeeded}: POST /challenges/{planItemId}/generations, follow the run until it ends, then start it again with \`afterWriting\`). A written test requiring an exam choice answers \`EXAM_CHOICE_REQUIRED\` with \`details.choiceGroups\`.`,
         },
+        "429": tooManyRequestsResponse,
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Start a study block",

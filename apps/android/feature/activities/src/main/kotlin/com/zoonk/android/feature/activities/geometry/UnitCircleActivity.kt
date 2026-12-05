@@ -106,7 +106,10 @@ private fun UnitCircleActivity(props: ActivityProps) {
     val target = checkTarget(content)
     val start = toDegrees(fields.startAngle, fields.angleUnit)
     val step = UnitCircleAngle.step(listOfNotNull(start, target?.degrees))
-    var degrees by rememberSaveable { mutableDoubleStateOf(UnitCircleAngle.snap(start, step)) }
+    var degrees by rememberSaveable {
+        val answered = target?.let { UnitCircleAngle.answeredAngle(props.answer.numericValue, it.degrees, it.output) }
+        mutableDoubleStateOf(answered ?: UnitCircleAngle.snap(start, step))
+    }
     val formatAngle = angleFormat(fields.angleUnit)
     val formatTrig = trigFormat()
     val names = trigNames()

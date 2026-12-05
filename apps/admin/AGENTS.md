@@ -1,4 +1,4 @@
-Wrap every admin data query in `cacheAdminData` (`src/data/_utils/admin-data-cache.ts`); the layout's guard doesn't cover streamed route segments.
+Wrap every admin data query in `cacheAdminData` (`src/data/_utils/admin-data-cache.ts`): it is the staff check for page data. The layout checks only in its account slot, so pages render without waiting on it.
 
 Admin pages are designed too: each answers one question for a staff person and leads with what they came for, as zoonk-design's [internal tools](../../.agents/skills/zoonk-design/references/internal-tools.md) says.
 

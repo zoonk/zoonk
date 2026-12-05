@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Locator, type Page, expect } from "@playwright/test";
+import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-contract";
 import { prisma } from "@zoonk/db";
 import {
@@ -23,6 +24,8 @@ const seededKeySchema = z.object({
   question: z.string(),
   steps: z.array(z.string()).optional(),
 });
+
+type SeededKey = z.infer<typeof seededKeySchema>;
 
 const PHASES = [
   {
@@ -113,29 +116,37 @@ export async function sortSteps(page: Page, steps: readonly string[]) {
   /* oxlint-enable no-await-in-loop */
 }
 
-/** Titles repeat across the seed's topics, so the first answer on screen tells the items apart. */
-async function findSeededItem(page: Page) {
-  const heading = page.getByRole("heading", { level: 2 }).filter({ visible: true });
-  const text = await heading.textContent();
-  const title = text?.trim() ?? "";
+export async function loadSeededPlacementKeys(goalId: string): Promise<SeededKey[]> {
+  const { graph } = await prisma.plan.findUniqueOrThrow({
+    select: { graph: true },
+    where: { goalId },
+  });
+
+  const skillIds = parsePlanGraph(graph).skills.map((skill) => skill.skillId);
 
   const items = await prisma.item.findMany({
     select: { content: true },
-    where: { format: { in: ["matchPairs", "multipleChoice", "order"] } },
+    where: { format: { in: ["matchPairs", "multipleChoice", "order"] }, skillId: { in: skillIds } },
   });
 
-  const keys = items
-    .flatMap(({ content }) => seededKeySchema.safeParse(content).data ?? [])
-    .filter((key) => asDrawn(key.question).test(title));
+  return items.flatMap(({ content }) => seededKeySchema.safeParse(content).data ?? []);
+}
+
+/** Titles repeat across the seed's topics, so the first answer on screen tells the items apart. */
+async function findSeededItem({ keys, page }: { keys: readonly SeededKey[]; page: Page }) {
+  const heading = page.getByRole("heading", { level: 2 }).filter({ visible: true });
+  const text = await heading.textContent();
+  const title = text?.trim() ?? "";
+  const matchingTitle = keys.filter((key) => asDrawn(key.question).test(title));
 
   const shown = await Promise.all(
-    keys.map((key) => {
+    matchingTitle.map((key) => {
       const first = key.steps?.[0] ?? key.pairs?.[0]?.left ?? key.options?.[0]?.text ?? "";
       return page.getByText(asDrawn(first)).first().isVisible();
     }),
   );
 
-  const key = keys[shown.indexOf(true)];
+  const key = matchingTitle[shown.indexOf(true)];
 
   if (!key) {
     throw new Error(`No seeded question on screen for "${title}"`);
@@ -144,9 +155,15 @@ async function findSeededItem(page: Page) {
   return key;
 }
 
-export async function answerSeededQuestion(page: Page) {
+export async function answerSeededQuestion({
+  keys,
+  page,
+}: {
+  keys: readonly SeededKey[];
+  page: Page;
+}) {
   const asked = await questionOnScreen(page);
-  const key = await findSeededItem(page);
+  const key = await findSeededItem({ keys, page });
 
   if (key.steps) {
     await sortSteps(page, key.steps);

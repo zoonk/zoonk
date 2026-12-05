@@ -4,6 +4,7 @@ import {
   writingPromptSchema,
   writingResultSchema,
 } from "@zoonk/core/exams/essays/writing-contract";
+import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
 import { mockAnswerSchema } from "@zoonk/core/exams/mocks/mock-answer-contract";
 import {
@@ -40,6 +41,14 @@ import {
   mockVerdictSchema,
 } from "./mock-parts";
 import { logicalDateSchema } from "./study-sessions";
+
+const mockResultViewSchema = mockResultSchema
+  .extend({
+    areas: z.array(
+      mockResultSchema.shape.areas.element.extend({ colorKey: examAreaColorKeySchema }),
+    ),
+  })
+  .meta({ id: "MockResult" });
 
 const mockQuestionSchema = z.object({
   area: z.string().nullable(),
@@ -238,7 +247,7 @@ export const mockViewResponseSchema = z
       description:
         "Once it's over, the belt level and the tenth of Energy it took the learner to, for its result to celebrate on every read; nothing before it's over",
     }),
-    result: mockResultSchema.nullable(),
+    result: mockResultViewSchema.nullable(),
     reusedQuestions: z
       .number()
       .int()

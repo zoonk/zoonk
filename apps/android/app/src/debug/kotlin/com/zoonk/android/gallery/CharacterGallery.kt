@@ -9,11 +9,15 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -74,9 +78,11 @@ internal fun Buddies() {
 
 @Composable
 internal fun Tricksters() {
-    Samples("Sly, smug, defeated, with his sign") {
+    Samples("Sly, smug, defeated, behind his shield") {
         TricksterExpression.entries.forEach { Sample(it.name) { Trickster(Modifier.size(72.dp), it) } }
-        Sample("Challenge") { TricksterArt(Modifier.size(72.dp)) }
+        Sample("One crack") { TricksterArt(Modifier.size(72.dp), cracks = 1) }
+        Sample("Two cracks") { TricksterArt(Modifier.size(72.dp), cracks = 2) }
+        Sample("He won") { TricksterArt(Modifier.size(72.dp), won = true, cracks = 2) }
         Sample("Mark") { Trickster(Modifier.size(20.dp)) }
     }
 }
@@ -86,13 +92,18 @@ internal fun Acts() {
     val scope = rememberCoroutineScope()
     val buddy = rememberBuddyActorState()
     val trickster = rememberTricksterActorState()
+    var kind by remember { mutableStateOf(BuddyKind.Zu) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            BuddyKind.entries.forEach { entry ->
+                FilterChip(selected = kind == entry, onClick = { kind = entry }, label = { Text(entry.name) })
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            BuddyActor(BuddyLook(BuddyKind.Zu, belt = Belt.Orange, energy = 70.0), Modifier.size(120.dp), state = buddy)
-            // Without his sign, as main's stage plays him, so Defeated ends in the pose a learner sees.
+            BuddyActor(BuddyLook(kind, belt = Belt.Orange, energy = 70.0), Modifier.size(120.dp), state = buddy)
             CharacterActor(
-                remember { TricksterDrawing(holdsSign = false) },
+                remember { TricksterDrawing(cracks = 1) },
                 TricksterExpression.Sly,
                 null,
                 trickster,
@@ -104,13 +115,8 @@ internal fun Acts() {
             BuddyAct.entries.forEach { act -> AssistChip(onClick = { scope.launch { buddy.play(act) } }, label = { Text(act.name) }) }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                "Blink" to TricksterAct.Blink,
-                "Smug" to TricksterAct.Smug,
-                "Back to sly" to TricksterAct.Sly,
-                "Defeated" to TricksterAct.Defeat,
-            ).forEach { (name, act) ->
-                AssistChip(onClick = { scope.launch { trickster.play(act) } }, label = { Text(name) })
+            TricksterAct.entries.forEach { act ->
+                AssistChip(onClick = { scope.launch { trickster.play(act) } }, label = { Text(act.name) })
             }
         }
     }

@@ -16,7 +16,6 @@ import {
   applyMove,
   canDrawBlocks,
   isolatedValue,
-  panText,
   parseBalance,
   reachedSteps,
   solveBalance,
@@ -26,6 +25,7 @@ import {
 import { BalanceScale } from "./balance-scale";
 import { BalanceSteps } from "./balance-steps";
 import { BalanceSymbolic } from "./balance-symbolic";
+import { useBalanceSteps, useEquationText } from "./use-balance-steps";
 
 type BalanceProps = ActivityRendererProps<"balance">;
 type Fields = BalanceProps["content"]["fields"];
@@ -42,15 +42,6 @@ function balanceObjects(fields: Fields) {
   };
 
   return { unit, unknown };
-}
-
-function useEquationText(symbol: string) {
-  const format = useFormatNumber();
-
-  return (state: BalanceState) => ({
-    left: panText(state.left, symbol, (value) => format(value)),
-    right: panText(state.right, symbol, (value) => format(value)),
-  });
 }
 
 function BlockBalance({
@@ -77,10 +68,7 @@ function BlockBalance({
   const tilt = tiltDegrees(current, solution);
   const sides = toText(current);
 
-  const steps = fields.steps.map((step) => ({
-    move: step.move,
-    state: parseBalance(step, fields.variable),
-  }));
+  const steps = useBalanceSteps(fields);
 
   const reached = reachedSteps({
     current,
@@ -132,28 +120,17 @@ function BlockBalance({
         </p>
       )}
 
-      {!isChecked && (
-        <BalanceControls
-          canUndo={history.length > 0}
-          objects={objects}
-          onMove={handleMove}
-          onUndo={() => update(history.at(-1) ?? start, history.slice(0, -1))}
-          splitGroups={tilt === 0 ? splitGroups(current) : null}
-          state={current}
-        />
-      )}
-
-      <BalanceSteps
-        reached={reached}
-        showAll={isChecked}
-        steps={fields.steps.map((step, index) => {
-          const text = steps[index]?.state
-            ? toText(steps[index].state)
-            : { left: step.left, right: step.right };
-
-          return { equation: `${text.left} = ${text.right}`, move: step.move };
-        })}
+      <BalanceControls
+        canUndo={history.length > 0}
+        isLocked={isChecked}
+        objects={objects}
+        onMove={handleMove}
+        onUndo={() => update(history.at(-1) ?? start, history.slice(0, -1))}
+        splitGroups={tilt === 0 ? splitGroups(current) : null}
+        state={current}
       />
+
+      <BalanceSteps reached={reached} steps={steps} />
 
       <ActivityTextAlternative>
         {t("A balance. Left pan: {left}. Right pan: {right}.", sides)}
@@ -172,6 +149,7 @@ export function BalanceActivity({ content, labelId, onAnswerChange, phase }: Bal
   const solution = start ? solveBalance(start) : null;
   const isChecked = phase === "checked";
   const toText = useEquationText(fields.variable);
+  const steps = useBalanceSteps(fields);
 
   if (start && solution !== null && canDrawBlocks(start, solution)) {
     return (
@@ -187,12 +165,6 @@ export function BalanceActivity({ content, labelId, onAnswerChange, phase }: Bal
     );
   }
 
-  const steps = fields.steps.map((step) => {
-    const state = parseBalance(step, fields.variable);
-    const text = state ? toText(state) : step;
-    return { equation: `${text.left} = ${text.right}`, move: step.move, state };
-  });
-
   const last = steps.at(-1)?.state;
   const answer = last ? isolatedValue(last) : null;
   const startText = start ? toText(start) : fields.equation;
@@ -206,8 +178,6 @@ export function BalanceActivity({ content, labelId, onAnswerChange, phase }: Bal
         steps={steps}
         wrongMoves={fields.hints}
       />
-
-      {isChecked && <BalanceSteps reached={steps.length} showAll steps={steps} />}
     </ActivityCanvas>
   );
 }

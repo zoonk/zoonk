@@ -6,7 +6,7 @@ import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { usePlayerInteractionState } from "../player-context";
+import { usePlayerAnswerFeel, usePlayerInteractionState } from "../player-context";
 import { PlayerRichText } from "./player-rich-text";
 import { ContextText, QuestionText } from "./question-text";
 import { InteractiveStepLayout } from "./step-layouts";
@@ -77,20 +77,21 @@ export function PlayerChoiceSceneOptionText({ children }: { children: React.Reac
 
 export function PlayerChoiceSceneOptions({
   ariaLabel,
+  columns = 2,
   isChecked = false,
   isGuess = false,
   isLocked = false,
-  keepsEveryOption = false,
   layout = "list",
   onSelect,
   options,
   selectedKey,
 }: {
   ariaLabel?: string;
+  /** A grid's columns, decided before the check so a verdict never moves an option. */
+  columns?: 1 | 2;
   isChecked?: boolean;
   isGuess?: boolean;
   isLocked?: boolean;
-  keepsEveryOption?: boolean;
   layout?: "grid" | "list";
   onSelect: (key: string) => void;
   options: readonly PlayerChoiceSceneOption[];
@@ -99,6 +100,13 @@ export function PlayerChoiceSceneOptions({
   const t = useExtracted();
   const interactionState = usePlayerInteractionState();
   const isDisabled = isLocked || isChecked;
+  const { arrives, onPick } = usePlayerAnswerFeel();
+
+  const pick = (key: string) => {
+    onPick();
+    onSelect(key);
+  };
+
   const hasKeys = !isDisabled && interactionState !== "paused";
 
   useNumberKeys({
@@ -108,7 +116,7 @@ export function PlayerChoiceSceneOptions({
       const option = options[index];
 
       if (option) {
-        onSelect(option.key);
+        pick(option.key);
       }
     },
   });
@@ -116,7 +124,11 @@ export function PlayerChoiceSceneOptions({
   return (
     <AnswerOptionGroup
       aria-label={ariaLabel ?? t("Answer options")}
-      className={cn(layout === "grid" && "grid grid-cols-2 gap-3")}
+      arrives={arrives}
+      className={cn(
+        layout === "grid" && "grid gap-3",
+        layout === "grid" && (columns === 2 ? "grid-cols-2" : "grid-cols-1"),
+      )}
       data-slot="player-choice-scene-options"
     >
       {options.map((option, index) => {
@@ -129,10 +141,6 @@ export function PlayerChoiceSceneOptions({
           isPicked,
         });
 
-        if (isChecked && !result && !keepsEveryOption && !isGuess) {
-          return null;
-        }
-
         return (
           <AnswerOption
             aria-keyshortcuts={hasKeys ? shortcutKeys("pick", index) : undefined}
@@ -141,7 +149,7 @@ export function PlayerChoiceSceneOptions({
             key={option.key}
             layout={layout === "grid" ? "stacked" : "row"}
             marker={index + 1}
-            onClick={() => onSelect(option.key)}
+            onClick={() => pick(option.key)}
             picked={isPicked}
             result={result}
           >

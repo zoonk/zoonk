@@ -124,18 +124,6 @@ const PIECES: Piece[] = [
     },
   },
   {
-    name: "plan-roadmap",
-    relations: ["end-edge"],
-    web: {
-      bar: ":scope > [data-slot=meter-parts]",
-      // A meter that draws its line; the reveal's phone meter has none, its list dating each phase.
-      group:
-        "[data-slot=plan-roadmap]:has(> [data-slot=meter-parts]):has(> [data-slot=plan-roadmap-line])",
-      parts: { end: "svg.lucide-chevron-right", value: "[data-slot=plan-roadmap-when]" },
-      rows: ":scope > [data-slot=plan-roadmap-line]",
-    },
-  },
-  {
     name: "journey-path",
     // No gap: a phase row holds its open chapters under it. No type: a word stands in a date's
     // place on purpose ("Won", "Today", "Date to be confirmed").
@@ -143,7 +131,7 @@ const PIECES: Piece[] = [
     web: {
       group: "[data-slot=journey-path-list], [data-slot=path-nested]",
       parts: {
-        end: "svg.lucide-chevron-right, svg.lucide-bookmark, [data-slot=fold-chevron]",
+        end: "svg.lucide-chevron-right, svg.lucide-bookmark, svg.lucide-ellipsis, [data-slot=fold-chevron]",
         label: "[data-slot=path-row-words] > :first-child",
         mark: "[data-slot=path-row-mark], [data-slot=status-mark]",
         note: "[data-slot=path-row-words] > :not(:first-child)",
@@ -245,7 +233,7 @@ const ACTIONS = "a, button:not([data-slot=composer-send]), [role=button]";
 
 /** What covers the page and becomes the surface its own actions are counted on. */
 const SURFACES =
-  "[role=dialog][aria-modal=true], [role=alertdialog], [data-slot=dialog-content], [data-slot=sheet-content], [data-slot=drawer-popup], [data-slot=drawer-viewport] > [role=dialog]";
+  "[role=dialog][aria-modal=true], [role=alertdialog], [data-slot=dialog-content], [data-slot=drawer-popup], [data-slot=drawer-viewport] > [role=dialog]";
 
 /**
  * The page's columns (craft E7): a drawn box starts and ends on its closest column's content edges,

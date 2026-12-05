@@ -9,8 +9,9 @@ export default function MissingAudioPage() {
   return (
     <AdminPage>
       <AdminPageHeader parent={{ href: "/media", label: "Media" }} title="Missing audio">
-        Words and sentences in Library lessons without audio. Audio is shared per language, so one
-        upload fixes every lesson that uses it.
+        Words and sentences learners meet without audio. The daily sweep keeps trying to voice each
+        one until it has audio. Audio is shared per language, so one upload fixes every lesson that
+        uses it.
       </AdminPageHeader>
 
       <AdminPageBody>

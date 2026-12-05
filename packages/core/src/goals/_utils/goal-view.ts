@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type UserLearningProfile, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, type UserLearningProfile, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type findActiveSubscription } from "../../auth/subscription";
 import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
@@ -187,10 +187,11 @@ export async function loadGoalViews({
 export async function findActiveGoalId(
   userId: string,
   knownProfile?: Pick<UserLearningProfile, "activeGoalId"> | null,
+  db: TransactionClient = prisma,
 ): Promise<string | null> {
   const profile =
     knownProfile === undefined
-      ? await prisma.userLearningProfile.findUnique({
+      ? await db.userLearningProfile.findUnique({
           select: { activeGoalId: true },
           where: { userId },
         })
@@ -200,7 +201,7 @@ export async function findActiveGoalId(
     return profile.activeGoalId;
   }
 
-  const first = await prisma.goal.findFirst({
+  const first = await db.goal.findFirst({
     orderBy: { createdAt: "asc" },
     select: { id: true },
     where: { status: "active", userId },

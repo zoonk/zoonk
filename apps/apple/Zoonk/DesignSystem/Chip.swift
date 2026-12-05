@@ -66,8 +66,9 @@ struct ChipRow: View {
 
 extension View {
   /// The chip's look, for a word at a row's end that isn't a count (a count is `.badge(_:)`). Never a
-  /// colored badge. One that `wraps` takes more lines instead of overflowing.
-  func chip(wraps: Bool = false, filled: Bool = false) -> some View {
+  /// colored badge. One that `wraps` takes more lines instead of overflowing. One on a row that's
+  /// already muted fills with `surface3`, a step darker, as main's does, so its edge still shows.
+  func chip(wraps: Bool = false, filled: Bool = false, fill: Color = .muted) -> some View {
     let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
 
     return typeStyle(.chip)
@@ -75,7 +76,7 @@ extension View {
       .padding(.horizontal, 8)
       .padding(.vertical, 3)
       .frame(minHeight: 22)
-      .background(filled ? Color.muted : .clear, in: shape)
+      .background(filled ? fill : .clear, in: shape)
       .overlay(shape.strokeBorder(filled ? .clear : Color.input))
       .fixedSize(horizontal: !wraps, vertical: true)
   }

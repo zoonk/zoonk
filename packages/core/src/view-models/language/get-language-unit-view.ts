@@ -258,6 +258,7 @@ export async function getLanguageUnitView({
         chapterId: chapter.id,
         description: chapter.description,
         levelRange: formatUnitLevels({ band: chapter.level, skills: unitSkills }),
+        nextChapterId: unitIndex === -1 ? null : (chapterIds[unitIndex + 1] ?? null),
         objectives: chapter.objectives,
         position: unitIndex === -1 ? null : unitIndex + 1,
         title: chapter.title,

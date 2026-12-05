@@ -44,11 +44,6 @@ struct AdjustPlanSheet: View {
     NavigationStack {
       ScrollViewReader { proxy in
         ZoonkList {
-          PlanDateSection(
-            editor: editor, goal: goal, plan: plan, asksStudyEverything: section == .everything
-          )
-          .id(Section.date)
-
           if let languageAim = plan.languageAim, !languageAim.choices.isEmpty {
             aimSection(languageAim)
               .readsAimEnds(
@@ -58,11 +53,17 @@ struct AdjustPlanSheet: View {
               }
           }
 
+          // Main's `PlanSchedule`: the time a day, the week, then the date and the weekend's time.
           PlanTimeSection(editor: editor, goal: goal, plan: plan, weekendOn: weekendOn)
             .id(Section.time)
 
           daysSection
             .id(Section.days)
+
+          PlanDateSection(
+            editor: editor, goal: goal, plan: plan, asksStudyEverything: section == .everything
+          )
+          .id(Section.date)
 
           weekendSection
 
@@ -90,7 +91,7 @@ struct AdjustPlanSheet: View {
         }
       }
       .navigationTitle(
-        Text("Adjust your plan", tableName: "Plan", comment: "Navigation title of the plan editor")
+        Text("Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
       )
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
@@ -163,9 +164,6 @@ struct AdjustPlanSheet: View {
         },
         // A plan needs at least one study day.
         isEnabled: { !(studies($0) && studyCount == 1) })
-    } header: {
-      SectionTitle(
-        Text("Study days", tableName: "Plan", comment: "Setting: the days of the week to study"))
     }
   }
 
@@ -194,9 +192,13 @@ struct AdjustPlanSheet: View {
               }
             })
         ) {
-          Text(
-            "Different time on weekends", tableName: "Plan",
-            comment: "Setting: Saturday and Sunday get their own study time")
+          Label {
+            Text(
+              "Different time on weekends", tableName: "Plan",
+              comment: "Setting: Saturday and Sunday get their own study time")
+          } icon: {
+            Image(systemName: "sofa")
+          }
         }
 
         if on {

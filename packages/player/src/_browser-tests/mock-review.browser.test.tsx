@@ -35,6 +35,7 @@ const REVIEW = [
 
 const REASONING = {
   breakAfterMinutes: null,
+  colorKey: "general",
   essays: 0,
   index: 0,
   minutes: 20,
@@ -57,7 +58,7 @@ describe("a mock exam's questions to review", () => {
     const sections = [REASONING, { ...REASONING, index: 1, name: "Speaking", questions: 0 }];
     render(<MockReview review={REVIEW} sections={sections} trueFalseLabels="trueFalse" />);
 
-    const list = page.getByRole("region", { name: "Questions to review" });
+    const list = page.getByRole("region", { name: "To review" });
 
     await expect.element(list.getByRole("listitem")).toHaveLength(REVIEW.length);
     await expect.element(list.getByText("3", { exact: true })).toBeVisible();

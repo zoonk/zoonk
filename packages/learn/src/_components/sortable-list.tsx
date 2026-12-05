@@ -72,6 +72,33 @@ function useSortableAnnouncements(items: readonly SortableItem[]): {
   };
 }
 
+const ROW_CLASS = "bg-background rounded-xl border";
+const ROW_FACE_CLASS = "flex min-h-11 w-full items-start gap-3 rounded-xl px-3 py-2 text-left";
+
+function RowLead({ children }: { children: React.ReactNode }) {
+  return <span className="flex h-8 w-4 flex-none items-center justify-center">{children}</span>;
+}
+
+/**
+ * A row of the list once it can't be moved, the same size as when it could: `lead` takes the
+ * handle's place, for the mark a check gives the row.
+ */
+export function SortedRow({
+  children,
+  className,
+  lead,
+  ...props
+}: React.ComponentProps<"li"> & { lead: React.ReactNode }) {
+  return (
+    <li className={cn(ROW_CLASS, className)} {...props}>
+      <div className={ROW_FACE_CLASS}>
+        <RowLead>{lead}</RowLead>
+        <SpokenMath>{children}</SpokenMath>
+      </div>
+    </li>
+  );
+}
+
 function SortableRow({
   children,
   disabled,
@@ -88,7 +115,8 @@ function SortableRow({
 
   return (
     <li
-      className={cn("bg-background rounded-xl border", isDragging && "relative z-10 shadow-md")}
+      className={cn(ROW_CLASS, isDragging && "relative z-10 shadow-md")}
+      data-slides={id}
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
     >
@@ -96,15 +124,16 @@ function SortableRow({
         {...attributes}
         {...listeners}
         className={cn(
-          "focus-visible:ring-ring/50 flex min-h-11 w-full touch-none items-start gap-3 rounded-xl px-3 py-2 text-left outline-none select-none focus-visible:ring-[3px]",
+          ROW_FACE_CLASS,
+          "focus-visible:ring-ring/50 touch-none outline-none select-none focus-visible:ring-[3px]",
           !disabled && "hover:bg-accent cursor-grab active:cursor-grabbing",
         )}
         disabled={disabled}
         type="button"
       >
-        <span className="flex h-8 flex-none items-center">
+        <RowLead>
           <GripVertical aria-hidden="true" className="text-muted-foreground size-4" />
-        </span>
+        </RowLead>
         <SpokenMath>{children}</SpokenMath>
       </button>
     </li>

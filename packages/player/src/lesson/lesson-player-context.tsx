@@ -2,9 +2,7 @@
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
-import { type FinishedChapter } from "@zoonk/core/sessions/completion-contract";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
-import { type MomentCeremony } from "@zoonk/learn/session/moment-ceremony";
 import { type ReactNode, createContext, use } from "react";
 import { type PlayerLinkComponent } from "../player-context";
 import { type LessonScreen } from "./lesson-player-screen";
@@ -37,6 +35,8 @@ export type LessonPlayerActions = {
   skipSpeaking: (stepIds: string[], options: { opening: boolean }) => void;
   skipSteps: (stepIds: string[]) => void;
   startRecording: () => void;
+  /** Hands back a missed answer the learner fixes themselves, its verdict put away. */
+  tryAgain: () => void;
   submitSpokenAnswer: (input: {
     attemptId: string;
     audio: Blob;
@@ -55,13 +55,20 @@ export type LessonCompletionSlotProps = {
   onRetry: () => void;
 };
 
+/** A saved lesson's end tells its story, which draws the header: `menu` goes at that header's end. */
+export type LessonEndSlotProps = LessonCompletionSlotProps & {
+  menu: ReactNode;
+  soundsEnabled: boolean;
+};
+
 type LessonReportTarget = { contentId: string; contentKind: "step" };
 
 export type LessonPlayerSlots = {
-  ceremony?: MomentCeremony;
-  completion?: (props: LessonCompletionSlotProps) => ReactNode;
-  /** Return null to keep the lesson header; render `menu` at the replacement header's end. */
-  completionHeader?: (props: LessonCompletionSlotProps & { menu: ReactNode }) => ReactNode;
+  completion?: (props: LessonEndSlotProps) => ReactNode;
+  /** The host's own end keeps the lesson's header instead of telling the lesson's story. */
+  completionKeepsHeader?: boolean;
+  /** The host's providers around the lesson's story: where it marks, links and plays from. */
+  completionProviders?: (story: ReactNode, soundsEnabled: boolean) => ReactNode;
   /**
    * The host's end titles the screen with the lesson's own name, so the header keeps that name for
    * screen readers only while the end shows.
@@ -71,7 +78,6 @@ export type LessonPlayerSlots = {
   completionActions?: (props: LessonCompletionSlotProps) => ReactNode;
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
-  finishedChapter?: (chapter: FinishedChapter) => ReactNode;
   reportMenuItem?: (target: LessonReportTarget) => ReactNode;
 };
 
@@ -90,6 +96,7 @@ type LessonPlayerConfig = {
   outline: boolean;
   saved?: boolean;
   routes: LessonPlayerRoutes;
+  setSoundsEnabled: (enabled: boolean) => void;
   slots: LessonPlayerSlots;
   soundsEnabled: boolean;
   track: TrackEvent;

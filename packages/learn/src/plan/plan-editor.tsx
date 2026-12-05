@@ -20,7 +20,6 @@ import { PlanActivities } from "./plan-activities";
 import { PlanAim } from "./plan-aim";
 import { PlanBases } from "./plan-bases";
 import { PlanCountry } from "./plan-country";
-import { PlanDate } from "./plan-date";
 import { PlanEditorChange } from "./plan-editor-change";
 import { PlanEditorChangeProvider } from "./plan-editor-change-context";
 import {
@@ -39,11 +38,6 @@ const SECTION_CLASS = "flex flex-col gap-7 empty:hidden";
 function EditorSections() {
   return (
     <>
-      <div className={SECTION_CLASS} id={getEditorSectionId("date")}>
-        <RequestScope name="date">
-          <PlanDate />
-        </RequestScope>
-      </div>
       <RequestScope name="aim">
         <PlanAim />
       </RequestScope>
@@ -100,7 +94,7 @@ function EditorPanel({ initialFocus, onOpenChange, open }: EditorFrameProps) {
         side="right"
       >
         <SidePanelHeader closeLabel={t("Close")}>
-          <SidePanelTitle>{t("Adjust your plan")}</SidePanelTitle>
+          <SidePanelTitle>{t("Adjust plan")}</SidePanelTitle>
         </SidePanelHeader>
 
         <div className="scroll-hairline-t flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto px-6 pt-4 pb-8 *:shrink-0">
@@ -124,7 +118,7 @@ function EditorSheet({ initialFocus, onOpenChange, open }: EditorFrameProps) {
       field or a save's note would push its title and every field above up under the finger. */}
       <DrawerPopup className="h-full" initialFocus={initialFocus}>
         <DrawerHeader closeLabel={t("Close")}>
-          <DrawerTitle>{t("Adjust your plan")}</DrawerTitle>
+          <DrawerTitle>{t("Adjust plan")}</DrawerTitle>
         </DrawerHeader>
 
         <DrawerContent className="flex min-h-0 flex-1 flex-col gap-7 pt-2 *:shrink-0 has-[+div[data-slot=drawer-footer]]:border-b-0">

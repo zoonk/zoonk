@@ -93,9 +93,6 @@ struct TestOutScreen: View {
         PracticeCloseButton { dismiss() }
       }
     }
-    .completionMoments(
-      certificates: result?.certificates ?? [], ceremony: result?.ceremony?.value1
-    )
     .onDisappear { openResult = nil }
     .task(id: "\(session.authenticatedSession?.bearerToken ?? ""):\(goalId ?? "")") { await read() }
     .clearsRefusal { writeFailure = nil }
@@ -126,7 +123,34 @@ struct TestOutScreen: View {
       locale: .appLanguage, comment: "A chapter test's rule, a label over its first question")
   }
 
+  /// The test's score, then what it earned; undoing the skip takes the finished chapter back.
   private func resultView(_ result: Components.Schemas.ChapterTestOutResult) -> some View {
+    let chapter = undo == .done ? nil : result.finishedChapter?.value1
+
+    return ResultStory(
+      earned: StoryBeat.earned(
+        from: DayResult(result), chapter: chapter.map { ($0.chapterId, $0.title) },
+        id: "testOut:\(chapterId)"),
+      goalID: chapter?.goalId ?? goalId
+    ) { next in
+      resultPage(result, next: next)
+    } wayOn: {
+      continueButton
+    }
+  }
+
+  private var continueButton: some View {
+    PracticeMainButton(
+      title: LocalizedStringResource(
+        "Continue", table: "Practice", comment: "Moves on after a grade.")
+    ) {
+      dismiss()
+    }
+  }
+
+  private func resultPage(_ result: Components.Schemas.ChapterTestOutResult, next: (() -> Void)?)
+    -> some View
+  {
     PracticeTaskLayout(isResult: true) {
       PracticeResultTitle(
         title: result.passed
@@ -140,13 +164,7 @@ struct TestOutScreen: View {
           String(
             localized: "\(result.correct) of \(result.total) right", table: "Practice",
             locale: .appLanguage, comment: "A test-out's right answers out of its questions.")
-        ],
-        day: DayResult(result))
-
-      // Undo puts the chapter's lessons back, so it isn't finished anymore.
-      if let chapter = result.finishedChapter?.value1, undo != .done {
-        FinishedChapterSection(chapter: chapter)
-      }
+        ])
     } response: {
       if undo == .failed {
         FailureLine(
@@ -170,11 +188,10 @@ struct TestOutScreen: View {
         .buttonSizing(.flexible)
       }
 
-      PracticeMainButton(
-        title: LocalizedStringResource(
-          "Continue", table: "Practice", comment: "Moves on after a grade.")
-      ) {
-        dismiss()
+      if let next {
+        ResultContinueButton(action: next)
+      } else {
+        continueButton
       }
     }
     .announcesStatus(String(localized: resultDetail(result)))

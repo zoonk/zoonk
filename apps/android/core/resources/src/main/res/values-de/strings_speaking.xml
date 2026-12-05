@@ -19,7 +19,6 @@
   "speaking_prep": "f95c7b801b17dbcf4661bc481701fbb7e7f938b278f8245223fddd229795a26e",
   "speaking_prep_shared": "5885c73fd958958901b5cb71f3cad1f5378e1c8f01bcfa1e57b8e2da64d75934",
   "speaking_rated_on": "b1fbb23621ee09a56da814f0edeebd1700bab42b7d6e8c4e63e5e543aca0869c",
-  "speaking_row": "3eaaf4ea9b51b85bd6737c2d01805b7017eb2566ce774b31666f1ab566d7b2ad",
   "speaking_section": "8d1999352744f56192c5c3b9576689ca7d2994ce7822d5c559636a026bf9844f",
   "speaking_start_failed": "06fe48f47ea157002d9adb1dab4882c6d22276d31480150031ce6495ff195430",
   "speaking_start_task": "fd04c71270d09640238271c715d67384bcad7689f88b6da737b827fbb538f286",
@@ -61,8 +60,6 @@
     <string name="speaking_prep">%1$s zur Vorbereitung</string>
     <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
     <string name="speaking_rated_on">Bewertet nach %1$s.</string>
-    <!-- A row into the speaking paper's practice: the exam and level, such as "DELE B2 tasks on a call". -->
-    <string name="speaking_row">%1$s Aufgaben in einem Gespräch</string>
     <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_ielts">Eine kurze mündliche Prüfung mit einer prüfenden Person. Danach bekommst du für jedes Kriterium einen geschätzten Bandwert.</string>
     <!-- A band is the exam's score for each criterion. -->

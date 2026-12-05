@@ -169,6 +169,10 @@ function distanceFromBottom(log: Locator) {
   return element.scrollHeight - element.scrollTop - element.clientHeight;
 }
 
+function offerDot(): number {
+  return document.querySelectorAll("[data-slot='question-ask-offer']").length;
+}
+
 describe("asking the tutor", () => {
   beforeEach(showDrawerSize);
   afterEach(restoreViewport);
@@ -1909,7 +1913,7 @@ describe("the learner's buddy", () => {
     expect(api.inputs[0]).toMatchObject({ question: "Me dê outro exemplo", suggestion: "example" });
   });
 
-  it("offers the buddy's help after two misses on the same idea, with the question ready", async () => {
+  it("shows on the buddy's button that it can explain another way after two misses on the same idea", async () => {
     const { lesson } = lessonWithTutor({
       steps: [teachingStep("explanation"), teachingStep("check"), teachingStep("check")],
     });
@@ -1917,26 +1921,37 @@ describe("the learner's buddy", () => {
     playLesson({ lesson });
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    const tricky = page.getByText("This one is tricky. Pip can explain it another way.");
+    const offering = page.getByRole("button", {
+      exact: true,
+      name: "Ask Pip. Pip can explain this another way.",
+    });
 
     await page.getByRole("radio", { name: "The electron's exact path" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
     await expect.element(page.getByText("Not quite")).toBeVisible();
-    await expect.element(tricky).not.toBeInTheDocument();
+    await expect.element(offering).not.toBeInTheDocument();
+    expect(offerDot()).toBe(0);
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await page.getByRole("radio", { name: "The electron's exact path" }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
-    await expect.element(tricky).toBeVisible();
+    await expect.element(page.getByText("Not quite")).toBeVisible();
+    await expect.element(offering).toBeVisible();
+    await expectCount(page.getByRole("button", { name: "Ask Pip" }), 1);
+    expect(offerDot()).toBe(1);
 
-    await page.getByRole("button", { name: "Ask Pip" }).first().click();
+    await offering.click();
     const sheet = page.getByRole("dialog");
     await expect.element(composer(sheet)).toHaveValue("Explain it more simply");
     await expect.element(sheet.getByText("Ask about your answer")).toBeVisible();
-    await expect.element(tricky).not.toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(sheet).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { exact: true, name: "Ask Pip" })).toBeVisible();
+    expect(offerDot()).toBe(0);
   });
 
-  it("keeps the help offer in the open buddy panel after two misses", async () => {
+  it("suggests questions in the open buddy panel after two misses", async () => {
     await atViewport({ height: 900, width: 1440 }, async () => {
       const { lesson } = lessonWithTutor({
         steps: [teachingStep("explanation"), teachingStep("check"), teachingStep("check")],
@@ -1953,10 +1968,6 @@ describe("the learner's buddy", () => {
       await expect
         .element(lessonAside().getByRole("list", { name: "Suggested questions" }))
         .toBeVisible();
-
-      expect(
-        page.getByText("This one is tricky. Pip can explain it another way.").query(),
-      ).toBeNull();
     });
   });
 
@@ -1976,35 +1987,6 @@ describe("the learner's buddy", () => {
       await expect.element(buddy).toHaveTextContent("Ask");
       const after = buddy.element().getBoundingClientRect();
       expect([after.width, after.height]).toStrictEqual([before.width, before.height]);
-    });
-  });
-
-  it("names the buddy once on a phone when it offers help", async () => {
-    await atViewport(PHONE, async () => {
-      const { lesson } = lessonWithTutor({
-        steps: [teachingStep("explanation"), teachingStep("check"), teachingStep("check")],
-      });
-
-      playLesson({ lesson });
-      await page.getByRole("button", { name: /^Continue/u }).click();
-
-      const namedAsks = page.getByText("Ask Pip", { exact: true });
-
-      await page.getByRole("radio", { name: "The electron's exact path" }).click();
-      await page.getByRole("button", { name: /^Check/u }).click();
-      await expect.element(page.getByText("Not quite")).toBeVisible();
-      await expectCount(namedAsks, 0);
-      await page.getByRole("button", { name: /^Continue/u }).click();
-
-      await page.getByRole("radio", { name: "The electron's exact path" }).click();
-      await page.getByRole("button", { name: /^Check/u }).click();
-
-      await expect
-        .element(page.getByText("This one is tricky. Pip can explain it another way."))
-        .toBeVisible();
-
-      await expectCount(namedAsks, 1);
-      await expect.element(page.getByRole("button", { name: "Ask Pip" }).last()).toBeVisible();
     });
   });
 });

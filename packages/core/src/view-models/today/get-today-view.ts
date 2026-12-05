@@ -1,5 +1,7 @@
-import "server-only";
 import { type Goal, type GoalKind } from "@zoonk/db";
+import "server-only";
+import { type Allowance } from "../../entitlements/contract";
+import { getAllowance } from "../../entitlements/get-allowance";
 import { loadGoalDateKind } from "../../exams/_utils/goal-date-estimate";
 import { type ExamChoiceView } from "../../exams/choices/exam-choice-contract";
 import { readExamPicks } from "../../exams/choices/exam-choices";
@@ -9,7 +11,6 @@ import { type ExamMomentView } from "../../exams/view/exam-view-contract";
 import { loadExamMoment } from "../../exams/view/load-exam-moment";
 import { getCurrentSuggestedGoal } from "../../goals/suggestions/get-current-suggested-goal";
 import { type SuggestedGoalView } from "../../goals/suggestions/suggested-goal-contract";
-import { readDuePronunciation } from "../../learner/facts/due-pronunciation";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { type TodayFocusTest } from "../../learner/placement/focus-test-contract";
@@ -28,6 +29,7 @@ import {
 import { type MockFundingView } from "../../plans/mock-funding-contract";
 import { daysBetween } from "../../plans/planner/plan-calendar";
 import { type PlanStatus } from "../../preparation/plan-status";
+import { withCappedNext } from "../../sessions/_utils/capped-next";
 import { type ReadStudyDay, readStudyDay } from "../../sessions/_utils/read-study-day";
 import { type TodayStudySessionInput } from "../../sessions/contract";
 import { type DayView } from "../../sessions/day-view";
@@ -40,7 +42,9 @@ import { loadAroundSession } from "./_utils/load-around-session";
 import { loadFocusTestSuggestion } from "./_utils/load-focus-test-suggestion";
 import { loadDayMockFunding } from "./_utils/load-mock-funding";
 import { hasStudiedOn } from "./_utils/studied-on-day";
+import { hasPronunciationDue } from "./_utils/today-pronunciation";
 import { type TodayNoticeKind, pickTodayNotice } from "./today-notice";
+import { type TodayWeeklyChallenge, type WeeklyActivityCard } from "./weekly-activity-card";
 
 type TodayGoal = {
   displayName: string;
@@ -66,19 +70,8 @@ type TodayProgress =
       value: number;
     };
 
-type TodayWeeklyChallenge = {
-  access: "open" | "plusRequired" | "preparing";
-  call: boolean;
-  date: Date | null;
-  kind: "mixed" | "mock";
-  /** An unsaved selected challenge stays visible without an intro action until Open persists it. */
-  planItemId: string | null;
-  questions: number | null;
-  timeLimitMinutes: number | null;
-  title: string | null;
-};
-
 export type TodayView = {
+  allowance?: Allowance | null;
   /** Earlier unfinished teaching, in saved order, without a promise that it fits one session. */
   earlierWork?: { id: string | null; title: string }[];
   exam: ExamMomentView | null;
@@ -109,6 +102,7 @@ export type TodayView = {
   uploadRequest: GoalUploadRequest | null;
   /** The authenticated viewer who produced this read, retained across delayed delivery. */
   userId: string;
+  weeklyActivities?: WeeklyActivityCard[];
   weeklyChallenge: TodayWeeklyChallenge | null;
 };
 
@@ -214,15 +208,6 @@ async function loadSourceChange(goalId: string): Promise<string | null> {
   return message || null;
 }
 
-/** A language goal's words to say again. */
-async function hasPronunciationDue(goal: Goal): Promise<boolean> {
-  if (goal.kind !== "language" || !goal.targetLanguage) {
-    return false;
-  }
-
-  return (await readDuePronunciation(goal.userId, goal.targetLanguage)) !== null;
-}
-
 async function readAdmittedToday({
   admission: { owned },
   showsMapReview,
@@ -263,6 +248,7 @@ async function readAdmittedToday({
     pronunciationDue,
     focusTest,
     uploadRequest,
+    allowance,
   ] = await Promise.all([
     loadSessionDay({ day, goal: owned.goal, userId }),
     loadAroundSession({ owned, selection: day.selection, session: day.session, timeZone }),
@@ -274,9 +260,17 @@ async function readAdmittedToday({
     hasPronunciationDue(owned.goal),
     loadFocusTestSuggestion({ goal: owned.goal, localDate: day.session.localDate, timeZone }),
     toGoalUploadRequest(owned.goal),
+    getAllowance(),
   ]);
 
-  const { exam, lessonStates, shortPlan, studied, studySession } = sessionDay;
+  const { exam, lessonStates, shortPlan, studied } = sessionDay;
+
+  const { view: studySession } = await withCappedNext({
+    allowance,
+    userId,
+    view: sessionDay.studySession,
+  });
+
   const insight = around.insight.status === "ready" ? around.insight.insight : null;
 
   const lessonsToday = around.lessons
@@ -306,6 +300,7 @@ async function readAdmittedToday({
   return {
     status: "ready",
     today: {
+      allowance,
       earlierWork: listEarlierWork({ day, session: studySession }),
       exam,
       examChoice,
@@ -335,7 +330,8 @@ async function readAdmittedToday({
       suggestedGoal,
       uploadRequest,
       userId,
-      weeklyChallenge: around.challenge,
+      weeklyActivities: around.weekly.activities,
+      weeklyChallenge: around.weekly.legacy,
     },
   };
 }

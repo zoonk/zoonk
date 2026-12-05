@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
@@ -101,6 +102,7 @@ import com.zoonk.android.feature.search.SearchHost
 import com.zoonk.android.feature.search.TabSearchBar
 import com.zoonk.android.feature.search.rememberTabSearchScroll
 import com.zoonk.android.feature.stats.LevelButton
+import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppSection
@@ -112,6 +114,7 @@ import com.zoonk.android.navigation.appEntries
 import com.zoonk.android.navigation.gatedEntries
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.navigation.rememberEntries
+import com.zoonk.android.navigation.rememberStoryHost
 import com.zoonk.android.navigation.section
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.buddyName
@@ -120,6 +123,7 @@ import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.SnackbarHost
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -186,6 +190,7 @@ fun ZoonkApp(
         LocalEventTracker provides app.analytics,
         LocalCountryCatalog provides app.countries.catalog,
         LocalCodeLanguages provides app.codeLanguages,
+        LocalStoryHost provides rememberStoryHost(app, navigator),
     ) {
         val sendFeedback = rememberSendFeedback(app, "sidebar")
 
@@ -611,7 +616,7 @@ private fun NavigationMark(icon: @Composable () -> Unit) {
 
 @Composable
 private fun NavigationLabel(label: String) {
-    Text(label, Modifier.layoutPart(LayoutPart.NAVIGATION, LayoutPart.Part.Label))
+    WholeWordsText(label, LocalTextStyle.current, Modifier.layoutPart(LayoutPart.NAVIGATION, LayoutPart.Part.Label))
 }
 
 /** The buddy's tab carries the name the learner gave it. */
@@ -623,7 +628,7 @@ private fun AppTab.title(summary: LearnerSummary?): String {
 }
 
 /**
- * Exam, Speaking, Mind maps, Saved and Completed lessons are listed only for a goal that has them; Certificates once
+ * Mock exam, Exam, Speaking, Mind maps, Saved and Completed lessons are listed only for a goal that has them; Certificates once
  * there's one. Saved lessons stays while it's [shown]: removing the last save there takes it away once the learner leaves.
  */
 private fun StudyPlace.isListed(
@@ -634,7 +639,7 @@ private fun StudyPlace.isListed(
         StudyPlace.SavedLessons -> places?.savedLessons == true || shown == this
         StudyPlace.CompletedLessons -> places?.completedLessons == true
         StudyPlace.Certificates -> places?.certificates == true
-        StudyPlace.Exam -> places?.exam == true
+        StudyPlace.MockExam, StudyPlace.Exam -> places?.exam == true
         StudyPlace.Speaking -> places?.speaking == true
         StudyPlace.MindMaps -> places?.mindMaps == true
         StudyPlace.Mistakes, StudyPlace.Statistics -> true

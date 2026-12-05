@@ -16,6 +16,7 @@ struct MistakeLessonQuestionView: View {
   @Environment(PracticeStore.self) private var practice
   @Environment(\.practiceFocus) private var focuses
   @Environment(\.lessonAudio) private var audio
+  @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.spokenAnswerRecording) private var recording
   @State private var state: LessonPlayerState
   @State private var work = ActivityWork()
@@ -36,6 +37,7 @@ struct MistakeLessonQuestionView: View {
   @State private var grade: MistakePracticeGrade?
   @State private var failures = 0
   @State private var shownAt = Date.now
+  @State private var isExplaining = false
 
   init(
     replay: MistakeLessonReplay, entry: MistakePracticeEntry, segments: [TaskSegment], index: Int,
@@ -72,9 +74,41 @@ struct MistakeLessonQuestionView: View {
   }
 
   private var announcement: String? {
-    guard let result = state.currentResult else { return nil }
-    return [String(localized: LessonVerdict.of(result, step: replay.step).title), result.feedback]
-      .compactMap { $0 }.joinedSentences()
+    guard let shown = ShownVerdict(state) else { return nil }
+    return LessonBarVerdict.announcement(
+      shown, language: nil, answersOnCanvas: shown.answersOnCanvas(activityRenderers),
+      comesBack: false)
+  }
+
+  private var hasNotes: Bool {
+    guard let grade else { return false }
+    return DrillAnswerNotes.has(drill: entry.drill, notSure: grade.notSure, trap: grade.trap)
+      || FixedMistakesNote.has(grade)
+  }
+
+  private var band: BarBand? {
+    guard let shown = ShownVerdict(state) else { return nil }
+
+    return BarBand(tone: shown.verdict.tone, arrives: true) {
+      LessonBarVerdict(
+        shown: shown, language: nil,
+        save: grade?.fixedMistakeIds.isEmpty == false ? .fixed : nil,
+        explain: explains(shown) ? { isExplaining = true } : nil)
+    }
+  }
+
+  private func explains(_ shown: ShownVerdict) -> Bool {
+    hasNotes
+      || shown.explains(
+        language: nil, answersOnCanvas: shown.answersOnCanvas(activityRenderers),
+        boardMisses: LessonExplainView.boardSays(shown, renderers: activityRenderers, work: work),
+        hasRecap: false,
+        canExplainAnswer: false)
+  }
+
+  private func goOn() {
+    isExplaining = false
+    next()
   }
 
   private var sounds: LessonAudio {
@@ -117,8 +151,8 @@ struct MistakeLessonQuestionView: View {
     let promptURL = shownPrompt
 
     PracticeTaskLayout(
-      segments: segments, index: index, note: recordInBar.note,
-      fillsHeight: !showsIdea && replay.step.checkAddedPlace(isOneColumn: true) == .aboveBank
+      isSpread: !showsIdea, segments: segments, index: index, note: recordInBar.note,
+      band: showsIdea ? nil : band, fillsHeight: !showsIdea && replay.step.keepsBankAtBottom()
     ) {
       if showsIdea, let lesson = entry.drill.lesson {
         DrillIdeaView(drill: entry.drill, lesson: lesson)
@@ -130,10 +164,12 @@ struct MistakeLessonQuestionView: View {
       }
     } response: {
       if !showsIdea {
-        ReplayTurn(step: replay.step) {
-          content(.turn)
-        } added: {
-          checkAdded
+        content(.turn)
+
+        if case .spokenAnswer(let content, _) = replay.step.content,
+          let heard = state.currentResult?.heard
+        {
+          LessonSpokenWordsView(heard: heard, language: content.language)
         }
       }
     } actions: {
@@ -149,73 +185,7 @@ struct MistakeLessonQuestionView: View {
             retry: { Task { await send(retry: true) } })
         }
 
-        PracticeActionRow {
-          if grade == nil {
-            QuestionDontKnowButton(
-              title: entry.drill.kind == .noGuessing
-                ? LocalizedStringResource(
-                  "I'm not sure", table: "Practice",
-                  comment: "Honest way out of a guess in a no-guessing drill.")
-                : LocalizedStringResource(
-                  "I don't know yet", table: "Practice",
-                  comment: "Answers a question as not known yet."),
-              isDisabled: speechChecking || state.phase != .playing
-            ) {
-              press(.notSure)
-              Task { await send(dontKnow: true) }
-            }
-            .practiceFocus(.notSure)
-          }
-          if let promptURL {
-            LessonAudioButton(url: promptURL, style: .bar)
-          }
-          if grade != nil {
-            PracticeMainButton(
-              title: LocalizedStringResource(
-                "Continue", table: "Practice", comment: "Moves on after a grade."),
-              action: next
-            )
-            .practiceFocus(.next)
-          } else if case .challenge(let challenge) = replay.step.content,
-            !isChallengeEnded(challenge)
-          {
-            PracticeMainButton(
-              title: LocalizedStringResource(
-                "Continue", table: "Practice", comment: "Moves on after a grade."),
-              isDisabled: !challengeCanContinue(challenge)
-            ) { state.continueLesson() }
-          } else if let record = recordInBar.button, !speechChecking {
-            record
-              .practiceMainAction()
-          } else {
-            // A board checked pair by pair sends itself with its last pair, so its action waits as
-            // Continue.
-            PracticeMainButton(
-              title: replay.step.checksEachPair
-                ? LocalizedStringResource(
-                  "Continue", table: "Practice", comment: "Moves on after a grade.")
-                : LocalizedStringResource(
-                  "Check", table: "Practice", comment: "Sends the answer to be graded."),
-              isBusy: state.phase == .checking || speechChecking,
-              isDisabled: !canCheck
-            ) {
-              press(.check)
-              Task { await send() }
-            }
-            .practiceFocus(.check)
-          }
-          if entry.tutorAvailable {
-            TutorAskButton(
-              scope: .step(
-                lessonId: replay.lessonId, stepId: replay.step.id,
-                stepNumber: replay.step.position + 1,
-                answer: tutorAnswer,
-                suggestions: [], mistakeId: entry.mistakeId),
-              quote: entry.missedQuestion
-            )
-            .tutorAskIcon()
-          }
-        }
+        actionRow
       }
     }
     .environment(work)
@@ -243,18 +213,96 @@ struct MistakeLessonQuestionView: View {
       prompt.enter(prompt: url, audio: sounds)
     }
     .onDisappear { sounds.stop() }
+    .sheet(isPresented: $isExplaining) {
+      if let shown = ShownVerdict(state) {
+        PracticeExplainSheet(close: { isExplaining = false }) {
+          LessonExplainView(
+            shown: shown, store: nil, recap: nil,
+            notes: grade.map { grade in
+              AnyView(
+                Group {
+                  DrillAnswerNotes(drill: entry.drill, notSure: grade.notSure, trap: grade.trap)
+                  FixedMistakesNote(grade: grade)
+                })
+            })
+        } bar: {
+          actionRow
+        }
+        .environment(work)
+        .environment(recordInBar)
+        .environment(prompt)
+        .environment(\.lessonAudio, sounds)
+      }
+    }
   }
 
-  @ViewBuilder private var checkAdded: some View {
-    if let result = state.currentResult {
-      LessonVerdictView(
-        step: replay.step, answer: state.currentAnswer, result: result, willReturn: false,
-        notes: AnyView(
-          Group {
-            DrillAnswerNotes(
-              drill: entry.drill, notSure: grade?.notSure == true, trap: grade?.trap)
-            if let grade { FixedMistakesNote(grade: grade) }
-          }))
+  private var actionRow: some View {
+    PracticeActionRow {
+      if grade == nil {
+        QuestionDontKnowButton(
+          title: entry.drill.kind == .noGuessing
+            ? LocalizedStringResource(
+              "I'm not sure", table: "Practice",
+              comment: "Honest way out of a guess in a no-guessing drill.")
+            : LocalizedStringResource(
+              "I don't know yet", table: "Practice",
+              comment: "Answers a question as not known yet."),
+          isDisabled: speechChecking || state.phase != .playing
+        ) {
+          press(.notSure)
+          Task { await send(dontKnow: true) }
+        }
+        .practiceFocus(.notSure)
+      }
+      if let promptURL = shownPrompt {
+        LessonAudioButton(url: promptURL, style: .bar)
+      }
+      if grade != nil {
+        PracticeMainButton(
+          title: LocalizedStringResource(
+            "Continue", table: "Practice", comment: "Moves on after a grade."),
+          action: goOn
+        )
+        .practiceFocus(.next)
+      } else if case .challenge(let challenge) = replay.step.content,
+        !isChallengeEnded(challenge)
+      {
+        PracticeMainButton(
+          title: LocalizedStringResource(
+            "Continue", table: "Practice", comment: "Moves on after a grade."),
+          isDisabled: !challengeCanContinue(challenge)
+        ) { state.continueLesson() }
+      } else if let record = recordInBar.button, !speechChecking {
+        record
+          .practiceMainAction()
+      } else {
+        // A board checked pair by pair sends itself with its last pair, so its action waits as
+        // Continue.
+        PracticeMainButton(
+          title: replay.step.checksEachPair
+            ? LocalizedStringResource(
+              "Continue", table: "Practice", comment: "Moves on after a grade.")
+            : LocalizedStringResource(
+              "Check", table: "Practice", comment: "Sends the answer to be graded."),
+          isBusy: state.phase == .checking || speechChecking,
+          isDisabled: !canCheck
+        ) {
+          press(.check)
+          Task { await send() }
+        }
+        .practiceFocus(.check)
+      }
+      if entry.tutorAvailable {
+        TutorAskButton(
+          scope: .step(
+            lessonId: replay.lessonId, stepId: replay.step.id,
+            stepNumber: replay.step.position + 1,
+            answer: tutorAnswer,
+            suggestions: [], mistakeId: entry.mistakeId),
+          quote: entry.missedQuestion
+        )
+        .tutorAskIcon()
+      }
     }
   }
 
@@ -339,27 +387,6 @@ struct MistakeLessonQuestionView: View {
       if let pressedWithFocus { focuses?.move(to: pressedWithFocus) }
       failed()
     case .obsolete: break
-    }
-  }
-}
-
-/// What a check adds goes where the lesson puts it: above a word bank that waits at the bottom of
-/// one column, under the bank on a spread, and under the turn on a step without a bank.
-private struct ReplayTurn<Turn: View, Added: View>: View {
-  @Environment(\.isPaneSplit) private var isPaneSplit
-
-  let step: LessonStep
-  @ViewBuilder let turn: Turn
-  @ViewBuilder let added: Added
-
-  var body: some View {
-    let place = step.checkAddedPlace(isOneColumn: !isPaneSplit)
-
-    turn
-      .wordBankAdded(added, at: place)
-
-    if place == .underScreen {
-      added
     }
   }
 }

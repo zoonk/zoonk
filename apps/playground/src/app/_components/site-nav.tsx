@@ -2,6 +2,7 @@ import { TabNav } from "./tab-nav";
 
 const LINKS = [
   { href: "/design", id: "design", label: "Design system" },
+  { href: "/kit", id: "kit", label: "Screen kit" },
   { href: "/", id: "player", label: "Player" },
 ] as const;
 

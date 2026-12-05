@@ -7,6 +7,7 @@ import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type ContentFixEffect, type StoredChange } from "../contract";
 import { type FixContext } from "../handlers/fix-handler";
 import { deleteWrittenFromScreens, writtenFromScreen } from "../handlers/screens";
+import { findFixApprover } from "./fix-approver";
 import { type FixUnit } from "./resolved-change";
 import { findLessonsWithWordTiles } from "./word-tile-lessons";
 
@@ -292,19 +293,6 @@ async function oweSentenceOrders(
   }));
 }
 
-async function findApprover(tx: TransactionClient, fixId: string): Promise<string> {
-  const fix = await tx.contentFix.findUniqueOrThrow({
-    select: { deciderId: true },
-    where: { id: fixId },
-  });
-
-  if (!fix.deciderId) {
-    throw new Error("A word or sentence fix owes its follow-ups to the staff approver.");
-  }
-
-  return fix.deciderId;
-}
-
 /**
  * What a word or sentence fix writes besides its own rows, recomputed from the rows as fixed, so
  * applying a revert puts them back the same way: spoken screens copy the sentence again, word
@@ -335,6 +323,6 @@ export async function applyVocabularyUnit(
       ...orders,
       { input: { id: unit.id, kind: unit.kind }, kind: "updateLessonsShowing" },
     ],
-    userId: await findApprover(tx, context.fixId),
+    userId: await findFixApprover(tx, context.fixId),
   });
 }

@@ -21,6 +21,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.StepState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.value
 import com.zoonk.api.ApiJson
 import kotlinx.coroutines.delay
@@ -176,9 +177,6 @@ internal suspend fun Resource<*>.refreshed(): Boolean {
     refresh()
     return revision != before && state.value !is LoadState.Failed
 }
-
-/** A run that failed or never started waits for its Try again; a lost connection doesn't. */
-internal val GenerationRun.isStopped get() = status == GenerationRun.Status.Failed && failure != GenerationFailure.Connection
 
 /** The run's plan exists, so what waits on it asks now instead of at its next check. */
 internal val GenerationRun.planMade get() = steps["createPlan"] == StepState.Completed

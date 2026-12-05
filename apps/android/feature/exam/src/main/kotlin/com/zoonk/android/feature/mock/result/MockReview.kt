@@ -13,9 +13,12 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,8 +35,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
@@ -61,6 +63,7 @@ import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MistakeAnswer
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
@@ -205,22 +208,26 @@ private fun EntryFacts(
     entry: MockExamReviewInner,
     sectionTitle: String?,
 ) {
-    UnsureFacts(
-        factsLine(
-            entry.total?.let { mockQuestionPlace(entry.number.toInt(), it.toInt()) }
-                ?: stringResource(R.string.mock_result_question, entry.number.toInt()),
-            sectionTitle ?: entry.area,
-            when (entry.outcome) {
-                MockExamReviewInner.Outcome.UNKNOWN_DEFAULT_OPEN_API -> null
-                MockExamReviewInner.Outcome.BLANK -> stringResource(R.string.mock_result_blank)
-                MockExamReviewInner.Outcome.PARTIAL -> stringResource(R.string.mock_result_partly_right)
-                MockExamReviewInner.Outcome.RIGHT -> stringResource(R.string.mock_result_right)
-                MockExamReviewInner.Outcome.WRONG -> stringResource(R.string.mock_result_wrong)
-            },
-        ),
-        unsure = entry.unsure,
-    )
+    UnsureFacts(entryFacts(entry, sectionTitle), unsure = entry.unsure)
 }
+
+@Composable
+private fun entryFacts(
+    entry: MockExamReviewInner,
+    sectionTitle: String?,
+): String =
+    factsLine(
+        entry.total?.let { mockQuestionPlace(entry.number.toInt(), it.toInt()) }
+            ?: stringResource(R.string.mock_result_question, entry.number.toInt()),
+        sectionTitle ?: entry.area,
+        when (entry.outcome) {
+            MockExamReviewInner.Outcome.UNKNOWN_DEFAULT_OPEN_API -> null
+            MockExamReviewInner.Outcome.BLANK -> stringResource(R.string.mock_result_blank)
+            MockExamReviewInner.Outcome.PARTIAL -> stringResource(R.string.mock_result_partly_right)
+            MockExamReviewInner.Outcome.RIGHT -> stringResource(R.string.mock_result_right)
+            MockExamReviewInner.Outcome.WRONG -> stringResource(R.string.mock_result_wrong)
+        },
+    )
 
 /** [facts] followed, when the learner marked it, by Not sure in amber with its bookmark, which a wrapped line keeps together. */
 @Composable
@@ -266,16 +273,24 @@ private fun ReviewEntry(
 ) {
     val muted = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
 
+    // The mark says how it went at a glance; which question it is shows once it opens, and TalkBack hears it with the question.
     Column(modifier) {
         ListRow(
-            headline = { ItemLine(entry.question) },
+            headline = { ItemLine(entry.question, maxLines = if (open) Int.MAX_VALUE else 1) },
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = onToggle,
             expanded = open,
-            supporting = { EntryFacts(entry, sectionTitle) },
+            stateDescription =
+                listOfNotNull(entryFacts(entry, sectionTitle), stringResource(R.string.mock_not_sure).takeIf { entry.unsure }).factsLine(),
+            leading = { OutcomeMark(entry.outcome) },
         )
         if (open) {
             Column(Modifier.padding(top = 4.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.clearAndSetSemantics {}) {
+                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
+                        ProvideTextStyle(MaterialTheme.typography.bodyMedium) { EntryFacts(entry, sectionTitle) }
+                    }
+                }
                 // A row opens on its own, so a passage shared with the question before it shows whole.
                 entry.set?.let { ItemSetText(it.recode<_, ItemSet>(), continued = false) }
                 entry.context?.let { ItemText(it, style = muted) }
@@ -290,6 +305,30 @@ private fun ReviewEntry(
             }
         }
     }
+}
+
+/** Main's `OutcomeMark`: how a question went, as one mark at the row's start. */
+@Composable
+private fun OutcomeMark(outcome: MockExamReviewInner.Outcome) {
+    val (icon, tint) =
+        when (outcome) {
+            MockExamReviewInner.Outcome.RIGHT -> {
+                R.drawable.ic_check to MaterialTheme.colorScheme.onTertiaryContainer
+            }
+
+            MockExamReviewInner.Outcome.WRONG -> {
+                R.drawable.ic_close to MaterialTheme.colorScheme.error
+            }
+
+            MockExamReviewInner.Outcome.PARTIAL -> {
+                R.drawable.ic_contrast to MaterialTheme.colorScheme.onSurfaceVariant
+            }
+
+            MockExamReviewInner.Outcome.BLANK, MockExamReviewInner.Outcome.UNKNOWN_DEFAULT_OPEN_API -> {
+                R.drawable.ic_circle_dashed to MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        }
+    MarkIcon(icon, tint = tint)
 }
 
 /**

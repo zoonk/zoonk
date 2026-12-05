@@ -395,7 +395,7 @@ describe("phase dates through system refreshes", () => {
     await outline({ outline: { count: 10, minutes: 8 }, skill: 1 });
     await refreshGoalPlan({ goalId: goal.id });
     const ends = await readPhaseEnds(plan.id);
-    expect(ends[0]).toBe("2020-10-14");
+    expect(ends[0]).toBe("2020-10-13");
 
     const changed = await changeGoalPlan({
       goalId: goal.id,
@@ -412,7 +412,7 @@ describe("phase dates through system refreshes", () => {
     });
 
     expect(parsePlanChangePayload(system.payload).effect?.phaseEnds).toContainEqual({
-      after: "2020-10-14",
+      after: "2020-10-13",
       before: "2020-10-06",
       lessonsFirst: true,
       name: "Basics",

@@ -29,6 +29,7 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
 import com.zoonk.api.models.StudyBlock.Kind.LEARN
 import com.zoonk.api.models.StudyBlock.Kind.PRACTICE
 import com.zoonk.api.models.StudyBlock.Kind.REVIEW
@@ -41,6 +42,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -274,18 +276,29 @@ class QuestionBlockScreenshots {
         val completion: StudyBlockCompletion =
             com.zoonk.android.feature.session.decodeFixture(
                 "study-block-completion",
+                "story" to timedStory(mapReview),
                 "missions" to missions,
                 "completedMissions" to JsonArray(listOf(JsonPrimitive("practice"))),
                 "reached" to
                     JsonObject(
                         mapOf(
                             "energy" to JsonPrimitive(64),
-                            "level" to JsonObject(mapOf("color" to JsonPrimitive("yellow"), "level" to JsonPrimitive(3))),
+                            "level" to
+                                JsonObject(
+                                    mapOf(
+                                        "brainPower" to JsonPrimitive(3501),
+                                        "color" to JsonPrimitive("yellow"),
+                                        "level" to JsonPrimitive(3),
+                                    ),
+                                ),
                         ),
                     ),
                 "blocks" to studyBlocks(PRACTICE to COMPLETED, LEARN to PENDING, REVIEW to PENDING),
                 "blockId" to blockId(0).toString(),
+                "brainPower" to if (mapReview) 0 else 50,
+                "correct" to if (mapReview) 0 else 2,
                 "nextBlockId" to blockId(1).toString(),
+                "total" to if (mapReview) 0 else 3,
                 *day,
             )
         val cache =
@@ -300,17 +313,30 @@ class QuestionBlockScreenshots {
                     BlockFinished(
                         completion,
                         review = mapReview,
-                        AppContainer.preview(rule.activity),
                         viewModel,
                         onClose = {},
-                        showsReadouts = !mapReview,
                     )
                 }
             }
         }
         rule.mainClock.advanceTimeBy(10_000)
         if (fold) rule.unfoldBook(folds)
+        rule.onNodeWithText(if (mapReview) "3\u00A0min" else "1\u00A0min").assertExists()
         write(name)
+    }
+
+    private fun timedStory(mapReview: Boolean): JsonObject {
+        val id = blockId(0)
+        val opening =
+            if (mapReview) {
+                """{"kind":"done","id":"done:$id","taskKind":"review","brainPower":0,"correct":0,"total":0,"netScore":null,"seconds":150}"""
+            } else {
+                """{"kind":"done","id":"done:$id","taskKind":"practice","brainPower":50,"correct":2,"total":3,"netScore":null,"seconds":40},
+                   {"kind":"level","id":"level:$id","color":"yellow","level":3,"brainPower":3501},
+                   {"kind":"energy","id":"energy:$id","reached":64},
+                   {"kind":"missions","id":"missions:$id","offered":$missions,"completed":["practice"],"bonus":{"amount":20,"paid":true}}"""
+            }
+        return ApiJson.parseToJsonElement("""{"version":1,"completionId":"$id","beats":[$opening]}""").jsonObject
     }
 
     @Test
@@ -369,6 +395,14 @@ class QuestionBlockScreenshots {
     @Test
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
     fun bookDone() = showDone("book-block-done", fold = true)
+
+    @Test
+    @Config(qualifiers = "w841dp-h701dp-xhdpi")
+    fun stageBook() = showDone("stage-book", fold = true)
+
+    @Test
+    @Config(qualifiers = "w841dp-h701dp-xhdpi", fontScale = 2f)
+    fun stageBookAtTwiceTheFontSize() = showDone("stage-book-font200", fold = true)
 
     @Test
     @Config(qualifiers = "w707dp-h823dp-xhdpi")

@@ -1,3 +1,4 @@
+import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { MOCK_REVIEW_OUTCOMES } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { sectionNavigationSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -54,6 +55,7 @@ export const mockSectionSchema = z.object({
     .int()
     .nullable()
     .meta({ description: "The break after it, before the next section's clock starts" }),
+  colorKey: examAreaColorKeySchema.nullable(),
   essays: z
     .number()
     .int()

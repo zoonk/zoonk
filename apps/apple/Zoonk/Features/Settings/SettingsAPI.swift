@@ -15,7 +15,6 @@ protocol SettingsAPIClient: Sendable {
   func getAllowance(token: String) async throws -> PlanAllowance
   func getFreePlan() async throws -> FreePlan
   func getWebPlus(token: String) async throws -> WebPlus
-  func exportMemory(token: String) async throws -> Data
   func exportAccountData(token: String) async throws -> Data
   func getProfileQuestions(token: String) async throws -> ProfileQuestions
   func answerProfileQuestion(token: String, _ input: Components.Schemas.ProfileAnswerInput)
@@ -201,19 +200,6 @@ struct SettingsAPI: SettingsAPIClient {
         throw APIError.unauthorized
       case .notFound:
         throw APIError.notFound
-      default:
-        throw APIError.unavailable
-      }
-    }
-  }
-
-  func exportMemory(token: String) async throws -> Data {
-    try await clients.perform(token: token) { client in
-      switch try await client.exportCurrentUserMemory(.init()) {
-      case .ok(let response):
-        return try exportFile(try response.body.json)
-      case .unauthorized:
-        throw APIError.unauthorized
       default:
         throw APIError.unavailable
       }

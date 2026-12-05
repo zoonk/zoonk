@@ -55,7 +55,8 @@ test("questions about the learner lead to the plan; a skipped one isn't asked ag
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
   await expect(page.getByRole("heading", { name: "What do you like to watch?" })).toBeVisible();
 
-  await page.getByRole("button", { exact: true, name: "Skip all" }).click();
+  await page.getByRole("button", { exact: true, name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Skip all" }).click();
 
   await expect(page.getByRole("heading", { name: TIME_QUESTION })).toBeVisible();
 

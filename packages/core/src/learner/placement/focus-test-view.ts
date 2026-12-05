@@ -1,3 +1,4 @@
+import { type ExamAreaColor } from "../../exams/exam-area-colors";
 import { type PlanChangeView } from "../../plans/plan-view-contract";
 import {
   type FocusRow,
@@ -8,21 +9,21 @@ import {
   type SessionQuestions,
 } from "./focus-test-contract";
 import { type SubjectProgress, type TestProgress } from "./focus-test-progress";
-import {
-  START_PACE_MS,
-  type SittingKind,
-  getSittingMinutes,
-  getSittingQuestions,
-  rankFocus,
-} from "./focus-test-rules";
+import { START_PACE_MS, getSittingMinutes, rankFocus } from "./focus-test-rules";
+import { type AskingNow, type SittingOffer } from "./focus-test-sitting";
 import { type FocusTestSummaryRecord } from "./focus-test-state";
 import { isSameFocus, suggestsFocus } from "./focus-test-summary";
 import { PRIOR_BELIEF, type SkillBeliefs } from "./placement-beliefs";
 
-type NamedSubject = Pick<SubjectProgress, "areas" | "key" | "name" | "shortName">;
+type NamedSubject = Pick<SubjectProgress, "areas" | "colorKey" | "key" | "name" | "shortName">;
 
 function toSubjectName(subject: NamedSubject) {
-  return { key: subject.key, name: subject.name, shortName: subject.shortName };
+  return {
+    colorKey: subject.colorKey,
+    key: subject.key,
+    name: subject.name,
+    shortName: subject.shortName,
+  };
 }
 
 function getSubjectState(subject: SubjectProgress): FocusTestSubject["state"] {
@@ -102,9 +103,11 @@ function toFocusRow(subject: NamedSubject): FocusRow {
  * own name, so the list still says what applying the proposal focuses.
  */
 function listProposedRows({
+  colorFor,
   proposal,
   subjects,
 }: {
+  colorFor: ExamAreaColor;
   proposal: PlanChangeView;
   subjects: readonly NamedSubject[];
 }): FocusRow[] {
@@ -117,7 +120,10 @@ function listProposedRows({
 
     return subject
       ? toFocusRow(subject)
-      : { areas: [area], subject: { key: area, name: area, shortName: null } };
+      : {
+          areas: [area],
+          subject: { colorKey: colorFor(area), key: area, name: area, shortName: null },
+        };
   });
 
   return rows.filter(
@@ -168,10 +174,12 @@ function getFocusState({
 }
 
 export function toFocus({
+  colorFor,
   plan,
   rows,
   subjects,
 }: {
+  colorFor: ExamAreaColor;
   plan: FocusPlan;
   /** What the test suggests now. */
   rows: FocusRow[];
@@ -179,39 +187,9 @@ export function toFocus({
 }): FocusTestFocus | null {
   const state = getFocusState({ plan, suggested: rows.flatMap((row) => row.areas) });
   const proposal = state === "proposed" ? plan.proposal : null;
-  const shown = proposal ? listProposedRows({ proposal, subjects }) : rows;
+  const shown = proposal ? listProposedRows({ colorFor, proposal, subjects }) : rows;
 
   return shown.length === 0 || state === null ? null : { proposal, rows: shown, state };
-}
-
-/** What the sitting can still do, from what the engine found to ask next. */
-export type AskingNow = {
-  /** The subject of the question to ask; null when there is none. */
-  nextSubject: string | null;
-  /** Nothing useful is left to ask in the subjects quick questions can check. */
-  settled: boolean;
-  /** The question to ask next is still being written. */
-  waiting: boolean;
-};
-
-/**
- * The open sitting asks nothing more: its promised count was reached, every starting point is
- * set, or no question is ready for what's left, which the next sessions ask.
- */
-export function isSittingOver({
-  asking,
-  progress,
-}: {
-  asking: AskingNow;
-  progress: TestProgress;
-}): boolean {
-  const { sitting } = progress;
-
-  if (!sitting) {
-    return false;
-  }
-
-  return sitting.left <= 0 || asking.settled || !(asking.nextSubject !== null || asking.waiting);
 }
 
 function toSitting({
@@ -239,47 +217,6 @@ function toSitting({
     }),
     questions: sitting.questions,
     subject: next ? toSubjectName(next) : null,
-  };
-}
-
-/** A sitting as a start would open it; the API says only its `minutes`. */
-export type SittingOffer = { kind: SittingKind; minutes: number; questions: number };
-
-/**
- * The sitting a start opens now. A sitting with no answer yet is still offered as it was promised,
- * so the invitation reads the same after "Start"; null once it has an answer, and when nothing
- * can be asked.
- */
-export function getOffer({
-  askable,
-  openSubjects,
-  progress,
-}: {
-  /** A start has something to ask: a question is ready, being written, or about to be. */
-  askable: boolean;
-  /** Subjects quick questions can check that still have something to ask. */
-  openSubjects: number;
-  progress: TestProgress;
-}): SittingOffer | null {
-  const { paceMs, sitting } = progress;
-
-  if (!askable || (sitting && sitting.answered > 0)) {
-    return null;
-  }
-
-  const kind = sitting?.kind ?? (progress.answers > 0 ? "continuation" : "first");
-
-  const questions =
-    sitting?.questions ?? getSittingQuestions({ kind, paceMs, quickSubjects: openSubjects });
-
-  if (questions === 0) {
-    return null;
-  }
-
-  return {
-    kind,
-    minutes: getSittingMinutes({ paceMs: kind === "first" ? START_PACE_MS : paceMs, questions }),
-    questions,
   };
 }
 
@@ -325,6 +262,7 @@ export function toFocusTestSummary({
 
 export function toFocusTestView({
   asking,
+  colorFor,
   dated,
   lessonsSkipped,
   offer,
@@ -334,6 +272,7 @@ export function toFocusTestView({
   sessionQuestions,
 }: {
   asking: AskingNow;
+  colorFor: ExamAreaColor;
   dated: boolean;
   lessonsSkipped: number;
   offer: SittingOffer | null;
@@ -347,7 +286,7 @@ export function toFocusTestView({
   return {
     checkpoint:
       progress.answers > 0
-        ? { focus: dated ? toFocus({ plan, rows, subjects }) : null, lessonsSkipped }
+        ? { focus: dated ? toFocus({ colorFor, plan, rows, subjects }) : null, lessonsSkipped }
         : null,
     offer: offer && { minutes: offer.minutes, questions: offer.questions },
     sessionQuestions,

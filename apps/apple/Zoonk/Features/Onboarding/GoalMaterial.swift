@@ -14,16 +14,15 @@ struct GoalMaterialButton: View {
   @Binding var draft: MaterialDraft
 
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(SettingsStore.self) private var settings
 
   var body: some View {
     Group {
-      if learner.canAttachMaterial {
-        MaterialAttachMenu(
-          draft: $draft,
-          header: Text(
-            "Your plan and lessons will use it.", tableName: "Onboarding",
-            comment: "Over the ways to add material to a goal, in their menu")
-        ) {
+      if learner.canAttachMaterial, settings.allowance.value?.shownUploads?.limit != nil {
+        // At the upload limit the paperclip leaves the box: the limit shows under it untapped.
+        EmptyView()
+      } else if learner.canAttachMaterial {
+        MaterialAttachMenu(draft: $draft, header: header) {
           Paperclip()
         } onAttached: { source in
           material.attach(source)
@@ -40,6 +39,23 @@ struct GoalMaterialButton: View {
     .menuStyle(.button)
     .buttonStyle(.borderless)
     .disabled(!material.hasRoom)
+  }
+}
+
+extension GoalMaterialButton {
+  /// What the material is for, and from three uploads left how many are.
+  fileprivate var header: Text {
+    let use = Text(
+      "Your plan and lessons will use it.", tableName: "Onboarding",
+      comment: "Over the ways to add material to a goal, in their menu")
+
+    guard let left = settings.allowance.value?.shownUploads?.allowance.left else {
+      return use
+    }
+
+    return Text(
+      "\(use) \(Text("\(left) uploads left", tableName: "Onboarding", comment: "Beside the cells of uploads a free learner has left, as in “2 uploads left”."))"
+    )
   }
 }
 
@@ -230,10 +246,11 @@ struct GoalMaterialSections: View {
 
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(SettingsStore.self) private var settings
 
   var body: some View {
     Section {
-      if learner.canAttachMaterial {
+      if learner.canAttachMaterial, uploadsLimit == nil {
         MaterialAttachProgress(draft: $draft) { source in
           material.attach(source)
         }
@@ -241,7 +258,7 @@ struct GoalMaterialSections: View {
         VStack(alignment: .leading, spacing: 8) {
           Text(
             "Study your own material", tableName: "Onboarding",
-            comment: "Title of the way a guest gets an account to add material"
+            comment: "Title over adding material: a guest's way to an account, or the uploads limit"
           )
           .typeStyle(.body.weight(.semibold))
 
@@ -304,6 +321,26 @@ struct GoalMaterialSections: View {
 
       MaterialUnreadSection(material: material)
     }
+
+    if learner.canAttachMaterial, let uploads = settings.allowance.value?.shownUploads,
+      let limit = uploads.limit
+    {
+      Section {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(
+            "Study your own material", tableName: "Onboarding",
+            comment: "Title over adding material: a guest's way to an account, or the uploads limit"
+          )
+          .typeStyle(.body.weight(.semibold))
+
+          LimitNotice(limit: limit, kind: .uploads, allowance: uploads.allowance, mark: "paperclip")
+        }
+      }
+    }
+  }
+
+  private var uploadsLimit: HelpLimit? {
+    settings.allowance.value?.shownUploads?.limit
   }
 }
 
@@ -1048,7 +1085,7 @@ struct MaterialFailureView: View {
   var body: some View {
     switch failure {
     case .notice(let limit):
-      LimitNotice(limit: limit, kind: kind)
+      LimitNotice(limit: limit, kind: kind, mark: kind == .uploads ? "paperclip" : "lock")
     case .line(let message):
       FailureLine(message: message)
     }

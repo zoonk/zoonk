@@ -584,6 +584,17 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(after, ["spoken in run"])
   }
 
+  func testAServerCheckedSentenceKeepsTheLearnersWordsForTheVerdictsDiff() async throws {
+    let store = try openingPlayer(
+      dictationLesson(ordersPending: true), transport: OpeningStartTransport(holds: false))
+    await store.load()
+
+    store.select(.listening(arrangedWords: ["How", "many", "is", "the", "rent?"]))
+    await store.check()
+
+    XCTAssertEqual(store.state?.results["dictation"]?.answerText, "How many is the rent?")
+  }
+
   func testALearnerWhoDidNothingIsResumedToTheirFurthestScreen() async throws {
     let transport = OpeningStartTransport(holds: true, runAnswers: runAnswers(["one", "two"]))
     let store = try openingPlayer(checkLesson(["one", "two", "three"]), transport: transport)
@@ -981,7 +992,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     }
 
     XCTAssertEqual(
-      summary.brainPower, 62, "a new level wins the moment, so the missions' bonus counts here")
+      summary.brainPower, 12, "the missions' bonus is their own screen's, not the lesson's")
     XCTAssertEqual(summary.block?.minutes.left, 20)
     XCTAssertEqual(summary.block?.sessionBar, SessionBar(completed: 1, total: 3))
     XCTAssertEqual(
@@ -1501,7 +1512,9 @@ final class LessonPlayerLoadingTests: XCTestCase {
     cache: AppCache, content: Resource<LessonLoad>,
     transport: any ClientTransport = UnexpectedLessonTransport(),
     defaults: UserDefaults = .standard, opening: LessonOpening? = nil, activated: Bool = true,
-    choices: LessonTodayChoices = .standard, canRecord: Bool = true,
+    choices: LessonTodayChoices = LessonTodayChoices(
+      today: { "today" }, read: { _ in nil }, write: { _, _ in }),
+    canRecord: Bool = true,
     onOpened: @escaping @MainActor (StudyBlockOpening) -> Void = { _ in },
     sessionStarted: @escaping @MainActor (String) -> Void = { _ in }
   ) -> LessonPlayerStore {
@@ -1557,7 +1570,7 @@ private func checkLesson(
 
 /// A sentence to hear in the learner's own language, so its translation is the sentence itself,
 /// then a check.
-private func dictationLesson() throws -> PlayableLesson {
+private func dictationLesson(ordersPending: Bool = false) throws -> PlayableLesson {
   let dictation = try JSONDecoder().decode(
     LessonStep.self,
     from: Data(
@@ -1567,7 +1580,7 @@ private func dictationLesson() throws -> PlayableLesson {
          "sentence": {"id": "s", "sentence": "How much is the rent?",
            "translation": "How much is the rent?", "explanation": null,
            "audioUrl": "https://example.com/rent.mp3", "romanization": null, "distractors": [],
-           "translationDistractors": [], "ordersPending": false, "otherSentenceOrders": [],
+           "translationDistractors": [], "ordersPending": \(ordersPending), "otherSentenceOrders": [],
            "otherTranslationOrders": [], "readsItself": true},
          "word": null, "wordBankOptions": [], "sentenceWordOptions": [], "readingPromptWords": [],
          "fillBlankOptions": [], "translationOptions": [], "vocabularyOptions": [],
@@ -1867,16 +1880,16 @@ private struct JSONTransport: ClientTransport {
 
 private let sessionLessonCompletion = #"""
   {"brainPower": 62, "ceremony": null, "certificates": [], "correctCount": 1, "energyDelta": 0.5, "incorrectCount": 0,
-   "isFirstCompletion": true, "seconds": 120, "totalBrainPower": 400,
-   "reached": {"energy": null, "level": {"color": "yellow", "level": 3}},
+   "isFirstCompletion": true, "seconds": 120, "totalBrainPower": 3501,
+   "reached": {"energy": null, "level": {"brainPower": 3501, "color": "yellow", "level": 3}},
    "studyBlock": {
      "blockId": "0192f8a4-3c2b-7d1e-8f00-000000000001", "brainPower": 62, "capsulesOpened": 0,
      "ceremony": null, "certificates": [], "checkpoint": null,
-     "blocks":[],"dayProgress":{"catchUp":{"doneToday":2,"lessonsLeft":5},"lead":"done","lessonsComing":false,"percent":33},"sessionId":"s1","goalId":null,"finishedChapterId":null,"deferredLessonsCount":0,"minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},"next":null,"completedMissions": ["somethingNew"],
+     "blocks":[],"dayProgress":{"catchUp":{"doneToday":2,"lessonsLeft":5},"lead":"done","lessonsComing":false,"percent":33},"sessionId":"s1","localDate":"2026-09-30","goalId":null,"finishedChapterId":null,"alternativePosition":null,"held":null,"deferredLessonsCount":0,"minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},"next":null,"completedMissions": ["somethingNew"],
      "correct": 1, "fullMeal": {"bonus": 50, "paid": true}, "milestones": [],
      "missions": [{"kind": "somethingNew", "status": "done", "done": 1, "total": 1}],
      "netScore": null, "nextBlockId": null,
-     "reached": {"energy": null, "level": {"color": "yellow", "level": 3}},
+     "reached": {"energy": null, "level": {"brainPower": 3501, "color": "yellow", "level": 3}},
      "reminderOffer": null, "sessionBar": {"completed": 1, "total": 3}, "sessionCompleted": false,
      "testOutOffer": null,
      "topHyperdrive": 0, "total": 1}}

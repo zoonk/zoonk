@@ -97,12 +97,6 @@ interface TodayApi {
         goalId: UUID,
     ): LanguageToday
 
-    /** Whether resuming a paused goal moves the paused days' lessons to today. */
-    suspend fun resumePreview(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ): Boolean
-
     /** Throws `GOAL_LIMIT_REACHED` when the learner's plan follows no more goals. */
     suspend fun resume(
         session: AuthenticatedSession,
@@ -171,11 +165,6 @@ class TodayStore(
     val language =
         cache.keyed<UUID, LanguageToday>(Audience.SignedIn, LANGUAGE_DOMAINS) { session, goalId ->
             session?.let { api.language(it, goalId) }
-        }
-
-    val resumePreview =
-        cache.keyed<UUID, Boolean>(Audience.SignedIn, setOf(DataDomain.Goals)) { session, goalId ->
-            session?.let { api.resumePreview(it, goalId) }
         }
 
     /**

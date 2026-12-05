@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="onboarding_start_title">What\'s your goal?</string>
-    <!-- Under the title. "Tell us in your own words" asks the learner to describe their goal. -->
-    <string name="onboarding_start_description">Tell us in your own words. We\'ll build the plan.</string>
-    <!-- Under the title when the goal starts from a plan someone shared. "Tell us in your own words" asks the learner to describe their goal. -->
-    <string name="onboarding_start_description_shared">Tell us in your own words. Your plan starts from the plan someone shared with you.</string>
+    <!-- Under the title when the goal starts from a plan someone shared. -->
+    <string name="onboarding_start_description_shared">Your plan starts from the plan someone shared with you.</string>
     <!-- Aside on wide screens. -->
     <string name="onboarding_how_it_works">How it works</string>
     <string name="onboarding_how_it_works_say">Say what you want to achieve</string>
@@ -53,9 +51,8 @@
     <string name="onboarding_understanding_description">Next, we\'ll show you what we understood.</string>
 
     <string name="onboarding_understood_title">Here\'s what we understood</string>
-    <string name="onboarding_understood_description">You can change all of this later.</string>
     <!-- When the learner's words became more than one goal. -->
-    <string name="onboarding_understood_description_shared">These goals share your daily time. You can change all of this later.</string>
+    <string name="onboarding_understood_description_shared">These goals share your daily time.</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
     <string name="onboarding_understood_free_account_title">More goals at once come with a free account</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
@@ -365,8 +362,6 @@
     <string name="onboarding_decide_later">Decide later</string>
     <string name="onboarding_buddy_title">Choose your buddy</string>
     <string name="onboarding_buddy_description">Your buddy grows as you learn.</string>
-    <!-- Screen reader name of the step dots, like "Step 2 of 6". -->
-    <string name="onboarding_step_of">Step %1$d of %2$d</string>
     <string name="onboarding_more">More</string>
     <string name="onboarding_finish_later">Finish later</string>
     <string name="onboarding_finish_later_description">Your answers are kept</string>
@@ -398,21 +393,7 @@
     <string name="onboarding_reveal_reading_line_dates">Checking the exam\'s dates and format…</string>
     <string name="onboarding_reveal_reading_line_fit">Fitting them into your plan…</string>
     <string name="onboarding_see_plan">See plan</string>
-    <string name="onboarding_plan_ready_goal">Your %1$s plan is ready.</string>
-    <string name="onboarding_reveal_a_day">a day</string>
     <string name="onboarding_reveal_weekends">%1$s on weekends</string>
-    <string name="onboarding_reveal_until_exam">until the exam</string>
-    <!-- A big number of days over "until the exam" or "until your date". -->
-    <plurals name="onboarding_reveal_days">
-        <item quantity="one">%1$s day</item>
-        <item quantity="other">%1$s days</item>
-    </plurals>
-    <!-- The same days while the date is an estimate. -->
-    <plurals name="onboarding_reveal_days_estimated">
-        <item quantity="one">~%1$s day</item>
-        <item quantity="other">~%1$s days</item>
-    </plurals>
-    <string name="onboarding_reveal_until_date">until your date</string>
     <string name="onboarding_reveal_estimated_finish">estimated finish</string>
     <string name="onboarding_whats_next">What\'s next</string>
     <string name="onboarding_your_plan_ready">Your plan is ready</string>
@@ -467,4 +448,9 @@
     <!-- A badge beside the content country in "Here's what we understood": the country came from where the learner said they live, as "you said" marks what came from their words. -->
     <string name="onboarding_country_from_home">where you live</string>
     <string name="onboarding_test_question_progress">Question %1$d of %2$d</string>
+    <!-- Beside the cells of uploads a free learner has left, as in "2 uploads left". -->
+    <plurals name="onboarding_uploads_left">
+        <item quantity="one">%1$s upload left</item>
+        <item quantity="other">%1$s uploads left</item>
+    </plurals>
 </resources>

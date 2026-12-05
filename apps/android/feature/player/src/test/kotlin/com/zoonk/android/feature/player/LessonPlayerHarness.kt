@@ -7,12 +7,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
@@ -31,13 +35,17 @@ import com.zoonk.android.feature.catalog.FakeCatalogApi
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
 import com.zoonk.android.feature.player.engine.LessonRun
+import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.tutor.TutorAvatar
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.feature.tutor.TutorSuggestion
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.LocalPrivatePictures
+import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -56,6 +64,7 @@ internal class LessonPlayerHarness(
     private val ana = AuthenticatedSession(ANA, "token-a", "local-a")
     val session = FakeSession(ana)
     var closed = 0
+    val replaced = mutableListOf<AppRoute>()
     var tutorOpen = false
         private set
     lateinit var api: FakeLessonPlayerApi
@@ -82,7 +91,9 @@ internal class LessonPlayerHarness(
 
             override fun open(route: AppRoute) = Unit
 
-            override fun replace(route: AppRoute) = Unit
+            override fun replace(route: AppRoute) {
+                replaced += route
+            }
         }
 
     fun play(
@@ -91,9 +102,12 @@ internal class LessonPlayerHarness(
         pictures: PrivatePictures? = null,
         layoutDirection: LayoutDirection? = null,
         withTutor: Boolean = false,
+        tutorAsIcon: Boolean = false,
         tutorCanAsk: Boolean = true,
         withSpeech: Boolean = false,
         targetLanguage: String? = null,
+        heldAnswer: LessonAnswer? = null,
+        sessionSteps: SessionSteps? = null,
         configure: FakeLessonPlayerApi.() -> Unit = {},
     ) {
         val lesson = playable(steps).copy(targetLanguage = targetLanguage)
@@ -117,6 +131,7 @@ internal class LessonPlayerHarness(
                 sessions = session,
                 choices = TodayChoices(drafts),
                 drafts = drafts,
+                sessionSteps = sessionSteps,
                 activeGoalId = { GOAL_ID },
                 lessonStarted = catalog.lessonStarted[LESSON_ID],
                 chapters = chapters,
@@ -140,7 +155,11 @@ internal class LessonPlayerHarness(
                 ) {
                     val state by viewModel.state.collectAsState()
                     val ending by viewModel.ending.collectAsState()
-                    LaunchedEffect(Unit) { viewModel.open(lesson) }
+                    LaunchedEffect(Unit) {
+                        viewModel.open(lesson)
+                        // Held before the first screen draws, as an answer the learner left on it.
+                        heldAnswer?.let(viewModel::select)
+                    }
                     LessonPlayer(
                         lesson,
                         state,
@@ -150,13 +169,21 @@ internal class LessonPlayerHarness(
                         rememberAppNavigator(),
                         tutor =
                             if (withTutor) {
+                                val identity = TutorIdentity("Sam", look = BuddyLook().takeIf { tutorAsIcon })
                                 LessonTutor(
-                                    TutorIdentity("Sam", look = null),
+                                    identity,
                                     LESSON_SUGGESTIONS,
                                     canAsk = tutorCanAsk,
-                                ) { _, open, _, _, onOpenChange ->
+                                ) { _, open, _, _, _, onOpenChange ->
                                     androidx.compose.runtime.SideEffect { tutorOpen = open }
-                                    TextButton(onClick = { onOpenChange(true) }) { Text("Ask buddy") }
+                                    if (tutorAsIcon) {
+                                        OutlinedIconButton(
+                                            onClick = { onOpenChange(true) },
+                                            modifier = Modifier.semantics { contentDescription = "Ask buddy" },
+                                        ) { TutorAvatar(identity, 24.dp) }
+                                    } else {
+                                        TextButton(onClick = { onOpenChange(true) }) { Text("Ask buddy") }
+                                    }
                                 }
                             } else {
                                 null

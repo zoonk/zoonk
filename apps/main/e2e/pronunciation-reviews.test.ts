@@ -6,7 +6,7 @@ import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
 import { allowPronunciationRecording } from "./pronunciation-recording";
-import { saveMissions } from "./study-day";
+import { pressThrough, saveMissions } from "./study-day";
 
 async function seedDueWords(userId: string) {
   const organization = await aiOrganizationFixture();
@@ -61,7 +61,8 @@ test.describe("Pronunciation reviews", () => {
 
       await page.reload();
 
-      const missions = page.getByRole("region", { name: "Today's missions" });
+      await page.getByRole("button", { name: /^Missions/u }).click();
+      const missions = page.getByRole("dialog", { name: "Missions" });
       const mission = missions.getByRole("link", { name: /^Practice pronunciation/u });
 
       await expect(mission).toHaveAttribute("href", `/pronunciation?goal=${user.goalId}`);
@@ -71,9 +72,19 @@ test.describe("Pronunciation reviews", () => {
         rent.word,
       );
 
+      const verdict = page
+        .locator("[data-slot=bottom-bar]")
+        .getByRole("region", { name: "Answer feedback" });
+
+      const replay = page
+        .locator("[data-slot=bottom-bar]")
+        .getByRole("button", { name: "Hear the sentence again" });
+
+      await expect(replay).toBeVisible();
       await page.getByRole("button", { exact: true, name: "Record" }).click();
       await page.getByRole("button", { name: /^Stop/u }).click();
-      await expect(page.getByRole("status")).toContainText("That sounded right");
+      await expect(verdict).toContainText("Correct!");
+      await expect(replay).toBeVisible();
 
       await expect(page.getByRole("region", { name: "The sentence to say" })).toContainText(
         rent.word,
@@ -97,7 +108,7 @@ test.describe("Pronunciation reviews", () => {
 
       await page.getByRole("button", { exact: true, name: "Record" }).click();
       await page.getByRole("button", { name: /^Stop/u }).click();
-      await expect(page.getByRole("status")).toContainText("That sounded right");
+      await expect(verdict).toContainText("Correct!");
 
       await expect(page.getByRole("region", { name: "The sentence to say" })).toContainText(
         deposit.word,
@@ -138,6 +149,18 @@ test.describe("Pronunciation reviews", () => {
           },
         }),
       ).resolves.toStrictEqual([{ isCorrect: true }, { isCorrect: true }]);
+
+      // The mission the round finished is the result's next screen, and the way on waits there.
+      await expect(page.getByRole("img", { name: "Step 1 of 2" })).toBeVisible();
+      await expect(page.getByRole("link", { name: /^Done/u })).toBeHidden();
+
+      await pressThrough(
+        page,
+        () => page.keyboard.press("Enter"),
+        page.getByRole("heading", { level: 1, name: "Today's missions done" }),
+      );
+
+      await expect(page.getByRole("link", { name: /^Done/u })).toBeVisible();
     });
   });
 });

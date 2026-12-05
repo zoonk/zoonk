@@ -74,6 +74,22 @@ function NodeCard({
   );
 }
 
+function removeRoomFor({
+  isGuided,
+  isLocked,
+  isOwnChecked,
+}: {
+  isGuided: boolean;
+  isLocked: boolean;
+  isOwnChecked: boolean;
+}): "can" | "held" | "none" {
+  if (isOwnChecked) {
+    return "held";
+  }
+
+  return isLocked || isGuided ? "none" : "can";
+}
+
 /** `null` shows the lesson's chain: when exploring, or when a checked screen's answer doesn't hold the learner's links (a choice check). */
 function startingLinks({
   answer,
@@ -164,6 +180,10 @@ export function CauseEffectChainActivity({
       state: isGuided && !isLessonChain ? ("correct" as const) : ("made" as const),
     }));
 
+  // Links the learner drew keep their rows' size at a check: the arrows draw the ones missed, and
+  // Explain says why each link holds.
+  const removeRoom = removeRoomFor({ isGuided, isLocked, isOwnChecked: results !== null });
+
   return (
     <ActivityCanvas labelId={labelId}>
       {!isExploring && (
@@ -216,13 +236,13 @@ export function CauseEffectChainActivity({
       {/* The chain's rows share the cards' edge; the arrows keep the room before it. */}
       <div className="flex flex-col gap-3 empty:hidden" style={{ paddingLeft: ARC_GUTTER }}>
         <CauseEffectLinkList
-          isLessonChain={isLessonChain}
-          canRemove={!isLocked && !isGuided}
           explanations={fields.links}
+          isLessonChain={isLessonChain}
           labelOf={labelOf}
-          links={arcs}
+          links={arcs.filter((link) => link.state !== "missed")}
           onRemove={(link) => update(toggleLink(links, link))}
-          showWhy={isGuided || isLocked}
+          remove={removeRoom}
+          showWhy={results === null && (isGuided || isLocked)}
         />
       </div>
 

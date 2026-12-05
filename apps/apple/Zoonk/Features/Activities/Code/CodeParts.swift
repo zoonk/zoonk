@@ -108,6 +108,7 @@ struct CodeRunBar: View {
   let retry: () -> Void
   /// Shown only once there's something to undo.
   var reset: (() -> Void)?
+  var canReset = true
   var shortcut: KeyboardShortcut? = .init(.return, modifiers: .command)
 
   /// Start over wraps under Run when the row can't hold both, as at the largest text sizes.
@@ -134,7 +135,7 @@ struct CodeRunBar: View {
             }
           }
           .buttonStyle(.outline)
-          .disabled(isRunning)
+          .disabled(isRunning || !canReset)
         }
       }
     }

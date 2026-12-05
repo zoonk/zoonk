@@ -39,7 +39,6 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
 import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
 import com.zoonk.android.feature.plan.restoredLessonsLine
 import com.zoonk.android.feature.player.LessonTitle
@@ -52,7 +51,9 @@ import com.zoonk.android.feature.practice.RunPage
 import com.zoonk.android.feature.practice.UndoButton
 import com.zoonk.android.feature.practice.UndoFailed
 import com.zoonk.android.feature.practice.UndoState
-import com.zoonk.android.feature.session.DayMoment
+import com.zoonk.android.feature.story.Earned
+import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.earnedBeats
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -137,7 +138,7 @@ fun TestOutScreen(
     val outcome = ui.outcome
     val sent = ui.sent
     when {
-        outcome != null -> TestOutResult(outcome, ui, viewModel, app, close, navigator::open)
+        outcome != null -> TestOutResult(outcome, ui, viewModel, close, navigator::open)
         sent != null && !ui.sending -> RecordedTestOut(viewModel, sent, close)
         else -> TestOutBody(viewModel, ui, lessonsLeft, app, navigator, showChapter)
     }
@@ -373,11 +374,9 @@ internal fun TestOutResult(
     outcome: TestOutOutcome,
     ui: TestOutUi,
     viewModel: TestOutViewModel,
-    app: AppContainer,
     onClose: () -> Unit,
     navigate: (AppRoute) -> Unit = {},
 ) {
-    val onSeePlus = { navigate(AppRoute.Subscription) }
     val undone = ui.undo == UndoState.Done
     val detail =
         when {
@@ -387,29 +386,53 @@ internal fun TestOutResult(
             else -> pluralStringResource(R.plurals.testout_lessons_off, outcome.skippedLessons, outcome.skippedLessons)
         }
     val canUndo = outcome.changeId != null && !undone
-
-    MomentAfterCeremony(app, outcome.ceremony.takeIf { ui.celebrate }, outcome.certificates, onSeePlus) { buddy ->
-        RunFinished(
-            title = stringResource(if (outcome.passed) R.string.testout_passed else R.string.testout_not_passed),
-            action = stringResource(R.string.testout_continue),
-            saving = false,
-            onClose = onClose,
-            detail = detail,
-            actions = {
-                UndoFailed(ui.undo)
-                TaskActions { width ->
-                    if (canUndo) UndoButton(ui.undo, viewModel::undo)
-                    Button(onClick = onClose, modifier = width) { Text(stringResource(R.string.testout_continue)) }
-                }
-            },
-        ) {
-            MomentReadouts(brainPower = 0, facts = listOf(scoreLine(outcome)))
-            outcome.reached?.takeIf { ui.celebrate }?.let { reached ->
-                DayMoment(missions = null, reached = reached, ceremony = outcome.ceremony?.kind, buddy = buddy.look, buddyName = buddy.name)
+    // An undone test put the chapter back in the plan, so it isn't finished.
+    val earned =
+        remember(outcome, ui.celebrate, undone) {
+            if (!ui.celebrate) {
+                emptyList()
+            } else {
+                earnedBeats(
+                    Earned(
+                        id = "test-out",
+                        ceremony = outcome.ceremony,
+                        certificates = outcome.certificates,
+                        finishedChapter = outcome.finishedChapter?.takeUnless { undone },
+                        level = outcome.reached?.level,
+                        energy = outcome.reached?.energy,
+                    ),
+                )
             }
-            outcome.finishedChapter?.takeUnless { undone }?.let { FinishedChapterMoment(it, app, navigate) }
         }
-    }
+
+    Story(
+        beats = earned,
+        live = ui.celebrate,
+        onClose = onClose,
+        navigate = navigate,
+        goalId = outcome.finishedChapter?.goalId,
+        onDone = onClose,
+        opening = { page ->
+            RunFinished(
+                title = stringResource(if (outcome.passed) R.string.testout_passed else R.string.testout_not_passed),
+                action = stringResource(R.string.testout_continue),
+                saving = false,
+                onClose = onClose,
+                detail = detail,
+                actions = {
+                    UndoFailed(ui.undo)
+                    TaskActions { width ->
+                        if (canUndo) UndoButton(ui.undo, viewModel::undo)
+                        Button(onClick = { page.next?.invoke(1) ?: onClose() }, modifier = width) {
+                            Text(stringResource(R.string.testout_continue))
+                        }
+                    }
+                },
+            ) {
+                MomentReadouts(brainPower = 0, facts = listOf(scoreLine(outcome)))
+            }
+        },
+    )
 }
 
 @Composable

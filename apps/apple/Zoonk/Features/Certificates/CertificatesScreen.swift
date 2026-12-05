@@ -75,25 +75,20 @@ struct CertificatesTabScreen: View {
   }
 }
 
-/// Main's `CertificatesHeader`: how many there are, the page's title and what earns a certificate.
+/// Main's `CertificatesHeader`: the page's title.
 private struct CertificatesHeader: View {
-  static let title = Text(
-    "Certificates", tableName: "Certificates", comment: "Title of the learner's certificates")
-
   var body: some View {
     Section {
       PageHeader(
-        Self.title,
-        supporting: Text(
-          "A certificate for every course level, language level and plan you finish.",
-          tableName: "Certificates")
+        LocalizedStringResource(
+          "Certificates", table: "Certificates", comment: "Title of the learner's certificates")
       )
     }
   }
 }
 
-/// Main's empty page: a placeholder certificate, how certificates are earned, then each goal that
-/// can still earn one. The goals arrive after the page, so they join its list below what's there.
+/// Main's empty page: the certificate each goal will earn, drawn with the learner's name still to
+/// come, over how much of its plan is done. The goals arrive after the page.
 private struct EmptyCertificates: View {
   @Environment(AppRouter.self) private var router
   @Environment(CertificatesStore.self) private var store
@@ -102,31 +97,24 @@ private struct EmptyCertificates: View {
     ZoonkList {
       CertificatesHeader()
 
-      Section {
-        VStack(alignment: .leading, spacing: 6) {
-          GhostCertificate()
-            .frame(maxWidth: 416)
-            .padding(.bottom, 18)
-
-          Text(
-            "No certificates yet", tableName: "Certificates"
-          )
-          .typeStyle(.reading.weight(.semibold))
-          .foregroundStyle(Color(.foreground))
-          .accessibilityAddTraits(.isHeader)
-        }
-        .listRowSeparator(.hidden)
-      }
-
       if let upNext = store.upNext.value, !upNext.isEmpty {
-        Section {
-          ForEach(upNext) { goal in
-            UpNextRow(goal: goal)
+        ForEach(upNext) { goal in
+          Section {
+            NextCertificate(goal: goal)
+              .listRowBackground(Color.clear)
+              .listRowSeparator(.hidden)
           }
-        } header: {
-          SectionTitle(
-            Text(
-              "Your next certificate", tableName: "Certificates"))
+        }
+      } else if store.upNext.state.hasContent {
+        Section {
+          ContentUnavailableView {
+            Label {
+              Text("No certificates yet", tableName: "Certificates")
+            } icon: {
+              Image(systemName: "rosette")
+            }
+          }
+          .listRowBackground(Color.clear)
         }
       }
     }
@@ -147,83 +135,79 @@ private struct EmptyCertificates: View {
   }
 }
 
-/// Shapes that stand for a certificate without saying one, so nothing reads as a real one.
-private struct GhostCertificate: View {
-  private static let bars: [(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat)] = [
-    (0.07, 0.10, 0.16, 0.05),
-    (0.07, 0.30, 0.28, 0.04),
-    (0.07, 0.38, 0.52, 0.10),
-    (0.07, 0.53, 0.40, 0.06),
-    (0.07, 0.84, 0.46, 0.05),
-    (0.83, 0.82, 0.10, 0.14),
-  ]
+/// Main's `NextCertificate`: the sheet a goal earns, then its plan's share done large, the day the
+/// plan finishes and a meter. A begun plan reads at least 1%, so its meter shows a sliver.
+private struct NextCertificate: View {
+  let goal: CertificateUpNext
 
   var body: some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+    VStack(alignment: .leading, spacing: 16) {
+      AheadCertificate(title: goal.displayName)
 
-    Canvas { context, size in
-      func bar(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> Path {
-        Path(
-          roundedRect: CGRect(
-            x: x * size.width, y: y * size.height, width: width * size.width,
-            height: height * size.height),
-          cornerRadius: 4, style: .continuous)
+      if let progress = goal.progress {
+        let shown = progress > 0 ? max(progress, 0.01) : 0
+
+        VStack(alignment: .leading, spacing: 12) {
+          HStack(alignment: .lastTextBaseline, spacing: 12) {
+            BigQuantity(
+              String(
+                localized: "\(wholePercent(shown * 100)) of your plan", table: "Certificates",
+                comment:
+                  "Under the certificate a learner is working toward: how much of their plan is done, such as “12% of your plan”."
+              ))
+
+            Spacer(minLength: 0)
+
+            if let endDate = goal.endDate {
+              Text(PlanDate.format(endDate, .row, today: "", year: .always))
+                .typeStyle(.data)
+                .foregroundStyle(.mutedForeground)
+            }
+          }
+
+          Meter(value: shown, fill: .success, height: 8)
+            .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
       }
-
-      for shown in Self.bars {
-        context.fill(
-          bar(shown.x, shown.y, shown.width, shown.height), with: .color(.surface3))
-      }
-
-      context.fill(bar(0.07, 0.76, 0.86, 0.02), with: .color(.input))
     }
-    .aspectRatio(CertificateFacts.aspectRatio, contentMode: .fit)
-    .background(Color(.ground), in: shape)
-    .overlay(shape.strokeBorder(.input, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-    .accessibilityHidden(true)
   }
 }
 
-/// Main's `UpNextRow`: the goal, when it earns its certificate, and how much of its plan is done.
-private struct UpNextRow: View {
-  let goal: CertificateUpNext
+/// A certificate still ahead: the sheet with the goal's name and blank lines where the learner's
+/// name and the date will print.
+private struct AheadCertificate: View {
+  let title: String
 
-  @ScaledMetric(relativeTo: .caption) private var meterWidth = 64.0
+  @ScaledMetric(relativeTo: .body) private var lineWidth = 120.0
 
   var body: some View {
-    ListRow(title) {
-      GoalMark(title: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji))
-    } trailing: {
-      if let progress = goal.progress {
-        HStack(spacing: 8) {
-          Meter(value: progress)
-            .frame(width: meterWidth)
-            .accessibilityHidden(true)
+    let sheet = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
 
-          Text(wholePercent(progress * 100))
-            .foregroundStyle(Color(.foreground))
-        }
+    VStack(spacing: 12) {
+      Image(systemName: "rosette")
+        .typeStyle(.readout)
+        .foregroundStyle(.mutedForeground)
+
+      Text(title)
+        .typeStyle(.section)
+        .foregroundStyle(Color(.foreground))
+        .multilineTextAlignment(.center)
+        .lineLimit(2)
+
+      VStack(spacing: 8) {
+        Capsule().fill(Color.surface3).frame(width: lineWidth, height: 4)
+        Capsule().fill(Color.surface3).frame(width: lineWidth * 0.6, height: 4)
       }
     }
-    .accessibilityElement(children: .combine)
-  }
-
-  /// The flag is decorative, so the country it shows is read after the goal's name.
-  private var title: Text {
-    let name = Text(goal.displayName)
-
-    guard let language = goal.targetLanguage, let region = goal.targetRegion else {
-      return name
-    }
-
-    let variety = Locale.current.varietyName(language: language, region: region)
-
-    return name.accessibilityLabel(
-      goal.displayName
-        + String(
-          localized: ", \(variety)", table: "Certificates",
-          comment:
-            "Read by screen readers right after a goal's name. {variety} is the language and country the learner chose, such as “Spanish (Argentina)”."
-        ))
+    .padding(24)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .aspectRatio(CertificateFacts.aspectRatio, contentMode: .fit)
+    .background(Color(.ground), in: sheet)
+    .overlay(sheet.strokeBorder(Color.border))
+    .padding(12)
+    .background(Color.muted, in: .rect(cornerRadius: Radius.lg, style: .continuous))
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(title))
   }
 }

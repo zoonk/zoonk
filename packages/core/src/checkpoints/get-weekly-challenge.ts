@@ -1,6 +1,6 @@
-import "server-only";
 import { type Goal, type PlanItem } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import "server-only";
 import { readEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { getExamPrepAccess as getTierExamPrep } from "../entitlements/limits";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
@@ -9,18 +9,17 @@ import { readActiveSubscription } from "../learner/facts/subscription";
 import { readTodayPlanSession } from "../learner/facts/today-plan-session";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { readExamBlueprint } from "../library/exams/read-exam-blueprint";
+import { getWeeklyActivity } from "../plans/_utils/selected-item-contract";
 import { getExamPrepAccess } from "../sessions/_utils/exam-access";
 import { readBlockPayload } from "../sessions/block-payload";
-import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
+import { BRAIN_POWER_BONUS, type WeeklyActivity } from "../sessions/brain-power";
 import { getOfferQuestions, readBossOffer } from "./_utils/challenge-offer";
-import {
-  type SavedWeeklyFormat,
-  findNextWeeklyItem,
-  readSavedWeeklyFormat,
-} from "./_utils/load-weekly-challenge";
+import { findNextWeeklyItem } from "./_utils/load-weekly-challenge";
 import { loadMockCard } from "./_utils/mock-card";
 import { isWeeklyCall } from "./_utils/weekly-call";
+import { type SavedWeeklyFormat, readSavedWeeklyFormat } from "./_utils/weekly-conversation";
 import { getChallengeAccess } from "./challenge-contract";
+import { WEEKLY_TRICKSTER_QUESTIONS } from "./checkpoint-rules";
 import {
   EXAM_DAY_CHECKLIST,
   type ExamDayChecklistItem,
@@ -42,6 +41,7 @@ type WeeklyChallenge = {
   /** The zone of an exam's start time; null for the learner's own study time. */
   timeZone: string | null;
   title: string | null;
+  weeklyActivity?: WeeklyActivity;
 };
 
 /** Returns null while the saved question count is unknown. */
@@ -52,7 +52,12 @@ function getWeeklyQuestions({
   conditions?: Pick<MockConditions, "questions"> | null;
   item: Pick<PlanItem, "facts" | "kind">;
 }): number | null {
-  return conditions?.questions ?? getOfferQuestions(readBossOffer({ item }));
+  return (
+    conditions?.questions ??
+    (getWeeklyActivity(item) === "trickster"
+      ? WEEKLY_TRICKSTER_QUESTIONS
+      : getOfferQuestions(readBossOffer({ item })))
+  );
 }
 
 /** `savedCall` is the format of the item's block when today already holds one. */
@@ -69,10 +74,13 @@ export async function loadWeeklySize({
   savedCall: boolean | undefined;
   userId: string;
 }): Promise<Pick<WeeklyChallenge, "call" | "questions">> {
+  const activity = getWeeklyActivity(item);
+
   const call =
     savedCall ??
-    (item.kind !== "mock" &&
-      (await isWeeklyCall({ goal, readSubscription: readActiveSubscription, userId })));
+    (activity
+      ? activity === "conversation"
+      : await isWeeklyCall({ goal, readSubscription: readActiveSubscription, userId }));
 
   return { call, questions: call ? 0 : getWeeklyQuestions({ conditions, item }) };
 }
@@ -173,6 +181,7 @@ export async function getWeeklyChallenge({
     : null;
 
   const conditions = card?.conditions ?? null;
+  const weeklyActivity = getWeeklyActivity(item);
   const { plusRequired, size } = await loadSavedWeeklySize({ conditions, goal, item, timeZone });
 
   return {
@@ -191,6 +200,7 @@ export async function getWeeklyChallenge({
       startTime: card?.startTime ?? goal.studyTime,
       timeZone: card?.startTime ? card.timeZone : null,
       title: item.titleSnapshot.trim() || null,
+      ...(weeklyActivity && { weeklyActivity }),
     },
     status: "ready",
   };

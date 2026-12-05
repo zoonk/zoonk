@@ -2,9 +2,11 @@ package com.zoonk.android.feature.activities.music
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -28,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +43,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
+import com.zoonk.android.R
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -70,39 +74,61 @@ internal fun GuitarFretboard(
             Modifier
         }
 
-    ProvideLayoutDirection(LayoutDirection.Ltr) {
-        BoxWithConstraints(modifier.fillMaxWidth().then(shown)) {
-            val lead = nameWidth + if (onChange == null) INDICATOR_WIDTH else PICK_WIDTH * 2
-            val fretWidth = max(if (onChange == null) 0.dp else PICK_WIDTH, (maxWidth - lead) / Guitar.FRETBOARD_SPAN)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ProvideLayoutDirection(LayoutDirection.Ltr) {
+            BoxWithConstraints(Modifier.fillMaxWidth().then(shown)) {
+                val lead = nameWidth + if (onChange == null) INDICATOR_WIDTH else PICK_WIDTH * 2
+                val fretWidth = max(if (onChange == null) 0.dp else PICK_WIDTH, (maxWidth - lead) / Guitar.FRETBOARD_SPAN)
 
-            Column(Modifier.fadingHorizontalScroll(rememberScrollState())) {
-                Guitar.tuning.indices.reversed().forEach { string ->
-                    Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
-                        StringName(labels.stringNames[string], nameWidth)
-                        if (onChange == null) {
-                            StringRow(string, voicing[string], frets, firstFret, fretWidth, markOf, nameOf)
-                        } else {
-                            StringPicker(string, voicing[string], frets, firstFret, fretWidth, labels, markOf, nameOf, enabled) {
-                                onChange(string, it)
+                Column(Modifier.fadingHorizontalScroll(rememberScrollState())) {
+                    Guitar.tuning.indices.reversed().forEach { string ->
+                        Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+                            StringName(labels.stringNames[string], nameWidth)
+                            if (onChange == null) {
+                                StringRow(string, voicing[string], frets, firstFret, fretWidth, markOf, nameOf)
+                            } else {
+                                StringPicker(string, voicing[string], frets, firstFret, fretWidth, labels, markOf, nameOf, enabled) {
+                                    onChange(string, it)
+                                }
                             }
                         }
                     }
-                }
 
-                Row(Modifier.clearAndSetSemantics {}) {
-                    Box(Modifier.width(lead))
-                    frets.forEach { fret ->
-                        Text(
-                            "$fret",
-                            Modifier.width(fretWidth).padding(top = 4.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.labelSmall.withTabularFigures(),
-                        )
+                    Row(Modifier.clearAndSetSemantics {}) {
+                        Box(Modifier.width(lead))
+                        frets.forEach { fret ->
+                            Text(
+                                "$fret",
+                                Modifier.width(fretWidth).padding(top = 4.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.labelSmall.withTabularFigures(),
+                            )
+                        }
                     }
                 }
             }
         }
+        FretboardLegend()
+    }
+}
+
+@Composable
+private fun FretboardLegend() {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        LegendItem(stringResource(R.string.activities_music_legend_open)) { OpenMark(isPicked = true) }
+        LegendItem(stringResource(R.string.activities_music_legend_muted)) { MutedMark(isPicked = true) }
+    }
+}
+
+@Composable
+private fun LegendItem(
+    text: String,
+    mark: @Composable () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.clearAndSetSemantics {}) { mark() }
+        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
     }
 }
 

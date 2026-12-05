@@ -14,6 +14,7 @@ import { useFollowTimeZone } from "@/lib/goals/use-follow-time-zone";
 import { toStudyDayDate } from "@/lib/learn/tab-missions";
 import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
+import { getMenu } from "@/lib/menu";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { getLessonAgainHref } from "@/lib/public/public-hrefs";
 import { type TapStep } from "@/lib/session/day-entry";
@@ -239,7 +240,6 @@ export function TodayClient({
   return (
     <TodayScreen
       banner={banner}
-      language={data.language ?? null}
       readAt={readAt}
       actions={{
         ...focusTestActions,
@@ -297,6 +297,7 @@ export function TodayClient({
           startTestOut({ chapterId, fromSession: true, goalId: today.goal.id }),
         studyEverythingHref: "/plan?focus=everything",
         summaryHref: getSessionHref({ goalId, limit: null, summary: true }),
+        weekSummaryHref: getMenu("logbook").url,
       }}
       buddy={data.buddy}
       completedLessons={data.completedLessons}
@@ -306,11 +307,7 @@ export function TodayClient({
       notices={toHostNotices({ ...uploadAnswer, data, goalId: today.goal.id })}
       planEnd={data.planEnd}
       savedLessons={data.savedLessons}
-      speakingEntry={
-        data.language?.speaking && (
-          <SpeakingPracticeRow entry={data.language.speaking} href="/speaking" />
-        )
-      }
+      speakingEntry={data.language?.speaking && <SpeakingPracticeRow href="/speaking" />}
       today={today}
       unfinishedGoal={unfinishedGoal}
     />

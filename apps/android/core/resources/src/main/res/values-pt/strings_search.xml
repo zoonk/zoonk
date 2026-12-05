@@ -89,6 +89,7 @@
     <string name="search_profile">Perfil</string>
     <string name="search_memory">Memória</string>
     <string name="search_subscription">Assinatura</string>
+    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="search_preferences">Preferências</string>
     <string name="search_appearance">Aparência</string>
     <string name="search_language">Idioma</string>

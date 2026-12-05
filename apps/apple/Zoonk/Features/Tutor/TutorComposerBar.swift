@@ -8,6 +8,8 @@ struct TutorComposerBar: View {
   let placeholder: Text
   /// Each raise puts the cursor here.
   var focusRequest = 0
+  /// Off when the conversation shows the suggestions under its greeting instead.
+  var showsSuggestions = true
 
   @FocusState private var isFocused: Bool
 
@@ -23,7 +25,9 @@ struct TutorComposerBar: View {
       if !canTalk {
         signUpPrompt
       } else {
-        TutorSuggestionChips(conversation: conversation, suggestions: suggestions)
+        if showsSuggestions {
+          TutorSuggestionChips(conversation: conversation, suggestions: suggestions)
+        }
 
         VStack(alignment: .leading, spacing: 0) {
           if let limit = conversation.limit {

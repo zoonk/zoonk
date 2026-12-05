@@ -12,7 +12,9 @@
   "player_language_move_earlier": "70c42525ca482a0814452a4a14b2bd66e98c02d9c02dbd62eb03ab386ab425ed",
   "player_language_move_later": "63b8354e8b84e14047e768e1654a6953ed10c998479f85e4039b5e393e276c85",
   "player_language_pick_words": "72cd446eb0158d66c3448f9973e1de81a387f012f11f4146bb53a891a3c4b356",
+  "player_language_play_again": "157fb8e7cc9cd27a1ee86584dbd4a41e1e562e1406e28568093609342583506a",
   "player_language_play_pronunciation": "68e2f6a874f3d26c3a1d30f1d09ebb88a074db9796bdd6282d387a2617019124",
+  "player_language_play_slowly": "f4e8e272f9b849e2a8c5bbe74005d4c99f29c3852c9cc833338fb597c5e39549",
   "player_language_position": "e4d401f6bc5982ab517d6f5ce8a02bc17d66ea4db282858ee6ad1fdd293eda41",
   "player_language_pronunciation_tip": "658763c21978cc5e819e75b885b189bdad84eb39ce0df6f0ded777714cc6396e",
   "player_language_remove": "449f72af8559b20e39e51fa9741f09e1718de8399d35d3e49f4686fb0edc7710",
@@ -32,6 +34,10 @@
     <string name="player_language_which_means_this">뜻이 같은 것은 무엇일까요?</string>
     <string name="player_language_what_do_you_hear">어떤 말이 들리나요?</string>
     <string name="player_language_play_pronunciation">발음 재생</string>
+    <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
+    <string name="player_language_play_slowly">천천히 재생</string>
+    <!-- Screen reader name of the large button at the top of a question asked by ear, which plays its sentence again. -->
+    <string name="player_language_play_again">다시 재생</string>
     <!-- Screen reader name of a vocabulary screen; %1$s is the word. -->
     <string name="player_language_vocabulary">어휘: %1$s</string>
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->

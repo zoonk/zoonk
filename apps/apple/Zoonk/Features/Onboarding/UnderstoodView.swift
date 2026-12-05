@@ -172,6 +172,7 @@ private struct UnderstoodCard: View {
   @State private var choosingVariety: VarietyChoice?
   @State private var choosingCountry: VarietyChoice?
   @State private var countryAsked: Set<Int> = []
+  @State private var edit = RowEdit()
 
   private struct FieldEdit: Equatable {
     let goal: Int
@@ -193,11 +194,9 @@ private struct UnderstoodCard: View {
         title: Text("Here's what we understood", tableName: "Onboarding"),
         description: startable.count > 1
           ? Text(
-            "These goals share your daily time. You can change all of this later.",
-            tableName: "Onboarding", comment: "Under several understood goals")
-          : Text(
-            "You can change all of this later.", tableName: "Onboarding",
-            comment: "Under an understood goal"))
+            "These goals share your daily time.", tableName: "Onboarding",
+            comment: "Under several understood goals")
+          : nil)
 
       ForEach(startable, id: \.self) { index in
         Section {
@@ -205,6 +204,7 @@ private struct UnderstoodCard: View {
             UnderstoodRowView(
               row: row,
               timeZone: draft.timeZone,
+              edit: edit,
               isEditing: editing == row.field.map { FieldEdit(goal: index, field: $0) },
               onEdit: { isEditing in
                 if row.field == .targetRegion {
@@ -224,7 +224,7 @@ private struct UnderstoodCard: View {
         Section {
           ForEach(rows(goal: index).map(\.readOnly)) { row in
             UnderstoodRowView(
-              row: row, timeZone: draft.timeZone, isEditing: false, onEdit: { _ in },
+              row: row, timeZone: draft.timeZone, edit: edit, isEditing: false, onEdit: { _ in },
               onSave: { _ in false })
           }
         }
@@ -270,7 +270,21 @@ private struct UnderstoodCard: View {
 
   @ViewBuilder
   private func stepButtons(_ now: Date) -> some View {
-    if !(startable.isEmpty && !isGuest), shownError?.limit?.holdsStart(at: now) != true,
+    // Main's: while a row is edited, the bar is its Cancel and Save, and nothing is confirmed.
+    if editing != nil {
+      StepButtons(
+        canContinue: edit.canSave,
+        canSkip: !edit.isSaving,
+        continueLabel: Text(
+          "Save", tableName: "Onboarding", comment: "Saves a fix to an understood fact"),
+        skipLabel: Text(
+          "Cancel", tableName: "Onboarding", comment: "Stops fixing an understood fact"),
+        onContinue: { edit.save() }
+      ) {
+        editing = nil
+      }
+      .environment(\.isSavingAnswer, edit.isSaving)
+    } else if !(startable.isEmpty && !isGuest), shownError?.limit?.holdsStart(at: now) != true,
       shownError?.needsAccount != true
     {
       StepButtons(
@@ -531,9 +545,18 @@ private struct RewritableWords: View {
   }
 }
 
+/// The row being edited, for the bar's Save: what it saves and whether it can.
+@MainActor @Observable
+private final class RowEdit {
+  var save: () -> Void = {}
+  var canSave = false
+  var isSaving = false
+}
+
 private struct UnderstoodRowView: View {
   let row: UnderstoodRow
   let timeZone: String
+  let edit: RowEdit
   let isEditing: Bool
   let onEdit: (Bool) -> Void
   let onSave: (String) async -> Bool
@@ -543,8 +566,7 @@ private struct UnderstoodRowView: View {
 
   var body: some View {
     if isEditing, let field = row.field {
-      RowEditor(
-        row: row, field: field, timeZone: timeZone, onCancel: { onEdit(false) }, onSave: onSave)
+      RowEditor(row: row, field: field, timeZone: timeZone, edit: edit, onSave: onSave)
     } else {
       VStack(alignment: .leading, spacing: 10) {
         fact
@@ -719,7 +741,7 @@ private struct RowEditor: View {
   let row: UnderstoodRow
   let field: UnderstoodField
   let timeZone: String
-  let onCancel: () -> Void
+  let edit: RowEdit
   let onSave: (String) async -> Bool
 
   @Environment(\.typeStyle) private var style
@@ -732,9 +754,9 @@ private struct RowEditor: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text(row.label)
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
+      if field.editor == .text {
+        caption
+      }
 
       switch field.editor {
       case .text where !row.aimChoices.isEmpty:
@@ -764,12 +786,13 @@ private struct RowEditor: View {
           .onSubmit(save)
         }
       case .date:
+        // A picker's own label names it once: hidden, a compact picker can draw a short date.
         DatePicker(selection: $date, in: dateRange, displayedComponents: .date) {
-          Text(row.label)
+          caption
         }
       case .time:
         DatePicker(selection: $date, displayedComponents: .hourAndMinute) {
-          Text(row.label)
+          caption
         }
       }
 
@@ -781,22 +804,20 @@ private struct RowEditor: View {
         )
         .typeStyle(.note)
       }
-
-      ButtonRow {
-        BusyButton(isBusy: isSaving, action: save) {
-          Text("Save", tableName: "Onboarding", comment: "Saves a fix to an understood fact")
-        }
-        .buttonStyle(.mainAction)
-        .disabled(field.editor == .text && trimmed.isEmpty)
-
-        Button(role: .cancel, action: onCancel) {
-          Text("Cancel", tableName: "Onboarding", comment: "Stops fixing an understood fact")
-        }
-        .buttonStyle(.borderless)
-        .disabled(isSaving)
-      }
     }
     .onAppear(perform: start)
+    .onChange(of: canSave, initial: true) { edit.canSave = canSave }
+    .onChange(of: isSaving, initial: true) { edit.isSaving = isSaving }
+  }
+
+  private var caption: some View {
+    Text(row.label)
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
+  }
+
+  private var canSave: Bool {
+    !(field.editor == .text && trimmed.isEmpty)
   }
 
   private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -806,6 +827,7 @@ private struct RowEditor: View {
   }
 
   private func start() {
+    edit.save = save
     let value = row.editValue ?? row.value
 
     switch field.editor {

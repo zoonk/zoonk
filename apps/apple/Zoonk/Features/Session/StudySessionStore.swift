@@ -8,10 +8,11 @@ final class StudySessionStore {
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let today: TodayStore
   @ObservationIgnored private var sessions: [String: Resource<StudyDay>] = [:]
+  @ObservationIgnored private var blockStories: [CompletedStudyBlock: Resource<CompletionStory>] =
+    [:]
   @ObservationIgnored private var summaries: [String: Resource<SessionSummary>] = [:]
   @ObservationIgnored private var recaps: [String: Resource<WeeklyRecap>] = [:]
   /// Ceremonies already shown here, so a milestone a block and the summary both carry shows once.
-  @ObservationIgnored private var shownCeremonies: Set<String> = []
 
   @ObservationIgnored private let saves: LearnerSaves
 
@@ -60,12 +61,26 @@ final class StudySessionStore {
     return resource
   }
 
-  func claimSummaryVisit(sessionID: String, visitID: UUID) async
+  func blockStory(_ block: CompletedStudyBlock) -> Resource<CompletionStory> {
+    if let resource = blockStories[block] {
+      return resource
+    }
+
+    let resource: Resource<CompletionStory> = cache.resource(audience: .signedIn) { [api] session in
+      guard let session else { return nil }
+      return try await api.getBlockStory(token: session.bearerToken, block: block)
+    }
+
+    blockStories[block] = resource
+    return resource
+  }
+
+  func claimSummaryVisit(sessionID: String, visitID: UUID, kind: SummaryVisitKind) async
     -> MutationResult<SummaryVisitDecision>
   {
     await cache.mutate { [api] identity in
       try await api.claimSummaryVisit(
-        token: identity.bearerToken, sessionID: sessionID, visitID: visitID)
+        token: identity.bearerToken, sessionID: sessionID, visitID: visitID, kind: kind)
     }
   }
 
@@ -116,12 +131,7 @@ final class StudySessionStore {
     today.apply(completion, sessionID: sessionID)
   }
 
-  /// True once per milestone.
-  func claimCeremony(_ milestone: Milestone) -> Bool {
-    shownCeremonies.insert(milestone.id).inserted
-  }
-
-  /// A failed mark only means the ceremony may show again.
+  /// A failed mark only means the milestone's screen may show again.
   func markShown(_ milestone: Milestone) async {
     _ = await cache.mutate { identity in
       try await api.markMilestoneShown(token: identity.bearerToken, milestoneID: milestone.id)

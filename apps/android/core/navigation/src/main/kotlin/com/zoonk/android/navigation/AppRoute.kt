@@ -72,6 +72,11 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object Certificates : AppRoute
 
+    @Serializable
+    data class ClaimedCertificates(
+        val codes: List<String>,
+    ) : AppRoute
+
     /** One of the learner's certificates by its code, as main's `/c/<code>` shows it to its owner. */
     @Serializable
     data class Certificate(
@@ -437,7 +442,8 @@ val AppRoute.presentation: Presentation
 
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit, AppRoute.Exam,
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, AppRoute.SavedLessons, AppRoute.CompletedLessons,
-            is AppRoute.Speaking, AppRoute.EarlierQuestions, AppRoute.Certificates, is AppRoute.Certificate,
+            is AppRoute.Speaking, AppRoute.EarlierQuestions,
+            AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Presentation.Push
 
             AppRoute.Settings, AppRoute.Preferences, AppRoute.Memory, AppRoute.Reminders, AppRoute.Profile, AppRoute.AboutYou,
@@ -483,7 +489,7 @@ val AppRoute.requirement: Requirement
             is AppRoute.Session, is AppRoute.QuestionBlock, AppRoute.Logbook,
             is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.Pronunciation,
-            is AppRoute.Conversation, is AppRoute.Explain, AppRoute.Certificates, is AppRoute.Certificate,
+            is AppRoute.Conversation, is AppRoute.Explain, AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Requirement.Account
 
             else -> Requirement.None

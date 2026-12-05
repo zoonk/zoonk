@@ -245,6 +245,11 @@ internal object LayoutCapture {
                                 .substring(layout.getLineStart(line), layout.getLineEnd(line, visibleEnd = true))
                         },
                     )
+                    if (layout.lineCount > 1) {
+                        fun width(line: Int) = layout.getLineRight(line) - layout.getLineLeft(line)
+                        val widest = (0 until layout.lineCount).maxOf(::width)
+                        if (widest > 0f) put("lastLineShare", width(layout.lineCount - 1) / widest)
+                    }
                     val role =
                         when {
                             ancestors.any {
@@ -1048,6 +1053,10 @@ fun writeRender(
     bitmap: Bitmap,
 ) {
     file.parentFile?.mkdirs()
+    if (LayoutCapture.enabled) {
+        val written = "zoonk.render.written.${file.canonicalPath}"
+        check(System.getProperties().putIfAbsent(written, "true") == null) { "Render already written in this test run: $file" }
+    }
     file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     if (!LayoutCapture.enabled) return
     val sha = MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(Locale.ROOT, it) }

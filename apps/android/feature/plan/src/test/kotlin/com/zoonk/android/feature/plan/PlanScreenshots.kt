@@ -19,7 +19,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
@@ -58,6 +60,7 @@ import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanChangePreview
 import com.zoonk.api.models.PlanExtraOffer
 import com.zoonk.api.models.PlanPhase
+import com.zoonk.api.models.PlanPhaseCheckpoint
 import com.zoonk.api.models.PlanPlacementTest
 import com.zoonk.api.models.PlanSuggestedTime
 import com.zoonk.api.models.SkillOutline
@@ -67,6 +70,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.serialization.decodeFromString
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -217,6 +221,43 @@ class PlanScreenshots {
                     it.copy(plan = it.plan.copy(suggestedTime = PlanSuggestedTime(PlanSuggestedTime.Kind.EVERYTHING, 110)))
                 },
         )
+
+    @Test
+    @Config(qualifiers = "w411dp-h1900dp-night-xxhdpi")
+    fun examBelowItsSuggestionPhoneDark() = capture("plan-exam-suggestion-line-dark", dark = true, exam = examBelowSuggestion())
+
+    @Test
+    @Config(qualifiers = "w411dp-h3200dp-xhdpi")
+    fun examBelowItsSuggestionPhoneAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("plan-exam-suggestion-line-font200", exam = examBelowSuggestion())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1900dp-xxhdpi")
+    fun examBelowItsSuggestionSheetPhone() {
+        show(exam = examBelowSuggestion())
+        compose.waitForIdle()
+        compose.onNodeWithText("See").tapForRender()
+        compose.waitForIdle()
+        write(
+            "plan-exam-suggestion-sheet",
+            compose
+                .onAllNodes(isRoot())
+                .onLast()
+                .captureRender()
+                .asAndroidBitmap(),
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
+    fun examBelowItsSuggestionExpanded() = capture("plan-exam-suggestion-panel", exam = examBelowSuggestion())
+
+    private fun examBelowSuggestion() =
+        examPage(dated = true).let {
+            it.copy(plan = it.plan.copy(suggestedTime = PlanSuggestedTime(PlanSuggestedTime.Kind.EVERYTHING, 130)))
+        }
 
     @Test
     @Config(qualifiers = "w411dp-h1900dp-xxhdpi")
@@ -387,6 +428,43 @@ class PlanScreenshots {
     fun sheetContents() {
         val page = page()
         val timeLeft = page.copy(plan = plan("\"status\":{\"kind\":\"needsAdjusting\",\"options\":[\"addTime\"]},\"fitOffer\":null"))
+        val exam = examPage(dated = true)
+        val examLessonsDone =
+            exam.copy(
+                plan =
+                    exam.plan.copy(
+                        phases =
+                            exam.plan.phases.map {
+                                if (it.state == PlanPhase.State.CURRENT) it.copy(lessonsDone = it.lessonsTotal) else it
+                            },
+                    ),
+            )
+        val examTricksterToday =
+            examLessonsDone.copy(
+                plan =
+                    examLessonsDone.plan.copy(
+                        phases =
+                            examLessonsDone.plan.phases.map {
+                                if (it.state == PlanPhase.State.CURRENT) {
+                                    it.copy(
+                                        mocks =
+                                            it.mocks.copy(
+                                                count = 1,
+                                                nextDate = examLessonsDone.today.plusDays(23).toKotlinLocalDate(),
+                                            ),
+                                        checkpoint =
+                                            it.checkpoint?.copy(
+                                                date = examLessonsDone.today.toKotlinLocalDate(),
+                                                state = PlanPhaseCheckpoint.State.UPCOMING,
+                                                `when` = PlanPhaseCheckpoint.`When`.NEXT_SESSION,
+                                            ),
+                                    )
+                                } else {
+                                    it
+                                }
+                            },
+                    ),
+            )
         val sheets: Map<String, @Composable ColumnScope.(PlanLinks) -> Unit> =
             mapOf(
                 "plan-sheet-pace" to { links -> PaceDetails(page, requireNotNull(page.plan.status?.pace), links, onAdjust = {}) },
@@ -422,6 +500,9 @@ class PlanScreenshots {
                 "10d-score-unmeasured-estimate" to
                     { links -> PreparationDetails(Standing.Preparation(withWritten(WRITTEN_UNMEASURED)), links) },
                 "plan-sheet-phase-details" to { links -> PhaseDetails(page, page.plan.phases[1], links) },
+                "plan-sheet-exam-path" to { links -> ExamPath(exam, links) },
+                "plan-sheet-exam-path-lessons-done" to { links -> ExamPath(examLessonsDone, links) },
+                "plan-sheet-exam-path-trickster-today" to { links -> ExamPath(examTricksterToday, links) },
                 "plan-change-diff" to
                     { _ ->
                         PlanEffectDiff(planChange(effect = effect(""""lessonsRemoved":3""")).effect)
@@ -440,6 +521,8 @@ class PlanScreenshots {
         val sheetTitles: Map<String, @Composable () -> String> =
             mapOf(
                 "plan-sheet-pace" to { stringResource(R.string.plan_your_pace) },
+                "plan-sheet-exam-path" to { stringResource(R.string.plan_your_path) },
+                "plan-sheet-exam-path-lessons-done" to { stringResource(R.string.plan_your_path) },
                 "plan-sheet-pace-time-left" to { stringResource(R.string.plan_your_pace) },
                 "plan-sheet-progress" to { stringResource(R.string.plan_your_progress) },
                 "plan-sheet-preparation-review" to { stringResource(R.string.plan_your_preparation) },
@@ -642,6 +725,31 @@ class PlanScreenshots {
         captureSlot("phone-font200")
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-xxhdpi")
+    fun atSuggestion() = captureAtSuggestion("phone")
+
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-night-xxhdpi")
+    fun atSuggestionDark() = captureAtSuggestion("phone-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-night-xxhdpi")
+    fun atSuggestionDarkMoreContrast() = captureAtSuggestion("phone-dark-more-contrast", dark = true, moreContrast = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h2600dp-xhdpi")
+    fun atSuggestionAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureAtSuggestion("phone-font200")
+    }
+
+    private fun captureAtSuggestion(
+        suffix: String,
+        dark: Boolean = false,
+        moreContrast: Boolean = false,
+    ) = capture("plan-card-at-suggestion-$suffix", dark, moreContrast, exam = examPage(dated = true))
+
     /** Each item as a line, then as the panel it is beside the page, which is also what its sheet shows. */
     private fun captureSlot(
         suffix: String,
@@ -753,7 +861,6 @@ class PlanScreenshots {
                 "plan-card-goal-move-date-no-date" to Shot(goalCard, edits = PlanEdits(timeToCover = noDate), state = askedDate),
                 "plan-card-goal-move-date-failed" to
                     Shot(goalCard, edits = PlanEdits(timeToCover = TimeToCoverState.Failed(goalRevision)), state = askedDate),
-                "plan-card-at-suggestion" to Shot(coveragePlan(kind = "exam"), summary = exam),
                 "plan-card-applied" to
                     Shot(goalPlan, edits = PlanEdits(changes = mapOf(change.id to EditorChange(change))), state = {
                         SlotState().apply { result = SlotResult(SlotItem.Coverage, change) }
@@ -889,7 +996,6 @@ class PlanScreenshots {
                 "plan-coverage-ask" to { PlanScheduleSection(goal, PlanEdits(), EditorDrafts()) },
                 "plan-coverage-working-out" to { PlanScheduleSection(goal, PlanEdits(pending = setOf(PlanPart.Schedule)), EditorDrafts()) },
                 "plan-coverage-exam" to { PlanScheduleSection(examPage, PlanEdits(), EditorDrafts()) },
-                "plan-date-study-everything" to { PlanDateSection(goal, PlanEdits(), EditorDrafts()) },
                 "plan-sheet-focus" to { ChooseFocusBody(goal, PlanEdits(), onFocusTest = {}, onDone = {}) },
                 "plan-sheet-focus-saving" to {
                     ChooseFocusBody(goal, PlanEdits(pending = setOf(PlanPart.Focus)), onFocusTest = {}, onDone = {})

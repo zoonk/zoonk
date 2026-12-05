@@ -3,25 +3,27 @@ import { type TransactionClient } from "@zoonk/db";
 import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outcome";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
-import { recordLearningEvent } from "../../stats/record-learning-event";
-import { readBlockPayload } from "../block-payload";
+import { type BlockPayload, readBlockPayload } from "../block-payload";
 import {
   type BlockOutcome,
   capExtraPractice,
   getAnswersEnergyDelta,
   getOutcomeBonus,
+  isTricksterDuel,
 } from "../brain-power";
 import { getBlockMinutes } from "../daily-goal";
 import { type MissionCompletionSource } from "../missions/settle-missions";
 import { oweDaySettlement } from "../settle-owed-session-day";
-import { getBlockEvents } from "./block-events";
 import { getBlockElapsedMs, pausedBlockTiming } from "./block-timing";
+import { getNetScore, getNetScoredItemIds } from "./net-score";
 import { completePlanItem, isPlanItemFinished, moveLostCheckpoint } from "./plan-items";
 import {
   type PreparedBlock,
   type SettleInput,
   prepareQuestionBlock,
 } from "./prepare-question-block";
+import { getQuestionStoryOpening } from "./question-story-opening";
+import { recordQuestionBlockEvents } from "./record-question-block-events";
 import { lockSessionAnswerBlock } from "./record-session-attempt";
 import { type SessionAnswer } from "./session-answers";
 import { trackQuestionBlockCompleted } from "./session-events";
@@ -39,6 +41,7 @@ export type QuestionBlockSettlement = {
   checkpoint: CheckpointOutcome | null;
   correct: number;
   energy: ProgressChange;
+  payload: BlockPayload;
   seconds: number;
   topHyperdrive: number;
   total: number;
@@ -98,7 +101,7 @@ async function getBlockBrainPower(
 
   const outcome: BlockOutcome = {
     capsulesOpened: countOpenedCapsules(prepared),
-    checkpoint: checkpoint ? { kind: checkpoint.kind, passed: checkpoint.passed } : null,
+    checkpoint,
     firstLessonCompletion: false,
     skillsMastered: masteryRewards.mastered.length,
     skillsSolid: masteryRewards.solid.length,
@@ -127,6 +130,41 @@ type QuestionSettlementInput = SettleInput & {
   settledBySkip?: true;
   source?: MissionCompletionSource;
 };
+
+async function settleQuestionPlanItem(
+  tx: TransactionClient,
+  {
+    block,
+    checkpoint,
+    localDate,
+    now,
+    planItemId,
+    userId,
+  }: Pick<SettleInput, "block" | "userId"> & {
+    checkpoint: CheckpointOutcome | null;
+    localDate: Date;
+    now: Date;
+    planItemId: string | null;
+  },
+) {
+  if (!planItemId) {
+    return null;
+  }
+
+  const item = { planItemId, userId };
+
+  if (checkpoint && isTricksterDuel(checkpoint) && !checkpoint.passed) {
+    if (checkpoint.weeklyActivity !== "trickster") {
+      await moveLostCheckpoint(tx, { ...item, localDate });
+    }
+
+    return null;
+  }
+
+  return (await isPlanItemFinished(tx, { block, planItemId }))
+    ? completePlanItem(tx, { ...item, now })
+    : null;
+}
 
 export async function settleLockedQuestionBlock(
   tx: TransactionClient,
@@ -158,7 +196,24 @@ export async function settleLockedQuestionBlock(
 
   await oweDaySettlement(tx, { block, source, timeZone, userId });
 
-  const reward = await getBlockBrainPower(tx, { prepared, session, userId });
+  const planItem = await settleQuestionPlanItem(tx, {
+    block,
+    checkpoint,
+    localDate: session.localDate,
+    now: lock.completedAt,
+    planItemId: payload.planItemId,
+    userId,
+  });
+
+  const won = checkpoint !== null && isTricksterDuel(checkpoint) && checkpoint.passed;
+  const unrewardedWin = won && payload.planItemId !== null && !planItem?.completed;
+  const rewardedCheckpoint = unrewardedWin ? null : checkpoint;
+
+  const reward = await getBlockBrainPower(tx, {
+    prepared: { ...prepared, checkpoint: rewardedCheckpoint },
+    session,
+    userId,
+  });
 
   const seconds = Math.round(
     getBlockMinutes({
@@ -183,56 +238,59 @@ export async function settleLockedQuestionBlock(
     userId,
   });
 
-  await tx.studySessionBlock.update({
-    data: {
-      brainPower: reward.brainPower,
-      payload: {
-        ...payload,
-        milestoneReward: {
-          bossWon: checkpoint !== null && checkpoint.kind !== "weekly" && checkpoint.passed,
-          brainPower: progress.brainPower,
-        },
-        settledBySkip,
-        timing: pausedBlockTiming({ block, now: lock.completedAt }),
-      },
-    },
-    where: { id: block.id },
-  });
-
-  const events = getBlockEvents({
-    answers: own,
+  const glasses = await recordQuestionBlockEvents(tx, {
     block,
     brainPower: reward.brainPower,
+    completedAt: lock.completedAt,
+    own,
     payload,
     points: scored.points,
     seconds,
+    session,
+    timeZone,
+    userId,
   });
 
-  await Promise.all(
-    events.map((event) =>
-      recordLearningEvent(tx, {
-        ...event,
-        endedAt: lock.completedAt,
-        goalId: session.goalId,
-        startedAt: block.startedAt ?? lock.completedAt,
-        timeZone,
-        userId,
-      }),
-    ),
-  );
+  const netItemIds = new Set(getNetScoredItemIds([block]));
 
-  // A lost phase checkpoint retries tomorrow; a finished weekly challenge does not.
-  const done = checkpoint ? checkpoint.passed || checkpoint.kind === "weekly" : true;
+  const netScore =
+    netItemIds.size > 0
+      ? await getNetScore({
+          db: tx,
+          itemIds: own.flatMap(({ itemId }) => (itemId && netItemIds.has(itemId) ? [itemId] : [])),
+          sessionId: session.id,
+          userId,
+        })
+      : null;
 
-  if (payload.planItemId) {
-    const item = { planItemId: payload.planItemId, userId };
+  const opening = getQuestionStoryOpening({
+    block,
+    brainPower: reward.brainPower,
+    checkpoint: rewardedCheckpoint,
+    correct,
+    netScore,
+    seconds,
+    total: own.length,
+  });
 
-    if (!done) {
-      await moveLostCheckpoint(tx, { ...item, localDate: session.localDate });
-    } else if (await isPlanItemFinished(tx, { block, ...item })) {
-      await completePlanItem(tx, { ...item, now: lock.completedAt });
-    }
-  }
+  const completedPayload = {
+    ...payload,
+    milestoneReward: { bossWon: won && !unrewardedWin, brainPower: progress.brainPower },
+    settledBySkip,
+    storyFacts: {
+      brainPower: progress.brainPower,
+      certificateCodes: planItem?.certificateCodes ?? [],
+      energy: progress.energy,
+      glasses,
+      opening,
+    },
+    timing: pausedBlockTiming({ block, now: lock.completedAt }),
+  };
+
+  await tx.studySessionBlock.update({
+    data: { brainPower: reward.brainPower, payload: completedPayload },
+    where: { id: block.id },
+  });
 
   return {
     settlement: {
@@ -243,6 +301,7 @@ export async function settleLockedQuestionBlock(
       checkpoint,
       correct,
       energy: progress.energy,
+      payload: completedPayload,
       seconds,
       topHyperdrive: scored.topLevel,
       total: own.length,

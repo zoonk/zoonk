@@ -26,7 +26,7 @@ async function openJourney(page: Page) {
 }
 
 test.describe("Journey", () => {
-  test("the You finish row says the timeline's estimated finish when the learner set no date", async ({
+  test("the finish says the plan's estimated month when the learner set no date", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
@@ -37,13 +37,14 @@ test.describe("Journey", () => {
       await openJourney(page);
 
       const finish = page.locator('[data-state="finish"] [data-slot="plan-date"]');
-      await expect(finish).toContainText(/^~/u);
-      const finishText = (await finish.textContent()) ?? "";
+      await expect(finish).toContainText(/About \w+ \d{4}$/u);
+      const shown = (await finish.locator('[aria-hidden="true"]').textContent()) ?? "";
+      const [month = "", year = ""] = shown.split(/\s+/u);
 
-      const properties = page.getByRole("region", { exact: true, name: "Your plan" });
-      const youFinish = properties.getByRole("button", { name: /^You finish/u });
-      await expect(youFinish.locator('[data-slot="plan-date"]')).toHaveText(finishText);
-      await expect(youFinish).not.toContainText("None set");
+      const readout = page.locator('[data-slot="plan-end-readout"]').filter({ visible: true });
+      await expect(readout).toContainText("You finish");
+      await expect(readout).toContainText(month);
+      await expect(readout).toContainText(year);
     });
   });
 
@@ -62,10 +63,7 @@ test.describe("Journey", () => {
       await expect(page.getByRole("button", { exact: true, name: "Resume" })).toBeVisible();
       await expect(estimate).toHaveCount(0);
       await expect(page.locator('[data-slot="phase-when"]')).toHaveCount(0);
-
-      const properties = page.getByRole("region", { exact: true, name: "Your plan" });
-      const endDate = properties.getByRole("button", { name: /^End date/u });
-      await expect(endDate).toContainText("None set");
+      await expect(page.locator('[data-slot="plan-end-readout"]')).toHaveCount(0);
     });
   });
 
@@ -79,7 +77,12 @@ test.describe("Journey", () => {
       await page.getByRole("menuitem", { name: /^Pause.*goal$/u }).click();
 
       await expect(page.getByRole("button", { exact: true, name: "Resume" })).toBeVisible();
-      await expect(page.getByRole("button", { name: /^Schedule/u })).toContainText("Paused");
+
+      await expect(
+        page
+          .getByRole("region", { name: "Your plan at a glance" })
+          .getByRole("button", { name: /^Paused/u }),
+      ).toBeVisible();
     });
   });
 
@@ -106,7 +109,7 @@ test.describe("Journey", () => {
 
       await openJourney(page);
       await page.getByRole("button", { name: "Adjust plan" }).click();
-      const editor = page.getByRole("dialog", { name: "Adjust your plan" });
+      const editor = page.getByRole("dialog", { name: "Adjust plan" });
       const minutes = editor.getByLabel("Daily study time", { exact: true });
       const before = await loadPlanItems();
 
@@ -135,7 +138,7 @@ test.describe("Journey", () => {
     });
   });
 
-  test("saves a language goal's country from the plan's Language row, and takes it back", async ({
+  test("saves a language goal's country from Adjust plan, and takes it back", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "language" }, async ({ page, user }) => {
@@ -145,32 +148,27 @@ test.describe("Journey", () => {
       };
 
       await openJourney(page);
-      const properties = page.getByRole("region", { exact: true, name: "Your plan" });
-      const row = properties.getByRole("button", { name: /^Language/u });
-      await expect(row).toHaveText(/English$/u);
-      await row.click();
+      const adjust = page.getByRole("button", { name: "Adjust plan" });
+      const goalSwitcher = page.getByRole("button", { name: /Switch goal$/u });
+      await expect(goalSwitcher).not.toContainText("Canada");
+      await adjust.click();
 
       const country = page
-        .getByRole("dialog", { name: "Adjust your plan" })
+        .getByRole("dialog", { name: "Adjust plan" })
         .getByLabel("Country", { exact: true });
 
-      await expect(country).toBeFocused();
       await country.selectOption("CA");
       await expect.poll(readCountry).toBe("CA");
 
       await page.keyboard.press("Escape");
-      await expect(row).toHaveText(/English \(Canada\)$/u);
+      await expect(goalSwitcher).toContainText("English (Canada)");
 
-      await expect(
-        page.getByRole("button", { name: /English \(Canada\).*Switch goal$/u }),
-      ).toBeVisible();
-
-      await row.click();
+      await adjust.click();
       await country.selectOption("");
       await expect.poll(readCountry).toBeNull();
 
       await page.keyboard.press("Escape");
-      await expect(row).toHaveText(/English$/u);
+      await expect(goalSwitcher).not.toContainText("Canada");
     });
   });
 

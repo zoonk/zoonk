@@ -1,4 +1,4 @@
-import { type Goal, type PlanItem, type StudySessionBlock, prisma } from "@zoonk/db";
+import { type Goal, type PlanItem, prisma } from "@zoonk/db";
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type findActiveSubscription } from "../../auth/subscription";
@@ -7,28 +7,24 @@ import { loadScheduledMock } from "../../exams/mocks/_utils/scheduled-mock";
 import { countPlannedQuestions } from "../../exams/mocks/mock-plan";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
 import { type MockIdentity, findScheduledMock } from "../../plans/planner/mock-identity";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { getItemKey } from "../../plans/planner/plan-items";
 import { type PlanSettings } from "../../plans/planner/plan-state";
+import { getFightWeek, listPhaseFightWeeks } from "../../plans/planner/weekly-trickster-plan";
 import { type SessionPlanItem } from "../../sessions/_utils/session-plan-item";
-import {
-  type BlockCheckpoint,
-  type BlockPayload,
-  isCallCheckpoint,
-  readBlockPayload,
-} from "../../sessions/block-payload";
 import { type PlannedCheckpoint } from "../../sessions/session-builder";
 import { getCheckpointMinutes } from "../checkpoint-minutes";
 import {
-  MIN_CHECKPOINT_QUESTIONS,
+  WEEKLY_TRICKSTER_QUESTIONS,
   getPassMark,
   getPlannedQuestions,
   selectCheckpointItems,
 } from "../checkpoint-rules";
 import { isPastPlusOnlyMock } from "../plus-only-mock";
 import { loadCheckpointCandidates } from "./checkpoint-candidates";
-import { isPhaseChallengeLocked } from "./phase-challenge-access";
+import { findLastCheckpointResult } from "./checkpoint-results";
 import { isWeeklyCall } from "./weekly-call";
 
 const WEEK_DAYS = 7;
@@ -41,7 +37,9 @@ export function isWeeklyChallengeItem(item: Pick<PlanItem, "kind">): boolean {
   return WEEKLY_KINDS.has(item.kind);
 }
 
-type WeeklyItem = Pick<PlanItem, "kind" | "scheduledFor" | "status">;
+type WeeklyItem = Pick<PlanItem, "kind" | "scheduledFor" | "status"> & {
+  facts?: PlanItem["facts"];
+};
 
 export function findNextWeeklyItem<Item extends WeeklyItem>({
   includesMockExams,
@@ -52,12 +50,27 @@ export function findNextWeeklyItem<Item extends WeeklyItem>({
   items: readonly Item[];
   today: Date;
 }): Item | undefined {
-  return items.find(
-    (item) =>
-      isWeeklyChallengeItem(item) &&
-      item.status === "todo" &&
-      !isPastPlusOnlyMock({ includesMockExams, item, today }),
-  );
+  const week = getFightWeek({ scheduledFor: today });
+  const phaseWeeks = listPhaseFightWeeks(items);
+
+  return items.find((item) => {
+    if (!isWeeklyChallengeItem(item) || item.status !== "todo") {
+      return false;
+    }
+
+    const activity = getWeeklyActivity(item);
+
+    if (activity === "conversation") {
+      return false;
+    }
+
+    if (activity === "trickster") {
+      const dueWeek = getFightWeek(item);
+      return dueWeek !== null && week !== null && dueWeek >= week && !phaseWeeks.has(dueWeek);
+    }
+
+    return !isPastPlusOnlyMock({ includesMockExams, item, today });
+  });
 }
 
 export function isPlusOnlyMockDay({
@@ -138,98 +151,26 @@ export async function loadMixedItems({
   examBlueprintId,
   now,
   skillIds,
+  target,
   userId,
 }: {
   examBlueprintId: string | null;
   now: Date;
   skillIds: readonly string[];
+  target?: number;
   userId: string;
 }) {
   const weekSkills = await loadWeekSkillIds({ now, skillIds, userId });
   const asked = weekSkills.length > 0 ? weekSkills : skillIds;
   const candidates = await loadCheckpointCandidates({ examBlueprintId, skillIds: asked, userId });
-  const itemIds = selectCheckpointItems({ candidates, skillIds: asked });
+  const itemIds = selectCheckpointItems({ candidates, skillIds: asked, target });
 
   return {
     itemIds,
-    minutes: getCheckpointMinutes(getPlannedQuestions(itemIds.length)),
+    minutes: getCheckpointMinutes(getPlannedQuestions(itemIds.length, target)),
     studied: weekSkills.length > 0,
     timeLimitMinutes: null,
   };
-}
-
-/** A weekly call not started yet as the week's questions on its planned skills; null when they hold too few to play. */
-export async function loadWeeklyQuiz({
-  checkpoint: { call: _call, ...checkpoint },
-  examBlueprintId,
-  now,
-  payload,
-  userId,
-}: {
-  checkpoint: BlockCheckpoint;
-  examBlueprintId: string | null;
-  now: Date;
-  payload: BlockPayload;
-  userId: string;
-}): Promise<(Pick<StudySessionBlock, "estimatedMinutes"> & { payload: BlockPayload }) | null> {
-  const { itemIds, minutes } = await loadMixedItems({
-    examBlueprintId,
-    now,
-    skillIds: payload.skillIds,
-    userId,
-  });
-
-  if (itemIds.length < MIN_CHECKPOINT_QUESTIONS) {
-    return null;
-  }
-
-  return {
-    estimatedMinutes: Math.max(1, Math.round(minutes)),
-    payload: {
-      ...payload,
-      checkpoint: { ...checkpoint, passMark: getPassMark(getPlannedQuestions(itemIds.length)) },
-      itemIds,
-    },
-  };
-}
-
-export type SavedWeeklyFormat = { call: boolean; plusRequired: boolean };
-
-/**
- * A saved weekly challenge keeps the format its day was built with. Once Plus lapses, a call not
- * started yet becomes the week's questions when its skills hold enough, and otherwise stays a call
- * that needs Plus.
- */
-export async function readSavedWeeklyFormat({
-  block,
-  goal,
-  readSubscription,
-}: {
-  block: Pick<StudySessionBlock, "kind" | "payload" | "status">;
-  goal: Pick<Goal, "examBlueprintId" | "kind" | "userId">;
-  readSubscription?: typeof findActiveSubscription;
-}): Promise<SavedWeeklyFormat> {
-  const payload = readBlockPayload(block);
-  const { checkpoint } = payload;
-  const { userId } = goal;
-
-  if (!checkpoint || !isCallCheckpoint({ checkpoint, goalKind: goal.kind })) {
-    return { call: false, plusRequired: false };
-  }
-
-  if (!(await isPhaseChallengeLocked({ block, goalKind: goal.kind, readSubscription, userId }))) {
-    return { call: true, plusRequired: false };
-  }
-
-  const quiz = await loadWeeklyQuiz({
-    checkpoint,
-    examBlueprintId: goal.examBlueprintId,
-    now: new Date(),
-    payload,
-    userId,
-  });
-
-  return quiz ? { call: false, plusRequired: false } : { call: true, plusRequired: true };
 }
 
 export type SessionWeeklyChallenge = {
@@ -270,6 +211,7 @@ export async function loadSessionWeeklyChallenge({
   }
 
   const isMock = item.kind === "mock";
+  const weeklyActivity = getWeeklyActivity(item);
 
   if (isPlusOnlyMockDay({ includesMockExams, items, today })) {
     return { checkpoint: null, plusRequired: true };
@@ -284,10 +226,11 @@ export async function loadSessionWeeklyChallenge({
     planItemKey: getItemKey(item),
     rematch: false,
     skillIds: [...asked],
+    ...(weeklyActivity && { weeklyActivity }),
     title: item.titleSnapshot,
   };
 
-  if (!isMock && (await isWeeklyCall({ goal, readSubscription, userId }))) {
+  if (!weeklyActivity && !isMock && (await isWeeklyCall({ goal, readSubscription, userId }))) {
     return {
       checkpoint: {
         ...identity,
@@ -316,17 +259,39 @@ export async function loadSessionWeeklyChallenge({
         })),
         studied: true,
       }
-    : await loadMixedItems({ examBlueprintId: goal.examBlueprintId, now, skillIds, userId });
+    : await loadMixedItems({
+        examBlueprintId: goal.examBlueprintId,
+        now,
+        skillIds,
+        target: weeklyActivity === "trickster" ? WEEKLY_TRICKSTER_QUESTIONS : undefined,
+        userId,
+      });
 
   if (!studied) {
     return { checkpoint: null, plusRequired: false };
   }
 
   const questions =
-    "mockQuestions" in picked ? picked.mockQuestions : getPlannedQuestions(picked.itemIds.length);
+    "mockQuestions" in picked
+      ? picked.mockQuestions
+      : getPlannedQuestions(
+          picked.itemIds.length,
+          weeklyActivity === "trickster" ? WEEKLY_TRICKSTER_QUESTIONS : undefined,
+        );
+
+  const last =
+    weeklyActivity === "trickster" && item.id
+      ? await findLastCheckpointResult({ planItemId: item.id, userId })
+      : null;
 
   return {
-    checkpoint: { ...picked, ...identity, mock: isMock, passMark: getPassMark(questions) },
+    checkpoint: {
+      ...picked,
+      ...identity,
+      mock: isMock,
+      passMark: getPassMark(questions),
+      rematch: Boolean(last && !last.passed),
+    },
     plusRequired: false,
   };
 }

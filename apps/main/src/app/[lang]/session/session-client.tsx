@@ -1,15 +1,12 @@
 "use client";
 
-import { SessionCeremony } from "@/components/learn/session-ceremony";
 import { type QuestionTutorViewer, useQuestionTutor } from "@/components/learn/use-question-tutor";
-import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
 import { useLessonPlayerHref } from "@/lib/lessons/use-lesson-player-href";
-import { useReminderOfferActions } from "@/lib/reminders/use-reminder-offer-actions";
 import { type DayEntry, type TapStep } from "@/lib/session/day-entry";
 import {
   endDayEntry,
@@ -20,11 +17,8 @@ import {
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
 import { sendStudyAnswer } from "@/lib/session/study-answer-request";
 import { toStudyBlockSkip } from "@/lib/session/study-block-skip";
-import {
-  claimSummaryVisitAction,
-  finishStudyBlockAction,
-} from "@/lib/session/study-session-actions";
-import { answerHere, openingHere, stayingHere } from "@/lib/session/tap-answer";
+import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
+import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { useDayEntry, useDayTap } from "@/lib/session/use-day-entry";
 import { useDayTaps } from "@/lib/session/use-day-taps";
 import { useSetStudyBlockSkipped } from "@/lib/session/use-study-block-skip";
@@ -35,6 +29,7 @@ import {
   useStudyNavigation,
 } from "@/lib/session/use-study-navigation";
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
+import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
 import { type DayBlockRef } from "@zoonk/core/sessions/day-block";
 import { type SessionPageView } from "@zoonk/core/sessions/get-session-page-view";
 import { type LessonNotWritten } from "@zoonk/learn/_components/lesson-not-written-notice";
@@ -43,12 +38,13 @@ import { NextStop, type NextStopLesson, type NextStopTap } from "@zoonk/learn/se
 import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
 import {
   type DayStep,
+  type NextStartAvailability,
   type StudyBlockDetail,
   type StudyDay,
   type StudySession,
-  type StudySessionSummary,
 } from "@zoonk/learn/session/session-types";
-import { SessionSummary, type SummaryGoalKind } from "@zoonk/learn/session/summary/session-summary";
+import { StoryReadback } from "@zoonk/learn/session/story/session-story";
+import { type StoryEnd } from "@zoonk/learn/session/story/story";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useEffect, useEffectEvent, useTransition } from "react";
@@ -105,7 +101,11 @@ export function SessionBlockClient({
   return (
     <TaskStudyBlockSkip
       block={detail.block}
-      offer={toStudyBlockSkip(detail.block, { goalId: goal.id, localDate: session.localDate })}
+      offer={toStudyBlockSkip(detail.block, {
+        goalId: goal.id,
+        localDate: session.localDate,
+        sessionId: session.id,
+      })}
     >
       <QuestionBlock
         actions={{
@@ -118,11 +118,7 @@ export function SessionBlockClient({
           skipTestQuestions: goal.kind === "exam" ? skipTestQuestions : undefined,
           stop: navigation.stop,
         }}
-        blocks={session.blocks}
         buddy={tutor.buddy}
-        renderCeremony={(moments, onClose) => (
-          <SessionCeremony buddy={tutor.buddy} moments={moments} onClose={onClose} />
-        )}
         detail={detail}
         exitHref={SESSION_EXIT_HREF}
         key={`${detail.block.id}:${firstUnanswered ?? "answered"}`}
@@ -183,24 +179,32 @@ function useApplyTap({ entry, tap }: { entry: DayEntry | null; tap: NextStopTap 
 
 export function SessionNextStopClient({
   alternative,
+  availability,
+  buddy,
   day,
   generationId,
   goalId,
   lesson,
   lessonKind,
   notWritten,
+  readback,
   step,
   stepRef,
   userId,
   warmUp,
 }: {
   alternative: DayStep | null;
+  /** The cap holding this step, read with the day: shown before any tap. */
+  availability: NextStartAvailability | null;
+  buddy: LearnerBuddy;
   day: StudyDay;
   generationId: string | null;
   goalId: string;
   lesson: NextStopLesson;
   lessonKind: LessonKind;
   notWritten: LessonNotWritten | null;
+  /** The story of the task this screen follows, when the address names it: read back, still. */
+  readback: CompletionStory | null;
   step: DayStep;
   stepRef: DayBlockRef | null;
   userId: string;
@@ -238,7 +242,7 @@ export function SessionNextStopClient({
       ? taps.next(toTapStep(target))
       : taps.open(toTapStep(target));
 
-  return (
+  const upNext = (story: StoryEnd | null) => (
     <NextStop
       goalId={goalId}
       actions={{
@@ -249,84 +253,33 @@ export function SessionNextStopClient({
         stop: navigation.stop,
       }}
       alternative={tapped ? null : alternative}
+      availability={own ? availability : null}
       block={drawn}
       blocks={day.blocks}
       exitHref={SESSION_EXIT_HREF}
       generationId={tapped ? null : generationId}
       lesson={lesson}
       lessonKind={lessonKind}
-      lessonsComing={day.lessonsComing}
       minutesLeft={day.minutes.left}
       notWritten={tapped ? null : notWritten}
       sessionBar={day.sessionBar}
+      story={story}
       tap={tap}
       warmUp={tapped ? null : warmUp}
     />
   );
-}
 
-export function SessionSummaryClient({
-  goalKind,
-  isGuest,
-  buddy,
-  requested,
-  sessionId,
-  stopped,
-  summary,
-}: {
-  goalKind: SummaryGoalKind;
-  isGuest: boolean;
-  buddy: LearnerBuddy;
-  requested: boolean;
-  sessionId: string;
-  stopped: boolean;
-  summary: StudySessionSummary;
-}) {
-  const navigation = useStudyNavigation(sessionId);
-  const router = useRouter();
-  const signUpHref = useSignUpHref();
-  const reminderActions = useReminderOfferActions();
+  if (!readback || tapped) {
+    return upNext(null);
+  }
 
   return (
-    <SessionSummary
-      key={router.bfcacheId}
-      actions={{
-        addExtraTime: navigation.addExtraTime,
-        keepGoing: navigation.continueSession,
-        refresh: () => router.refresh(),
-        visit: async (visitId) => {
-          const result = await answerHere(
-            claimSummaryVisitAction(sessionId, visitId),
-            stayingHere(),
-          );
-
-          if (result === "left") {
-            return "left";
-          }
-
-          if (result === "failed" || result.answer === null) {
-            return null;
-          }
-
-          if (result.answer === "unavailable" || (!result.answer && !requested)) {
-            router.replace(SESSION_EXIT_HREF);
-            return "left";
-          }
-
-          return result.answer;
-        },
-      }}
+    <StoryReadback
+      beats={readback.beats}
       buddy={buddy}
+      renderEnd={upNext}
       exitHref={SESSION_EXIT_HREF}
-      goalKind={goalKind}
-      mistakesHref="/mistakes"
-      reminderActions={reminderActions}
-      renderCeremony={(moments, onClose) => (
-        <SessionCeremony buddy={buddy} moments={moments} onClose={onClose} />
-      )}
-      signUpHref={isGuest ? signUpHref : null}
-      stopped={stopped}
-      summary={summary}
+      goalId={goalId}
     />
   );
 }

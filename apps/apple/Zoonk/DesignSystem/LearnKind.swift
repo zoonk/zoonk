@@ -31,6 +31,26 @@ enum LearnKind {
     self == .lesson ? .faint : color
   }
 
+  /// Main's `useKindName`: a kind of study step in a word or two, for the chip over a stop's title.
+  var name: String {
+    switch self {
+    case .lesson: String(localized: "Lesson", table: "Session", comment: "A kind of study step")
+    case .review: String(localized: "Review", table: "Session", comment: "A kind of study step")
+    case .practice:
+      String(localized: "Practice", table: "Session", comment: "A kind of study step")
+    case .mistakes:
+      String(localized: "Mistakes", table: "Session", comment: "A kind of study step")
+    case .mock: String(localized: "Mock exam", table: "Session", comment: "A kind of study step")
+    case .challenge:
+      String(localized: "Challenge", table: "Session", comment: "A kind of study step")
+    case .essay: String(localized: "Writing", table: "Session", comment: "A kind of study step")
+    case .conversation:
+      String(localized: "Call", table: "Session", comment: "A kind of study step")
+    case .mindMap:
+      String(localized: "Mind maps", table: "Session", comment: "A kind of study step")
+    }
+  }
+
   var systemImage: String {
     switch self {
     case .challenge: "figure.fencing"
@@ -51,42 +71,13 @@ struct KindMark: View {
   let kind: LearnKind
   var symbol: String?
 
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibility
-  @ScaledMetric(relativeTo: .body) private var column = MarkColumnMetrics.width
-  @ScaledMetric(relativeTo: .body) private var pencilLift = 0.75
-
   var body: some View {
-    let size = symbolSize
-
-    // A symbol wider than the rows' mark column (practice's dumbbell, a call's bubbles) shrinks
-    // to it, so its row's title starts where the others' do.
-    if size.width > column {
-      Image(systemName: systemImage)
-        .resizable()
-        .scaledToFit()
-        .typeStyle(.rowTitle)
-        .frame(width: column, height: size.height * column / size.width)
-        .foregroundStyle(kind.color)
-        .accessibilityHidden(true)
-    } else {
-      Image(systemName: systemImage)
-        .typeStyle(.rowTitle)
-        .imageScale(.medium)
-        .offset(y: systemImage == LearnKind.mistakes.systemImage ? -pencilLift : 0)
-        .foregroundStyle(kind.color)
-        .accessibilityHidden(true)
-    }
+    RowSymbol(systemImage)
+      .foregroundStyle(kind.color)
   }
 
   private var systemImage: String {
     symbol ?? kind.systemImage
-  }
-
-  private var symbolSize: CGSize {
-    let font = TypeStyle.rowTitle.uiFont(dynamicTypeSize, legibility: legibility)
-    let configuration = UIImage.SymbolConfiguration(font: font, scale: .medium)
-    return UIImage(systemName: systemImage, withConfiguration: configuration)?.size ?? .zero
   }
 }
 

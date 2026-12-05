@@ -50,6 +50,21 @@ enum FocusTestCopy {
     comment: "Opens the Focus test for a learner whose time doesn't cover the exam")
 
   /// The test's one line on the plan: what tapping its row gives, or where an open sitting is.
+  /// Main's row end: the next question of a sitting under way, or that its result opens.
+  static func rowEnd(_ summary: FocusTestSummary) -> String? {
+    switch summary.state {
+    case .notStarted:
+      nil
+    case .sitting:
+      summary.sitting.flatMap { sitting in
+        sitting.answered < sitting.questions
+          ? TestCopy.question(sitting.answered + 1, of: sitting.questions) : nil
+      }
+    case .checked:
+      TestCopy.result
+    }
+  }
+
   static func planLine(_ summary: FocusTestSummary) -> [String] {
     switch summary.state {
     case .notStarted:

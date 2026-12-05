@@ -1,7 +1,12 @@
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import { checkActivity, expectVerdict, openActivity } from "../_test-utils/activity-player";
+import {
+  checkActivity,
+  expectVerdict,
+  openActivity,
+  openExplain,
+} from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { recordPlayedClips, speechClips } from "../_test-utils/speech-clips";
 
@@ -65,14 +70,6 @@ describe("language activities", () => {
     await checkActivity();
     await expectVerdict("Not quite");
 
-    await expect
-      .element(page.getByText("No greeting and a bare command sound rude to a stranger."))
-      .toBeVisible();
-
-    await expect
-      .element(page.getByText("Good morning. Do you have anything for a sore throat?"))
-      .toBeVisible();
-
     const rows = page.getByRole("radio").elements();
 
     const shownNumbers = rows
@@ -82,6 +79,16 @@ describe("language activities", () => {
       .filter(Boolean);
 
     expect(shownNumbers).toStrictEqual([]);
+
+    const explain = await openExplain();
+
+    await expect
+      .element(explain.getByText("No greeting and a bare command sound rude to a stranger."))
+      .toBeVisible();
+
+    await expect
+      .element(explain.getByText("Good morning. Do you have anything for a sore throat?"))
+      .toBeVisible();
   });
 
   it("dialogue: a line's voice shows it's loading the first time, then plays it", async () => {

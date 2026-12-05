@@ -1,6 +1,11 @@
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
-import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
-import { missionSchema, questionAnswerSchema } from "@zoonk/core/sessions/completion-contract";
+import {
+  alternativeStudyBlockPositionSchema,
+  studyBlockSchema,
+} from "@zoonk/core/sessions/block-view-contract";
+import { questionAnswerSchema } from "@zoonk/core/sessions/completion-contract";
+import { studyNextHoldSchema } from "@zoonk/core/sessions/completion-queue-contract";
+import { missionSchema } from "@zoonk/core/sessions/mission-contract";
 import { sessionMinutesSchema } from "@zoonk/core/sessions/session-minutes";
 import { StudyFreshStart, StudySessionStatus } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -56,7 +61,7 @@ export const studyWeekDaySchema = z
       .min(0)
       .meta({
         description:
-          "The time the learner actually studied this goal that day, rounded down to whole minutes, as the session summary counts it",
+          "Recorded time for this goal on this learner-local day, rounded down to whole minutes. Any positive time counts as at least one minute.",
       }),
     studied: z
       .boolean()
@@ -106,13 +111,7 @@ export const extraTimeSchema = z
 
 export const studySessionResponseSchema = z
   .object({
-    alternativePosition: z
-      .int()
-      .nonnegative()
-      .nullable()
-      .describe(
-        "Position of the first available non-lesson block other than the next block, or null when there is no next block or alternative.",
-      ),
+    alternativePosition: alternativeStudyBlockPositionSchema,
     blocks: z.array(studyBlockSchema),
     brainPower: z.number().int().min(0),
     catchUp: catchUpSchema,
@@ -141,6 +140,7 @@ export const studySessionResponseSchema = z
           "The completion bonus for every offered mission: 50 Brain Power whether one, two or three were possible, or 0 when missions is empty. Ready means at least one mission was offered and all are done, counting this goal's completions from any supported source. Earned means this day already paid the bonus. Each goal's day pays its own bonus once.",
       }),
     goalId: idSchema.nullable(),
+    held: studyNextHoldSchema,
     hyperdrive: hyperdriveSchema,
     id: idSchema,
     lessonPlaceholder: lessonPlaceholderSchema,

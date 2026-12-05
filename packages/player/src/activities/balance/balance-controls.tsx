@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { Undo2 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type BalanceMove, type BalanceState, type PanSide } from "./balance-model";
@@ -64,6 +65,7 @@ function PanControls({
 
 export function BalanceControls({
   canUndo,
+  isLocked,
   objects,
   onMove,
   onUndo,
@@ -71,6 +73,8 @@ export function BalanceControls({
   state,
 }: {
   canUndo: boolean;
+  /** A checked balance keeps its controls' room, so the steps under them stay where they were. */
+  isLocked: boolean;
   objects: BalanceObjects;
   onMove: (move: BalanceMove) => void;
   onUndo: () => void;
@@ -80,7 +84,11 @@ export function BalanceControls({
   const t = useExtracted();
 
   return (
-    <div className="flex flex-col gap-3" data-slot="balance-controls">
+    <div
+      className={cn("flex flex-col gap-3", isLocked && "opacity-60")}
+      data-slot="balance-controls"
+      inert={isLocked}
+    >
       <div className="grid grid-cols-2 gap-3">
         <PanControls
           label={t("Left side")}

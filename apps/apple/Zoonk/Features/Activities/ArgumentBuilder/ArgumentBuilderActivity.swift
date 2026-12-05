@@ -3,10 +3,14 @@ import SwiftUI
 extension ActivityRenderer {
   static let argumentBuilder = ActivityRenderer(
     template: "argumentBuilder",
-    grade: ActivityExpectedAnswer.grader(ArgumentFields.self) { .selection($0.strongIds) }
-  ) { context, fields in
-    ArgumentBuilderCanvas(fields: fields, context: context)
-  }
+    grade: ActivityExpectedAnswer.grader(ArgumentFields.self) { .selection($0.strongIds) },
+    explain: { (checked: ActivityChecked, fields: ArgumentFields) in
+      AnyView(ArgumentBuilderExplain(fields: fields, ids: checked.answer?.ids ?? []))
+    },
+    canvas: { context, fields in
+      ArgumentBuilderCanvas(fields: fields, context: context)
+    }
+  )
 }
 
 struct ArgumentFields: Decodable, Hashable, Sendable {
@@ -94,7 +98,7 @@ private struct ArgumentBuilderCanvas: View {
             comment: "Label of the argument's part that backs the claim with a quote from a source"),
           hint: Text(
             "Pick or drag the quote that best supports the claim", tableName: "Activities"),
-          isStrong: quote?.isStrong, why: quote?.why
+          isStrong: quote?.isStrong
         ) {
           quote.map { AnyView(QuoteText(text: $0.quote, citation: $0.citation)) }
         }
@@ -109,42 +113,44 @@ private struct ArgumentBuilderCanvas: View {
             : Text(
               "Next: explain how the quote proves the claim", tableName: "Activities",
               comment: "An argument's empty reasoning part, waiting for the evidence first"),
-          isStrong: reasoning?.isStrong, why: reasoning?.why
+          isStrong: reasoning?.isStrong
         ) {
           reasoning.map { AnyView(LessonRichText($0.text)) }
         }
       }
 
-      if !isChecked {
-        switch openPart {
-        case .evidence:
-          candidates(
-            title: Text(
-              "Quotes", tableName: "Activities", comment: "Above the quotes to pick as evidence"),
-            items: SeededShuffle.shuffled(fields.evidence, seed: "evidence \(fields.claim)").map {
-              ($0.id, AnyView(QuoteText(text: $0.quote, citation: $0.citation)), $0.quote)
-            }, part: .evidence)
-        case .reasoning:
-          candidates(
-            title: Text(
-              "Reasoning", tableName: "Activities", comment: "Above the reasoning lines to pick"),
-            items: SeededShuffle.shuffled(fields.reasoning, seed: "reasoning \(fields.claim)").map {
-              ($0.id, AnyView(LessonRichText($0.text)), $0.text)
-            }, part: .reasoning)
-        case nil:
-          ActivityCaption(
-            Text(
-              "Your argument is ready. Check it, or take a part out to change it.",
-              tableName: "Activities", comment: "Both parts of an argument are picked"))
-        }
-      } else {
-        review(quote: quote, reasoning: reasoning)
+      switch openPart {
+      case .evidence where !isChecked:
+        candidates(
+          title: Text(
+            "Quotes", tableName: "Activities", comment: "Above the quotes to pick as evidence"),
+          items: SeededShuffle.shuffled(fields.evidence, seed: "evidence \(fields.claim)").map {
+            ($0.id, AnyView(QuoteText(text: $0.quote, citation: $0.citation)), $0.quote)
+          }, part: .evidence)
+      case .reasoning where !isChecked:
+        candidates(
+          title: Text(
+            "Reasoning", tableName: "Activities", comment: "Above the reasoning lines to pick"),
+          items: SeededShuffle.shuffled(fields.reasoning, seed: "reasoning \(fields.claim)").map {
+            ($0.id, AnyView(LessonRichText($0.text)), $0.text)
+          }, part: .reasoning)
+      case nil:
+        // Checked, the line keeps its room; why each pick is strong or weak is in Explain.
+        ActivityCaption(
+          Text(
+            "Your argument is ready. Check it, or take a part out to change it.",
+            tableName: "Activities", comment: "Both parts of an argument are picked")
+        )
+        .opacity(isChecked ? 0 : 1)
+        .accessibilityHidden(isChecked)
+      default:
+        EmptyView()
       }
     }
   }
 
   private func slot(
-    _ part: Part, label: Text, hint: Text, isStrong: Bool?, why: String?,
+    _ part: Part, label: Text, hint: Text, isStrong: Bool?,
     content: () -> AnyView?
   ) -> some View {
     let filled = content()
@@ -159,53 +165,56 @@ private struct ArgumentBuilderCanvas: View {
 
         Spacer()
 
-        if isChecked {
-          Label {
-            if isStrong == true {
-              Text(
-                "Strong", tableName: "Activities",
-                comment: "After the check: a strong pick in an argument")
-            } else {
-              Text(
-                "Weak", tableName: "Activities",
-                comment: "After the check: a weak pick in an argument")
+        // The verdict takes the take-out button's place, in the same room, so the slot holds still.
+        ZStack(alignment: .trailing) {
+          if filled != nil {
+            Button {
+              take(part)
+            } label: {
+              Label {
+                if part == .evidence {
+                  Text(
+                    "Take the quote out", tableName: "Activities",
+                    comment: "Empties an argument's evidence part")
+                } else {
+                  Text(
+                    "Take the reasoning out", tableName: "Activities",
+                    comment: "Empties an argument's reasoning part")
+                }
+              } icon: {
+                Image(systemName: "xmark.circle.fill")
+              }
+              .labelStyle(.iconOnly)
             }
-          } icon: {
-            Image(systemName: verdict.symbol ?? "")
+            .buttonStyle(.borderless)
+            .foregroundStyle(.mutedForeground)
+            .opacity(isChecked ? 0 : 1)
+            .disabled(isChecked)
+            .accessibilityHidden(isChecked)
           }
-          .typeStyle(.meta.weight(.semibold))
-          .foregroundStyle(isStrong == true ? Color.successText : Color.destructiveText)
-        } else if filled != nil {
-          Button {
-            take(part)
-          } label: {
+
+          if isChecked {
             Label {
-              if part == .evidence {
+              if isStrong == true {
                 Text(
-                  "Take the quote out", tableName: "Activities",
-                  comment: "Empties an argument's evidence part")
+                  "Strong", tableName: "Activities",
+                  comment: "After the check: a strong pick in an argument")
               } else {
                 Text(
-                  "Take the reasoning out", tableName: "Activities",
-                  comment: "Empties an argument's reasoning part")
+                  "Weak", tableName: "Activities",
+                  comment: "After the check: a weak pick in an argument")
               }
             } icon: {
-              Image(systemName: "xmark.circle.fill")
+              Image(systemName: verdict.symbol ?? "")
             }
-            .labelStyle(.iconOnly)
+            .typeStyle(.meta.weight(.semibold))
+            .foregroundStyle(isStrong == true ? Color.successText : Color.destructiveText)
           }
-          .buttonStyle(.borderless)
-          .foregroundStyle(.mutedForeground)
         }
       }
 
       if let filled {
         filled
-        if isChecked, let why {
-          LessonRichText(why)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        }
       } else {
         hint
           .typeStyle(.note)
@@ -311,43 +320,6 @@ private struct ArgumentBuilderCanvas: View {
       context.setAnswer(nil)
     }
   }
-
-  @ViewBuilder
-  private func review(quote: ArgumentFields.Quote?, reasoning: ArgumentFields.Reasoning?)
-    -> some View
-  {
-    if let strong = fields.evidence.first(where: \.isStrong), strong.id != quote?.id {
-      reviewCard(
-        title: Text(
-          "Stronger evidence", tableName: "Activities", comment: "After the check: the strong quote"
-        ),
-        content: AnyView(QuoteText(text: strong.quote, citation: strong.citation)), why: strong.why)
-    }
-
-    if let strong = fields.reasoning.first(where: \.isStrong), strong.id != reasoning?.id {
-      reviewCard(
-        title: Text(
-          "Stronger reasoning", tableName: "Activities",
-          comment: "After the check: the strong reasoning"),
-        content: AnyView(LessonRichText(strong.text)), why: strong.why)
-    }
-  }
-
-  private func reviewCard(title: Text, content: AnyView, why: String) -> some View {
-    VStack(alignment: .leading, spacing: 6) {
-      title
-        .typeStyle(.meta.weight(.semibold))
-        .foregroundStyle(Color.successText)
-      content
-      LessonRichText(why)
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(12)
-    .activityBox(cornerRadius: Radius.option)
-    .accessibilityElement(children: .combine)
-  }
 }
 
 private struct QuoteText: View {
@@ -362,6 +334,87 @@ private struct QuoteText: View {
       Text(citation)
         .typeStyle(.meta)
         .foregroundStyle(.mutedForeground)
+    }
+  }
+}
+
+/// Main's `ArgumentBuilderExplain`: why each pick is strong or weak, with the stronger one where a
+/// pick was weak.
+private struct ArgumentBuilderExplain: View {
+  let fields: ArgumentFields
+  let ids: [String]
+
+  @ScaledMetric(relativeTo: .subheadline) private var markWidth = 16.0
+
+  var body: some View {
+    let quote = fields.evidence.first { ids.contains($0.id) }
+    let reasoning = fields.reasoning.first { ids.contains($0.id) }
+
+    ActivityExplainLines {
+      if let quote {
+        picked(isStrong: quote.isStrong, why: quote.why) {
+          QuoteText(text: quote.quote, citation: quote.citation)
+        }
+      }
+
+      if quote?.isStrong != true, let strong = fields.evidence.first(where: \.isStrong) {
+        stronger(
+          Text(
+            "Stronger evidence", tableName: "Activities",
+            comment: "In Explain: the strong quote, after a weak one was picked"),
+          why: strong.why
+        ) {
+          QuoteText(text: strong.quote, citation: strong.citation)
+        }
+      }
+
+      if let reasoning {
+        picked(isStrong: reasoning.isStrong, why: reasoning.why) {
+          LessonRichText(reasoning.text)
+        }
+      }
+
+      if reasoning?.isStrong != true, let strong = fields.reasoning.first(where: \.isStrong) {
+        stronger(
+          Text(
+            "Stronger reasoning", tableName: "Activities",
+            comment: "In Explain: the strong reasoning, after a weak one was picked"),
+          why: strong.why
+        ) {
+          LessonRichText(strong.text)
+        }
+      }
+    }
+  }
+
+  private func picked(isStrong: Bool, why: String, @ViewBuilder content: () -> some View)
+    -> some View
+  {
+    ActivityExplainLine {
+      ActivityExplainMark(isRight: isStrong)
+        .frame(width: markWidth)
+    } title: {
+      content()
+    } note: {
+      LessonRichText(why)
+    }
+  }
+
+  private func stronger(_ label: Text, why: String, @ViewBuilder content: () -> some View)
+    -> some View
+  {
+    ActivityExplainLine {
+      Color.clear
+        .frame(width: markWidth, height: 1)
+    } title: {
+      VStack(alignment: .leading, spacing: 2) {
+        label
+          .typeStyle(.meta.weight(.semibold))
+          .foregroundStyle(Color.successText)
+        content()
+      }
+    } note: {
+      LessonRichText(why)
     }
   }
 }

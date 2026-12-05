@@ -654,7 +654,7 @@ describe("lesson by keyboard", () => {
       await focusOn(wrongStep);
       await press("Enter");
       await expectVerdict("Correct!");
-      await expect.element(page.getByText("120 × 0.8 = 96, not 100.")).toBeVisible();
+      await expect.element(wrongStep).toBeChecked();
     });
   });
 

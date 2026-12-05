@@ -247,14 +247,24 @@ const LANGUAGE_KINDS: readonly ExerciseKind[] = [
   "alphabet",
 ];
 
+/** A word or a letter is read aloud as its screen opens, so its preview has the sound's controls. */
+const READ_ALOUD_KINDS = new Set<ExerciseKind>(["alphabet", "vocabulary"]);
+
 const languageEntries = LANGUAGE_KINDS.map((kind) =>
   entry({
     group: "Language",
     id: `language-${kind}`,
     label: kind,
-    screen: (id) => languageStep(kind, undefined, { id }),
+    screen: (id) => languageStep(kind, undefined, { id, sound: READ_ALOUD_KINDS.has(kind) }),
   }),
 );
+
+const listeningByEar = entry({
+  group: "Language",
+  id: "language-listening-sound",
+  label: "listening: by ear",
+  screen: (id) => languageStep("listening", undefined, { id, sound: true }),
+});
 
 export const previewEntries: readonly PreviewEntry[] = [
   ...activityEntries,
@@ -262,6 +272,7 @@ export const previewEntries: readonly PreviewEntry[] = [
   ...screenEntries,
   ...pictureEntries,
   ...languageEntries,
+  listeningByEar,
 ];
 
 export function getPreviewEntry(id: string): PreviewEntry | null {

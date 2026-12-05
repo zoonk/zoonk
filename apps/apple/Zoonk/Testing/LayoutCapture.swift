@@ -63,6 +63,7 @@
       var scale: CGFloat = 1
       /// A row whose layout put its value under its title (`layoutStacks(_:)`).
       var stacked = false
+      var current = false
       /// The fold whose open rows hold this one (`layoutNest()`), a group of their own.
       var nest: UUID?
       /// An action drawn disabled: it still counts toward one filled action, and says it's disabled.
@@ -92,6 +93,7 @@
     @Entry var layoutCardID: UUID?
     @Entry var layoutFlowRowID: UUID?
     @Entry var layoutRowID: UUID?
+    @Entry var layoutRowIsCurrent = false
     @Entry var layoutNestID: UUID?
     @Entry var layoutSurfaceID: UUID?
     @Entry var layoutAnchor: String?
@@ -165,8 +167,9 @@
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
       if let first = layout.first {
+        let typeRuns = first.filter { $0[LayoutDecoration.self] == nil }
         LayoutRuns.shared.record(
-          DrawnLine(ascents: first.map(\.typographicBounds.ascent), lines: layout.count),
+          DrawnLine(ascents: typeRuns.map(\.typographicBounds.ascent), lines: layout.count),
           key: "\(first.typographicBounds.rect)", part: part, setting: setting)
       }
 
@@ -371,6 +374,7 @@
     @Environment(\.layoutFlowRowID) private var flowRow
     @Environment(\.layoutSurfaceID) private var surface
     @Environment(\.layoutNestID) private var nest
+    @Environment(\.layoutRowIsCurrent) private var current
     @State private var id = UUID()
 
     func body(content: Content) -> some View {
@@ -389,6 +393,9 @@
             update { $0.frame = frame }
           } host: { host in
             update { $0.host = host }
+          }
+          .onChange(of: current, initial: true) { _, current in
+            update { $0.current = current }
           }
       } else {
         content
@@ -819,7 +826,7 @@
     }
 
     /// What differs from the region's most common color, in points; nil when nothing does.
-    func ink(in rect: CGRect) -> CGRect? {
+    func ink(in rect: CGRect, threshold: Int = 24) -> CGRect? {
       let left = max(0, Int((rect.minX * scale).rounded(.down)))
       let right = min(width, Int((rect.maxX * scale).rounded(.up)))
       let top = max(0, Int((rect.minY * scale).rounded(.down)))
@@ -840,7 +847,7 @@
       var box: (minX: Int, minY: Int, maxX: Int, maxY: Int)?
 
       for y in top..<bottom {
-        for x in left..<right where differs(color(x, y), background) {
+        for x in left..<right where differs(color(x, y), background, threshold: threshold) {
           box = (
             min(box?.minX ?? x, x), min(box?.minY ?? y, y), max(box?.maxX ?? x, x),
             max(box?.maxY ?? y, y)
@@ -862,10 +869,9 @@
         | UInt32(pixels[index + 2])
     }
 
-    /// Antialiased edges included: a channel more than 24 of 255 off the background.
-    private func differs(_ one: UInt32, _ other: UInt32) -> Bool {
+    private func differs(_ one: UInt32, _ other: UInt32, threshold: Int) -> Bool {
       [16, 8, 0].contains { shift in
-        abs(Int((one >> UInt32(shift)) & 0xFF) - Int((other >> UInt32(shift)) & 0xFF)) > 24
+        abs(Int((one >> UInt32(shift)) & 0xFF) - Int((other >> UInt32(shift)) & 0xFF)) > threshold
       }
     }
   }
@@ -1235,7 +1241,7 @@
 
       func addRow(
         _ row: Row, piece: String, bounds: CGRect, endEdge: CGFloat, flow: String, stacked: Bool,
-        cell: ListCells.Cell?
+        current: Bool = false, cell: ListCells.Cell?
       ) {
         var element: [String: Any] = [
           "id": row.id, "piece": piece, "part": "row", "group": row.group, "row": NSNull(),
@@ -1244,6 +1250,9 @@
         ]
         if stacked {
           element["stacked"] = true
+        }
+        if current {
+          element["current"] = true
         }
         out.append(element)
         if let cell {
@@ -1271,7 +1280,8 @@
         let rowBounds = cardOfCell[cellKey(cell)] == nil ? held(cell) : cell.frame
         addRow(
           row, piece: piece.rawValue, bounds: alone ? rowBounds : record.frame,
-          endEdge: contentEnd(cell), flow: cell.section, stacked: record.stacked, cell: cell)
+          endEdge: contentEnd(cell), flow: cell.section, stacked: record.stacked,
+          current: record.current, cell: cell)
       }
 
       for (id, record, block) in blocks {
@@ -1307,7 +1317,7 @@
           }
           addRow(
             row, piece: piece.rawValue, bounds: bounds, endEdge: bounds.maxX,
-            flow: key, stacked: record.stacked, cell: nil)
+            flow: key, stacked: record.stacked, current: record.current, cell: nil)
         }
       }
 
@@ -1326,7 +1336,7 @@
           declaredRows[id] = row
           addRow(
             row, piece: piece.rawValue, bounds: record.frame, endEdge: record.frame.maxX,
-            flow: key, stacked: record.stacked, cell: nil)
+            flow: key, stacked: record.stacked, current: record.current, cell: nil)
         }
       }
 
@@ -1500,10 +1510,10 @@
         "id": "block\(index)", "piece": "page", "group": NSNull(), "row": NSNull(),
         "bounds": frame, "ink": frame,
       ]
-      if block == .card {
+      if block == .card || block == .graphic {
         element["part"] = "fill"
         element["kind"] = "box"
-        element["name"] = "card"
+        element["name"] = block == .graphic ? "graphic" : "card"
         if let cell,
           record.frame.minX < cell.contentStart - 1 || record.frame.maxX > cell.contentEnd + 1
         {
@@ -1511,7 +1521,7 @@
         }
       } else {
         element["part"] = "text"
-        element["textRole"] = "title"
+        element["textRole"] = block == .readout ? "facts" : "title"
         element["text"] = record.text.flatMap(Self.words)
       }
       return element
@@ -1567,7 +1577,11 @@
 
       if part == .mark || !record.words {
         guard picture.shows(record.frame, host: record.host) else { return clipped(element) }
-        element["ink"] = picture.ink(in: record.frame).map(Self.bounds) ?? NSNull()
+        // A value can include the faint tracks that complete a week's rings.
+        let threshold = part == .value ? 12 : 24
+        element["ink"] =
+          picture.ink(in: record.frame, threshold: threshold).map(Self.bounds)
+          ?? NSNull()
         return element
       }
 
@@ -1873,9 +1887,10 @@
         (heroTitle, "heroTitle"), (pageTitle, "pageTitle"), (section, "section"),
         (question, "question"), (screenTitle, "screenTitle"), (lessonText, "lessonText"),
         (lead, "lead"), (reading, "reading"), (message, "message"), (writing, "writing"),
-        (button, "button"), (body, "body"), (rowTitle, "rowTitle"), (sectionTitle, "sectionTitle"),
+        (button, "button"), (body, "body"), (rowTitle, "rowTitle"),
+        (nextBlockTitle, "nextBlockTitle"), (sectionTitle, "sectionTitle"),
         (smallButton, "smallButton"), (note, "note"), (meta, "meta"), (data, "data"),
-        (label, "label"), (verdict, "verdict"), (tag, "tag"),
+        (label, "label"), (verdictWord, "verdictWord"), (tag, "tag"),
         (chip, "chip"), (small, "small"), (readout, "readout"), (momentReadout, "momentReadout"),
         (letterReadout, "letterReadout"),
       ], uniquingKeysWith: { first, _ in first })

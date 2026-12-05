@@ -37,7 +37,6 @@ import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.PageScaffold
 
-/** Main's profile page: the name and the username. The data download and deleting the account are in Privacy. */
 @Composable
 fun ProfileScreen(
     app: AppContainer,
@@ -125,8 +124,11 @@ private fun Profile(
     VisitOf(form.visit)
     ActOn(form.saved) { app.snackbars.show(R.string.settings_saved) }
 
-    Column(Modifier.padding(horizontal = LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ProfileFields(form)
-        ProfileSaveFailure(form)
+    Column(Modifier.padding(horizontal = LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+        CertificateNamePreview(form.name)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ProfileFields(form)
+            ProfileSaveFailure(form)
+        }
     }
 }

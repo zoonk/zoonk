@@ -158,6 +158,8 @@ class FormattersTest {
     fun everyDayInAnotherYearNamesIt() {
         val newYearsEve = LocalDate.of(2026, 12, 31)
 
+        assertEquals("Dec 31", formatDate(newYearsEve, en, DateStyle.Day, newYearsEve))
+        assertEquals("Nov 14, 2027", formatDate(LocalDate.of(2027, 11, 14), en, DateStyle.Day, newYearsEve))
         assertEquals("Monday, January 4, 2027", formatDate(LocalDate.of(2027, 1, 4), en, DateStyle.WeekdayDay, newYearsEve))
         assertEquals("Thursday, December 31", formatDate(newYearsEve, en, DateStyle.WeekdayDay, newYearsEve))
         assertEquals("January 4, 2027", formatDate(LocalDate.of(2027, 1, 4), en, DateStyle.Long, newYearsEve))

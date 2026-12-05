@@ -187,12 +187,14 @@ fun RunFinished(
     onAction: () -> Unit = onClose,
     /** Why the run isn't over yet (its end didn't get through), under the title as main's save error. */
     error: String? = null,
+    note: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     ResultScreen {
         TaskScaffold(
             onClose = onClose,
             title = { headerTitle?.let { LessonTitle(it) } },
+            note = note,
             bottomBar = {
                 TaskActionBar {
                     if (actions != null) {

@@ -3,7 +3,7 @@
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
-import { useEffectEvent, useLayoutEffect, useMemo, useReducer } from "react";
+import { useCallback, useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
 import { type PlayerLinkComponent } from "../player-context";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { showAttemptInView } from "./_utils/lesson-attempts";
@@ -196,6 +196,16 @@ export function LessonPlayerProvider({
   }, []);
 
   const buddy = tutor?.buddy;
+  const [sounds, setSounds] = useState(soundsEnabled);
+  const { saveSounds } = adapters;
+
+  const setSoundsEnabled = useCallback(
+    (enabled: boolean) => {
+      setSounds(enabled);
+      saveSounds?.(enabled).catch(() => null);
+    },
+    [saveSounds],
+  );
 
   const config = useMemo(
     () => ({
@@ -215,8 +225,9 @@ export function LessonPlayerProvider({
       outline,
       routes,
       saved,
+      setSoundsEnabled,
       slots,
-      soundsEnabled,
+      soundsEnabled: sounds,
       track,
     }),
     [
@@ -229,8 +240,9 @@ export function LessonPlayerProvider({
       outline,
       saved,
       routes,
+      setSoundsEnabled,
       slots,
-      soundsEnabled,
+      sounds,
       track,
     ],
   );

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
+import com.zoonk.android.ui.format.WORDS_MARK
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -116,7 +117,7 @@ fun minimumShare(
         else -> null
     }?.coerceIn(0.0, 1.0)
 
-/** A block's one number: the range large, its scale small beside it ("54–61 of 100"). */
+/** A block's one number: the range large, its scale small wherever the language puts it ("54–61 of 100"). */
 @Composable
 fun PointsReadout(
     low: Double,
@@ -137,12 +138,12 @@ fun PointsReadout(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     val range = pointsRange(low, high, decimals, headline = true)
-    val ofMax = stringResource(R.string.essay_of_max, formatPoints(max, currentLocale()))
+    val sentence = stringResource(R.string.essay_points_of, WORDS_MARK, formatPoints(max, currentLocale()))
     Text(
         buildAnnotatedString {
+            withStyle(scale) { append(sentence.substringBefore(WORDS_MARK)) }
             append(range)
-            append(" ")
-            withStyle(scale) { append(ofMax) }
+            withStyle(scale) { append(sentence.substringAfter(WORDS_MARK, "")) }
         },
         modifier,
         style = large,

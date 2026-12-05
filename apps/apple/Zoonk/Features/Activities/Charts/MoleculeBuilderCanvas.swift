@@ -37,7 +37,7 @@ struct MoleculeBuilderCanvas: View {
   var body: some View {
     ChartsCanvas {
       if context.phase == .explore {
-        example(title: nil)
+        MoleculeExample(fields: fields)
       } else {
         question
       }
@@ -47,29 +47,27 @@ struct MoleculeBuilderCanvas: View {
   @ViewBuilder
   private var question: some View {
     let build = state.build
-    let selectedName: String? = build.atoms.first { $0.id == state.selectedId }.map { name($0) }
+    let selectedName: String? = build.atoms.first { $0.id == state.selectedId }.map {
+      MoleculeWords.name($0)
+    }
 
     header(build)
 
     // The elements to tap come first, so the first screen shows what to do before an empty board.
+    // Checked, the molecule stays as built and the palette and tools stay, dimmed; one correct
+    // build is in Explain.
     palette(selectedName: selectedName)
-      .opacity(isChecked ? 0 : 1)
+      .opacity(isChecked ? 0.6 : 1)
       .disabled(isChecked)
       .accessibilityHidden(isChecked)
 
     drawing(build)
     status(build, selectedName: selectedName)
 
-    if !isChecked {
-      tools(selectedName: selectedName)
-    }
-
-    if isChecked, !isRightInteraction {
-      example(
-        title: Text(
-          "One correct build", tableName: "ActivitiesCharts",
-          comment: "Above a complete molecule after the check"))
-    }
+    tools(selectedName: selectedName)
+      .opacity(isChecked ? 0.6 : 1)
+      .disabled(isChecked)
+      .accessibilityHidden(isChecked)
   }
 
   private func header(_ build: MoleculeBuild) -> some View {
@@ -99,83 +97,11 @@ struct MoleculeBuilderCanvas: View {
 
     return MoleculeDrawing(
       build: build, layout: state.layout, selectedId: isChecked ? nil : state.selectedId,
-      atomLabel: { atomLabel($0, in: $1) }, onPress: onPress
+      atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: onPress
     )
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("molecule-drawing")
     .animation(reduceMotion ? nil : .snappy, value: state.layout)
-  }
-
-  private var isRightInteraction: Bool {
-    guard case .interaction = context.check else { return false }
-    return MoleculeModel.isComplete(state.build, target)
-  }
-
-  @ViewBuilder
-  private func example(title: Text?) -> some View {
-    if let structure = MoleculeModel.findStructure(target) {
-      VStack(alignment: .leading, spacing: 8) {
-        title?.typeStyle(.body.weight(.medium))
-
-        if title == nil {
-          Text(verbatim: MoleculeModel.formulaText(target)).typeStyle(.body.weight(.semibold))
-        }
-
-        MoleculeDrawing(
-          build: structure, layout: MoleculeModel.layout(structure), selectedId: nil,
-          atomLabel: { atomLabel($0, in: $1) }, onPress: nil)
-
-        Text(
-          "\(MoleculeModel.bondCount(target)) bonds in all, counting a double bond as two.",
-          tableName: "ActivitiesCharts", comment: "How many bonds a complete molecule has"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-      }
-      .accessibilityElement(children: .combine)
-      .accessibilityValue(Text(verbatim: describe(structure)))
-    }
-  }
-
-  private func elementName(_ element: String) -> String {
-    switch element {
-    case "B": String(localized: "Boron", table: "ActivitiesCharts", comment: "A chemical element")
-    case "Br":
-      String(localized: "Bromine", table: "ActivitiesCharts", comment: "A chemical element")
-    case "C": String(localized: "Carbon", table: "ActivitiesCharts", comment: "A chemical element")
-    case "Cl":
-      String(localized: "Chlorine", table: "ActivitiesCharts", comment: "A chemical element")
-    case "F":
-      String(localized: "Fluorine", table: "ActivitiesCharts", comment: "A chemical element")
-    case "H":
-      String(localized: "Hydrogen", table: "ActivitiesCharts", comment: "A chemical element")
-    case "I": String(localized: "Iodine", table: "ActivitiesCharts", comment: "A chemical element")
-    case "N":
-      String(localized: "Nitrogen", table: "ActivitiesCharts", comment: "A chemical element")
-    case "O": String(localized: "Oxygen", table: "ActivitiesCharts", comment: "A chemical element")
-    case "P":
-      String(localized: "Phosphorus", table: "ActivitiesCharts", comment: "A chemical element")
-    case "S": String(localized: "Sulfur", table: "ActivitiesCharts", comment: "A chemical element")
-    case "Si":
-      String(localized: "Silicon", table: "ActivitiesCharts", comment: "A chemical element")
-    default: element
-    }
-  }
-
-  private func name(_ atom: MoleculeBuild.Atom) -> String {
-    let number = String(atom.id.drop { !$0.isNumber })
-    return String(
-      localized: "\(elementName(atom.element)) \(number)", table: "ActivitiesCharts",
-      comment: "An atom's name, like Oxygen 2")
-  }
-
-  private func atomLabel(_ atom: MoleculeBuild.Atom, in build: MoleculeBuild) -> String {
-    let used = MoleculeModel.bondsUsed(build, atom.id)
-    return String(
-      localized: "\(name(atom)): \(used) of \(MoleculeModel.valence(of: atom.element)) bonds",
-      table: "ActivitiesCharts",
-      locale: .appLanguage,
-      comment: "An atom with its bonds used out of the bonds it makes, like Carbon 1: 2 of 4 bonds")
   }
 
   private func status(_ build: MoleculeBuild, selectedName: String?) -> some View {
@@ -195,7 +121,8 @@ struct MoleculeBuilderCanvas: View {
         .foregroundStyle(.mutedForeground)
       } else if let over {
         Text(
-          "\(name(over)) has more bonds than it can make.", tableName: "ActivitiesCharts",
+          "\(MoleculeWords.name(over)) has more bonds than it can make.",
+          tableName: "ActivitiesCharts",
           comment: "An atom with too many bonds"
         )
         .foregroundStyle(.destructiveText)
@@ -215,7 +142,7 @@ struct MoleculeBuilderCanvas: View {
         .typeWeight(.medium)
       }
 
-      if !isChecked && !build.atoms.isEmpty {
+      if !build.atoms.isEmpty {
         Group {
           if let selectedName {
             Text(
@@ -228,6 +155,8 @@ struct MoleculeBuilderCanvas: View {
           }
         }
         .foregroundStyle(.mutedForeground)
+        .opacity(isChecked ? 0 : 1)
+        .accessibilityHidden(isChecked)
       }
     }
     .typeStyle(.body)
@@ -287,11 +216,12 @@ struct MoleculeBuilderCanvas: View {
         .accessibilityLabel(
           selectedName.map {
             Text(
-              "Add \(elementName(element)) bonded to \($0)", tableName: "ActivitiesCharts",
+              "Add \(MoleculeWords.elementName(element)) bonded to \($0)",
+              tableName: "ActivitiesCharts",
               comment: "Adds an atom bonded to the selected one")
           }
             ?? Text(
-              "Add \(elementName(element))", tableName: "ActivitiesCharts",
+              "Add \(MoleculeWords.elementName(element))", tableName: "ActivitiesCharts",
               comment: "Adds an atom, like Add Oxygen"))
       }
     }
@@ -328,11 +258,12 @@ struct MoleculeBuilderCanvas: View {
     let text =
       anchor.map { anchor in
         String(
-          localized: "Added \(atom.map(name) ?? ""), bonded to \(name(anchor)).",
+          localized:
+            "Added \(atom.map(MoleculeWords.name) ?? ""), bonded to \(MoleculeWords.name(anchor)).",
           table: "ActivitiesCharts", comment: "Announced after adding a bonded atom")
       }
       ?? String(
-        localized: "Added \(atom.map(name) ?? "").", table: "ActivitiesCharts",
+        localized: "Added \(atom.map(MoleculeWords.name) ?? "").", table: "ActivitiesCharts",
         comment: "Announced after adding an atom")
 
     commit(
@@ -350,7 +281,7 @@ struct MoleculeBuilderCanvas: View {
       let text =
         atom.map {
           String(
-            localized: "\(name($0)) selected.", table: "ActivitiesCharts",
+            localized: "\(MoleculeWords.name($0)) selected.", table: "ActivitiesCharts",
             comment: "Announced when an atom is selected")
         }
         ?? String(
@@ -362,29 +293,14 @@ struct MoleculeBuilderCanvas: View {
 
     let build = MoleculeModel.stepBond(state.build, selectedId, id)
     let order = MoleculeModel.bondOrder(build, selectedId, id)
-    let first = build.atoms.first { $0.id == selectedId }.map(name) ?? ""
-    let second = build.atoms.first { $0.id == id }.map(name) ?? ""
+    let first = build.atoms.first { $0.id == selectedId }.map(MoleculeWords.name) ?? ""
+    let second = build.atoms.first { $0.id == id }.map(MoleculeWords.name) ?? ""
 
     commit(
       Snapshot(
         build: build, layout: MoleculeModel.relax(state.layout, bonds: build.bonds),
         selectedId: selectedId),
-      announce: bondText(first, second, order))
-  }
-
-  private func bondText(_ first: String, _ second: String, _ order: Int) -> String {
-    String(
-      localized: "\(first) and \(second): \(bondName(order)).", table: "ActivitiesCharts",
-      comment: "Two atoms and the bond between them, like Carbon 1 and Oxygen 1: double bond.")
-  }
-
-  private func bondName(_ order: Int) -> String {
-    switch order {
-    case 0: String(localized: "no bond", table: "ActivitiesCharts", comment: "Two atoms not bonded")
-    case 1: String(localized: "single bond", table: "ActivitiesCharts", comment: "A single bond")
-    case 2: String(localized: "double bond", table: "ActivitiesCharts", comment: "A double bond")
-    default: String(localized: "triple bond", table: "ActivitiesCharts", comment: "A triple bond")
-    }
+      announce: MoleculeWords.bondText(first, second, order))
   }
 
   private func remove() {
@@ -401,7 +317,7 @@ struct MoleculeBuilderCanvas: View {
       Snapshot(
         build: build, layout: MoleculeModel.relax(layout, bonds: build.bonds), selectedId: nil),
       announce: String(
-        localized: "Removed \(atom.map(name) ?? "").", table: "ActivitiesCharts",
+        localized: "Removed \(atom.map(MoleculeWords.name) ?? "").", table: "ActivitiesCharts",
         comment: "Announced after removing an atom"))
   }
 
@@ -415,20 +331,6 @@ struct MoleculeBuilderCanvas: View {
       String(localized: "Undone.", table: "ActivitiesCharts", comment: "Announced after undo"))
   }
 
-  private func describe(_ build: MoleculeBuild) -> String {
-    let named = { (id: String) in build.atoms.first { $0.id == id }.map(name) ?? id }
-    let bonds = build.bonds.map { bondText(named($0.from), named($0.to), $0.order) }
-    let loose = build.atoms.filter { atom in
-      !build.bonds.contains { $0.from == atom.id || $0.to == atom.id }
-    }
-    .map {
-      String(
-        localized: "\(name($0)) has no bonds.", table: "ActivitiesCharts",
-        comment: "An atom with no bonds, for VoiceOver")
-    }
-
-    return (bonds + loose).joinedSentences()
-  }
 }
 
 private struct MoleculeDrawing: View {
@@ -539,6 +441,114 @@ private struct MoleculeDrawing: View {
     case "I": (.purple, .white)
     case "B": (.pink, .black)
     default: (Color(.systemGray3), .primary)
+    }
+  }
+}
+
+/// The names VoiceOver and the labels give atoms and bonds.
+enum MoleculeWords {
+  static func elementName(_ element: String) -> String {
+    switch element {
+    case "B": String(localized: "Boron", table: "ActivitiesCharts", comment: "A chemical element")
+    case "Br":
+      String(localized: "Bromine", table: "ActivitiesCharts", comment: "A chemical element")
+    case "C": String(localized: "Carbon", table: "ActivitiesCharts", comment: "A chemical element")
+    case "Cl":
+      String(localized: "Chlorine", table: "ActivitiesCharts", comment: "A chemical element")
+    case "F":
+      String(localized: "Fluorine", table: "ActivitiesCharts", comment: "A chemical element")
+    case "H":
+      String(localized: "Hydrogen", table: "ActivitiesCharts", comment: "A chemical element")
+    case "I": String(localized: "Iodine", table: "ActivitiesCharts", comment: "A chemical element")
+    case "N":
+      String(localized: "Nitrogen", table: "ActivitiesCharts", comment: "A chemical element")
+    case "O": String(localized: "Oxygen", table: "ActivitiesCharts", comment: "A chemical element")
+    case "P":
+      String(localized: "Phosphorus", table: "ActivitiesCharts", comment: "A chemical element")
+    case "S": String(localized: "Sulfur", table: "ActivitiesCharts", comment: "A chemical element")
+    case "Si":
+      String(localized: "Silicon", table: "ActivitiesCharts", comment: "A chemical element")
+    default: element
+    }
+  }
+
+  static func name(_ atom: MoleculeBuild.Atom) -> String {
+    let number = String(atom.id.drop { !$0.isNumber })
+    return String(
+      localized: "\(elementName(atom.element)) \(number)", table: "ActivitiesCharts",
+      comment: "An atom's name, like Oxygen 2")
+  }
+
+  static func atomLabel(_ atom: MoleculeBuild.Atom, in build: MoleculeBuild) -> String {
+    let used = MoleculeModel.bondsUsed(build, atom.id)
+    return String(
+      localized: "\(name(atom)): \(used) of \(MoleculeModel.valence(of: atom.element)) bonds",
+      table: "ActivitiesCharts",
+      locale: .appLanguage,
+      comment: "An atom with its bonds used out of the bonds it makes, like Carbon 1: 2 of 4 bonds")
+  }
+
+  static func bondText(_ first: String, _ second: String, _ order: Int) -> String {
+    String(
+      localized: "\(first) and \(second): \(bondName(order)).", table: "ActivitiesCharts",
+      comment: "Two atoms and the bond between them, like Carbon 1 and Oxygen 1: double bond.")
+  }
+
+  static func bondName(_ order: Int) -> String {
+    switch order {
+    case 0: String(localized: "no bond", table: "ActivitiesCharts", comment: "Two atoms not bonded")
+    case 1: String(localized: "single bond", table: "ActivitiesCharts", comment: "A single bond")
+    case 2: String(localized: "double bond", table: "ActivitiesCharts", comment: "A double bond")
+    default: String(localized: "triple bond", table: "ActivitiesCharts", comment: "A triple bond")
+    }
+  }
+
+  static func describe(_ build: MoleculeBuild) -> String {
+    let named = { (id: String) in build.atoms.first { $0.id == id }.map(name) ?? id }
+    let bonds = build.bonds.map { bondText(named($0.from), named($0.to), $0.order) }
+    let loose = build.atoms.filter { atom in
+      !build.bonds.contains { $0.from == atom.id || $0.to == atom.id }
+    }
+    .map {
+      String(
+        localized: "\(name($0)) has no bonds.", table: "ActivitiesCharts",
+        comment: "An atom with no bonds, for VoiceOver")
+    }
+
+    return (bonds + loose).joinedSentences()
+  }
+}
+
+/// One complete structure with the formula's atoms: the explanation screen's drawing, and "One
+/// correct build" in Explain after a check.
+struct MoleculeExample: View {
+  let fields: MoleculeBuilderFields
+  var title: Text?
+
+  private var target: [(element: String, count: Int)] { MoleculeModel.parse(fields.formula) ?? [] }
+
+  var body: some View {
+    if let structure = MoleculeModel.findStructure(target) {
+      VStack(alignment: .leading, spacing: 8) {
+        title?.typeStyle(.body.weight(.medium))
+
+        if title == nil {
+          Text(verbatim: MoleculeModel.formulaText(target)).typeStyle(.body.weight(.semibold))
+        }
+
+        MoleculeDrawing(
+          build: structure, layout: MoleculeModel.layout(structure), selectedId: nil,
+          atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: nil)
+
+        Text(
+          "\(MoleculeModel.bondCount(target)) bonds in all, counting a double bond as two.",
+          tableName: "ActivitiesCharts", comment: "How many bonds a complete molecule has"
+        )
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+      }
+      .accessibilityElement(children: .combine)
+      .accessibilityValue(Text(verbatim: MoleculeWords.describe(structure)))
     }
   }
 }

@@ -26,9 +26,13 @@ async function loadAllMessages(locale: string): Promise<Messages> {
   return mergeMessages(player, learn, app);
 }
 
+/** Marketing pages translate only on the server, so every page's HTML would carry these strings for nothing. */
+const SERVER_ONLY_NAMESPACE = "marketing";
+
 async function loadSiteMessages(locale: string): Promise<Messages> {
   const [site, app] = await Promise.all([learnSiteMessages(locale), appMessages(locale)]);
-  return mergeMessages(site, app);
+  const { [SERVER_ONLY_NAMESPACE]: _serverOnly, ...client } = app;
+  return mergeMessages(site, client);
 }
 
 /**

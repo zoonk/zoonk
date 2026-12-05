@@ -29,7 +29,7 @@ function SubjectEntries({ tutor }: { tutor: ReturnType<typeof buildTutor> }) {
     <LearnProvider adapters={ADAPTERS}>
       <AskTutorScope target={TARGET} tutor={tutor}>
         <div className="contents min-[72rem]:hidden" data-testid="bar">
-          <AskTutorEntry size="bar" />
+          <AskTutorEntry size="task" />
         </div>
         <div className="hidden min-[72rem]:contents" data-testid="row">
           <AskTutorEntry appearance="row" />

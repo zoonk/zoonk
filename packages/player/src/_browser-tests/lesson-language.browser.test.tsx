@@ -142,11 +142,13 @@ describe("language lesson screens", () => {
     await pickWords(["orbit"]);
     await page.getByRole("button", { name: /^Check/u }).click();
 
-    await expect
-      .element(verdict("Not quite. Look again and fix it yourself, then check."))
-      .toBeVisible();
+    await expect.element(verdict("Not quite")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
+    await page.getByRole("button", { name: "Blank 1: orbit. Incorrect." }).click();
 
-    await page.getByRole("button", { name: "Blank 1: orbit. Tap to remove." }).click();
+    await expect.element(verdict("Not quite")).not.toBeInTheDocument();
+    await expect.element(verdict("Change your answer, then check it again.")).toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: /^Check/u })).toBeDisabled();
     await pickWords(["cloud"]);
     await page.getByRole("button", { name: /^Check/u }).click();
 
@@ -302,7 +304,7 @@ describe("language lesson screens", () => {
     );
   });
 
-  it("waits on Continue while the board is played, then names a first wrong try under the verdict", async () => {
+  it("waits on Continue while the board is played, then names a first wrong try in Explain", async () => {
     renderLessonPlayer({ lesson: buildLesson([languageStep("matchColumns")]) });
     const next = page.getByRole("button", { name: /^Continue/u });
     await expect.element(next).toBeDisabled();
@@ -316,8 +318,14 @@ describe("language lesson screens", () => {
     await matchCard("Neutron").click();
     await matchCard("No charge").click();
 
+    await verdict("Not quite").getByRole("button", { name: "Explain" }).click();
+
     await expect
-      .element(verdict("Not quite").getByText("Electron → Positive charge", { exact: true }))
+      .element(
+        page
+          .getByRole("region", { name: "Explain" })
+          .getByText("Electron → Positive charge", { exact: true }),
+      )
       .toBeVisible();
 
     await expect
@@ -354,6 +362,37 @@ describe("language lesson screens", () => {
     await card.getByRole("button", { name: "Play pronunciation" }).click();
     await expectCount(pronunciationButtons("Pause"), 2);
     expect(played).toHaveLength(playedBeforeTap + 1);
+  });
+
+  it("says a letter again slowly from beside it, and each control shows only the sound it started", async () => {
+    const rates: number[] = [];
+
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function play(
+      this: HTMLMediaElement,
+    ) {
+      rates.push(this.playbackRate);
+      return Promise.resolve();
+    });
+
+    renderLessonPlayer({
+      lesson: buildLesson(
+        [letter({ audioUrl: URL.createObjectURL(wavClip(1)), reading: "a", symbol: "あ" })],
+        { language: "pt", targetLanguage: "ja" },
+      ),
+    });
+
+    const card = page.getByRole("region", { name: "Alphabet: あ" });
+    await expectCount(pronunciationButtons("Pause"), 2);
+
+    await card.getByRole("button", { name: "Play slowly" }).click();
+
+    await expect.element(card.getByRole("button", { exact: true, name: "Pause" })).toBeVisible();
+    await expectCount(pronunciationButtons("Play"), 2);
+    expect(rates.at(-1)).toBeLessThan(1);
+
+    await card.getByRole("button", { exact: true, name: "Pause" }).click();
+    await expect.element(card.getByRole("button", { name: "Play slowly" })).toBeVisible();
+    await expectCount(pronunciationButtons("Play"), 2);
   });
 
   it("leaves both controls at rest when the browser blocks the sound, until the learner taps one", async () => {
@@ -403,7 +442,7 @@ describe("language lesson screens", () => {
     await page.getByRole("radio", { name: /^rent/iu }).click();
     await page.getByRole("button", { name: /^Check/u }).click();
     await expect.element(verdict("Correct!")).toBeVisible();
-    await expectCount(page.getByRole("radio"), 1);
+    await expectCount(page.getByRole("radio"), 3);
 
     await expect
       .element(page.getByRole("radio", { name: /^rent/iu }))

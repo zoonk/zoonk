@@ -86,6 +86,7 @@ export function toDayViewFields({
       ready: isFullMeal(missions),
     },
     goalId: session.goalId,
+    held: null,
     hyperdrive: { level: getHyperdriveLevel(streak), streak },
     lessonPlaceholder,
     lessonsComing: lessons.lessonsComing,

@@ -3,6 +3,7 @@ import { type z } from "zod";
 import { type StudyWeek } from "../../progress/_utils/load-study-week";
 import { getAlternativeStudyBlockPosition } from "../alternative-study-block";
 import { type studyBlockSchema } from "../block-view-contract";
+import { type HeldStart } from "../completion-queue-contract";
 import { getNextBlock, hasOnlySkippedBlocks, isDayBlock } from "../day-blocks";
 import { type DayState, withDayState } from "../day-state";
 import { type ExtraTime } from "../extra-time";
@@ -111,6 +112,7 @@ export type StudySessionView = {
   lessonsToPrepare: boolean;
   fullMeal: { bonus: number; earned: boolean; ready: boolean };
   goalId: string | null;
+  held: HeldStart | null;
   /** Right answers in a row on new or due material. */
   hyperdrive: { level: number; streak: number };
   id: string;

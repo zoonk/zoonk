@@ -314,10 +314,8 @@ enum PlanChangeEffect {
             "A plan change's consequence: the weekly mock exams move; the argument is a weekday"
         )
         : String(
-          localized: "Your weekly challenge will be on \(day).", table: "Plan",
-          comment:
-            "A plan change's consequence: the weekly challenge moves; the argument is a weekday"
-        ),
+          localized: "The Trickster will be on \(day).", table: "Plan",
+          comment: "{day} is a weekday, like \"Monday\"."),
       whole: true)
   }
 
@@ -481,8 +479,8 @@ enum PlanChangeEffect {
             localized: "Mock exams", table: "Plan",
             comment: "A row of a plan change's details: the weekday of the weekly mock exams")
           : String(
-            localized: "Weekly challenge", table: "Plan",
-            comment: "A row of a plan change's details: the weekday of the weekly challenge"),
+            localized: "The Trickster", table: "Plan",
+            comment: "The challenge that closes a phase, named after its character, the Trickster"),
         before: planWeekdayName(weekly.before).labelCased(),
         after: planWeekdayName(weekly.after).labelCased())
     }

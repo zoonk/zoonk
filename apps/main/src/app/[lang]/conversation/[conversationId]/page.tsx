@@ -2,6 +2,7 @@ import { AuthGateScreen } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
+import { StoryHostView } from "@/components/session/story-host-view";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { withQuery } from "@/lib/with-query";
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
@@ -56,12 +57,14 @@ async function ConversationContent({ params, searchParams }: Props) {
 
   return (
     <MainLearnProvider>
-      <ConversationClient
-        buddy={buddy}
-        conversation={result.conversation}
-        fromExam={query.from === "exam"}
-        fromMock={uuidSchema().safeParse(query.mock).data ?? null}
-      />
+      <StoryHostView>
+        <ConversationClient
+          buddy={buddy}
+          conversation={result.conversation}
+          fromExam={query.from === "exam"}
+          fromMock={uuidSchema().safeParse(query.mock).data ?? null}
+        />
+      </StoryHostView>
     </MainLearnProvider>
   );
 }

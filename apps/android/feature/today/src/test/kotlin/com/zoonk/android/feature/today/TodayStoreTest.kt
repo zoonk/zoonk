@@ -113,11 +113,6 @@ class TodayStoreTest {
                 goalId: UUID,
             ): com.zoonk.api.models.LanguageToday = error("Not used")
 
-            override suspend fun resumePreview(
-                session: AuthenticatedSession,
-                goalId: UUID,
-            ) = false
-
             override suspend fun resume(
                 session: AuthenticatedSession,
                 goalId: UUID,

@@ -6,10 +6,23 @@
   "limit_create_account": "7d45395b5f556859325a2af008306f06cb1b2545d20f5adf25834cabafa9c813",
   "limit_explanations_day": "f4b4d5c936d99039f17790cb2639970491bffe0d3f05cf83235afe53e83e2039",
   "limit_explanations_used": "aa619598329d097fd94acfd82c71d0295650a7e078a725a3087cfa4f3959b9cb",
+  "limit_free_lessons": "a913831737a3c7bb14bd944326222e52af8f2c3e7924fb642a91c98e3ee79bad",
   "limit_goals_used": "20a9eece764e65da567ee37fcebc94530e5894ac8148d792df147b695f380f49",
   "limit_help_day": "64a408765d530ecd3e5f3ec698d72d4004fcc02b95aed5c7dfb6bae45e642f5e",
   "limit_help_guest": "9c0f1a7e1f99a863fb8c7ef339de8250f54296f2c2ed2e4c6878c2a3bbece1c2",
   "limit_help_used": "a1718ce0dcf4ac0230a34a19f50bd5f21b76537c097cde0aa92514f22b0726cb",
+  "limit_label_call_time": "765b55954e8a78708884ad7f9fda33d52f57e3ce290c9612622c16d38fe18314",
+  "limit_label_early_lessons": "8d94264fbdb331fbcfa2cc368ed49543ad044734a7d4c07d764fe463b05ba8d1",
+  "limit_label_explanations": "5a985cd32cd718de19e829811f3040ef8d1b6613d756e1148f2854047fbec2c8",
+  "limit_label_limit": "b021ca5273081e3b6ccd1596d353ce1f04601558e586e2f6ea840cedf5e42acc",
+  "limit_label_maps": "46be34abb24cf5e822aaa3f957c04bb60d14f922f2b86233c237384060dec1c1",
+  "limit_label_messages": "8d6dd74b964af340e560eabfcafcd7f4d9808dba71ded6ae92621719cb11d84a",
+  "limit_label_new_lessons": "5f431020a212b75285b5a89f2fc09823be25b19089535d00478f8c99e68144a4",
+  "limit_label_questions": "936a9f5b4a75ffa5f829c8ec4283b7e6db4c7cf6d4be919e3dab27638d8dc979",
+  "limit_label_runs": "7d5f41e0eaf6172592c5f03cc10c5a5667ded91df9502917568b85f6090bbebd",
+  "limit_label_uploads": "fc923612912ba4d159cf7b8bb8a6c6a44d9ab7656dc47d860b721c291c26dd1f",
+  "limit_left": "edb5894af3cebb54495554987802927ad8ca7ae9fa01394d68d752fc2ab21627",
+  "limit_left_of_total": "4248961b1e102b3b2c8983816ef1e36b5afc7d7255ce6030028db976ad424464",
   "limit_lesson_ready": "52105243d9c35dc00a81da2ce5b5d2ea1565cd33d9c30c5516628fa95ca80fa1",
   "limit_lessons_day": "c07bea03c7c678bd1abca5479484a19aca1f6e757e871179bc013e0bdd2c0347",
   "limit_lessons_free": "820394a976a12d38d74a7538b20d7aa2646c79e43cb4329da83c8b660dd2a8d8",
@@ -38,6 +51,13 @@
   "limit_questions_day": "e458c5a439f790524a44259f77660c2d1f24347cedc439ea8bedf6e746c9d5fc",
   "limit_questions_used": "8ad748bed5048d78d42447408ea74ad6a621a701921721133036d09bbd7a6dc4",
   "limit_quick_explanations_used": "0bfd2cb50c58900b78ce0de337431641c32a0486c22604850f021a985ce271b8",
+  "limit_readout_later_today": "398283497586e4f5c6af4d21d674fab46069c52c053c5dd642bc568c910e4d5d",
+  "limit_readout_on": "bb114daff362505c9eae509cafd6345b890345064f7cada7befc891a0893bd95",
+  "limit_readout_tomorrow": "62ab576dd4fa94b3b8a2727a2b4a5acfc46aeb968d966899461e9964d3d6dbaf",
+  "limit_readout_when": "8705ba8759a3f84a48df32d64fc896d2559527d07d482eaab52a8a7d0e479b03",
+  "limit_row_back_on": "51b9bad38bcb43b5ab7595c7a17a3d32325cf141d6b26c1abf31877f9af605fd",
+  "limit_row_later_today": "9900ebac950789225eaf136fc454148f15e8be9c478ec952bbbac01c742ae235",
+  "limit_row_tomorrow": "4a8e8643a67f552ff58d693902ae0cec0631c4d2df0a2039a4a7e74a11ce4d84",
   "limit_runs_day": "ae4ff0cef6399e49e10708203a35248bfbad635e445047f83d76eb655b3e9cb1",
   "limit_runs_used": "4c071ddc8ec0345dd23ae60aea9d7cd7ff95ce8cb589698d3f935fd3fb2e6a3a",
   "limit_sentence": "d1f077669c7a7f752de86e3c9818c0adbbdadf0db60a5b339125522bf83343c7",
@@ -118,4 +138,46 @@
     <string name="limit_outlines_day">오늘은 미리 준비된 레슨을 더 이용할 수 없어요</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_used">미리 준비된 레슨을 다 이용했어요</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back tomorrow. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_tomorrow">내일 다시 이용 가능</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: it comes back later the same day. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_later_today">오늘 늦게 다시 이용 가능</string>
+    <!-- On a row that shows something the learner uses ran out, such as their free lessons: the day it comes back, such as “Dec 27”. Beside what ran out, with no sentence around it. -->
+    <string name="limit_row_back_on">%1$s에 다시 이용 가능</string>
+    <!-- Beside what's left of the learner's free lessons, on the screen they plan around them: when more come back. %1$s is "tomorrow" or "later today", drawn big, as in "more tomorrow". -->
+    <string name="limit_readout_when">추가 제공: %1$s</string>
+    <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back tomorrow. -->
+    <string name="limit_readout_tomorrow">내일</string>
+    <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day. -->
+    <string name="limit_readout_later_today">오늘 늦게</string>
+    <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
+    <string name="limit_readout_on">%1$s에 추가 제공</string>
+    <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
+    <string name="limit_left_of_total">전체 %2$s개 중 %1$s개 남음</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_free_lessons">무료 레슨</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_new_lessons">새 레슨</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_messages">메시지</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_explanations">해설</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_questions">문제</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_runs">코드 실행</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_uploads">업로드</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_maps">새 지도</string>
+    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <string name="limit_label_call_time">대화 시간</string>
+    <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
+    <string name="limit_label_early_lessons">미리 여는 레슨</string>
+    <!-- On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back. -->
+    <string name="limit_label_limit">한도 도달</string>
+    <!-- On Today's row of free lessons, beside their cells: how many are left, as in "2 left". -->
+    <plurals name="limit_left">
+        <item quantity="other">%1$s 남음</item>
+    </plurals>
 </resources>

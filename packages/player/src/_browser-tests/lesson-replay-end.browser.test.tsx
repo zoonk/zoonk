@@ -104,6 +104,7 @@ describe("a lesson's end", () => {
     });
 
     await finishLesson();
+    await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(page.getByText("Your plan is ready")).toBeVisible();
 
@@ -113,5 +114,37 @@ describe("a lesson's end", () => {
 
     expect(page.getByRole("link", { name: /^Next lesson/u }).elements()).toHaveLength(0);
     expect(page.getByRole("link", { name: "Back to chapter" }).elements()).toHaveLength(0);
+  });
+
+  it("goes back to the lesson's result after Not now on its only offer", async () => {
+    const lesson = buildLesson([teachingStep("check")]);
+    const local = localAdapters(lesson);
+    const placementOffer = { goalId: "goal-1", kind: "quick" as const };
+
+    renderLessonPlayer({
+      adapters: buildAdapters(lesson, {
+        completeLesson: async (input) => {
+          const outcome = await local.completeLesson(input);
+
+          return outcome.status === "completed"
+            ? { ...outcome, completion: { ...outcome.completion, placementOffer } }
+            : outcome;
+        },
+        startLesson: async () => startedRun({ replay: false }),
+      }),
+      lesson,
+      routes: { ...ROUTES, checkLevel: () => "/level-check" },
+    });
+
+    await finishLesson();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await page.getByRole("button", { name: "Not now" }).click();
+
+    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
+    expect(page.getByRole("link", { name: "Take the test" }).elements()).toHaveLength(0);
+
+    await expect
+      .element(page.getByRole("link", { name: /^Next lesson/u }))
+      .toHaveAttribute("href", "/learn/next");
   });
 });

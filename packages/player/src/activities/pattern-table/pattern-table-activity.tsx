@@ -129,20 +129,24 @@ export function PatternTableActivity(props: PatternTableProps) {
         </SidewaysScroll>
       </div>
 
-      {!isChecked && activeRow && (
-        <div className="flex flex-col gap-2">
-          <ActivityCheckQuestion id={`${labelId}-endings`}>
+      {/* Checked, the endings stay where they were with nothing to press, so the page holds still. */}
+      {activeRow && (
+        <div className="flex flex-col gap-2" inert={isChecked}>
+          <ActivityCheckQuestion className={cn(isChecked && "invisible")} id={`${labelId}-endings`}>
             {t("Which ending does {person} take?", { person: activeRow.label })}
           </ActivityCheckQuestion>
 
           <ActivitySelectGrid
-            className={cn(fields.choices.length > 3 ? "grid-cols-4" : "grid-cols-3")}
+            className={cn(
+              fields.choices.length > 3 ? "grid-cols-4" : "grid-cols-3",
+              isChecked && "opacity-60",
+            )}
             label={t("Endings for {person}", { person: activeRow.label })}
           >
             {fields.choices.map((choice) => (
               <ActivitySelectGridItem
                 className="text-base"
-                isSelected={filled[String(active)] === choice}
+                isSelected={!isChecked && filled[String(active)] === choice}
                 key={choice}
                 onToggle={() => choose(choice)}
               >

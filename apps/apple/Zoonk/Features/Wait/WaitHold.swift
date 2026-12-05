@@ -17,7 +17,6 @@ final class WaitVisit {
   }
 
   let surface: AnalyticsEvent.WarmUpSurface
-  private(set) var guesses = 0
   private(set) var dealt: Dealt?
   /// Ready while the learner plays: they finish the card on show, and no new one is dealt.
   fileprivate(set) var isHolding = false
@@ -69,7 +68,6 @@ final class WaitVisit {
     }
 
     self.dealt = dealt
-    guesses += 1
     isEngaged = true
     UsageAnalytics.track(
       .warmUpAnswered(

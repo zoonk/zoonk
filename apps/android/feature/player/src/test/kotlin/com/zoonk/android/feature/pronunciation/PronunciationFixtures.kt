@@ -8,6 +8,7 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationReviewSentence
 import com.zoonk.api.models.PronunciationReviews
+import com.zoonk.api.models.PronunciationReviewsNextDay
 import com.zoonk.api.models.PronunciationRoundResult
 import com.zoonk.api.models.PronunciationSentencePiece
 import kotlinx.serialization.json.JsonArray
@@ -48,7 +49,8 @@ internal fun sentence(
 internal fun reviews(
     vararg sentences: ReviewSentence,
     language: String = "es",
-) = PronunciationReviews(UUID.fromString(GOAL_ID), language, sentences.toList())
+    nextDay: PronunciationReviewsNextDay? = null,
+) = PronunciationReviews(UUID.fromString(GOAL_ID), language, nextDay, sentences.toList())
 
 internal fun grade(
     isCorrect: Boolean,
@@ -81,7 +83,7 @@ internal val RESULT: PronunciationRoundResult =
     ApiJson.decodeFromString(
         PronunciationRoundResult.serializer(),
         """
-        {"ceremony":null,"certificates":[],"reached":{"energy":80,"level":{"color":"yellow","level":3}},"brainPower":2,"correct":1,"total":1,
+        {"ceremony":null,"certificates":[],"reached":{"energy":80,"level":{"brainPower":3501,"color":"yellow","level":3}},"brainPower":2,"correct":1,"total":1,
          "missionMoment":{"completed":["pronunciation"],"fullMeal":{"bonus":50,"paid":false},"missions":[
           {"kind":"review","status":"done","done":1,"total":1},
           {"kind":"pronunciation","status":"done","done":1,"total":1},

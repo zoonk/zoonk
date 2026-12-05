@@ -196,11 +196,11 @@ describe(getPhaseProgress, () => {
     expect(drawnFirst.activeMs).toBe(10_000);
   });
 
-  it("has nothing running when the run never started", () => {
+  it("stops a run that never started at its first phase, with nothing running", () => {
     const result = progressOf("firstLesson", { failure: "notStarted", status: "failed" });
 
     expect(result.phases.map((phase) => phase.status)).toStrictEqual([
-      "pending",
+      "failed",
       "pending",
       "pending",
     ]);

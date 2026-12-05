@@ -43,7 +43,7 @@ export function toBlockPick({
 function toCheckpointKind(block: MissionFactBlock): MissionKind | null {
   const checkpoint = block.payload.checkpoint;
 
-  if (!checkpoint) {
+  if (!checkpoint || checkpoint.weeklyActivity === "conversation") {
     return null;
   }
 
@@ -51,7 +51,9 @@ function toCheckpointKind(block: MissionFactBlock): MissionKind | null {
     return "mock";
   }
 
-  return checkpoint.kind === "weekly" ? "weeklyChallenge" : "challenge";
+  return checkpoint.kind === "weekly" && !checkpoint.weeklyActivity
+    ? "weeklyChallenge"
+    : "challenge";
 }
 
 export function blockCandidates({

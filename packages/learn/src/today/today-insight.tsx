@@ -12,8 +12,8 @@ import {
   SuggestionActions,
   SuggestionDescription,
   SuggestionHeader,
-  SuggestionOpen,
   SuggestionResult,
+  SuggestionRow,
   SuggestionSaveError,
   SuggestionSheet,
   useMainActionVariant,
@@ -117,14 +117,11 @@ function InsightActions({
   return (
     <SuggestionActions
       main={
-        // A tip's only answer is outline, so Today's own action stays the screen's one filled button.
-        (insight.kind !== "planChange" ||
-          insight.planChange?.status === "applied" ||
-          insight.planChange?.canApply) && (
+        (insight.planChange?.status === "applied" || insight.planChange?.canApply) && (
           <SuggestionAction
             onClick={() => onAnswer("accepted")}
             busy={isPending}
-            variant={choices.dismiss ? mainVariant : "outline"}
+            variant={mainVariant}
           >
             {choices.accept}
           </SuggestionAction>
@@ -154,6 +151,14 @@ function InsightNotice({ insight: opened }: { insight: MemoryInsightView }) {
   const choices = useInsightChoices(insight);
   const failed = state !== null && "failed" in state;
   const result = state && "answer" in state ? answeredText(state.answer) : null;
+  // A tip is read in its row and answered there; only a plan change opens a sheet to show what changes.
+  const answersInRow = insight.kind !== "planChange";
+
+  const gotIt = (
+    <SuggestionAction busy={isPending} onClick={() => answer("accepted")} variant="outline">
+      {choices.accept}
+    </SuggestionAction>
+  );
 
   return (
     <Suggestion
@@ -161,31 +166,21 @@ function InsightNotice({ insight: opened }: { insight: MemoryInsightView }) {
       label={t("From your recent answers")}
       mark={insightMark(insight)}
     >
-      <TodaySuggestionCard>
-        {result ? (
+      {result ? (
+        <TodaySuggestionCard>
           <SuggestionResult>{result}</SuggestionResult>
-        ) : (
-          <>
-            <SuggestionHeader>{t("From your recent answers")}</SuggestionHeader>
-            <SuggestionDescription>{insight.message}</SuggestionDescription>
-            {choices.open ? (
-              <SuggestionActions main={<SuggestionOpen>{choices.open}</SuggestionOpen>} />
-            ) : (
-              <InsightActions
-                choices={choices}
-                insight={insight}
-                isPending={isPending}
-                onAnswer={answer}
-              />
-            )}
-          </>
-        )}
-        {failed && <SuggestionSaveError />}
-      </TodaySuggestionCard>
+          {failed && <SuggestionSaveError />}
+        </TodaySuggestionCard>
+      ) : (
+        <SuggestionRow action={answersInRow ? gotIt : undefined}>{insight.message}</SuggestionRow>
+      )}
 
-      {choices.open && (
+      {answersInRow && failed && <SuggestionSaveError />}
+
+      {!answersInRow && (
         <SuggestionSheet>
           <SuggestionHeader>{t("From your recent answers")}</SuggestionHeader>
+          <SuggestionDescription>{insight.message}</SuggestionDescription>
           {insight.planChange?.status === "proposed" && (
             <PlanEffectDiff
               dateKind={dateKind}

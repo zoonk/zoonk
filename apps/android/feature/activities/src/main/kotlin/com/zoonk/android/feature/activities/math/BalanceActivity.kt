@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +34,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -61,6 +62,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySelectGrid
@@ -68,6 +71,7 @@ import com.zoonk.android.feature.activities.ActivityTile
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
@@ -84,6 +88,7 @@ val balanceRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_math_badge_hands_on, R.drawable.ic_back_hand) },
         canvas = { BalanceActivity(it) },
+        explain = ActivityExplain { BalanceExplain(it) },
     )
 
 private class BalanceObject(
@@ -164,29 +169,41 @@ private fun BlockBalance(
     )
     Equation(left, right, level = tilt == 0.0)
     if (tilt != 0.0 && hint != null) Hint(hint)
-    if (!props.isChecked) {
-        BalanceControls(
-            state = current,
-            unknown = unknown,
-            unit = unit,
-            enabled = !props.isLocked,
-            canUndo = history.isNotEmpty(),
-            splitGroups = if (tilt == 0.0) splitGroups(current) else null,
-            format = format,
-            onMove = move,
-            onUndo = { update(history.lastOrNull() ?: start, history.dropLast(1)) },
-        )
-    }
-    BalanceSteps(
-        steps =
-            fields.steps.mapIndexed { index, step ->
-                val (stepLeft, stepRight) = steps[index]?.let(text) ?: (step.left to step.right)
-                step.move to "$stepLeft = $stepRight"
-            },
-        reached = reached,
-        showAll = props.isChecked,
+    // Checked, the controls stay where they were, disabled, so nothing under them moves.
+    BalanceControls(
+        state = current,
+        unknown = unknown,
+        unit = unit,
+        enabled = !props.isLocked && !props.isChecked,
+        canUndo = history.isNotEmpty(),
+        splitGroups = if (tilt == 0.0) splitGroups(current) else null,
+        format = format,
+        onMove = move,
+        onUndo = { update(history.lastOrNull() ?: start, history.dropLast(1)) },
     )
+    BalanceSteps(balanceStepLines(fields, format), reached = reached, showAll = false)
 }
+
+/** Every move of the worked solution, with the equation it leaves. */
+@Composable
+private fun BalanceExplain(checked: ActivityChecked) {
+    val fields = (checked.content as BalanceContent).value.fields
+    val locale = currentLocale()
+    val lines = balanceStepLines(fields) { formatAmount(it, locale) }
+    BalanceSteps(lines, reached = lines.size, showAll = true)
+}
+
+private fun balanceStepLines(
+    fields: BalanceFields,
+    format: (Double) -> String,
+): List<Pair<String, String>> =
+    fields.steps.map { step ->
+        val equation =
+            parseBalance(step.left, step.right, fields.variable)?.let {
+                "${panText(it.left, fields.variable, format)} = ${panText(it.right, fields.variable, format)}"
+            } ?: "${step.left} = ${step.right}"
+        step.move to equation
+    }
 
 @Composable
 private fun SymbolicBalance(
@@ -198,13 +215,7 @@ private fun SymbolicBalance(
     val text = { state: BalanceState ->
         "${panText(state.left, fields.variable, format)} = ${panText(state.right, fields.variable, format)}"
     }
-    val steps =
-        fields.steps.map { step ->
-            parseBalance(step.left, step.right, fields.variable).let {
-                step.move to
-                    (it?.let(text) ?: "${step.left} = ${step.right}")
-            }
-        }
+    val steps = balanceStepLines(fields, format)
     val answer =
         fields.steps
             .lastOrNull()
@@ -249,7 +260,6 @@ private fun SymbolicBalance(
         }
     }
     hint?.let { Hint(it) }
-    if (props.isChecked) BalanceSteps(steps, reached = steps.size, showAll = true)
 }
 
 @Composable
@@ -554,15 +564,7 @@ private fun DrawScope.drawPan(
 /** Main's `CircleDashed`: a step not reached yet, which a plain circle would make look like a choice. */
 @Composable
 private fun DashedCircle(color: Color) {
-    Canvas(Modifier.size(MARKER)) {
-        val stroke = MARKER_STROKE.toPx()
-        val dash = MARKER_DASH.toPx()
-        drawCircle(
-            color,
-            radius = size.minDimension / 2 - stroke,
-            style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))),
-        )
-    }
+    Box(Modifier.size(MARKER).padding(MARKER_INSET).dashedBorder(MARKER_STROKE, color, CircleShape))
 }
 
 private fun viewTop(frame: BalanceState): Float {
@@ -617,4 +619,4 @@ private const val PLATE_ALPHA = 0.7f
 private val MAX_WIDTH = 384.dp
 private val MARKER = 16.dp
 private val MARKER_STROKE = 1.5.dp
-private val MARKER_DASH = 2.5.dp
+private val MARKER_INSET = 0.75.dp

@@ -62,12 +62,11 @@ import com.zoonk.android.feature.account.accountFailure
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.catalog.toUuidOrNull
-import com.zoonk.android.feature.ceremonies.CertificateCeremony
-import com.zoonk.android.feature.ceremonies.SessionCeremony
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
+import com.zoonk.android.feature.mindmaps.item
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.showAttemptInView
 import com.zoonk.android.feature.player.model.LessonLoad
@@ -87,9 +86,11 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.LocalAnswerPick
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.FeedbackSubmissionContext
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -217,6 +218,7 @@ internal fun PlayingLesson(
                 saved = createSavedStateHandle(),
                 hosted = endSlot != null,
                 runStarting = { id -> runCatching { UUID.fromString(id) }.getOrNull()?.let(app.savedLessons::runStarting) ?: { it } },
+                profile = app.learningProfile,
             )
         }
     VisitOf(viewModel.visit)
@@ -237,8 +239,8 @@ internal fun PlayingLesson(
     val guest = (session as? SessionState.SignedIn)?.isGuest == true
     val tutor =
         remember(identity, suggestions, guest) {
-            LessonTutor(identity, suggestions, canAsk = !guest) { scope, open, offer, onOfferTaken, onOpenChange ->
-                TutorAskButton(scope, app, navigator, open, onOpenChange, suggestions, offer, onOfferTaken)
+            LessonTutor(identity, suggestions, canAsk = !guest) { scope, open, offer, nudged, onOfferTaken, onOpenChange ->
+                TutorAskButton(scope, app, navigator, open, onOpenChange, suggestions, offer, onOfferTaken, nudged = nudged)
             }
         }
 
@@ -268,11 +270,13 @@ internal fun PlayingLesson(
             null
         }
 
+    val soundsOn = profile.value?.soundsEnabled ?: true
     CompositionLocalProvider(
         LocalLessonSpeech provides app.speech,
         LocalCodeSandbox provides app.codeSandbox,
         LocalCodeRuns provides app.codeRuns,
         LocalChallengeTeam provides team,
+        LocalAnswerPick provides rememberPickSound(app.sounds, soundsOn),
     ) {
         val saveReport = rememberSaveFailureReport(app, "lesson-end")
         // Main reports the screen in view from a lesson's menu, and nothing from a host's lesson (an explanation).
@@ -287,18 +291,15 @@ internal fun PlayingLesson(
             navigator,
             endSlot,
             buddy = summary.value?.buddy,
+            freeLessons = { freeLessons(app) },
             onReportSaveFailure = saveReport::open,
-            ceremony = { milestone, onClose -> SessionCeremony(app, milestone, onClose) },
             tutor = tutor,
-            certificatesMoment = { awarded, onClose ->
-                CertificateCeremony(app, awarded, onClose, onSeePlus = { navigator.open(AppRoute.Subscription) }, app.timeSource)
-            },
-            finishedChapter = { FinishedChapterMoment(it, app, navigator::open) },
             bookmark = bookmark,
             blockSkip = if (endSlot == null) lessonBlockSkip(route, app, navigator, viewModel.blockSessionId) else StudyBlockSkipAction(),
             stepReport = stepReport.takeIf { endSlot == null },
+            soundsEnabled = profile.value?.soundsEnabled,
         )
-        LessonSounds(state, enabled = profile.value?.soundsEnabled ?: true)
+        LessonSounds(state, app.sounds, enabled = soundsOn)
     }
 }
 
@@ -469,7 +470,19 @@ private fun WaitingLesson(
         readLesson = resource::refresh,
         goalId = summary.value?.activeGoalId?.toString(),
         blockSkip = blockSkip,
+        buddy = summary.value?.buddy,
+        freeLessons = { freeLessons(app) },
     )
+}
+
+/** How many lessons a free learner starts in 30 days, as the server counts them, for the gate's cells. */
+@Composable
+private fun freeLessons(app: AppContainer): Int? {
+    val allowance by app.subscriptions.allowance.collectShown()
+    return allowance.value
+        ?.item(AllowanceItem.Kind.LESSON_START)
+        ?.rollingLimit
+        ?.toInt()
 }
 
 @Composable

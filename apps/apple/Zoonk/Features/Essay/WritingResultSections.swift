@@ -213,7 +213,8 @@ private struct WritingNextStepSection: View {
         switch step {
         case .done:
           PageHeader(
-            Text("Nothing left to work on", tableName: "Essay", comment: "Full marks"),
+            LocalizedStringResource(
+              "Nothing left to work on", table: "Essay", comment: "Full marks"),
             supporting: Text("Every criterion is complete.", tableName: "Essay"))
         case .limit:
           card(title: limitTitle, text: limitText)
@@ -248,7 +249,7 @@ private struct WritingNextStepSection: View {
     -> some View
   {
     PageHeader(
-      Text(title),
+      title,
       chip: Chip(Text("Next step", tableName: "Essay", comment: "The one thing to work on next")))
 
     VStack(alignment: .leading, spacing: 20) {

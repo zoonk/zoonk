@@ -88,112 +88,6 @@ import kotlinx.datetime.toKotlinLocalDate
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-enum class NumberVariant { Tiles, Stats }
-
-private data class PlanNumber(
-    val label: String,
-    val value: String,
-    val detail: String?,
-    val detailColor: Color? = null,
-    val share: Float? = null,
-    val numeric: Boolean = true,
-    val level: LanguagePlanLevel? = null,
-)
-
-private enum class NumberSheet { Standing, Pace }
-
-/** Main's `@2xl` container: 42rem. */
-private val SIDE_BY_SIDE_NUMBERS = 672.dp
-
-@Composable
-internal fun PlanNumbers(
-    page: PlanPageState,
-    standing: Standing?,
-    variant: NumberVariant,
-    links: PlanLinks,
-    modifier: Modifier = Modifier,
-    onAdjust: (() -> Unit)? = null,
-) {
-    var open by rememberSaveable { mutableStateOf<NumberSheet?>(null) }
-    // A paused goal says so even before its plan has anything to pace.
-    val pace = page.plan.status?.pace ?: Pace.OnTrack.takeIf { page.isPaused }
-    val gap = if (variant == NumberVariant.Tiles) 8.dp else 24.dp
-    if (standing == null && pace == null) return
-
-    val assessment = (page.plan.placementTest as? PlanPlacementTest.PlanPlacementTestLanguageValue)?.value?.result
-    val standingCard: (@Composable (Modifier) -> Unit)? =
-        standing?.let { { cell -> NumberButton(standingNumber(it, assessment), variant, cell) { open = NumberSheet.Standing } } }
-    val paceCard: (@Composable (Modifier) -> Unit)? =
-        pace?.let {
-            { cell ->
-                NumberButton(paceNumber(page, it, timeShownBeside = variant == NumberVariant.Stats), variant, cell) {
-                    open =
-                        NumberSheet.Pace
-                }
-            }
-        }
-
-    // Main's `@2xl/standing`: side by side only where each card's value fits one line in every language.
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        if (maxWidth >= SIDE_BY_SIDE_NUMBERS) {
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                standingCard?.invoke(Modifier.weight(1f))
-                paceCard?.invoke(Modifier.weight(1f))
-            }
-        } else {
-            Column(
-                Modifier.fillMaxWidth(),
-                verticalArrangement =
-                    Arrangement.spacedBy(
-                        if (variant ==
-                            NumberVariant.Tiles
-                        ) {
-                            8.dp
-                        } else {
-                            16.dp
-                        },
-                    ),
-            ) {
-                standingCard?.invoke(Modifier.fillMaxWidth().height(IntrinsicSize.Min))
-                paceCard?.invoke(Modifier.fillMaxWidth().height(IntrinsicSize.Min))
-            }
-        }
-    }
-
-    when (open) {
-        NumberSheet.Standing -> {
-            if (standing == null) return
-            DetailsSheet(standingTitle(standing), onDismiss = { open = null }) {
-                when (standing) {
-                    is Standing.Language -> LanguageDetails(standing, links)
-                    else -> PreparationDetails(standing, links)
-                }
-            }
-        }
-
-        NumberSheet.Pace -> {
-            if (pace != null) {
-                DetailsSheet(stringResource(R.string.plan_your_pace), onDismiss = { open = null }) {
-                    PaceDetails(
-                        page = page,
-                        pace = pace,
-                        links = links,
-                        onAdjust =
-                            onAdjust?.let {
-                                {
-                                    open = null
-                                    it()
-                                }
-                            },
-                    )
-                }
-            }
-        }
-
-        null -> {}
-    }
-}
-
 @Composable
 internal fun standingTitle(standing: Standing) =
     when (standing) {
@@ -213,175 +107,9 @@ internal fun standingTitle(standing: Standing) =
         }
     }
 
-@Composable
-private fun standingNumber(
-    standing: Standing,
-    assessment: LanguageLevelTestPreparingResult? = null,
-): PlanNumber {
-    val locale = currentLocale()
-    return when (standing) {
-        is Standing.Preparation -> {
-            val preparation = standing.progress.preparation
-            val value = preparation?.value ?: 0.0
-            val gain = weekGain(preparation?.weekGain ?: 0.0)
-            PlanNumber(
-                label = stringResource(R.string.plan_preparation),
-                value = formatPercent(value, locale),
-                detail = gain?.text,
-                detailColor = gain?.color,
-                share = value.toFloat(),
-            )
-        }
-
-        is Standing.Progress -> {
-            val share = if (standing.total > 0) min(1f, standing.done.toFloat() / standing.total) else 0f
-            PlanNumber(
-                label = stringResource(R.string.plan_progress),
-                value = formatProgressShare(share.toDouble(), locale),
-                detail = lessonsProgressLine(standing.done, standing.known),
-                share = share,
-            )
-        }
-
-        is Standing.Language -> {
-            val level = standing.progress.level.takeIf { assessment == null }
-            val ranges = assessment?.let { levelRangeFacts(it.ranges).joinToString("\n") }
-            PlanNumber(
-                label = stringResource(R.string.plan_level, languageName(standing.progress.goal.targetLanguage, locale)),
-                value = ranges?.takeIf(String::isNotEmpty) ?: level?.label ?: stringResource(R.string.plan_not_yet),
-                detail = null,
-                numeric = false,
-                level = level,
-            )
-        }
-    }
-}
-
-@Composable
-private fun studiedLessonsLine(
-    done: Long,
-    known: Long,
-): String {
-    val studied = lessonsStudied(done, known)
-    return if (studied == 0L) {
-        stringResource(R.string.plan_no_lessons_studied_yet)
-    } else {
-        pluralStringResource(R.plurals.plan_lessons_studied, studied.toInt(), formatNumber(studied.toDouble(), currentLocale()))
-    }
-}
-
-/**
- * The line under the Plan's progress percent. The percent counts lessons studied and those the learner already knew
- * ([known] counts within [done]), so once there are known ones the line names both.
- */
-@Composable
-private fun lessonsProgressLine(
-    done: Long,
-    known: Long,
-): String {
-    if (known == 0L) return studiedLessonsLine(done, known)
-    val locale = currentLocale()
-    return stringResource(
-        R.string.plan_studied_and_known,
-        formatNumber(lessonsStudied(done, known).toDouble(), locale),
-        formatNumber(known.toDouble(), locale),
-    )
-}
-
-private fun lessonsStudied(
-    done: Long,
-    known: Long,
-): Long = (done - known).coerceAtLeast(0)
-
-/**
- * The tile: the plan's state as its value, and its time a day, the lessons left or what a pause means as its one line. The
- * side column's numbers sit above the plan's details, whose "Daily study time" row already says the time.
- */
-@Composable
-private fun paceNumber(
-    page: PlanPageState,
-    pace: Pace,
-    timeShownBeside: Boolean,
-): PlanNumber {
-    val resting = page.isPaused && pace !is Pace.Finished && pace !is Pace.PastDate && pace !is Pace.ChallengesLeft
-    val value = if (resting) stringResource(R.string.plan_pace_value_paused) else paceText(pace)
-    val detail =
-        when {
-            pace is Pace.PastDate -> {
-                pluralStringResource(R.plurals.plan_lessons_left, pace.lessons, pace.lessons)
-            }
-
-            resting -> {
-                stringResource(R.string.plan_nothing_planned_until_resume)
-            }
-
-            timeShownBeside -> {
-                null
-            }
-
-            pace is Pace.OnTrack || pace is Pace.Ahead || pace is Pace.Behind -> {
-                dailyTimeWords(page, perDay = true)
-            }
-
-            else -> {
-                null
-            }
-        }
-    return PlanNumber(stringResource(R.string.plan_pace), value, detail, numeric = false)
-}
-
-@Composable
-private fun NumberButton(
-    number: PlanNumber,
-    variant: NumberVariant,
-    modifier: Modifier,
-    onOpen: () -> Unit,
-) {
-    val content: @Composable ColumnScope.() -> Unit = {
-        // Main's `NumberButton`: a tile's label, as the aside's, is a section title.
-        Text(number.label, style = MaterialTheme.zoonkType.sectionTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        val style = MaterialTheme.typography.headlineSmall
-        val level = number.level
-        when {
-            level != null -> LevelValue(level.label, level.target, style)
-            number.numeric -> Readout(number.value, style = style)
-            else -> Text(number.value, style = style.copy(fontWeight = FontWeight.SemiBold))
-        }
-        // Main's foot is `self-end`: at the card's bottom, so two cards side by side end their captions level.
-        if (number.share != null || number.detail != null) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom)) {
-                number.share?.let { Meter(it, Modifier.padding(vertical = 2.dp)) }
-                number.detail?.let { MetaLine(it, number.detailColor ?: MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
-        }
-    }
-
-    if (variant == NumberVariant.Tiles) {
-        OutlinedCard(
-            onClick = onOpen,
-            modifier = modifier.fillMaxHeight(),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
-        }
-    } else {
-        Column(
-            modifier =
-                modifier
-                    .fillMaxHeight()
-                    .bleed(LIST_ITEM_INSET)
-                    .bleedVertically(STAT_PADDING)
-                    .clickable(role = Role.Button, onClick = onOpen)
-                    .padding(horizontal = LIST_ITEM_INSET, vertical = STAT_PADDING),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            content = content,
-        )
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DetailsSheet(
+internal fun DetailsSheet(
     title: String,
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
@@ -500,13 +228,7 @@ internal fun LanguageDetails(
     val language = standing.progress
     SkillLevelsCard(language)
     CanDoList(language.canDo)
-    language.speaking?.let { paper ->
-        SpeakingPracticeRow(
-            paper.title,
-            onOpen = links::speaking,
-            modifier = Modifier.bleed(LIST_ITEM_INSET),
-        )
-    }
+    if (language.speaking != null) SpeakingPracticeRow(onOpen = links::speaking, modifier = Modifier.bleed(LIST_ITEM_INSET))
     language.speakingMock?.let { exam ->
         SpeakingMockCard(exam, language.goal.id, language.speakingMockPaused, start = standing.startCall, open = links::open)
     }
@@ -526,10 +248,21 @@ internal fun PreparationDetails(
         }
     val preparation = progress.preparation ?: return
     val forExam = standing is Standing.Preparation
-    val number = standingNumber(standing)
+    val locale = currentLocale()
+    val share =
+        if (lessons == null) {
+            preparation.value
+        } else if (lessons.total > 0) {
+            min(1.0, lessons.done.toDouble() / lessons.total)
+        } else {
+            0.0
+        }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Readout(number.value, style = MaterialTheme.typography.displaySmall)
-        number.share?.let { Meter(it) }
+        Readout(
+            if (lessons == null) formatPercent(share, locale) else formatProgressShare(share, locale),
+            style = MaterialTheme.typography.displaySmall,
+        )
+        Meter(share.toFloat())
     }
     if (forExam) EstimatedScoreBlock(preparation, links.writeNow)
     PreparationParts(preparation, if (forExam) null else lessons)
@@ -782,14 +515,3 @@ private const val MAX_STEPS_SHOWN = 2
 
 /** Core keeps a subject under this share until the learner takes their first test of it. */
 private const val TEST_THRESHOLD = 0.75
-
-/** A stat's touch room past its words, which takes no room in the column (main's `-m-2 p-2`). */
-private val STAT_PADDING = 8.dp
-
-private fun Modifier.bleedVertically(amount: Dp): Modifier =
-    layout { measurable, constraints ->
-        val extra = amount.roundToPx()
-        // The content gets the room it bleeds into, so a height the layout fixed never cuts it.
-        val placeable = measurable.measure(constraints.offset(vertical = extra * 2))
-        layout(placeable.width, (placeable.height - extra * 2).coerceAtLeast(0)) { placeable.place(0, -extra) }
-    }

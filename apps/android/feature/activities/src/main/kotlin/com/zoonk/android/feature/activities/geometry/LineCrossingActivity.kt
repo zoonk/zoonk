@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,10 +45,14 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
+import com.zoonk.android.feature.activities.ActivityChecked
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPlaceHandle
 import com.zoonk.android.feature.activities.ActivityPlaceTrack
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ExplainLine
+import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.PlaceOrientation
 import com.zoonk.android.feature.activities.axisTitle
 import com.zoonk.android.feature.activities.drawPlotAxes
@@ -57,6 +62,7 @@ import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.components.LinearScale
 import com.zoonk.android.ui.components.TICK_LABEL_GAP
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
@@ -76,6 +82,7 @@ val lineCrossingRenderer =
         badge = { ActivityBadge(R.string.activities_geometry_badge_move_curve, R.drawable.ic_swap_horiz) },
         canvas = { LineCrossingActivity(it) },
         showsData = { true },
+        explain = ActivityExplain({ !it.isCorrect }) { LineCrossingExplain(it) },
     )
 
 private typealias LineCrossingFields = PlayableLibraryStepActivityContentLineCrossingFields
@@ -134,7 +141,8 @@ private fun LineCrossingActivity(props: ActivityProps) {
     val showsAnswer = props.isChecked && fields.lines.any { offsetOf(it) != realOffsetOf(it) }
     val numeric = content.check as? NumericCheckValue
     val readsX = numeric?.value?.output == "x"
-    val changes = joinSentences(changeText(fields.yLabel, yChange), changeText(fields.xLabel, xChange))
+    // Each change is a label and a value, not a sentence, so TalkBack pauses between them on a line of its own.
+    val changes = listOf(changeText(fields.yLabel, yChange), changeText(fields.xLabel, xChange)).joinToString("\n")
     val locale = currentLocale()
 
     fun move(
@@ -185,31 +193,49 @@ private fun LineCrossingActivity(props: ActivityProps) {
         )
 
         if (moved) {
-            Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                ChangeRow(fields.yLabel, yChange, isVertical = true)
-                ChangeRow(fields.xLabel, xChange, isVertical = false)
+            FlowRow(
+                Modifier.clearAndSetSemantics {},
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                ChangeRow(fields.yLabel, yChange)
+                ChangeRow(fields.xLabel, xChange)
             }
-        } else if (!props.isChecked) {
-            ActivityCanvasLabel(stringResource(R.string.activities_geometry_line_hint))
+        } else {
+            // Checked, the drag hint keeps its room; the chart draws what happened beside the learner's line.
+            ActivityCanvasLabel(
+                stringResource(
+                    if (axis == PlaceOrientation.Horizontal) {
+                        R.string.activities_geometry_line_hint_sideways
+                    } else {
+                        R.string.activities_geometry_line_hint_up_down
+                    },
+                ),
+                if (props.isChecked) Modifier.reservesRoom() else Modifier,
+            )
+        }
+    }
+}
+
+/** Which line really moved and which way, with what the learner's own move got wrong. */
+@Composable
+private fun LineCrossingExplain(checked: ActivityChecked) {
+    val fields = (checked.content as LineCrossingContent).value.fields
+    val shifted = fields.lines.firstOrNull { it.id == fields.shift.line } ?: return
+    val axis = LineCrossingModel.axis(fields.shift.direction)
+    val realOffset = LineCrossingModel.offset(fields.shift.direction, fields.shift.amount)
+    val answer = checked.answer.curveShift
+    val feedback =
+        when {
+            answer == null -> null
+            answer.curve != fields.shift.line -> fields.feedback.wrongLine
+            answer.direction.name != fields.shift.direction.name -> fields.feedback.wrongDirection
+            else -> null
         }
 
-        if (showsAnswer && shifted != null) {
-            val feedback =
-                when {
-                    content.check !is InteractionCheckValue -> null
-                    movedId != fields.shift.line || !moved -> fields.feedback.wrongLine
-                    LineCrossingModel.direction(movedBy, axis) != fields.shift.direction -> fields.feedback.wrongDirection
-                    else -> null
-                }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    movedText(shifted, realOffset, axis),
-                    color = MaterialTheme.colorScheme.onTertiaryContainer,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                )
-                feedback?.let { RichText(it, style = MaterialTheme.typography.bodyMedium) }
-            }
-        }
+    ExplainLines {
+        val note: (@Composable () -> Unit)? = feedback?.let { text -> @Composable { RichText(text) } }
+        ExplainLine(note = note) { Text(movedText(shifted, realOffset, axis)) }
     }
 }
 
@@ -458,18 +484,17 @@ private fun LineKnob(
     }
 }
 
-/** The chart's x axis reads left to right in every language, so its arrows never mirror. */
+/** Main's change: an axis's value went up or down, as its arrow and its label. */
 @Composable
 private fun ChangeRow(
     axisLabel: String,
     change: Change,
-    isVertical: Boolean,
 ) {
     val icon =
         when (change) {
             Change.Same -> R.drawable.ic_remove
-            Change.Up -> if (isVertical) R.drawable.ic_arrow_upward else R.drawable.ic_east
-            Change.Down -> if (isVertical) R.drawable.ic_arrow_downward else R.drawable.ic_west
+            Change.Up -> R.drawable.ic_arrow_upward
+            Change.Down -> R.drawable.ic_arrow_downward
         }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp))
@@ -484,9 +509,9 @@ private fun changeText(
 ): String =
     stringResource(
         when (change) {
-            Change.Down -> R.string.activities_geometry_line_goes_down
-            Change.Same -> R.string.activities_geometry_line_stays
-            Change.Up -> R.string.activities_geometry_line_goes_up
+            Change.Down -> R.string.activities_geometry_line_axis_down
+            Change.Same -> R.string.activities_geometry_line_axis_same
+            Change.Up -> R.string.activities_geometry_line_axis_up
         },
         axisLabel,
     )

@@ -2,6 +2,8 @@ package com.zoonk.android.ui.components
 
 import android.content.res.Configuration
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,12 +32,17 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
@@ -61,10 +68,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
+import kotlinx.coroutines.launch
 import kotlin.math.max
 
 /** A question's options, read by TalkBack as one group of choices. */
@@ -108,18 +118,33 @@ fun AnswerOption(
     content: @Composable () -> Unit,
 ) {
     val tone = answerTone(picked, result)
+    val picks = LocalAnswerPick.current
+    val press = {
+        picks()
+        onClick()
+    }
     val shape = RoundedCornerShape(ZoonkRadius.option)
-    // Once checked a number key does nothing, so its room shows the verdict's mark and the words stay put, as main's
-    // does; a locked option without one hides its key.
+    val arrives = LocalAnswerArrives.current && result != null
+    val dip = missDip(result == AnswerResult.Wrong && picked)
+    val drawn = remember { Animatable(1f) }
+    LaunchedEffect(result) {
+        if (!arrives) return@LaunchedEffect
+        drawn.snapTo(0f)
+        drawn.animateTo(1f, tween(ZoonkMotion.BASE_MILLIS, easing = ZoonkMotion.EaseOut))
+    }
+    // Once checked a number key does nothing: its room stays so the words stay put, and shows the verdict only on an option
+    // without a pick mark to hold it; a locked option hides its key.
     val key =
         if (glyph != null) {
             AnswerKey.Visible
         } else {
             answerKey(LocalConfiguration.current.keyboard, result != null || !enabled, tag != null, keyed = LocalOptionKeys.current)
         }
-    val keyGlyph = result?.let { painterResource(it.glyph()) } ?: glyph
+    val verdictGlyph = result?.let { painterResource(it.glyph()) }
     val several = role == Role.Checkbox
     val marked = several || role == Role.RadioButton
+    // A checked option with a pick mark shows its verdict in the mark's place, so the key's room stays empty.
+    val keyGlyph = if (marked) glyph else verdictGlyph ?: glyph
     val interactions = remember { MutableInteractionSource() }
     val indication = LocalIndication.current
     val inputModes = LocalInputModeManager.current
@@ -133,7 +158,10 @@ fun AnswerOption(
         modifier =
             modifier
                 .keptWhole()
-                .fillMaxWidth()
+                .graphicsLayer {
+                    scaleX = dip()
+                    scaleY = dip()
+                }.fillMaxWidth()
                 .clip(shape)
                 .background(tone.container)
                 .border(tone.border, shape)
@@ -144,20 +172,20 @@ fun AnswerOption(
                         }
 
                         Role.Button -> {
-                            Modifier.clickable(enabled = enabled, role = role, onClick = onClick)
+                            Modifier.clickable(enabled = enabled, role = role, onClick = press)
                         }
 
                         else -> {
                             val pick =
                                 if (several) {
-                                    Modifier.toggleable(picked, interactions, indication, enabled, role) { onClick() }
+                                    Modifier.toggleable(picked, interactions, indication, enabled, role) { press() }
                                 } else {
-                                    Modifier.selectable(picked, interactions, indication, enabled, role, onClick)
+                                    Modifier.selectable(picked, interactions, indication, enabled, role, onClick = press)
                                 }
                             if (keepsEnter) {
                                 pick
                             } else {
-                                Modifier.passingEnter(enabled, interactions, inputModes::inputMode, onClick).then(pick)
+                                Modifier.passingEnter(enabled, interactions, inputModes::inputMode, press).then(pick)
                             }
                         }
                     },
@@ -174,7 +202,8 @@ fun AnswerOption(
                     OptionKey(
                         marker,
                         picked && result == null && !marked,
-                        (if (key == AnswerKey.Visible || result != null) Modifier else Modifier.reservesRoom())
+                        (if (key == AnswerKey.Visible || keyGlyph != null) Modifier else Modifier.reservesRoom())
+                            .drawnIn { drawn.value }
                             .then(
                                 if (stacked) {
                                     Modifier.background(
@@ -189,7 +218,15 @@ fun AnswerOption(
                     )
                 }
             },
-        mark = if (marked) ({ AnswerMark(picked, several, optionStyle, onPicture = stacked) }) else null,
+        mark =
+            if (marked) {
+                {
+                    val verdict = verdictGlyph
+                    AnswerMark(picked, several, optionStyle, onPicture = stacked, verdict) { drawn.value }
+                }
+            } else {
+                null
+            },
         stacked = stacked,
         readingContent = readingContent?.let { reading -> { ProvideTextStyle(optionStyle, reading) } },
         onReadingOverflow = onReadingOverflow,
@@ -216,7 +253,8 @@ private fun Modifier.passingEnter(
 
 /**
  * A pick at an option's end, as the app's choice lists end theirs: a radio where one answer counts, a checkbox where
- * several do, empty until picked and filled after, verdict included. The option is the control, so TalkBack hears it
+ * several do, empty until picked and filled after. A checked option's [verdict] (✓, ✗) takes its
+ * place, so the check is marked on the answer (main's `PickMark`). The option is the control, so TalkBack hears it
  * once. Beside words it's one [line] of them tall, so it centers on their first line; on a picture, a disc of the
  * surface keeps it clear over any image.
  */
@@ -226,6 +264,8 @@ private fun AnswerMark(
     several: Boolean,
     line: TextStyle,
     onPicture: Boolean,
+    verdict: Painter?,
+    drawn: () -> Float,
 ) {
     Box(
         Modifier
@@ -234,7 +274,9 @@ private fun AnswerMark(
         contentAlignment = Alignment.Center,
     ) {
         if (!onPicture) Text(" ", style = line)
-        if (several) {
+        if (verdict != null) {
+            Icon(verdict, contentDescription = null, modifier = Modifier.drawnIn(drawn).size(16.dp), tint = LocalContentColor.current)
+        } else if (several) {
             Checkbox(checked = picked, onCheckedChange = null, modifier = Modifier.controlInk(vertically = true))
         } else {
             RadioButton(selected = picked, onClick = null, modifier = Modifier.controlInk(vertically = true))
@@ -482,3 +524,40 @@ private val MARK_DISC = 28.dp
 
 /** How far words on a stacked card's picture keep from its top, clear of the key and the mark. */
 val StackedCornerClearance = STACKED_CORNER_INSET + MARK_DISC + STACKED_CORNER_INSET
+
+/**
+ * For the verdict a press just earned: its mark draws in and a wrong pick gives once under it, a press's size, never a shake.
+ * A verdict shown again, as on a screen the learner goes back to, is still.
+ */
+val LocalAnswerArrives = staticCompositionLocalOf { false }
+
+/** What a press on an answer plays, where its screen has a sound for it (a lesson's pick), and nothing elsewhere. */
+val LocalAnswerPick = staticCompositionLocalOf<() -> Unit> { {} }
+
+/**
+ * Main's `animate-dip`: a missed answer (a wrong pick, a wrong blank) gives once, a press's size, as its verdict arrives
+ * ([LocalAnswerArrives]); read the scale it returns in a layer. Shown again, it stays still.
+ */
+@Composable
+fun missDip(missed: Boolean): () -> Float {
+    val arrives = LocalAnswerArrives.current
+    val dip = remember { Animatable(1f) }
+    LaunchedEffect(missed) {
+        if (!arrives || !missed) return@LaunchedEffect
+        dip.animateTo(DIP_SCALE, tween(ZoonkMotion.BASE_MILLIS * 2 / 5, easing = ZoonkMotion.EaseOut))
+        dip.animateTo(1f, tween(ZoonkMotion.BASE_MILLIS * 3 / 5, easing = ZoonkMotion.EaseOut))
+    }
+    return { dip.value }
+}
+
+private const val DIP_SCALE = 0.98f
+
+private fun Modifier.drawnIn(progress: () -> Float): Modifier =
+    drawWithContent {
+        val shown = size.width * progress()
+        if (layoutDirection == LayoutDirection.Ltr) {
+            clipRect(right = shown) { this@drawWithContent.drawContent() }
+        } else {
+            clipRect(left = size.width - shown) { this@drawWithContent.drawContent() }
+        }
+    }

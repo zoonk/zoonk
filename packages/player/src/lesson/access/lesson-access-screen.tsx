@@ -1,15 +1,20 @@
 "use client";
 
+import { isRollingCap } from "@zoonk/learn/_components/comes-back-words";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   type LessonLimit,
   useFreeLessonReady,
   useLessonLimitWords,
 } from "@zoonk/learn/_components/help-limit-notice";
+import { LessonAllowance } from "@zoonk/learn/_components/lesson-allowance";
+import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
+import { TitleBuddy } from "@zoonk/learn/today/today-at-rest";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { CircleAlertIcon, HourglassIcon, SparklesIcon, UserRoundPlusIcon } from "lucide-react";
+import { CircleAlertIcon, HourglassIcon, UserRoundPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect } from "react";
+import { PlayerContentFrame } from "../../components/step-layouts";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonRunRefusal } from "../lesson-player-types";
 import { AccessLayout, LessonSlowDown } from "./lesson-slow-down";
@@ -33,71 +38,94 @@ function useStillFreeLine(limit: ReachedLimit): string {
   return `${t("You can still review and practice your mistakes.")} ${line}`;
 }
 
-function FreeLessonActions({ children }: { children: React.ReactNode }) {
+/** The free way on beside the gate's main action: the mistakes, which need no new lesson. */
+function PracticeMistakesLink() {
   const t = useExtracted();
   const { linkComponent: LinkComponent, routes } = useLessonPlayerConfig();
 
   return (
-    <div className="flex w-full flex-col items-center gap-2 *:first:w-full lg:w-auto">
-      {children}
-      <LinkComponent className={buttonVariants({ variant: "ghost" })} href={routes.mistakes}>
-        {t({
-          description: "Opens practice on the mistakes that are ready to fix.",
-          id: "practiceMistakesAction",
-          message: "Practice mistakes",
-        })}
-      </LinkComponent>
-    </div>
+    <LinkComponent
+      className={buttonVariants({ size: "xl", variant: "outline" })}
+      href={routes.mistakes}
+    >
+      {t({
+        description: "Opens practice on the mistakes that are ready to fix.",
+        id: "practiceMistakesAction",
+        message: "Practice mistakes",
+      })}
+    </LinkComponent>
   );
 }
 
-/** Once the next free lesson opens, the gate offers to start it; the server decides again. */
-function FreeLessonReady({ title }: { title: string }) {
-  const t = useExtracted();
-  const { actions } = useLessonPlayer();
+/**
+ * The free lessons' gate: the buddy asleep over what ran out, the lessons left as cells with the
+ * day more come back, and the bar's two ways on. Once the next lesson is back the buddy wakes and
+ * the cells go, since none of them says what's open now.
+ */
+function FreeLessonsLayout({
+  action,
+  limit,
+  ready,
+  title,
+  total,
+}: {
+  action: React.ReactNode;
+  limit: ReachedLimit;
+  ready: boolean;
+  title: string;
+  total: number | null;
+}) {
+  const { buddy } = useLessonPlayerConfig();
 
   return (
-    <AccessLayout
-      actions={
-        <FreeLessonActions>
-          <EnterButton onClick={actions.retryStart}>{t("Start")}</EnterButton>
-        </FreeLessonActions>
-      }
-      icon={<SparklesIcon aria-hidden="true" />}
-      title={title}
-    />
+    <>
+      <PlayerContentFrame
+        className="flex flex-1 flex-col gap-6 pt-4 pb-8"
+        data-slot="lesson-access"
+      >
+        <div className="flex flex-col" role="status">
+          <TitleBuddy buddy={buddy ?? null} sleeping={!ready} />
+          <h2 className="text-title">{title}</h2>
+        </div>
+
+        {isRollingCap(limit) && !ready && total !== null && (
+          <LessonAllowance allowance={{ left: 0, total }} limit={limit} />
+        )}
+      </PlayerContentFrame>
+
+      <TaskActionBar data-slot="lesson-access-bar">
+        <TaskActions>
+          <PracticeMistakesLink />
+          {action}
+        </TaskActions>
+      </TaskActionBar>
+    </>
   );
 }
 
 /** The gate: what a free learner reads when a new lesson needs a subscription. */
-function SubscribeGateScreen({ limit }: { limit: ReachedLimit }) {
+function SubscribeGateScreen({ limit, total }: { limit: ReachedLimit; total: number | null }) {
   const t = useExtracted();
   const { title = "" } = useLessonLimitWords(limit);
-  const description = useStillFreeLine(limit);
   const ready = useFreeLessonReady(limit);
+  const { actions } = useLessonPlayer();
   const { linkComponent: LinkComponent, routes, track } = useLessonPlayerConfig();
 
   useEffect(() => {
     track({ name: "Subscription Gate Shown" });
   }, [track]);
 
-  if (ready) {
-    return <FreeLessonReady title={title} />;
-  }
+  // Once the next free lesson opens, the gate offers to start it; the server decides again.
+  const action = ready ? (
+    <EnterButton onClick={actions.retryStart}>{t("Start")}</EnterButton>
+  ) : (
+    <EnterLink href={routes.upgrade} link={LinkComponent}>
+      {t("Subscribe")}
+    </EnterLink>
+  );
 
   return (
-    <AccessLayout
-      actions={
-        <FreeLessonActions>
-          <EnterLink href={routes.upgrade} link={LinkComponent}>
-            {t("Subscribe")}
-          </EnterLink>
-        </FreeLessonActions>
-      }
-      description={description}
-      icon={<SparklesIcon aria-hidden="true" />}
-      title={title}
-    />
+    <FreeLessonsLayout action={action} limit={limit} ready={ready} title={title} total={total} />
   );
 }
 
@@ -145,13 +173,23 @@ function GuestLimitReached({ limit }: { limit: ReachedLimit }) {
   );
 }
 
-function LimitReached({ limit }: { limit: ReachedLimit }) {
+type LimitRefusal = Extract<LessonRunRefusal, { reason: "limitReached" }>;
+
+function LimitReached({ refusal }: { refusal: LimitRefusal }) {
+  if ("period" in refusal) {
+    const { reason: _reason, total, ...limit } = refusal;
+    return <SubscribeGateScreen limit={{ ...limit, status: "limitReached" }} total={total} />;
+  }
+
+  const { reason: _reason, ...rest } = refusal;
+  const limit: ReachedLimit = { ...rest, status: "limitReached" };
+
   if (limit.tier === "guest") {
     return <GuestLimitReached limit={limit} />;
   }
 
   return limit.tier === "free" ? (
-    <SubscribeGateScreen limit={limit} />
+    <SubscribeGateScreen limit={limit} total={null} />
   ) : (
     <SubscriberLimitReached limit={limit} />
   );
@@ -212,8 +250,7 @@ export function LessonAccessScreen({ refusal }: { refusal: LessonRunRefusal }) {
   }
 
   if (refusal.reason === "limitReached") {
-    const { reason: _reason, ...limit } = refusal;
-    return <LimitReached limit={{ ...limit, status: "limitReached" }} />;
+    return <LimitReached refusal={refusal} />;
   }
 
   return <Unavailable refusal={refusal} />;

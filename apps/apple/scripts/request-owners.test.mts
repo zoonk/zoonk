@@ -20,10 +20,8 @@ const OWNERS: Record<string, string> = {
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
     "Audio calibration on the device, not a request.",
   "Features/Buddy/BuddyEditor.swift: saving": "The glasses' own sheet: closing it is leaving.",
-  "Features/Buddy/BuddyScreen.swift: missionTap, saving":
+  "Features/Buddy/BuddyScreen.swift: saving":
     "Zu's page, which holds its PaneBeside: above the day's pane.",
-  "Features/Certificates/CertificateCeremony.swift: nameSave":
-    "The certificate moment, which holds its PaneSplit.",
   "Features/Certificates/CertificateScreen.swift: nameSave, printing":
     "A certificate's page has no split.",
   "Features/Courses/CatalogStartActions.swift: goalSwitch":
@@ -39,7 +37,7 @@ const OWNERS: Record<string, string> = {
   "Features/FocusTest/FocusTestFlow.swift: tasks": "The focus test has no split.",
   "Features/GoalContent/ChapterScreen.swift: practicing":
     "The chapter page, which holds its PaneSplit.",
-  "Features/GoalContent/LanguageUnitScreen.swift: callSetup.start":
+  "Features/GoalContent/LanguageUnitScreen.swift: callSetup.start, practicing":
     "The unit page, which holds its PaneSplit.",
   "Features/GoalContent/SubjectScreen.swift: restoring":
     "The subject page, which holds its PaneSplit; the notice drawn in a pane only borrows it.",
@@ -84,6 +82,8 @@ const OWNERS: Record<string, string> = {
     "The mock schedule sheet owns the request from opening to dismissal.",
   "Features/Practice/Challenge/MockScheduleSheet.swift: request #2":
     "Today shows the undo for this change; leaving its notice ends the request feedback.",
+  "Features/Practice/Checkpoint/CheckpointScreen.swift: stopping":
+    "The checkpoint's screen, above the duel's stage; closing it is leaving the duel.",
   "Features/Practice/Mistakes/MistakePracticeScreen.swift: again":
     "Mistake practice is a task with no split; closing it is leaving the run.",
   "Features/Practice/Mistakes/MistakesScreen.swift: lesson":
@@ -97,9 +97,13 @@ const OWNERS: Record<string, string> = {
   "Features/Search/SearchScreen.swift: goalSwitch": "Search, which holds its PaneSplit.",
   "Features/Session/SessionScreen.swift: action":
     "The next stop, above the split NextStopWait draws.",
+  "Features/Session/SessionScreen.swift: opening":
+    "The story after a block, which has no split: it leaves as the story closes.",
   "Features/Session/SessionScreen.swift: playback": "The session's screen, which has no split.",
   "Features/Session/SessionSummaryView.swift: action, visit":
     "The session's summary owns the visit and its study actions, above its PaneSplit.",
+  "Features/Session/Story/Story.swift: wearing":
+    "The story owns the glasses choice above the beat's layout.",
   "Features/Settings/MemoryView.swift: changes":
     "Memory, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PreferencesView.swift: buddySave, homeSave, soundsSave":
@@ -132,7 +136,7 @@ const OWNERS: Record<string, string> = {
     "A pronunciation round's recording; the round view has no split.",
   "Features/Voice/Speaking/SpeakingScreen.swift: start":
     "The speaking paper, which holds its PaneSplit.",
-  "Navigation/MakeRoomSheet.swift: start": "A sheet the router presents.",
+  "Navigation/MakeRoomSheet.swift: request": "A sheet the router presents.",
 };
 
 /**

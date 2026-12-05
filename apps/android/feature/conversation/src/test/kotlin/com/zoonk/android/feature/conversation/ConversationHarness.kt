@@ -98,23 +98,11 @@ internal class ConversationHarness {
             )
         }
 
-    /** Stand-ins for L3's ceremony and day's moment, which read the learner's buddy from the app. */
-    val moments =
-        CallMoments(
-            ceremony = { milestone, onClose ->
-                Column {
-                    Text("Ceremony: ${milestone.key}")
-                    TextButton(onClick = onClose) { Text("Close ceremony") }
-                }
-            },
-            dayMoment = { Text("Day moment") },
-        )
-
     @Composable
     fun Conversation(
         conversationId: UUID = id,
         startWith: Boolean? = null,
-    ) = ConversationContent(model(conversationId), speech, exits, moments, startWith)
+    ) = ConversationContent(model(conversationId), speech, exits, startWith)
 
     fun show(
         compose: ComposeContentTestRule,

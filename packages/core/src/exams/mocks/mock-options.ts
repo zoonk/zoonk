@@ -172,6 +172,26 @@ export function listMockOptions({
   );
 }
 
+export function nameOptionAreas({
+  goalAreas,
+  options,
+  structure,
+}: {
+  goalAreas: readonly string[];
+  options: readonly MockOption[];
+  structure: ExamStructure | null;
+}): MockOption[] {
+  const planNames = Map.groupBy(goalAreas, (area) => findAreaSubject({ area, structure })?.name);
+
+  const nameOf = (name: string) => {
+    const subject = structure?.subjects.find((candidate) => candidate.name === name);
+    const matching = planNames.get(name) ?? [];
+    return (matching.length === 1 ? matching[0] : undefined) ?? subject?.shortName ?? name;
+  };
+
+  return options.map((option) => ({ ...option, areas: option.areas.map((name) => nameOf(name)) }));
+}
+
 export function findMockOption({
   options,
   shape,

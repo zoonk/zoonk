@@ -60,7 +60,6 @@
   "conversation_goal_not_yet": "a4bd66508867a16a34feae470048b20ceb670750e1bf65ccfa52413e6fd16203",
   "conversation_goals": "f75ca96c94c6bc2a9cb89f1de5776c4e8637db9ee420959c5678c2b72b4c6042",
   "conversation_goals_met": "1458db12176b95e20d90f723f72fd2b0eeb2a3b3b07553bdc32ae4d6ce2d3814",
-  "conversation_goals_tile": "288e44f02a7730f7bd8a4e7b89d9c661009c3d7c2cdf92f303ebc7f3be05cdd9",
   "conversation_help": "336bf6a36f9301e0f6395751d2bfc2c27606f19891b6a472d264250041b18344",
   "conversation_ielts_mock": "2fd80213b35bc3c5fdba4335c03a0d4683f0c677e00d5104d38140e2f99a5184",
   "conversation_in_progress": "98aaf8ee40602955042c71104e6da1f2b5c9882d5a618ccb631525ac589b6efb",
@@ -114,14 +113,19 @@
   "conversation_role_examiner_label": "1b51747c3a403b885a83a3f2ecb59256200c4ddffc000fd3393a1ff71a62ca90",
   "conversation_role_partner": "423cfc9cccc454b8afcff823bf398005399d4b24b276fbc0f8299e9194cb627f",
   "conversation_role_partner_label": "264d3b5e567c23f8d166ad8717f3d58f46e0886f81158992c192708718f0fba2",
+  "conversation_row_paused": "5447a46796978865556b18d3fa8e5fd30ebbc01b0230d27ebad4640e1a3a8c31",
   "conversation_said_well": "0fec2196b7420820c30c8aa959a103eb233a52f80c8925d1fd3def9312f12893",
   "conversation_save_failed": "c10beb46ea22e0aa527385ce6f3e8ef97155bda73e480b9b31002674707979ba",
   "conversation_saying_goodbye": "a563724c11fc025b4f2e61caeaddb9e1fcb34c1b58603fc9412376ecada208cc",
   "conversation_scroll_to_latest": "ea9beaff3d50aede8da4982a3763da6d715ae0d73015a73843fa2e88052aa238",
   "conversation_send": "3ac2512b5ff404b943a999e5aa0cc370bd9ec590ea25a01a13a434af0e87df34",
   "conversation_sound_note": "eda6d46749f2b928c28d84c63f2614fc2015aa4bb780b721ad12eb38ca5c6078",
+  "conversation_star_earned": "96d8583e7f5c3dc8dfe7baf6d8bc96074eb403a871e81d9cd2f857563f96feea",
+  "conversation_star_finished": "4b652d8aba6e8468258e2e7411561f876f1bc2e45f4eac56e9510153ad3f928a",
+  "conversation_star_goals": "c649ede63ea0a140d87027aba0c84c7f34d92b56094a1f5f1871fdf351c165f5",
+  "conversation_star_no_help": "e3f3938c2eaddd1790723d5511bfb2f42e78cf91727ead1812659da2d11a35c5",
+  "conversation_star_not_earned": "4dbfab022dd696b7d55b4878076f96d2cdebad24de7064e8b4b14f1e10ce2b98",
   "conversation_stars": "7cd748ac93e056d31326dff13d6329b4e9139a464fc1f297df438dd9307aae85",
-  "conversation_stars_rule": "7582c0e18ed5077ab5cb62d15558fd7bd73ca1792d735b9a50f43bd1f0eec2a3",
   "conversation_start": "2d7b808bc6af3be4f140151a56421ff6240b64f1b1011ca516c041c4dd1d0447",
   "conversation_start_failed": "7b0827cab0ab01df94bdfa3d0cc848b3784bd579c8018edaa81d52fa356f374a",
   "conversation_start_preparing": "e41558c2eedcae147e1304b6b5cc2bca4e1bdc0c60ee264e5ad93ffa11035429",
@@ -144,6 +148,7 @@
   "conversation_type_reply_hint": "119addb1ffbd281856891c2c58e327049d9eb39307c2042b0bc9e3367b774fa8",
   "conversation_typed_note": "d7b11eed77bbe3d89e06ea81cfc86a5f033644e9c333ca67c4d04e9fea8d745e",
   "conversation_unit_challenge": "7f60c6376560b57e6878271d692d64ba68467b56491fe6d90f796293e2d2adf1",
+  "conversation_weekly": "45f4d13c61e9d962072e062a5ff37a6a48887abda9f9f98c6ae549d52fbba3b2",
   "conversation_went_well": "743a64ca444c66528a594c0b1a2737d43099c7968547ada067ed3109107d5b0e",
   "conversation_words_to_practice": "bab8e7c0b258a0b6f066fd248a9f503fcd95813a043d92800c924d6b39f7793c",
   "conversation_work_on_first": "b7de1a4b9f5facb12a809474529da2bc816858ff7c5626ac9b6d5f695dfe9294",
@@ -245,6 +250,8 @@
     <string name="conversation_taken_over">Terminó cuando iniciaste otra llamada.</string>
     <string name="conversation_ended">Inicia una nueva llamada para seguir practicando.</string>
     <string name="conversation_paused_title">Las llamadas están en pausa</string>
+    <!-- On a row whose calls can't start right now because calls are paused. -->
+    <string name="conversation_row_paused">En pausa</string>
     <string name="conversation_paused">En este momento les pasa a todos. Inténtalo de nuevo más tarde.</string>
     <string name="conversation_in_progress_title">Tienes otra llamada en curso</string>
     <string name="conversation_in_progress">Esa llamada está abierta en otro dispositivo o en tu navegador. Si inicias esta, terminará sin comentarios.</string>
@@ -269,10 +276,20 @@
     </plurals>
     <string name="conversation_challenge_passed">Desafío superado</string>
     <string name="conversation_not_this_time">Esta vez no</string>
-    <string name="conversation_goals_tile">Objetivos</string>
     <string name="conversation_brain_power">Poder Mental</string>
+    <!-- Under the first of a call's three stars: finishing the call earns it. -->
+    <string name="conversation_star_finished">Completado</string>
+    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
+    <string name="conversation_star_goals">%1$s de %2$s objetivos</string>
+    <!-- Under the star a call earns when the learner didn't use Help. -->
+    <string name="conversation_star_no_help">Sin ayuda</string>
+    <!-- Said by TalkBack after a star's label: the learner has that star. -->
+    <string name="conversation_star_earned">Obtenido</string>
+    <!-- Said by TalkBack after a star's label: the learner doesn't have that star. -->
+    <string name="conversation_star_not_earned">No obtenida</string>
+    <!-- A week's live voice call in the language being learned, a lesson with no pass mark. -->
+    <string name="conversation_weekly">Conversación</string>
     <string name="conversation_try_again_later">Revancha la próxima vez que estudies</string>
-    <string name="conversation_stars_rule">Una estrella por terminar, otra por comunicarlo todo y otra por no usar Ayuda.</string>
     <string name="conversation_went_well">Lo que salió bien</string>
     <string name="conversation_said_well">Frases que dijiste bien</string>
     <string name="conversation_to_improve">Por mejorar</string>

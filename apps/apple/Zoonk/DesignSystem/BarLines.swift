@@ -35,6 +35,7 @@ struct BarLinesLayout: Layout {
     var isMain = false
     var isGlyph = false
     var isWayBack = false
+    var staysInRow = false
   }
 
   var spacing: CGFloat
@@ -69,7 +70,9 @@ struct BarLinesLayout: Layout {
       }
 
       let used = line.reduce(0) { $0 + $1.1 } + spacing * CGFloat(line.count - 1)
-      var x = Self.onGrid(isWide ? bounds.maxX - used : bounds.minX, scale: scale)
+      // A bar that holds only the buddy keeps it at the bar's end, where it is on every bar.
+      let endsAlone = line.allSatisfy { subviews[$0.0][BarAskKey.self] }
+      var x = Self.onGrid(isWide || endsAlone ? bounds.maxX - used : bounds.minX, scale: scale)
 
       for (index, width) in line {
         place(subviews[index], x: x, y: y + height / 2, width)
@@ -87,16 +90,22 @@ struct BarLinesLayout: Layout {
   }
 
   private func lines(_ subviews: Subviews, width: CGFloat) -> [[(Int, CGFloat)]] {
-    let main = subviews.firstIndex { $0[BarMainActionKey.self] } ?? subviews.indices.last
+    let main =
+      subviews.firstIndex { $0[BarMainActionKey.self] }
+      ?? subviews.lastIndex { !$0[BarAskKey.self] }
 
     let slots = subviews.indices.map { index in
       let ideal = subviews[index].sizeThatFits(.unspecified)
       let isMain = index == main
       // Only glyphs follow the main action; the ask's box grows wider than tall at large text.
-      let isGlyph = !isMain && (index > (main ?? index) || ideal.width <= ideal.height)
+      let isGlyph =
+        !isMain
+        && (subviews[index][BarAskKey.self] || index > (main ?? index)
+          || ideal.width <= ideal.height)
       return Slot(
         oneLine: ideal.width, isMain: isMain, isGlyph: isGlyph,
-        isWayBack: subviews[index].containerValues.isBarWayBack)
+        isWayBack: subviews[index].containerValues.isBarWayBack,
+        staysInRow: subviews[index].containerValues.staysInBarRow)
     }
 
     return Self.lines(
@@ -132,7 +141,9 @@ struct BarLinesLayout: Layout {
       let slot = slots[index]
       guard slot.isMain else { return slot.oneLine }
       if isWide { return slot.oneLine + after(index) }
-      let beside = line.filter { !slots[$0].isGlyph }.map { slots[$0].oneLine }.max() ?? 0
+      let beside =
+        line.filter { !slots[$0].isGlyph && !slots[$0].staysInRow }.map { slots[$0].oneLine }
+        .max() ?? 0
       return max(slot.oneLine, beside) + after(index)
     }
 
@@ -140,7 +151,7 @@ struct BarLinesLayout: Layout {
     let stacksEach = stacks && !slots.contains(where: \.isWayBack)
     let above =
       slots.contains(where: \.isWayBack) && !isWide
-      ? slots.indices.filter { $0 < mainAt && !slots[$0].isGlyph } : []
+      ? slots.indices.filter { $0 < mainAt && !slots[$0].isGlyph && !slots[$0].staysInRow } : []
     var lines = above.map { [$0] }
     var row: [[Int]] = []
 
@@ -192,8 +203,23 @@ extension View {
   }
 }
 
+private struct BarAskKey: LayoutValueKey {
+  static let defaultValue = false
+}
+
+extension View {
+  /// The buddy's ask, the bar's last item: never its main action, and alone at the bar's end.
+  func barAsk() -> some View {
+    layoutValue(key: BarAskKey.self, value: true)
+  }
+}
+
 extension ContainerValues {
   /// A bar's way back one screen (`StepBackButton`), which sends the bar's labeled answers to the line
   /// above (`BarLines`).
   @Entry var isBarWayBack = false
+
+  /// A labeled button that stays in the way back's row instead of taking the line above, as Up
+  /// next's "Stop for today" does on the web.
+  @Entry var staysInBarRow = false
 }

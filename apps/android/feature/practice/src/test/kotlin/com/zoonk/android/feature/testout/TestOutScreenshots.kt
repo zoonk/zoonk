@@ -201,7 +201,7 @@ class TestOutScreenshots {
             ZoonkTheme(darkTheme = dark) {
                 val ui by viewModel.ui.collectAsStateWithLifecycle()
                 val shown = if (undone) ui.copy(undo = UndoState.Done) else ui
-                shown.outcome?.let { TestOutResult(it, shown, viewModel, AppContainer.preview(rule.activity), onClose = {}) }
+                shown.outcome?.let { TestOutResult(it, shown, viewModel, onClose = {}) }
             }
         }
         rule.mainClock.advanceTimeBy(10_000)

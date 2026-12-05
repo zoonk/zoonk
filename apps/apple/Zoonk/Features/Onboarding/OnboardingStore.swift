@@ -497,7 +497,7 @@ final class OnboardingStore {
   /// Like `attachFile`, it saves even when the screen that asked goes away first.
   func attach(_ material: MaterialInput) async throws -> AttachedSource {
     try await Task { [cache, api] in
-      try await cache.onboardingWrite { identity in
+      try await cache.onboardingWrite(invalidating: [.allowance]) { identity in
         try await api.attach(material, token: identity.bearerToken)
       }
     }.value
@@ -518,7 +518,7 @@ final class OnboardingStore {
     let pathname = "sources/\(userID)/\(id)\(Self.uploadExtension(fileName))"
 
     return try await Task { [cache, api] in
-      try await cache.onboardingWrite { identity in
+      try await cache.onboardingWrite(invalidating: [.allowance]) { identity in
         try await api.upload(file: file, pathname: pathname, token: identity.bearerToken)
         return try await api.attach(
           .file(pathname, fileName: fileName, goal: goal), token: identity.bearerToken)

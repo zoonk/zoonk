@@ -36,6 +36,7 @@ private struct Fold: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.rowIndent) private var rowIndent
   @Environment(\.stacksContent) private var stacksContent
+  @Environment(\.hidesRowSeparators) private var hidesRowSeparators
   @ScaledMetric private var indent = 20
   @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
 
@@ -67,7 +68,7 @@ private struct Fold: View {
         ? Text("Expanded", tableName: "DesignSystem", comment: "VoiceOver: a fold that is open")
         : Text("Collapsed", tableName: "DesignSystem", comment: "VoiceOver: a fold that is closed")
     )
-    .listRowSeparator(startsList ? .hidden : .automatic)
+    .listRowSeparator(startsList || hidesRowSeparators ? .hidden : .automatic)
 
     if configuration.isExpanded {
       let separatorStart = opensUnderLabel ? contentIndent : 0
@@ -75,6 +76,7 @@ private struct Fold: View {
       // A style's content gets the system's style back, so a fold inside one keeps this one.
       configuration.content
         .disclosureGroupStyle(.fold)
+        .modifier(ListRowTrailingScope())
         .padding(.leading, contentIndent)
         .alignmentGuide(.rowSeparatorStart) { $0[explicit: .rowSeparatorStart] ?? separatorStart }
         .environment(\.rowIndent, rowIndent + contentIndent)

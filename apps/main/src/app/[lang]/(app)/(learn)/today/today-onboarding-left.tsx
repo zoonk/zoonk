@@ -1,12 +1,13 @@
+import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
+import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
 import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { hasOnboardingQuestions } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { TodayAtRest } from "@zoonk/learn/today/today-at-rest";
+import { Page } from "@zoonk/learn/_components/page";
+import { TitleBuddy, TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { ListChecksIcon, MapIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
-type OnboardingLeft = "questions" | "reveal";
+type OnboardingLeft = { kind: "questions"; questions: number } | { kind: "reveal" };
 
 /** Null while the plan is still being made: Today then follows its build like any other. */
 export async function readOnboardingLeft(goalId: string): Promise<OnboardingLeft | null> {
@@ -17,57 +18,58 @@ export async function readOnboardingLeft(goalId: string): Promise<OnboardingLeft
   }
 
   const { planReadiness, planRevealed, steps } = result.onboarding;
+  const questions = steps.filter((step) => step !== "plan" && !isProfileQuestion(step)).length;
 
-  if (hasOnboardingQuestions(steps)) {
-    return "questions";
+  if (questions > 0) {
+    return { kind: "questions", questions };
   }
 
-  return planReadiness.ready && !planRevealed ? "reveal" : null;
+  return planReadiness.ready && !planRevealed ? { kind: "reveal" } : null;
 }
 
+/** A plan that isn't running yet: the buddy over where setup stands, and the bar to go on. */
 export async function TodayOnboardingLeft({
   banner,
   goal,
   left,
 }: {
   banner: React.ReactNode;
-  goal: { displayName: string; id: string; title: string };
+  goal: { id: string };
   left: OnboardingLeft;
 }) {
-  const t = await getExtracted();
+  const [t, buddy] = await Promise.all([getExtracted(), getLearnerBuddy()]);
   const href = `/start/${goal.id}`;
-
-  if (left === "reveal") {
-    return (
-      <TodayAtRest
-        banner={banner}
-        bottomBar={
-          <BottomBar>
-            <BottomBarActions>
-              <EnterLink href={href}>{t("See plan")}</EnterLink>
-            </BottomBarActions>
-          </BottomBar>
-        }
-        icon={<MapIcon />}
-        sentence={t("Your {goal} plan is ready.", { goal: goal.displayName })}
-        title={t("Today")}
-      />
-    );
-  }
+  const reveal = left.kind === "reveal";
 
   return (
-    <TodayAtRest
-      banner={banner}
-      bottomBar={
-        <BottomBar>
-          <BottomBarActions>
-            <EnterLink href={href}>{t("Continue")}</EnterLink>
-          </BottomBarActions>
-        </BottomBar>
-      }
-      icon={<ListChecksIcon />}
-      sentence={t("Your {goal} plan needs a few more answers.", { goal: goal.displayName })}
-      title={t("Today")}
-    />
+    <Page className="gap-5" data-slot="today-goal-at-rest">
+      {banner}
+      <TodayPageHeader
+        art={<TitleBuddy buddy={buddy} expression={reveal ? "cheer" : undefined} />}
+        title={
+          reveal
+            ? t("Your plan is ready")
+            : t({
+                description:
+                  "Today's title while the learner still has questions to answer before their plan is made.",
+                message: "Almost there",
+              })
+        }
+      />
+
+      {left.kind === "questions" && (
+        <p className="text-muted-foreground font-mono text-sm tabular-nums">
+          {t("{count, plural, one {# question left} other {# questions left}}", {
+            count: left.questions,
+          })}
+        </p>
+      )}
+
+      <BottomBar>
+        <BottomBarActions>
+          <EnterLink href={href}>{reveal ? t("See plan") : t("Continue")}</EnterLink>
+        </BottomBarActions>
+      </BottomBar>
+    </Page>
   );
 }

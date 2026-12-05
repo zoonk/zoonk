@@ -24,6 +24,7 @@ import com.zoonk.android.feature.plan.planChangeAppliedLine
 import com.zoonk.android.feature.plan.planChangeSentence
 import com.zoonk.android.feature.research.SourceChangeNotice
 import com.zoonk.android.feature.research.UploadRequestNotice
+import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Suggestion
@@ -41,6 +42,7 @@ import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.MemoryInsight
@@ -93,7 +95,7 @@ internal fun TodayNotice(
         }
 
         Today.Notice.INSIGHT -> {
-            (read.today.insight ?: hold?.insight)?.let { InsightNotice(it, state, modifier) }
+            (read.today.insight ?: hold?.insight)?.let { InsightNotice(it, state, layout, modifier) }
         }
 
         Today.Notice.SUGGESTED_GOAL -> {
@@ -127,6 +129,7 @@ internal fun TodayNotice(
                     onSubscribe = { state.navigate(AppRoute.Subscription) },
                     modifier = modifier,
                     onAnswering = { viewModel.holdNotice(read, Today.Notice.UPLOAD_REQUEST, opens = true) },
+                    uploads = read.today.allowance.shownAllowance(AllowanceItem.Kind.UPLOAD),
                 )
             }
         }
@@ -340,10 +343,15 @@ private fun FocusTestNotice(
     }
 }
 
+/**
+ * Main's `InsightNotice`: a tip is read in its row and answered there with "Got it"; a plan change opens a sheet to
+ * show what changes.
+ */
 @Composable
 private fun InsightNotice(
     opened: MemoryInsight,
     state: TodayNoticeState,
+    layout: SuggestionLayout,
     modifier: Modifier,
 ) {
     val viewModel = state.viewModel
@@ -354,45 +362,26 @@ private fun InsightNotice(
     val result = answer?.takeIf { it != InsightAnswer.Failed }?.let { insightResult(insight, it) }
     val label = stringResource(R.string.today_insight_label)
     val proposed = insight.planChange?.status == MemoryInsightPlanChange.Status.PROPOSED
-
+    val tip = insight.kind == MemoryInsight.Kind.TIP
     val failed = answer == InsightAnswer.Failed
 
-    // Only a proposed plan change opens a sheet, to show what changes; the card answers the rest.
-    SuggestionCard(
+    Suggestion(
         label = label,
+        summary = result ?: insight.message,
+        layout = layout,
         modifier = modifier,
         mark = insight.mark(),
         answered = result != null,
-        card = {
-            if (result != null) {
-                SuggestionResult(result)
-            } else {
-                SuggestionHeader(label)
-                SuggestionDescription(insight.message)
-                if (proposed) {
-                    SuggestionActions {
-                        SuggestionOpen(
-                            stringResource(R.string.today_see_changes),
-                        )
-                    }
-                } else {
-                    InsightActions(insight, viewModel)
-                }
-            }
-            if (failed) SuggestionSaveError()
-        },
-        content =
-            if (proposed) {
-                {
-                    SuggestionHeader(label)
-                    PlanEffectDiff(insight.planChange?.effect, dateKind = state.read.today.goal.dateKind, repriced = repriced != null)
-                    if (result != null) SuggestionResult(result) else InsightActions(insight, viewModel)
-                    if (failed) SuggestionSaveError()
-                }
-            } else {
-                null
-            },
-    )
+        failed = failed,
+        row = true,
+        lineAction = if (result == null && tip) ({ InsightActions(insight, viewModel) }) else null,
+    ) {
+        SuggestionHeader(label)
+        SuggestionDescription(insight.message)
+        if (proposed) PlanEffectDiff(insight.planChange?.effect, dateKind = state.read.today.goal.dateKind, repriced = repriced != null)
+        if (result != null) SuggestionResult(result) else InsightActions(insight, viewModel)
+        if (failed) SuggestionSaveError()
+    }
 }
 
 private fun MemoryInsight.mark(): SuggestionMark =

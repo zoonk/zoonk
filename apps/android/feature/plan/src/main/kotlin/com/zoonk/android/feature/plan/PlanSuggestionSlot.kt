@@ -45,6 +45,7 @@ import com.zoonk.android.ui.components.SuggestionFrame
 import com.zoonk.android.ui.components.SuggestionHeader
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.SuggestionMark
+import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionResult
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.rememberMoveFocus
@@ -499,8 +500,9 @@ internal fun Slot.shownAnswer(item: SlotItem): SlotAnswer? {
 }
 
 /**
- * Main's `PlanChangeSuggestion`: a change to offer, one card at every width with what it changes and its
- * answers in place, which says what it did, with Undo, once applied.
+ * Main's `PlanChangeSuggestion`: a change to offer. In the page's column it is one line whose See opens
+ * what it changes in a sheet; beside the page, the whole card. Once applied, its answer, with Undo,
+ * takes the line's place.
  */
 @Composable
 internal fun PlanChangeSuggestion(
@@ -514,8 +516,11 @@ internal fun PlanChangeSuggestion(
     Suggestion(
         label = stringResource(R.string.plan_suggestion),
         summary = answer?.text ?: title,
-        layout = SuggestionLayout.Panel,
+        layout = slot.layout,
         answered = answer != null,
+        failed = answer?.failed == true,
+        lineAction = if (answer != null) ({ answer.Undo() }) else ({ SuggestionOpen(stringResource(R.string.plan_see)) }),
+        failure = stringResource(R.string.plan_undo_failed),
     ) {
         if (answer != null) {
             SuggestionHeader(stringResource(R.string.plan_updated))

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSpeechPlayer } from "@zoonk/learn/speech/speech-player-provider";
+import { SLOW_RATE, useSpeechPlayer } from "@zoonk/learn/speech/speech-player-provider";
 import {
   createContext,
   useCallback,
@@ -12,7 +12,14 @@ import {
 } from "react";
 import { useAudioPreload } from "./use-audio-preload";
 
-export type PromptAudio = { isPlaying: boolean; toggle: () => void };
+/** `playing` says which of the two speeds is heard, so each button shows its own pause. */
+export type PromptAudio = {
+  playing: PromptSpeed | null;
+  toggle: () => void;
+  toggleSlow: () => void;
+};
+
+type PromptSpeed = "normal" | "slow";
 
 const PlayerAudioContext = createContext<PromptAudio | null>(null);
 
@@ -30,42 +37,51 @@ export function PlayerAudioProvider({
 }) {
   const player = useSpeechPlayer();
   const ownerRef = useRef({});
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [playing, setPlaying] = useState<PromptSpeed | null>(null);
   const sourceFor = useAudioPreload([audioUrl]);
 
-  const start = useCallback(() => {
-    if (!player || !audioUrl) {
-      return;
-    }
+  const start = useCallback(
+    (speed: PromptSpeed) => {
+      if (!player || !audioUrl) {
+        return;
+      }
 
-    void player
-      .play({
-        onStart: () => setIsPlaying(true),
-        owner: ownerRef.current,
-        rate: 1,
-        url: sourceFor(audioUrl),
-      })
-      .then(() => setIsPlaying(false));
-  }, [audioUrl, player, sourceFor]);
+      void player
+        .play({
+          onStart: () => setPlaying(speed),
+          owner: ownerRef.current,
+          rate: speed === "slow" ? SLOW_RATE : 1,
+          url: sourceFor(audioUrl),
+        })
+        .then(() => setPlaying((current) => (current === speed ? null : current)));
+    },
+    [audioUrl, player, sourceFor],
+  );
 
-  const toggle = useCallback(() => {
-    if (isPlaying) {
-      player?.stop(ownerRef.current);
-      return;
-    }
+  const press = useCallback(
+    (speed: PromptSpeed) => {
+      if (playing === speed) {
+        player?.stop(ownerRef.current);
+        return;
+      }
 
-    start();
-  }, [isPlaying, player, start]);
+      start(speed);
+    },
+    [playing, player, start],
+  );
 
   useEffect(() => {
     const owner = ownerRef.current;
-    start();
+    start("normal");
     return () => player?.stop(owner);
   }, [player, start]);
 
   const value = useMemo(
-    () => (audioUrl && player ? { isPlaying, toggle } : null),
-    [audioUrl, isPlaying, player, toggle],
+    () =>
+      audioUrl && player
+        ? { playing, toggle: () => press("normal"), toggleSlow: () => press("slow") }
+        : null,
+    [audioUrl, player, playing, press],
   );
 
   return <PlayerAudioContext value={value}>{children}</PlayerAudioContext>;

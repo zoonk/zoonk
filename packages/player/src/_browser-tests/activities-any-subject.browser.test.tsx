@@ -9,6 +9,7 @@ import {
   focusOn,
   guessOnScale,
   openActivity,
+  openExplain,
   press,
   pressOnSlider,
   valueInput,
@@ -33,13 +34,15 @@ describe("any-subject activities", () => {
     expect(sliderTop()).toBe(beforeCheck);
     await expect.element(page.getByText("Real value: 14")).toBeVisible();
     await expect.element(page.getByText("Unit: times", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Your guess: 13")).toBeVisible();
+
+    const explain = await openExplain();
 
     await expect
-      .element(page.getByText(/The usual world map stretches land near the poles/u))
+      .element(explain.getByText(/The usual world map stretches land near the poles/u))
       .toBeVisible();
 
-    await expect.element(page.getByText("Your guess: 13")).toBeVisible();
-    await expect.element(page.getByText("Your guess is close to the real value.")).toBeVisible();
+    await expect.element(explain.getByText("Your guess is close to the real value.")).toBeVisible();
   });
 
   it("guess then reveal: a guess that is the real value isn't called close", async () => {
@@ -49,6 +52,12 @@ describe("any-subject activities", () => {
     await checkActivity();
     await expectVerdict("Correct!");
     await expect.element(page.getByText("Your guess: 14")).toBeVisible();
+
+    const explain = await openExplain();
+
+    await expect
+      .element(explain.getByText(/The usual world map stretches land near the poles/u))
+      .toBeVisible();
 
     await expect
       .element(page.getByText("Your guess is close to the real value."))
@@ -66,7 +75,11 @@ describe("any-subject activities", () => {
     await guessOnScale(cited.fields, 3);
     await checkActivity();
     await expectVerdict("Not quite");
-    await expect.element(page.getByText("Your guess is about 4.7 times too small.")).toBeVisible();
+    const explain = await openExplain();
+
+    await expect
+      .element(explain.getByText("Your guess is about 4.7 times too small."))
+      .toBeVisible();
   });
 
   it("before and after: the change is computed once checked", async () => {
@@ -110,7 +123,8 @@ describe("any-subject activities", () => {
 
     await guessOnScale(cited.fields, 14);
     await checkActivity();
-    await expectMathVisible(page.getByRole("figure").getByRole("math"));
+    const explain = await openExplain();
+    await expectMathVisible(explain.getByRole("math").last());
   });
 });
 

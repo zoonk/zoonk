@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -62,18 +63,21 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
-import com.zoonk.android.feature.ceremonies.MomentAfterCeremony
-import com.zoonk.android.feature.ceremonies.MomentBuddy
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.player.SessionMove
+import com.zoonk.android.feature.player.SessionMoveEffects
+import com.zoonk.android.feature.player.SessionMoveFailure
+import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.practice.ListeningSet
 import com.zoonk.android.feature.practice.RunFrame
 import com.zoonk.android.feature.practice.RunHeader
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
+import com.zoonk.android.feature.practice.RunVerdict
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.questions.Answer
@@ -91,10 +95,20 @@ import com.zoonk.android.feature.questions.WorkedSteps
 import com.zoonk.android.feature.questions.initialAnswer
 import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.feature.questions.trueFalseLabel
-import com.zoonk.android.feature.session.DayMoment
+import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.story.MeterSize
+import com.zoonk.android.feature.story.MomentBuddy
+import com.zoonk.android.feature.story.ShieldPlates
+import com.zoonk.android.feature.story.ShieldRings
+import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.StoryBeat
+import com.zoonk.android.feature.story.StoryOpening
+import com.zoonk.android.feature.story.StoryTask
+import com.zoonk.android.feature.story.queue
+import com.zoonk.android.feature.story.storyBeats
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -103,6 +117,7 @@ import com.zoonk.android.ui.characters.TricksterAct
 import com.zoonk.android.ui.characters.TricksterActorState
 import com.zoonk.android.ui.characters.TricksterArt
 import com.zoonk.android.ui.characters.rememberTricksterActorState
+import com.zoonk.android.ui.characters.shieldCracks
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
@@ -110,18 +125,19 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.FeedbackPanel
 import com.zoonk.android.ui.components.FeedbackTone
-import com.zoonk.android.ui.components.FeedbackVerdict
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
+import com.zoonk.android.ui.components.VerdictBar
+import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -158,11 +174,16 @@ fun CheckpointScreen(
         TaskNotFound(navigator)
         return
     }
-    val viewModel = viewModel(key = "checkpoint:$blockId:${runAccount(app)}") { CheckpointViewModel(blockId, app.checkpoints) }
+    val sessionId = remember(route.sessionId) { route.sessionId?.let { runCatching { UUID.fromString(it) }.getOrNull() } }
+    val viewModel =
+        viewModel(
+            key = "checkpoint:$blockId:${runAccount(app)}",
+        ) { CheckpointViewModel(blockId, app.checkpoints, sessionId, app.studyOpener) }
     val duel by viewModel.duel.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
 
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
+    SessionMoveEffects(viewModel.sessionMover, navigator::leaveTaskFor)
     BackHandler(onBack = viewModel::close)
 
     when (val shown = duel) {
@@ -172,23 +193,9 @@ fun CheckpointScreen(
 
         else -> {
             if (shown.state.showsResult) {
-                MomentAfterCeremony(
-                    app,
-                    shown.state.completion?.ceremony,
-                    shown.state.completion
-                        ?.certificates
-                        .orEmpty()
-                        .map { it.naming },
-                    onSeePlus = { navigator.open(AppRoute.Subscription) },
-                ) { buddy ->
-                    DuelResult(shown, viewModel, app, buddy)
-                }
+                DuelResult(shown, viewModel, app, navigator)
             } else {
-                val skip = studyBlockSkip(app, navigator, shown.read.checkpoint.sessionId, select = { it.id == blockId })
-                val canSkip = shown.state.verdicts.isEmpty() && !shown.state.pending
-                CompositionLocalProvider(LocalStudyBlockSkip provides (if (canSkip) skip else StudyBlockSkipAction())) {
-                    DuelPlay(shown, viewModel, app)
-                }
+                DuelPlayWithMenu(shown, viewModel, app, navigator)
             }
         }
     }
@@ -286,6 +293,21 @@ internal fun checkpointName(
     }
 
 @Composable
+internal fun DuelPlayWithMenu(
+    duel: Duel,
+    viewModel: CheckpointViewModel,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    val checkpoint = duel.read.checkpoint
+    val canSkip = duel.state.verdicts.isEmpty() && !duel.state.pending
+    val skip = studyBlockSkip(app, navigator, checkpoint.sessionId, select = { it.id == checkpoint.blockId }, canSkip = canSkip)
+    CompositionLocalProvider(LocalStudyBlockSkip provides skip) {
+        DuelPlay(duel, viewModel, app)
+    }
+}
+
+@Composable
 internal fun DuelPlay(
     duel: Duel,
     viewModel: CheckpointViewModel,
@@ -296,16 +318,23 @@ internal fun DuelPlay(
     val score = state.score(read)
     val question = state.current(read)
     val empty = score.questions == 0
+    val count = duelCount(read, state, score)
+    val profile by app.learningProfile.profile.collectShown()
     // Kept across resizing, so a fold or a rotation never plays his reaction again.
     val trickster = rememberTricksterActorState()
+    val feedback = state.feedback
+    // The band rises for the answer a press just checked; one shown again after a rotation is still.
+    val arrives = remember(feedback?.itemId) { feedback != null }
 
-    LaunchedEffect(state.feedback) {
-        state.feedback?.let { trickster.play(if (it.isCorrect) TricksterAct.Sly else TricksterAct.Smug, it.itemId) }
+    DuelAnswerSound(feedback, read.isDuel, app.sounds, enabled = (profile as? LoadState.Loaded)?.value?.soundsEnabled ?: true)
+    LaunchedEffect(feedback) {
+        feedback?.let { trickster.play(if (it.isCorrect) TricksterAct.Flinch else TricksterAct.Smug, it.itemId) }
     }
 
     // A duel shows a recording's set with its question and never a passage beside it.
     RunFrame(
-        title = stringResource(if (read.isBoss) R.string.checkpoint_trickster else R.string.checkpoint_weekly),
+        title = stringResource(if (read.isDuel) R.string.checkpoint_trickster else R.string.checkpoint_weekly),
+        spokenTitle = read.isDuel,
         question = null,
         place = read.questions.indexOf(question),
         app = app,
@@ -315,22 +344,28 @@ internal fun DuelPlay(
         progress = { wide ->
             if (!empty) {
                 RunHeader {
-                    if (read.isBoss &&
-                        !wide
-                    ) {
-                        ShieldBar(read, state, score, question)
+                    if (read.isDuel && !wide) {
+                        val position = question?.let { score.answered - (if (feedback != null) 1 else 0) + 1 } ?: score.answered
+                        val progress = stringResource(R.string.practice_progress, position.coerceIn(1, score.questions), score.questions)
+                        DuelHeader(count, progress, score.answered, score.questions)
                     } else {
                         DuelSegments(read, state, question)
                     }
                 }
             }
         },
-        actions = { DuelActions(state, score, question, viewModel, onReportSaveFailure = saveReport::open) },
-        aside = if (empty) null else ({ DuelAside(read, score, trickster) }),
-    ) { part, _, _ ->
+        actions = { DuelActions(state, question, viewModel, onReportSaveFailure = saveReport::open) },
+        aside = if (empty) null else ({ DuelAside(read, score, count, trickster) }),
+        verdict =
+            feedback?.let {
+                RunVerdict(if (it.isCorrect) FeedbackTone.Right else FeedbackTone.Wrong, arrives) {
+                    if (read.isDuel) DuelBand(it.isCorrect, count, arrives) else PlainBand(it.isCorrect)
+                }
+            },
+    ) { part, _, asideShown ->
         when {
             question != null -> {
-                key(question.itemId) { QuestionCard(read, state, score, question, viewModel, part) }
+                key(question.itemId) { QuestionCard(read, state, question, viewModel, part) }
             }
 
             !part.showsScreen -> {}
@@ -340,7 +375,7 @@ internal fun DuelPlay(
             }
 
             else -> {
-                DuelOver(state, score)
+                if (score.decision != null || score.answered > 0) DuelOver(read.isDuel, count, asideShown)
             }
         }
     }
@@ -350,7 +385,6 @@ internal fun DuelPlay(
 private fun QuestionCard(
     read: CheckpointRead,
     state: DuelState,
-    score: DuelScore,
     question: Question,
     viewModel: CheckpointViewModel,
     part: StepPart,
@@ -374,66 +408,13 @@ private fun QuestionCard(
         onSubmit = viewModel::confirm,
         part = part,
     )
-    if (part.showsTurn) feedback?.let { Verdict(it.isCorrect, score.decision, state.reinforcementLessons) }
 }
 
+/** A set of questions with no duel says only right or wrong; why waits for the end. */
 @Composable
-private fun Verdict(
-    isCorrect: Boolean,
-    decision: DuelDecision?,
-    lessons: Int,
-) {
-    FeedbackPanel(
-        label = stringResource(R.string.questions_feedback_label),
-        modifier =
-            Modifier.semantics {
-                liveRegion =
-                    LiveRegionMode.Polite
-            },
-    ) {
-        FeedbackVerdict(
-            text = stringResource(if (isCorrect) R.string.questions_correct else R.string.questions_not_quite),
-            tone = if (isCorrect) FeedbackTone.Right else FeedbackTone.Wrong,
-        )
-        when {
-            decision != null -> Text(decisionLine(decision, lessons), style = MaterialTheme.typography.bodyMedium)
-            !isCorrect -> Text(stringResource(R.string.checkpoint_why_later), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
-
-@Composable
-private fun decisionLine(
-    decision: DuelDecision,
-    lessons: Int,
-): String =
-    when (decision) {
-        DuelDecision.Won -> {
-            stringResource(R.string.checkpoint_won_line)
-        }
-
-        DuelDecision.Lost -> {
-            val retry =
-                if (lessons == 0) {
-                    stringResource(R.string.checkpoint_retry_tomorrow)
-                } else {
-                    pluralStringResource(R.plurals.checkpoint_retry_after_lessons, lessons, lessons)
-                }
-            joinSentences(stringResource(R.string.checkpoint_lost_line), retry)
-        }
-    }
-
-@Composable
-private fun DuelOver(
-    state: DuelState,
-    score: DuelScore,
-) {
-    if (score.decision == null && score.answered == 0) return
-    Text(
-        text = score.decision?.let { decisionLine(it, state.reinforcementLessons) } ?: stringResource(R.string.checkpoint_every_answered),
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        style = MaterialTheme.typography.bodyLarge,
-    )
+private fun PlainBand(isCorrect: Boolean) {
+    val verdict = verdict(isCorrect)
+    VerdictBar(verdict.tone) { VerdictHeader(verdict.label) }
 }
 
 @Composable
@@ -459,40 +440,28 @@ private fun QuestionsRemoved(eyebrow: String?) {
     }
 }
 
+/** Once an answer is checked the main action is Continue: the fight's beat never holds the learner. */
 @Composable
 private fun DuelActions(
     state: DuelState,
-    score: DuelScore,
     question: Question?,
     viewModel: CheckpointViewModel,
     onReportSaveFailure: () -> Unit,
 ) {
-    if (state.error !=
-        null
-    ) {
+    if (state.error != null) {
         SaveErrorText(state.saveFailures, onRetry = viewModel::retry.takeIf { !state.pending }, onReport = onReportSaveFailure)
     }
     TaskActions { width ->
-        when {
-            question == null || state.feedback != null -> {
-                Button(
-                    busy = state.pending,
-                    onClick = viewModel::next,
-                    modifier = width,
-                ) {
-                    Text(stringResource(if (score.done) R.string.checkpoint_see_result else R.string.checkpoint_next))
-                }
-            }
-
-            else -> {
-                val answer = state.selected ?: question.initialAnswer
-                Button(
-                    busy = state.pending,
-                    onClick = { answer?.let(viewModel::confirm) },
-                    modifier = width,
-                    enabled = answer != null,
-                ) { Text(stringResource(R.string.checkpoint_confirm)) }
-            }
+        if (question == null || state.feedback != null) {
+            Button(busy = state.pending, onClick = viewModel::next, modifier = width) { Text(stringResource(R.string.practice_continue)) }
+        } else {
+            val answer = state.selected ?: question.initialAnswer
+            Button(
+                busy = state.pending,
+                onClick = { answer?.let(viewModel::confirm) },
+                modifier = width,
+                enabled = answer != null,
+            ) { Text(stringResource(R.string.practice_check)) }
         }
     }
 }
@@ -516,89 +485,21 @@ private fun DuelSegments(
     TaskSegments(segments, contentDescription = label, done = state.verdicts.size)
 }
 
-/** On a phone the shield stands in for the question segments: each right answer breaks a plate. */
-@Composable
-private fun ShieldBar(
-    read: CheckpointRead,
-    state: DuelState,
-    score: DuelScore,
-    question: Question?,
-) {
-    val passMark = read.passMark
-    val toGo = passMark - minOf(score.correct, passMark)
-    val position = question?.let { score.answered - (if (state.feedback != null) 1 else 0) + 1 } ?: score.answered
-    val progress = stringResource(R.string.practice_progress, position.coerceIn(1, score.questions), score.questions)
-    Row(
-        Modifier.semantics {
-            contentDescription = progress
-            progressBarRangeInfo = ProgressBarRangeInfo(score.answered.toFloat(), 0f..score.questions.toFloat())
-        },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Trickster(Modifier.size(16.dp))
-        ShieldPlates(score.correct, passMark, Modifier.weight(1f), plate = 4)
-        Text(
-            modifier = Modifier.clearAndSetSemantics {},
-            text =
-                when {
-                    toGo == 0 -> stringResource(R.string.checkpoint_broken_all)
-                    score.decision == DuelDecision.Lost -> stringResource(R.string.checkpoint_held)
-                    else -> pluralStringResource(R.plurals.checkpoint_to_go, toGo, toGo)
-                },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-        )
-    }
-}
-
-@Composable
-private fun ShieldPlates(
-    broken: Int,
-    plates: Int,
-    modifier: Modifier = Modifier,
-    plate: Int,
-) {
-    val cracked = minOf(broken, plates)
-    val value = pluralStringResource(R.plurals.checkpoint_shield_value, plates, cracked, plates)
-    val shield = stringResource(R.string.checkpoint_shield)
-    Row(
-        modifier.semantics {
-            contentDescription = "$shield, $value"
-            progressBarRangeInfo = ProgressBarRangeInfo(cracked.toFloat(), 0f..plates.toFloat())
-        },
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        repeat(plates) { index ->
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(plate.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(
-                        if (index <
-                            cracked
-                        ) {
-                            MaterialTheme.colorScheme.tertiary
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerHighest
-                        },
-                    ),
-            )
-        }
-    }
-}
-
+/** Main's `useDuelAside`: beside the duel, his whole figure reacting to each answer, his shield and the misses left, and the prize. */
 @Composable
 private fun DuelAside(
     read: CheckpointRead,
     score: DuelScore,
+    count: DuelCount,
     trickster: TricksterActorState,
 ) {
-    val note = stringResource(if (read.isBoss) R.string.checkpoint_no_hints_boss else R.string.checkpoint_no_hints_weekly)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(eyebrow(read.checkpoint), modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-        if (read.isBoss) {
+        Text(
+            stringResource(if (read.isDuel) R.string.checkpoint_trickster else R.string.checkpoint_weekly),
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+        )
+        if (read.isDuel) {
             Text(
                 pluralStringResource(R.plurals.checkpoint_right_to_win, read.passMark, read.passMark),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -606,31 +507,36 @@ private fun DuelAside(
             )
         }
     }
-    if (read.isBoss) {
-        TricksterArt(Modifier.size(104.dp), state = trickster)
-        Text(stringResource(R.string.checkpoint_shield), style = MaterialTheme.typography.titleSmall)
-        ShieldPlates(score.correct, read.passMark, Modifier.fillMaxWidth(), plate = 8)
-        val broken = minOf(score.correct, read.passMark)
-        val toGo = read.passMark - broken
+    if (read.isDuel) {
+        TricksterArt(Modifier.size(160.dp), cracks = shieldCracks(count.broken, count.plates), state = trickster)
+        ShieldPlates(count.broken, count.plates, Modifier.fillMaxWidth(), MeterSize.Band, count.beat)
+        ShieldRings(count.chances, count.misses, size = MeterSize.Band, beat = count.beat)
+        val toGo = count.plates - count.broken
         val left = score.questions - score.answered
         val facts =
-            listOfNotNull(
-                pluralStringResource(R.plurals.checkpoint_broken, broken, broken),
-                pluralStringResource(R.plurals.checkpoint_to_go, toGo, toGo).takeIf { score.decision == null && toGo > 0 },
-                (
-                    if (left ==
-                        0
-                    ) {
-                        stringResource(R.string.checkpoint_no_questions_left)
-                    } else {
-                        pluralStringResource(R.plurals.checkpoint_questions_left, left, left)
-                    }
-                ).takeIf { score.decision == null },
-            )
+            when (count.decision) {
+                DuelDecision.Won -> {
+                    listOf(stringResource(R.string.checkpoint_you_won))
+                }
+
+                DuelDecision.Lost -> {
+                    listOf(stringResource(R.string.checkpoint_he_won))
+                }
+
+                null -> {
+                    listOf(
+                        pluralStringResource(R.plurals.checkpoint_more_to_win, toGo, toGo),
+                        if (left == 0) {
+                            stringResource(R.string.checkpoint_no_questions_left)
+                        } else {
+                            pluralStringResource(R.plurals.checkpoint_questions_left, left, left)
+                        },
+                    )
+                }
+            }
         Text(facts.factsLine(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
-    Text(note, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-    if (score.decision != DuelDecision.Lost) Prize(read)
+    if (count.decision != DuelDecision.Lost) Prize(read)
 }
 
 @Composable
@@ -644,7 +550,7 @@ private fun Prize(read: CheckpointRead) {
     val phase = read.checkpoint.phase?.let { (it.index + 1).toString() }
     DetailRow(
         icon = R.drawable.ic_psychology,
-        title = stringResource(if (read.isBoss) R.string.checkpoint_winning else R.string.checkpoint_finishing),
+        title = stringResource(if (read.isDuel) R.string.checkpoint_winning else R.string.checkpoint_finishing),
         trailing =
             pointsText(
                 if (phase != null && read.checkpoint.reward.phaseComplete) {
@@ -714,18 +620,133 @@ private fun Duel.outcome(): Outcome? =
     state.completion?.checkpoint?.let { Outcome(it.correct.toInt(), it.total.toInt(), it.passed) }
         ?: read.checkpoint.result?.let { Outcome(it.correct.toInt(), it.total.toInt(), it.passed) }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DuelResult(
     duel: Duel,
     viewModel: CheckpointViewModel,
     app: AppContainer,
-    buddy: MomentBuddy,
+    navigator: AppNavigator,
+) {
+    val outcome = duel.outcome()
+    if (duel.read.isDuel && outcome != null) {
+        DuelEndStory(duel, outcome, viewModel, app, navigator)
+    } else {
+        PlainResult(duel, viewModel, app, navigator)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DuelEndStory(
+    duel: Duel,
+    outcome: Outcome,
+    viewModel: CheckpointViewModel,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    val completion = duel.state.completion
+    val move = viewModel.sessionMover?.move ?: SessionMove()
+    val won = outcome.passed
+    val rematch = if (won) null else duelRematch(duel)
+    val answers = completion?.checkpoint?.answers.orEmpty()
+    var reviewing by rememberSaveable { mutableStateOf(false) }
+    val beats = remember(duel.read, duel.state.verdicts, completion, outcome) { duel.endBeats(outcome) }
+
+    Story(
+        beats = beats,
+        live = completion != null,
+        onClose = viewModel::close,
+        navigate = navigator::open,
+        queue = completion?.queue,
+        onDone = viewModel::continueOn,
+        doneBusy = move.busy,
+        doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
+        secondAction = { beat ->
+            if ((beat is StoryBeat.DuelOutcome || beat is StoryBeat.Done) && answers.isNotEmpty()) {
+                OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_answers_button)) }
+            }
+        },
+        duelRematch = rematch,
+    )
+
+    if (reviewing) {
+        ModalBottomSheet(onDismissRequest = { reviewing = false }) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
+                Review(duel, answers, app, titleStyle = MaterialTheme.typography.titleLarge)
+            }
+        }
+    }
+}
+
+private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
+    val completion = state.completion
+    val told = completion?.storyBeats(StoryTask.Checkpoint).orEmpty()
+    val opening = told.firstOrNull()
+    if (completion?.story != null && (opening is StoryBeat.Done || opening is StoryBeat.DuelOutcome)) return told
+
+    val checkpoint = read.checkpoint
+    if (completion == null && outcome.passed && !checkpoint.reward.badge) {
+        return listOf(
+            StoryBeat.Done(
+                id = "done:${checkpoint.blockId}",
+                task = StoryTask.Checkpoint,
+                brainPower = checkpoint.reward.brainPower,
+                correct = outcome.correct,
+                total = outcome.total,
+            ),
+        )
+    }
+
+    val showdown =
+        StoryBeat.DuelOutcome(
+            id = "duel:${checkpoint.blockId}",
+            won = outcome.passed,
+            correct = outcome.correct,
+            answered = outcome.total,
+            passMark = read.passMark,
+            brainPower = earnedBrainPower(this, outcome.passed),
+            badge = outcome.passed && checkpoint.reward.badge,
+        )
+    return listOf(showdown) + told.filterNot { it is StoryBeat.Done }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PlainResult(
+    duel: Duel,
+    viewModel: CheckpointViewModel,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    val completion = duel.state.completion
+    val move = viewModel.sessionMover?.move ?: SessionMove()
+    val earned = remember(completion) { completion?.storyBeats(StoryTask.Checkpoint).orEmpty().filterNot { it is StoryBeat.Done } }
+
+    Story(
+        beats = earned,
+        live = completion != null,
+        onClose = viewModel::close,
+        navigate = navigator::open,
+        queue = completion?.queue,
+        onDone = viewModel::continueOn,
+        doneBusy = move.busy,
+        doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
+        opening = { page -> PlainResultPage(duel, viewModel, app, page) },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PlainResultPage(
+    duel: Duel,
+    viewModel: CheckpointViewModel,
+    app: AppContainer,
+    page: StoryOpening,
 ) {
     ResultScreen {
         val checkpoint = duel.read.checkpoint
         val outcome = duel.outcome()
-        val won = outcome != null && (!duel.read.isBoss || outcome.passed)
+        val won = outcome != null
         val rows = resultRows(duel, won)
         val answers =
             duel.state.completion
@@ -741,13 +762,21 @@ internal fun DuelResult(
 
             TaskScaffold(
                 onClose = viewModel::close,
+                title = { if (page.after > 0) StepDots(page.after + 1, 0) },
+                note = page.doneNote,
                 bottomBar = {
                     TaskActionBar {
                         TaskActions { width ->
                             if (answers.isNotEmpty() && !taskAsideBeside()) {
-                                OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_review)) }
+                                OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_answers_button)) }
                             }
-                            Button(onClick = viewModel::close, modifier = width) { Text(stringResource(R.string.practice_continue)) }
+                            Button(
+                                onClick = { page.next?.invoke(1) ?: viewModel.continueOn() },
+                                modifier = width,
+                                busy = page.doneBusy,
+                            ) {
+                                Text(stringResource(R.string.practice_continue))
+                            }
                         }
                     }
                 },
@@ -762,46 +791,21 @@ internal fun DuelResult(
                 val wide = taskAsideBeside()
                 ResultPages(
                     modifier = Modifier.padding(padding),
-                    withMoment = duel.state.completion != null,
+                    withMoment = false,
                     columnModifier = Modifier.taskColumn(),
                     done = {
                         if (outcome == null) {
                             QuestionsRemoved(eyebrow = null)
                         } else {
-                            // A result opened again shows how it ended, still: the moment played when it was won or lost.
-                            if (duel.read.isBoss) {
-                                CelebrationScope(
-                                    play = duel.state.completion != null,
-                                ) { TricksterArt(Modifier.size(104.dp), beaten = won, reacts = true) }
-                            }
                             Text(
-                                text =
-                                    stringResource(
-                                        when {
-                                            !duel.read.isBoss -> R.string.checkpoint_weekly_done
-                                            won -> R.string.checkpoint_beat
-                                            else -> R.string.checkpoint_not_this_time
-                                        },
-                                    ),
+                                text = stringResource(R.string.checkpoint_weekly_done),
                                 modifier = Modifier.semantics { heading() },
                                 style = MaterialTheme.typography.headlineSmall,
                             )
-                            val passMark =
-                                duel.state.completion
-                                    ?.checkpoint
-                                    ?.passMark
-                                    ?.toInt()
                             MomentReadouts(
                                 brainPower = earnedBrainPower(duel, won),
                                 score = MomentScore(outcome.total, outcome.correct),
-                                facts =
-                                    listOfNotNull(
-                                        passMark?.takeIf { !won }?.let {
-                                            pluralStringResource(R.plurals.checkpoint_needed_to_win, it, it)
-                                        },
-                                    ),
                             )
-                            duel.state.completion?.let { DayMoment(it, buddy.look, buddy.name) }
                         }
                     },
                     next = {

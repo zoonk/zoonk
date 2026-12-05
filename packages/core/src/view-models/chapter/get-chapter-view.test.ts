@@ -224,6 +224,18 @@ describe(getChapterView, () => {
     expect(second?.status === "ready" ? second.chapter.chapter.position : null).toBe(2);
   });
 
+  it("points each chapter at the one the plan teaches after it, and the last at none", async () => {
+    const { chapters } = await signedInCourseGoal();
+
+    const views = await Promise.all(
+      chapters.map((chapter) => getChapterView({ chapterId: chapter.id })),
+    );
+
+    expect(
+      views.map((view) => (view.status === "ready" ? view.chapter.nextChapterId : "missing")),
+    ).toStrictEqual([...chapters.slice(1).map((chapter) => chapter.id), null]);
+  });
+
   it("marks next the lesson today's session opens next, then the plan's next one", async () => {
     const { chapters, goal, items, lessons, user } = await signedInCourseGoal();
     const chapterId = chapters[0]?.id ?? "";

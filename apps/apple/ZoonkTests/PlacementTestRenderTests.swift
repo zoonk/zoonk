@@ -132,6 +132,8 @@ final class PlacementTestRenderTests: XCTestCase {
     }
   }
 
+  /// Two words that take a line each with or without the icon, so only an icon on a line of its
+  /// own makes the button taller: the icon's room grows with the text and may move a third word.
   func testAButtonsIconStaysBesideItsWordsWhenTheyWrap() async throws {
     try await readsWhatVoiceOverReads()
     var heights: [CGFloat] = []
@@ -140,7 +142,7 @@ final class PlacementTestRenderTests: XCTestCase {
       let window = try show(
         BusyButton(isBusy: false, icon: icon) {
         } label: {
-          Text(verbatim: "Responder mais perguntas")
+          Text(verbatim: "Responder perguntas")
         }
         .buttonStyle(.outline)
         .controlSize(.large)
@@ -148,11 +150,11 @@ final class PlacementTestRenderTests: XCTestCase {
         .dynamicTypeSize(.accessibility3)
         .zoonkStyles())
       try await waitForTestCondition("The button didn't show: \(spoken(in: window))") {
-        spoken(in: window).contains("Responder mais perguntas")
+        spoken(in: window).contains("Responder perguntas")
       }
       heights.append(
         accessibilityElements(in: window).first {
-          $0.accessibilityLabel == "Responder mais perguntas"
+          $0.accessibilityLabel == "Responder perguntas"
         }?.accessibilityFrame.height ?? -1)
       window.isHidden = true
     }
@@ -403,23 +405,10 @@ final class PlacementTestRenderTests: XCTestCase {
     let clients = APIClientFactory.live(baseURL: URL(string: "https://api.zoonk.test")!)
     let learner = LearnerSummaryStore(
       api: LearnerSummaryAPI(clients: clients), cache: AppCache(session: .preview()))
-    let mission = StudyMission(
-      detail: nil, done: 1, kind: .practice, minutes: nil, opens: nil, status: .done,
-      total: 1, waitReason: nil)
-    let nextMission = StudyMission(
-      detail: nil, done: 0, kind: .review, minutes: nil, opens: nil, status: .todo,
-      total: 1, waitReason: nil)
-    let moment = DayResult(
-      ceremony: nil, certificates: [],
-      missionMoment: .init(
-        completed: [.practice], fullMeal: .init(bonus: 50, paid: false),
-        missions: [mission, nextMission]),
-      reached: nil)
     try await capture(
-      "level-check-offer", title: "Mission done!", detail: "Take the test"
+      "level-check-offer", title: "This looks easy for you", detail: "Take the test"
     ) {
       ZoonkList {
-        DayMomentSections(result: moment)
         Section {
           LevelCheckOfferCard(
             offer: LevelCheckOffer(goalId: goalID, kind: .quick), isDismissing: false,
@@ -434,7 +423,7 @@ final class PlacementTestRenderTests: XCTestCase {
       attempt: nil, estimatedMinutes: 20, kind: .learn,
       result: PlacementTestResult(finishedAt: .now, lessonsSkipped: 1127), state: .result)
     let row = try XCTUnwrap(PlanTestRow(goalId: goalID, plan: plan))
-    try await capture("plan-test-row", title: "Test what you know", detail: "1,127") {
+    try await capture("plan-test-row", title: "Test what you know", detail: "Result") {
       ZoonkList { row }
     }
   }
@@ -583,11 +572,13 @@ final class PlacementTestRenderTests: XCTestCase {
     let context = PlanContext(goal: goal, plan: plan, adjust: { _ in }, show: { _ in })
     let row = try XCTUnwrap(PlanTestRow(goalId: goalID, plan: plan))
     try await capture(
-      "plan-skill-ranges", title: "English level", detail: "Reading B1–B2 · Listening A2–B1",
+      "plan-skill-ranges", title: "Reading B1–B2", detail: "Listening A2–B1",
       absent: ["B2+ → C1"]
     ) {
       ZoonkList {
-        PlanNumbersSection(context: context, syllabus: nil)
+        Section {
+          PlanSummary(context: context, syllabus: nil, opensPath: false)
+        }
         row
       }
       .environment(store)

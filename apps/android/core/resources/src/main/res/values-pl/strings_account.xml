@@ -29,7 +29,6 @@
   "account_menu_settings": "0dad92e7c49c9af585d547f3ece19190d2a0da5782ef9154da6e9fbda6f136bb",
   "account_menu_subscription": "ec3ab83075d2898c31ea816766bb38fb0fea57790fc8276e56440b60d1f31eef",
   "account_name": "476e803faef5f2ae05f2e5160152b3cc67e2b5e2d79de39d400844d3242a28a4",
-  "account_name_description": "4bab1c8a27f6ecfb9eb88db30cbf1c4573fd4b88130bbd3d68c25e5cf5da08ba",
   "account_name_required": "d55d5b7e30ba59d48f2b52c1a7be420690121a7cbd23dbb12f10bb8fe30237f2",
   "account_name_too_long": "50859025621593213cc448c74ba13555118cd7c301feb888ea68948c4b6893ca",
   "account_new_code_failed": "4ce90ea9af144aa9347712b4802278d71643ec73d96b2825fdf5eac5e0f6ad89",
@@ -96,7 +95,6 @@
     <string name="account_failure_sign_in">Nie udało się zalogować. Spróbuj ponownie lub napisz do nas na hello@zoonk.com.</string>
     <string name="account_setup_title">Jak mamy cię nazywać?</string>
     <string name="account_name">Imię</string>
-    <string name="account_name_description">Tak zwraca się do ciebie twój kumpel. To imię widnieje też na wszystkich twoich certyfikatach.</string>
     <string name="account_name_too_long">Wpisz maksymalnie 150 znaków.</string>
     <string name="account_username">Nazwa użytkownika</string>
     <!-- %1$s is a username. -->

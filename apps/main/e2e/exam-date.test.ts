@@ -115,7 +115,7 @@ async function openExamPlan(
     titleSnapshot: "Reading",
   });
 
-  return { goal, page: await context.newPage() };
+  return { goal, page: await context.newPage(), plan };
 }
 
 async function readTargetDate(goalId: string): Promise<string | null> {
@@ -124,6 +124,39 @@ async function readTargetDate(goalId: string): Promise<string | null> {
 }
 
 test.describe("Exam date", () => {
+  test("the exam card and mock timeline identify a date in another year", async ({ browser }) => {
+    const year = new Date().getUTCFullYear() + 1;
+    const noticeDay = `${year}-11-14`;
+    const blueprint = await noticeFixture(noticeDay);
+
+    const { page, plan } = await openExamPlan(browser, {
+      blueprintId: blueprint.id,
+      details: { examYear: year },
+      targetDate: new Date(`${noticeDay}T00:00:00Z`),
+    });
+
+    try {
+      await planItemFixture({
+        kind: "mock",
+        planId: plan.id,
+        position: 1,
+        scheduledFor: new Date(`${year}-11-01T00:00:00Z`),
+      });
+
+      await page.goto("/exam");
+
+      const card = page.locator(`time[datetime="${noticeDay}"]`);
+      await expect(card.getByText(String(year), { exact: true })).toBeVisible();
+      await expect(card.locator(".sr-only")).toHaveText(new RegExp(`November 14, ${year}$`, "u"));
+
+      await expect(
+        page.locator('[data-slot="mock-columns"]').getByText(`Nov 14, ${year}`),
+      ).toBeVisible();
+    } finally {
+      await page.context().close();
+    }
+  });
+
   test("the plan editor changes the exam's full date any time, with the notice's day one tap away", async ({
     browser,
   }) => {
@@ -141,13 +174,15 @@ test.describe("Exam date", () => {
     try {
       await page.goto("/plan");
 
-      const editDate = page
-        .getByRole("region", { exact: true, name: "Your plan" })
+      await page.getByRole("button", { name: "Adjust plan" }).click();
+
+      const dateRow = page
+        .getByRole("dialog", { name: "Adjust plan" })
         .getByRole("button", { name: /^Exam date/u });
 
-      await editDate.click();
+      await dateRow.click();
 
-      const editor = page.getByRole("dialog", { name: "Adjust your plan" });
+      const editor = page.getByRole("dialog", { name: "Exam date" });
       const date = editor.getByLabel("Exam date");
       const offerText = `The official exam date is ${longDate(noticeDay)}. Use it?`;
       const offer = editor.getByText(offerText, { exact: true });
@@ -156,15 +191,20 @@ test.describe("Exam date", () => {
       await expect(offer).toBeVisible();
 
       await editor.getByRole("button", { name: "Use this date" }).click();
-      await expect(offer).toBeHidden({ timeout: REPLAN_TIMEOUT_MS });
-      await expect(date).toHaveValue(noticeDay);
+      await expect(editor).toBeHidden({ timeout: REPLAN_TIMEOUT_MS });
       await expect.poll(() => readTargetDate(goal.id)).toBe(noticeDay);
+
+      await dateRow.click();
+      await expect(date).toHaveValue(noticeDay);
+      await expect(offer).toBeHidden();
 
       await date.fill(laterDay);
       await editor.getByRole("button", { name: "Save" }).click();
-      await expect(offer).toBeVisible({ timeout: REPLAN_TIMEOUT_MS });
-      await expect(editor.getByRole("button", { name: "Save" })).toBeDisabled();
+      await expect(editor).toBeHidden({ timeout: REPLAN_TIMEOUT_MS });
       await expect.poll(() => readTargetDate(goal.id)).toBe(laterDay);
+
+      await dateRow.click();
+      await expect(offer).toBeVisible();
     } finally {
       await page.context().close();
     }

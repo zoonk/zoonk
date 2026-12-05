@@ -37,15 +37,8 @@ fun planDate(
     year: Boolean = false,
 ): PlanDateWords {
     val formatted = formatPlanDate(date, today, currentLocale(), month, year = year)
-    return if (estimate) {
-        PlanDateWords(
-            stringResource(R.string.plan_date_estimate, formatted),
-            stringResource(R.string.plan_date_estimate_spoken, formatted),
-            date = true,
-        )
-    } else {
-        PlanDateWords(formatted, formatted, date = true)
-    }
+    val spoken = if (estimate) stringResource(R.string.plan_date_estimate_spoken, formatted) else formatted
+    return PlanDateWords(formatted, spoken, date = true)
 }
 
 /** Main's `NearPlanDate`: a day the plan holds soon, "Today" and "Tomorrow" in words, its date after that. */
@@ -203,22 +196,3 @@ fun lessonsDoneSpoken(
     done: Long,
     total: Long,
 ): String = pluralStringResource(R.plurals.plan_lessons_done_of, total.toInt(), done.toInt(), total.toInt())
-
-/** A date standing alone as a value takes the data face; inside words ("Next Dec 13") it takes theirs, so a phrase keeps one face. */
-internal fun dateValue(date: String): AnnotatedString = withData(date, date)
-
-/** Main's values: the dates and times in [text] ([data]) in mono, the words around them in the text face. */
-internal fun withData(
-    text: String,
-    vararg data: String,
-): AnnotatedString =
-    buildAnnotatedString {
-        append(text)
-        data.filter { it.isNotEmpty() }.forEach { piece ->
-            var at = text.indexOf(piece)
-            while (at >= 0) {
-                addStyle(SpanStyle(fontFamily = GeistMono), at, at + piece.length)
-                at = text.indexOf(piece, at + piece.length)
-            }
-        }
-    }

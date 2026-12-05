@@ -4,18 +4,30 @@ import { type SavedLesson } from "@zoonk/core/saved-lessons/contract";
 import { Button } from "@zoonk/ui/components/button";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { cn } from "@zoonk/ui/lib/utils";
+import { EllipsisIcon, HistoryIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { DetailContent, DetailLayout } from "../_components/detail-page";
 import {
   LIST_ROW_CLASS,
   ListGroup,
+  ListRowBody,
   ListRowContent,
   ListRowDescription,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowLink,
   ListRowLinkWithAction,
   ListRowTitle,
+  ListRowTrailing,
 } from "../_components/list-group";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
+import {
+  PageSection,
+  PageSectionHeader,
+  PageSectionTitle,
+  PageSubtitle,
+} from "../_components/page";
+import { SavedBookmarkIcon } from "../saves/save-button";
 import { useKeptRows } from "../saves/use-kept-rows";
 import { LearnPageBar } from "../shell/learn-bar";
 import { LessonSaveButton } from "./lesson-save-button";
@@ -23,7 +35,14 @@ import { type LessonSaves, type SaveLesson, useLessonSaves } from "./use-lesson-
 
 export type { SaveLesson } from "./use-lesson-saves";
 
-export type SavedLessonsHrefs = { back: string; lesson: (lessonId: string) => string };
+export type SavedLessonsHrefs = {
+  back: string;
+  completed: string;
+  lesson: (lessonId: string) => string;
+};
+
+/** The learner's finished lessons, where there's something to save: how many, and the latest's title. */
+export type SavedLessonsCompleted = { count: number; latestTitle: string | null };
 
 const SHOWN_AT_ONCE = 50;
 
@@ -111,11 +130,75 @@ function Unavailable({ lessons, saves }: { lessons: readonly SavedLesson[]; save
   );
 }
 
+/** A lesson's top bar, drawn small with its bookmark ringed, shows where saving happens. */
+function BookmarkHint({ title }: { title: string | null }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="border-border flex w-full max-w-md flex-col overflow-hidden rounded-2xl border"
+      data-slot="bookmark-hint"
+    >
+      <div className="flex h-14 items-center gap-3 border-b px-4">
+        <XIcon className="text-muted-foreground size-5 shrink-0" />
+        <span className="min-w-0 flex-1 truncate text-center text-sm font-medium">{title}</span>
+        <span className="bg-energy/15 ring-energy/40 flex size-9 shrink-0 items-center justify-center rounded-full ring-2">
+          <SavedBookmarkIcon className="text-energy size-4.5" saved={false} />
+        </span>
+        <EllipsisIcon className="text-muted-foreground size-5 shrink-0" />
+      </div>
+      <div className="flex flex-col gap-3 px-5 py-5">
+        <span className="bg-surface-3 h-2 w-2/3 rounded-full" />
+        <span className="bg-surface-3 h-2 w-11/12 rounded-full" />
+        <span className="bg-surface-3 h-2 w-4/5 rounded-full" />
+        <span className="bg-surface-3 h-2 w-1/2 rounded-full" />
+      </div>
+    </div>
+  );
+}
+
+function NothingSaved({
+  completed,
+  completedHref,
+}: {
+  completed: SavedLessonsCompleted;
+  completedHref: string;
+}) {
+  const t = useExtracted();
+
+  return (
+    <div className="flex flex-col gap-8">
+      <BookmarkHint title={completed.latestTitle} />
+
+      {completed.count > 0 && (
+        <ListGroup>
+          <ListRowLink href={completedHref}>
+            <ListRowLeading>
+              <ListRowIcon>
+                <HistoryIcon />
+              </ListRowIcon>
+            </ListRowLeading>
+            <ListRowBody>
+              <ListRowContent>
+                <ListRowTitle>{t("Completed lessons")}</ListRowTitle>
+              </ListRowContent>
+              <ListRowTrailing>
+                <span className="tabular-nums">{completed.count}</span>
+              </ListRowTrailing>
+            </ListRowBody>
+          </ListRowLink>
+        </ListGroup>
+      )}
+    </div>
+  );
+}
+
 export function SavedLessonsScreen({
+  completed,
   hrefs,
   lessons,
   save,
 }: {
+  completed: SavedLessonsCompleted;
   hrefs: SavedLessonsHrefs;
   /** Newest save first. */
   lessons: readonly SavedLesson[];
@@ -135,6 +218,7 @@ export function SavedLessonsScreen({
 
   const open = rows.filter((lesson) => lesson.available);
   const gone = rows.filter((lesson) => !lesson.available);
+  const empty = open.length === 0 && gone.length === 0;
 
   return (
     <DetailLayout
@@ -152,15 +236,20 @@ export function SavedLessonsScreen({
       <DetailHero>
         <DetailHeroText>
           <DetailTitle>{t("Saved lessons")}</DetailTitle>
+          {empty && (
+            <PageSubtitle>
+              {t({
+                description:
+                  "Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.",
+                message: "Tap the bookmark in any lesson.",
+              })}
+            </PageSubtitle>
+          )}
         </DetailHeroText>
       </DetailHero>
 
       <DetailContent>
-        {open.length === 0 && gone.length === 0 && (
-          <p className="text-muted-foreground text-sm">
-            {t("Nothing saved yet. Tap the bookmark on a lesson to keep it here.")}
-          </p>
-        )}
+        {empty && <NothingSaved completed={completed} completedHref={hrefs.completed} />}
 
         {open.length > 0 && (
           <ListGroup aria-label={t("Saved lessons")} as="ul">

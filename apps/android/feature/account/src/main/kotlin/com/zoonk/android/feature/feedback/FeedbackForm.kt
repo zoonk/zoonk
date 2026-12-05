@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -49,14 +50,17 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DropdownMenu
+import com.zoonk.android.ui.components.FilterChips
+import com.zoonk.android.ui.components.FilterTab
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LocalButtonSize
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.api.models.FeedbackSubmissionContext
@@ -87,16 +91,22 @@ fun FeedbackForm(
     form.messageField.ObserveEdits { form.edited() }
     form.emailField.ObserveEdits { form.edited() }
 
+    val topic = form.topic
+    val messageLabel = stringResource(R.string.feedback_message)
+
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        topic?.let { picked -> FeedbackTopics(picked, onPick = { form.topic = it }) }
+
         OutlinedTextField(
             state = form.messageField,
             inputTransformation = InputTransformation.fitTo(MAX_FEEDBACK_MESSAGE_LENGTH),
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 128.dp),
-            label = stringResource(R.string.feedback_message),
-            placeholder = { Text(stringResource(R.string.feedback_message_placeholder)) },
+                    .heightIn(min = 128.dp)
+                    .then(if (topic != null) Modifier.semantics { contentDescription = messageLabel } else Modifier),
+            label = messageLabel.takeIf { topic == null },
+            placeholder = { Text(stringResource(topic.placeholder)) },
             supportingText = form.target.contentId?.let { { Text(stringResource(R.string.feedback_screen_attached)) } },
             readOnly = isSending,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -145,6 +155,60 @@ fun FeedbackForm(
         if (withSend) SendButton(form, accountEmail, Modifier.align(Alignment.End), ButtonSize.Small)
     }
 }
+
+/** Main's Question, Problem and Idea, picked in ink: what the message is about, which its placeholder follows. */
+@Composable
+private fun FeedbackTopics(
+    picked: FeedbackSubmissionContext.Topic,
+    onPick: (FeedbackSubmissionContext.Topic) -> Unit,
+) {
+    val tabs =
+        FeedbackSubmissionContext.Topic.entries.map { topic ->
+            FilterTab(
+                key = topic.value,
+                label = stringResource(topic.label),
+                count = 0,
+                selected = topic == picked,
+                leading = { Icon(painterResource(topic.icon), contentDescription = null, Modifier.size(16.dp)) },
+            )
+        }
+
+    FilterChips(
+        tabs = tabs,
+        label = stringResource(R.string.feedback_topics),
+        onSelect = { key ->
+            FeedbackSubmissionContext.Topic.entries
+                .firstOrNull { it.value == key }
+                ?.let(onPick)
+        },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        wrap = true,
+    )
+}
+
+private val FeedbackSubmissionContext.Topic.label
+    get() =
+        when (this) {
+            FeedbackSubmissionContext.Topic.QUESTION -> R.string.feedback_topic_question
+            FeedbackSubmissionContext.Topic.PROBLEM -> R.string.feedback_topic_problem
+            FeedbackSubmissionContext.Topic.IDEA -> R.string.feedback_topic_idea
+        }
+
+private val FeedbackSubmissionContext.Topic.icon
+    get() =
+        when (this) {
+            FeedbackSubmissionContext.Topic.QUESTION -> R.drawable.ic_chat_bubble
+            FeedbackSubmissionContext.Topic.PROBLEM -> R.drawable.ic_bug_report
+            FeedbackSubmissionContext.Topic.IDEA -> R.drawable.ic_lightbulb
+        }
+
+private val FeedbackSubmissionContext.Topic?.placeholder
+    get() =
+        when (this) {
+            null, FeedbackSubmissionContext.Topic.QUESTION -> R.string.feedback_message_placeholder
+            FeedbackSubmissionContext.Topic.PROBLEM -> R.string.feedback_placeholder_problem
+            FeedbackSubmissionContext.Topic.IDEA -> R.string.feedback_placeholder_idea
+        }
 
 @Composable
 fun SendButton(

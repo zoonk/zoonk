@@ -6,8 +6,10 @@ import { readBlockPayload } from "../block-payload";
 import { type FinishStudyBlockResult } from "../finish-study-block";
 import { getMissionBonus } from "../missions";
 import { oweDaySettlement } from "../settle-owed-session-day";
-import { pausedBlockTiming } from "./block-timing";
+import { doneBeat } from "../story-facts";
+import { pausedBlockTiming, readFocusedBlockSeconds } from "./block-timing";
 import { loadCompletionQueue } from "./completion-queue";
+import { keepBlockStory, withLiveAwards } from "./completion-story";
 import { settleSessionDay } from "./settle-session-day";
 import { type StudySessionRow } from "./study-session-access";
 
@@ -42,6 +44,20 @@ export async function finishEmptyBlock({
             payload: {
               ...payload,
               checkpointAbandoned: true,
+              story: {
+                beats: [
+                  doneBeat({
+                    brainPower: 0,
+                    completionId: block.id,
+                    correct: 0,
+                    seconds: readFocusedBlockSeconds(block, now),
+                    taskKind: block.kind,
+                    total: 0,
+                  }),
+                ],
+                completionId: block.id,
+                version: 1,
+              },
               timing: pausedBlockTiming({ block, now }),
             },
             status: "skipped",
@@ -58,7 +74,11 @@ export async function finishEmptyBlock({
     );
 
     if (error instanceof EmptyBlockUnchangedError) {
-      return { status: "blockFinished" };
+      const current = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
+      return readBlockPayload(current).checkpointAbandoned
+        ? finishNeutralMoment({ block: current, session, timeZone, userId })
+        : { status: "blockFinished" };
     }
 
     if (error) {
@@ -83,10 +103,27 @@ export async function finishNeutralMoment({
     userId,
   });
 
-  const queue = await loadCompletionQueue({
-    blockId: block.id,
-    sessionId: session.id,
-    timeZone,
+  const [queue, stored] = await Promise.all([
+    loadCompletionQueue({ blockId: block.id, sessionId: session.id, timeZone, userId }),
+    keepBlockStory({ blockId: block.id, userId }),
+  ]);
+
+  const story = await withLiveAwards({
+    completedAt: stored.completedAt,
+    story: stored.story ?? {
+      beats: [
+        doneBeat({
+          brainPower: 0,
+          completionId: block.id,
+          correct: 0,
+          seconds: readFocusedBlockSeconds(block, stored.completedAt),
+          taskKind: block.kind,
+          total: 0,
+        }),
+      ],
+      completionId: block.id,
+      version: 1,
+    },
     userId,
   });
 
@@ -108,6 +145,7 @@ export async function finishNeutralMoment({
       netScore: null,
       reached: { energy: null, level: null },
       reminderOffer: null,
+      story,
       testOutOffer: null,
       topHyperdrive: 0,
       total: 0,

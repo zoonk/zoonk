@@ -19,7 +19,8 @@ const PLUS = "+";
 const EQUALS = "=";
 const UNKNOWN = "?";
 
-function AngleFan({ reading }: { reading: BoardReading }) {
+/** A fan that waits for the check keeps its room, so the sum under it stays where it is. */
+function AngleFan({ isHeld, reading }: { isHeld: boolean; reading: BoardReading }) {
   const t = useExtracted();
   const isTriangle = reading.parts.length === TRIANGLE_CORNERS;
   const center = { x: FAN_WIDTH / 2, y: FAN_RADIUS + FAN_PADDING };
@@ -27,7 +28,10 @@ function AngleFan({ reading }: { reading: BoardReading }) {
   const wedges = fanWedges({ angles: reading.parts, center, radius: FAN_RADIUS });
 
   return (
-    <div className="flex flex-col gap-1">
+    <div
+      aria-hidden={isHeld || undefined}
+      className={cn("flex flex-col gap-1", isHeld && "invisible")}
+    >
       <ActivityCanvasLabel>
         {t("Tear off the corners and put them side by side")}
       </ActivityCanvasLabel>
@@ -104,11 +108,12 @@ export function BoardSummary({
   const format = useFormatNumber();
   const unit = measure === "angleSum" ? "°" : undefined;
 
-  const showFan =
-    measure === "angleSum" && !hideTotal && reading.parts.length <= QUADRILATERAL_CORNERS;
+  const hasFan = measure === "angleSum" && reading.parts.length <= QUADRILATERAL_CORNERS;
 
   const total = hideTotal ? (
-    <span className="text-muted-foreground rounded-lg border border-dashed px-2">{UNKNOWN}</span>
+    <span className="text-muted-foreground -my-px rounded-lg border border-dashed px-2">
+      {UNKNOWN}
+    </span>
   ) : (
     <span
       className={cn(
@@ -122,7 +127,7 @@ export function BoardSummary({
 
   return (
     <div className="flex flex-col gap-3">
-      {showFan && <AngleFan reading={reading} />}
+      {hasFan && <AngleFan isHeld={hideTotal} reading={reading} />}
 
       {measure === "area" ? (
         <ActivityReadout aria-hidden="true" className="flex items-baseline gap-2">

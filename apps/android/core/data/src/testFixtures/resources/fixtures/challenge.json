@@ -23,7 +23,7 @@
   "reinforcementLessons": 0,
   "rematch": false,
   "result": null,
-  "reward": { "badge": true, "brainPower": 40, "glasses": null, "phaseComplete": true },
+  "reward": { "badge": true, "brainPower": 500, "glasses": null, "phaseComplete": true },
   "sections": [],
   "startTime": null,
   "status": "ready",

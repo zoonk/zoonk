@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getActiveTab } from "./active-tab";
+import { getActiveTab, getPhoneTab } from "./active-tab";
 
 describe(getActiveTab, () => {
   it("marks a tab on its own page", () => {
@@ -31,5 +31,18 @@ describe(getActiveTab, () => {
     ];
 
     expect(listed.map((path) => getActiveTab(path))).toStrictEqual(listed.map(() => null));
+  });
+});
+
+describe(getPhoneTab, () => {
+  it("marks the Plan on the exam page and the mock chooser, which have no sidebar row on a phone", () => {
+    expect(getPhoneTab("/exam")).toBe("journey");
+    expect(getPhoneTab("/mock/new")).toBe("journey");
+  });
+
+  it("marks the same tab as the sidebar everywhere else", () => {
+    expect(getPhoneTab("/today")).toBe("today");
+    expect(getPhoneTab("/plan/math")).toBe("journey");
+    expect(getPhoneTab("/mistakes")).toBeNull();
   });
 });

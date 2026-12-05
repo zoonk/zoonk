@@ -26,7 +26,7 @@ export function BrainPowerAmount({ earned = false, points }: { earned?: boolean;
       <span
         aria-hidden="true"
         className={cn(
-          "flex items-center gap-1 font-mono font-semibold tabular-nums",
+          "flex items-center gap-1 font-mono font-normal tabular-nums",
           earned
             ? "bg-brain-text text-background rounded-sm py-0.5 pr-1.5 pl-1"
             : "text-brain-text",
@@ -35,7 +35,7 @@ export function BrainPowerAmount({ earned = false, points }: { earned?: boolean;
         {earned ? (
           <CheckIcon aria-hidden="true" className="size-3" strokeWidth={3} />
         ) : (
-          <BrainIcon aria-hidden="true" className="text-brain size-3.5" />
+          <BrainIcon aria-hidden="true" className="text-brain relative -inset-s-px size-3.5" />
         )}
         {`+${format.number(points)}`}
       </span>

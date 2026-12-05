@@ -8,10 +8,13 @@ import { useExtracted } from "next-intl";
 import { DiffLines } from "../../_components/diff-lines";
 import { StepCard, StepTitle } from "../../_components/step-card";
 import { Steps, type StepsItem } from "../../_components/steps";
+import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { ItemLine } from "../../questions/item-text";
+import { ResultStory } from "../../session/story/result-story";
+import { type StoryBeat } from "../../session/story/story-beats";
 import { TaskMainLink } from "../../shell/task-frame";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
-import { StarsStep } from "./call-stars-step";
+import { EarnedStep, StarsStep } from "./call-stars-step";
 import { SpeakButton } from "./conversation-parts";
 import { ResultGroup, ResultRow, ResultRows } from "./result-rows";
 
@@ -23,17 +26,19 @@ function WentWellStep({
   feedback,
   language,
   met,
+  title,
 }: {
   feedback: CallFeedback | null;
   language: string;
   met: Objective[];
+  title: string;
 }) {
   const t = useExtracted();
   const phrases = feedback?.wentWell ?? [];
 
   return (
     <StepCard>
-      <StepTitle>{t("What went well")}</StepTitle>
+      <StepTitle>{title}</StepTitle>
 
       {met.length > 0 && (
         <ChecklistRows aria-label={t("Goals of the call")}>
@@ -119,10 +124,12 @@ function ImproveStep({
   feedback,
   language,
   missed,
+  title,
 }: {
   feedback: CallFeedback | null;
   language: string;
   missed: Objective[];
+  title: string;
 }) {
   const t = useExtracted();
   const improve = feedback?.improve ?? null;
@@ -130,7 +137,7 @@ function ImproveStep({
 
   return (
     <StepCard>
-      <StepTitle>{t("To improve")}</StepTitle>
+      <StepTitle>{title}</StepTitle>
 
       {improve && <BetterWay improve={improve} language={language} />}
 
@@ -163,16 +170,17 @@ function ImproveStep({
 }
 
 export function ConversationResult({
-  ceremony,
+  buddy,
   conversation,
-  dayMoment,
+  earned,
   exitHref,
   nextHref,
   result,
 }: {
-  ceremony?: StepsItem["moment"];
+  buddy: LearnBuddy | null | undefined;
   conversation: LanguageConversationView;
-  dayMoment: React.ReactNode;
+  /** What the call earned, one screen each after its result. */
+  earned: readonly StoryBeat[];
   exitHref: string;
   nextHref: string;
   result: Result;
@@ -187,34 +195,55 @@ export function ConversationResult({
   const toImprove =
     missed.length > 0 || Boolean(feedback?.improve) || (feedback?.pronunciation.length ?? 0) > 0;
 
-  const items: StepsItem[] = [
+  const wentWellTitle = t("What went well");
+  const improveTitle = t("To improve");
+
+  const steps = [
     {
-      content: (
-        <StarsStep
-          conversation={conversation}
-          dayMoment={dayMoment}
-          feedback={feedback}
-          result={result}
-        />
-      ),
+      content: <StarsStep conversation={conversation} result={result} />,
       id: "stars",
-      moment: ceremony,
+      title: null,
     },
     wentWell && {
-      content: <WentWellStep feedback={feedback} language={language} met={met} />,
+      content: (
+        <WentWellStep feedback={feedback} language={language} met={met} title={wentWellTitle} />
+      ),
       id: "wentWell",
+      title: wentWellTitle,
     },
     toImprove && {
-      content: <ImproveStep feedback={feedback} language={language} missed={missed} />,
+      content: (
+        <ImproveStep feedback={feedback} language={language} missed={missed} title={improveTitle} />
+      ),
       id: "improve",
+      title: improveTitle,
+    },
+    result.brainPower > 0 && {
+      content: <EarnedStep brainPower={result.brainPower} />,
+      id: "earned",
+      title: null,
     },
   ].filter((item) => item !== false);
 
+  const items: StepsItem[] = steps.map((step, index) => ({
+    content: step.content,
+    id: step.id,
+    nextLabel: steps[index + 1]?.title ?? undefined,
+  }));
+
+  const wayOn = <TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>;
+
   return (
-    <Steps
-      exitHref={exitHref}
-      finalAction={<TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>}
-      items={items}
-    />
+    <ResultStory buddy={buddy} earned={earned} exitHref={exitHref} wayOn={wayOn}>
+      {(page) => (
+        <Steps
+          after={page.after}
+          exitHref={exitHref}
+          finalAction={page.next ?? wayOn}
+          items={items}
+          startAtEnd={page.startAtEnd}
+        />
+      )}
+    </ResultStory>
   );
 }

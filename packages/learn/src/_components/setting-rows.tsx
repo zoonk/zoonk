@@ -3,7 +3,14 @@
 import { Switch } from "@zoonk/ui/components/switch";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useId } from "react";
-import { ListRow, ListRowContent, ListRowDescription, ListRowTitle } from "./list-group";
+import {
+  ListRow,
+  ListRowContent,
+  ListRowDescription,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowTitle,
+} from "./list-group";
 
 export function SettingRow({
   children,
@@ -11,6 +18,7 @@ export function SettingRow({
   description,
   descriptionId,
   label,
+  leading,
   stacked = false,
   wide = false,
 }: {
@@ -19,6 +27,8 @@ export function SettingRow({
   description?: React.ReactNode;
   descriptionId?: string;
   label: React.ReactNode;
+  /** The row's mark, such as an icon, before its label. */
+  leading?: React.ReactNode;
   /** On a phone the control goes under the label; `wide` also gives it a fixed width beside it. */
   stacked?: boolean;
   wide?: boolean;
@@ -29,11 +39,12 @@ export function SettingRow({
     <ListRow
       className={cn(
         // Its control has an outline or a fill of its own, so no hairline is drawn over it too.
-        "items-center gap-x-4 border-t-0!",
+        "items-center border-t-0!",
         stacks && "flex-col items-stretch gap-y-0 pb-3 sm:flex-row sm:items-center sm:pb-0",
         className,
       )}
     >
+      {leading && <ListRowLeading>{leading}</ListRowLeading>}
       <ListRowContent className={cn(stacks && "sm:py-3")}>
         <ListRowTitle>{label}</ListRowTitle>
         {description && <ListRowDescription id={descriptionId}>{description}</ListRowDescription>}
@@ -55,11 +66,13 @@ export function SwitchSettingRow({
   checked,
   description,
   label,
+  leading,
   onCheckedChange,
 }: {
   checked: boolean;
-  description: React.ReactNode;
+  description?: React.ReactNode;
   label: string;
+  leading?: React.ReactNode;
   onCheckedChange: (checked: boolean) => void;
 }) {
   const labelId = useId();
@@ -70,9 +83,10 @@ export function SwitchSettingRow({
       description={description}
       descriptionId={descriptionId}
       label={<span id={labelId}>{label}</span>}
+      leading={leading && <ListRowIcon>{leading}</ListRowIcon>}
     >
       <Switch
-        aria-describedby={descriptionId}
+        aria-describedby={description ? descriptionId : undefined}
         aria-labelledby={labelId}
         checked={checked}
         onCheckedChange={onCheckedChange}

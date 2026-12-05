@@ -152,10 +152,10 @@ for (const { name, serverZone, withCookie } of SCENARIOS) {
         page,
         path: `/start/${goal.id}`,
         target: (current) =>
-          current.getByText("until the exam").filter({ visible: true }).locator(".."),
+          current.locator('[data-slot="plan-end-readout"]').filter({ visible: true }),
       });
 
-      expect(server.join("\n")).toContain(`${DAYS_TO_EXAM} days`);
+      expect(server.join("\n")).toContain(`${DAYS_TO_EXAM} days left`);
       expect(hydrated).toStrictEqual(server);
       expect(errors).toStrictEqual([]);
 
@@ -166,27 +166,21 @@ for (const { name, serverZone, withCookie } of SCENARIOS) {
       );
     });
 
-    test("a remembered fact hydrates with the server's date", async ({ browser }) => {
+    test("a remembered fact's menu dates it on the device's day", async ({ browser }) => {
       const device = deviceOnAnotherDayThan(serverZone);
       const user = await createE2EUser(getBaseURL());
       const { day, savedAt } = savedYesterdayOn(device);
       await memoryFactFixture({ createdAt: savedAt, userId: user.id });
       const page = await openIn({ browser, device, user, withCookie });
 
-      const { errors, hydrated, server } = await readBeforeAndAfterHydration({
-        page,
-        path: "/settings/memory",
-        target: (current) => current.locator(`time[datetime="${savedAt.toISOString()}"]`),
-      });
+      await page.goto("/settings/memory");
+      const options = page.getByRole("button", { name: /^Options for/u });
+      await expectHydrated(options);
+      await options.click();
 
-      expect(hydrated).toStrictEqual(server);
-      expect(errors).toStrictEqual([]);
-
-      if (withCookie) {
-        expect(server).toStrictEqual([
-          formatIsoDate({ isoDate: day, locale: "en", today: todayIn(device.timeZone) }),
-        ]);
-      }
+      await expect(page.locator(`time[datetime="${savedAt.toISOString()}"]`)).toHaveText(
+        formatIsoDate({ isoDate: day, locale: "en", today: todayIn(device.timeZone) }),
+      );
     });
   });
 }

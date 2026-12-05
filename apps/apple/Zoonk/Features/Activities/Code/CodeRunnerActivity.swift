@@ -263,21 +263,27 @@ private struct CodeRunnerCanvas: View {
     VStack(alignment: .leading, spacing: 12) {
       codePanel
 
+      // After a miss, the working code's toggle takes the run bar's place, in its room, so
+      // nothing moves.
       runControls(refusal: isRefusalLifted ? nil : refusal)
-
-      if canRevealSolution {
-        Button {
-          showsWorkingCode.toggle()
-        } label: {
-          if showsWorkingCode {
-            Text("Show your code", tableName: "ActivitiesCode")
-          } else {
-            Text("Show working code", tableName: "ActivitiesCode")
+        .opacity(canRevealSolution ? 0 : 1)
+        .disabled(canRevealSolution)
+        .accessibilityHidden(canRevealSolution)
+        .overlay(alignment: .leading) {
+          if canRevealSolution {
+            Button {
+              showsWorkingCode.toggle()
+            } label: {
+              if showsWorkingCode {
+                Text("Show your code", tableName: "ActivitiesCode")
+              } else {
+                Text("Show working code", tableName: "ActivitiesCode")
+              }
+            }
+            .buttonStyle(.outline)
+            .controlSize(.large)
           }
         }
-        .buttonStyle(.outline)
-        .controlSize(.large)
-      }
 
       CodeRunnerOutput(
         run: run, expectedOutput: expectedOutput,
@@ -342,8 +348,9 @@ private struct CodeRunnerCanvas: View {
   /// until the refusal lifts, with the notice under it. Checked, Run stays, disabled, so nothing
   /// moves at the verdict.
   private func runControls(refusal limit: HelpLimit?) -> some View {
-    let canReset = !isChecked && (!edits.isEmpty || run != nil)
-    let resetAction: (() -> Void)? = canReset ? { reset() } : nil
+    // Start over stays once checked, unable, as Run does: the bar keeps its shape at the check.
+    let hasUndo = !edits.isEmpty || run != nil
+    let resetAction: (() -> Void)? = hasUndo ? { reset() } : nil
 
     return VStack(alignment: .leading, spacing: 12) {
       if limit?.hasWayOn != true {
@@ -354,6 +361,7 @@ private struct CodeRunnerCanvas: View {
           run: { startRun() },
           retry: retry,
           reset: resetAction,
+          canReset: !isChecked,
           shortcut: nil)
       }
 

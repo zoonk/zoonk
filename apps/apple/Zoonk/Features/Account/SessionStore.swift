@@ -18,6 +18,10 @@ final class SessionStore {
         subscriptionChanged?()
       }
 
+      if let id = account?.user.id, id != oldValue.account?.user.id {
+        buddyTabMemory?.keepOnly(id)
+      }
+
       if let user = account?.user, oldValue.account?.user.id == user.id,
         oldValue.account?.user.name != user.name
       {
@@ -34,6 +38,8 @@ final class SessionStore {
   private let api: any AccountAPIClient
   private let credentialStore: any SessionCredentialStoring
   private let googleAuthentication: any GoogleAuthenticating
+  private let buddyTabMemory: BuddyTabMemory?
+  private let hadStoredSessionAtLaunch: Bool
   private let skipsCredentialReconciliation: Bool
   private var interactiveOperationRevision = UUID()
   private var accountRefreshRevision = UUID()
@@ -62,16 +68,33 @@ final class SessionStore {
     api: any AccountAPIClient,
     credentialStore: any SessionCredentialStoring,
     googleAuthentication: any GoogleAuthenticating,
-    skipsCredentialReconciliation: Bool = false
+    skipsCredentialReconciliation: Bool = false,
+    buddyTabMemory: BuddyTabMemory? = nil
   ) {
     self.api = api
     self.credentialStore = credentialStore
     self.googleAuthentication = googleAuthentication
     self.skipsCredentialReconciliation = skipsCredentialReconciliation
+    self.buddyTabMemory = buddyTabMemory
+    hadStoredSessionAtLaunch = buddyTabMemory != nil && (try? credentialStore.read()) != nil
   }
 
   var account: CurrentAccount? {
     state.account
+  }
+
+  var rememberedBuddyTabName: String? {
+    if let id = account?.user.id {
+      return buddyTabMemory?.name(for: id)
+    }
+
+    let restoresStoredSession = restoringToken != nil || (!didRestore && hadStoredSessionAtLaunch)
+    return state == .restoring && restoresStoredSession ? buddyTabMemory?.lastName : nil
+  }
+
+  func rememberBuddyTabName(_ name: String, accountID: String) {
+    guard account?.user.id == accountID else { return }
+    buddyTabMemory?.remember(name, accountID: accountID)
   }
 
   var authenticatedSession: AuthenticatedSession? {
@@ -642,11 +665,13 @@ final class SessionStore {
 
   /// False while the Keychain still holds the token, so a failed delete never restores a stale
   /// session later.
-  private func clearLocalSession(sessionEnded: Bool) -> Bool {
+  private func clearLocalSession(sessionEnded: Bool, credentialIsMissing: Bool = false) -> Bool {
     googleAuthentication.signOut()
 
     do {
-      try credentialStore.delete()
+      if !credentialIsMissing {
+        try credentialStore.delete()
+      }
     } catch {
       failure = .network
       state = .unavailable
@@ -655,6 +680,7 @@ final class SessionStore {
 
     markInteractiveOperationStarted()
     token = nil
+    buddyTabMemory?.clear()
     state = .signedOut(sessionEnded: sessionEnded)
     return true
   }
@@ -707,12 +733,10 @@ final class SessionStore {
   private func loadLatestCredential() async -> Bool {
     do {
       guard let storedToken = try credentialStore.read() else {
-        googleAuthentication.signOut()
-        token = nil
         failure = nil
         // Coming back to the app checks the Keychain again, which an ended session already emptied.
-        state = .signedOut(sessionEnded: state == .signedOut(sessionEnded: true))
-        return true
+        return clearLocalSession(
+          sessionEnded: state == .signedOut(sessionEnded: true), credentialIsMissing: true)
       }
 
       if state == .restoring {

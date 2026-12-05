@@ -155,7 +155,7 @@ function PhaseTimeText({
   ) : null;
 }
 
-function PhaseStatusText({ status }: { status: PhaseStatus }) {
+export function PhaseStatusText({ status }: { status: PhaseStatus }) {
   const t = useExtracted();
 
   const text = {
@@ -173,13 +173,23 @@ function useAnnouncement({
   doneLabel,
   progress,
   run,
+  stopsInBar,
 }: {
   copy: Record<string, PhaseCopy>;
   doneLabel?: string;
   progress: PhaseProgress<string>;
   run: GenerationRun;
+  stopsInBar: boolean;
 }): string {
   const t = useExtracted();
+
+  if (stopsInBar) {
+    return t({
+      description:
+        "The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows.",
+      message: "Something went wrong on our side",
+    });
+  }
 
   if (progress.progress === 100) {
     return doneLabel ?? t("Done");
@@ -194,6 +204,7 @@ export function GenerationWait({
   className,
   doneLabel,
   kind,
+  retryInBar = false,
   run,
   since,
 }: {
@@ -203,6 +214,8 @@ export function GenerationWait({
   /** What the status line says once it's done, for a screen that stays then. */
   doneLabel?: string;
   kind: GenerationKind;
+  /** The screen's bar offers Try again once the run stops, so the steps say where it stopped alone. */
+  retryInBar?: boolean;
   run: GenerationRun;
   /** When the wait began on this device, for a screen that takes over a wait another one showed. */
   since?: number;
@@ -217,24 +230,29 @@ export function GenerationWait({
     stepTimes: run.stepTimes ?? {},
   });
 
-  const announcement = useAnnouncement({ copy: copy.phases, doneLabel, progress, run });
   const failure = run.status === "failed" ? (run.failure ?? "generation") : null;
+  const stopped = failure !== null && failure !== "connection";
+  const stopsInBar = stopped && retryInBar;
+  const announcement = useAnnouncement({ copy: copy.phases, doneLabel, progress, run, stopsInBar });
 
   return (
     <GenerationTimeline
       className={className}
       data-paused={failure === "connection" ? "" : undefined}
+      data-stopped={stopped ? "" : undefined}
     >
       <GenerationTimelineHeader>
         {children}
-        <WaitProgress
-          kind={kind}
-          label={copy.name}
-          run={run}
-          since={since}
-          statuses={progress.phases.map((phase) => phase.status)}
-          weights={progress.phases.map((phase) => phase.seconds)}
-        />
+        {!stopsInBar && (
+          <WaitProgress
+            kind={kind}
+            label={copy.name}
+            run={run}
+            since={since}
+            statuses={progress.phases.map((phase) => phase.status)}
+            weights={progress.phases.map((phase) => phase.seconds)}
+          />
+        )}
       </GenerationTimelineHeader>
 
       <GenerationTimelineStatus>{announcement}</GenerationTimelineStatus>
@@ -271,7 +289,7 @@ export function GenerationWait({
       </GenerationTimelineSteps>
 
       {/* Under the steps, where a failure moves none of them: the bar stops where it got to. */}
-      {failure && (
+      {failure && !stopsInBar && (
         <GenerationFailureNotice
           barHasMainAction={barHasMainAction}
           failure={failure}

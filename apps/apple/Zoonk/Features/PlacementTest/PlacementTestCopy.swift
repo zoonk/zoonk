@@ -81,13 +81,8 @@ enum PlacementTestCopy {
       comment: "A short test of one language level, such as \"Test out of B2\"")
   }
 
-  static let inProgress = String(
-    localized: "In progress", table: "Onboarding",
-    comment: "The plan's test row while a test is open")
-
-  /// The test's facts on the plan's row: what tapping it gives, where an open one stands, or what
-  /// the last one found and when.
-  static func planLine(_ test: PlanPlacementTest) -> [String] {
+  /// Main's row end: the next question of an open test, or the last one's result behind the row.
+  static func rowEnd(_ test: PlanPlacementTest) -> String? {
     let open: (answered: Int, total: Int)? =
       if let attempt = test.attempt {
         (attempt.answered, attempt.questions)
@@ -100,27 +95,9 @@ enum PlacementTestCopy {
     // A question is named only while there's one to ask: at the ceiling the test is still open
     // until it's finished.
     if let open {
-      return open.answered < open.total
-        ? [inProgress, TestCopy.question(open.answered + 1, of: open.total)] : [inProgress]
+      return open.answered < open.total ? TestCopy.question(open.answered + 1, of: open.total) : nil
     }
 
-    if test.kind == .language, test.state == .continue {
-      return [inProgress]
-    }
-
-    if let result = test.result {
-      return [lessonsSkipped(result.lessonsSkipped), PlanDate.moment(result.finishedAt)]
-    }
-
-    return [
-      test.kind == .language
-        ? String(
-          localized: "Find your level and skip what you know", table: "Onboarding",
-          comment: "The level test's line on a language plan")
-        : String(
-          localized: "Skip lessons you already know", table: "Onboarding",
-          comment: "The test's line on a plan before it's taken"),
-      TestCopy.about(minutes: test.offer?.estimatedMinutes ?? test.estimatedMinutes),
-    ]
+    return test.result == nil ? nil : TestCopy.result
   }
 }

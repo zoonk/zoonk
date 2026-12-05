@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,12 +54,14 @@ import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasHeader
+import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityDragDrop
 import com.zoonk.android.feature.activities.ActivityDragDropState
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
-import com.zoonk.android.feature.activities.ActivityReason
-import com.zoonk.android.feature.activities.ActivityReasons
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ExplainLine
+import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.activityDraggable
 import com.zoonk.android.feature.activities.activityDropTarget
 import com.zoonk.android.feature.activities.assignmentPairs
@@ -87,6 +90,7 @@ val categorizeRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_sorting_badge_sort_groups, R.drawable.ic_category) },
         canvas = { CategorizeActivity(it) },
+        explain = ActivityExplain({ !it.isCorrect }) { CategorizeExplain(it) },
     )
 
 /**
@@ -187,14 +191,20 @@ private fun CategorizeActivity(props: ActivityProps) {
 
     ActivityDragDrop(dragDrop) {
         ActivityCanvas {
+            val right = expected?.let { pairs -> items.count { placements[it.id] == pairs[it.id] } }
             Text(
-                pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size),
+                if (right != null) {
+                    pluralStringResource(R.plurals.activities_sorting_right_count, right, right, items.size)
+                } else {
+                    pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
+                },
                 Modifier.focusRequester(focus.statusLine).focusable(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium.withTabularFigures(),
             )
             if (card == null || props.isChecked) {
                 groups.forEach { group ->
+                    val others = groups.filter { it.id != group.id }
                     SortedGroup(
                         group,
                         items.filter { placements[it.id] == group.id },
@@ -204,7 +214,7 @@ private fun CategorizeActivity(props: ActivityProps) {
                         if (expected == null) {
                             MovableRow(
                                 item = item,
-                                others = groups.filter { it.id != group.id },
+                                others = others,
                                 enabled = editable,
                                 dragDrop = dragDrop,
                                 onMove = { move(item, it) },
@@ -212,11 +222,11 @@ private fun CategorizeActivity(props: ActivityProps) {
                             )
                         } else {
                             val result = if (expected[item.id] == group.id) AnswerResult.Right else AnswerResult.Wrong
-                            CheckedRow(item, cardNames.getValue(item.id), result)
+                            val correction = expected[item.id]?.takeIf { result == AnswerResult.Wrong }
+                            CheckedRow(item, cardNames.getValue(item.id), result, others, correction, groupNames[correction])
                         }
                     }
                 }
-                if (expected != null) CategorizeResults(groups, items, expected, placements)
             } else {
                 CardInHand(items, card, dragDrop, editable)
                 ActivityCanvasHeader(
@@ -481,6 +491,7 @@ private fun MovableRow(
                 .activityDraggable(dragDrop, item.id, enabled, shape)
                 .then(lifted)
                 .clickable(enabled = enabled, role = Role.DropdownList) { open = true },
+            others = others,
         ) {
             RowMark(R.drawable.ic_unfold_more, MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -509,16 +520,25 @@ private fun CheckedRow(
     item: Item,
     spokenName: String,
     result: AnswerResult,
+    others: List<Group>,
+    correctGroup: String?,
+    spokenGroup: String?,
 ) {
     val right = result == AnswerResult.Right
     val description =
-        stringResource(if (right) R.string.activities_sorting_right_group else R.string.activities_sorting_wrong_group, spokenName)
+        when {
+            right -> stringResource(R.string.activities_sorting_right_group, spokenName)
+            spokenGroup != null -> stringResource(R.string.activities_sorting_checked_group, spokenName, spokenGroup)
+            else -> stringResource(R.string.activities_sorting_wrong_group, spokenName)
+        }
 
     CardRow(
         item,
         Modifier
             .background(answerTone(picked = false, result = result).container)
             .clearAndSetSemantics { contentDescription = description },
+        others = others,
+        correction = correctGroup,
     ) {
         RowMark(
             if (right) R.drawable.ic_check else R.drawable.ic_close,
@@ -531,15 +551,37 @@ private fun CheckedRow(
 private fun CardRow(
     item: Item,
     modifier: Modifier,
+    others: List<Group>,
+    correction: String? = null,
     trailing: @Composable () -> Unit,
 ) {
+    val nameStyle = MaterialTheme.typography.bodyMedium
+    val firstLine = with(LocalDensity.current) { nameStyle.lineHeight.toDp() }
     Row(
         modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
-        RichInlineText(item.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        trailing()
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            RichInlineText(item.text, style = nameStyle)
+            if (others.isNotEmpty()) {
+                // The tallest possible correction holds the room before Check, including when a label wraps.
+                Box {
+                    val tint = MaterialTheme.colorScheme.tertiary
+                    others.forEach { group ->
+                        Row(
+                            if (group.id == correction) Modifier else Modifier.reservesRoom(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RowMark(R.drawable.ic_arrow_forward, tint)
+                            RichInlineText(group.label, style = MaterialTheme.typography.labelMedium.copy(color = tint))
+                        }
+                    }
+                }
+            }
+        }
+        Box(Modifier.heightIn(min = firstLine), contentAlignment = Alignment.Center) { trailing() }
     }
 }
 
@@ -564,29 +606,26 @@ private fun RowMark(
     )
 }
 
+/** Main's `CategorizeExplain`: the group each misplaced card belongs in, and why. */
 @Composable
-private fun CategorizeResults(
-    groups: List<Group>,
-    items: List<Item>,
-    expected: Map<String, String>,
-    placements: Map<String, String>,
-) {
-    val misplaced = items.filter { placements[it.id] != expected[it.id] }
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (misplaced.isNotEmpty()) {
-            ActivityReasons {
-                misplaced.forEach { item ->
-                    ActivityReason(item.why) {
-                        RichInlineText(
-                            stringResource(
-                                R.string.activities_sorting_belongs_in,
-                                item.text,
-                                groups.firstOrNull { it.id == expected[item.id] }?.label.orEmpty(),
-                            ),
-                        )
-                    }
-                }
+private fun CategorizeExplain(checked: ActivityChecked) {
+    val fields = (checked.content as CategorizeContent).value.fields
+    val expected = checked.expected.assignmentPairs.orEmpty()
+    val placements = checked.answer.assignmentPairs.orEmpty()
+    ExplainLines {
+        fields.items.filter { placements[it.id] != expected[it.id] }.forEach { item ->
+            ExplainLine(note = { RichInlineText(item.why, style = LocalTextStyle.current) }) {
+                RichInlineText(
+                    stringResource(
+                        R.string.activities_sorting_belongs_in,
+                        item.text,
+                        fields.groups
+                            .firstOrNull { it.id == expected[item.id] }
+                            ?.label
+                            .orEmpty(),
+                    ),
+                    style = LocalTextStyle.current,
+                )
             }
         }
     }

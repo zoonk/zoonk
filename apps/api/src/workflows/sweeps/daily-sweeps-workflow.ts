@@ -17,7 +17,9 @@ import {
   getSentenceOrdersToken,
   sentenceOrdersWorkflow,
 } from "../language/sentence-orders-workflow";
+import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audio-workflow";
 import { getSkillLevelsToken, skillLevelsWorkflow } from "../language/skill-levels-workflow";
+import { listSilentAudioStep } from "../language/steps/silent-audio-steps";
 import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraws";
 import { checkOwedPlanMembers } from "../plans/member-check-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
@@ -63,6 +65,7 @@ type SweepCounts = {
   pictureChecks: number;
   retiredStepsDeleted: number;
   sentenceOrders: number;
+  silentAudio: number;
   skillLevels: number;
   verificationsPurged: number;
 };
@@ -126,6 +129,17 @@ async function writeOwedSentenceOrders(): Promise<number> {
   );
 
   return lessonIds.length;
+}
+
+/** A word or sentence the lesson write couldn't voice gets another try each day until it has one. */
+async function voiceSilentAudio(): Promise<number> {
+  const items = await listSilentAudioStep();
+
+  if (items.length > 0) {
+    await startOnce(silentAudioWorkflow, [{ items }], SILENT_AUDIO_TOKEN);
+  }
+
+  return items.length;
 }
 
 /** Also tags the content written before skills had levels. */
@@ -209,6 +223,7 @@ async function sweep(): Promise<SweepCounts> {
     sentenceOrders,
     skillLevels,
     memberChecks,
+    silentAudio,
   ] = await Promise.allSettled([
     checkFreshness(),
     deleteGuests(),
@@ -228,6 +243,7 @@ async function sweep(): Promise<SweepCounts> {
     writeOwedSentenceOrders(),
     tagOwedSkillLevels(),
     checkOwedPlanMembers(),
+    voiceSilentAudio(),
     startOwedMindMapRedraws(),
     startExamNoticeRepairs(),
     listDueMockGoalsStep().then((goals) => Promise.all(goals.map((goal) => startMockSupply(goal)))),
@@ -251,6 +267,7 @@ async function sweep(): Promise<SweepCounts> {
     retiredStepsDeleted: countOf(retired),
     sentenceOrders: countOf(sentenceOrders),
     sessionsPurged: access.status === "fulfilled" ? access.value.sessionsPurged : 0,
+    silentAudio: countOf(silentAudio),
     skillLevels: countOf(skillLevels),
     verificationsPurged: countOf(verifications),
   };

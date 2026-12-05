@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_music_badge_play_it">Play it</string>
     <!-- Training the ear to recognize notes and chords by their sound. -->
     <string name="activities_music_badge_ear_training">Ear training</string>
@@ -22,7 +22,6 @@
     <string name="activities_music_chord_minor7">%1$s minor seventh</string>
 
     <!-- The title while the notes to find are only heard, not named. -->
-    <string name="activities_music_by_ear">By ear</string>
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
         <item quantity="one">%d note</item>
@@ -34,8 +33,11 @@
     <string name="activities_music_on_the_keys">On the keys: %1$s</string>
     <!-- Plays the chord or notes to find by ear. -->
     <string name="activities_music_play_sound">Play the sound</string>
+    <string name="activities_music_play_then_pick">Play the sound, then pick.</string>
+    <string name="activities_music_legend_open">Play without pressing a fret</string>
+    <string name="activities_music_legend_muted">Don\'t play this string</string>
+    <string name="activities_music_your_notes">Your notes</string>
     <!-- Plays the notes on the keys. -->
-    <string name="activities_music_hear_it">Hear it</string>
     <!-- On a screen to find a sound by ear: shows the sound's notes as text instead, for the rest of the day. -->
     <string name="activities_music_cant_listen_now">I can\'t listen now</string>
     <!-- After "I can't listen now": goes back to finding sounds by ear. -->
@@ -107,12 +109,12 @@
     <!-- For TalkBack: one bar of the melody and its notes, like "Bar 1: E, E, F, G." -->
     <string name="activities_music_bar_notes">Bar %1$d: %2$s.</string>
 
-    <!-- The rhythm's tempo while one round plays, like "90 bpm · Round 1 of 2". -->
-    <string name="activities_music_rhythm_round">%1$d bpm · Round %2$d of %3$d</string>
-    <!-- The rhythm's tempo and how many times it repeats, like "90 bpm · 2 rounds". -->
+    <!-- The rhythm's tempo while one round plays, like "90 beats a minute · Round 1 of 2". -->
+    <string name="activities_music_rhythm_round" tools:ignore="PluralsCandidate">%1$d beats a minute · Round %2$d of %3$d</string>
+    <!-- The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds". -->
     <plurals name="activities_music_rhythm_rounds">
-        <item quantity="one">%1$d bpm · %2$d round</item>
-        <item quantity="other">%1$d bpm · %2$d rounds</item>
+        <item quantity="one">%1$d beats a minute · %2$d round</item>
+        <item quantity="other">%1$d beats a minute · %2$d rounds</item>
     </plurals>
     <!-- For TalkBack: the rhythm in words, like "A rhythm of 16 steps with a beat every 4. Tap on steps 1, 4, 7, 11, 13, over a click on every beat." -->
     <plurals name="activities_music_rhythm_description">

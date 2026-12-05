@@ -4,10 +4,8 @@
   "placementtest_about": "2537a58356f43ff269ad32e19a45cb447e49c13bcf622b8b36f1b69960c7b35e",
   "placementtest_choose_description": "326ac519773dedfcd53eb085a49c18a1d5f7e125d83f1fabfd6024b1ded9124e",
   "placementtest_done": "345e9b8bb499382a12c8b3339547b5134ab50681a1d8431b7f9647c319728ed4",
-  "placementtest_find_level": "2b38fa85fe9905144365ea1b82b4e9defe0d4d697b42505bf5752c2cd0b9871b",
   "placementtest_finish_later": "aeb220280d117ad5f6fb6e19a94f5263cc4737a87401d3b8a39752d10677fbba",
   "placementtest_first_lesson": "27b5348ad48ffe1bcfe219519f0fd7622a328aa53727b91c220d2419044d0024",
-  "placementtest_in_progress": "043be67d30508fb01883dab65906b95b926149ea022158d8a702b2d014c21f5e",
   "placementtest_keeps_adjusting": "e584a031736dddc3cacbadf3bc013cc4a79cecee71944448e0eed5be52f1d3a4",
   "placementtest_known_one": "1710971fcf95264ad77d7a2a9b106cc2389f9f36d884651382a2071b0ce3ac7f",
   "placementtest_known_other": "59ab3b474f38e6f0f9c30b403b3dadcd7948da8664c9d50bb74a59b741f5c073",
@@ -23,7 +21,6 @@
   "placementtest_offer_title": "5b83715559c9f79653534c63ec7861f2e56d547826b3cbc87eda5ec8c527749b",
   "placementtest_reading_range": "46926aa07af8f417594bb0c32737e9fb24e9e9f93c208077e6b8b3bdca3ae489",
   "placementtest_retake_tomorrow": "e9243b5a572d038d48d3358c3e80d20cee8aec8a06d4827337f4913c2b493ec5",
-  "placementtest_skip_lessons": "7aaaf98dedbe1d43576a8bbef7f1223212b11f00fcd6038001d5d0d5e3559da0",
   "placementtest_start": "f21bcdce1a282950dd342c211a721aa9ccf1fa8d64b7e0776c8336c00c050ee0",
   "placementtest_start_lesson": "c74079037eefd27e344dd9d4bef94919659abe757456c8b5ed5186b0433ce791",
   "placementtest_start_title": "43cbd2e118e3c9bc7c58adde415a1325bb05e46b6ccfa7f064c73f07d3a7893b",
@@ -43,10 +40,7 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">知っている内容をテストする</string>
-    <string name="placementtest_skip_lessons">すでに知っているレッスンをスキップする</string>
     <string name="placementtest_level_title">レベル診断テスト</string>
-    <string name="placementtest_find_level">レベルを診断して、知っている内容をスキップする</string>
-    <string name="placementtest_in_progress">進行中</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">スキップしたレッスンはありません</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->

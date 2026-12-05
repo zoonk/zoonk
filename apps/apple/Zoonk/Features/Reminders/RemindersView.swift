@@ -3,8 +3,9 @@ import SwiftUI
 /// Main's Settings > Reminders: the time, then each channel, then where study days come from.
 struct RemindersView: View {
   @Environment(\.scenePhase) private var scenePhase
-  @Environment(AppRouter.self) private var router
   @Environment(StudyRemindersStore.self) private var reminders
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(PlanStore.self) private var plans
 
   let createAccount: () -> Void
 
@@ -17,19 +18,21 @@ struct RemindersView: View {
   /// Denied when turning push on here just met blocked notifications; nil when no setup ran and the
   /// plain change saved.
   @State private var pushSetup = VisitRequest<PushSetup>()
+  @State private var isAdjustingDays = false
+
+  private var shownGoalID: String? { learner.summary.value?.shownGoal?.id }
+
+  /// The shown plan's minutes for each weekday, Sunday first; nil without a plan.
+  private var studyDays: [Int]? {
+    shownGoalID.flatMap { plans.plan(goalId: $0).value?.plan.schedule.weekdayMinutes }
+  }
 
   var body: some View {
     ZoonkList {
       Section {
         PageHeader(
-          Text(
-            "Reminders", tableName: "Reminders", comment: "Title of the reminders settings page"),
-          supporting: Text(
-            "One reminder on your \(Self.studyDays), if you're not done for the day.",
-            tableName: "Reminders",
-            comment:
-              "Under the reminders page's title: what reminders do; the argument is the link “study days”"
-          ))
+          LocalizedStringResource(
+            "Reminders", table: "Reminders", comment: "Title of the reminders settings page"))
       }
 
       if let reminder = reminders.reminder.value {
@@ -38,13 +41,23 @@ struct RemindersView: View {
           pushRows(reminder)
         }
 
+        let isOff = !(reminder.emailOn || reminder.pushOn)
+
         Section {
-          DatePicker(selection: timeBinding(reminder), displayedComponents: .hourAndMinute) {
-            ListRow(
-              Text("Time", tableName: "Reminders", comment: "Row for the time reminders go out"),
-              description: ReminderTime.zoneName(reminder.timeZone).map { Text($0) })
+          VStack(alignment: .leading, spacing: 20) {
+            ReminderTimeReadout(
+              time: timeBinding(reminder), zone: ReminderTime.zoneName(reminder.timeZone))
+
+            if let studyDays {
+              StudyDayMarks(weekdayMinutes: studyDays) {
+                isAdjustingDays = true
+              }
+            }
           }
-          .environment(\.timeZone, .gmt)
+          .layoutBlock(.readout)
+          .disabled(isOff)
+          .opacity(isOff ? 0.4 : 1)
+          .listRowBackground(Color.clear)
         }
 
         if reminder.quiet {
@@ -77,18 +90,12 @@ struct RemindersView: View {
       }
     }
     .loads(reminders.reminder)
-    .environment(
-      \.openURL,
-      OpenURLAction { url in
-        guard url == Self.planLink else {
-          return .systemAction
-        }
-
-        router.sheet = nil
-        router.showRoot(of: .plan)
-        return .handled
+    .modifier(LoadsShownPlan(goalID: shownGoalID))
+    .sheet(isPresented: $isAdjustingDays) {
+      if let shownGoalID {
+        TodayAdjustPlanSheet(goalID: shownGoalID, section: .days)
       }
-    )
+    }
     .task(id: scenePhase) {
       if scenePhase == .active {
         notificationsOff = await reminders.notificationsDenied()
@@ -175,25 +182,153 @@ struct RemindersView: View {
     request.run { [reminders] in await reminders.change(change) }
   }
 
-  private static let planLink = URL(string: "zoonk-reminders:plan")!
-
-  /// Opens the Plan, where the study days are.
-  private static var studyDays: AttributedString {
-    var link = AttributedString(
-      localized: "study days", table: "Reminders",
-      comment: "Link to the Plan inside “One reminder on your study days…”")
-    link.link = planLink
-    link.foregroundColor = .accentColor
-    link.underlineStyle = .single
-    return link
-  }
-
   private func timeBinding(_ reminder: StudyReminder) -> Binding<Date> {
     Binding(
       get: { ReminderTime.date(reminder.time) },
       set: { date in
         save(StudyReminderChange(time: ReminderTime.string(date)), in: timeSave)
       })
+  }
+}
+
+/// Loads the shown goal's plan, for its study days.
+private struct LoadsShownPlan: ViewModifier {
+  @Environment(PlanStore.self) private var plans
+  let goalID: String?
+
+  func body(content: Content) -> some View {
+    if let goalID {
+      content.loads(plans.plan(goalId: goalID), refreshable: false)
+    } else {
+      content
+    }
+  }
+}
+
+/// Main's `ReminderTimeReadout`: the time a reminder goes out, large, and Change, which opens the
+/// system's time picker. Another time zone than the device's is named under it.
+private struct ReminderTimeReadout: View {
+  @Binding var time: Date
+  let zone: String?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(alignment: .lastTextBaseline, spacing: 16) {
+        BigQuantity(ReminderTime.formatted(ReminderTime.string(time)))
+          .typeStyle(
+            TypeStyle(
+              size: 56, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04,
+              isTabular: true)
+          )
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
+          .accessibilityHidden(true)
+
+        Spacer(minLength: 0)
+
+        Label {
+          Text(
+            "Change", tableName: "Reminders",
+            comment: "Opens the times to pick when the study reminder goes out")
+        } icon: {
+          Image(systemName: "clock")
+        }
+        .labelStyle(.titleAndIcon)
+        .typeStyle(.smallButton)
+        .padding(.horizontal, 14)
+        .frame(minHeight: 44)
+        .overlay {
+          RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+            .strokeBorder(Color.border)
+        }
+        .accessibilityHidden(true)
+        .overlay {
+          // The system's picker lies over Change, so a tap there opens it.
+          DatePicker(selection: $time, displayedComponents: .hourAndMinute) {
+            Text(
+              "Time", tableName: "Reminders",
+              comment: "The time of day a study reminder goes out, not an amount of time")
+          }
+          .labelsHidden()
+          .environment(\.timeZone, .gmt)
+          .opacity(0.02)
+          .accessibilityLabel(
+            Text(
+              "Time", tableName: "Reminders",
+              comment: "The time of day a study reminder goes out, not an amount of time"))
+        }
+      }
+
+      if let zone {
+        Text(verbatim: zone)
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
+  }
+}
+
+/// Main's `StudyDayMarks`: the week from Monday as seven marks, a study day filled and a rest day
+/// dashed. They're the plan's days, so the row opens the plan's day settings.
+private struct StudyDayMarks: View {
+  /// Sunday first.
+  let weekdayMinutes: [Int]
+  let change: () -> Void
+
+  @ScaledMetric(relativeTo: .body) private var mark = 40.0
+
+  private let fromMonday = [1, 2, 3, 4, 5, 6, 0]
+
+  var body: some View {
+    Button(action: change) {
+      VStack(alignment: .leading, spacing: 8) {
+        Text(
+          "Study days", tableName: "Reminders",
+          comment:
+            "Small label over the seven weekday marks on Reminders: the days the learner's plan has them study."
+        )
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
+
+        HStack(spacing: 4) {
+          ForEach(fromMonday, id: \.self) { weekday in
+            let isStudy = weekdayMinutes.indices.contains(weekday) && weekdayMinutes[weekday] > 0
+
+            Text(verbatim: PlanDate.weekdayName(number: weekday, narrow: true))
+              .typeStyle(.meta.monospaced())
+              .foregroundStyle(isStudy ? Color(.background) : Color.mutedForeground)
+              .frame(width: mark, height: mark)
+              .background {
+                if isStudy {
+                  Circle().fill(Color(.foreground))
+                } else {
+                  Circle().strokeBorder(
+                    Color.faint, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                }
+              }
+              .frame(maxWidth: .infinity)
+          }
+        }
+      }
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(
+      Text(
+        "Study days: \(studied). Change them in your plan", tableName: "Reminders",
+        comment:
+          "Names the row of study day marks on Reminders, which opens the plan to change them, such as “Study days: Monday, Tuesday. Change them in your plan”."
+      )
+    )
+    .accessibilityAddTraits(.isButton)
+  }
+
+  private var studied: String {
+    fromMonday
+      .filter { weekdayMinutes.indices.contains($0) && weekdayMinutes[$0] > 0 }
+      .map { PlanDate.weekdayName(number: $0) }
+      .formatted(.list(type: .and, width: .narrow))
   }
 }
 

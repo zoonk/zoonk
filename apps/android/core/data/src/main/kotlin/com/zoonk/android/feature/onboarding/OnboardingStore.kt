@@ -139,7 +139,10 @@ private fun Source.attached() = AttachedSource(id.toString(), title, readStatus)
 private val UPLOAD_EXTENSION = Regex("\\.[0-9A-Za-z]{1,10}$")
 
 /** Questions are left before the plan (`plan` alone: it's being built), so no plan is coming yet. */
-val Onboarding.questionsLeft: Boolean get() = steps.any { it != OnboardingStep.PLAN && it.profileQuestion == null }
+val Onboarding.questionsLeft: Boolean get() = questionsLeftCount > 0
+
+/** How many questions are left before the plan, the learner's profile questions aside. */
+val Onboarding.questionsLeftCount: Int get() = steps.count { it != OnboardingStep.PLAN && it.profileQuestion == null }
 
 /** What a goal still owes before Today shows its day (main's `readOnboardingLeft`). */
 enum class OnboardingLeft { Questions, Reveal }

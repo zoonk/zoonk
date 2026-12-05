@@ -16,6 +16,7 @@ val routeSamples: List<AppRoute> =
         AppRoute.SavedLessons,
         AppRoute.CompletedLessons,
         AppRoute.Certificates,
+        AppRoute.ClaimedCertificates(listOf("K7QF2M9XHD4P")),
         AppRoute.Certificate("K7QF2M9XHD4P"),
         AppRoute.Speaking(),
         AppRoute.Speaking(task = "1"),

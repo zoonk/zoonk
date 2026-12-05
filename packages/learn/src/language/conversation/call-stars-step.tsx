@@ -1,74 +1,22 @@
 "use client";
 
-import {
-  type CallFeedback,
-  type LanguageConversationView,
-} from "@zoonk/core/language/conversations/conversation-contract";
-import { CountUp } from "@zoonk/ui/components/count-up";
+import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BrainIcon, StarIcon, TargetIcon } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
-import { Eyebrow } from "../../_components/eyebrow";
-import { StatTile, StatTiles } from "../../_components/stat-tile";
-import { StepCard, StepDetail, StepHeader, StepTitle } from "../../_components/step-card";
-import { useCountOf } from "../../_utils/count-of";
-import { StepWithDayMoment } from "../../session/day-moment";
+import { RotateCcwIcon, StarIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { Stage, StageLabel, StageObject, StageTitle } from "../../_components/stage";
+import { BrainPowerCount } from "../../_components/stage-readouts";
 import { ChallengeCallGate } from "./challenge-call-gate";
 import { useConversationTitle } from "./conversation-labels";
 
 type Result = NonNullable<LanguageConversationView["result"]>;
 
-const MAX_STARS = 3;
-
-function Stars({ lost, stars }: { lost: boolean; stars: number }) {
-  const t = useExtracted();
-  const celebrate = useCelebration();
-
-  const label = t("{stars, plural, =0 {# of 3 stars} one {# of 3 stars} other {# of 3 stars}}", {
-    stars,
-  });
-
-  return (
-    <p aria-label={label} className="text-readout flex items-center gap-1.5 text-2xl" role="img">
-      <StarIcon
-        aria-hidden="true"
-        className={cn(
-          "fill-success text-success size-5",
-          celebrate && !lost && stars > 0 && "animate-settle",
-        )}
-      />
-      {label}
-    </p>
-  );
-}
-
-function useHeadline({
-  conversation,
-  result,
-}: {
-  conversation: LanguageConversationView;
-  result: Result;
-}): string {
-  const t = useExtracted();
-
-  if (conversation.kind !== "checkpoint") {
-    return conversation.title;
-  }
-
-  if (conversation.challenge === "weekly") {
-    return t("Weekly challenge done");
-  }
-
-  return result.passed
-    ? t({
-        description: "The learner passed this challenge, not just finished it.",
-        message: "Challenge passed",
-      })
-    : t("Not this time");
-}
-
-function CallFacts({
+/**
+ * A call earns a star for finishing, one for getting every goal across and one without Help, so
+ * the count and the goals say which ones it has.
+ */
+function useEarnedStars({
   conversation,
   result,
 }: {
@@ -76,83 +24,154 @@ function CallFacts({
   result: Result;
 }) {
   const t = useExtracted();
-  const format = useFormatter();
-  const countOf = useCountOf();
   const total = conversation.objectives.length;
   const met = conversation.objectives.filter((objective) => objective.met).length;
-  const showsBrainPower = result.brainPower > 0;
+  const allMet = total > 0 && met >= total;
 
-  if (total === 0 && !showsBrainPower) {
-    return null;
-  }
+  return [
+    { earned: result.stars > 0, label: t("Finished") },
+    {
+      earned: allMet,
+      label: t("{met} of {total} goals", { met: String(met), total: String(total) }),
+    },
+    {
+      earned: result.stars - 1 - (allMet ? 1 : 0) > 0,
+      label: t({
+        description: "Under the star a call earns when the learner didn't use Help.",
+        message: "No help",
+      }),
+    },
+  ];
+}
+
+function Stars({
+  conversation,
+  result,
+}: {
+  conversation: LanguageConversationView;
+  result: Result;
+}) {
+  const t = useExtracted();
+  const celebrate = useCelebration();
+  const stars = useEarnedStars({ conversation, result });
 
   return (
-    <StatTiles>
-      {total > 0 && (
-        <StatTile
-          icon={<TargetIcon />}
-          label={t("Goals")}
-          tone="success"
-          value={countOf(met, total)}
-        />
-      )}
-      {showsBrainPower && (
-        <StatTile
-          icon={<BrainIcon />}
-          label={t("Brain Power")}
-          tone="brain"
-          value={
-            <CountUp
-              format={(points) => format.number(points, { signDisplay: "always" })}
-              value={result.brainPower}
-            />
-          }
-        />
-      )}
-    </StatTiles>
+    <ul
+      aria-label={t("{stars, plural, =0 {# of 3 stars} one {# of 3 stars} other {# of 3 stars}}", {
+        stars: result.stars,
+      })}
+      className="flex items-start justify-center gap-6 sm:gap-10"
+      data-slot="call-stars"
+    >
+      {stars.map((star) => (
+        <li className="flex w-24 flex-col items-center gap-3 text-center" key={star.label}>
+          <StarIcon
+            aria-hidden="true"
+            className={cn(
+              "size-14 stroke-[1.5]",
+              star.earned
+                ? cn("fill-success text-success", celebrate && "animate-settle")
+                : "fill-muted text-muted-foreground/30",
+            )}
+          />
+          <span className="text-muted-foreground text-sm leading-tight">
+            {star.label}
+            <span className="sr-only">
+              {star.earned ? ` ${t("Earned")}` : ` ${t("Not earned")}`}
+            </span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Only a phase's boss call has a pass mark; every other call is a lesson, with no verdict. */
+function isBossCall(conversation: LanguageConversationView) {
+  return conversation.challenge === "boss" || conversation.challenge === "finalBoss";
+}
+
+function BossVerdict({
+  conversation,
+  result,
+}: {
+  conversation: LanguageConversationView;
+  result: Result;
+}) {
+  const t = useExtracted();
+
+  return (
+    <>
+      <div className="row-start-4 flex flex-col items-center gap-2">
+        <StageTitle>
+          {result.passed
+            ? t({
+                description: "The learner passed this challenge, not just finished it.",
+                message: "Challenge passed",
+              })
+            : t("Not this time")}
+        </StageTitle>
+        <p className="text-muted-foreground">{conversation.title}</p>
+      </div>
+
+      {!result.passed &&
+        (conversation.locked ? (
+          <div className="row-start-5 mt-6 w-full">
+            <ChallengeCallGate className="items-center text-center" form="inPlace" />
+          </div>
+        ) : (
+          <StageLabel className="text-foreground">
+            <RotateCcwIcon aria-hidden="true" className="text-muted-foreground" />
+            {t("Rematch next time you study")}
+          </StageLabel>
+        ))}
+    </>
+  );
+}
+
+function CallTitle({ conversation }: { conversation: LanguageConversationView }) {
+  const kind = useConversationTitle(conversation);
+
+  return (
+    <div className="row-start-4 flex flex-col items-center gap-2">
+      <StageTitle>{conversation.title}</StageTitle>
+      <p className="text-muted-foreground">{kind}</p>
+    </div>
   );
 }
 
 export function StarsStep({
   conversation,
-  dayMoment,
-  feedback,
   result,
 }: {
   conversation: LanguageConversationView;
-  dayMoment: React.ReactNode;
-  feedback: CallFeedback | null;
   result: Result;
 }) {
+  return (
+    <Stage className="pb-6">
+      <StageObject className="h-auto lg:h-auto">
+        <Stars conversation={conversation} result={result} />
+      </StageObject>
+      {isBossCall(conversation) ? (
+        <BossVerdict conversation={conversation} result={result} />
+      ) : (
+        <CallTitle conversation={conversation} />
+      )}
+    </Stage>
+  );
+}
+
+export function EarnedStep({ brainPower }: { brainPower: number }) {
   const t = useExtracted();
-  const title = useConversationTitle(conversation);
-  const headline = useHeadline({ conversation, result });
-  const lost = conversation.kind === "checkpoint" && !result.passed;
 
   return (
-    <StepWithDayMoment dayMoment={dayMoment}>
-      <StepCard>
-        <Stars lost={lost} stars={result.stars} />
-        <StepHeader>
-          <Eyebrow>{conversation.kind === "checkpoint" ? conversation.title : title}</Eyebrow>
-          <StepTitle>{headline}</StepTitle>
-          {feedback?.encouragement && <StepDetail>{feedback.encouragement}</StepDetail>}
-        </StepHeader>
-      </StepCard>
-
-      <CallFacts conversation={conversation} result={result} />
-
-      {lost && conversation.locked && <ChallengeCallGate form="inPlace" />}
-
-      {lost && !conversation.locked && (
-        <p className="text-muted-foreground text-compact">{t("Rematch next time you study")}</p>
-      )}
-
-      {!lost && result.stars < MAX_STARS && (
-        <p className="text-muted-foreground text-compact">
-          {t("A star for finishing, one for getting everything across and one without Help.")}
-        </p>
-      )}
-    </StepWithDayMoment>
+    <Stage>
+      <StageObject>
+        <span className="text-readout text-7xl lg:text-8xl">
+          <BrainPowerCount points={brainPower} />
+        </span>
+      </StageObject>
+      <StageTitle>{t("Brain Power")}</StageTitle>
+    </Stage>
   );
 }

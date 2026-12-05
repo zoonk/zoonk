@@ -227,11 +227,14 @@ private struct BuddyBodyArt {
           brain.fill(ArtShape.rect(0, 0, 120, 120), shade)
           beltPiece(brain, ArtShape.rect(0, 86, 120, 11), edge: 0.12, width: 1.5)
         }
-        for fold in [
-          "M47 27 q6 -7 13 -1", "M65 22 q7 -5 13 2", "M28 46 q5 -6 11 -2", "M82 44 q6 -4 11 2",
-          "M58 40 q3 -4 7 -2",
-        ] {
-          head.stroke(svg(fold), .color(Color(art: 0xe0598a)), width: 3, opacity: 0.8, cap: .round)
+        head.part(.folds, pivot: CGPoint(x: 60, y: 36)) { folds in
+          for fold in [
+            "M47 27 q6 -7 13 -1", "M65 22 q7 -5 13 2", "M28 46 q5 -6 11 -2", "M82 44 q6 -4 11 2",
+            "M58 40 q3 -4 7 -2",
+          ] {
+            folds.stroke(
+              svg(fold), .color(Color(art: 0xe0598a)), width: 3, opacity: 0.8, cap: .round)
+          }
         }
         head.fill(
           ArtShape.ellipse(44, 30, 9, 5).rotated(-20, around: 44, 30), .color(.white), opacity: 0.35
@@ -324,15 +327,23 @@ private struct BuddyBodyArt {
           cap: .round)
         $0.fill(ArtShape.circle(101, 104, 1.8), tip, opacity: 0.9)
       }
-      body.part(.feet, pivot: CGPoint(x: 60, y: 112)) { feet in
-        for leg in [
-          "M48 88 C 44 99, 39 105, 42 112", "M72 88 C 76 99, 81 105, 78 112",
-          "M60 90 C 60 100, 57 106, 61 112",
-        ] {
-          feet.stroke(svg(leg), tentacle, width: 9, cap: .round)
-        }
-        for (x, y) in [(43.5, 106.0), (76.5, 106.0), (59.0, 104.0)] {
-          feet.fill(ArtShape.circle(x, y, 1.6), tip, opacity: 0.9)
+      for (part, pivot, leg, tipAt) in [
+        (
+          CharacterPart.tentacleLeft, CGPoint(x: 48, y: 88), "M48 88 C 44 99, 39 105, 42 112",
+          CGPoint(x: 43.5, y: 106)
+        ),
+        (
+          .tentacleRight, CGPoint(x: 72, y: 88), "M72 88 C 76 99, 81 105, 78 112",
+          CGPoint(x: 76.5, y: 106)
+        ),
+        (
+          .tentacleMiddle, CGPoint(x: 60, y: 90), "M60 90 C 60 100, 57 106, 61 112",
+          CGPoint(x: 59, y: 104)
+        ),
+      ] {
+        body.part(part, pivot: pivot) {
+          $0.stroke(svg(leg), tentacle, width: 9, cap: .round)
+          $0.fill(ArtShape.circle(tipAt.x, tipAt.y, 1.6), tip, opacity: 0.9)
         }
       }
       body.part(.head, pivot: CGPoint(x: 60, y: 90)) { head in

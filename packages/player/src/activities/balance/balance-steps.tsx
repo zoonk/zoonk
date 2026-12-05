@@ -8,20 +8,18 @@ type BalanceStepRow = { equation: string; move: string };
 
 export function BalanceSteps({
   reached,
-  showAll,
   steps,
 }: {
   reached: number;
-  showAll: boolean;
   steps: readonly BalanceStepRow[];
 }) {
   const t = useExtracted();
-  const visible = showAll ? steps : steps.slice(0, reached + 1);
+  const visible = steps.slice(0, reached + 1);
 
   return (
     <ol aria-label={t("Solution steps")} className="flex flex-col gap-2" data-slot="balance-steps">
       {visible.map((step, index) => {
-        const isDone = showAll || index < reached;
+        const isDone = index < reached;
 
         return (
           // oxlint-disable-next-line react/no-array-index-key -- Steps are positional

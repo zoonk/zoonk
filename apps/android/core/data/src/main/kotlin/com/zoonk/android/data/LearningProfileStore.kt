@@ -95,6 +95,14 @@ class LearningProfileStore(
         )
     }
 
+    suspend fun setBuddyGlasses(glasses: Buddy.Glasses): Boolean {
+        if (glasses == Buddy.Glasses.UNKNOWN_DEFAULT_OPEN_API) return false
+        return update(
+            { it.copy(buddy = it.buddy.copy(glasses = glasses)) },
+            buildJsonObject { put("buddyGlasses", glasses.value) },
+        )
+    }
+
     private val writing = Mutex()
     private var pending = 0
 
