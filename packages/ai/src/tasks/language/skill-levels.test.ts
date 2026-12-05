@@ -24,15 +24,17 @@ describe(classifySkillLevels, () => {
     vi.clearAllMocks();
   });
 
-  it("maps each answer to its own skill's band and leaves a skill skipped or answered both ways untagged", async () => {
+  it("maps each answer to its own skill's band and mode and leaves a skill skipped or answered both ways untagged", async () => {
     vi.mocked(generateText).mockResolvedValue(
       createGenerateTextResult({
         skills: [
-          { id: "2", level: "upper" },
-          { id: "1", level: "lower" },
-          { id: "4", level: "lower" },
-          { id: "4", level: "upper" },
-          { id: "9", level: "upper" },
+          { id: "2", level: "upper", mode: "listen" },
+          { id: "1", level: "lower", mode: "talk" },
+          { id: "4", level: "lower", mode: "read" },
+          { id: "4", level: "upper", mode: "read" },
+          { id: "3", level: "upper", mode: "write" },
+          { id: "3", level: "upper", mode: "talk" },
+          { id: "9", level: "upper", mode: "talk" },
         ],
       }),
     );
@@ -45,6 +47,13 @@ describe(classifySkillLevels, () => {
     expect(data.levels).toStrictEqual([
       { id: "immigration", level: "A1" },
       { id: "meeting", level: "B2" },
+      { id: "rent", level: "A2" },
+    ]);
+
+    expect(data.modes).toStrictEqual([
+      { id: "immigration", mode: "spokenInteraction" },
+      { id: "meeting", mode: "listening" },
+      { id: "lease", mode: "reading" },
     ]);
 
     expect(systemPrompt).toBe("Place skills in US English.");

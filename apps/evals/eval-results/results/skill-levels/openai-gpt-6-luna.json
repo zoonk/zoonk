@@ -2,21 +2,22 @@
   "modelId": "openai/gpt-6-luna",
   "results": [
     {
+      "outputHash": "0d2384484b7e450186f63e8f09a21e89f98548e943b0a98f16888081439419a2",
       "steps": [
         {
-          "conclusion": "19/21 right. Wrong: en-en-ielts-foundations-3 (A2, expected A1), en-en-ielts-foundations-18 (B2, expected B1)",
+          "conclusion": "Levels 19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1). Modes 31/31 right",
           "kind": "majorErrors",
-          "score": 9.619047619047619
+          "score": 9.846153846153847
         },
         {
-          "conclusion": "19/21 right. Wrong: en-en-ielts-foundations-3 (A2, expected A1), en-en-ielts-foundations-18 (B2, expected B1)",
+          "conclusion": "Levels 19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1). Modes 31/31 right",
           "kind": "minorErrors",
-          "score": 9.619047619047619
+          "score": 9.846153846153847
         },
         {
-          "conclusion": "19/21 right. Wrong: en-en-ielts-foundations-3 (A2, expected A1), en-en-ielts-foundations-18 (B2, expected B1)",
+          "conclusion": "Levels 19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1). Modes 31/31 right",
           "kind": "potentialImprovements",
-          "score": 9.619047619047619
+          "score": 9.846153846153847
         }
       ],
       "testCase": {
@@ -43,6 +44,39 @@
             "en-en-ielts-foundations-35": "B1",
             "en-en-ielts-foundations-37": "B1",
             "en-en-ielts-foundations-38": "B2"
+          },
+          "modes": {
+            "en-en-ielts-foundations-1": "spokenInteraction",
+            "en-en-ielts-foundations-2": "spokenInteraction",
+            "en-en-ielts-foundations-3": "listening",
+            "en-en-ielts-foundations-7": "listening",
+            "en-en-ielts-foundations-9": "reading",
+            "en-en-ielts-foundations-10": "listening",
+            "en-en-ielts-foundations-11": "listening",
+            "en-en-ielts-foundations-12": "reading",
+            "en-en-ielts-foundations-13": "spokenInteraction",
+            "en-en-ielts-foundations-15": "spokenInteraction",
+            "en-en-ielts-foundations-16": "listening",
+            "en-en-ielts-foundations-17": "reading",
+            "en-en-ielts-foundations-18": "writing",
+            "en-en-ielts-foundations-19": "spokenInteraction",
+            "en-en-ielts-foundations-24": "listening",
+            "en-en-ielts-foundations-25": "spokenInteraction",
+            "en-en-ielts-foundations-26": "writing",
+            "en-en-ielts-foundations-27": "spokenInteraction",
+            "en-en-ielts-foundations-28": "spokenInteraction",
+            "en-en-ielts-foundations-29": "listening",
+            "en-en-ielts-foundations-30": "listening",
+            "en-en-ielts-foundations-31": "reading",
+            "en-en-ielts-foundations-32": "reading",
+            "en-en-ielts-foundations-33": "reading",
+            "en-en-ielts-foundations-34": "reading",
+            "en-en-ielts-foundations-35": "listening",
+            "en-en-ielts-foundations-36": "writing",
+            "en-en-ielts-foundations-37": "reading",
+            "en-en-ielts-foundations-38": "reading",
+            "en-en-ielts-foundations-39": "listening",
+            "en-en-ielts-foundations-40": "writing"
           }
         },
         "id": "en-en-ielts-foundations-1",
@@ -415,21 +449,22 @@
       }
     },
     {
+      "outputHash": "aca5d2043893b67da3950a0b736fbcdb1f8fa830b65c24507e48a64960f19b71",
       "steps": [
         {
-          "conclusion": "19/21 right. Wrong: en-en-ielts-foundations-16 (B2, expected B1), en-en-ielts-foundations-18 (B2, expected B1)",
+          "conclusion": "Levels 20/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1). Modes 31/31 right",
           "kind": "majorErrors",
-          "score": 9.619047619047619
+          "score": 9.923076923076923
         },
         {
-          "conclusion": "19/21 right. Wrong: en-en-ielts-foundations-16 (B2, expected B1), en-en-ielts-foundations-18 (B2, expected B1)",
+          "conclusion": "Levels 20/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1). Modes 31/31 right",
           "kind": "minorErrors",
-          "score": 9.619047619047619
+          "score": 9.923076923076923
         },
         {
-          "conclusion": "19/21 right. Wrong: en-en-ielts-foundations-16 (B2, expected B1), en-en-ielts-foundations-18 (B2, expected B1)",
+          "conclusion": "Levels 20/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1). Modes 31/31 right",
           "kind": "potentialImprovements",
-          "score": 9.619047619047619
+          "score": 9.923076923076923
         }
       ],
       "testCase": {
@@ -456,6 +491,39 @@
             "en-en-ielts-foundations-35": "B1",
             "en-en-ielts-foundations-37": "B1",
             "en-en-ielts-foundations-38": "B2"
+          },
+          "modes": {
+            "en-en-ielts-foundations-1": "spokenInteraction",
+            "en-en-ielts-foundations-2": "spokenInteraction",
+            "en-en-ielts-foundations-3": "listening",
+            "en-en-ielts-foundations-7": "listening",
+            "en-en-ielts-foundations-9": "reading",
+            "en-en-ielts-foundations-10": "listening",
+            "en-en-ielts-foundations-11": "listening",
+            "en-en-ielts-foundations-12": "reading",
+            "en-en-ielts-foundations-13": "spokenInteraction",
+            "en-en-ielts-foundations-15": "spokenInteraction",
+            "en-en-ielts-foundations-16": "listening",
+            "en-en-ielts-foundations-17": "reading",
+            "en-en-ielts-foundations-18": "writing",
+            "en-en-ielts-foundations-19": "spokenInteraction",
+            "en-en-ielts-foundations-24": "listening",
+            "en-en-ielts-foundations-25": "spokenInteraction",
+            "en-en-ielts-foundations-26": "writing",
+            "en-en-ielts-foundations-27": "spokenInteraction",
+            "en-en-ielts-foundations-28": "spokenInteraction",
+            "en-en-ielts-foundations-29": "listening",
+            "en-en-ielts-foundations-30": "listening",
+            "en-en-ielts-foundations-31": "reading",
+            "en-en-ielts-foundations-32": "reading",
+            "en-en-ielts-foundations-33": "reading",
+            "en-en-ielts-foundations-34": "reading",
+            "en-en-ielts-foundations-35": "listening",
+            "en-en-ielts-foundations-36": "writing",
+            "en-en-ielts-foundations-37": "reading",
+            "en-en-ielts-foundations-38": "reading",
+            "en-en-ielts-foundations-39": "listening",
+            "en-en-ielts-foundations-40": "writing"
           }
         },
         "id": "en-en-ielts-foundations-2",
@@ -828,21 +896,22 @@
       }
     },
     {
+      "outputHash": "9cb884cc4ee003327d18171cf84c1f7af93713f7167906ee40cadbb9435164d5",
       "steps": [
         {
-          "conclusion": "18/21 right. Wrong: en-en-ielts-foundations-3 (A2, expected A1), en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1)",
+          "conclusion": "Levels 20/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1). Modes 31/31 right",
           "kind": "majorErrors",
-          "score": 9.428571428571429
+          "score": 9.923076923076923
         },
         {
-          "conclusion": "18/21 right. Wrong: en-en-ielts-foundations-3 (A2, expected A1), en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1)",
+          "conclusion": "Levels 20/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1). Modes 31/31 right",
           "kind": "minorErrors",
-          "score": 9.428571428571429
+          "score": 9.923076923076923
         },
         {
-          "conclusion": "18/21 right. Wrong: en-en-ielts-foundations-3 (A2, expected A1), en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1)",
+          "conclusion": "Levels 20/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1). Modes 31/31 right",
           "kind": "potentialImprovements",
-          "score": 9.428571428571429
+          "score": 9.923076923076923
         }
       ],
       "testCase": {
@@ -869,6 +938,39 @@
             "en-en-ielts-foundations-35": "B1",
             "en-en-ielts-foundations-37": "B1",
             "en-en-ielts-foundations-38": "B2"
+          },
+          "modes": {
+            "en-en-ielts-foundations-1": "spokenInteraction",
+            "en-en-ielts-foundations-2": "spokenInteraction",
+            "en-en-ielts-foundations-3": "listening",
+            "en-en-ielts-foundations-7": "listening",
+            "en-en-ielts-foundations-9": "reading",
+            "en-en-ielts-foundations-10": "listening",
+            "en-en-ielts-foundations-11": "listening",
+            "en-en-ielts-foundations-12": "reading",
+            "en-en-ielts-foundations-13": "spokenInteraction",
+            "en-en-ielts-foundations-15": "spokenInteraction",
+            "en-en-ielts-foundations-16": "listening",
+            "en-en-ielts-foundations-17": "reading",
+            "en-en-ielts-foundations-18": "writing",
+            "en-en-ielts-foundations-19": "spokenInteraction",
+            "en-en-ielts-foundations-24": "listening",
+            "en-en-ielts-foundations-25": "spokenInteraction",
+            "en-en-ielts-foundations-26": "writing",
+            "en-en-ielts-foundations-27": "spokenInteraction",
+            "en-en-ielts-foundations-28": "spokenInteraction",
+            "en-en-ielts-foundations-29": "listening",
+            "en-en-ielts-foundations-30": "listening",
+            "en-en-ielts-foundations-31": "reading",
+            "en-en-ielts-foundations-32": "reading",
+            "en-en-ielts-foundations-33": "reading",
+            "en-en-ielts-foundations-34": "reading",
+            "en-en-ielts-foundations-35": "listening",
+            "en-en-ielts-foundations-36": "writing",
+            "en-en-ielts-foundations-37": "reading",
+            "en-en-ielts-foundations-38": "reading",
+            "en-en-ielts-foundations-39": "listening",
+            "en-en-ielts-foundations-40": "writing"
           }
         },
         "id": "en-en-ielts-foundations-3",
@@ -1241,1089 +1343,22 @@
       }
     },
     {
+      "outputHash": "fccc6e9afdfb99fbaaabd958ad1f45385418da444b8e8136500eb90206aa5206",
       "steps": [
         {
-          "conclusion": "18/18 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "18/18 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "18/18 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "potentialImprovements",
           "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "levels": {
-            "en-en-ielts-academic-3": "B1",
-            "en-en-ielts-academic-8": "B1",
-            "en-en-ielts-academic-13": "B1",
-            "en-en-ielts-academic-14": "B2",
-            "en-en-ielts-academic-16": "B2",
-            "en-en-ielts-academic-18": "B2",
-            "en-en-ielts-academic-19": "B2",
-            "en-en-ielts-academic-20": "C1",
-            "en-en-ielts-academic-21": "C1",
-            "en-en-ielts-academic-22": "C1",
-            "en-en-ielts-academic-23": "C1",
-            "en-en-ielts-academic-24": "C1",
-            "en-en-ielts-academic-25": "C1",
-            "en-en-ielts-academic-27": "C1",
-            "en-en-ielts-academic-29": "C1",
-            "en-en-ielts-academic-30": "C1",
-            "en-en-ielts-academic-32": "C1",
-            "en-en-ielts-academic-34": "C1"
-          }
-        },
-        "id": "en-en-ielts-academic-1",
-        "language": "en",
-        "userInput": {
-          "skills": [
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Match headings to the main point of each relevant paragraph or section.",
-              "id": "en-en-ielts-academic-1",
-              "name": "Match headings to paragraphs"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Match statements, features, or people to the passage sections that support them.",
-              "id": "en-en-ielts-academic-2",
-              "name": "Match information and features"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Relate an experience in a comprehensible order using suitable past forms.",
-              "id": "en-en-ielts-academic-3",
-              "name": "Narrate past experiences"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Restate a question's meaning without copying its wording or changing its scope.",
-              "id": "en-en-ielts-academic-4",
-              "name": "Paraphrase writing prompts accurately"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Connect question wording with different words used for the same idea in audio.",
-              "id": "en-en-ielts-academic-5",
-              "name": "Recognize paraphrases in audio"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Recognize when a question and a passage express the same idea in different words.",
-              "id": "en-en-ielts-academic-6",
-              "name": "Recognize paraphrases in texts"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Rephrase an unclear idea or recover from an error without abandoning the response.",
-              "id": "en-en-ielts-academic-7",
-              "name": "Repair unclear spoken responses"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Determine what pronouns and other referring expressions point to.",
-              "id": "en-en-ielts-academic-8",
-              "name": "Resolve references in a text"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Choose answers to multiple-choice and matching questions as an audio passage progresses.",
-              "id": "en-en-ielts-academic-9",
-              "name": "Select IELTS listening answers"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Identify the main patterns and contrasts that a visual report should highlight.",
-              "id": "en-en-ielts-academic-10",
-              "name": "Select key features of visuals"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Develop a relevant claim with reasons and concrete examples.",
-              "id": "en-en-ielts-academic-11",
-              "name": "Support claims with reasons and examples"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Track each speaker's position and decisions in a conversation.",
-              "id": "en-en-ielts-academic-12",
-              "name": "Track multiple speakers' views"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Understand the requests, advice, and arrangements in education-related conversations.",
-              "id": "en-en-ielts-academic-13",
-              "name": "Understand campus conversations"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Use an appropriately formal, direct tone in reports and essays.",
-              "id": "en-en-ielts-academic-14",
-              "name": "Use appropriate academic register"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Use rhythm and intonation to make meaning and sentence boundaries clear.",
-              "id": "en-en-ielts-academic-15",
-              "name": "Use English rhythm and intonation"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Choose suitable alternatives when a repeated or imprecise word limits an answer.",
-              "id": "en-en-ielts-academic-16",
-              "name": "Use flexible spoken vocabulary"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Stress the intended syllables and important words in a phrase.",
-              "id": "en-en-ielts-academic-17",
-              "name": "Use word and sentence stress"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Use varied sentence structures intelligibly while speaking without a script.",
-              "id": "en-en-ielts-academic-18",
-              "name": "Vary grammar in spontaneous speech"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Write a Task 1 report that gives an overview and accurately selects and compares visual features.",
-              "id": "en-en-ielts-academic-19",
-              "name": "Write IELTS visual reports"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "State a consistent response to every part of an essay question.",
-              "id": "en-en-ielts-academic-20",
-              "name": "Develop a clear essay position"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Explain broader causes, effects, and social questions beyond personal experience.",
-              "id": "en-en-ielts-academic-21",
-              "name": "Discuss abstract topics aloud"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Develop and defend answers to the broader follow-up questions in Speaking Part 3.",
-              "id": "en-en-ielts-academic-22",
-              "name": "Discuss IELTS Speaking Part 3 questions"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Track stages, causes, and comparisons in explanatory academic passages.",
-              "id": "en-en-ielts-academic-23",
-              "name": "Follow academic explanations"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Follow a lecture's main points, examples, and transitions.",
-              "id": "en-en-ielts-academic-24",
-              "name": "Follow academic lectures"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Follow how an academic passage develops claims, reasons, and counterpoints.",
-              "id": "en-en-ielts-academic-25",
-              "name": "Follow arguments in academic texts"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Tell what an author asserts, reports about others, or presents as uncertain.",
-              "id": "en-en-ielts-academic-26",
-              "name": "Identify a writer's stance"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Separate a speaker's claim from the examples and evidence supporting it.",
-              "id": "en-en-ielts-academic-27",
-              "name": "Identify claims and support in speech"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Unpack embedded clauses and qualifications in long academic sentences.",
-              "id": "en-en-ielts-academic-28",
-              "name": "Interpret complex academic sentences"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Sustain clear, appropriately developed answers across all three speaking parts without reading a script.",
-              "id": "en-en-ielts-academic-29",
-              "name": "Manage the IELTS speaking interview"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Arrange an introduction, developed paragraphs, and conclusion around the essay question.",
-              "id": "en-en-ielts-academic-30",
-              "name": "Organize a coherent academic essay"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Qualify a generalization and defend a view when a question probes it further.",
-              "id": "en-en-ielts-academic-31",
-              "name": "Qualify and defend spoken views"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Check a report or essay against task response, coherence, vocabulary, and grammar requirements.",
-              "id": "en-en-ielts-academic-32",
-              "name": "Revise IELTS writing responses"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Compare competing views and address reasonable qualifications without losing a clear position.",
-              "id": "en-en-ielts-academic-33",
-              "name": "Weigh arguments and concessions"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Write a Task 2 response that addresses the prompt with a developed, coherent argument.",
-              "id": "en-en-ielts-academic-34",
-              "name": "Write IELTS Task 2 essays"
-            }
-          ],
-          "targetLanguage": "en"
-        }
-      }
-    },
-    {
-      "steps": [
-        {
-          "conclusion": "18/18 right",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "18/18 right",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "18/18 right",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "levels": {
-            "en-en-ielts-academic-3": "B1",
-            "en-en-ielts-academic-8": "B1",
-            "en-en-ielts-academic-13": "B1",
-            "en-en-ielts-academic-14": "B2",
-            "en-en-ielts-academic-16": "B2",
-            "en-en-ielts-academic-18": "B2",
-            "en-en-ielts-academic-19": "B2",
-            "en-en-ielts-academic-20": "C1",
-            "en-en-ielts-academic-21": "C1",
-            "en-en-ielts-academic-22": "C1",
-            "en-en-ielts-academic-23": "C1",
-            "en-en-ielts-academic-24": "C1",
-            "en-en-ielts-academic-25": "C1",
-            "en-en-ielts-academic-27": "C1",
-            "en-en-ielts-academic-29": "C1",
-            "en-en-ielts-academic-30": "C1",
-            "en-en-ielts-academic-32": "C1",
-            "en-en-ielts-academic-34": "C1"
-          }
-        },
-        "id": "en-en-ielts-academic-2",
-        "language": "en",
-        "userInput": {
-          "skills": [
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Match headings to the main point of each relevant paragraph or section.",
-              "id": "en-en-ielts-academic-1",
-              "name": "Match headings to paragraphs"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Match statements, features, or people to the passage sections that support them.",
-              "id": "en-en-ielts-academic-2",
-              "name": "Match information and features"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Relate an experience in a comprehensible order using suitable past forms.",
-              "id": "en-en-ielts-academic-3",
-              "name": "Narrate past experiences"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Restate a question's meaning without copying its wording or changing its scope.",
-              "id": "en-en-ielts-academic-4",
-              "name": "Paraphrase writing prompts accurately"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Connect question wording with different words used for the same idea in audio.",
-              "id": "en-en-ielts-academic-5",
-              "name": "Recognize paraphrases in audio"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Recognize when a question and a passage express the same idea in different words.",
-              "id": "en-en-ielts-academic-6",
-              "name": "Recognize paraphrases in texts"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Rephrase an unclear idea or recover from an error without abandoning the response.",
-              "id": "en-en-ielts-academic-7",
-              "name": "Repair unclear spoken responses"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Determine what pronouns and other referring expressions point to.",
-              "id": "en-en-ielts-academic-8",
-              "name": "Resolve references in a text"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Choose answers to multiple-choice and matching questions as an audio passage progresses.",
-              "id": "en-en-ielts-academic-9",
-              "name": "Select IELTS listening answers"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Identify the main patterns and contrasts that a visual report should highlight.",
-              "id": "en-en-ielts-academic-10",
-              "name": "Select key features of visuals"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Develop a relevant claim with reasons and concrete examples.",
-              "id": "en-en-ielts-academic-11",
-              "name": "Support claims with reasons and examples"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Track each speaker's position and decisions in a conversation.",
-              "id": "en-en-ielts-academic-12",
-              "name": "Track multiple speakers' views"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Understand the requests, advice, and arrangements in education-related conversations.",
-              "id": "en-en-ielts-academic-13",
-              "name": "Understand campus conversations"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Use an appropriately formal, direct tone in reports and essays.",
-              "id": "en-en-ielts-academic-14",
-              "name": "Use appropriate academic register"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Use rhythm and intonation to make meaning and sentence boundaries clear.",
-              "id": "en-en-ielts-academic-15",
-              "name": "Use English rhythm and intonation"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Choose suitable alternatives when a repeated or imprecise word limits an answer.",
-              "id": "en-en-ielts-academic-16",
-              "name": "Use flexible spoken vocabulary"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Stress the intended syllables and important words in a phrase.",
-              "id": "en-en-ielts-academic-17",
-              "name": "Use word and sentence stress"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Use varied sentence structures intelligibly while speaking without a script.",
-              "id": "en-en-ielts-academic-18",
-              "name": "Vary grammar in spontaneous speech"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Write a Task 1 report that gives an overview and accurately selects and compares visual features.",
-              "id": "en-en-ielts-academic-19",
-              "name": "Write IELTS visual reports"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "State a consistent response to every part of an essay question.",
-              "id": "en-en-ielts-academic-20",
-              "name": "Develop a clear essay position"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Explain broader causes, effects, and social questions beyond personal experience.",
-              "id": "en-en-ielts-academic-21",
-              "name": "Discuss abstract topics aloud"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Develop and defend answers to the broader follow-up questions in Speaking Part 3.",
-              "id": "en-en-ielts-academic-22",
-              "name": "Discuss IELTS Speaking Part 3 questions"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Track stages, causes, and comparisons in explanatory academic passages.",
-              "id": "en-en-ielts-academic-23",
-              "name": "Follow academic explanations"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Follow a lecture's main points, examples, and transitions.",
-              "id": "en-en-ielts-academic-24",
-              "name": "Follow academic lectures"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Follow how an academic passage develops claims, reasons, and counterpoints.",
-              "id": "en-en-ielts-academic-25",
-              "name": "Follow arguments in academic texts"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Tell what an author asserts, reports about others, or presents as uncertain.",
-              "id": "en-en-ielts-academic-26",
-              "name": "Identify a writer's stance"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Separate a speaker's claim from the examples and evidence supporting it.",
-              "id": "en-en-ielts-academic-27",
-              "name": "Identify claims and support in speech"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Unpack embedded clauses and qualifications in long academic sentences.",
-              "id": "en-en-ielts-academic-28",
-              "name": "Interpret complex academic sentences"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Sustain clear, appropriately developed answers across all three speaking parts without reading a script.",
-              "id": "en-en-ielts-academic-29",
-              "name": "Manage the IELTS speaking interview"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Arrange an introduction, developed paragraphs, and conclusion around the essay question.",
-              "id": "en-en-ielts-academic-30",
-              "name": "Organize a coherent academic essay"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Qualify a generalization and defend a view when a question probes it further.",
-              "id": "en-en-ielts-academic-31",
-              "name": "Qualify and defend spoken views"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Check a report or essay against task response, coherence, vocabulary, and grammar requirements.",
-              "id": "en-en-ielts-academic-32",
-              "name": "Revise IELTS writing responses"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Compare competing views and address reasonable qualifications without losing a clear position.",
-              "id": "en-en-ielts-academic-33",
-              "name": "Weigh arguments and concessions"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Write a Task 2 response that addresses the prompt with a developed, coherent argument.",
-              "id": "en-en-ielts-academic-34",
-              "name": "Write IELTS Task 2 essays"
-            }
-          ],
-          "targetLanguage": "en"
-        }
-      }
-    },
-    {
-      "steps": [
-        {
-          "conclusion": "18/18 right",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "18/18 right",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "18/18 right",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "levels": {
-            "en-en-ielts-academic-3": "B1",
-            "en-en-ielts-academic-8": "B1",
-            "en-en-ielts-academic-13": "B1",
-            "en-en-ielts-academic-14": "B2",
-            "en-en-ielts-academic-16": "B2",
-            "en-en-ielts-academic-18": "B2",
-            "en-en-ielts-academic-19": "B2",
-            "en-en-ielts-academic-20": "C1",
-            "en-en-ielts-academic-21": "C1",
-            "en-en-ielts-academic-22": "C1",
-            "en-en-ielts-academic-23": "C1",
-            "en-en-ielts-academic-24": "C1",
-            "en-en-ielts-academic-25": "C1",
-            "en-en-ielts-academic-27": "C1",
-            "en-en-ielts-academic-29": "C1",
-            "en-en-ielts-academic-30": "C1",
-            "en-en-ielts-academic-32": "C1",
-            "en-en-ielts-academic-34": "C1"
-          }
-        },
-        "id": "en-en-ielts-academic-3",
-        "language": "en",
-        "userInput": {
-          "skills": [
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Match headings to the main point of each relevant paragraph or section.",
-              "id": "en-en-ielts-academic-1",
-              "name": "Match headings to paragraphs"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Match statements, features, or people to the passage sections that support them.",
-              "id": "en-en-ielts-academic-2",
-              "name": "Match information and features"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Relate an experience in a comprehensible order using suitable past forms.",
-              "id": "en-en-ielts-academic-3",
-              "name": "Narrate past experiences"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Restate a question's meaning without copying its wording or changing its scope.",
-              "id": "en-en-ielts-academic-4",
-              "name": "Paraphrase writing prompts accurately"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Connect question wording with different words used for the same idea in audio.",
-              "id": "en-en-ielts-academic-5",
-              "name": "Recognize paraphrases in audio"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Recognize when a question and a passage express the same idea in different words.",
-              "id": "en-en-ielts-academic-6",
-              "name": "Recognize paraphrases in texts"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Rephrase an unclear idea or recover from an error without abandoning the response.",
-              "id": "en-en-ielts-academic-7",
-              "name": "Repair unclear spoken responses"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Determine what pronouns and other referring expressions point to.",
-              "id": "en-en-ielts-academic-8",
-              "name": "Resolve references in a text"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Choose answers to multiple-choice and matching questions as an audio passage progresses.",
-              "id": "en-en-ielts-academic-9",
-              "name": "Select IELTS listening answers"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Identify the main patterns and contrasts that a visual report should highlight.",
-              "id": "en-en-ielts-academic-10",
-              "name": "Select key features of visuals"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Develop a relevant claim with reasons and concrete examples.",
-              "id": "en-en-ielts-academic-11",
-              "name": "Support claims with reasons and examples"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Track each speaker's position and decisions in a conversation.",
-              "id": "en-en-ielts-academic-12",
-              "name": "Track multiple speakers' views"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Understand the requests, advice, and arrangements in education-related conversations.",
-              "id": "en-en-ielts-academic-13",
-              "name": "Understand campus conversations"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Use an appropriately formal, direct tone in reports and essays.",
-              "id": "en-en-ielts-academic-14",
-              "name": "Use appropriate academic register"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Use rhythm and intonation to make meaning and sentence boundaries clear.",
-              "id": "en-en-ielts-academic-15",
-              "name": "Use English rhythm and intonation"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Choose suitable alternatives when a repeated or imprecise word limits an answer.",
-              "id": "en-en-ielts-academic-16",
-              "name": "Use flexible spoken vocabulary"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Stress the intended syllables and important words in a phrase.",
-              "id": "en-en-ielts-academic-17",
-              "name": "Use word and sentence stress"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Use varied sentence structures intelligibly while speaking without a script.",
-              "id": "en-en-ielts-academic-18",
-              "name": "Vary grammar in spontaneous speech"
-            },
-            {
-              "band": [
-                "B1",
-                "B2"
-              ],
-              "description": "Write a Task 1 report that gives an overview and accurately selects and compares visual features.",
-              "id": "en-en-ielts-academic-19",
-              "name": "Write IELTS visual reports"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "State a consistent response to every part of an essay question.",
-              "id": "en-en-ielts-academic-20",
-              "name": "Develop a clear essay position"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Explain broader causes, effects, and social questions beyond personal experience.",
-              "id": "en-en-ielts-academic-21",
-              "name": "Discuss abstract topics aloud"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Develop and defend answers to the broader follow-up questions in Speaking Part 3.",
-              "id": "en-en-ielts-academic-22",
-              "name": "Discuss IELTS Speaking Part 3 questions"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Track stages, causes, and comparisons in explanatory academic passages.",
-              "id": "en-en-ielts-academic-23",
-              "name": "Follow academic explanations"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Follow a lecture's main points, examples, and transitions.",
-              "id": "en-en-ielts-academic-24",
-              "name": "Follow academic lectures"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Follow how an academic passage develops claims, reasons, and counterpoints.",
-              "id": "en-en-ielts-academic-25",
-              "name": "Follow arguments in academic texts"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Tell what an author asserts, reports about others, or presents as uncertain.",
-              "id": "en-en-ielts-academic-26",
-              "name": "Identify a writer's stance"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Separate a speaker's claim from the examples and evidence supporting it.",
-              "id": "en-en-ielts-academic-27",
-              "name": "Identify claims and support in speech"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Unpack embedded clauses and qualifications in long academic sentences.",
-              "id": "en-en-ielts-academic-28",
-              "name": "Interpret complex academic sentences"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Sustain clear, appropriately developed answers across all three speaking parts without reading a script.",
-              "id": "en-en-ielts-academic-29",
-              "name": "Manage the IELTS speaking interview"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Arrange an introduction, developed paragraphs, and conclusion around the essay question.",
-              "id": "en-en-ielts-academic-30",
-              "name": "Organize a coherent academic essay"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Qualify a generalization and defend a view when a question probes it further.",
-              "id": "en-en-ielts-academic-31",
-              "name": "Qualify and defend spoken views"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Check a report or essay against task response, coherence, vocabulary, and grammar requirements.",
-              "id": "en-en-ielts-academic-32",
-              "name": "Revise IELTS writing responses"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Compare competing views and address reasonable qualifications without losing a clear position.",
-              "id": "en-en-ielts-academic-33",
-              "name": "Weigh arguments and concessions"
-            },
-            {
-              "band": [
-                "C1",
-                "C2"
-              ],
-              "description": "Write a Task 2 response that addresses the prompt with a developed, coherent argument.",
-              "id": "en-en-ielts-academic-34",
-              "name": "Write IELTS Task 2 essays"
-            }
-          ],
-          "targetLanguage": "en"
-        }
-      }
-    },
-    {
-      "steps": [
-        {
-          "conclusion": "25/26 right. Wrong: pt-en-moving-and-interviews-4 (A2, expected A1)",
-          "kind": "majorErrors",
-          "score": 9.846153846153847
-        },
-        {
-          "conclusion": "25/26 right. Wrong: pt-en-moving-and-interviews-4 (A2, expected A1)",
-          "kind": "minorErrors",
-          "score": 9.846153846153847
-        },
-        {
-          "conclusion": "25/26 right. Wrong: pt-en-moving-and-interviews-4 (A2, expected A1)",
-          "kind": "potentialImprovements",
-          "score": 9.846153846153847
         }
       ],
       "testCase": {
@@ -2355,6 +1390,44 @@
             "pt-en-moving-and-interviews-35": "B1",
             "pt-en-moving-and-interviews-38": "B2",
             "pt-en-moving-and-interviews-39": "B1"
+          },
+          "modes": {
+            "pt-en-moving-and-interviews-1": "spokenInteraction",
+            "pt-en-moving-and-interviews-3": "reading",
+            "pt-en-moving-and-interviews-4": "spokenInteraction",
+            "pt-en-moving-and-interviews-5": "spokenInteraction",
+            "pt-en-moving-and-interviews-7": "spokenInteraction",
+            "pt-en-moving-and-interviews-8": "spokenInteraction",
+            "pt-en-moving-and-interviews-9": "spokenInteraction",
+            "pt-en-moving-and-interviews-11": "spokenInteraction",
+            "pt-en-moving-and-interviews-12": "spokenInteraction",
+            "pt-en-moving-and-interviews-13": "spokenInteraction",
+            "pt-en-moving-and-interviews-14": "spokenInteraction",
+            "pt-en-moving-and-interviews-15": "spokenInteraction",
+            "pt-en-moving-and-interviews-16": "spokenInteraction",
+            "pt-en-moving-and-interviews-17": "spokenInteraction",
+            "pt-en-moving-and-interviews-18": "spokenInteraction",
+            "pt-en-moving-and-interviews-19": "spokenInteraction",
+            "pt-en-moving-and-interviews-20": "spokenInteraction",
+            "pt-en-moving-and-interviews-21": "spokenInteraction",
+            "pt-en-moving-and-interviews-22": "spokenInteraction",
+            "pt-en-moving-and-interviews-23": "spokenInteraction",
+            "pt-en-moving-and-interviews-24": "spokenInteraction",
+            "pt-en-moving-and-interviews-25": "spokenInteraction",
+            "pt-en-moving-and-interviews-26": "spokenInteraction",
+            "pt-en-moving-and-interviews-27": "spokenInteraction",
+            "pt-en-moving-and-interviews-28": "spokenInteraction",
+            "pt-en-moving-and-interviews-29": "spokenInteraction",
+            "pt-en-moving-and-interviews-30": "spokenInteraction",
+            "pt-en-moving-and-interviews-31": "spokenInteraction",
+            "pt-en-moving-and-interviews-32": "spokenInteraction",
+            "pt-en-moving-and-interviews-33": "spokenInteraction",
+            "pt-en-moving-and-interviews-34": "spokenInteraction",
+            "pt-en-moving-and-interviews-35": "spokenInteraction",
+            "pt-en-moving-and-interviews-36": "spokenInteraction",
+            "pt-en-moving-and-interviews-37": "spokenInteraction",
+            "pt-en-moving-and-interviews-38": "spokenInteraction",
+            "pt-en-moving-and-interviews-39": "spokenInteraction"
           }
         },
         "id": "pt-en-moving-and-interviews-1",
@@ -2718,19 +1791,20 @@
       }
     },
     {
+      "outputHash": "20f62f172b9a24d460e031bb346beaa52626f65138057629774eae0c8e728d09",
       "steps": [
         {
-          "conclusion": "26/26 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "26/26 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "26/26 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2764,6 +1838,44 @@
             "pt-en-moving-and-interviews-35": "B1",
             "pt-en-moving-and-interviews-38": "B2",
             "pt-en-moving-and-interviews-39": "B1"
+          },
+          "modes": {
+            "pt-en-moving-and-interviews-1": "spokenInteraction",
+            "pt-en-moving-and-interviews-3": "reading",
+            "pt-en-moving-and-interviews-4": "spokenInteraction",
+            "pt-en-moving-and-interviews-5": "spokenInteraction",
+            "pt-en-moving-and-interviews-7": "spokenInteraction",
+            "pt-en-moving-and-interviews-8": "spokenInteraction",
+            "pt-en-moving-and-interviews-9": "spokenInteraction",
+            "pt-en-moving-and-interviews-11": "spokenInteraction",
+            "pt-en-moving-and-interviews-12": "spokenInteraction",
+            "pt-en-moving-and-interviews-13": "spokenInteraction",
+            "pt-en-moving-and-interviews-14": "spokenInteraction",
+            "pt-en-moving-and-interviews-15": "spokenInteraction",
+            "pt-en-moving-and-interviews-16": "spokenInteraction",
+            "pt-en-moving-and-interviews-17": "spokenInteraction",
+            "pt-en-moving-and-interviews-18": "spokenInteraction",
+            "pt-en-moving-and-interviews-19": "spokenInteraction",
+            "pt-en-moving-and-interviews-20": "spokenInteraction",
+            "pt-en-moving-and-interviews-21": "spokenInteraction",
+            "pt-en-moving-and-interviews-22": "spokenInteraction",
+            "pt-en-moving-and-interviews-23": "spokenInteraction",
+            "pt-en-moving-and-interviews-24": "spokenInteraction",
+            "pt-en-moving-and-interviews-25": "spokenInteraction",
+            "pt-en-moving-and-interviews-26": "spokenInteraction",
+            "pt-en-moving-and-interviews-27": "spokenInteraction",
+            "pt-en-moving-and-interviews-28": "spokenInteraction",
+            "pt-en-moving-and-interviews-29": "spokenInteraction",
+            "pt-en-moving-and-interviews-30": "spokenInteraction",
+            "pt-en-moving-and-interviews-31": "spokenInteraction",
+            "pt-en-moving-and-interviews-32": "spokenInteraction",
+            "pt-en-moving-and-interviews-33": "spokenInteraction",
+            "pt-en-moving-and-interviews-34": "spokenInteraction",
+            "pt-en-moving-and-interviews-35": "spokenInteraction",
+            "pt-en-moving-and-interviews-36": "spokenInteraction",
+            "pt-en-moving-and-interviews-37": "spokenInteraction",
+            "pt-en-moving-and-interviews-38": "spokenInteraction",
+            "pt-en-moving-and-interviews-39": "spokenInteraction"
           }
         },
         "id": "pt-en-moving-and-interviews-2",
@@ -3127,21 +2239,22 @@
       }
     },
     {
+      "outputHash": "726e344fe6748ac36e0fb9b88bc997bd8f26df8d60315e13917a4961a33cbba6",
       "steps": [
         {
-          "conclusion": "25/26 right. Wrong: pt-en-moving-and-interviews-4 (A2, expected A1)",
+          "conclusion": "Levels 25/26 right. Wrong: pt-en-moving-and-interviews-4 (A2, expected A1). Modes 36/36 right",
           "kind": "majorErrors",
-          "score": 9.846153846153847
+          "score": 9.935483870967742
         },
         {
-          "conclusion": "25/26 right. Wrong: pt-en-moving-and-interviews-4 (A2, expected A1)",
+          "conclusion": "Levels 25/26 right. Wrong: pt-en-moving-and-interviews-4 (A2, expected A1). Modes 36/36 right",
           "kind": "minorErrors",
-          "score": 9.846153846153847
+          "score": 9.935483870967742
         },
         {
-          "conclusion": "25/26 right. Wrong: pt-en-moving-and-interviews-4 (A2, expected A1)",
+          "conclusion": "Levels 25/26 right. Wrong: pt-en-moving-and-interviews-4 (A2, expected A1). Modes 36/36 right",
           "kind": "potentialImprovements",
-          "score": 9.846153846153847
+          "score": 9.935483870967742
         }
       ],
       "testCase": {
@@ -3173,6 +2286,44 @@
             "pt-en-moving-and-interviews-35": "B1",
             "pt-en-moving-and-interviews-38": "B2",
             "pt-en-moving-and-interviews-39": "B1"
+          },
+          "modes": {
+            "pt-en-moving-and-interviews-1": "spokenInteraction",
+            "pt-en-moving-and-interviews-3": "reading",
+            "pt-en-moving-and-interviews-4": "spokenInteraction",
+            "pt-en-moving-and-interviews-5": "spokenInteraction",
+            "pt-en-moving-and-interviews-7": "spokenInteraction",
+            "pt-en-moving-and-interviews-8": "spokenInteraction",
+            "pt-en-moving-and-interviews-9": "spokenInteraction",
+            "pt-en-moving-and-interviews-11": "spokenInteraction",
+            "pt-en-moving-and-interviews-12": "spokenInteraction",
+            "pt-en-moving-and-interviews-13": "spokenInteraction",
+            "pt-en-moving-and-interviews-14": "spokenInteraction",
+            "pt-en-moving-and-interviews-15": "spokenInteraction",
+            "pt-en-moving-and-interviews-16": "spokenInteraction",
+            "pt-en-moving-and-interviews-17": "spokenInteraction",
+            "pt-en-moving-and-interviews-18": "spokenInteraction",
+            "pt-en-moving-and-interviews-19": "spokenInteraction",
+            "pt-en-moving-and-interviews-20": "spokenInteraction",
+            "pt-en-moving-and-interviews-21": "spokenInteraction",
+            "pt-en-moving-and-interviews-22": "spokenInteraction",
+            "pt-en-moving-and-interviews-23": "spokenInteraction",
+            "pt-en-moving-and-interviews-24": "spokenInteraction",
+            "pt-en-moving-and-interviews-25": "spokenInteraction",
+            "pt-en-moving-and-interviews-26": "spokenInteraction",
+            "pt-en-moving-and-interviews-27": "spokenInteraction",
+            "pt-en-moving-and-interviews-28": "spokenInteraction",
+            "pt-en-moving-and-interviews-29": "spokenInteraction",
+            "pt-en-moving-and-interviews-30": "spokenInteraction",
+            "pt-en-moving-and-interviews-31": "spokenInteraction",
+            "pt-en-moving-and-interviews-32": "spokenInteraction",
+            "pt-en-moving-and-interviews-33": "spokenInteraction",
+            "pt-en-moving-and-interviews-34": "spokenInteraction",
+            "pt-en-moving-and-interviews-35": "spokenInteraction",
+            "pt-en-moving-and-interviews-36": "spokenInteraction",
+            "pt-en-moving-and-interviews-37": "spokenInteraction",
+            "pt-en-moving-and-interviews-38": "spokenInteraction",
+            "pt-en-moving-and-interviews-39": "spokenInteraction"
           }
         },
         "id": "pt-en-moving-and-interviews-3",
@@ -3536,21 +2687,22 @@
       }
     },
     {
+      "outputHash": "bc6a034f5e97952749e64d5ff73c4815a0f8d80507dfd814e23bd2550bf293cd",
       "steps": [
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 22/24 right. Wrong: pt-es-dele-foundations-4 (A2, expected A1), pt-es-dele-foundations-15 (B1, expected B2). Modes 23/23 right",
           "kind": "majorErrors",
-          "score": 10
+          "score": 9.829787234042554
         },
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 22/24 right. Wrong: pt-es-dele-foundations-4 (A2, expected A1), pt-es-dele-foundations-15 (B1, expected B2). Modes 23/23 right",
           "kind": "minorErrors",
-          "score": 10
+          "score": 9.829787234042554
         },
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 22/24 right. Wrong: pt-es-dele-foundations-4 (A2, expected A1), pt-es-dele-foundations-15 (B1, expected B2). Modes 23/23 right",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 9.829787234042554
         }
       ],
       "testCase": {
@@ -3580,6 +2732,31 @@
             "pt-es-dele-foundations-28": "B2",
             "pt-es-dele-foundations-29": "B2",
             "pt-es-dele-foundations-30": "B2"
+          },
+          "modes": {
+            "pt-es-dele-foundations-1": "writing",
+            "pt-es-dele-foundations-2": "writing",
+            "pt-es-dele-foundations-3": "listening",
+            "pt-es-dele-foundations-6": "reading",
+            "pt-es-dele-foundations-7": "listening",
+            "pt-es-dele-foundations-9": "spokenInteraction",
+            "pt-es-dele-foundations-10": "spokenInteraction",
+            "pt-es-dele-foundations-11": "listening",
+            "pt-es-dele-foundations-12": "listening",
+            "pt-es-dele-foundations-13": "writing",
+            "pt-es-dele-foundations-14": "reading",
+            "pt-es-dele-foundations-15": "listening",
+            "pt-es-dele-foundations-16": "spokenInteraction",
+            "pt-es-dele-foundations-17": "writing",
+            "pt-es-dele-foundations-18": "spokenInteraction",
+            "pt-es-dele-foundations-19": "listening",
+            "pt-es-dele-foundations-20": "spokenInteraction",
+            "pt-es-dele-foundations-21": "listening",
+            "pt-es-dele-foundations-25": "writing",
+            "pt-es-dele-foundations-26": "reading",
+            "pt-es-dele-foundations-27": "listening",
+            "pt-es-dele-foundations-28": "listening",
+            "pt-es-dele-foundations-29": "reading"
           }
         },
         "id": "pt-es-dele-foundations-1",
@@ -3862,21 +3039,22 @@
       }
     },
     {
+      "outputHash": "9def415eb8bbdfb9963216279bf75de5662649d9d23050b60db68197e798bbac",
       "steps": [
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 22/24 right. Wrong: pt-es-dele-foundations-6 (A1, expected A2), pt-es-dele-foundations-15 (B1, expected B2). Modes 23/23 right",
           "kind": "majorErrors",
-          "score": 10
+          "score": 9.829787234042554
         },
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 22/24 right. Wrong: pt-es-dele-foundations-6 (A1, expected A2), pt-es-dele-foundations-15 (B1, expected B2). Modes 23/23 right",
           "kind": "minorErrors",
-          "score": 10
+          "score": 9.829787234042554
         },
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 22/24 right. Wrong: pt-es-dele-foundations-6 (A1, expected A2), pt-es-dele-foundations-15 (B1, expected B2). Modes 23/23 right",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 9.829787234042554
         }
       ],
       "testCase": {
@@ -3906,6 +3084,31 @@
             "pt-es-dele-foundations-28": "B2",
             "pt-es-dele-foundations-29": "B2",
             "pt-es-dele-foundations-30": "B2"
+          },
+          "modes": {
+            "pt-es-dele-foundations-1": "writing",
+            "pt-es-dele-foundations-2": "writing",
+            "pt-es-dele-foundations-3": "listening",
+            "pt-es-dele-foundations-6": "reading",
+            "pt-es-dele-foundations-7": "listening",
+            "pt-es-dele-foundations-9": "spokenInteraction",
+            "pt-es-dele-foundations-10": "spokenInteraction",
+            "pt-es-dele-foundations-11": "listening",
+            "pt-es-dele-foundations-12": "listening",
+            "pt-es-dele-foundations-13": "writing",
+            "pt-es-dele-foundations-14": "reading",
+            "pt-es-dele-foundations-15": "listening",
+            "pt-es-dele-foundations-16": "spokenInteraction",
+            "pt-es-dele-foundations-17": "writing",
+            "pt-es-dele-foundations-18": "spokenInteraction",
+            "pt-es-dele-foundations-19": "listening",
+            "pt-es-dele-foundations-20": "spokenInteraction",
+            "pt-es-dele-foundations-21": "listening",
+            "pt-es-dele-foundations-25": "writing",
+            "pt-es-dele-foundations-26": "reading",
+            "pt-es-dele-foundations-27": "listening",
+            "pt-es-dele-foundations-28": "listening",
+            "pt-es-dele-foundations-29": "reading"
           }
         },
         "id": "pt-es-dele-foundations-2",
@@ -4188,21 +3391,22 @@
       }
     },
     {
+      "outputHash": "7ac33d0a5602e521d2d9523559833a72cb825aabd191c4969b0eb6cfd0568e1b",
       "steps": [
         {
-          "conclusion": "23/24 right. Wrong: pt-es-dele-foundations-7 (A2, expected A1)",
+          "conclusion": "Levels 22/24 right. Wrong: pt-es-dele-foundations-6 (A1, expected A2), pt-es-dele-foundations-7 (A2, expected A1). Modes 23/23 right",
           "kind": "majorErrors",
-          "score": 9.833333333333334
+          "score": 9.829787234042554
         },
         {
-          "conclusion": "23/24 right. Wrong: pt-es-dele-foundations-7 (A2, expected A1)",
+          "conclusion": "Levels 22/24 right. Wrong: pt-es-dele-foundations-6 (A1, expected A2), pt-es-dele-foundations-7 (A2, expected A1). Modes 23/23 right",
           "kind": "minorErrors",
-          "score": 9.833333333333334
+          "score": 9.829787234042554
         },
         {
-          "conclusion": "23/24 right. Wrong: pt-es-dele-foundations-7 (A2, expected A1)",
+          "conclusion": "Levels 22/24 right. Wrong: pt-es-dele-foundations-6 (A1, expected A2), pt-es-dele-foundations-7 (A2, expected A1). Modes 23/23 right",
           "kind": "potentialImprovements",
-          "score": 9.833333333333334
+          "score": 9.829787234042554
         }
       ],
       "testCase": {
@@ -4232,6 +3436,31 @@
             "pt-es-dele-foundations-28": "B2",
             "pt-es-dele-foundations-29": "B2",
             "pt-es-dele-foundations-30": "B2"
+          },
+          "modes": {
+            "pt-es-dele-foundations-1": "writing",
+            "pt-es-dele-foundations-2": "writing",
+            "pt-es-dele-foundations-3": "listening",
+            "pt-es-dele-foundations-6": "reading",
+            "pt-es-dele-foundations-7": "listening",
+            "pt-es-dele-foundations-9": "spokenInteraction",
+            "pt-es-dele-foundations-10": "spokenInteraction",
+            "pt-es-dele-foundations-11": "listening",
+            "pt-es-dele-foundations-12": "listening",
+            "pt-es-dele-foundations-13": "writing",
+            "pt-es-dele-foundations-14": "reading",
+            "pt-es-dele-foundations-15": "listening",
+            "pt-es-dele-foundations-16": "spokenInteraction",
+            "pt-es-dele-foundations-17": "writing",
+            "pt-es-dele-foundations-18": "spokenInteraction",
+            "pt-es-dele-foundations-19": "listening",
+            "pt-es-dele-foundations-20": "spokenInteraction",
+            "pt-es-dele-foundations-21": "listening",
+            "pt-es-dele-foundations-25": "writing",
+            "pt-es-dele-foundations-26": "reading",
+            "pt-es-dele-foundations-27": "listening",
+            "pt-es-dele-foundations-28": "listening",
+            "pt-es-dele-foundations-29": "reading"
           }
         },
         "id": "pt-es-dele-foundations-3",
@@ -4514,21 +3743,22 @@
       }
     },
     {
+      "outputHash": "448f8b8b6b7bb255f3abfd7e812884ce9d43bacb211404d9a49c2685ea75ae6b",
       "steps": [
         {
-          "conclusion": "12/13 right. Wrong: pt-es-dele-b2-7 (B2, expected B1)",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "majorErrors",
-          "score": 9.692307692307693
+          "score": 10
         },
         {
-          "conclusion": "12/13 right. Wrong: pt-es-dele-b2-7 (B2, expected B1)",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "minorErrors",
-          "score": 9.692307692307693
+          "score": 10
         },
         {
-          "conclusion": "12/13 right. Wrong: pt-es-dele-b2-7 (B2, expected B1)",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "potentialImprovements",
-          "score": 9.692307692307693
+          "score": 10
         }
       ],
       "testCase": {
@@ -4547,6 +3777,24 @@
             "pt-es-dele-b2-15": "B1",
             "pt-es-dele-b2-16": "B2",
             "pt-es-dele-b2-20": "B1"
+          },
+          "modes": {
+            "pt-es-dele-b2-1": "writing",
+            "pt-es-dele-b2-2": "spokenInteraction",
+            "pt-es-dele-b2-6": "spokenInteraction",
+            "pt-es-dele-b2-8": "spokenInteraction",
+            "pt-es-dele-b2-9": "spokenInteraction",
+            "pt-es-dele-b2-10": "writing",
+            "pt-es-dele-b2-12": "reading",
+            "pt-es-dele-b2-13": "listening",
+            "pt-es-dele-b2-14": "writing",
+            "pt-es-dele-b2-15": "writing",
+            "pt-es-dele-b2-16": "writing",
+            "pt-es-dele-b2-17": "spokenInteraction",
+            "pt-es-dele-b2-18": "listening",
+            "pt-es-dele-b2-19": "reading",
+            "pt-es-dele-b2-20": "spokenInteraction",
+            "pt-es-dele-b2-21": "writing"
           }
         },
         "id": "pt-es-dele-b2-1",
@@ -4748,21 +3996,22 @@
       }
     },
     {
+      "outputHash": "1577dfa55f0e5ad1d7726b85cbc4f2afce45da5a99d78c6d03799d4d05c3d20c",
       "steps": [
         {
-          "conclusion": "12/13 right. Wrong: pt-es-dele-b2-7 (B2, expected B1)",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "majorErrors",
-          "score": 9.692307692307693
+          "score": 10
         },
         {
-          "conclusion": "12/13 right. Wrong: pt-es-dele-b2-7 (B2, expected B1)",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "minorErrors",
-          "score": 9.692307692307693
+          "score": 10
         },
         {
-          "conclusion": "12/13 right. Wrong: pt-es-dele-b2-7 (B2, expected B1)",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "potentialImprovements",
-          "score": 9.692307692307693
+          "score": 10
         }
       ],
       "testCase": {
@@ -4781,6 +4030,24 @@
             "pt-es-dele-b2-15": "B1",
             "pt-es-dele-b2-16": "B2",
             "pt-es-dele-b2-20": "B1"
+          },
+          "modes": {
+            "pt-es-dele-b2-1": "writing",
+            "pt-es-dele-b2-2": "spokenInteraction",
+            "pt-es-dele-b2-6": "spokenInteraction",
+            "pt-es-dele-b2-8": "spokenInteraction",
+            "pt-es-dele-b2-9": "spokenInteraction",
+            "pt-es-dele-b2-10": "writing",
+            "pt-es-dele-b2-12": "reading",
+            "pt-es-dele-b2-13": "listening",
+            "pt-es-dele-b2-14": "writing",
+            "pt-es-dele-b2-15": "writing",
+            "pt-es-dele-b2-16": "writing",
+            "pt-es-dele-b2-17": "spokenInteraction",
+            "pt-es-dele-b2-18": "listening",
+            "pt-es-dele-b2-19": "reading",
+            "pt-es-dele-b2-20": "spokenInteraction",
+            "pt-es-dele-b2-21": "writing"
           }
         },
         "id": "pt-es-dele-b2-2",
@@ -4982,19 +4249,20 @@
       }
     },
     {
+      "outputHash": "0f61eaa17c3c35feda84485c0c97f869b62e442a8a411e43be36652ed5bae215",
       "steps": [
         {
-          "conclusion": "13/13 right",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "13/13 right",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "13/13 right",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5015,6 +4283,24 @@
             "pt-es-dele-b2-15": "B1",
             "pt-es-dele-b2-16": "B2",
             "pt-es-dele-b2-20": "B1"
+          },
+          "modes": {
+            "pt-es-dele-b2-1": "writing",
+            "pt-es-dele-b2-2": "spokenInteraction",
+            "pt-es-dele-b2-6": "spokenInteraction",
+            "pt-es-dele-b2-8": "spokenInteraction",
+            "pt-es-dele-b2-9": "spokenInteraction",
+            "pt-es-dele-b2-10": "writing",
+            "pt-es-dele-b2-12": "reading",
+            "pt-es-dele-b2-13": "listening",
+            "pt-es-dele-b2-14": "writing",
+            "pt-es-dele-b2-15": "writing",
+            "pt-es-dele-b2-16": "writing",
+            "pt-es-dele-b2-17": "spokenInteraction",
+            "pt-es-dele-b2-18": "listening",
+            "pt-es-dele-b2-19": "reading",
+            "pt-es-dele-b2-20": "spokenInteraction",
+            "pt-es-dele-b2-21": "writing"
           }
         },
         "id": "pt-es-dele-b2-3",
@@ -5212,6 +4498,1173 @@
             }
           ],
           "targetLanguage": "es"
+        }
+      }
+    },
+    {
+      "outputHash": "5fff1ed467b735d77e90bf91c91fd29fe3fa2c2b2e88b33b038d8c47e2d66390",
+      "steps": [
+        {
+          "conclusion": "Levels 16/18 right. Wrong: en-en-ielts-academic-14 (B1, expected B2), en-en-ielts-academic-16 (B1, expected B2). Modes 30/30 right",
+          "kind": "majorErrors",
+          "score": 9.833333333333334
+        },
+        {
+          "conclusion": "Levels 16/18 right. Wrong: en-en-ielts-academic-14 (B1, expected B2), en-en-ielts-academic-16 (B1, expected B2). Modes 30/30 right",
+          "kind": "minorErrors",
+          "score": 9.833333333333334
+        },
+        {
+          "conclusion": "Levels 16/18 right. Wrong: en-en-ielts-academic-14 (B1, expected B2), en-en-ielts-academic-16 (B1, expected B2). Modes 30/30 right",
+          "kind": "potentialImprovements",
+          "score": 9.833333333333334
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "levels": {
+            "en-en-ielts-academic-3": "B1",
+            "en-en-ielts-academic-8": "B1",
+            "en-en-ielts-academic-13": "B1",
+            "en-en-ielts-academic-14": "B2",
+            "en-en-ielts-academic-16": "B2",
+            "en-en-ielts-academic-18": "B2",
+            "en-en-ielts-academic-19": "B2",
+            "en-en-ielts-academic-20": "C1",
+            "en-en-ielts-academic-21": "C1",
+            "en-en-ielts-academic-22": "C1",
+            "en-en-ielts-academic-23": "C1",
+            "en-en-ielts-academic-24": "C1",
+            "en-en-ielts-academic-25": "C1",
+            "en-en-ielts-academic-27": "C1",
+            "en-en-ielts-academic-29": "C1",
+            "en-en-ielts-academic-30": "C1",
+            "en-en-ielts-academic-32": "C1",
+            "en-en-ielts-academic-34": "C1"
+          },
+          "modes": {
+            "en-en-ielts-academic-1": "reading",
+            "en-en-ielts-academic-2": "reading",
+            "en-en-ielts-academic-4": "writing",
+            "en-en-ielts-academic-5": "listening",
+            "en-en-ielts-academic-6": "reading",
+            "en-en-ielts-academic-7": "spokenInteraction",
+            "en-en-ielts-academic-8": "reading",
+            "en-en-ielts-academic-9": "listening",
+            "en-en-ielts-academic-12": "listening",
+            "en-en-ielts-academic-13": "listening",
+            "en-en-ielts-academic-14": "writing",
+            "en-en-ielts-academic-15": "spokenInteraction",
+            "en-en-ielts-academic-16": "spokenInteraction",
+            "en-en-ielts-academic-17": "spokenInteraction",
+            "en-en-ielts-academic-18": "spokenInteraction",
+            "en-en-ielts-academic-19": "writing",
+            "en-en-ielts-academic-20": "writing",
+            "en-en-ielts-academic-21": "spokenInteraction",
+            "en-en-ielts-academic-22": "spokenInteraction",
+            "en-en-ielts-academic-23": "reading",
+            "en-en-ielts-academic-24": "listening",
+            "en-en-ielts-academic-25": "reading",
+            "en-en-ielts-academic-26": "reading",
+            "en-en-ielts-academic-27": "listening",
+            "en-en-ielts-academic-28": "reading",
+            "en-en-ielts-academic-29": "spokenInteraction",
+            "en-en-ielts-academic-30": "writing",
+            "en-en-ielts-academic-31": "spokenInteraction",
+            "en-en-ielts-academic-32": "writing",
+            "en-en-ielts-academic-34": "writing"
+          }
+        },
+        "id": "en-en-ielts-academic-1",
+        "language": "en",
+        "userInput": {
+          "skills": [
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Match headings to the main point of each relevant paragraph or section.",
+              "id": "en-en-ielts-academic-1",
+              "name": "Match headings to paragraphs"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Match statements, features, or people to the passage sections that support them.",
+              "id": "en-en-ielts-academic-2",
+              "name": "Match information and features"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Relate an experience in a comprehensible order using suitable past forms.",
+              "id": "en-en-ielts-academic-3",
+              "name": "Narrate past experiences"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Restate a question's meaning without copying its wording or changing its scope.",
+              "id": "en-en-ielts-academic-4",
+              "name": "Paraphrase writing prompts accurately"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Connect question wording with different words used for the same idea in audio.",
+              "id": "en-en-ielts-academic-5",
+              "name": "Recognize paraphrases in audio"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Recognize when a question and a passage express the same idea in different words.",
+              "id": "en-en-ielts-academic-6",
+              "name": "Recognize paraphrases in texts"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Rephrase an unclear idea or recover from an error without abandoning the response.",
+              "id": "en-en-ielts-academic-7",
+              "name": "Repair unclear spoken responses"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Determine what pronouns and other referring expressions point to.",
+              "id": "en-en-ielts-academic-8",
+              "name": "Resolve references in a text"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Choose answers to multiple-choice and matching questions as an audio passage progresses.",
+              "id": "en-en-ielts-academic-9",
+              "name": "Select IELTS listening answers"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Identify the main patterns and contrasts that a visual report should highlight.",
+              "id": "en-en-ielts-academic-10",
+              "name": "Select key features of visuals"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Develop a relevant claim with reasons and concrete examples.",
+              "id": "en-en-ielts-academic-11",
+              "name": "Support claims with reasons and examples"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Track each speaker's position and decisions in a conversation.",
+              "id": "en-en-ielts-academic-12",
+              "name": "Track multiple speakers' views"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Understand the requests, advice, and arrangements in education-related conversations.",
+              "id": "en-en-ielts-academic-13",
+              "name": "Understand campus conversations"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Use an appropriately formal, direct tone in reports and essays.",
+              "id": "en-en-ielts-academic-14",
+              "name": "Use appropriate academic register"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Use rhythm and intonation to make meaning and sentence boundaries clear.",
+              "id": "en-en-ielts-academic-15",
+              "name": "Use English rhythm and intonation"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Choose suitable alternatives when a repeated or imprecise word limits an answer.",
+              "id": "en-en-ielts-academic-16",
+              "name": "Use flexible spoken vocabulary"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Stress the intended syllables and important words in a phrase.",
+              "id": "en-en-ielts-academic-17",
+              "name": "Use word and sentence stress"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Use varied sentence structures intelligibly while speaking without a script.",
+              "id": "en-en-ielts-academic-18",
+              "name": "Vary grammar in spontaneous speech"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Write a Task 1 report that gives an overview and accurately selects and compares visual features.",
+              "id": "en-en-ielts-academic-19",
+              "name": "Write IELTS visual reports"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "State a consistent response to every part of an essay question.",
+              "id": "en-en-ielts-academic-20",
+              "name": "Develop a clear essay position"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Explain broader causes, effects, and social questions beyond personal experience.",
+              "id": "en-en-ielts-academic-21",
+              "name": "Discuss abstract topics aloud"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Develop and defend answers to the broader follow-up questions in Speaking Part 3.",
+              "id": "en-en-ielts-academic-22",
+              "name": "Discuss IELTS Speaking Part 3 questions"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Track stages, causes, and comparisons in explanatory academic passages.",
+              "id": "en-en-ielts-academic-23",
+              "name": "Follow academic explanations"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Follow a lecture's main points, examples, and transitions.",
+              "id": "en-en-ielts-academic-24",
+              "name": "Follow academic lectures"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Follow how an academic passage develops claims, reasons, and counterpoints.",
+              "id": "en-en-ielts-academic-25",
+              "name": "Follow arguments in academic texts"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Tell what an author asserts, reports about others, or presents as uncertain.",
+              "id": "en-en-ielts-academic-26",
+              "name": "Identify a writer's stance"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Separate a speaker's claim from the examples and evidence supporting it.",
+              "id": "en-en-ielts-academic-27",
+              "name": "Identify claims and support in speech"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Unpack embedded clauses and qualifications in long academic sentences.",
+              "id": "en-en-ielts-academic-28",
+              "name": "Interpret complex academic sentences"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Sustain clear, appropriately developed answers across all three speaking parts without reading a script.",
+              "id": "en-en-ielts-academic-29",
+              "name": "Manage the IELTS speaking interview"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Arrange an introduction, developed paragraphs, and conclusion around the essay question.",
+              "id": "en-en-ielts-academic-30",
+              "name": "Organize a coherent academic essay"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Qualify a generalization and defend a view when a question probes it further.",
+              "id": "en-en-ielts-academic-31",
+              "name": "Qualify and defend spoken views"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Check a report or essay against task response, coherence, vocabulary, and grammar requirements.",
+              "id": "en-en-ielts-academic-32",
+              "name": "Revise IELTS writing responses"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Compare competing views and address reasonable qualifications without losing a clear position.",
+              "id": "en-en-ielts-academic-33",
+              "name": "Weigh arguments and concessions"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Write a Task 2 response that addresses the prompt with a developed, coherent argument.",
+              "id": "en-en-ielts-academic-34",
+              "name": "Write IELTS Task 2 essays"
+            }
+          ],
+          "targetLanguage": "en"
+        }
+      }
+    },
+    {
+      "outputHash": "0245bfac24781074ec536885e4a8670309cc59bd73661ff7c86e07bc9916e88a",
+      "steps": [
+        {
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "levels": {
+            "en-en-ielts-academic-3": "B1",
+            "en-en-ielts-academic-8": "B1",
+            "en-en-ielts-academic-13": "B1",
+            "en-en-ielts-academic-14": "B2",
+            "en-en-ielts-academic-16": "B2",
+            "en-en-ielts-academic-18": "B2",
+            "en-en-ielts-academic-19": "B2",
+            "en-en-ielts-academic-20": "C1",
+            "en-en-ielts-academic-21": "C1",
+            "en-en-ielts-academic-22": "C1",
+            "en-en-ielts-academic-23": "C1",
+            "en-en-ielts-academic-24": "C1",
+            "en-en-ielts-academic-25": "C1",
+            "en-en-ielts-academic-27": "C1",
+            "en-en-ielts-academic-29": "C1",
+            "en-en-ielts-academic-30": "C1",
+            "en-en-ielts-academic-32": "C1",
+            "en-en-ielts-academic-34": "C1"
+          },
+          "modes": {
+            "en-en-ielts-academic-1": "reading",
+            "en-en-ielts-academic-2": "reading",
+            "en-en-ielts-academic-4": "writing",
+            "en-en-ielts-academic-5": "listening",
+            "en-en-ielts-academic-6": "reading",
+            "en-en-ielts-academic-7": "spokenInteraction",
+            "en-en-ielts-academic-8": "reading",
+            "en-en-ielts-academic-9": "listening",
+            "en-en-ielts-academic-12": "listening",
+            "en-en-ielts-academic-13": "listening",
+            "en-en-ielts-academic-14": "writing",
+            "en-en-ielts-academic-15": "spokenInteraction",
+            "en-en-ielts-academic-16": "spokenInteraction",
+            "en-en-ielts-academic-17": "spokenInteraction",
+            "en-en-ielts-academic-18": "spokenInteraction",
+            "en-en-ielts-academic-19": "writing",
+            "en-en-ielts-academic-20": "writing",
+            "en-en-ielts-academic-21": "spokenInteraction",
+            "en-en-ielts-academic-22": "spokenInteraction",
+            "en-en-ielts-academic-23": "reading",
+            "en-en-ielts-academic-24": "listening",
+            "en-en-ielts-academic-25": "reading",
+            "en-en-ielts-academic-26": "reading",
+            "en-en-ielts-academic-27": "listening",
+            "en-en-ielts-academic-28": "reading",
+            "en-en-ielts-academic-29": "spokenInteraction",
+            "en-en-ielts-academic-30": "writing",
+            "en-en-ielts-academic-31": "spokenInteraction",
+            "en-en-ielts-academic-32": "writing",
+            "en-en-ielts-academic-34": "writing"
+          }
+        },
+        "id": "en-en-ielts-academic-2",
+        "language": "en",
+        "userInput": {
+          "skills": [
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Match headings to the main point of each relevant paragraph or section.",
+              "id": "en-en-ielts-academic-1",
+              "name": "Match headings to paragraphs"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Match statements, features, or people to the passage sections that support them.",
+              "id": "en-en-ielts-academic-2",
+              "name": "Match information and features"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Relate an experience in a comprehensible order using suitable past forms.",
+              "id": "en-en-ielts-academic-3",
+              "name": "Narrate past experiences"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Restate a question's meaning without copying its wording or changing its scope.",
+              "id": "en-en-ielts-academic-4",
+              "name": "Paraphrase writing prompts accurately"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Connect question wording with different words used for the same idea in audio.",
+              "id": "en-en-ielts-academic-5",
+              "name": "Recognize paraphrases in audio"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Recognize when a question and a passage express the same idea in different words.",
+              "id": "en-en-ielts-academic-6",
+              "name": "Recognize paraphrases in texts"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Rephrase an unclear idea or recover from an error without abandoning the response.",
+              "id": "en-en-ielts-academic-7",
+              "name": "Repair unclear spoken responses"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Determine what pronouns and other referring expressions point to.",
+              "id": "en-en-ielts-academic-8",
+              "name": "Resolve references in a text"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Choose answers to multiple-choice and matching questions as an audio passage progresses.",
+              "id": "en-en-ielts-academic-9",
+              "name": "Select IELTS listening answers"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Identify the main patterns and contrasts that a visual report should highlight.",
+              "id": "en-en-ielts-academic-10",
+              "name": "Select key features of visuals"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Develop a relevant claim with reasons and concrete examples.",
+              "id": "en-en-ielts-academic-11",
+              "name": "Support claims with reasons and examples"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Track each speaker's position and decisions in a conversation.",
+              "id": "en-en-ielts-academic-12",
+              "name": "Track multiple speakers' views"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Understand the requests, advice, and arrangements in education-related conversations.",
+              "id": "en-en-ielts-academic-13",
+              "name": "Understand campus conversations"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Use an appropriately formal, direct tone in reports and essays.",
+              "id": "en-en-ielts-academic-14",
+              "name": "Use appropriate academic register"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Use rhythm and intonation to make meaning and sentence boundaries clear.",
+              "id": "en-en-ielts-academic-15",
+              "name": "Use English rhythm and intonation"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Choose suitable alternatives when a repeated or imprecise word limits an answer.",
+              "id": "en-en-ielts-academic-16",
+              "name": "Use flexible spoken vocabulary"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Stress the intended syllables and important words in a phrase.",
+              "id": "en-en-ielts-academic-17",
+              "name": "Use word and sentence stress"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Use varied sentence structures intelligibly while speaking without a script.",
+              "id": "en-en-ielts-academic-18",
+              "name": "Vary grammar in spontaneous speech"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Write a Task 1 report that gives an overview and accurately selects and compares visual features.",
+              "id": "en-en-ielts-academic-19",
+              "name": "Write IELTS visual reports"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "State a consistent response to every part of an essay question.",
+              "id": "en-en-ielts-academic-20",
+              "name": "Develop a clear essay position"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Explain broader causes, effects, and social questions beyond personal experience.",
+              "id": "en-en-ielts-academic-21",
+              "name": "Discuss abstract topics aloud"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Develop and defend answers to the broader follow-up questions in Speaking Part 3.",
+              "id": "en-en-ielts-academic-22",
+              "name": "Discuss IELTS Speaking Part 3 questions"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Track stages, causes, and comparisons in explanatory academic passages.",
+              "id": "en-en-ielts-academic-23",
+              "name": "Follow academic explanations"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Follow a lecture's main points, examples, and transitions.",
+              "id": "en-en-ielts-academic-24",
+              "name": "Follow academic lectures"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Follow how an academic passage develops claims, reasons, and counterpoints.",
+              "id": "en-en-ielts-academic-25",
+              "name": "Follow arguments in academic texts"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Tell what an author asserts, reports about others, or presents as uncertain.",
+              "id": "en-en-ielts-academic-26",
+              "name": "Identify a writer's stance"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Separate a speaker's claim from the examples and evidence supporting it.",
+              "id": "en-en-ielts-academic-27",
+              "name": "Identify claims and support in speech"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Unpack embedded clauses and qualifications in long academic sentences.",
+              "id": "en-en-ielts-academic-28",
+              "name": "Interpret complex academic sentences"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Sustain clear, appropriately developed answers across all three speaking parts without reading a script.",
+              "id": "en-en-ielts-academic-29",
+              "name": "Manage the IELTS speaking interview"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Arrange an introduction, developed paragraphs, and conclusion around the essay question.",
+              "id": "en-en-ielts-academic-30",
+              "name": "Organize a coherent academic essay"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Qualify a generalization and defend a view when a question probes it further.",
+              "id": "en-en-ielts-academic-31",
+              "name": "Qualify and defend spoken views"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Check a report or essay against task response, coherence, vocabulary, and grammar requirements.",
+              "id": "en-en-ielts-academic-32",
+              "name": "Revise IELTS writing responses"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Compare competing views and address reasonable qualifications without losing a clear position.",
+              "id": "en-en-ielts-academic-33",
+              "name": "Weigh arguments and concessions"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Write a Task 2 response that addresses the prompt with a developed, coherent argument.",
+              "id": "en-en-ielts-academic-34",
+              "name": "Write IELTS Task 2 essays"
+            }
+          ],
+          "targetLanguage": "en"
+        }
+      }
+    },
+    {
+      "outputHash": "2e61f53ea4749b3279844735a38eeb878134a6b64874af24df8eaa04e4e6a011",
+      "steps": [
+        {
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "levels": {
+            "en-en-ielts-academic-3": "B1",
+            "en-en-ielts-academic-8": "B1",
+            "en-en-ielts-academic-13": "B1",
+            "en-en-ielts-academic-14": "B2",
+            "en-en-ielts-academic-16": "B2",
+            "en-en-ielts-academic-18": "B2",
+            "en-en-ielts-academic-19": "B2",
+            "en-en-ielts-academic-20": "C1",
+            "en-en-ielts-academic-21": "C1",
+            "en-en-ielts-academic-22": "C1",
+            "en-en-ielts-academic-23": "C1",
+            "en-en-ielts-academic-24": "C1",
+            "en-en-ielts-academic-25": "C1",
+            "en-en-ielts-academic-27": "C1",
+            "en-en-ielts-academic-29": "C1",
+            "en-en-ielts-academic-30": "C1",
+            "en-en-ielts-academic-32": "C1",
+            "en-en-ielts-academic-34": "C1"
+          },
+          "modes": {
+            "en-en-ielts-academic-1": "reading",
+            "en-en-ielts-academic-2": "reading",
+            "en-en-ielts-academic-4": "writing",
+            "en-en-ielts-academic-5": "listening",
+            "en-en-ielts-academic-6": "reading",
+            "en-en-ielts-academic-7": "spokenInteraction",
+            "en-en-ielts-academic-8": "reading",
+            "en-en-ielts-academic-9": "listening",
+            "en-en-ielts-academic-12": "listening",
+            "en-en-ielts-academic-13": "listening",
+            "en-en-ielts-academic-14": "writing",
+            "en-en-ielts-academic-15": "spokenInteraction",
+            "en-en-ielts-academic-16": "spokenInteraction",
+            "en-en-ielts-academic-17": "spokenInteraction",
+            "en-en-ielts-academic-18": "spokenInteraction",
+            "en-en-ielts-academic-19": "writing",
+            "en-en-ielts-academic-20": "writing",
+            "en-en-ielts-academic-21": "spokenInteraction",
+            "en-en-ielts-academic-22": "spokenInteraction",
+            "en-en-ielts-academic-23": "reading",
+            "en-en-ielts-academic-24": "listening",
+            "en-en-ielts-academic-25": "reading",
+            "en-en-ielts-academic-26": "reading",
+            "en-en-ielts-academic-27": "listening",
+            "en-en-ielts-academic-28": "reading",
+            "en-en-ielts-academic-29": "spokenInteraction",
+            "en-en-ielts-academic-30": "writing",
+            "en-en-ielts-academic-31": "spokenInteraction",
+            "en-en-ielts-academic-32": "writing",
+            "en-en-ielts-academic-34": "writing"
+          }
+        },
+        "id": "en-en-ielts-academic-3",
+        "language": "en",
+        "userInput": {
+          "skills": [
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Match headings to the main point of each relevant paragraph or section.",
+              "id": "en-en-ielts-academic-1",
+              "name": "Match headings to paragraphs"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Match statements, features, or people to the passage sections that support them.",
+              "id": "en-en-ielts-academic-2",
+              "name": "Match information and features"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Relate an experience in a comprehensible order using suitable past forms.",
+              "id": "en-en-ielts-academic-3",
+              "name": "Narrate past experiences"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Restate a question's meaning without copying its wording or changing its scope.",
+              "id": "en-en-ielts-academic-4",
+              "name": "Paraphrase writing prompts accurately"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Connect question wording with different words used for the same idea in audio.",
+              "id": "en-en-ielts-academic-5",
+              "name": "Recognize paraphrases in audio"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Recognize when a question and a passage express the same idea in different words.",
+              "id": "en-en-ielts-academic-6",
+              "name": "Recognize paraphrases in texts"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Rephrase an unclear idea or recover from an error without abandoning the response.",
+              "id": "en-en-ielts-academic-7",
+              "name": "Repair unclear spoken responses"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Determine what pronouns and other referring expressions point to.",
+              "id": "en-en-ielts-academic-8",
+              "name": "Resolve references in a text"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Choose answers to multiple-choice and matching questions as an audio passage progresses.",
+              "id": "en-en-ielts-academic-9",
+              "name": "Select IELTS listening answers"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Identify the main patterns and contrasts that a visual report should highlight.",
+              "id": "en-en-ielts-academic-10",
+              "name": "Select key features of visuals"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Develop a relevant claim with reasons and concrete examples.",
+              "id": "en-en-ielts-academic-11",
+              "name": "Support claims with reasons and examples"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Track each speaker's position and decisions in a conversation.",
+              "id": "en-en-ielts-academic-12",
+              "name": "Track multiple speakers' views"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Understand the requests, advice, and arrangements in education-related conversations.",
+              "id": "en-en-ielts-academic-13",
+              "name": "Understand campus conversations"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Use an appropriately formal, direct tone in reports and essays.",
+              "id": "en-en-ielts-academic-14",
+              "name": "Use appropriate academic register"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Use rhythm and intonation to make meaning and sentence boundaries clear.",
+              "id": "en-en-ielts-academic-15",
+              "name": "Use English rhythm and intonation"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Choose suitable alternatives when a repeated or imprecise word limits an answer.",
+              "id": "en-en-ielts-academic-16",
+              "name": "Use flexible spoken vocabulary"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Stress the intended syllables and important words in a phrase.",
+              "id": "en-en-ielts-academic-17",
+              "name": "Use word and sentence stress"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Use varied sentence structures intelligibly while speaking without a script.",
+              "id": "en-en-ielts-academic-18",
+              "name": "Vary grammar in spontaneous speech"
+            },
+            {
+              "band": [
+                "B1",
+                "B2"
+              ],
+              "description": "Write a Task 1 report that gives an overview and accurately selects and compares visual features.",
+              "id": "en-en-ielts-academic-19",
+              "name": "Write IELTS visual reports"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "State a consistent response to every part of an essay question.",
+              "id": "en-en-ielts-academic-20",
+              "name": "Develop a clear essay position"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Explain broader causes, effects, and social questions beyond personal experience.",
+              "id": "en-en-ielts-academic-21",
+              "name": "Discuss abstract topics aloud"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Develop and defend answers to the broader follow-up questions in Speaking Part 3.",
+              "id": "en-en-ielts-academic-22",
+              "name": "Discuss IELTS Speaking Part 3 questions"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Track stages, causes, and comparisons in explanatory academic passages.",
+              "id": "en-en-ielts-academic-23",
+              "name": "Follow academic explanations"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Follow a lecture's main points, examples, and transitions.",
+              "id": "en-en-ielts-academic-24",
+              "name": "Follow academic lectures"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Follow how an academic passage develops claims, reasons, and counterpoints.",
+              "id": "en-en-ielts-academic-25",
+              "name": "Follow arguments in academic texts"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Tell what an author asserts, reports about others, or presents as uncertain.",
+              "id": "en-en-ielts-academic-26",
+              "name": "Identify a writer's stance"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Separate a speaker's claim from the examples and evidence supporting it.",
+              "id": "en-en-ielts-academic-27",
+              "name": "Identify claims and support in speech"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Unpack embedded clauses and qualifications in long academic sentences.",
+              "id": "en-en-ielts-academic-28",
+              "name": "Interpret complex academic sentences"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Sustain clear, appropriately developed answers across all three speaking parts without reading a script.",
+              "id": "en-en-ielts-academic-29",
+              "name": "Manage the IELTS speaking interview"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Arrange an introduction, developed paragraphs, and conclusion around the essay question.",
+              "id": "en-en-ielts-academic-30",
+              "name": "Organize a coherent academic essay"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Qualify a generalization and defend a view when a question probes it further.",
+              "id": "en-en-ielts-academic-31",
+              "name": "Qualify and defend spoken views"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Check a report or essay against task response, coherence, vocabulary, and grammar requirements.",
+              "id": "en-en-ielts-academic-32",
+              "name": "Revise IELTS writing responses"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Compare competing views and address reasonable qualifications without losing a clear position.",
+              "id": "en-en-ielts-academic-33",
+              "name": "Weigh arguments and concessions"
+            },
+            {
+              "band": [
+                "C1",
+                "C2"
+              ],
+              "description": "Write a Task 2 response that addresses the prompt with a developed, coherent argument.",
+              "id": "en-en-ielts-academic-34",
+              "name": "Write IELTS Task 2 essays"
+            }
+          ],
+          "targetLanguage": "en"
         }
       }
     }

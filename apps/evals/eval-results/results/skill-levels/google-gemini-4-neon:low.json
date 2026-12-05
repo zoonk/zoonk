@@ -2,21 +2,22 @@
   "modelId": "google/gemini-4-neon:low",
   "results": [
     {
+      "outputHash": "006f8e2e6ff5ffb53e5e6bb83cf29e79db91e9c3a4fb386e836102c68cd813d4",
       "steps": [
         {
-          "conclusion": "19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1)",
+          "conclusion": "Levels 19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1). Modes 31/31 right",
           "kind": "majorErrors",
-          "score": 9.619047619047619
+          "score": 9.846153846153847
         },
         {
-          "conclusion": "19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1)",
+          "conclusion": "Levels 19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1). Modes 31/31 right",
           "kind": "minorErrors",
-          "score": 9.619047619047619
+          "score": 9.846153846153847
         },
         {
-          "conclusion": "19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1)",
+          "conclusion": "Levels 19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1). Modes 31/31 right",
           "kind": "potentialImprovements",
-          "score": 9.619047619047619
+          "score": 9.846153846153847
         }
       ],
       "testCase": {
@@ -43,6 +44,39 @@
             "en-en-ielts-foundations-35": "B1",
             "en-en-ielts-foundations-37": "B1",
             "en-en-ielts-foundations-38": "B2"
+          },
+          "modes": {
+            "en-en-ielts-foundations-1": "spokenInteraction",
+            "en-en-ielts-foundations-2": "spokenInteraction",
+            "en-en-ielts-foundations-3": "listening",
+            "en-en-ielts-foundations-7": "listening",
+            "en-en-ielts-foundations-9": "reading",
+            "en-en-ielts-foundations-10": "listening",
+            "en-en-ielts-foundations-11": "listening",
+            "en-en-ielts-foundations-12": "reading",
+            "en-en-ielts-foundations-13": "spokenInteraction",
+            "en-en-ielts-foundations-15": "spokenInteraction",
+            "en-en-ielts-foundations-16": "listening",
+            "en-en-ielts-foundations-17": "reading",
+            "en-en-ielts-foundations-18": "writing",
+            "en-en-ielts-foundations-19": "spokenInteraction",
+            "en-en-ielts-foundations-24": "listening",
+            "en-en-ielts-foundations-25": "spokenInteraction",
+            "en-en-ielts-foundations-26": "writing",
+            "en-en-ielts-foundations-27": "spokenInteraction",
+            "en-en-ielts-foundations-28": "spokenInteraction",
+            "en-en-ielts-foundations-29": "listening",
+            "en-en-ielts-foundations-30": "listening",
+            "en-en-ielts-foundations-31": "reading",
+            "en-en-ielts-foundations-32": "reading",
+            "en-en-ielts-foundations-33": "reading",
+            "en-en-ielts-foundations-34": "reading",
+            "en-en-ielts-foundations-35": "listening",
+            "en-en-ielts-foundations-36": "writing",
+            "en-en-ielts-foundations-37": "reading",
+            "en-en-ielts-foundations-38": "reading",
+            "en-en-ielts-foundations-39": "listening",
+            "en-en-ielts-foundations-40": "writing"
           }
         },
         "id": "en-en-ielts-foundations-1",
@@ -415,21 +449,22 @@
       }
     },
     {
+      "outputHash": "3591549fe11a15c6a589b42cec27319668d05c21ba61d49c5717a1cd4f5c6add",
       "steps": [
         {
-          "conclusion": "20/21 right. Wrong: en-en-ielts-foundations-32 (B2, expected B1)",
+          "conclusion": "Levels 19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1). Modes 31/31 right",
           "kind": "majorErrors",
-          "score": 9.80952380952381
+          "score": 9.846153846153847
         },
         {
-          "conclusion": "20/21 right. Wrong: en-en-ielts-foundations-32 (B2, expected B1)",
+          "conclusion": "Levels 19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1). Modes 31/31 right",
           "kind": "minorErrors",
-          "score": 9.80952380952381
+          "score": 9.846153846153847
         },
         {
-          "conclusion": "20/21 right. Wrong: en-en-ielts-foundations-32 (B2, expected B1)",
+          "conclusion": "Levels 19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1). Modes 31/31 right",
           "kind": "potentialImprovements",
-          "score": 9.80952380952381
+          "score": 9.846153846153847
         }
       ],
       "testCase": {
@@ -456,6 +491,39 @@
             "en-en-ielts-foundations-35": "B1",
             "en-en-ielts-foundations-37": "B1",
             "en-en-ielts-foundations-38": "B2"
+          },
+          "modes": {
+            "en-en-ielts-foundations-1": "spokenInteraction",
+            "en-en-ielts-foundations-2": "spokenInteraction",
+            "en-en-ielts-foundations-3": "listening",
+            "en-en-ielts-foundations-7": "listening",
+            "en-en-ielts-foundations-9": "reading",
+            "en-en-ielts-foundations-10": "listening",
+            "en-en-ielts-foundations-11": "listening",
+            "en-en-ielts-foundations-12": "reading",
+            "en-en-ielts-foundations-13": "spokenInteraction",
+            "en-en-ielts-foundations-15": "spokenInteraction",
+            "en-en-ielts-foundations-16": "listening",
+            "en-en-ielts-foundations-17": "reading",
+            "en-en-ielts-foundations-18": "writing",
+            "en-en-ielts-foundations-19": "spokenInteraction",
+            "en-en-ielts-foundations-24": "listening",
+            "en-en-ielts-foundations-25": "spokenInteraction",
+            "en-en-ielts-foundations-26": "writing",
+            "en-en-ielts-foundations-27": "spokenInteraction",
+            "en-en-ielts-foundations-28": "spokenInteraction",
+            "en-en-ielts-foundations-29": "listening",
+            "en-en-ielts-foundations-30": "listening",
+            "en-en-ielts-foundations-31": "reading",
+            "en-en-ielts-foundations-32": "reading",
+            "en-en-ielts-foundations-33": "reading",
+            "en-en-ielts-foundations-34": "reading",
+            "en-en-ielts-foundations-35": "listening",
+            "en-en-ielts-foundations-36": "writing",
+            "en-en-ielts-foundations-37": "reading",
+            "en-en-ielts-foundations-38": "reading",
+            "en-en-ielts-foundations-39": "listening",
+            "en-en-ielts-foundations-40": "writing"
           }
         },
         "id": "en-en-ielts-foundations-2",
@@ -828,21 +896,22 @@
       }
     },
     {
+      "outputHash": "89756573afc4b2b56bcb498b8d2f55255a064f25f2f8572187c072c0b00d2d66",
       "steps": [
         {
-          "conclusion": "19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1)",
+          "conclusion": "Levels 19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1). Modes 31/31 right",
           "kind": "majorErrors",
-          "score": 9.619047619047619
+          "score": 9.846153846153847
         },
         {
-          "conclusion": "19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1)",
+          "conclusion": "Levels 19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1). Modes 31/31 right",
           "kind": "minorErrors",
-          "score": 9.619047619047619
+          "score": 9.846153846153847
         },
         {
-          "conclusion": "19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1)",
+          "conclusion": "Levels 19/21 right. Wrong: en-en-ielts-foundations-18 (B2, expected B1), en-en-ielts-foundations-32 (B2, expected B1). Modes 31/31 right",
           "kind": "potentialImprovements",
-          "score": 9.619047619047619
+          "score": 9.846153846153847
         }
       ],
       "testCase": {
@@ -869,6 +938,39 @@
             "en-en-ielts-foundations-35": "B1",
             "en-en-ielts-foundations-37": "B1",
             "en-en-ielts-foundations-38": "B2"
+          },
+          "modes": {
+            "en-en-ielts-foundations-1": "spokenInteraction",
+            "en-en-ielts-foundations-2": "spokenInteraction",
+            "en-en-ielts-foundations-3": "listening",
+            "en-en-ielts-foundations-7": "listening",
+            "en-en-ielts-foundations-9": "reading",
+            "en-en-ielts-foundations-10": "listening",
+            "en-en-ielts-foundations-11": "listening",
+            "en-en-ielts-foundations-12": "reading",
+            "en-en-ielts-foundations-13": "spokenInteraction",
+            "en-en-ielts-foundations-15": "spokenInteraction",
+            "en-en-ielts-foundations-16": "listening",
+            "en-en-ielts-foundations-17": "reading",
+            "en-en-ielts-foundations-18": "writing",
+            "en-en-ielts-foundations-19": "spokenInteraction",
+            "en-en-ielts-foundations-24": "listening",
+            "en-en-ielts-foundations-25": "spokenInteraction",
+            "en-en-ielts-foundations-26": "writing",
+            "en-en-ielts-foundations-27": "spokenInteraction",
+            "en-en-ielts-foundations-28": "spokenInteraction",
+            "en-en-ielts-foundations-29": "listening",
+            "en-en-ielts-foundations-30": "listening",
+            "en-en-ielts-foundations-31": "reading",
+            "en-en-ielts-foundations-32": "reading",
+            "en-en-ielts-foundations-33": "reading",
+            "en-en-ielts-foundations-34": "reading",
+            "en-en-ielts-foundations-35": "listening",
+            "en-en-ielts-foundations-36": "writing",
+            "en-en-ielts-foundations-37": "reading",
+            "en-en-ielts-foundations-38": "reading",
+            "en-en-ielts-foundations-39": "listening",
+            "en-en-ielts-foundations-40": "writing"
           }
         },
         "id": "en-en-ielts-foundations-3",
@@ -1241,19 +1343,20 @@
       }
     },
     {
+      "outputHash": "bd8fb719a2592cba359e2ac11b58a57ea5d7b4d8ae00701f4619cb69bc6f8c85",
       "steps": [
         {
-          "conclusion": "18/18 right",
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "18/18 right",
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "18/18 right",
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1279,6 +1382,38 @@
             "en-en-ielts-academic-30": "C1",
             "en-en-ielts-academic-32": "C1",
             "en-en-ielts-academic-34": "C1"
+          },
+          "modes": {
+            "en-en-ielts-academic-1": "reading",
+            "en-en-ielts-academic-2": "reading",
+            "en-en-ielts-academic-4": "writing",
+            "en-en-ielts-academic-5": "listening",
+            "en-en-ielts-academic-6": "reading",
+            "en-en-ielts-academic-7": "spokenInteraction",
+            "en-en-ielts-academic-8": "reading",
+            "en-en-ielts-academic-9": "listening",
+            "en-en-ielts-academic-12": "listening",
+            "en-en-ielts-academic-13": "listening",
+            "en-en-ielts-academic-14": "writing",
+            "en-en-ielts-academic-15": "spokenInteraction",
+            "en-en-ielts-academic-16": "spokenInteraction",
+            "en-en-ielts-academic-17": "spokenInteraction",
+            "en-en-ielts-academic-18": "spokenInteraction",
+            "en-en-ielts-academic-19": "writing",
+            "en-en-ielts-academic-20": "writing",
+            "en-en-ielts-academic-21": "spokenInteraction",
+            "en-en-ielts-academic-22": "spokenInteraction",
+            "en-en-ielts-academic-23": "reading",
+            "en-en-ielts-academic-24": "listening",
+            "en-en-ielts-academic-25": "reading",
+            "en-en-ielts-academic-26": "reading",
+            "en-en-ielts-academic-27": "listening",
+            "en-en-ielts-academic-28": "reading",
+            "en-en-ielts-academic-29": "spokenInteraction",
+            "en-en-ielts-academic-30": "writing",
+            "en-en-ielts-academic-31": "spokenInteraction",
+            "en-en-ielts-academic-32": "writing",
+            "en-en-ielts-academic-34": "writing"
           }
         },
         "id": "en-en-ielts-academic-1",
@@ -1597,19 +1732,20 @@
       }
     },
     {
+      "outputHash": "6e06fe2227cc5006aed10ab63d69243e7793b2ddff8635973ba382150ccf1b84",
       "steps": [
         {
-          "conclusion": "18/18 right",
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "18/18 right",
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "18/18 right",
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1635,6 +1771,38 @@
             "en-en-ielts-academic-30": "C1",
             "en-en-ielts-academic-32": "C1",
             "en-en-ielts-academic-34": "C1"
+          },
+          "modes": {
+            "en-en-ielts-academic-1": "reading",
+            "en-en-ielts-academic-2": "reading",
+            "en-en-ielts-academic-4": "writing",
+            "en-en-ielts-academic-5": "listening",
+            "en-en-ielts-academic-6": "reading",
+            "en-en-ielts-academic-7": "spokenInteraction",
+            "en-en-ielts-academic-8": "reading",
+            "en-en-ielts-academic-9": "listening",
+            "en-en-ielts-academic-12": "listening",
+            "en-en-ielts-academic-13": "listening",
+            "en-en-ielts-academic-14": "writing",
+            "en-en-ielts-academic-15": "spokenInteraction",
+            "en-en-ielts-academic-16": "spokenInteraction",
+            "en-en-ielts-academic-17": "spokenInteraction",
+            "en-en-ielts-academic-18": "spokenInteraction",
+            "en-en-ielts-academic-19": "writing",
+            "en-en-ielts-academic-20": "writing",
+            "en-en-ielts-academic-21": "spokenInteraction",
+            "en-en-ielts-academic-22": "spokenInteraction",
+            "en-en-ielts-academic-23": "reading",
+            "en-en-ielts-academic-24": "listening",
+            "en-en-ielts-academic-25": "reading",
+            "en-en-ielts-academic-26": "reading",
+            "en-en-ielts-academic-27": "listening",
+            "en-en-ielts-academic-28": "reading",
+            "en-en-ielts-academic-29": "spokenInteraction",
+            "en-en-ielts-academic-30": "writing",
+            "en-en-ielts-academic-31": "spokenInteraction",
+            "en-en-ielts-academic-32": "writing",
+            "en-en-ielts-academic-34": "writing"
           }
         },
         "id": "en-en-ielts-academic-2",
@@ -1953,19 +2121,20 @@
       }
     },
     {
+      "outputHash": "b30a4e6eda81f90d05a8c7feae1cb01ed70d592d304d5d9f7315c308d290f8d5",
       "steps": [
         {
-          "conclusion": "18/18 right",
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "18/18 right",
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "18/18 right",
+          "conclusion": "Levels 18/18 right. Modes 30/30 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -1991,6 +2160,38 @@
             "en-en-ielts-academic-30": "C1",
             "en-en-ielts-academic-32": "C1",
             "en-en-ielts-academic-34": "C1"
+          },
+          "modes": {
+            "en-en-ielts-academic-1": "reading",
+            "en-en-ielts-academic-2": "reading",
+            "en-en-ielts-academic-4": "writing",
+            "en-en-ielts-academic-5": "listening",
+            "en-en-ielts-academic-6": "reading",
+            "en-en-ielts-academic-7": "spokenInteraction",
+            "en-en-ielts-academic-8": "reading",
+            "en-en-ielts-academic-9": "listening",
+            "en-en-ielts-academic-12": "listening",
+            "en-en-ielts-academic-13": "listening",
+            "en-en-ielts-academic-14": "writing",
+            "en-en-ielts-academic-15": "spokenInteraction",
+            "en-en-ielts-academic-16": "spokenInteraction",
+            "en-en-ielts-academic-17": "spokenInteraction",
+            "en-en-ielts-academic-18": "spokenInteraction",
+            "en-en-ielts-academic-19": "writing",
+            "en-en-ielts-academic-20": "writing",
+            "en-en-ielts-academic-21": "spokenInteraction",
+            "en-en-ielts-academic-22": "spokenInteraction",
+            "en-en-ielts-academic-23": "reading",
+            "en-en-ielts-academic-24": "listening",
+            "en-en-ielts-academic-25": "reading",
+            "en-en-ielts-academic-26": "reading",
+            "en-en-ielts-academic-27": "listening",
+            "en-en-ielts-academic-28": "reading",
+            "en-en-ielts-academic-29": "spokenInteraction",
+            "en-en-ielts-academic-30": "writing",
+            "en-en-ielts-academic-31": "spokenInteraction",
+            "en-en-ielts-academic-32": "writing",
+            "en-en-ielts-academic-34": "writing"
           }
         },
         "id": "en-en-ielts-academic-3",
@@ -2309,19 +2510,20 @@
       }
     },
     {
+      "outputHash": "5bd915fe87a95ff800daa85ba996a8472352755f9e518afb5f7a3abe4d44dccc",
       "steps": [
         {
-          "conclusion": "26/26 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "26/26 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "26/26 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2355,6 +2557,44 @@
             "pt-en-moving-and-interviews-35": "B1",
             "pt-en-moving-and-interviews-38": "B2",
             "pt-en-moving-and-interviews-39": "B1"
+          },
+          "modes": {
+            "pt-en-moving-and-interviews-1": "spokenInteraction",
+            "pt-en-moving-and-interviews-3": "reading",
+            "pt-en-moving-and-interviews-4": "spokenInteraction",
+            "pt-en-moving-and-interviews-5": "spokenInteraction",
+            "pt-en-moving-and-interviews-7": "spokenInteraction",
+            "pt-en-moving-and-interviews-8": "spokenInteraction",
+            "pt-en-moving-and-interviews-9": "spokenInteraction",
+            "pt-en-moving-and-interviews-11": "spokenInteraction",
+            "pt-en-moving-and-interviews-12": "spokenInteraction",
+            "pt-en-moving-and-interviews-13": "spokenInteraction",
+            "pt-en-moving-and-interviews-14": "spokenInteraction",
+            "pt-en-moving-and-interviews-15": "spokenInteraction",
+            "pt-en-moving-and-interviews-16": "spokenInteraction",
+            "pt-en-moving-and-interviews-17": "spokenInteraction",
+            "pt-en-moving-and-interviews-18": "spokenInteraction",
+            "pt-en-moving-and-interviews-19": "spokenInteraction",
+            "pt-en-moving-and-interviews-20": "spokenInteraction",
+            "pt-en-moving-and-interviews-21": "spokenInteraction",
+            "pt-en-moving-and-interviews-22": "spokenInteraction",
+            "pt-en-moving-and-interviews-23": "spokenInteraction",
+            "pt-en-moving-and-interviews-24": "spokenInteraction",
+            "pt-en-moving-and-interviews-25": "spokenInteraction",
+            "pt-en-moving-and-interviews-26": "spokenInteraction",
+            "pt-en-moving-and-interviews-27": "spokenInteraction",
+            "pt-en-moving-and-interviews-28": "spokenInteraction",
+            "pt-en-moving-and-interviews-29": "spokenInteraction",
+            "pt-en-moving-and-interviews-30": "spokenInteraction",
+            "pt-en-moving-and-interviews-31": "spokenInteraction",
+            "pt-en-moving-and-interviews-32": "spokenInteraction",
+            "pt-en-moving-and-interviews-33": "spokenInteraction",
+            "pt-en-moving-and-interviews-34": "spokenInteraction",
+            "pt-en-moving-and-interviews-35": "spokenInteraction",
+            "pt-en-moving-and-interviews-36": "spokenInteraction",
+            "pt-en-moving-and-interviews-37": "spokenInteraction",
+            "pt-en-moving-and-interviews-38": "spokenInteraction",
+            "pt-en-moving-and-interviews-39": "spokenInteraction"
           }
         },
         "id": "pt-en-moving-and-interviews-1",
@@ -2718,19 +2958,20 @@
       }
     },
     {
+      "outputHash": "614176234de7dfbf4e3c5bab3524802dcf48c0063e44d151ab24c7e68f75d932",
       "steps": [
         {
-          "conclusion": "26/26 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "26/26 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "26/26 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -2764,6 +3005,44 @@
             "pt-en-moving-and-interviews-35": "B1",
             "pt-en-moving-and-interviews-38": "B2",
             "pt-en-moving-and-interviews-39": "B1"
+          },
+          "modes": {
+            "pt-en-moving-and-interviews-1": "spokenInteraction",
+            "pt-en-moving-and-interviews-3": "reading",
+            "pt-en-moving-and-interviews-4": "spokenInteraction",
+            "pt-en-moving-and-interviews-5": "spokenInteraction",
+            "pt-en-moving-and-interviews-7": "spokenInteraction",
+            "pt-en-moving-and-interviews-8": "spokenInteraction",
+            "pt-en-moving-and-interviews-9": "spokenInteraction",
+            "pt-en-moving-and-interviews-11": "spokenInteraction",
+            "pt-en-moving-and-interviews-12": "spokenInteraction",
+            "pt-en-moving-and-interviews-13": "spokenInteraction",
+            "pt-en-moving-and-interviews-14": "spokenInteraction",
+            "pt-en-moving-and-interviews-15": "spokenInteraction",
+            "pt-en-moving-and-interviews-16": "spokenInteraction",
+            "pt-en-moving-and-interviews-17": "spokenInteraction",
+            "pt-en-moving-and-interviews-18": "spokenInteraction",
+            "pt-en-moving-and-interviews-19": "spokenInteraction",
+            "pt-en-moving-and-interviews-20": "spokenInteraction",
+            "pt-en-moving-and-interviews-21": "spokenInteraction",
+            "pt-en-moving-and-interviews-22": "spokenInteraction",
+            "pt-en-moving-and-interviews-23": "spokenInteraction",
+            "pt-en-moving-and-interviews-24": "spokenInteraction",
+            "pt-en-moving-and-interviews-25": "spokenInteraction",
+            "pt-en-moving-and-interviews-26": "spokenInteraction",
+            "pt-en-moving-and-interviews-27": "spokenInteraction",
+            "pt-en-moving-and-interviews-28": "spokenInteraction",
+            "pt-en-moving-and-interviews-29": "spokenInteraction",
+            "pt-en-moving-and-interviews-30": "spokenInteraction",
+            "pt-en-moving-and-interviews-31": "spokenInteraction",
+            "pt-en-moving-and-interviews-32": "spokenInteraction",
+            "pt-en-moving-and-interviews-33": "spokenInteraction",
+            "pt-en-moving-and-interviews-34": "spokenInteraction",
+            "pt-en-moving-and-interviews-35": "spokenInteraction",
+            "pt-en-moving-and-interviews-36": "spokenInteraction",
+            "pt-en-moving-and-interviews-37": "spokenInteraction",
+            "pt-en-moving-and-interviews-38": "spokenInteraction",
+            "pt-en-moving-and-interviews-39": "spokenInteraction"
           }
         },
         "id": "pt-en-moving-and-interviews-2",
@@ -3127,19 +3406,20 @@
       }
     },
     {
+      "outputHash": "b03174babb02ac2a62d4483db76203324d3398efbeaa78a605fe8e7514a60fb9",
       "steps": [
         {
-          "conclusion": "26/26 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "26/26 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "26/26 right",
+          "conclusion": "Levels 26/26 right. Modes 36/36 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3173,6 +3453,44 @@
             "pt-en-moving-and-interviews-35": "B1",
             "pt-en-moving-and-interviews-38": "B2",
             "pt-en-moving-and-interviews-39": "B1"
+          },
+          "modes": {
+            "pt-en-moving-and-interviews-1": "spokenInteraction",
+            "pt-en-moving-and-interviews-3": "reading",
+            "pt-en-moving-and-interviews-4": "spokenInteraction",
+            "pt-en-moving-and-interviews-5": "spokenInteraction",
+            "pt-en-moving-and-interviews-7": "spokenInteraction",
+            "pt-en-moving-and-interviews-8": "spokenInteraction",
+            "pt-en-moving-and-interviews-9": "spokenInteraction",
+            "pt-en-moving-and-interviews-11": "spokenInteraction",
+            "pt-en-moving-and-interviews-12": "spokenInteraction",
+            "pt-en-moving-and-interviews-13": "spokenInteraction",
+            "pt-en-moving-and-interviews-14": "spokenInteraction",
+            "pt-en-moving-and-interviews-15": "spokenInteraction",
+            "pt-en-moving-and-interviews-16": "spokenInteraction",
+            "pt-en-moving-and-interviews-17": "spokenInteraction",
+            "pt-en-moving-and-interviews-18": "spokenInteraction",
+            "pt-en-moving-and-interviews-19": "spokenInteraction",
+            "pt-en-moving-and-interviews-20": "spokenInteraction",
+            "pt-en-moving-and-interviews-21": "spokenInteraction",
+            "pt-en-moving-and-interviews-22": "spokenInteraction",
+            "pt-en-moving-and-interviews-23": "spokenInteraction",
+            "pt-en-moving-and-interviews-24": "spokenInteraction",
+            "pt-en-moving-and-interviews-25": "spokenInteraction",
+            "pt-en-moving-and-interviews-26": "spokenInteraction",
+            "pt-en-moving-and-interviews-27": "spokenInteraction",
+            "pt-en-moving-and-interviews-28": "spokenInteraction",
+            "pt-en-moving-and-interviews-29": "spokenInteraction",
+            "pt-en-moving-and-interviews-30": "spokenInteraction",
+            "pt-en-moving-and-interviews-31": "spokenInteraction",
+            "pt-en-moving-and-interviews-32": "spokenInteraction",
+            "pt-en-moving-and-interviews-33": "spokenInteraction",
+            "pt-en-moving-and-interviews-34": "spokenInteraction",
+            "pt-en-moving-and-interviews-35": "spokenInteraction",
+            "pt-en-moving-and-interviews-36": "spokenInteraction",
+            "pt-en-moving-and-interviews-37": "spokenInteraction",
+            "pt-en-moving-and-interviews-38": "spokenInteraction",
+            "pt-en-moving-and-interviews-39": "spokenInteraction"
           }
         },
         "id": "pt-en-moving-and-interviews-3",
@@ -3536,19 +3854,20 @@
       }
     },
     {
+      "outputHash": "4463589c091e9b838de3e96973a21c4a3a890c431c5276331caf0c5670d4da72",
       "steps": [
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 24/24 right. Modes 23/23 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 24/24 right. Modes 23/23 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 24/24 right. Modes 23/23 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3580,6 +3899,31 @@
             "pt-es-dele-foundations-28": "B2",
             "pt-es-dele-foundations-29": "B2",
             "pt-es-dele-foundations-30": "B2"
+          },
+          "modes": {
+            "pt-es-dele-foundations-1": "writing",
+            "pt-es-dele-foundations-2": "writing",
+            "pt-es-dele-foundations-3": "listening",
+            "pt-es-dele-foundations-6": "reading",
+            "pt-es-dele-foundations-7": "listening",
+            "pt-es-dele-foundations-9": "spokenInteraction",
+            "pt-es-dele-foundations-10": "spokenInteraction",
+            "pt-es-dele-foundations-11": "listening",
+            "pt-es-dele-foundations-12": "listening",
+            "pt-es-dele-foundations-13": "writing",
+            "pt-es-dele-foundations-14": "reading",
+            "pt-es-dele-foundations-15": "listening",
+            "pt-es-dele-foundations-16": "spokenInteraction",
+            "pt-es-dele-foundations-17": "writing",
+            "pt-es-dele-foundations-18": "spokenInteraction",
+            "pt-es-dele-foundations-19": "listening",
+            "pt-es-dele-foundations-20": "spokenInteraction",
+            "pt-es-dele-foundations-21": "listening",
+            "pt-es-dele-foundations-25": "writing",
+            "pt-es-dele-foundations-26": "reading",
+            "pt-es-dele-foundations-27": "listening",
+            "pt-es-dele-foundations-28": "listening",
+            "pt-es-dele-foundations-29": "reading"
           }
         },
         "id": "pt-es-dele-foundations-1",
@@ -3862,19 +4206,20 @@
       }
     },
     {
+      "outputHash": "b315883d43f6b97e25cab5a0c5ee912daa57cc20c9db8a1ef23ab2ff2c917909",
       "steps": [
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 24/24 right. Modes 23/23 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 24/24 right. Modes 23/23 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 24/24 right. Modes 23/23 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -3906,6 +4251,31 @@
             "pt-es-dele-foundations-28": "B2",
             "pt-es-dele-foundations-29": "B2",
             "pt-es-dele-foundations-30": "B2"
+          },
+          "modes": {
+            "pt-es-dele-foundations-1": "writing",
+            "pt-es-dele-foundations-2": "writing",
+            "pt-es-dele-foundations-3": "listening",
+            "pt-es-dele-foundations-6": "reading",
+            "pt-es-dele-foundations-7": "listening",
+            "pt-es-dele-foundations-9": "spokenInteraction",
+            "pt-es-dele-foundations-10": "spokenInteraction",
+            "pt-es-dele-foundations-11": "listening",
+            "pt-es-dele-foundations-12": "listening",
+            "pt-es-dele-foundations-13": "writing",
+            "pt-es-dele-foundations-14": "reading",
+            "pt-es-dele-foundations-15": "listening",
+            "pt-es-dele-foundations-16": "spokenInteraction",
+            "pt-es-dele-foundations-17": "writing",
+            "pt-es-dele-foundations-18": "spokenInteraction",
+            "pt-es-dele-foundations-19": "listening",
+            "pt-es-dele-foundations-20": "spokenInteraction",
+            "pt-es-dele-foundations-21": "listening",
+            "pt-es-dele-foundations-25": "writing",
+            "pt-es-dele-foundations-26": "reading",
+            "pt-es-dele-foundations-27": "listening",
+            "pt-es-dele-foundations-28": "listening",
+            "pt-es-dele-foundations-29": "reading"
           }
         },
         "id": "pt-es-dele-foundations-2",
@@ -4188,19 +4558,20 @@
       }
     },
     {
+      "outputHash": "d349630d4738195d52799d2fcfc80b73108c8cd373da99de52dc9eb4bf373de8",
       "steps": [
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 24/24 right. Modes 23/23 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 24/24 right. Modes 23/23 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "24/24 right",
+          "conclusion": "Levels 24/24 right. Modes 23/23 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4232,6 +4603,31 @@
             "pt-es-dele-foundations-28": "B2",
             "pt-es-dele-foundations-29": "B2",
             "pt-es-dele-foundations-30": "B2"
+          },
+          "modes": {
+            "pt-es-dele-foundations-1": "writing",
+            "pt-es-dele-foundations-2": "writing",
+            "pt-es-dele-foundations-3": "listening",
+            "pt-es-dele-foundations-6": "reading",
+            "pt-es-dele-foundations-7": "listening",
+            "pt-es-dele-foundations-9": "spokenInteraction",
+            "pt-es-dele-foundations-10": "spokenInteraction",
+            "pt-es-dele-foundations-11": "listening",
+            "pt-es-dele-foundations-12": "listening",
+            "pt-es-dele-foundations-13": "writing",
+            "pt-es-dele-foundations-14": "reading",
+            "pt-es-dele-foundations-15": "listening",
+            "pt-es-dele-foundations-16": "spokenInteraction",
+            "pt-es-dele-foundations-17": "writing",
+            "pt-es-dele-foundations-18": "spokenInteraction",
+            "pt-es-dele-foundations-19": "listening",
+            "pt-es-dele-foundations-20": "spokenInteraction",
+            "pt-es-dele-foundations-21": "listening",
+            "pt-es-dele-foundations-25": "writing",
+            "pt-es-dele-foundations-26": "reading",
+            "pt-es-dele-foundations-27": "listening",
+            "pt-es-dele-foundations-28": "listening",
+            "pt-es-dele-foundations-29": "reading"
           }
         },
         "id": "pt-es-dele-foundations-3",
@@ -4514,19 +4910,20 @@
       }
     },
     {
+      "outputHash": "77f4c29f6fff827903f39893c68a60ec395194d15185f34376c96e08aeb3f21f",
       "steps": [
         {
-          "conclusion": "13/13 right",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "13/13 right",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "13/13 right",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4547,6 +4944,24 @@
             "pt-es-dele-b2-15": "B1",
             "pt-es-dele-b2-16": "B2",
             "pt-es-dele-b2-20": "B1"
+          },
+          "modes": {
+            "pt-es-dele-b2-1": "writing",
+            "pt-es-dele-b2-2": "spokenInteraction",
+            "pt-es-dele-b2-6": "spokenInteraction",
+            "pt-es-dele-b2-8": "spokenInteraction",
+            "pt-es-dele-b2-9": "spokenInteraction",
+            "pt-es-dele-b2-10": "writing",
+            "pt-es-dele-b2-12": "reading",
+            "pt-es-dele-b2-13": "listening",
+            "pt-es-dele-b2-14": "writing",
+            "pt-es-dele-b2-15": "writing",
+            "pt-es-dele-b2-16": "writing",
+            "pt-es-dele-b2-17": "spokenInteraction",
+            "pt-es-dele-b2-18": "listening",
+            "pt-es-dele-b2-19": "reading",
+            "pt-es-dele-b2-20": "spokenInteraction",
+            "pt-es-dele-b2-21": "writing"
           }
         },
         "id": "pt-es-dele-b2-1",
@@ -4748,19 +5163,20 @@
       }
     },
     {
+      "outputHash": "111ddae624020daaf315b5a74aa919fd5e53d84576e80c8639ce3df9879cd242",
       "steps": [
         {
-          "conclusion": "13/13 right",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "13/13 right",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "13/13 right",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -4781,6 +5197,24 @@
             "pt-es-dele-b2-15": "B1",
             "pt-es-dele-b2-16": "B2",
             "pt-es-dele-b2-20": "B1"
+          },
+          "modes": {
+            "pt-es-dele-b2-1": "writing",
+            "pt-es-dele-b2-2": "spokenInteraction",
+            "pt-es-dele-b2-6": "spokenInteraction",
+            "pt-es-dele-b2-8": "spokenInteraction",
+            "pt-es-dele-b2-9": "spokenInteraction",
+            "pt-es-dele-b2-10": "writing",
+            "pt-es-dele-b2-12": "reading",
+            "pt-es-dele-b2-13": "listening",
+            "pt-es-dele-b2-14": "writing",
+            "pt-es-dele-b2-15": "writing",
+            "pt-es-dele-b2-16": "writing",
+            "pt-es-dele-b2-17": "spokenInteraction",
+            "pt-es-dele-b2-18": "listening",
+            "pt-es-dele-b2-19": "reading",
+            "pt-es-dele-b2-20": "spokenInteraction",
+            "pt-es-dele-b2-21": "writing"
           }
         },
         "id": "pt-es-dele-b2-2",
@@ -4982,19 +5416,20 @@
       }
     },
     {
+      "outputHash": "fdec91ebdd0d81cfb5ea05ff53209faa40e1ccc7d0999fed976d40c33d67ee00",
       "steps": [
         {
-          "conclusion": "13/13 right",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "13/13 right",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "13/13 right",
+          "conclusion": "Levels 13/13 right. Modes 16/16 right",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -5015,6 +5450,24 @@
             "pt-es-dele-b2-15": "B1",
             "pt-es-dele-b2-16": "B2",
             "pt-es-dele-b2-20": "B1"
+          },
+          "modes": {
+            "pt-es-dele-b2-1": "writing",
+            "pt-es-dele-b2-2": "spokenInteraction",
+            "pt-es-dele-b2-6": "spokenInteraction",
+            "pt-es-dele-b2-8": "spokenInteraction",
+            "pt-es-dele-b2-9": "spokenInteraction",
+            "pt-es-dele-b2-10": "writing",
+            "pt-es-dele-b2-12": "reading",
+            "pt-es-dele-b2-13": "listening",
+            "pt-es-dele-b2-14": "writing",
+            "pt-es-dele-b2-15": "writing",
+            "pt-es-dele-b2-16": "writing",
+            "pt-es-dele-b2-17": "spokenInteraction",
+            "pt-es-dele-b2-18": "listening",
+            "pt-es-dele-b2-19": "reading",
+            "pt-es-dele-b2-20": "spokenInteraction",
+            "pt-es-dele-b2-21": "writing"
           }
         },
         "id": "pt-es-dele-b2-3",
