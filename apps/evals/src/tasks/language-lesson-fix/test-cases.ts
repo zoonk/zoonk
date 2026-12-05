@@ -14,7 +14,8 @@ type Item = { field: string; index: number; list: "practice" | "sentences" | "wo
 /** `gone`: text a right fix removes from the flagged field. `kept`: a wrong finding, so nothing changes. */
 export type LanguageLessonFixExpected = { gone: string; item: Item } | { kept: string };
 
-const { italianGreetings, italianPastWeather, spanishSlowly } = LANGUAGE_LESSONS;
+const { italianFurniture, italianGreetings, italianPastWeather, spanishSlowly, swedishNames } =
+  LANGUAGE_LESSONS;
 
 function toInput(
   { lesson, writer }: LanguageLessonCheckInput,
@@ -98,6 +99,22 @@ export const TEST_CASES: TestCase<LanguageLessonFixExpected, LanguageLessonFixIn
     userInput: toInput(italianPastWeather, {
       screen: 1,
       text: "The respelling “FRÊD-do” teaches a closed e, but the e of “freddo” is open. Fix: “FRÉD-do”.",
+    }),
+  },
+  {
+    expected: { kept: "SÔ-pra" },
+    id: "pt-it-furniture-wrong-finding-on-closed-o",
+    userInput: toInput(italianFurniture, {
+      screen: 0,
+      text: "The respelling “SÔ-pra” uses a closed ô, but Italian “sopra” has an open stressed o, /ˈsɔpra/. Fix: “SÓ-pra”.",
+    }),
+  },
+  {
+    expected: { kept: "HAY-ter" },
+    id: "en-sv-names-nearest-respelling-with-tip",
+    userInput: toInput(swedishNames, {
+      screen: 0,
+      text: "The respelling “HAY-ter” is read with the gliding vowel of English “hay”, which the tip says not to use. Swedish “heter” has a steady long e. Fix: “HEH-ter”, with a note to hold the vowel long.",
     }),
   },
 ];

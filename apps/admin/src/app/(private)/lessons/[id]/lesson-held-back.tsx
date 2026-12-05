@@ -4,6 +4,7 @@ import {
   MAX_LESSON_DRAFTS,
   parseHeldBackDrafts,
 } from "@zoonk/core/library/generation/held-back-drafts";
+import { RedraftLessonDialog } from "./redraft-lesson-dialog";
 
 type Lesson = LibraryLessonDetail["lesson"];
 
@@ -20,6 +21,10 @@ export function LessonHeldBack({ lesson }: { lesson: Lesson }) {
         {drafts.length} of {MAX_LESSON_DRAFTS} drafts
         {lesson.setAsideAt ? ` · set aside ${formatDateTime(lesson.setAsideAt)}` : ""}
       </span>
+
+      {lesson.setAsideAt && !lesson.owner ? (
+        <RedraftLessonDialog lessonId={lesson.id} title={lesson.title} />
+      ) : null}
 
       <ol className="flex flex-col gap-2">
         {drafts.map((draft) => (

@@ -460,6 +460,7 @@
     "./library/lessons/lesson-reuse": "./src/library/lessons/lesson-reuse.ts",
     "./library/lessons/lesson-versions": "./src/library/lessons/lesson-versions.ts",
     "./library/lessons/lesson-writer-speed": "./src/library/lessons/lesson-writer-speed.ts",
+    "./library/lessons/redraft-set-aside-lesson": "./src/library/lessons/redraft-set-aside-lesson.ts",
     "./library/lessons/regenerate-lessons": "./src/library/lessons/regenerate-lessons.ts",
     "./library/lessons/regeneration-filter": "./src/library/lessons/regeneration-filter.ts",
     "./library/lessons/write-lesson-content": "./src/library/lessons/write-lesson-content.ts",
