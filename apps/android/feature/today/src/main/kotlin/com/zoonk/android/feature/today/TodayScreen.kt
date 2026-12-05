@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -38,15 +40,20 @@ import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
+import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.VisitorWelcome
 import com.zoonk.android.feature.mock.MockStore
+import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.questionsLeft
 import com.zoonk.android.feature.onboarding.questionsLeftCount
+import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
+import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
+import com.zoonk.android.feature.onboarding.start.MaterialButton
 import com.zoonk.android.feature.plan.ResumeFailure
 import com.zoonk.android.feature.session.StudyBlockSkipViewModel
 import com.zoonk.android.navigation.AppNavigator
@@ -55,6 +62,7 @@ import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.navigation.SignInGate
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.OnVisitEnd
+import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.buddyName
@@ -79,6 +87,7 @@ import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.rememberGoalExamples
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.BarNoteInPage
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -225,7 +234,7 @@ private fun TodayRead(
                     if (suggestion != null) {
                         WelcomeBack(suggestion, viewModel, padding, summary.value?.buddy?.look() ?: BuddyLook())
                     } else {
-                        FirstGoal(summary.value, app.onboarding, navigator, padding)
+                        FirstGoal(summary.value, app, navigator, padding)
                     }
                 }
 
@@ -281,28 +290,72 @@ internal fun WelcomeBack(
     }
 }
 
-/** A signed-in learner without a goal states one here; an unfinished quick explanation or goal comes first. */
+/**
+ * A signed-in learner without a goal states one here, as main's Today runs its start flow: their send reads the words
+ * at once, and goal setup opens on the draft it saved, already reading them. An unfinished quick explanation or goal
+ * comes first.
+ */
 @Composable
 private fun FirstGoal(
     summary: LearnerSummary?,
-    onboarding: OnboardingStore,
+    app: AppContainer,
     navigator: AppNavigator,
     padding: PaddingValues,
 ) {
+    val sender = viewModel(key = "today-first-goal") { GoalSenderViewModel(app.onboarding, app.analytics) }
     val goal = rememberTextFieldState()
-    val start = { words: String -> navigator.open(AppRoute.StartGoal(goal = words)) }
+    VisitOf(sender.visit)
+    ActOn(sender.sent) { draftId ->
+        // The words are the draft's now, which the unfinished goal above the box offers back.
+        goal.clearText()
+        navigator.open(AppRoute.StartGoal(draftId = draftId))
+    }
+    if (sender.isSending) TrackVisibleWait("understanding", "curriculum", attemptId = sender.attemptId)
+    val language = currentLocale().language
     val explanation =
         summary?.goals?.lastOrNull {
             it.kind == LearnerSummaryGoal.Kind.EXPLAIN && it.status != LearnerSummaryGoal.Status.COMPLETED &&
                 it.status != LearnerSummaryGoal.Status.ARCHIVED
         }
 
+    FirstGoalPage(
+        padding = padding,
+        goal = goal,
+        explanation = explanation,
+        // Main names the box where other sections stand beside it, or where the goal menu doesn't start a goal.
+        titled = explanation != null || summary?.waitingGoals?.isNotEmpty() == true,
+        guest = summary?.identity?.isAnonymous == true,
+        isSending = sender.isSending,
+        error = sender.error,
+        onSend = { words -> sender.send(words, language) },
+        navigate = navigator::open,
+        unfinished = { UnfinishedGoal(app.onboarding, navigator::open) },
+    )
+}
+
+/**
+ * Main's Today before any goal: the box and an example both read the words at their tap. The paperclip takes the
+ * words to Start with the material panel open, since material is added there.
+ */
+@Composable
+internal fun FirstGoalPage(
+    padding: PaddingValues,
+    goal: TextFieldState,
+    explanation: LearnerSummaryGoal?,
+    titled: Boolean,
+    guest: Boolean,
+    isSending: Boolean,
+    error: GoalError?,
+    onSend: (String) -> Unit,
+    navigate: (AppRoute) -> Unit,
+    unfinished: @Composable () -> Unit = {},
+) {
     PageWithSupportingPane(
         atFoldOnly = true,
         supportingPane = {
             GoalExamples(
                 examples = rememberGoalExamples(),
-                onPick = start,
+                onPick = onSend,
                 modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 24.dp),
             )
         },
@@ -310,10 +363,33 @@ private fun FirstGoal(
     ) { examplesBeside ->
         TodayPage(PaddingValues()) {
             TodayPageHeader(stringResource(R.string.today_title))
-            if (explanation != null) ExplanationContinue(explanation, navigator)
-            UnfinishedGoal(onboarding, navigator::open)
-            GoalBox(state = goal, onSubmit = start)
-            if (!examplesBeside) GoalExamples(examples = rememberGoalExamples(), onPick = start)
+            if (explanation != null) ExplanationContinue(explanation, navigate)
+            unfinished()
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (titled) SectionHeader(title = stringResource(R.string.today_start_goal))
+                GoalBox(
+                    state = goal,
+                    onSubmit = onSend,
+                    note = if (guest) stringResource(R.string.onboarding_start_free) else null,
+                    isSubmitting = isSending,
+                    leading = {
+                        MaterialButton(
+                            onClick = {
+                                val words = goal.text.trim().toString()
+                                navigate(AppRoute.StartGoal(goal = words.ifEmpty { null }, attach = true))
+                            },
+                            enabled = !isSending,
+                        )
+                    },
+                )
+            }
+            GoalErrorAlert(
+                error,
+                onCreateAccount = { navigate(AppRoute.Login) },
+                onOpenPlan = { navigate(AppRoute.Plan()) },
+                onSubscribe = { navigate(AppRoute.Subscription) },
+            )
+            if (!examplesBeside) GoalExamples(examples = rememberGoalExamples(), onPick = onSend)
         }
     }
 }
@@ -321,7 +397,7 @@ private fun FirstGoal(
 @Composable
 private fun ExplanationContinue(
     explanation: LearnerSummaryGoal,
-    navigator: AppNavigator,
+    navigate: (AppRoute) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(title = stringResource(R.string.today_quick_explanation))
@@ -331,7 +407,7 @@ private fun ExplanationContinue(
             highlighted = true,
             leading = { androidx.compose.material3.Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null) },
             supporting = { Text(stringResource(R.string.today_continue_draft)) },
-            onClick = { navigator.open(AppRoute.Explain(explanation.id.toString())) },
+            onClick = { navigate(AppRoute.Explain(explanation.id.toString())) },
         )
     }
 }

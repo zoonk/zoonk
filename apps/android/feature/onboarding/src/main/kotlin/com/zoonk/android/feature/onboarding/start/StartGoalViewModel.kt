@@ -88,7 +88,10 @@ data class CreatedGoal(
     val opens: GoalOpens,
 )
 
-/** Reading words, reading them again and creating goals are POSTs from the learner's taps; opening a draft only reads it. */
+/**
+ * Reading words, reading them again and creating goals are POSTs from the learner's taps; opening a draft only reads it.
+ * [attach] opens with the material panel, for a paperclip pressed on a goal box outside the start screen.
+ */
 @OptIn(SavedStateHandleSaveableApi::class)
 class StartGoalViewModel(
     private val store: OnboardingStore,
@@ -97,6 +100,7 @@ class StartGoalViewModel(
     draftId: String?,
     private val planId: String?,
     private val analytics: EventTracker = EventTracker {},
+    attach: Boolean = false,
 ) : ViewModel() {
     /** This visit to the start screen: the goal it made opens, or its failure shows, only on it. */
     val visit = Visit(::stopWaiting)
@@ -146,7 +150,7 @@ class StartGoalViewModel(
     var isJoining by mutableStateOf(false)
         private set
 
-    var isAttachOpen by mutableStateOf(false)
+    var isAttachOpen by mutableStateOf(attach)
         private set
 
     var isAttaching by mutableStateOf(false)
