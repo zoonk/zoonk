@@ -11,6 +11,7 @@ import {
   VerdictBarStruck,
   VerdictBarVerdict,
 } from "../../_components/verdict-bar";
+import { VerdictBarEnd } from "../../_components/verdict-bar-end";
 import {
   type SpokenDispute,
   SpokenDisputeAction,
@@ -74,7 +75,9 @@ export function PronunciationVerdict({
       <VerdictBar aria-label={t("Answer feedback")} tone={tone}>
         <VerdictBarHeader>
           <VerdictBarVerdict verdict={grade.isCorrect ? "correct" : "incorrect"} />
-          {spokenTakes && <SpokenDisputeAction dispute={dispute} onDispute={onDispute} />}
+          <VerdictBarEnd>
+            {spokenTakes && <SpokenDisputeAction dispute={dispute} onDispute={onDispute} />}
+          </VerdictBarEnd>
         </VerdictBarHeader>
 
         {miss?.heard && (

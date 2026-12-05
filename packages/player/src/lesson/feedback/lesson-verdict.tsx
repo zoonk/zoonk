@@ -17,6 +17,7 @@ import {
   type VerdictSave,
   type VerdictTone,
 } from "@zoonk/learn/_components/verdict-bar";
+import { VerdictBarEnd } from "@zoonk/learn/_components/verdict-bar-end";
 import { VerdictExplainRow } from "@zoonk/learn/_components/verdict-explain";
 import { useCountOf } from "@zoonk/learn/_utils/count-of";
 import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
@@ -343,8 +344,10 @@ export function LessonVerdict({
     <VerdictBar aria-label={t("Answer feedback")} tone={getVerdictTone(shown)}>
       <VerdictBarHeader>
         <VerdictBarVerdict verdict={getVerdict(shown)} />
-        {end ?? <VerdictEnd shown={shown} />}
-        <DisputeAction shown={shown} />
+        <VerdictBarEnd>
+          {end ?? <VerdictEnd shown={shown} />}
+          <DisputeAction shown={shown} />
+        </VerdictBarEnd>
       </VerdictBarHeader>
 
       {answer && (

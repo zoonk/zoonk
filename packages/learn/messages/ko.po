@@ -84,6 +84,7 @@ msgstr "건너뜀"
 #: src/language/level-test/level-test-results.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/mistakes/practice-done.tsx
 #: src/mock/mock-speaking.tsx
 #: src/placement-test/placement-test-flow.tsx
@@ -2350,6 +2351,7 @@ msgstr "{correct, plural, =0 {달성한 목표 #개 (전체 {total}개)} other {
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/speech/spoken-dispute.tsx
 msgctxt "fEu6ab"
 msgid "That didn't go through. Try again in a moment."
 msgstr "처리하지 못했어요. 잠시 후에 다시 시도해 보세요."
@@ -6548,7 +6550,7 @@ msgid "You've got this rule."
 msgstr "이 규칙을 잘 익혔어요."
 
 #: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "TvGh65"
 msgid "Practice done"
 msgstr "연습 완료"
@@ -6705,11 +6707,6 @@ msgid "Words that were hard to say come back here."
 msgstr "말하기 어려웠던 단어가 여기에 다시 나와요."
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "XYrbkk"
-msgid "Nothing said this time"
-msgstr "이번에는 말한 단어가 없어요"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "qEUeVi"
 msgid "We couldn't hear the whole sentence. Try again."
 msgstr "문장 전체를 듣지 못했어요. 다시 시도해 보세요."
@@ -6726,19 +6723,20 @@ msgid "Say the sentence after “Speak now”"
 msgstr "‘지금 말해 보세요’ 다음에 문장을 말해 주세요"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "uyl5ga"
-msgid "Continue studying"
-msgstr "학습 계속하기"
+msgctxt "tEkD6s"
+msgid "Sentence {current, number} of {total, number}"
+msgstr "{total, number}문장 중 {current, number}번째"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "mSmk6Q"
 msgid "Say it again"
 msgstr "다시 소리 내어 말하기"
 
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "tEkD6s"
-msgid "Sentence {current, number} of {total, number}"
-msgstr "{total, number}문장 중 {current, number}번째"
+#: src/language/pronunciation/pronunciation-round-end.tsx
+msgctxt "uyl5ga"
+msgid "Continue studying"
+msgstr "학습 계속하기"
 
 #: src/language/pronunciation/pronunciation-verdict.tsx
 #: src/questions/choice-question.tsx
@@ -13202,6 +13200,12 @@ msgstr "이런 내용이에요:"
 msgctxt "CiCYxA"
 msgid "I said it right"
 msgstr "맞게 말했어요"
+
+#. After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked.
+#: src/speech/spoken-dispute.tsx
+msgctxt "PJ3QMW"
+msgid "This answer already counted."
+msgstr ""
 
 #. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
 #: src/speech/spoken-dispute.tsx

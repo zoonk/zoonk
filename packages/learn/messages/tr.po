@@ -84,6 +84,7 @@ msgstr "Atlandı"
 #: src/language/level-test/level-test-results.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/mistakes/practice-done.tsx
 #: src/mock/mock-speaking.tsx
 #: src/placement-test/placement-test-flow.tsx
@@ -2350,6 +2351,7 @@ msgstr "{correct, plural, =0 {# / {total} hedef} other {# / {total} hedef}}"
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/speech/spoken-dispute.tsx
 msgctxt "fEu6ab"
 msgid "That didn't go through. Try again in a moment."
 msgstr "İşlem tamamlanamadı. Birazdan tekrar dene."
@@ -6548,7 +6550,7 @@ msgid "You've got this rule."
 msgstr "Bu kuralı öğrendin."
 
 #: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "TvGh65"
 msgid "Practice done"
 msgstr "Alıştırma tamamlandı"
@@ -6705,11 +6707,6 @@ msgid "Words that were hard to say come back here."
 msgstr "Söylemesi zor gelen kelimeler burada yeniden karşına çıkar."
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "XYrbkk"
-msgid "Nothing said this time"
-msgstr "Bu kez hiçbir şey söylemedin"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "qEUeVi"
 msgid "We couldn't hear the whole sentence. Try again."
 msgstr "Cümlenin tamamını duyamadık. Tekrar dene."
@@ -6726,19 +6723,20 @@ msgid "Say the sentence after “Speak now”"
 msgstr "“Şimdi konuş”tan sonra cümleyi söyle"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "uyl5ga"
-msgid "Continue studying"
-msgstr "Çalışmaya devam et"
+msgctxt "tEkD6s"
+msgid "Sentence {current, number} of {total, number}"
+msgstr "Cümle {current, number} / {total, number}"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "mSmk6Q"
 msgid "Say it again"
 msgstr "Tekrar söyle"
 
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "tEkD6s"
-msgid "Sentence {current, number} of {total, number}"
-msgstr "Cümle {current, number} / {total, number}"
+#: src/language/pronunciation/pronunciation-round-end.tsx
+msgctxt "uyl5ga"
+msgid "Continue studying"
+msgstr "Çalışmaya devam et"
 
 #: src/language/pronunciation/pronunciation-verdict.tsx
 #: src/questions/choice-question.tsx
@@ -13202,6 +13200,12 @@ msgstr "Söylenenler:"
 msgctxt "CiCYxA"
 msgid "I said it right"
 msgstr "Doğru söyledim"
+
+#. After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked.
+#: src/speech/spoken-dispute.tsx
+msgctxt "PJ3QMW"
+msgid "This answer already counted."
+msgstr ""
 
 #. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
 #: src/speech/spoken-dispute.tsx

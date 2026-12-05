@@ -14,6 +14,7 @@ import {
   QuestionMainAction,
 } from "@zoonk/learn/_components/question-actions";
 import { TaskActionBar } from "@zoonk/learn/_components/task-layout";
+import { useSpokenDisputeNote } from "@zoonk/learn/speech/spoken-dispute";
 import {
   VerdictExplain,
   VerdictExplainPanel,
@@ -212,6 +213,7 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
   const checkNote = useLessonCheckNote();
   const placedNote = usePlacedMainActionNote();
   const shown = useShownVerdict();
+  const disputeNote = useSpokenDisputeNote(shown?.result.dispute);
   const explains = useExplains({ boardMisses, shown });
 
   if (!primary) {
@@ -238,7 +240,7 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
       <TaskActionBar
         arrives={!state.reviewing}
         band={shown && <LessonVerdict explains={explains} shown={shown} />}
-        note={checkNote ?? placedNote}
+        note={checkNote ?? disputeNote ?? placedNote}
         tone={shown ? getVerdictTone(shown) : undefined}
       >
         <LessonActions />

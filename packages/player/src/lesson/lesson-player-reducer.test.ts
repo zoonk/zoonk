@@ -181,7 +181,7 @@ describe(lessonPlayerReducer, () => {
     expect(getLessonScreen(resumed).segments.slice(0, 2)).toStrictEqual(["right", "read"]);
   });
 
-  it("keeps a spoken verdict the server already counted, without the way to dispute it", () => {
+  it("keeps a spoken verdict the server already counted, saying so until it's dismissed", () => {
     const steps = [spokenAnswerStep("say"), explanationStep("tip")];
 
     const counted = play(steps, [
@@ -191,11 +191,14 @@ describe(lessonPlayerReducer, () => {
         stepId: "say",
         type: "checkResolved",
       },
-      { dispute: null, stepId: "say", takeId: "take", type: "disputeChanged" },
+      disputeAnswered({ audio: null, status: "counted", takeId: "take" }),
     ]);
 
-    expect(counted.results.say?.dispute).toBeNull();
+    expect(counted.results.say?.dispute?.status).toBe("counted");
     expect(counted.firstVerdicts).toStrictEqual({ say: false });
+
+    const left = lessonPlayerReducer(counted, { type: "continue" });
+    expect(left.results.say?.dispute).toBeNull();
   });
 
   it("shows the sample answer of an open answer the learner doesn't know, without a verdict", () => {

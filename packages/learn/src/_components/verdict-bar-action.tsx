@@ -2,11 +2,11 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { VERDICT_END_CLASS } from "./verdict-bar";
+import { VERDICT_END_CLASS } from "./verdict-bar-end";
 
 /**
- * A quiet action at the row's end: a small underlined word, its touch target full size past its
- * letters, `busy` while its request is out.
+ * A quiet action at the row's end, last in `VerdictBarEnd`: a small underlined word, its touch
+ * target full size past its letters, `busy` while its request is out.
  */
 export function VerdictBarAction(
   props: Omit<React.ComponentProps<typeof Button>, "className" | "size" | "variant">,
