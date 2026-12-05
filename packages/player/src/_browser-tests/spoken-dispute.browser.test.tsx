@@ -82,6 +82,7 @@ function iSaidItRight() {
 
 const FAILED_NOTE =
   "We couldn't take this answer back. Wait a moment and try “I said it right” again.";
+
 const COUNTED_NOTE = "This answer already counted as a mistake.";
 
 /** What the bar says over itself, which a screen reader hears as it appears. */
