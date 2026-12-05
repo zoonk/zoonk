@@ -4,7 +4,9 @@ extension EnvironmentValues {
   /// Inside a `BlockGridSection`, where a page's sections are blocks rather than a list's sections.
   @Entry var isGridBlock = false
   /// The space `DividedRows` leaves above and below a row that is one button, for its label to draw
-  /// (`paddedAsDividedRow()`); 0 everywhere else, as in a list, whose rows have their insets.
+  /// (`paddedAsDividedRow()`), so what's drawn past the row's frame, such as its fill or the Plan's
+  /// rail, reaches no further than on a row padded outside; 0 everywhere else, as in a list, whose
+  /// rows have their insets, and inside the label, which already has it.
   @Entry var dividedRowPadding = 0.0
 }
 
@@ -43,6 +45,7 @@ private struct DividedRowPadding: ViewModifier {
 
   func body(content: Content) -> some View {
     content
+      .environment(\.dividedRowPadding, 0)
       .padding(.vertical, padding)
       .contentShape(.rect)
   }
