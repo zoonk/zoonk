@@ -11,9 +11,26 @@ extension ContainerValues {
   /// A picked or current row: the hairlines touching it go clear, as the list hides them, so
   /// nothing moves when the pick does.
   @Entry var hidesSeparatorsAround = false
+  /// A row that is one control keeps its room above and below inside it (`dividedRowRoom()`).
+  @Entry var holdsRowRoom = false
 }
 
+/// The room `DividedRows` leaves above and below a row.
+private let dividedRowsRoom = 11.0
+
 extension View {
+  /// On a `DividedRows` row that is one control, its button's label: the row's room above and
+  /// below goes inside the button, so the whole row takes the tap and is VoiceOver's frame, as a
+  /// list's row is. The button takes `holdsDividedRowRoom()`.
+  func dividedRowRoom() -> some View {
+    padding(.vertical, dividedRowsRoom).contentShape(.rect)
+  }
+
+  /// On the control whose label has `dividedRowRoom()`, so `DividedRows` adds no room of its own.
+  func holdsDividedRowRoom() -> some View {
+    containerValue(\.holdsRowRoom, true)
+  }
+
   /// `listRowSeparator(.hidden, edges: .bottom)` that a block keeps too.
   func rowSeparatorHiddenBelow() -> some View {
     listRowSeparator(.hidden, edges: .bottom)
@@ -208,7 +225,7 @@ struct DividedRows<Content: View>: View {
           let row = rows[index]
 
           row
-            .padding(.vertical, 11)
+            .padding(.vertical, row.containerValues.holdsRowRoom ? 0 : dividedRowsRoom)
             .frame(maxWidth: .infinity, alignment: .leading)
             .layoutFlowRow()
 
