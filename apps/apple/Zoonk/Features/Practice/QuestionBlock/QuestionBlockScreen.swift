@@ -47,7 +47,9 @@ struct QuestionBlockScreen: View {
         }
       }
       .taskClose {
-        PracticeCloseButton { dismiss() }
+        PracticeCloseButton(
+          label: LocalizedStringResource("Leave. Your answers are saved.", table: "Practice")
+        ) { dismiss() }
       }
       .navigationTitle(title)
       .navigationBarTitleDisplayMode(.inline)

@@ -189,11 +189,10 @@ private struct DialogueExplain: View {
         } title: {
           Text(reply.text)
             .accessibilityLabel(
-              reply.id == pickedId
-                ? Text(
-                  "Your answer: \(reply.text)", tableName: "Activities",
-                  comment: "VoiceOver in Explain: the reply the learner picked")
-                : Text(verbatim: reply.text))
+              Text(
+                verbatim: reply.id == pickedId
+                  ? "\(String(localized: "Your answer:", table: "Activities")) \(reply.text)"
+                  : reply.text))
         } note: {
           VStack(alignment: .leading, spacing: 4) {
             Text(reply.translation)
