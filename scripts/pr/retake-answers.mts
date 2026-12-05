@@ -1,3 +1,4 @@
+import { type History, buildHas } from "./fix-shown.mts";
 import { type CaptureItem, type Finding, buildOf, isRecorded } from "./media.mts";
 import { resolveCommit } from "./provenance.mts";
 import { checkedRetake, isAsked } from "./read-pictures.mts";
@@ -117,31 +118,51 @@ function sameBuild(faulted: CaptureItem, retake: CaptureItem): boolean {
 }
 
 /**
- * A finding gone from a retake drawn from the same build as the picture it was read on was hidden by
- * something else, such as a shuffled order: nothing fixed it.
+ * A finding gone from a retake of a build that already had the retake's fix was hidden by something
+ * else, such as a shuffled order: nothing fixed it. That's one build, or an emulator's install that
+ * already had the fix, which a reinstall of the same app doesn't change.
  */
-export function hiddenProblem({
+export async function hiddenProblem({
   answers,
+  history,
+  repository,
   unread,
 }: {
   answers: Answers;
+  history: History;
+  repository: string;
   unread: Picture[];
-}): string | undefined {
-  const hidden = unread.flatMap(({ id: picture, item }) => {
-    const faulted = "retakes" in item ? item.retakes?.build : undefined;
+}): Promise<string | undefined> {
+  const hidden = await Promise.all(
+    unread.map(async ({ id: picture, item }) => {
+      const build = "retakes" in item ? item.retakes?.build : undefined;
 
-    if (!faulted || !isRecorded(item) || !sameBuild({ ...item, build: faulted }, item)) {
-      return [];
-    }
+      if (!build || !isRecorded(item)) {
+        return [];
+      }
 
-    return (checkedRetake(item)?.findings.filter(isAsked) ?? []).flatMap(({ id, state }) =>
-      state !== "fixed" && answerFor(answers, { id, picture }) === "gone"
-        ? [`${id}@${picture}`]
-        : [],
-    );
-  });
+      const faulted = { ...item, build };
 
-  return hidden.length > 0
-    ? `These retakes come from the same build as the pictures these findings were read on, so no change fixed them: ${hidden.join(", ")}. Answer --still, or fix it and retake.`
+      const alreadyFixed =
+        sameBuild(faulted, item) ||
+        (buildOf(faulted).commit === "unknown" &&
+          (await buildHas({ fix: await fixingCommit(item, repository), history, item: faulted })));
+
+      if (!alreadyFixed) {
+        return [];
+      }
+
+      return (checkedRetake(item)?.findings.filter(isAsked) ?? []).flatMap(({ id, state }) =>
+        state !== "fixed" && answerFor(answers, { id, picture }) === "gone"
+          ? [`${id}@${picture}`]
+          : [],
+      );
+    }),
+  );
+
+  const named = hidden.flat();
+
+  return named.length > 0
+    ? `These retakes come from a build that already had their fix, so no change fixed these findings: ${named.join(", ")}. Answer --still, or fix it and retake.`
     : undefined;
 }

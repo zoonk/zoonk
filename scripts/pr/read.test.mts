@@ -245,7 +245,7 @@ describe("recording a read", () => {
 
     await assert.rejects(
       recordReads({ answers, by: "another reader", entries: [], root }),
-      /same build as the pictures these findings were read on, so no change fixed them: hidden-1@after\/first\.png/u,
+      /already had their fix, so no change fixed these findings: hidden-1@after\/first\.png/u,
     );
   });
 

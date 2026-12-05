@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { historyOf } from "./fix-shown.mts";
 import {
   type Finding,
   type Read,
@@ -232,7 +233,13 @@ export async function recordReads({
   }
 
   const answerProblem =
-    answersProblem({ answers, entries, unread }) ?? hiddenProblem({ answers, unread });
+    answersProblem({ answers, entries, unread }) ??
+    (await hiddenProblem({
+      answers,
+      history: historyOf(repository ?? root),
+      repository: repository ?? root,
+      unread,
+    }));
 
   if (answerProblem) {
     throw new Error(answerProblem);

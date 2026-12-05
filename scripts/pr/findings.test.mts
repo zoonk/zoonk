@@ -66,6 +66,11 @@ function readWith(findings: Finding[]) {
   return { check, findingsNow, root: fixture.repository };
 }
 
+/** An emulator's build, which names no commit, only when the app was installed. */
+function emulatorBuild(installed: string) {
+  return { app: "android", commit: "unknown", id: `installed ${installed}, app 1.0` };
+}
+
 describe("closing a finding", () => {
   it("files polish and faults already on the base in an issue, misleading ones too, and the check passes them", async () => {
     const findings = [polish, polishWithPrinciple, onBase, misleadingOnBase, unsorted];
@@ -171,6 +176,45 @@ describe("closing a finding", () => {
     const states = items.flatMap((item) => readOf(item)?.findings ?? []).map((one) => one.state);
     assert.deepEqual(states, [state]);
   });
+
+  it.each([
+    ["installed after the fix, so it already had it", "2026-01-01T12:01:01.000Z", true],
+    ["installed before the fix", "2026-01-01T12:00:59.000Z", false],
+  ])(
+    "refuses --gone on an emulator reinstall whose earlier install was %s",
+    async (_case, at, refused) => {
+      const fixture = checkFixture();
+
+      fixture.capture([
+        fixture.shot({
+          build: emulatorBuild("2026-01-01T12:10:00.000Z"),
+          device: "Pixel 9, Android 16",
+          file: "emulator.png",
+          platform: "android",
+          read: undefined,
+          retakes: {
+            build: emulatorBuild(at),
+            file: "earlier/emulator.png",
+            read: { ...CLEAN, findings: [broken] },
+          },
+        }),
+      ]);
+
+      const reading = recordReads({
+        answers: { gone: [broken.id], still: [] },
+        by: "reader",
+        entries: [],
+        root: fixture.repository,
+      });
+
+      await (refused
+        ? assert.rejects(
+            reading,
+            /already had their fix, so no change fixed these findings: broken-1/u,
+          )
+        : reading);
+    },
+  );
 
   it("refuses an exception with no one who granted it, and a not-a-fault with no reason", async () => {
     const { findingsNow, root } = readWith([polish]);
