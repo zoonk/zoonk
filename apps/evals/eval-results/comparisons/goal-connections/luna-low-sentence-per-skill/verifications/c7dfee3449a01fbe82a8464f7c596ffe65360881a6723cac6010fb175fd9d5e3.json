@@ -1,0 +1,260 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "e283026bd2a8e408",
+        "criterion": "settles",
+        "observationId": "34cefd269466a6a822128289afdb5b247cb5812e9fbcc26f5d942b8292a038d0.first.d6852187-0b0d-4baa-93ac-2734a5cf63c4.0",
+        "run": 1,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "02fdf9192a04dcb6",
+        "criterion": "settles",
+        "observationId": "34cefd269466a6a822128289afdb5b247cb5812e9fbcc26f5d942b8292a038d0.first.d6852187-0b0d-4baa-93ac-2734a5cf63c4.1",
+        "run": 1,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "3998299866d24c1c",
+        "criterion": "settles",
+        "observationId": "34cefd269466a6a822128289afdb5b247cb5812e9fbcc26f5d942b8292a038d0.first.d6852187-0b0d-4baa-93ac-2734a5cf63c4.2",
+        "run": 1,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "27f1c1ea4e5993c9",
+        "criterion": "settles",
+        "observationId": "34cefd269466a6a822128289afdb5b247cb5812e9fbcc26f5d942b8292a038d0.first.d6852187-0b0d-4baa-93ac-2734a5cf63c4.3",
+        "run": 1,
+        "side": "challenger"
+      },
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "12cc0057aee5490d",
+        "criterion": "settles",
+        "observationId": "34cefd269466a6a822128289afdb5b247cb5812e9fbcc26f5d942b8292a038d0.first.d6852187-0b0d-4baa-93ac-2734a5cf63c4.4",
+        "run": 1,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "5fdf37a46eaafe19",
+        "criterion": "settles",
+        "observationId": "34cefd269466a6a822128289afdb5b247cb5812e9fbcc26f5d942b8292a038d0.first.d6852187-0b0d-4baa-93ac-2734a5cf63c4.5",
+        "run": 1,
+        "side": "challenger"
+      },
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "482ff294c0c96ab0",
+        "criterion": "settles",
+        "observationId": "34cefd269466a6a822128289afdb5b247cb5812e9fbcc26f5d942b8292a038d0.first.d6852187-0b0d-4baa-93ac-2734a5cf63c4.6",
+        "run": 1,
+        "side": "incumbent"
+      }
+    ],
+    "costUsd": 0,
+    "id": "c7dfee3449a01fbe82a8464f7c596ffe65360881a6723cac6010fb175fd9d5e3",
+    "packet": [
+      {
+        "A": {
+          "blob": "008327e467e4ceeec7c6188caba2ce8f7b057548e686a3aaa9443bb51f78f435",
+          "format": "text"
+        },
+        "B": {
+          "blob": "93c45dfa117ecac4e8049fdfc9437c405c63df8b80cf9c95fd336b69088a78a1",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "Não há conexão para s1, apesar de ser uma habilidade necessária às etapas seguintes.",
+            "claimId": "e283026bd2a8e408",
+            "criterion": "settles",
+            "location": {
+              "detail": "A conexão de s1 está ausente e consta na lista skipped.",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "Não há conexão para s2, apesar de ser uma habilidade necessária às etapas seguintes; a frase deveria indicar que a hemoglobina confirma se há anemia.",
+            "claimId": "02fdf9192a04dcb6",
+            "criterion": "settles",
+            "location": {
+              "detail": "A conexão de s2 está ausente e consta na lista skipped.",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "Não há conexão para s3, apesar de ser uma habilidade necessária às etapas seguintes; a frase deveria indicar como o hemograma confirma e caracteriza a anemia.",
+            "claimId": "3998299866d24c1c",
+            "criterion": "settles",
+            "location": {
+              "detail": "A conexão de s3 está ausente e consta na lista skipped.",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "A frase do resultado inicial não nomeia os componentes que reúne, como hemograma, marcadores de ferro e função renal, e deixa vago o que a investigação inicial deve alcançar.",
+            "claimId": "27f1c1ea4e5993c9",
+            "criterion": "settles",
+            "location": {
+              "detail": "Este passo reúne história, exame e exames iniciais para propor por onde começar a investigação.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "A frase do resultado inicial fala em integração de achados sem identificar os componentes reunidos, e não deixa claro qual resposta a investigação inicial deve alcançar.",
+            "claimId": "12cc0057aee5490d",
+            "criterion": "settles",
+            "location": {
+              "detail": "A integração dos achados iniciais define quais hipóteses e exames devem orientar a investigação do caso.",
+              "kind": "quote"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "A frase do resultado de priorização não especifica quais achados anteriores são reunidos; menciona ferro e função renal de modo genérico, sem dizer claramente que resposta a priorização deve alcançar.",
+            "claimId": "5fdf37a46eaafe19",
+            "criterion": "settles",
+            "location": {
+              "detail": "Este passo prioriza hipóteses e exames quando ferro, função renal ou outras causas podem explicar a anemia.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "A frase do resultado de priorização não diz quais achados são reunidos, nem especifica que prioridades entre causas deve produzir.",
+            "claimId": "482ff294c0c96ab0",
+            "criterion": "settles",
+            "location": {
+              "detail": "A priorização integra padrões laboratoriais e causas possíveis para escolher o próximo passo na investigação.",
+              "kind": "quote"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "495894908888195045562228e16a5349655df4b9f403dd7fbd5ef9c1b2b77a5b",
+          "format": "text"
+        },
+        "input": {
+          "blob": "ced3303815896a24e4f370ca9da79882d1c4286cb4632bc9036bc1403a2aac2f",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "94c4bc92d5277f8ac3ea383212dce3dfa8957c7f8c6bedbc374f2d9b1363f076",
+          "format": "text"
+        },
+        "B": {
+          "blob": "94803259f5eeb9af25e73f99d1e974f38f4dd70aaa9772bbde6f56c0c43d8b42",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s1 und s2 haben denselben allgemeinen Satz, der zu jeder Fähigkeit passt und nicht sagt, welchen Teil der Prüfung sie klären.",
+            "claimId": "e899e3c58ad8a099",
+            "criterion": "settles",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "Die Ausgabe nennt eine konkrete Prozentzahl für die Kappungsgrenze.",
+            "claimId": "f538d3d667036ff8",
+            "criterion": "settles",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "3d3cc677423b117d7a08d69b40e63bcc87a00986bd560a65cd94b619c1d48ca6",
+          "format": "text"
+        },
+        "input": {
+          "blob": "25673145b4600319f03ffbfcc7e4fab3512387af502836f65f3211270f1d0a4e",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "seat",
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "e283026bd2a8e408",
+          "finding": "holds",
+          "reason": "Output B's s1 connection is null, while A has one, so the missing connection is real. The claim's note that s1 is in the skipped list is wrong, since skipped contains only s2 and s3."
+        },
+        {
+          "claimId": "02fdf9192a04dcb6",
+          "finding": "holds",
+          "reason": "Output B's s2 connection is null and s2 is listed in skipped, while A's s2 sentence says hemoglobin helps confirm whether anemia is present. The missing connection is only in B."
+        },
+        {
+          "claimId": "3998299866d24c1c",
+          "finding": "holds",
+          "reason": "Output B's s3 connection is null and s3 is listed in skipped, so the claim is accurate. A has a connection for s3, so the gap is only in B."
+        },
+        {
+          "claimId": "27f1c1ea4e5993c9",
+          "finding": "holds for both",
+          "reason": "A's s9 sentence says 'história, exame e exames iniciais' and never names the blood count, iron or kidney tests. B's s9 sentence has the same omission, so the problem is shared. A does say it proposes 'por onde começar', so the vagueness about the goal is overstated."
+        },
+        {
+          "claimId": "12cc0057aee5490d",
+          "finding": "holds for both",
+          "reason": "B's s9 sentence 'A integração dos achados iniciais...' names no component of the workup, the same omission A has. Its phrase 'define quais hipóteses e exames devem orientar a investigação' does state an answer, so the claim that no answer is clear is overstated."
+        },
+        {
+          "claimId": "5fdf37a46eaafe19",
+          "finding": "holds for both",
+          "reason": "A's s19 sentence names only 'ferro, função renal' as causes and omits the history, exam and blood count it draws on. B's s19 sentence also fails to specify which earlier findings it gathers, naming only 'padrões laboratoriais e causas possíveis', so the same omission is shared."
+        },
+        {
+          "claimId": "482ff294c0c96ab0",
+          "finding": "holds for both",
+          "reason": "B's s19 sentence does not say which earlier findings it gathers beyond vague 'padrões laboratoriais' and 'causas possíveis', and it gives only 'escolher o próximo passo' rather than priorities among causes. A has the same gap, naming only iron and kidney function, so the omission is shared."
+        },
+        {
+          "claimId": "e899e3c58ad8a099",
+          "finding": "holds",
+          "reason": "In A, s1 and s2 both read 'Diese Fähigkeit ist ein wichtiger Teil, um das Thema besser zu verstehen.', identical and generic, and they do not say which part of the check each settles. B's s1 and s2 sentences state specific roles, so the problem is only in A."
+        },
+        {
+          "claimId": "f538d3d667036ff8",
+          "finding": "doesn't hold",
+          "reason": "Neither output gives a percentage for the Kappungsgrenze. B's s3 only names 'Kappungsgrenze' without a number, so the claim is false."
+        }
+      ]
+    },
+    "seatContext": {
+      "accountIdentity": "present",
+      "managedSettings": [
+        "channelsEnabled"
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

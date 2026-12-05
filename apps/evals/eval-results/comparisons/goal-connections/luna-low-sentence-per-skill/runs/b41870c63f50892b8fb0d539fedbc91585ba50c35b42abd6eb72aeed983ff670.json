@@ -1,0 +1,19 @@
+{
+  "caseId": "pt-tesouro-ipca-ou-prefixado",
+  "challenger": {
+    "costUsd": 0.00023509999999999997,
+    "durationMs": 2555.717999999997,
+    "hash": "b6de194f1e4e796b49101507b01eaf60ae1180414fd2315f77ab50ff02fc7fea",
+    "systemPromptHash": "c88a52ba681d448d28adf0def737eef8f0da0b2147400dd54ac01bd099e1daa2",
+    "userPromptHash": "f3874eb7b8b32e92b002a29d8e3a08edeb0dffacc66e911a6d5d0dcd0f0f323a"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.0002464,
+    "durationMs": 2706.3592499999977,
+    "hash": "ed7331926d411c8c329b4e71d80b1879e83900d218e5e30a61d3ae8330a5d90e",
+    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
+    "userPromptHash": "f3874eb7b8b32e92b002a29d8e3a08edeb0dffacc66e911a6d5d0dcd0f0f323a"
+  },
+  "run": 2
+}

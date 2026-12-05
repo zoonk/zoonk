@@ -1,0 +1,34 @@
+{
+  "connections": [
+    {
+      "connection": "Um objetivo com prazo definido oferece um primeiro caso para comparar qual dos dois títulos se encaixa melhor.",
+      "key": "s1",
+      "skill": "Escolher entre Tesouro IPCA+ e Prefixado num caso simples"
+    },
+    {
+      "connection": "Separar retorno nominal de retorno real prepara a comparação entre taxas e a leitura do efeito da inflação.",
+      "key": "s2",
+      "skill": "Distinguir juros nominais e reais"
+    },
+    {
+      "connection": "Entender por que os preços oscilam antes do vencimento ajuda a avaliar o risco de vender antecipadamente.",
+      "key": "s3",
+      "skill": "Explicar a marcação a mercado"
+    },
+    {
+      "connection": "A inflação implícita dá uma referência de mercado para comparar os títulos ao escolher para o objetivo.",
+      "key": "s4",
+      "skill": "Calcular a inflação implícita"
+    },
+    {
+      "connection": "O risco de resgate antecipado mostra como prazo e oscilações de preço podem afetar o resultado da escolha.",
+      "key": "s5",
+      "skill": "Avaliar o risco de vender antes do vencimento"
+    },
+    {
+      "connection": "A decisão reúne inflação esperada, prazo e risco de resgate para escolher entre IPCA+ e Prefixado.",
+      "key": "s6",
+      "skill": "Decidir entre IPCA+ e Prefixado para um objetivo"
+    }
+  ]
+}

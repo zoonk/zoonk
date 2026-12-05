@@ -1,0 +1,15 @@
+{
+  "caseId": "es-responsabilidad-menor-trastorno-mental",
+  "costUsd": 0,
+  "criteria": [
+    "settles"
+  ],
+  "name": "code checks",
+  "passed": 12,
+  "problems": [
+    "s3: null, though s4 build on it"
+  ],
+  "run": 1,
+  "side": "challenger",
+  "total": 13
+}

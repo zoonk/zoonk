@@ -9,13 +9,28 @@ import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../pr
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./goal-connections.prompt.md";
 
+/**
+ * Written in the background for one learner's plan, so the cheapest model that says each lesson's
+ * role truly. On 12 bounded plans × 2 runs (5 Dec 2026), GPT-6 Luna at low reasoning cost $0.36/1k
+ * with every code check passed; blind Claude and GPT readers preferred this prompt to the first one
+ * 11 to 8, with no more verified majors in any language (comparison luna-low-sentence-per-skill-v3,
+ * insufficient evidence on symmetric open claims). Claude Haiku 5.5 passed the code checks too but
+ * overclaimed in most runs (judge accuracy 5.9 to Luna's 8.3) for $1.43/1k; Gemini 3.5 Flash Lite
+ * left a needed skill without a line in 18 of 24 runs on the first prompt, for $1.70/1k.
+ */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "low";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 
-const schema = z.object({
-  connections: z.array(z.object({ connection: z.string().nullable(), key: z.string() })),
-});
+/** What the model writes: each skill's sentence under its key. */
+type ConnectionsOutput = { connections: Record<string, string> };
+
+/** Every skill gets its key and a sentence, so no lesson of the plan goes without one. */
+function toSchema(skills: readonly ConnectionSkill[]) {
+  return z.object({
+    connections: z.object(Object.fromEntries(skills.map((skill) => [skill.key, z.string()]))),
+  });
+}
 
 /** A skill of the plan as the shared Library names it: never the learner's own words. */
 export type ConnectionSkill = {
@@ -62,19 +77,16 @@ ${formatUntrustedInput({ GOAL: input.goal, SKILLS: input.skills.map(formatSkill)
   `;
 }
 
-/** @internal */
-export function normalizeGoalConnections({
+function normalizeGoalConnections({
   output,
   skills,
 }: {
-  output: z.infer<typeof schema>;
+  output: ConnectionsOutput;
   skills: readonly ConnectionSkill[];
 }): GoalConnections {
-  const written = new Map(output.connections.map((entry) => [entry.key.trim(), entry.connection]));
-
   return Object.fromEntries(
     skills.map((skill) => {
-      const text = toPlainLine(written.get(skill.key) ?? "");
+      const text = toPlainLine(output.connections[skill.key] ?? "");
       return [skill.key, text.length > 0 ? text : null];
     }),
   );
@@ -117,7 +129,7 @@ export async function writeGoalConnections(
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema }),
+        output: Output.object({ schema: toSchema(params.skills) }),
         prompt: userPrompt,
         providerOptions,
         reasoning,

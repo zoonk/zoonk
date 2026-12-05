@@ -1,0 +1,149 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "en-shallow-foundations-expansive-clay-seismic",
+        "claimId": "474c96215cfdad60",
+        "criterion": "settles",
+        "observationId": "addb662bdb15586c4748b51a8d9a931c4114b8e7be5a6a00e3fe8d7efb2d154e.first.57a6088d-ed39-4b62-b29a-2183e21c83e5.2",
+        "run": 2,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "en-shallow-foundations-expansive-clay-seismic",
+        "claimId": "d0dd1228ebee2a2b",
+        "criterion": "accuracy",
+        "observationId": "addb662bdb15586c4748b51a8d9a931c4114b8e7be5a6a00e3fe8d7efb2d154e.first.57a6088d-ed39-4b62-b29a-2183e21c83e5.3",
+        "run": 2,
+        "side": "incumbent"
+      }
+    ],
+    "costUsd": 0.0006975999999999999,
+    "id": "5581d43b80099fbfed9c6ec64aac3a20498093cd9b58ab09b62417c04b1d50f0",
+    "packet": [
+      {
+        "A": {
+          "blob": "40ea9f92b5c7c8b06516a09a1f52ff4e5bfaa0f49547c13b9f7449ddcf030339",
+          "format": "text"
+        },
+        "B": {
+          "blob": "54e380471b44d2e497d5a1fbb536f2c8be0d0588f227c6ab3b1a8e5b2478d60c",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "This is a generic statics line. It does not say that s4 gives the contact pressures s5 uses to tell bearing failure from settlement.",
+            "claimId": "474c96215cfdad60",
+            "criterion": "settles",
+            "location": {
+              "detail": "This connects foundation contact with the vertical, sideways, and overturning demands that design must accommodate.",
+              "kind": "quote"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "The skill is about bearing failure versus settlement. Calling the first risk \"soil collapse\" names a different soil behavior (collapsible soils), so this is likely a mislabel.",
+            "claimId": "d0dd1228ebee2a2b",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "This separates soil collapse, excessive movement, and lost contact so each foundation risk can be checked appropriately.",
+              "kind": "quote"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "509da22e28f3f5e95517b838d88b6e89f38ea085714ad61ef8fc85cad63ba6e1",
+          "format": "text"
+        },
+        "input": {
+          "blob": "c0dbd20b5cf60205a154815d8094bc38b50046ee6f61896839a4254f96bf1007",
+          "format": "json"
+        },
+        "relatedObservations": [
+          {
+            "claim": "The sentence does not say that s4 provides the contact pressures s5 needs to distinguish bearing failure from settlement, as required.",
+            "output": "B"
+          },
+          {
+            "claim": "The sentence does not say that s4 provides the contact pressures s5 needs to distinguish bearing failure from settlement, as required.",
+            "output": "A"
+          }
+        ]
+      },
+      {
+        "A": {
+          "blob": "1244c04f690d80ada6032630f52f50895d805319ad0ef43ac83ae4741b8f27b8",
+          "format": "text"
+        },
+        "B": {
+          "blob": "9127943f8d89d824c2e2a5ebc23a06efaefc7f6f699ee18415a8911716142573",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s1 says a clean history report proves the car was never in an accident; reports miss accidents nobody reported to an insurer or the police, so the sentence overclaims what one record decides.",
+            "claimId": "78bc1abf64fac1f5",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "The output says comparing similar listings alone decides whether the price is fair.",
+            "claimId": "84d5159e1999af62",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "de17777b012cd565e34ec44ef30ac3ae271706e30811366127cd62d8c3501cbe",
+          "format": "text"
+        },
+        "input": {
+          "blob": "76d6cf6e359688341d753d2eea9186e2df5f2549f9f2d5991481cd723e68df8d",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "gateway",
+      "family": "openai",
+      "model": "openai/gpt-6-luna"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "474c96215cfdad60",
+          "finding": "holds for both",
+          "reason": "Neither output says s4 provides contact pressures for s5: A mentions loads and checks, while B mentions vertical, sideways, and overturning demands."
+        },
+        {
+          "claimId": "d0dd1228ebee2a2b",
+          "finding": "holds",
+          "reason": "B calls one risk “soil collapse,” which can mean collapsible-soil behavior rather than bearing failure; A correctly names bearing failure."
+        },
+        {
+          "claimId": "78bc1abf64fac1f5",
+          "finding": "holds",
+          "reason": "B says a clean report “proves the car was never in an accident,” although the input says reports can miss past accidents. A does not make that claim."
+        },
+        {
+          "claimId": "84d5159e1999af62",
+          "finding": "doesn't hold",
+          "reason": "A says comparable listings establish the price range, but its s3 sentence says history, condition, and comparable prices together determine fairness—not listings alone."
+        }
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}
