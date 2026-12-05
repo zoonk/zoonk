@@ -51,6 +51,7 @@ const FAILED_CONCLUSIONS = new Set([
 ]);
 
 const SHOWN_NAMES = 8;
+const NAME_LENGTH = 80;
 
 function statusOutcome(state: string): Check["outcome"] {
   if (state === "SUCCESS") {
@@ -217,7 +218,11 @@ export function readPrFacts(pr?: string): PrFacts {
 }
 
 export function summarize(names: string[]): string {
-  const shown = names.slice(0, SHOWN_NAMES).join(", ");
+  const shown = names
+    .slice(0, SHOWN_NAMES)
+    .map((name) => name.replaceAll(/\p{Cc}/gu, " ").slice(0, NAME_LENGTH))
+    .join(", ");
+
   return names.length > SHOWN_NAMES ? `${shown} and ${names.length - SHOWN_NAMES} more` : shown;
 }
 
