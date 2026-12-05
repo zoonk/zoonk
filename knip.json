@@ -14,7 +14,8 @@
         "scripts/worktree/claude-create.mts",
         "scripts/verify/scenarios/seed.mts"
       ],
-      "project": ["scripts/**/*.mts"]
+      "project": ["scripts/**/*.mts"],
+      "tailwind": false
     },
     "apps/android": {
       "entry": [".eloqnt/config.ts", ".eloqnt/android-xml.ts", "scripts/sandbox/sandbox-page.mts"],

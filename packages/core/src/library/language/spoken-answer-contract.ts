@@ -76,7 +76,7 @@ export const spokenAnswerFieldsSchema = z
   })
   .strict()
   .refine((fields) => !fields.mistakeId || Boolean(fields.attemptId), {
-    message: "Notebook recordings require an attemptId",
+    error: "Notebook recordings require an attemptId",
     path: ["attemptId"],
   });
 

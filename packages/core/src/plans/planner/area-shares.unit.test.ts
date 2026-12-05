@@ -41,6 +41,7 @@ describe(weighGraphByAreaShares, () => {
     expect(averageWeight(weighed, "Natureza")).toBeCloseTo(averageWeight(weighed, "Humanas"), 6);
 
     const [first, second] = weighed.skills;
+
     expect((first?.weight ?? 0) / (second?.weight ?? 1)).toBeCloseTo(2, 6);
 
     expect(sharedMass(weighed)).toBeCloseTo(sharedMass(graph), 6);

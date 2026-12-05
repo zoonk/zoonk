@@ -202,8 +202,10 @@ describe("preparing media for a proposed content fix", () => {
 
     expect(checkLessonImage).toHaveBeenCalledOnce();
     expect(generateLessonIconImage).toHaveBeenCalledOnce();
+
     const stored = await prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } });
     const media = readContentFixMedia(stored.media);
+
     expect(stored.mediaOwedAt).toBeNull();
 
     expect(media).toMatchObject([

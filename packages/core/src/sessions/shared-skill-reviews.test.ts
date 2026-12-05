@@ -394,8 +394,10 @@ describe("shared daily skill reviews", () => {
       await expect(
         startStudyBlock({ blockId: block.id, input: {}, sessionId: fixture.other.id }),
       ).resolves.toMatchObject({ status: "ready" });
+
       // oxlint-disable-next-line no-await-in-loop -- inspect each goal-specific activity after starting it
       const detail = await getStudyBlock({ blockId: block.id, sessionId: fixture.other.id });
+
       expect(detail.status === "ready" && detail.detail.questions).toHaveLength(1);
     }
   });

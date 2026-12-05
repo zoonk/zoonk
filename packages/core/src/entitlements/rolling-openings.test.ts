@@ -457,6 +457,7 @@ describe("rolling request openings", () => {
             });
 
           const first = decide(NOW);
+
           expect(first.status).toBe("limitReached");
 
           if (first.status !== "limitReached") {
@@ -465,6 +466,7 @@ describe("rolling request openings", () => {
 
           const at = first.limit.availableAt;
           const needsAction = kind === "goal" && activeGoals === 3;
+
           expect(at === null).toBe(needsAction);
 
           if (!at) {

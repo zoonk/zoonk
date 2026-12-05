@@ -37,6 +37,7 @@ describe(applyAnswer, () => {
 
   it("goes to the plan once no question is left", () => {
     const saved = viewWith(["purpose"]);
+
     expect(applyAnswer({ state: onPurpose, step: "purpose", view: saved }).current).toBe("plan");
   });
 });

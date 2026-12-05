@@ -42,6 +42,7 @@ test.describe("lesson visibility clock", () => {
     });
 
     expect(run.clockId).toBeTruthy();
+
     const path = `/v1/library/lessons/${lesson.id}/clock`;
     const data = { clockId: run.clockId, runId: run.runId, sequence: 1, state: "paused" };
 
@@ -54,12 +55,15 @@ test.describe("lesson visibility clock", () => {
     expect(foreign.status()).toBe(404);
     expect(signedOut.status()).toBe(401);
     expect(malformed.status()).toBe(400);
+
     await readBody({ response: await api.post(path, { data }), schema: lessonClockResultSchema });
     const paused = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
     const payload = paused.payload as { timing: { activeAt: string | null; elapsedMs: number } };
+
     expect(payload.timing.activeAt).toBeNull();
 
     const repeated = await api.post(path, { data });
+
     await expect(repeated.json()).resolves.toStrictEqual({ status: "ignored" });
 
     const resumed = await readBody({
@@ -73,9 +77,11 @@ test.describe("lesson visibility clock", () => {
     expect(resumed.clockId).not.toBe(run.clockId);
 
     const stale = await api.post(path, { data: { ...data, sequence: 2 } });
+
     await expect(stale.json()).resolves.toStrictEqual({ status: "ignored" });
 
     const pausedAgain = await api.post(path, { data: { ...data, clockId: resumed.clockId } });
+
     await expect(pausedAgain.json()).resolves.toStrictEqual({ status: "updated" });
 
     const finalPause = await prisma.studySessionBlock.findUniqueOrThrow({

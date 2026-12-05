@@ -98,6 +98,7 @@ describe("a session's owed plan settlement", () => {
 
       vi.mocked(getSession).mockReset();
       const run = await dispatch(user.id);
+
       await expect(run.returnValue).resolves.toBeUndefined();
     };
 
@@ -106,6 +107,7 @@ describe("a session's owed plan settlement", () => {
     await startStudyBlock({ blockId: block.id, input: {}, sessionId: session.id });
     await stopStudySession({ input: {}, sessionId: session.id });
     await dispatchPlanWork();
+
     expect(rebalancePlan).toHaveBeenCalledOnce();
 
     mockSession(user.id);
@@ -119,7 +121,9 @@ describe("a session's owed plan settlement", () => {
 
     await finishStudyBlock({ blockId: block.id, input: {}, sessionId: session.id });
     await settleSessionDay({ sessionId: session.id, timeZone: "UTC", userId: user.id });
+
     await expect(readSummary()).resolves.toMatchObject({ asked: 0 });
+
     await dispatchPlanWork();
 
     await expect(readSummary()).resolves.toMatchObject({ asked: 1 });
@@ -144,19 +148,23 @@ describe("a session's owed plan settlement", () => {
       readFocusTestRecord(await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))?.summary;
 
     await expect(readSummary()).resolves.toMatchObject({ asked: 0 });
+
     const rebalancePlan = vi.spyOn(rebalance, "rebalancePlanAfterSession");
     // A transient proposal-write failure cannot be produced safely with ordinary database fixtures.
     const propose = vi.spyOn(proposals, "proposePlanChange").mockImplementationOnce(async () => {
       await expect(readSummary()).resolves.toMatchObject({ asked: 1 });
       await expect(prisma.followUp.findUnique({ where: { id: owed.id } })).resolves.not.toBeNull();
       expect(rebalancePlan).not.toHaveBeenCalled();
+
       throw new Error("Transient proposal-write failure");
     });
 
     const run = await dispatch(user.id);
+
     await expect(run.returnValue).resolves.toBeUndefined();
     expect(propose).toHaveBeenCalledTimes(2);
     expect(rebalancePlan).toHaveBeenCalledOnce();
+
     const world = await getWorld();
     const steps = await world.steps.list({ runId: run.runId });
 
@@ -183,6 +191,7 @@ describe("a session's owed plan settlement", () => {
       .mockRejectedValue(new Error("Database unavailable"));
 
     const run = await dispatch(user.id);
+
     await expect(run.returnValue).rejects.toThrow("Database unavailable");
     expect(propose).toHaveBeenCalledTimes(4);
 
@@ -192,6 +201,7 @@ describe("a session's owed plan settlement", () => {
 
     propose.mockRestore();
     const recovered = await dispatch(user.id);
+
     await expect(recovered.returnValue).resolves.toBeUndefined();
     await expect(prisma.followUp.findUnique({ where: { id: owed.id } })).resolves.toBeNull();
   });

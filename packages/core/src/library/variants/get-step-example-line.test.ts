@@ -147,6 +147,7 @@ describe(getStepExampleLine, () => {
     );
 
     await getStepExampleLine({ stepId: step.id });
+
     expect(selectRelevantMemoryFacts).not.toHaveBeenCalled();
 
     vi.mocked(generateExampleLines).mockImplementationOnce(async () => {
@@ -316,6 +317,7 @@ describe(getStepExampleLine, () => {
     const { discount } = await createTwoSlotLesson();
     const fact = await shareFact(learner.id);
     mockLines(["A valid line.", "Invalid\0text"]);
+
     await expect(requestStepExampleLine({ stepId: discount.id })).rejects.toThrow();
     await expect(prisma.stepExampleLine.count({ where: { userId: learner.id } })).resolves.toBe(0);
 
@@ -479,6 +481,7 @@ describe(getStepExampleLine, () => {
     ]);
 
     const fact = await prisma.memoryFact.findUniqueOrThrow({ where: { id: used.id } });
+
     expect(fact.lastUsedAt).toBeInstanceOf(Date);
   });
 

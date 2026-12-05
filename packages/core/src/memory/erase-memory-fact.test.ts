@@ -168,6 +168,7 @@ describe(eraseMemoryFactForSupport, () => {
       );
 
       const tags = kind === "erase" ? [] : [[getMemoryCacheTag(learner.id), { expire: 0 }]];
+
       expect(vi.mocked(revalidateTag).mock.calls).toStrictEqual(tags);
 
       await expect(

@@ -54,10 +54,13 @@ describe("the lesson adapter's study-start policy", () => {
       });
 
       await Promise.resolve();
+
       expect(mocks.guest).not.toHaveBeenCalled();
       expect(mocks.send).not.toHaveBeenCalled();
+
       events.dispatchEvent(new Event("pointerdown"));
       await Promise.resolve();
+
       expect(mocks.send).not.toHaveBeenCalled();
 
       if (supported) {
@@ -67,11 +70,15 @@ describe("the lesson adapter's study-start policy", () => {
       }
 
       await Promise.resolve();
+
       expect(mocks.send).not.toHaveBeenCalled();
+
       activation.hasBeenActive = true;
       events.dispatchEvent(new Event("pointerup"));
+
       await expect(pending).resolves.toStrictEqual({ reason: "opened" });
       expect(mocks.send).toHaveBeenCalledOnce();
+
       const sentBody = mocks.send.mock.calls[0]?.[1]?.body;
 
       if (typeof sentBody !== "string") {
@@ -79,6 +86,7 @@ describe("the lesson adapter's study-start policy", () => {
       }
 
       const body: unknown = JSON.parse(sentBody);
+
       expect(body).toMatchObject({ opening: OPENING });
       expect(onOpened).toHaveBeenCalledExactlyOnceWith({ kind: "today" });
     },

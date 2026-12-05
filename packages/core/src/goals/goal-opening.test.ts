@@ -252,9 +252,11 @@ describe(readSavedGoalOpening, () => {
     });
 
     expect(chosen).toBe(lesson.id);
+
     const opening = openingFor({ course, skill: openingSkill });
     await saveGoalOpening({ country: null, goalId: goal.id, lessonId: lesson.id, opening });
     const resumed = await readSavedGoalOpening(goal.id, null);
+
     expect(resumed?.skill).toStrictEqual(opening);
   });
 
@@ -289,9 +291,11 @@ describe(readSavedGoalOpening, () => {
     });
 
     expect(chosen).toBe(lesson.id);
+
     const opening = openingFor({ course, skill });
     await saveGoalOpening({ country: null, goalId: goal.id, lessonId: lesson.id, opening });
     const resumed = await readSavedGoalOpening(goal.id, null);
+
     expect(resumed?.skill).toStrictEqual(opening);
   });
 

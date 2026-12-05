@@ -54,8 +54,11 @@ describe(getStudyBlockSkipOffer, () => {
     });
 
     mockSession(other.id);
+
     await expect(getStudyBlockSkipOffer(block.id)).resolves.toBeNull();
+
     mockSession(null);
+
     await expect(getStudyBlockSkipOffer(block.id)).resolves.toBeNull();
 
     mockSession(user.id);

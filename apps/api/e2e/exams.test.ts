@@ -63,6 +63,7 @@ test.describe("Exams API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual(responses.map(() => 401));
+
     await api.dispose();
   });
 
@@ -243,6 +244,7 @@ test.describe("Exams API", () => {
     });
 
     const otherExam = await other.api.get(`/v1/goals/${goal.id}/exam`);
+
     expect(otherExam.status()).toBe(404);
   });
 
@@ -387,10 +389,9 @@ test.describe("Exams API", () => {
 
     const [hidden, full] = await Promise.all([
       other.api.get(mocksPath),
-      readBody({
-        response: await api.post(mocksPath, { data: { shape: { ...half, kind: "full" } } }),
-        schema: anytimeMockResponseSchema,
-      }),
+      api
+        .post(mocksPath, { data: { shape: { ...half, kind: "full" } } })
+        .then((response) => readBody({ response, schema: anytimeMockResponseSchema })),
     ]);
 
     expect(hidden.status()).toBe(404);
@@ -632,7 +633,9 @@ test.describe("Exams API", () => {
     await api.post(`${path}/sections/0/submissions`, { data: { timeZone: "UTC" } });
 
     const finished = await readMock();
+
     expect(finished.status).toBe("finished");
+
     await api.dispose();
   });
 
@@ -646,10 +649,9 @@ test.describe("Exams API", () => {
     const placement = { length: "short", purpose: "placement" } as const;
 
     const [options, start, placementStart] = await Promise.all([
-      readBody({
-        response: await api.get(`/v1/goals/${goal.id}/mocks`),
-        schema: mockOptionsResponseSchema,
-      }),
+      api
+        .get(`/v1/goals/${goal.id}/mocks`)
+        .then((response) => readBody({ response, schema: mockOptionsResponseSchema })),
       api.post(`/v1/goals/${goal.id}/mocks`, { data: { shape } }),
       api.post(`/v1/goals/${goal.id}/mocks`, { data: placement }),
     ]);

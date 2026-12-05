@@ -40,6 +40,7 @@ describe(lockSourceRoots, () => {
 
     try {
       await waitForBlockedStatement(pid, /FOR SHARE/u, 2);
+
       expect(read).toStrictEqual([]);
     } finally {
       holder.release();

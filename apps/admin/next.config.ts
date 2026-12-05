@@ -7,6 +7,8 @@ const CACHE_IMAGE_DAYS = 30;
 const nextConfig: NextConfig = {
   cacheComponents: true,
   experimental: {
+    // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
+    agentUpgrade: false,
     authInterrupts: true,
     instantInsights: { validationLevel: "experimental-error" },
     prerenderEarlyExit: false,

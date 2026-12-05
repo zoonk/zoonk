@@ -29,6 +29,7 @@ describe(resolveAudioMediaType, () => {
 
   it("leaves bytes it can't name with their declared type", () => {
     const generic = "application/octet-stream";
+
     expect(resolveAudioMediaType({ bytes: bytes("hello"), declared: generic })).toBe(generic);
   });
 });

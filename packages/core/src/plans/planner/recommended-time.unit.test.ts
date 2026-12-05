@@ -78,6 +78,7 @@ describe("the daily time a plan recommends", () => {
     );
 
     const earlierTimes = Array.from({ length: 12 }, (_, index) => (index + 1) * 5);
+
     expect(earlierTimes.some((minutes) => holdsEveryTopicAt(input, minutes))).toBe(false);
 
     expect(
@@ -95,6 +96,7 @@ describe("the daily time a plan recommends", () => {
     expect(at70).toMatchObject({ coreFits: false, fits: false, timeCovers: false });
 
     const at65 = getPlanFeasibility({ input: withDailyMinutes(sundayExam(), 65) });
+
     expect(at65).toMatchObject({ coreFits: true, fits: false, timeCovers: false });
   });
 });

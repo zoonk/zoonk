@@ -59,6 +59,7 @@ describe(liveCallDeadlineWorkflow, () => {
     ]);
 
     const sleepId = await waitForSleep(run);
+
     expect(hangUpLiveCallSession).not.toHaveBeenCalled();
 
     await getRun(run.runId).wakeUp({ correlationIds: [sleepId] });

@@ -115,6 +115,7 @@ describe("staff user lookup", () => {
     });
 
     const result = await searchStaffUsers({ query: marker.toUpperCase() });
+
     expect(result.status).toBe("ready");
 
     if (result.status !== "ready") {

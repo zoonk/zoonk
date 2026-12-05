@@ -131,5 +131,6 @@ test("Focus test API saves a guest's answers, resumes, and continues without a u
   expect(empty.status()).toBe(400);
   expect(basics.status()).toBe(422);
   await expect(prisma.usageRecord.count({ where: { userId } })).resolves.toBe(0);
+
   await api.dispose();
 });

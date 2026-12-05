@@ -167,6 +167,7 @@ describe("language challenges are Plus only", () => {
     }
 
     const next = today.session.blocks.find((block) => block.kind === "learn");
+
     expect(next).toBeDefined();
 
     await expect(
@@ -201,12 +202,14 @@ describe("language challenges are Plus only", () => {
     });
 
     const view = await getGoalPlan(goal.id);
+
     expect(view.status === "ready" && view.plan.end).toBeNull();
   });
 
   it("locks a scheduled call the learner hasn't started after Plus lapses", async () => {
     const { boss, goal, user } = await reachedLanguageChallenge({ dailyMinutes: 6, plus: true });
     const intro = await challengeOf(boss.id);
+
     expect(intro.blockId).toBeNull();
     await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
 
@@ -215,6 +218,7 @@ describe("language challenges are Plus only", () => {
     expect(opened.status).toBe("ready");
 
     const scheduled = await challengeOf(boss.id);
+
     expect(scheduled.blockId).not.toBeNull();
 
     await prisma.subscription.updateMany({

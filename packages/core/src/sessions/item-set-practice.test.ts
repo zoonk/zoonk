@@ -101,6 +101,7 @@ describe("question sets in practice", () => {
     const { itemIds } = readBlockPayload(block);
 
     const start = itemIds.indexOf(setItems[0] ?? "");
+
     expect(itemIds.slice(start, start + setItems.length)).toStrictEqual(setItems);
     expect(new Set(itemIds)).toStrictEqual(new Set([...setItems, ...alone]));
 
@@ -225,6 +226,7 @@ describe("question sets in practice", () => {
       });
 
     const first = await answer({ itemId: itemIds[0] ?? "", right: false });
+
     expect(first.status === "ready" && first.feedback.transcript).toBeNull();
 
     const notebook = await listCurrentUserMistakes(
@@ -314,6 +316,7 @@ describe("question sets in practice", () => {
         });
 
       const first = await answer(itemIds[0] ?? "");
+
       expect(first.status === "ready" && first.feedback.transcript).toBeNull();
 
       const deciding = await answer(itemIds[1] ?? "");

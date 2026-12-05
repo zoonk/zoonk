@@ -64,11 +64,13 @@ describe("a lesson's end", () => {
     });
 
     await finishLesson();
+
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     const belt = page.getByRole("heading", { name: "Orange belt!" });
+
     await expect.element(belt).toHaveFocus();
     await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
 
@@ -123,6 +125,7 @@ describe("a lesson's end", () => {
 
       wearGlasses.mockResolvedValueOnce(true);
       await wear.click();
+
       await expect.element(page.getByRole("link", { name: /^Continue/u })).toBeVisible();
       await expect.element(page.getByText("Wearing them")).toBeVisible();
 

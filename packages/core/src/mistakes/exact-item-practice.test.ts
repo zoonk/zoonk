@@ -91,9 +91,12 @@ describe("exact bank question practice", () => {
     const setup = await numericSetup();
     const first = await recordNumeric({ ...setup, discount: 20, price: 100 });
     const second = await recordNumeric({ ...setup, discount: 10, price: 200 });
+
     expect(first.mistake?.id).not.toBe(second.mistake?.id);
+
     await prisma.item.delete({ where: { id: setup.item.id } });
     const practice = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
+
     expect(practice.status).toBe("ready");
 
     if (practice.status !== "ready" || !first.mistake || !second.mistake) {
@@ -145,7 +148,9 @@ describe("exact bank question practice", () => {
     });
 
     const different = await recordNumeric({ ...setup, correct: true, discount: 10, price: 200 });
+
     expect(different.fixedMistakeIds).toStrictEqual([]);
+
     const practice = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
 
     expect(practice).toMatchObject({

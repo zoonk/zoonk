@@ -28,5 +28,6 @@ test("plurals already complete and locales without more categories stay as they 
   expect(completePluralCategories({ locale: "de", xml: DAYS })).toBe(DAYS);
 
   const complete = completePluralCategories({ locale: "fr", xml: DAYS });
+
   expect(completePluralCategories({ locale: "fr", xml: complete })).toBe(complete);
 });

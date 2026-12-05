@@ -118,6 +118,7 @@ describe(resolveMeasuredOutput, () => {
       expect(measured).toMatchObject({ answer: { output: "hello", runId: id } });
 
       const grade = measured && gradeStepAnswer({ answer: measured, language: "en", step });
+
       expect(grade).toMatchObject({ isCorrect: true });
 
       await expect(

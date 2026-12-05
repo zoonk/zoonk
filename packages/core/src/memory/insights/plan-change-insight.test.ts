@@ -183,6 +183,7 @@ describe("plan-change insights", () => {
     );
 
     const insight = await prisma.memoryInsight.findFirstOrThrow({ where: { userId: user.id } });
+
     expect(insight).toMatchObject({ kind: null, message: null });
   });
 });

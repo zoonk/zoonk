@@ -1183,7 +1183,7 @@ describe(courseOutlineWorkflow, () => {
       [
         courseDetailsWorkflow,
         [{ analytics: undefined, courseId: course.id }],
-        { experimental_hook: { token: `course-details:${course.id}` } },
+        { hook: { token: `course-details:${course.id}` } },
       ],
     ]);
   });
@@ -1430,6 +1430,7 @@ describe(courseOutlineWorkflow, () => {
 
     try {
       await Promise.allSettled([writing.finally(() => stop.abort()), marking]);
+
       await expect(marking).resolves.toBeGreaterThan(1);
       await expect(writing).resolves.toMatchObject({ status: "written" });
       expect(readyBeforeRetry).toStrictEqual([true]);
@@ -1528,6 +1529,7 @@ describe(courseOutlineWorkflow, () => {
 
     vi.mocked(streamCourseOutline).mockImplementationOnce((async (params: never) => {
       await expect(secondStarted).resolves.toBe(true);
+
       return replayStreamedOutline(recordedOutline)(params);
     }) as never);
 
@@ -1756,6 +1758,7 @@ describe(courseOutlineWorkflow, () => {
     );
 
     workflowWriteMock.mockResolvedValue(null);
+
     await expect(askRows()).resolves.toBe(1);
 
     await prisma.course.update({ data: { outlineStatus: "completed" }, where: { id: course.id } });
@@ -2103,7 +2106,7 @@ describe(courseOutlineWorkflow, () => {
       [
         courseDetailsWorkflow,
         [{ analytics: undefined, courseId: course.id }],
-        { experimental_hook: { token: `course-details:${course.id}` } },
+        { hook: { token: `course-details:${course.id}` } },
       ],
     ]);
   });
@@ -2143,7 +2146,7 @@ describe(courseOutlineWorkflow, () => {
       [
         courseDetailsWorkflow,
         [{ analytics: undefined, courseId: course.id }],
-        { experimental_hook: { token: `course-details:${course.id}` } },
+        { hook: { token: `course-details:${course.id}` } },
       ],
     ]);
   });
@@ -2268,7 +2271,7 @@ describe(courseOutlineWorkflow, () => {
     expect(start).toHaveBeenCalledWith(
       courseDetailsWorkflow,
       [{ analytics: undefined, courseId: course.id }],
-      { experimental_hook: { token: `course-details:${course.id}` } },
+      { hook: { token: `course-details:${course.id}` } },
     );
   });
 

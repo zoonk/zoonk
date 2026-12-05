@@ -203,7 +203,9 @@ describe("scheduled mock changes", () => {
     };
 
     const paper = await fundingOn("2020-10-11");
+
     expect(paper?.day).toBeDefined();
+
     const identity = { day: paper?.day, fullLength: paper?.fullLength, minutes: paper?.minutes };
     const before = await others(original.id);
 
@@ -227,6 +229,7 @@ describe("scheduled mock changes", () => {
     });
 
     const first = await change(original.id, "2020-10-12");
+
     expect(first.status).toBe("changed");
 
     if (first.status !== "changed") {
@@ -235,7 +238,9 @@ describe("scheduled mock changes", () => {
 
     await expect(fundingOn("2020-10-12")).resolves.toMatchObject(identity);
     await expect(others(first.planItemId)).resolves.toStrictEqual(before);
+
     const second = await change(first.planItemId, "2020-10-13");
+
     expect(second.status).toBe("changed");
 
     if (second.status !== "changed") {
@@ -244,7 +249,9 @@ describe("scheduled mock changes", () => {
 
     await expect(others(second.planItemId)).resolves.toStrictEqual(before);
     await expect(fundingOn("2020-10-13")).resolves.toMatchObject(identity);
+
     const skipped = await change(second.planItemId, null);
+
     expect(skipped.status).toBe("changed");
 
     if (skipped.status !== "changed") {

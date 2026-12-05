@@ -26,6 +26,7 @@ async function callFixture(prefix: string) {
   });
 
   expect(response.status()).toBe(201);
+
   const { conversationId } = (await response.json()) as { conversationId: string };
 
   return {
@@ -42,6 +43,7 @@ async function statusOf(responsePromise: Promise<APIResponse>) {
 
 async function assertEnded(api: APIRequestContext, path: string) {
   const response = await api.post(path);
+
   expect(response.status()).toBe(200);
   await expect(response.json()).resolves.toStrictEqual({ endReason: "learner", status: "closed" });
 }
@@ -83,6 +85,7 @@ test.describe("Live-call connection HTTP contract", () => {
       expect(stored).toMatchObject({ providerSessionId: null, state: "reserved" });
 
       const hidden = await stranger.api.post(setup.sessionUrl, { data: OFFER });
+
       expect(hidden.status()).toBe(404);
 
       const answer = await learner.api.post(setup.sessionUrl, {
@@ -97,15 +100,19 @@ test.describe("Live-call connection HTTP contract", () => {
 
       expect(session.sdp).toBe(TEST_LIVE_SDP_ANSWER);
       expect(answer.headers()["cache-control"]).toBe("no-store");
+
       const duplicate = await learner.api.post(setup.sessionUrl, { data: OFFER });
+
       expect(duplicate.status()).toBe(409);
       await expect(duplicate.json()).resolves.toMatchObject({ error: { code: "CONNECTION_USED" } });
 
       const endPath = `${learner.path}/${setup.connectionId}/end`;
+
       await expect(statusOf(stranger.api.post(endPath))).resolves.toBe(404);
 
       await assertEnded(learner.api, endPath);
       await assertEnded(learner.api, endPath);
+
       await expect.poll(() => connectionState(setup.connectionId)).toBe("ended");
     } finally {
       await Promise.all([learner.api.dispose(), stranger.api.dispose()]);
@@ -151,6 +158,7 @@ test.describe("Live-call connection HTTP contract", () => {
       });
 
       const expired = await learner.api.post(setup.sessionUrl, { data: OFFER });
+
       expect(expired.status()).toBe(409);
 
       await expect(expired.json()).resolves.toMatchObject({
@@ -196,6 +204,7 @@ test.describe("Live-call connection HTTP contract", () => {
 
       const path = `/v1/language-conversations/${second.id}/connections`;
       const refused = await learner.api.post(path);
+
       expect(refused.status()).toBe(409);
 
       await expect(refused.json()).resolves.toMatchObject({

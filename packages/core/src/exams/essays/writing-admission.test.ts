@@ -160,6 +160,7 @@ describe("writing receipts and drafts", () => {
   it("issues one receipt to two starts, hides the key, saves one draft revision, and resumes the same block", async () => {
     const { block, goal, item, session, user } = await setup();
     mockSession(user.id);
+
     await expect(getEssay({ blockId: block.id })).resolves.toStrictEqual({ status: "notFound" });
 
     const [first, second] = await Promise.all([
@@ -271,6 +272,7 @@ describe("writing receipts and drafts", () => {
     const version = await record(initial.admissionId, "firstDraft");
     const rewrite = () => startWriting({ blockId: block.id, previousAttemptId: version.id });
     const [first, second] = await Promise.all([rewrite(), rewrite()]);
+
     expect(first).toStrictEqual(second);
 
     if (first.status !== "ready") {
@@ -278,6 +280,7 @@ describe("writing receipts and drafts", () => {
     }
 
     expect(first.admissionId).not.toBe(initial.admissionId);
+
     const rewritten = await record(first.admissionId, "rewrite");
 
     await expect(

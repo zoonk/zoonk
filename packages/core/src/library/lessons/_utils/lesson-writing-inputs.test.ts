@@ -63,6 +63,7 @@ describe(loadLessonWritingInputs, () => {
     });
 
     const state = await loadLessonWritingInputs({ lessonId: lesson.id, workflowRunId });
+
     expect(state.status).toBe("ready");
 
     if (state.status !== "ready") {

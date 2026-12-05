@@ -84,6 +84,7 @@ describe(loadMockWritingSkills, () => {
     });
 
     const [writing] = await loadMockWritingSkills({ goalId: goal.id, skillIds: [skill.id] });
+
     expect(writing?.earlier).toHaveLength(4);
 
     expect(writing?.earlier).toStrictEqual(

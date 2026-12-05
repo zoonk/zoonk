@@ -167,6 +167,7 @@ describe(beginGoalCurriculum, () => {
     });
 
     const begun = await beginGoalCurriculum({ goalId: goal.id, scope: { ownerId: null } });
+
     expect(begun?.graphPrompt.purpose).toBe("deep");
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
 

@@ -36,7 +36,7 @@ class PlanChangeApiTest {
         runTest {
             server.enqueue(MockResponse.Builder().code(500).build())
 
-            runCatching { api.change(ana, goalId, listOf(PlanOp.TargetDate(null))) }
+            val _ = runCatching { api.change(ana, goalId, listOf(PlanOp.TargetDate(null))) }
 
             val request = server.takeRequest(5, TimeUnit.SECONDS)!!
             assertEquals("/v1/goals/$goalId/plan/changes", request.url.encodedPath)

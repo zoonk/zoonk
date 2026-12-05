@@ -18,6 +18,7 @@ describe(getLevelShare, () => {
 describe(getBandFill, () => {
   it("fills the bands below the level and part of its own", () => {
     const fills = [0, 1, 2, 3].map((band) => getBandFill({ band, score: 2 }));
+
     expect(fills).toStrictEqual([1, 1, 0.5, 0]);
   });
 });

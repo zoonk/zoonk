@@ -79,6 +79,7 @@ describe("Start and Continue save a fresh selection", () => {
     });
 
     expect(build).toHaveBeenCalledTimes(0);
+
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
     await prisma.$transaction(async (tx) => {
@@ -103,6 +104,7 @@ describe("Start and Continue save a fresh selection", () => {
     await refreshOwedStudyDay({ sessionId: opened.sessionId, timeZone: "UTC", userId: user.id });
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(saved.inputsKey).not.toBe(before.inputsKey);
     expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
 
@@ -162,6 +164,7 @@ describe("Start and Continue save a fresh selection", () => {
     expect(session.plannedMinutes).toBeGreaterThan(0);
     expect(session.plannedMinutes).toBeLessThanOrEqual(5);
     expect(minutes).toStrictEqual([20, 5]);
+
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
     expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });

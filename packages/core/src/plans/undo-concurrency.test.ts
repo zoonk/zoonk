@@ -34,6 +34,7 @@ async function setup({ waiting = false } = {}) {
   await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
   mockSession(user.id);
   const opened = await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
+
   expect(opened.status).toBe("ready");
 
   if (opened.status !== "ready") {
@@ -152,6 +153,7 @@ describe("Undo keeps intervening study and can retry failed restoration", () => 
     const { day, goal, plan } = await setup();
     const shownPlan = await readPlan(plan.id);
     const first = day.blocks[0];
+
     expect(first).toBeDefined();
 
     if (!first) {
@@ -202,9 +204,11 @@ describe("Undo keeps intervening study and can retry failed restoration", () => 
 
     const [started] = await starting;
     const [undone] = await undoing.promise;
+
     expect(started).toMatchObject({ status: "fulfilled", value: { status: "ready" } });
 
     const undoError = undone?.status === "rejected" ? undone.reason : undefined;
+
     expect(undoError).toBeUndefined();
 
     expect(undone).toMatchObject({
@@ -238,7 +242,9 @@ describe("Undo keeps intervening study and can retry failed restoration", () => 
     const { day, goal } = await setup();
     const change = await applyMoreTime(goal.id);
     const current = await readDay(day.id);
+
     expect(current).toMatchObject({ startedAt: null, status: "planned" });
+
     const originalIds = new Set(day.blocks.map((block) => block.id));
 
     const replacement = current.blocks.find(
@@ -293,12 +299,19 @@ describe("Undo keeps intervening study and can retry failed restoration", () => 
 
     const [undone] = await undoing;
     const [started] = await starting.promise;
+
     expect(undone).toMatchObject({ status: "fulfilled", value: { status: "updated" } });
+
     const startError = started?.status === "rejected" ? started.reason : undefined;
+
     expect.soft(startError).toBeUndefined();
+
     const startStatus = started?.status === "fulfilled" ? started.value.status : undefined;
+
     expect.soft(["notFound", "blockFinished"]).toContain(startStatus);
+
     const restored = await readDay(day.id);
+
     expect.soft(restored).toMatchObject({ startedAt: null, status: "planned" });
 
     expect(restored.blocks.map((block) => block.id)).toStrictEqual(
@@ -340,6 +353,7 @@ describe("Undo keeps intervening study and can retry failed restoration", () => 
     const completed = await readDay(day.id);
     const change = await applyMoreTime(goal.id);
     const reopened = await readDay(day.id);
+
     expect(reopened.status).toBe("active");
     expect(reopened.blocks.some((block) => block.status === "pending")).toBe(true);
     expect(reopened.endedAt).toStrictEqual(completed.endedAt);
@@ -349,6 +363,7 @@ describe("Undo keeps intervening study and can retry failed restoration", () => 
     });
 
     const restored = await readDay(day.id);
+
     expect(restored.status).toBe("completed");
     expect(restored.blocks).toStrictEqual(completed.blocks);
 
@@ -443,6 +458,7 @@ describe("Undo keeps intervening study and can retry failed restoration", () => 
     });
 
     const failedChange = await prisma.planChange.findUniqueOrThrow({ where: { id: change.id } });
+
     expect(failedChange.status).toBe("applied");
 
     await expect(
@@ -508,6 +524,7 @@ describe("Undo keeps intervening study and can retry failed restoration", () => 
     });
 
     const restored = await readDay(day.id);
+
     expect(restored.blocks).toHaveLength(1);
     expect(restored.blocks[0]).toMatchObject({ id: replacement.id, status: "completed" });
     expect(restored).toMatchObject({ endedAt: NOW, status: "completed" });

@@ -31,6 +31,7 @@ describe(getCourseById, () => {
     await expect(getCourseById({ courseId: course.id })).resolves.toBeNull();
 
     mockSession(other.id);
+
     await expect(getCourseById({ courseId: course.id })).resolves.toBeNull();
 
     mockSession(owner.id);

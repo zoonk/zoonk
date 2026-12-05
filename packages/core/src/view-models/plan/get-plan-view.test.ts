@@ -163,6 +163,7 @@ describe(getPlanTabView, () => {
     await expect(readStates()).resolves.toStrictEqual(["done", "unfinished"]);
 
     await planItemFixture({ kind: "boss", phase: 1, planId: plan.id, titleSnapshot: "Challenge" });
+
     await expect(readStates()).resolves.toStrictEqual(["done", "current"]);
   });
 
@@ -213,6 +214,7 @@ describe(getPlanTabView, () => {
     const { goal } = await learnerGoalFixture({ phases: [1], userId: other.id });
 
     mockSession(user.id);
+
     await expect(getPlanTabView()).resolves.toStrictEqual({ status: "noGoal" });
 
     await expect(getPlanTabView({ goalId: goal.id })).resolves.toStrictEqual({
@@ -220,6 +222,7 @@ describe(getPlanTabView, () => {
     });
 
     mockSession(null);
+
     await expect(getPlanTabView()).resolves.toStrictEqual({ status: "unauthorized" });
   });
 });

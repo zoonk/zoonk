@@ -76,10 +76,12 @@ test.describe("Exam speaking tasks", () => {
     const task = speaking.getByRole("button", { name: new RegExp(TASK_ONE, "u") });
     await task.click();
     await speaking.getByRole("button", { exact: true, name: "Start" }).click();
+
     await expect(page).toHaveURL(new RegExp(`/conversation/${waiting.id}\\?from=exam$`, "u"));
 
     await page.getByRole("button", { name: "Start call" }).click();
     const transcript = page.getByRole("log", { name: "Conversation" });
+
     await expect(transcript.getByText(SCENARIO.openingLine)).toBeVisible();
     await expect(page.getByRole("region", { name: "Your card" })).toBeVisible();
 
@@ -88,7 +90,9 @@ test.describe("Exam speaking tasks", () => {
       .fill("Creo que la mejor es la primera.");
 
     await page.keyboard.press("Enter");
+
     await expect(transcript.getByText(CHARACTER_REPLY)).toBeVisible();
+
     await page.getByRole("button", { exact: true, name: "End" }).click();
 
     // E2E blocks the scoring model, so the review retries a few times before giving up.
@@ -101,6 +105,7 @@ test.describe("Exam speaking tasks", () => {
     ).resolves.toMatchObject({ objectivesMet: [TASK_ONE], status: "completed" });
 
     await page.getByRole("link", { name: "Next task" }).click();
+
     await expect(page).toHaveURL(/\/exam\?task=t2$/u);
 
     await expect(page.getByRole("button", { name: /Tarea 2: Describir/u })).toHaveAttribute(

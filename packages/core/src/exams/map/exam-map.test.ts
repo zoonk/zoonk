@@ -260,6 +260,7 @@ describe("a qualifying test", () => {
 
   it("keeps the plan's counted shares as the result's when no test is qualifying", () => {
     const structure = withFormula([term(["P1", "P2", "P3"], 0.5), term(["P4"], 0.5)]);
+
     expect(listPlanShares(structure)).toStrictEqual(listSubjectShares(structure));
   });
 });
@@ -347,6 +348,7 @@ describe("mixed paper weights", () => {
     });
 
     const essay = structure.subjects.find((item) => item.name === "Essay");
+
     expect(essay && getSubjectPoints({ structure, subject: essay })).toBe(50);
   });
 });
@@ -390,6 +392,7 @@ describe("mixed paper map shares", () => {
     });
 
     const map = buildExamMap({ examName: "ENEM", frequency: [], skills: [], structure });
+
     expect(map.subjects.map((item) => item.share)).toStrictEqual([0.8, 0.1, 0.1]);
   });
 
@@ -400,6 +403,7 @@ describe("mixed paper map shares", () => {
     });
 
     const map = buildExamMap({ examName: "ENEM", frequency: [], skills: [], structure });
+
     expect(map.subjects.map((item) => item.share)).toStrictEqual([0.8 / 1.5, 0.2 / 1.5, 1 / 3]);
   });
 

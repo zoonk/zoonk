@@ -138,6 +138,7 @@ describe(markLearnerChanged, () => {
 
     expect(statements.filter((query) => /^\s*UPDATE plans\b/iu.test(query))).toHaveLength(1);
     expect(statements.filter((query) => LEARNER_LOCK.test(query))).toHaveLength(1);
+
     const learnerLock = statements.findIndex((query) => LEARNER_LOCK.test(query));
 
     const locks = statements.flatMap((query, index) =>
@@ -146,7 +147,9 @@ describe(markLearnerChanged, () => {
 
     expect(locks.length).toBeGreaterThan(0);
     expect(locks.every((index) => index < learnerLock)).toBe(true);
+
     const rows = await prisma.plan.findMany({ where: { id: { in: plans.map((row) => row.id) } } });
+
     expect(rows.every((row) => row.inputVersion === 1 && row.version === 1)).toBe(true);
   });
 
@@ -291,9 +294,11 @@ describe(markPlansChanged, () => {
     });
 
     const versions = new Map(rows.map((row) => [row.id, row.inputVersion]));
+
     expect([one, two, three, other].map((row) => versions.get(row.id))).toStrictEqual([1, 1, 1, 0]);
 
     await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [] }));
+
     expect(other.id).not.toBe(one.id);
   });
 

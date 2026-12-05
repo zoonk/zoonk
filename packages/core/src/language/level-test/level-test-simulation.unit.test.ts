@@ -166,12 +166,14 @@ describe("matched-model level test", () => {
     });
 
     const partial = runTest({ ...learner, defer: "question" });
+
     expect(Object.keys(partial.ranges)).toStrictEqual(["reading"]);
     expect(partial).toMatchObject({ confirmed: null, end: "audio_deferred", planningStart: null });
   });
 
   it("keeps both levels and the full check after one skipped clip", () => {
     const result = runTest({ responds: () => true, skipClip: true, start: 4 });
+
     expect(result).toMatchObject({ answered: 12, end: "check_passed" });
     expect(Object.keys(result.ranges)).toStrictEqual(["reading", "listening"]);
   });
@@ -194,6 +196,7 @@ describe("matched-model level test", () => {
     const learner = { responds: () => true, start: 4 };
     const missed = runTest({ ...learner, responds: (_band, check) => !check });
     const deferred = runTest({ ...learner, defer: "confirmation" });
+
     expect(missed).toMatchObject({ answered: 9, confirmed: null, end: "check_missed" });
 
     expect(deferred).toMatchObject({
@@ -303,6 +306,7 @@ describe("matched-model level test", () => {
     expect(share("wrongSkip")).toBeLessThanOrEqual(0.01);
     expect(skipShare).toBeGreaterThan(0);
     expect(share("right")).toBeGreaterThanOrEqual(stated ? share("skipRight") : 0.5);
+
     const highCeiling = unequal ? 0.09 : 0.07;
 
     expect(share("high")).toBeLessThanOrEqual(

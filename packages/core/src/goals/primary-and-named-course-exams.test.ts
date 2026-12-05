@@ -89,6 +89,7 @@ describe("an exam course one exam owns and another names", () => {
   it("resolves to the exam that owns it", async () => {
     const { exams, shared } = await primaryAndNamedCourse();
     const exam = await loadCourseExam(shared.id);
+
     expect(exam?.blueprint.id).toBe(exams[0]!.id);
   });
 

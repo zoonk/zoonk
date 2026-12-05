@@ -51,6 +51,7 @@ describe("an entitlement replacement is settled once", () => {
 
     const input = { goalId: day.goal.id, shownDate: "2026-09-30", timeZone: "UTC" };
     const first = await openStudyDay(input);
+
     expect(first.status).toBe("opened");
 
     if (first.status !== "opened") {
@@ -59,8 +60,10 @@ describe("an entitlement replacement is settled once", () => {
 
     expect(first.session.blocks).toHaveLength(1);
     expect(first.session.blocks[0]).toMatchObject({ estimatedMinutes: 4, kind: "learn" });
+
     const saved = await readLapsedDayState(day.user.id);
     const read = await countDatabaseStatements(() => getTodayView(input));
+
     expect(read.writes).toBe(0);
     expect(read.result.status).toBe("ready");
 
@@ -73,6 +76,7 @@ describe("an entitlement replacement is settled once", () => {
       .toStrictEqual(first.session.blocks.map(toDayBlockRef));
 
     const repeated = await openStudyDay(input);
+
     expect(repeated.status).toBe("opened");
 
     if (repeated.status !== "opened") {

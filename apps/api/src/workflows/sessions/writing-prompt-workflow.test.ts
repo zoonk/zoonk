@@ -118,8 +118,9 @@ describe(writingPromptWorkflow, () => {
     let launches = 0;
 
     getStartMock().mockImplementation(async (_workflow, _args, options) => {
-      token ??= options?.experimental_hook?.token;
-      expect(options?.experimental_hook?.token).toBe(token);
+      token ??= options?.hook?.token;
+
+      expect(options?.hook?.token).toBe(token);
 
       if (token && launches > 0) {
         throw new HookConflictError(token, "holder");
@@ -219,6 +220,7 @@ describe(writingPromptWorkflow, () => {
     });
 
     const workflow = getStartMock().mock.calls[0]?.[0];
+
     expect(typeof workflow === "function" && workflow.name).toBe("writingDrillWorkflow");
     expect(writeWritingPrompt).not.toHaveBeenCalled();
   });
@@ -274,7 +276,7 @@ describe(writingPromptWorkflow, () => {
       const privateRuns = new Map<string, string>();
 
       getStartMock().mockImplementation(async (_workflow, _args, options) => {
-        const key = options?.experimental_hook?.token ?? "";
+        const key = options?.hook?.token ?? "";
         const runId = privateRuns.get(key) ?? crypto.randomUUID();
         privateRuns.set(key, runId);
         return { runId } as never;

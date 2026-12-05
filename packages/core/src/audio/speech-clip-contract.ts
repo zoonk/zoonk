@@ -12,7 +12,7 @@ export function normalizeSpeechText(text: string): string {
 export const speechClipInputSchema = z.object({
   language: languageCodeSchema
     .refine((language) => isTTSSupportedLanguage(language), {
-      message: "There's no voice for this language",
+      error: "There's no voice for this language",
     })
     .meta({ description: 'The language the text is in, such as "it", "es" or "pt-BR"' }),
   personal: z

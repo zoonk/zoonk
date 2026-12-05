@@ -109,10 +109,12 @@ describe("profile answers as native clients read them back", () => {
       });
 
       const locale = "locale" in input ? input.locale : "en";
+
       // oxlint-disable-next-line no-await-in-loop -- one learner at a time: the session is global.
       await expect(answerProfileQuestion({ input: parsed, locale })).resolves.toMatchObject({
         status: "saved",
       });
+
       // oxlint-disable-next-line no-await-in-loop -- one learner at a time: the session is global.
       const view = await getProfileQuestions({ locale: "en" });
 

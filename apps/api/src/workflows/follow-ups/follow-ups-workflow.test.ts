@@ -127,7 +127,7 @@ describe(followUpsWorkflow, () => {
           wait: "learner",
         }),
       ],
-      { experimental_hook: { token: getLessonContentHookToken(secondTake.id) } },
+      { hook: { token: getLessonContentHookToken(secondTake.id) } },
     );
 
     await expect(
@@ -197,7 +197,7 @@ describe(followUpsWorkflow, () => {
     expect(getStartMock()).toHaveBeenCalledWith(
       sentenceOrdersWorkflow,
       [{ lessonId: lesson.id, wait: "soon" }],
-      { experimental_hook: { token: getSentenceOrdersToken(lesson.id) } },
+      { hook: { token: getSentenceOrdersToken(lesson.id) } },
     );
 
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
@@ -222,7 +222,7 @@ describe(followUpsWorkflow, () => {
     expect(getStartMock()).toHaveBeenCalledWith(
       backgroundTaskWorkflow,
       [expect.objectContaining({ id: owed.id, kind: "prepareGoalWarmUp", revision: 1 })],
-      { experimental_hook: { token: `prepareGoalWarmUp:${user.id}:${goal.id}:${owed.id}:1` } },
+      { hook: { token: `prepareGoalWarmUp:${user.id}:${goal.id}:${owed.id}:1` } },
     );
   });
 
@@ -245,7 +245,7 @@ describe(followUpsWorkflow, () => {
     expect(getStartMock()).toHaveBeenCalledWith(
       examNoticePlansWorkflow,
       [{ droppedSkillIds: removedSkillIds, examBlueprintId: blueprint.id }],
-      { experimental_hook: { token: getExamGraphFixPlansToken(fixId) } },
+      { hook: { token: getExamGraphFixPlansToken(fixId) } },
     );
 
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
@@ -265,7 +265,7 @@ describe(followUpsWorkflow, () => {
           lessons: { forExam: false, ids: [] },
         },
       ],
-      { experimental_hook: { token: `mind-map:${chapter.id}` } },
+      { hook: { token: `mind-map:${chapter.id}` } },
     );
 
     await expect(
@@ -320,7 +320,7 @@ describe(followUpsWorkflow, () => {
           lessons: { forExam: false, ids: [] },
         },
       ],
-      { experimental_hook: { token: `mind-map:${chapter.id}` } },
+      { hook: { token: `mind-map:${chapter.id}` } },
     );
 
     await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(3);
@@ -369,16 +369,19 @@ describe(followUpsWorkflow, () => {
     const supply = { ask, examBlueprintId: null, goalId: goal.id, later: false };
 
     expect(getStartMock()).toHaveBeenCalledExactlyOnceWith(mockSupplyWorkflow, [supply], {
-      experimental_hook: { token: `mock-supply:${goal.id}:${owed.id}:${owed.revision}` },
+      hook: { token: `mock-supply:${goal.id}:${owed.id}:${owed.revision}` },
     });
 
     await expect(prisma.followUp.findUnique({ where: { id: owed.id } })).resolves.toBeTruthy();
+
     mockHookConflict({ returnValue: Promise.resolve(null), runId: "other-writer" });
+
     await expect(mockSupplyWorkflow(supply)).rejects.toThrow("still writing");
     await expect(prisma.followUp.findUnique({ where: { id: owed.id } })).resolves.toBeTruthy();
 
     mockHookConflict(null);
     await mockSupplyWorkflow(supply);
+
     await expect(prisma.followUp.findUnique({ where: { id: owed.id } })).resolves.toBeNull();
   });
 
@@ -401,7 +404,7 @@ describe(followUpsWorkflow, () => {
     expect(getStartMock()).toHaveBeenCalledExactlyOnceWith(
       rebuildGoalCurriculumWorkflow,
       [{ followUp: { id: owed.id, revision: owed.revision }, goalId: goal.id }],
-      { experimental_hook: { token: `goal-rebuild:${goal.id}:${owed.id}:2` } },
+      { hook: { token: `goal-rebuild:${goal.id}:${owed.id}:2` } },
     );
 
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);
@@ -428,7 +431,7 @@ describe(followUpsWorkflow, () => {
     expect(getStartMock()).toHaveBeenCalledExactlyOnceWith(
       placementItemsWorkflow,
       [{ analytics: { distinctId: user.id }, goalId: goal.id, skillIds, waitsForNotice: false }],
-      { experimental_hook: { token: `placement-items:${goal.id}:${owed.id}:2` } },
+      { hook: { token: `placement-items:${goal.id}:${owed.id}:2` } },
     );
 
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);

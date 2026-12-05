@@ -164,7 +164,9 @@ describe("entitlement lapse keeps a free way forward", () => {
 
     expect(reads.writes).toBe(0);
     await expect(readLapsedDayState(day.user.id)).resolves.toStrictEqual(before);
+
     const { today, summary } = reads.result;
+
     expect(today.status).toBe("ready");
 
     if (today.status !== "ready") {
@@ -172,6 +174,7 @@ describe("entitlement lapse keeps a free way forward", () => {
     }
 
     const preview = today.today.session;
+
     expect(preview.blocks).toHaveLength(1);
 
     expect(preview.blocks[0]).toMatchObject({
@@ -261,6 +264,7 @@ describe("entitlement lapse keeps a free way forward", () => {
     });
 
     expect(queue).toMatchObject({ sessionBar: { completed: 1, total: 1 }, sessionCompleted: true });
+
     const today = await getTodayView({ goalId: day.goal.id, timeZone: "UTC" });
 
     expect(today).toMatchObject({
@@ -316,12 +320,17 @@ describe("entitlement lapse keeps a free way forward", () => {
     const before = await readLapsedDayState(day.user.id);
     const input = { goalId: day.goal.id, shownDate: "2026-09-30", timeZone: "UTC" };
     const opened = await Promise.all([openStudyDay(input), openStudyDay(input)]);
+
     expect(opened.every((result) => result.status === "opened")).toBe(true);
+
     const after = await readLapsedDayState(day.user.id);
+
     expect(after.sessions[0]?.blocks.filter((block) => block.kind === "learn")).toHaveLength(1);
     expect(after.plans[0]?.inputVersion).toBeGreaterThanOrEqual(before.plans[0]!.inputVersion + 1);
     expect(after.plans[0]?.inputVersion).toBeLessThanOrEqual(before.plans[0]!.inputVersion + 2);
+
     await openStudyDay(input);
+
     await expect(readLapsedDayState(day.user.id)).resolves.toStrictEqual(after);
   });
 
@@ -355,6 +364,7 @@ describe("entitlement lapse keeps a free way forward", () => {
 
       const input = { goalId: day.goal.id, shownDate: "2026-09-30", timeZone: "UTC" };
       const free = await openStudyDay(input);
+
       expect(free.status).toBe("opened");
 
       await prisma.subscription.updateMany({
@@ -363,6 +373,7 @@ describe("entitlement lapse keeps a free way forward", () => {
       });
 
       const restored = await getTodayView(input);
+
       expect(restored.status).toBe("ready");
 
       if (restored.status !== "ready") {
@@ -412,6 +423,7 @@ describe("entitlement lapse keeps a free way forward", () => {
     });
 
     const read = await getTodayView({ goalId: day.goal.id, timeZone: "UTC" });
+
     expect(read.status).toBe("ready");
 
     if (read.status !== "ready") {

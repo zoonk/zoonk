@@ -60,6 +60,7 @@ describe(getBlockKind, () => {
 
   it("marks a review of mind maps as the maps' kind", () => {
     const maps = [{ chapterId: "0195c1f0-0000-7000-8000-000000000001", lessonId: null }];
+
     expect(getBlockKind(block({ kind: "review", maps }))).toBe("mindMap");
   });
 });

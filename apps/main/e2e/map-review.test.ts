@@ -101,12 +101,14 @@ test.describe("Map review", () => {
     await page.goto("/session");
 
     await page.getByRole("button", { name: "Screen options" }).click();
+
     await expect(page.getByRole("menuitem", { name: "Finish review" })).toBeVisible();
 
     await holdActionAnswer(page, "/session**", {
       start: () => page.getByRole("menuitem", { name: "Finish review" }).click(),
       whileHeld: async () => {
         await page.getByRole("link", { name: "Leave" }).click();
+
         await expect(page).toHaveURL(/\/today$/u);
       },
     });

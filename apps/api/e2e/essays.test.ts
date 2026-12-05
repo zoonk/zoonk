@@ -280,6 +280,7 @@ test.describe("Essays API", () => {
       await expect(submit()).resolves.toStrictEqual(grade);
 
       const attempts = await prisma.attempt.findMany({ where: { itemId, userId: learner.userId } });
+
       expect(attempts).toHaveLength(1);
 
       expect(attempts[0]?.answer).toMatchObject({
@@ -363,6 +364,7 @@ test.describe("Essays API", () => {
       });
 
       const unissued = await api.get(path);
+
       expect(unissued.status()).toBe(404);
 
       const mockRefusal = await api.post(`/v1/goals/${goalId}/mocks`, {

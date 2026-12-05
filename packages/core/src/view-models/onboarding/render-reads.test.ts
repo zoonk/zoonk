@@ -14,6 +14,7 @@ describe("onboarding supporting reads", () => {
     const draft = await onboardingDraftFixture({ userId: user.id });
     mockSession(user.id);
     const counts = await countDatabaseStatements(() => getOnboardingDraft({ draftId: draft.id }));
+
     expect(counts.writes).toBe(0);
     expect(counts.result.status).toBe("ready");
   });
@@ -23,6 +24,7 @@ describe("onboarding supporting reads", () => {
     await onboardingDraftFixture({ userId: user.id });
     mockSession(user.id);
     const counts = await countDatabaseStatements(getOnboardingResume);
+
     expect(counts.writes).toBe(0);
     expect(counts.result).toMatchObject({ resume: { kind: "draft" }, status: "ready" });
   });

@@ -4,6 +4,7 @@ import { getCatalogImageDescription } from "./catalog-opengraph-description";
 describe(getCatalogImageDescription, () => {
   it("preserves a short description with more than one sentence", () => {
     const description = "Measure the speed of light. Then compare the results.";
+
     expect(getCatalogImageDescription({ description, language: "en" })).toBe(description);
   });
 

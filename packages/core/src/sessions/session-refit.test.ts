@@ -456,6 +456,7 @@ describe("completion adds a reached challenge from its saved facts", () => {
 
     const challenge = blocks.find((block) => readBlockPayload(block).planItemId === boss.id)!;
     const started = blocks.find((block) => block.id === fixture.blocks[2]!.id)!;
+
     expect(started).toMatchObject({ startedAt: NOW, status: "active" });
     expect(started.position).toBeLessThan(challenge.position);
 
@@ -582,6 +583,7 @@ describe("completion adds a reached challenge from its saved facts", () => {
     });
 
     const challengeAt = blocks.findIndex((block) => readBlockPayload(block).planItemId === boss.id);
+
     expect(challengeAt).toBeGreaterThanOrEqual(0);
 
     expect(challengeAt).toBeLessThan(
@@ -674,6 +676,7 @@ describe("completion refits today's lessons", () => {
     });
 
     const original = await prisma.studySession.findUniqueOrThrow({ where: { id: session.id } });
+
     expect(original.endedAt).not.toBeNull();
 
     const { settings } = await prisma.plan.findUniqueOrThrow({
@@ -698,6 +701,7 @@ describe("completion refits today's lessons", () => {
     }
 
     expect(added.block).toMatchObject({ extra: true, kind: "learn" });
+
     const read = () => getStudySession({ input: {}, sessionId: session.id });
 
     const expected = {
@@ -741,6 +745,7 @@ describe("completion refits today's lessons", () => {
     });
 
     await expect(read()).resolves.toMatchObject(expected);
+
     const last = await finish({ block: lastExtra, elapsedMinutes: 10, sessionId: session.id });
 
     expect(last.completion).toMatchObject({
@@ -797,6 +802,7 @@ describe("completion refits today's lessons", () => {
       });
 
       expect(completion.minutes.left).toBe(100 - credited);
+
       const replay = await complete();
 
       expect(replay.status === "completed" && replay.completion.studyBlock).toMatchObject({
@@ -805,6 +811,7 @@ describe("completion refits today's lessons", () => {
       });
 
       const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
       expect(readBlockPayload(saved).creditedMinutes).toBe(credited);
     },
   );

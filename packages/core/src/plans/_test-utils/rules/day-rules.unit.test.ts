@@ -25,11 +25,13 @@ const created = { kind: "planCreated" } as const;
 describe("R20 day one always has a session", () => {
   it("passes when the first day has a lesson", () => {
     const after = rulePlan({ items: [ruleLesson({ day: 0, skillId: "texto" })], skills });
+
     expect(checkDayOneHasSession(ruleContext({ after, event: created }))).toStrictEqual([]);
   });
 
   it("flags a first day with nothing to do", () => {
     const after = rulePlan({ items: [ruleLesson({ day: 1, skillId: "texto" })], skills });
+
     expect(checkDayOneHasSession(ruleContext({ after, event: created }))).toHaveLength(1);
   });
 });

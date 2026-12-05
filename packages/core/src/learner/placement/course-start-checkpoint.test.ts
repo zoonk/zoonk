@@ -154,7 +154,9 @@ async function placePedro() {
   }
 
   const start = after.find((item) => item.lessonId === next.id)!;
+
   expect(start.phase).toBe(3);
+
   await refreshTestedOutPlan({ goalId, userId });
   const view = await getGoalPlan(goalId);
 
@@ -284,6 +286,7 @@ describe("the next study day after course placement", () => {
   it("restores the earlier chapters, their challenges and ordinary session order on Undo", async () => {
     const { before, finished, goalId, items } = await placePedro();
     await decidePlanChange({ changeId: finished.changeId, goalId, input: { status: "undone" } });
+
     await expect(items()).resolves.toStrictEqual(before);
     await expect(getGoalPlan(goalId)).resolves.toMatchObject({ plan: { currentPhase: 0 } });
 

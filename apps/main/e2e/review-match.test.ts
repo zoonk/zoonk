@@ -93,11 +93,13 @@ test.describe("Review match", () => {
 
     await page.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
     const next = page.getByRole("button", { name: /^Continue/u });
+
     await expect(next).toBeDisabled();
     await expect(page.getByRole("button", { name: /^Check/u })).toHaveCount(0);
 
     await card(page, "il martedì").click();
     await card(page, "Thursday").click();
+
     await expect(card(page, "il martedì")).toHaveAttribute("aria-pressed", "true");
 
     await card(page, "Tuesday").click();

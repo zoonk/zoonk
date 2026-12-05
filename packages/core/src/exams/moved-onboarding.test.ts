@@ -37,6 +37,7 @@ describe("moved exam onboarding", () => {
     });
 
     const moved = await moveLanguageGoalToExam(goal.id);
+
     expect(moved.status).toBe("moved");
 
     if (moved.status !== "moved") {

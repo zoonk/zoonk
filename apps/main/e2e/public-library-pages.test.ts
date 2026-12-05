@@ -186,9 +186,11 @@ test.describe("public Library lesson page", () => {
     ).toBeVisible();
 
     const start = page.getByRole("button", { name: "Start this lesson" });
+
     await expect(start).toBeVisible();
 
     const before = await page.request.get("/api/auth/get-session");
+
     expect(await before.json()).toBeNull();
     expect(asked).toStrictEqual([]);
 
@@ -208,9 +210,11 @@ test.describe("public Library lesson page", () => {
     expect(asked).toHaveLength(1);
 
     const session = await page.request.get("/api/auth/get-session");
+
     expect(await session.json()).toMatchObject({ user: { isAnonymous: true } });
 
     await page.getByRole("button", { name: "Continue" }).click();
+
     await expect(page.getByText(playableStepContent.check.question)).toBeVisible();
   });
 
@@ -248,6 +252,7 @@ test.describe("public Library lesson page", () => {
     ]);
 
     await page.mouse.click(cloud.x, cloud.y);
+
     await expect.poll(() => opening.length).toBe(1);
 
     await page.mouse.click(planet.x, planet.y);

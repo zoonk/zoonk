@@ -51,6 +51,7 @@ const activeFacts = (userId: string) =>
 describe("profile question capabilities", () => {
   it("requires a session for reads, saves and skips", async () => {
     mockSession(null);
+
     await expect(getProfileQuestions({ locale: "en" })).resolves.toBeNull();
     await expect(save(watch)).resolves.toStrictEqual({ status: "unauthorized" });
 
@@ -73,6 +74,7 @@ describe("profile question capabilities", () => {
     });
 
     const facts = await activeFacts(user.id);
+
     expect(facts).toHaveLength(1);
 
     expect(facts[0]).toMatchObject({
@@ -174,6 +176,7 @@ describe("profile question capabilities", () => {
     ).resolves.toStrictEqual([expect.objectContaining({ condition: "autism", note: null })]);
 
     await save({ answer: { declined: true }, question: "conditions" });
+
     await expect(prisma.learnerCondition.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
@@ -181,6 +184,7 @@ describe("profile question capabilities", () => {
     const user = await learner();
     await learningProfileFixture({ memoryEnabled: false, userId: user.id });
     const blocked = await countDatabaseStatements(() => save(watch));
+
     expect(blocked.result).toStrictEqual({ status: "memoryOff" });
     expect(blocked.writes).toBe(0);
 
@@ -224,6 +228,7 @@ describe("profile question capabilities", () => {
     await expect(activeFacts(user.id)).resolves.toStrictEqual([]);
 
     await save({ answer: { form: "neutral" }, question: "addressForm" });
+
     await expect(profile()).resolves.toMatchObject({ addressForm: "neutral" });
 
     await expect(
@@ -295,6 +300,7 @@ describe("profile question capabilities", () => {
 
     await save(watch);
     const facts = await activeFacts(user.id);
+
     expect(facts[0]?.sensitive).toBe(true);
     await expect(listFollowUps(user.id)).resolves.toStrictEqual([]);
   });
@@ -322,9 +328,12 @@ describe("profile question capabilities", () => {
     });
 
     const claims = await prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } });
+
     expect(claims).toBe(cap);
+
     const followUps = await listFollowUps(user.id);
     const checks = followUps.filter(({ kind }) => kind === "checkFactSensitivity");
+
     expect(checks).toHaveLength(1);
     await expect(activeFacts(user.id)).resolves.toHaveLength(3);
   });
@@ -336,6 +345,7 @@ describe("profile question capabilities", () => {
   ])("rejects invalid semantic answers without writes: %j", async (input) => {
     await learner();
     const result = await countDatabaseStatements(() => save(input));
+
     expect(result.result).toStrictEqual({ status: "invalid" });
     expect(result.writes).toBe(0);
   });
@@ -383,6 +393,7 @@ describe("profile question capabilities", () => {
     const facts = await activeFacts(user.id);
     const media = facts.find((fact) => fact.statement === "Studied Journalism")!;
     const removed = await deleteMemoryFact(media.id);
+
     expect(removed.status).toBe("deleted");
 
     const afterDelete = await getProfileQuestions({ locale: "en" });
@@ -462,6 +473,7 @@ describe("profile question capabilities", () => {
     });
 
     const current = await activeFacts(user.id);
+
     expect(current).toHaveLength(3);
 
     expect(
@@ -479,6 +491,7 @@ describe("profile question capabilities", () => {
     ).resolves.toBe(cap);
 
     const followUps = await listFollowUps(user.id);
+
     expect(followUps.filter(({ kind }) => kind === "checkFactSensitivity")).toHaveLength(2);
   });
 
@@ -486,7 +499,9 @@ describe("profile question capabilities", () => {
     await learner();
     const items = Array.from({ length: 11 }, (_, index) => `ドラゴンボール${index}`);
     const favorites = items.join("、");
+
     expect(favorites.length).toBeLessThanOrEqual(120);
+
     const saved = await save({ answer: { favorites }, question: "watch" }, "ja");
 
     if (saved.status !== "saved") {
@@ -661,6 +676,7 @@ describe("profile saves under contention", () => {
       ]);
 
       const facts = await activeFacts(user.id);
+
       expect(facts).toHaveLength(1);
 
       expect(facts[0]?.statement).toBe(
@@ -709,6 +725,7 @@ describe("profile onboarding", () => {
     });
 
     expect(saved.every((goal) => JSON.stringify(goal.details).includes('"tools"'))).toBe(true);
+
     const next = await goalFixture({ planRevealedAt: null, userId: user.id });
     const view = await getOnboarding({ goalId: next.id, locale: "pt" });
 

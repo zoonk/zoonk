@@ -73,6 +73,7 @@ test.describe("Sources API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual([401, 401, 401, 401]);
+
     await anonymous.dispose();
   });
 
@@ -154,6 +155,7 @@ test.describe("Sources API", () => {
     ]);
 
     expect(invalid.status()).toBe(400);
+
     await Promise.all([learner.api.dispose(), other.api.dispose()]);
   });
 
@@ -339,6 +341,7 @@ test.describe("Sources API", () => {
     });
 
     expect(stored).toBe(0);
+
     await Promise.all([learner.api.dispose(), other.api.dispose(), guestApi.dispose()]);
   });
 

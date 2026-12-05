@@ -25,6 +25,7 @@ describe(sandboxBaseName, () => {
     const changed = await import("./sandbox-bases");
 
     expect(changed.sandboxBaseName("cpp")).not.toBe(sandboxBaseName("cpp"));
+
     vi.doUnmock("./sandbox-wrapper");
   });
 });

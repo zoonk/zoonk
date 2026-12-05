@@ -111,13 +111,17 @@ describe("profile statements", () => {
     fc.assert(
       fc.property(fc.array(fc.string()), (items) => {
         const result = splitProfileFavorites(items.join(";"));
+
         expect(result.every((item) => item.length > 0 && item.trim() === item)).toBe(true);
         expect(new Set(result.map((item) => item.toLowerCase())).size).toBe(result.length);
         expect(splitProfileFavorites(result.join(";"))).toStrictEqual(result);
+
         const canonical = normalizeProfileFavorites(items.join(";"));
+
         expect(normalizeProfileFavorites(canonical)).toBe(canonical);
 
         const parsed = parseProfileAnswer({ answer: { favorites: canonical }, question: "watch" });
+
         expect(Boolean(parsed)).toBe(canonical.length > 0 && canonical.length <= 120);
 
         const source = items
@@ -152,6 +156,7 @@ describe("profile statements", () => {
 
       for (const locale of ["en", "pt"] as const) {
         const facts = toProfileFacts({ ...input, locale });
+
         expect(facts.length).toBeGreaterThan(0);
         expect(facts.every((fact) => fact.statement.length > 0)).toBe(true);
 
@@ -185,6 +190,7 @@ describe("profile statements", () => {
     "accepts a complete decline for %s and writes no facts",
     (question) => {
       const input = parseProfileAnswer({ answer: { declined: true }, question });
+
       expect(input).not.toBeNull();
 
       if (!input) {
@@ -197,6 +203,7 @@ describe("profile statements", () => {
 
   it("limits the canonical favorites rather than the submitted separators", () => {
     const items = Array.from({ length: 13 }, (_, index) => `ドラゴンボール${index}`);
+
     expect(items.join("、").length).toBeLessThanOrEqual(120);
     expect(items.join(", ").length).toBeGreaterThan(120);
 

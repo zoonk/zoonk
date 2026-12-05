@@ -69,6 +69,7 @@ describe("known skill writes", () => {
     const changed = { ...before, inputVersion: before.inputVersion + 1 };
 
     await expect(versions(fixture)).resolves.toStrictEqual(changed);
+
     await markKnown(fixture);
 
     await markSkillsKnown({
@@ -161,7 +162,9 @@ describe("tested-out plan item writes", () => {
     const changed = { ...before, inputVersion: before.inputVersion + 1 };
 
     await expect(versions(fixture)).resolves.toStrictEqual(changed);
+
     await testOut({ fixture, items });
+
     await expect(versions(fixture)).resolves.toStrictEqual(changed);
   });
 
@@ -199,6 +202,7 @@ describe("tested-out stand-in writes", () => {
     const fixture = await setup();
     const before = await versions(fixture);
     const result = await testOut({ fixture, standIn: true });
+
     expect(result.planItemIds).toHaveLength(1);
 
     await expect(
@@ -217,6 +221,7 @@ describe("tested-out stand-in writes", () => {
   it("does not mark a missing plan", async () => {
     const fixture = await setup();
     await prisma.plan.delete({ where: { id: fixture.plan.id } });
+
     await expect(testOut({ fixture, standIn: true })).resolves.toMatchObject({ planItemIds: [] });
   });
 

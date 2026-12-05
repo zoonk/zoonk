@@ -8,6 +8,7 @@ describe("bank mistake inputs on touch screens", () => {
     async (kind) => {
       openPractice(null, {}, bankQuestion(kind));
       const field = page.getByRole("textbox");
+
       await expect.element(field).not.toHaveFocus();
 
       await expect
@@ -17,7 +18,9 @@ describe("bank mistake inputs on touch screens", () => {
       await expect.element(page.getByRole("link", { exact: true, name: "Leave" })).toBeInViewport();
 
       expect(window.scrollY).toBe(0);
+
       await field.click();
+
       await expect.element(field).toHaveFocus();
     },
   );

@@ -211,6 +211,7 @@ describe("mock writes under the learner's lock", () => {
     try {
       await waitForBlockedStatement(pid, LEARNER_LOCK);
       const stored = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
       expect(stored.payload).toStrictEqual(block.payload);
     } finally {
       held.release();

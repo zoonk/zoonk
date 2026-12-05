@@ -1340,6 +1340,7 @@ async function outlineCase(): Promise<WriterCase> {
     beforeRelease: () => vi.waitFor(() => expect(placement()).resolves.not.toBeNull(), WRITER_WAIT),
     expectWritten: async () => {
       const placed = await placement();
+
       expect(placed?.chapter.tools).toStrictEqual(TOOLS);
 
       await expect(

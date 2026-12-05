@@ -4,6 +4,7 @@ import { shouldSuggestPause } from "./pause-suggestion";
 describe(shouldSuggestPause, () => {
   it("suggests a pause when accuracy drops sharply after a good start", () => {
     const answers = [true, true, true, true, false, true, false, false, false, false, false];
+
     expect(shouldSuggestPause(answers)).toBe(true);
   });
 

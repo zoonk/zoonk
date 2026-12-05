@@ -133,7 +133,9 @@ test("an exam whose candidates take two modules asks for both and saves them tog
   const biology = modules.getByRole("checkbox", { name: "Biología" });
   await biology.click();
   await modules.getByRole("checkbox", { name: "Química" }).click();
+
   await expect(modules.getByRole("checkbox", { name: "Derecho" })).toBeDisabled();
+
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
   await expect
@@ -192,6 +194,7 @@ test("an exam taken in one discipline asks which one with no way to put it off, 
   await page.goto(`/start/${goal.id}`);
 
   const disciplines = page.getByRole("radiogroup", { name: DISCIPLINE });
+
   await expect(disciplines.getByRole("radio")).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Decide later" })).toBeHidden();
 

@@ -167,12 +167,27 @@ extension View {
     frame(maxWidth: .infinity, alignment: .leading)
       .background {
         if isPicked {
-          RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-            .fill(.selectedTint)
-            .padding(-10)
+          RowHighlight(fill: .selectedTint)
         }
       }
       .modifier(HidesSeparators(isHidden: isPicked))
+  }
+}
+
+/// The current or picked row's fill, 10pt past its content, a row's own `DividedRows` padding
+/// (`paddedAsDividedRow()`) left out.
+private struct RowHighlight: View {
+  let fill: Color
+  var leadingIndent = 0.0
+
+  @Environment(\.dividedRowPadding) private var dividedRowPadding
+
+  var body: some View {
+    RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+      .fill(fill)
+      .padding(.vertical, dividedRowPadding)
+      .padding(-10)
+      .padding(.leading, -leadingIndent)
   }
 }
 
@@ -191,10 +206,7 @@ private struct CurrentRow: ViewModifier {
       .frame(maxWidth: .infinity, alignment: .leading)
       .background {
         if isCurrent {
-          RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-            .fill(.muted)
-            .padding(-10)
-            .padding(.leading, -rowIndent)
+          RowHighlight(fill: .muted, leadingIndent: rowIndent)
         }
       }
       .listRowSeparator(hidesCurrentSeparators || hidesRowSeparators ? .hidden : .automatic)

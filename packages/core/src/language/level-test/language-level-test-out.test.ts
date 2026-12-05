@@ -116,6 +116,7 @@ describe("a language level test-out", () => {
     ]);
 
     mockSession(user.id);
+
     await expect(getNextAvailableLevelTestOut(goal.id)).resolves.toBe("B2");
 
     await Promise.all(
@@ -316,6 +317,7 @@ describe("a language level test-out", () => {
 
     const seenSkills = new Set<"reading" | "listening">();
     await takeTest({ goalId: goal.id, seenSkills, view: started.test });
+
     expect(seenSkills).toStrictEqual(new Set(["reading", "listening"]));
 
     const input = { attemptId: started.test.attemptId, goalId: goal.id };

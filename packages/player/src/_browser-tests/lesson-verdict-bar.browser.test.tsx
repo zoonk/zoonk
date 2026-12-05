@@ -67,6 +67,7 @@ async function missWritten(props: Partial<Parameters<typeof renderLessonPlayer>[
     .fill(WRITTEN);
 
   await mainAction(/^Check/u).click();
+
   await expect.element(verdict().getByText("Almost there")).toBeVisible();
 
   return view;
@@ -125,6 +126,7 @@ describe("a check's verdict in the bottom bar", () => {
     await expect.element(verdict().getByText("cloud")).not.toBeInTheDocument();
 
     await mainAction(/^Try again/u).click();
+
     await expect.element(verdict()).not.toBeInTheDocument();
 
     await mainAction(/^Check/u).click();
@@ -153,6 +155,7 @@ describe("a check's verdict in the bottom bar", () => {
       await row.click();
 
       const sheet = page.getByRole("dialog", { name: "Explain" });
+
       await expect.element(sheet.getByText("1 of 2 key points")).toBeVisible();
       await expect.element(sheet.getByRole("button", { name: /^Continue/u })).toBeVisible();
 
@@ -168,6 +171,7 @@ describe("a check's verdict in the bottom bar", () => {
       ]);
 
       await sheet.getByRole("button", { name: "Previous screen" }).click();
+
       await expect.element(sheet).not.toBeInTheDocument();
       await expect.element(row).toHaveFocus();
 
@@ -189,6 +193,7 @@ describe("a check's verdict in the bottom bar", () => {
     await row.click();
 
     const panel = page.getByRole("region", { name: "Explain" });
+
     await expect.element(panel.getByText("1 of 2 key points")).toBeVisible();
     await expect.element(verdict().getByText("Almost there")).toBeVisible();
 
@@ -203,13 +208,16 @@ describe("a check's verdict in the bottom bar", () => {
     const { onExit } = await missWritten();
 
     await verdict().getByRole("button", { name: "Explain" }).click();
+
     await expect.element(page.getByRole("region", { name: "Explain" })).toBeVisible();
 
     await userEvent.keyboard("{Enter}");
+
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
     await expect.element(page.getByRole("region", { name: "Explain" })).not.toBeInTheDocument();
 
     await userEvent.keyboard("{Escape}");
+
     await expect.poll(() => onExit).toHaveBeenCalledOnce();
   });
 
@@ -233,6 +241,7 @@ describe("a check's verdict in the bottom bar", () => {
     await expect.element(mainAction(/^Continue/u)).toHaveFocus();
 
     await userEvent.keyboard("{Tab}");
+
     await expect.element(verdict().getByRole("button", { name: "Explain" })).toHaveFocus();
   });
 
@@ -242,6 +251,7 @@ describe("a check's verdict in the bottom bar", () => {
 
     await page.getByRole("radio", { name: WRONG_OPTION }).click();
     await mainAction(/^Check/u).click();
+
     await expect.element(verdict().getByText("Not quite")).toBeVisible();
     await expect.element(page.getByText("Again", { exact: true })).not.toBeInTheDocument();
 
@@ -311,12 +321,15 @@ describe("a check's verdict in the bottom bar", () => {
         await mainAction(/^Check/u).click();
 
         const fix = verdict().getByRole("insertion");
+
         await expect.element(fix).toMatchTextContent(/^cloud$/u);
 
         const line = verdict().element().querySelector("[data-slot='verdict-answer']");
+
         expect(line?.scrollHeight).toBeLessThanOrEqual(line?.clientHeight ?? 0);
 
         fix.element().scrollIntoView({ block: "nearest" });
+
         await expect.element(fix).toBeInViewport();
         await expect.element(mainAction(/^Continue/u)).toBeInViewport();
       });

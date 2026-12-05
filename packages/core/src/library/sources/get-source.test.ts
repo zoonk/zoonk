@@ -41,9 +41,11 @@ describe(getSource, () => {
     await expect(getSource({ sourceId: source.id })).resolves.toBeNull();
 
     mockSession(other.id);
+
     await expect(getSource({ sourceId: source.id })).resolves.toBeNull();
 
     mockSession(owner.id);
+
     await expect(getSource({ sourceId: source.id })).resolves.toMatchObject({ id: source.id });
   });
 
@@ -82,9 +84,11 @@ describe(listLearnerSources, () => {
     mockSession(user.id);
 
     const all = await listLearnerSources();
+
     expect(all?.map((link) => link.source.id)).toStrictEqual([newer.id, older.id]);
 
     const forGoal = await listLearnerSources({ goalId: goal.id });
+
     expect(forGoal?.map((link) => link.source.id)).toStrictEqual([newer.id]);
   });
 });

@@ -76,8 +76,11 @@ describe(changeOwnLevel, () => {
   it("refreshes the saved plan for a higher level even without adding foundations", async () => {
     const { goal, plan } = await setup();
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     await expect(change(goal.id, "advanced")).resolves.toMatchObject({ status: "ready" });
+
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
     expect(saved.summary).toMatchObject({ basis: { layoutInputVersion: saved.inputVersion } });
     expect(saved.inputsKey).not.toBe(before.inputsKey);
   });
@@ -244,7 +247,9 @@ describe(changeOwnLevel, () => {
     });
 
     const results = await Promise.all([change(goal.id, "basic"), change(goal.id, "basic")]);
+
     expect(results).toMatchObject([{ status: "ready" }, { status: "ready" }]);
+
     await change(goal.id, "basic");
 
     await expect(graphSkillIds(plan.id)).resolves.toStrictEqual([
@@ -293,6 +298,7 @@ describe(changeOwnLevel, () => {
     });
 
     const plan = await getGoalPlan(goal.id);
+
     expect(plan.status === "ready" && plan.plan.ownLevel).toBe("none");
   });
 
@@ -322,9 +328,11 @@ describe(changeOwnLevel, () => {
 
     const other = await userFixture();
     mockSession(other.id);
+
     await expect(change(goal.id, "basic")).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(null);
+
     await expect(change(goal.id, "basic")).resolves.toStrictEqual({ status: "unauthorized" });
   });
 
@@ -339,6 +347,7 @@ describe(changeOwnLevel, () => {
     });
 
     expect(saved.inputVersion).toBe(planBefore.inputVersion + 1);
+
     await change(goal.id, "advanced");
 
     await expect(

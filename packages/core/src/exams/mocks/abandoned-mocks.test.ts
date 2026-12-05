@@ -51,6 +51,7 @@ describe("a mock whose time ran out while the learner was away", () => {
     await startMock({ blockId, input: {} });
 
     const running = await answerRight({ blockId, count: 1 });
+
     expect(running.current?.questions.length).toBeGreaterThan(1);
 
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + 3 * MS_PER_DAY));

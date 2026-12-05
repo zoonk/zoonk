@@ -32,6 +32,7 @@ function question(basis?: { position: number; quote: string }) {
 async function answer(option: string, verdict: string) {
   await page.getByRole("radio", { name: option }).click();
   await page.getByRole("button", { name: /^Check/u }).click();
+
   await expect.element(page.getByRole("status").filter({ hasText: verdict })).toBeVisible();
 }
 
@@ -80,6 +81,7 @@ describe("lesson recap", () => {
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await answer(WRONG_OPTION, "Not quite");
+
     await expect.element(aside().getByText("A cloud, not a little ball")).toBeVisible();
     expect(markedText()).toBeNull();
 
@@ -87,6 +89,7 @@ describe("lesson recap", () => {
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await answer(WRONG_OPTION, "Not quite");
+
     await expect.element(aside().getByText("Where the cloud is densest")).toBeVisible();
     expect(markedText()).toBeNull();
   });
@@ -153,14 +156,18 @@ describe("lesson recap", () => {
       expect(phoneRecapTitle()).toBeNull();
 
       await recap.click();
+
       await expect.element(recap).toHaveAttribute("aria-expanded", "true");
       await expect.poll(phoneRecapTitle).toBe("A cloud, not a little ball");
 
       await answer(WRONG_OPTION, "Not quite");
+
       await expect.element(recap).not.toBeInTheDocument();
+
       await page.getByRole("button", { name: "Explain" }).click();
 
       const explain = page.getByRole("dialog", { name: "Explain" });
+
       await expect.element(explain.getByText("From the lesson")).toBeVisible();
       await expect.element(explain.getByText("A cloud, not a little ball")).toBeVisible();
 

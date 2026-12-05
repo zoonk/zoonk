@@ -68,11 +68,14 @@ describe("listening recording preparation", () => {
 
     await Promise.all(segments.slice(0, -1).map((segment) => storeListeningPart(segment)));
     vi.mocked(voiceListeningPart).mockRejectedValueOnce(new Error("Speech unavailable"));
+
     await expect(storeListeningPart(final)).rejects.toThrow("Speech unavailable");
 
     const publication = { reuseKey: first.reuseKey, setId: set.id };
+
     await expect(publishListeningRecording(publication)).rejects.toThrow();
     expect(joinListeningParts).not.toHaveBeenCalled();
+
     vi.mocked(voiceListeningPart).mockClear();
     const second = await prepare(set.id);
 
@@ -113,6 +116,7 @@ describe("listening recording preparation", () => {
     }
 
     vi.mocked(put).mockRejectedValueOnce(new Error("Upload unavailable"));
+
     await expect(publishListeningRecording(publication)).rejects.toThrow("Upload unavailable");
     await expect(publishListeningRecording(publication)).resolves.toBe(true);
 
@@ -131,6 +135,7 @@ describe("listening recording preparation", () => {
     });
 
     const twin = await listeningSetFixture({ content });
+
     await expect(prepareListeningRecording(twin.id)).resolves.toStrictEqual({ status: "ready" });
 
     await expect(
@@ -160,6 +165,7 @@ describe("listening recording preparation", () => {
     });
 
     const publication = { reuseKey: plan.reuseKey, setId: set.id };
+
     await expect(publishListeningRecording(publication)).rejects.toThrow("Listening set changed");
     await expect(publishListeningRecording(publication)).resolves.toBe(false);
 
@@ -170,6 +176,7 @@ describe("listening recording preparation", () => {
 
   it("skips a non-recording", async () => {
     const set = await listeningSetFixture({ content: { text: "A passage" }, kind: "text" });
+
     await expect(prepareListeningRecording(set.id)).resolves.toStrictEqual({ status: "missing" });
     expect(voiceListeningPart).not.toHaveBeenCalled();
   });

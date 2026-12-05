@@ -45,6 +45,7 @@ test.describe("Speech clips API", () => {
     });
 
     expect(response.status()).toBe(401);
+
     await apiContext.dispose();
   });
 
@@ -80,6 +81,7 @@ test.describe("Speech clips API", () => {
     expect(new URL(body.url).pathname).toBe(`/v1/files/${filePath}`);
 
     await expect(shared.json()).resolves.not.toMatchObject({ id: clip.id });
+
     await apiContext.dispose();
   });
 
@@ -92,8 +94,10 @@ test.describe("Speech clips API", () => {
     const text = `${uniqueSentence()} `.repeat(20);
     const clip = await storedClip({ language: "it", text });
     const response = await apiContext.post("/v1/speech-clips", { data: { language: "it", text } });
+
     expect(response.status()).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ id: clip.id, url: clip.url });
+
     await apiContext.dispose();
   });
 

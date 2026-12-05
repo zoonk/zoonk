@@ -376,9 +376,13 @@ async function openUnitCall({ learner, page }: { learner: Learner; page: Page })
   await page.getByRole("button", { name: "Practice a conversation" }).click();
   const dialog = page.getByRole("dialog", { name: "Practice a conversation" });
   await dialog.getByText("1 min", { exact: true }).click();
+
   await expect(dialog.getByRole("radio", { exact: true, name: "1 min" })).toBeChecked();
+
   await dialog.getByRole("button", { name: "Continue" }).click();
+
   await expect(page).toHaveURL(/\/conversation\/[\da-f-]{36}$/u);
+
   const id = new URL(page.url()).pathname.split("/").at(-1);
 
   if (!id) {
@@ -398,9 +402,12 @@ async function leaveAndReturn({
   page: Page;
 }) {
   await page.goBack();
+
   await expect(page).toHaveURL(new RegExp(`/content/units/${learner.renting.id}$`, "u"));
   await expect(page.getByRole("button", { name: "Practice a conversation" })).toBeVisible();
+
   await page.goForward();
+
   await expect(page).toHaveURL(new RegExp(`/conversation/${callId}$`, "u"));
 }
 
@@ -417,12 +424,18 @@ test.describe("Live call server states", () => {
       const callId = await openUnitCall({ learner, page });
       const actions = observeActions({ conversationId: callId, page });
       await page.getByRole("button", { name: "Call Linda" }).click();
+
       await expect.poll(() => microphoneSnapshot(page)).toMatchObject({ pending: 1 });
+
       const token = getString(await microphoneSnapshot(page), "token");
+
       expect(token).toBeTruthy();
+
       await leaveAndReturn({ callId, learner, page });
+
       await expect(page.getByRole("button", { name: "Call Linda" })).toBeEnabled();
       expect(getString(await microphoneSnapshot(page), "token")).toBe(token);
+
       await releaseMicrophone(page);
 
       await expect
@@ -466,7 +479,9 @@ test.describe("Live call server states", () => {
         .toBe(true);
 
       await leaveAndReturn({ callId, learner, page });
+
       await expect(callAlert(page)).toContainText("The call didn't connect");
+
       await closeBehavior({ mode: "confirm", request, sessionId: original.providerSessionId });
 
       await expect
@@ -474,6 +489,7 @@ test.describe("Live call server states", () => {
         .toMatchObject({ providerSessionId: null, state: "ended" });
 
       const cancelled = await connectionFor(callId);
+
       expect(actions.end).toContain(cancelled.id);
       expect(actions.sdp).toHaveLength(0);
       expect(actions.complete).toHaveLength(0);
@@ -553,10 +569,13 @@ test.describe("Live call server states", () => {
       const transcript = page.getByRole("log", { name: "Conversation" });
       await page.getByRole("textbox", { name: "Type your reply" }).fill("Is it still free?");
       await page.getByRole("button", { exact: true, name: "Send" }).click();
+
       await expect(transcript.getByText(CHARACTER_REPLY)).toBeVisible();
 
       await peer.drop();
+
       await expect(page.getByText("The call dropped")).toBeVisible();
+
       await page.getByRole("button", { name: "Call again" }).click();
 
       await expect(transcript.getByText("Is it still free?")).toBeVisible();
@@ -575,9 +594,11 @@ test.describe("Live call server states", () => {
       ]);
 
       const reconnected = await connectionFor(call.id);
+
       expect(reconnected.continuesCall).toBe(true);
 
       await page.getByRole("button", { exact: true, name: "End" }).click();
+
       await expect.poll(() => actions.complete.length).toBe(1);
 
       expect(actions.complete[0]).toStrictEqual({
@@ -612,11 +633,13 @@ test.describe("Live call server states", () => {
 
       await peer.drop();
       const dropped = page.getByText("The call dropped");
+
       await expect(dropped).toBeVisible();
 
       // The first reconnect can't connect.
       await page.route("**/live-session/**", (route) => route.fulfill({ status: 503 }));
       await page.getByRole("button", { name: "Call again" }).click();
+
       await expect(dropped).toBeVisible();
 
       // The learner ends the call while the second still rings, its reservation still on its way:
@@ -642,6 +665,7 @@ test.describe("Live call server states", () => {
         .toMatchObject({ status: "completed" });
 
       const latest = await connectionFor(call.id);
+
       await expect(page.getByText("Calling Linda…")).toBeHidden();
       expect(actions.reserve).toHaveLength(3);
       expect(actions.sdp).toHaveLength(2);
@@ -682,9 +706,11 @@ test.describe("Live call server states", () => {
       await page.getByRole("textbox", { name: "Type your reply" }).fill("Is it still free?");
       await page.getByRole("button", { exact: true, name: "Send" }).click();
       const transcript = page.getByRole("log", { name: "Conversation" });
+
       await expect(transcript.getByText(CHARACTER_REPLY)).toBeVisible();
 
       await peer.drop();
+
       await expect(page.getByText("The call dropped")).toBeVisible();
 
       await page.evaluate(() => {
@@ -695,16 +721,21 @@ test.describe("Live call server states", () => {
       });
 
       await page.getByRole("button", { name: "Call again" }).click();
+
       await expect(page.getByText("Your microphone is off")).toBeVisible();
       await expect(page.getByText("The call dropped")).toBeHidden();
       await expect(page.getByRole("button", { name: "End call" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+
       await page.getByRole("button", { name: "Type instead" }).click();
 
       await expect(transcript.getByText(CHARACTER_RESUME)).toBeVisible();
       await expect(transcript.getByText("Is it still free?")).toBeVisible();
+
       await page.getByRole("button", { exact: true, name: "End" }).click();
+
       await expect.poll(() => actions.complete.length).toBe(1);
+
       const typed = await connectionFor(call.id);
 
       expect(actions.complete[0]).toStrictEqual({
@@ -737,6 +768,7 @@ test.describe("Live call server states", () => {
       const first = await connectionFor(call.id);
 
       await peer.drop();
+
       await expect(page.getByText("The call dropped")).toBeVisible();
 
       // The call's talk window ran out while it was down, and today's call time is used up.
@@ -756,10 +788,13 @@ test.describe("Live call server states", () => {
       });
 
       await page.getByRole("button", { name: "Call again" }).click();
+
       await expect(page.getByText("No more calls today")).toBeVisible();
       await expect(page.getByText("The call dropped")).toBeHidden();
       await expect(page.getByRole("button", { name: "Call again" })).toBeHidden();
+
       await page.getByRole("button", { name: "End call" }).click();
+
       await expect.poll(() => actions.complete.length).toBe(1);
 
       expect(actions.complete[0]).toStrictEqual({
@@ -792,6 +827,7 @@ test.describe("Live call server states", () => {
       await page.getByRole("button", { name: "Call Linda" }).click();
 
       const tryAgain = page.getByRole("button", { exact: true, name: "Try again" });
+
       await expect(page.getByText("You've used your call time")).toBeVisible();
       await expect(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
       await expect(tryAgain).toBeHidden();
@@ -800,6 +836,7 @@ test.describe("Live call server states", () => {
       await expect(page.getByRole("link", { name: "Subscribe" })).toBeHidden();
       await expect(page.getByText("You can try again now.")).toBeVisible();
       await expect(page.getByText("You've used your call time")).toBeHidden();
+
       await tryAgain.click();
       await expectLive(page);
     } finally {
@@ -828,6 +865,7 @@ test.describe("Live call server states", () => {
       await page.getByRole("button", { name: "Call Linda" }).click();
 
       const tryAgain = page.getByRole("button", { exact: true, name: "Try again" });
+
       await expect(tryAgain).toBeVisible({ timeout: 30_000 });
 
       // Today's call time runs out on another device while this screen waits.
@@ -839,6 +877,7 @@ test.describe("Live call server states", () => {
       });
 
       await tryAgain.click();
+
       await expect(page.getByText("No more calls today")).toBeVisible();
       await expect(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
       await expect(tryAgain).toBeHidden();

@@ -227,6 +227,7 @@ describe(createItems, () => {
     ]);
 
     await createItems(input);
+
     await expect(prisma.item.count({ where: { runId: provenance.runId } })).resolves.toBe(2);
   });
 
@@ -333,6 +334,7 @@ describe(createItems, () => {
     expect(sceneSpy).not.toHaveBeenCalled();
     expect(drawSpy).not.toHaveBeenCalled();
     expect(put).not.toHaveBeenCalled();
+
     vi.unstubAllEnvs();
   });
 
@@ -436,7 +438,9 @@ describe(createItems, () => {
     ]);
 
     expect(created).toHaveLength(1);
+
     const stored = await prisma.item.findMany({ where: { skillId: skill.id } });
+
     expect(stored).toHaveLength(1);
 
     expect(stored[0]?.content).toMatchObject({

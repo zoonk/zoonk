@@ -184,10 +184,13 @@ describe(saveExplanationLesson, () => {
 
       expect(outline.created).toBe(true);
       expect(outline.lesson.contentStatus).toBe("pending");
+
       await expectMarks(1);
 
       const saved = await saveMarketExplanation({ ownerId: null, skillId: skill.id });
+
       expect(saved).toStrictEqual({ lessonId: outline.lesson.id, status: "saved" });
+
       await expectMarks(2);
 
       await expect(
@@ -327,6 +330,7 @@ describe(linkExplanationToGoal, () => {
     });
 
     await expect(loadExplainGoal(goal.id)).resolves.toMatchObject({ answered: true });
+
     mockSession(user.id);
 
     const result = await getExplanation({ goalId: goal.id });
@@ -382,7 +386,9 @@ describe(linkGoFurtherCourse, () => {
     const planBefore = await readPlan();
 
     await linkGoFurtherCourse({ courseId: first.id, goalId: goal.id, lessonId: saved.lessonId });
+
     await expect(readPlan()).resolves.toMatchObject({ inputVersion: planBefore.inputVersion + 1 });
+
     await linkGoFurtherCourse({ courseId: second.id, goalId: goal.id, lessonId: saved.lessonId });
 
     await expect(getExplanation({ goalId: goal.id })).resolves.toMatchObject({

@@ -258,10 +258,12 @@ describe(fundMocks, () => {
     });
 
     const saved = later.funding[0]?.contributions ?? [];
+
     expect(saved.filter((given) => given.date < "2020-10-05")).toStrictEqual(pastWeek);
 
     const setAside = pastWeek.reduce((sum, given) => sum + given.minutes, 0);
     const future = saved.filter((given) => given.date >= "2020-10-05");
+
     expect(future.reduce((sum, given) => sum + given.minutes, 0)).toBeCloseTo(105 - setAside);
   });
 
@@ -548,6 +550,7 @@ describe(getFundedMinutes, () => {
 
   it("gives a fully funded mock's day its whole time", () => {
     const given = Array.from({ length: 14 }, () => 135 / 14);
+
     expect(getFundedMinutes({ base: 30, date, funding: funding(given) })).toBe(165);
   });
 

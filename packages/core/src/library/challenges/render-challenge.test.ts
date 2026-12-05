@@ -8,6 +8,7 @@ describe("challenge review rendering", () => {
   it("lists every route using the same graph the learner walks", () => {
     const content = challengeCaseFixture();
     const paths = listChallengePaths(content);
+
     expect(paths.length).toBeGreaterThan(1);
 
     for (const path of paths) {
@@ -20,6 +21,7 @@ describe("challenge review rendering", () => {
     }
 
     const rendered = renderChallengeMap({ ...content, summary: ["Check the evidence."] });
+
     expect(rendered.pathCount).toBe(paths.length);
     expect(rendered.text.match(/## Decision /gu)).toHaveLength(content.nodes.length);
     expect(rendered.text).toContain("Check the evidence.");
@@ -188,6 +190,7 @@ describe("challenge review rendering", () => {
     };
 
     const rendered = renderChallengeMap({ ...content, summary: [] });
+
     expect(rendered.text).toContain("evidence 50");
     expect(rendered.text).not.toContain("evidence 90");
   });

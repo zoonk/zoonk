@@ -159,6 +159,7 @@ describe("alphabet intro", () => {
       ]);
 
       await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "skipped" });
+
       await runOwedSettlements(user.id);
 
       const settled = await prisma.studySession.findUniqueOrThrow({
@@ -182,6 +183,7 @@ describe("alphabet intro", () => {
     await expect(unitsAlphabet(goal.id)).resolves.toMatchObject({ pending: false });
 
     const { lessonIds } = await todayLessonIds(goal.id);
+
     expect(lessonIds).not.toContain(alphabet.id);
   });
 
@@ -204,9 +206,11 @@ describe("alphabet intro", () => {
     ]);
 
     mockSession(english.user.id);
+
     await expect(unitsAlphabet(english.goal.id)).resolves.toBeNull();
 
     mockSession(korean.user.id);
+
     await expect(unitsAlphabet(korean.goal.id)).resolves.toBeNull();
   });
 
@@ -220,9 +224,11 @@ describe("alphabet intro", () => {
     const topic = await goalFixture({ userId: english.user.id });
 
     mockSession(null);
+
     await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
 
     mockSession(other.id);
+
     await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(english.user.id);

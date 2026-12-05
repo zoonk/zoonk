@@ -215,6 +215,7 @@ describe(reviseOnboardingDraft, () => {
     ).rejects.toSatisfy(isInputRangeError);
 
     const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
   });
 
@@ -234,9 +235,11 @@ describe(reviseOnboardingDraft, () => {
     );
 
     const earliest = { params: { bound: "earliest", limit: tomorrow } };
+
     expect(refusals).toMatchObject([[earliest], [earliest]]);
 
     const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
 
     const card = readCard(
@@ -292,6 +295,7 @@ describe(reviseOnboardingDraft, () => {
     expect(result.status).toBe("invalid");
 
     const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
   });
 

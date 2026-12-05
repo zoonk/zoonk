@@ -239,6 +239,7 @@ test.describe("Study sessions API", () => {
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual(responses.map(() => 401));
+
     await api.dispose();
   });
 
@@ -306,6 +307,7 @@ test.describe("Study sessions API", () => {
       });
 
     const oversized = await submit(Array.from({ length: MAX_MATCH_MISSES + 1 }, () => miss));
+
     expect(oversized.status()).toBe(400);
 
     const feedback = await readBody({
@@ -314,6 +316,7 @@ test.describe("Study sessions API", () => {
     });
 
     expect(feedback).toMatchObject({ isCorrect: false, savedToNotebook: true });
+
     await submit([miss]);
 
     await expect(
@@ -323,6 +326,7 @@ test.describe("Study sessions API", () => {
     ]);
 
     const mistake = await prisma.mistake.findFirstOrThrow({ where: { itemId: item.id, userId } });
+
     expect(mistake.snapshot).toMatchObject({ answer: "Mars → Satellite" });
 
     await prisma.mistake.update({
@@ -395,6 +399,7 @@ test.describe("Study sessions API", () => {
     await api.post(`${learnPath}/starts`, { data: {} });
 
     const early = await api.post(`${learnPath}/completions`, { data: {} });
+
     expect(early.status()).toBe(409);
     expect(await early.json()).toMatchObject({ error: { code: "LESSON_NOT_FINISHED" } });
 
@@ -525,6 +530,7 @@ test.describe("Study sessions API", () => {
     });
 
     const stopped = await api.post(`/v1/study-sessions/${day.id}/stops`, { data: {} });
+
     expect(stopped.ok()).toBe(true);
 
     const continueDay = () =>
@@ -801,6 +807,7 @@ test.describe("Study sessions API", () => {
     ).resolves.toMatchObject({ status: "skipped" });
 
     await expect(prisma.usageRecord.count({ where: { userId } })).resolves.toBe(0);
+
     await api.dispose();
   });
 
@@ -872,6 +879,7 @@ test.describe("Study sessions API", () => {
     expect(listed.ceremony?.id).toBe(milestone.id);
 
     const viewed = await api.post(`/v1/me/milestones/${milestone.id}/views`);
+
     expect(viewed.status()).toBe(200);
 
     const stranger = await userFixture();

@@ -28,7 +28,9 @@ async function selectedCheckpointFixture() {
   }
 
   const checkpoint = result.plan.phases[0]?.checkpoint;
+
   expect(checkpoint).toBeNull();
+
   return { ...fixture, checkpoint, view: result.plan };
 }
 

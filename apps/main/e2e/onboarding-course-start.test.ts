@@ -97,6 +97,7 @@ async function startFromHero(
 
 async function readGoalId(page: Page): Promise<string> {
   await expect(page).toHaveURL(GOAL_URL);
+
   return GOAL_URL.exec(new URL(page.url()).pathname)?.groups?.goalId ?? "";
 }
 
@@ -108,15 +109,19 @@ test.describe("Starting a course from its page", () => {
 
     await page.goto(coursePath);
     await startFromHero(page, { name: course.title });
+
     await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}\\?minutes=15$`, "u"));
 
     const level = "How much do you already know?";
+
     await expect(page.getByRole("heading", { level: 1, name: level })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "I want to" })).toBeHidden();
     await expect(page.getByRole("heading", { name: "Here's what we understood" })).toBeHidden();
 
     await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
+
     const session = await page.request.get("/api/auth/get-session");
+
     await expect(session.json()).resolves.toBeNull();
 
     await startCourseWithLevel(page);
@@ -128,12 +133,16 @@ test.describe("Starting a course from its page", () => {
 
     const beforeLeaving = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
     await page.goto("/");
+
     await expect(page).toHaveURL(/\/today$/u);
+
     const resume = page.getByRole("link", { name: /^Continue\b/u });
+
     await expect(resume).toHaveAttribute("href", `/start/${goalId}`);
     await expect(prisma.studySession.count({ where: { goalId } })).resolves.toBe(0);
 
     await resume.click();
+
     await expect(page).toHaveURL(new RegExp(`/start/${goalId}$`, "u"));
 
     await expect(
@@ -151,9 +160,12 @@ test.describe("Starting a course from its page", () => {
     const targetDate = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
     await page.getByLabel("Date", { exact: true }).fill(targetDate);
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
     await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+
     await page.getByRole("button", { exact: true, name: "More" }).click();
     await page.getByRole("menuitem", { name: "Skip all" }).click();
+
     await expect(page.getByRole("heading", { name: "Choose your buddy" })).toBeVisible();
 
     await expect(page.getByRole("heading", { name: level })).toBeHidden();
@@ -185,9 +197,11 @@ test.describe("Starting a course from its page", () => {
     const note = "Start free, no account needed.";
 
     await page.goto(href);
+
     await expect(page.getByText(note, { exact: true })).toBeVisible();
 
     await userWithoutProgress.goto(href);
+
     await expect(userWithoutProgress.getByText(note, { exact: true })).toBeHidden();
     await expect(userWithoutProgress.locator("[data-slot=bottom-bar-note] > *")).toHaveCount(0);
   });
@@ -266,6 +280,7 @@ test.describe("Starting a course from its page", () => {
     });
 
     await expect(gate).toBeHidden();
+
     await startCourseWithLevel(page);
     await readGoalId(page);
   });
@@ -277,6 +292,7 @@ test.describe("Starting a course from its page", () => {
 
     await page.goto(coursePath);
     await startFromHero(page, { name: course.title });
+
     await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}\\?minutes=15$`, "u"));
 
     const followed = await holdActionAnswer(page, `/start/course/${course.id}*`, {
@@ -284,6 +300,7 @@ test.describe("Starting a course from its page", () => {
       start: () => startCourseWithLevel(page),
       whileHeld: async () => {
         await page.goBack();
+
         await expect(page).toHaveURL((url) => url.pathname === coursePath);
       },
     });
@@ -352,8 +369,11 @@ test.describe("Starting a course in another language", () => {
 
     await page.goto(coursePath);
     const resume = page.getByRole("link", { name: "Continue your plan" }).first();
+
     await expect(resume).toHaveAttribute("href", `/start/${goalId}`);
+
     await page.goto(`/pt/start/course/${course.id}?minutes=15`);
+
     await expect(page).toHaveURL((url) => url.pathname === `/pt/start/${goalId}`);
   });
 });

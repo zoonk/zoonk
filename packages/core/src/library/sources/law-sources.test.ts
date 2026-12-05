@@ -50,6 +50,7 @@ describe(readLawLookup, () => {
     await expect(readLawLookup(law)).resolves.toBeNull();
 
     await recordLawLookup({ law, sourceId: null });
+
     await expect(readLawLookup(law)).resolves.toStrictEqual({ sourceId: null });
 
     await recordLawLookup({
@@ -154,9 +155,11 @@ describe(isLawSource, () => {
     const law = await storedLaw({ host: "www2.camara.leg.br", word });
 
     mockDecision(law.id);
+
     await expect(isLawSource({ law: lawRequest(word), sourceId: law.id })).resolves.toBe(true);
 
     mockDecision(null);
+
     await expect(isLawSource({ law: lawRequest(word), sourceId: law.id })).resolves.toBe(false);
   });
 });
