@@ -27,6 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.runner.MockRun
@@ -130,6 +131,7 @@ internal fun MockResult(
             secondary?.let { OutlinedButton(onClick = onContinue) { Text(it) } }
             MainAction(practice, navigator, onContinue, main)
         },
+        openingSound = SoundCue.Done,
         opening = { page ->
             val review = rememberReviewPlace()
             // Above the steps, so paging away from the score and back keeps the areas the learner opened.

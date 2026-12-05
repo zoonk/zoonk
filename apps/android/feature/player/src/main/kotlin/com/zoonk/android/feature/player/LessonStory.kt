@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.model.PlayableLesson
@@ -79,7 +80,6 @@ internal fun LessonStory(
             navigate = exits::open,
             goalId = goalId,
             testedOut = testedOut,
-            openingSound = false,
             headerActions = menu,
             queue = queue,
             extra = offer,
@@ -112,7 +112,6 @@ internal fun LessonStory(
         navigate = exits::open,
         goalId = goalId,
         testedOut = testedOut,
-        openingSound = false,
         headerActions = menu,
         ending =
             if (hasEnd) {
@@ -252,6 +251,7 @@ internal fun OwnEndStory(
         onClose = exits::close,
         navigate = exits::open,
         lastActions = { main -> Button(onClick = end.done, modifier = main) { Text(stringResource(R.string.player_done)) } },
+        openingSound = SoundCue.Done,
         opening = { page ->
             TaskScaffold(
                 onClose = exits::close,
