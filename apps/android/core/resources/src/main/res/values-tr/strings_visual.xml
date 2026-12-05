@@ -6,6 +6,7 @@
   "visual_chart_summary": "3d9ba3cd91d01199fbed0340d7ded29ce7f34ad4aadb685b0784f529a2e56e3c",
   "visual_plot_horizontal_axis": "b52dd00fbead4287123fd50d4b14a40872f115fbd4bb0577d76163a52509839f",
   "visual_plot_point": "f77348ac5d9de99d7fdd59f6adfc03716fd1c9c2378192b305aa81cfbe8dc57d",
+  "visual_plot_reference_lines": "318fe6e21f5a8a24ad3cb89cf4fba981220fcad69414a81edd3ed3712889d752",
   "visual_plot_vertical_axis": "e2d40eda6bba290f399754269a616b7a5057b979ec17c72704293fe9b22129f2",
   "visual_source": "85f8d7e2dbce6ae1b4fba5884005f150d346820e404adc510a3bd0233566b806"
 }
@@ -22,4 +23,5 @@
     <string name="visual_plot_vertical_axis">Dikey eksen: %1$s, %2$s ile %3$s arasında</string>
     <!-- One point of a plot read aloud: the horizontal axis's name (%1$s) and the point's value on it (%2$s), then the vertical axis's name (%3$s) and its value there (%4$s). -->
     <string name="visual_plot_point">%1$s %2$s, %3$s %4$s</string>
+    <string name="visual_plot_reference_lines">Referans çizgileri</string>
 </resources>

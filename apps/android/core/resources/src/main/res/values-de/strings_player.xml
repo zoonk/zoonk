@@ -97,7 +97,7 @@
   "player_lesson_not_saved": "f21dc1a4c4c71bc082ed16f72edc4ff79b9f9ba1eb709c0ea011bfc16a01681d",
   "player_lesson_of": "fe70475c2e119fa632dc56cad8fb9c65b09af2e3a5b969e9ac08dc41916015af",
   "player_lesson_ready": "1d4a91d733457668e22a8a19030e6fb9deac204a7a7d19978bad26a7a39479f0",
-  "player_listen": "7a797408f10f7db925cf55836a89b1844f9663758f6a04d19378c20112163cb1",
+  "player_listen": "eda7126346efd678cce79bafc915436e3fd7ff47f1986917fdb5707453012270",
   "player_next_lesson": "a686aba05df320bb7261ba0442876fb13bfc67e3135c6866dbc7ad540ec5318f",
   "player_next_step_failed": "e78d09a4c5149441b066530580a8a00b12371814267c9d1e56519c69f542d9a2",
   "player_not_found_description": "6d9f5d454b42f880edb0c0cd74bd29db2d849c9b2cc6c13bcd61b609f9b918de",
@@ -150,6 +150,7 @@
   "player_start_the_lesson": "6128d9f5111103aa777edc13a8a308ce1526d01b917dabf1ec865008b09c0455",
   "player_start_this_challenge": "f4f8e6a2ba9a61a1e907a9ad9fbd0d93b273c19e95080d8a1de6f5338ce42006",
   "player_start_this_lesson": "3849ef323c3843a7ba47d90f302b1653709cb5352fef16cfcb2868e1e0b75929",
+  "player_stated": "5ccbb504e59f2fc1de6aa96533cd785c73a0e8d864b3cab758ce77ca2fef651e",
   "player_stop_failed": "828b44860cd68e520d332e2a71ddcf159beebcb8d3d94b495c25de8fba4faedc",
   "player_summary": "c9948aea0fc2f66f20c56d44f9f820d3eedf155673b2cf098077f293e08cad9c",
   "player_summary_ideas": "107b97c9f1cb79aefb3f136599e3fafa88dea703f9844cfcabaed4c2ee610a3b",
@@ -161,11 +162,11 @@
   "player_unsupported_description": "45f8ef13560e149180e88a279a5ce88e0add32bce4742c26ba9696404b93cec8",
   "player_unsupported_title": "0ba837158046ba63c68e09042c2ad455c9741833957b0b38b94bff7cd1ef3fe9",
   "player_update_app": "892ecb243f1160d9dff2bbb945915cd4fff74155a83e67eb87cb66db56e5c877",
-  "player_verdict_almost": "998ad7e176ee97c8f2ce2ee289800811bed33b34c66b1f8921633a99c148a2ea",
+  "player_verdict_almost": "3be27de0e2139f749e1380f1a8c67b5fd06357ed36b6f5237ee06e051004ac10",
   "player_verdict_correct": "cba29979f802f9f987512f442f0e46af173e1094c0d00ffb95368c9a4db4b97e",
   "player_verdict_guess": "bd72a22a62a938aeac56f3356e6cc06a9f5807bd3cd22b18a14f38df697fa95b",
   "player_verdict_guess_right": "0f5f27766303d1c315cd81dd35f4cfcf8da3cadf033fe9d54f03f047cba940a1",
-  "player_verdict_incorrect": "d4378beb61bf139e00d078cc3563e845c83f579a2f0ac3f1dbaac1b6a0de4ef5",
+  "player_verdict_incorrect": "68ec969a6f0d61fe4b959fb8a943ffc53df74335ae53ee5285bd1ffdab55afb8",
   "player_verdict_sample_answer": "9e22c28bbf0d30d7222331852baecf109b18cf12eb2e8625e074bd755181baf6",
   "player_verdict_typo": "9890f855cbece04562edec9a3370d4f3ff679d540ef6f8b3c4003390a224fd6f",
   "player_verdict_unchecked": "258d7411fcafce0e337ca5cc837c527f97497eaee64ecb7610868eab54032f1b",
@@ -261,6 +262,7 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">%1$s von %2$s Kernpunkt</item>
         <item quantity="other">%1$s von %2$s Kernpunkten</item>
     </plurals>
+    <string name="player_stated">Genannt:</string>
     <string name="player_correction_yours">Deine Antwort</string>
     <string name="player_correction_right">Richtige Antwort</string>
     <string name="player_comes_back_at_end">Diese Frage kommt am Ende der Lektion wieder</string>

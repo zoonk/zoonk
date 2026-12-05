@@ -11,6 +11,7 @@
   "practice_finish_now": "0455693431e5cf8fb94726c040ca32ff17f5d8f5363eefb968d496218dc35ffb",
   "practice_finish_ready_detail": "eb35825e1ab3006ffcb954068e7ea7f7d89e21927a285f7cef621c9dbdf621f6",
   "practice_finish_ready_title": "c44237c90e21ae8ee657cd224238d8fd0ff6675b9ac8ec5d78b74215d66ee5b7",
+  "practice_leave_saved": "6611c4014ad677f3b9ac599503de5a9a359f55e1b5b67d3695a4a6b188b9ae90",
   "practice_net": "773e400b823978fdded4ac71e7ad4c2fcbc2ff93a11178bb6ed7c7fb25652b61",
   "practice_net_hint": "8085f0e6b68879fd4654f669a428dcdb044551b897c4014f363478ffb0c0e1fd",
   "practice_net_right": "e813ce58a66a6446aea5559704f3cd7829c4193ee096e9226bb7be6cc821e8dc",
@@ -30,6 +31,7 @@
     <string name="practice_check">Vérifier</string>
     <string name="practice_continue">Continuer</string>
     <string name="practice_finish">Terminer</string>
+    <string name="practice_leave_saved">Quitter. Tes réponses sont enregistrées.</string>
     <string name="practice_next">Suivant</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Terminer avec ces réponses</string>

@@ -11,6 +11,7 @@
   "practice_finish_now": "37f0543f72b19494b0354e1f0ffe269efb431049e801f51166827d90754606c4",
   "practice_finish_ready_detail": "6b52f3f89ce6a8e08449143523d496d83cc653ecc727286fe19add988f039886",
   "practice_finish_ready_title": "26fd11375173637c0a4b8aa22008bbd8f12170f78568f382f3ef51244a77ca36",
+  "practice_leave_saved": "7a1385b0981fe4d4fed9aaa2aa53653e2831f94d6aa0a4a3078e30bf02a4eea5",
   "practice_net": "d67a2f1eea561b8b34447743eeb4c828115aedea1c60e1d629c562c836605541",
   "practice_net_hint": "a65bb8d2567e4af2622be4ac9ee013135dee4a53a131a8bbfd7776fc38e19c05",
   "practice_net_right": "7e2d3adf9f56b7868716d384d60eccea48c067249e5de90cfe903d7185b0ed12",
@@ -30,6 +31,7 @@
     <string name="practice_check">Kontrol et</string>
     <string name="practice_continue">Devam et</string>
     <string name="practice_finish">Bitir</string>
+    <string name="practice_leave_saved">Çık. Cevapların kaydedildi.</string>
     <string name="practice_next">Devam et</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Bu cevaplarla bitir</string>

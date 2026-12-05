@@ -6,6 +6,7 @@
   "visual_chart_summary": "a31f1c8eee7abcbe41933c69748a4893be3074b88ae67e3dbbf31f71e1ef22fd",
   "visual_plot_horizontal_axis": "79b3054f9dc1376ccb9ac7944e8b2cd0b77831d0e9835f1025b0c9763f0006c6",
   "visual_plot_point": "86a9c32de32478da7acfb032204b7d5b445c70dc46897ac0bb20c627171f9fd7",
+  "visual_plot_reference_lines": "15a3e6c432fcc72f97b6d46868ea80ef8cdbe640c820fd5c10851a819fd15afc",
   "visual_plot_vertical_axis": "533e69ea667e33951abe5e52dbdf051531c6d49e54dff4e382db5bce61999be9",
   "visual_source": "9869ec29cb3112ff52ef03951197ffc0f77067f5c9d618528b90ef9a36ec024c"
 }
@@ -22,4 +23,5 @@
     <string name="visual_plot_vertical_axis">세로축: %1$s, %2$s부터 %3$s까지</string>
     <!-- One point of a plot read aloud: the horizontal axis's name (%1$s) and the point's value on it (%2$s), then the vertical axis's name (%3$s) and its value there (%4$s). -->
     <string name="visual_plot_point">%1$s %2$s, %3$s %4$s</string>
+    <string name="visual_plot_reference_lines">기준선</string>
 </resources>

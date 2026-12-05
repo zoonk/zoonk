@@ -13,10 +13,16 @@
   "audio_microphone_unavailable": "c56ebf2395a40bf02bb283806af1c5a073cbc1be26439fff5936474eba7ea9fc",
   "audio_missed_start": "2ba44c3a1a841e93e8d7e5adae2699902a168f9e8963a02c6a994a3a0568578c",
   "audio_no_speech": "f80a543348f9749c667047c72ed05ae1c1298f8d1952d8de44d11e9df887a887",
+  "audio_not_counted": "84b30fa99dca0d4eda2d0550b7f88e238440931d8028f5215b47168633fdca6a",
   "audio_open_settings": "faa9ebb2a645f11f29ebbbeb0157e1a089f28264e5b1fd8124ae24aa788e9761",
   "audio_record": "693b387c4398cce4334373939e42ca9fbac2522d6bc88237da4c5f5ab04568d4",
   "audio_record_stop": "41d858f4fb46369b514886843f1ed6d01ea678cf59c01a8801ff677e1f4c08a0",
+  "audio_recording_ask": "ad0f462ee21a616357e73c1bf533d16b3ed4407f4fca93729886090b4ca6428b",
+  "audio_recording_sent": "121af00eaaa4786b730be80332fba64f1b98ed5af5aa9e570a7ddeb4fa29f4da",
+  "audio_said_it_right": "af82cb7a3e8ac4d4f9cf3e22450d1dc1bc69cdeeb0e73b4655a18657f8203afe",
   "audio_say_when_cue_appears": "7e1d77d1490ab687b007fd65b99be66cf2e1d59f95683e499aa2f154e2e61361",
+  "audio_send_recording": "2b6d1754f263a1a699a669b6828e694d24db6151f93a75ce33b742239f3cc169",
+  "audio_send_recording_again": "727af0ca44275073cb625431104913f01feb0eec4c29207dce666f56b696339c",
   "audio_speak_now": "3d7f58243ec17ae4fb386b279614248f42edc97f3ca9c58e1d1aa3605379cb56",
   "audio_stop": "3154d3d82c1f2d2cda28468ff17b700e528ebf00d80111cada3d089aacf91d63",
   "audio_try_again": "9bbd06183246ed1b589a5cf33708391401616f279fd4f157b1f273e030ceea1d",
@@ -52,10 +58,16 @@
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">On ne peut pas utiliser ton micro. Vérifie-le, puis appuie sur Enregistrer.</string>
     <string name="audio_open_settings">Ouvrir les paramètres</string>
-    <!-- A small action beside a wrong verdict on something the learner said out loud: they say the verdict is wrong because they said it right. -->
-    <!-- The verdict after the learner said they said it right: this answer counts neither way. -->
-    <!-- Under "Not counted": asks whether to send the recording of what the learner just said, with a "Send recording" button. -->
-    <!-- Button that sends the learner's recording to Zoonk's team. -->
-    <!-- Replaces the "Send recording" button once the recording was sent. -->
-    <!-- On the "Send recording" button after sending the recording failed. -->
+    <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
+    <string name="audio_said_it_right">Je l’ai dit correctement</string>
+    <!-- Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong. -->
+    <string name="audio_not_counted">Non pris en compte</string>
+    <!-- After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer. -->
+    <string name="audio_recording_ask">Notre équipe peut écouter cet enregistrement et améliorer l’évaluation des réponses orales.</string>
+    <!-- Button that sends the recording of the learner's spoken answer to our team. -->
+    <string name="audio_send_recording">Envoyer l’enregistrement</string>
+    <!-- After the learner sent the recording of their spoken answer to our team. -->
+    <string name="audio_recording_sent">Enregistrement envoyé</string>
+    <!-- Button after sending the learner's recording to our team failed. -->
+    <string name="audio_send_recording_again">Réessayer</string>
 </resources>

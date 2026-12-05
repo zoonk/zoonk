@@ -6,6 +6,7 @@
   "visual_chart_summary": "ccf1cd475815216c06ca686525fbd1bcb715bbafc52d0194d36f51cefa7c1915",
   "visual_plot_horizontal_axis": "ca2814d1be4508f4c9921b740a575f84f563ac0f81be6fdb701c5c02a1498019",
   "visual_plot_point": "bbda4982f6de6b89d4dd5f3bccfad9bf21c5ef13ebbabea8942cfd8cd71b3ba6",
+  "visual_plot_reference_lines": "1509fdb40c65940272ed5f5c0926609c3fb719124647d46ba096a54ed0876fdc",
   "visual_plot_vertical_axis": "85ae7e90f6e567a4f68a1f154b658c2b77108c8277fc67a6f7bea767ad41f3e9",
   "visual_source": "b2c910abfc098006ed89ff950c3eb554c0a342d8db05373e9035f9c14df43b50"
 }
@@ -22,4 +23,5 @@
     <string name="visual_plot_vertical_axis">Eje vertical: %1$s, de %2$s a %3$s</string>
     <!-- One point of a plot read aloud: the horizontal axis's name (%1$s) and the point's value on it (%2$s), then the vertical axis's name (%3$s) and its value there (%4$s). -->
     <string name="visual_plot_point">%1$s %2$s, %3$s %4$s</string>
+    <string name="visual_plot_reference_lines">Líneas de referencia</string>
 </resources>

@@ -17,6 +17,7 @@
   "activities_chart_span": "aa95b0e70935e69e896fd06557b7b7647c3a0ccd39264a70e1ed3bc1317222d5",
   "activities_chart_spans": "2d429195fb6118b93334efe0c9653784ba6b49d1edf0c0c5babc71ef2ce33391",
   "activities_chart_tap_span": "59d164770957b23bef6029ebc44f0462398e67aede22e887c15e2a1ecf113ac8",
+  "activities_correct_answer": "68e6e9cccd3e409b90c0290d49fc2eda2486839394384002d8d062165a9730a1",
   "activities_dialogue_best_reply": "e3c3764ff2025f64d8ad32b867ed095eb02d3873f82a7c1010c18651a763fe46",
   "activities_dialogue_conversation": "2e150e32e097ea8cbf361d35deb043a7d3b770b377e87c5afc048f9d95df3465",
   "activities_dialogue_hear_best": "964c054fa3eeaceb686b9c2382e624f6fa274b5f96a6aac5d9f02c96331bf27d",
@@ -57,7 +58,8 @@
   "activities_sortable_move_up": "20f5ddead4a5ec3a05f3f338cdde50408985fc464d060d3507eb761e750134de",
   "activities_sortable_over": "2c074b9a6293b162c490ac9bab121bef0e7d97ce9e5c1f25ac44d3e6e868cd37",
   "activities_sortable_picked_up": "c354c9f5e357d16ae6b272400488047e860f9bb0510bda5e60295e04ea6fc491",
-  "activities_sortable_stopped": "d2fd91b80bce5730dbe920c1db10387889c33b23114ed44e07f506e4a638df61"
+  "activities_sortable_stopped": "d2fd91b80bce5730dbe920c1db10387889c33b23114ed44e07f506e4a638df61",
+  "activities_your_answer": "38efadcbff0f29809ed9d03ea41cf0db4fea8a43cc5c50843a74ee4f31cbef1a"
 }
 -->
 <resources>
@@ -112,6 +114,8 @@
     <string name="activities_pattern_which_ending">%1$s에는 어떤 어미가 맞을까요?</string>
     <string name="activities_pattern_endings">%1$s에 맞는 어미</string>
     <string name="activities_pattern_blank">%1$s: %2$s, 어미 고르기</string>
+    <string name="activities_correct_answer">정답:</string>
+    <string name="activities_your_answer">내 답:</string>
     <string name="activities_dialogue_conversation">지금까지의 대화</string>
     <string name="activities_dialogue_they_say">상대의 말:</string>
     <string name="activities_dialogue_you_said">내가 한 말:</string>

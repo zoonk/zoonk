@@ -150,6 +150,7 @@
   "player_start_the_lesson": "6cc1004b29871d55697575ec45b0f38604ad9f91bf476616aeb9c40fa9574a83",
   "player_start_this_challenge": "171c243822ee144dae6a1641e04bd95ecb47b29432d59b6820a619e347894476",
   "player_start_this_lesson": "a579ecd3ea47bfd9b16c8454b52388d47160924584a3c06fb1ee5612428e9467",
+  "player_stated": "31d6b27dc972aa7097e524a16df31346ca889be835d57509882d402da90762e1",
   "player_stop_failed": "5ea128078f78fe88fc192f166404e478c2c236c041e4bcdc2afb771e68512c50",
   "player_summary": "30ece8c4e27236c13c4f329f9361cdf5026fd7952c155e97733b0c31a14a2ce3",
   "player_summary_ideas": "6176fb289f2216de0d66d8385eff3e92f0619edcaa549e733337a5d90838ef91",
@@ -161,11 +162,11 @@
   "player_unsupported_description": "066b5109d988a71667d030183d2b35ccc350e9994f991d042f24b4fd69504c46",
   "player_unsupported_title": "13f5a9c519ccc958530ed7655a657ae4d29cf5ed4121d618d762f8e0e0a78244",
   "player_update_app": "0be3e36d89024ced817bda56730a39d35f2497e10a86076e3237128d321f4c59",
-  "player_verdict_almost": "eeae5ea66b026cef88f1f26b20119e37b5e4d8ef6ac45aca286fb5771d39a0cd",
+  "player_verdict_almost": "dbd52dfc3e423f616360750e7b6e662651325149ea60a8a9b38110a12a2d94af",
   "player_verdict_correct": "0f70f95e09a98f434a1d4c2e18adb0d95ead7c08353c97afc17a10ba868e1b0f",
   "player_verdict_guess": "5c19d574bd509e7c6c2f8c1082582abbcb84edc913063f423c64a99cfa66ddb6",
   "player_verdict_guess_right": "32822c10559d2866f611825b43518023c0d4c97dcb4f8de2dc91669a18f0e534",
-  "player_verdict_incorrect": "20e0281254f8653f554a0325d567ad3b5c04eaf11c7dc632eb914e56cb7d8ca0",
+  "player_verdict_incorrect": "78dc0474eb844aee0a6736ca0a81ad0870ef38ba243cd25ee6640a2caa2cd6be",
   "player_verdict_sample_answer": "54dad99bfadc5059acae0b17e8cc0e296e73ecc495c71daaa0cad388baa4339c",
   "player_verdict_typo": "54ec9d9f0f7e92fc6f9ca2bbbea0177ec64b8409ea8aa822f6037c7110529a30",
   "player_verdict_unchecked": "d61828c8f78c09b22a4b92fe7873839fbadac0a87e213ab5bf3bcb52181a165d",
@@ -263,6 +264,7 @@ Marks the learner's answer as wrong. -->
         <item quantity="many">%1$s z %2$s kluczowych punktów</item>
         <item quantity="other">%1$s z %2$s kluczowych punktów</item>
     </plurals>
+    <string name="player_stated">Uwzględniono:</string>
     <string name="player_correction_yours">Twoja odpowiedź</string>
     <string name="player_correction_right">Poprawna odpowiedź</string>
     <string name="player_comes_back_at_end">To pytanie wróci na końcu lekcji</string>

@@ -83,7 +83,7 @@
   "player_guess_chip": "f55e71a950b15c990f981d380feb43135ee9d7e03be85e23b342c2f4e51bfdea",
   "player_guest_limit_description": "b12b0e9c259da83b37f07f224b77cbf39ee7a09323c4621ba03b71d18cf37ce4",
   "player_guest_save_note": "9ff5504d0be62d0bf1f5f519d4f2b5dea0864dc62814f193c2a1ae8f3bfab2ea",
-  "player_how_to_say": "d0049115c4897deac1edf90cc5bd6a251c089fef8cef6886fa1d889452289491",
+  "player_how_to_say": "edccc64a6b173ea7a5e13b625e1c8a55df6c17198bf8b76765f12b1ffee974c0",
   "player_idea_position": "e9c397bbd93d7a9db7c187a18320c098d810bdc30e37d84814c786b150319de3",
   "player_in_your_own_words": "11bff033479c723b7871cfe56d3d25a638ad28a45f7f6b50e2836d1f0c851f6c",
   "player_keep_writing": "0d3b42d4f08c32ffbd2af73119e329b83c362bdd44a6507543894fac3c055f80",
@@ -97,7 +97,7 @@
   "player_lesson_not_saved": "f14523a1a0d0a4704d18c46f5a7ec11b73071616bdb265c86f783a470ce111f3",
   "player_lesson_of": "2cca02e8bb2d4a5925e506f368b57a442f0b2203eaba854c1207ad8cc4f7c059",
   "player_lesson_ready": "6af5fe19979e5b3c84c2f9d10c57ff24862a60e7db77ceae901a5a0c9be55944",
-  "player_listen": "33c25f4330c7d879754a4b64be21df831570adff59c8eed9c194d146ccfb27f9",
+  "player_listen": "affad46b1d70ba435def2b34c5dd21ad2bafb647fa73b743fac24ca8e6461d0f",
   "player_next_lesson": "b00fccbe9c29eda0ceab8b948e61124faa4f9af58d7b524a2308fe1e70986da2",
   "player_next_step_failed": "d1f777100b36305bacc4330dc1ed5e3cfee66e865e09636d4960db9b71bdb7b2",
   "player_not_found_description": "d1d27b40335119d21104d8254348200acb58d8b5cb8678cb4255c9b51de623b2",
@@ -150,6 +150,7 @@
   "player_start_the_lesson": "6e6d92878c78dca35ce557878937fd0aae474819f9d7fdd412e07b5cb9590dd0",
   "player_start_this_challenge": "797d1aed0cd78d1c257d6e1490827cb908456a650617d927a0d790979206b3c9",
   "player_start_this_lesson": "b0fc9694e55e46bff32be158bd2241707600674b0caa22bb158c427f7d145e27",
+  "player_stated": "202bb44479a500b284d124d697d0ceba6f2dabd50a36fa50f4a954f64bbfd376",
   "player_stop_failed": "37e13c5d517a50dd17e56ab314497b71722d002ac9bd619e0a17d558e9842b5c",
   "player_summary": "93992c2c4e9242927a420d20eff2d4f1f47c44004fd341682302647cb42c0316",
   "player_summary_ideas": "f52ee79a8c0cb12ab86d298e33084f9f863b7280c7a7033d41417772f4c1e662",
@@ -161,7 +162,7 @@
   "player_unsupported_description": "9ed2df5c92e3bd595194271c85b1b28c5f2e133df779ced06685c5ee899401bc",
   "player_unsupported_title": "30e6b150123ac7cdf09fc30ce47a3f5e62318ead6a5f82b7513c25b03ef6c79d",
   "player_update_app": "3d88971d7a4e0e3c72e7c0b97e2d9c5fb7e3339c9e7c89343afe548e85bf0b20",
-  "player_verdict_almost": "7334d95922ae0c87089bb1859821242d481e5bde0aca77f7e385f5fad9ecf505",
+  "player_verdict_almost": "b51ac5a1a3e668874ff487d9dfb7eba97f1a26a48fb51e7e8b6541cd58f2d9fc",
   "player_verdict_correct": "50ea600d79b2233a449350b6917df7d5af0a7339968df8cd0b46d0d40992ca87",
   "player_verdict_guess": "25c4156473eece9581cb0348086ee4c8df36938f9a85db9391157570dc5a0617",
   "player_verdict_guess_right": "115ba834a5e128587142486352df765bc275867e8c7026882698e67c16d61165",
@@ -262,6 +263,7 @@ Marks the learner's answer as wrong. -->
         <item quantity="many">%1$s sur %2$s points clés</item>
         <item quantity="other">%1$s sur %2$s points clés</item>
     </plurals>
+    <string name="player_stated">Mentionné :</string>
     <string name="player_correction_yours">Ta réponse</string>
     <string name="player_correction_right">Bonne réponse</string>
     <string name="player_comes_back_at_end">Cette question revient à la fin de la leçon</string>

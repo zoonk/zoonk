@@ -11,6 +11,7 @@
   "practice_finish_now": "313a8b31ff349ee6b7172e48596d45f3fbd5466204b0a3132a20098f599d7c8a",
   "practice_finish_ready_detail": "01cbb6dc2648cde38c0528f681d34067449ea4731eed1973880fab7ff05e5303",
   "practice_finish_ready_title": "64ddaa7fadb8a73fbf657807c9b8874f8566127a8b313bea223009c53507221b",
+  "practice_leave_saved": "70055af12741e514079432b097732985198ca8b763979389e227fe1684a9d483",
   "practice_net": "76547f93ce25885828b6a3fe50d82d71505d7dbb4561035c78a61b01a9f252b9",
   "practice_net_hint": "f1916909e6187e6af53c27429090df345b0128c1831e62911e29640d5e69ea75",
   "practice_net_right": "180e94e29a18241346d4ee074d5223ab0a3b682fd1c9f866787a91199d60a4c7",
@@ -30,6 +31,7 @@
     <string name="practice_check">Prüfen</string>
     <string name="practice_continue">Weiter</string>
     <string name="practice_finish">Abschließen</string>
+    <string name="practice_leave_saved">Verlassen. Deine Antworten sind gespeichert.</string>
     <string name="practice_next">Weiter</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Mit diesen Antworten abschließen</string>

@@ -150,6 +150,7 @@
   "player_start_the_lesson": "63f99718b0b8184a6f99b0434ff0e70b56a570a2fbfa2ecf17307ee7058e5c16",
   "player_start_this_challenge": "4b6c16270bebde1e554ac8786f96e0f5ee198b18151078ebdd42eebbcee65e2c",
   "player_start_this_lesson": "43b05f5c5c138940f459087f0194312170583b18a24670d128ab18179913a9e5",
+  "player_stated": "634959477b6b9367a99a96294529d6b0bb21004f8e7fb89fedb1a5953bf2b4a9",
   "player_stop_failed": "fc9bf7e47ed560aa2afff849c5285273f14a4fe44ee8fdc0c20d93b958bb80d4",
   "player_summary": "b1e7534e6d1b7cd9a4a00a7fd258d05d7d2ba318491faee45ec20ee2333c2ce9",
   "player_summary_ideas": "a6dc0d55f20dbdeca0d505f4f16fc49e09285343be58a38d9fd518ae3e9f93ca",
@@ -260,6 +261,7 @@ Marks the learner's answer as wrong. -->
     <plurals name="player_key_points">
         <item quantity="other">핵심 내용 %1$s/%2$s개</item>
     </plurals>
+    <string name="player_stated">포함한 내용:</string>
     <string name="player_correction_yours">내 답</string>
     <string name="player_correction_right">정답</string>
     <string name="player_comes_back_at_end">이 문제는 레슨 마지막에 다시 나와요</string>

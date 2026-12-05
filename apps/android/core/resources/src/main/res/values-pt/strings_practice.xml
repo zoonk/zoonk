@@ -11,6 +11,7 @@
   "practice_finish_now": "3c9d2f2b4998c2cdd9c6c4f05025305ce092bab38e31c2011e763fdbb8c41853",
   "practice_finish_ready_detail": "e5f43013c63e9707787230294df9105b4099156256b16d5a5c57a2af5ebb6fe7",
   "practice_finish_ready_title": "7d51df441730e38b849e9289a03f283b0cbb7a76f9565579d627406a5225f6fd",
+  "practice_leave_saved": "bcbcf24616bbd7565652493cfebc457fe13c91d3719f01e76be5052bfa370013",
   "practice_net": "3702440fef55f2bce0295aeccf5905133e51346f2b999bbe3fd55a73944232ca",
   "practice_net_hint": "3c0ca8e7f735d83dc5f2c8c5728fe6d9152b64228f3fc3babc0349d7859ae6df",
   "practice_net_right": "0c9f0c9361deadf91e22f4afb79c41afc2dd4d467eec95651106756795bb627c",
@@ -30,6 +31,7 @@
     <string name="practice_check">Conferir</string>
     <string name="practice_continue">Continuar</string>
     <string name="practice_finish">Concluir</string>
+    <string name="practice_leave_saved">Sair. Suas respostas estão salvas.</string>
     <string name="practice_next">Próximo</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Concluir com essas respostas</string>

@@ -17,6 +17,7 @@
   "activities_chart_span": "56f2a02e4a2b3a21a8264bc5b4ab673d7b82ebbbe7876e9dcb78c54584622da3",
   "activities_chart_spans": "2e0319e1e30d0ffa69ce186a3314f9a55655fabbe39d69fd71295563ff5349c2",
   "activities_chart_tap_span": "ba6786e379ae1ecc0d94ea52b99e512c9f1777c63d4311be7b98324160e41df8",
+  "activities_correct_answer": "e7d6702225d79f942e32cc5d89be31f9d31a3ce9163391780b5394133ae01834",
   "activities_dialogue_best_reply": "89a5d9939dfc5274b4c6d27ac85dc7eba0920bf3636cea82f3d4622223bb97a2",
   "activities_dialogue_conversation": "ce4adb5972e9b332a62ac208d962aaa6c62e6b8d0d3de56694b83321dad67092",
   "activities_dialogue_hear_best": "7afe1a7b20173021647c62bb65e44775b2f50543224aa0d8188205a8e6c8e932",
@@ -57,7 +58,8 @@
   "activities_sortable_move_up": "c81521667f74eda60a2e3c27ab9aff1cc485ce01527590f22fe9131d77cc22e1",
   "activities_sortable_over": "a3b42587667f17c7b307a64bfc9958412cca31f2339ca29494c39ae9597d6bd8",
   "activities_sortable_picked_up": "d214cae23ce4baef2a295c4cd13e8d4acf35a59ec074e5b8718901cc2bfd0324",
-  "activities_sortable_stopped": "e8e87143c64b20de3e09b58327746b51f660b5cee4cdfb7703b59e8afbe516f5"
+  "activities_sortable_stopped": "e8e87143c64b20de3e09b58327746b51f660b5cee4cdfb7703b59e8afbe516f5",
+  "activities_your_answer": "4a0bc8d6065959fa64fcee5f13f892422255b7245f2f295923afad557fcf34ec"
 }
 -->
 <resources>
@@ -112,6 +114,8 @@
     <string name="activities_pattern_which_ending">%1$s için hangi ek kullanılır?</string>
     <string name="activities_pattern_endings">%1$s için ekler</string>
     <string name="activities_pattern_blank">%1$s: %2$s, eki seç</string>
+    <string name="activities_correct_answer">Doğru cevap:</string>
+    <string name="activities_your_answer">Cevabın:</string>
     <string name="activities_dialogue_conversation">Şu ana kadarki konuşma</string>
     <string name="activities_dialogue_they_say">Karşındaki şöyle diyor:</string>
     <string name="activities_dialogue_you_said">Sen şöyle dedin:</string>

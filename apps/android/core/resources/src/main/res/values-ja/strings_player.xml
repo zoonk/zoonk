@@ -142,7 +142,7 @@
   "player_slow_down_description": "fd1d963a6655e7b07aea9c5fc8e0de652bdee28046c6c913d056a297c9a458f3",
   "player_slow_down_title": "c578344b1f3c1b2b6b46c937e7ad8591eb6e31acba2d0835089b7881461ae521",
   "player_slowly": "d7e8bca908608136392699552b653d7fef415dff425b514da27f9fb5d326e0d5",
-  "player_sounds_like": "12da50334f17f878355bd2777436479225a83f9f5463c77d2c5ae261d5171580",
+  "player_sounds_like": "e7851a4d4f22a52488be26a9fbd58a6806282b05950c1a62a3cc07ec84aa52b4",
   "player_spelled": "8e7c21678ecb3900843a76a0ff4dd9b89b7a2723b44c6b55c7f7f82b8fc89acf",
   "player_start_failed_description": "de98ee78104a4116a5718bf3a16dea6feb653ec201c26c6a2889a2c79bfaefe0",
   "player_start_failed_title": "89ce378768070c4170dd9e26f0764e74502e48fef689c48f566872bffd0d62ed",
@@ -150,6 +150,7 @@
   "player_start_the_lesson": "04a6d309b12c122f9ab5ac6a9c32c6bbff89211b98764cf8679305e04351b32b",
   "player_start_this_challenge": "8c1b6cbe5ee8b8a70dd2d65f6c92e8d54646cb932c8c019d417006403707ffa6",
   "player_start_this_lesson": "8a06e1ebf5cfd00eb1a14fc0d9421a303548fce39806e1a2f2d267142102afca",
+  "player_stated": "4ae12e5f8f24b8b56e145bd6b59ae6fa593da673658aa61650220927e6e901c2",
   "player_stop_failed": "63865b30383fc1d7e6ba798dde382a8e91b31875bf4a5615d98e2029da2a6da1",
   "player_summary": "662e443f1c50af361c3b3a3ef31819590792d7092b92938e7d2e658db059be66",
   "player_summary_ideas": "1693857678708108e9bde80eacae9c9432860ee9ab55def2f5928f61a3428820",
@@ -161,11 +162,11 @@
   "player_unsupported_description": "f0c129d5ffa57d89e812b44d6733afbe25e4830e9a084b5d8d0903fa88ceee57",
   "player_unsupported_title": "f74c9b10dfc0b655b3a58d69592c006f58895955c7e2f33f8ce0dd683290ff65",
   "player_update_app": "ec0547a33cce11e3cb4af933a1b86cf610978f8ea612faf5bbde26de5ed87fe2",
-  "player_verdict_almost": "9089dbe39a23e172c9175286850fb03bf42908070012881a8171d5c3661c362e",
+  "player_verdict_almost": "d4dd7679f5220a9a742e11ef6da72d2bf909eeb70925791d19ce2d5926722cef",
   "player_verdict_correct": "ce0c69c524e78763a45204ca3583787e766c995ebcbe6c4de9d6c3a32628205b",
   "player_verdict_guess": "c2516b1b4195ddd9d39fd0de3e565e02622816b3a02ff4579bc9df0fc0e8d5f8",
   "player_verdict_guess_right": "0d66bfebd8cbdbc604e3ca286bd4f746e7f9bb50a9ee70e45320cab7676bd7f4",
-  "player_verdict_incorrect": "7cf4e70608d8ecf1c788cc3ff66848413d0ff73f98dc7ccec1ac58222d679840",
+  "player_verdict_incorrect": "44d91fa619a89522a94ab19d0a218d67119c573ee439b3b40239f6605fba1af7",
   "player_verdict_sample_answer": "a5c88ebd3881736dd0a1e2b00a9d19cea185c30b354dcdd30927892c06db36d1",
   "player_verdict_typo": "6420c57226fc41598b7d5f1828455e775b680c8b67357b2fc74ae8ce3b51657e",
   "player_verdict_unchecked": "a4dffdcd27caab35833b46c3ca9e76946e13a33f39d6c1e454593b734cee2b5f",
@@ -260,6 +261,7 @@ Marks the learner's answer as wrong. -->
     <plurals name="player_key_points">
         <item quantity="other">要点%1$s個 / 全%2$s個</item>
     </plurals>
+    <string name="player_stated">含まれている点：</string>
     <string name="player_correction_yours">選んだ答え</string>
     <string name="player_correction_right">正解</string>
     <string name="player_comes_back_at_end">この問題はレッスンの最後にもう一度出題されます</string>

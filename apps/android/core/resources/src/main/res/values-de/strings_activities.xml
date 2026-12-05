@@ -17,6 +17,7 @@
   "activities_chart_span": "94f91c6df068c07f7dd5e75958a00a69999fe566d038e4b5a67564d01a15bb81",
   "activities_chart_spans": "34b1c8b4c74c04cbe4e4efe4569b33998b083de4ce77a8654efb8b893b877e13",
   "activities_chart_tap_span": "d2c519e9aaf56ee557ff57842fb20ab89a37a901f4cc7a0d504c918591ef719f",
+  "activities_correct_answer": "f531ef631c7be542fe6279da11e9166d1edc5735920149c81c29efe40c81618c",
   "activities_dialogue_best_reply": "5daa1ee2f5ead48a3935d584b2bbd1c69cd24778ab689ca90fbae523f4f423bf",
   "activities_dialogue_conversation": "2aeb1ad6d332a7905d21ec5ee561f4ab5b98ae3fa0edb57f859d5268a00ac0e9",
   "activities_dialogue_hear_best": "a431e8916d66861bebbb5ae966f32e1b2292bef6c6f755d55600d2d7b918375a",
@@ -57,7 +58,8 @@
   "activities_sortable_move_up": "d72d29c745c154daaba66840679d2e4b9aee823f2d6c935a1be161525acaf8a5",
   "activities_sortable_over": "9b05fbac9e503696826b325c179eafa1b582fc4fc34bda2b71adacb626111be9",
   "activities_sortable_picked_up": "2629b9eb4e9572651c45d624a1d3f07445744732912d9f10837cb1f5aa530410",
-  "activities_sortable_stopped": "5bbf059527c3d87cf3c0f3adff5b05d48a8ff80aa6e371d1dfff702f6d0c66f8"
+  "activities_sortable_stopped": "5bbf059527c3d87cf3c0f3adff5b05d48a8ff80aa6e371d1dfff702f6d0c66f8",
+  "activities_your_answer": "64b1803213f81100839c4ede821757bc28a6ab72227c04e47f9486b5b973bbfd"
 }
 -->
 <resources>
@@ -112,6 +114,8 @@
     <string name="activities_pattern_which_ending">Welche Endung bekommt %1$s?</string>
     <string name="activities_pattern_endings">Endungen für %1$s</string>
     <string name="activities_pattern_blank">%1$s: %2$s, wähle die Endung</string>
+    <string name="activities_correct_answer">Richtige Antwort:</string>
+    <string name="activities_your_answer">Deine Antwort:</string>
     <string name="activities_dialogue_conversation">Das bisherige Gespräch</string>
     <string name="activities_dialogue_they_say">Dein Gegenüber sagt:</string>
     <string name="activities_dialogue_you_said">Du hast gesagt:</string>

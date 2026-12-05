@@ -142,7 +142,7 @@
   "player_slow_down_description": "3e1e233802ff4e5d327ca06826f77ab1d6932b5bdb42a4b559b53a62002568eb",
   "player_slow_down_title": "7d719bf43eeb3a9622e10fce8b0c86978c424ce9d23a55878817202518785c46",
   "player_slowly": "8af0be02aeaaecb7cd7930912cf2536b73219c75a08af7b28a96a89c48fe2552",
-  "player_sounds_like": "daaf104646dad681afd33e6a81084c5c5b13714d735727c6371bb99cc49365ab",
+  "player_sounds_like": "96332183c7afdd93707c9837b15d2a4274a0492ff3a0d44d1ba45662ecca3e28",
   "player_spelled": "36ac9717dd4e16d8eb8447fed3a4b86d5f895970ee2b5963b7eb3b222ce3b6c2",
   "player_start_failed_description": "e53a76b4a4dcc001a913241d8a9e77d781cc159f4bb14c70f58e402509b0e277",
   "player_start_failed_title": "ee9100adec2e2d0dd407ab0b6b5d0ffc7af06e4b5401d082970c88951beef496",
@@ -150,6 +150,7 @@
   "player_start_the_lesson": "bac25661bca7720d1bb2287d963ac3b4d1ddb54e64d730be7b736e0f94561369",
   "player_start_this_challenge": "c5efbb5e452481b661a43f8926351a4e7b992925902806ac76542b5af0ef2997",
   "player_start_this_lesson": "c8079ef598906c297d4de2f1a8e0bf0461c95253839781170c3a65283ac712a8",
+  "player_stated": "5672857dab93f418990df0ea15aaae5531268c63e0ccc18c4b0f7378fd0de329",
   "player_stop_failed": "bacf92739ba6d6ce5820f7a347860fc437c77c6c30ae5128c0d9fa66f03e1c14",
   "player_summary": "76a023fcd9a571d3cc608a04bbd9aa6f9dd224f566fd949dfc65770d3da51b42",
   "player_summary_ideas": "700167b879504ae64f8a16e5bf850e683e52569debcc1788134b30b29f4afa5b",
@@ -161,11 +162,11 @@
   "player_unsupported_description": "14a24d2d939d265c1df1dd5abd6dc31ce55f06bf73ccfeb968925bca9f442834",
   "player_unsupported_title": "4622f91fff8f1a654b14de6ea88243b53d41973239a7c869fd4f581f76941e29",
   "player_update_app": "dcceb32370cd00e17e674f042bcaf18d4811f8adc6f4c250b5beec4f3a791ad9",
-  "player_verdict_almost": "ef061ca34d4ec5dfad5cac44977b98d0964e9316fbf7480f241487bea7945c74",
+  "player_verdict_almost": "fb1726a51bfe34aca3020d634a27af17a46f4a27a7638e83e42881fa52a8359a",
   "player_verdict_correct": "c4e0dc42a963ef592d664142292bdfe30649db6e10e8382c4dacd1141a2ff7c2",
   "player_verdict_guess": "3b16fa59edb7d4c711eab95d283281b7a2a7362c479026dd88bf734730ada36f",
   "player_verdict_guess_right": "efacc98c9445ea1bbfb6613e6b232bff8861bf69aa21988c339a64fc3eae6773",
-  "player_verdict_incorrect": "3786aad6daf0fb3687c0aad39b6469d3852f61b1665df4410339eee75363da53",
+  "player_verdict_incorrect": "d874c2531e3aa99db04f4dee904203605e9b9910c078228e93e1f5ea577aaf99",
   "player_verdict_sample_answer": "93645a1d0ee17ca85619a8ed3f8f210b5e1075a790aae5fb3e5e34cad761ddb1",
   "player_verdict_typo": "5403677f0a8b35155f1dbe8cfb7449680517dd793ee9b17661f6fb16e113e32a",
   "player_verdict_unchecked": "b69301349f50f325d112048950a9967325654c76abc4e12c552acb742f2d9d5c",
@@ -261,6 +262,7 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">%1$s / %2$s temel nokta</item>
         <item quantity="other">%1$s / %2$s temel nokta</item>
     </plurals>
+    <string name="player_stated">Belirtildi:</string>
     <string name="player_correction_yours">Cevabın</string>
     <string name="player_correction_right">Doğru cevap</string>
     <string name="player_comes_back_at_end">Bu soru dersin sonunda yeniden karşına çıkacak</string>

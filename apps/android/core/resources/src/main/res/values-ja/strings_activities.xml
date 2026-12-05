@@ -17,6 +17,7 @@
   "activities_chart_span": "99fc48870b487093a6e79e44b34be85b260cab873fb335b4620f37c2c23af7f2",
   "activities_chart_spans": "f889cb20551d3e72b1501da884aee8da45064d33cbc2b9f89e871d3374ae839d",
   "activities_chart_tap_span": "32691af2f862c0673cf338b037dc054f147ee459a17b46d3c96370eda0cad944",
+  "activities_correct_answer": "bceb32b2f5fcc287b91aa4784ce5df5e99ad3e15107cd53429920a1b3a40d4e3",
   "activities_dialogue_best_reply": "d320686ec87ff1240b781bd9f6d402abc69ede31836d6632c91e791ef429f853",
   "activities_dialogue_conversation": "e4121bf6e6b680937108c713048ce723de35398fba7fb1b194415f9e5bc1dc03",
   "activities_dialogue_hear_best": "483c13ddc4d982385adf6c3634b2e07c8a8a4c5e22aaf4bdc7ebd574af62a589",
@@ -57,7 +58,8 @@
   "activities_sortable_move_up": "dc68f6d481d09c352471c94ef1521ff749290040db313384efb7afeb114f5132",
   "activities_sortable_over": "4b3984f9383b7acb1b0c41a5ec6ce32e18ee568c9c4c45b381a6de9aade095cf",
   "activities_sortable_picked_up": "5b37e3737a42774223f09911ccd9b76bdd3ebec2b755535a52d635014b8b9cfe",
-  "activities_sortable_stopped": "46422770abdc2b6b7add691849952ec2578cc782f22a0d0c3ceb84cda36555d2"
+  "activities_sortable_stopped": "46422770abdc2b6b7add691849952ec2578cc782f22a0d0c3ceb84cda36555d2",
+  "activities_your_answer": "9ea14ced105e07a232e1806ce9674e0f37375eaf25c4a5e6ea8ecc278f781e01"
 }
 -->
 <resources>
@@ -112,6 +114,8 @@
     <string name="activities_pattern_which_ending">%1$sにはどの語尾が付きますか？</string>
     <string name="activities_pattern_endings">%1$sの語尾</string>
     <string name="activities_pattern_blank">%1$s：%2$s、語尾を選ぶ</string>
+    <string name="activities_correct_answer">正解：</string>
+    <string name="activities_your_answer">回答：</string>
     <string name="activities_dialogue_conversation">これまでの会話</string>
     <string name="activities_dialogue_they_say">相手の発言：</string>
     <string name="activities_dialogue_you_said">自分の発言：</string>

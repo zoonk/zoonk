@@ -17,6 +17,7 @@
   "activities_chart_span": "c6893f1684024303131c96088d3469467bf7f79c2adc6bf8cca3b4ebd1d82d62",
   "activities_chart_spans": "5b398d2bbb2b525065212ad8200b908a5d4bc50fe148387fae67f11315fd7460",
   "activities_chart_tap_span": "ba2f2220f49ea95262a8a93f89f884921fa4dbbcde7382c085657dddba3d7a6d",
+  "activities_correct_answer": "0b9f3cec4f7af6fba38736136b0fb6121690b29b855436ce9f42acb294284021",
   "activities_dialogue_best_reply": "33351b7636a8b366645a9a4ef705ad130daeeb02df70a20abb14926490769e1f",
   "activities_dialogue_conversation": "f348b6ff27eb0806505c46719a1438ad18c5a6acaedcbab05ccd8ce9c1a234dd",
   "activities_dialogue_hear_best": "c797ab949bccd19c48a0b0edf556ef519994055b8ee265d90425d1eedbe75a09",
@@ -57,7 +58,8 @@
   "activities_sortable_move_up": "34fa18fb89e7276578607b64c9100c0d3cac880840c0dd9a5d0b54911db8a605",
   "activities_sortable_over": "dce472046eb5b53aa5539d0901ee69082018d8281c641e5a42f58f7b59d920e8",
   "activities_sortable_picked_up": "0620806e235c515651b2936af04d9d390583115affead349b498957761fdcb60",
-  "activities_sortable_stopped": "503f6d3201f833a567a0c6bac19b10907043224087c626751896bd1461aa2371"
+  "activities_sortable_stopped": "503f6d3201f833a567a0c6bac19b10907043224087c626751896bd1461aa2371",
+  "activities_your_answer": "126105bab445a2e11323d9dd419efc1004b990935d0f5d2dc654b8c2bcd00343"
 }
 -->
 <resources>
@@ -112,6 +114,8 @@
     <string name="activities_pattern_which_ending">Quale desinenza si usa con %1$s?</string>
     <string name="activities_pattern_endings">Desinenze per %1$s</string>
     <string name="activities_pattern_blank">%1$s: %2$s, scegli la desinenza</string>
+    <string name="activities_correct_answer">Risposta corretta:</string>
+    <string name="activities_your_answer">La tua risposta:</string>
     <string name="activities_dialogue_conversation">La conversazione fin qui</string>
     <string name="activities_dialogue_they_say">Dice:</string>
     <string name="activities_dialogue_you_said">Hai detto:</string>

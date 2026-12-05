@@ -97,7 +97,7 @@
   "player_lesson_not_saved": "10e59596ac208bd366ea97ddc82c1a7592304ddee1c4f5565e7f67bb57c4a0cc",
   "player_lesson_of": "6539d9b65191c384be9cc6f50580aff7127221e52e8129079b908f338a360cb8",
   "player_lesson_ready": "fabfaa5934fc98685e64c6bffb34256085a24767d4fb0a50fce41041baecd62f",
-  "player_listen": "55366525747555dbe28edbbf4c740748fd29815e1a225256313115f12c1869ff",
+  "player_listen": "a4f77a6f4a7865fbbaf6aa11aaa0f383d772700d924852db2c8545fa48fed604",
   "player_next_lesson": "7bd9f0b726aa2ab49cfdc4a88c62413f30f4973f992cc7a798f4b160a34f1a5d",
   "player_next_step_failed": "a82775aee2a392c8118db0ff54834c69f573fb55878db7abe040f08281e4dec5",
   "player_not_found_description": "8e0515d12a4f6420af8c796af70257eed3fa5bba511ccd6b0b852f2e89f2872a",
@@ -150,6 +150,7 @@
   "player_start_the_lesson": "7e0734795b41ede1da230a71384bbad6077b8056f94107e5c35cc4a9f780129d",
   "player_start_this_challenge": "4c6eaa77539fd0614b7688dbc2a916fd9a252243d3d0d567c6f2f95c0fc16888",
   "player_start_this_lesson": "d04f0090955ec91efb8cc9b4a6d069ec188822e5cd762225d9fcafd177e5ddfb",
+  "player_stated": "970c23d7ae7e7841c54ac78875cc58861e1e6b66e3e77d27a771dc17f194e378",
   "player_stop_failed": "dd8e6004caf4379a44737eb9b07cfb52ec5efb5bb30b0a88679f11b2b48a14c2",
   "player_summary": "8c917b55399d58967f9c33f04e6f370ab7dfdbcd8bc39498f3f16bbe32772397",
   "player_summary_ideas": "27a581be85731a25c33baaf1a4b47842ea091e4e8dc819ba886ac2bbdb1c69cc",
@@ -170,7 +171,7 @@
   "player_verdict_typo": "dfdf84daa98f7ec5150d2809cc8cabcc4336c8799328f6c1adf97c6322ca72ad",
   "player_verdict_unchecked": "e255fd20c1b1a98d98bf7398b50a73d4bdc8043f7093b09054d2dee3ad2b229e",
   "player_wait_stopped": "79421f4a3cd5494b3a8c7dfcb300f0fd6099953d583d77d56e282f8ab4175fde",
-  "player_what_we_heard": "cff3bbaf96c5e8b75b6a790b8b0813e2f092631d9a00e3a448ab92985dbaa28c",
+  "player_what_we_heard": "ad07248e3f8cd7f537ad78bcb3333114c9ee3b153ae0db100097fc08e5d2ae68",
   "player_word_heard_as": "ae4cece2b468f7df9398da465e5b154ddef648b4ebbbae7bf9bfbd043efb97cc",
   "player_word_not_heard": "603917f3edd594514065c1dd88ca2fa9579f316fa4454fee07d1c8c8059ff9d0",
   "player_worked_example": "ce801036104f72760b7c45d0e227da0981481f85be472370bd4fb02e829b7978",
@@ -262,6 +263,7 @@ Marks the learner's answer as wrong. -->
         <item quantity="many">%1$s de %2$s pontos principais</item>
         <item quantity="other">%1$s de %2$s pontos principais</item>
     </plurals>
+    <string name="player_stated">Mencionado:</string>
     <string name="player_correction_yours">Sua resposta</string>
     <string name="player_correction_right">Resposta correta</string>
     <string name="player_comes_back_at_end">Esta pergunta volta no fim da aula</string>

@@ -11,6 +11,7 @@
   "practice_finish_now": "4fc794e90e80447577fc7b22ad0d78cccd069a9e76caaa0f58cb5c6d20b610e2",
   "practice_finish_ready_detail": "0db249bb4ecb665c3f73f003aba3049f4551adabfd7146febccbd9794acf696f",
   "practice_finish_ready_title": "32f62ca1b09b7f1d626a7e57e26f78138723a60dd0e25428bc9918756c89d025",
+  "practice_leave_saved": "39bea6ba6310753029b4a228caf2cb1bcf90fb7280fca78dea42fbf6fe0019af",
   "practice_net": "f412c31a996c2eec12cbd150097514487e9fc90d06f618499d8d7367935310f5",
   "practice_net_hint": "9dea4c9bb8dd68b9f45b72302bdbc549f97744de6f59f0641dbdafd0225fad05",
   "practice_net_right": "6b962b6d5229ed4513b07243a68faf5666e594a835fe441bc44d8a0843ccc54b",
@@ -30,6 +31,7 @@
     <string name="practice_check">확인</string>
     <string name="practice_continue">계속하기</string>
     <string name="practice_finish">마치기</string>
+    <string name="practice_leave_saved">나가기. 답한 내용은 저장되어 있어요.</string>
     <string name="practice_next">다음</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">이 답으로 제출하기</string>
