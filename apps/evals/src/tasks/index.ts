@@ -3,6 +3,7 @@ import { alphabetLessonFixTask } from "./alphabet-lesson-fix/task";
 import { alphabetLessonTask } from "./alphabet-lesson/task";
 import { answerFromMaterialTask } from "./answer-from-material/task";
 import { assessPronunciationTask } from "./assess-pronunciation/task";
+import { backgroundPlacementTask } from "./background-placement/task";
 import { challengeCaseTask } from "./challenge-case/task";
 import { challengeFixTask } from "./challenge-fix/task";
 import { challengeReviewTask } from "./challenge-review/task";
@@ -249,6 +250,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       memoryInsightTask,
       memorySessionPatternsTask,
       suggestProfileToolsTask,
+      backgroundPlacementTask,
     ],
   },
   {

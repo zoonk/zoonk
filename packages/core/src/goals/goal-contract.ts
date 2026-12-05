@@ -69,9 +69,11 @@ const timeZoneSchema = z
 /**
  * Only core writes these: research the notice's question formats, which shared questions read,
  * the level test its progress and result, which set the learner's skill levels, an exam goal's
- * Focus test its sitting and summary, and onboarding's reading of how much a learn goal asks for.
+ * Focus test its sitting and summary, onboarding's reading of how much a learn goal asks for, and
+ * whether a learner's background covers a goal they know nothing of yet.
  */
 const CORE_DETAILS_KEYS: ReadonlySet<string> = new Set([
+  "backgroundPlacement",
   "breadth",
   "contentCountrySource",
   "countryDependent",
