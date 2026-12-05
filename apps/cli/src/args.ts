@@ -32,29 +32,7 @@ export type Command =
 
 type RequestCommand = Extract<Command, { name: "request" }>;
 
-type Options = {
-  after?: string;
-  apply?: boolean;
-  batch?: string;
-  breadth?: string;
-  by?: string;
-  check?: boolean;
-  choice?: string;
-  country?: string;
-  fields?: string;
-  "ids-file"?: string;
-  limit?: string;
-  offset?: string;
-  order?: string;
-  out?: string;
-  paper?: string;
-  reason?: string;
-  repair?: boolean;
-  resume?: string;
-  sum?: string;
-  "voiced-before"?: string;
-  where?: string[];
-};
+type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
 
 type CommandSpec = {
   arguments: number | "any" | "at least one";
