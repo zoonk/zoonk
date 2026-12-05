@@ -90,8 +90,8 @@ overrides:
   diff@>=5.0.0 <5.2.2: ^5.2.2
   # Audit remediation (Prisma 7.10's config loader, @prisma/config, pins 3.20.0): 3.22.1 stops Schema.TemplateLiteral's compiled regex from backtracking on crafted input.
   effect@<=3.22.0: ^3.22.1
-  # Audit remediation (Workflow's queue client (@vercel/queue) and CLI (@oclif/core) ask for ^10.2): 11.0.8 fixes the globparts DoS and escape() matching more or less than its input; these callers only use minimatch(), which 11 keeps.
-  minimatch@>=7.0.0 <11.0.8: ^11.0.8
+  # Audit remediation (Workflow's queue client (@vercel/queue) and CLI (@oclif/core) ask for ^10.2): 11.0.10 fixes the globparts DoS, escape() matching more or less than its input and the proto-key cache bypass; these callers only use minimatch(), which 11 keeps.
+  minimatch@>=7.0.0 <11.0.10: ^11.0.10
   # Audit remediation (@tailwindcss/typography pins 6.0.10): 6.1.5 parses flat selectors in linear time.
   postcss-selector-parser@<6.1.5: ^6.1.5
   # Audit remediation (Neon CLI 9.15's file tracer, @vercel/nft, reaches @mapbox/node-pre-gyp 2.0.3, which asks for ^7.4): 8.0.2 covers the symlink escapes, PAX header injections and decompression DoS advisories in 7.x. The tracer only calls node-pre-gyp's find(), which never loads tar.
