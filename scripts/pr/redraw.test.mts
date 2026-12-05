@@ -23,6 +23,12 @@ describe("whether a retake draws the same code as the picture read", () => {
     ["a later commit that changed what draws it", built(older), built(head.trim()), false],
     ["an older commit", built(head.trim()), built(current), false],
     ["an unknown build", built("unknown"), built(current), false],
+    [
+      "another app's build of the same commit",
+      built(current),
+      shot({ build: { app: "admin", commit: current, id: "admin build" }, file: "a.png" }),
+      false,
+    ],
   ])("says %s is %s", async (_case, earlier, now, expected) => {
     assert.equal(await sameCode(earlier, now), expected);
   });

@@ -5,7 +5,7 @@ import { commitIncludes, sha256Text } from "./provenance.mts";
 export type SameCode = (earlier: CaptureItem, now: CaptureItem) => Promise<boolean>;
 
 /**
- * Two builds draw the same code when they're one commit with the same uncommitted changes, or when
+ * Two builds of one app draw the same code when they're one commit with the same uncommitted changes, or when
  * `now` is a committed descendant of a committed `earlier` that no later change to what draws it
  * outdates (`outdatedBy`, the check's own staleness rule, measured to the checkout's head).
  */
@@ -20,7 +20,7 @@ export function sameCodeSince({
     const before = buildOf(earlier);
     const after = buildOf(now);
 
-    if (before.commit === "unknown" || after.commit === "unknown") {
+    if (before.app !== after.app || before.commit === "unknown" || after.commit === "unknown") {
       return false;
     }
 
