@@ -88,18 +88,21 @@ export function buildPlan({
   input: GoalContentInput;
 }) {
   const decided = decideGoalScopeStep({ ...context, inputs: initial });
+  const plan = buildScopedPlan({ context, decided, initial, input });
+  const { goalId } = input;
 
-  const warmUp = input.rebuild
-    ? Promise.resolve(null)
-    : decided
-        .then((scope) =>
+  // A rebuild's plan save can clear the deck for a new main course, so its deck waits for the save.
+  const warmUp = (
+    input.rebuild
+      ? plan.then((built) => built && prepareWarmUp({ context, goalId, scope: built.scope }))
+      : decided.then((scope) =>
           prepareWarmUp({
             context,
-            goalId: input.goalId,
+            goalId,
             scope: keepMaterialPrivate({ inputs: initial, scope }),
           }),
         )
-        .catch(() => null);
+  ).catch(() => null);
 
-  return { plan: buildScopedPlan({ context, decided, initial, input }), warmUp };
+  return { plan, warmUp };
 }
