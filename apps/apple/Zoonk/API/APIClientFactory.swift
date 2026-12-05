@@ -4,6 +4,7 @@ import OpenAPIURLSession
 
 struct APIClientFactory {
   let serverURL: URL
+  let baseMaps = BaseMapRequests()
   private let streamingTransport: any ClientTransport
   private let transport: any ClientTransport
 
@@ -59,7 +60,7 @@ struct APIClientFactory {
       serverURL: serverURL,
       configuration: .init(dateTranscoder: .iso8601WithFractionalSeconds),
       transport: transport,
-      middlewares: [APIRequestMiddleware(token: token)]
+      middlewares: [APIRequestMiddleware(token: token), BaseMapMiddleware(requests: baseMaps)]
         + (keys.isEmpty ? [] : [ExplicitNullMiddleware(keys: keys)])
         + (body.map { [JSONBodyMiddleware(body: $0)] } ?? []) + extra)
   }

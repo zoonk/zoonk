@@ -343,7 +343,7 @@ private struct CheckStepView: View {
       }
 
       if let visual = content.visual {
-        LessonVisualView(visual: visual)
+        LessonVisualView(visual: visual, isQuestion: true)
       }
 
       LessonQuestionText(text: content.question)
@@ -387,7 +387,7 @@ private struct TypedAnswerStepView: View {
       LessonQuestionText(text: content.question)
 
       if let visual = content.visual {
-        LessonVisualView(visual: visual)
+        LessonVisualView(visual: visual, isQuestion: true)
       }
     case .turn:
       let question = LessonQuestionParts(content.question).question
@@ -746,7 +746,7 @@ struct StepMedia: View {
       hero: hero, opens: opens)
 
     if let visual {
-      LessonVisualView(visual: visual)
+      LessonVisualView(visual: visual, isQuestion: asks)
     }
   }
 }
