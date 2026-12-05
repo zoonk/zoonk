@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -7,7 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
-import { releaseSetAsideLesson } from "./redraft-set-aside-lesson";
+import { approveSetAsideRedraft, releaseSetAsideLesson } from "./redraft-set-aside-lesson";
 
 const HELD_BACK = [
   {
@@ -35,21 +34,25 @@ function readLesson(lessonId: string) {
   });
 }
 
-describe(releaseSetAsideLesson, () => {
-  it("asks the staff passkey to approve this lesson first, and refuses a learner", async () => {
+describe(approveSetAsideRedraft, () => {
+  it("asks the staff passkey to approve this lesson, refuses a learner, and changes nothing", async () => {
     const [learner, lesson] = await Promise.all([userFixture(), setAsideLesson()]);
 
     mockSession(learner.id);
 
-    await expect(releaseSetAsideLesson({ lessonId: lesson.id })).resolves.toStrictEqual({
+    await expect(approveSetAsideRedraft({ lessonId: lesson.id })).resolves.toStrictEqual({
       status: "forbidden",
     });
 
-    await signInStaffWithPasskey();
+    const { key } = await signInStaffWithPasskey();
 
-    await expect(releaseSetAsideLesson({ lessonId: lesson.id })).resolves.toMatchObject({
+    await expect(approveSetAsideRedraft({ lessonId: lesson.id })).resolves.toMatchObject({
       status: "approvalNeeded",
     });
+
+    await expect(
+      withApproval(key, (approval) => approveSetAsideRedraft({ approval, lessonId: lesson.id })),
+    ).resolves.toStrictEqual({ status: "approved" });
 
     await expect(readLesson(lesson.id)).resolves.toMatchObject({
       contentStatus: "failed",
@@ -57,7 +60,28 @@ describe(releaseSetAsideLesson, () => {
     });
   });
 
-  it("clears the set-aside drafts, marks the plans reading the lesson, and can be sent again until a run starts", async () => {
+  it("refuses a learner's own lesson and a published one", async () => {
+    const owner = await userFixture();
+
+    const lessons = await Promise.all([
+      setAsideLesson({ ownerId: owner.id, visibility: "private" }),
+      libraryLessonFixture({ contentStatus: "completed" }),
+    ]);
+
+    const { key } = await signInStaffWithPasskey();
+
+    const results = await Promise.all(
+      lessons.map((lesson) =>
+        withApproval(key, (approval) => approveSetAsideRedraft({ approval, lessonId: lesson.id })),
+      ),
+    );
+
+    expect(results).toStrictEqual([{ status: "notFound" }, { status: "notFound" }]);
+  });
+});
+
+describe(releaseSetAsideLesson, () => {
+  it("clears the set-aside drafts once and marks only the plans reading the lesson", async () => {
     const [learner, other, skill, lesson] = await Promise.all([
       userFixture(),
       userFixture(),
@@ -76,12 +100,7 @@ describe(releaseSetAsideLesson, () => {
       planFixture({ goalId: otherGoal.id, sourceSkillIds: [] }),
     ]);
 
-    const { key } = await signInStaffWithPasskey();
-
-    const release = () =>
-      withApproval(key, (approval) => releaseSetAsideLesson({ approval, lessonId: lesson.id }));
-
-    await expect(release()).resolves.toStrictEqual({ status: "released" });
+    await releaseSetAsideLesson(lesson.id);
 
     await expect(readLesson(lesson.id)).resolves.toStrictEqual({
       contentRunId: null,
@@ -90,46 +109,17 @@ describe(releaseSetAsideLesson, () => {
       setAsideAt: null,
     });
 
-    await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } }),
-    ).resolves.toMatchObject({ sourceVersion: dependent.sourceVersion + 1 });
+    const marked = await prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } });
+    expect(marked.sourceVersion).toBe(dependent.sourceVersion + 1);
 
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { id: unrelated.id } }),
     ).resolves.toMatchObject({ sourceVersion: unrelated.sourceVersion });
 
-    const marked = await prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } });
-
-    await expect(release()).resolves.toStrictEqual({ status: "released" });
+    await releaseSetAsideLesson(lesson.id);
 
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } }),
     ).resolves.toMatchObject({ sourceVersion: marked.sourceVersion });
-
-    await prisma.lesson.update({
-      data: { contentRunId: randomUUID(), contentStatus: "running" },
-      where: { id: lesson.id },
-    });
-
-    await expect(release()).resolves.toStrictEqual({ status: "notFound" });
-  });
-
-  it("leaves a learner's own lesson and a published one alone", async () => {
-    const owner = await userFixture();
-
-    const lessons = await Promise.all([
-      setAsideLesson({ ownerId: owner.id, visibility: "private" }),
-      libraryLessonFixture({ contentStatus: "completed" }),
-    ]);
-
-    const { key } = await signInStaffWithPasskey();
-
-    const results = await Promise.all(
-      lessons.map((lesson) =>
-        withApproval(key, (approval) => releaseSetAsideLesson({ approval, lessonId: lesson.id })),
-      ),
-    );
-
-    expect(results).toStrictEqual([{ status: "notFound" }, { status: "notFound" }]);
   });
 });

@@ -1,12 +1,12 @@
 import { lessonContentWorkflow } from "@/workflows/lessons/lesson-content-workflow";
-import { releaseSetAsideLesson } from "@zoonk/core/library/lessons/redraft-set-aside-lesson";
+import { approveSetAsideRedraft } from "@zoonk/core/library/lessons/redraft-set-aside-lesson";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { POST as createLessonRedraft } from "./route";
 
 vi.mock("@zoonk/core/library/lessons/redraft-set-aside-lesson", () => ({
-  releaseSetAsideLesson: vi.fn(),
+  approveSetAsideRedraft: vi.fn(),
 }));
 
 vi.mock("@/workflows/lessons/lesson-content-workflow", () => ({ lessonContentWorkflow: vi.fn() }));
@@ -25,23 +25,23 @@ function redraft(body?: unknown) {
 
 describe("POST /v1/library/lessons/{lessonId}/redrafts", () => {
   beforeEach(() => {
-    vi.mocked(releaseSetAsideLesson).mockResolvedValue({ status: "released" });
+    vi.mocked(approveSetAsideRedraft).mockResolvedValue({ status: "approved" });
   });
 
-  it("starts the lesson's writing run once the passkey-approved release succeeds", async () => {
+  it("starts the lesson's writing run once the passkey approves it", async () => {
     const response = await redraft();
 
     expect(response.status).toBe(202);
     await expect(response.json()).resolves.toStrictEqual({ lessonId: LESSON_ID });
 
-    expect(releaseSetAsideLesson).toHaveBeenCalledWith({
+    expect(approveSetAsideRedraft).toHaveBeenCalledWith({
       approval: undefined,
       lessonId: LESSON_ID,
     });
 
     expect(start).toHaveBeenCalledExactlyOnceWith(
       lessonContentWorkflow,
-      [{ lessonId: LESSON_ID }],
+      [{ lessonId: LESSON_ID, releaseSetAside: true }],
       { experimental_hook: { token: `lesson-content:${LESSON_ID}` } },
     );
   });
@@ -53,7 +53,7 @@ describe("POST /v1/library/lessons/{lessonId}/redrafts", () => {
     [{ status: "needsPasskey" as const }, 403],
     [{ status: "approvalRefused" as const }, 403],
   ])("answers %o with HTTP %i and starts nothing", async (result, status) => {
-    vi.mocked(releaseSetAsideLesson).mockResolvedValue(result);
+    vi.mocked(approveSetAsideRedraft).mockResolvedValue(result);
 
     const response = await redraft({});
 
@@ -70,7 +70,7 @@ describe("POST /v1/library/lessons/{lessonId}/redrafts", () => {
       userVerification: "required" as const,
     };
 
-    vi.mocked(releaseSetAsideLesson).mockResolvedValue({ options, status: "approvalNeeded" });
+    vi.mocked(approveSetAsideRedraft).mockResolvedValue({ options, status: "approvalNeeded" });
 
     const response = await redraft();
 

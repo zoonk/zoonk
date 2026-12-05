@@ -7,7 +7,7 @@ import { staffWriteHoldResponse } from "@/lib/staff-approval";
 import { startOnce } from "@/workflows/_shared/run-token";
 import { getLessonContentHookToken } from "@/workflows/lessons/lesson-content-result";
 import { lessonContentWorkflow } from "@/workflows/lessons/lesson-content-workflow";
-import { releaseSetAsideLesson } from "@zoonk/core/library/lessons/redraft-set-aside-lesson";
+import { approveSetAsideRedraft } from "@zoonk/core/library/lessons/redraft-set-aside-lesson";
 import { isStaffWriteHold } from "@zoonk/core/staff/staff-write-hold";
 import { NextResponse } from "next/server";
 
@@ -18,7 +18,7 @@ async function createLessonRedraft(
   const { lessonId } = await readPathParams(context, lessonPathParamsSchema);
   const { approval } = await readBody(request, lessonRedraftRequestSchema, { emptyBody: {} });
 
-  const result = await releaseSetAsideLesson({ approval, lessonId });
+  const result = await approveSetAsideRedraft({ approval, lessonId });
 
   if (isStaffWriteHold(result)) {
     return staffWriteHoldResponse(result);
@@ -33,10 +33,14 @@ async function createLessonRedraft(
   }
 
   if (result.status === "notFound") {
-    return errors.notFound("No set-aside shared lesson waits for a redraft with this id");
+    return errors.notFound("No set-aside shared lesson has this id");
   }
 
-  await startOnce(lessonContentWorkflow, [{ lessonId }], getLessonContentHookToken(lessonId));
+  await startOnce(
+    lessonContentWorkflow,
+    [{ lessonId, releaseSetAside: true }],
+    getLessonContentHookToken(lessonId),
+  );
 
   return NextResponse.json({ lessonId }, { status: httpStatus.accepted });
 }

@@ -10947,7 +10947,7 @@
     },
     "/library/lessons/{lessonId}/redrafts": {
       "post": {
-        "description": "Writes again a shared Library lesson whose drafts were set aside, once a fix for what held them back has shipped: its held-back drafts are cleared, plans that moved on without it may plan it again, and a writing run starts. Sent again for a lesson whose run never started, it starts the run. Staff only, and each request needs their passkey's approval of that lesson.",
+        "description": "Writes again a shared Library lesson whose drafts were set aside, once a fix for what held them back has shipped: its held-back drafts are cleared, plans that moved on without it may plan it again, and a writing run starts. The run clears the drafts itself, so a lesson stays set aside until its run starts. Staff only, and each request needs their passkey's approval of that lesson.",
         "operationId": "createLessonRedraft",
         "security": [
           {

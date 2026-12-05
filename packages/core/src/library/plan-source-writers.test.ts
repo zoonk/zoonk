@@ -1070,26 +1070,15 @@ async function setAsideCase(): Promise<WriterCase> {
 }
 
 async function redraftCase(): Promise<WriterCase> {
-  const [lesson, admin] = await Promise.all([
-    libraryLessonFixture({ contentStatus: "failed", setAsideAt: new Date() }),
-    userFixture({ role: "admin" }),
-  ]);
-
+  const lesson = await libraryLessonFixture({ contentStatus: "failed", setAsideAt: new Date() });
   const plan = await planOnLesson(lesson.id);
-
-  mockAdminSession(admin.id);
-  const key = await passkeyFixture(admin.id);
-
-  const approval = await approvalFor(key, (signed) =>
-    releaseSetAsideLesson({ approval: signed, lessonId: lesson.id }),
-  );
 
   return {
     expectWritten: () => expect(readLesson(lesson.id)).resolves.toMatchObject({ setAsideAt: null }),
     inputMarks: 1,
     plan,
     root: lessonRoot(lesson.id),
-    write: () => releaseSetAsideLesson({ approval, lessonId: lesson.id }),
+    write: () => releaseSetAsideLesson(lesson.id),
   };
 }
 
