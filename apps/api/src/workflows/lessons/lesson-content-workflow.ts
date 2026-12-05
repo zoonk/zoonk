@@ -152,8 +152,8 @@ async function checkDraft({
 /**
  * A language lesson is reviewed before anyone sees it: its screens point at words and sentences
  * every version shares, so a fix published later would break a lesson a learner has open. The
- * writer's fix is published without another review: reviewing it again mostly flagged problems
- * that weren't there, holding good lessons back while learners waited.
+ * writer's fix is published without another review: a second review mostly disputes the fix, and
+ * holding the lesson back over it keeps a good lesson from a learner who's waiting.
  */
 async function reviewLanguageDraft({
   input,
