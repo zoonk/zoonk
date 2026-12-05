@@ -606,6 +606,7 @@ msgid "In your plan"
 msgstr "学習計画に含まれる"
 
 #. Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.
+#. Button after sending the learner's recording to our team failed.
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
@@ -636,6 +637,7 @@ msgstr "学習計画に含まれる"
 #: src/session/next-stop-bar.tsx
 #: src/session/open-next-step.tsx
 #: src/speech/speech-parts.tsx
+#: src/speech/spoken-dispute.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/writing/writing-start.tsx
 msgctxt "FazwRl"
@@ -1255,6 +1257,12 @@ msgstr "予想が当たりました！"
 msgctxt "--l7ni"
 msgid "Not quite"
 msgstr "少し違います"
+
+#. Verdict once the learner said their spoken answer was right: that recording counts neither as right nor as wrong.
+#: src/_components/verdict-bar.tsx
+msgctxt "jL04fm"
+msgid "Not counted"
+msgstr "カウント対象外"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "pWC3pf"
@@ -6697,19 +6705,6 @@ msgid "Words that were hard to say come back here."
 msgstr "発音しにくかった単語がここに戻ってきます。"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/questions/choice-question.tsx
-#: src/session/question-block/question-feedback.tsx
-#: src/wait/wait-quiz.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "回答へのフィードバック"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "kA_8QW"
-msgid "We heard “{heard}”"
-msgstr "「{heard}」と聞こえました"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "XYrbkk"
 msgid "Nothing said this time"
 msgstr "今回は発音しませんでした"
@@ -6744,6 +6739,19 @@ msgstr "もう一度声に出して言う"
 msgctxt "tEkD6s"
 msgid "Sentence {current, number} of {total, number}"
 msgstr "全{total, number}文中{current, number}文目"
+
+#: src/language/pronunciation/pronunciation-verdict.tsx
+#: src/questions/choice-question.tsx
+#: src/session/question-block/question-feedback.tsx
+#: src/wait/wait-quiz.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "回答へのフィードバック"
+
+#: src/language/pronunciation/pronunciation-verdict.tsx
+msgctxt "kA_8QW"
+msgid "We heard “{heard}”"
+msgstr "「{heard}」と聞こえました"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -13188,6 +13196,30 @@ msgstr "音声を再生できませんでした。"
 msgctxt "VCI_Bp"
 msgid "Here's what it says:"
 msgstr "音声の内容はこちらです："
+
+#. Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them.
+#: src/speech/spoken-dispute.tsx
+msgctxt "CiCYxA"
+msgid "I said it right"
+msgstr "正しく言えたと思う"
+
+#. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Io44LE"
+msgid "Our team can listen to this recording and fix how we check speech."
+msgstr "チームが録音を聞いて、音声の判定方法を改善できます。"
+
+#. Button that sends the recording of the learner's spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "4nDomF"
+msgid "Send recording"
+msgstr "録音を送信する"
+
+#. After the learner sent the recording of their spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Dj9BIG"
+msgid "Recording sent"
+msgstr "録音を送信しました"
 
 #. Marks a topic that comes up often in the exam.
 #: src/syllabus/frequency-chip.tsx
