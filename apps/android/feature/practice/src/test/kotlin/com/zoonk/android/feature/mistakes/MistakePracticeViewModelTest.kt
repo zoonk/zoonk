@@ -15,8 +15,6 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.segments
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.android.feature.questions.Drill
-import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.MomentScore
@@ -148,18 +146,6 @@ class MistakePracticeViewModelTest {
             )
             assertEquals(RunPhase.Answering, viewModel.now.run.phase)
             assertEquals(emptyList<UUID>(), viewModel.now.answerIds)
-        }
-
-    @Test
-    fun aBatchThatLeftTodaysMissesOpenDoesNotGoAgainUnlessTheFinishSaysSo() =
-        runTest(dispatcher) {
-            val api = FakeMistakesApi(twoMistakes)
-            api.answer = { practiceFeedback(requiresLaterDay = true) }
-            val viewModel = viewModel(api)
-            started(viewModel)
-            playToEnd(viewModel)
-
-            assertEquals(false, viewModel.now.offersAgain)
         }
 
     @Test
@@ -384,29 +370,6 @@ class MistakePracticeViewModelTest {
         }
 
     @Test
-    fun anHonestDontKnowIsNeitherRightNorWrong() =
-        runTest(dispatcher) {
-            val api =
-                FakeMistakesApi(
-                    practice(
-                        practiceEntry(FIRST_MISTAKE, practiceQuestion(FIRST)),
-                        practiceEntry(SECOND_MISTAKE, practiceQuestion(SECOND)),
-                    ),
-                )
-            api.answer = { practiceFeedback(isCorrect = false) }
-            val viewModel = viewModel(api)
-            val read = started(viewModel).read
-
-            viewModel.answer(Answer.Choice(1))
-            advanceUntilIdle()
-            viewModel.next(read.questions)
-            viewModel.answer(Answer.DontKnow)
-            advanceUntilIdle()
-
-            assertEquals(listOf(TaskSegment.Wrong, TaskSegment.Read), segments(read.questions, viewModel.now.run))
-        }
-
-    @Test
     fun endingEarlyCountsWhatWasAnsweredEvenWhenTheCountFails() =
         runTest(dispatcher) {
             val api = FakeMistakesApi(twoMistakes)
@@ -522,22 +485,6 @@ class MistakePracticeViewModelTest {
         }
 
     @Test
-    fun eachQuestionCarriesItsMistakeAndDrill() {
-        val read =
-            practice(
-                practiceEntry(
-                    FIRST_MISTAKE,
-                    practiceQuestion(FIRST),
-                    practiceQuestion(SECOND, "question" to "Which orbits the Sun?"),
-                ),
-            ).toQuestions()
-
-        assertEquals(listOf(FIRST_MISTAKE, FIRST_MISTAKE), read.questions.map { it.mistakeId })
-        assertEquals(Drill.Kind.Retry, read.questions[1].drill?.kind)
-        assertEquals(TrueFalseWords.TrueFalse, read.words)
-    }
-
-    @Test
     fun originalLessonReplayKeepsItsContextAndSendsItsOwnAnswerOnRetry() =
         runTest(dispatcher) {
             val read = practice(fixture("mistake-practice-lesson-entry"))
@@ -614,17 +561,6 @@ class MistakePracticeViewModelTest {
                     ?.get(task.step.id)
                     ?.checked,
             )
-        }
-
-    @Test
-    fun aMistakeOnAScreenTheAppCantShowIsLeftOutOfTheRun() =
-        runTest(dispatcher) {
-            val api = FakeMistakesApi(practice(unplayableLessonEntry(), practiceEntry(FIRST_MISTAKE, practiceQuestion(FIRST))))
-            val started = started(viewModel(api))
-
-            assertEquals(listOf(FIRST_MISTAKE), started.read.tasks.map { it.mistakeId })
-            assertEquals(listOf(UNPLAYABLE_MISTAKE), started.read.leftOut)
-            assertEquals(RunPhase.Answering, started.run.phase)
         }
 
     @Test

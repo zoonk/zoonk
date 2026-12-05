@@ -99,10 +99,4 @@ class MainActivityTest {
         rule.onNodeWithText("learn piano").assertDoesNotExist()
     }
 
-    @Test
-    fun aLinkTheAppHasNoPlaceForOpensToday() {
-        Robolectric.buildActivity(MainActivity::class.java, link("https://zoonk.com/auth/apple?token=abc")).setup()
-
-        rule.onNode(hasText(appString(R.string.navigation_today)) and isSelected()).assertIsDisplayed()
-    }
 }

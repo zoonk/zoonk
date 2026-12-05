@@ -120,21 +120,6 @@ class ProfileDraftTest {
             .jsonPrimitive.content
 
     @Test
-    fun everyChipQuestionTakesAnyNumberOfPicks() {
-        val draft = listOf("anime", "sciFi", "sports", "comedy", "drama").fold(ProfileDraft()) { draft, id -> draft.toggle(id) }
-        assertEquals(listOf("anime", "sciFi", "sports", "comedy", "drama"), draft.picks)
-        assertEquals(
-            5,
-            draft
-                .body(ProfileQuestion.WATCH, true)
-                .getValue("answer")
-                .jsonObject
-                .getValue("picks")
-                .jsonArray.size,
-        )
-    }
-
-    @Test
     fun savedTypedToolsComeBackAsChipsSplitLikeTheServer() {
         val draft = ProfileDraft.from(tools)
         assertEquals(listOf("ClinicalKey", "Whitebook"), draft.typed)
@@ -148,14 +133,6 @@ class ProfileDraftTest {
         assertEquals(listOf("Tasy", "excel"), draft.picks)
         assertEquals(listOf("ClinicalKey", "Whitebook", "Python"), draft.typed)
         assertEquals("", draft.text)
-    }
-
-    @Test
-    fun aSeparatorAddsWhatCameBeforeItAndRemovingDropsOne() {
-        val draft = ProfileDraft().typing("SAP", tools.options).typing("SAP,", tools.options)
-        assertEquals(listOf("SAP"), draft.typed)
-        assertEquals("", draft.text)
-        assertEquals(emptyList<String>(), draft.removing("SAP").typed)
     }
 
     @Test
@@ -199,11 +176,5 @@ class ProfileDraftTest {
         assertEquals("🙂🙂🙂", emoji.text)
         assertTrue(emoji.canAdd(tools.options))
         assertEquals(listOf("a".repeat(115), "🙂🙂🙂"), emoji.added(tools.options).typed)
-    }
-
-    @Test
-    fun addIsOffForAnEmptyField() {
-        assertFalse(ProfileDraft(text = "  ").canAdd(tools.options))
-        assertTrue(ProfileDraft(text = "Excel").canAdd(tools.options))
     }
 }

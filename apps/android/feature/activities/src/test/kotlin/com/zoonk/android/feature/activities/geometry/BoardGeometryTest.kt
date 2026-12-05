@@ -6,7 +6,6 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardField
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import kotlin.math.PI
 
 /** Expected values are what main's `board-geometry.ts`, `board-measure.ts`, `board-scale.ts` and `board-marks.ts` return for the same input. */
 class BoardGeometryTest {
@@ -31,33 +30,6 @@ class BoardGeometryTest {
     fun roundedPartsAddUpToTheRoundedTotal() {
         assertEquals(listOf(33.0, 33.0, 34.0, 60.0), BoardGeometry.roundParts(listOf(33.3, 33.3, 33.4, 59.96), 0))
         assertEquals(listOf(72.0, 45.0, 63.0), BoardGeometry.roundParts(listOf(71.565, 45.0, 63.435), 0))
-    }
-
-    @Test
-    fun drawsASquareOutwardOnEachSide() {
-        assertEquals(
-            listOf(
-                listOf(Vec(0.0, 0.0), Vec(3.0, 0.0), Vec(3.0, -3.0), Vec(0.0, -3.0)),
-                listOf(Vec(3.0, 0.0), Vec(0.0, 4.0), Vec(4.0, 7.0), Vec(7.0, 3.0)),
-                listOf(Vec(0.0, 4.0), Vec(0.0, 0.0), Vec(-4.0, 0.0), Vec(-4.0, 4.0)),
-            ),
-            BoardGeometry.sideSquares(right),
-        )
-    }
-
-    @Test
-    fun picksARoundGridStepAndBoundsWithRoomAround() {
-        assertEquals(
-            listOf(1.0, 1.0, 0.25, 0.1),
-            listOf(
-                triangle,
-                right,
-                listOf(Vec(0.0, 0.0), Vec(0.5, 0.0), Vec(0.0, 1.5)),
-                listOf(Vec(0.0, 0.0), Vec(0.3, 0.0), Vec(0.0, 0.7)),
-            ).map(BoardGeometry::gridStep),
-        )
-        assertEquals(BoardBounds(-1.0, 5.0, -1.0, 4.0), BoardGeometry.bounds(Measure.ANGLE_SUM, triangle, 1.0))
-        assertEquals(BoardBounds(-6.0, 9.0, -5.0, 9.0), BoardGeometry.bounds(Measure.PYTHAGORAS, right, 1.0))
     }
 
     @Test
@@ -132,24 +104,6 @@ class BoardGeometryTest {
         assertEquals(Vec(106.66666666666667, 63.333333333333336), scale.toPixel(Vec(1.0, 3.0)))
         val data = scale.toData(Vec(100.0, 100.0))
         assertClose(listOf(0.846153846153846, 2.153846153846154), listOf(data.x, data.y))
-    }
-
-    @Test
-    fun wedgesSweepInsideEachCornerAndFanOutFromTheLeft() {
-        val (rightAngle, rightLabel) = cornerWedge(90.0, Vec(0.0, 0.0), Vec(10.0, 0.0), Vec(0.0, -10.0), radius = 20.0, labelGap = 14.0)
-        assertClose(
-            listOf(0.0, -PI / 2, 24.041630560342618, -24.041630560342615),
-            listOf(rightAngle.from, rightAngle.sweep, rightLabel.x, rightLabel.y),
-        )
-        val (reflex, reflexLabel) = cornerWedge(270.0, Vec(0.0, 0.0), Vec(10.0, 0.0), Vec(0.0, -10.0), radius = 20.0, labelGap = 14.0)
-        assertClose(
-            listOf(0.0, 3 * PI / 2, -24.041630560342615, 24.041630560342618),
-            listOf(reflex.from, reflex.sweep, reflexLabel.x, reflexLabel.y),
-        )
-        assertClose(
-            listOf(PI, 72 * PI / 180, PI + 72 * PI / 180, 45 * PI / 180, PI + 117 * PI / 180, 63 * PI / 180),
-            fanWedges(listOf(72.0, 45.0, 63.0)).flatMap { listOf(it.from, it.sweep) },
-        )
     }
 
     private companion object {

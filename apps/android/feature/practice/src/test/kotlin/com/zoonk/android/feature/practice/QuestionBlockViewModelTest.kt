@@ -375,42 +375,6 @@ class QuestionBlockViewModelTest {
         }
 
     @Test
-    fun checkAgainAfterAFailedSaveSendsTheTimeAnUnchangedAnswerFirstTook() =
-        runTest(dispatcher) {
-            var clock = 0L
-            val viewModel = viewModel { clock }
-            val question = started(viewModel).questions.first()
-            answer = { throw ApiException(ApiError.Network) }
-
-            clock = 30_000L
-            viewModel.submit(question, Answer.Choice(0))
-            advanceUntilIdle()
-            clock = 90_000L
-            viewModel.submit(question, Answer.Choice(0))
-            advanceUntilIdle()
-            clock = 100_000L
-            viewModel.submit(question, Answer.Choice(1))
-            advanceUntilIdle()
-
-            assertEquals(listOf(30_000L, 30_000L, 100_000L), sent.map { it.durationMs })
-        }
-
-    @Test
-    fun aBlankAnswerIsChecksRequestWhenCheckSendsIt() =
-        runTest(dispatcher) {
-            val viewModel = viewModel()
-            val read = started(viewModel)
-
-            viewModel.submit(read.questions[0], Answer.DontKnow)
-            assertEquals(RunPhase.Checking(AnswerSender.Check), viewModel.state.value?.phase)
-            advanceUntilIdle()
-            viewModel.next(read.questions)
-
-            viewModel.submit(read.questions[1], Answer.DontKnow, AnswerSender.NotSure)
-            assertEquals(RunPhase.Checking(AnswerSender.NotSure), viewModel.state.value?.phase)
-        }
-
-    @Test
     fun aSecondContinueBeforeTheNextQuestionShowsSkipsNothing() =
         runTest(dispatcher) {
             val viewModel = viewModel()

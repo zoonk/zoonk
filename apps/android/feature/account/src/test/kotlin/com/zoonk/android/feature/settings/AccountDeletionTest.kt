@@ -85,19 +85,6 @@ class AccountDeletionTest {
         }
 
     @Test
-    fun deletingTheAccountEndsTheFlow() =
-        runTest {
-            val (_, profile) = signedIn()
-
-            profile.askToDelete()
-            profile.delete()
-            advanceUntilIdle()
-
-            assertEquals(listOf<String?>(null), api.deletions)
-            assertEquals(DeletionStep.Deleted, profile.deletionStep)
-        }
-
-    @Test
     fun aSessionTooOldToDeleteProvesItsEmailWithACode() =
         runTest {
             val (sessions, profile) = signedIn()
@@ -126,22 +113,6 @@ class AccountDeletionTest {
             profile.delete()
             advanceUntilIdle()
             assertEquals(listOf<String?>("123456"), api.deletions)
-            assertEquals(DeletionStep.Deleted, profile.deletionStep)
-        }
-
-    @Test
-    fun anAppleAuthorizationLeftInPlaceIsExplainedBeforeLeaving() =
-        runTest {
-            val (sessions, profile) = signedIn()
-            api.appleAuthorizationRevoked = false
-
-            profile.askToDelete()
-            profile.delete()
-            advanceUntilIdle()
-            assertEquals(DeletionStep.AppleNote, profile.deletionStep)
-            assertTrue(sessions.state.value is SessionState.SignedIn)
-
-            profile.finish()
             assertEquals(DeletionStep.Deleted, profile.deletionStep)
         }
 

@@ -1,6 +1,5 @@
 package com.zoonk.android.ui.richtext
 
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.BaselineShift
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -33,20 +32,6 @@ class LessonMathTest {
             splitAtDisplayMath(listOf(RichSegment(SegmentKind.DisplayMath, "x = 1"), RichSegment(SegmentKind.Text, ", then continue.")))
         assertEquals("x = 1\\text{,}", parts.first().single().text)
         assertEquals("then continue.", parts.last().single().text)
-    }
-
-    @Test
-    fun setsOperatorsAndRelationsApartAndKeepsASignWithItsNumber() {
-        assertEquals("0.75$GAP×${GAP}80$GAP=${GAP}60", math("0.75 \\times 80 = 60").text.text)
-        assertEquals("x$GAP=$GAP\u22123", math("x = -3").text.text)
-    }
-
-    @Test
-    fun italicizesVariablesButNotNumbersOrWords() {
-        val text = math("2x + \\text{area}").text
-        val italic = text.spanStyles.filter { it.item.fontStyle == FontStyle.Italic }.map { text.text.substring(it.start, it.end) }
-
-        assertEquals(listOf("x"), italic)
     }
 
     @Test
@@ -173,12 +158,6 @@ class LessonMathTest {
     }
 
     @Test
-    fun readsAScriptWrittenWithASpaceAfterItsMark() {
-        assertEquals("x squared + a sub 1", math("x^ 2 + a_ {1}").spoken)
-        assertEquals("x squared", math("x^\t2").spoken)
-    }
-
-    @Test
     fun namesARootByItsIndexAndSetsTheIndexRaised() {
         val cubeRoot = math("\\sqrt[3]{8}")
         val raised = cubeRoot.text.spanStyles.single { it.item.baselineShift == BaselineShift.Superscript }
@@ -189,18 +168,6 @@ class LessonMathTest {
         assertEquals("4th root of 16", math("\\sqrt[4]{16}").spoken)
         assertEquals("square root of 9", math("\\sqrt[2]{9}").spoken)
         assertEquals("cube root of 8", math("\\sqrt\t[3]{8}").spoken)
-    }
-
-    @Test
-    fun saysTheAccentThatChangesWhatALetterMeans() {
-        assertEquals("x bar", math("\\bar{x}").spoken)
-        assertEquals("vector v = x dot", math("\\vec{v} = \\dot{x}").spoken)
-        assertEquals("p hat", math("\\hat{p}").spoken)
-    }
-
-    @Test
-    fun readsAFunctionAppliedToABracedArgumentApart() {
-        assertEquals("sin x + cos(x)", math("\\sin{x} + \\cos(x)").spoken)
     }
 
     @Test

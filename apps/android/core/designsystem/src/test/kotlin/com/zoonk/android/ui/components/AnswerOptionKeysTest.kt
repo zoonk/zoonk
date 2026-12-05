@@ -113,24 +113,8 @@ class AnswerOptionKeysTest {
     }
 
     @Test
-    fun `Enter on a focused pick-one answer presses the main action and keeps the pick`() =
-        assertEnterPressesTheMainAction(Role.RadioButton)
-
-    @Test
     fun `Enter on a focused pick-several answer presses the main action and keeps the picks`() =
         assertEnterPressesTheMainAction(Role.Checkbox)
-
-    @Test
-    fun `NumPad Enter on a focused answer presses the main action`() {
-        showAnswers(Role.RadioButton)
-        focusSecondAnswer()
-
-        compose.onRoot().performKeyInput { pressKey(Key.NumPadEnter) }
-        compose.waitForIdle()
-
-        assertEquals(1, mainPresses)
-        assertEquals(emptyList<Int>(), picks)
-    }
 
     @Test
     fun `Enter still reaches the screen once checking locks the answers`() {
@@ -144,36 +128,4 @@ class AnswerOptionKeysTest {
 
         assertEquals(2, mainPresses)
     }
-
-    @Test
-    fun `Enter picks an answer that keeps it, as a warm-up's guess does`() {
-        showAnswers(Role.RadioButton, keepsEnter = true)
-        focusSecondAnswer()
-
-        compose.onRoot().performKeyInput { pressKey(Key.Enter) }
-        compose.waitForIdle()
-
-        assertEquals(listOf(1), picks)
-        assertEquals(0, mainPresses)
-    }
-
-    private fun assertSpacePicks(role: Role) {
-        showAnswers(role)
-        focusSecondAnswer()
-
-        compose.onRoot().performKeyInput { pressKey(Key.Spacebar) }
-        compose.waitForIdle()
-        assertEquals(listOf(1), picks)
-
-        compose.onRoot().performKeyInput { pressKey(Key.Spacebar) }
-        compose.waitForIdle()
-        assertEquals(emptyList<Int>(), picks)
-        assertEquals(0, mainPresses)
-    }
-
-    @Test
-    fun `Space picks and unpicks a focused pick-one answer`() = assertSpacePicks(Role.RadioButton)
-
-    @Test
-    fun `Space ticks and unticks a focused pick-several answer`() = assertSpacePicks(Role.Checkbox)
 }

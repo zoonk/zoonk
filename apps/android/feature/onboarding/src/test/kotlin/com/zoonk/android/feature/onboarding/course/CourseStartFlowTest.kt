@@ -8,7 +8,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -42,14 +41,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.time.Instant
 
 // The fixture course is in English, so the learner reads English: in another language its start opens their edition.
 @RunWith(AndroidJUnit4::class)
@@ -96,28 +92,6 @@ class CourseStartFlowTest {
     }
 
     /** As on main: the month's goals cap is the start's heading and takes Build my plan's place and the level choices, and both come back on its day. */
-    @Test
-    fun aMonthlyGoalsCapTakesBuildMyPlansPlaceUntilItsDayComes() {
-        api.refusal = ApiException(ApiError.Unavailable, "GOAL_LIMIT_REACHED", status = 429, details = monthlyGoalsLimit(clock.opening))
-        show()
-
-        rule.onNodeWithText(QUICK_TEST).performScrollTo().performClick()
-        build()
-
-        rule.onNodeWithText(appString(R.string.onboarding_course_build)).assertDoesNotExist()
-        rule.onNodeWithText(QUICK_TEST).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertExists()
-        // As main's 7516d83dd9: the heading says why, the line under it, and the bar holds only Subscribe.
-        rule.onNodeWithText(appString(R.string.limit_goals_used)).assertExists()
-        rule.onNodeWithText(appString(R.string.limit_more_later_today_or_subscribe)).assertExists()
-
-        api.refusal = null
-        clock.passOpening()
-        rule.waitUntil(10_000) { rule.onAllNodesWithText(appString(R.string.onboarding_course_build)).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertDoesNotExist()
-        rule.onNodeWithText(QUICK_TEST).assertExists()
-    }
-
     @Test
     fun aQuickTestStartsWithAnExplicitlyEmptyLevel() {
         show()

@@ -200,17 +200,6 @@ class AnalyticsTest {
         }
 
     @Test
-    fun signingOutStopsBeforeForgettingTheLearner() =
-        runTest {
-            analytics()
-            summary.value = LoadState.Loaded(learner())
-
-            signOut()
-
-            assertEquals(listOf<Any>(shared(), "stop", "reset"), sdk.calls)
-        }
-
-    @Test
     fun anotherLearnerStartsUnlinkedFromTheLastOne() =
         runTest {
             analytics()

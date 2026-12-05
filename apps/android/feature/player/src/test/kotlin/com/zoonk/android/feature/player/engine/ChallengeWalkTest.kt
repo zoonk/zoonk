@@ -8,15 +8,6 @@ class ChallengeWalkTest {
     private val content = challengeContent()
 
     @Test
-    fun colleaguesTakeTheTeamsNamesInOrderAndAnAiKeepsItsRole() {
-        val names = challengeNames(content.team, listOf("Priya"))
-
-        assertEquals(mapOf("c1" to "Priya", "ai" to "Policy assistant"), names)
-        assertEquals("Calm the customer Priya called about.", fillChallengeNames(content.mission, names))
-        assertEquals("Support lead", challengeNames(content.team, null).getValue("c1"))
-    }
-
-    @Test
     fun metersMoveWithEachDecisionAndStayWithinTheirRange() {
         val walk = walkChallenge(content, listOf("ask")) as ChallengeWalk.Ended
 

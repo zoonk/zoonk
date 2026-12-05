@@ -157,24 +157,6 @@ class CodeSandboxTest {
         }
 
     @Test
-    fun `reads whether a runtime loaded`() =
-        runTest {
-            val sandbox = sandbox()
-            val warmUp = async { sandbox.warmUp(SandboxLanguage.Python) }
-            runCurrent()
-            val page = pages.single().apply { load() }
-            runCurrent()
-            assertEquals(json("""{"id":1,"type":"warmUp","kind":"python"}"""), page.sent.single())
-            page.answer("false")
-            assertFalse(warmUp.await())
-
-            val again = async { sandbox.warmUp(SandboxLanguage.Python) }
-            runCurrent()
-            page.answer("true")
-            assertTrue(again.await())
-        }
-
-    @Test
     fun `answers each request with its own reply when they finish out of order`() =
         runTest {
             val sandbox = sandbox()

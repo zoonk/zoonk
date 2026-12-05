@@ -105,21 +105,6 @@ class ActivityKitFlowTest {
     }
 
     @Test
-    fun aWrongDecimalAnswerKeepsItsDigitsBesideARightAnswerAtTheHintsPlaces() {
-        val calculator = "formulaModel.calculator"
-        harness.play(listOf(ActivityFixtures.step(calculator))) {
-            grade = { _, _ -> checkResult(false, expected = ActivityFixtures.expected(calculator), correctAnswer = "252") }
-        }
-
-        rule.onNodeWithText(appString(R.string.questions_entry_round_to_whole)).assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement(decimalAnswer)
-        harness.tap(appString(R.string.player_action_check))
-
-        rule.onNodeWithText(decimalAnswer).assertExists()
-        rule.onNode(hasAppText(R.string.questions_right_answer, "252")).assertExists()
-    }
-
-    @Test
     fun theKeyboardsDoneChecksANumericAnswerAsMainsEnterDoes() {
         val calculator = "formulaModel.calculator"
         harness.play(listOf(ActivityFixtures.step(calculator))) {

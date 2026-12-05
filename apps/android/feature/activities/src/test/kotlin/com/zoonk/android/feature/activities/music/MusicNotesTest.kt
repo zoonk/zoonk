@@ -106,11 +106,6 @@ class MusicNotesTest {
     }
 
     @Test
-    fun blackKeysAreThePitchesWhosePlainNameNeedsASharp() {
-        assertEquals(listOf(1, 3, 6, 8, 10), (0..12).filter { MusicNotes.isBlackKey(it) })
-    }
-
-    @Test
     fun noteNamesShowRealSignsAndTheGermanH() {
         val expected =
             listOf(

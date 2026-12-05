@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.buddy
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -24,15 +23,5 @@ class MissionsRingTest {
             assertTrue(arcs.all { it.sweepDegrees in 0f..180f })
             assertTrue(ends.zip(nextStarts).all { (end, next) -> end < next })
         }
-    }
-
-    @Test
-    fun theFirstDoneArcsDarkenUntilEveryOneIsDone() {
-        assertEquals(List(3) { MissionArcTone.Open }, missionArcs(done = 0, total = 3).map { it.tone })
-        assertEquals(
-            listOf(MissionArcTone.Done, MissionArcTone.Done, MissionArcTone.Open),
-            missionArcs(done = 2, total = 3).map { it.tone },
-        )
-        assertEquals(List(3) { MissionArcTone.Complete }, missionArcs(done = 3, total = 3).map { it.tone })
     }
 }

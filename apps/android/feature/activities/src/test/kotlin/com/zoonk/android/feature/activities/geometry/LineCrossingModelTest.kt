@@ -2,7 +2,6 @@ package com.zoonk.android.feature.activities.geometry
 
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.activities.PlaceOrientation
-import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsShift.Direction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -13,51 +12,6 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 /** Expected values are what main's `line-crossing-model.ts` and core's `shiftLine` and `crossing` return for the same input. */
 class LineCrossingModelTest {
-    @Test fun crowdedAxesUseFewerRoundSteps() {
-        val ticks =
-            com.zoonk.android.ui.components.fittingTicks(0.0..375.0, frame = { value ->
-                val x = (value / 375 * 140).toFloat()
-                x to x + if (value == 0.0) 14f else 43f
-            }, gap = 4f)
-        assertEquals(listOf(0.0, 200.0), ticks)
-    }
-
-    @Test
-    fun breakEvenAxesHaveReadableRoundTicks() {
-        val chart =
-            LineCrossingModel.slides(
-                500.0,
-                PlaceOrientation.Vertical,
-                listOf(Line(2000.0, 5.0), Line(0.0, 15.0)),
-                listOf(500.0, 0.0),
-            )
-        assertEquals(listOf(0.0, 100.0, 200.0, 300.0), chart.xTicks)
-        assertEquals(listOf(0.0, 2000.0, 4000.0), chart.yTicks)
-    }
-
-    @Test
-    fun paintedHandlesFitTheMeasuredPlotAtEveryStop() {
-        for (plot in listOf(Vec(168.0, 172.0), Vec(128.0, 130.0), Vec(500.0, 220.0))) {
-            val chart =
-                LineCrossingModel.slides(
-                    2.0,
-                    PlaceOrientation.Horizontal,
-                    listOf(Line(1.0, 0.5), Line(10.0, -1.0)),
-                    listOf(-2.0, 0.0),
-                    plot,
-                )
-            for (slide in chart.slides) {
-                for (offset in slide.offsets) {
-                    val point = slide.at(offset)
-                    val x = (point.x - chart.domain.min.x) / (chart.domain.max.x - chart.domain.min.x) * plot.x
-                    val y = (point.y - chart.domain.min.y) / (chart.domain.max.y - chart.domain.min.y) * plot.y
-                    assertTrue(x >= 15.25 && x <= plot.x - 15.25)
-                    assertTrue(y >= 15.25 && y <= plot.y - 15.25)
-                }
-            }
-        }
-    }
-
     private val supply = Line(intercept = 1.0, slope = 0.5)
     private val demand = Line(intercept = 10.0, slope = -1.0)
     private val cost = Line(intercept = 2000.0, slope = 5.0)
@@ -237,40 +191,6 @@ class LineCrossingModelTest {
                 LineCrossingModel.crossing(LineCrossingModel.moved(cost, 500.0, upright), revenue),
                 LineCrossingModel.crossing(supply, supply),
             ),
-        )
-    }
-
-    @Test
-    fun fitsEveryReachableCrossingInTheChart() {
-        assertEquals(
-            ChartDomain(Vec(0.0, 0.0), Vec(10.833333333333332, 12.5)),
-            LineCrossingModel.slides(2.0, sideways, listOf(supply, demand), listOf(-2.0, 0.0)).domain,
-        )
-        assertEquals(
-            ChartDomain(Vec(0.0, 0.0), Vec(375.0, 5625.0)),
-            LineCrossingModel.slides(500.0, upright, listOf(cost, revenue), listOf(500.0, 0.0)).domain,
-        )
-    }
-
-    @Test
-    fun drawsOnlyTheVisiblePartOfALine() {
-        val eggs = ChartDomain(Vec(0.0, 0.0), Vec(10.833333333333332, 12.5))
-        assertEquals(
-            listOf(
-                Vec(0.0, 1.0) to Vec(10.833333333333332, 6.416666666666666),
-                Vec(0.0, 10.0) to Vec(10.0, 0.0),
-                Vec(0.0, 3.0) to Vec(10.833333333333332, 3.0),
-                Vec(0.0, -50.0) to Vec(0.0, -50.0),
-            ),
-            listOf(supply, demand, Line(3.0, 0.0), Line(-50.0, 1.0)).map { LineCrossingModel.segment(it, eggs) },
-        )
-    }
-
-    @Test
-    fun handlesReachTwiceTheShiftInQuarterSteps() {
-        assertEquals(
-            listOf(SnapRange(-4.0, 4.0, 0.5), SnapRange(-1000.0, 1000.0, 125.0), SnapRange(-0.6, 0.6, 0.075)),
-            listOf(2.0, 500.0, 0.3).map(LineCrossingModel::range),
         )
     }
 

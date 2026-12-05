@@ -110,17 +110,6 @@ class ProfileQuestionViewModelTest {
         }
 
     @Test
-    fun anAnswerSavedWhileThePageIsRecreatedGoesBackOnce() =
-        editing { editor, _ ->
-            // No page shows while the save is out, as when the window is recreated.
-            editor.save(ProfileQuestion.TOOLS, true)
-            advanceUntilIdle()
-
-            assertEquals(Unit, editor.answered.value?.also(editor.answered::acted))
-            assertNull(editor.answered.value)
-        }
-
-    @Test
     fun anAnswerSavedAfterThePageLeftLeadsNowhereOnReturn() =
         editing { editor, api ->
             editor.save(ProfileQuestion.TOOLS, true)

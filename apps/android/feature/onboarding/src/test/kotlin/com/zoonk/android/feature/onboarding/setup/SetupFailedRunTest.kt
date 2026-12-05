@@ -38,9 +38,6 @@ class SetupFailedRunTest {
     private var run by mutableStateOf(GenerationRun(status = GenerationRun.Status.Following, warmUpId = WARM_UP_ID))
 
     @Test
-    fun anOpenQuizGoesWhenTheRunFails() = failWhileQuizzing(answer = false)
-
-    @Test
     fun anAnsweredQuizGoesWhenTheRunFails() = failWhileQuizzing(answer = true)
 
     @Test

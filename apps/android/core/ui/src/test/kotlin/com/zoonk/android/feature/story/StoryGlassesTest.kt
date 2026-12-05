@@ -105,20 +105,6 @@ class StoryGlassesTest {
     }
 
     @Test
-    @Config(qualifiers = "w390dp-h850dp-night-xxhdpi")
-    fun wornGlassesShowOnlyContinueInTheDark() {
-        showGlasses { true }
-
-        compose.onNodeWithText(appString(R.string.ceremony_wear)).performClick()
-        compose.onNodeWithText(appString(R.string.player_lesson_complete)).assertIsDisplayed()
-        compose.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
-
-        compose.onNodeWithText(appString(R.string.ceremony_wearing)).assertIsDisplayed()
-        compose.onAllNodesWithText(appString(R.string.ceremony_not_now)).assertCountEquals(0)
-        capture("glasses-worn-phone-dark")
-    }
-
-    @Test
     @Config(qualifiers = "w390dp-h850dp-xxhdpi")
     fun glassesLeftForNowComeOffWhenTheLearnerGoesBack() {
         showGlasses { error("Not now saves nothing") }

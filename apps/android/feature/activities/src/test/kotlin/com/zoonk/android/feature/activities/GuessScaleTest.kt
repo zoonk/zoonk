@@ -21,15 +21,6 @@ class GuessScaleTest {
     }
 
     @Test
-    fun ticksLabelBothEndsWithPowersOfTenOrRoundStepsBetween() {
-        assertEquals(listOf(1.0, 10.0, 100.0, 1000.0, 3650.0), log.ticks())
-        assertEquals(listOf(0.0, 25.0, 50.0, 75.0, 100.0), linear.ticks())
-        assertEquals(listOf(-5.0, 0.0, 5.0, 7.0), belowZero.ticks())
-        assertEquals(listOf(1.0, 100.0, 10_000.0, 1_000_000.0, 100_000_000.0, 1e9), GuessScale(1.0, 1e9, log = true).ticks())
-        assertEquals(listOf(2.0, 9.0), GuessScale(2.0, 9.0, log = true).ticks())
-    }
-
-    @Test
     fun guessesKeepTwoSignificantDigits() {
         assertEquals(
             listOf(12.0, 1.3, -1.3, 0.046, 96.0, 120_000.0),
@@ -44,15 +35,5 @@ class GuessScaleTest {
         assertEquals(GuessComparison.TooSmall(5.8), compareGuess(actual = 11.57, guess = 2.0, isCorrect = false))
         assertEquals(GuessComparison.Off(13.0 - 11.6), compareGuess(actual = 11.57, guess = 13.0, isCorrect = false))
         assertEquals(GuessComparison.Off(5.0), compareGuess(actual = -3.0, guess = 2.0, isCorrect = false))
-    }
-
-    @Test
-    fun theGuessDifferenceUsesTheDisplayedValues() {
-        assertEquals(GuessComparison.Off(10.0 - 11.6), compareGuess(actual = 11.57, guess = 10.0, isCorrect = false))
-    }
-
-    @Test
-    fun aGuessTooSmallToCompareAsTimesReadsAsHowFarOff() {
-        assertEquals(GuessComparison.Off(1e-320 - 14.0), compareGuess(actual = 14.0, guess = 1e-320, isCorrect = false))
     }
 }

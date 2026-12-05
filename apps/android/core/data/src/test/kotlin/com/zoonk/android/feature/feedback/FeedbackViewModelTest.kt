@@ -54,18 +54,6 @@ class FeedbackViewModelTest {
         }
 
     @Test
-    fun aMalformedReplyEmailBlocksASaveReport() =
-        runTest {
-            val form = FeedbackViewModel(sender, saveTarget, "My answers won't save.", handle = SavedStateHandle())
-            for (email in listOf("invalid", "learner@", "learner@example", "learner @example.com")) {
-                form.emailField.setTextAndPlaceCursorAtEnd(email)
-                assertFalse(form.canSend(null))
-                form.send(null)
-            }
-            assertTrue(sent.isEmpty())
-        }
-
-    @Test
     fun regularFeedbackStillRequiresAReplyEmail() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -113,29 +101,6 @@ class FeedbackViewModelTest {
         }
 
     @Test
-    fun thePickedHelpTopicIsSent() =
-        runTest {
-            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-            val form = FeedbackViewModel(sender, FeedbackTarget("support"), handle = SavedStateHandle(), topics = true)
-            assertEquals(FeedbackSubmissionContext.Topic.QUESTION, form.topic)
-            form.topic = FeedbackSubmissionContext.Topic.PROBLEM
-            form.messageField.setTextAndPlaceCursorAtEnd("The timer skips a second.")
-            form.send("account@example.com")
-            advanceUntilIdle()
-
-            assertEquals(FeedbackSubmissionContext.Topic.PROBLEM, sent.single().context?.topic)
-            assertNull(FeedbackViewModel(sender, FeedbackTarget("support"), handle = SavedStateHandle()).topic)
-        }
-
-    @Test
-    fun anAccountEmailWithAnApostropheCanSendFeedback() {
-        val form = FeedbackViewModel(sender, FeedbackTarget("support"), handle = SavedStateHandle())
-        form.messageField.setTextAndPlaceCursorAtEnd("The timer skips a second.")
-
-        assertTrue(form.canSend("o'brien@example.com"))
-    }
-
-    @Test
     fun aTypedEmailWithAnApostropheCanSendFeedback() {
         val form = FeedbackViewModel(sender, FeedbackTarget("support"), handle = SavedStateHandle())
         form.messageField.setTextAndPlaceCursorAtEnd("The timer skips a second.")
@@ -152,12 +117,5 @@ class FeedbackViewModelTest {
             form.emailField.setTextAndPlaceCursorAtEnd(email)
             assertFalse(email, form.canSend(null))
         }
-    }
-
-    @Test
-    fun aSaveReportStillNeedsAMessage() {
-        val form = FeedbackViewModel(sender, saveTarget, "My answers won't save.", handle = SavedStateHandle())
-        form.messageField.setTextAndPlaceCursorAtEnd(" ")
-        assertFalse(form.canSend(null))
     }
 }

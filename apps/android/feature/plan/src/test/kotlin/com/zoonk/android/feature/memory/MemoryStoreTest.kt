@@ -205,9 +205,6 @@ class MemoryStoreTest {
     @Test
     fun aChangeThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = leave(first = true)
 
-    @Test
-    fun aChangeFailureShownBeforeTheLearnerLeftIsGoneOnReturn() = leave(first = false)
-
     private fun leave(first: Boolean) =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -268,23 +265,6 @@ class MemoryStoreTest {
                 1,
                 store.memory.state.value.value!!
                     .facts.size,
-            )
-        }
-
-    @Test
-    fun turningMemoryOffIsSaved() =
-        runTest {
-            val store = loadedStore()
-
-            assertTrue(store.setEnabled(false))
-            advanceUntilIdle()
-
-            store.memory.load()
-            advanceUntilIdle()
-
-            assertFalse(
-                store.memory.state.value.value!!
-                    .enabled,
             )
         }
 

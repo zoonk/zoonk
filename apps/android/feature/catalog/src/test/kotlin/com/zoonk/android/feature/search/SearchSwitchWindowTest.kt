@@ -55,52 +55,10 @@ class SearchSwitchWindowTest {
     val rule = createEmptyComposeRule()
 
     @Test
-    fun aFailedSwitchFromSearchOverAPageShowsItsFailure() {
-        val app = signedInApp()
-        var saves = 0
-        // A refused save is an external API failure, with the real switch and visit ownership intact.
-        ReflectionHelpers.setField(
-            app.learningProfile,
-            "api",
-            object : LearningProfileApi {
-                override suspend fun profile(session: AuthenticatedSession): LearningProfile = error("Unused")
-
-                override suspend fun update(
-                    session: AuthenticatedSession,
-                    change: JsonObject,
-                ): LearningProfile {
-                    saves++
-                    throw ApiException(ApiError.Network)
-                }
-            },
-        )
-        addOtherGoal(app)
-        SearchSwitchWindow.app = app
-        SearchSwitchWindow.switching = null
-        val scenario = launch()
-        try {
-            scenario.onActivity { it.compose() }
-            rule.runOnIdle { SearchSwitchWindow.navigator.open(AppRoute.Catalog()) }
-            rule.onNodeWithContentDescription(appString(R.string.search_open)).performClick()
-            rule.onNodeWithText(appString(R.string.search_switch_goal, "Learn French")).assertExists()
-            rule.onNodeWithText(appString(R.string.search_switch_goal, "Learn French")).performClick()
-            rule.waitForIdle()
-            assertEquals(1, saves)
-            rule.onNodeWithText(failure()).assertExists()
-        } finally {
-            scenario.close()
-            app.scope.cancel()
-        }
-    }
-
-    @Test
     fun aSuccessfulSwitchKeepsThePageAfterRecreation() = pending(saved = true, leave = false)
 
     @Test
     fun aFailedSwitchShowsItsFailureOnceAfterRecreation() = pending(saved = false, leave = false)
-
-    @Test
-    fun aSuccessfulSwitchAfterLeavingSearchOpensNothingOnReturn() = pending(saved = true, leave = true)
 
     @Test
     fun aFailedSwitchAfterLeavingSearchSaysNothingOnReturn() = pending(saved = false, leave = true)

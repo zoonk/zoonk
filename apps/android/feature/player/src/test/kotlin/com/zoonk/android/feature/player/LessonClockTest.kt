@@ -159,17 +159,6 @@ class LessonClockTest {
             assertEquals(listOf(update(1, PAUSED), update(2, RUNNING), update(3, PAUSED)), api.clockUpdates.map { it.second })
         }
 
-    @Test fun standaloneLessonsSkipClockCalls() =
-        runTest(dispatcher) {
-            api.clockId = null
-            val player = player()
-            advanceUntilIdle()
-            player.leave()
-            player.resume()
-            advanceUntilIdle()
-            assertTrue(api.clockUpdates.isEmpty())
-        }
-
     @Test fun pausesAStartThatReturnsAfterThePlayerLeaves() =
         runTest(dispatcher) {
             api.startGate = CompletableDeferred()

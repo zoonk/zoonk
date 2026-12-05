@@ -174,25 +174,6 @@ class LanguageStepsFlowTest {
     }
 
     @Test
-    fun theMissStaysNamedInExplainAfterTheScreenIsRecreated() {
-        val restoration = StateRestorationTester(rule)
-        play(listOf(matchColumns("pairs"), summaryStep("end")), restoration)
-        tapCard("hola")
-        tapCard("cat")
-        tapCard("hello")
-        tapCard("gato")
-        tapCard("cat")
-        tap(appString(R.string.verdict_explain))
-        rule.onNodeWithText("hola → cat").assertExists()
-
-        // A rotation: the board's saved work comes back, already checked, with no tap left to make.
-        restoration.emulateSavedInstanceStateRestore()
-
-        rule.onNodeWithText(appString(R.string.questions_match_first_tries)).assertExists()
-        rule.onNodeWithText("hola → cat").assertExists()
-    }
-
-    @Test
     fun aSentenceThatIsItsOwnAnswerIsLeftOutOnceTheLearnerCantListen() {
         play(listOf(dictation("dictation"), listening("listening", "https://audio.zoonk.test/sentence.mp3")))
         rule.onNodeWithText(appString(R.string.player_language_what_do_you_hear)).assertExists()

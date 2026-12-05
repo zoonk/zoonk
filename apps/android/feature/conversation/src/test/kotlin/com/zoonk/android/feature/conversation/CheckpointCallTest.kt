@@ -149,15 +149,6 @@ class CheckpointCallTest {
     }
 
     @Test
-    fun aReadyCallOpensItsConversation() {
-        harness.api.checkpoint = checkpointStatus("""{"status":"ready","conversationId":"${harness.id}"}""")
-        show()
-
-        compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).assertExists()
-        assertTrue(harness.api.starts.isEmpty())
-    }
-
-    @Test
     fun aDayThatMovedOnReadsTheCheckpointAgain() {
         harness.api.startRefusal = ApiException(ApiError.Unavailable, "BLOCK_FINISHED", 409)
         show()

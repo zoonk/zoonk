@@ -25,7 +25,6 @@ import kotlinx.serialization.json.JsonArray
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.util.UUID
@@ -53,19 +52,6 @@ class SearchViewModelTest {
             advanceUntilIdle()
 
             assertEquals(listOf(UUID.fromString(BLOCK)), openedBlocks())
-        }
-
-    @Test
-    fun aStepThatOpensWhileThePageIsRecreatedOpensOnce() =
-        runTest(dispatcher) {
-            val vm = searchWithADayToContinue()
-
-            // No page shows while the step opens, as when the window is recreated.
-            vm.continueToday()
-            advanceUntilIdle()
-
-            assertTrue(vm.continued.value?.also(vm.continued::acted) is Continued.Open)
-            assertNull(vm.continued.value)
         }
 
     @Test

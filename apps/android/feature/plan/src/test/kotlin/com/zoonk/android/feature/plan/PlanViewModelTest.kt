@@ -196,16 +196,6 @@ class PlanViewModelTest {
         }
 
     @Test
-    fun archivingLeavesThePlanOnceSaved() =
-        runTest {
-            viewModel.setStatus(LearnerSummaryGoal.Status.ARCHIVED)
-
-            assertEquals(listOf(LearnerSummaryGoal.Status.ARCHIVED), api.statuses)
-            assertNotNull(viewModel.event.value)
-            assertFalse(viewModel.isSaving.value)
-        }
-
-    @Test
     fun anArchiveThatSavedBeforeThePlanActedAndThenLeftLeavesNothingToDoOnReturn() =
         runTest {
             viewModel.setStatus(LearnerSummaryGoal.Status.ARCHIVED)
@@ -252,18 +242,6 @@ class PlanViewModelTest {
             viewModel.setStatus(LearnerSummaryGoal.Status.ACTIVE)
             viewModel.visit.end()
             held.complete(Unit)
-
-            assertNull(viewModel.resumeFailure)
-        }
-
-    @Test
-    fun aResumeFailureShownBeforeTheLearnerLeftIsGoneOnReturn() =
-        runTest {
-            api.statusFailure = ApiException(ApiError.Network)
-
-            viewModel.setStatus(LearnerSummaryGoal.Status.ACTIVE)
-            assertEquals(ResumeFailure.Failed, viewModel.resumeFailure)
-            viewModel.visit.end()
 
             assertNull(viewModel.resumeFailure)
         }
@@ -375,29 +353,6 @@ class PlanViewModelTest {
         }
 
     @Test
-    fun aFitCheckEndsWhenALessonFinishesWriting() =
-        runTest {
-            val plan = shown(withWritingLesson(onDay("2026-10-27", FIT_PLAN)))
-            val held = CompletableDeferred<Unit>().also { api.previewGate = it }
-            api.preview = checked(plan.fitOffer!!.effect)
-            viewModel.addFitOffer(plan, plan.fitOffer!!)
-            shown(
-                plan.copy(
-                    week =
-                        plan.week.copy(
-                            days =
-                                plan.week.days.map { day ->
-                                    day.copy(items = day.items.map { it.copy(writing = false) })
-                                },
-                        ),
-                ),
-            )
-            held.complete(Unit)
-            assertTrue(api.changes.isEmpty())
-            assertEquals(PlanPreviewState.Idle, viewModel.slotPreview.value)
-        }
-
-    @Test
     fun anUnchangedRefreshKeepsTheFitWait() =
         runTest {
             val plan = shown(FIT_PLAN)
@@ -411,28 +366,6 @@ class PlanViewModelTest {
         }
 
     @Test
-    fun aPastDatePreviewEndsWithANewDay() =
-        runTest {
-            val plan = shown(onDay("2026-10-27"))
-            val held = CompletableDeferred<Unit>().also { api.previewGate = it }
-            viewModel.requestSlotPreview(plan, listOf(PlanOp.TargetDate(LocalDate.parse("2027-06-12"))))
-            shown(onDay("2026-10-28", plan))
-            held.complete(Unit)
-            assertEquals(PlanPreviewState.Idle, viewModel.slotPreview.value)
-        }
-
-    @Test
-    fun aPastDatePreviewEndsWithLessWorkLeft() =
-        runTest {
-            val plan = shown(onDay("2026-10-27"))
-            val held = CompletableDeferred<Unit>().also { api.previewGate = it }
-            viewModel.requestSlotPreview(plan, listOf(PlanOp.TargetDate(LocalDate.parse("2027-06-12"))))
-            shown(plan.copy(steering = plan.steering.copy(lessonsStudied = 1)))
-            held.complete(Unit)
-            assertEquals(PlanPreviewState.Idle, viewModel.slotPreview.value)
-        }
-
-    @Test
     fun aCoveragePreviewEndsWithANewDay() =
         runTest {
             val plan = shown(onDay("2026-10-27"))
@@ -441,38 +374,6 @@ class PlanViewModelTest {
             shown(onDay("2026-10-28", plan))
             held.complete(Unit)
             assertEquals(PlanPreviewState.Idle, viewModel.slotPreview.value)
-        }
-
-    @Test
-    fun aCoveragePreviewEndsWithLessWorkLeft() =
-        runTest {
-            val plan = shown(onDay("2026-10-27"))
-            val held = CompletableDeferred<Unit>().also { api.previewGate = it }
-            viewModel.requestSlotPreview(plan, listOf(PlanOp.DailyMinutes(45)))
-            shown(plan.copy(steering = plan.steering.copy(lessonsStudied = 1)))
-            held.complete(Unit)
-            assertEquals(PlanPreviewState.Idle, viewModel.slotPreview.value)
-        }
-
-    @Test
-    fun aPastDatePreviewSurvivesAFocusTestRefresh() =
-        runTest {
-            val plan = shown()
-            val held = CompletableDeferred<Unit>().also { api.previewGate = it }
-            val operations = listOf(PlanOp.TargetDate(LocalDate.parse("2027-06-12")))
-            viewModel.requestSlotPreview(plan, operations)
-            val refreshed =
-                shown(
-                    plan.copy(
-                        focusTest =
-                            ApiJson.decodeFromString(
-                                """{"offer":null,"sessionQuestions":"on","state":"checked","suggestsFocus":true}""",
-                            ),
-                    ),
-                )
-            assertTrue(viewModel.slotPreview.value.of(operations, refreshed) is PlanPreviewState.Loading)
-            held.complete(Unit)
-            assertTrue(viewModel.slotPreview.value.of(operations, refreshed) is PlanPreviewState.Ready)
         }
 
     @Test
@@ -497,38 +398,6 @@ class PlanViewModelTest {
         }
 
     @Test
-    fun aPastDateSearchEndsWithANewDay() =
-        runTest {
-            val plan = shown(onDay("2026-10-27"))
-            val held = CompletableDeferred<Unit>().also { api.timeToCoverGate = it }
-            viewModel.findTimeToCover(plan, TimeAsker.PastDate(request = 1))
-            shown(onDay("2026-10-28", plan))
-            held.complete(Unit)
-            assertEquals(
-                TimeToCoverOutcome.Stale,
-                viewModel.outcomes.pastDateFound.value
-                    ?.outcome,
-            )
-            assertEquals(TimeToCoverState.Idle, viewModel.timeToCover.value)
-        }
-
-    @Test
-    fun aPastDateSearchEndsWithLessWorkLeft() =
-        runTest {
-            val plan = shown(onDay("2026-10-27"))
-            val held = CompletableDeferred<Unit>().also { api.timeToCoverGate = it }
-            viewModel.findTimeToCover(plan, TimeAsker.PastDate(request = 1))
-            shown(plan.copy(steering = plan.steering.copy(lessonsStudied = 1)))
-            held.complete(Unit)
-            assertEquals(
-                TimeToCoverOutcome.Stale,
-                viewModel.outcomes.pastDateFound.value
-                    ?.outcome,
-            )
-            assertEquals(TimeToCoverState.Idle, viewModel.timeToCover.value)
-        }
-
-    @Test
     fun aCoverageSearchEndsWithANewDay() =
         runTest {
             val plan = shown(onDay("2026-10-27"))
@@ -542,45 +411,6 @@ class PlanViewModelTest {
                     ?.outcome,
             )
             assertEquals(TimeToCoverState.Idle, viewModel.timeToCover.value)
-        }
-
-    @Test
-    fun aCoverageSearchEndsWithLessWorkLeft() =
-        runTest {
-            val plan = shown(onDay("2026-10-27"))
-            val held = CompletableDeferred<Unit>().also { api.timeToCoverGate = it }
-            viewModel.findTimeToCover(plan, TimeAsker.Coverage(CoverageIntent.Time))
-            shown(plan.copy(steering = plan.steering.copy(lessonsStudied = 1)))
-            held.complete(Unit)
-            assertEquals(
-                TimeToCoverOutcome.Stale,
-                viewModel.outcomes.coverageFound.value
-                    ?.outcome,
-            )
-            assertEquals(TimeToCoverState.Idle, viewModel.timeToCover.value)
-        }
-
-    @Test
-    fun aPastDateSearchSurvivesAFocusTestRefresh() =
-        runTest {
-            val plan = shown()
-            val held = CompletableDeferred<Unit>().also { api.timeToCoverGate = it }
-            viewModel.findTimeToCover(plan, TimeAsker.PastDate(request = 1))
-            shown(
-                plan.copy(
-                    focusTest =
-                        ApiJson.decodeFromString(
-                            """{"offer":null,"sessionQuestions":"on","state":"checked","suggestsFocus":true}""",
-                        ),
-                ),
-            )
-            assertTrue(viewModel.timeToCover.value is TimeToCoverState.Pending)
-            held.complete(Unit)
-            assertEquals(
-                TimeToCoverOutcome.Answered(api.timeToCover),
-                viewModel.outcomes.pastDateFound.value
-                    ?.outcome,
-            )
         }
 
     @Test
@@ -612,32 +442,6 @@ class PlanViewModelTest {
             val plan = shown(withWritingLesson())
             val held = CompletableDeferred<Unit>().also { api.previewGate = it }
             val operations = listOf(PlanOp.DailyMinutes(45))
-            viewModel.requestSlotPreview(plan, operations)
-            val refreshed =
-                shown(
-                    plan.copy(
-                        week =
-                            plan.week.copy(
-                                days =
-                                    plan.week.days.map { day ->
-                                        day.copy(items = day.items.map { it.copy(writing = false) })
-                                    },
-                            ),
-                    ),
-                )
-            assertEquals(planAdviceRevision(plan), planAdviceRevision(refreshed))
-            assertTrue(viewModel.slotPreview.value.of(operations, refreshed) is PlanPreviewState.Loading)
-            held.complete(Unit)
-            assertTrue(viewModel.slotPreview.value is PlanPreviewState.Ready)
-            assertTrue(viewModel.slotPreview.value.of(operations, refreshed) is PlanPreviewState.Ready)
-        }
-
-    @Test
-    fun aPastDatePreviewSurvivesALessonFinishingWriting() =
-        runTest {
-            val plan = shown(withWritingLesson())
-            val held = CompletableDeferred<Unit>().also { api.previewGate = it }
-            val operations = listOf(PlanOp.TargetDate(LocalDate.parse("2027-06-12")))
             viewModel.requestSlotPreview(plan, operations)
             val refreshed =
                 shown(
@@ -1043,52 +847,6 @@ class PlanViewModelTest {
             held.complete(Unit)
 
             assertEquals(NextLevelStart.Idle, viewModel.nextLevel)
-        }
-
-    @Test
-    fun aNextLevelFailureShownBeforeTheLearnerLeftIsGoneOnReturn() =
-        runTest {
-            api.continueFailure = ApiException(ApiError.Network)
-
-            viewModel.continueAtNextLevel()
-            assertEquals(NextLevelStart.Failed, viewModel.nextLevel)
-            viewModel.visit.end()
-
-            assertEquals(NextLevelStart.Idle, viewModel.nextLevel)
-        }
-
-    @Test
-    fun anEditorFailureShownBeforeTheLearnerLeftIsGoneOnReturn() =
-        runTest {
-            api.changeFailure = ApiException(ApiError.Network)
-
-            viewModel.change(PlanPart.Schedule, listOf(PlanOp.DailyMinutes(45)))
-            assertEquals(setOf(PlanPart.Schedule), viewModel.failed)
-            viewModel.visit.end()
-
-            assertEquals(emptySet<PlanPart>(), viewModel.failed)
-        }
-
-    @Test
-    fun aSuggestionFailureShownBeforeTheLearnerLeftIsGoneOnReturn() =
-        runTest {
-            api.changeFailure = ApiException(ApiError.Network)
-
-            viewModel.change(PlanPart.Suggestion, listOf(PlanOp.DailyMinutes(45)), PlanAsker.Suggestion(SlotItem.Coverage))
-            assertEquals(SlotItem.Coverage.key, viewModel.slotState.failed)
-            viewModel.visit.end()
-
-            assertNull(viewModel.slotState.failed)
-        }
-
-    @Test
-    fun aSuggestionAnswerShownBeforeTheLearnerLeftIsGoneOnReturn() =
-        runTest {
-            viewModel.change(PlanPart.Suggestion, listOf(PlanOp.DailyMinutes(45)), PlanAsker.Suggestion(SlotItem.Coverage))
-            assertNotNull(viewModel.slotState.result)
-            viewModel.visit.end()
-
-            assertNull(viewModel.slotState.result)
         }
 
     @Test

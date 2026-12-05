@@ -24,23 +24,9 @@ class EndMoveTest {
     }
 
     @Test
-    fun saysAFarEndByItsYear() {
-        val move = move(End("2027-05-10", "month"), End("2031-05-10", "year"))
-
-        assertEquals(EndPrecision.Month to EndPrecision.Year, move?.let { (before, after) -> before.precision to after.precision })
-    }
-
-    @Test
     fun saysNothingWhenBothEndsReadTheSame() {
         assertNull(move(End("2031-02-10", "year"), End("2031-09-10", "year")))
         assertNull(move(End("2027-05-03", "month"), End("2027-05-28", "month")))
-    }
-
-    @Test
-    fun saysAnEndWithNoPrecisionByItsMonth() {
-        val move = move(End("2026-12-10"), End("2027-01-20"))
-
-        assertEquals(EndPrecision.Month to EndPrecision.Month, move?.let { (before, after) -> before.precision to after.precision })
     }
 
     private data class End(

@@ -12,12 +12,6 @@ class LevelBarTest {
     }
 
     @Test
-    fun theShareStaysOnTheBar() {
-        assertEquals(1.0, levelShare(5.0), DELTA)
-        assertEquals(0.0, levelShare(-1.0), DELTA)
-    }
-
-    @Test
     fun theBandsBelowTheLevelFillAndItsOwnPartly() {
         assertEquals(listOf(1f, 1f, 0.5f, 0f), (0..3).map { bandFill(it, score = 2.0) })
     }

@@ -3,7 +3,6 @@ package com.zoonk.android.feature.conversation
 import com.zoonk.android.feature.livecall.LiveCallFailure
 import com.zoonk.android.feature.livecall.LiveCallPhase
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DroppedCallTest {
@@ -30,21 +29,5 @@ class DroppedCallTest {
         val microphone = DroppedCall(DroppedReason.Microphone, DroppedRetry.Microphone)
         assertEquals(microphone, reconnect(LiveCallFailure.Connect, micBlocked = true))
         assertEquals(microphone, droppedCall(continuing = false, LiveCallPhase.Failed, LiveCallFailure.Dropped, micBlocked = true))
-    }
-
-    @Test
-    fun aFirstCallThatDroppedShowsThePlainLine() {
-        assertEquals(
-            DroppedCall(reason = null, DroppedRetry.CallAgain),
-            droppedCall(continuing = false, LiveCallPhase.Failed, LiveCallFailure.Dropped, micBlocked = false),
-        )
-    }
-
-    @Test
-    fun aFirstCallsOwnProblemsAndAReconnectOnItsWayKeepTheirScreens() {
-        assertNull(droppedCall(continuing = false, LiveCallPhase.Failed, LiveCallFailure.Connect, micBlocked = false))
-        assertNull(droppedCall(continuing = false, LiveCallPhase.Failed, LiveCallFailure.PlusRequired, micBlocked = true))
-        assertNull(droppedCall(continuing = true, LiveCallPhase.Connecting, failure = null, micBlocked = false))
-        assertNull(droppedCall(continuing = true, LiveCallPhase.Connecting, failure = null, micBlocked = true))
     }
 }

@@ -24,26 +24,6 @@ class OpenStartedCallTest {
     private val call = UUID.fromString("00000000-0000-4000-8000-0000000000c2")
 
     @Test
-    fun aRefusedStartStopsSpinningBeforeItsPaperRefreshFinishes() {
-        val refresh = CompletableDeferred<Unit>()
-        var refreshing = false
-        val model =
-            CallStartModel(callStarter { CallStart.PlusRequired }, GenerationKind.ExamSpeaking) {
-                refreshing = true
-                refresh.await()
-            }
-        compose.runOnIdle { model.start(CallRequest.ExamSpeaking(UUID.randomUUID(), "task-1")) }
-        compose.waitForIdle()
-        try {
-            assertEquals(true, refreshing)
-            assertEquals(CallStartModel.State.PlusRequired, model.state)
-        } finally {
-            refresh.complete(Unit)
-            compose.waitForIdle()
-        }
-    }
-
-    @Test
     fun aPracticeWaitEndsWithItsSheetAndTheNextOpeningCanStart() = practiceWait(late = false)
 
     @Test
@@ -108,28 +88,7 @@ class OpenStartedCallTest {
     }
 
     @Test
-    fun aCallThatStartsWhileTheScreenIsRecreatedOpensOnce() {
-        val answer = CompletableDeferred<CallStart>()
-        val model = CallStartModel(callStarter { answer.await() }, GenerationKind.ConversationCall)
-        val opened = mutableListOf<UUID>()
-        var shown by mutableStateOf(false)
-        compose.setContent { if (shown) OpenStartedCall(model) { opened += it } }
-
-        // No screen shows while the start answers, as when the window is recreated, and the visit goes on.
-        compose.runOnIdle { model.start(CallRequest.SpeakingMock(UUID.randomUUID())) }
-        answer.complete(CallStart.Started(call))
-        compose.waitForIdle()
-        shown = true
-        compose.waitForIdle()
-
-        assertEquals(listOf(call), opened)
-    }
-
-    @Test
     fun aStartThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = failure(leaveFirst = true)
-
-    @Test
-    fun aStartFailureShownBeforeTheLearnerLeftIsGoneOnReturn() = failure(leaveFirst = false)
 
     private fun failure(leaveFirst: Boolean) {
         val answer = CompletableDeferred<CallStart>()

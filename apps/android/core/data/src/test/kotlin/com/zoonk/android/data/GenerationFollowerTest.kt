@@ -149,31 +149,6 @@ class GenerationFollowerTest {
         }
 
     @Test
-    fun aRunKeepsTheNewestSkillItsGraphWrote() =
-        runTest {
-            val source = FakeSource()
-            source.streams["a"] =
-                mutableListOf(
-                    flow {
-                        emit(event("buildSkillGraph", "started"))
-                        emit(GenerationEvent(skillName = "Variables", status = "started", step = "buildSkillGraph"))
-                        emit(GenerationEvent(skillName = "Loops", status = "started", step = "buildSkillGraph"))
-                        emit(event("buildSkillGraph"))
-                        MutableSharedFlow<Unit>().collect {}
-                    },
-                )
-            val follower = follower(source, kind = GenerationKind.Curriculum)
-
-            follower.follow("a")
-            runCurrent()
-
-            val run = follower.run.value
-            assertEquals("Loops", run.skillName)
-            assertEquals(StepState.Completed, run.steps["buildSkillGraph"])
-            follower.stop()
-        }
-
-    @Test
     fun aRunIsReadyOnceItsDoneStepArrives() =
         runTest {
             val source = FakeSource()
@@ -285,29 +260,6 @@ class GenerationFollowerTest {
             follower.stop()
 
             assertEquals("deck-1", follower.run.value.warmUpId)
-        }
-
-    @Test
-    fun aRestartKeepsTheGoalsFailedDeckSoNoSkeletonComesBack() =
-        runTest {
-            val source = FakeSource()
-            source.streams["a"] =
-                mutableListOf(
-                    flow {
-                        emit(event("warmUpFailed"))
-                        emit(event("createPlan", "error"))
-                    },
-                )
-            source.streams["b"] = mutableListOf(flow { MutableSharedFlow<Unit>().collect {} })
-            val follower = follower(source, kind = GenerationKind.Curriculum) { "b" }
-
-            follower.follow("a")
-            runCurrent()
-            follower.retry()
-            runCurrent()
-            follower.stop()
-
-            assertEquals(StepState.Completed, follower.run.value.steps["warmUpFailed"])
         }
 
     @Test

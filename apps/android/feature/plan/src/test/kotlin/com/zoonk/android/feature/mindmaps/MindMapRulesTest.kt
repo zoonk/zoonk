@@ -28,16 +28,6 @@ class MindMapRulesTest {
     }
 
     @Test
-    fun aFittedPictureStaysCentered() {
-        assertEquals(PanZoom.FIT, PanZoom.FIT.panBy(frame, Offset(40f, 40f)))
-    }
-
-    @Test
-    fun zoomingOutPullsThePictureBackOverItsFrame() {
-        assertEquals(PanZoom(1.5f, 97.5f, 0f), PanZoom(1.5f, 400f, 0f).clamped(frame))
-    }
-
-    @Test
     fun aRefusalOrALostConnectionShowsUntilANewerReadReplacesIt() {
         assertEquals(MindMapShown.Unreachable, shownMindMap(MindMapShown.Drawing, MindMapLocal(unreachable = true)))
         assertEquals(

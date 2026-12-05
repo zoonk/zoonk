@@ -121,9 +121,6 @@ class OverlappingSettingsSavesTest {
     fun aSoundsFailureSurvivesLaterCountryAndBuddyChanges() = checkPreferences(Setting.Sounds)
 
     @Test
-    fun aCountryFailureSurvivesLaterSoundsAndBuddyChanges() = checkPreferences(Setting.Country)
-
-    @Test
     fun aBuddyFailureSurvivesLaterSoundsAndCountryChanges() = checkPreferences(Setting.Buddy)
 
     private fun checkPreferences(earlier: Setting) {

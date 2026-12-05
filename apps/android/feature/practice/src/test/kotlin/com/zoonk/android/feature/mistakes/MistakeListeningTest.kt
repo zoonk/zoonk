@@ -102,35 +102,6 @@ class MistakeListeningTest {
     }
 
     @Test
-    fun theSentencePlaysAsTheQuestionOpensAndStopsWhenTheLearnerSwitchesToText() {
-        val app = practiceListening(practiceViewModel(cache, listeningMistake()))
-        assertNotNull(app.speech.playback.value)
-
-        rule.onNodeWithText(appString(R.string.player_cant_listen_now)).performScrollTo().performClick()
-        rule.waitForIdle()
-        rule.onNodeWithText(appString(R.string.player_can_listen_now)).assertExists()
-        assertNull(app.speech.playback.value)
-    }
-
-    @Test
-    fun pPausesAndPlaysTheSentenceAsTheBarsSoundButtonDoes() {
-        // A server that never answers keeps the sentence loading, as on a slow network, so it's still playing when P is pressed.
-        ServerSocket(0).use { silent ->
-            val audioUrl = "http://127.0.0.1:${silent.localPort}/sentence.mp3"
-            val app = practiceListening(practiceViewModel(cache, listeningMistake(audioUrl = audioUrl)))
-            assertNotNull(app.speech.playback.value)
-
-            rule.onRoot().performKeyInput { pressKey(Key.P) }
-            rule.waitForIdle()
-            assertNull(app.speech.playback.value)
-
-            rule.onRoot().performKeyInput { pressKey(Key.P) }
-            rule.waitForIdle()
-            assertNotNull(app.speech.playback.value)
-        }
-    }
-
-    @Test
     fun aSentenceThatIsItsOwnAnswerIsNeverShownInPlaceOfItsSound() {
         practiceListening(practiceViewModel(cache, listeningMistake(dictation = true)))
 

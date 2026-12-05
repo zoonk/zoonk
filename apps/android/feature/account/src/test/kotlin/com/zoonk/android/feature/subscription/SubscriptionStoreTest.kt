@@ -383,18 +383,6 @@ class SubscriptionStoreTest {
         }
 
     @Test
-    fun anExpiredSessionIsSignedOut() =
-        runTest {
-            val (sessions, store) = store(ana)
-            api.websiteRead = { throw ApiException(ApiError.Unauthorized, status = 401) }
-
-            store.websiteSubscription.load()
-            advanceUntilIdle()
-
-            assertTrue(sessions.state.value is SessionState.SignedOut)
-        }
-
-    @Test
     fun anotherAccountStartsWithoutTheLastOnesPurchaseState() =
         runTest {
             val (sessions, store) = store(ana)

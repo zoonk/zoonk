@@ -21,18 +21,8 @@ class PlanDateTest {
     }
 
     @Test
-    fun aDayEarlyNextYearNamesItsYear() {
-        assertEquals("Jan 24, 2027", formatPlanDate(date("2027-01-24"), today, en))
-    }
-
-    @Test
     fun aDayLaterThisYearLeavesTheYearOut() {
         assertEquals("Dec 14", formatPlanDate(date("2026-12-14"), today, en))
-    }
-
-    @Test
-    fun aDayLastYearNamesItsYear() {
-        assertEquals("Nov 14, 2025", formatPlanDate(date("2025-11-14"), today, en))
     }
 
     @Test

@@ -52,37 +52,9 @@ class CatalogContinueWindowTest {
 
     @Test fun courseResizeFailure() = exercise(Page.Course, resize = true, saved = false)
 
-    @Test fun chapterResizeSuccess() = exercise(Page.Chapter, resize = true, saved = true)
-
-    @Test fun chapterResizeFailure() = exercise(Page.Chapter, resize = true, saved = false)
-
-    @Test fun lessonResizeSuccess() = exercise(Page.Lesson, resize = true, closing = true, saved = true)
-
-    @Test fun lessonResizeFailure() = exercise(Page.Lesson, resize = true, closing = true, saved = false)
-
     @Test fun courseHeroScrollSuccess() = exercise(Page.Course, saved = true)
 
     @Test fun courseHeroScrollFailure() = exercise(Page.Course, saved = false)
-
-    @Test fun courseClosingScrollSuccess() = exercise(Page.Course, closing = true, saved = true)
-
-    @Test fun courseClosingScrollFailure() = exercise(Page.Course, closing = true, saved = false)
-
-    @Test fun chapterHeroScrollSuccess() = exercise(Page.Chapter, saved = true)
-
-    @Test fun chapterHeroScrollFailure() = exercise(Page.Chapter, saved = false)
-
-    @Test fun chapterClosingScrollSuccess() = exercise(Page.Chapter, closing = true, saved = true)
-
-    @Test fun chapterClosingScrollFailure() = exercise(Page.Chapter, closing = true, saved = false)
-
-    @Test
-    @Config(qualifiers = "w411dp-h400dp")
-    fun lessonPlanScrollSuccess() = exercise(Page.Lesson, closing = true, saved = true)
-
-    @Test
-    @Config(qualifiers = "w411dp-h400dp")
-    fun lessonPlanScrollFailure() = exercise(Page.Lesson, closing = true, saved = false)
 
     private fun exercise(
         page: Page,

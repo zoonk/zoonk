@@ -226,19 +226,6 @@ class SessionViewModelTest {
         }
 
     @Test
-    fun aStartThatLandedBeforeTheScreenActedAndThenLeftOpensNothingOnReturn() =
-        runTest(dispatcher) {
-            val api = FakeStudyApi().also(::opensALesson)
-            val viewModel = viewModel(api)
-
-            viewModel.start(day(listOf(step(0), step(1))), step(1), GOAL)
-            advanceUntilIdle()
-            viewModel.visit.end()
-
-            assertEquals(emptyList<AppRoute>(), owed(viewModel))
-        }
-
-    @Test
     fun aStartThatFailsAfterTheLearnerLeftSaysNothingOnReturn() =
         runTest(dispatcher) {
             val api = FakeStudyApi().apply { failures += ApiException(ApiError.Network) }

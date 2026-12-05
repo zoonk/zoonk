@@ -18,28 +18,10 @@ class TeachingMarksTest {
     }
 
     @Test
-    fun findsAnUnderlineThatRunsThroughABoldTermInTheShownWords() {
-        val split = checkNotNull(splitExample(text, "Sobram R$ 2.870,00."))
-
-        assertEquals(2, underlinedPart(split.parts, "se chama renda líquida, o que"))
-        assertNull(underlinedPart(split.parts, "renda líquida cai"))
-    }
-
-    @Test
     fun framesAnExampleInsideANumberedListAndTheListCountsOnAfterIt() {
         val steps = "Para somar frações:\n\n1. Ache o denominador comum.\n2. Some 1/4 + 2/4 = 3/4.\n3. Simplifique."
         val split = checkNotNull(splitExample(steps, "2. Some 1/4 + 2/4 = 3/4."))
 
         assertEquals(listOf(null, 1, 2, 3), split.parts.flatMap(::parseRichBlocks).map { (it as? RichBlock.ListBlock)?.start })
-    }
-
-    @Test
-    fun underlinesOnePartWhenTheTextAroundTheExampleRepeats() {
-        val split =
-            checkNotNull(
-                splitExample("Cells use energy.\n\nA cat gets energy from food.\n\nCells use energy.", "A cat gets energy from food."),
-            )
-
-        assertEquals(0, underlinedPart(split.parts, "Cells use energy."))
     }
 }

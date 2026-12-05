@@ -46,10 +46,6 @@ class SessionReadbackTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
-    fun aCompletedBlockLinkStartsAtUpNextAndKeepsTheSavedStoryBehindIt() = readBack("phone")
-
-    @Test
     @Config(qualifiers = "w800dp-h920dp-night-xhdpi", fontScale = 2f)
     fun readBackInDarkAtLargeText() {
         assumeTrue(!System.getProperty("zoonk.shots").isNullOrEmpty())

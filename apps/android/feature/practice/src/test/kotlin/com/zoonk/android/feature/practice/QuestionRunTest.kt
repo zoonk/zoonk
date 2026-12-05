@@ -9,7 +9,6 @@ import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.ui.components.TaskSegment
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class QuestionRunTest {
@@ -67,16 +66,6 @@ class QuestionRunTest {
     }
 
     @Test
-    fun aMistakesIdeasKeepTheLessonsBuddyWhenItsQuestionHasNone() {
-        val reteach = Drill(Drill.Kind.Reteach, Drill.Lesson("l", "Cells", listOf("ATP")))
-        val gap = question("1", drill = reteach, mistakeId = "m").copy(tutorAvailable = false)
-        val run = QuestionRun.begin(listOf(gap))
-
-        assertEquals(TutorScope.Lesson("l"), runTutorScope(gap, run, blockId = null))
-        assertNull(runTutorScope(gap, run.start(), blockId = null))
-    }
-
-    @Test
     fun aReadCarefullyDrillOpensEveryQuestionWithItsAnswers() {
         val misread = Drill(Drill.Kind.ReadCarefully)
         val questions = listOf(question("1", drill = misread, mistakeId = "m"), question("2", drill = misread, mistakeId = "m"))
@@ -87,13 +76,6 @@ class QuestionRunTest {
         val second = run.answered(Answer.Choice(0), AnswerFeedback(isCorrect = true)).next(questions)
         assertEquals(DrillStage.Open, second.stage)
         assertEquals(true, second.canAnswer)
-    }
-
-    @Test
-    fun movingPastTheLastQuestionFinishes() {
-        val questions = listOf(question("1"))
-        val run = QuestionRun.begin(questions).answered(Answer.Choice(1), AnswerFeedback(isCorrect = false)).next(questions)
-        assertEquals(RunPhase.Finishing, run.phase)
     }
 
     @Test

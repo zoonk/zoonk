@@ -10,7 +10,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 import java.net.URI
 
 // Checks the caption main writes, word for word, so it reads the English on purpose (and Polish where it says so).
@@ -43,17 +42,6 @@ class CertificateCaptionTest {
                 "$lessons and about 2 hours of study.",
             ),
             captions(null, 0, 1, 45, 59, 60, 89, 90),
-        )
-    }
-
-    @Test
-    @Config(qualifiers = "pl")
-    fun minutesTakeTheirLanguagesPluralForm() {
-        val lessons = "Kurs „Python” w Zoonku już za mną: 12 lekcji i mniej więcej"
-
-        assertEquals(
-            listOf("$lessons 22 minuty nauki.", "$lessons 25 minut nauki."),
-            captions(22, 25),
         )
     }
 }

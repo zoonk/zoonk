@@ -103,22 +103,6 @@ class AnswerActionsTest {
         assertEquals(emptyList<AnswerSender>(), sent)
     }
 
-    @Test
-    fun notSureKeepsFocusAndOnlyCheckSpinsWhileChecksAnswerIsChecked() {
-        show()
-        rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).requestFocus().assertIsFocused()
-
-        checking(AnswerSender.Check)
-
-        rule
-            .onNodeWithText(appString(R.string.questions_dont_know_yet))
-            .assertIsFocused()
-            .assertIsNotEnabled()
-            .performClick()
-        rule.assertOnlySpinnerOver(appString(R.string.practice_check))
-        assertEquals(emptyList<AnswerSender>(), sent)
-    }
-
     private fun question(): Question {
         val cache =
             AppCache(

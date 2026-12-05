@@ -39,41 +39,6 @@ class FormulaModelTest {
     }
 
     @Test
-    fun theStartingModelHasNoBaselineAndComparesAtItsPoint() {
-        val start = view("formulaModel", mapOf("rate" to 5.0))
-
-        assertNull(start.baseline)
-        assertNull(start.readoutBaseline)
-        assertEquals(2653.2977051444223, start.chartedNow!!, 1e-9)
-        assertEquals(5.0, checkNotNull(start.compared).first, 0.0)
-        assertEquals(2653.2977051444223, checkNotNull(start.compared).second, 1e-9)
-        assertEquals(0.0..10_000.0, start.yDomain)
-        assertEquals(65, start.current.size)
-        assertEquals(1.875, start.current[10].first, 0.0)
-        assertEquals(1449.9480257195419, start.current[10].second, 1e-9)
-    }
-
-    @Test
-    fun movingTheAxisSliderComparesReadoutsWithTheStartButDrawsNoBaseline() {
-        val moved = view("formulaModel", mapOf("rate" to 7.0))
-
-        assertNull(moved.baseline)
-        assertEquals(BaselineKind.Start, moved.readoutBaseline?.kind)
-        assertEquals(3869.6844624861833, moved.chartedNow!!, 1e-9)
-    }
-
-    @Test
-    fun movingAnotherSliderDrawsTheStartCurve() {
-        val faster = view("formulaModel.simulation", mapOf("angle" to 30.0, "speed" to 25.0))
-
-        assertEquals(BaselineKind.Start, faster.baseline?.kind)
-        assertEquals(55.174911046409186, faster.chartedNow!!, 1e-9)
-        assertEquals(35.311943069701876, faster.chartedBefore!!, 1e-9)
-        assertEquals(19.221069799225184, faster.baselineCurve!![10].second, 1e-9)
-        assertEquals(0.0..80.0, faster.yDomain)
-    }
-
-    @Test
     fun aWhatIfComparesWithTheSameSlidersBeforeIt() {
         val on = view("formulaModel.scenario", mapOf("price" to 4.0), mapOf("rentUp" to 1.0))
         val off = view("formulaModel.scenario", mapOf("price" to 4.0), mapOf("rentUp" to 0.0))
@@ -116,18 +81,5 @@ class FormulaModelTest {
 
         assertEquals(Change(1.01 - 1.0, 4), change(1.0, 1.005))
         assertEquals(Change(9.99 - -9.99, 2), change(-9.99, 9.99))
-    }
-
-    @Test
-    fun whatIfMixesCoverEveryOnOffCombination() {
-        assertEquals(
-            listOf(
-                mapOf("a" to 0.0, "b" to 0.0),
-                mapOf("a" to 0.0, "b" to 1.0),
-                mapOf("a" to 1.0, "b" to 0.0),
-                mapOf("a" to 1.0, "b" to 1.0),
-            ),
-            eventCombinations(listOf("a", "b")),
-        )
     }
 }

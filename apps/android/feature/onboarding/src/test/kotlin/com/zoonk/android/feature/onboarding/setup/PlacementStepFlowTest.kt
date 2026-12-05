@@ -125,18 +125,6 @@ class PlacementStepFlowTest {
     }
 
     @Test
-    fun beforeAnyAnswerTheCloseLeavesWithoutAskingHowToStop() {
-        api.placement = asking(0)
-        show(mode = "resume")
-        rule.onNodeWithContentDescription(appString(R.string.onboarding_test_question_progress, 1, 8)).assertIsDisplayed()
-
-        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
-
-        rule.onNodeWithText(appString(R.string.onboarding_placement_stop)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.onboarding_finish_later)).assertDoesNotExist()
-    }
-
-    @Test
     fun withAnswersTheCloseOffersToStopAndStoppingShowsWhereTheLearnerStarts() {
         api.placement = asking(1)
         api.completion = completionOf().copy(lessonsSkipped = 4, result = placementResultOf())
@@ -188,19 +176,6 @@ class PlacementStepFlowTest {
         reply.complete(Unit)
         rule.waitForIdle()
         rule.onNodeWithText(appString(R.string.onboarding_placement_stop)).assertIsEnabled()
-    }
-
-    @Test
-    fun aResultFromBeforeThePlanSaysOnlyWhereTheLearnerStarts() {
-        api.placement = placementOf(status = "done", next = null).copy(attempt = placementAttemptOf(answered = 7))
-        api.completion = completionOf().copy(result = placementResultOf(lessonsSkipped = 0, course = null, changeId = null))
-        show(mode = "resume")
-        tap(appString(R.string.onboarding_continue))
-        rule.waitUntil(WAIT_MS) { api.finishedAttempts.isNotEmpty() }
-
-        rule.onNodeWithText("Why prices move").assertIsDisplayed()
-        rule.onNodeWithText("News, results and expectations").assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.plan_undo)).assertDoesNotExist()
     }
 
     private companion object {

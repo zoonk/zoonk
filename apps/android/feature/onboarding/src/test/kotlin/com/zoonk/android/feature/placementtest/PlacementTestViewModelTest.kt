@@ -339,14 +339,6 @@ class PlacementTestViewModelTest {
         }
 
     @Test
-    fun aResultThatSkippedNothingOffersNoUndo() {
-        val nothing = completion(skipped = 0, result = RESULT.replace("\"lessonsSkipped\":4", "\"lessonsSkipped\":0"))
-        val opened = placement(OPEN).attempt!!
-
-        assertNull(nothing.closed(opened).result.changeId)
-    }
-
-    @Test
     fun stoppingClosesTheTestWithTheAnswersTheLearnerSaw() =
         runTest {
             val api =

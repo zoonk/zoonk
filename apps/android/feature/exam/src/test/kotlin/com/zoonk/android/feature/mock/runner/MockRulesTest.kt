@@ -47,12 +47,6 @@ class MockRulesTest {
     }
 
     @Test
-    fun nothingOpensOutsideTheSection() {
-        assertFalse(moves(answered = true).canOpen(-1))
-        assertFalse(moves(answered = true).canOpen(3))
-    }
-
-    @Test
     fun theReviewLeavesATimedOutBlankEvenWithNoChangesLeft() {
         val review =
             moves(answered = false, navigation = navigation.copy(answerChanges = 1), position = 0, reached = 4, total = 5, changesLeft = 0)

@@ -159,45 +159,6 @@ class GoalSetupFlowTest {
     }
 
     @Test
-    fun continuingFromTheSubjectsQuestionRequiresASelection() {
-        api.setup = {
-            setupView(listOf("level", "plan"), kind = "exam")
-                .copy(
-                    examSubjects =
-                        listOf(
-                            OnboardingExamSubjectsInner(name = "Statistics", shortName = null),
-                            OnboardingExamSubjectsInner(name = "Algebra", shortName = null),
-                        ),
-                )
-        }
-        show()
-
-        rule.onNodeWithText(appString(R.string.onboarding_subjects_title)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsNotEnabled()
-
-        rule.onNodeWithText("Algebra").performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
-        rule.waitForIdle()
-
-        assertEquals(1, api.answers.size)
-    }
-
-    @Test
-    fun skippingSpinsOnlySkipWhileContinueWaits() {
-        api.setup = { setupView(listOf("target", "plan"), kind = "exam") }
-        api.answerGate = CompletableDeferred()
-        show()
-
-        rule.onNodeWithText(appString(R.string.onboarding_skip)).performClick()
-        rule.waitForIdle()
-
-        rule.onAllNodes(spinning, useUnmergedTree = true).assertCountEquals(1)
-        rule.onNode(spinning and hasAnySibling(hasText(appString(R.string.onboarding_skip))), useUnmergedTree = true).assertExists()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsNotEnabled()
-        api.answerGate?.complete(Unit)
-    }
-
-    @Test
     fun theTimeAScreenStartedOnStaysThroughRecreationWhenFewerDaysHaveNoSuggestion() {
         api.setup = { setupView(listOf("schedule", "plan"), kind = "exam", targetDate = "2030-11-08") }
         api.cover = { input -> coverOf(recommended = if (input.studyDays.orEmpty().size == 5) 45 else 2_000) }

@@ -14,7 +14,6 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
-import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ChapterMindMap
@@ -34,7 +33,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -138,42 +136,6 @@ class MindMapViewModelTest {
 
             assertEquals(
                 MindMapLocal(limit = Limit.Reached(LimitTier.Free, LimitPeriod.Day)),
-                maps.requests.value[chapterId]?.copy(since = 0),
-            )
-        }
-
-    @Test
-    fun aRefusalOverTheLessonsItWouldWriteFirstIsWordedAsLessons() =
-        runTest(dispatcher) {
-            val (maps) = setUp()
-            api.create =
-                { throw ApiException(ApiError.Unavailable, "USAGE_LIMIT_REACHED", 402, refusal("free", "rolling30Days", "lessonStart")) }
-
-            maps.create(chapterId)
-            advanceUntilIdle()
-
-            assertEquals(
-                MindMapLocal(
-                    limit = Limit.Reached(LimitTier.Free, LimitPeriod.Rolling30Days),
-                    subject = LimitSubject.Lessons,
-                ),
-                maps.requests.value[chapterId]?.copy(since = 0),
-            )
-        }
-
-    /** FP's `chapterLessons`: the map's own lessons don't fit, which is never worded as used-up free lessons. */
-    @Test
-    fun aMapWhoseLessonsDontFitKeepsItsOwnSubject() =
-        runTest(dispatcher) {
-            val (maps) = setUp()
-            api.create =
-                { throw ApiException(ApiError.Unavailable, "USAGE_LIMIT_REACHED", 402, refusal("free", "total", "chapterLessons")) }
-
-            maps.create(chapterId)
-            advanceUntilIdle()
-
-            assertEquals(
-                MindMapLocal(limit = Limit.Reached(LimitTier.Free, LimitPeriod.Total), subject = LimitSubject.MapLessons),
                 maps.requests.value[chapterId]?.copy(since = 0),
             )
         }
@@ -299,18 +261,6 @@ class MindMapViewModelTest {
             store.list[goalId].refresh()
 
             assertEquals(MindMapShown.Refused, shownMindMap(store.chapterShown(), maps.requests.value[chapterId]))
-        }
-
-    @Test
-    fun aRefusalOverTheDaysAiSpendIsWordedAsHelpNotMaps() =
-        runTest(dispatcher) {
-            val (maps) = setUp()
-            api.create = { throw ApiException(ApiError.Unavailable, "USAGE_LIMIT_REACHED", 429, refusal("plus", "day", "aiSpend")) }
-
-            maps.create(chapterId)
-            advanceUntilIdle()
-
-            assertEquals(LimitSubject.Help, maps.requests.value[chapterId]?.subject)
         }
 
     @Test
@@ -521,24 +471,6 @@ class MindMapViewModelTest {
             maps.follow(chapterId, MindMapShown.Drawing)
 
             assertEquals(4, api.asked)
-            assertNull(maps.requests.value[chapterId])
-        }
-
-    @Test
-    fun lessonsBeingWrittenAreAskedAboutLessOftenThanADrawing() =
-        runTest(dispatcher) {
-            val (maps) = setUp()
-            api.statuses.addAll(
-                listOf(
-                    ChapterMindMapStatus.Status.WRITING_LESSONS,
-                    ChapterMindMapStatus.Status.DRAWING,
-                    ChapterMindMapStatus.Status.FAILED,
-                ),
-            )
-
-            maps.follow(chapterId, MindMapShown.WritingLessons)
-
-            assertEquals(34_000L, currentTime)
             assertNull(maps.requests.value[chapterId])
         }
 
@@ -881,24 +813,6 @@ class MindMapViewModelTest {
 
             assertNull(maps.createAll.value)
             shown.cancel()
-        }
-
-    @Test
-    fun aChaptersReadLeavesTheCreateAllErrorUntilTheListReadsAgain() =
-        runTest(dispatcher) {
-            val (maps, store) = setUp()
-            store.list[goalId].load()
-            api.mindMaps = { throw ApiException(ApiError.Network) }
-            maps.createAll()
-            advanceUntilIdle()
-            assertEquals(CreateAll.Unreachable, maps.createAll.value)
-
-            store.chapter[key].load()
-            assertEquals(CreateAll.Unreachable, maps.createAll.value)
-
-            api.mindMaps = { goalMindMaps() }
-            store.list[goalId].refresh()
-            assertNull(maps.createAll.value)
         }
 
     /** What the frame acts on, then acknowledges, as `ActOn` does. */

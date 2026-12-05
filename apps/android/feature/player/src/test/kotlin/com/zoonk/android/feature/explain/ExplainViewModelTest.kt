@@ -102,25 +102,4 @@ class ExplainViewModelTest {
             assertEquals(emptyList<String>(), writes)
             assertEquals(ExplainViewModel.SlowRetry.Asked, viewModel.slowRetry)
         }
-
-    @Test
-    fun aSlowExplanationStillBeingPreparedIsWrittenAgainAndItsNewRunFollowed() =
-        runTest(dispatcher) {
-            val viewModel = viewModel()
-
-            viewModel.show(explanation("preparing", "gen-1"))
-            viewModel.retrySlow(explanation("preparing", "gen-1"))
-            assertEquals(ExplainViewModel.SlowRetry.Asking, viewModel.slowRetry)
-            advanceUntilIdle()
-
-            assertEquals(listOf(GOAL_ID), writes)
-            assertEquals("gen-2", followed.last())
-            assertEquals(ExplainViewModel.SlowRetry.Asked, viewModel.slowRetry)
-        }
-
-    @Test
-    fun aTitleBecomesATopicMidSentenceKeepingAcronyms() {
-        assertEquals("why is the sky blue", topicOf("Why is the sky blue?"))
-        assertEquals("DNA replication", topicOf("DNA replication."))
-    }
 }

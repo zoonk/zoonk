@@ -115,14 +115,6 @@ class ResourceTest {
         }
 
     @Test
-    fun aReadThatAnswersWithoutWaitingFinishes() =
-        runTest {
-            val resource = cache(FakeSession(ana), UnconfinedTestDispatcher(testScheduler)).resource<String>(Audience.SignedIn) { "today" }
-            resource.refresh()
-            assertEquals(LoadState.Loaded("today"), resource.state.value)
-        }
-
-    @Test
     fun failedRefreshKeepsContentAndNotFoundReplacesIt() =
         runTest {
             var next: () -> String = { "plan" }

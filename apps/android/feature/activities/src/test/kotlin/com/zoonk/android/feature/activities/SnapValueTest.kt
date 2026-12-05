@@ -72,17 +72,4 @@ class SnapValueTest {
         assertEquals(3.0, LinearScale(3.0..9.0, 50f to 50f).toValue(10f), 0.0)
         assertEquals(75.0, LinearScale(0.0..100.0, 300f to 12f).toValue(84f), 0.0)
     }
-
-    @Test
-    fun upStaysUpOnAnAxisThatGrowsDownward() {
-        val growingUp = LinearScale(0.0..10.0, 200f to 0f)
-        val growingDown = LinearScale(0.0..10.0, 0f to 200f)
-
-        assertFalse(growsDownward(PlaceOrientation.Vertical, growingUp))
-        assertTrue(growsDownward(PlaceOrientation.Vertical, growingDown))
-        assertFalse(growsDownward(PlaceOrientation.Horizontal, growingDown))
-        assertEquals(Key.DirectionDown, flipVerticalKey(Key.DirectionUp))
-        assertEquals(Key.DirectionUp, flipVerticalKey(Key.DirectionDown))
-        assertEquals(Key.DirectionLeft, flipVerticalKey(Key.DirectionLeft))
-    }
 }

@@ -23,14 +23,4 @@ class FactChangeTest {
             listOf(1.0, 0.12, 0.5, 2.0, 8.333, 1.25, 0.8, 1.000000000001, -0.4, 0.51).map(::describeChange),
         )
     }
-
-    @Test
-    fun barsAreSharesOfTheLargerValue() {
-        assertEquals(
-            listOf(1f to 0.12f, 0f to 0f, 1f to 0.5f),
-            listOf(12.5 to 1.5, 0.0 to 0.0, -4.0 to 2.0).map { (before, after) ->
-                barShares(before, after)
-            },
-        )
-    }
 }

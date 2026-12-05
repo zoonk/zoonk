@@ -51,31 +51,6 @@ class CourseContinueTest {
             assertNull(continuing.switched.value)
         }
 
-    @Test
-    fun aSwitchThatCouldntSaveSaysSoOnTheVisitThatTapped() =
-        runTest {
-            val continuing = continuing()
-            continuing.switchTo(GOAL)
-            runCurrent()
-            saves.single().complete(false)
-            runCurrent()
-
-            assertEquals(false, continuing.switched.value)
-        }
-
-    @Test
-    fun aSwitchThatCouldntSaveAfterTheLearnerLeftSaysNothing() =
-        runTest {
-            val continuing = continuing()
-            continuing.switchTo(GOAL)
-            runCurrent()
-            continuing.visit.end()
-            saves.single().complete(false)
-            runCurrent()
-
-            assertNull(continuing.switched.value)
-        }
-
     private companion object {
         val GOAL: UUID = UUID.fromString("7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d")
     }

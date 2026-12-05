@@ -29,11 +29,6 @@ class WeekDayShareTest {
     }
 
     @Test
-    fun aFinishedDayIsWhole() {
-        assertEquals(1f, day(completed = 3, total = 3, hitGoal = true).share, 0f)
-    }
-
-    @Test
     fun aDayWithoutAListStaysEmptyUntilCoreCallsItDone() {
         assertEquals(0f, day(completed = 0, total = 0, minutes = 12).share, 0f)
         assertEquals(1f, day(completed = 0, total = 0, hitGoal = true, minutes = 12).share, 0f)

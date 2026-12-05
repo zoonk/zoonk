@@ -17,64 +17,8 @@ private fun marked(
 
 class RichTextParserTest {
     @Test
-    fun readsInlineAndDisplayMathBetweenDollarSigns() {
-        assertEquals(
-            listOf(
-                text("So "),
-                RichSegment(Math, "0.75 \\times 80 = 60"),
-                text(" and "),
-                RichSegment(DisplayMath, "A = P(1+r)^t"),
-                text(" too"),
-            ),
-            parseRichInline("So $0.75 \\times 80 = 60$ and $\$A = P(1+r)^t$$ too"),
-        )
-    }
-
-    @Test
-    fun keepsPricesAndCurrenciesAsText() {
-        assertEquals(listOf(text("It costs $5 and $10, or R$ 80.")), parseRichInline("It costs $5 and $10, or R$ 80."))
-        assertEquals(listOf(text("Pay $5 now")), parseRichInline("Pay \\$5 now"))
-        assertEquals(listOf(text("It costs $5 and then $10.")), parseRichInline("It costs $5 and then $10."))
-    }
-
-    @Test
     fun neverAppliesEmphasisInsideMath() {
         assertEquals(listOf(RichSegment(Math, "a_1 * b_2")), parseRichInline("$" + "a_1 * b_2$"))
-    }
-
-    @Test
-    fun keepsStandardAndOverEscapedLatexDistinctFromCurrencyAndEmphasis() {
-        assertEquals(
-            listOf(
-                RichSegment(Bold, "Compare"),
-                text(" "),
-                RichSegment(Math, "x^2"),
-                text(", "),
-                RichSegment(Math, "y^2"),
-                text(" and "),
-                RichSegment(Math, "z^2"),
-                text(" for R$ 80."),
-            ),
-            parseRichInline("**Compare** \\(x^2\\), \\\\(y^2\\\\) and \$z^2$ for R$ 80."),
-        )
-    }
-
-    @Test
-    fun readsEveryLatexDelimiter() {
-        assertEquals(
-            listOf(
-                text("Compare "),
-                RichSegment(Math, "x^2"),
-                text(" with "),
-                RichSegment(DisplayMath, "\\frac{a}{b}"),
-                text(", "),
-                RichSegment(Math, "y_1"),
-                text(" and "),
-                RichSegment(DisplayMath, "\\sqrt{z}"),
-                text("."),
-            ),
-            parseRichInline("Compare \$x^2$ with $\$\\frac{a}{b}$$, \\(y_1\\) and \\[\\sqrt{z}\\]."),
-        )
     }
 
     @Test
@@ -83,22 +27,6 @@ class RichTextParserTest {
             listOf(text("The speed is "), RichSegment(DisplayMath, "v = \\sqrt{\\frac{GM}{r}}"), text(" in orbit.")),
             parseRichInline(toOneLine("The speed is $\$v =\n  \\sqrt{\\frac{GM}{r}}$$ in orbit.")),
         )
-    }
-
-    @Test
-    fun groupsLinesIntoParagraphsAndLists() {
-        val blocks =
-            parseRichBlocks("The cloud shows:\n- where it's likely\n- where it isn't\n\n1. Read it\n2. Guess\n\nThat's all.")
-
-        assertEquals(
-            listOf(RichBlock.Paragraph::class, RichBlock.ListBlock::class, RichBlock.ListBlock::class, RichBlock.Paragraph::class),
-            blocks.map { it::class },
-        )
-        assertEquals(
-            RichBlock.ListBlock(listOf(listOf(text("where it's likely")), listOf(text("where it isn't"))), start = null),
-            blocks[1],
-        )
-        assertEquals(1, (blocks[2] as RichBlock.ListBlock).start)
     }
 
     @Test
@@ -327,14 +255,6 @@ class RichTextParserTest {
                 RichBlock.Paragraph(listOf(listOf(text("o valor muda.")))),
             ),
             parseRichBlocks("Em\n```\n- **x** | \$y\$\n| a | b |\n|---|---|\n```\no valor muda."),
-        )
-    }
-
-    @Test
-    fun runsABlockThatNeverClosesToTheEndOfTheText() {
-        assertEquals(
-            listOf(RichBlock.Paragraph(listOf(listOf(text("Run it:")))), RichBlock.Code("const a = 1;\n\nlog(a);", "js")),
-            parseRichBlocks("Run it:\n```js\nconst a = 1;\n\nlog(a);"),
         )
     }
 

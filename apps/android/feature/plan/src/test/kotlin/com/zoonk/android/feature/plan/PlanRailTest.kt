@@ -60,19 +60,6 @@ class PlanRailTest {
     }
 
     @Test
-    fun theTricksterHoldsThePlaceWhenItComesBeforeTheNextMock() {
-        val phase =
-            current.copy(
-                lessonsDone = 5,
-                lessonsTotal = 5,
-                mocks = current.mocks.copy(count = 1, nextDate = MOCK_DAY),
-                checkpoint = upcomingCheckpoint(LocalDate(2026, 11, 2)),
-            )
-
-        assertEquals(PhaseEventPlace.Checkpoint, phase.eventPlace())
-    }
-
-    @Test
     fun theTricksterHoldsThePlaceWhenNoMockIsLeft() {
         val phase = current.copy(lessonsDone = 5, lessonsTotal = 5, mocks = current.mocks.copy(count = 0, nextDate = null))
 

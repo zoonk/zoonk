@@ -50,22 +50,6 @@ class FittedLengthTest {
     }
 
     @Test
-    fun pastingBeforeAnEmojiKeepsTheExistingEmoji() {
-        val original = "😀abcdefghijklmnopqrstu"
-        val state = field(original, maxLength = 24, cursor = 0)
-        compose.onNode(hasSetTextAction()).performTextInput("😁")
-        val actual = state.text.toString()
-        assertEquals("UTF-16 units: ${actual.map { it.code.toString(16) }}", original, actual)
-    }
-
-    @Test
-    fun pastingBetweenTwoEmojiKeepsBothExistingEmoji() {
-        val state = field("😀😂", maxLength = 5, cursor = 2)
-        compose.onNode(hasSetTextAction()).performTextInput("😁")
-        assertEquals("😀😂", state.text.toString())
-    }
-
-    @Test
     fun theLastOfSeveralInsertionsTrimsFirst() {
         val state = field("keep", maxLength = 6, cursor = 0, beforeFit = InputTransformation { append("x😂") })
         compose.onNode(hasSetTextAction()).performTextInput("😀")

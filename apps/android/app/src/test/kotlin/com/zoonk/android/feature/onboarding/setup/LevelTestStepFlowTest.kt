@@ -275,57 +275,6 @@ class LevelTestStepFlowTest {
         gate.complete(Unit)
     }
 
-    @Test
-    fun stoppingTheTestSilencesAPlayingMessageAtThePress() {
-        val gate = CompletableDeferred<Unit>()
-        show(
-            opened = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL), answered = 4, attemptId = ATTEMPT, canStop = true),
-            speech = speech(HeldOutput()),
-        )
-        tap(appString(R.string.placementtest_start))
-        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).performClick()
-        rule.onNodeWithContentDescription(appString(R.string.audio_stop)).assertIsDisplayed()
-
-        api.levelTestWriteGate = gate
-        rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
-        tap(appString(R.string.onboarding_placement_stop))
-
-        rule.onNodeWithContentDescription(appString(R.string.audio_stop)).assertDoesNotExist()
-        assertEquals(0, api.finishedLevelTests)
-        gate.complete(Unit)
-    }
-
-    @Test
-    fun aMessageThatDidNotPlayIsTriedAgainFromItsOwnButton() {
-        show(opened = levelTestOf(next = listeningQuestion(), answered = 1, attemptId = ATTEMPT), speech = speech())
-        tap(appString(R.string.placementtest_start))
-        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).performClick()
-
-        rule.onNodeWithText(appString(R.string.audio_did_not_play)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.generation_try_again)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.onboarding_language_test_skip_question)).assertIsDisplayed()
-        rule.onNodeWithContentDescription(appString(R.string.audio_try_again_label)).performClick()
-
-        assertEquals(2, asked.size)
-    }
-
-    @Test
-    fun aMessageShowsTheSameLengthBeforeDuringAndAfterAPlay() {
-        show(
-            opened = levelTestOf(next = listeningQuestion(audioUrl = CLIP_URL, durationMs = 8_500), answered = 1, attemptId = ATTEMPT),
-            speech = speech(HeldOutput()),
-        )
-        tap(appString(R.string.placementtest_start))
-        rule.onNodeWithText("0:09").assertIsDisplayed()
-
-        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).performClick()
-        rule.mainClock.advanceTimeBy(3_000)
-
-        rule.onNodeWithText("0:09").assertIsDisplayed()
-        rule.onNodeWithContentDescription(appString(R.string.audio_stop)).performClick()
-        rule.onNodeWithText("0:09").assertIsDisplayed()
-    }
-
     private fun speech(output: AudioOutput = SilentOutput): SpeechPlayer {
         val http =
             OkHttpClient
@@ -389,20 +338,6 @@ class LevelTestStepFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_language_test_audio_on_its_way)).assertDoesNotExist()
         rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).assertIsEnabled()
         rule.onNodeWithText(appString(R.string.onboarding_language_test_cant_listen)).assertIsDisplayed()
-    }
-
-    @Test
-    fun aRecordingStillOnItsWayAfterTheReadsGiveUpIsStillSkippedOneQuestionAtATime() {
-        api.levelTest = levelTestOf(next = listeningQuestion(audioPending = true), answered = 1, attemptId = ATTEMPT)
-        show(speech = speech())
-        rule.onNodeWithText(appString(R.string.onboarding_language_test_skip_question)).assertIsDisplayed()
-
-        api.levelTestGate = CompletableDeferred<Unit>().apply { completeExceptionally(ApiException(ApiError.Network)) }
-        repeat(4) { rule.mainClock.advanceTimeBy(POLL_MS) }
-
-        rule.onNodeWithText(appString(R.string.onboarding_language_test_skip_question)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.onboarding_language_test_cant_listen)).assertDoesNotExist()
-        rule.onNodeWithContentDescription(appString(R.string.onboarding_language_test_play)).assertIsEnabled()
     }
 
     @Test

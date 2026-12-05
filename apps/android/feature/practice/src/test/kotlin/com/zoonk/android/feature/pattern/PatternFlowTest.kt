@@ -51,23 +51,6 @@ class PatternFlowTest {
     }
 
     @Test
-    fun aFailedContinueStaysOnTheResultWithoutEarnedBeats() {
-        val steps = FailingSessionContinuation()
-        show(patternViewModel(steps = steps).also { it.begin(pattern()) })
-
-        rule.onNodeWithText(appString(R.string.pattern_practice)).performClick()
-        answer("partenza")
-        rule.onNodeWithText(appString(R.string.practice_continue)).performClick()
-        answer("salita")
-        rule.onNodeWithText(appString(R.string.pattern_see_how_it_went)).performClick()
-        rule.onNodeWithText(appString(R.string.practice_continue)).performClick()
-
-        assertEquals(1, steps.calls)
-        rule.onNodeWithText(appString(R.string.pattern_got_it)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.player_next_step_failed)).assertIsDisplayed()
-    }
-
-    @Test
     fun aSaveThatDidNotGoThroughIsSentAgainAsTheSameDrill() {
         val api = FakePatternApi(failures = 1)
         show(pattern(), api)

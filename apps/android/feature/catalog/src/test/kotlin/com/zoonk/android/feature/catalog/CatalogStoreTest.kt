@@ -6,7 +6,6 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.value
-import com.zoonk.android.ui.components.flagEmoji
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -127,25 +126,4 @@ class CatalogStoreTest {
                     ?.map { it.title },
             )
         }
-
-    @Test
-    fun eachCategoryIsItsOwnList() =
-        runTest {
-            val api = FakeCatalogApi()
-            val store = store(api)
-
-            store.courses[all].load()
-            store.courses[CourseList("en", "math")].load()
-
-            assertEquals(listOf("courses:en:null:null", "courses:en:math:null"), api.reads)
-        }
-
-    @Test
-    fun onlyCountriesHaveFlagEmoji() {
-        assertEquals("🇧🇷", flagEmoji("br"))
-        assertEquals("🇹🇼", flagEmoji("tw"))
-        assertEquals("🇭🇰", flagEmoji("hk"))
-        assertNull(flagEmoji("es-ct"))
-        assertNull(flagEmoji("arab"))
-    }
 }

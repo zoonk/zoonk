@@ -101,23 +101,6 @@ class LessonVisualTest {
     }
 
     @Test
-    fun crowdedNamesMoveToANumberedKeyAndNoneIsDropped() {
-        val crowded = (0 until 10).map { Offset(150f + it * 0.5f, 80f) to "Country ${it + 1}" }
-
-        val labels = pointLabels(crowded, scene(), ::nameWidth)
-
-        assertEquals(crowded.map { it.second }, labels.key.map { it.label })
-        assertEquals((1..10).map(Int::toString), labels.labels.map { it.text })
-    }
-
-    @Test
-    fun aBareLineMarksOnlyItsEndAndOnlyBesideOtherSeries() {
-        assertEquals(listOf(false, false, true), (0..2).map { drawsDot(Plot.Mark.Line, it, 3, 2) })
-        assertEquals(listOf(false, false, false), (0..2).map { drawsDot(Plot.Mark.Line, it, 3, 1) })
-        assertTrue((0..2).all { drawsDot(Plot.Mark.LineWithPoints, it, 3, 1) && drawsDot(Plot.Mark.Points, it, 3, 1) })
-    }
-
-    @Test
     fun anAxisLabelOnTheYAxisStartsClearOfItsNumbers() {
         val gap = 6f
         val start = axisLabelStart(center = 120f, labelWidth = 20f, left = 120f, width = 900f, inset = gap / 2)

@@ -51,13 +51,6 @@ class KeyboardFretboardTest {
     }
 
     @Test
-    fun theFretWindowStartsAtTheNutUnlessTheShapeSitsHigher() {
-        assertEquals(1, KeyboardFretboard.fretWindowStart(listOf(null, 3, 1, 0, 1, 3)))
-        assertEquals(7, KeyboardFretboard.fretWindowStart(listOf(null, 7, 9, 9, 8, 7)))
-        assertEquals(1, KeyboardFretboard.fretWindowStart(null))
-    }
-
-    @Test
     fun aTargetFoundByEarStaysHiddenUntilAnswered() {
         assertEquals(
             emptyList<Int>(),

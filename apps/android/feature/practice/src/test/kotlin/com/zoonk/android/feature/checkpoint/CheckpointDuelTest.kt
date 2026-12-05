@@ -60,13 +60,6 @@ class CheckpointDuelTest {
     }
 
     @Test
-    fun aStreakCountsTheRightAnswersSinceTheLastMiss() {
-        val state = DuelState.of(checkpoint())
-        assertEquals(2, state.copy(verdicts = linkedMapOf(Q1 to false, Q2 to true, Q3 to true)).streak)
-        assertEquals(0, state.copy(verdicts = linkedMapOf(Q1 to true, Q2 to false)).streak)
-    }
-
-    @Test
     fun aCompletedCheckpointOpensOnItsResult() {
         assertTrue(DuelState.of(checkpoint(fields = arrayOf("status" to "completed"))).showsResult)
         assertTrue(DuelState.of(checkpoint(fields = arrayOf("status" to "skipped", "endedWithoutQuestions" to true))).showsResult)

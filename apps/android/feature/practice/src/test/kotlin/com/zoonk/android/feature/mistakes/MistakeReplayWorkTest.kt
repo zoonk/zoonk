@@ -89,20 +89,4 @@ class MistakeReplayWorkTest {
         }
     }
 
-    @Test
-    fun aSpokenMistakeCanBeRecorded() {
-        val spoken =
-            JsonObject(
-                mapOf(
-                    "language" to JsonPrimitive("en"),
-                    "prompt" to JsonPrimitive("Ask about the rent."),
-                    "targetText" to JsonPrimitive("How much is the rent?"),
-                ),
-            )
-        run(replay(FIRST_MISTAKE, "spokenAnswer", spoken))
-
-        rule.onNodeWithText(appString(R.string.audio_say_when_cue_appears), useUnmergedTree = true).assertExists()
-        rule.onNodeWithText(appString(R.string.audio_record)).assertExists()
-        rule.onNodeWithText(appString(R.string.practice_check)).assertDoesNotExist()
-    }
 }

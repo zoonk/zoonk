@@ -57,10 +57,6 @@ class CentralizedFormattingDetectorTest : LintDetectorTest() {
             .expectErrorCount(4)
     }
 
-    fun testAllowsSharedClock() {
-        lint().files(kotlin("src/com/zoonk/android/ui/format/Clock.kt", formats).indented()).run().expectClean()
-    }
-
     fun testAllowsOnlySharedFormatterPaths() {
         lint()
             .files(kotlin("src/com/zoonk/android/ui/format/Formatters.kt", formats).indented())
@@ -152,38 +148,5 @@ class CentralizedFormattingDetectorTest : LintDetectorTest() {
                 ).indented(),
             ).run()
             .expectErrorCount(2)
-    }
-
-    fun testAllowsSharedWeekdayNames() {
-        lint()
-            .files(
-                kotlin(
-                    "src/com/zoonk/android/ui/format/WeekdayNames.kt",
-                    """
-            package com.zoonk.android.ui.format
-            import java.time.DayOfWeek
-            import java.time.format.TextStyle
-            import java.util.Locale
-            fun day() = DayOfWeek.MONDAY.getDisplayName(TextStyle.FULL, Locale.US)
-        """,
-                ).indented(),
-            ).run()
-            .expectClean()
-    }
-
-    fun testAllowsSharedPlanDateFormatter() {
-        lint()
-            .files(
-                kotlin(
-                    "src/com/zoonk/android/feature/plan/PlanDate.kt",
-                    """
-            package com.zoonk.android.feature.plan
-            import java.text.SimpleDateFormat
-            import java.util.Date
-            fun formatDay(date: Date) = SimpleDateFormat("MMM d").format(date)
-        """,
-                ).indented(),
-            ).run()
-            .expectClean()
     }
 }

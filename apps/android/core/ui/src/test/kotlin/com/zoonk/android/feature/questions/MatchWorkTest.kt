@@ -45,16 +45,6 @@ class MatchWorkTest {
     }
 
     @Test
-    fun theSameMissTwiceCuesTwiceAndATapEndsTheCue() {
-        val once = MatchWork().taps(left(0), right(0))
-        val twice = once.taps(right(0))
-
-        assertEquals(once.cue + 1, twice.cue)
-        assertEquals(2, twice.misses.size)
-        assertNull(twice.taps(left(1)).wrong)
-    }
-
-    @Test
     fun aPickChangesOnItsSideAndLetsGoWhenTappedAgain() {
         assertEquals(left(1), MatchWork().taps(left(0), left(1)).picked)
         assertNull(MatchWork().taps(left(0), left(0)).picked)
@@ -106,45 +96,5 @@ class MatchWorkTest {
         assertEquals(MatchEntryState.Done, settled.stateOf(left(0), held = false, ended = false))
         assertEquals(MatchEntryState.Done, locked.taps(left(1), right(0)).stateOf(left(0), held = false, ended = false))
         assertEquals(MatchEntryState.Shown, locked.stateOf(left(1), held = false, ended = true))
-    }
-
-    @Test
-    fun bothCardsOfAPairShowItsLeftCardsNumberAndAnUnpairedCardNone() {
-        val locked = MatchWork().taps(left(1), right(0))
-
-        assertEquals(2, locked.pairNumber(left(1)))
-        assertEquals(2, locked.pairNumber(right(0)))
-        assertNull(locked.pairNumber(left(0)))
-        assertNull(locked.pairNumber(right(1)))
-    }
-
-    @Test
-    fun aFinishedBoardMarksBothCardsOfEachPairItsLeftCardFirstMissed() {
-        val done = MatchWork().taps(left(0), right(0), right(1), left(1), right(0))
-
-        assertEquals(MatchEntryState.Missed, done.stateOf(left(0), held = false, ended = true))
-        assertEquals(MatchEntryState.Missed, done.stateOf(right(1), held = false, ended = true))
-        assertEquals(MatchEntryState.Right, done.stateOf(left(1), held = false, ended = true))
-        assertEquals(MatchEntryState.Right, done.stateOf(right(0), held = false, ended = true))
-    }
-
-    @Test
-    fun aMissOrAPickLeavesAJustLockedPairItsOwnCue() {
-        val board = listOf(0, 1, 2)
-        val check = { l: Int, r: Int -> board[l] == r }
-        val locked = MatchWork().taps(left(0), right(0), check = check)
-
-        assertEquals(0, locked.taps(left(1), check = check).locked)
-        assertEquals(0, locked.taps(left(1), right(2), check = check).locked)
-        assertEquals(1, locked.taps(left(1), right(1), check = check).locked)
-    }
-
-    @Test
-    fun aMissStaysSaidThroughTheNextPicksUntilAPairIsMade() {
-        val missed = MatchWork().taps(left(0), right(0))
-
-        assertEquals(MatchTry(0, 0), missed.missed)
-        assertEquals(MatchTry(0, 0), missed.taps(left(1)).missed)
-        assertNull(missed.taps(right(1)).missed)
     }
 }

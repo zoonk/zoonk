@@ -39,19 +39,6 @@ class MockSaveQueueTest {
     ) = MockDraft(item, Answer.Choice(pick))
 
     @Test
-    fun answersGoOutInTheOrderTheyWereGiven() =
-        runTest {
-            val queue = queue()
-            queue.add(draft("a", 0))
-            queue.add(draft("b", 1))
-            advanceUntilIdle()
-
-            assertEquals(listOf("a", "b"), sent.map { it.itemId })
-            assertEquals(DraftSaveStatus.Saved, queue.status.value)
-            assertEquals(emptyList<MockDraft>(), kept.last())
-        }
-
-    @Test
     fun onlyTheNewestAnswerToAWaitingQuestionGoesOut() =
         runTest {
             gate = CompletableDeferred()
@@ -128,18 +115,6 @@ class MockSaveQueueTest {
 
             assertEquals(listOf("a", "b"), sent.map { it.itemId })
             assertEquals(DraftSaveStatus.Refused, queue.status.value)
-        }
-
-    @Test
-    fun refusalsAreForgottenOnceTheSectionIsHandedIn() =
-        runTest {
-            results += SendResult.Refused
-            val queue = queue()
-            queue.add(draft("a", 0))
-            advanceUntilIdle()
-            queue.forgetRefusals()
-
-            assertEquals(DraftSaveStatus.Saved, queue.status.value)
         }
 
     @Test

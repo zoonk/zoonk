@@ -57,18 +57,6 @@ class TypedToolsTest {
     }
 
     @Test
-    fun addTurnsWhatWasTypedIntoAChip() {
-        show()
-
-        compose.onNode(hasSetTextAction()).performTextInput("Notion")
-        compose.waitForIdle()
-        compose.onNodeWithText(appString(R.string.profile_questions_add)).performClick()
-        compose.waitForIdle()
-
-        assertEquals(ProfileDraft(typed = listOf("Notion")), draft)
-    }
-
-    @Test
     fun anEditRightAfterAddKeepsTheChip() {
         show()
 

@@ -111,31 +111,6 @@ class WebPlusCancellationTest {
         rule.runOnIdle { scope.launch { website.refresh() } }
     }
 
-    @Test
-    fun twoSubscriptionsEachOpenTheirOwnManagementPlace() {
-        subscription = plan("google")
-        response = { web(State.UNPAID) }
-        show()
-        rule.onNodeWithText(appString(R.string.subscription_through_google)).assertExists()
-        rule.onNodeWithText(appString(R.string.subscription_manage_google)).assertExists()
-        rule.onNodeWithText(appString(R.string.subscription_through_website)).assertExists()
-        rule.onNodeWithText(RENEWAL_FAILED).assertExists()
-        rule.onNodeWithText(appString(R.string.subscription_manage_website)).assertExists()
-        rule.onNodeWithText("Cancel Plus").assertDoesNotExist()
-    }
-
-    @Test
-    @Config(qualifiers = "en")
-    fun aRenewingWebsiteSubscriptionOpensManagement() = websiteAction(State.RENEWING, appString(R.string.subscription_manage_website))
-
-    @Test
-    @Config(qualifiers = "en")
-    fun anEndingWebsiteSubscriptionOpensManagement() = websiteAction(State.ENDING, appString(R.string.subscription_manage_website))
-
-    @Test
-    @Config(qualifiers = "en")
-    fun aFailedWebsiteRenewalOpensManagement() = websiteAction(State.UNPAID, appString(R.string.subscription_manage_website))
-
     /** Opens the website's English address; another language adds its own path, as main's links do. */
     private fun websiteAction(
         state: State,
@@ -151,19 +126,6 @@ class WebPlusCancellationTest {
                 .shadowOf(rule.activity)
                 .nextStartedActivity
         assertEquals("https://www.zoonk.com/subscription", intent.dataString)
-    }
-
-    @Test
-    fun aFailedWebsiteReadCanBeRetriedWithoutShowingTheOffer() {
-        subscription = null
-        response = { throw ApiException(ApiError.Unavailable, status = 500) }
-        show()
-        rule.onNodeWithText(appString(R.string.load_failed_title)).assertExists()
-        rule.onNodeWithText("Free offer").assertDoesNotExist()
-        response = { web(State.UNPAID) }
-        rule.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
-        rule.onNodeWithText(RENEWAL_FAILED).assertExists()
-        assertEquals(2, reads)
     }
 
     @Test

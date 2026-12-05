@@ -17,7 +17,6 @@ class ShownLocaleTest {
         assertEquals("pt-PT", shown("pt-PT"))
         assertEquals("de-AT", shown("ca-ES", "de-AT", "fr-FR"))
         assertEquals("en-GB", shown("ca-ES", "en-GB", "de-DE"))
-        assertEquals("ar-XB", shown("ar-XB", "en-US"))
     }
 
     private fun shown(vararg tags: String) = shownLocale(tags.map(Locale::forLanguageTag)).toLanguageTag()

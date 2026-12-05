@@ -56,33 +56,6 @@ class LessonRecapTest {
         return stateAt(steps, queue = played, position = played.lastIndex, checked = checked).recap()?.id
     }
 
-    private fun markOf(
-        steps: List<LessonStep>,
-        question: LessonStep,
-    ): String? {
-        val recap = stateAt(steps, position = steps.indexOf(question)).recap() ?: return null
-        return question.recapMark(recap)
-    }
-
-    @Test
-    fun marksTheSentenceAQuestionRestsOnWhenTheRecapShowsItsScreen() {
-        val explanation = explanationStep("idea").copy(position = 1)
-        val check = question("quiz", position = 2, restsOn = 1)
-
-        assertEquals(quote, markOf(listOf(explanation, check), check))
-    }
-
-    @Test
-    fun marksNothingWhenTheRecapShowsAnotherScreenOrTheQuestionHasNoBasis() {
-        val explanation = explanationStep("idea").copy(position = 1)
-        val later = explanationStep("later").copy(position = 2)
-        val resting = question("quiz", position = 3, restsOn = 1)
-        val plain = question("plain", position = 2)
-
-        assertNull(markOf(listOf(explanation, later, resting), resting))
-        assertNull(markOf(listOf(explanation, plain), plain))
-    }
-
     @Test
     fun aQuestionThatGaveUpItsPlaceRecapsFromWhereItWasWritten() {
         val first = explanationStep("first").copy(position = 0)

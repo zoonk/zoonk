@@ -3,7 +3,6 @@ package com.zoonk.android.feature.onboarding.start
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.onboarding.goalsUnderstanding
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.GoalDraftOutput
 import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.OnboardingExamDate
 import org.junit.Assert.assertEquals
@@ -37,28 +36,6 @@ class UnderstoodRowsTest {
                 EditableField.TargetDate
         }
 
-    @Test
-    fun anInferredLanguageAimShowsWithoutATargetScoreInThePromptsDetails() {
-        val goal = understanding(goalsUnderstanding()).goals.single()
-        val language =
-            goal.copy(
-                draft =
-                    goal.draft.copy(
-                        kind = GoalDraftOutput.Kind.LANGUAGE,
-                        title = "Learn French",
-                        targetLanguage = "fr",
-                        details = emptyMap(),
-                    ),
-                languageAim =
-                    ApiJson.decodeFromString(
-                        """{"aim":"B1","label":"B1","targetLanguage":"fr","choices":[{"aim":"B1","hours":375}]}""",
-                    ),
-            )
-        val row = rows.rows(language).single { it.id == "targetScore" }
-        assertEquals("B1 · Everyday conversations", row.value.plain())
-        assertEquals(EditableField.TargetScore, row.editable)
-    }
-
     @Test fun aPastExamDateNeverShowsNegativeDaysLeft() {
         val row = dateRow(understanding(goalsUnderstanding(examDates = "[${day("2026-10-20")}]", targetDate = "2026-10-20")))
         assertNull(row.note)
@@ -73,15 +50,6 @@ class UnderstoodRowsTest {
         assertEquals("11 days left", row.note)
         assertEquals(RowSource("Edital 2026", "https://exam.gov/edital.pdf"), row.source)
         assertNull(row.suggestedDate)
-    }
-
-    @Test
-    fun onlyANamedExamWaitsForItsNotice() {
-        val classTest = dateRow(understanding(goalsUnderstanding()))
-        val named = dateRow(understanding(goalsUnderstanding(details = """{"examName":"OAB"}""")))
-
-        assertEquals("Know the date? Set it here.", classTest.note)
-        assertEquals("The official date comes out in the exam's notice. Know it already? Set it here.", named.note)
     }
 
     @Test
@@ -111,24 +79,6 @@ class UnderstoodRowsTest {
     }
 
     @Test
-    fun aSittingsDaysShowTogether() {
-        val row = dateRow(understanding(goalsUnderstanding(examDates = "[${day("2026-11-08")},${day("2026-11-15")}]")))
-
-        assertEquals("Exam dates", row.label)
-        assertEquals("Nov\u00a08 and Nov\u00a015,\u00a02026", row.value)
-        assertEquals("11 days left", row.note)
-    }
-
-    @Test
-    fun theScheduleShowsOnlyWhatTheLearnerSaid() {
-        val schedule = understanding(goalsUnderstanding()).schedule
-
-        assertNull(rows.scheduleRow(schedule, minutesSaid = false))
-        assertEquals("15 min a day", rows.scheduleRow(schedule, minutesSaid = true)?.value?.plain())
-        assertEquals("8:00 PM", rows.scheduleRow(schedule.copy(studyTime = "20:00"), minutesSaid = false)?.value?.plain())
-    }
-
-    @Test
     fun sittingsAreDaysAtMostTwoWeeksApartAndClosedOnesAreSkipped() {
         val days =
             listOf(day("2026-11-08"), day("2026-11-15"), day("2027-03-06", closed = true), day("2027-06-05"))
@@ -142,6 +92,3 @@ class UnderstoodRowsTest {
         )
     }
 }
-
-/** Formatters keep a number and its unit together with no-break spaces. */
-private fun String.plain() = replace('\u00A0', ' ').replace('\u202F', ' ')

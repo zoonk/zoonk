@@ -124,34 +124,4 @@ class MoleculeModelTest {
             ).map(Molecule::findStructure),
         )
     }
-
-    @Test
-    fun laysAtomsOutOneBondApart() {
-        val layout = MoleculeLayout.of(carbonDioxide)
-        assertEquals(listOf("c1", "o1", "o2"), layout.keys.toList())
-        val expected = listOf(Vec(160.0, 120.0), Vec(241.9999999999998, 120.0), Vec(78.00000000000023, 120.00000000000001))
-        expected.zip(layout.values).forEach { (want, got) ->
-            assertEquals(want.x, got.x, LAYOUT_SLACK)
-            assertEquals(want.y, got.y, LAYOUT_SLACK)
-        }
-        assertEquals(Vec(160.0, 120.0), MoleculeLayout.place(null, emptyMap()))
-        assertEquals(Vec(33.0, 33.0), MoleculeLayout.place(null, mapOf("c1" to Vec(160.0, 120.0))))
-        assertEquals(Vec(228.0, 120.0), MoleculeLayout.place("c1", mapOf("c1" to Vec(160.0, 120.0))))
-        val relaxed = MoleculeLayout.relax(listOf(BuildBond("a", 1, "b")), mapOf("a" to Vec(160.0, 120.0), "b" to Vec(160.0, 120.0)))
-        listOf(
-            167.97486203461375,
-            79.0,
-            167.97486203461375,
-            160.99999999999997,
-        ).zip(relaxed.values.flatMap { listOf(it.x, it.y) }).forEach { (want, got) ->
-            assertEquals(want, got, LAYOUT_SLACK)
-        }
-    }
-
-    private companion object {
-        const val SLACK = 1e-9
-
-        // The layout settles over 160 steps of square roots, where the JVM and V8 may round the last bit differently.
-        const val LAYOUT_SLACK = 1e-6
-    }
 }

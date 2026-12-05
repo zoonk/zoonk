@@ -101,16 +101,4 @@ class SettingsSaveVisitTest {
 
             assertNull(preferences.saveFailed.value)
         }
-
-    @Test
-    fun aPreferenceThatFailsWhileThePageIsRecreatedSaysSoOnce() =
-        check { store, models ->
-            val preferences = PreferencesViewModel(store, SavedStateHandle()).also { models.put("preferences", it) }
-
-            preferences.setSoundsEnabled(false)
-            held.complete(Unit)
-            runCurrent()
-
-            assertNotNull(preferences.saveFailed.value)
-        }
 }

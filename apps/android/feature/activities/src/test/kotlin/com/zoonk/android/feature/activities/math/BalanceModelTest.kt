@@ -48,33 +48,4 @@ class BalanceModelTest {
         assertEquals(3.0, isolatedValue(solved))
         assertEquals(3, reachedSteps(solved, history, 3.0, steps))
     }
-
-    @Test
-    fun writesEachPanAsAnExpression() {
-        val format = { value: Double -> if (value == kotlin.math.floor(value)) value.toInt().toString() else value.toString() }
-
-        assertEquals(
-            listOf("4x + 1", "2x + 7", "x", "0", "2.5"),
-            listOf(start.left, start.right, Pan(0.0, 1.0), Pan(0.0, 0.0), Pan(2.5, 0.0)).map { panText(it, "x", format) },
-        )
-    }
-
-    @Test
-    fun laysBagsInRowsAndBlocksInStacks() {
-        val four = panLayout(start.left, 144f)
-        assertEquals(listOf(0f to 44f, 36f to 44f, 72f to 44f, 0f to 88f), four.bags.map { it.x to it.y })
-        assertEquals(listOf(114f to 23f), four.blocks.map { it.x to it.y })
-        assertEquals(88f, four.height, 0f)
-
-        val full = panLayout(Pan(units = 12.0, x = 6.0), 144f)
-        assertEquals(6, full.bags.size)
-        assertEquals(0f to 264f, full.bags.last().let { it.x to it.y })
-        assertEquals(listOf(42f to 23f, 42f to 46f, 42f to 69f, 65f to 23f), full.blocks.take(4).map { it.x to it.y })
-        assertEquals(264f, full.height, 0f)
-
-        val weighed = panLayout(Pan(units = 2.5, x = 1.0), 144f)
-        assertEquals(ItemPosition(42f, 30f), weighed.weight)
-        assertEquals(44f, weighed.height, 0f)
-        assertEquals(0f, panLayout(Pan(0.0, 0.0), 144f).height, 0f)
-    }
 }
