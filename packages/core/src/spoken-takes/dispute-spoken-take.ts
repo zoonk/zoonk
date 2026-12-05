@@ -5,7 +5,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
-import { getLearnerModelCacheTag } from "../cache/tags";
+import { getLearnerModelCacheTag, getUserProgressCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { addUncheckedBlockMistakes } from "../mistakes/_utils/practice-block";
 import { getSession } from "../users/get-session";
@@ -112,7 +112,8 @@ export async function disputeSpokenTake({
   const { disputedNow, ...answer } = result;
 
   if (disputedNow) {
-    revalidateCacheTags([getLearnerModelCacheTag(userId)]);
+    // A lesson reopens past a disputed take, so its progress reads go stale too.
+    revalidateCacheTags([getLearnerModelCacheTag(userId), getUserProgressCacheTag(userId)]);
 
     after(() =>
       trackLearnerEvents({
