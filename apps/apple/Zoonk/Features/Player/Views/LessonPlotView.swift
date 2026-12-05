@@ -41,6 +41,7 @@ struct LessonPlotView: View {
     VStack(alignment: .leading, spacing: 12) {
       Text(plot.title)
         .typeStyle(.body.weight(.semibold))
+        .balancedLines()
 
       if plot.series.count > 1 {
         legend

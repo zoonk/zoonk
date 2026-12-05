@@ -178,11 +178,15 @@ private struct HookStepView: View {
     } else {
       // A read screen leads with its picture; a spread has it on the facing page.
       if !isPaneSplit {
-        StepMedia(step: step, visual: content.visual, hero: true)
+        StepMedia(step: step, visual: nil, hero: true)
       }
 
       LessonTextBlocks(content.text ?? "")
         .typeStyle(.lessonText)
+
+      if !isPaneSplit, let visual = content.visual {
+        LessonVisualView(visual: visual)
+      }
 
       if showsOpeningMap, let openingMap {
         // A large screen centers it in the room under the scene; a phone keeps it under the text.
@@ -208,7 +212,8 @@ private struct HookStepView: View {
   }
 }
 
-/// It leads with its picture, as main's read screens do; a spread has the picture on the facing page.
+/// It leads with its picture and follows its text with its chart or map, as main's read screens do;
+/// a spread has both on the facing page.
 private struct ExplanationStepView: View {
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.isPaneSplit) private var isPaneSplit
@@ -226,13 +231,17 @@ private struct ExplanationStepView: View {
     switch part {
     case .screen:
       if !isPaneSplit {
-        StepMedia(step: step, visual: content.visual, hero: true)
+        StepMedia(step: step, visual: nil, hero: true)
       }
 
       LessonScreenText(
         title: content.title, titleIsHeading: true, text: content.text, marks: step.marks
       )
       .typeStyle(.lessonText)
+
+      if !isPaneSplit, let visual = content.visual {
+        LessonVisualView(visual: visual)
+      }
     case .turn:
       if isPaneSplit {
         StepMedia(step: step, visual: content.visual, hero: true)
