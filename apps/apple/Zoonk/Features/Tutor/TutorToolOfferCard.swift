@@ -283,7 +283,7 @@ struct TutorToolOfferCard: View {
           ?? Text(
             "Your buddy and practice calls use \(name).", tableName: "Tutor",
             comment:
-              "The buddy offers the language as the country lessons already teach speaks it; the argument is like 'Spanish (Mexico)'"
+              "{variety} is a language with a country, written as it reads inside a sentence, such as “Spanish (Mexico)”."
           ),
         apply: .variety(goalID: variety.goalId, region: variety.targetRegion))
     case .TutorToolOfferCountry(let country):
@@ -314,11 +314,11 @@ struct TutorToolOfferCard: View {
           title: Text(
             "Where you live: \(country.countryName)", tableName: "Tutor",
             comment:
-              "The buddy offers saving the country the learner lives in; the argument is a country's name, such as Portugal"
+              "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
           ),
           description: Text(
             "For new goals and your examples. It doesn't change the plans you already have.",
-            tableName: "Tutor", comment: "What the country the learner lives in changes"),
+            tableName: "Tutor"),
           apply: .homeCountry(CountryChoice(code: country.country, name: country.countryName)))
       }
     case .TutorToolOfferStats:
@@ -489,9 +489,7 @@ private struct TutorVarietyApply: View {
       heading: heading,
       isApplied: learner.summary.value?.goals.first { $0.id == goalID }?.variety?.region == region,
       label: Text("Apply", tableName: "Tutor", comment: "Applies a plan change the buddy proposed"),
-      applied: Text(
-        "Saved. You can change it in your plan.", tableName: "Tutor",
-        comment: "The learner saved the country the buddy offered; the plan is the Plan tab")
+      applied: Text("Saved. You can change it in your plan.", tableName: "Tutor")
     ) {
       await learner.setTargetRegion(region, goalID: goalID)
     }
@@ -516,11 +514,7 @@ private struct TutorContentCountryApply: View {
         "Change country", tableName: "Tutor",
         comment: "Moves the goal's lessons to the country the buddy offered"),
       applied: Text(
-        "Saved. Your new plan is getting ready, and you can keep studying.",
-        tableName: "Tutor",
-        comment:
-          "The learner applied the content country the buddy offered; the plan is rebuilt for it"
-      )
+        "Saved. Your new plan is getting ready, and you can keep studying.", tableName: "Tutor")
     ) {
       await learner.setContentCountry(country, goalID: goalID)
     }
@@ -540,9 +534,7 @@ private struct TutorHomeCountryApply: View {
       heading: heading,
       isApplied: learner.summary.value?.homeCountry == country.code,
       label: Text("Save", tableName: "Tutor", comment: "Saves what the buddy offered"),
-      applied: Text(
-        "Saved. You can change it in Preferences.", tableName: "Tutor",
-        comment: "The learner saved the country they live in, which the buddy offered")
+      applied: Text("Saved. You can change it in Preferences.", tableName: "Tutor")
     ) {
       let saved = await settings.updatePreferences(.homeCountry(country))
 

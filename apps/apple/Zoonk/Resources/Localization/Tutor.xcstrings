@@ -1589,7 +1589,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "적용하기"
+            "value" : "적용"
           }
         },
         "pl" : {
@@ -3556,12 +3556,11 @@
       }
     },
     "For new goals and your examples. It doesn't change the plans you already have." : {
-      "comment" : "What the country the learner lives in changes",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gilt für neue Ziele und deine Beispiele. Deine bestehenden Pläne ändern sich dadurch nicht."
+            "value" : "Für neue Ziele und deine Beispiele. Deine bestehenden Pläne ändern sich dadurch nicht."
           }
         },
         "es" : {
@@ -3573,31 +3572,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour tes nouveaux objectifs et tes exemples. Ce choix ne change pas tes plans actuels."
+            "value" : "Pour tes nouveaux objectifs et tes exemples. Tes plans actuels ne changent pas."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per i nuovi obiettivi e gli esempi delle lezioni. Non modifica i piani che hai già."
+            "value" : "Per i nuovi obiettivi e gli esempi pensati per te. Non cambia i piani che hai già."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい目標や学習で使う例に反映されます。現在の学習計画は変わりません。"
+            "value" : "新しい目標や学習で使う例に反映されます。今ある学習計画は変わりません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새 목표와 예시에 적용돼요. 기존 계획은 바뀌지 않아요."
+            "value" : "새 목표와 예시에 반영돼요. 기존 계획은 바뀌지 않아요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dotyczy nowych celów i przykładów w lekcjach. Nie zmienia twoich obecnych planów."
+            "value" : "Wpływa na nowe cele i dobór przykładów. Nie zmienia twoich obecnych planów."
           }
         },
         "pt" : {
@@ -3609,7 +3608,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni hedeflerin ve sana verilen örnekler için kullanılır. Mevcut planlarını değiştirmez."
+            "value" : "Yeni hedeflerinde ve sana verilen örneklerde kullanılır. Mevcut planlarını değiştirmez."
           }
         }
       }
@@ -5402,7 +5401,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存"
+            "value" : "保存する"
           }
         },
         "ko" : {
@@ -5432,7 +5431,6 @@
       }
     },
     "Saved. You can change it in Preferences." : {
-      "comment" : "The learner saved the country they live in, which the buddy offered",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5455,7 +5453,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salvato. Puoi cambiarlo nelle Preferenze."
+            "value" : "Salvato. Puoi modificarlo nelle Preferenze."
           }
         },
         "ja" : {
@@ -5473,7 +5471,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisano. Możesz to zmienić w preferencjach."
+            "value" : "Zapisano. Możesz to zmienić w Preferencjach."
           }
         },
         "pt" : {
@@ -5491,7 +5489,6 @@
       }
     },
     "Saved. You can change it in your plan." : {
-      "comment" : "The learner saved the country the buddy offered; the plan is the Plan tab",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5550,18 +5547,17 @@
       }
     },
     "Saved. Your new plan is getting ready, and you can keep studying." : {
-      "comment" : "The learner applied the content country the buddy offered; the plan is rebuilt for it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gespeichert. Wir erstellen deinen neuen Plan. Du kannst weiterlernen."
+            "value" : "Gespeichert. Wir bereiten deinen neuen Plan vor. Du kannst weiterlernen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardado. Tu nuevo plan se está preparando y puedes seguir estudiando."
+            "value" : "Guardado. Estamos preparando tu nuevo plan y puedes seguir estudiando."
           }
         },
         "fr" : {
@@ -5579,31 +5575,31 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存しました。新しい学習計画を作成しています。学習はそのまま続けられます。"
+            "value" : "保存しました。新しい学習計画を準備しています。学習はそのまま続けられます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장했어요. 새 계획을 준비하고 있어요. 그동안 계속 학습할 수 있어요."
+            "value" : "저장했어요. 새 계획을 준비하고 있어요. 그동안 계속 공부할 수 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisano. Przygotowujemy twój nowy plan, a ty możesz dalej się uczyć."
+            "value" : "Zapisano. Przygotowujemy twój nowy plan, a ty możesz uczyć się dalej."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salvo. Seu novo plano está ficando pronto e você pode continuar estudando."
+            "value" : "Salvo. Seu novo plano está sendo preparado e você pode continuar estudando."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaydedildi. Yeni planını hazırlıyoruz. Çalışmaya devam edebilirsin."
+            "value" : "Kaydedildi. Yeni planını hazırlıyoruz, çalışmaya devam edebilirsin."
           }
         }
       }
@@ -6501,31 +6497,31 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se guardó. Inténtalo de nuevo."
+            "value" : "No se pudo guardar. Inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce choix n’a pas été enregistré. Réessaie."
+            "value" : "L’enregistrement a échoué. Réessaie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salvataggio non riuscito. Riprova."
+            "value" : "Il salvataggio non è riuscito. Riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存できませんでした。もう一度試してください。"
+            "value" : "保存できませんでした。もう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장되지 않았어요. 다시 시도해 보세요."
+            "value" : "저장하지 못했어요. 다시 시도해 보세요."
           }
         },
         "pl" : {
@@ -6537,7 +6533,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não deu para salvar. Tente de novo."
+            "value" : "Não foi possível salvar. Tente de novo."
           }
         },
         "tr" : {
@@ -8029,18 +8025,18 @@
       }
     },
     "Where you live: %@" : {
-      "comment" : "The buddy offers saving the country the learner lives in; the argument is a country's name, such as Portugal",
+      "comment" : "{country} is a country's name. It always follows the colon, so it never needs an article or a case.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wo du wohnst: %@"
+            "value" : "Wo du lebst: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Donde vives: %@"
+            "value" : "Dónde vives: %@"
           }
         },
         "fr" : {
@@ -8058,13 +8054,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お住まいの国：%@"
+            "value" : "住んでいる国：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "거주 국가: %@"
+            "value" : "사는 나라: %@"
           }
         },
         "pl" : {
@@ -8383,7 +8379,7 @@
       }
     },
     "Your buddy and practice calls use %@." : {
-      "comment" : "The buddy offers the language as the country lessons already teach speaks it; the argument is like 'Spanish (Mexico)'",
+      "comment" : "{variety} is a language with a country, written as it reads inside a sentence, such as “Spanish (Mexico)”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
