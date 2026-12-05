@@ -9,13 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { analytics } from "../../_test-utils/test-boundaries";
 import { checkWarmUp } from "./check-warm-up";
-import {
-  type WarmUpClaim,
-  claimWarmUp,
-  failWarmUp,
-  readWarmUpState,
-  readWarmUpStatus,
-} from "./claim-warm-up";
+import { type WarmUpClaim, claimWarmUp, failWarmUp, readWarmUpState } from "./claim-warm-up";
 import { saveWarmUp } from "./save-warm-up";
 import { warmUpDeckSchema } from "./warm-up-contract";
 import { getWarmUpKey } from "./warm-up-key";
@@ -182,8 +176,6 @@ describe("shared warm-up writing", () => {
     const owner = claims.findIndex(({ status }) => status === "claimed");
     const id = await writeDeck({ ...requests[owner]!, claim: claims[owner]! });
     expect(id).toBeTruthy();
-
-    await readWarmUpStatus({ goalId: requests[1 - owner]!.goalId, id: id! });
 
     const linked = await prisma.goal.findMany({ where: { id: { in: [first.id, second.id] } } });
     expect(linked.map(({ warmUpId }) => warmUpId)).toStrictEqual([id, id]);
@@ -386,6 +378,21 @@ describe("shared warm-up writing", () => {
     ).resolves.toMatchObject({ warmUpId: null });
   });
 
+  it("leaves a goal whose deck a write cleared while it was written without that deck", async () => {
+    const { goals, scope } = await newGoals();
+    const request = { goalId: goals[0]!.id, scope, workflowRunId: crypto.randomUUID() };
+    const claim = await claimWarmUp(request);
+
+    // A paper repair or a new main course clears the link and owes a deck for the new scope.
+    await prisma.goal.update({ data: { warmUpId: null }, where: { id: request.goalId } });
+
+    await expect(writeDeck({ ...request, claim })).resolves.toBeTruthy();
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ where: { id: request.goalId } }),
+    ).resolves.toMatchObject({ warmUpId: null });
+  });
+
   it("keeps app languages separate and never replaces a goal's first ready deck", async () => {
     const { goals, scope } = await newGoals(2);
     const first = { goalId: goals[0]!.id, scope, workflowRunId: crypto.randomUUID() };
@@ -397,11 +404,33 @@ describe("shared warm-up writing", () => {
     const otherId = await writeDeck({ ...second, claim: await claimWarmUp(second) });
     expect(otherId).not.toBe(originalId);
 
-    await readWarmUpStatus({ goalId: first.goalId, id: otherId! });
-
     await expect(
       prisma.goal.findUniqueOrThrow({ where: { id: first.goalId } }),
     ).resolves.toMatchObject({ warmUpId: originalId });
+  });
+
+  it("replaces a deck an older run linked for another scope when the claim is for the goal's current scope", async () => {
+    const { goals, scope } = await newGoals();
+    const request = { goalId: goals[0]!.id, scope, workflowRunId: crypto.randomUUID() };
+    const oldId = await writeDeck({ ...request, claim: await claimWarmUp(request) });
+
+    const current = {
+      ...request,
+      current: true,
+      scope: { ...scope, generalGoal: `Physics ${crypto.randomUUID()}` },
+      workflowRunId: crypto.randomUUID(),
+    };
+
+    const newId = await writeDeck({ ...current, claim: await claimWarmUp(current) });
+    expect(newId).not.toBe(oldId);
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ where: { id: request.goalId } }),
+    ).resolves.toMatchObject({ warmUpId: newId });
+
+    await expect(
+      claimWarmUp({ ...current, workflowRunId: crypto.randomUUID() }),
+    ).resolves.toStrictEqual({ id: newId, status: "ready" });
   });
 
   it("replays the linked deck after a retry decides on a different general goal", async () => {
