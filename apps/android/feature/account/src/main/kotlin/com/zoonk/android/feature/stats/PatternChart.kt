@@ -185,7 +185,11 @@ private fun PatternColumnView(
             Column(shape.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 TimeRing(column)
                 Spacer(Modifier.height(12.dp))
-                Readout(if (column.state == PatternState.Empty) PATTERN_DASH else column.value, textAlign = TextAlign.Center)
+                if (column.state == PatternState.Empty) {
+                    Text(PATTERN_DASH, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.headlineSmall)
+                } else {
+                    Readout(column.value, textAlign = TextAlign.Center)
+                }
                 Spacer(Modifier.height(4.dp))
                 name()
                 column.hours?.let {
