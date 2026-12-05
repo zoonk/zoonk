@@ -98,7 +98,13 @@ describe(releaseSetAsideLesson, () => {
       prisma.plan.findUniqueOrThrow({ where: { id: unrelated.id } }),
     ).resolves.toMatchObject({ sourceVersion: unrelated.sourceVersion });
 
+    const marked = await prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } });
+
     await expect(release()).resolves.toStrictEqual({ status: "released" });
+
+    await expect(
+      prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } }),
+    ).resolves.toMatchObject({ sourceVersion: marked.sourceVersion });
 
     await prisma.lesson.update({
       data: { contentRunId: randomUUID(), contentStatus: "running" },

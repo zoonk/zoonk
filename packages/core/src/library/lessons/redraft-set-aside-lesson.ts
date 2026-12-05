@@ -48,12 +48,16 @@ export async function releaseSetAsideLesson({
 
   const released = await writePlanInputs(async (tx) => {
     const current = await tx.lesson.findFirst({
-      select: { id: true },
+      select: { setAsideAt: true },
       where: redraftable(lessonId),
     });
 
     if (!current) {
       return false;
+    }
+
+    if (!current.setAsideAt) {
+      return true;
     }
 
     const planIds = await lockPlanSourceWrite(tx, { lessonIds: [lessonId] });

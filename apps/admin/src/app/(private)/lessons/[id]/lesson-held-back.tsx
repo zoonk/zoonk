@@ -22,7 +22,9 @@ export function LessonHeldBack({ lesson }: { lesson: Lesson }) {
         {lesson.setAsideAt ? ` · set aside ${formatDateTime(lesson.setAsideAt)}` : ""}
       </span>
 
-      {lesson.setAsideAt && !lesson.owner ? <RedraftLessonDialog lessonId={lesson.id} /> : null}
+      {lesson.setAsideAt && !lesson.owner ? (
+        <RedraftLessonDialog lessonId={lesson.id} title={lesson.title} />
+      ) : null}
 
       <ol className="flex flex-col gap-2">
         {drafts.map((draft) => (
