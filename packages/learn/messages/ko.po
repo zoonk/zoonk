@@ -2350,6 +2350,7 @@ msgstr "{correct, plural, =0 {달성한 목표 #개 (전체 {total}개)} other {
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/speech/spoken-dispute.tsx
 msgctxt "fEu6ab"
 msgid "That didn't go through. Try again in a moment."
 msgstr "처리하지 못했어요. 잠시 후에 다시 시도해 보세요."
@@ -6707,7 +6708,7 @@ msgstr "말하기 어려웠던 단어가 여기에 다시 나와요."
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "XYrbkk"
 msgid "Nothing said this time"
-msgstr "이번에는 말한 단어가 없어요"
+msgstr ""
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "qEUeVi"
@@ -13202,6 +13203,12 @@ msgstr "이런 내용이에요:"
 msgctxt "CiCYxA"
 msgid "I said it right"
 msgstr "맞게 말했어요"
+
+#. After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked.
+#: src/speech/spoken-dispute.tsx
+msgctxt "PJ3QMW"
+msgid "This answer already counted."
+msgstr ""
 
 #. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
 #: src/speech/spoken-dispute.tsx

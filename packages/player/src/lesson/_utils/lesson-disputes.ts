@@ -1,6 +1,6 @@
 import {
   type SpokenDispute,
-  dropDisputeAudio,
+  dismissDispute,
   isDisputed,
 } from "@zoonk/learn/speech/spoken-dispute";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
@@ -40,13 +40,16 @@ export function changeDispute(
   };
 }
 
-/** Once its verdict is dismissed, a take's recording can no longer be sent, so it isn't kept. */
+/**
+ * Once its verdict is dismissed, a take's recording can no longer be sent, so it isn't kept, and
+ * what the bar's note said about "I said it right" isn't said again.
+ */
 export function dropLeftTake(state: LessonPlayerState, next: LessonPlayerState): LessonPlayerState {
   const left = getCurrentStep(state);
   const result = left ? next.results[left.id] : undefined;
   const stays = getCurrentStep(next)?.id === left?.id && next.phase === state.phase;
 
-  if (!left || !result?.dispute?.audio || stays) {
+  if (!left || !result?.dispute || stays) {
     return next;
   }
 
@@ -54,7 +57,7 @@ export function dropLeftTake(state: LessonPlayerState, next: LessonPlayerState):
     ...next,
     results: {
       ...next.results,
-      [left.id]: { ...result, dispute: dropDisputeAudio(result.dispute) },
+      [left.id]: { ...result, dispute: dismissDispute(result.dispute) },
     },
   };
 }

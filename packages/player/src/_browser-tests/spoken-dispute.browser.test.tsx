@@ -45,6 +45,26 @@ function wrongGrade(disputeId: string | null): SpokenAnswerGrade {
   };
 }
 
+/** A notebook replay's answer to a wrong take held open for a dispute. */
+function missedReplay(grade: SpokenAnswerGrade) {
+  return {
+    ...practiceFeedback(false),
+    answerId: grade.disputeId ?? grade.attemptId,
+    lessonResult: {
+      checked: true,
+      correctAnswer: TARGET,
+      corrections: [],
+      expected: null,
+      feedback: REASON,
+      isCorrect: false,
+      keyPoints: null,
+      savedMistake: true,
+      score: grade.score,
+      spelling: null,
+    },
+  };
+}
+
 function spokenTakes(dispute: SpokenTakeRequests["dispute"]) {
   return {
     dispute: vi.fn(dispute),
@@ -58,6 +78,14 @@ function verdict(word: string) {
 
 function iSaidItRight() {
   return page.getByRole("button", { name: "I said it right" });
+}
+
+const FAILED_NOTE = "That didn't go through. Try again in a moment.";
+const COUNTED_NOTE = "This answer already counted.";
+
+/** What the bar says over itself, which a screen reader hears as it appears. */
+function barNote() {
+  return document.querySelector("[data-slot='bottom-bar-note']")?.textContent ?? "";
 }
 
 function segments() {
@@ -180,7 +208,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     });
   });
 
-  it("keeps the verdict when the take already counted, and gives the action back when the request fails", async () => {
+  it("says so when the request fails, giving the action back, and when the take already counted, keeping its verdict", async () => {
     allowMicrophone();
     const takeId = crypto.randomUUID();
 
@@ -197,14 +225,59 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     });
 
     await sayIt();
+    expect(barNote()).toBe("");
     await iSaidItRight().click();
+    await expect.poll(barNote).toBe(FAILED_NOTE);
     await expect.element(iSaidItRight()).not.toHaveAttribute("aria-busy");
 
     await iSaidItRight().click();
+    await expect.poll(barNote).toBe(COUNTED_NOTE);
     await expect.element(iSaidItRight()).not.toBeInTheDocument();
     await expect.element(verdict("Almost there")).toBeVisible();
     await expect.element(page.getByText("What we heard")).toBeVisible();
     expect(segments()[0]).toBe("almost");
+
+    // The note goes with its verdict.
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
+    expect(barNote()).toBe("");
+  });
+
+  it("says in a notebook replay that “I said it right” didn't go through", async () => {
+    allowMicrophone();
+    const grade = wrongGrade(crypto.randomUUID());
+
+    const record = vi
+      .fn<NonNullable<Actions["record"]>>()
+      .mockResolvedValue({ feedback: missedReplay(grade), grade, status: "graded" });
+
+    openPractice(spokenAnswerStep(), {
+      finish: vi.fn<Actions["finish"]>().mockResolvedValue(null),
+      record,
+      spokenTakes: spokenTakes(async () => ({ status: "failed" })),
+    });
+
+    await sayIt();
+    await iSaidItRight().click();
+    await expect.poll(barNote).toBe(FAILED_NOTE);
+    await expect.element(iSaidItRight()).toBeVisible();
+  });
+
+  it("says in 'Say it again' that the take already counted", async () => {
+    allowMicrophone();
+    const takeId = crypto.randomUUID();
+
+    renderSayItAgain({
+      answer: async () => stillTake(takeId),
+      finish: async () => null,
+      spokenTakes: spokenTakes(async () => ({ status: "counted" })),
+    });
+
+    await sayIt();
+    await iSaidItRight().click();
+    await expect.poll(barNote).toBe(COUNTED_NOTE);
+    await expect.element(iSaidItRight()).not.toBeInTheDocument();
+    await expect.element(verdict("Not quite")).toBeVisible();
   });
 
   it("shows a take disputed in an earlier sitting as not counted, with nothing to send", async () => {
@@ -284,26 +357,9 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     const answer = Promise.withResolvers<SpokenDisputeOutcome>();
     const grade = wrongGrade(takeId);
 
-    const missed = {
-      ...practiceFeedback(false),
-      answerId: takeId,
-      lessonResult: {
-        checked: true,
-        correctAnswer: TARGET,
-        corrections: [],
-        expected: null,
-        feedback: REASON,
-        isCorrect: false,
-        keyPoints: null,
-        savedMistake: true,
-        score: grade.score,
-        spelling: null,
-      },
-    };
-
     const record = vi
       .fn<NonNullable<Actions["record"]>>()
-      .mockResolvedValue({ feedback: missed, grade, status: "graded" });
+      .mockResolvedValue({ feedback: missedReplay(grade), grade, status: "graded" });
 
     const finish = vi.fn<Actions["finish"]>().mockResolvedValue(null);
     const takes = spokenTakes(() => answer.promise);

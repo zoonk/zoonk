@@ -2350,6 +2350,7 @@ msgstr "{correct, plural, =0 {達成した目標は#個（全{total}個）} othe
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/speech/spoken-dispute.tsx
 msgctxt "fEu6ab"
 msgid "That didn't go through. Try again in a moment."
 msgstr "うまくいきませんでした。少し待ってからもう一度試してください。"
@@ -6707,7 +6708,7 @@ msgstr "発音しにくかった単語がここに戻ってきます。"
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "XYrbkk"
 msgid "Nothing said this time"
-msgstr "今回は発音しませんでした"
+msgstr ""
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "qEUeVi"
@@ -13202,6 +13203,12 @@ msgstr "音声の内容はこちらです："
 msgctxt "CiCYxA"
 msgid "I said it right"
 msgstr "正しく言えたと思う"
+
+#. After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked.
+#: src/speech/spoken-dispute.tsx
+msgctxt "PJ3QMW"
+msgid "This answer already counted."
+msgstr ""
 
 #. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
 #: src/speech/spoken-dispute.tsx

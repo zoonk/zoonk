@@ -2350,6 +2350,7 @@ msgstr "{correct, plural, =0 {# of {total} goals} one {# of {total} goals} other
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/speech/spoken-dispute.tsx
 msgctxt "fEu6ab"
 msgid "That didn't go through. Try again in a moment."
 msgstr "That didn't go through. Try again in a moment."
@@ -13202,6 +13203,12 @@ msgstr "Here's what it says:"
 msgctxt "CiCYxA"
 msgid "I said it right"
 msgstr "I said it right"
+
+#. After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked.
+#: src/speech/spoken-dispute.tsx
+msgctxt "PJ3QMW"
+msgid "This answer already counted."
+msgstr "This answer already counted."
 
 #. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
 #: src/speech/spoken-dispute.tsx

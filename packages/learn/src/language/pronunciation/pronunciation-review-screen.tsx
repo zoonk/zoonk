@@ -22,6 +22,7 @@ import { TaskFrame, TaskMainButton, TaskMainLink } from "../../shell/task-frame"
 import { RecordButton } from "../../speech/record-button";
 import { RecordCue } from "../../speech/record-cue";
 import { type RecordProblem, useRecordNote } from "../../speech/record-note";
+import { useSpokenDisputeNote } from "../../speech/spoken-dispute";
 import { PronunciationReviewEmpty } from "./pronunciation-review-empty";
 import { PronunciationVerdict } from "./pronunciation-verdict";
 import {
@@ -122,6 +123,7 @@ export function PronunciationReviewScreen({
   const total = round.segments.length;
   const ready = step.kind === "word" && step.word.kind === "ready" ? step.word : null;
   const take = useWordTake({ mic, pending: round.isPending, ready });
+  const disputeNote = useSpokenDisputeNote(round.graded?.dispute);
 
   const listen = useSentenceListen({
     language: reviews.language,
@@ -196,7 +198,7 @@ export function PronunciationReviewScreen({
             />
           </>
         }
-        footerNote={ready && take.note}
+        footerNote={ready ? take.note : disputeNote}
         headerEnd={
           !graded &&
           mic.available && <WordMenu disabled={round.isPending || take.on} onSkip={round.next} />

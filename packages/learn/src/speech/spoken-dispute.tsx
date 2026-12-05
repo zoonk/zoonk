@@ -30,10 +30,12 @@ export type SpokenTakeRequests = {
 /**
  * A wrong take the learner can say they said right, from its grade until its verdict is dismissed.
  * `audio` is the take itself, kept that long so they can send it once it's disputed: null once the
- * verdict is gone. `recording` is whether the server wants it.
+ * verdict is gone. `recording` is whether the server wants it. `failed`: the last "I said it
+ * right" didn't get through, so it's offered again. `counted`: the take had already counted, so it
+ * isn't. The bar's note says either (`useSpokenDisputeNote`) until the verdict is dismissed.
  */
 export type SpokenDispute = { audio: Blob | null; takeId: string } & (
-  | { status: "open" | "sending" }
+  | { status: "counted" | "failed" | "open" | "sending" }
   | { recording: "notWanted" | "wanted"; status: "disputed" }
 );
 
@@ -54,15 +56,24 @@ export function isDisputed(dispute: SpokenDispute | null | undefined): dispute i
   return dispute?.status === "disputed";
 }
 
-/** What dismissing the verdict leaves of its dispute: the take's audio goes with it. */
-export function dropDisputeAudio(dispute: SpokenDispute | null | undefined): SpokenDispute | null {
-  return dispute ? { ...dispute, audio: null } : null;
+/**
+ * What dismissing the verdict leaves of its dispute: the take's audio goes with it, and so does
+ * what the bar's note said about the last tap.
+ */
+export function dismissDispute(dispute: SpokenDispute | null | undefined): SpokenDispute | null {
+  if (!dispute || dispute.status === "counted") {
+    return null;
+  }
+
+  return dispute.status === "failed"
+    ? { audio: null, status: "open", takeId: dispute.takeId }
+    : { ...dispute, audio: null };
 }
 
 /**
  * Sends "I said it right" once and reports each change: `sending` at once, then the server's
- * answer. A take it already counted keeps its verdict and loses the action (null); a request that
- * didn't get through gives the action back.
+ * answer. A take it already counted keeps its verdict and loses the action; a request that didn't
+ * get through gives the action back. The bar's note says which.
  */
 export async function disputeSpokenTake({
   dispute,
@@ -73,7 +84,7 @@ export async function disputeSpokenTake({
   request: SpokenTakeRequests["dispute"];
   update: (next: SpokenDispute | null) => void;
 }): Promise<void> {
-  if (dispute.status !== "open") {
+  if (dispute.status !== "open" && dispute.status !== "failed") {
     return;
   }
 
@@ -85,9 +96,9 @@ export async function disputeSpokenTake({
   if (outcome.status === "disputed") {
     update({ audio, recording: outcome.recording, status: "disputed", takeId });
   } else if (outcome.status === "counted") {
-    update(null);
+    update({ audio: null, status: "counted", takeId });
   } else {
-    update({ audio, status: "open", takeId });
+    update({ audio, status: "failed", takeId });
   }
 }
 
@@ -118,7 +129,7 @@ export function SpokenDisputeAction({
 }) {
   const t = useExtracted();
 
-  if (dispute?.status !== "open" && dispute?.status !== "sending") {
+  if (dispute?.status !== "open" && dispute?.status !== "sending" && dispute?.status !== "failed") {
     return null;
   }
 
@@ -131,6 +142,34 @@ export function SpokenDisputeAction({
       })}
     </VerdictBarAction>
   );
+}
+
+/**
+ * The bar's `note` after "I said it right" couldn't be done: the request didn't get through, or the
+ * take had already counted. Null while there's nothing to say, so the bar draws no note.
+ */
+export function useSpokenDisputeNote(dispute: SpokenDispute | null | undefined): React.ReactNode {
+  const t = useExtracted();
+
+  if (dispute?.status === "failed") {
+    return (
+      <p className="text-destructive-text">{t("That didn't go through. Try again in a moment.")}</p>
+    );
+  }
+
+  if (dispute?.status === "counted") {
+    return (
+      <p className="text-muted-foreground">
+        {t({
+          description:
+            "After the learner tapped “I said it right” on a spoken answer that had already been recorded, so it still counts as it was checked.",
+          message: "This answer already counted.",
+        })}
+      </p>
+    );
+  }
+
+  return null;
 }
 
 type RecordingSend = "failed" | "idle" | "notWanted" | "sending" | "sent";
