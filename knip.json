@@ -51,8 +51,8 @@
       "project": ["src/**/*.ts!", "!**/_test-utils/**!", "!src/{e2e,testing}.ts"]
     },
     "packages/core": {
-      "entry": ["scripts/build-sandbox-bases.ts!", "scripts/base-maps/build-base-maps.ts!"],
-      "project": ["src/**/*.{ts,tsx}!", "!**/_test-utils/**!"]
+      "entry": ["scripts/build-sandbox-bases.ts!", "scripts/base-maps/build-base-maps.ts"],
+      "project": ["src/**/*.{ts,tsx}!", "scripts/base-maps/**/*.ts", "!**/_test-utils/**!"]
     },
     "packages/db": {
       "entry": [
