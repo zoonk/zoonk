@@ -55,6 +55,8 @@ import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivityTakeaway
+import com.zoonk.android.feature.activities.AskedTotal
+import com.zoonk.android.feature.activities.activityReadoutStyle
 import com.zoonk.android.feature.activities.hidesAskedTotal
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.reservesRoom
@@ -307,10 +309,7 @@ private fun BoardSummary(
     val locale = currentLocale()
     val tones = boardTones()
     val unit = if (measure == Measure.ANGLE_SUM) "°" else null
-    val style =
-        MaterialTheme.typography.headlineSmall
-            .withTabularFigures()
-            .copy(fontWeight = FontWeight.Medium)
+    val style = activityReadoutStyle()
     val totalColor =
         when {
             isAnswer -> MaterialTheme.colorScheme.onTertiaryContainer
@@ -338,11 +337,11 @@ private fun BoardSummary(
                 }
                 Text(EQUALS, style = style)
             }
-            if (hideTotal) {
-                UnknownTotal(style)
-            } else {
-                Text(formatAmount(reading.total, locale, unit), color = totalColor, style = style)
-            }
+            AskedTotal(
+                hideTotal,
+                total = { Text(formatAmount(reading.total, locale, unit), color = totalColor, style = style) },
+                unknown = { UnknownTotal(style) },
+            )
         }
     }
 }

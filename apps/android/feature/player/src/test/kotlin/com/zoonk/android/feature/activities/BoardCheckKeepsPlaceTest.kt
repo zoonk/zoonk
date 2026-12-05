@@ -12,6 +12,7 @@ import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.steps.activityRenderers
+import com.zoonk.android.ui.components.ReservedRoomKey
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -41,6 +42,17 @@ private val movesOnPurpose: Map<String, (JsonObject) -> Set<String>> =
 /** On a phone, a wrong ending stays in its cell, struck through, with the right form under it. */
 private val movesOnPurposeOnAPhone: Map<String, (JsonObject) -> Set<String>> =
     mapOf("patternTable" to { fields -> texts(fields["rows"], "answer") + texts(fields["rows"], "form") })
+
+/**
+ * At 200% text a labeled diagram's wrong spot can't hold the struck name and the right one on one line, so its row grows to
+ * hold both, as on Apple at the accessibility sizes: the spots under it move down and the board grows below what's above it.
+ */
+private val growsAtLargeText: Map<String, (JsonObject) -> Set<String>> =
+    mapOf(
+        "labeledDiagram" to { fields ->
+            texts(fields["parts"], "label") + (1..(fields["parts"] as? JsonArray).orEmpty().size).map { "$it" }
+        },
+    )
 
 private fun texts(
     list: JsonElement?,
@@ -83,9 +95,10 @@ private class Pages(
  * board draws the right state on what is already there; the words a check adds go to the bar or to Explain.
  *
  * Named exceptions, as on main: the process order's steps and the timeline's events move into place on purpose, and a pattern
- * table's last column on a phone puts the right form under a wrong one. The argument builder, the guitar chord, the molecule
- * builder and the SQL playground keep their right state in Explain, so they hold still like the rest. Match pairs are judged pair
- * by pair, so their check is the last pair's, and they hold still too.
+ * table's last column on a phone puts the right form under a wrong one. As on Apple, at 200% text a labeled diagram's wrong
+ * spots grow to hold the struck name and the right one. The argument builder, the guitar chord, the molecule builder and the
+ * SQL playground keep their right state in Explain, so they hold still like the rest. Match pairs are judged pair by pair, so
+ * their check is the last pair's, and they hold still too.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -150,8 +163,9 @@ class BoardCheckKeepsPlaceTest(
                 }
             }
         // Words a check adds go to the bar or to Explain, and what it takes away keeps its room, so the board keeps its size.
+        val grows = size.fontScale > 1f && fixture.substringBefore('.') in growsAtLargeText
         val grown =
-            before.ends.mapNotNull { (page, end) ->
+            before.ends.filterKeys { !grows }.mapNotNull { (page, end) ->
                 val now = after.ends[page] ?: return@mapNotNull null
                 when {
                     now - end >= 1f -> "the page grew ${(now - end).roundToInt()}dp"
@@ -167,7 +181,8 @@ class BoardCheckKeepsPlaceTest(
         val fields = ActivityFixtures.fields(fixture)
         val always = movesOnPurpose[template]?.invoke(fields).orEmpty()
         val phone = movesOnPurposeOnAPhone[template]?.takeIf { size.isPhone }?.invoke(fields).orEmpty()
-        return always + phone
+        val large = growsAtLargeText[template]?.takeIf { size.fontScale > 1f }?.invoke(fields).orEmpty()
+        return always + phone + large
     }
 
     /** A piece Compose drew again is the same piece: the nearest new one with the same words. */
@@ -213,6 +228,8 @@ class BoardCheckKeepsPlaceTest(
                 val bottom = (node.positionInRoot.y - page.positionInRoot.y + scrolled + node.size.height) / density
                 ends[page.id] = maxOf(ends[page.id] ?: 0f, bottom)
             }
+            // Room held for words a state may show isn't drawn: it counts for the page's size, never as words on the screen.
+            if (node.config.contains(ReservedRoomKey)) return
             // Unclipped, so a piece the page scrolled partly out of view still says where it sits. A box that names the
             // words drawn inside it (a chip) is placed by those words.
             if (page != null && !words.isNullOrBlank() && node.size.height > 0 && !node.saysInside(words)) {

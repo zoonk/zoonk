@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,7 +40,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -67,6 +65,7 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
@@ -120,12 +119,8 @@ private fun SourceComparisonActivity(props: ActivityProps) {
             }
         }
         // The legend's line is held from the start; with nothing missed or wrong it stays empty.
-        val line =
-            with(LocalDensity.current) {
-                MaterialTheme.typography.bodySmall.lineHeight
-                    .toDp()
-            }
-        Box(Modifier.heightIn(min = line)) {
+        Box {
+            LegendEntry(stringResource(R.string.activities_reasoning_source_missed), Modifier.reservesRoom()) {}
             if (props.isChecked) {
                 val passages = fields.sources.flatMap { it.passages }
                 Legend(
@@ -490,9 +485,10 @@ private fun Legend(
 @Composable
 private fun LegendEntry(
     label: String,
+    modifier: Modifier = Modifier,
     swatch: @Composable () -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         swatch()
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }

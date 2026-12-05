@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "24dea1fe83a6769194d66d9f73d15ac3b5fcfaf77137c2dde361e4bb20efd59c",
   "activities_math_area_parts": "c7ffaa34b9770dbb0b9d8c424c173c653e1b3b8625ca6dbaa84def726ded95e9",
   "activities_math_area_split_height": "0a921533c6100a6c0552ae35ad9a726f09e2dcb0a47f42caa01f044f28f2dd2f",
   "activities_math_area_split_width": "b360d7360f68f16b84e03e02c46b3e535b27a40fd5f257ea8d870834ed82f9a1",
@@ -157,6 +158,8 @@
     </plurals>
     <!-- The parts' sum with its unit, like "Together they make 322 m²." -->
     <string name="activities_math_area_total">모두 합하면 %1$s(이)가 돼요.</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">드래그해서 나누기</string>
     <!-- A handle that moves where the rectangle's width is split, for TalkBack. -->
     <string name="activities_math_area_split_width">너비를 나누는 위치</string>
     <!-- A handle that moves where the rectangle's height is split, for TalkBack. -->

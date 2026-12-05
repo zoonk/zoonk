@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -161,8 +163,10 @@ private fun StringRow(
             0 -> OpenMark(isPicked = true)
         }
     }
+    // A note's mark grows with the text, so every string's row holds one, whether it shows a note or not.
+    val height = with(LocalDensity.current) { SHOWN_HEIGHT.toDp() }
     frets.forEachIndexed { index, it ->
-        FretCell(isFirst = index == 0, firstFret = firstFret, width = fretWidth, minHeight = SHOWN_HEIGHT) {
+        FretCell(isFirst = index == 0, firstFret = firstFret, width = fretWidth, minHeight = height) {
             if (fret == it) NoteMark(markOf(string), nameOf(Guitar.noteMidi(string, it)))
         }
     }
@@ -264,13 +268,15 @@ private fun DrawScope.drawWire(
     drawLine(color, Offset(center, 0f), Offset(center, size.height), stroke)
 }
 
+/** Main's muted string: an X as large as the open string's ring, so a string's row is as tall whichever it shows. */
 @Composable
 private fun MutedMark(isPicked: Boolean) {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
-    Text(
-        MUTED,
-        color = if (isPicked) MaterialTheme.colorScheme.onSurface else color.copy(alpha = FAINT_ALPHA),
-        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+    Icon(
+        painterResource(R.drawable.ic_close),
+        contentDescription = null,
+        modifier = Modifier.size(with(LocalDensity.current) { OPEN_SIZE.toDp() }),
+        tint = if (isPicked) MaterialTheme.colorScheme.onSurface else color.copy(alpha = FAINT_ALPHA),
     )
 }
 
@@ -286,7 +292,6 @@ private fun OpenMark(isPicked: Boolean) {
     )
 }
 
-private const val MUTED = "×"
 private const val STRING_ALPHA = 0.5f
 private const val FAINT_ALPHA = 0.4f
 private const val OPEN_FILL_ALPHA = 0.1f
@@ -296,4 +301,4 @@ private val OPEN_SIZE = 14.sp
 private val INDICATOR_WIDTH = 32.dp
 private val PICK_WIDTH = 48.dp
 private val PICK_HEIGHT = 48.dp
-private val SHOWN_HEIGHT = 32.dp
+private val SHOWN_HEIGHT = 32.sp

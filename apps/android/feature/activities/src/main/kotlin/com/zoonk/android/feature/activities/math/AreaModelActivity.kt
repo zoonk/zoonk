@@ -2,8 +2,10 @@ package com.zoonk.android.feature.activities.math
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -15,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
@@ -36,16 +39,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
+import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityPlaceHandle
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityReadout
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.AskedTotal
 import com.zoonk.android.feature.activities.PlaceOrientation
+import com.zoonk.android.feature.activities.activityReadoutStyle
 import com.zoonk.android.feature.activities.hidesAskedTotal
 import com.zoonk.android.ui.components.LinearScale
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
@@ -89,15 +97,38 @@ private fun AreaModelActivity(props: ActivityProps) {
     val onCut = { index: Int, next: List<Double> -> cuts = cuts.toMutableList().also { it[index] = next } }
 
     ActivityCanvas(description = description) {
+        ActivityCanvasLabel(
+            stringResource(R.string.activities_math_area_drag_to_split),
+            if (props.isChecked) Modifier.reservesRoom() else Modifier,
+        )
         if (isArea) {
             AreaGrid(sides[0], sides[1], disabled = props.isLocked, format = format, onCut = onCut)
         } else {
             BarModel(sides[0], disabled = props.isLocked, format = format, onCut = onCut)
         }
-        ActivityReadout(
-            "${values.joinToString(" + ") { format(it) }} = ${if (hidesTotal) "?" else totalText}",
-            Modifier.clearAndSetSemantics {},
-        )
+        SumReadout(values.map(format), totalText, hidesTotal)
+    }
+}
+
+/** Main's sum under the figure, a size under a readout's, with the asked total's room held from the start. */
+@Composable
+private fun SumReadout(
+    parts: List<String>,
+    total: String,
+    hidesTotal: Boolean,
+) {
+    val style = activityReadoutStyle().copy(fontSize = 18.sp, lineHeight = 28.sp)
+    FlowRow(
+        Modifier.clearAndSetSemantics {},
+        horizontalArrangement = Arrangement.spacedBy(SUM_GAP),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        parts.forEachIndexed { index, part ->
+            if (index > 0) ActivityReadout("+", style = style)
+            ActivityReadout(part, style = style)
+        }
+        ActivityReadout("=", style = style)
+        AskedTotal(hidesTotal, total = { ActivityReadout(total, style = style) }, unknown = { ActivityReadout("?", style = style) })
     }
 }
 
@@ -352,3 +383,4 @@ private val BAR_SIDE = 8.dp
 private val BAR_BOTTOM = 8.dp
 private val BAR_RADIUS = 8.dp
 private val MIN_BAR_LABEL = 28.dp
+private val SUM_GAP = 6.dp

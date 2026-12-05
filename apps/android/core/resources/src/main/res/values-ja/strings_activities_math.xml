@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "0170a5adeb87d2a30ae19c3c7e2942c31c47160647322d42646dfe19bbab5d8c",
   "activities_math_area_parts": "c71c87c261dbce09af50695b15eef393f996d0267d26c48038fc42286b42d0c4",
   "activities_math_area_split_height": "8a5aa0dd57af2febd4c29354100a4a35d9a16f7cd0c4d36bcc19d6b02a1cc490",
   "activities_math_area_split_width": "366ba549e444fce55c052f65d8f3df13ab01615595dcfb3b174b413c3ab98428",
@@ -157,6 +158,8 @@
     </plurals>
     <!-- The parts' sum with its unit, like "Together they make 322 m²." -->
     <string name="activities_math_area_total">合計は%1$sです。</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">ドラッグして分割</string>
     <!-- A handle that moves where the rectangle's width is split, for TalkBack. -->
     <string name="activities_math_area_split_width">幅の分割位置</string>
     <!-- A handle that moves where the rectangle's height is split, for TalkBack. -->

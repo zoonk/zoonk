@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -125,16 +126,31 @@ fun ActivityReadout(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
+    style: TextStyle = activityReadoutStyle(),
 ) {
-    Text(
-        text,
-        modifier,
-        color,
-        style =
-            MaterialTheme.typography.headlineSmall
-                .withTabularFigures()
-                .copy(fontWeight = FontWeight.Medium),
-    )
+    Text(text, modifier, color, style = style)
+}
+
+@Composable
+fun activityReadoutStyle(): TextStyle =
+    MaterialTheme.typography.headlineSmall
+        .withTabularFigures()
+        .copy(fontWeight = FontWeight.Medium)
+
+/**
+ * A total the question asks for: [unknown] until the check, then [total], in the room the wider of the two takes all along,
+ * so the number lands without moving the line it ends or the board under it. What isn't showing is never drawn.
+ */
+@Composable
+fun AskedTotal(
+    hidden: Boolean,
+    total: @Composable () -> Unit,
+    unknown: @Composable () -> Unit,
+) {
+    Box(contentAlignment = Alignment.CenterStart) {
+        Box(if (hidden) Modifier.reservesRoom() else Modifier) { total() }
+        Box(if (hidden) Modifier else Modifier.reservesRoom()) { unknown() }
+    }
 }
 
 @Composable
