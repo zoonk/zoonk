@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -133,6 +133,50 @@ describe("goal mistake counts", () => {
     vi.setSystemTime(new Date("2026-10-15T03:00:00Z"));
 
     await expect(readCounts(goal.id)).resolves.toStrictEqual({ fixed: 1, open: 2 });
+  });
+
+  it("leaves out a mock's misses until the mock finishes, as the notebook does", async () => {
+    const user = await userFixture();
+
+    const { goal, skills } = await learnerGoalFixture({
+      itemsPerSkill: 0,
+      phases: [1],
+      userId: user.id,
+    });
+
+    const skillId = skills[0]?.id ?? "";
+
+    const [sitting, item] = await Promise.all([
+      prisma.mockExam.create({
+        data: { conditions: {}, sectionStartedAt: new Date(), userId: user.id },
+      }),
+      itemFixture({ mockOnly: true, skillId }),
+    ]);
+
+    const attempt = await attemptFixture({
+      itemId: item.id,
+      mockExamId: sitting.id,
+      userId: user.id,
+    });
+
+    await mistakeFixture({
+      attemptId: attempt.id,
+      createdAt: YESTERDAY,
+      itemId: item.id,
+      skillId,
+      userId: user.id,
+    });
+
+    mockSession(user.id);
+
+    await expect(readCounts(goal.id)).resolves.toStrictEqual({ fixed: 0, open: 0 });
+
+    await prisma.mockExam.update({
+      data: { finishedAt: new Date(), status: "finished" },
+      where: { id: sitting.id },
+    });
+
+    await expect(readCounts(goal.id)).resolves.toStrictEqual({ fixed: 0, open: 1 });
   });
 
   it("follows a merged plan skill to its survivor", async () => {

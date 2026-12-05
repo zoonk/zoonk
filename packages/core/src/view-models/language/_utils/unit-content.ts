@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../../../library/steps/contract/step-contract";
+import { openVisibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../../mistakes/mistake-snapshot";
 import { type LanguageMistakeSkill, type LanguageUnitView } from "../language-view-contract";
 
@@ -76,11 +77,15 @@ export async function loadUnitMistakes({
     orderBy: { createdAt: "desc" },
     select: { id: true, snapshot: true },
     where: {
-      OR: [
-        { step: { lessonId: { in: lessonIds } } },
-        { skillId: { in: skills.map((skill) => skill.skillId) } },
+      AND: [
+        openVisibleMistakeWhere,
+        {
+          OR: [
+            { step: { lessonId: { in: lessonIds } } },
+            { skillId: { in: skills.map((skill) => skill.skillId) } },
+          ],
+        },
       ],
-      status: "open",
       userId,
     },
   });

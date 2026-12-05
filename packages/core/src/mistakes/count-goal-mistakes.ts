@@ -4,6 +4,7 @@ import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { getScopeSkillIds } from "./_utils/mistake-scope";
+import { visibleMistakeWhere } from "./_utils/visible-mistake";
 
 async function loadGoalScope(goalId: string) {
   const owned = await getOwnedGoal(goalId);
@@ -35,7 +36,11 @@ export async function countGoalMistakes(input: {
   const groups = await prisma.mistake.groupBy({
     _count: { id: true },
     by: ["status"],
-    where: { userId: scope.userId, ...(scope.skillIds ? { skillId: { in: scope.skillIds } } : {}) },
+    where: {
+      ...visibleMistakeWhere,
+      userId: scope.userId,
+      ...(scope.skillIds ? { skillId: { in: scope.skillIds } } : {}),
+    },
   });
 
   const count = (status: "fixed" | "open") =>

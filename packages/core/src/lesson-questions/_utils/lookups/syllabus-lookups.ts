@@ -5,6 +5,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
+import { openVisibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { getOutlinedUntil } from "../../../plans/_utils/stand-in-lessons";
 import { buildSyllabus } from "../../../view-models/syllabus/_utils/build-syllabus";
 import { loadSyllabusInput } from "../../../view-models/syllabus/_utils/load-syllabus";
@@ -152,7 +153,7 @@ function loadOpenMistakes({ skillIds, userId }: { skillIds: string[]; userId: st
   return prisma.mistake.groupBy({
     _count: { id: true },
     by: ["skillId"],
-    where: { skillId: { in: skillIds }, status: "open", userId },
+    where: { ...openVisibleMistakeWhere, skillId: { in: skillIds }, userId },
   });
 }
 

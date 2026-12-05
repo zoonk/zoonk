@@ -24,6 +24,7 @@ import { readPracticeMistakeId } from "./_utils/practice-claim";
 import { hasPracticeRemaining } from "./_utils/practice-entries";
 import { loadPracticeAnswers, loadRecordedBlockPractice } from "./_utils/practice-runs";
 import { getPracticeStoryOpening, settleLockedPracticeRun } from "./_utils/settle-practice-run";
+import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakePracticeFinishInput } from "./contract";
 import { getPracticeTimeZone } from "./mistake-availability";
 
@@ -89,7 +90,11 @@ async function answersMatchScope({
 
   if (mockId) {
     const matches = await prisma.mistake.count({
-      where: { ...(await mockMistakeWhere({ mockId, userId })), id: { in: [...answerMistakes] } },
+      where: {
+        ...visibleMistakeWhere,
+        ...(await mockMistakeWhere({ mockId, userId })),
+        id: { in: [...answerMistakes] },
+      },
     });
 
     if (matches !== answerMistakes.size) {

@@ -8,6 +8,7 @@ import { loadLastAnswers, loadRightAnswers } from "../../learner/_utils/answer-p
 import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
 import { getFieldRank, getItemAudienceFilter } from "../../library/items/item-field";
 import { listItemSetsForSkills } from "../../library/items/item-sets";
+import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { type AreaShare } from "../../plans/_utils/exam-subject-shares";
 import { type DifficultyBias } from "../../plans/planner/plan-state";
 import { PRACTICE_MINUTES_PER_QUESTION } from "../block-minutes";
@@ -235,7 +236,7 @@ export async function loadPracticeItems({
       tx.mistake.findMany({
         distinct: ["skillId"],
         select: { skillId: true },
-        where: { skillId: { in: pool }, status: "open", userId },
+        where: { ...openVisibleMistakeWhere, skillId: { in: pool }, userId },
       }),
   );
 

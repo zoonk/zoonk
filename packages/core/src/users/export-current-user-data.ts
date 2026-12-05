@@ -4,6 +4,7 @@ import { readLearningProfile } from "../learner/facts/learning-profile";
 import { readRecentCountries } from "../learner/facts/recent-countries";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { loadMemoryExport } from "../memory/_utils/memory-export";
+import { visibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
 import { findLearningProfileView } from "../profile/_utils/learning-profile-view";
 import {
   loadBuddyExport,
@@ -49,7 +50,7 @@ function loadProgress(userId: string) {
 function loadLearnerModel(userId: string) {
   return Promise.all([
     prisma.learnerSkill.findMany({ orderBy: byCreation, where: { userId } }),
-    prisma.mistake.findMany({ orderBy: byCreation, where: { userId } }),
+    prisma.mistake.findMany({ orderBy: byCreation, where: { ...visibleMistakeWhere, userId } }),
     prisma.milestone.findMany({ orderBy: { earnedAt: "asc" }, where: { userId } }),
     prisma.certificate.findMany({ orderBy: byCreation, where: { userId } }),
   ]);
