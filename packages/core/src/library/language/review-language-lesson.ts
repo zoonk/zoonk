@@ -11,6 +11,7 @@ import { holdBackLessonDraft } from "../generation/hold-back-lesson";
 import { recordLessonQualityDecision } from "../quality/lesson-quality-decision";
 import { toReviewProblems } from "../quality/lesson-review-problems";
 import { listDigitTileScreens, listLanguageReviewScreens } from "./_utils/language-review-screens";
+import { listLessonScriptProblems } from "./_utils/lesson-script";
 import {
   type LanguageLessonDraft,
   cleanWrittenLanguageLesson,
@@ -58,6 +59,12 @@ function findDigitTiles({ inputs, lesson }: LanguageLessonDraft): LessonProblem[
   }));
 }
 
+function findScriptProblems({ inputs, lesson }: LanguageLessonDraft): LessonProblem[] {
+  return listLessonScriptProblems({ content: lesson, targetLanguage: inputs.targetLanguage }).map(
+    (problem) => ({ problem, screen: null, source: "check" }),
+  );
+}
+
 /** Internal workflow bridge: the errors in a written lesson, before anyone sees it. */
 export async function reviewLanguageLessonDraft(
   context: ReviewContext & { lessonId?: string },
@@ -72,7 +79,11 @@ export async function reviewLanguageLessonDraft(
     writerModel: draft.provenance.model,
   });
 
-  const problems = [...findDigitTiles(draft), ...toReviewProblems(data.issues)];
+  const problems = [
+    ...findDigitTiles(draft),
+    ...findScriptProblems(draft),
+    ...toReviewProblems(data.issues),
+  ];
 
   if (context.lessonId) {
     await recordLessonQualityDecision({

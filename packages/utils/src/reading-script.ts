@@ -188,3 +188,83 @@ export function getScriptChoices({
     sample: inReadingScript({ language, script: code, text: sample }),
   }));
 }
+
+export const SCRIPT_NAMES: Record<ReadingScript, string> = { Cyrl: "Cyrillic", Latn: "Latin" };
+
+const SCRIPT_LETTER: Record<ReadingScript, RegExp> = {
+  Cyrl: /\p{Script=Cyrillic}/u,
+  Latn: /\p{Script=Latin}/u,
+};
+
+export function getOtherScript(language: string): ReadingScript | null {
+  return CONVERTIBLE_SCRIPTS[getBase(language)]?.other ?? null;
+}
+
+const TRAILING_PUNCTUATION = /[.,;:!?)"'»”’]+$/u;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/iu;
+const LINK = /^(?:https?:\/\/|www\.)\S+$|^[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?$/u;
+const LOWERCASE_LETTER = /\p{Ll}/u;
+
+/** An email, a link or an acronym in capitals (SMS, USB-C) is written as it is in any script. */
+function isWrittenAsIs(token: string): boolean {
+  const bare = token.replace(TRAILING_PUNCTUATION, "");
+  return EMAIL.test(bare) || LINK.test(bare) || !LOWERCASE_LETTER.test(bare);
+}
+
+/**
+ * The words of `text` written in its language's other script, such as Latin "čaj" in Serbian, which
+ * is stored in Cyrillic. Empty for a language written in one script.
+ */
+export function listOtherScriptWords({
+  language,
+  text,
+}: {
+  language: string;
+  text: string;
+}): string[] {
+  const other = getOtherScript(language);
+
+  if (!other) {
+    return [];
+  }
+
+  return text
+    .split(/\s+/u)
+    .filter((token) => SCRIPT_LETTER[other].test(token) && !isWrittenAsIs(token));
+}
+
+function toWordKey(word: string): string {
+  return word.replaceAll(/^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, "").toLowerCase();
+}
+
+/**
+ * Two different words that read the same in the language's other script, so a reader of that script
+ * can't tell them apart: Serbian инјекција and ињекција are both "injekcija". The same word twice
+ * (је … је) is one word. Null when no two collide or the language has one script.
+ */
+export function findOtherScriptTwins({
+  language,
+  words,
+}: {
+  language: string;
+  words: readonly string[];
+}): [string, string] | null {
+  const other = getOtherScript(language);
+
+  if (!other) {
+    return null;
+  }
+
+  const distinct = [...new Map(words.map((word) => [toWordKey(word), word])).entries()].filter(
+    ([key]) => key,
+  );
+
+  const read = (key: string) => inReadingScript({ language, script: other, text: key });
+
+  const pairs = distinct.flatMap(([key, word], index) => {
+    const twin = distinct.slice(index + 1).find(([otherKey]) => read(otherKey) === read(key));
+    return twin ? [[word, twin[1]] as [string, string]] : [];
+  });
+
+  return pairs[0] ?? null;
+}

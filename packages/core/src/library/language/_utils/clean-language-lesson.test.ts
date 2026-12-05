@@ -7,7 +7,12 @@ describe(cleanLanguageLesson, () => {
     const draft = languageLessonDraft();
 
     expect(
-      cleanLanguageLesson({ content: draft, knownWords: [], sameLanguage: false }),
+      cleanLanguageLesson({
+        content: draft,
+        knownWords: [],
+        sameLanguage: false,
+        targetLanguage: "en",
+      }),
     ).toStrictEqual({
       ...draft,
       words: draft.words.map((word) =>
@@ -35,6 +40,7 @@ describe(cleanLanguageLesson, () => {
       }),
       knownWords: [],
       sameLanguage: false,
+      targetLanguage: "en",
     });
 
     expect(cleaned.words[0]?.distractors).toStrictEqual(["income"]);
@@ -49,6 +55,7 @@ describe(cleanLanguageLesson, () => {
       content: { ...draft, words: [...draft.words, { ...draft.words[1]!, word: "The deposit " }] },
       knownWords: ["the rent"],
       sameLanguage: false,
+      targetLanguage: "en",
     });
 
     expect(cleaned.words.map((word) => word.word)).toStrictEqual(["the deposit", "the utilities"]);
@@ -83,6 +90,7 @@ describe(cleanLanguageLesson, () => {
       }),
       knownWords: ["mạ"],
       sameLanguage: false,
+      targetLanguage: "en",
     });
 
     expect(cleaned.words.map((item) => item.word)).toStrictEqual(["ma", "má", "mà"]);
@@ -105,6 +113,7 @@ describe(cleanLanguageLesson, () => {
       }),
       knownWords: [],
       sameLanguage: false,
+      targetLanguage: "en",
     });
 
     expect(cleaned.practice).toStrictEqual([practice]);
@@ -128,6 +137,7 @@ describe(cleanLanguageLesson, () => {
       },
       knownWords: [],
       sameLanguage: true,
+      targetLanguage: "en",
     });
 
     expect(cleaned.words.map((word) => word.word)).toStrictEqual(["water", "grow"]);
@@ -149,8 +159,32 @@ describe(cleanLanguageLesson, () => {
       content: { ...draft, words: [{ ...rent!, translation: "the rent" }, ...rest] },
       knownWords: [],
       sameLanguage: false,
+      targetLanguage: "en",
     });
 
     expect(cleaned.words).toHaveLength(draft.words.length);
+  });
+
+  it("writes a Serbian romanization from the text, never the writer's", () => {
+    const draft = languageLessonDraft();
+    const [word] = draft.words;
+    const [sentence, ...sentences] = draft.sentences;
+
+    const cleaned = cleanLanguageLesson({
+      content: {
+        ...draft,
+        sentences: [
+          { ...sentence!, romanization: "Koliko je kirija?", sentence: "Колико је кирија?" },
+          ...sentences,
+        ],
+        words: [{ ...word!, romanization: null, word: "кирија" }, ...draft.words.slice(1)],
+      },
+      knownWords: [],
+      sameLanguage: false,
+      targetLanguage: "sr",
+    });
+
+    expect(cleaned.words[0]?.romanization).toBe("kirija");
+    expect(cleaned.sentences[0]?.romanization).toBe("Koliko je kirija?");
   });
 });

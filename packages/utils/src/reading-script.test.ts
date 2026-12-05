@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import { SUPPORTED_LOCALES } from "./locale";
 import {
   createReadingScriptReplacer,
+  findOtherScriptTwins,
   getReadingScripts,
   getScriptChoices,
   getStoredScript,
   inReadingScript,
   isReadingScriptOf,
+  listOtherScriptWords,
   toSerbianLatin,
 } from "./reading-script";
 
@@ -98,5 +100,45 @@ describe(createReadingScriptReplacer, () => {
 
   it("passes text through for a reader of the stored script", () => {
     expect(streamed(["Добар ", "дан"], "Cyrl")).toStrictEqual(["Добар ", "дан", ""]);
+  });
+});
+
+describe(listOtherScriptWords, () => {
+  it("finds Latin words in Serbian, which is stored in Cyrillic", () => {
+    expect(listOtherScriptWords({ language: "sr", text: "Добар дан, kako ste?" })).toStrictEqual([
+      "kako",
+      "ste?",
+    ]);
+  });
+
+  it("leaves emails, links and acronyms in capitals as they are", () => {
+    expect(
+      listOtherScriptWords({
+        language: "sr",
+        text: "Пошаљи SMS на ana@primer.rs или отвори https://primer.rs/upis и zoonk.com, USB-C.",
+      }),
+    ).toStrictEqual([]);
+  });
+
+  it("finds nothing for a language written in one script", () => {
+    expect(listOtherScriptWords({ language: "ru", text: "Привет, hello" })).toStrictEqual([]);
+  });
+});
+
+describe(findOtherScriptTwins, () => {
+  it("finds two different Serbian words that read the same in Latin", () => {
+    expect(
+      findOtherScriptTwins({ language: "sr", words: ["Ово", "је", "инјекција", "ињекција"] }),
+    ).toStrictEqual(["инјекција", "ињекција"]);
+  });
+
+  it("allows the same word twice", () => {
+    expect(
+      findOtherScriptTwins({ language: "sr", words: ["Ово", "је", "чај", "и", "то", "је?"] }),
+    ).toBeNull();
+  });
+
+  it("never compares words of a language written in one script", () => {
+    expect(findOtherScriptTwins({ language: "ru", words: ["инјекција", "ињекција"] })).toBeNull();
   });
 });

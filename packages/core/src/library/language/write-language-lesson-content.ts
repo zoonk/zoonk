@@ -92,6 +92,7 @@ export function cleanWrittenLanguageLesson({
     content,
     knownWords: inputs.writerInput.knownWords ?? [],
     sameLanguage: isSameLanguage(inputs),
+    targetLanguage: inputs.targetLanguage,
   });
 
   return cleaned.words.length === 0 || cleaned.sentences.length < MIN_SENTENCES ? null : cleaned;
