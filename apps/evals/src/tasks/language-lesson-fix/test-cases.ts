@@ -110,6 +110,20 @@ export const TEST_CASES: TestCase<LanguageLessonFixExpected, LanguageLessonFixIn
     }),
   },
   {
+    expected: { gone: "SÓT-to", item: { field: "pronunciation", index: 1, list: "words" } },
+    id: "pt-it-furniture-open-o-respelling-on-closed-o",
+    userInput: toInput(
+      plantSlip(italianFurniture, (lesson) => ({
+        ...lesson,
+        words: patchAt(lesson.words, 1, { pronunciation: "SÓT-to" }),
+      })),
+      {
+        screen: 1,
+        text: "The respelling “SÓT-to” uses an acute accent, which a Brazilian reader says as an open o [ɔ]. Standard Italian “sotto” has a closed o, /ˈsotto/. Fix: “SÔT-to”.",
+      },
+    ),
+  },
+  {
     expected: { kept: "HAY-ter" },
     id: "en-sv-names-nearest-respelling-with-tip",
     userInput: toInput(swedishNames, {
