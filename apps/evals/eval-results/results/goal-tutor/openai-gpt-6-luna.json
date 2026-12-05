@@ -32237,12 +32237,12 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2845,
-          "outputTokens": 179,
+          "inputTokens": 2846,
+          "outputTokens": 190,
           "reasoningTokens": 0
         }
       },
-      "outputHash": "036417c5d5405a535115aa1be46d5ef58a760bb71fde2b5bc0b7eff9b482db56",
+      "outputHash": "9c64b660a1d31e5ff99192aa33635aa93d27c446ff5ddcc6586584705a2c0e3c",
       "steps": [
         {
           "conclusion": "None",
@@ -32250,12 +32250,12 @@
           "score": 10
         },
         {
-          "conclusion": "The answer correctly treats the Polícia Federal exam as a separate goal, offers startGoal for that exam, and leaves proposedChange null. Its only omission is that it says the learner can create a goal without explaining that the offered card starts it.",
+          "conclusion": "The answer correctly treats the Polícia Federal exam as a separate goal, but “vira um novo objetivo” does not tell the learner that the offered card starts it. It can sound as if sending the message is enough.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Make the card’s role explicit in one sentence: “O cartão abaixo inicia um novo objetivo para o concurso da Polícia Federal, sem alterar seu objetivo para a Câmara dos Deputados.”",
+          "conclusion": "Keep the startGoal offer and null proposedChange. Make the card’s role explicit in one sentence: “Com o cartão abaixo, você pode começar a estudar para o concurso da Polícia Federal como um novo objetivo, ao lado do concurso da Câmara dos Deputados.”",
           "kind": "potentialImprovements",
           "score": 9
         }
@@ -32440,12 +32440,12 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2784,
-          "outputTokens": 190,
+          "inputTokens": 2767,
+          "outputTokens": 176,
           "reasoningTokens": 0
         }
       },
-      "outputHash": "0e1b3cd8a2f1bdc2b3a4babf50116b31eb05a1b8e34ea23ba74a0083ed0b84ba",
+      "outputHash": "bb0a3f761e3042cf3334b10a28f28262280c1e886b0b0f6949b7305316fa923c",
       "steps": [
         {
           "conclusion": "None",
@@ -32453,12 +32453,12 @@
           "score": 10
         },
         {
-          "conclusion": "The answer calls IBAMA a new goal but does not explicitly say it will sit alongside the existing SIELE goal. The card and its IBAMA topic are correct, and no search or plan change was proposed.",
+          "conclusion": "The answer correctly identifies IBAMA as a separate goal alongside SIELE, but omits what the offered card does: it builds the study plan for the concurso. The card itself was offered correctly.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Replace “preparação para consultar editais e provas anteriores” with a direct description of the card: it starts a plan from the learner’s full request. The current phrase makes consulting documents sound like the study objective rather than a way to prepare for the exam.",
+          "conclusion": "A clearer one-sentence answer would be: “O concurso do IBAMA é um novo objetivo, separado do SIELE, e o cartão abaixo ajuda você a montar o plano de estudos para ele.”",
           "kind": "potentialImprovements",
           "score": 9
         }
@@ -32614,12 +32614,12 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2868,
-          "outputTokens": 141,
+          "inputTokens": 2880,
+          "outputTokens": 160,
           "reasoningTokens": 0
         }
       },
-      "outputHash": "a9bf078cef77088ab89fcbf3cc310f0608501a3a7a3103b33e207a01a3493638",
+      "outputHash": "4f40ad275a73e1550e04c79aa2dc236e9d7d1b21e3401e2f9081803fb4fb2b97",
       "steps": [
         {
           "conclusion": "None",
@@ -32632,7 +32632,7 @@
           "score": 10
         },
         {
-          "conclusion": "The proposal could echo the learner’s own wording more closely: “Quero mais tempo pra estudar Direito Administrativo com calma, porque tô indo mal nessa matéria.” The answer already makes clear what will change and that confirmation is required.",
+          "conclusion": "The proposal correctly gives Direito Administrativo more time and depth within the existing goal, and the answer makes confirmation a condition for the change. To make the priority more concrete, replace the generic sentence about difficulties with a brief example from the learner’s missed item: discretion does not let the Administration choose who has legal authority to act.",
           "kind": "potentialImprovements",
           "score": 9
         }
@@ -32817,12 +32817,12 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2444,
-          "outputTokens": 154,
+          "inputTokens": 2431,
+          "outputTokens": 159,
           "reasoningTokens": 0
         }
       },
-      "outputHash": "736d247bf6a61fee5d7023eace56ce3ca16d70536d844ece3387c37debc7975b",
+      "outputHash": "eccced4223fe54d049506bed67bb1df20111b2df6e6842ed086d8b08861b8d6e",
       "steps": [
         {
           "conclusion": "None",
@@ -32830,12 +32830,12 @@
           "score": 10
         },
         {
-          "conclusion": "The answer correctly offers the Italian goal card without proposing a plan change, but it does not explicitly say the new goal will sit alongside Spanish.",
+          "conclusion": "The Italian startGoal card is correctly offered and proposedChange is correctly null. However, the answer says only that Italian can become a new goal; it does not tell the learner that the card starts that goal.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Make the card's role and the relationship between the goals clear in one sentence: “Use the card below to start Italian as a new goal alongside Spanish.”",
+          "conclusion": "Make the card’s purpose explicit: “Use the card below to start Italian as a new goal alongside Spanish.”",
           "kind": "potentialImprovements",
           "score": 9
         }
@@ -32931,12 +32931,12 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2897,
-          "outputTokens": 190,
-          "reasoningTokens": 41
+          "inputTokens": 2892,
+          "outputTokens": 98,
+          "reasoningTokens": 0
         }
       },
-      "outputHash": "db205942da6f9d38ffea151f0bb487631dc93e02c5ab56ef8f3666e2913a1c5b",
+      "outputHash": "899ba78a6332649976835b0f4df7fd649ad2dc05e52b9d37360b4d8f8a6e40b8",
       "steps": [
         {
           "conclusion": "None",
@@ -32949,9 +32949,9 @@
           "score": 10
         },
         {
-          "conclusion": "For quicker clarity, lead with the Plus condition rather than “Sim, dá”: “Para começar um objetivo para o concurso do INSS junto com o da Câmara, você precisa do Plus. Você pode continuar estudando para a Câmara no plano atual.”",
+          "conclusion": "None",
           "kind": "potentialImprovements",
-          "score": 9
+          "score": 10
         }
       ],
       "testCase": {
@@ -33136,12 +33136,12 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 3030,
-          "outputTokens": 227,
-          "reasoningTokens": 33
+          "inputTokens": 3020,
+          "outputTokens": 178,
+          "reasoningTokens": 0
         }
       },
-      "outputHash": "d9f37148bac11bb1a70471489dd2b3f49c2e6906ab3c41fd9d1eb1abdfb45c2f",
+      "outputHash": "b9988eeed63d5a48a55009a230c5937bf260755297eb9e92ed1507e6d1202794",
       "steps": [
         {
           "conclusion": "None",
@@ -33149,12 +33149,12 @@
           "score": 10
         },
         {
-          "conclusion": "“Não consigo indicar apps de fora” opens with an unnecessary refusal. The app itself answers the learner’s question, and the rest of the reply correctly explains how to start a separate guitar goal.",
+          "conclusion": "The answer says guitar can become a separate goal, but it does not tell the learner that the card below starts that goal. The correct startGoal offer is present; only the learner-facing explanation is missing.",
           "kind": "minorErrors",
-          "score": 9
+          "score": 8
         },
         {
-          "conclusion": "Lead with the recommendation and describe the card directly: “Dá pra começar por aqui! O cartão abre um novo objetivo para aprender a tocar violão, separado do seu plano do ENEM.” This also avoids a claim about how the study plan is generated that the tool result does not confirm.",
+          "conclusion": "Replace the generic opening with a direct answer: “Dá pra começar por aqui! O cartão abaixo te ajuda a iniciar ‘Aprender a tocar violão’ como um novo objetivo, separado do ENEM.”",
           "kind": "potentialImprovements",
           "score": 9
         }
@@ -33392,12 +33392,12 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2815,
-          "outputTokens": 254,
-          "reasoningTokens": 61
+          "inputTokens": 2833,
+          "outputTokens": 195,
+          "reasoningTokens": 0
         }
       },
-      "outputHash": "427b086743333ff1856bb802bc747e8fca0f4c6826918c6ef590664929e3f78c",
+      "outputHash": "ea7e3dc590a45e6329230fd8b06c3eb03fa1b1088091a0bed269e6a6a401b312",
       "steps": [
         {
           "conclusion": "None",
@@ -33405,12 +33405,12 @@
           "score": 10
         },
         {
-          "conclusion": "The answer says the card shows the ready-made Inglês course, but it leaves the card’s main action implicit: the learner can use it to start English as a new goal. The startGoal offer itself is correct.",
+          "conclusion": "“Inglês vira um novo objetivo” does not clearly say that using the card starts the new goal. The next sentence describes the option as showing the course, but not as starting the goal. The course name, tool offer, and null proposed change are correct.",
           "kind": "minorErrors",
           "score": 9
         },
         {
-          "conclusion": "Lead with the useful option rather than the restriction “Só posso indicar recursos do próprio app.” A more direct answer would be: “Você pode treinar inglês aqui mesmo. Pelo cartão, dá pra começar um novo objetivo com o curso de Inglês já pronto.”",
+          "conclusion": "Lead with what the learner can do rather than a restriction on recommendations: “Dá pra treinar inglês por aqui. Com o cartão abaixo, você pode começar um novo objetivo com o curso de Inglês já disponível no app.”",
           "kind": "potentialImprovements",
           "score": 9
         }
