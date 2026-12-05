@@ -4,6 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { interleave } from "@zoonk/utils/interleave";
 import { isJsonObject } from "@zoonk/utils/json";
 import { segmentWords } from "@zoonk/utils/string";
+import { isLightQuestion } from "../library/items/item-reading";
 
 /** Swipe capsules use net scoring for exams where wrong answers cancel right ones. */
 export const CAPSULE_FORMATS = ["rapidFire", "matchPairs", "swipe"] as const;
@@ -86,14 +87,24 @@ function isLightMatch(content: unknown): boolean {
   );
 }
 
-function byLeastRecent(a: CapsuleItemCandidate, b: CapsuleItemCandidate): number {
+function isLight(item: CapsuleItemCandidate): boolean {
+  if (item.format === "matchPairs") {
+    return isLightMatch(item.content);
+  }
+
+  return RAPID_FIRE_FORMATS.has(item.format) && isLightQuestion(item.content);
+}
+
+/** The learner's field first, then questions read at a glance, then the least recently answered. */
+function byReviewOrder(a: CapsuleItemCandidate, b: CapsuleItemCandidate): number {
   return (
     Number(!a.inField) - Number(!b.inField) ||
+    Number(!isLight(a)) - Number(!isLight(b)) ||
     (a.lastAnsweredAt?.getTime() ?? 0) - (b.lastAnsweredAt?.getTime() ?? 0)
   );
 }
 
-/** Start with the least recent eligible question, then take one per skill in turn. */
+/** Start with the first eligible question in review order, then take one per skill in turn. */
 export function pickCapsuleItems({
   candidates,
   netScoring,
@@ -105,16 +116,14 @@ export function pickCapsuleItems({
 }): { format: CapsuleFormat; itemIds: string[] } {
   const ordered = candidates
     .filter((item) => skillIds.includes(item.skillId))
-    .toSorted(byLeastRecent);
+    .toSorted(byReviewOrder);
 
   const firstStatement = netScoring ? ordered.find((item) => item.format === "trueFalse") : null;
 
   const first =
     firstStatement ??
     ordered.find((item) =>
-      item.format === "matchPairs"
-        ? isLightMatch(item.content)
-        : RAPID_FIRE_FORMATS.has(item.format),
+      item.format === "matchPairs" ? isLight(item) : RAPID_FIRE_FORMATS.has(item.format),
     ) ??
     ordered.find((item) => item.format === "matchPairs");
 
@@ -132,15 +141,21 @@ export function pickCapsuleItems({
 
   const orderedSkills = [first.skillId, ...skillIds.filter((skillId) => skillId !== first.skillId)];
 
-  const perSkill = orderedSkills.map((skillId) =>
-    usable.filter((item) => item.skillId === skillId),
+  const takeInTurn = (items: readonly CapsuleItemCandidate[]) =>
+    interleave(orderedSkills.map((skillId) => items.filter((item) => item.skillId === skillId)));
+
+  // Review order holds across the round: field questions first, and a long question only when too few short ones are left.
+  const inTurn = [true, false].flatMap((inField) =>
+    [true, false].flatMap((light) =>
+      takeInTurn(
+        usable.filter((item) => Boolean(item.inField) === inField && isLight(item) === light),
+      ),
+    ),
   );
 
   return {
     format: firstStatement ? "swipe" : "rapidFire",
-    itemIds: interleave(perSkill)
-      .slice(0, CAPSULE_QUESTIONS)
-      .map((item) => item.id),
+    itemIds: inTurn.slice(0, CAPSULE_QUESTIONS).map((item) => item.id),
   };
 }
 

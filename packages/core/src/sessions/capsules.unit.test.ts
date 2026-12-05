@@ -21,7 +21,7 @@ function item(
               { left: "c", right: "d" },
             ],
           }
-        : null,
+        : { options: [{ text: "Yes" }, { text: "No" }], question: "Is it due?" },
     format,
     id,
     lastAnsweredAt: lastAnsweredAt ? new Date(lastAnsweredAt) : null,
@@ -45,6 +45,51 @@ describe(groupIntoCapsules, () => {
 });
 
 describe(pickCapsuleItems, () => {
+  it("asks questions read at a glance before long ones, whatever was answered last", () => {
+    const long = {
+      ...item("long", "a"),
+      content: { context: "A".repeat(400), options: [{ text: "Yes" }], question: "Why?" },
+    };
+
+    const candidates = [long, item("short", "a", "multipleChoice", "2026-09-01T10:00:00Z")];
+
+    expect(pickCapsuleItems({ candidates, netScoring: false, skillIds: ["a"] })).toStrictEqual({
+      format: "rapidFire",
+      itemIds: ["short", "long"],
+    });
+
+    expect(
+      pickCapsuleItems({ candidates: [long], netScoring: false, skillIds: ["a"] }),
+    ).toStrictEqual({ format: "rapidFire", itemIds: ["long"] });
+  });
+
+  it("keeps the learner's field questions first, long ones included", () => {
+    const fieldLong = {
+      ...item("field-long", "a"),
+      content: { context: "A".repeat(320), options: [{ text: "Yes" }], question: "Why?" },
+      inField: true,
+    };
+
+    const candidates = [item("short1", "a"), item("short2", "a"), item("short3", "a"), fieldLong];
+
+    expect(
+      pickCapsuleItems({ candidates, netScoring: false, skillIds: ["a"] }).itemIds,
+    ).toStrictEqual(["field-long", "short1", "short2"]);
+  });
+
+  it("fills a round with short questions from any skill before a long one", () => {
+    const long = {
+      ...item("long", "b"),
+      content: { context: "A".repeat(600), options: [{ text: "Yes" }], question: "Why?" },
+    };
+
+    const candidates = [item("short1", "a"), item("short2", "a"), item("short3", "a"), long];
+
+    expect(
+      pickCapsuleItems({ candidates, netScoring: false, skillIds: ["a", "b"] }).itemIds,
+    ).toStrictEqual(["short1", "short2", "short3"]);
+  });
+
   it("takes one question per skill in turn, least recently answered first, up to three", () => {
     const candidates = [
       item("a-old", "a", "multipleChoice", "2026-09-01T10:00:00Z"),
