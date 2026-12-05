@@ -47,7 +47,7 @@ class SetupFailedRunTest {
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
 
-        rule.onNodeWithText("Try again").assertExists()
+        rule.onNodeWithText(appString(R.string.generation_try_again)).assertExists()
         rule.onNodeWithText(QUESTION).assertDoesNotExist()
     }
 
