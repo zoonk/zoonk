@@ -84,6 +84,7 @@ msgstr "Pominięte"
 #: src/language/level-test/level-test-results.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/mistakes/practice-done.tsx
 #: src/mock/mock-speaking.tsx
 #: src/placement-test/placement-test-flow.tsx
@@ -6549,7 +6550,7 @@ msgid "You've got this rule."
 msgstr "Masz tę zasadę opanowaną."
 
 #: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "TvGh65"
 msgid "Practice done"
 msgstr "Ćwiczenia ukończone"
@@ -6706,11 +6707,6 @@ msgid "Words that were hard to say come back here."
 msgstr "Słowa, których trudno było wymówić, pojawią się tutaj ponownie."
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "XYrbkk"
-msgid "Nothing said this time"
-msgstr ""
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "qEUeVi"
 msgid "We couldn't hear the whole sentence. Try again."
 msgstr "Nie udało się usłyszeć całego zdania. Spróbuj ponownie."
@@ -6727,19 +6723,20 @@ msgid "Say the sentence after “Speak now”"
 msgstr "Powiedz zdanie po komunikacie „Mów teraz”"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "uyl5ga"
-msgid "Continue studying"
-msgstr "Kontynuuj naukę"
+msgctxt "tEkD6s"
+msgid "Sentence {current, number} of {total, number}"
+msgstr "Zdanie {current, number} z {total, number}"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "mSmk6Q"
 msgid "Say it again"
 msgstr "Powiedz to jeszcze raz"
 
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "tEkD6s"
-msgid "Sentence {current, number} of {total, number}"
-msgstr "Zdanie {current, number} z {total, number}"
+#: src/language/pronunciation/pronunciation-round-end.tsx
+msgctxt "uyl5ga"
+msgid "Continue studying"
+msgstr "Kontynuuj naukę"
 
 #: src/language/pronunciation/pronunciation-verdict.tsx
 #: src/questions/choice-question.tsx

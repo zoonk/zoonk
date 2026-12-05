@@ -378,7 +378,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.poll(() => finish.mock.calls).toStrictEqual([[{ answerIds: [takeId] }]]);
   });
 
-  it("stops counting a take in 'Say it again', leaving its Try again, and ends a round with nothing counted without a score", async () => {
+  it("stops counting a take in 'Say it again', leaving its Try again, and ends a round with nothing counted where it was opened", async () => {
     allowMicrophone();
     const takeId = crypto.randomUUID();
 
@@ -404,8 +404,9 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
     expect(segments()).toStrictEqual(["read"]);
 
-    await page.getByRole("button", { name: "See result" }).click();
-    await expect.element(page.getByRole("heading", { name: "Practice done" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "See result" })).not.toBeInTheDocument();
+    const done = page.getByRole("link", { name: /^Done/u });
+    await expect.element(done).toHaveAttribute("href", "/today");
     expect(finish).not.toHaveBeenCalled();
   });
 

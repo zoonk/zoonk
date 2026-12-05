@@ -41,10 +41,9 @@ type WordState =
   | { kind: "ready"; notice: RecordProblem | null }
   | { dispute: SpokenDispute | null; grade: PronunciationAnswerGrade; kind: "graded" };
 
-/** `said`: the learner said at least one sentence, even if none of it counted. */
 type RoundStep =
   | { index: number; kind: "word"; word: WordState }
-  | { kind: "result"; result: PronunciationRoundResult | null; said: boolean };
+  | { kind: "result"; result: PronunciationRoundResult };
 
 /** A sentence's mark on the meter, and the take it came from (null when no take can be disputed). */
 type Mark = { segment: TaskSegment; takeId: string | null };
@@ -61,9 +60,9 @@ export function usePronunciationRound({
   const sentences = useFirstValue(initialSentences);
   const roundId = useMemo(() => crypto.randomUUID(), []);
   const [step, setStep] = useState<RoundStep>({ index: 0, kind: "word", word: READY });
-  // Read once the round's disputes are in, so a round of only disputed takes skips its finish.
+  // Read once the round's disputes are in, so a round with nothing counted has no finish.
   const answered = useRef(0);
-  const said = useRef(false);
+  const [counted, setCounted] = useState(false);
   const disputes = useSpokenDisputes();
   const [marks, setMarks] = useState<Record<number, Mark>>({});
   const [failures, setFailures] = useState(0);
@@ -73,20 +72,25 @@ export function usePronunciationRound({
   const index = step.kind === "word" ? step.index : sentences.length;
   const current = sentences[index];
 
+  const count = (change: 1 | -1) => {
+    answered.current += change;
+    setCounted(answered.current > 0);
+  };
+
+  /** A round with nothing counted has no result: by then its last action leaves (`counted`). */
   const finish = async () => {
     await disputes.settled();
 
     if (answered.current === 0) {
-      setStep({ kind: "result", result: null, said: said.current });
       return;
     }
 
     startTransition(async () => {
       const result = await actions.finish(roundId).catch(() => null);
-      setFailures((count) => (result ? 0 : count + 1));
+      setFailures((failed) => (result ? 0 : failed + 1));
 
       if (result) {
-        setStep({ kind: "result", result, said: true });
+        setStep({ kind: "result", result });
       }
     });
   };
@@ -130,8 +134,7 @@ export function usePronunciationRound({
       }
 
       if (outcome.status === "graded") {
-        answered.current += 1;
-        said.current = true;
+        count(1);
 
         setMarks((previous) => ({
           ...previous,
@@ -165,7 +168,7 @@ export function usePronunciationRound({
     );
 
     if (changed?.status === "disputed") {
-      answered.current -= 1;
+      count(-1);
 
       setMarks((previous) =>
         previous[at]?.takeId === takeId
@@ -198,6 +201,8 @@ export function usePronunciationRound({
   );
 
   return {
+    /** Whether any take of the round counts, so it has a result to show; until one does, its last action leaves. */
+    counted,
     current,
     dispute,
     failures,
