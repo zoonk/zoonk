@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { getSilentAudioWhere } from "@zoonk/core/library/language/silent-audio";
 import { type Lesson, prisma } from "@zoonk/db";
 
 export const MAX_MISSING_AUDIO_ROWS = 100;
@@ -26,19 +27,20 @@ function toMissingAudioResource({
   return { id, lessonCount, lessons: lessonLinks.map((link) => link.lesson), targetLanguage, text };
 }
 
-const wordWhere = { audioUrl: null, lessonWords: { some: {} } };
-const sentenceWhere = { audioUrl: null, lessonSentences: { some: {} } };
-
 export const countMissingAudio = cacheAdminData(async () => {
+  const where = await getSilentAudioWhere();
+
   const [words, sentences] = await Promise.all([
-    prisma.word.count({ where: wordWhere }),
-    prisma.sentence.count({ where: sentenceWhere }),
+    prisma.word.count({ where }),
+    prisma.sentence.count({ where }),
   ]);
 
   return words + sentences;
 });
 
 const cachedListMissingAudio = cacheAdminData(async () => {
+  const where = await getSilentAudioWhere();
+
   const [words, wordTotal, sentences, sentenceTotal] = await Promise.all([
     prisma.word.findMany({
       include: {
@@ -50,9 +52,9 @@ const cachedListMissingAudio = cacheAdminData(async () => {
       },
       orderBy: [{ targetLanguage: "asc" }, { word: "asc" }],
       take: MAX_MISSING_AUDIO_ROWS,
-      where: wordWhere,
+      where,
     }),
-    prisma.word.count({ where: wordWhere }),
+    prisma.word.count({ where }),
     prisma.sentence.findMany({
       include: {
         lessonSentences: {
@@ -63,9 +65,9 @@ const cachedListMissingAudio = cacheAdminData(async () => {
       },
       orderBy: [{ targetLanguage: "asc" }, { sentence: "asc" }],
       take: MAX_MISSING_AUDIO_ROWS,
-      where: sentenceWhere,
+      where,
     }),
-    prisma.sentence.count({ where: sentenceWhere }),
+    prisma.sentence.count({ where }),
   ]);
 
   // Counted for the listed words and sentences only: a relation `_count` would count every

@@ -55,9 +55,7 @@ function getTitle(fix: ContentFixDetail): string {
   return fix.revertsId ? `Undo a fix to ${subject}` : `Fix to ${subject}`;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: getTitle(await readFix(params)) };
-}
+export const metadata: Metadata = { title: "Content fix" };
 
 export default function ContentFixPage({ params }: Props) {
   return (

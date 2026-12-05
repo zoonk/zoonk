@@ -246,18 +246,7 @@ describe(saveReconciledExamGraph, () => {
     const plan = await planFixture({ goalId: goal.id, graph });
 
     const repair = async () => {
-      const notice = await prepareNoticeGraphRepair(blueprint.id);
-
-      if (!notice) {
-        throw new Error("Expected the notice blueprint");
-      }
-
-      await repairNoticePlan({
-        blueprintId: blueprint.id,
-        goalId: goal.id,
-        movesExamDays: false,
-        notice,
-      });
+      await repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
     };
 
     await prisma.examBlueprint.update({
@@ -366,18 +355,7 @@ describe(saveReconciledExamGraph, () => {
     const plan = await planFixture({ goalId: goal.id, graph });
 
     const repair = async () => {
-      const notice = await prepareNoticeGraphRepair(blueprint.id);
-
-      if (!notice) {
-        throw new Error("Expected the notice blueprint");
-      }
-
-      await repairNoticePlan({
-        blueprintId: blueprint.id,
-        goalId: goal.id,
-        movesExamDays: false,
-        notice,
-      });
+      await repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
     };
 
     await repair();
@@ -425,18 +403,7 @@ describe(saveReconciledExamGraph, () => {
       },
     });
 
-    const notice = await prepareNoticeGraphRepair(blueprint.id);
-
-    if (!notice) {
-      throw new Error("Expected the notice blueprint");
-    }
-
-    await repairNoticePlan({
-      blueprintId: blueprint.id,
-      goalId: goal.id,
-      movesExamDays: false,
-      notice,
-    });
+    await repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
       graph: plan.graph,

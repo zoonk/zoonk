@@ -8,6 +8,55 @@ export const metadata: Metadata = {
   title: { default: "Zoonk Admin", template: "%s | Zoonk Admin" },
 };
 
+export const instant = {
+  unstable_samples: [
+    {
+      cookies: [
+        { name: "__Secure-better-auth.session_token", value: null },
+        { name: "better-auth.session_token", value: null },
+      ],
+      headers: [
+        ["accept-language", null],
+        ["host", "admin.zoonk.com"],
+        ["next-action", null],
+        ["rsc", null],
+      ],
+      params: {
+        all: ["sample"],
+        batchId: "sample",
+        fixId: "sample",
+        id: "sample",
+        missing: ["sample"],
+      },
+      searchParams: {
+        end: null,
+        error: null,
+        excluded: null,
+        format: null,
+        from: null,
+        kind: null,
+        language: null,
+        limit: null,
+        merged: null,
+        model: null,
+        offset: null,
+        outcome: null,
+        page: null,
+        period: null,
+        promptVersion: null,
+        search: null,
+        sort: null,
+        start: null,
+        status: null,
+        tab: null,
+        threshold: null,
+        view: null,
+        visibility: null,
+      },
+    },
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The sidebar script marks `<html>` before React hydrates it.

@@ -47,10 +47,7 @@ function getTitle(fixes: readonly BatchFix[]): string {
   return fixes.length === 1 ? "A content fix" : `${String(fixes.length)} content fixes`;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { fixes } = await readBatch(params);
-  return { title: getTitle(fixes) };
-}
+export const metadata: Metadata = { title: "Content fixes" };
 
 export default function ContentFixBatchPage({ params }: Props) {
   return (
