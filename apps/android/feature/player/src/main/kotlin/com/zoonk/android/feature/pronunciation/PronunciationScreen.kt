@@ -735,7 +735,7 @@ private fun RoundEnd(
                 done = {
                     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         if (noWords) {
-                            NoWordsToSay()
+                            NoWordsToSay(round.nextDay)
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(

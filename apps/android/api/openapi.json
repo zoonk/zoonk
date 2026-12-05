@@ -45675,6 +45675,30 @@
             "type": "string",
             "description": "The language the words are in"
           },
+          "nextDay": {
+            "nullable": true,
+            "description": "With no word due now: the next day words come back and how many; null when nothing is scheduled",
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991,
+                "description": "How many words come back that day"
+              },
+              "day": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "description": "The learner's local day the next words come back"
+              }
+            },
+            "required": [
+              "count",
+              "day"
+            ],
+            "additionalProperties": false
+          },
           "words": {
             "type": "array",
             "items": {
@@ -45686,6 +45710,7 @@
         "required": [
           "goalId",
           "language",
+          "nextDay",
           "words"
         ],
         "additionalProperties": false

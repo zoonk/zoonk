@@ -8,6 +8,7 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationReviewWord
 import com.zoonk.api.models.PronunciationReviews
+import com.zoonk.api.models.PronunciationReviewsNextDay
 import com.zoonk.api.models.PronunciationRoundResult
 import java.util.UUID
 
@@ -30,7 +31,10 @@ internal fun word(
         word = text,
     )
 
-internal fun reviews(vararg words: ReviewWord) = PronunciationReviews(UUID.fromString(GOAL_ID), "es", words.toList())
+internal fun reviews(
+    vararg words: ReviewWord,
+    nextDay: PronunciationReviewsNextDay? = null,
+) = PronunciationReviews(UUID.fromString(GOAL_ID), "es", nextDay, words.toList())
 
 internal fun grade(
     isCorrect: Boolean,

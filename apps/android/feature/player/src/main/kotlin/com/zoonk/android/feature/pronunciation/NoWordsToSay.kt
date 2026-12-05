@@ -21,17 +21,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.DateLeaf
+import com.zoonk.android.ui.components.DateLeafSize
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.PronunciationReviewsNextDay
+import kotlinx.datetime.toJavaLocalDate
 
+/** Main's `PronunciationReviewEmpty`: the day the next words come back when some are scheduled, else where a hard word would wait. */
 @Composable
-internal fun NoWordsToSay() {
+internal fun NoWordsToSay(nextDay: PronunciationReviewsNextDay?) {
+    if (nextDay != null) {
+        NextWords(nextDay)
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Box(
             Modifier.size(MIC_DISC).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.1f)),
@@ -53,6 +63,27 @@ internal fun NoWordsToSay() {
         }
         Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             repeat(GHOST_WORDS) { GhostWord() }
+        }
+    }
+}
+
+/** Words are scheduled: the day they come back is the screen's one thing. */
+@Composable
+private fun NextWords(nextDay: PronunciationReviewsNextDay) {
+    val count = nextDay.count.toInt()
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        DateLeaf(nextDay.day.toJavaLocalDate(), size = DateLeafSize.Page)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                pluralStringResource(R.plurals.pronunciation_next_words, count, count),
+                Modifier.semantics { heading() },
+                style = MaterialTheme.typography.displaySmall,
+            )
+            Text(
+                stringResource(R.string.pronunciation_nothing_today),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
         }
     }
 }

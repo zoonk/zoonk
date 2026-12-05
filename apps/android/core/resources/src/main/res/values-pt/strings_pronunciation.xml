@@ -10,9 +10,11 @@
   "pronunciation_listen_slowly": "f9c4a08cb595bee01aba31fa3d3cbcb1882badd0f931921169348204bcde065a",
   "pronunciation_microphone_off": "03670c712fd1b501c927d82e308ef8d4a02122973a704db8a923c1f6f29a0384",
   "pronunciation_microphone_unavailable": "e552433fb68fec32fcfa1572f1abe7c85b982462d0971d80300f86660cdd891f",
+  "pronunciation_next_words": "2c4a129a77efb13676ea8a4d8be6727464e721b5e80ec91b72dd5ea8ce72fafd",
   "pronunciation_no_words": "38947de6dddd62c1848be6cfaf17952956507508d40a6decba4268de84467e95",
   "pronunciation_no_words_detail": "24bb533812062e5d469531419983ba0032f10781168aa3173ac382cbcd1b06b7",
   "pronunciation_nothing_said": "498114653c26ec712edac51c97bb31b0f668aa9ec80082fb94a98dec7d584071",
+  "pronunciation_nothing_today": "ff68264046f93fc8b7d4363ac50e6734d3bd9162b9580865585d370ce0d36967",
   "pronunciation_options": "d84eac015a8badd6e59ef318b32b09ed2585360f090c450fc252cf5ac25c4456",
   "pronunciation_position": "c3e4d21f11b0c0e3ab4e22caf4df0ddb2d5f9b41684ad3050f3923b875d0b374",
   "pronunciation_practice_done": "9eb0556359b18184043821f6bef27e2be9da4290e4d2a16780e55a035065c1f2",
@@ -52,6 +54,13 @@
     <string name="pronunciation_save_retry">Tentar de novo</string>
     <string name="pronunciation_no_words">Nenhuma palavra para repetir hoje</string>
     <string name="pronunciation_no_words_detail">As palavras que foram difíceis de falar aparecem aqui.</string>
+    <!-- Under the date the learner's hard words come back to the Say it again practice: how many come back that day (%1$d). -->
+    <plurals name="pronunciation_next_words">
+        <item quantity="one">%1$d palavra volta</item>
+        <item quantity="many">%1$d palavras voltam</item>
+        <item quantity="other">%1$d palavras voltam</item>
+    </plurals>
+    <string name="pronunciation_nothing_today">Nada para repetir hoje.</string>
     <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">Continue estudando</string>
     <string name="pronunciation_practice_done">Prática concluída</string>

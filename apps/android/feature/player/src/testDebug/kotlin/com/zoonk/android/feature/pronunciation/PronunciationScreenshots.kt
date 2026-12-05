@@ -29,11 +29,13 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PronunciationAnswerGrade
+import com.zoonk.api.models.PronunciationReviewsNextDay
 import com.zoonk.api.models.PronunciationRoundResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -124,6 +126,7 @@ class PronunciationScreenshots {
             State("practice-done-belt", listOf(grade(isCorrect = true)), skips = 2, result = BELT),
             State("nothing-said", skips = 2),
             State("no-words", empty = true),
+            State("next-words", empty = true, nextDay = PronunciationReviewsNextDay(count = 3, day = LocalDate(2026, 12, 8))),
         )
 
     private class State(
@@ -131,6 +134,7 @@ class PronunciationScreenshots {
         val grades: List<PronunciationAnswerGrade?> = emptyList(),
         val skips: Int = 0,
         val empty: Boolean = false,
+        val nextDay: PronunciationReviewsNextDay? = null,
         val result: PronunciationRoundResult = RESULT,
     )
 
@@ -150,7 +154,10 @@ class PronunciationScreenshots {
         val models =
             states.map { state ->
                 val api =
-                    FakePronunciationApi(if (state.empty) reviews() else reviews(*words), *state.grades.toTypedArray()).apply {
+                    FakePronunciationApi(
+                        if (state.empty) reviews(nextDay = state.nextDay) else reviews(*words),
+                        *state.grades.toTypedArray(),
+                    ).apply {
                         result = state.result
                     }
                 val store = PronunciationStore(api, cache) { "UTC" }
