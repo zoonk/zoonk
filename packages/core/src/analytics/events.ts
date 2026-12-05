@@ -177,6 +177,7 @@ type LearningEvents = {
         suggestion: LessonScreenSuggestion | null;
       }
     | { mock_id: string; scope: "mock" }
+    | { call_id: string; call_kind: ConversationKind; scope: "call" }
     | { scope: "material" };
 };
 
@@ -311,3 +312,11 @@ export type ServerAnalyticsEvent =
 export type TrackEvent = (event: AnalyticsEvent, options?: TrackOptions) => void;
 
 export const INSIGHT_EVENT_KINDS = { planChange: "plan_change", tip: "tip" } as const;
+
+/** A call's kind as its events name it. */
+export const CONVERSATION_EVENT_KINDS = {
+  checkpoint: "checkpoint",
+  examSpeaking: "exam_speaking",
+  practice: "practice",
+  speakingMock: "speaking_mock",
+} as const satisfies Record<string, ConversationKind>;

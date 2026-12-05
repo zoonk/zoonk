@@ -6,6 +6,7 @@ import { decideBoolean } from "../../evaluate/decisions";
 import { evaluateQuestions } from "../../evaluate/evaluate-questions";
 import { JEV_MODEL_ID } from "../../evaluate/evaluation-models";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
+import { type CallScopeContext } from "../lessons/call-scope-context";
 import { type TutorScreenContext } from "../lessons/lesson-question-context";
 import instructions from "./goal-tutor-search.prompt.md";
 
@@ -22,8 +23,18 @@ const THRESHOLD = 0.5;
  */
 const DECISION_DEADLINE_MS = 2500;
 
+/** A call is the learner's own, so only the exam it practiced says what it's about. */
+function callLines(screen: CallScopeContext): (string | null)[] {
+  const mockExam = screen.review?.kind === "speakingMock" ? screen.review.exam : null;
+  return [screen.examTask?.exam ?? mockExam];
+}
+
 /** Where the screen sits and what it shows, so a message pointing at it reads in its subject. */
 function screenLines(screen: TutorScreenContext): (string | null)[] {
+  if ("call" in screen) {
+    return callLines(screen);
+  }
+
   if ("lessonSteps" in screen) {
     const place = [screen.course.title, screen.chapter.title, screen.lesson.title];
     return [place.filter(Boolean).join(" › "), ...collectJsonStrings(screen.step?.content)];

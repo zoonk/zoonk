@@ -139,6 +139,7 @@ model LanguageConversation {
   endedAt             DateTime?                  @map("ended_at")
   createdAt           DateTime                   @default(now()) @map("created_at")
   updatedAt           DateTime                   @default(now()) @updatedAt @map("updated_at")
+  questionThreads     LessonQuestionThread[]
 
   @@index([userId, createdAt])
   @@index([goalId])

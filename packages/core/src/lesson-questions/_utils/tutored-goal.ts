@@ -3,7 +3,19 @@ import { type Goal, prisma } from "@zoonk/db";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { type TutorSubject } from "./tutor-subject";
 
-/** Screen subjects use the learner's active goal; plan/subject/mock targets retain their own goal. Null without one. */
+/** A call keeps to its own goal, so a plan's tools never act on a goal the call wasn't for. */
+async function findScreenGoalId({ subject, userId }: { subject: TutorSubject; userId: string }) {
+  if (subject.kind === "call") {
+    return subject.call.goalId;
+  }
+
+  return (subject.kind === "mock" ? subject.goalId : null) ?? findActiveGoalId(userId);
+}
+
+/**
+ * Screen subjects use the learner's active goal; plan/subject/mock targets retain their own goal,
+ * and a call only its own. Null without one.
+ */
 export async function findSubjectGoal({
   subject,
   userId,
@@ -15,8 +27,7 @@ export async function findSubjectGoal({
     return subject.goal;
   }
 
-  const goalId =
-    (subject.kind === "mock" ? subject.goalId : null) ?? (await findActiveGoalId(userId));
+  const goalId = await findScreenGoalId({ subject, userId });
 
   return goalId ? prisma.goal.findFirst({ where: { id: goalId, userId } }) : null;
 }
